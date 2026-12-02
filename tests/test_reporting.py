@@ -27,6 +27,17 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["linked_data_bytes"], 0)
             self.assertEqual(report["measures"]["matched_functions"], 5)
             self.assertEqual(report["measures"]["complete_code"], 0)
+            self.assertGreater(len(report["units"]), 1)
+            self.assertEqual(report["measures"]["total_units"], len(report["units"]))
+            for key in ("total_code", "matched_code", "total_data", "matched_data",
+                        "total_functions", "matched_functions"):
+                self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
+                                 report["measures"][key])
+            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 5)
+            self.assertFalse(any(unit["name"] == "libpng-probe" for unit in report["units"]))
+            self.assertTrue(any(unit["name"] == "world/World.cpp" and
+                                unit["measures"]["matched_code"] == 4
+                                for unit in report["units"]))
 
     def test_failed_ci_removes_stale_reports(self):
         with tempfile.TemporaryDirectory() as directory:

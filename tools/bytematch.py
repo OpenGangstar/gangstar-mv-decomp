@@ -4,6 +4,51 @@
 from .project import BUILD, CONFIG, write_json
 
 
+def unit_reports(summary, records):
+    units = []
+    for group in summary["game"]["units"]:
+        functions = []
+        code = data = 0
+        for unit, spec in CONFIG["units"].items():
+            for name, entry in spec["symbols"].items():
+                record = records[unit][name]
+                if record["origin"] != "game":
+                    continue
+                kind = entry["kind"]
+                start = int(entry["address"], 0) & (~1 if kind == "code" else -1)
+                end = start + record["size"]
+                if not any(a <= start and end <= b for a, b in group["verification_spans"][kind]):
+                    continue
+                if kind == "code":
+                    code += record["size"]
+                    functions.append({"name": name, "size": record["size"],
+                                      "fuzzy_match_percent": 100.0,
+                                      "metadata": {"virtual_address": start}})
+                else:
+                    data += record["size"]
+        total_code = group["total_code"]
+        total_data = group["total_data"]
+        count = group["total_functions"]
+        measures = {
+            "total_code": total_code, "matched_code": code,
+            "matched_code_percent": 100 * code / total_code if total_code else 0,
+            "fuzzy_match_percent": 100 * code / total_code if total_code else 0,
+            "total_data": total_data, "matched_data": data,
+            "matched_data_percent": 100 * data / total_data if total_data else 0,
+            "total_functions": count, "matched_functions": len(functions),
+            "matched_functions_percent": 100 * len(functions) / count if count else 0,
+            "total_units": 1, "complete_units": 0,
+            "complete_code": 0, "complete_code_percent": 0,
+            "complete_data": 0, "complete_data_percent": 0,
+        }
+        metadata = {"complete": False, "progress_categories": [group["area"]]}
+        if group["source_file"]:
+            metadata["source_path"] = f"src/game/{group['area']}/{group['source_file']}"
+        units.append({"name": group["name"], "measures": measures,
+                      "functions": functions, "metadata": metadata})
+    return units
+
+
 def export(summary, records, out=BUILD):
     total_code = summary["game"]["total_code"]
     total_data = summary["game"]["total_data"]
@@ -49,20 +94,20 @@ def export(summary, records, out=BUILD):
         "matched_data_percent": percentage(data, total_data),
         "total_functions": total_functions, "matched_functions": len(functions),
         "matched_functions_percent": percentage(len(functions), total_functions),
-        "total_units": 1, "complete_units": 0,
+        "total_units": len(summary["game"]["units"]), "complete_units": 0,
         "complete_code": 0, "complete_code_percent": 0.0,
         "complete_data": 0, "complete_data_percent": 0.0,
     }
-    # This coverage bucket carries the classified game denominator until units can
-    # be attributed. It is not a claim that the ELF is one compilation unit.
+    units = unit_reports(summary, records)
+    for key in ("total_code", "total_data", "total_functions", "matched_code",
+                "matched_data", "matched_functions", "total_units"):
+        if sum(unit["measures"][key] for unit in units) != measures[key]:
+            raise ValueError(f"unit totals disagree with game coverage for {key}")
     report = {
         "version": 2, "measures": measures,
-        "units": [{
-            "name": "Gameloft game-code coverage",
-            "measures": measures, "functions": functions,
-            "metadata": {"complete": False},
-        }],
-        "categories": [],
+        "units": units,
+        "categories": [{"id": area, "name": area} for area in
+                       sorted({group["area"] for group in summary["game"]["units"]})],
     }
     write_json(out / "report.json", report)
     write_json(out / "progress.json", {

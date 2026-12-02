@@ -46,12 +46,20 @@ def game_inventory(elf, attribution):
     game_functions = 0
     all_data = []
     excluded = Counter()
+    units = defaultdict(lambda: {"code_spans": [], "data_spans": [], "total_functions": 0})
     for (kind, section, start, size), labels in groups.items():
         if kind == "data":
             all_data.append((start, start + size))
         if all(label.area not in ("libraries", "unassigned") for label in labels):
             spans[kind].append((start, start + size))
             game_functions += kind == "code"
+            areas = {label.area for label in labels}
+            sources = {label.source_file for label in labels}
+            area = next(iter(areas)) if len(areas) == 1 else "shared"
+            source = next(iter(sources)) if len(sources) == 1 and "" not in sources else ""
+            unit = units[(area, source)]
+            unit[kind + "_spans"].append((start, start + size))
+            unit["total_functions"] += kind == "code"
         else:
             excluded[kind] += 1
     return {
@@ -65,6 +73,22 @@ def game_inventory(elf, attribution):
             - union_size(all_data)
         ),
         "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded",
+        "units": [
+            {"name": f"{area}/{source or '<unresolved-source>'}",
+             "area": area, "source_file": source,
+             "total_functions": values["total_functions"],
+             "total_code": union_size(values["code_spans"]),
+             "total_data": union_size(values["data_spans"]),
+             "verification_spans": {
+                 kind: [list(span) for span in values[kind + "_spans"]
+                        if any(entry["kind"] == kind
+                               and span[0] <= (int(entry["address"], 0) & (~1 if kind == "code" else -1)) < span[1]
+                               for spec in CONFIG.get("units", {}).values()
+                               for entry in spec["symbols"].values())]
+                 for kind in ("code", "data")
+             }}
+            for (area, source), values in sorted(units.items())
+        ],
     }
 
 
