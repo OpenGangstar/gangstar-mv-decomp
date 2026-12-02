@@ -599,3 +599,46 @@ local production gates: full 102-unit record/build, 459 required tests,
 repository/progress checks and staged review. Totals are 164 functions and
 13,500 code bytes. Clean-clone and CI publication gates remain. The coordinator
 releases the local compiler gate only after the observed terminal build result.
+
+
+### Vertical angle and larger GOT callers
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | SceneCamera load84 and CameraManager side192 | core | MERGED | PR #54 at 30561ed6116f54594727719fdafa559f36e6a7c8; 459 tests, full record/build, clone, PR/main CI and uploaded complete report passed; 164 functions / 13,500 code bytes |
+| coordinator | FPSCamera::incVerticalAngle 0x353029/92 | core | REGISTERED, PUBLICATION GATES | Exact original and normal bytes; independent source/PLT/IEEE review and root live/replay passed; 92 verified code bytes |
+| worker_1 | CameraManager::update 0x3512e5/616 | core | REGISTERED, PUBLICATION GATES | Exact 616-byte original/normal proof; closed ninth caller mode and Player storage context; independent live/replay and diagnostic review passed |
+| worker_3 | FPSCamera::updateTouchInputs /376 | core | BOUNDED FIRST PASS CLOSED | Two object probes, 368 and 356 bytes against 376; source5a3 retained under nonmatching; no normal link, caller profile, score or credit |
+
+No compiler gate is currently held. Fresh source pins and review are required
+before the larger object-only experiment. Existing history and useful evidence
+remain required; no obsolete file deletion was performed in this batch.
+
+
+Manager616 owner corrections and independent source/ABI review passed. The first
+object has the exact 616-byte extent, all 31 original roles and all 492 other
+bytes equal retail. A separately reviewed five-command normal experiment passed
+all selected bytes and complete context; normal ELF 7e10ae52f5f28be8260b21b5f4187231fc9dfb1d142e2c148a354be5f2446c0e.
+This remains research-only with zero current credit. Worker4 owns the additive
+closed production proposal; all previous eight caller modes remain unchanged.
+Touch376 has two uncredited object probes, 368 then 356 bytes; further compiler
+work requires new evidence and a fresh grant. No compiler gate is currently held.
+
+
+Coordinator integration now registers Vertical92 and Manager616 in 104 units.
+Full record and 506 required regression tests passed, with repository and
+progress checks. Current totals are 166 functions and 14,208 code bytes.
+The retail build currently holds the exclusive compiler gate. Clean-clone
+and CI publication remain pending. Earlier status paragraphs above describe
+the retained research sequence, not current registration or credit.
+
+
+Worker3 owns the distinct pending Trail::Update(vector3d<float>&, vector3d<float>&, bool),
+Thumb 0x2e2355, 218 bytes, world. The pinned WCH 216-byte counterpart is a
+substantive source lead. Fresh MCP context and source preparation are authorized;
+no compiler grant is active for this target. The closed no-argument Trail::Update
+264-byte research remains separate and retains zero credit.
+
+
+The full 104-unit retail build completed successfully. The coordinator retains
+the compiler gate for clean-clone replay. No worker compiler grant is active.

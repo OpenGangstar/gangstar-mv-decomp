@@ -7390,7 +7390,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x350ec0	344	thumb	7	58363		core		game	pending	
 0x351018	48	thumb	7	58698		core		game	pending	
 0x351048	668	thumb	7	63696		core		game	pending	
-0x3512e4	616	thumb	7	54069		core		game	pending	
+0x3512e4	616	thumb	7	54069		core		game	matched	src/game/core/CameraManagerUpdate.cpp
 0x35154c	14	thumb	7	67703		core		game	pending	
 0x35155c	2	thumb	7	53339		core		game	pending	
 0x351560	28	thumb	7	14544	14539	core		game	pending	
@@ -7433,7 +7433,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x352fa0	32	thumb	7	69663		core		game	pending	
 0x352fc0	52	thumb	7	48124		core		game	pending	
 0x352ff4	52	thumb	7	55596		core		game	pending	
-0x353028	92	thumb	7	68282		core		game	pending	
+0x353028	92	thumb	7	68282		core		game	matched	src/game/core/FPSCameraVerticalAngle.cpp
 0x353084	2	thumb	7	50024		core		game	pending	
 0x353088	28	thumb	7	14642	14636	core		game	pending	
 0x3530a4	220	thumb	7	64372		core		game	pending	

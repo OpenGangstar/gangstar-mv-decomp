@@ -105,6 +105,13 @@ CAMERA_INIT_PROFILE = {
         "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"}},
 }
 
+CAMERA_MANAGER_UPDATE_PROFILE = {
+    **PROFILE, "name": "miami-camera-manager-update-v1",
+    "selected": {"_ZN13CameraManager6updateEi": {
+        "address": 0x3512e5, "size": 616, "binding": 1,
+        "sha256": "2eaf34a1204bb791d05ba3b4382f949692143c35f0eab71be98f1e0a86084f59"}},
+}
+
 
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
@@ -112,6 +119,8 @@ def _registered_profile(name):
         return FOLLOW_CAMERA_UPDATE_PROFILE
     if name == "miami-camera-init-v1":
         return CAMERA_INIT_PROFILE
+    if name == "miami-camera-manager-update-v1":
+        return CAMERA_MANAGER_UPDATE_PROFILE
     if name == "miami-got-v1":
         return PROFILE
     if name == "miami-local-string-v1":
@@ -302,7 +311,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
-                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1", "miami-camera-init-v1"):
+                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1", "miami-camera-init-v1", "miami-camera-manager-update-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -350,6 +359,8 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
         _follow_camera_update_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-camera-init-v1":
         _camera_init_context(linked, expected, selected_names, sites, got, got_data)
+    if profile["name"] == "miami-camera-manager-update-v1":
+        _camera_manager_update_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-race-reset-v1":
         _race_reset_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-driving-hud-show-v1":
@@ -656,3 +667,43 @@ def _camera_init_context(elf, expected, selected_names, sites, got, got_data):
                 if s.st_shndx == section.index and s.name in ("$t", "$d")]
     _require(sorted(mappings) == [("$d", 0x3500c8, 0, 0, 0), ("$t", 0x350074, 0, 0, 0)],
              "Camera init complete instruction/pool mapping differs")
+
+
+def _camera_manager_update_context(elf, expected, selected_names, sites, got, got_data):
+    from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE
+    from .camera_manager_update_context import validate_linked_allocations
+    name = "_ZN13CameraManager6updateEi"
+    _require(selected_names == {name} and set(expected.get("external_globals", {})) == {PLAYER_GLOBAL},
+             "CameraManager update selected/global identities differ")
+    validate_descriptor(PLAYER_GLOBAL, expected["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
+    validate_linked_allocations(elf)
+    raw = elf.read_at(0x3512e4, 616)
+    for offset, register, pool in ((10,6,592),(34,1,596),(192,3,600),(386,1,604),(408,1,604),(488,3,608),(542,2,612),(570,2,612)):
+        opcode = struct.unpack_from("<H", raw, offset)[0]
+        _require(opcode & 0xf800 == 0x4800 and (opcode >> 8) & 7 == register
+                 and ((0x3512e4 + offset + 4) & ~3) + 4 * (opcode & 255) == 0x3512e4 + pool,
+                 "CameraManager update aligned literal consumer differs")
+    _require(struct.unpack_from("<H", raw,16)[0]==0x447e
+             and struct.unpack_from("<7H",raw,494)==(0x58f3,0x1c20,0x681b,0x1d19,0x685b,0x6ddb,0x4798)
+             and raw[590:592]==bytes.fromhex("c046")
+             and struct.unpack_from("<3I",raw,596)==(0x3a83126f,0x41c80000,0x42480000)
+             and struct.unpack_from("<I",raw,612)[0]==0x3dcccccd,
+             "CameraManager update PC20/Player secondary/vector/literal consumers differ")
+    gotpc=struct.unpack_from("<I",raw,592)[0];index=struct.unpack_from("<I",raw,608)[0]
+    _require(0x3512e4+20+gotpc==got.sh_addr==0x673b88 and got.sh_addr+index==0x6763cc
+             and struct.unpack_from("<I",got_data,index)[0]==0xaa6490,
+             "CameraManager update resolved GOT/Player identity differs")
+    targets=[s for s in elf.symbols if s.name==PLAYER_GLOBAL]
+    _require(len(targets)==2 and {s.table for s in targets}=={".symtab",".dynsym"}
+             and all((s.st_value,s.st_size,s.st_info,s.st_other,s.st_shndx)==(0xaa6490,4,0x11,0,SHN_ABS) for s in targets),
+             "CameraManager update Player storage must be typed ABS without allocated BSS")
+    definitions=[s for s in elf.symbols if s.name==name]
+    _require(len(definitions)==2 and {s.table for s in definitions}=={".symtab",".dynsym"}
+             and all((s.st_value,s.st_size,s.st_info,s.st_other)==(0x3512e5,616,0x12,0)
+                     and elf.sections[s.st_shndx].name==".manager_update" for s in definitions),
+             "CameraManager update selected symtab/dynsym identities differ")
+    section=next(s for s in elf.sections if s.name==".manager_update")
+    mappings=[(s.name,s.st_value,s.st_size,s.st_info,s.st_other) for s in elf.symbols
+              if s.st_shndx==section.index and s.name in ("$t","$d")]
+    _require(sorted(mappings)==[("$d",0x351534,0,0,0),("$t",0x3512e4,0,0,0)],
+             "CameraManager update complete instruction/pool mapping differs")
