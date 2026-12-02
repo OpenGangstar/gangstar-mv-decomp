@@ -1814,7 +1814,12 @@
           "total_code": 12876,
           "total_data": 390,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2630664,
+                2630684
+              ]
+            ],
             "data": []
           }
         },
@@ -47199,6 +47204,38 @@
             "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
           }
         }
+      }
+    },
+    "application-instance": {
+      "_ZN11Application11GetInstanceEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 20,
+        "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7",
+        "verification": "got_linked_code",
+        "external_functions": {},
+        "external_globals": {
+          "gApplication": {
+            "address": "0x6813bc",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_offset": "0x36c"
+            }
+          }
+        },
+        "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f",
+        "context_profile": "miami-application-instance-v1"
       }
     }
   }

@@ -272,3 +272,26 @@ The thirteen-function integration passes full retail record/build and all
 116 matches and all three closed context descriptors remain unchanged.
 Independent integration review found no actionable issues. Clean-clone replay
 and PR CI remain the final publication gates.
+
+
+### Registered singleton and NOBITS prerequisite
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Application::GetInstance 0x282409 | app, 20 bytes | VERIFIED, INTEGRATING | First ordinary object; strict REL25/26 roles; full normal GOT/PLT/context and canonical map; full record 130 functions / 4,862 bytes; rebuild/gates pending |
+| worker_3 | Singleton original-object and ABI evidence | verification | REVIEWED | Complete MCP, actual20-byte object, t0/d12 mappings and two exact relocation roles; no helpers or allocated data |
+| worker_4 | gApplication typed NOBITS identity and replay boundaries | verification | REVIEWED | Exact four-byte symbol and BSS metadata; no synthetic payload/hash or runtime state; independent complete source/context pin regeneration |
+| worker_1 | Defined ARM __aeabi_f2uiz/__fixunssfsi prerequisite | verification tooling | PREPARED | Separate reviewed closed-profile prototype and ordinary GCC/as/ld fixture prove both BLX alignments; root production hook/integration deferred; zero Vehicle credit |
+
+AnalogStick932, Vehicle980 and StringManager986 remain research targets with
+zero credit. The new singleton registration accepts no arbitrary globals or
+larger caller profiles. Compiler access remains serialized through the root.
+
+
+Full retail record and rebuild pass at 130/8,045 functions and 4,862/918,742
+code bytes. All 283 tests pass with required ARM comparison fixtures, plus
+repository and generated-progress checks. All 71 preceding unit definitions
+and evidence records, three context descriptors and 134 database rows remain
+unchanged. The complete report retains all 8,045 functions across 228 source
+units, with zero game-data and complete-unit credit. Clean-clone replay and
+PR CI remain the final publication gates.

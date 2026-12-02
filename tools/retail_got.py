@@ -67,9 +67,16 @@ VEHICLE_LOCAL_STRINGS = {".LC0": {"input_section": ".rodata.str1.4", "input_offs
     "string_sha256": "233e86efdd3ed06b194f37d10c2290f99db9ee2d9401f7b57ef47404b5cb1632",
     "padding_size": 2, "padding_hex": "0000"}}
 LOCAL_STRING_PROFILES = (LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE)
+APPLICATION_INSTANCE_PROFILE = "miami-application-instance-v1"
+# Derived from the independently reviewed singleton object/retail inventory.
+# These pins are populated from that inventory before enabling production replay.
+APPLICATION_INSTANCE_CONTEXT_SHA256 = "fac35fa5ad018878f601b3e5e8c2faafaf552d4aae594fa1e83a5e3d5ef3eced"
+APPLICATION_INSTANCE_SOURCE_PINS = {**SOURCE_PINS, "early_metadata": "ad131590ce7ffad58d60011dfefe8b1846fa65a3a5337022b14aab913aaf6b92"}
 
 
 def _profile_policy(profile):
+    if profile == APPLICATION_INSTANCE_PROFILE:
+        return CONTEXT_KEYS, APPLICATION_INSTANCE_CONTEXT_SHA256, APPLICATION_INSTANCE_SOURCE_PINS
     if profile == PROFILE:
         return CONTEXT_KEYS, CONTEXT_SHA256, SOURCE_PINS
     if profile == LOCAL_STRING_PROFILE:
@@ -341,6 +348,15 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
+    if profile == APPLICATION_INSTANCE_PROFILE:
+        from .application_instance_calls import validate_object
+        from .nobits_globals import describe_global
+        from .project import select
+        if len(selected_objects) != 1:
+            raise ValueError("singleton context requires exactly one selected object")
+        validate_object(selected_objects[0], [select(selected_objects[0],
+            "_ZN11Application11GetInstanceEv", kind="code")], {},
+            {"gApplication": describe_global(retail, "gApplication")})
     local_strings = (_local_string_context(retail, selected_objects, profile=profile)
                      if profile in LOCAL_STRING_PROFILES else None)
     if not selected_objects or len(ordered_dsos) != len(DSO_PINS):
@@ -391,6 +407,10 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         _, symbol = named[name]
         if not symbol.is_object or symbol.is_undefined:
             raise ValueError("selected GOT target is not a defined retail object")
+        if profile == APPLICATION_INSTANCE_PROFILE:
+            from .nobits_globals import describe_global
+            external_globals[name] = describe_global(retail, name)
+            continue
         raw = symbol_bytes(retail, symbol)
         rels = normalize_relocations(retail, symbol.st_value, symbol.st_size)
         if any(not _anonymous_relative(r) for r in rels):
@@ -511,7 +531,7 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
     """Write source/metadata artifacts derived from the pinned retail image."""
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile in LOCAL_STRING_PROFILES:
+    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE):
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
@@ -538,6 +558,15 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
                 or json.dumps(manifest.get("credit"), sort_keys=True) !=
                    json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
             raise ValueError("recorded local-string schema/descriptor differs")
+    if profile == APPLICATION_INSTANCE_PROFILE:
+        from .nobits_globals import validate_descriptor
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or set(manifest.get("external_globals", {})) != {"gApplication"}
+                or json.dumps(manifest.get("credit"), sort_keys=True) !=
+                   json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
+            raise ValueError("recorded singleton context schema differs")
+        validate_descriptor("gApplication", manifest["external_globals"]["gApplication"])
     for table, fields in TABLE_PINS.items():
         if any(manifest.get(table, {}).get(key) != value for key, value in fields.items()):
             raise ValueError("recorded GOT/PLT profile differs from fixed evidence")
@@ -548,6 +577,13 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
+    if profile == APPLICATION_INSTANCE_PROFILE:
+        from .application_instance_calls import validate_object
+        from .project import select
+        if len(selected_objects) != 1:
+            raise ValueError("singleton replay requires exactly one selected object")
+        validate_object(selected_objects[0], [select(selected_objects[0],
+            "_ZN11Application11GetInstanceEv", kind="code")], {}, manifest["external_globals"])
     if profile in LOCAL_STRING_PROFILES:
         _validate_local_string_object(selected_objects, profile=profile)
     if not selected_objects or len(selected_objects) != len(manifest.get("selected_objects", [])):

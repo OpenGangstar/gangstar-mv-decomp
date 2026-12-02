@@ -389,3 +389,38 @@ with repository and generated-progress checks. Independent integration review
 confirms all 68 preceding unit definitions and evidence records are unchanged,
 as are the three closed context descriptors and 121 preceding database rows.
 All thirteen source hashes equal the staged Git blobs.
+
+
+## Application singleton and NOBITS identity
+
+The closed `miami_application_instance_v1` path verifies all 20 bytes of
+Application::GetInstance at Thumb 0x282409, with original REL25/REL26 object
+roles, a normal full-context link and exact canonical map ownership. Its
+four-byte gApplication global is identified as SHT_NOBITS storage through
+strict symbol/section/relocation metadata; no synthetic zero payload, data
+hash, allocated BSS substitute or runtime pointer value is reconstructed.
+The full record preserves all 129 preceding matches and reaches 130/8,045
+functions and 4,862/918,742 code bytes. Data and complete-unit credit stay zero.
+
+WCH's matched same-symbol 84-byte guarded-static implementation differs;
+only its signature supplies a reference lead. Miami's ordinary global-load
+body is independently reconstructed. The selected diagnostic view reports
+100% after original object/context/linked-byte proof; raw original objdiff
+support is not claimed. All prior context records and unit settings remain
+unchanged. Confirmed facts were appended to Ghidra and read back through MCP.
+
+[Production evidence](matches/Application-singleton.md) records the exact
+hashes, flags, architectural PC arithmetic, typed storage, provenance, replay
+pins and limits. [AnalogStick](ANALOGSTICK-TOUCH-VERIFICATION-PLAN.md) and
+[StringManager](matches/StringManager-loadPackSheet-research.md) research
+identify larger reuse opportunities requiring separate context proofs and
+currently receiving zero credit.
+
+
+Full retail record and rebuild pass at 130/8,045 functions and 4,862/918,742
+code bytes. All 283 tests pass with required ARM comparison fixtures, plus
+repository and generated-progress checks. All 71 preceding unit definitions
+and evidence records, three context descriptors and 134 database rows remain
+unchanged. The complete report retains all 8,045 functions across 228 source
+units, with zero game-data and complete-unit credit. Clean-clone replay and
+PR CI remain the final publication gates.

@@ -290,3 +290,31 @@ full-context, dependency, section/consumer, snapshot and original linked-byte
 checks apply. Constructor and Spawn defaults remain unchanged. See
 [Vehicle evidence](matches/Structs-Vehicle-local-string.md) for actual
 relocation roles, PC anchors, replay pins and incomplete-ABI limits.
+
+
+## NOBITS singleton context
+
+The registered `miami_application_instance_v1` verification mode covers only
+`Application::GetInstance()` at Thumb 0x282409. It validates the original
+20-byte object and its two GOT relocations before normal fixed-context
+linking. Its sole external global, `gApplication`, uses a closed typed
+`elf_nobits` descriptor instead of a file-backed payload hash. Exact symbol
+and section identities, extent, alignment and lack of overlapping relocations
+are independently verified against retail. No synthetic zero-byte payload,
+allocated substitute storage or runtime pointer contents are accepted.
+
+The canonical context is `config/android-arm-application-instance-context.json`.
+It separately pins metadata semantics, four generated source recipes, seven
+DSOs, exact selected object and complete GOT/PLT/import/global identity.
+Recorded-evidence CI replays those reviewed inputs without retail. Normal
+linker map ownership and immutable inputs/outputs are mandatory. Existing
+constructor, Spawn and Vehicle modes retain their original schemas and pins.
+The singleton mode accepts no function dependencies or local-string override.
+
+The full original linked code determines the 20-byte game match. Objdiff's
+byte-preserving `.objdiff.elf` view follows original-image proof and earns no
+separate credit; objdiff cannot parse the original GOTPC relocation or dense
+full-context absolute metadata. The global descriptor and generated context
+earn zero data/code/unit credit. See [complete evidence](matches/Application-singleton.md)
+and [NOBITS design review](NOBITS-GOT-CONTEXT-REVIEW.md). Other globals and
+larger functions require independent closed registrations.
