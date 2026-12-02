@@ -1,6 +1,8 @@
-# Gangstar: Miami Vindication â€” decompilation
+# Gangstar: Miami Vindication — decompilation
 
 [![CI](https://github.com/OpenGangstar/gangstar-mv-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenGangstar/gangstar-mv-decomp/actions/workflows/ci.yml)
+[![Code](https://bytematch.dev/OpenGangstar/gangstar-mv-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/OpenGangstar/gangstar-mv-decomp)
+[![Functions](https://bytematch.dev/OpenGangstar/gangstar-mv-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/OpenGangstar/gangstar-mv-decomp)
 
 A reverse-engineering research and matching-decompilation project for the
 Android native library of **Gangstar: Miami Vindication** (Gameloft).
