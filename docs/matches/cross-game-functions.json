@@ -4518,6 +4518,688 @@
       "game_credit_bytes": 36,
       "research_document": "docs/matches/DataStream-short-utf-writers.md",
       "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData5Image4SwapEv",
+      "target_address": "0x3656a1",
+      "target_size": 184,
+      "target_sha256": "764c73ac00d4df0529c7f34acac310cad9081b083f32fa838448f343f6321e4a",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34acd1",
+          "symbols": [
+            "_ZN11ASpriteData5Image4SwapEv"
+          ],
+          "size": 204,
+          "sha256": "3b29a0d7ab3b8ae0c268ee239d650348c9d62dd02247b47829fad82278c1da79"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData5Image4SwapEv",
+      "selected_source_address": "0x34acd1",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "src/game/rendering/ASpriteDataImageSwap.cpp",
+      "source_sha256": "2ef37dd22d493fcbc0363f753e87b8869a1b4d442eeeb9f864294f178713d8f8",
+      "verification_unit": "aspritedata-image-swap",
+      "target_status": "compiled_and_linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 184,
+      "research_document": "docs/matches/ASpriteData-image-module-swap.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData5Frame4SwapEv",
+      "target_address": "0x36580d",
+      "target_size": 410,
+      "target_sha256": "ecc296f289a4024919694dd441a48fbe6a6729d3ab679909539ea0ca15fe49b3",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34a491",
+          "symbols": [
+            "_ZN11ASpriteData5Frame4SwapEv"
+          ],
+          "size": 450,
+          "sha256": "08f8bb7d2df955336bbf4cffafa7675232657899a149d9d7aebcb7d0636e32da"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData5Frame4SwapEv",
+      "selected_source_address": "0x34a491",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "src/game/rendering/ASpriteDataFrameSwap.cpp",
+      "source_sha256": "6dd43f8911ba5b9517ba32cce26285de678c27b72c52770ef049d734e05b147d",
+      "verification_unit": "asprite-data-frame-swap",
+      "target_status": "compiled_and_linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 410,
+      "research_document": "docs/matches/ASpriteData-swap-family.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData7FModule4SwapEv",
+      "target_address": "0x36545d",
+      "target_size": 136,
+      "target_sha256": "be9b5dd71e7705553f2e7f4c4354a126dc9e469e7600d99c2e276801af772066",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34ac39",
+          "symbols": [
+            "_ZN11ASpriteData7FModule4SwapEv"
+          ],
+          "size": 150,
+          "sha256": "28fa7df4e552d0aae1d12840abc6115f5920ff1fa03761995c2bc328b27817cb"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData7FModule4SwapEv",
+      "selected_source_address": "0x34ac39",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "src/game/rendering/ASpriteDataRecordSwaps.cpp",
+      "source_sha256": "a797d471bf51e5e14ed1db6e6555759c337506e618da53fe4b27160d47a04019",
+      "verification_unit": "aspritedata-record-swaps",
+      "target_status": "compiled_and_linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 136,
+      "research_document": "docs/matches/ASpriteData-record-swaps.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData4Anim4SwapEv",
+      "target_address": "0x365759",
+      "target_size": 180,
+      "target_sha256": "62c253200f1cfb2499a01c0026a54444a7032fdf910630bf8dfc300b43d0362c",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34a3c9",
+          "symbols": [
+            "_ZN11ASpriteData4Anim4SwapEv"
+          ],
+          "size": 200,
+          "sha256": "117c6f20a8250f094637b0ba6621d2f66e526de425fc9004a0a0953f6508a483"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData4Anim4SwapEv",
+      "selected_source_address": "0x34a3c9",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "src/game/rendering/ASpriteDataRecordSwaps.cpp",
+      "source_sha256": "a797d471bf51e5e14ed1db6e6555759c337506e618da53fe4b27160d47a04019",
+      "verification_unit": "aspritedata-record-swaps",
+      "target_status": "compiled_and_linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 180,
+      "research_document": "docs/matches/ASpriteData-record-swaps.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData6AFrame4SwapEv",
+      "target_address": "0x3654e5",
+      "target_size": 178,
+      "target_sha256": "5ea2c5be1341e44ffa7a8a557287ace876b2a37d3b8ce62c736fe573ba921d24",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34ad9d",
+          "symbols": [
+            "_ZN11ASpriteData6AFrame4SwapEv"
+          ],
+          "size": 196,
+          "sha256": "14c556154b55524e33df80a8470f6b602496390658cd1bd3b8bcf31abad3cc82"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData6AFrame4SwapEv",
+      "selected_source_address": "0x34ad9d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "src/game/rendering/ASpriteDataRecordSwaps.cpp",
+      "source_sha256": "a797d471bf51e5e14ed1db6e6555759c337506e618da53fe4b27160d47a04019",
+      "verification_unit": "aspritedata-record-swaps",
+      "target_status": "compiled_and_linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 178,
+      "research_document": "docs/matches/ASpriteData-record-swaps.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN7Structs7Mission4ReadER10DataStream",
+      "target_address": "0x2e55cd",
+      "target_size": 96,
+      "target_sha256": "ae15016ba3ff2938b93967e9b91796cd8c844a0f20ce5b3612396ae4b46225d5",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x335e0d",
+          "symbols": [
+            "_ZN7Structs7Mission4ReadER10DataStream"
+          ],
+          "size": 84,
+          "sha256": "515a8b83fb579c0482be208a2f13180709c12a61ae68501ee6f6df8182373fdc"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs7Mission4ReadER10DataStream",
+      "selected_source_address": "0x335e0d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Mission.cpp",
+      "target_source": "src/game/core/StructsMission.cpp",
+      "source_sha256": "9c140c462cfc4416db7d82f74890066abb02ec40caf958c4c2b68a4e11046646",
+      "verification_unit": "structs-mission",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        }
+      },
+      "game_credit_bytes": 96,
+      "research_document": "docs/matches/Structs-mission-world-readers.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs15WorldDescriptor4ReadER10DataStream",
+      "target_address": "0x2b4605",
+      "target_size": 56,
+      "target_sha256": "84ae295e6e10d430f9725eead7cd42fc12e2548dd2a3a2eeb6b85da1999aa285",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x322ac1",
+          "symbols": [
+            "_ZN7Structs15WorldDescriptor4ReadER10DataStream"
+          ],
+          "size": 60,
+          "sha256": "ecd39eedd35cae57cb3f1003dace529556d2546a726fa10147e452c8e45524c7"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs15WorldDescriptor4ReadER10DataStream",
+      "selected_source_address": "0x322ac1",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "WorldDescriptor.cpp",
+      "target_source": "src/game/core/StructsWorldDescriptor.cpp",
+      "source_sha256": "3c8d26f8591fc3fd3eb2d9a249f2a919296dbe2688666ac90276e7058524384d",
+      "verification_unit": "structs-world-descriptor",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        }
+      },
+      "game_credit_bytes": 56,
+      "research_document": "docs/matches/Structs-mission-world-readers.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZNK8SaveGame11BlockWeapon5WriteEP10DataStream",
+      "target_address": "0x2cb5e5",
+      "target_size": 54,
+      "target_sha256": "ff92aab4a27207d2f416e57274bf9f85b5af6170d79ba0c39799dbec1b4c7b20",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x343ef5",
+          "symbols": [
+            "_ZNK8SaveGame11BlockWeapon5WriteEP10DataStream"
+          ],
+          "size": 56,
+          "sha256": "7e96f73803f05bd5c48086ee3599db9796440f15eea63348353f920414fe0e02"
+        }
+      ],
+      "selected_source_symbol": "_ZNK8SaveGame11BlockWeapon5WriteEP10DataStream",
+      "selected_source_address": "0x343ef5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SaveGame.cpp",
+      "target_source": "src/game/persistence/SaveGameBlockWeapon.cpp",
+      "source_sha256": "413073a5e836316ee9dc3fd8eddd27a8e5d0f6b2aa973515a1f7c916f2471061",
+      "verification_unit": "savegame-block-weapon",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream8ReadByteEv": {
+          "address": "0x36992d",
+          "size": 14,
+          "sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream9WriteByteEi": {
+          "address": "0x3698b5",
+          "size": 14,
+          "sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f"
+        }
+      },
+      "game_credit_bytes": 54,
+      "research_document": "docs/matches/SaveGame-block-weapon.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN8SaveGame11BlockWeapon4ReadEP10DataStream",
+      "target_address": "0x2cb61d",
+      "target_size": 52,
+      "target_sha256": "b509fe6376a5aa41d657b8c171593ca1253001decd40031b4354b1bb908821bc",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x343f2d",
+          "symbols": [
+            "_ZN8SaveGame11BlockWeapon4ReadEP10DataStream"
+          ],
+          "size": 56,
+          "sha256": "b0bf4010c1fc523928572cc941ead7633086f9f13a22f6f771a1b211ad9a1f2d"
+        }
+      ],
+      "selected_source_symbol": "_ZN8SaveGame11BlockWeapon4ReadEP10DataStream",
+      "selected_source_address": "0x343f2d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SaveGame.cpp",
+      "target_source": "src/game/persistence/SaveGameBlockWeapon.cpp",
+      "source_sha256": "413073a5e836316ee9dc3fd8eddd27a8e5d0f6b2aa973515a1f7c916f2471061",
+      "verification_unit": "savegame-block-weapon",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream8ReadByteEv": {
+          "address": "0x36992d",
+          "size": 14,
+          "sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream9WriteByteEi": {
+          "address": "0x3698b5",
+          "size": 14,
+          "sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f"
+        }
+      },
+      "game_credit_bytes": 52,
+      "research_document": "docs/matches/SaveGame-block-weapon.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData4SwapEv",
+      "target_address": "0x3659a9",
+      "target_size": 1066,
+      "target_sha256": "d7dbf8c5dcd140cb627f8c916465c7dce7a16e27e3337d9964d795b649a27c4d",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34ae61",
+          "symbols": [
+            "_ZN11ASpriteData4SwapEv"
+          ],
+          "size": 1122,
+          "sha256": "a3aa134fe7c0d6b2871851601ff4a63d68acc67f456635b42aea43eee54c05a9"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData4SwapEv",
+      "selected_source_address": "0x34ae61",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "nonmatching/rendering/ASpriteDataSwap.cpp",
+      "source_sha256": "49663b8a4fdab9638fc6cbbaad340ae5692ad1ccdf377bcf1fbd2a121d51bdc5",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 1066,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN11ASpriteData5Image4SwapEv": {
+          "address": "0x3656a1",
+          "size": 184,
+          "sha256": "764c73ac00d4df0529c7f34acac310cad9081b083f32fa838448f343f6321e4a"
+        },
+        "_ZN11ASpriteData6Module4SwapEv": {
+          "address": "0x365599",
+          "size": 234,
+          "sha256": "1b4f2240b6289e0e487389922fba19e36e489d918d6d62600b4d993efb7c2d42"
+        },
+        "_ZN11ASpriteData5Frame4SwapEv": {
+          "address": "0x36580d",
+          "size": 410,
+          "sha256": "ecc296f289a4024919694dd441a48fbe6a6729d3ab679909539ea0ca15fe49b3"
+        },
+        "_ZN11ASpriteData7FModule4SwapEv": {
+          "address": "0x36545d",
+          "size": 136,
+          "sha256": "be9b5dd71e7705553f2e7f4c4354a126dc9e469e7600d99c2e276801af772066"
+        },
+        "_ZN11ASpriteData4Anim4SwapEv": {
+          "address": "0x365759",
+          "size": 180,
+          "sha256": "62c253200f1cfb2499a01c0026a54444a7032fdf910630bf8dfc300b43d0362c"
+        },
+        "_ZN11ASpriteData6AFrame4SwapEv": {
+          "address": "0x3654e5",
+          "size": 178,
+          "sha256": "5ea2c5be1341e44ffa7a8a557287ace876b2a37d3b8ce62c736fe573ba921d24"
+        }
+      },
+      "raw_object_objdiff_percent": null,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": null,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/ASpriteData-swap-family.md",
+      "candidate_iterations": 6,
+      "verification_failure": "linked_bytes_differ_30_bytes_at_0x2ac",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11ASpriteData6Module4SwapEv",
+      "target_address": "0x365599",
+      "target_size": 234,
+      "target_sha256": "1b4f2240b6289e0e487389922fba19e36e489d918d6d62600b4d993efb7c2d42",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34a655",
+          "symbols": [
+            "_ZN11ASpriteData6Module4SwapEv"
+          ],
+          "size": 210,
+          "sha256": "6743379ee0a23f7159c7ce7525f229a62feb54773e3fd05b9b9e32a6180db61f"
+        }
+      ],
+      "selected_source_symbol": "_ZN11ASpriteData6Module4SwapEv",
+      "selected_source_address": "0x34a655",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "target_source": "nonmatching/rendering/ASpriteDataModuleSwap.cpp",
+      "source_sha256": "8763be221d69bc8a95d3041305e723a16191ab6ebc4d546ddbe3a085bb03f494",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 234,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "raw_object_objdiff_percent": 89.5812,
+      "linked_comparison_attempted": false,
+      "linked_objdiff_percent": null,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/ASpriteData-image-module-swap.md",
+      "candidate_iterations": 5,
+      "verification_failure": "compiled_bytes_differ_at_0x8",
+      "source_hash_scope": "git_blob"
     }
   ]
 }

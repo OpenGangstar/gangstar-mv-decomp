@@ -304,3 +304,44 @@ files, recipes and evidence remain unchanged.
 source provenance, exact roles/consumer arithmetic, profile/source pins,
 normal link and ABI limits. Earlier research-only statements document the
 preserved probe stage; only the registered production result grants credit.
+
+
+## Endian record swaps and serialization reuse
+
+Nine additional functions reproduce 1,346 complete retail code bytes:
+Image::Swap (184), Frame::Swap (410), FModule::Swap (136), Anim::Swap
+(180), AFrame::Swap (178), Structs::Mission::Read (96),
+Structs::WorldDescriptor::Read (56), and SaveGame::BlockWeapon::Write/Read
+(54/52). The five swaps have exact relocation-free original object and
+linked symbols. The serializers validate their ordinary call relocations
+and reproduce the complete linked symbols. Their selected comparisons
+report 100% objdiff. Padding outside the selected symbols earns no credit.
+
+A full retail record preserves all 107 previous matches, reaching 116 of
+8,045 game functions and 4,576 of 918,742 code bytes. Game-data and complete
+translation-unit credit remain zero. Each unit retains its independently
+established flags; no prior context profile or compiler setting changes.
+
+The main ASpriteData::Swap remains unmatched after six bounded candidates:
+the best 1,066-byte linked body differs at 30 byte offsets. Module::Swap
+also remains unmatched after five candidates, with a 234-byte object scoring
+89.5812% and no successful linked proof. Both ordinary sources remain under
+nonmatching/rendering/ and receive zero credit. The AFrame helper observes
+an eight-byte swapped prefix within an independently observed nine-byte
+record stride; partial declarations do not establish complete shared class
+layouts or runtime compatibility across translation units.
+
+See [Image and Module](matches/ASpriteData-image-module-swap.md),
+[Frame and main Swap](matches/ASpriteData-swap-family.md),
+[three record swaps](matches/ASpriteData-record-swaps.md),
+[Mission and WorldDescriptor](matches/Structs-mission-world-readers.md), and
+[BlockWeapon](matches/SaveGame-block-weapon.md) for pinned WCH provenance,
+fresh Ghidra context, compiler settings, exact hashes and remaining ABI limits.
+
+
+The full retail rebuild also passes at 116/8,045 and 4,576/918,742. All 241
+regression tests pass with REQUIRE_ARM_COMPARE_FIXTURE=1. Existing 107 unit
+settings and retail symbol records, plus all three context descriptors,
+remain unchanged. Independent integration review confirms 29 canonical
+serializer calls, correct weak/global linkage, complete selected extents
+and the absence of both near matches from active units.

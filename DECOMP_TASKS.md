@@ -227,3 +227,15 @@ are preserved in each function evidence document.
 | worker_3 | ASpriteData::Swap 0x3659a9; Frame::Swap 0x36580d | rendering, 1066/410 bytes | SOURCE PREPARED | Full fresh MCP, exact ELF boundaries and local constant; separate units with ordinary pinned helper imports; confirmed AFrame byte stride9 |
 | worker_4 | Image::Swap 0x3656a1; Module::Swap 0x365599 | rendering, 184/234 bytes | SOURCE PREPARED | Matched WCH leads, fresh context and bytewise record variants; queued compiler gate after root clone |
 | worker_1 | FModule::Swap 0x36545d; Anim::Swap 0x365759; AFrame::Swap 0x3654e5 | rendering, 136/180/178 bytes | SOURCE PREPARATION | Fresh context; partial record prefixes and source-supported alias/inline flags; queued compiler gate |
+
+
+### Endian swaps and serialization integration
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Image, Frame, FModule, Anim, AFrame swaps; Mission, WorldDescriptor, BlockWeapon read/write | 9 functions, 1,346 bytes | VERIFIED, INTEGRATING | Complete retail record preserves 107 previous matches; total 116 functions and 4,576 code bytes; independent source and exact-byte reviews passed |
+| worker_3 | ASpriteData::Swap 0x3659a9 | rendering, 1,066 bytes | NONMATCHING | Six candidates; best full linked extent differs at 30 bytes; ordinary source retained; zero credit |
+| worker_4 | ASpriteData::Module::Swap 0x365599 | rendering, 234 bytes | NONMATCHING | Five candidates; three distinct source forms reproduce identical unmatched output; object objdiff 89.5812%; no successful linked proof; zero credit |
+| worker_3 | ASprite const GetAnim, GetAFrame(int), GetFrame, GetFModule, GetModule | rendering, 74 bytes | SOURCE PREPARATION | Fresh MCP and pinned WCH implementations; distinct from prior GetAFrame(int,int) near match; no compiler gate yet |
+| worker_1 | AchievementManager::recordJump, recordDrift, recordVehicleSpeed, recordBadgesEscaped | meta, 48 bytes | RESEARCH | Exact pending symbols at 0x2cd23d/0x2cd249/0x2cd28d/0x2cd4d1; pinned matched WCH leads; fresh MCP before source; no compiler gate yet |
+| worker_4 | Nine exact and two near-match database records | provenance | ACTIVE | Independent record-swap review passed; source hashes, exact evidence and zero-credit limitations |

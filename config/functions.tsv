@@ -1419,7 +1419,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b45e0	2	thumb	7	69923		world		game	pending	
 0x2b45e4	2	thumb	7	65277		world		game	pending	
 0x2b45e8	28	thumb	7	2778	2773	world		game	pending	
-0x2b4604	56	thumb	7	59507		core		game	pending	
+0x2b4604	56	thumb	7	59507		core		game	matched	src/game/core/StructsWorldDescriptor.cpp
 0x2b463c	124	thumb	7	68005		world		game	pending	
 0x2b46b8	124	thumb	7	63494		world		game	pending	
 0x2b4734	120	thumb	7	54685		world		game	pending	
@@ -2422,8 +2422,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2cb578	36	thumb	7	53259		persistence		game	pending	
 0x2cb59c	36	thumb	7	51262		persistence		game	pending	
 0x2cb5c0	36	thumb	7	60158		persistence		game	pending	
-0x2cb5e4	54	thumb	7	48410		persistence		game	pending	
-0x2cb61c	52	thumb	7	62491		persistence		game	pending	
+0x2cb5e4	54	thumb	7	48410		persistence		game	matched	src/game/persistence/SaveGameBlockWeapon.cpp
+0x2cb61c	52	thumb	7	62491		persistence		game	matched	src/game/persistence/SaveGameBlockWeapon.cpp
 0x2cb650	124	thumb	7	69688		persistence		game	pending	
 0x2cb6cc	88	thumb	7	63772		persistence		game	pending	
 0x2cb724	1744	thumb	7	50293		persistence		game	pending	
@@ -3165,7 +3165,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e530c	232	thumb	7	55014		missions		game	pending	
 0x2e53f4	88	thumb	7	67052		missions		game	pending	
 0x2e544c	384	thumb	7	67934		missions		game	pending	
-0x2e55cc	96	thumb	7	68944		core		game	pending	
+0x2e55cc	96	thumb	7	68944		core		game	matched	src/game/core/StructsMission.cpp
 0x2e562c	256	thumb	7	60845		missions		game	pending	
 0x2e572c	32	thumb	7	66948		core		game	pending	
 0x2e574c	116	thumb	7	59052		missions		game	pending	
@@ -8121,13 +8121,13 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x365430	18	thumb	7	47409		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365444	18	thumb	7	46310		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365458	2	thumb	7	56611		rendering		game	pending	
-0x36545c	136	thumb	7	47087		rendering		game	pending	
-0x3654e4	178	thumb	7	71399		rendering		game	pending	
+0x36545c	136	thumb	7	47087		rendering		game	matched	src/game/rendering/ASpriteDataRecordSwaps.cpp
+0x3654e4	178	thumb	7	71399		rendering		game	matched	src/game/rendering/ASpriteDataRecordSwaps.cpp
 0x365598	234	thumb	7	63623		rendering		game	pending	
 0x365684	28	thumb	7	15933	15924	rendering		game	pending	
-0x3656a0	184	thumb	7	59654		rendering		game	pending	
-0x365758	180	thumb	7	58135		rendering		game	pending	
-0x36580c	410	thumb	7	54900		rendering		game	pending	
+0x3656a0	184	thumb	7	59654		rendering		game	matched	src/game/rendering/ASpriteDataImageSwap.cpp
+0x365758	180	thumb	7	58135		rendering		game	matched	src/game/rendering/ASpriteDataRecordSwaps.cpp
+0x36580c	410	thumb	7	54900		rendering		game	matched	src/game/rendering/ASpriteDataFrameSwap.cpp
 0x3659a8	1066	thumb	7	49536		rendering		game	pending	
 0x365dd4	64	thumb	7	60388		persistence		game	pending	
 0x365e14	14	thumb	7	69257		persistence		game	pending	

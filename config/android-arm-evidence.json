@@ -9817,7 +9817,12 @@
           "total_code": 152,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3036620,
+                3036716
+              ]
+            ],
             "data": []
           }
         },
@@ -10229,7 +10234,12 @@
           "total_code": 56,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2835972,
+                2836028
+              ]
+            ],
             "data": []
           }
         },
@@ -18507,7 +18517,16 @@
           "total_code": 5772,
           "total_data": 354,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2930148,
+                2930202
+              ],
+              [
+                2930204,
+                2930256
+              ]
+            ],
             "data": []
           }
         },
@@ -19154,8 +19173,28 @@
                 3560534
               ],
               [
+                3560540,
+                3560676
+              ],
+              [
                 3560496,
                 3560514
+              ],
+              [
+                3561484,
+                3561894
+              ],
+              [
+                3561304,
+                3561484
+              ],
+              [
+                3561120,
+                3561304
+              ],
+              [
+                3560676,
+                3560854
               ]
             ],
             "data": []
@@ -46680,6 +46719,164 @@
             "padding_hex": "0000"
           }
         }
+      }
+    },
+    "aspritedata-image-swap": {
+      "_ZN11ASpriteData5Image4SwapEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 184,
+        "sha256": "764c73ac00d4df0529c7f34acac310cad9081b083f32fa838448f343f6321e4a"
+      }
+    },
+    "structs-mission": {
+      "_ZN7Structs7Mission4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 96,
+        "sha256": "ae15016ba3ff2938b93967e9b91796cd8c844a0f20ce5b3612396ae4b46225d5",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream21ReadAndAllocateStringEv": {
+            "address": "0x3698d5",
+            "size": 72,
+            "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+          }
+        }
+      }
+    },
+    "structs-world-descriptor": {
+      "_ZN7Structs15WorldDescriptor4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 56,
+        "sha256": "84ae295e6e10d430f9725eead7cd42fc12e2548dd2a3a2eeb6b85da1999aa285",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream21ReadAndAllocateStringEv": {
+            "address": "0x3698d5",
+            "size": 72,
+            "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+          }
+        }
+      }
+    },
+    "savegame-block-weapon": {
+      "_ZNK8SaveGame11BlockWeapon5WriteEP10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 54,
+        "sha256": "ff92aab4a27207d2f416e57274bf9f85b5af6170d79ba0c39799dbec1b4c7b20",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK11Persistence5Block5WriteEP10DataStream": {
+            "address": "0x2ca95d",
+            "size": 40,
+            "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+          },
+          "_ZN11Persistence5Block4ReadEP10DataStream": {
+            "address": "0x2ca9d9",
+            "size": 24,
+            "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream8ReadByteEv": {
+            "address": "0x36992d",
+            "size": 14,
+            "sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422"
+          },
+          "_ZN10DataStream8WriteIntEi": {
+            "address": "0x369755",
+            "size": 60,
+            "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+          },
+          "_ZN10DataStream9WriteByteEi": {
+            "address": "0x3698b5",
+            "size": 14,
+            "sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f"
+          }
+        }
+      },
+      "_ZN8SaveGame11BlockWeapon4ReadEP10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 52,
+        "sha256": "b509fe6376a5aa41d657b8c171593ca1253001decd40031b4354b1bb908821bc",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK11Persistence5Block5WriteEP10DataStream": {
+            "address": "0x2ca95d",
+            "size": 40,
+            "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+          },
+          "_ZN11Persistence5Block4ReadEP10DataStream": {
+            "address": "0x2ca9d9",
+            "size": 24,
+            "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream8ReadByteEv": {
+            "address": "0x36992d",
+            "size": 14,
+            "sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422"
+          },
+          "_ZN10DataStream8WriteIntEi": {
+            "address": "0x369755",
+            "size": 60,
+            "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+          },
+          "_ZN10DataStream9WriteByteEi": {
+            "address": "0x3698b5",
+            "size": 14,
+            "sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f"
+          }
+        }
+      }
+    },
+    "asprite-data-frame-swap": {
+      "_ZN11ASpriteData5Frame4SwapEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 410,
+        "sha256": "ecc296f289a4024919694dd441a48fbe6a6729d3ab679909539ea0ca15fe49b3"
+      }
+    },
+    "aspritedata-record-swaps": {
+      "_ZN11ASpriteData7FModule4SwapEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 136,
+        "sha256": "be9b5dd71e7705553f2e7f4c4354a126dc9e469e7600d99c2e276801af772066"
+      },
+      "_ZN11ASpriteData4Anim4SwapEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 180,
+        "sha256": "62c253200f1cfb2499a01c0026a54444a7032fdf910630bf8dfc300b43d0362c"
+      },
+      "_ZN11ASpriteData6AFrame4SwapEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 178,
+        "sha256": "5ea2c5be1341e44ffa7a8a557287ace876b2a37d3b8ce62c736fe573ba921d24"
       }
     }
   }
