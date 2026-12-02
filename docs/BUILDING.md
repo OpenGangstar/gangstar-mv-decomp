@@ -108,6 +108,20 @@ reports expected and actual sizes and SHA-256 hashes when bytes differ.
 
 ## Progress and ByteMatch
 
+ByteMatch units group classified game extents by gameplay area and source
+candidate. Unknown or conflicting source ownership appears as
+`<unresolved-source>` within the relevant area. These groups describe the
+current attribution evidence and can change as ownership is refined.
+They are not proof of original compilation-unit boundaries.
+
+The retail evidence records each group's code, data and function totals
+and the spans needed to assign configured verification results. CI uses
+that evidence to publish every group, including groups with zero matches.
+Per-unit totals must sum to game coverage before a report is written.
+All units retain incomplete status pending full code, data and linking
+verification. Regenerate evidence with `python -m tools record` when
+attribution or the verification configuration changes.
+
 Code and function coverage count classified game functions. Byte ranges
 are merged and exact aliases counted once. Engine, framework, runtime,
 third-party and unresolved entries are excluded from game progress.

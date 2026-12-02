@@ -7,7 +7,3873 @@
       "excluded_function_extents": 16941,
       "excluded_data_extents": 2253,
       "unattributed_stored_data_bytes": 151873,
-      "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded"
+      "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded",
+      "units": [
+        {
+          "name": "ai/<unresolved-source>",
+          "area": "ai",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 312,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/AIController.cpp",
+          "area": "ai",
+          "source_file": "AIController.cpp",
+          "total_functions": 16,
+          "total_code": 1484,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/Application.cpp",
+          "area": "ai",
+          "source_file": "Application.cpp",
+          "total_functions": 12,
+          "total_code": 1220,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/Behavior.cpp",
+          "area": "ai",
+          "source_file": "Behavior.cpp",
+          "total_functions": 19,
+          "total_code": 2246,
+          "total_data": 36,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/BehaviorManager.cpp",
+          "area": "ai",
+          "source_file": "BehaviorManager.cpp",
+          "total_functions": 25,
+          "total_code": 2670,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/BehaviorState.cpp",
+          "area": "ai",
+          "source_file": "BehaviorState.cpp",
+          "total_functions": 6,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/DebugConsole.cpp",
+          "area": "ai",
+          "source_file": "DebugConsole.cpp",
+          "total_functions": 14,
+          "total_code": 4078,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/DrivingControlHandler.cpp",
+          "area": "ai",
+          "source_file": "DrivingControlHandler.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/GS3DStuff.cpp",
+          "area": "ai",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 15,
+          "total_code": 178,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/GSLoading.cpp",
+          "area": "ai",
+          "source_file": "GSLoading.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/GSSplash.cpp",
+          "area": "ai",
+          "source_file": "GSSplash.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/NPC.cpp",
+          "area": "ai",
+          "source_file": "NPC.cpp",
+          "total_functions": 33,
+          "total_code": 5260,
+          "total_data": 676,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/Predicate.cpp",
+          "area": "ai",
+          "source_file": "Predicate.cpp",
+          "total_functions": 2,
+          "total_code": 872,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/ScriptManager.cpp",
+          "area": "ai",
+          "source_file": "ScriptManager.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/Shop.cpp",
+          "area": "ai",
+          "source_file": "Shop.cpp",
+          "total_functions": 3,
+          "total_code": 144,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/SideMission.cpp",
+          "area": "ai",
+          "source_file": "SideMission.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/SideMissionManager.cpp",
+          "area": "ai",
+          "source_file": "SideMissionManager.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/StateMachine.cpp",
+          "area": "ai",
+          "source_file": "StateMachine.cpp",
+          "total_functions": 28,
+          "total_code": 1204,
+          "total_data": 92,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ai/WantedLevelManager.cpp",
+          "area": "ai",
+          "source_file": "WantedLevelManager.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/<unresolved-source>",
+          "area": "app",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 44,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/Android.cpp",
+          "area": "app",
+          "source_file": "Android.cpp",
+          "total_functions": 2,
+          "total_code": 34,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/Android_app.cpp",
+          "area": "app",
+          "source_file": "Android_app.cpp",
+          "total_functions": 13,
+          "total_code": 1022,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/Android_main.c",
+          "area": "app",
+          "source_file": "Android_main.c",
+          "total_functions": 38,
+          "total_code": 2294,
+          "total_data": 8,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/Application.cpp",
+          "area": "app",
+          "source_file": "Application.cpp",
+          "total_functions": 61,
+          "total_code": 12876,
+          "total_data": 390,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSFade.cpp",
+          "area": "app",
+          "source_file": "GSFade.cpp",
+          "total_functions": 11,
+          "total_code": 494,
+          "total_data": 300,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSFailure.cpp",
+          "area": "app",
+          "source_file": "GSFailure.cpp",
+          "total_functions": 10,
+          "total_code": 1974,
+          "total_data": 312,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSGameloftLogo.cpp",
+          "area": "app",
+          "source_file": "GSGameloftLogo.cpp",
+          "total_functions": 10,
+          "total_code": 300,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSIGP.cpp",
+          "area": "app",
+          "source_file": "GSIGP.cpp",
+          "total_functions": 10,
+          "total_code": 208,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSInterruptLoading.cpp",
+          "area": "app",
+          "source_file": "GSInterruptLoading.cpp",
+          "total_functions": 11,
+          "total_code": 1086,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSLoading.cpp",
+          "area": "app",
+          "source_file": "GSLoading.cpp",
+          "total_functions": 13,
+          "total_code": 1490,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSMinisave.cpp",
+          "area": "app",
+          "source_file": "GSMinisave.cpp",
+          "total_functions": 11,
+          "total_code": 538,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSMoviePlayer.cpp",
+          "area": "app",
+          "source_file": "GSMoviePlayer.cpp",
+          "total_functions": 11,
+          "total_code": 438,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/GSSplash.cpp",
+          "area": "app",
+          "source_file": "GSSplash.cpp",
+          "total_functions": 11,
+          "total_code": 1594,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/IPhone.cpp",
+          "area": "app",
+          "source_file": "IPhone.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/MediaPlayerIPhone.cpp",
+          "area": "app",
+          "source_file": "MediaPlayerIPhone.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/MenuState.cpp",
+          "area": "app",
+          "source_file": "MenuState.cpp",
+          "total_functions": 4,
+          "total_code": 36,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/StateMachine.cpp",
+          "area": "app",
+          "source_file": "StateMachine.cpp",
+          "total_functions": 4,
+          "total_code": 112,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/TouchScreenAndroid.cpp",
+          "area": "app",
+          "source_file": "TouchScreenAndroid.cpp",
+          "total_functions": 1,
+          "total_code": 4,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/Win32.cpp",
+          "area": "app",
+          "source_file": "Win32.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/app.cpp",
+          "area": "app",
+          "source_file": "app.cpp",
+          "total_functions": 9,
+          "total_code": 624,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/jni_GLMediaPlayer.c",
+          "area": "app",
+          "source_file": "jni_GLMediaPlayer.c",
+          "total_functions": 38,
+          "total_code": 3032,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/jni_GLResLoader.c",
+          "area": "app",
+          "source_file": "jni_GLResLoader.c",
+          "total_functions": 1,
+          "total_code": 152,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "app/vox_internal.cpp",
+          "area": "app",
+          "source_file": "vox_internal.cpp",
+          "total_functions": 1,
+          "total_code": 10,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/<unresolved-source>",
+          "area": "audio",
+          "source_file": "",
+          "total_functions": 1,
+          "total_code": 12,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/AdpcmDecoder.cpp",
+          "area": "audio",
+          "source_file": "AdpcmDecoder.cpp",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 194,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/AdpcmState.cpp",
+          "area": "audio",
+          "source_file": "AdpcmState.cpp",
+          "total_functions": 3,
+          "total_code": 16,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/AnimObject.cpp",
+          "area": "audio",
+          "source_file": "AnimObject.cpp",
+          "total_functions": 2,
+          "total_code": 76,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/Application.cpp",
+          "area": "audio",
+          "source_file": "Application.cpp",
+          "total_functions": 4,
+          "total_code": 92,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/CSound.cpp",
+          "area": "audio",
+          "source_file": "CSound.cpp",
+          "total_functions": 18,
+          "total_code": 1334,
+          "total_data": 52,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/CarSounds.cpp",
+          "area": "audio",
+          "source_file": "CarSounds.cpp",
+          "total_functions": 57,
+          "total_code": 6476,
+          "total_data": 4,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/Character.cpp",
+          "area": "audio",
+          "source_file": "Character.cpp",
+          "total_functions": 1,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/CharacterSFXManager.cpp",
+          "area": "audio",
+          "source_file": "CharacterSFXManager.cpp",
+          "total_functions": 14,
+          "total_code": 4080,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/Helicopter.cpp",
+          "area": "audio",
+          "source_file": "Helicopter.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/MenuWidget.cpp",
+          "area": "audio",
+          "source_file": "MenuWidget.cpp",
+          "total_functions": 1,
+          "total_code": 44,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/Radio.cpp",
+          "area": "audio",
+          "source_file": "Radio.cpp",
+          "total_functions": 12,
+          "total_code": 604,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/RadioStationController.cpp",
+          "area": "audio",
+          "source_file": "RadioStationController.cpp",
+          "total_functions": 8,
+          "total_code": 1912,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/SoundManager.cpp",
+          "area": "audio",
+          "source_file": "SoundManager.cpp",
+          "total_functions": 78,
+          "total_code": 9720,
+          "total_data": 32,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "audio/Vehicle.cpp",
+          "area": "audio",
+          "source_file": "Vehicle.cpp",
+          "total_functions": 1,
+          "total_code": 46,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/<unresolved-source>",
+          "area": "characters",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 256,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/AnimObject.cpp",
+          "area": "characters",
+          "source_file": "AnimObject.cpp",
+          "total_functions": 18,
+          "total_code": 734,
+          "total_data": 12,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/AnimationManager.cpp",
+          "area": "characters",
+          "source_file": "AnimationManager.cpp",
+          "total_functions": 27,
+          "total_code": 1392,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/AnimatorTree.cpp",
+          "area": "characters",
+          "source_file": "AnimatorTree.cpp",
+          "total_functions": 52,
+          "total_code": 7194,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/Application.cpp",
+          "area": "characters",
+          "source_file": "Application.cpp",
+          "total_functions": 1,
+          "total_code": 60,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/CameraManager.cpp",
+          "area": "characters",
+          "source_file": "CameraManager.cpp",
+          "total_functions": 1,
+          "total_code": 418,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/Character.cpp",
+          "area": "characters",
+          "source_file": "Character.cpp",
+          "total_functions": 286,
+          "total_code": 69338,
+          "total_data": 694,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/CharacterAnimator.cpp",
+          "area": "characters",
+          "source_file": "CharacterAnimator.cpp",
+          "total_functions": 18,
+          "total_code": 3602,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/GS3DStuff.cpp",
+          "area": "characters",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 1,
+          "total_code": 64,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/GameObjectManager.cpp",
+          "area": "characters",
+          "source_file": "GameObjectManager.cpp",
+          "total_functions": 1,
+          "total_code": 64,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/NPC.cpp",
+          "area": "characters",
+          "source_file": "NPC.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/PhysicAttributes.cpp",
+          "area": "characters",
+          "source_file": "PhysicAttributes.cpp",
+          "total_functions": 45,
+          "total_code": 33512,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/Player.cpp",
+          "area": "characters",
+          "source_file": "Player.cpp",
+          "total_functions": 137,
+          "total_code": 17194,
+          "total_data": 852,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/RenderObject.cpp",
+          "area": "characters",
+          "source_file": "RenderObject.cpp",
+          "total_functions": 7,
+          "total_code": 200,
+          "total_data": 20,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/SceneAnimationSet.cpp",
+          "area": "characters",
+          "source_file": "SceneAnimationSet.cpp",
+          "total_functions": 11,
+          "total_code": 806,
+          "total_data": 16,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/Transformation.cpp",
+          "area": "characters",
+          "source_file": "Transformation.cpp",
+          "total_functions": 18,
+          "total_code": 540,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/Vehicle.cpp",
+          "area": "characters",
+          "source_file": "Vehicle.cpp",
+          "total_functions": 1,
+          "total_code": 176,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "characters/app.cpp",
+          "area": "characters",
+          "source_file": "app.cpp",
+          "total_functions": 1,
+          "total_code": 32,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/<unresolved-source>",
+          "area": "combat",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 20,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/BulletTraceManager.cpp",
+          "area": "combat",
+          "source_file": "BulletTraceManager.cpp",
+          "total_functions": 16,
+          "total_code": 4478,
+          "total_data": 300,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/Explosion.cpp",
+          "area": "combat",
+          "source_file": "Explosion.cpp",
+          "total_functions": 6,
+          "total_code": 1554,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/Grenade.cpp",
+          "area": "combat",
+          "source_file": "Grenade.cpp",
+          "total_functions": 14,
+          "total_code": 2190,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/Molotov.cpp",
+          "area": "combat",
+          "source_file": "Molotov.cpp",
+          "total_functions": 14,
+          "total_code": 2460,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/NPC.cpp",
+          "area": "combat",
+          "source_file": "NPC.cpp",
+          "total_functions": 2,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/Rocket.cpp",
+          "area": "combat",
+          "source_file": "Rocket.cpp",
+          "total_functions": 13,
+          "total_code": 1690,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/Weapon.cpp",
+          "area": "combat",
+          "source_file": "Weapon.cpp",
+          "total_functions": 59,
+          "total_code": 9142,
+          "total_data": 460,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "combat/WeaponManager.cpp",
+          "area": "combat",
+          "source_file": "WeaponManager.cpp",
+          "total_functions": 41,
+          "total_code": 2140,
+          "total_data": 302,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/<unresolved-source>",
+          "area": "core",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 112,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Achievements.cpp",
+          "area": "core",
+          "source_file": "Achievements.cpp",
+          "total_functions": 3,
+          "total_code": 164,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/AnalogStick.cpp",
+          "area": "core",
+          "source_file": "AnalogStick.cpp",
+          "total_functions": 2,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/AnimObject.cpp",
+          "area": "core",
+          "source_file": "AnimObject.cpp",
+          "total_functions": 1,
+          "total_code": 22,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Application.cpp",
+          "area": "core",
+          "source_file": "Application.cpp",
+          "total_functions": 12,
+          "total_code": 1848,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Camera.cpp",
+          "area": "core",
+          "source_file": "Camera.cpp",
+          "total_functions": 20,
+          "total_code": 726,
+          "total_data": 52,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/CameraManager.cpp",
+          "area": "core",
+          "source_file": "CameraManager.cpp",
+          "total_functions": 25,
+          "total_code": 4440,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Character.cpp",
+          "area": "core",
+          "source_file": "Character.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/CharacterSFXManager.cpp",
+          "area": "core",
+          "source_file": "CharacterSFXManager.cpp",
+          "total_functions": 3,
+          "total_code": 2412,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/DayTime.cpp",
+          "area": "core",
+          "source_file": "DayTime.cpp",
+          "total_functions": 1,
+          "total_code": 44,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/DebugCamera.cpp",
+          "area": "core",
+          "source_file": "DebugCamera.cpp",
+          "total_functions": 15,
+          "total_code": 2380,
+          "total_data": 52,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/DebugConsole.cpp",
+          "area": "core",
+          "source_file": "DebugConsole.cpp",
+          "total_functions": 10,
+          "total_code": 1452,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/DebugProfile.cpp",
+          "area": "core",
+          "source_file": "DebugProfile.cpp",
+          "total_functions": 7,
+          "total_code": 52,
+          "total_data": 32,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/FPSCamera.cpp",
+          "area": "core",
+          "source_file": "FPSCamera.cpp",
+          "total_functions": 15,
+          "total_code": 2502,
+          "total_data": 52,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Float.cpp",
+          "area": "core",
+          "source_file": "Float.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 20,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/FlyingCamera.cpp",
+          "area": "core",
+          "source_file": "FlyingCamera.cpp",
+          "total_functions": 13,
+          "total_code": 1718,
+          "total_data": 292,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/FollowCamera.cpp",
+          "area": "core",
+          "source_file": "FollowCamera.cpp",
+          "total_functions": 14,
+          "total_code": 2762,
+          "total_data": 52,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/GLMemory.cpp",
+          "area": "core",
+          "source_file": "GLMemory.cpp",
+          "total_functions": 2,
+          "total_code": 72,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/GameObjectManager.cpp",
+          "area": "core",
+          "source_file": "GameObjectManager.cpp",
+          "total_functions": 21,
+          "total_code": 1942,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Lock.cpp",
+          "area": "core",
+          "source_file": "Lock.cpp",
+          "total_functions": 8,
+          "total_code": 1548,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Logs.cpp",
+          "area": "core",
+          "source_file": "Logs.cpp",
+          "total_functions": 7,
+          "total_code": 40,
+          "total_data": 1,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/MenuManager.cpp",
+          "area": "core",
+          "source_file": "MenuManager.cpp",
+          "total_functions": 2,
+          "total_code": 96,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Mission.cpp",
+          "area": "core",
+          "source_file": "Mission.cpp",
+          "total_functions": 3,
+          "total_code": 152,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Path.cpp",
+          "area": "core",
+          "source_file": "Path.cpp",
+          "total_functions": 1,
+          "total_code": 258,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/Perfs.cpp",
+          "area": "core",
+          "source_file": "Perfs.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/RadioStationController.cpp",
+          "area": "core",
+          "source_file": "RadioStationController.cpp",
+          "total_functions": 1,
+          "total_code": 160,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/SceneCamera.cpp",
+          "area": "core",
+          "source_file": "SceneCamera.cpp",
+          "total_functions": 14,
+          "total_code": 834,
+          "total_data": 516,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/SceneNodeManager.cpp",
+          "area": "core",
+          "source_file": "SceneNodeManager.cpp",
+          "total_functions": 5,
+          "total_code": 486,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/SoundManager.cpp",
+          "area": "core",
+          "source_file": "SoundManager.cpp",
+          "total_functions": 2,
+          "total_code": 120,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/StdAfx.cpp",
+          "area": "core",
+          "source_file": "StdAfx.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/StringManager.cpp",
+          "area": "core",
+          "source_file": "StringManager.cpp",
+          "total_functions": 3,
+          "total_code": 682,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/TouchScreenBase.cpp",
+          "area": "core",
+          "source_file": "TouchScreenBase.cpp",
+          "total_functions": 2,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/UnitHeap.cpp",
+          "area": "core",
+          "source_file": "UnitHeap.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/VehicleCamera.cpp",
+          "area": "core",
+          "source_file": "VehicleCamera.cpp",
+          "total_functions": 13,
+          "total_code": 2808,
+          "total_data": 292,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/WantedLevelManager.cpp",
+          "area": "core",
+          "source_file": "WantedLevelManager.cpp",
+          "total_functions": 1,
+          "total_code": 76,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/WorldDescriptor.cpp",
+          "area": "core",
+          "source_file": "WorldDescriptor.cpp",
+          "total_functions": 1,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/gameswf_allocator.cpp",
+          "area": "core",
+          "source_file": "gameswf_allocator.cpp",
+          "total_functions": 4,
+          "total_code": 32,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/memory.cpp",
+          "area": "core",
+          "source_file": "memory.cpp",
+          "total_functions": 42,
+          "total_code": 1848,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/thread.cpp",
+          "area": "core",
+          "source_file": "thread.cpp",
+          "total_functions": 1,
+          "total_code": 64,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "core/vox.cpp",
+          "area": "core",
+          "source_file": "vox.cpp",
+          "total_functions": 2,
+          "total_code": 120,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/<unresolved-source>",
+          "area": "hud",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 320,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/AnalogStick.cpp",
+          "area": "hud",
+          "source_file": "AnalogStick.cpp",
+          "total_functions": 10,
+          "total_code": 140,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/AnimatedButton.cpp",
+          "area": "hud",
+          "source_file": "AnimatedButton.cpp",
+          "total_functions": 1,
+          "total_code": 10,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/Application.cpp",
+          "area": "hud",
+          "source_file": "Application.cpp",
+          "total_functions": 3,
+          "total_code": 1464,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/ArmorBar.cpp",
+          "area": "hud",
+          "source_file": "ArmorBar.cpp",
+          "total_functions": 16,
+          "total_code": 510,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/CCameraHud.cpp",
+          "area": "hud",
+          "source_file": "CCameraHud.cpp",
+          "total_functions": 11,
+          "total_code": 766,
+          "total_data": 32,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/CDrivingHud.cpp",
+          "area": "hud",
+          "source_file": "CDrivingHud.cpp",
+          "total_functions": 12,
+          "total_code": 1540,
+          "total_data": 272,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/CFlyingHud.cpp",
+          "area": "hud",
+          "source_file": "CFlyingHud.cpp",
+          "total_functions": 11,
+          "total_code": 1266,
+          "total_data": 272,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/CHudManager.cpp",
+          "area": "hud",
+          "source_file": "CHudManager.cpp",
+          "total_functions": 71,
+          "total_code": 8334,
+          "total_data": 260,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/CWalkingHud.cpp",
+          "area": "hud",
+          "source_file": "CWalkingHud.cpp",
+          "total_functions": 19,
+          "total_code": 1234,
+          "total_data": 32,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/CarBar.cpp",
+          "area": "hud",
+          "source_file": "CarBar.cpp",
+          "total_functions": 11,
+          "total_code": 638,
+          "total_data": 364,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/FlyingControlHandler.cpp",
+          "area": "hud",
+          "source_file": "FlyingControlHandler.cpp",
+          "total_functions": 2,
+          "total_code": 396,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/GS3DStuff.cpp",
+          "area": "hud",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 1,
+          "total_code": 42,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/Gauge.cpp",
+          "area": "hud",
+          "source_file": "Gauge.cpp",
+          "total_functions": 14,
+          "total_code": 978,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/HealthBar.cpp",
+          "area": "hud",
+          "source_file": "HealthBar.cpp",
+          "total_functions": 11,
+          "total_code": 436,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/HitWarning.cpp",
+          "area": "hud",
+          "source_file": "HitWarning.cpp",
+          "total_functions": 11,
+          "total_code": 830,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/HudElement.cpp",
+          "area": "hud",
+          "source_file": "HudElement.cpp",
+          "total_functions": 20,
+          "total_code": 1030,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/Map.cpp",
+          "area": "hud",
+          "source_file": "Map.cpp",
+          "total_functions": 11,
+          "total_code": 1500,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/MiniMap.cpp",
+          "area": "hud",
+          "source_file": "MiniMap.cpp",
+          "total_functions": 17,
+          "total_code": 4702,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/Screen.cpp",
+          "area": "hud",
+          "source_file": "Screen.cpp",
+          "total_functions": 21,
+          "total_code": 2750,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/SniperHud.cpp",
+          "area": "hud",
+          "source_file": "SniperHud.cpp",
+          "total_functions": 7,
+          "total_code": 750,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/SpyGauge.cpp",
+          "area": "hud",
+          "source_file": "SpyGauge.cpp",
+          "total_functions": 14,
+          "total_code": 462,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/TargetMarker.cpp",
+          "area": "hud",
+          "source_file": "TargetMarker.cpp",
+          "total_functions": 7,
+          "total_code": 924,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/ThrowBar.cpp",
+          "area": "hud",
+          "source_file": "ThrowBar.cpp",
+          "total_functions": 12,
+          "total_code": 510,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/WantedMeter.cpp",
+          "area": "hud",
+          "source_file": "WantedMeter.cpp",
+          "total_functions": 11,
+          "total_code": 1056,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "hud/WeaponSelector.cpp",
+          "area": "hud",
+          "source_file": "WeaponSelector.cpp",
+          "total_functions": 18,
+          "total_code": 1622,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/<unresolved-source>",
+          "area": "input",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 308,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/AccelerometerAndroid.cpp",
+          "area": "input",
+          "source_file": "AccelerometerAndroid.cpp",
+          "total_functions": 7,
+          "total_code": 192,
+          "total_data": 24,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/AccelerometerBase.cpp",
+          "area": "input",
+          "source_file": "AccelerometerBase.cpp",
+          "total_functions": 20,
+          "total_code": 1176,
+          "total_data": 24,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/AccelerometerGlf.cpp",
+          "area": "input",
+          "source_file": "AccelerometerGlf.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 24,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/AccelerometerIPhone.cpp",
+          "area": "input",
+          "source_file": "AccelerometerIPhone.cpp",
+          "total_functions": 7,
+          "total_code": 192,
+          "total_data": 24,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/AnalogStick.cpp",
+          "area": "input",
+          "source_file": "AnalogStick.cpp",
+          "total_functions": 28,
+          "total_code": 2860,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/Application.cpp",
+          "area": "input",
+          "source_file": "Application.cpp",
+          "total_functions": 6,
+          "total_code": 168,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/CControlManager.cpp",
+          "area": "input",
+          "source_file": "CControlManager.cpp",
+          "total_functions": 21,
+          "total_code": 1618,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/CDrivingHud.cpp",
+          "area": "input",
+          "source_file": "CDrivingHud.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/DrivingControlHandler.cpp",
+          "area": "input",
+          "source_file": "DrivingControlHandler.cpp",
+          "total_functions": 33,
+          "total_code": 2406,
+          "total_data": 288,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/FlyingControlHandler.cpp",
+          "area": "input",
+          "source_file": "FlyingControlHandler.cpp",
+          "total_functions": 26,
+          "total_code": 2320,
+          "total_data": 288,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/OnFootControlHandler.cpp",
+          "area": "input",
+          "source_file": "OnFootControlHandler.cpp",
+          "total_functions": 26,
+          "total_code": 1894,
+          "total_data": 48,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/SniperControlHandler.cpp",
+          "area": "input",
+          "source_file": "SniperControlHandler.cpp",
+          "total_functions": 21,
+          "total_code": 910,
+          "total_data": 48,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/TouchScreenAndroid.cpp",
+          "area": "input",
+          "source_file": "TouchScreenAndroid.cpp",
+          "total_functions": 16,
+          "total_code": 830,
+          "total_data": 96,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/TouchScreenBase.cpp",
+          "area": "input",
+          "source_file": "TouchScreenBase.cpp",
+          "total_functions": 41,
+          "total_code": 2952,
+          "total_data": 104,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/TouchScreenGlf.cpp",
+          "area": "input",
+          "source_file": "TouchScreenGlf.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 96,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/TouchScreenIPhone.cpp",
+          "area": "input",
+          "source_file": "TouchScreenIPhone.cpp",
+          "total_functions": 16,
+          "total_code": 734,
+          "total_data": 96,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/TouchScreenWin32.cpp",
+          "area": "input",
+          "source_file": "TouchScreenWin32.cpp",
+          "total_functions": 14,
+          "total_code": 558,
+          "total_data": 120,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/VirtualButton.cpp",
+          "area": "input",
+          "source_file": "VirtualButton.cpp",
+          "total_functions": 2,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/Wheel.cpp",
+          "area": "input",
+          "source_file": "Wheel.cpp",
+          "total_functions": 4,
+          "total_code": 112,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "input/menufx.cpp",
+          "area": "input",
+          "source_file": "menufx.cpp",
+          "total_functions": 2,
+          "total_code": 260,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "meta/Achievements.cpp",
+          "area": "meta",
+          "source_file": "Achievements.cpp",
+          "total_functions": 73,
+          "total_code": 4136,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "meta/Explosion.cpp",
+          "area": "meta",
+          "source_file": "Explosion.cpp",
+          "total_functions": 1,
+          "total_code": 64,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "meta/FactionsManager.cpp",
+          "area": "meta",
+          "source_file": "FactionsManager.cpp",
+          "total_functions": 14,
+          "total_code": 658,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "meta/Item.cpp",
+          "area": "meta",
+          "source_file": "Item.cpp",
+          "total_functions": 32,
+          "total_code": 3952,
+          "total_data": 284,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "meta/Race.cpp",
+          "area": "meta",
+          "source_file": "Race.cpp",
+          "total_functions": 16,
+          "total_code": 2474,
+          "total_data": 256,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/<unresolved-source>",
+          "area": "missions",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 168,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/AmbulanceSideMission.cpp",
+          "area": "missions",
+          "source_file": "AmbulanceSideMission.cpp",
+          "total_functions": 16,
+          "total_code": 1372,
+          "total_data": 292,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/Application.cpp",
+          "area": "missions",
+          "source_file": "Application.cpp",
+          "total_functions": 1,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/Checkpoint.cpp",
+          "area": "missions",
+          "source_file": "Checkpoint.cpp",
+          "total_functions": 14,
+          "total_code": 712,
+          "total_data": 224,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/DeliverySideMission.cpp",
+          "area": "missions",
+          "source_file": "DeliverySideMission.cpp",
+          "total_functions": 16,
+          "total_code": 814,
+          "total_data": 52,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/GameObjectList.cpp",
+          "area": "missions",
+          "source_file": "GameObjectList.cpp",
+          "total_functions": 1,
+          "total_code": 24,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/Message.cpp",
+          "area": "missions",
+          "source_file": "Message.cpp",
+          "total_functions": 7,
+          "total_code": 356,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/Mission.cpp",
+          "area": "missions",
+          "source_file": "Mission.cpp",
+          "total_functions": 32,
+          "total_code": 3102,
+          "total_data": 16,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionBeQuick.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionBeQuick.cpp",
+          "total_functions": 11,
+          "total_code": 526,
+          "total_data": 28,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionDriveWell.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionDriveWell.cpp",
+          "total_functions": 8,
+          "total_code": 1036,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionPhotographQuickly.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionPhotographQuickly.cpp",
+          "total_functions": 8,
+          "total_code": 572,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionProtectCar.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionProtectCar.cpp",
+          "total_functions": 9,
+          "total_code": 344,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionProtectNPC.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionProtectNPC.cpp",
+          "total_functions": 9,
+          "total_code": 218,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionSetUsUpTheBomb.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionSetUsUpTheBomb.cpp",
+          "total_functions": 8,
+          "total_code": 260,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionSneakFrom.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionSneakFrom.cpp",
+          "total_functions": 9,
+          "total_code": 496,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionStayBetween.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionStayBetween.cpp",
+          "total_functions": 13,
+          "total_code": 1034,
+          "total_data": 292,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/MissionConditionStayWithin.cpp",
+          "area": "missions",
+          "source_file": "MissionConditionStayWithin.cpp",
+          "total_functions": 9,
+          "total_code": 1228,
+          "total_data": 268,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/SideMission.cpp",
+          "area": "missions",
+          "source_file": "SideMission.cpp",
+          "total_functions": 23,
+          "total_code": 2918,
+          "total_data": 292,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/SideMissionManager.cpp",
+          "area": "missions",
+          "source_file": "SideMissionManager.cpp",
+          "total_functions": 13,
+          "total_code": 1298,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/StoryManager.cpp",
+          "area": "missions",
+          "source_file": "StoryManager.cpp",
+          "total_functions": 37,
+          "total_code": 2108,
+          "total_data": 244,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/TaxiSideMission.cpp",
+          "area": "missions",
+          "source_file": "TaxiSideMission.cpp",
+          "total_functions": 16,
+          "total_code": 1222,
+          "total_data": 292,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "missions/WantedLevelManager.cpp",
+          "area": "missions",
+          "source_file": "WantedLevelManager.cpp",
+          "total_functions": 18,
+          "total_code": 1774,
+          "total_data": 260,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/<unresolved-source>",
+          "area": "persistence",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 172,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/Application.cpp",
+          "area": "persistence",
+          "source_file": "Application.cpp",
+          "total_functions": 5,
+          "total_code": 122,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/BehaviorManager.cpp",
+          "area": "persistence",
+          "source_file": "BehaviorManager.cpp",
+          "total_functions": 2,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/BufferStream.cpp",
+          "area": "persistence",
+          "source_file": "BufferStream.cpp",
+          "total_functions": 22,
+          "total_code": 1542,
+          "total_data": 44,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/DataStream.cpp",
+          "area": "persistence",
+          "source_file": "DataStream.cpp",
+          "total_functions": 29,
+          "total_code": 1008,
+          "total_data": 44,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/FileManager.cpp",
+          "area": "persistence",
+          "source_file": "FileManager.cpp",
+          "total_functions": 29,
+          "total_code": 1978,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/FileStream.cpp",
+          "area": "persistence",
+          "source_file": "FileStream.cpp",
+          "total_functions": 21,
+          "total_code": 1140,
+          "total_data": 44,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/FileSystemBase.cpp",
+          "area": "persistence",
+          "source_file": "FileSystemBase.cpp",
+          "total_functions": 34,
+          "total_code": 1132,
+          "total_data": 48,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/GS3DStuff.cpp",
+          "area": "persistence",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 18,
+          "total_code": 2274,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/MenuManager.cpp",
+          "area": "persistence",
+          "source_file": "MenuManager.cpp",
+          "total_functions": 8,
+          "total_code": 220,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/Persistence.cpp",
+          "area": "persistence",
+          "source_file": "Persistence.cpp",
+          "total_functions": 35,
+          "total_code": 1156,
+          "total_data": 128,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/Preferences.cpp",
+          "area": "persistence",
+          "source_file": "Preferences.cpp",
+          "total_functions": 11,
+          "total_code": 1858,
+          "total_data": 1040,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/ResStream.cpp",
+          "area": "persistence",
+          "source_file": "ResStream.cpp",
+          "total_functions": 10,
+          "total_code": 438,
+          "total_data": 44,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/SaveGame.cpp",
+          "area": "persistence",
+          "source_file": "SaveGame.cpp",
+          "total_functions": 33,
+          "total_code": 5772,
+          "total_data": 354,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/SceneNodeManager.cpp",
+          "area": "persistence",
+          "source_file": "SceneNodeManager.cpp",
+          "total_functions": 1,
+          "total_code": 38,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/ScriptCommands.cpp",
+          "area": "persistence",
+          "source_file": "ScriptCommands.cpp",
+          "total_functions": 1,
+          "total_code": 14,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/Stream.cpp",
+          "area": "persistence",
+          "source_file": "Stream.cpp",
+          "total_functions": 10,
+          "total_code": 404,
+          "total_data": 44,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/StreamReader.cpp",
+          "area": "persistence",
+          "source_file": "StreamReader.cpp",
+          "total_functions": 4,
+          "total_code": 224,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "persistence/StringManager.cpp",
+          "area": "persistence",
+          "source_file": "StringManager.cpp",
+          "total_functions": 22,
+          "total_code": 2402,
+          "total_data": 132,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/<unresolved-source>",
+          "area": "rendering",
+          "source_file": "",
+          "total_functions": 2,
+          "total_code": 32,
+          "total_data": 2004,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/ASprite.cpp",
+          "area": "rendering",
+          "source_file": "ASprite.cpp",
+          "total_functions": 53,
+          "total_code": 8234,
+          "total_data": 36,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/ASpriteData.cpp",
+          "area": "rendering",
+          "source_file": "ASpriteData.cpp",
+          "total_functions": 11,
+          "total_code": 2454,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/AnimationManager.cpp",
+          "area": "rendering",
+          "source_file": "AnimationManager.cpp",
+          "total_functions": 4,
+          "total_code": 10266,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/AnimatorTree.cpp",
+          "area": "rendering",
+          "source_file": "AnimatorTree.cpp",
+          "total_functions": 1,
+          "total_code": 176,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/Application.cpp",
+          "area": "rendering",
+          "source_file": "Application.cpp",
+          "total_functions": 9,
+          "total_code": 1166,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CCustomBatchGridSceneNode.cpp",
+          "area": "rendering",
+          "source_file": "CCustomBatchGridSceneNode.cpp",
+          "total_functions": 36,
+          "total_code": 15794,
+          "total_data": 400,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CCustomFileSystem.cpp",
+          "area": "rendering",
+          "source_file": "CCustomFileSystem.cpp",
+          "total_functions": 5,
+          "total_code": 358,
+          "total_data": 116,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CCustomIrrFactory.cpp",
+          "area": "rendering",
+          "source_file": "CCustomIrrFactory.cpp",
+          "total_functions": 9,
+          "total_code": 1018,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CCustomSceneManager.cpp",
+          "area": "rendering",
+          "source_file": "CCustomSceneManager.cpp",
+          "total_functions": 27,
+          "total_code": 5770,
+          "total_data": 432,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CGameFactory.cpp",
+          "area": "rendering",
+          "source_file": "CGameFactory.cpp",
+          "total_functions": 15,
+          "total_code": 3004,
+          "total_data": 176,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CStreamTexture.cpp",
+          "area": "rendering",
+          "source_file": "CStreamTexture.cpp",
+          "total_functions": 25,
+          "total_code": 6570,
+          "total_data": 16,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CStreamTextureManager.cpp",
+          "area": "rendering",
+          "source_file": "CStreamTextureManager.cpp",
+          "total_functions": 15,
+          "total_code": 1358,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/Car.cpp",
+          "area": "rendering",
+          "source_file": "Car.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/Character.cpp",
+          "area": "rendering",
+          "source_file": "Character.cpp",
+          "total_functions": 3,
+          "total_code": 108,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CustomBillboardSceneNode.cpp",
+          "area": "rendering",
+          "source_file": "CustomBillboardSceneNode.cpp",
+          "total_functions": 12,
+          "total_code": 1514,
+          "total_data": 300,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CustomSceneNodeAnimator.cpp",
+          "area": "rendering",
+          "source_file": "CustomSceneNodeAnimator.cpp",
+          "total_functions": 44,
+          "total_code": 3406,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CustomSkinnedMeshSceneNode.cpp",
+          "area": "rendering",
+          "source_file": "CustomSkinnedMeshSceneNode.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/CustomSkyBoxSceneNode.cpp",
+          "area": "rendering",
+          "source_file": "CustomSkyBoxSceneNode.cpp",
+          "total_functions": 33,
+          "total_code": 8020,
+          "total_data": 548,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/DayTime.cpp",
+          "area": "rendering",
+          "source_file": "DayTime.cpp",
+          "total_functions": 6,
+          "total_code": 1064,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/GS3DStuff.cpp",
+          "area": "rendering",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 91,
+          "total_code": 28938,
+          "total_data": 329,
+          "verification_spans": {
+            "code": [
+              [
+                2681540,
+                2681544
+              ]
+            ],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/Item.cpp",
+          "area": "rendering",
+          "source_file": "Item.cpp",
+          "total_functions": 4,
+          "total_code": 160,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/LODSceneNode.cpp",
+          "area": "rendering",
+          "source_file": "LODSceneNode.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/MenuState.cpp",
+          "area": "rendering",
+          "source_file": "MenuState.cpp",
+          "total_functions": 1,
+          "total_code": 202,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/Mission.cpp",
+          "area": "rendering",
+          "source_file": "Mission.cpp",
+          "total_functions": 1,
+          "total_code": 244,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/Moto.cpp",
+          "area": "rendering",
+          "source_file": "Moto.cpp",
+          "total_functions": 1,
+          "total_code": 46,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/NPC.cpp",
+          "area": "rendering",
+          "source_file": "NPC.cpp",
+          "total_functions": 1,
+          "total_code": 1190,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/PVRTDecompress.cpp",
+          "area": "rendering",
+          "source_file": "PVRTDecompress.cpp",
+          "total_functions": 5,
+          "total_code": 1910,
+          "total_data": 32,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/RetroEffect.cpp",
+          "area": "rendering",
+          "source_file": "RetroEffect.cpp",
+          "total_functions": 12,
+          "total_code": 1370,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/SceneAnimationSet.cpp",
+          "area": "rendering",
+          "source_file": "SceneAnimationSet.cpp",
+          "total_functions": 1,
+          "total_code": 112,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/StateMachine.cpp",
+          "area": "rendering",
+          "source_file": "StateMachine.cpp",
+          "total_functions": 2,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "rendering/menufx.cpp",
+          "area": "rendering",
+          "source_file": "menufx.cpp",
+          "total_functions": 102,
+          "total_code": 14088,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/<unresolved-source>",
+          "area": "scripting",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 11780,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/Application.cpp",
+          "area": "scripting",
+          "source_file": "Application.cpp",
+          "total_functions": 3,
+          "total_code": 60,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/EventManager.cpp",
+          "area": "scripting",
+          "source_file": "EventManager.cpp",
+          "total_functions": 18,
+          "total_code": 2064,
+          "total_data": 84,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/GS3DStuff.cpp",
+          "area": "scripting",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 2,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/Script.cpp",
+          "area": "scripting",
+          "source_file": "Script.cpp",
+          "total_functions": 27,
+          "total_code": 1804,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/ScriptCommands.cpp",
+          "area": "scripting",
+          "source_file": "ScriptCommands.cpp",
+          "total_functions": 2614,
+          "total_code": 124564,
+          "total_data": 11936,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "scripting/ScriptManager.cpp",
+          "area": "scripting",
+          "source_file": "ScriptManager.cpp",
+          "total_functions": 82,
+          "total_code": 15596,
+          "total_data": 270,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/<unresolved-source>",
+          "area": "ui",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 3736,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/AnimatedButton.cpp",
+          "area": "ui",
+          "source_file": "AnimatedButton.cpp",
+          "total_functions": 12,
+          "total_code": 814,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/Background.cpp",
+          "area": "ui",
+          "source_file": "Background.cpp",
+          "total_functions": 11,
+          "total_code": 434,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/Cash.cpp",
+          "area": "ui",
+          "source_file": "Cash.cpp",
+          "total_functions": 21,
+          "total_code": 1656,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSBlockingTutorial.cpp",
+          "area": "ui",
+          "source_file": "GSBlockingTutorial.cpp",
+          "total_functions": 9,
+          "total_code": 352,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSBustedMenu.cpp",
+          "area": "ui",
+          "source_file": "GSBustedMenu.cpp",
+          "total_functions": 11,
+          "total_code": 586,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSCarRentalMenu.cpp",
+          "area": "ui",
+          "source_file": "GSCarRentalMenu.cpp",
+          "total_functions": 10,
+          "total_code": 298,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSCarRepairMenu.cpp",
+          "area": "ui",
+          "source_file": "GSCarRepairMenu.cpp",
+          "total_functions": 11,
+          "total_code": 888,
+          "total_data": 300,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSInGameMenu.cpp",
+          "area": "ui",
+          "source_file": "GSInGameMenu.cpp",
+          "total_functions": 14,
+          "total_code": 1196,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSMainMenu.cpp",
+          "area": "ui",
+          "source_file": "GSMainMenu.cpp",
+          "total_functions": 12,
+          "total_code": 990,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSSideMissionMenu.cpp",
+          "area": "ui",
+          "source_file": "GSSideMissionMenu.cpp",
+          "total_functions": 11,
+          "total_code": 526,
+          "total_data": 300,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSUpsell.cpp",
+          "area": "ui",
+          "source_file": "GSUpsell.cpp",
+          "total_functions": 9,
+          "total_code": 260,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/GSWeaponShopMenu.cpp",
+          "area": "ui",
+          "source_file": "GSWeaponShopMenu.cpp",
+          "total_functions": 10,
+          "total_code": 298,
+          "total_data": 60,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/MenuManager.cpp",
+          "area": "ui",
+          "source_file": "MenuManager.cpp",
+          "total_functions": 78,
+          "total_code": 12490,
+          "total_data": 724,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/MenuManager_Map.cpp",
+          "area": "ui",
+          "source_file": "MenuManager_Map.cpp",
+          "total_functions": 10,
+          "total_code": 3948,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/MenuState.cpp",
+          "area": "ui",
+          "source_file": "MenuState.cpp",
+          "total_functions": 246,
+          "total_code": 21224,
+          "total_data": 569,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/MenuWidget.cpp",
+          "area": "ui",
+          "source_file": "MenuWidget.cpp",
+          "total_functions": 202,
+          "total_code": 20284,
+          "total_data": 68,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/Message.cpp",
+          "area": "ui",
+          "source_file": "Message.cpp",
+          "total_functions": 17,
+          "total_code": 1184,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/Screen.cpp",
+          "area": "ui",
+          "source_file": "Screen.cpp",
+          "total_functions": 1,
+          "total_code": 68,
+          "total_data": 240,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/Shop.cpp",
+          "area": "ui",
+          "source_file": "Shop.cpp",
+          "total_functions": 15,
+          "total_code": 1404,
+          "total_data": 464,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/SlideControl.cpp",
+          "area": "ui",
+          "source_file": "SlideControl.cpp",
+          "total_functions": 15,
+          "total_code": 2752,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/SwipeButton.cpp",
+          "area": "ui",
+          "source_file": "SwipeButton.cpp",
+          "total_functions": 14,
+          "total_code": 864,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/ToggleButton.cpp",
+          "area": "ui",
+          "source_file": "ToggleButton.cpp",
+          "total_functions": 13,
+          "total_code": 458,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/VirtualButton.cpp",
+          "area": "ui",
+          "source_file": "VirtualButton.cpp",
+          "total_functions": 13,
+          "total_code": 1044,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/WeaponSelector.cpp",
+          "area": "ui",
+          "source_file": "WeaponSelector.cpp",
+          "total_functions": 1,
+          "total_code": 88,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "ui/menufx.cpp",
+          "area": "ui",
+          "source_file": "menufx.cpp",
+          "total_functions": 32,
+          "total_code": 4180,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/<unresolved-source>",
+          "area": "vehicles",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 120,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Boat.cpp",
+          "area": "vehicles",
+          "source_file": "Boat.cpp",
+          "total_functions": 62,
+          "total_code": 15976,
+          "total_data": 932,
+          "verification_spans": {
+            "code": [
+              [
+                3365984,
+                3365990
+              ]
+            ],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/CGameFactory.cpp",
+          "area": "vehicles",
+          "source_file": "CGameFactory.cpp",
+          "total_functions": 10,
+          "total_code": 378,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Car.cpp",
+          "area": "vehicles",
+          "source_file": "Car.cpp",
+          "total_functions": 30,
+          "total_code": 17456,
+          "total_data": 892,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Character.cpp",
+          "area": "vehicles",
+          "source_file": "Character.cpp",
+          "total_functions": 1,
+          "total_code": 48,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Helicopter.cpp",
+          "area": "vehicles",
+          "source_file": "Helicopter.cpp",
+          "total_functions": 40,
+          "total_code": 12430,
+          "total_data": 920,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Moto.cpp",
+          "area": "vehicles",
+          "source_file": "Moto.cpp",
+          "total_functions": 41,
+          "total_code": 17980,
+          "total_data": 908,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/ScriptCommands.cpp",
+          "area": "vehicles",
+          "source_file": "ScriptCommands.cpp",
+          "total_functions": 1,
+          "total_code": 56,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Vehicle.cpp",
+          "area": "vehicles",
+          "source_file": "Vehicle.cpp",
+          "total_functions": 189,
+          "total_code": 41748,
+          "total_data": 985,
+          "verification_spans": {
+            "code": [
+              [
+                3433748,
+                3433752
+              ],
+              [
+                3433744,
+                3433748
+              ]
+            ],
+            "data": []
+          }
+        },
+        {
+          "name": "vehicles/Wheel.cpp",
+          "area": "vehicles",
+          "source_file": "Wheel.cpp",
+          "total_functions": 15,
+          "total_code": 1878,
+          "total_data": 124,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/<unresolved-source>",
+          "area": "world",
+          "source_file": "",
+          "total_functions": 0,
+          "total_code": 0,
+          "total_data": 177,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/CCustomBatchGridSceneNode.cpp",
+          "area": "world",
+          "source_file": "CCustomBatchGridSceneNode.cpp",
+          "total_functions": 8,
+          "total_code": 2148,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/Character.cpp",
+          "area": "world",
+          "source_file": "Character.cpp",
+          "total_functions": 7,
+          "total_code": 1702,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/CollisionHelpers.cpp",
+          "area": "world",
+          "source_file": "CollisionHelpers.cpp",
+          "total_functions": 14,
+          "total_code": 3436,
+          "total_data": 288,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/CoverObject.cpp",
+          "area": "world",
+          "source_file": "CoverObject.cpp",
+          "total_functions": 7,
+          "total_code": 702,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/DataReloaderManager.cpp",
+          "area": "world",
+          "source_file": "DataReloaderManager.cpp",
+          "total_functions": 9,
+          "total_code": 642,
+          "total_data": 16,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/DayTime.cpp",
+          "area": "world",
+          "source_file": "DayTime.cpp",
+          "total_functions": 21,
+          "total_code": 10040,
+          "total_data": 326,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/EnvZone.cpp",
+          "area": "world",
+          "source_file": "EnvZone.cpp",
+          "total_functions": 29,
+          "total_code": 2900,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/GS3DStuff.cpp",
+          "area": "world",
+          "source_file": "GS3DStuff.cpp",
+          "total_functions": 21,
+          "total_code": 1166,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/GameObjectList.cpp",
+          "area": "world",
+          "source_file": "GameObjectList.cpp",
+          "total_functions": 20,
+          "total_code": 862,
+          "total_data": 28,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/GameObjectManager.cpp",
+          "area": "world",
+          "source_file": "GameObjectManager.cpp",
+          "total_functions": 43,
+          "total_code": 5076,
+          "total_data": 297,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/LevelObject.cpp",
+          "area": "world",
+          "source_file": "LevelObject.cpp",
+          "total_functions": 74,
+          "total_code": 11658,
+          "total_data": 988,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/MeshCollision.cpp",
+          "area": "world",
+          "source_file": "MeshCollision.cpp",
+          "total_functions": 5,
+          "total_code": 1790,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/Metro.cpp",
+          "area": "world",
+          "source_file": "Metro.cpp",
+          "total_functions": 35,
+          "total_code": 6204,
+          "total_data": 476,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/Path.cpp",
+          "area": "world",
+          "source_file": "Path.cpp",
+          "total_functions": 12,
+          "total_code": 1816,
+          "total_data": 216,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/PhysicAttributes.cpp",
+          "area": "world",
+          "source_file": "PhysicAttributes.cpp",
+          "total_functions": 53,
+          "total_code": 25410,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/PyDataArrays.cpp",
+          "area": "world",
+          "source_file": "PyDataArrays.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/PyDataConstants.cpp",
+          "area": "world",
+          "source_file": "PyDataConstants.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/PyDataReloader.cpp",
+          "area": "world",
+          "source_file": "PyDataReloader.cpp",
+          "total_functions": 1,
+          "total_code": 28,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/SceneNodeManager.cpp",
+          "area": "world",
+          "source_file": "SceneNodeManager.cpp",
+          "total_functions": 18,
+          "total_code": 2552,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/ScriptManager.cpp",
+          "area": "world",
+          "source_file": "ScriptManager.cpp",
+          "total_functions": 7,
+          "total_code": 594,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/SpawnPoint.cpp",
+          "area": "world",
+          "source_file": "SpawnPoint.cpp",
+          "total_functions": 57,
+          "total_code": 12246,
+          "total_data": 552,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/Teleport.cpp",
+          "area": "world",
+          "source_file": "Teleport.cpp",
+          "total_functions": 15,
+          "total_code": 1578,
+          "total_data": 464,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/Trail.cpp",
+          "area": "world",
+          "source_file": "Trail.cpp",
+          "total_functions": 17,
+          "total_code": 3516,
+          "total_data": 40,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/TrailMgr.cpp",
+          "area": "world",
+          "source_file": "TrailMgr.cpp",
+          "total_functions": 14,
+          "total_code": 902,
+          "total_data": 16,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        },
+        {
+          "name": "world/World.cpp",
+          "area": "world",
+          "source_file": "World.cpp",
+          "total_functions": 10,
+          "total_code": 324,
+          "total_data": 16,
+          "verification_spans": {
+            "code": [
+              [
+                2835720,
+                2835724
+              ]
+            ],
+            "data": []
+          }
+        },
+        {
+          "name": "world/WorldDescriptor.cpp",
+          "area": "world",
+          "source_file": "WorldDescriptor.cpp",
+          "total_functions": 9,
+          "total_code": 648,
+          "total_data": 0,
+          "verification_spans": {
+            "code": [],
+            "data": []
+          }
+        }
+      ]
     },
     "compiler_comments": {
       "GCC: (GNU) 4.2.1": 1,
