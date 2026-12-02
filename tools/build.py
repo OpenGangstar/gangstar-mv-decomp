@@ -23,8 +23,9 @@ VEHICLE_LOCAL_STRING_MODE = "miami_vehicle_local_string_v1"
 APPLICATION_INSTANCE_MODE = "miami_application_instance_v1"
 DRIVING_HUD_SHOW_MODE = "miami_driving_hud_show_v1"
 RACE_RESET_MODE = "miami_race_reset_v1"
+FOLLOW_CAMERA_UPDATE_MODE = "miami_follow_camera_update_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE)
 
 
 def verification_mode(spec):
@@ -39,7 +40,7 @@ def verification_mode(spec):
 
 def got_manifest(spec):
     from .got_context import (PROFILE, LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE,
-                              APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE)
+                              APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE, FOLLOW_CAMERA_UPDATE_PROFILE)
     mode = verification_mode(spec)
     profile, filename = {
         GOT_MODE: (PROFILE, "config/android-arm-got-context.json"),
@@ -48,11 +49,17 @@ def got_manifest(spec):
         APPLICATION_INSTANCE_MODE: (APPLICATION_INSTANCE_PROFILE, "config/android-arm-application-instance-context.json"),
         DRIVING_HUD_SHOW_MODE: (DRIVING_HUD_SHOW_PROFILE, "config/android-arm-driving-hud-show-context.json"),
         RACE_RESET_MODE: (RACE_RESET_PROFILE, "config/android-arm-race-reset-context.json"),
+        FOLLOW_CAMERA_UPDATE_MODE: (FOLLOW_CAMERA_UPDATE_PROFILE, "config/android-arm-follow-camera-update-context.json"),
     }.get(mode, (PROFILE, "config/android-arm-got-context.json"))
     if (mode not in CONTEXT_MODES or spec.get("context") != filename
             or not isinstance(spec.get("context_sha256"), str)
             or not re.fullmatch("[0-9a-f]{64}", spec["context_sha256"])):
         raise ValueError("GOT mode requires the versioned pinned context record")
+    if mode == FOLLOW_CAMERA_UPDATE_MODE:
+        from .nobits_globals import _same_typed
+        from .follow_camera_update_calls import SELECTED
+        if not _same_typed(spec.get("symbols"), {SELECTED: {"kind": "code", "address": "0x352c79"}}):
+            raise ValueError("FollowCamera selected schema differs")
     raw = (ROOT / spec["context"]).read_bytes()
     if digest(raw) != spec["context_sha256"]:
         raise ValueError("GOT context record SHA-256 differs from configuration")
@@ -66,6 +73,19 @@ def got_manifest(spec):
     for name, entry in spec["symbols"].items():
         if entry["kind"] != "code" or int(entry["address"], 0) != profile["selected"][name]["address"]:
             raise ValueError("GOT selected code differs from the researched profile")
+    if mode == FOLLOW_CAMERA_UPDATE_MODE:
+        from .nobits_globals import validate_descriptor, CAMERA_GLOBAL, CAMERA_PROFILE, _same_typed
+        from .follow_camera_update_calls import EXTERNAL_FUNCTIONS, SOURCE_PATH, REQUIRED_FLAGS, CONTEXT_FILE_SHA256
+        if (set(spec) != {"source", "flags", "symbols", "external_functions", "external_globals",
+                          "verification_mode", "context", "context_sha256"}
+                or not _same_typed(spec.get("source"), SOURCE_PATH) or not _same_typed(spec.get("flags"), REQUIRED_FLAGS)
+                or spec.get("context_sha256") != CONTEXT_FILE_SHA256
+                or set(spec.get("external_globals", {})) != {CAMERA_GLOBAL}
+                or not _same_typed(spec.get("external_functions"), EXTERNAL_FUNCTIONS)
+                or "local_strings" in spec
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})):
+            raise ValueError("FollowCamera update configuration differs from its closed caller profile")
+        validate_descriptor(CAMERA_GLOBAL, spec["external_globals"][CAMERA_GLOBAL], profile=CAMERA_PROFILE)
     if mode == RACE_RESET_MODE:
         from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
         from .race_reset_calls import EXTERNAL_FUNCTIONS
@@ -110,6 +130,11 @@ def validate_got_retail(retail, spec):
     from .retail_got import normalize_relocations, _read
     manifest = got_manifest(spec)
     for name, entry in spec["external_globals"].items():
+        if verification_mode(spec) == FOLLOW_CAMERA_UPDATE_MODE:
+            from .nobits_globals import describe_global, CAMERA_PROFILE
+            if describe_global(retail, name, profile=CAMERA_PROFILE) != entry:
+                raise ValueError(f"{name}: Camera NOBITS retail identity differs")
+            continue
         if verification_mode(spec) in (DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE):
             from .nobits_globals import describe_global, PLAYER_PROFILE
             if describe_global(retail, name, profile=PLAYER_PROFILE) != entry:
@@ -155,6 +180,14 @@ def validate_unit_record(spec, record):
     manifest = got_manifest(spec)
     entries = binding_specs(spec)
     tag = "local_string_got_linked_code" if mode in LOCAL_STRING_MODES else "got_linked_code"
+    if mode == FOLLOW_CAMERA_UPDATE_MODE:
+        from .nobits_globals import _same_typed, validate_descriptor, CAMERA_GLOBAL, CAMERA_PROFILE
+        expected = {"verification": tag, "external_functions": entries,
+                    "external_globals": spec["external_globals"], "context_sha256": spec["context_sha256"],
+                    "context_profile": manifest["profile"]}
+        if not all(_same_typed(record.get(key), value) for key, value in expected.items()):
+            raise ValueError("FollowCamera verification record typed metadata differs")
+        validate_descriptor(CAMERA_GLOBAL, record["external_globals"][CAMERA_GLOBAL], profile=CAMERA_PROFILE)
     if (record.get("verification") != tag
             or record.get("external_functions") != entries
             or record.get("external_globals") != spec["external_globals"]
@@ -401,6 +434,9 @@ def verify(records, out=BUILD, *, retail=None):
             elif mode == APPLICATION_INSTANCE_MODE:
                 from .application_instance_calls import validate_object as validate_instance_object
                 validate_instance_object(compiled, selected, bindings, spec["external_globals"])
+            elif mode == FOLLOW_CAMERA_UPDATE_MODE:
+                from .follow_camera_update_calls import validate_object as validate_follow_object
+                validate_follow_object(compiled, selected, bindings, spec["external_globals"])
             elif mode == RACE_RESET_MODE:
                 from .race_reset_calls import validate_object as validate_race_object
                 validate_race_object(compiled, selected, bindings, spec["external_globals"])
@@ -414,7 +450,7 @@ def verify(records, out=BUILD, *, retail=None):
                 validate_got_retail(retail, spec)
             linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
                                    manifest, tool=tool, retail=retail,
-                                   **({"profile": manifest["profile"]} if mode in (*LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE) else {}))
+                                   **({"profile": manifest["profile"]} if mode in (*LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE) else {}))
         else:
             if bindings:
                 validate_object(compiled, selected, bindings)

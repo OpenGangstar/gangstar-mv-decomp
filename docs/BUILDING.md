@@ -398,3 +398,33 @@ symbols are unsupported by objdiff; its separate metadata view preserves
 selected bytes and runs only after the original full linked proof. See the
 [research and production evidence](matches/Race-reset-research.md) and
 [closed-profile design](MIAMI-RACE-PLAYER-CALLER-DESIGN.md).
+
+
+## FollowCamera update and Camera storage identity
+
+The separate `miami_follow_camera_update_v1` mode registers only
+`FollowCamera::update(float)` at Thumb `0x352c79`. Its canonical record is
+`config/android-arm-follow-camera-update-context.json`. All eleven compiler
+flags, the source hash, the selected symbol and the eleven external helper
+identities are fixed for this caller. The earlier six caller registrations
+and their metadata records remain unchanged.
+
+The original 756-byte object must satisfy all 41 relocation roles: 39 direct
+calls, GOTPC25 at offset 716 with addend 692, and GOT26 at offset 720 for
+`Camera::s_physicAttr`. Literal LDR consumers use aligned PC values; ADD at
+offset 20 uses actual PC 24. The Camera-only NOBITS descriptor independently
+checks writable loader-tail storage at `0xaa7e98`, its exact load header,
+symbol identity, absence of aliases and absence of effective storage relocations.
+It supplies no runtime pointer payload.
+
+The ordinary production link verifies all selected retail bytes, complete
+GOT/PLT/import/global context, ten allocated sections, complete seed objects
+and sole selected map contribution. Parsed source and context records are
+joined to immutable input snapshots before execution; generated objects,
+resolved tool identities, command arguments, map and output are checked again.
+Recorded replay performs the same link without a retail input. Only the 756
+selected game-code bytes receive credit; storage, helpers, metadata and other
+context sections receive zero code/data/unit credit. Objdiff uses a separate
+byte-preserving diagnostic view only after the original normal image passes.
+See [research and production evidence](matches/FollowCamera-update-research.md)
+and [closed-profile design](FOLLOW-CAMERA-UPDATE-VERIFICATION-DESIGN.md).

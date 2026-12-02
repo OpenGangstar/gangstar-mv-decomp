@@ -91,8 +91,18 @@ RACE_RESET_PROFILE = {
 }
 
 
+FOLLOW_CAMERA_UPDATE_PROFILE = {
+    **PROFILE, "name": "miami-follow-camera-update-v1",
+    "selected": {"_ZN12FollowCamera6updateEf": {
+        "address": 0x352c79, "size": 756, "binding": 1,
+        "sha256": "41b91cbbf78801695961905338eb5aa46a2aa12b604692a2bcec3f0b8d04aee5"}},
+}
+
+
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
+    if name == "miami-follow-camera-update-v1":
+        return FOLLOW_CAMERA_UPDATE_PROFILE
     if name == "miami-got-v1":
         return PROFILE
     if name == "miami-local-string-v1":
@@ -283,7 +293,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
-                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1"):
+                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -327,6 +337,8 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
     if profile["name"] == "miami-application-instance-v1":
         _application_instance_context(linked, expected, selected_names, sites, got, got_data)
+    if profile["name"] == "miami-follow-camera-update-v1":
+        _follow_camera_update_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-race-reset-v1":
         _race_reset_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-driving-hud-show-v1":
@@ -559,3 +571,40 @@ def validate_linked_context(linked, expected_manifest, selected_symbols, *, prof
                                  profile=_registered_profile(profile))
     except (KeyError, TypeError, IndexError, AttributeError, struct.error) as error:
         raise ValueError(f"malformed linked context or manifest: {error}") from error
+
+
+def _follow_camera_update_context(elf, expected, selected_names, sites, got, got_data):
+    from .nobits_globals import validate_descriptor, CAMERA_GLOBAL, CAMERA_PROFILE
+    from .follow_camera_update_context import validate_linked_allocations
+    name = "_ZN12FollowCamera6updateEf"
+    _require(selected_names == {name} and set(expected.get("external_globals", {})) == {CAMERA_GLOBAL},
+             "FollowCamera update selected/global identities differ")
+    validate_descriptor(CAMERA_GLOBAL, expected["external_globals"][CAMERA_GLOBAL], profile=CAMERA_PROFILE)
+    validate_linked_allocations(elf)
+    raw = elf.read_at(0x352c78, 756)
+    for offset, register, pool in ((14, 5, 716), (74, 3, 720)):
+        opcode = struct.unpack_from("<H", raw, offset)[0]
+        _require(opcode & 0xf800 == 0x4800 and (opcode >> 8) & 7 == register
+                 and ((0x352c78 + offset + 4) & ~3) + 4 * (opcode & 255) == 0x352c78 + pool,
+                 "FollowCamera update aligned literal consumer differs")
+    _require(struct.unpack_from("<H", raw, 20)[0] == 0x447d
+             and struct.unpack_from("<H", raw, 76)[0] == 0x58eb,
+             "FollowCamera update PC24/GOT consumer differs")
+    gotpc, index = struct.unpack_from("<2I", raw, 716)
+    _require(0x352c78 + 24 + gotpc == got.sh_addr == 0x673b88
+             and got.sh_addr + index == 0x6745ac and struct.unpack_from("<I", got_data, index)[0] == 0xaa7e98,
+             "FollowCamera update resolved GOT/Camera identity differs")
+    targets = [s for s in elf.symbols if s.name == CAMERA_GLOBAL]
+    _require(len(targets) == 2 and {s.table for s in targets} == {".symtab", ".dynsym"}
+             and all((s.st_value, s.st_size, s.st_info, s.st_other, s.st_shndx) == (0xaa7e98, 4, 0x11, 0, SHN_ABS) for s in targets),
+             "FollowCamera Camera context must be typed ABS, without allocated BSS")
+    definitions = [s for s in elf.symbols if s.name == name]
+    _require(len(definitions) == 2 and {s.table for s in definitions} == {".symtab", ".dynsym"}
+             and all((s.st_value, s.st_size, s.st_info, s.st_other) == (0x352c79, 756, 0x12, 0)
+                     and elf.sections[s.st_shndx].name == ".follow_update" for s in definitions),
+             "FollowCamera selected symtab/dynsym identities differ")
+    section = next(s for s in elf.sections if s.name == ".follow_update")
+    mappings = [(s.name, s.st_value, s.st_size, s.st_info, s.st_other) for s in elf.symbols
+                if s.st_shndx == section.index and s.name in ("$t", "$d")]
+    _require(sorted(mappings) == [("$d", 0x352f44, 0, 0, 0), ("$t", 0x352c78, 0, 0, 0)],
+             "FollowCamera complete instruction/pool mapping differs")

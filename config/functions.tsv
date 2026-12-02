@@ -7427,8 +7427,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x352858	140	thumb	7	51199		core		game	matched	src/game/core/FollowCameraFacingAngles.cpp
 0x3528e4	236	thumb	7	57276		core		game	matched	src/game/core/FollowCameraGoBehind.cpp
 0x3529d0	680	thumb	7	48432		core		game	pending	
-0x352c78	756	thumb	7	60705		core		game	pending	
-0x352f6c	20	thumb	7	51491		core		game	pending	
+0x352c78	756	thumb	7	60705		core		game	matched	src/game/core/FollowCameraUpdate.cpp
+0x352f6c	20	thumb	7	51491		core		game	matched	src/game/core/FollowCameraInitWrapper.cpp
 0x352f80	32	thumb	7	46151		core		game	pending	
 0x352fa0	32	thumb	7	69663		core		game	pending	
 0x352fc0	52	thumb	7	48124		core		game	pending	

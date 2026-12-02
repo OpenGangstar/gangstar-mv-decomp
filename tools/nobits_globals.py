@@ -1,6 +1,6 @@
 """Closed retail NOBITS identity proof; no payload or runtime-value claim.
 
-Only registered gApplication and isolated Player profiles are supported. The caller separately
+Only registered gApplication, Player and Camera profiles are supported. The caller separately
 proves its GOT binding, original object and full linked context. Descriptors
 grant no reconstructed data or game-code credit.
 """
@@ -38,12 +38,22 @@ _PLAYER_LOAD = {"index": 2, "type": 1, "offset": "0x63bbdc",
                 "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"}
 
 
+CAMERA_PROFILE = "follow_camera_update_nobits_v1"
+CAMERA_GLOBAL = "_ZN6Camera12s_physicAttrE"
+_CAMERA_REGISTERED = _Registration(name=CAMERA_GLOBAL, address=0xaa7e98)
+_CAMERA_LOAD = dict(_PLAYER_LOAD)
+
+
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
 def _registration(name, profile):
+    if type(profile) is str and profile == CAMERA_PROFILE:
+        _require(type(name) is str and name == CAMERA_GLOBAL,
+                 "unknown Camera NOBITS global identity")
+        return _CAMERA_REGISTERED
     if type(profile) is str and profile == PLAYER_PROFILE:
         _require(type(name) is str and name == PLAYER_GLOBAL,
                  "unknown Player NOBITS global identity")
@@ -63,6 +73,8 @@ def _descriptor(pin):
                         "section_size": pin.section_size,
                         "section_alignment": pin.section_alignment,
                         "symbol_offset": hex(pin.address - pin.section_address)}}
+    if pin.name == CAMERA_GLOBAL:
+        result["storage"]["load_segment"] = dict(_CAMERA_LOAD)
     if pin.name == PLAYER_GLOBAL:
         result["storage"]["load_segment"] = dict(_PLAYER_LOAD)
     return result
@@ -97,6 +109,37 @@ def _player_load_segment(retail):
                      "registered Player load header differs")
     _require(matches == [2], "ambiguous or missing Player load segment")
     return dict(_PLAYER_LOAD)
+
+
+def _camera_load_segment(retail):
+    """Camera-only fixed writable loader-tail proof; no payload/value claim."""
+    raw = retail.data
+    _require(type(raw) is bytes and len(raw) >= 52 and raw[:7] == b"\x7fELF\x01\x01\x01",
+             "unsupported Camera ELF header")
+    phoff = struct.unpack_from("<I", raw, 28)[0]
+    entsize, count = struct.unpack_from("<HH", raw, 42)
+    _require((phoff, entsize, count) == (52, 32, 5) and phoff + entsize * count <= len(raw),
+             "Camera program-header table differs")
+    expected = (1, 0x63bbdc, 0x63cbdc, 0x63cbdc, 0x44474, 0x4a5c24, 6, 0x1000)
+    matches = []
+    for index in range(count):
+        offset = phoff + index * entsize
+        row = struct.unpack_from("<8I", raw, offset)
+        kind, fileoff, va, physical, stored, memory, flags, alignment = row
+        if kind != 1:
+            continue
+        _require(stored <= memory and fileoff + stored <= len(raw) and va + memory <= 0x100000000,
+                 "invalid Camera PT_LOAD extent")
+        start, end = _CAMERA_REGISTERED.address, _CAMERA_REGISTERED.address + 4
+        if va < end and start < va + memory:
+            _require(va <= start and end <= va + memory and va + stored <= start and flags & 2,
+                     "Camera global is not wholly writable loader-tail storage")
+            _require(index == 2 and row == expected
+                     and digest(raw[offset:offset + entsize]) == _CAMERA_LOAD["header_sha256"],
+                     "registered Camera load header differs")
+            matches.append(index)
+    _require(matches == [2], "ambiguous or missing Camera load segment")
+    return dict(_CAMERA_LOAD)
 
 
 def _same_typed(actual, expected):
@@ -188,6 +231,8 @@ def _describe_global(retail, pin):
         if site.type_id and site.overlap_width:
             _require(not _overlaps(pin.address, pin.size, site.location, site.overlap_width),
                      "effective relocation touches NOBITS object")
+    if pin.name == CAMERA_GLOBAL:
+        _camera_load_segment(retail)
     if pin.name == PLAYER_GLOBAL:
         _player_load_segment(retail)
     return _descriptor(pin)

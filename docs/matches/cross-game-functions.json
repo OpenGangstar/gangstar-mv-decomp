@@ -10050,6 +10050,1298 @@
       "metadata_data_dependency_credit_bytes": 0,
       "research_document": "docs/matches/FollowCamera-goBehind-research.md",
       "integration_status": "root full retail record/build verified; publication results tracked separately in PR and gate evidence"
+    },
+    {
+      "target_symbol": "_ZN12FollowCamera4initEP11LevelObjecti",
+      "target_address": "0x352f6d",
+      "target_size": 20,
+      "target_sha256": "e9d990bb4ebc374ce771eee07b8e9734471226441e4fb6602218d0791ba6e8fa",
+      "target_source": "src/game/core/FollowCameraInitWrapper.cpp",
+      "source_sha256": "b24a8cd509c0c8bc24648f34a8ddf9763d40ae3fd6a4c7613f75de1f4e4e6b6a",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "follow-camera-init-wrapper",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x333789",
+          "symbols": [
+            "_ZN12FollowCamera4initEP11LevelObjecti"
+          ],
+          "size": 492,
+          "sha256": "96af3c5c7a8b00643cee8ea78cd5b2ef8f1180dd9b5e6dd5fa26ed445bafdeef"
+        }
+      ],
+      "selected_source_symbol": "_ZN12FollowCamera4initEP11LevelObjecti",
+      "selected_source_address": "0x333789",
+      "source_selection": "same_mangled_symbol_signature_reference; WCH492_full_init_materially_differs; actual_Miami20_delegation_to_separate_init680_and_ordered_byte44_32_clears_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FollowCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/Camera.cpp": {
+          "sha256": "7225386685237dbfc7c22d655c344ab7c9c0bebb71e31b6041ca231c65a70828",
+          "git_blob": "a5180dc97ce3cdcdbfaccc56989c0f713dc9e85d"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/characters/PhysicAttributes.h": {
+          "sha256": "ab7a2655555dd50ef81a50ac5ba0c18c8382628d44d9184c102af94370744fa9",
+          "git_blob": "f65108c7010ba52d33fefa465af01b0586190818"
+        },
+        "config/matches/string-startup-camera.json": {
+          "sha256": "77f3c377cf82eaf76a0c81ee453d86dfa022c2f1161bcfda8a73a79bbdc1cb85",
+          "git_blob": "3717fac25666cba51d5cb47c8f6c58b035ea5719"
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449"
+        }
+      },
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 20,
+      "raw_object_symbol_sha256": "2883f6f24385e1726c0a079315d47c10ab31997b6fbf8f7f0b27e310ad432a18",
+      "raw_object_container_sha256": "8e21b637d1021a1cbc68e5772f8b1e8e53795b51c6bbde7d5b596a72d497bf41",
+      "linked_elf_sha256": "1eab31bb35f97b187b8ba174546d625a70ddf6d37b1b2a479ad384e0153d1723",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.44444,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_and_normal_linked_image",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN12FollowCamera5_initEP11LevelObjecti": {
+          "address": "0x3529d1",
+          "size": 680,
+          "sha256": "fe63409f152ef86b2b0ab927eb6f47cf6b431fa2c3f23f2730ffe21fcca27698"
+        }
+      },
+      "instruction_shape": {
+        "source_instructions": 208,
+        "target_instructions": 9,
+        "source_sha256": "e921e274ddf700c42b4cc91bc2081ab434aae2a5884347c0523720fb412458ad",
+        "target_sha256": "e4b5b6f7126ba0fdac03694cdf1cc5e2e73f723fe22072f767537d07dece2693",
+        "similarity": null
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 20,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "metadata_data_dependency_credit_bytes": 0,
+      "research_document": "docs/matches/Camera-FollowCamera-init-research.md",
+      "integration_status": "isolated normal proof and root independent review passed; root full gates pending"
+    },
+    {
+      "target_symbol": "_ZN12FollowCamera5_initEP11LevelObjecti",
+      "target_address": "0x3529d1",
+      "target_size": 680,
+      "target_sha256": "fe63409f152ef86b2b0ab927eb6f47cf6b431fa2c3f23f2730ffe21fcca27698",
+      "target_source": "nonmatching/core/FollowCameraInit.cpp",
+      "source_sha256": "904a05044c9e39b08bb68954f8a9e1620ee870e75a7f11e919053c988a954031",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "02fb4c3d2f551f51f8309750af3506e25fa7ce6827d5d7ee2fc7d8497abb2911",
+      "compiled_source_hash_scope": "immutable_original_candidate6_LF",
+      "source_preservation_change": "two leading status/license comments only; original candidate6 source follows verbatim",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "unique",
+      "cross_game_evidence": "none",
+      "source_candidates": [],
+      "source_selection": "semantic FollowCamera::init split-body lead; no same-mangled or automatic cross-game match",
+      "semantic_source_reference_functions": [
+        {
+          "address": "0x333789",
+          "symbols": [
+            "_ZN12FollowCamera4initEP11LevelObjecti"
+          ],
+          "size": 492,
+          "sha256": "96af3c5c7a8b00643cee8ea78cd5b2ef8f1180dd9b5e6dd5fa26ed445bafdeef",
+          "role": "algorithm lead only; target distinct _init is classified unique"
+        }
+      ],
+      "source_file_label": "FollowCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/characters/Character.h": {
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_semantic_reference_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": false,
+      "original_relocation_roles_measured": true,
+      "original_thumb_call_words_canonical": true,
+      "proper_retail_helper_bindings_validated": true,
+      "linked_verified": false,
+      "compiled_size": 680,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "4ba657cd69e975051f951f5bce6be841746ce17fa2b86a48edb130e0423f98c9",
+      "raw_object_container_sha256": "ef5aa06f69200ce5c700469279ee78153a1abe0e66354194a3e9605bfc8c59c7",
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "raw_object_objdiff_not_attempted_reason": "unresolved GOTPC/GOTOFF/local-table relocations and no accepted caller profile; no diagnostic score measured",
+      "linked_comparison_attempted": false,
+      "linked_objdiff_percent": null,
+      "candidate_iterations": 6,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "metadata_credit_bytes": 0,
+      "verification_failure": "74 nonrelocation text bytes differ in mode5; last-five direct call offsets differ; no normal context or registered caller profile",
+      "unlinked_nonrelocation_text_compared_bytes": 572,
+      "unlinked_nonrelocation_text_equal_bytes": 498,
+      "unlinked_nonrelocation_text_differing_bytes": 74,
+      "unlinked_nonrelocation_text_mismatch_offsets": [
+        536,
+        540,
+        542,
+        543,
+        544,
+        545,
+        546,
+        547,
+        548,
+        552,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        594,
+        595,
+        596,
+        597,
+        598,
+        604,
+        605,
+        610,
+        611,
+        612,
+        613,
+        614,
+        615,
+        620,
+        621,
+        626,
+        627,
+        628,
+        629,
+        630,
+        631,
+        632,
+        633,
+        634,
+        643,
+        644,
+        647,
+        648
+      ],
+      "original_text_relocation_count": 27,
+      "original_table_relocation_count": 6,
+      "original_local_table_size": 24,
+      "measured_got_roles": [
+        {
+          "offset": 652,
+          "type": 25,
+          "symbol": "_GLOBAL_OFFSET_TABLE_",
+          "addend": 620
+        },
+        {
+          "offset": 668,
+          "type": 24,
+          "symbol": ".L11",
+          "addend": 0
+        }
+      ],
+      "measured_table_roles": [
+        {
+          "mode": 0,
+          "addend": 518,
+          "case_offset": 518,
+          "retail_case_offset": 518,
+          "equal": true
+        },
+        {
+          "mode": 1,
+          "addend": 484,
+          "case_offset": 480,
+          "retail_case_offset": 480,
+          "equal": true
+        },
+        {
+          "mode": 2,
+          "addend": 446,
+          "case_offset": 438,
+          "retail_case_offset": 438,
+          "equal": true
+        },
+        {
+          "mode": 3,
+          "addend": 422,
+          "case_offset": 410,
+          "retail_case_offset": 410,
+          "equal": true
+        },
+        {
+          "mode": 4,
+          "addend": 380,
+          "case_offset": 364,
+          "retail_case_offset": 364,
+          "equal": true
+        },
+        {
+          "mode": 5,
+          "addend": 554,
+          "case_offset": 534,
+          "retail_case_offset": 534,
+          "equal": true
+        }
+      ],
+      "original_calls": [
+        {
+          "offset": 22,
+          "symbol": "_ZN6Camera4initEP11LevelObjecti"
+        },
+        {
+          "offset": 50,
+          "symbol": "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE"
+        },
+        {
+          "offset": 70,
+          "symbol": "_ZNK6Camera9getHeightEN6glitch4core8vector3dIfEE"
+        },
+        {
+          "offset": 80,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 118,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 126,
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "offset": 136,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 144,
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "offset": 154,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 162,
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "offset": 178,
+          "symbol": "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE"
+        },
+        {
+          "offset": 198,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 248,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 258,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 272,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 278,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 296,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 306,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 314,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 590,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 600,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 606,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 616,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 622,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 636,
+          "symbol": "_ZN6glitch4core8vector3dIfE9normalizeEv"
+        }
+      ],
+      "retail_calls": [
+        {
+          "offset": 22,
+          "symbol": "_ZN6Camera4initEP11LevelObjecti"
+        },
+        {
+          "offset": 50,
+          "symbol": "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE"
+        },
+        {
+          "offset": 70,
+          "symbol": "_ZNK6Camera9getHeightEN6glitch4core8vector3dIfEE"
+        },
+        {
+          "offset": 80,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 118,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 126,
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "offset": 136,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 144,
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "offset": 154,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 162,
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "offset": 178,
+          "symbol": "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE"
+        },
+        {
+          "offset": 198,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 248,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 258,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 272,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 278,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 296,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 306,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 314,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 584,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 594,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 602,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 612,
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "offset": 624,
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "offset": 636,
+          "symbol": "_ZN6glitch4core8vector3dIfE9normalizeEv"
+        }
+      ],
+      "external_functions": {
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "address": "0x350075",
+          "size": 96,
+          "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"
+        },
+        "_ZNK6Camera9getHeightEN6glitch4core8vector3dIfEE": {
+          "address": "0x35004d",
+          "size": 40,
+          "sha256": "048c69bad48ec24f94e5722371ac0e98200d5a27d5b3053ff7261001d838ea7f"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        }
+      },
+      "local_switch_table_uncredited_context": {
+        "address": "0x5c2cc4",
+        "size": 24,
+        "sha256": "5cb6c8be631537acc3e64c905a7f771d0bb3f40babd8571119a8126924530852",
+        "hex": "12ffd8ffecfed8ffc2fed8ffa6fed8ff78fed8ff22ffd8ff",
+        "section": ".rodata",
+        "section_type": 1,
+        "section_flags": 2,
+        "entry_offsets": [
+          -2556142,
+          -2556180,
+          -2556222,
+          -2556250,
+          -2556296,
+          -2556126
+        ],
+        "case_targets": [
+          "0x352bd6",
+          "0x352bb0",
+          "0x352b86",
+          "0x352b6a",
+          "0x352b3c",
+          "0x352be6"
+        ],
+        "effective_dynamic_relocations": [],
+        "named_object_overlaps": [],
+        "section_metadata": {
+          "index": 8,
+          "name": ".rodata",
+          "sh_type": 1,
+          "sh_flags": 2,
+          "sh_addr": 5992896,
+          "sh_offset": 5992896,
+          "sh_size": 289428,
+          "sh_link": 0,
+          "sh_info": 0,
+          "sh_addralign": 8,
+          "sh_entsize": 0
+        },
+        "credit": 0,
+        "case_modes": {
+          "0": "target GetFront",
+          "1": "negative target GetFront",
+          "2": "negative target GetRight",
+          "3": "target GetRight",
+          "4": "negative observed three-float basis at owner1012",
+          "5": "normalize diagonal from observed basis1012 and byte982 sign; no original field/state identity claimed"
+        }
+      },
+      "all_actual_outcomes": [
+        {
+          "candidate": 1,
+          "source_sha256": "5322701b5b4f54f497368a32a65ed87eeb3f3d84a4f8c338afeee830cb0b7c17",
+          "object_sha256": "b2f33e293012cbcb2c4dcfee7297f8b7c661ab83b19af6d146bffea904ae93ff",
+          "selected_size": 648,
+          "selected_sha256": "998f32a097c1a640c95477a4c120620b7adbb131a239273de0f12b08540c9022",
+          "original_relocation_count": 33,
+          "table_size": 24,
+          "linked": false,
+          "normalized": false,
+          "credit": 0,
+          "known_semantic_limitation": "mode5Zaddendincorrectlyalwayspositivezero",
+          "input_flags_unchanged": true,
+          "terminal_returncode": 0
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "4f85ddca1a8f53da99edab575dc9b02ec9f87d562b97f70f2466c4ef60d6d765",
+          "object_sha256": "45d5111fe129ca59f2215b0446a3ba9641a24972cf149d388603c6b5b1c4977c",
+          "selected_size": 664,
+          "selected_sha256": "56fd6bb2c6c2fa1013f2483d385bd295e9753451d77b933d4079fc32223dbdcb",
+          "original_relocation_count": 33,
+          "table_size": 24,
+          "linked": false,
+          "normalized": false,
+          "credit": 0,
+          "known_semantic_limitation": "mode5Zaddendincorrectlyalwayspositivezero",
+          "input_flags_unchanged": true,
+          "terminal_returncode": 0
+        },
+        {
+          "candidate": 3,
+          "source_sha256": "064a9692914a8cda02315840eaf92bbca031f6a488dbc2c911ab0d1eaaf98991",
+          "object_sha256": "983a6d3b64561cac32811a0f3cfd87c511603efc1951084ded37bba684d727c4",
+          "selected_size": 672,
+          "selected_sha256": "b6dcbed9878ac77f8f4a0011f92b6036f831d472871b20203d8e8b853858bc9c",
+          "original_relocation_count": 33,
+          "table_size": 24,
+          "linked": false,
+          "normalized": false,
+          "credit": 0,
+          "known_semantic_limitation": "mode5Zaddendincorrectlyalwayspositivezero",
+          "input_flags_unchanged": true,
+          "terminal_returncode": 0
+        },
+        {
+          "candidate": 4,
+          "source_sha256": "33da160c2dbc75a2555692f5378280230b8f1c8e6a706263d10512b30d6a3676",
+          "object_sha256": "424c9fa3a9e4d50ece9898057d521446c965faa00d2879345670d9cb5b96353e",
+          "selected_size": 676,
+          "selected_sha256": "d1d65381b85ee019f2fa367bd03bba7c55902d21a4462c7f985bae8a16546c75",
+          "original_relocation_count": 33,
+          "table_size": 24,
+          "linked": false,
+          "normalized": false,
+          "credit": 0,
+          "known_semantic_limitation": "mode5Zaddendincorrectlyalwayspositivezero",
+          "input_flags_unchanged": true,
+          "terminal_returncode": 0
+        },
+        {
+          "candidate": 5,
+          "source_sha256": "9c5e3d087dd4abc76eb027fab0cdf92bee709f7c0b9a0c8b345effbbb7a439e3",
+          "object_sha256": "89d279373480313f2da91f025bec9e41f02d4f4f7148e85e81f1e1d1fa888eb3",
+          "selected_size": 680,
+          "selected_sha256": "64f059bd3fb59e2a83c9f039af98d7f1b456d41365857cee7274fab8338b3be2",
+          "original_relocation_count": 33,
+          "table_size": 24,
+          "linked": false,
+          "normalized": false,
+          "credit": 0,
+          "known_semantic_limitation": null,
+          "input_flags_unchanged": true,
+          "terminal_returncode": 0,
+          "same_offset_nonrelocation_text_comparison": {
+            "bytes": 572,
+            "equal": 315,
+            "different": 257,
+            "difference_offsets": [
+              235,
+              236,
+              246,
+              263,
+              264,
+              268,
+              269,
+              270,
+              271,
+              283,
+              284,
+              285,
+              286,
+              287,
+              290,
+              292,
+              293,
+              294,
+              295,
+              366,
+              373,
+              374,
+              375,
+              376,
+              377,
+              378,
+              379,
+              380,
+              381,
+              384,
+              386,
+              387,
+              388,
+              389,
+              390,
+              391,
+              392,
+              393,
+              394,
+              395,
+              396,
+              397,
+              398,
+              399,
+              400,
+              401,
+              402,
+              403,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              425,
+              426,
+              427,
+              428,
+              430,
+              432,
+              433,
+              434,
+              435,
+              436,
+              437,
+              438,
+              439,
+              440,
+              441,
+              442,
+              443,
+              444,
+              445,
+              446,
+              447,
+              448,
+              449,
+              450,
+              451,
+              452,
+              453,
+              454,
+              455,
+              456,
+              457,
+              458,
+              459,
+              460,
+              461,
+              462,
+              463,
+              464,
+              465,
+              466,
+              467,
+              468,
+              469,
+              470,
+              471,
+              472,
+              473,
+              474,
+              475,
+              478,
+              479,
+              480,
+              481,
+              482,
+              483,
+              484,
+              485,
+              486,
+              487,
+              488,
+              489,
+              490,
+              491,
+              492,
+              493,
+              494,
+              495,
+              496,
+              497,
+              498,
+              499,
+              500,
+              501,
+              502,
+              504,
+              505,
+              506,
+              507,
+              508,
+              509,
+              510,
+              511,
+              512,
+              513,
+              516,
+              517,
+              518,
+              519,
+              520,
+              521,
+              522,
+              523,
+              524,
+              525,
+              526,
+              527,
+              528,
+              529,
+              530,
+              531,
+              532,
+              533,
+              534,
+              535,
+              536,
+              537,
+              538,
+              539,
+              540,
+              541,
+              542,
+              543,
+              544,
+              545,
+              546,
+              547,
+              548,
+              549,
+              550,
+              551,
+              552,
+              554,
+              555,
+              556,
+              557,
+              558,
+              559,
+              560,
+              561,
+              562,
+              563,
+              564,
+              565,
+              566,
+              567,
+              569,
+              570,
+              571,
+              572,
+              573,
+              574,
+              575,
+              576,
+              577,
+              578,
+              579,
+              580,
+              581,
+              582,
+              583,
+              584,
+              585,
+              586,
+              587,
+              588,
+              589,
+              590,
+              591,
+              596,
+              597,
+              598,
+              604,
+              605,
+              606,
+              607,
+              608,
+              609,
+              614,
+              615,
+              616,
+              617,
+              622,
+              623,
+              624,
+              625,
+              626,
+              627,
+              632,
+              633,
+              634,
+              635,
+              643,
+              644,
+              646,
+              647,
+              648,
+              649,
+              650,
+              651
+            ]
+          }
+        },
+        {
+          "candidate": 6,
+          "source_sha256": "02fb4c3d2f551f51f8309750af3506e25fa7ce6827d5d7ee2fc7d8497abb2911",
+          "object_sha256": "ef5aa06f69200ce5c700469279ee78153a1abe0e66354194a3e9605bfc8c59c7",
+          "selected_size": 680,
+          "selected_sha256": "4ba657cd69e975051f951f5bce6be841746ce17fa2b86a48edb130e0423f98c9",
+          "original_relocation_count": 33,
+          "table_size": 24,
+          "linked": false,
+          "normalized": false,
+          "credit": 0,
+          "known_semantic_limitation": null,
+          "input_flags_unchanged": true,
+          "terminal_returncode": 0,
+          "same_offset_nonrelocation_text_comparison": {
+            "bytes": 572,
+            "equal": 498,
+            "different": 74,
+            "difference_offsets": [
+              536,
+              540,
+              542,
+              543,
+              544,
+              545,
+              546,
+              547,
+              548,
+              552,
+              554,
+              555,
+              556,
+              557,
+              558,
+              559,
+              560,
+              561,
+              562,
+              563,
+              564,
+              565,
+              566,
+              567,
+              568,
+              569,
+              570,
+              571,
+              572,
+              573,
+              574,
+              575,
+              576,
+              577,
+              578,
+              579,
+              580,
+              581,
+              582,
+              583,
+              584,
+              585,
+              586,
+              587,
+              588,
+              589,
+              594,
+              595,
+              596,
+              597,
+              598,
+              604,
+              605,
+              610,
+              611,
+              612,
+              613,
+              614,
+              615,
+              620,
+              621,
+              626,
+              627,
+              628,
+              629,
+              630,
+              631,
+              632,
+              633,
+              634,
+              643,
+              644,
+              647,
+              648
+            ]
+          }
+        }
+      ],
+      "stop_reason": "first-pass maximum six meaningful original-object probes reached; corrected signed-zero source still has74 nonrelocation text differences inmode5 and shiftedlastfivecalloffsets",
+      "revisit_requires": "independent original basis/accessor/type/inline-vector-expression or per-unit compiler provenance evidence explaining remaining mode5 schedule; no seventh source-order guess or random flag sweep",
+      "research_document": "docs/matches/FollowCamera-init-research.md",
+      "no_active_unit_or_profile_added": true,
+      "MI_reference_scope": "No Player downcast or IMapTrackable relationship is used by this function; those sibling references are not applied as a basis for a new hierarchy claim"
+    },
+    {
+      "target_symbol": "_ZN12FollowCamera6updateEf",
+      "target_address": "0x352c79",
+      "target_size": 756,
+      "target_sha256": "41b91cbbf78801695961905338eb5aa46a2aa12b604692a2bcec3f0b8d04aee5",
+      "target_source": "src/game/core/FollowCameraUpdate.cpp",
+      "source_sha256": "09cede2c78349c6b60062601ece91601dd25081dcbc27e3ae25b733ff7ccf9f4",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "follow-camera-update",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x333ab1",
+          "symbols": [
+            "_ZN12FollowCamera6updateEf"
+          ],
+          "size": 776,
+          "sha256": "9d33010accc6b76dc932cf53b28676e2590a361e0c602822306a48a110ec0f7c"
+        }
+      ],
+      "selected_source_symbol": "_ZN12FollowCamera6updateEf",
+      "selected_source_address": "0x333ab1",
+      "source_selection": "same_mangled_FollowCamera_symbol_algorithm_lead; actual_Miami_guards_partner_reload_height_sign_and_Player_base_cast_independently_reconstructed",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FollowCamera.cpp",
+      "source_reference_files": {
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/characters/Character.h": {
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449"
+        },
+        "src/game/characters/PlayerTest.h": {
+          "sha256": "ccc0cfb50b3a7c668bdde847ee6721f0db9ebff85f74066eda919fb90294a9eb",
+          "git_blob": "f51b975ce0f7d3fde254403f63d1b883f289ff2d"
+        },
+        "src/game/core/IMapTrackable.h": {
+          "sha256": "de43871e0a21a94c4d21f2d7a50743be77623dffaabbbb1b42b1213554f6e729",
+          "git_blob": "21030c6547c6ebd4c888853fc0195732504fff91"
+        }
+      },
+      "transfer_status": "target_production_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "compiled_size": 756,
+      "raw_object_symbol_sha256": "30e9706f1a28a4375539322e0eba3c797f728837b76767f76e4efb7298cdd51d",
+      "raw_object_container_sha256": "7c01d405cd127361ea1316f0cae01676f4611de0bd7ac9979d88d06e8117157f",
+      "linked_elf_sha256": "00376d63c8f55dc82d008cf438c750cf53f38d6d11409807a0e4c234bb82863a",
+      "context_profile": "miami-follow-camera-update-v1",
+      "context_sha256": "7b4c93db8a0c3e56085b31708067ebf7953962bcb11e1073d85bf274bd122495",
+      "context_semantic_sha256": "32927e722d4ade0adf5f3bfc20093005298589e502e17cb9c4c92650731e4799",
+      "external_functions": {
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+        },
+        "_ZN12FollowCamera5_initEP11LevelObjecti": {
+          "address": "0x3529d1",
+          "size": 680,
+          "sha256": "fe63409f152ef86b2b0ab927eb6f47cf6b431fa2c3f23f2730ffe21fcca27698"
+        }
+      },
+      "external_globals": {
+        "_ZN6Camera12s_physicAttrE": {
+          "address": "0xaa7e98",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_offset": "0x426e48",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 3,
+      "normal_context_experiments": 1,
+      "raw_object_objdiff_supported": false,
+      "original_linked_objdiff_supported": false,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "diagnostic_evidence": "build/follow-camera-update/diagnostic-1/diagnostic-report.json",
+      "game_credit_bytes": 756,
+      "data_credit_bytes": 0,
+      "research_document": "docs/matches/FollowCamera-update-research.md",
+      "scope_note": "Only the selected 756-byte function receives game-code credit after complete local production verification. Clean-clone and exact-head CI gates are required before merge; context and helpers receive zero credit.",
+      "production_live_replay_evidence": "build/follow-camera-update-integration/production-live-replay-proof.json",
+      "production_gate_status": "live_retail_replay_full_record_full_build_412_tests_and_repository_checks_passed"
     }
   ]
 }

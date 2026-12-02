@@ -493,3 +493,37 @@ production verification and complete repository gates.
 Each target has one owner. The coordinator issues exclusive compiler grants and owns
 integration and publication; workers preserve previous evidence and request
 a fresh exclusive gate only after preparing a bounded, evidence-based candidate.
+
+### Camera storage context and initialization follow-up
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | FollowCamera positioning520/facing188/input140/behind236 | core, 1,084 bytes | MERGED | PR #50 at 11ed606b5ae6ba5cca4b5791ffe84177ac30b5ed; full retail/clone builds, 359 required tests, exact-head and post-merge CI/full artifact passed; 157 functions / 11,800 bytes |
+| worker_4 | FollowCamera::update 0x352c79/756 | core | NORMAL RESEARCH EXACT, PRODUCTION PROPOSAL | Third source and first normal link reproduce all 756 bytes and full context; independent storage/object/normal/provenance reviews passed after driver fixes; separate closed production mode and gates pending, zero current credit |
+| worker_1 | Camera::init 0x350075/96 and FollowCamera::init 0x352f6d/20 | core | RESERVED, MCP RESEARCH | Existing native helper pins and WCH source are leads; fresh complete target/layout/caller context required; driver review takes priority |
+| worker_3 | FollowCamera::_init 0x3529d1/680 | core | OBJECT RESEARCH, NONMATCHING | Two objects are 648 and 664 bytes; 33 measured relocation roles include an anonymous six-entry switch table; source/ABI/table diagnosis ongoing, zero credit |
+
+The coordinator owns integration and compiler sequencing. Existing six caller
+profiles remain unchanged. The private 756-byte context is unaccepted research
+until its original object, ordinary link, full context and production gates pass.
+
+
+### Production integration and next evidence queue
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | FollowCamera::update 0x352c79/756 | core | PRODUCTION LIVE AND REPLAY EXACT | Reviewed closed mode registered; original object and normal ELF reproduce research hashes; 53 new pure tests pass; full record/build/clone/CI gates running |
+| coordinator | FollowCamera::init 0x352f6d/20 | core | ISOLATED EXACT, REGISTERED | Independent original and linked proof passed; calls the retained native 680-byte helper; root full gates pending |
+| worker_1 | Camera::init 0x350075/96 | core | OBJECT EXACT, NORMAL RECIPE PREPARATION | Full context and separate caller proof remain research-only; no game credit; no compiler grant |
+| coordinator | FollowCamera::_init 0x3529d1/680 | core | NONMATCHING, PRESERVED | Six bounded candidates closed; retained signed-zero-correct source has 74 nonrelocation differences in mode 5; no seventh speculative probe; zero credit |
+| worker_3 | FPSCamera::init 0x3533a1/236 | core | RESERVED, MCP RESEARCH | WCH counterpart is a partial layout/algorithm lead; Miami virtual partner/eye-height path requires independent proof; no compiler grant |
+
+The coordinator currently holds the exclusive compiler gate for production
+integration and regression checks. Workers prepare and review evidence without
+launching GCC, as or ld until a fresh explicit grant is issued.
+
+
+Coordinator local production gates passed for the update756 and wrapper20:
+full record, full retail build, 412 required tests, repository/progress checks
+and independent staged review. Totals are 159 functions and 12,576 code bytes;
+all existing matches are preserved. Clean-clone and CI publication gates remain.
