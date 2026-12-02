@@ -1213,7 +1213,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29fab8	88	thumb	7	61233		world		game	pending	
 0x29fb10	14	thumb	7	65963		world		game	pending	
 0x29fb20	54	thumb	7	69856		world		game	pending	
-0x29fb58	154	thumb	7	64992		world		game	pending	
+0x29fb58	154	thumb	7	64992		world		game	matched	src/game/world/LevelObjectWithinRange.cpp
 0x29fbf4	7908	thumb	7	56544		world		game	pending	
 0x2a1ad8	120	thumb	7	50381		world		game	pending	
 0x2a1b50	188	thumb	7	53859		world		game	pending	
@@ -8462,7 +8462,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36abec	92	thumb	7	63622		audio		game	pending	
 0x36ac48	124	thumb	7	48059		audio		game	pending	
 0x36acc4	524	thumb	7	71114		audio		game	pending	
-0x36aed0	440	thumb	7	63409		audio		game	pending	
+0x36aed0	440	thumb	7	63409		audio		game	matched	src/game/audio/CarSoundsUpdate.cpp
 0x36b088	76	thumb	7	56071		audio		game	pending	
 0x36b0d4	576	thumb	7	49649		audio		game	pending	
 0x36b314	36	thumb	7	51987		audio		game	pending	

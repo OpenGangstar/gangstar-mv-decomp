@@ -3430,6 +3430,10 @@
                 3580608
               ],
               [
+                3583696,
+                3584136
+              ],
+              [
                 3580404,
                 3580410
               ],
@@ -43917,6 +43921,10 @@
               [
                 2749648,
                 2749652
+              ],
+              [
+                2751320,
+                2751474
               ]
             ],
             "data": []
@@ -48882,6 +48890,130 @@
         },
         "context_sha256": "570311d55dffa7b9ff42e7ec52cc210d7f74b6656999b6fec744c7f1778b556a",
         "context_profile": "miami-camera-manager-update-v1"
+      }
+    },
+    "car-sounds-update": {
+      "_ZN9CarSounds6UpdateEP18CarSoundParameters": {
+        "origin": "game",
+        "section": ".text",
+        "size": 440,
+        "sha256": "46e4dbe20cc0c9d9f4c0607aae6e66fddeb5b88b3f62609534563cd34bc76bc8",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN9SoundFade8GetStateEv": {
+            "address": "0x36a2bd",
+            "size": 4,
+            "sha256": "6205c2d0ac2eb5ed791c6daa7b8172e98f8aa6dbe679405d95309ffde6ff60d6"
+          },
+          "_ZN9CarSounds21UpdateOffEngineSoundsEv": {
+            "address": "0x36a651",
+            "size": 608,
+            "sha256": "753ec9bb86c2d1d4a9f67766b84fb1b747bee6d7fa61882dc786271f8d186158"
+          },
+          "_ZN9CarSounds20UpdateOnEngineSoundsEv": {
+            "address": "0x36a8b1",
+            "size": 576,
+            "sha256": "4a26b6e8825cb5aa40ebde4fba2bbb45166db496bf5e046e6d829c82640ce4cc"
+          },
+          "_ZN9CarSounds17UpdateTurboSoundsEv": {
+            "address": "0x36acc5",
+            "size": 524,
+            "sha256": "7fc4b5b15b4d7dbf58740fb353a42a8a5f4b32116070ae31e4fff864d33e9f8e"
+          },
+          "_ZN9CarSounds18UpdateStartupSoundEv": {
+            "address": "0x36abed",
+            "size": 92,
+            "sha256": "52df1916f18003e74e1ce49a300ad8d6d8cbedf40cfb519c9734e8357879a759"
+          },
+          "_ZN9CarSounds15FilterRPMValuesEi": {
+            "address": "0x36a395",
+            "size": 42,
+            "sha256": "b213a9d0225721beea2f7740913e64529aa521c66abd7d696b8d053c67a4ac1a"
+          },
+          "_ZN9CarSounds13StopAllSoundsEv": {
+            "address": "0x36a459",
+            "size": 436,
+            "sha256": "57b8f1e3d33487b8f238e0c687748c87fb0ac3868b4c442d147666295e4154a8"
+          },
+          "_ZN9SoundFade9StartFadeEi": {
+            "address": "0x36a2c5",
+            "size": 80,
+            "sha256": "fde9f6f8b0a19c2cc3bf4c8ebdd9607d40810564475eb061643dba96306dd441"
+          },
+          "_ZN9SoundFade6UpdateEv": {
+            "address": "0x36a315",
+            "size": 72,
+            "sha256": "7b39d225864abe26c6a6fadd7fe760fc39a38336f5553125ab487bdb68d88731"
+          },
+          "_ZN9CarSounds17UpdateClutchSoundEv": {
+            "address": "0x36a60d",
+            "size": 68,
+            "sha256": "db5edf594433ba77887c93bc3c9080fa552a5331d74f5e06c5fac02c2362ea95"
+          },
+          "_ZN9CarSounds17UpdateRumbleSoundEv": {
+            "address": "0x36aaf1",
+            "size": 252,
+            "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456"
+          }
+        }
+      }
+    },
+    "level-object-within-range": {
+      "_ZN11LevelObject13isWithinRangeEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 154,
+        "sha256": "5619efb9e1e5cef1bd5fa9fd7a7348427fbd63798930fee966d50a69a2ac24e5",
+        "verification": "linked_code",
+        "external_functions": {
+          "sqrt": {
+            "address": "0x27e730",
+            "size": 12,
+            "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+            "plt_got": "0x673cb0"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fcmpge": {
+            "address": "0x27e97c",
+            "size": 12,
+            "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+            "plt_got": "0x673d74"
+          },
+          "__aeabi_d2f": {
+            "address": "0x27eba4",
+            "size": 12,
+            "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+            "plt_got": "0x673e2c"
+          },
+          "__aeabi_f2d": {
+            "address": "0x27ecdc",
+            "size": 12,
+            "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+            "plt_got": "0x673e94"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "_ZN13CameraManager11getInstanceEv": {
+            "address": "0x350e6d",
+            "size": 84,
+            "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+          }
+        }
       }
     }
   }
