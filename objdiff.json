@@ -92,6 +92,21 @@
       "name": "mission-message-state",
       "target_path": "build/android-arm/target/mission-message-state.o",
       "base_path": "build/android-arm/base/mission-message-state.o"
+    },
+    {
+      "name": "levelobject-base-queries",
+      "target_path": "build/android-arm/target/levelobject-base-queries.o",
+      "base_path": "build/android-arm/base/levelobject-base-queries.o"
+    },
+    {
+      "name": "target-marker-init",
+      "target_path": "build/android-arm/target/target-marker-init.o",
+      "base_path": "build/android-arm/base/target-marker-init.o"
+    },
+    {
+      "name": "persistence-block-stream",
+      "target_path": "build/android-arm/target/persistence-block-stream.o",
+      "base_path": "build/android-arm/base/persistence-block-stream.o"
     }
   ]
 }

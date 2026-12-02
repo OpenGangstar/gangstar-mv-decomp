@@ -479,6 +479,78 @@
           "kind": "code"
         }
       }
+    },
+    "levelobject-base-queries": {
+      "source": "src/game/world/LevelObject.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK11LevelObject12getMaxHealthEv": {
+          "address": "0x29f49d",
+          "kind": "code"
+        },
+        "_ZNK11LevelObject9getHealthEv": {
+          "address": "0x29f4a1",
+          "kind": "code"
+        },
+        "_ZN11LevelObject11getSkinMeshEv": {
+          "address": "0x29f4d1",
+          "kind": "code"
+        }
+      }
+    },
+    "target-marker-init": {
+      "source": "src/game/hud/TargetMarker.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN12TargetMarker4initEP7ASpriteii": {
+          "address": "0x2bf055",
+          "kind": "code"
+        }
+      }
+    },
+    "persistence-block-stream": {
+      "source": "src/game/persistence/Persistence.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK11Persistence5Block4SizeEv": {
+          "address": "0x2ca661",
+          "kind": "code"
+        },
+        "_ZN11Persistence13SetDataStreamEP10DataStream": {
+          "address": "0x2ca6c5",
+          "kind": "code"
+        }
+      }
     }
   }
 }

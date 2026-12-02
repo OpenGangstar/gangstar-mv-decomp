@@ -1164,13 +1164,13 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29f47c	2	thumb	7	70814		world		game	pending	
 0x29f480	24	thumb	7	52802		world		game	pending	
 0x29f498	4	thumb	7	55544		world		game	pending	
-0x29f49c	4	thumb	7	55013		world		game	pending	
-0x29f4a0	4	thumb	7	64553		world		game	pending	
+0x29f49c	4	thumb	7	55013		world		game	matched	src/game/world/LevelObject.cpp
+0x29f4a0	4	thumb	7	64553		world		game	matched	src/game/world/LevelObject.cpp
 0x29f4a4	4	thumb	7	49595		world		game	pending	
 0x29f4a8	4	thumb	7	48678		world		game	pending	
 0x29f4ac	10	thumb	7	46919		world		game	pending	
 0x29f4b8	22	thumb	7	61273		world		game	pending	
-0x29f4d0	4	thumb	7	64663		world		game	pending	
+0x29f4d0	4	thumb	7	64663		world		game	matched	src/game/world/LevelObject.cpp
 0x29f4d4	12	thumb	7	65566		world		game	pending	
 0x29f4e0	4	thumb	7	47663		world		game	pending	
 0x29f4e4	4	thumb	7	67675		world		game	pending	
@@ -1888,7 +1888,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2bf038	18	thumb	7	47383		hud		game	pending	
 0x2bf04c	2	thumb	7	60740		hud		game	pending	
 0x2bf050	2	thumb	7	56167		hud		game	pending	
-0x2bf054	8	thumb	7	63864		hud		game	pending	
+0x2bf054	8	thumb	7	63864		hud		game	matched	src/game/hud/TargetMarker.cpp
 0x2bf05c	28	thumb	7	3754	3746	hud		game	pending	
 0x2bf078	408	thumb	7	63369		libraries	glitch	glitch	excluded	
 0x2bf210	848	thumb	7	58154		hud		game	pending	
@@ -2356,13 +2356,13 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ca614	28	thumb	7	48259		persistence		game	pending	
 0x2ca630	24	thumb	7	61678		persistence		game	pending	
 0x2ca648	24	thumb	7	52337		persistence		game	pending	
-0x2ca660	4	thumb	7	50442		persistence		game	pending	
+0x2ca660	4	thumb	7	50442		persistence		game	matched	src/game/persistence/Persistence.cpp
 0x2ca664	10	thumb	7	53657		persistence		game	pending	
 0x2ca670	10	thumb	7	49382		persistence		game	pending	
 0x2ca67c	28	thumb	7	70644		persistence		game	pending	
 0x2ca698	28	thumb	7	65446		persistence		game	pending	
 0x2ca6b4	16	thumb	7	64469		persistence		game	pending	
-0x2ca6c4	4	thumb	7	51908		persistence		game	pending	
+0x2ca6c4	4	thumb	7	51908		persistence		game	matched	src/game/persistence/Persistence.cpp
 0x2ca6c8	68	thumb	7	71324		persistence		game	pending	
 0x2ca70c	80	thumb	7	72274		persistence		game	pending	
 0x2ca75c	68	thumb	7	65773		persistence		game	pending	

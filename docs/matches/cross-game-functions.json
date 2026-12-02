@@ -29,7 +29,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Vehicle.cpp",
-      "transfer_status": "independently_reconstructed"
+      "transfer_status": "independently_reconstructed",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN7Vehicle22getRightEjectAnimationEv",
@@ -53,7 +56,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Vehicle.cpp",
-      "transfer_status": "independently_reconstructed"
+      "transfer_status": "independently_reconstructed",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN7Vehicle13getMarkerTypeEv",
@@ -77,7 +83,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Vehicle.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN9GS3DStuff17OptimizeHierarchyEPN6glitch5scene10ISceneNodeE",
@@ -101,7 +110,10 @@
       ],
       "source_catalogue_status": null,
       "source_file_label": null,
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN5World19GetGameObjectByNameEPP10GameObjectRiPKc",
@@ -125,7 +137,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "World.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK16TouchScreenWin3212getLeftBoundEv",
@@ -149,7 +164,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "TouchScreenWin32.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK16TouchScreenWin3213getRightBoundEv",
@@ -173,7 +191,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "TouchScreenWin32.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK16TouchScreenWin3211getTopBoundEv",
@@ -197,7 +218,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "TouchScreenWin32.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK16TouchScreenWin3214getBottomBoundEv",
@@ -221,7 +245,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "TouchScreenWin32.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK10HudElement9isVisibleEv",
@@ -245,7 +272,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK10HudElement10isBlinkingEv",
@@ -269,7 +299,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK10HudElement6isUsedEv",
@@ -293,7 +326,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10HudElement4showEv",
@@ -317,7 +353,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10HudElement7setHandEb",
@@ -341,7 +380,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10HudElement7setUsedEb",
@@ -365,7 +407,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10HudElement4hideEv",
@@ -389,7 +434,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10HudElement5resetEv",
@@ -413,7 +461,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10HudElement23setWasInRegionLastFrameEb",
@@ -437,7 +488,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "HudElement.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN9StateBase10isDrawableEv",
@@ -461,7 +515,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "GS3DStuff.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK4IHud9isVisibleEv",
@@ -485,7 +542,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CCameraHud.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK4IHud12isWalkingHudEv",
@@ -509,7 +569,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CCameraHud.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK11CWalkingHud12isWalkingHudEv",
@@ -533,7 +596,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CWalkingHud.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_Z18IsSoundPlayingStubii",
@@ -557,7 +623,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CarSounds.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_Z8PlayStubibff",
@@ -581,7 +650,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CarSounds.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK21CustomSkyBoxSceneNode7getTypeEv",
@@ -605,7 +677,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CustomSkyBoxSceneNode.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN11MenuManager13setRepairCostEi",
@@ -629,7 +704,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "MenuManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK11MenuManager13getRepairCostEv",
@@ -653,7 +731,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "MenuManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN9SoundFade19GetNbRemainingFadesEv",
@@ -677,7 +758,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CarSounds.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN9SoundFade8GetStateEv",
@@ -701,7 +785,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CarSounds.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN9SoundFade9GetVolumeEv",
@@ -725,7 +812,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "CarSounds.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN11MenuManager14setTutorialIdsEii",
@@ -749,7 +839,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "MenuManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK11MenuManager12isInGameMenuEv",
@@ -773,7 +866,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "MenuManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN11MenuManager19getCharAutoLineFeedEv",
@@ -797,7 +893,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "MenuManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK11MenuManager10getMapModeEv",
@@ -821,7 +920,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "MenuManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10AnimObject6UnloadEv",
@@ -845,7 +947,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "AnimObject.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10AnimObject11SetPositionEfff",
@@ -869,7 +974,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "AnimObject.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN10AnimObject10ChangeAnimEi",
@@ -893,7 +1001,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "AnimObject.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN6Stream5CloseEv",
@@ -917,7 +1028,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Stream.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK12BufferStream4TellEv",
@@ -941,7 +1055,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "BufferStream.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN11FileManager15_GetNumMappingsEv",
@@ -965,7 +1082,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "FileManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN11FileManager11_GetDvdNameEi",
@@ -989,7 +1109,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "FileManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN11FileManager22_Debug_GetMaxFileCountEv",
@@ -1013,7 +1136,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "FileManager.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZN7Mission14setTextToPrintEi",
@@ -1037,7 +1163,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Mission.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK7Mission17getCurrentMessageEv",
@@ -1061,7 +1190,10 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Mission.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     },
     {
       "target_symbol": "_ZNK7Mission8getStateEv",
@@ -1085,7 +1217,172 @@
       ],
       "source_catalogue_status": "matched",
       "source_file_label": "Mission.cpp",
-      "transfer_status": "reference_adapted_and_target_verified"
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZNK11LevelObject12getMaxHealthEv",
+      "target_address": "0x29f49d",
+      "target_size": 4,
+      "target_sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4",
+      "target_source": "src/game/world/LevelObject.cpp",
+      "verification_unit": "levelobject-base-queries",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2f74ed",
+          "symbols": [
+            "_ZNK11LevelObject12getMaxHealthEv"
+          ],
+          "size": 4,
+          "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "LevelObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZNK11LevelObject9getHealthEv",
+      "target_address": "0x29f4a1",
+      "target_size": 4,
+      "target_sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4",
+      "target_source": "src/game/world/LevelObject.cpp",
+      "verification_unit": "levelobject-base-queries",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2f74f1",
+          "symbols": [
+            "_ZNK11LevelObject9getHealthEv"
+          ],
+          "size": 4,
+          "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "LevelObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN11LevelObject11getSkinMeshEv",
+      "target_address": "0x29f4d1",
+      "target_size": 4,
+      "target_sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4",
+      "target_source": "src/game/world/LevelObject.cpp",
+      "verification_unit": "levelobject-base-queries",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2f74f9",
+          "symbols": [
+            "_ZN11LevelObject11getSkinMeshEv"
+          ],
+          "size": 4,
+          "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "LevelObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN12TargetMarker4initEP7ASpriteii",
+      "target_address": "0x2bf055",
+      "target_size": 8,
+      "target_sha256": "6fa9f7c8530124043164b5bc9d18624f9ba7910e14cc8dea62ea7e3ed1740a28",
+      "target_source": "src/game/hud/TargetMarker.cpp",
+      "verification_unit": "target-marker-init",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x32be25",
+          "symbols": [
+            "_ZN12TargetMarker4initEP7ASpriteii"
+          ],
+          "size": 8,
+          "sha256": "6fa9f7c8530124043164b5bc9d18624f9ba7910e14cc8dea62ea7e3ed1740a28"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "TargetMarker.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZNK11Persistence5Block4SizeEv",
+      "target_address": "0x2ca661",
+      "target_size": 4,
+      "target_sha256": "e041120c54224faa884b8ef02c5fe748b62ca6b9e3a1e37f899356dd98b73021",
+      "target_source": "src/game/persistence/Persistence.cpp",
+      "verification_unit": "persistence-block-stream",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x3432cd",
+          "symbols": [
+            "_ZNK11Persistence5Block4SizeEv"
+          ],
+          "size": 4,
+          "sha256": "e041120c54224faa884b8ef02c5fe748b62ca6b9e3a1e37f899356dd98b73021"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Persistence.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN11Persistence13SetDataStreamEP10DataStream",
+      "target_address": "0x2ca6c5",
+      "target_size": 4,
+      "target_sha256": "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750",
+      "target_source": "src/game/persistence/Persistence.cpp",
+      "verification_unit": "persistence-block-stream",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x343305",
+          "symbols": [
+            "_ZN11Persistence13SetDataStreamEP10DataStream"
+          ],
+          "size": 4,
+          "sha256": "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Persistence.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     }
   ]
 }
