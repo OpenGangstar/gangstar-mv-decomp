@@ -312,6 +312,36 @@
       "name": "structs-vehicle-read",
       "target_path": "build/android-arm/target/structs-vehicle-read.o",
       "base_path": "build/android-arm/base/structs-vehicle-read.objdiff.elf"
+    },
+    {
+      "name": "aspritedata-image-swap",
+      "target_path": "build/android-arm/target/aspritedata-image-swap.o",
+      "base_path": "build/android-arm/base/aspritedata-image-swap.o"
+    },
+    {
+      "name": "structs-mission",
+      "target_path": "build/android-arm/target/structs-mission.o",
+      "base_path": "build/android-arm/base/structs-mission.elf"
+    },
+    {
+      "name": "structs-world-descriptor",
+      "target_path": "build/android-arm/target/structs-world-descriptor.o",
+      "base_path": "build/android-arm/base/structs-world-descriptor.elf"
+    },
+    {
+      "name": "savegame-block-weapon",
+      "target_path": "build/android-arm/target/savegame-block-weapon.o",
+      "base_path": "build/android-arm/base/savegame-block-weapon.elf"
+    },
+    {
+      "name": "asprite-data-frame-swap",
+      "target_path": "build/android-arm/target/asprite-data-frame-swap.o",
+      "base_path": "build/android-arm/base/asprite-data-frame-swap.o"
+    },
+    {
+      "name": "aspritedata-record-swaps",
+      "target_path": "build/android-arm/target/aspritedata-record-swaps.o",
+      "base_path": "build/android-arm/base/aspritedata-record-swaps.o"
     }
   ]
 }

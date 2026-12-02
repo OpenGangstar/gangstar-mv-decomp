@@ -1955,6 +1955,203 @@
       "verification_mode": "miami_vehicle_local_string_v1",
       "context": "config/android-arm-vehicle-local-string-context.json",
       "context_sha256": "a6a08d812ad88231fa55ef970d95da326ff8f0de74d86a9d8ef5099e3ba96fcf"
+    },
+    "aspritedata-image-swap": {
+      "source": "src/game/rendering/ASpriteDataImageSwap.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11ASpriteData5Image4SwapEv": {
+          "address": "0x3656a1",
+          "kind": "code"
+        }
+      }
+    },
+    "structs-mission": {
+      "source": "src/game/core/StructsMission.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs7Mission4ReadER10DataStream": {
+          "address": "0x2e55cd",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        }
+      }
+    },
+    "structs-world-descriptor": {
+      "source": "src/game/core/StructsWorldDescriptor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs15WorldDescriptor4ReadER10DataStream": {
+          "address": "0x2b4605",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        }
+      }
+    },
+    "savegame-block-weapon": {
+      "source": "src/game/persistence/SaveGameBlockWeapon.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZNK8SaveGame11BlockWeapon5WriteEP10DataStream": {
+          "address": "0x2cb5e5",
+          "kind": "code"
+        },
+        "_ZN8SaveGame11BlockWeapon4ReadEP10DataStream": {
+          "address": "0x2cb61d",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream8ReadByteEv": {
+          "address": "0x36992d",
+          "size": 14,
+          "sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream9WriteByteEi": {
+          "address": "0x3698b5",
+          "size": 14,
+          "sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f"
+        }
+      }
+    },
+    "asprite-data-frame-swap": {
+      "source": "src/game/rendering/ASpriteDataFrameSwap.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11ASpriteData5Frame4SwapEv": {
+          "address": "0x36580d",
+          "kind": "code"
+        }
+      }
+    },
+    "aspritedata-record-swaps": {
+      "source": "src/game/rendering/ASpriteDataRecordSwaps.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11ASpriteData7FModule4SwapEv": {
+          "address": "0x36545d",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData4Anim4SwapEv": {
+          "address": "0x365759",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData6AFrame4SwapEv": {
+          "address": "0x3654e5",
+          "kind": "code"
+        }
+      }
     }
   }
 }
