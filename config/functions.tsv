@@ -1117,7 +1117,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29dccc	80	thumb	7	49070		core		game	pending	
 0x29dd1c	76	thumb	7	62914		core		game	pending	
 0x29dd68	44	thumb	7	67032		core		game	pending	
-0x29dd94	108	thumb	7	65532		core		game	pending	
+0x29dd94	108	thumb	7	65532		core		game	matched	src/game/core/StructsSpawnPoint.cpp
 0x29de00	48	thumb	7	45933		core		game	pending	
 0x29de30	240	thumb	7	69726		core		game	matched	src/game/core/StructsNPC.cpp
 0x29df20	88	thumb	7	60513		core		game	pending	

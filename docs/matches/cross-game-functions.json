@@ -3820,10 +3820,10 @@
       "target_address": "0x29dd95",
       "target_size": 108,
       "target_sha256": "9231923def4ad4e00ffa58f5d82a1d8b5cb244b8e9a94e5f2aaddac88f9fd711",
-      "target_source": "nonmatching/core/StructsSpawnPoint.cpp",
+      "target_source": "src/game/core/StructsSpawnPoint.cpp",
       "source_sha256": "120483b6a5cf55c40796e7fbfa3fa720913573165781d96114f4aff36f9282bc",
-      "verification_unit": null,
-      "target_status": "unverified_link_context",
+      "verification_unit": "structs-spawnpoint-read",
+      "target_status": "linked_exact",
       "cross_game_classification": "symbol",
       "cross_game_evidence": "symbol",
       "source_candidates": [
@@ -3840,9 +3840,9 @@
       "selected_source_address": "0x3155c5",
       "source_catalogue_status": "matched",
       "source_file_label": "GameObjectManager.cpp",
-      "transfer_status": "research_candidate_unsupported_context",
+      "transfer_status": "reference_adapted_and_target_verified",
       "object_verified": false,
-      "linked_verified": false,
+      "linked_verified": true,
       "compiled_size": 108,
       "raw_object_symbol_sha256": "b6f033719ea8eec2ffa42458336d4bc98865cde5a84a1a01e7673d8e73119640",
       "compiler_version": "4.4.0",
@@ -3858,12 +3858,51 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale"
       ],
-      "linked_comparison_attempted": false,
-      "game_credit_bytes": 0,
-      "research_document": "docs/matches/Structs-basic-spawn-readers.md",
+      "linked_comparison_attempted": true,
+      "game_credit_bytes": 108,
+      "research_document": "docs/matches/Structs-SpawnPoint-local-string.md",
       "candidate_iterations": 1,
-      "verification_failure": "unsupported_R25_R24_local_string_context",
-      "source_hash_scope": "git_blob"
+      "source_hash_scope": "git_blob",
+      "verification": "local_string_got_linked_code",
+      "object_relocations_validated": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "raw_object_objdiff_supported": false,
+      "external_functions": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        }
+      },
+      "external_globals": {},
+      "context_profile": "miami-local-string-v1",
+      "context_sha256": "a39dc9bfe8d24944fc404648a210564cf82ded55673cdf887f71bb3431753256",
+      "local_strings": {
+        ".LC0": {
+          "input_section": ".rodata.str1.4",
+          "input_offset": 0,
+          "output_section": ".spawn_filename",
+          "address": "0x5b91cc",
+          "size": 76,
+          "sha256": "c8b53f739d89228141b9959554b31443e9b516f2437b609df48c0fd9af06fa48",
+          "flags": 50,
+          "alignment": 4,
+          "entry_size": 1,
+          "relocations": []
+        }
+      },
+      "research_source": "nonmatching/core/StructsSpawnPoint.cpp"
     },
     {
       "target_symbol": "_ZN7Structs10Checkpoint4ReadER10DataStream",
@@ -4182,7 +4221,7 @@
       "source_sha256": "e0b07ca7c0d0b669694649ffefb451a4eee4382f97905752b29ce37155ddca54",
       "source_hash_scope": "git_blob",
       "verification_unit": null,
-      "target_status": "uncompiled_research_candidate",
+      "target_status": "research_link_exact_unregistered_profile",
       "cross_game_classification": "symbol",
       "cross_game_evidence": "symbol",
       "source_candidates": [
@@ -4199,18 +4238,32 @@
       "selected_source_address": "0x315165",
       "source_catalogue_status": "matched",
       "source_file_label": "GameObjectManager.cpp",
-      "transfer_status": "research_candidate_unsupported_context",
+      "transfer_status": "research_candidate_unregistered_context",
       "object_verified": false,
       "linked_verified": false,
-      "candidate_iterations": 0,
-      "linked_comparison_attempted": false,
+      "candidate_iterations": 1,
+      "linked_comparison_attempted": true,
       "game_credit_bytes": 0,
       "research_document": "docs/matches/Structs-weapon-vehicle.md",
-      "verification_failure": "unsupported_local_string_GOT_context_not_compiled",
+      "verification_failure": "unregistered_vehicle_local_string_context",
       "literal_context": {
         "address": "0x5b9218",
         "size": 66,
         "sha256": "233e86efdd3ed06b194f37d10c2290f99db9ee2d9401f7b57ef47404b5cb1632",
+        "game_credit_bytes": 0
+      },
+      "compiled_size": 464,
+      "compiler_version": "4.4.0",
+      "diagnostic_object_sha256": "c750392985f5171cf877d8ef16035d944befd4ea6f126bc37d17f134417115f6",
+      "raw_object_symbol_sha256": "0075a060e81fcb352d69c215ec8aa1203d701a2111bf078064fd60a46727eddb",
+      "diagnostic_linked_verified": true,
+      "diagnostic_linked_elf_sha256": "f734b0e82bb2064f4152d644f8eaf6a37835e1f27551aa6249ea58fc9efbaf01",
+      "compiler_pool_context": {
+        "size": 68,
+        "string_size": 66,
+        "trailing_zero_padding": 2,
+        "sha256": "f2719aaeab02e2aeee2dd645b0a5bd7482879d8763a373acdcaa37a7a499fa5c",
+        "linked_size": 68,
         "game_credit_bytes": 0
       }
     },

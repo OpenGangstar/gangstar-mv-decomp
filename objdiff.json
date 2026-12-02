@@ -302,6 +302,11 @@
       "name": "datastream-write-utf",
       "target_path": "build/android-arm/target/datastream-write-utf.o",
       "base_path": "build/android-arm/base/datastream-write-utf.elf"
+    },
+    {
+      "name": "structs-spawnpoint-read",
+      "target_path": "build/android-arm/target/structs-spawnpoint-read.o",
+      "base_path": "build/android-arm/base/structs-spawnpoint-read.objdiff.elf"
     }
   ]
 }

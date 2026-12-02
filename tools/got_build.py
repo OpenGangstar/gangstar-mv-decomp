@@ -9,7 +9,7 @@ import shutil
 from . import retail_got
 from .elf import ElfFile, EM_ARM, ET_DYN, ET_REL, SHN_ABS
 from .got_context import validate_linked_context
-from .project import digest, select
+from .project import digest, select, retail_blob
 
 
 SELECTED = ("_ZN10AnimObjectC1Ev", "_ZN10AnimObjectC2Ev")
@@ -74,7 +74,7 @@ def _metadata_object(path, expected):
                  f"{path.name}: import has an assigned value or size")
 
 
-def build_context(obj, output, placements, manifest, *, tool, retail=None):
+def build_context(obj, output, placements, manifest, *, tool, retail=None, profile="miami-got-v1"):
     """Build the fixed ET_DYN profile from pinned inputs and prove all context.
 
     tool has the existing build.tool calling convention, including raising on
@@ -82,20 +82,30 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None):
     No generated context receives game/data/unit credit.
     """
     obj, output = Path(obj).resolve(), Path(output).resolve()
-    _require(obj.name == "animobject-constructors.o", "selected object basename is not canonical")
-    _require(placements == PLACEMENTS, "GOT production placements must be the fixed constructor pair")
+    _require(profile in (retail_got.PROFILE, retail_got.LOCAL_STRING_PROFILE),
+             "unknown context build profile")
+    local_string = profile == retail_got.LOCAL_STRING_PROFILE
+    selected = ("_ZN7Structs10SpawnPoint4ReadER10DataStream",) if local_string else SELECTED
+    expected_placements = {".text." + selected[0]: 0x29dd94} if local_string else PLACEMENTS
+    basename = "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o"
+    _require(obj.name == basename, "selected object basename is not canonical")
+    _require(placements == expected_placements, "GOT production placements must match the fixed profile")
     _require(output != obj, "context output must not replace selected input")
     compiled = ElfFile.load(str(obj))
     _require(compiled.e_machine == EM_ARM and compiled.e_type == ET_REL
              and compiled.e_flags == 0x05000000, "selected input must be ARM EABI5 ET_REL")
     definitions = [symbol.name for symbol in compiled.defined_symbols(".symtab") if symbol.st_bind > 0]
-    _require(len(definitions) == 2 and set(definitions) == set(SELECTED),
+    _require(len(definitions) == len(selected) and set(definitions) == set(selected),
              "selected object must define only the pinned constructor pair")
     _require(manifest.get("selected_objects") == [{"name": obj.name,
              "sha256": digest(compiled.data), "definitions": definitions}],
              "selected object bytes/definition order differ from manifest")
-    _require(all(not section.is_alloc or not section.sh_size or section.name in PLACEMENTS
+    permitted_sections = set(expected_placements) | ({".rodata.str1.4"} if local_string else set())
+    _require(all(not section.is_alloc or not section.sh_size or section.name in permitted_sections
                  for section in compiled.sections), "selected object contains unrelated allocated payload")
+    if local_string:
+        from .local_string_calls import validate_object, FUNCTION_PINS
+        validate_object(compiled, [select(compiled, name, kind="code") for name in selected], FUNCTION_PINS)
     binaries = {name: _binary(name) for name in ("gcc", "as", "ld")}
     dsos = _dsos(binaries["gcc"])
     original_inputs = [obj, *dsos, *binaries.values()]
@@ -104,12 +114,24 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None):
     _require(output not in {path.resolve() for path in original_inputs},
              "context output must not replace a pinned input")
     initial = _hashes(original_inputs)
+    if local_string:
+        _require(initial[str(obj)] == digest(compiled.data), "selected object changed before input snapshot")
+        _require(not output.exists() or all(not output.samefile(path) for path in original_inputs),
+                 "context output aliases a pinned input")
+        if retail is not None:
+            _require(digest(retail.data) == retail_got.RETAIL_SHA256,
+                     "parsed retail bytes differ from pinned image")
+            if Path(retail.path).is_file():
+                _require(retail_blob(Path(retail.path)) == retail.data,
+                         "disk retail differs from parsed pinned image")
+                _unchanged(initial)
     directory = output.parent / (output.stem + ".context")
     directory.mkdir(parents=True, exist_ok=True)
+    profile_options = {"profile": profile} if local_string else {}
     if retail is None:
-        generated = retail_got.generate_recorded_context(manifest, [compiled], dsos, directory)
+        generated = retail_got.generate_recorded_context(manifest, [compiled], dsos, directory, **profile_options)
     else:
-        generated = retail_got.generate_context(retail, [compiled], dsos, directory)
+        generated = retail_got.generate_context(retail, [compiled], dsos, directory, **profile_options)
     _require(generated == manifest,
              "generated context differs from the versioned manifest")
     sources = {}
@@ -155,28 +177,58 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None):
         _metadata_object(objects[name], [row for row in manifest["context_symbols"]
                                        if (row[0] in global_names) == late])
     script = directory / "context.ld"
-    script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
-                      " .ctor1 0x363040 : { *(.text._ZN10AnimObjectC1Ev) }\n"
-                      " .ctor2 0x36306c : { *(.text._ZN10AnimObjectC2Ev) }\n"
-                      " .dynamic 0x673aa0 : { *(.dynamic) }\n"
-                      " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
-                      " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
-                      " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
-                      " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
-                      " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
+    if local_string:
+        selected_sections = (
+            f' .spawn_read 0x29dd94 : {{ "{basename}"(.text.{selected[0]}) }}\n'
+            f' .spawn_filename 0x5b91cc : {{ "{basename}"(.rodata.str1.4) }}\n')
+        script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n" + selected_sections +
+                          " .dynamic 0x673aa0 : { *(.dynamic) }\n"
+                          " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
+                          " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
+                          " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
+                          " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
+                          " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
+    else:
+        script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
+                          " .ctor1 0x363040 : { *(.text._ZN10AnimObjectC1Ev) }\n"
+                          " .ctor2 0x36306c : { *(.text._ZN10AnimObjectC2Ev) }\n"
+                          " .dynamic 0x673aa0 : { *(.dynamic) }\n"
+                          " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
+                          " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
+                          " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
+                          " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
+                          " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
     _unchanged(initial)
     inputs = _hashes([*original_inputs, *sources.values(), *objects.values(), script,
                       directory / "context-manifest.json"])
     run("ld", "-shared", "-Bsymbolic", "-L", dsos[0].parent, "-rpath-link", dsos[0].parent,
         "-T", script, "-Map", directory / "context.map", "-o", output,
         objects["early_metadata"], *dsos, objects["global_source"], objects["import_source"],
-        obj, objects["late_metadata"])
+        obj.name if local_string else obj, objects["late_metadata"],
+        **({"cwd": obj.parent} if local_string else {}))
     _unchanged(inputs)
+    map_evidence = None
+    if local_string:
+        from .local_string_map import validate_map
+        map_evidence = validate_map((directory / "context.map").read_bytes(), profile=profile)
     provenance = {"commands": commands, "binutils_versions": versions,
                   "input_sha256": inputs, "output_sha256": digest(output.read_bytes()),
                   "credit": {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}}
+    if local_string:
+        from dataclasses import asdict
+        provenance.update(profile=profile, working_directory=str(obj.parent),
+                          local_string_map=asdict(map_evidence))
+        if retail is not None:
+            provenance["parsed_retail_sha256"] = digest(retail.data)
     (directory / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     linked = ElfFile.load(str(output))
     _require(linked.e_type == ET_DYN and linked.e_machine == EM_ARM, "context linker did not produce ARM ET_DYN")
-    validate_linked_context(linked, manifest, [select(linked, name, kind="code") for name in SELECTED])
+    validate_linked_context(linked, manifest, [select(linked, name, kind="code") for name in selected],
+                            **profile_options)
+    if local_string:
+        _require(digest(linked.data) == provenance["output_sha256"],
+                 "linked output changed between snapshot and validation")
+        _unchanged(inputs)
+        _unchanged({str(output): provenance["output_sha256"],
+                    str(directory / "context.map"): map_evidence.map_sha256})
     return linked

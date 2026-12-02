@@ -156,3 +156,34 @@ Confirmed comments were appended through MCP and read back without replacing
 existing comments or installing speculative shared types/signatures.
 Independent reviews validated selected bytes, canonical calls, dependencies,
 source provenance and ABI limitations. Vehicle remains uncompiled research.
+
+## Subsequent bounded Vehicle object and link research
+
+After the initial source preparation above, one ordinary GCC 4.4.0 object probe
+compiled the unchanged candidate successfully. All 276 bytes outside relocation
+sites equal retail, and the weak selected extent is exactly 464 bytes. Actual
+roles are 45 canonical Thumb calls, GOTPC25 at +456 with addend 358 and GOTOFF24
+at +460 with addend 0. Object SHA-256 is
+c750392985f5171cf877d8ef16035d944befd4ea6f126bc37d17f134417115f6.
+The raw selected-symbol hash is
+0075a060e81fcb352d69c215ec8aa1203d701a2111bf078064fd60a46727eddb.
+
+The input pool is 68 bytes: the 66-byte Vehicles-header string followed by two
+compiler zero-padding bytes. Its full hash is
+f2719aaeab02e2aeee2dd645b0a5bd7482879d8763a373acdcaa37a7a499fa5c.
+Independent retail reads confirm the same 68-byte span with no effective
+relocation or overlapping named object. The next string starts at 0x5b925c.
+
+One isolated normal link of the unchanged object and entire 68-byte pool
+reproduced all 464 selected bytes and full GOT/PLT/import/global context.
+GNU ld retained the 68-byte output pool at 0x5b9218, discarded `.LC0` normally
+and retained the anonymous section symbol. The linked ELF hash is
+f734b0e82bb2064f4152d644f8eaf6a37835e1f27551aa6249ea58fc9efbaf01.
+All inputs remained unchanged; actual commands and internal Cygwin retries
+are preserved under the worker's ignored build/vehicle-probe/ directory.
+
+This is research evidence only. Vehicle has no registered production profile,
+active verification unit, recorded game match or code/data credit. Its
+68-byte pool and 66-byte string must not inherit SpawnPoint's 76-byte profile.
+The preceding uncompiled-status statements describe the initial preparation
+stage; these later measured results supersede those predictions.

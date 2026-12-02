@@ -249,3 +249,34 @@ four bounded short-write candidates, explicit 16-bit narrowing, and the
 independently pinned strlen ARM PLT/import. Field meanings, full class/ODR
 behavior, original return declarations and runtime invalid-input policy
 remain outside the selected-function byte proofs.
+
+## SpawnPoint compiler-owned local-string verification
+
+A separate closed `miami_local_string_v1` mode verifies
+Structs::SpawnPoint::Read at Thumb 0x29dd95, all 108 selected bytes. The original
+object's seven canonical calls, GOTPC25 and GOTOFF24 consumers are validated
+before a fixed normal link of its own 76-byte filename section. Full GOT/PLT,
+relocations/imports/global identity, weak code, readonly pool, surviving
+STT_SECTION and exact map contributions must agree with independent evidence.
+Parsed/disk retail, selected inputs, map and output remain hash-bound.
+
+The complete record and strengthened full retail rebuild preserve 105 earlier
+matches. Coverage becomes 106 of 8,045 functions and 2,766 of 918,742 code bytes;
+data and complete-unit credit remain zero. All 178 tests pass with required
+ARM comparison fixtures. The separate byte-preserving objdiff view reports 100%
+after original-image proof; it never supplies progress evidence. The old
+constructor context/defaults/source pins and recorded matches are unchanged.
+
+[Production evidence](matches/Structs-SpawnPoint-local-string.md) records
+compiler flags, original source, exact relocation roles, normal-link
+consumer arithmetic, full context/replay pins and proof limitations.
+[Design and research history](SPAWN-LOCAL-STRING-VERIFICATION-DESIGN.md)
+explain the Windows path-selector and normally discarded-label corrections.
+The earlier object probe alone remains zero-credit research; current credit
+comes from the independently verified production path.
+
+Vehicle's separate unchanged object and normal-link diagnostic now reproduce
+its 464-byte body and full context, but no production profile or game credit
+is registered. Its 68-byte pool contains a 66-byte filename plus two zero
+padding bytes. These distinct extents are preserved as research findings in
+[Weapon/Vehicle evidence](matches/Structs-weapon-vehicle.md).

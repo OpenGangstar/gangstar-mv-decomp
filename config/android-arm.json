@@ -1856,6 +1856,48 @@
           "sha256": "a38b3679bdf72675e82aaa99a25ce70a22d167d68473cf8aa0919a60c46a101a"
         }
       }
+    },
+    "structs-spawnpoint-read": {
+      "source": "src/game/core/StructsSpawnPoint.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs10SpawnPoint4ReadER10DataStream": {
+          "address": "0x29dd95",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        }
+      },
+      "external_globals": {},
+      "verification_mode": "miami_local_string_v1",
+      "context": "config/android-arm-local-string-context.json",
+      "context_sha256": "a39dc9bfe8d24944fc404648a210564cf82ded55673cdf887f71bb3431753256"
     }
   }
 }

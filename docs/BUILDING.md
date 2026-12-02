@@ -250,3 +250,26 @@ See [Stream/DataStream ABI research](STREAM-DATASTREAM-ABI.md) before adding
 stream units or consolidating their partial class declarations. In particular,
 base tail padding is reused by BufferStream and must not become explicit
 padding merely to stabilize the current selected-function views.
+
+## Compiler-owned local-string GOT verification
+
+The separate `miami_local_string_v1` mode currently registers only
+Structs::SpawnPoint::Read. It requires config/android-arm-local-string-context.json,
+its configured SHA-256, the closed `miami-local-string-v1` metadata/source pins,
+exact dependency pins and zero external named globals. Ordinary units and the
+constructor mode retain their existing verification rules.
+
+The original compiler object owns the complete 76-byte filename section.
+Strict object/consumer checks precede a normal full-context link; linked
+validation checks complete selected bytes, full GOT/PLT/import/global identity,
+readonly pool/section ownership, exact linker-map input contributions and
+immutable provenance. The compiler-local label may be discarded normally.
+No select(kind="data") or symbol-boundary relaxation is needed for this
+anonymous literal. Filename/context receive zero data or unit credit.
+
+Live record/build reread the pinned image; CI replays the reviewed metadata
+and source/DSO/object pins without retail. Only the 108-byte selected game
+function earns credit after all checks. A separate diagnostic objdiff view
+is generated after proof and never supplies progress evidence. See
+[SpawnPoint evidence](matches/Structs-SpawnPoint-local-string.md) for the
+consumer arithmetic, provenance, limitations and reproduction commands.

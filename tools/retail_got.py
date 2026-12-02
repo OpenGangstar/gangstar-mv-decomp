@@ -11,7 +11,7 @@ import re
 import struct
 from pathlib import Path
 
-from .elf import EM_ARM, ET_DYN, ET_REL, SHN_ABS, ElfFile, Symbol
+from .elf import EM_ARM, ET_DYN, ET_REL, SHN_ABS, SHT_PROGBITS, ElfFile, Symbol
 from .project import digest, relocations, symbol_bytes
 
 PROFILE = "miami-got-v1"
@@ -45,10 +45,28 @@ TABLE_PINS = {
 CONTEXT_KEYS = ["got", "plt", "global_references", "plt_imports", "imports", "external_globals",
                 "context_symbol_fields", "context_symbols"]
 CONTEXT_SHA256 = "e7f2668a3c779c07b65a3d15d18abd47a671cb0f4bbc7bb18261732ae8e85e62"
+LOCAL_STRING_PROFILE = "miami-local-string-v1"
+LOCAL_STRING_KEYS = CONTEXT_KEYS + ["local_strings"]
+LOCAL_STRING_CONTEXT_SHA256 = "572bf75b58297f056e56a731da6a3b252d6459dcc5c3734c3385c1868286ddd1"
+LOCAL_STRING_SOURCE_PINS = {**SOURCE_PINS,
+    "early_metadata": "fdb99c693783edd53a8bb2c96c98fe89656b61cc346f26cf69578f50358148df"}
+LOCAL_STRINGS = {".LC0": {"input_section": ".rodata.str1.4", "input_offset": 0,
+    "output_section": ".spawn_filename", "address": "0x5b91cc", "size": 76,
+    "sha256": "c8b53f739d89228141b9959554b31443e9b516f2437b609df48c0fd9af06fa48",
+    "flags": 50, "alignment": 4, "entry_size": 1, "relocations": []}}
 
 
-def context_digest(manifest):
-    return digest(json.dumps({key: manifest[key] for key in CONTEXT_KEYS},
+def _profile_policy(profile):
+    if profile == PROFILE:
+        return CONTEXT_KEYS, CONTEXT_SHA256, SOURCE_PINS
+    if profile == LOCAL_STRING_PROFILE:
+        return LOCAL_STRING_KEYS, LOCAL_STRING_CONTEXT_SHA256, LOCAL_STRING_SOURCE_PINS
+    raise ValueError("unknown context generation/replay profile")
+
+
+def context_digest(manifest, *, profile=PROFILE):
+    keys, _, _ = _profile_policy(profile)
+    return digest(json.dumps({key: manifest[key] for key in keys},
                              sort_keys=True, separators=(",", ":")).encode("ascii"))
 
 
@@ -252,12 +270,44 @@ def _elf_identity(elf, kind, expected_hash=None, *, eabi_versions=(5,)):
         raise ValueError("ELF identity differs from pinned supported input")
 
 
-def inventory(retail, selected_objects, ordered_dsos):
+def _validate_local_string_object(selected_objects):
+    from . import local_string_calls
+    if len(selected_objects) != 1:
+        raise ValueError("local-string profile requires the sole Spawn object")
+    elf = selected_objects[0]
+    selected = [s for s in elf.symbols if s.table == ".symtab"
+                and s.name == local_string_calls.SELECTED]
+    local_string_calls.validate_object(elf, selected, local_string_calls.FUNCTION_PINS)
+
+
+def _local_string_context(retail, selected_objects):
+    from . import local_string_calls, thumb_calls
+    _validate_local_string_object(selected_objects)
+    descriptor = LOCAL_STRINGS[".LC0"]
+    start, size = int(descriptor["address"], 0), descriptor["size"]
+    raw = _read(retail, start, size)
+    section = retail.section_for_address(start)
+    if (section is None or section.name != ".rodata" or section.sh_type != SHT_PROGBITS
+            or not section.is_alloc or section.sh_flags & 5
+            or digest(raw) != descriptor["sha256"] or retail.data.count(raw) != 1
+            or raw[-1:] != b"\0" or b"\0" in raw[:-1]
+            or normalize_relocations(retail, start, size)):
+        raise ValueError("retail filename span, ownership, bytes or relocations differ")
+    thumb_calls.retail_bindings(retail, {
+        "symbols": {local_string_calls.SELECTED: {"kind": "code"}},
+        "external_functions": local_string_calls.FUNCTION_PINS})
+    return json.loads(json.dumps(LOCAL_STRINGS))
+
+
+def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
     """Derive a versioned context manifest; caller-supplied hashes are not trusted."""
+    _profile_policy(profile)
     retail = _coerce_elf(retail)
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
+    local_strings = (_local_string_context(retail, selected_objects)
+                     if profile == LOCAL_STRING_PROFILE else None)
     if not selected_objects or len(ordered_dsos) != len(DSO_PINS):
         raise ValueError("selected objects and every pinned ordered DSO are required")
     if retail.needed_libraries() != [name for name, _ in DSO_PINS]:
@@ -320,13 +370,15 @@ def inventory(retail, selected_objects, ordered_dsos):
         declarations += [named[row["name"]][1] for row in sorted(imports, key=lambda r: r["name"])
                          if row["type"] == kind]
     rows = [[symbol_metadata(symbol)[key] for key in SYMBOL_FIELDS] for symbol in declarations]
-    manifest = {"schema_version": 1, "profile": PROFILE, "retail": {"name": "libGangster2.so",
+    manifest = {"schema_version": 1, "profile": profile, "retail": {"name": "libGangster2.so",
             "sha256": RETAIL_SHA256}, "selected_objects": selected, "dsos": dsos,
             "got": got, "plt": plt, "global_references": references,
             "plt_imports": plt_imports, "imports": imports, "external_globals": external_globals,
             "context_symbol_fields": list(SYMBOL_FIELDS), "context_symbols": rows,
             "credit": {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}}
-    manifest["context_sha256"] = context_digest(manifest)
+    if local_strings is not None:
+        manifest["local_strings"] = local_strings
+    manifest["context_sha256"] = context_digest(manifest, profile=profile)
     return manifest
 
 
@@ -419,29 +471,49 @@ def _write_sources(manifest, sources, directory, tool_prefix):
     return manifest
 
 
-def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-"):
+def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-",
+                     profile=PROFILE):
     """Write source/metadata artifacts derived from the pinned retail image."""
-    manifest = inventory(retail, selected_objects, ordered_dsos)
-    return _write_sources(manifest, _render_sources(manifest), directory, tool_prefix)
+    manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
+    sources = _render_sources(manifest)
+    if profile == LOCAL_STRING_PROFILE:
+        _, context_pin, source_pins = _profile_policy(profile)
+        if manifest["context_sha256"] != context_pin or any(
+                digest(content.encode("ascii")) != source_pins[key]
+                for key, (_, content) in sources.items()):
+            raise ValueError("live local-string context/source recipe differs from fixed pins")
+    return _write_sources(manifest, sources, directory, tool_prefix)
 
 
-def generate_recorded_context(manifest, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-"):
+def generate_recorded_context(manifest, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-",
+                              profile=PROFILE):
     """Replay reviewed metadata in retail-free CI, with fixed profile/source pins."""
     # Copy the JSON record so replay cannot mutate the caller's evidence.
+    _, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
-    if (manifest.get("schema_version") != 1 or manifest.get("profile") != PROFILE
+    if (manifest.get("schema_version") != 1 or manifest.get("profile") != profile
             or manifest.get("retail", {}).get("sha256") != RETAIL_SHA256
             or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}):
         raise ValueError("unknown or unpinned recorded context profile")
+    if profile == LOCAL_STRING_PROFILE:
+        keys = set(LOCAL_STRING_KEYS) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or manifest.get("local_strings") != LOCAL_STRINGS
+                or json.dumps(manifest.get("credit"), sort_keys=True) !=
+                   json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
+            raise ValueError("recorded local-string schema/descriptor differs")
     for table, fields in TABLE_PINS.items():
         if any(manifest.get(table, {}).get(key) != value for key, value in fields.items()):
             raise ValueError("recorded GOT/PLT profile differs from fixed evidence")
-    if manifest.get("context_sha256") != CONTEXT_SHA256 or context_digest(manifest) != CONTEXT_SHA256:
+    if (manifest.get("context_sha256") != context_pin
+            or context_digest(manifest, profile=profile) != context_pin):
         raise ValueError("recorded context metadata differs from fixed profile digest")
     hints = manifest.get("build_hints")
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
+    if profile == LOCAL_STRING_PROFILE:
+        _validate_local_string_object(selected_objects)
     if not selected_objects or len(selected_objects) != len(manifest.get("selected_objects", [])):
         raise ValueError("recorded selected object list differs")
     definitions = set()
@@ -463,12 +535,12 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if definitions.intersection(s.name for s in declarations):
         raise ValueError("recorded context would replace a compiled definition")
     sources = _render_sources(manifest)
-    if set(manifest.get("artifacts", {})) != set(SOURCE_PINS):
+    if set(manifest.get("artifacts", {})) != set(source_pins):
         raise ValueError("recorded source artifact set differs")
     for key, (filename, text) in sources.items():
         raw = text.encode("ascii")
-        expected = {"path": filename, "size": len(raw), "sha256": SOURCE_PINS[key]}
-        if digest(raw) != SOURCE_PINS[key] or manifest["artifacts"][key] != expected:
+        expected = {"path": filename, "size": len(raw), "sha256": source_pins[key]}
+        if digest(raw) != source_pins[key] or manifest["artifacts"][key] != expected:
             raise ValueError("recorded source differs from pinned context recipe")
     return _write_sources(manifest, sources, directory, tool_prefix)
 
