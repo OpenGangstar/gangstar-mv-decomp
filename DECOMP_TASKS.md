@@ -327,3 +327,19 @@ All compiler processes are terminal. The coordinator owns the next clean-clone
 gate. The four HUD probes total 944 bytes and remain outside active units
 until separately recorded, reviewed and published. Seven preserved near matches
 earn zero credit. The overarching matching goal remains active.
+
+
+### HUD visibility production integration
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | ARM interworking tooling and two bounded near candidates | tooling/research | MERGED | PR #41 merged f917f71a9abb7448e6e2415b2ebd2b6166197991; PR/post-merge CI and full report passed; no extra game credit |
+| coordinator | Four HUD hides plus three HUD shows | hud, seven functions / 2,058 bytes | VERIFIED, INTEGRATING | Full retail record/build: 137 functions / 6,920 bytes; all 300 required ARM tests pass; no dependency/data/metadata credit; independent original-byte and source reviews |
+| worker_1 | CDrivingHud::show at 0x2b4f35, 664 bytes | hud | SOURCE PREPARED | One PlayerBSS/globalGOT profile needed; realhide keydecl and shared 64-bit flag evidence; no activeunit/objectcredit |
+| worker_3 | Trail::ModifyLife at 0x2e1cc5, 82 bytes | world | BOUNDED COMPILER RESEARCH | Fresh fullMCP, signedlife24/stride28/count16/points36; three normalPLThelpers; serialized nextprobe gate |
+| worker_4 | HitWarning::update at 0x2ba469, 72 bytes | combat | SOURCE PREPARED | Fresh 72-byte code and complete helper context and doubleABI, promoted 0.51f constant; no compiler yet |
+
+The seven current HUD functions are one visibility batch. All four prior
+closed contexts and 130 preceding matches remain intact. SceneNodeManager
+blood cleanup needs a separate mixed file-backed/NOBITS registration; its
+88-byte research remains zero-credit. Clean-clone and CI gates precede merge.

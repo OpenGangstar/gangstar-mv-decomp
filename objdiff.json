@@ -362,6 +362,31 @@
       "name": "application-instance",
       "target_path": "build/android-arm/target/application-instance.o",
       "base_path": "build/android-arm/base/application-instance.objdiff.elf"
+    },
+    {
+      "name": "driving-hud-hide",
+      "target_path": "build/android-arm/target/driving-hud-hide.o",
+      "base_path": "build/android-arm/base/driving-hud-hide.o"
+    },
+    {
+      "name": "camera-sniper-hud-hide",
+      "target_path": "build/android-arm/target/camera-sniper-hud-hide.o",
+      "base_path": "build/android-arm/base/camera-sniper-hud-hide.o"
+    },
+    {
+      "name": "walking-hud-hide",
+      "target_path": "build/android-arm/target/walking-hud-hide.o",
+      "base_path": "build/android-arm/base/walking-hud-hide.o"
+    },
+    {
+      "name": "camera-sniper-hud-show",
+      "target_path": "build/android-arm/target/camera-sniper-hud-show.o",
+      "base_path": "build/android-arm/base/camera-sniper-hud-show.o"
+    },
+    {
+      "name": "walking-hud-show",
+      "target_path": "build/android-arm/target/walking-hud-show.o",
+      "base_path": "build/android-arm/base/walking-hud-show.o"
     }
   ]
 }

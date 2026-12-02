@@ -2344,6 +2344,121 @@
       "verification_mode": "miami_application_instance_v1",
       "context": "config/android-arm-application-instance-context.json",
       "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f"
+    },
+    "driving-hud-hide": {
+      "source": "src/game/hud/CDrivingHudHide.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN11CDrivingHud4hideEv": {
+          "address": "0x2b4c41",
+          "kind": "code"
+        }
+      }
+    },
+    "camera-sniper-hud-hide": {
+      "source": "src/game/hud/CameraSniperHudHide.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10CCameraHud4hideEv": {
+          "address": "0x2b4ab5",
+          "kind": "code"
+        },
+        "_ZN10CSniperHud4hideEv": {
+          "address": "0x2b81ed",
+          "kind": "code"
+        }
+      }
+    },
+    "walking-hud-hide": {
+      "source": "src/game/hud/CWalkingHudHide.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN11CWalkingHud4hideEv": {
+          "address": "0x2b7d31",
+          "kind": "code"
+        }
+      }
+    },
+    "camera-sniper-hud-show": {
+      "source": "src/game/hud/CameraSniperHudShow.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10CCameraHud4showEv": {
+          "address": "0x2b4949",
+          "kind": "code"
+        },
+        "_ZN10CSniperHud4showEv": {
+          "address": "0x2b8081",
+          "kind": "code"
+        }
+      }
+    },
+    "walking-hud-show": {
+      "source": "src/game/hud/CWalkingHudShow.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN11CWalkingHud4showEv": {
+          "address": "0x2b7ba9",
+          "kind": "code"
+        }
+      }
     }
   }
 }
