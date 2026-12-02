@@ -430,3 +430,21 @@ earlier database records remain unchanged. Near-source comment-only changes
 and their immutable original source hashes are explicitly distinguished.
 Repository, clean-clone and CI publication gates are recorded separately
 when executed. Confirmed facts were appended through live MCP and read back.
+
+
+### Vehicle-camera and mission-distance integration
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Mission timing and object spawn primitive | 254 bytes | MERGED | PR #46 at 377977c96bf9c8fd6b503b6886d83d15047a2fec; all 329 required tests, retail/clone builds, exact-head and post-merge CI/full artifact passed; 145 functions / 8,618 bytes |
+| coordinator | Camera init356/goToSide354 and mission money160/range152 | core/missions, 1,022 bytes | VERIFIED, INTEGRATING | Full record 149 functions / 9,640 bytes; 329 tests pass; retail rebuild and clone/publication gates pending; original/context peer reviews passed |
+| worker_1 | Race::reset 0x2e715d/276 | meta | SOURCE PREPARED, OBJECT RESEARCH QUEUED | Fresh Player secondary Character+4, real opponent Stop164/getVehicle268, marker disable172 and menu enum context; closed Driving mode cannot accept this caller |
+| worker_3 | VehicleCamera::updatePosition 0x353d9d/472 | core | ISOLATED EXACT, QUEUED | First candidate normal-linked472 exact; 39 original calls and true degree literal; independent review and registration pending |
+| worker_4 | Checkpoint::Update 0x31dcad/196 | missions | SOURCE PREPARED | Full hidden-result/reference getter distinction and ushort flags4 context; no compiler yet |
+
+The coordinator's full record, all 329 required tests and retail rebuild
+are terminal and passing at 149 functions / 9,640 bytes. The coordinator
+retains the exclusive compiler gate for clean-clone verification. All
+subsequent isolated candidates remain outside active units until reviewed
+and independently registered. No near-match or external-context credit is
+added by this batch.

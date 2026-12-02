@@ -688,3 +688,47 @@ earlier database records remain unchanged. Near-source comment-only changes
 and their immutable original source hashes are explicitly distinguished.
 Repository, clean-clone and CI publication gates are recorded separately
 when executed. Confirmed facts were appended through live MCP and read back.
+
+
+## Vehicle camera and mission-distance reuse
+
+Four ordinary C++ functions add 1,022 complete retail code bytes: VehicleCamera
+initialization (356), side positioning (354), mission money calculation (160)
+and checkpoint-range testing (152). Original call relocations pass before
+normal retail-address linking. Raw objdiff scores are respectively 93.44936%,
+93.89937%, 84.7619% and 87.61905%; each original linked comparison is 100%.
+No output rewriting or assembly fallback is involved.
+
+Miami camera initialization calls its native base initializer with mode zero,
+ignoring the incoming mode. A first 360-byte aggregate-view candidate remains
+preserved; independently addressed signed parameters at 948/952/956/960
+produce the exact 356-byte second candidate. Side positioning retains the
+observed integer negation at parameter 952 before conversion to float. Its
+signed INT_MIN domain limit and the existing incomplete Ghidra fsub flow
+remain documented; full memory and independently mapped instructions cover
+the actual body without claiming a flow repair.
+
+Mission functions reuse the confirmed nontrivial vector-copy ABI. The range
+getter returns a hidden twelve-byte value through Checkpoint's actual slot
+0x5c, whereas its radius is signed storage at 76, differing from WCH. Real
+named virtual prefixes and undefined key methods avoid inventing metadata
+definitions; unused signatures and complete inheritance remain unproved.
+The pair's corrected per-symbol report and exhaustive original proof cover
+both functions. All dependency context, class metadata and outside alignment
+bytes receive zero credit.
+
+See [camera initialization](matches/VehicleCamera-init.md),
+[side positioning](matches/VehicleCamera-goToSide.md) and
+[mission calculations](matches/SideMission-money-range.md) for actual
+source/flags, namespace-aware provenance, complete hashes and limitations.
+Full record and publication gate results follow separately.
+
+
+Coordinator validation: full retail record and rebuild pass at 149/8,045
+functions and 9,640/918,742 code bytes. All 329 tests pass with required
+ARM comparison fixtures. All 85 prior unit definitions/evidence and 156
+preceding database records remain unchanged; the five existing contexts
+retain their pins. Independent original-object, linked-byte, ABI and
+source/provenance reviews found no actionable issues. Clean-clone and CI
+publication gates are recorded separately when completed. Confirmed facts
+were appended through live Ghidra MCP and read back.
