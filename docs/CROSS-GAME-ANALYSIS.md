@@ -60,7 +60,30 @@ retain their original bytes.
 The resulting hash describes that specific normalization. It cannot prove
 equivalence of the callees or other address-bearing instructions. Exact byte
 evidence has precedence. Instruction shape, CFG similarity and incremental
-scanning are outside this version.
+fingerprinting for changed binaries are outside this version.
+
+## Refresh catalogue status without rescanning a binary
+
+```sh
+python -m tools.compare_catalogues build/cross-game/wch-to-mv.json \
+  --source-repo ../gangstar-wch --source-layout legacy \
+  --target-repo . --target-layout span \
+  --output build/cross-game/wch-to-mv-status.json
+```
+
+The overlay reads committed catalogues and retail hashes from each repository.
+By default it reads each `HEAD`. Supply `--source-revision` and
+`--target-revision` to pin or compare snapshots. Use the layout that belongs
+to each input when reversing the direction. A binary pin mismatch fails the
+join. Commit and file hashes identify the inputs, including the exact binary
+comparison report. The overlay keeps the report's zero-based function indices
+and records missing or conflicting catalogue evidence. The legacy layout
+reports original source-file labels. The span layout reports reconstructed
+source paths where recorded.
+
+Reuse the comparison report with a fresh output path as catalogue commits
+change. Status is taken from those catalogues. It remains distinct from
+binary similarity and from running a target compiler or verifier.
 
 ## Retail scan results
 
