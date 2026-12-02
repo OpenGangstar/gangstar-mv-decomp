@@ -13,6 +13,9 @@ public:
     bool isVisible() const;
     bool isBlinking() const;
     bool isUsed() const;
+    void show();
+    void setHand(bool);
+    void setUsed(bool);
 };
 
 bool HudElement::isVisible() const
@@ -28,4 +31,21 @@ bool HudElement::isBlinking() const
 bool HudElement::isUsed() const
 {
     return (flags >> 1) & 1;
+}
+
+void HudElement::show()
+{
+    flags |= 1;
+}
+
+void HudElement::setHand(bool value)
+{
+    if (value) flags |= 8;
+    else flags &= ~8u;
+}
+
+void HudElement::setUsed(bool value)
+{
+    if (value) flags |= 2;
+    else flags &= ~2u;
 }

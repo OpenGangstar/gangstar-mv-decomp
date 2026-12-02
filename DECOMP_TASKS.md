@@ -14,7 +14,8 @@ included in current main-branch progress.
 | Vehicle::getMarkerType() | 0x335c61 | Vehicle.cpp | none active | COMPLETED | PR #14, six verified body bytes |
 | World::GetGameObjectByName(GameObject**, int&, char const*) | 0x2b4509 | World.cpp | none active | COMPLETED | PR #14, four verified body bytes |
 | TouchScreenWin32 boundary getters (four) | 0x3682d9 through 0x3682e5 | TouchScreenWin32.cpp | none active | COMPLETED | PR #16, sixteen verified body bytes |
-| HudElement flag queries (three) | 0x2b82fd, 0x2b8305, 0x2b8339 | HudElement.cpp | coordinator | REVIEW | docs/matches/HudElement-flags.md, 24 verified body bytes |
+| HudElement flag queries (three) | 0x2b82fd, 0x2b8305, 0x2b8339 | HudElement.cpp | none active | COMPLETED | PR #18, 24 verified body bytes |
+| HudElement flag setters (three) | 0x2b82f1, 0x2b830d, 0x2b8341 | HudElement.cpp | coordinator | REVIEW | docs/matches/HudElement-flags.md, 58 verified body bytes |
 
 [PR #8](https://github.com/OpenGangstar/gangstar-mv-decomp/pull/8) records
 the selected accessor pair. Return types, complete class layout and unwind

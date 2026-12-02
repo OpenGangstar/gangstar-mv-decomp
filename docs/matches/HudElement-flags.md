@@ -51,3 +51,39 @@ Verified 12/8045 game functions, 62/918742 code bytes, 0/67236 data bytes
 
 Existing matches pass. Original assembly remains tracked. This adds
 24 body bytes with zero data or full-unit completion credit.
+
+## Flag setters
+
+The same WCH reference defines show, setHand(bool) and setUsed(bool).
+Before transfer, Ghidra MCP retrieved each exact body, memory bytes,
+boundaries, signature, incoming references, call graph, decompiler guidance,
+and outgoing references at every instruction. The bodies access the same
+word at this+12 and preserve all unrelated bits.
+
+| Method | Retail Thumb symbol | Ghidra start | Bytes | Effect |
+| --- | --- | --- | ---: | --- |
+| show | 0x2b82f1 | 0x2c82f0 | 10 | Set bit 0 |
+| setHand(bool) | 0x2b830d | 0x2c830c | 24 | Set or clear bit 3 |
+| setUsed(bool) | 0x2b8341 | 0x2c8340 | 24 | Set or clear bit 1 |
+
+The setters use local conditional branches, with no calls, global or
+string references, jump tables, stack accesses or literal pools. The
+existing constructor and vtable observations apply to the shared storage
+view. Virtual dispatch and the complete object layout remain unmodeled.
+The bool parameter is encoded in the mangled setter symbols. The void
+return follows the reference. Ghidra identifies thiscall members but
+leaves their database return types undefined.
+
+GCC 4.4.0 reproduces the reference source with the existing unit flags.
+Record and build verify each object and linked extent. The new results are:
+
+```text
+OK _ZN10HudElement4showEv: 10 bytes at 0x2b82f1 (compiled and linked)
+OK _ZN10HudElement7setHandEb: 24 bytes at 0x2b830d (compiled and linked)
+OK _ZN10HudElement7setUsedEb: 24 bytes at 0x2b8341 (compiled and linked)
+Verified 15/8045 game functions, 120/918742 code bytes, 0/67236 data bytes
+```
+
+This adds 58 verified body bytes. Existing queries remain matched.
+Objdiff 3.8.1 reports 100.0 percent for all six HUD functions. Confirmed
+setter observations were synchronized to Ghidra through MCP EOL comments.

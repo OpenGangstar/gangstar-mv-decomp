@@ -153,6 +153,18 @@
         "_ZNK10HudElement6isUsedEv": {
           "address": "0x2b8339",
           "kind": "code"
+        },
+        "_ZN10HudElement4showEv": {
+          "address": "0x2b82f1",
+          "kind": "code"
+        },
+        "_ZN10HudElement7setHandEb": {
+          "address": "0x2b830d",
+          "kind": "code"
+        },
+        "_ZN10HudElement7setUsedEb": {
+          "address": "0x2b8341",
+          "kind": "code"
         }
       }
     }
