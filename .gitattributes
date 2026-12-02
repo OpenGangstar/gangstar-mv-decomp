@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Empty trailing TSV fields are part of the table schema.
+*.tsv whitespace=-blank-at-eol

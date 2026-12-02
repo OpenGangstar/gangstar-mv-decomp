@@ -11,7 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  tooling:
+    name: Tooling and repository checks
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -22,11 +23,27 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           python -m tools.check_repository
+      - name: Check generated game progress
+        run: python -m tools progress --check
+
+  verify:
+    name: Toolchain and byte verification
+    needs: tooling
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install the matching toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1
           bash config/toolchain/setup-linux.sh "$RUNNER_TEMP/ndk" >> "$GITHUB_PATH"
+      - name: Check compiler and demangler
+        run: |
+          test "$(arm-eabi-gcc -dumpversion)" = "4.4.0"
+          printf '_ZN7Vehicle21getLeftEjectAnimationEv\n' | arm-eabi-c++filt -n
       - name: Rebuild and verify against recorded retail evidence
         run: python -m tools ci
       - name: Validate the ByteMatch report with objdiff
