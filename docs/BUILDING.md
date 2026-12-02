@@ -80,6 +80,11 @@ supports a narrower view. Function coverage counts distinct sized
 function extents. Assembly fallbacks earn zero credit.
 
 The local progress file reports verified linked bytes at retail addresses.
+Its scope is `retail_library_including_dependencies`, and the current
+`verified_probe_functions` count describes the libpng compiler probe.
+This count supplies no game-code completion claim. Build, record and CI
+commands remove previous report and progress files before verification,
+so a failed run cannot leave the preceding result available for upload.
 The objdiff report reserves its complete fields for complete original
 compilation units. It publishes one coverage bucket until attribution
 supports original-unit reporting. CI rebuilds against expected hashes
