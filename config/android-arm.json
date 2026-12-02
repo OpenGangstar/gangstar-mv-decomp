@@ -3,7 +3,7 @@
   "stored_data_sections": [".rodata", ".init_array", ".data.rel.ro", ".data"],
   "units": {
     "libpng-probe": {
-      "source": "src/probes/libpng.c",
+      "source": "tests/probes/libpng.c",
       "flags": ["-O2", "-march=armv5te", "-mthumb", "-fPIC", "-ffunction-sections", "-fdata-sections"],
       "symbols": {
         "png_access_version_number": {"address": "0x4b0759", "kind": "code"},

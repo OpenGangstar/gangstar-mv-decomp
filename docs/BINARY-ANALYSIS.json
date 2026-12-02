@@ -1,0 +1,895 @@
+{
+  "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+  "file_size": 9793266,
+  "elf": {
+    "class": 32,
+    "endianness": "little",
+    "type": 3,
+    "machine": 40,
+    "entry": "0x27f210",
+    "flags": "0x5000002",
+    "section_count": 31,
+    "segments": [
+      {
+        "type": "0x70000001",
+        "offset": "0x60af3c",
+        "address": "0x60af3c",
+        "file_size": 199840,
+        "memory_size": 199840,
+        "flags": 4,
+        "alignment": 4
+      },
+      {
+        "type": "0x1",
+        "offset": "0x0",
+        "address": "0x0",
+        "file_size": 6536156,
+        "memory_size": 6536156,
+        "flags": 5,
+        "alignment": 4096
+      },
+      {
+        "type": "0x1",
+        "offset": "0x63bbdc",
+        "address": "0x63cbdc",
+        "file_size": 279668,
+        "memory_size": 4873252,
+        "flags": 6,
+        "alignment": 4096
+      },
+      {
+        "type": "0x2",
+        "offset": "0x672aa0",
+        "address": "0x673aa0",
+        "file_size": 232,
+        "memory_size": 232,
+        "flags": 6,
+        "alignment": 4
+      },
+      {
+        "type": "0x6474e551",
+        "offset": "0x0",
+        "address": "0x0",
+        "file_size": 0,
+        "memory_size": 0,
+        "flags": 7,
+        "alignment": 4
+      }
+    ]
+  },
+  "attributes": [
+    "Tag_CPU_name: \"7-A\"",
+    "Tag_CPU_arch: v7",
+    "Tag_CPU_arch_profile: Application",
+    "Tag_ARM_ISA_use: Yes",
+    "Tag_THUMB_ISA_use: Thumb-1",
+    "Tag_VFP_arch: VFPv3",
+    "Tag_ABI_PCS_wchar_t: 4",
+    "Tag_ABI_FP_denormal: Needed",
+    "Tag_ABI_FP_exceptions: Needed",
+    "Tag_ABI_FP_number_model: IEEE 754",
+    "Tag_ABI_align8_needed: Yes",
+    "Tag_ABI_align8_preserved: Yes, except leaf SP",
+    "Tag_ABI_enum_size: int",
+    "Tag_ABI_HardFP_use: SP and DP",
+    "Tag_ABI_optimization_goals: Aggressive Speed"
+  ],
+  "compiler_comments": {
+    "GCC: (GNU) 4.2.1": 1,
+    "GCC: (GNU) 4.4.0": 745
+  },
+  "dwarf_compile_units": [
+    {
+      "producer": "GNU C 4.2.1",
+      "name": "bionic/libc/bionic/dlmalloc.c",
+      "comp_dir": "/opt/digit/android/main/cupcake/android"
+    },
+    {
+      "name": "/cygdrive/g/David/toolchain-src/build/../gcc/gcc-4.4.0/libgcc/../gcc/config/arm/ieee754-sf.S",
+      "comp_dir": "/tmp/xbuild/gcc-4.4.0/arm-eabi/libgcc",
+      "producer": "GNU AS 2.19"
+    }
+  ],
+  "needed_libraries": [
+    "libc.so",
+    "libGLESv2.so",
+    "libGLESv1_CM.so",
+    "libstdc++.so",
+    "libm.so",
+    "libdl.so",
+    "liblog.so"
+  ],
+  "soname": "",
+  "symbols": {
+    "static_entries": 72547,
+    "dynamic_entries": 26635,
+    "file_markers": 746,
+    "function_entries": 25292,
+    "sized_function_extents": 24986,
+    "instruction_modes": {
+      "thumb": 23433,
+      "arm": 1553
+    },
+    "sized_function_union_bytes": 3362834,
+    "text_bytes_outside_sized_functions": 12190,
+    "dynamic_import_names": [
+      "_ZSt7nothrow",
+      "_ZnajRKSt9nothrow_t",
+      "__aeabi_atexit",
+      "__aeabi_d2f",
+      "__aeabi_d2iz",
+      "__aeabi_d2lz",
+      "__aeabi_d2uiz",
+      "__aeabi_dadd",
+      "__aeabi_dcmpeq",
+      "__aeabi_dcmpge",
+      "__aeabi_dcmpgt",
+      "__aeabi_dcmple",
+      "__aeabi_dcmplt",
+      "__aeabi_dcmpun",
+      "__aeabi_ddiv",
+      "__aeabi_dmul",
+      "__aeabi_dsub",
+      "__aeabi_f2d",
+      "__aeabi_f2iz",
+      "__aeabi_f2lz",
+      "__aeabi_fadd",
+      "__aeabi_fcmpeq",
+      "__aeabi_fcmpge",
+      "__aeabi_fcmpgt",
+      "__aeabi_fcmple",
+      "__aeabi_fcmplt",
+      "__aeabi_fdiv",
+      "__aeabi_fmul",
+      "__aeabi_fsub",
+      "__aeabi_i2d",
+      "__aeabi_i2f",
+      "__aeabi_idiv",
+      "__aeabi_idivmod",
+      "__aeabi_l2f",
+      "__aeabi_ldivmod",
+      "__aeabi_lmul",
+      "__aeabi_ui2d",
+      "__aeabi_ui2f",
+      "__aeabi_uidiv",
+      "__aeabi_uidivmod",
+      "__aeabi_ul2d",
+      "__aeabi_uldivmod",
+      "__aeabi_unwind_cpp_pr0",
+      "__aeabi_unwind_cpp_pr1",
+      "__android_log_write",
+      "__cxa_guard_acquire",
+      "__cxa_guard_release",
+      "__cxa_pure_virtual",
+      "__dso_handle",
+      "__errno",
+      "__isfinitef",
+      "__sF",
+      "__stack_chk_fail",
+      "__stack_chk_guard",
+      "_ctype_",
+      "_tolower_tab_",
+      "_toupper_tab_",
+      "abort",
+      "acos",
+      "acosf",
+      "asin",
+      "asinf",
+      "atan",
+      "atan2",
+      "atan2f",
+      "atanf",
+      "atoi",
+      "atol",
+      "ceil",
+      "ceilf",
+      "chdir",
+      "close",
+      "closedir",
+      "connect",
+      "cos",
+      "cosf",
+      "exit",
+      "exp",
+      "expf",
+      "fclose",
+      "fcntl",
+      "feof",
+      "fflush",
+      "fgetc",
+      "fgetpos",
+      "floor",
+      "floorf",
+      "fmod",
+      "fmodf",
+      "fopen",
+      "fprintf",
+      "fputs",
+      "fread",
+      "fseek",
+      "fsetpos",
+      "fstat",
+      "ftell",
+      "fwrite",
+      "getc",
+      "getenv",
+      "gethostbyname",
+      "gettimeofday",
+      "glActiveTexture",
+      "glAlphaFunc",
+      "glBindBuffer",
+      "glBindFramebufferOES",
+      "glBindRenderbufferOES",
+      "glBindTexture",
+      "glBlendEquationOES",
+      "glBlendFunc",
+      "glBufferData",
+      "glBufferSubData",
+      "glCheckFramebufferStatusOES",
+      "glClear",
+      "glClearColor",
+      "glClearDepthf",
+      "glClearStencil",
+      "glClientActiveTexture",
+      "glClipPlanef",
+      "glColor4f",
+      "glColor4ub",
+      "glColorMask",
+      "glColorPointer",
+      "glCompressedTexImage2D",
+      "glCompressedTexSubImage2D",
+      "glCopyTexImage2D",
+      "glCullFace",
+      "glDeleteBuffers",
+      "glDeleteFramebuffersOES",
+      "glDeleteRenderbuffersOES",
+      "glDeleteTextures",
+      "glDepthFunc",
+      "glDepthMask",
+      "glDepthRangef",
+      "glDisable",
+      "glDisableClientState",
+      "glDrawArrays",
+      "glDrawElements",
+      "glEnable",
+      "glEnableClientState",
+      "glFlush",
+      "glFogf",
+      "glFogfv",
+      "glFramebufferRenderbufferOES",
+      "glFramebufferTexture2DOES",
+      "glFrontFace",
+      "glFrustumf",
+      "glGenBuffers",
+      "glGenFramebuffersOES",
+      "glGenRenderbuffersOES",
+      "glGenTextures",
+      "glGenerateMipmapOES",
+      "glGetError",
+      "glGetFloatv",
+      "glGetIntegerv",
+      "glGetString",
+      "glGetTexEnviv",
+      "glHint",
+      "glIsEnabled",
+      "glLightModelf",
+      "glLightModelfv",
+      "glLightf",
+      "glLightfv",
+      "glLineWidth",
+      "glLoadIdentity",
+      "glLoadMatrixf",
+      "glMapBufferOES",
+      "glMaterialf",
+      "glMaterialfv",
+      "glMatrixMode",
+      "glMultMatrixf",
+      "glMultiTexCoord4f",
+      "glNormal3f",
+      "glNormalPointer",
+      "glOrthox",
+      "glPixelStorei",
+      "glPointParameterf",
+      "glPointParameterfv",
+      "glPointSize",
+      "glPolygonOffset",
+      "glPopMatrix",
+      "glPushMatrix",
+      "glReadPixels",
+      "glRenderbufferStorageOES",
+      "glRotatef",
+      "glSampleCoverage",
+      "glScalef",
+      "glScissor",
+      "glShadeModel",
+      "glStencilFunc",
+      "glStencilMask",
+      "glStencilOp",
+      "glTexCoordPointer",
+      "glTexEnvf",
+      "glTexEnvfv",
+      "glTexEnvi",
+      "glTexImage2D",
+      "glTexParameterf",
+      "glTexParameteri",
+      "glTexParameterx",
+      "glTexSubImage2D",
+      "glTranslatef",
+      "glUnmapBufferOES",
+      "glVertexPointer",
+      "glViewport",
+      "gmtime",
+      "ldexpf",
+      "localtime",
+      "log",
+      "log10",
+      "logf",
+      "longjmp",
+      "lrand48",
+      "lseek",
+      "memchr",
+      "memcmp",
+      "memcpy",
+      "memmove",
+      "memset",
+      "mkdir",
+      "mktime",
+      "mmap",
+      "munmap",
+      "open",
+      "opendir",
+      "pow",
+      "powf",
+      "printf",
+      "pthread_attr_destroy",
+      "pthread_attr_init",
+      "pthread_attr_setdetachstate",
+      "pthread_attr_setstacksize",
+      "pthread_cond_broadcast",
+      "pthread_cond_destroy",
+      "pthread_cond_init",
+      "pthread_cond_signal",
+      "pthread_cond_timedwait",
+      "pthread_cond_wait",
+      "pthread_create",
+      "pthread_equal",
+      "pthread_getschedparam",
+      "pthread_getspecific",
+      "pthread_join",
+      "pthread_key_create",
+      "pthread_mutex_destroy",
+      "pthread_mutex_init",
+      "pthread_mutex_lock",
+      "pthread_mutex_trylock",
+      "pthread_mutex_unlock",
+      "pthread_mutexattr_destroy",
+      "pthread_mutexattr_init",
+      "pthread_mutexattr_settype",
+      "pthread_self",
+      "pthread_setschedparam",
+      "pthread_setspecific",
+      "putc",
+      "putchar",
+      "puts",
+      "qsort",
+      "read",
+      "readdir",
+      "recv",
+      "remove",
+      "rename",
+      "sbrk",
+      "sched_get_priority_max",
+      "sched_get_priority_min",
+      "sched_yield",
+      "setjmp",
+      "setlocale",
+      "setvbuf",
+      "sin",
+      "sinf",
+      "sleep",
+      "snprintf",
+      "socket",
+      "sprintf",
+      "sqrt",
+      "sqrtf",
+      "srand48",
+      "sscanf",
+      "stat",
+      "strcasecmp",
+      "strcat",
+      "strchr",
+      "strcmp",
+      "strcpy",
+      "strcspn",
+      "strdup",
+      "strlen",
+      "strncasecmp",
+      "strncat",
+      "strncmp",
+      "strncpy",
+      "strrchr",
+      "strstr",
+      "strtod",
+      "strtol",
+      "swprintf",
+      "sysconf",
+      "tan",
+      "tanf",
+      "time",
+      "ungetc",
+      "usleep",
+      "vprintf",
+      "vsnprintf",
+      "vsprintf",
+      "wcscmp",
+      "wcscpy",
+      "wcslen",
+      "write"
+    ],
+    "dynamic_export_entries": 26320,
+    "undefined_function_entries": 305,
+    "zero_sized_defined_functions": 0,
+    "zero_sized_functions": 305
+  },
+  "relocations": {
+    "total": 47394,
+    "arm_type_counts": {
+      "2": 3507,
+      "21": 7,
+      "22": 303,
+      "23": 43577
+    },
+    "target_section_counts": {
+      ".data": 925,
+      ".data.rel.ro": 42521,
+      ".got": 3497,
+      ".init_array": 451
+    }
+  },
+  "initializers": {
+    "entries": 451,
+    "pointer_kinds": {
+      "thumb_executable": 449,
+      "arm_executable": 2
+    }
+  },
+  "unwind": {
+    "exidx_entries": 24980,
+    "extab_bytes": 53992
+  },
+  "sections": [
+    {
+      "name": "",
+      "type": 0,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x0",
+      "size": 0,
+      "alignment": 0
+    },
+    {
+      "name": ".hash",
+      "type": 5,
+      "flags": "0x2",
+      "address": "0xd4",
+      "offset": "0xd4",
+      "size": 172192,
+      "alignment": 4
+    },
+    {
+      "name": ".dynsym",
+      "type": 11,
+      "flags": "0x2",
+      "address": "0x2a174",
+      "offset": "0x2a174",
+      "size": 426160,
+      "alignment": 4
+    },
+    {
+      "name": ".dynstr",
+      "type": 3,
+      "flags": "0x2",
+      "address": "0x92224",
+      "offset": "0x92224",
+      "size": 1636497,
+      "alignment": 1
+    },
+    {
+      "name": ".rel.dyn",
+      "type": 9,
+      "flags": "0x2",
+      "address": "0x221ab8",
+      "offset": "0x221ab8",
+      "size": 376728,
+      "alignment": 4
+    },
+    {
+      "name": ".rel.plt",
+      "type": 9,
+      "flags": "0x2",
+      "address": "0x27da50",
+      "offset": "0x27da50",
+      "size": 2424,
+      "alignment": 4
+    },
+    {
+      "name": ".plt",
+      "type": 1,
+      "flags": "0x6",
+      "address": "0x27e3c8",
+      "offset": "0x27e3c8",
+      "size": 3656,
+      "alignment": 4
+    },
+    {
+      "name": ".text",
+      "type": 1,
+      "flags": "0x6",
+      "address": "0x27f210",
+      "offset": "0x27f210",
+      "size": 3375024,
+      "alignment": 8
+    },
+    {
+      "name": ".rodata",
+      "type": 1,
+      "flags": "0x2",
+      "address": "0x5b71c0",
+      "offset": "0x5b71c0",
+      "size": 289428,
+      "alignment": 8
+    },
+    {
+      "name": ".ARM.extab",
+      "type": 1,
+      "flags": "0x2",
+      "address": "0x5fdc54",
+      "offset": "0x5fdc54",
+      "size": 53992,
+      "alignment": 4
+    },
+    {
+      "name": ".ARM.exidx",
+      "type": 1879048193,
+      "flags": "0x82",
+      "address": "0x60af3c",
+      "offset": "0x60af3c",
+      "size": 199840,
+      "alignment": 4
+    },
+    {
+      "name": ".init_array",
+      "type": 14,
+      "flags": "0x3",
+      "address": "0x63cbdc",
+      "offset": "0x63bbdc",
+      "size": 1804,
+      "alignment": 4
+    },
+    {
+      "name": ".data.rel.ro",
+      "type": 1,
+      "flags": "0x3",
+      "address": "0x63d2e8",
+      "offset": "0x63c2e8",
+      "size": 223160,
+      "alignment": 8
+    },
+    {
+      "name": ".dynamic",
+      "type": 6,
+      "flags": "0x3",
+      "address": "0x673aa0",
+      "offset": "0x672aa0",
+      "size": 232,
+      "alignment": 4
+    },
+    {
+      "name": ".got",
+      "type": 1,
+      "flags": "0x3",
+      "address": "0x673b88",
+      "offset": "0x672b88",
+      "size": 14000,
+      "alignment": 4
+    },
+    {
+      "name": ".data",
+      "type": 1,
+      "flags": "0x3",
+      "address": "0x677238",
+      "offset": "0x676238",
+      "size": 40472,
+      "alignment": 4
+    },
+    {
+      "name": ".bss",
+      "type": 8,
+      "flags": "0x3",
+      "address": "0x681050",
+      "offset": "0x680050",
+      "size": 4593584,
+      "alignment": 8
+    },
+    {
+      "name": ".comment",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x680050",
+      "size": 13428,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_aranges",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x6834c8",
+      "size": 328,
+      "alignment": 8
+    },
+    {
+      "name": ".debug_pubnames",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x683610",
+      "size": 320,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_info",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x683750",
+      "size": 11406,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_abbrev",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x6863de",
+      "size": 798,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_line",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x6866fc",
+      "size": 2438,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_frame",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x687084",
+      "size": 968,
+      "alignment": 4
+    },
+    {
+      "name": ".debug_str",
+      "type": 1,
+      "flags": "0x30",
+      "address": "0x0",
+      "offset": "0x68744c",
+      "size": 1837,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_loc",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x687b79",
+      "size": 15498,
+      "alignment": 1
+    },
+    {
+      "name": ".debug_ranges",
+      "type": 1,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x68b803",
+      "size": 1792,
+      "alignment": 1
+    },
+    {
+      "name": ".ARM.attributes",
+      "type": 1879048195,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x68bf03",
+      "size": 49,
+      "alignment": 1
+    },
+    {
+      "name": ".shstrtab",
+      "type": 3,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x68bf34",
+      "size": 296,
+      "alignment": 1
+    },
+    {
+      "name": ".symtab",
+      "type": 2,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x68c534",
+      "size": 1160752,
+      "alignment": 4
+    },
+    {
+      "name": ".strtab",
+      "type": 3,
+      "flags": "0x0",
+      "address": "0x0",
+      "offset": "0x7a7b64",
+      "size": 1766286,
+      "alignment": 1
+    }
+  ],
+  "classified_code": {
+    "ai": {
+      "functions": 180,
+      "code_bytes": 19748
+    },
+    "app": {
+      "functions": 273,
+      "code_bytes": 28402
+    },
+    "audio": {
+      "functions": 201,
+      "code_bytes": 24516
+    },
+    "boost": {
+      "functions": 52,
+      "code_bytes": 3378
+    },
+    "box2d": {
+      "functions": 330,
+      "code_bytes": 71508
+    },
+    "c-runtime": {
+      "functions": 14,
+      "code_bytes": 2478
+    },
+    "characters": {
+      "functions": 626,
+      "code_bytes": 135374
+    },
+    "combat": {
+      "functions": 165,
+      "code_bytes": 23710
+    },
+    "compiler-runtime": {
+      "functions": 1,
+      "code_bytes": 84
+    },
+    "core": {
+      "functions": 281,
+      "code_bytes": 32168
+    },
+    "dlmalloc": {
+      "functions": 51,
+      "code_bytes": 15354
+    },
+    "freetype": {
+      "functions": 854,
+      "code_bytes": 205834
+    },
+    "gameswf": {
+      "functions": 2419,
+      "code_bytes": 354762
+    },
+    "glf": {
+      "functions": 387,
+      "code_bytes": 21598
+    },
+    "glitch": {
+      "functions": 8450,
+      "code_bytes": 1058350
+    },
+    "glu-tessellator": {
+      "functions": 100,
+      "code_bytes": 22002
+    },
+    "hud": {
+      "functions": 342,
+      "code_bytes": 33890
+    },
+    "igp": {
+      "functions": 519,
+      "code_bytes": 109098
+    },
+    "input": {
+      "functions": 293,
+      "code_bytes": 19322
+    },
+    "libjpeg": {
+      "functions": 260,
+      "code_bytes": 64318
+    },
+    "libpng": {
+      "functions": 544,
+      "code_bytes": 131046
+    },
+    "meta": {
+      "functions": 136,
+      "code_bytes": 11284
+    },
+    "missions": {
+      "functions": 278,
+      "code_bytes": 21470
+    },
+    "musepack": {
+      "functions": 52,
+      "code_bytes": 20328
+    },
+    "persistence": {
+      "functions": 295,
+      "code_bytes": 21750
+    },
+    "rendering": {
+      "functions": 534,
+      "code_bytes": 118732
+    },
+    "scripting": {
+      "functions": 2746,
+      "code_bytes": 144144
+    },
+    "stb-vorbis": {
+      "functions": 76,
+      "code_bytes": 25544
+    },
+    "stlport": {
+      "functions": 1929,
+      "code_bytes": 227172
+    },
+    "ui": {
+      "functions": 798,
+      "code_bytes": 78286
+    },
+    "vehicles": {
+      "functions": 389,
+      "code_bytes": 107950
+    },
+    "vox": {
+      "functions": 812,
+      "code_bytes": 69472
+    },
+    "world": {
+      "functions": 508,
+      "code_bytes": 97996
+    },
+    "zlib": {
+      "functions": 91,
+      "code_bytes": 41766
+    }
+  },
+  "mixed_alias_groups": 0,
+  "game_scope": {
+    "total_code": 918742,
+    "total_data": 67236,
+    "total_functions": 8045,
+    "excluded_function_extents": 16941,
+    "excluded_data_extents": 2253,
+    "unattributed_stored_data_bytes": 151873,
+    "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded"
+  },
+  "limitations": [
+    "Subsystem and component labels are analysis inferences from rules and symbol evidence.",
+    "No game function semantics or runtime behavior are verified by this audit.",
+    "Game data accounting excludes unnamed and unresolved objects.",
+    "A passing compiler probe establishes only its tested flags and symbol bytes."
+  ]
+}
