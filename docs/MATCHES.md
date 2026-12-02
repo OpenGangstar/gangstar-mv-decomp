@@ -32,3 +32,27 @@ is analysis evidence, independent of progress accounting.
 
 This follows the compile, compare, iterate and rebuild procedure described
 in the [OpenRAC contribution guide](https://github.com/OpenRAC/rac1-decomp/blob/main/CONTRIBUTING.md).
+
+## Vehicle::getRightEjectAnimation()
+
+The follow-up target is _ZN7Vehicle22getRightEjectAnimationEv, symbol value
+0x346515, with four Thumb instruction bytes at 0x346514. Inspection shows
+that it returns 147, the same value as the left accessor. The value is
+taken from this function's retail instructions.
+
+Both definitions compile in the existing vehicle-left-eject-animation
+verification unit with the same flags. The historical unit name is retained
+to preserve the existing comparison configuration. Adding the second
+definition must preserve the first match.
+
+The recorded comparison is:
+
+```text
+OK _ZN7Vehicle21getLeftEjectAnimationEv: 4 bytes at 0x346511 (compiled and linked)
+OK _ZN7Vehicle22getRightEjectAnimationEv: 4 bytes at 0x346515 (compiled and linked)
+```
+
+Objdiff 3.8.1 reports 100.0 percent for each symbol. The precise enum type,
+full class layout and original unwind metadata remain unresolved for this
+pair. These isolated function-body matches account for eight game-code
+bytes in total.

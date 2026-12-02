@@ -4,9 +4,15 @@ class Vehicle
 {
 public:
     int getLeftEjectAnimation();
+    int getRightEjectAnimation();
 };
 
 int Vehicle::getLeftEjectAnimation()
+{
+    return 147;
+}
+
+int Vehicle::getRightEjectAnimation()
 {
     return 147;
 }

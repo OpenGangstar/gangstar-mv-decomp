@@ -45,6 +45,10 @@
         "_ZN7Vehicle21getLeftEjectAnimationEv": {
           "address": "0x346511",
           "kind": "code"
+        },
+        "_ZN7Vehicle22getRightEjectAnimationEv": {
+          "address": "0x346515",
+          "kind": "code"
         }
       }
     }

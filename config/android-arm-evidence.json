@@ -172,6 +172,12 @@
         "section": ".text",
         "size": 4,
         "sha256": "17a5beccb7808fc7e34e1b206e776ab326483491a91f0093a1626cbf6b695322"
+      },
+      "_ZN7Vehicle22getRightEjectAnimationEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "17a5beccb7808fc7e34e1b206e776ab326483491a91f0093a1626cbf6b695322"
       }
     }
   }
