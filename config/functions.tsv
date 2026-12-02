@@ -7465,7 +7465,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x353d3c	2	thumb	7	65855		core		game	pending	
 0x353d40	68	thumb	7	14710	14706	core		game	pending	
 0x353d84	24	thumb	7	68564		core		game	pending	
-0x353d9c	472	thumb	7	56108		core		game	pending	
+0x353d9c	472	thumb	7	56108		core		game	matched	src/game/core/VehicleCameraUpdatePosition.cpp
 0x353f74	188	thumb	7	58065		core		game	pending	
 0x354030	140	thumb	7	58940		core		game	pending	
 0x3540bc	354	thumb	7	46015		core		game	matched	src/game/core/VehicleCameraGoToSide.cpp

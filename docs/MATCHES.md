@@ -732,3 +732,59 @@ retain their pins. Independent original-object, linked-byte, ABI and
 source/provenance reviews found no actionable issues. Clean-clone and CI
 publication gates are recorded separately when completed. Confirmed facts
 were appended through live Ghidra MCP and read back.
+
+## Vehicle camera pitch and yaw positioning
+
+The first `VehicleCamera::updatePosition` candidate reconstructs the complete
+472-byte Thumb function at 0x353d9d. Its original object contains 39 canonical
+call relocations and one selected allocated function section, with no helper
+definitions or class metadata. The normal linked bytes equal the entire
+retail extent, including the final four-byte degree-conversion literal.
+Actual raw objdiff is 90.30612%; the original linked comparison is 100%.
+
+The pinned WCH VehicleCamera symbol provides the yaw-only lead; its related
+FollowCamera source supplies the fuller pitch/yaw algorithm. Miami's actual
+comparison calls reject unordered pitch and omit WCH's extra out-of-range
+escape conditions. Exact source/blob references distinguish these two leads.
+Native vector/quaternion ABI and camera fields were checked against fresh
+Ghidra MCP evidence and complete retail bytes. Ghidra's truncated fsub flow
+remains documented; no analysis-flow repair is claimed.
+
+See [the function research](matches/VehicleCamera-updatePosition.md) for
+source provenance, exact flags, original object and normal ELF hashes,
+dependency pins and remaining type limitations. Only the 472 selected game
+bytes earn credit; dependencies, external context and separate data earn zero.
+Root regression and publication results are recorded when executed.
+
+The related 1,004-byte `VehicleCamera::update` remains nonmatching after
+three distinct candidates. Its best original normal-linked comparison has
+159 differing bytes and scores 94.85648%; its stack frame is 228 bytes
+instead of retail's 220. Actual object schedules identify different double
+and scalar spills. All 63 direct-call relocation roles and the 28-byte
+literal pool agree, which does not establish full behavioral equivalence.
+The best source, immutable compiled-source hash, three outcomes and pinned
+WCH references are preserved in the database and
+[research notes](matches/VehicleCamera-update.md). No active unit or game
+credit is added for it. A proposed fourth predicate-order experiment was
+left uncompiled because its predicted instruction order already occurs.
+
+
+## Camera-position coordinator validation
+
+Full retail record and rebuild pass at 150/8,045 functions and
+10,112/918,742 code bytes. The complete report retains all 228 source units
+and 8,045 function entries, with zero matched data or complete-code credit.
+All 329 required ARM tests pass. The root original compiler object and normal
+linked ELF reproduce the isolated whole-file and selected-byte hashes.
+All 88 earlier unit definitions and recorded evidence entries, 160 earlier
+database rows and five closed context files remain unchanged. Independent
+reviews also confirm the preserved nonmatching update source and all three
+actual comparison outcomes. Exact WCH source-file SHA-256 and Git blob pins
+are committed with both new database rows. Live root Ghidra memory agrees
+with retail; the confirmed positioning facts were appended and read back.
+Clean-clone and CI publication gates are recorded separately when completed.
+
+The final 329-test repeat initially failed only when the legacy compiler
+reported `vfork: Resource temporarily unavailable` in an ARM integration
+fixture. Its terminal failure log is retained. An unchanged full rerun
+passed all 329 tests; tracked-file and generated-progress checks also pass.

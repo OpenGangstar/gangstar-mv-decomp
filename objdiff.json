@@ -442,6 +442,11 @@
       "name": "sidemission-money-range",
       "target_path": "build/android-arm/target/sidemission-money-range.o",
       "base_path": "build/android-arm/base/sidemission-money-range.elf"
+    },
+    {
+      "name": "vehicle-camera-position",
+      "target_path": "build/android-arm/target/vehicle-camera-position.o",
+      "base_path": "build/android-arm/base/vehicle-camera-position.elf"
     }
   ]
 }
