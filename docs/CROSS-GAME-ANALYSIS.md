@@ -1,0 +1,77 @@
+# Cross-game ARM binary comparison
+
+Compare two local ELF32 little-endian ARM shared libraries with their static
+symbol tables intact. Each input is checked against a caller-supplied SHA-256.
+The scan reports symbol and byte evidence. Source compilation, target
+verification, and code, data and linking progress remain separate.
+
+From the Miami Vindication repository root, with GNU `c++filt` on PATH:
+
+```sh
+python -m tools.compare_elf ../gangstar-wch/baselib/libsanangeles.so baselib/libGangster2.so \
+  --source-sha256 b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a \
+  --target-sha256 ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21 \
+  --namespace-alias irr=glitch --output build/cross-game/wch-to-mv.json
+```
+
+Substitute the path to your Miami retail library. Swap the paths and hashes
+and choose a fresh output filename to reverse the scan. Use
+`--demangler /path/to/c++filt` to select a specific tool. Neither game needs
+the other's compiler or source tree to build.
+
+## Reading the report
+
+The scanner groups aliases by section, ELF symbol value and size. Each span
+has an ISA, SHA-256 and original mangled names. The `names` map holds
+`[demangled, normalized]` pairs. Namespace aliases apply only to qualified
+names in the comparison key, including parameter types. They do not establish
+layout, ABI or semantic equivalence.
+
+Each comparison indexes one entry in `target_functions` and zero or more
+entries in `source_functions`. These are zero-based array indices. To join
+Miami's catalogue, clear the low Thumb bit from the report's `address`
+and use the resulting address, section index, size and ISA together.
+
+| Label | Evidence |
+| --- | --- |
+| `exact` | One same-mode, same-size candidate with an identical byte hash. Symbol agreement, where available, resolves repeated byte hashes. |
+| `symbol` | One normalized-name candidate with no same-mode exact-byte candidate. |
+| `ambiguous` | Multiple eligible spans, or byte and symbol evidence point to different spans. |
+| `unique` | Neither of the implemented comparisons found a candidate. |
+
+The evidence field distinguishes byte-only hits from byte and symbol
+agreement. Short functions can have identical bytes by coincidence, and
+identical branch or load encodings can resolve to different destinations.
+Rows are evaluated independently, so a candidate can occur in multiple rows.
+Function-span hashes include any inline literals and padding.
+
+[OpenRAC's shared-code analysis](https://github.com/OpenRAC/OpenRAC/blob/develop/docs/engine/SHARED_CODE.md)
+separates raw overlap, address-normalized fingerprints and instruction shape.
+This scanner implements raw overlap and symbol comparison. Address-normalized
+fingerprints, instruction similarity, CFG and cross-reference scoring are
+outside this version. A scan is a full rescan of its two binary inputs.
+
+## Retail scan results
+
+West Coast Hustle's pinned `libsanangeles.so` uses GCC 4.2.1 and EABI4.
+Miami Vindication's pinned `libGangster2.so` uses EABI5, and its game compiler
+evidence points to GCC 4.4.0. Both contain Thumb and ARM functions. See
+[Miami's binary audit](ANALYSIS.md) and
+[West Coast Hustle's build notes](https://github.com/OpenGangstar/gangstar-wch-decomp/blob/69988911f45f44aa0abe5305ed57be7161e1d984/docs/BUILDING.md)
+for compiler and flag evidence. The exact original flags remain incomplete.
+
+| Target scope | Spans | Thumb | ARM | Exact | Symbol | Ambiguous | Unique |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Miami, full ELF | 24,986 | 23,433 | 1,553 | 912 | 6,426 | 3,639 | 14,009 |
+| West Coast Hustle, full ELF | 17,075 | 16,752 | 323 | 894 | 5,775 | 3,071 | 7,335 |
+| Miami, game only | 8,045 | | | 268 | 1,955 | 1,562 | 4,260 |
+
+GNU c++filt 2.43.1 produced the names. Normalized symbols also agree for
+255 of the 268 Miami game spans with an exact candidate. Full ELF results
+include engine, runtime and third-party functions.
+
+Catalogue status is distinct from the span counts. West Coast Hustle
+`69988911` records 17,703 function entries, including aliases:
+17,592 labelled matched and 111 pending. All 4,550 game entries are
+labelled matched. Miami `2355ff6` records 2 verified game functions,
+8,043 pending and 16,941 excluded spans. The scan earns zero matched bytes.

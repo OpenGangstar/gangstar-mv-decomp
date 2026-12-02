@@ -1,6 +1,9 @@
 
 # Build and verification
 
+For read-only comparisons between retail ARM libraries, see
+[cross-game binary comparison](CROSS-GAME-ANALYSIS.md).
+
 ## Toolchain
 
 The checked probe uses NDK r4b GNU GCC 4.4.0 and GNU binutils 2.19. It
