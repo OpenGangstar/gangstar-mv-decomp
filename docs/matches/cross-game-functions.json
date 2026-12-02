@@ -1491,6 +1491,116 @@
       "object_verified": true,
       "linked_verified": true,
       "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN14GSGameloftLogo4dtorEPK12StateMachine",
+      "target_address": "0x29a0f1",
+      "target_size": 22,
+      "target_sha256": "78c05d0cedcc1812b5777ead29944b381fd2dc22ae10233e95803b79efec8e81",
+      "target_source": "src/game/app/GSGameloftLogo.cpp",
+      "verification_unit": "gameloft-logo-cleanup",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2e2539",
+          "symbols": [
+            "_ZN14GSGameloftLogo4dtorEPK12StateMachine"
+          ],
+          "size": 22,
+          "sha256": "78c05d0cedcc1812b5777ead29944b381fd2dc22ae10233e95803b79efec8e81"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "GSGameloftLogo.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN17AccelerometerBase5clearEv",
+      "target_address": "0x368615",
+      "target_size": 18,
+      "target_sha256": "21a511df575dc11acc789365926486a97b145bb5fa492810973eee67cbd39264",
+      "target_source": "src/game/input/AccelerometerBase.cpp",
+      "verification_unit": "accelerometer-base-clear",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34d40d",
+          "symbols": [
+            "_ZN17AccelerometerBase5clearEv"
+          ],
+          "size": 18,
+          "sha256": "21a511df575dc11acc789365926486a97b145bb5fa492810973eee67cbd39264"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AccelerometerBase.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN11ASpriteDataC2Ev",
+      "target_address": "0x365431",
+      "target_size": 18,
+      "target_sha256": "5c5733003d5b1fb5918748f35e0283fee9a4465fe81db627a9346ba295a6601e",
+      "target_source": "src/game/rendering/ASpriteData.cpp",
+      "verification_unit": "aspritedata-constructors",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34a3b5",
+          "symbols": [
+            "_ZN11ASpriteDataC1Ev",
+            "_ZN11ASpriteDataC2Ev"
+          ],
+          "size": 18,
+          "sha256": "5c5733003d5b1fb5918748f35e0283fee9a4465fe81db627a9346ba295a6601e"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN11ASpriteDataC1Ev",
+      "target_address": "0x365445",
+      "target_size": 18,
+      "target_sha256": "5c5733003d5b1fb5918748f35e0283fee9a4465fe81db627a9346ba295a6601e",
+      "target_source": "src/game/rendering/ASpriteData.cpp",
+      "verification_unit": "aspritedata-constructors",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34a3b5",
+          "symbols": [
+            "_ZN11ASpriteDataC1Ev",
+            "_ZN11ASpriteDataC2Ev"
+          ],
+          "size": 18,
+          "sha256": "5c5733003d5b1fb5918748f35e0283fee9a4465fe81db627a9346ba295a6601e"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASpriteData.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     }
   ]
 }
