@@ -522,6 +522,16 @@
       "name": "camera-manager-update",
       "target_path": "build/android-arm/target/camera-manager-update.o",
       "base_path": "build/android-arm/base/camera-manager-update.objdiff.elf"
+    },
+    {
+      "name": "car-sounds-update",
+      "target_path": "build/android-arm/target/car-sounds-update.o",
+      "base_path": "build/android-arm/base/car-sounds-update.elf"
+    },
+    {
+      "name": "level-object-within-range",
+      "target_path": "build/android-arm/target/level-object-within-range.o",
+      "base_path": "build/android-arm/base/level-object-within-range.elf"
     }
   ]
 }

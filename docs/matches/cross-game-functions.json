@@ -12509,6 +12509,507 @@
       ],
       "revisit_requirement": "independent actual iterator/copy/lowering/caller ABI or source evidence supporting one bounded ordinary source change; no random helper ordering, flags, padding, reset/footer forcing or reused caller acceptance",
       "integration_status": "inactive research proposal only; no registered unit or game credit"
+    },
+    {
+      "target_symbol": "_ZN9CarSounds6UpdateEP18CarSoundParameters",
+      "target_address": "0x36aed1",
+      "target_size": 440,
+      "target_sha256": "46e4dbe20cc0c9d9f4c0607aae6e66fddeb5b88b3f62609534563cd34bc76bc8",
+      "target_source": "src/game/audio/CarSoundsUpdate.cpp",
+      "source_sha256": "c05e4fdd4f9699870541fae45a70dbd3705d469e25cb6bc8177f59fc37b61c23",
+      "source_git_blob": "79cc4f30465fafe2d3768324daf5726faf2cbc1d",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "car-sounds-update",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3472885,
+          "size": 400,
+          "isa": "thumb",
+          "sha256": "6b42025bf58ef8861e43395279bb2bbea7b9851c0904212de284ef07e85bd31a",
+          "symbols": [
+            "_ZN9CarSounds6UpdateEP18CarSoundParameters"
+          ],
+          "branch_sha256": "90b54ea8e877116f1eff583cc7433644dff66a839c163a93f8c1ce16e7461882"
+        }
+      ],
+      "selected_source_symbol": "_ZN9CarSounds6UpdateEP18CarSoundParameters",
+      "selected_source_address": "0x34fdf5",
+      "source_selection": "same_mangled_symbol; actual_Miami_layout_startup_order_and_ABI_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CarSounds.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 440,
+      "raw_object_symbol_sha256": "b6ce9f74e59640927873e89aa1373b085de51bda4c6a08370e5c09373630b061",
+      "raw_object_container_sha256": "736b7e804326eff37b6897a54460c65e1edeca4178046b545fe44ebd14d293df",
+      "linked_elf_sha256": "8b2b30941663f5f61a31bd35962b9925bd9e7d9d103cc367be42e822cfe1306d",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.60396,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN9SoundFade8GetStateEv": {
+          "address": "0x36a2bd",
+          "size": 4,
+          "sha256": "6205c2d0ac2eb5ed791c6daa7b8172e98f8aa6dbe679405d95309ffde6ff60d6"
+        },
+        "_ZN9CarSounds21UpdateOffEngineSoundsEv": {
+          "address": "0x36a651",
+          "size": 608,
+          "sha256": "753ec9bb86c2d1d4a9f67766b84fb1b747bee6d7fa61882dc786271f8d186158"
+        },
+        "_ZN9CarSounds20UpdateOnEngineSoundsEv": {
+          "address": "0x36a8b1",
+          "size": 576,
+          "sha256": "4a26b6e8825cb5aa40ebde4fba2bbb45166db496bf5e046e6d829c82640ce4cc"
+        },
+        "_ZN9CarSounds17UpdateTurboSoundsEv": {
+          "address": "0x36acc5",
+          "size": 524,
+          "sha256": "7fc4b5b15b4d7dbf58740fb353a42a8a5f4b32116070ae31e4fff864d33e9f8e"
+        },
+        "_ZN9CarSounds18UpdateStartupSoundEv": {
+          "address": "0x36abed",
+          "size": 92,
+          "sha256": "52df1916f18003e74e1ce49a300ad8d6d8cbedf40cfb519c9734e8357879a759"
+        },
+        "_ZN9CarSounds15FilterRPMValuesEi": {
+          "address": "0x36a395",
+          "size": 42,
+          "sha256": "b213a9d0225721beea2f7740913e64529aa521c66abd7d696b8d053c67a4ac1a"
+        },
+        "_ZN9CarSounds13StopAllSoundsEv": {
+          "address": "0x36a459",
+          "size": 436,
+          "sha256": "57b8f1e3d33487b8f238e0c687748c87fb0ac3868b4c442d147666295e4154a8"
+        },
+        "_ZN9SoundFade9StartFadeEi": {
+          "address": "0x36a2c5",
+          "size": 80,
+          "sha256": "fde9f6f8b0a19c2cc3bf4c8ebdd9607d40810564475eb061643dba96306dd441"
+        },
+        "_ZN9SoundFade6UpdateEv": {
+          "address": "0x36a315",
+          "size": 72,
+          "sha256": "7b39d225864abe26c6a6fadd7fe760fc39a38336f5553125ab487bdb68d88731"
+        },
+        "_ZN9CarSounds17UpdateClutchSoundEv": {
+          "address": "0x36a60d",
+          "size": 68,
+          "sha256": "db5edf594433ba77887c93bc3c9080fa552a5331d74f5e06c5fac02c2362ea95"
+        },
+        "_ZN9CarSounds17UpdateRumbleSoundEv": {
+          "address": "0x36aaf1",
+          "size": 252,
+          "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 440,
+      "research_document": "docs/matches/CarSounds-update.md",
+      "instruction_shape": {
+        "source_instructions": 184,
+        "target_instructions": 200,
+        "source_sha256": "2dedf5b243e2cf6204984eadb030e1774fa5fb89443edb1adcfd98f0583665e1",
+        "target_sha256": "947a50b8f7ea19d5a4cc5b56fdb2563061925de262a89310554f580c4a410650",
+        "similarity": 0.513021
+      },
+      "integration_status": "Registered after independent original-object, full original-address normal and coordinator live/replay proof; full repository, clone and CI gates pending.",
+      "coordinator_live_replay_verified": true,
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/CarSounds.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60",
+          "git_blob": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84"
+        },
+        "src/game/vehicles/CarSoundCallbacks.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "8018aef54871009cd4997648df278d85aaaa42ac80815a26cc8ff95e0a61270f",
+          "git_blob": "63190a74ae17b1475ded9fa5e03bc02e7d12819c"
+        },
+        "config/matches/car-sound-callbacks.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "2f11d149e3ffdd5377a594899ac27c9d1912d33684a2b618c7ad3317c02b2864",
+          "git_blob": "eb9be635696208c8c345c282e2349fb1b2b2832f"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0",
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01"
+        }
+      },
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0
+    },
+    {
+      "target_symbol": "_ZN11LevelObject13isWithinRangeEf",
+      "target_address": "0x29fb59",
+      "target_size": 154,
+      "target_sha256": "5619efb9e1e5cef1bd5fa9fd7a7348427fbd63798930fee966d50a69a2ac24e5",
+      "target_source": "src/game/world/LevelObjectWithinRange.cpp",
+      "source_sha256": "ce36630538c73a6e96f54d6d6cde0bc3898e76cc9aac67dbbcc0f05c1c97bd7e",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "level-object-within-range",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3238325,
+          "size": 154,
+          "isa": "thumb",
+          "sha256": "ec80b859172c9d4ee9a34c7054cfefca64b3d052bd956d2783970d050a670614",
+          "symbols": [
+            "_ZN11LevelObject13isWithinRangeEf"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN11LevelObject13isWithinRangeEf",
+      "selected_source_address": "0x3169b5",
+      "source_selection": "Unique pinned WCH same-symbol matched154-byte distance predicate; independent Miami scene-node constref then LevelObject hidden-return ABI and float/double math context. Explicit native-call evaluation order preserves post-callback reference reads.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "LevelObject.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/LevelObject.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "842e48481b2313ad66c45093e7468af6c798621ca8b92ce1fd6d2ee51a1f875d",
+          "git_blob": "6eb1630938add25b35cbb179575b8a4aebb51ecb"
+        },
+        "src/game/world/LevelObject.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/core/CameraManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "dd284f25c9b1bf55f3189cddd2bee3a51683300a09c9ae314bb3310810f2096f",
+          "git_blob": "a4eb2b586eb2fce126d6b9f72933c3a9728b64ce"
+        },
+        "src/game/core/CameraManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "ba3ff19d0a0d82166b683e2ce3c52b37694dff465d73e619acd3e6b72a1a00ae",
+          "git_blob": "6fa8528ef58b6b6702c7a691eeb8962931559def"
+        },
+        "src/game/core/SceneNode.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a",
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/level-object.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "9bf0fd8f85cb72a2e555174f5fbbbe99e038595ba9588cea080b9fd994b782ef",
+          "git_blob": "a20929c8b7232504c8ec8b10de75a95acbf6adb7"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 154,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "0dacce4d727c7d6f4c80f743b02e28f467a585479f55d6064ecd25dd5709127d",
+      "raw_object_container_sha256": "bd168def83cf9834115cfc441dc24f4b70228fe5eb44cebeb51c5a2e00ddca91",
+      "linked_elf_sha256": "982b9021ae19f1d17594f7ee4ff99d052e7ba8a2872b0945cb67483bee062426",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 88.671875,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "candidate_iterations": 1,
+      "normal_experiments": 1,
+      "game_credit_bytes": 154,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        }
+      },
+      "canonical_call_roles": 13,
+      "research_document": "docs/matches/LevelObject-within-range.md",
+      "integration_status": "Registered after independent original-object, full original-address normal and coordinator live/replay proof; full repository, clone and CI gates pending.",
+      "credit_scope": "Only complete selected154-byte function; natural2-byte sectiontail/helper/metadata/data excluded.",
+      "coordinator_live_replay_verified": true
+    },
+    {
+      "target_symbol": "_ZN5Trail6UpdateERN6glitch4core8vector3dIfEES4_b",
+      "target_address": "0x2e2355",
+      "target_size": 218,
+      "target_sha256": "402e698498ed07ae20bfc0a0ce9a4e80bf7ec0f8283f44ed61b617f83f14d7a7",
+      "target_source": "nonmatching/world/TrailVectorUpdate.cpp",
+      "source_sha256": "eb0a27451d0a0756e5df028788c36c1b99a69ecd7f7a362a1dd0447890ccdad3",
+      "source_hash_scope": "git_blob",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x348ba5",
+          "symbols": [
+            "_ZN5Trail6UpdateERN3irr4core8vector3dIfEES4_b"
+          ],
+          "size": 216,
+          "sha256": "ce500d7b0c855fc99b593b431a957a7b4be8a9562861213429e56e6a14eb2c51"
+        }
+      ],
+      "selected_source_symbol": "_ZN5Trail6UpdateERN3irr4core8vector3dIfEES4_b",
+      "selected_source_address": "0x348ba5",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Trail.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/Trail.cpp": {
+          "sha256": "25a29c040e7392785e28eaed96ad6d01620d96ad7003cc746275ce42e80c4518",
+          "git_blob": "1adbc0c9b89eefd5e6e312057bb6fec569e90782"
+        },
+        "src/game/world/Trail.h": {
+          "sha256": "5ca8b40ffbdaaf7eafebf444a8a7fb1c5393040377238320f597576c9b38ebc1",
+          "git_blob": "dfb0ea54d715854fdb6e97f6634487861afa3ce6"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/sdk-startup-trail.json": {
+          "sha256": "a2343566f17009ccbaa2862bde205fccfadacfef199d22c78fc020e8ad5a1c7b",
+          "git_blob": "f960d87b513c61f7d1758e12587365f1edc8bcd1"
+        }
+      },
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 218,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-reorder-blocks"
+      ],
+      "external_functions": {
+        "_ZN5Trail8AddPointERN6glitch4core8vector3dIfEES4_b": {
+          "address": "0x2e21d9",
+          "size": 378,
+          "sha256": "8a856568f219d73d811edc6ac9de1e73c3b56e228638d72b8649bb657c74220d"
+        },
+        "_ZN5Trail10BuildPointEib": {
+          "address": "0x2e1ed1",
+          "size": 776,
+          "sha256": "3f34f8d3d20897459268294c98b6fe6f7b90d19fce63ccfaecf2c93254452b11"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        }
+      },
+      "raw_object_container_sha256": "cc400b43f3a161a3d7f3cef078a5794e45ddbe90ea7713595c7fe24010796df1",
+      "raw_object_symbol_sha256": "116a79185bea5151a3e59fb84977da46f8afa5897101d6c0870b0ec92d286249",
+      "linked_elf_sha256": "dc5a6849593e13090d3dd0d5cb14eea541fd5f307001cd38bd3c2546e6e31249",
+      "linked_selected_sha256": "767dce10b998622ea2ac8450bb0edadccfefc44ae088bc1051a3ba607acb47c5",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 74.53608,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 79.07217,
+      "normal_byte_differences": 66,
+      "normal_different_offsets": [
+        18,
+        100,
+        101,
+        102,
+        104,
+        105,
+        106,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        216
+      ],
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "candidate_iterations": 3,
+      "original_object_probes": 3,
+      "normal_diagnostic_links": 3,
+      "objdiff_runs": 6,
+      "verification_failure": "complete normal selected bytes differ despite equal218size; basic-block order/branch placement remains nonmatching",
+      "research_document": "docs/matches/Trail-vector-update-research.md",
+      "canonical_call_roles": 12,
+      "integration_status": "bounded first pass closed; inactive research only, no verified unit or game credit",
+      "revisit_requirement": "independent pinned original source, actual compiler/lowering/branch policy or caller evidence supporting a controlled hypothesis; no source4 or flag search from current evidence"
     }
   ]
 }

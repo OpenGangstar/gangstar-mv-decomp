@@ -594,51 +594,42 @@ a fresh exclusive grant. Existing source, inputs and original outputs remain
 required research evidence under the obsolete-file policy.
 
 
-SceneCamera load84 and CameraManager side192 are now registered and pass all
-local production gates: full 102-unit record/build, 459 required tests,
-repository/progress checks and staged review. Totals are 164 functions and
-13,500 code bytes. Clean-clone and CI publication gates remain. The coordinator
-releases the local compiler gate only after the observed terminal build result.
+SceneCamera load84 and CameraManager side192 completed full 102-unit record/build,
+459 required tests, clone, CI and report publication in PR #54. That published
+baseline contained 164 functions and 13,500 code bytes; later work follows below.
 
 
-### Vertical angle and larger GOT callers
+### Current matching queue
 
-| Worker | Target | Scope | Status | Dependencies / evidence |
+| Owner | Target | Scope | Status | Evidence / remaining gates |
 | --- | --- | --- | --- | --- |
-| coordinator | SceneCamera load84 and CameraManager side192 | core | MERGED | PR #54 at 30561ed6116f54594727719fdafa559f36e6a7c8; 459 tests, full record/build, clone, PR/main CI and uploaded complete report passed; 164 functions / 13,500 code bytes |
-| coordinator | FPSCamera::incVerticalAngle 0x353029/92 | core | REGISTERED, PUBLICATION GATES | Exact original and normal bytes; independent source/PLT/IEEE review and root live/replay passed; 92 verified code bytes |
-| worker_1 | CameraManager::update 0x3512e5/616 | core | REGISTERED, PUBLICATION GATES | Exact 616-byte original/normal proof; closed ninth caller mode and Player storage context; independent live/replay and diagnostic review passed |
-| worker_3 | FPSCamera::updateTouchInputs /376 | core | BOUNDED FIRST PASS CLOSED | Two object probes, 368 and 356 bytes against 376; source5a3 retained under nonmatching; no normal link, caller profile, score or credit |
+| coordinator | SceneCamera load84 and CameraManager side192 | core | MERGED | PR #54 at 30561ed6116f54594727719fdafa559f36e6a7c8; all local, clone, CI and uploaded report gates passed |
+| coordinator | FPSCamera vertical92 and CameraManager update616 | core | MERGED | PR #55 at 44f2758e8f69970ac9b7b9a31741c63ea8f5f5a2; 104 units, 506 tests, clone and both CI runs passed; 166 functions / 14,208 bytes |
+| coordinator | CarSounds::Update, 0x36aed1/440 | audio | LOCAL GATES PASSED | First source/object and full original-address normal exact; actual raw99.60396/linked100; independent live/replay hashes and MCP annotation confirmed |
+| coordinator | LevelObject::isWithinRange, 0x29fb59/154 | world | LOCAL GATES PASSED | First source/object and full normal exact; raw88.671875/linked100; eight helpers, both virtual ABIs and float/double math reviewed; independent live/replay and MCP annotation confirmed |
+| worker_3 | Trail::Update(vector3d<float>&, vector3d<float>&, bool), 0x2e2355/218 | world | BOUNDED FIRST PASS CLOSED | Three original probes and three normal links; best sourceeb0a with baseline plus -fno-reorder-blocks; 66 linked bytes differ, raw74.53608/linked79.07217; no unit or credit |
+| worker_3 | FPSCamera::updateTouchInputs /376 | core | BOUNDED FIRST PASS CLOSED | Two object probes, 368 then356 bytes; source5a3 under nonmatching; no normal link, caller profile, score or credit |
+| worker_1 | Character::isTargetInRange(float,float), 0x3145c9/336 | characters | PURE RESEARCH | Confirmed pending game/characters; pinned matched WCH344 counterpart; full MCP/caller/virtual/math context precedes source and any compiler grant |
+| worker_3 | Vehicle::getVelDirec, 0x34d069/204 | vehicles | PURE RESEARCH | Pending game/vehicles; pinned matched WCH204 counterpart supplies a substantive physics-velocity/front direction lead; fresh context precedes source or any compiler grant |
 
-No compiler gate is currently held. Fresh source pins and review are required
-before the larger object-only experiment. Existing history and useful evidence
-remain required; no obsolete file deletion was performed in this batch.
+The current batch records 106 configured units successfully: 168 of 8,045 game
+functions and 14,802 of 918,742 code bytes. Data credit remains zero. All previous
+104 unit settings, 181 database rows and nine caller contexts are unchanged.
+The database now contains 184 rows, including the new inactive Trail candidate.
+All 506 required tests, repository/progress checks and the full 106-unit retail
+build passed. Clean-clone and CI publication gates follow.
+The coordinator holds the exclusive compiler gate; no worker grant is active.
 
+CarSounds uses Miami audio attribution despite WCH's vehicles source location.
+Its startup update occurs before gear/RPM/fades, and the consumed parameter/object
+prefixes remain partial. LevelObject preserves the camera reference across its
+hidden-return object-position callback and the float/double sqrt conversion
+chain. Its two natural section-tail bytes receive no credit. Superseded normal
+plans1/2 are unexecuted history for Windows path/line-ending preflight fixes.
 
-Manager616 owner corrections and independent source/ABI review passed. The first
-object has the exact 616-byte extent, all 31 original roles and all 492 other
-bytes equal retail. A separately reviewed five-command normal experiment passed
-all selected bytes and complete context; normal ELF 7e10ae52f5f28be8260b21b5f4187231fc9dfb1d142e2c148a354be5f2446c0e.
-This remains research-only with zero current credit. Worker4 owns the additive
-closed production proposal; all previous eight caller modes remain unchanged.
-Touch376 has two uncredited object probes, 368 then 356 bytes; further compiler
-work requires new evidence and a fresh grant. No compiler gate is currently held.
-
-
-Coordinator integration now registers Vertical92 and Manager616 in 104 units.
-Full record and 506 required regression tests passed, with repository and
-progress checks. Current totals are 166 functions and 14,208 code bytes.
-The retail build currently holds the exclusive compiler gate. Clean-clone
-and CI publication remain pending. Earlier status paragraphs above describe
-the retained research sequence, not current registration or credit.
-
-
-Worker3 owns the distinct pending Trail::Update(vector3d<float>&, vector3d<float>&, bool),
-Thumb 0x2e2355, 218 bytes, world. The pinned WCH 216-byte counterpart is a
-substantive source lead. Fresh MCP context and source preparation are authorized;
-no compiler grant is active for this target. The closed no-argument Trail::Update
-264-byte research remains separate and retains zero credit.
-
-
-The full 104-unit retail build completed successfully. The coordinator retains
-the compiler gate for clean-clone replay. No worker compiler grant is active.
+Trail's 218-byte overload remains distinct from the closed no-argument264-byte
+research. All three sources/settings/original objects/normal outputs and actual
+six objdiff reports are preserved. Matching corresponding straight-line blocks
+does not establish exact-byte equality. New source, compiler lowering or caller
+evidence is required before another bounded attempt; no further flag search is
+currently justified. Existing useful evidence and required assembly are retained.
