@@ -33,9 +33,9 @@ come from the pinned retail library and the repository's attribution rules.
 | rendering | 534 | 118,732 | 0 |
 | scripting | 2,746 | 144,144 | 0 |
 | ui | 798 | 78,286 | 0 |
-| vehicles | 389 | 107,950 | 0 |
+| vehicles | 389 | 107,950 | 8 |
 | world | 508 | 97,996 | 0 |
-| **total** | **8,045** | **918,742** | **0** |
+| **total** | **8,045** | **918,742** | **8** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with
