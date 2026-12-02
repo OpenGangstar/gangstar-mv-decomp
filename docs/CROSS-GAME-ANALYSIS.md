@@ -19,6 +19,12 @@ and choose a fresh output filename to reverse the scan. Use
 `--demangler /path/to/c++filt` to select a specific tool. Neither game needs
 the other's compiler or source tree to build.
 
+The default inventory uses `.symtab`. Use `--source-symbol-table .dynsym`
+or `--target-symbol-table .dynsym` to explicitly compare sized exports from
+a stripped build. Report metadata identifies the selected table on each
+side. Export-only results omit hidden and local functions. Analysis that
+depends on ARM mapping symbols still requires those symbols to be present.
+
 ## Reading the report
 
 The scanner groups aliases by section, ELF symbol value and size. Each span
@@ -136,3 +142,20 @@ Catalogue status is distinct from the span counts. West Coast Hustle
 17,592 labelled matched and 111 pending. All 4,550 game entries are
 labelled matched. Miami `2355ff6` records 2 verified game functions,
 8,043 pending and 16,941 excluded spans. The scan earns zero matched bytes.
+
+## Additional retail builds
+
+The same scanner ran on an Android Rio `libgl2jni.so` using `.dynsym` and
+an Android Vegas 1.0 `libGangstar4.so` using `.symtab`. The Rio image has no
+static table or ARM mapping symbols. The Vegas image has ARM mapping
+symbols and an all-ARM sized function inventory for this specific build.
+
+| Comparison | Target spans | Exact | Symbol | Ambiguous | Unique |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Miami to Rio exports | 31,180 | 265 | 7,611 | 4,917 | 18,387 |
+| Rio exports to Vegas | 58,153 | 2,994 | 10,078 | 7,343 | 37,738 |
+
+Rio SHA-256: `7ae2565ba667d79c638559cea45b3017c296a4c4f0c40041bdc3c1ce73c6a048`.
+Vegas SHA-256: `698ea27b4cdfab0672a4f8006d129b155b62d63778ee24b0a4d5f8bbe8b52285`.
+These checks include engine and library spans and do not assign game
+ownership or establish progress in Rio or Vegas.

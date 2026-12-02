@@ -1,10 +1,35 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from tools.branch_fingerprint import direct_branch, fingerprint
-from tools.compare_elf import Function, compare, normalize_namespace
+from tools.compare_elf import Function, compare, normalize_namespace, read_functions
+from tools.elf import EM_ARM, ET_DYN
+from tools.project import digest
 
 
 class CompareElfTests(unittest.TestCase):
+    def test_stripped_inventory_requires_explicit_dynamic_table(self):
+        data = b"\x01\x20\x70\x47"
+        symbol = SimpleNamespace(name="exported", is_func=True, is_thumb=True,
+                                 st_value=0x101, st_size=4, st_shndx=1)
+        section = SimpleNamespace(is_exec=True, is_nobits=False, sh_addr=0x100,
+                                  sh_offset=0, sh_size=4)
+        elf = Mock(e_machine=EM_ARM, e_type=ET_DYN, e_flags=0x05000000,
+                   data=data, sections=[None, section])
+        elf.defined_symbols.side_effect = {".symtab": [], ".dynsym": [symbol]}.__getitem__
+        with TemporaryDirectory() as directory, patch("tools.compare_elf.ElfFile.parse",
+                                                      return_value=elf):
+            path = Path(directory) / "sample.so"
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, r"no sized executable functions in \.symtab"):
+                read_functions(path, digest(data))
+            metadata, functions, _ = read_functions(path, digest(data), ".dynsym")
+        self.assertEqual(metadata["symbol_table"], ".dynsym")
+        self.assertEqual(functions, [Function(1, 0x101, 4, "thumb", digest(data), ["exported"])])
+
     def test_namespace_normalization_preserves_qualified_types(self):
         self.assertEqual(
             normalize_namespace("irr::core::f(irr::scene::Node*, my_irr::Node*)",

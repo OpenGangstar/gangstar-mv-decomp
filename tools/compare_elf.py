@@ -25,7 +25,7 @@ class Function:
     branch_sha256: str | None = None
 
 
-def read_functions(path, expected_sha256):
+def read_functions(path, expected_sha256, symbol_table=".symtab"):
     data = path.read_bytes()
     sha256 = digest(data)
     if sha256 != expected_sha256.lower():
@@ -34,7 +34,7 @@ def read_functions(path, expected_sha256):
     if elf.e_machine != EM_ARM or elf.e_type != ET_DYN:
         raise ValueError(f"{path.name}: expected an ARM shared library")
     spans = {}
-    for symbol in elf.defined_symbols(".symtab"):
+    for symbol in elf.defined_symbols(symbol_table):
         if (not symbol.is_func or not symbol.st_size
                 or not 0 < symbol.st_shndx < len(elf.sections)
                 or not elf.sections[symbol.st_shndx].is_exec):
@@ -48,7 +48,7 @@ def read_functions(path, expected_sha256):
         if symbol.name and symbol.name not in spans[key].symbols:
             spans[key].symbols.append(symbol.name)
     if not spans:
-        raise ValueError(f"{path.name}: no sized executable functions in .symtab")
+        raise ValueError(f"{path.name}: no sized executable functions in {symbol_table}")
     functions = [spans[key] for key in sorted(spans)]
     for function in functions:
         function.symbols.sort()
@@ -56,6 +56,7 @@ def read_functions(path, expected_sha256):
         "file": path.name,
         "sha256": sha256,
         "eabi": elf.e_flags >> 24,
+        "symbol_table": symbol_table,
         "function_modes": dict(Counter(function.isa for function in functions)),
     }, functions, elf
 
@@ -135,6 +136,9 @@ def main():
     parser.add_argument("target", type=Path)
     parser.add_argument("--source-sha256", required=True)
     parser.add_argument("--target-sha256", required=True)
+    for side in ("source", "target"):
+        parser.add_argument(f"--{side}-symbol-table", choices=(".symtab", ".dynsym"),
+                            default=".symtab", help=f"{side} function inventory (default: .symtab)")
     parser.add_argument("--namespace-alias", action="append", default=[], metavar="OLD=NEW")
     parser.add_argument("--demangler", default="c++filt")
     parser.add_argument("--normalize-branches", action="store_true")
@@ -153,8 +157,12 @@ def main():
             if old in aliases and aliases[old] != new:
                 raise ValueError(f"conflicting aliases for {old}")
             aliases[old] = new
-        source_info, source, source_elf = read_functions(args.source, args.source_sha256)
-        target_info, target, target_elf = read_functions(args.target, args.target_sha256)
+        source_info, source, source_elf = read_functions(
+            args.source, args.source_sha256, args.source_symbol_table,
+        )
+        target_info, target, target_elf = read_functions(
+            args.target, args.target_sha256, args.target_symbol_table,
+        )
         names = demangle((symbol for group in (source, target) for function in group
                           for symbol in function.symbols), args.demangler, aliases)
         if args.normalize_branches:
