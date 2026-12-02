@@ -95,6 +95,12 @@ instruction counts, token hashes and available scores. Shape scores describe
 the decoded sequence. They omit callee identity, indirect edges and complete
 control-flow graph analysis.
 
+CI assembles and links two synthetic Thumb shared libraries and runs the
+full comparison CLI with Capstone enabled. The fixture checks that a
+changed branch displacement still resolves to the same named destination
+and that a changed constant produces the same instruction shape. It
+requires no retail input.
+
 ## Refresh catalogue status without rescanning a binary
 
 ```sh
