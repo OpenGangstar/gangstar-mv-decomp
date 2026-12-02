@@ -24,7 +24,7 @@ come from the pinned retail library and the repository's attribution rules.
 | ai | 180 | 19,748 | 0.02% |
 | app | 273 | 28,402 | 0.08% |
 | audio | 201 | 24,516 | 0.18% |
-| characters | 626 | 135,374 | 0.01% |
+| characters | 626 | 135,374 | 0.06% |
 | combat | 165 | 23,710 | 0.00% |
 | core | 281 | 32,168 | 0.00% |
 | hud | 342 | 33,890 | 0.53% |
@@ -212,8 +212,10 @@ objdiff-cli diff -p . -u libpng-probe -o build/android-arm/diff.json
 The compiler-calibration source lives in `tests/probes/libpng.c`.
 It validates the toolchain independently of game-code progress.
 The verifier checks symbol size, ARM/Thumb mode, bytes, relocation freedom
-and linked placement. Current verification units require distinct sections
-and reject relocations touching the compared symbol.
+and linked placement. Verification units require distinct sections. The
+default path rejects relocations; explicitly configured external Thumb-call
+units validate object relocations and require exact linked bytes. See
+[external Thumb calls](docs/BUILDING.md#external-thumb-calls).
 
 The retained original assembly is independent of match credit. A function
 earns credit after its compiler output and linked bytes verify against the

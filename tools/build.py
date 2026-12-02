@@ -6,7 +6,8 @@ import re
 import subprocess
 
 from .attribution import attribute_symbols
-from .elf import EM_ARM, ET_EXEC, ET_REL, ElfFile
+from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, ElfFile
+from .thumb_calls import binding_assembly, binding_specs, retail_bindings, validate_object, validate_record
 from .project import (
     BUILD, CONFIG, ROOT, address, assert_relocation_free, digest, relocation_sites,
     select, symbol_bytes,
@@ -81,16 +82,31 @@ def assemble_reference(asm, output, architecture):
             tool("objcopy", "--redefine-sym", f"{symbol.name}=${match[1]}", output)
 
 
-def link_object(obj, output, placements):
+def link_object(obj, output, placements, *, bindings=None):
     script = output.with_suffix(".ld")
     script.write_text(
         "SECTIONS {\n" + "".join(
-            f"  {section} 0x{location:x} : {{ *({section}) }}\n"
+            f"  {section} 0x{location:x} : {{ KEEP(*({section})) }}\n"
             for section, location in sorted(placements.items(), key=lambda item: item[1])
         ) + "}\n",
         encoding="ascii",
     )
-    tool("ld", "-T", script, "-o", output, obj)
+    arguments = []
+    if bindings:
+        asm = output.with_suffix(".bindings.s")
+        binding_obj = output.with_suffix(".bindings.o")
+        asm.write_text(binding_assembly(bindings), encoding="ascii")
+        tool("as", "-march=armv5te", "-o", binding_obj, asm)
+        declarations = checked_elf(binding_obj, ET_REL)
+        if any(section.is_alloc and section.sh_size for section in declarations.sections):
+            raise ValueError("external Thumb bindings must contain no allocated bytes")
+        for name, entry in bindings.items():
+            symbol, = (s for s in declarations.defined_symbols(".symtab") if s.name == name)
+            if (symbol.st_shndx != SHN_ABS or not symbol.is_func or not symbol.is_thumb
+                    or symbol.st_value != int(entry["address"], 0)):
+                raise ValueError(f"{name}: invalid absolute Thumb declaration")
+        arguments = [binding_obj, "--gc-sections"]
+    tool("ld", "-T", script, "-o", output, obj, *arguments)
     return checked_elf(output, ET_EXEC)
 
 
@@ -102,6 +118,7 @@ def retail_records(elf):
     sites = relocation_sites(elf)
     for unit, spec in CONFIG["units"].items():
         records[unit] = {}
+        dependencies = retail_bindings(elf, spec)
         for name, entry in spec["symbols"].items():
             symbol = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(elf, symbol, sites)
@@ -116,6 +133,8 @@ def retail_records(elf):
                 "origin": origin,
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
+            if dependencies:
+                records[unit][name].update(verification="linked_code", external_functions=dependencies)
     return records
 
 
@@ -177,23 +196,37 @@ def verify(records, out=BUILD, *, retail=None):
         compiled = checked_elf(obj, ET_REL)
         sites = relocation_sites(compiled)
         placements = {}
+        bindings = binding_specs(spec)
+        selected = []
         for name, entry in spec["symbols"].items():
             symbol = select(compiled, name, kind=entry["kind"])
-            assert_relocation_free(compiled, symbol, sites)
             record = records[unit][name]
+            validate_record(spec, record)
+            if not bindings:
+                assert_relocation_free(compiled, symbol, sites)
             expected_address = int(entry["address"], 0)
             if symbol.is_func and bool(expected_address & 1) != symbol.is_thumb:
                 raise ValueError(f"{name}: compiled instruction mode differs from retail")
-            check(name, entry, compiled, symbol, record, "compiled")
+            if bindings:
+                if symbol.st_size != record["size"]:
+                    raise ValueError(f"{name}: compiled size differs from retail")
+                selected.append(symbol)
+            else:
+                check(name, entry, compiled, symbol, record, "compiled")
             section = compiled.sections[symbol.st_shndx].name
             if not SYMBOL_NAME.fullmatch(section) or section in placements or address(symbol) != 0:
                 raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
             placements[section] = expected_address - int(symbol.is_thumb)
 
-        linked = link_object(obj, out / "base" / f"{unit}.elf", placements)
+        if bindings:
+            validate_object(compiled, selected, bindings)
+            if retail is not None:
+                retail_bindings(retail, spec)
+        linked = link_object(obj, out / "base" / f"{unit}.elf", placements, bindings=bindings)
         linked_sites = relocation_sites(linked)
         for name, entry in spec["symbols"].items():
             symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(linked, symbol, linked_sites)
             check(name, entry, linked, symbol, records[unit][name], "linked")
-            print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} (compiled and linked)")
+            stage = "object relocations validated; linked bytes exact" if bindings else "compiled and linked"
+            print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} ({stage})")

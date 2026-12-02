@@ -137,6 +137,21 @@
       "name": "aspritedata-constructors",
       "target_path": "build/android-arm/target/aspritedata-constructors.o",
       "base_path": "build/android-arm/base/aspritedata-constructors.o"
+    },
+    {
+      "name": "animobject-load",
+      "target_path": "build/android-arm/target/animobject-load.o",
+      "base_path": "build/android-arm/base/animobject-load.elf"
+    },
+    {
+      "name": "animobject-setanim",
+      "target_path": "build/android-arm/target/animobject-setanim.o",
+      "base_path": "build/android-arm/base/animobject-setanim.elf"
+    },
+    {
+      "name": "animobject-setanim-limit",
+      "target_path": "build/android-arm/target/animobject-setanim-limit.o",
+      "base_path": "build/android-arm/base/animobject-setanim-limit.elf"
     }
   ]
 }

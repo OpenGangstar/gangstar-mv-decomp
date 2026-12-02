@@ -1601,6 +1601,122 @@
       "object_verified": true,
       "linked_verified": true,
       "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN10AnimObject4LoadEv",
+      "target_address": "0x363019",
+      "target_size": 8,
+      "target_sha256": "f9261f44e5b017bd90e9a13f89d6094219e3467a437009c854e3c910cda7479f",
+      "target_source": "src/game/characters/AnimObjectLoad.cpp",
+      "verification_unit": "animobject-load",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349341",
+          "symbols": [
+            "_ZN10AnimObject4LoadEv"
+          ],
+          "size": 12,
+          "sha256": "080648eb8f0946051fcd6f9474b16c048ec464bc7f19b6def7ab66993ca20c34"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "_ZN10AnimObject6UnloadEv": {
+          "address": "0x363011",
+          "size": 6,
+          "sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9"
+        }
+      }
+    },
+    {
+      "target_symbol": "_ZN10AnimObject7SetAnimEi",
+      "target_address": "0x3630ed",
+      "target_size": 40,
+      "target_sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29",
+      "target_source": "src/game/characters/AnimObjectSetAnim.cpp",
+      "verification_unit": "animobject-setanim",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3493d9",
+          "symbols": [
+            "_ZN10AnimObject7SetAnimEi"
+          ],
+          "size": 40,
+          "sha256": "878cb1a55feb934ea3b56c2eff898497e3f8d273222f33d85ee1c17ea6e7bf46"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "_ZN10AnimObject10ChangeAnimEi": {
+          "address": "0x3630e1",
+          "size": 4,
+          "sha256": "f8c6e29e3acfe603450f5c6ed8b77f724f0b225a01d209f10a3360b2f7cfb852"
+        },
+        "_ZN10AnimObject7RestartEv": {
+          "address": "0x3630e5",
+          "size": 6,
+          "sha256": "9f2059381aad8cd4023e418cf6dc10f255adb636d6e00921c6d0fda3e7443f3d"
+        }
+      }
+    },
+    {
+      "target_symbol": "_ZN10AnimObject7SetAnimEii",
+      "target_address": "0x363115",
+      "target_size": 14,
+      "target_sha256": "877cd139b00e079cca0b2e64b018551ed5a55d0e290e84baea8b9591bd500106",
+      "target_source": "src/game/characters/AnimObjectSetAnimLimit.cpp",
+      "verification_unit": "animobject-setanim-limit",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349401",
+          "symbols": [
+            "_ZN10AnimObject7SetAnimEii"
+          ],
+          "size": 18,
+          "sha256": "ff1a848737f93ccffee757d4414991791793ecadd3a3c734b72b7746276e8c10"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "_ZN10AnimObject7SetAnimEi": {
+          "address": "0x3630ed",
+          "size": 40,
+          "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+        }
+      }
     }
   ]
 }
