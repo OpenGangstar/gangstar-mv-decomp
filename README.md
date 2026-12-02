@@ -52,3 +52,6 @@ framework, runtime and third-party code are excluded. The libpng probes
 verify the toolchain and earn zero game progress. Full-library analysis
 remains available through the catalogues and disasm-all --include-vendored.
 See the measurement rules in docs/BUILDING.md for attribution limitations.
+
+The game-only annotated listings under asm/ and their functions.tsv index
+are versioned. Library and unresolved analysis listings remain local.

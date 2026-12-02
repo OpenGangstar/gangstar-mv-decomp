@@ -22,8 +22,9 @@
 *.i
 
 # Additional generated output and local binary analysis inputs.
-# Annotated retail listings are generated locally for Miami Vindication.
-/asm/
+# Optional library and unresolved listings stay local.
+/asm/libraries/
+/asm/unassigned/
 *.elf
 *.bin
 

@@ -40,7 +40,7 @@ python -m tools disasm-all
 python -m tools disasm-all --asm-root build/disasm-preview --limit 10
 ```
 
-The default output is the ignored `asm/<area>/` directory, with a
+The default output is the committed `asm/<area>/` directory, with a
 `functions.tsv` index under `asm/`. Library components are placed under
 `asm/libraries/<component>/`; unresolved functions use `asm/unassigned/`. Listings include original and
 demangled names, symbol values and sizes, instruction modes, source-marker
@@ -53,7 +53,7 @@ described in [Attribution](ATTRIBUTION.md). Generation requires `objdump` and `c
 configured ARM toolchain. Rerunning updates generated files and the index,
 and migrates unchanged, previously indexed `unassigned/` copies to their
 assigned directories. Edited copies are preserved and counted in the output. Keep custom output paths
-under ignored directories.
+under ignored directories when generating optional library analysis.
 
 Use `--address 0x...` after the name when it is ambiguous. This takes
 the ELF symbol value, including bit 0 for Thumb. Configuration writes
@@ -114,3 +114,7 @@ are fully verified.
 CI rebuilds against recorded retail hashes and uploads the game report as
 android-arm_report. The disasm-all command also selects game code by
 default. Use --include-vendored for the complete analysis listing set.
+
+Game-only listings and asm/functions.tsv are committed together. The
+repository check rejects excluded components, unexpected assembly paths,
+and index entries without a corresponding tracked listing.
