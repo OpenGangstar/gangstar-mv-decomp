@@ -118,3 +118,15 @@ default. Use --include-vendored for the complete analysis listing set.
 Game-only listings and asm/functions.tsv are committed together. The
 repository check rejects excluded components, unexpected assembly paths,
 and index entries without a corresponding tracked listing.
+
+## Catalogue and progress workflow
+
+Run python -m tools catalogue against the pinned retail image to publish
+config/files.tsv, config/symbols.tsv and config/functions.tsv.
+After verified evidence changes, run python -m tools progress to refresh
+function statuses and the marked README table. The --check option detects
+stale output without writing files. CI checks symbol references, alias
+coverage, source-marker references and game-only code totals.
+
+See LAYOUT.md for schemas, DATA.md for data-accounting limits, and
+../DECOMPILATION-AGENT.md for the selected-function procedure.

@@ -1,4 +1,4 @@
-# Gangstar: Miami Vindication � decompilation
+# Gangstar: Miami Vindication â€” decompilation
 
 [![CI](https://github.com/OpenGangstar/gangstar-mv-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenGangstar/gangstar-mv-decomp/actions/workflows/ci.yml)
 
@@ -16,6 +16,7 @@ The current classified scope contains **8,045 game functions** and
 the verification units committed on `main`. Counts and subsystem labels
 come from the pinned retail library and the repository's attribution rules.
 
+<!-- progress:start -->
 | Area | Functions | Code bytes | Matched bytes |
 | --- | ---: | ---: | ---: |
 | ai | 180 | 19,748 | 0 |
@@ -35,6 +36,7 @@ come from the pinned retail library and the repository's attribution rules.
 | vehicles | 389 | 107,950 | 0 |
 | world | 508 | 97,996 | 0 |
 | **total** | **8,045** | **918,742** | **0** |
+<!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with
 zero matched or linked game-data bytes. This is a provisional denominator.
@@ -114,8 +116,12 @@ config/
   android-arm-evidence.json
                          recorded retail hashes and inventory totals
   areas.json             explicit subsystem and component rules
+  functions.tsv          full function catalogue with game-only statuses
+  files.tsv              original source-file marker inventory
+  symbols.tsv            section-backed defined symbol map
   toolchain/             checksum-pinned toolchain installer
 docs/                    build, attribution and binary-analysis findings
+nonmatching/             preserved research candidates and experiment notes
 tests/
   probes/                compiler calibration source
 tools/                   ELF analysis, disassembly, build and report tools
@@ -157,6 +163,7 @@ mkdir -p baselib
 cp /path/to/libGangster2.so baselib/libGangster2.so
 python -m tools analyze
 python -m tools configure
+python -m tools catalogue
 python -m tools build
 ```
 
@@ -182,8 +189,9 @@ python -m tools disasm-all --asm-root build/disasm-preview --limit 10
 To add an individually selected verification target, record its retail
 symbol and address in `config/android-arm.json`, write readable source,
 and add its comparison object paths to `objdiff.json`. Run
-`python -m tools record` against the retail library and review the source
-and regenerated evidence together. Rebuild with `python -m tools build`.
+`python -m tools record` against the retail library, then
+`python -m tools catalogue` and `python -m tools progress`. Review source,
+evidence and generated metadata together. Rebuild with `python -m tools build`.
 
 ## Requirements and comparison
 
@@ -222,6 +230,12 @@ A complete runnable library and launcher integration remain future work.
 - [Reproducible metadata snapshot](docs/BINARY-ANALYSIS.json)
 - [Gameplay-area attribution](docs/ATTRIBUTION.md)
 - [Contribution workflow](CONTRIBUTING.md)
+- [Repository layout](docs/LAYOUT.md)
+- [Research procedure](DECOMPILATION-AGENT.md)
+- [Research order](docs/WORK-ORDER.md)
+- [Data scope](docs/DATA.md)
+- [Agent instructions](AGENTS.md)
+- [Function registry](DECOMP_TASKS.md)
 - [License](LICENSE)
 
 ## Status
@@ -237,6 +251,7 @@ Run the repository gates before committing:
 ```sh
 python -m unittest discover -s tests -v
 python -m tools.check_repository
+python -m tools progress --check
 ```
 
 ## Related work

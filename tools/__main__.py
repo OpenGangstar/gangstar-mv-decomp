@@ -11,6 +11,7 @@ from zipfile import BadZipFile
 from .build import asm_symbol, assemble_reference, link_object, prepare_targets, retail_records, tool, verify
 from .bytematch import export
 from .analyze import audit
+from .workflow import publish_catalogues, progress
 from .catalogue import inventory, split_sections
 from .elf import ElfError
 from .disasm import DEFAULT_OUTPUT, generate
@@ -53,7 +54,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baselib", type=Path, default=BASE, help="supported .so or APK")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("configure", "build", "record", "ci", "analyze"):
+    for command in ("configure", "build", "record", "ci", "analyze", "catalogue"):
         commands.add_parser(command)
     for command in ("disasm", "fallback"):
         sub = commands.add_parser(command)
@@ -65,8 +66,13 @@ def main():
                           help="also emit library and unresolved analysis listings")
     listings.add_argument("--asm-root", type=Path, default=DEFAULT_OUTPUT)
     listings.add_argument("--limit", type=int, default=0, help="maximum listings; zero means all")
+    progress_parser = commands.add_parser("progress", help="update or check catalogued game progress")
+    progress_parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
+        if args.command == "progress":
+            progress(args.check)
+            return 0
         if args.command in ("build", "record", "ci"):
             for filename in ("report.json", "progress.json"):
                 (BUILD / filename).unlink(missing_ok=True)
@@ -76,7 +82,9 @@ def main():
             export(evidence["inventory"], evidence["symbols"])
             return 0
         elf = load_retail(args.baselib)
-        if args.command == "analyze":
+        if args.command == "catalogue":
+            publish_catalogues(elf)
+        elif args.command == "analyze":
             output = BUILD / "analysis.json"
             write_json(output, audit(elf))
             print(f"Structural audit written to {output}")
