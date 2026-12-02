@@ -165,6 +165,178 @@
         "_ZN10HudElement7setUsedEb": {
           "address": "0x2b8341",
           "kind": "code"
+        },
+        "_ZN10HudElement4hideEv": {
+          "address": "0x2b82e1",
+          "kind": "code"
+        },
+        "_ZN10HudElement5resetEv": {
+          "address": "0x2b8ed9",
+          "kind": "code"
+        },
+        "_ZN10HudElement23setWasInRegionLastFrameEb": {
+          "address": "0x2ba969",
+          "kind": "code"
+        }
+      }
+    },
+    "statebase-is-drawable": {
+      "source": "src/game/ai/StateBase.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN9StateBase10isDrawableEv": {
+          "address": "0x28e731",
+          "kind": "code"
+        }
+      }
+    },
+    "ihud-queries": {
+      "source": "src/game/hud/CCameraHud.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK4IHud9isVisibleEv": {
+          "address": "0x2b48a5",
+          "kind": "code"
+        },
+        "_ZNK4IHud12isWalkingHudEv": {
+          "address": "0x2b48a9",
+          "kind": "code"
+        }
+      }
+    },
+    "walking-hud-query": {
+      "source": "src/game/hud/CWalkingHud.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK11CWalkingHud12isWalkingHudEv": {
+          "address": "0x2b7b15",
+          "kind": "code"
+        }
+      }
+    },
+    "car-sound-stubs": {
+      "source": "src/game/audio/CarSounds.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_Z18IsSoundPlayingStubii": {
+          "address": "0x36a1f1",
+          "kind": "code"
+        },
+        "_Z8PlayStubibff": {
+          "address": "0x36a1f5",
+          "kind": "code"
+        }
+      }
+    },
+    "custom-skybox-type": {
+      "source": "src/game/rendering/CustomSkyBoxSceneNode.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK21CustomSkyBoxSceneNode7getTypeEv": {
+          "address": "0x2dcf05",
+          "kind": "code"
+        }
+      }
+    },
+    "menu-manager-repair-cost": {
+      "source": "src/game/ui/MenuManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN11MenuManager13setRepairCostEi": {
+          "address": "0x3548f9",
+          "kind": "code"
+        },
+        "_ZNK11MenuManager13getRepairCostEv": {
+          "address": "0x3548fd",
+          "kind": "code"
+        }
+      }
+    },
+    "soundfade-getters": {
+      "source": "src/game/audio/SoundFade.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN9SoundFade19GetNbRemainingFadesEv": {
+          "address": "0x36a2b9",
+          "kind": "code"
+        },
+        "_ZN9SoundFade8GetStateEv": {
+          "address": "0x36a2bd",
+          "kind": "code"
+        },
+        "_ZN9SoundFade9GetVolumeEv": {
+          "address": "0x36a2c1",
+          "kind": "code"
         }
       }
     }

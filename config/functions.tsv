@@ -621,7 +621,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x28e724	2	thumb	7	48971		ai		game	pending	
 0x28e728	2	thumb	7	64712		ai		game	pending	
 0x28e72c	4	thumb	7	70986		ai		game	pending	
-0x28e730	4	thumb	7	53220		ai		game	pending	
+0x28e730	4	thumb	7	53220		ai		game	matched	src/game/ai/StateBase.cpp
 0x28e734	24	thumb	7	54445		scripting		game	pending	
 0x28e74c	4	thumb	7	58405		rendering		game	pending	
 0x28e750	64	thumb	7	62393		characters		game	pending	
@@ -1426,8 +1426,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b47ac	120	thumb	7	62590		world		game	pending	
 0x2b4824	64	thumb	7	67716		world		game	pending	
 0x2b4864	64	thumb	7	62592		world		game	pending	
-0x2b48a4	4	thumb	7	67449		hud		game	pending	
-0x2b48a8	4	thumb	7	53151		hud		game	pending	
+0x2b48a4	4	thumb	7	67449		hud		game	matched	src/game/hud/CCameraHud.cpp
+0x2b48a8	4	thumb	7	53151		hud		game	matched	src/game/hud/CCameraHud.cpp
 0x2b48ac	4	thumb	7	51371		hud		game	pending	
 0x2b48b0	4	thumb	7	61210		hud		game	pending	
 0x2b48b8	48	thumb	7	58740		hud		game	pending	
@@ -1542,7 +1542,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b6bb0	92	thumb	7	2982	2886	hud		game	pending	
 0x2b6c0c	914	thumb	7	47704		hud		game	pending	
 0x2b6fa0	2930	thumb	7	62239		hud		game	pending	
-0x2b7b14	4	thumb	7	52672		hud		game	pending	
+0x2b7b14	4	thumb	7	52672		hud		game	matched	src/game/hud/CWalkingHud.cpp
 0x2b7b18	48	thumb	7	53389		hud		game	pending	
 0x2b7b48	48	thumb	7	67952		hud		game	pending	
 0x2b7b78	24	thumb	7	63962		hud		game	pending	
@@ -1568,7 +1568,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b8080	362	thumb	7	56327		hud		game	pending	
 0x2b81ec	216	thumb	7	69128		hud		game	pending	
 0x2b82c4	28	thumb	7	3048	3035	hud		game	pending	
-0x2b82e0	16	thumb	7	55559		hud		game	pending	
+0x2b82e0	16	thumb	7	55559		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b82f0	10	thumb	7	57574		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b82fc	8	thumb	7	70527		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b8304	8	thumb	7	50382		hud		game	matched	src/game/hud/HudElement.cpp
@@ -1608,7 +1608,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b8cc0	468	thumb	7	46526		input		game	pending	
 0x2b8e94	20	arm	7	69702		input		game	pending	
 0x2b8ea8	48	thumb	7	63897		input		game	pending	
-0x2b8ed8	10	thumb	7	69988		hud		game	pending	
+0x2b8ed8	10	thumb	7	69988		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b8ee4	24	thumb	7	63240		ui		game	pending	
 0x2b8efc	28	thumb	7	3140	3135	ui		game	pending	
 0x2b8f18	20	arm	7	49404		ui		game	pending	
@@ -1729,7 +1729,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba920	20	arm	7	49489		hud		game	pending	
 0x2ba934	4	thumb	7	53746		hud		game	pending	
 0x2ba938	46	thumb	7	56380		hud		game	pending	
-0x2ba968	6	thumb	7	68312		hud		game	pending	
+0x2ba968	6	thumb	7	68312		hud		game	matched	src/game/hud/HudElement.cpp
 0x2ba970	28	thumb	7	3402	3378	hud		game	pending	
 0x2ba98c	456	thumb	7	64946		hud		game	pending	
 0x2bab54	20	arm	7	71586		hud		game	pending	
@@ -2897,7 +2897,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2dced0	24	thumb	7	68217		libraries	glitch	glitch	excluded	
 0x2dcee8	20	arm	7	65898		libraries	glitch	glitch	excluded	
 0x2dcefc	8	thumb	7	54303		libraries	glitch	glitch	excluded	
-0x2dcf04	8	thumb	7	47569		rendering		game	pending	
+0x2dcf04	8	thumb	7	47569		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
 0x2dcf0c	8	thumb	7	60950		rendering		game	pending	
 0x2dcf14	18	thumb	7	61530		rendering		game	pending	
 0x2dcf28	4	thumb	7	63774		rendering		game	pending	
@@ -7480,8 +7480,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x354884	84	thumb	7	64506		ui		game	pending	
 0x3548d8	6	thumb	7	67717		ui		game	pending	
 0x3548e0	24	thumb	7	54704		ui		game	pending	
-0x3548f8	4	thumb	7	69317		ui		game	pending	
-0x3548fc	4	thumb	7	50375		ui		game	pending	
+0x3548f8	4	thumb	7	69317		ui		game	matched	src/game/ui/MenuManager.cpp
+0x3548fc	4	thumb	7	50375		ui		game	matched	src/game/ui/MenuManager.cpp
 0x354900	40	thumb	7	58828		ui		game	pending	
 0x354928	32	thumb	7	63389		ui		game	pending	
 0x354948	12	thumb	7	68706		ui		game	pending	
@@ -8428,8 +8428,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a1cc	18	thumb	7	53522		audio		game	pending	
 0x36a1e0	8	thumb	7	51193		audio		game	pending	
 0x36a1e8	8	thumb	7	59116		audio		game	pending	
-0x36a1f0	4	thumb	7	46744		audio		game	pending	
-0x36a1f4	6	thumb	7	65668		audio		game	pending	
+0x36a1f0	4	thumb	7	46744		audio		game	matched	src/game/audio/CarSounds.cpp
+0x36a1f4	6	thumb	7	65668		audio		game	matched	src/game/audio/CarSounds.cpp
 0x36a1fc	2	thumb	7	54220		audio		game	pending	
 0x36a200	2	thumb	7	57508		audio		game	pending	
 0x36a204	2	thumb	7	69770		audio		game	pending	
@@ -8442,9 +8442,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a2a8	8	thumb	7	70050		audio		game	pending	
 0x36a2b0	2	thumb	7	67209		audio		game	pending	
 0x36a2b4	2	thumb	7	49213		audio		game	pending	
-0x36a2b8	4	thumb	7	72148		audio		game	pending	
-0x36a2bc	4	thumb	7	62036		audio		game	pending	
-0x36a2c0	4	thumb	7	54633		audio		game	pending	
+0x36a2b8	4	thumb	7	72148		audio		game	matched	src/game/audio/SoundFade.cpp
+0x36a2bc	4	thumb	7	62036		audio		game	matched	src/game/audio/SoundFade.cpp
+0x36a2c0	4	thumb	7	54633		audio		game	matched	src/game/audio/SoundFade.cpp
 0x36a2c4	80	thumb	7	67140		audio		game	pending	
 0x36a314	72	thumb	7	48140		audio		game	pending	
 0x36a35c	26	thumb	7	59525		audio		game	pending	

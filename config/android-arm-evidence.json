@@ -113,7 +113,12 @@
           "total_code": 178,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2680624,
+                2680628
+              ]
+            ],
             "data": []
           }
         },
@@ -605,7 +610,28 @@
           "total_code": 6476,
           "total_data": 4,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3580400,
+                3580404
+              ],
+              [
+                3580608,
+                3580612
+              ],
+              [
+                3580604,
+                3580608
+              ],
+              [
+                3580404,
+                3580410
+              ],
+              [
+                3580600,
+                3580604
+              ]
+            ],
             "data": []
           }
         },
@@ -1539,6 +1565,10 @@
                 2851596
               ],
               [
+                2851552,
+                2851568
+              ],
+              [
                 2851568,
                 2851578
               ],
@@ -1566,7 +1596,12 @@
           "total_code": 10,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2854616,
+                2854626
+              ]
+            ],
             "data": []
           }
         },
@@ -1602,7 +1637,16 @@
           "total_code": 766,
           "total_data": 32,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2836648,
+                2836652
+              ],
+              [
+                2836644,
+                2836648
+              ]
+            ],
             "data": []
           }
         },
@@ -1650,7 +1694,12 @@
           "total_code": 1234,
           "total_data": 32,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2849556,
+                2849560
+              ]
+            ],
             "data": []
           }
         },
@@ -1734,7 +1783,12 @@
           "total_code": 1030,
           "total_data": 124,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2861416,
+                2861422
+              ]
+            ],
             "data": []
           }
         },
@@ -2891,7 +2945,12 @@
           "total_code": 8020,
           "total_data": 548,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3002116,
+                3002124
+              ]
+            ],
             "data": []
           }
         },
@@ -3304,7 +3363,16 @@
           "total_code": 12490,
           "total_data": 724,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3492092,
+                3492096
+              ],
+              [
+                3492088,
+                3492092
+              ]
+            ],
             "data": []
           }
         },
@@ -4172,6 +4240,110 @@
         "section": ".text",
         "size": 24,
         "sha256": "1cfe9ea72c42b6baa460288b1211e3a7e03bb530d11d668d10a86b28fedf921f"
+      },
+      "_ZN10HudElement4hideEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "eaaff03bd5dce72f5d1816d56f1e4324be48c9af20050185bcd0b8eeeeb0d7e1"
+      },
+      "_ZN10HudElement5resetEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 10,
+        "sha256": "a5a44274b4884335aacf446713098bf2a1dc5a0ba67db7ea934638e0a3e54d72"
+      },
+      "_ZN10HudElement23setWasInRegionLastFrameEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "16fedf83bd51f9cd31e16574086ed3a4fc94b2869900a7a3e9a4c96caaac6d07"
+      }
+    },
+    "statebase-is-drawable": {
+      "_ZN9StateBase10isDrawableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+      }
+    },
+    "ihud-queries": {
+      "_ZNK4IHud9isVisibleEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "2f92a3960fab705c1af39c38aa340ba4d17c401ce4a049ac7ee33c21d26c1b34"
+      },
+      "_ZNK4IHud12isWalkingHudEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      }
+    },
+    "walking-hud-query": {
+      "_ZNK11CWalkingHud12isWalkingHudEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+      }
+    },
+    "car-sound-stubs": {
+      "_Z18IsSoundPlayingStubii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      },
+      "_Z8PlayStubibff": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "81fa77e1d0f2a6e9afab154b29a59cdf7c5ae7c424d5cd6cf5e49b441001f0e5"
+      }
+    },
+    "custom-skybox-type": {
+      "_ZNK21CustomSkyBoxSceneNode7getTypeEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "5d95e6893344d23e7bc63fe3b0d73a82c143c8630c6bbe34777bb0a305343924"
+      }
+    },
+    "menu-manager-repair-cost": {
+      "_ZN11MenuManager13setRepairCostEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "6ab9880e2c108538db38664560a1255b38dffa172e33fe2ce4f4db29922ac35d"
+      },
+      "_ZNK11MenuManager13getRepairCostEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "509798c8820f86efd36d535dbcd2b0ea525b92f6c2ebf185a752b7eeb6a116a4"
+      }
+    },
+    "soundfade-getters": {
+      "_ZN9SoundFade19GetNbRemainingFadesEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a78fc9996461c9de89dede305a4ebaddf18e69f73df2a59a239610bf4bdef4cd"
+      },
+      "_ZN9SoundFade8GetStateEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "6205c2d0ac2eb5ed791c6daa7b8172e98f8aa6dbe679405d95309ffde6ff60d6"
+      },
+      "_ZN9SoundFade9GetVolumeEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a89b85f8bccd76763270edbe8d4a9000e557118189ef0a663b750b93593d16da"
       }
     }
   }
