@@ -27,6 +27,11 @@
       "name": "touchscreen-win32-bounds",
       "target_path": "build/android-arm/target/touchscreen-win32-bounds.o",
       "base_path": "build/android-arm/base/touchscreen-win32-bounds.o"
+    },
+    {
+      "name": "hud-element-flags",
+      "target_path": "build/android-arm/target/hud-element-flags.o",
+      "base_path": "build/android-arm/base/hud-element-flags.o"
     }
   ]
 }

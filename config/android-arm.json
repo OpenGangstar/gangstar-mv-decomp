@@ -127,6 +127,34 @@
           "kind": "code"
         }
       }
+    },
+    "hud-element-flags": {
+      "source": "src/game/hud/HudElement.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK10HudElement9isVisibleEv": {
+          "address": "0x2b82fd",
+          "kind": "code"
+        },
+        "_ZNK10HudElement10isBlinkingEv": {
+          "address": "0x2b8305",
+          "kind": "code"
+        },
+        "_ZNK10HudElement6isUsedEv": {
+          "address": "0x2b8339",
+          "kind": "code"
+        }
+      }
     }
   }
 }
