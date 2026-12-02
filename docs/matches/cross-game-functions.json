@@ -3409,6 +3409,461 @@
       "game_credit_bytes": 14,
       "research_document": "docs/matches/DataStream-byte-writers.md",
       "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs15GameObjectBasic4ReadER10DataStream",
+      "target_address": "0x29db55",
+      "target_size": 108,
+      "target_sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267",
+      "target_source": "src/game/core/StructsGameObjectBasic.cpp",
+      "source_sha256": "c867c75d4518b95d441715f8245737399891510507d00b2a1367084433d669df",
+      "verification_unit": "structs-basic-read",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3150f1",
+          "symbols": [
+            "_ZN7Structs15GameObjectBasic4ReadER10DataStream"
+          ],
+          "size": 116,
+          "sha256": "290561d4ffad39075366eff162f91d50279a1ac3a1d77068294c46452bc9e1bc"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs15GameObjectBasic4ReadER10DataStream",
+      "selected_source_address": "0x3150f1",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_ZN7Structs8SVector34ReadER10DataStream": {
+          "address": "0x29db0d",
+          "size": 32,
+          "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c"
+        }
+      },
+      "game_credit_bytes": 108,
+      "research_document": "docs/matches/Structs-basic-spawn-readers.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs8SVector34ReadER10DataStream",
+      "target_address": "0x29db0d",
+      "target_size": 32,
+      "target_sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c",
+      "target_source": "src/game/core/StructsSVector3.cpp",
+      "source_sha256": "08829da04e5562bb2339c5f581a4aa49dad31ea29d33509a3a625d98e2da76c5",
+      "verification_unit": "structs-vector",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3150b1",
+          "symbols": [
+            "_ZN7Structs8SVector34ReadER10DataStream"
+          ],
+          "size": 36,
+          "sha256": "6bed289cf15fe7f0fec48f4b0bcb4956fd5ab589156c6917a61d66d6c339b27f"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs8SVector34ReadER10DataStream",
+      "selected_source_address": "0x3150b1",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        }
+      },
+      "game_credit_bytes": 32,
+      "research_document": "docs/matches/Structs-vector-marker-item-rocket.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs6Marker4ReadER10DataStream",
+      "target_address": "0x29dbc1",
+      "target_size": 28,
+      "target_sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f",
+      "target_source": "src/game/core/StructsMarker.cpp",
+      "source_sha256": "1bce6a4e4d9843de582fecbb0d1af71437b3033a880242dc4478da6bdd5eefcf",
+      "verification_unit": "structs-marker",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x31541d",
+          "symbols": [
+            "_ZN7Structs6Marker4ReadER10DataStream"
+          ],
+          "size": 48,
+          "sha256": "0b514bf0db9514c945046cc66a5271fc8d048eee5448547e3316ed56011843ea"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs6Marker4ReadER10DataStream",
+      "selected_source_address": "0x31541d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        }
+      },
+      "game_credit_bytes": 28,
+      "research_document": "docs/matches/Structs-vector-marker-item-rocket.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs4Item4ReadER10DataStream",
+      "target_address": "0x29dbdd",
+      "target_size": 36,
+      "target_sha256": "20dff9da4023797a8adbde509c979095304a23dfa791708b38395d50b1539404",
+      "target_source": "src/game/core/StructsItem.cpp",
+      "source_sha256": "6a1820e15a4e7e4393b2c74ada64768a1120b70d0854f917dedcb41931832a34",
+      "verification_unit": "structs-item",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x31544d",
+          "symbols": [
+            "_ZN7Structs4Item4ReadER10DataStream"
+          ],
+          "size": 56,
+          "sha256": "6c0b80077a475ceb5a4edc5e17a69028bba9da0a7adadb412e00907f47536254"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs4Item4ReadER10DataStream",
+      "selected_source_address": "0x31544d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN7Structs6Marker4ReadER10DataStream": {
+          "address": "0x29dbc1",
+          "size": 28,
+          "sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f"
+        }
+      },
+      "game_credit_bytes": 36,
+      "research_document": "docs/matches/Structs-vector-marker-item-rocket.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs6Rocket4ReadER10DataStream",
+      "target_address": "0x29dc01",
+      "target_size": 68,
+      "target_sha256": "894dc15cdadb79a63ba5b2e0448fcf12c9761b62b7c339137a0af07853fc70f4",
+      "target_source": "src/game/core/StructsRocket.cpp",
+      "source_sha256": "1aa4ad090bd8eff41b4703267ceb1fefcf7810fa2a337b1cb2e4888ee61e07ae",
+      "verification_unit": "structs-rocket",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x315355",
+          "symbols": [
+            "_ZN7Structs6Rocket4ReadER10DataStream"
+          ],
+          "size": 80,
+          "sha256": "129e610bd55267ed2ea66d6c849e7111e1f7bec2a229a06fb0fea09e7b2b554a"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs6Rocket4ReadER10DataStream",
+      "selected_source_address": "0x315355",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        }
+      },
+      "game_credit_bytes": 68,
+      "research_document": "docs/matches/Structs-vector-marker-item-rocket.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN10DataStream8WriteIntEi",
+      "target_address": "0x369755",
+      "target_size": 60,
+      "target_sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b",
+      "target_source": "src/game/persistence/DataStreamWriteIntFloat.cpp",
+      "source_sha256": "9bcfe9fdc4058cf25adad4917fbc40e2e303d54cc04b02f7a9b72053a57aee8f",
+      "verification_unit": "datastream-write-int-float",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34ea6d",
+          "symbols": [
+            "_ZN10DataStream8WriteIntEi"
+          ],
+          "size": 60,
+          "sha256": "4d1813335d0913ca57c64a297cedb9c3a3978e980766908c575ce1bb9cccd301"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream8WriteIntEi",
+      "selected_source_address": "0x34ea6d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 60,
+      "research_document": "docs/matches/DataStream-write-int-float.md"
+    },
+    {
+      "target_symbol": "_ZN10DataStream10WriteFloatEf",
+      "target_address": "0x369791",
+      "target_size": 60,
+      "target_sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc",
+      "target_source": "src/game/persistence/DataStreamWriteIntFloat.cpp",
+      "source_sha256": "9bcfe9fdc4058cf25adad4917fbc40e2e303d54cc04b02f7a9b72053a57aee8f",
+      "verification_unit": "datastream-write-int-float",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34ea2d",
+          "symbols": [
+            "_ZN10DataStream10WriteFloatEf"
+          ],
+          "size": 62,
+          "sha256": "2ecaf24a13a5c6c6b7d4a68b73bdbd803594e9f146cd233bbbcdf920d635519c"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream10WriteFloatEf",
+      "selected_source_address": "0x34ea2d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 60,
+      "research_document": "docs/matches/DataStream-write-int-float.md"
+    },
+    {
+      "target_symbol": "_ZN7Structs10SpawnPoint4ReadER10DataStream",
+      "target_address": "0x29dd95",
+      "target_size": 108,
+      "target_sha256": "9231923def4ad4e00ffa58f5d82a1d8b5cb244b8e9a94e5f2aaddac88f9fd711",
+      "target_source": "nonmatching/core/StructsSpawnPoint.cpp",
+      "source_sha256": "120483b6a5cf55c40796e7fbfa3fa720913573165781d96114f4aff36f9282bc",
+      "verification_unit": null,
+      "target_status": "unverified_link_context",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3155c5",
+          "symbols": [
+            "_ZN7Structs10SpawnPoint4ReadER10DataStream"
+          ],
+          "size": 100,
+          "sha256": "5e8e3d875b714b705c9fc8cbe4dea3e2c9d252cc25f516877e54833cfa064e23"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs10SpawnPoint4ReadER10DataStream",
+      "selected_source_address": "0x3155c5",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "research_candidate_unsupported_context",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 108,
+      "raw_object_symbol_sha256": "b6f033719ea8eec2ffa42458336d4bc98865cde5a84a1a01e7673d8e73119640",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "linked_comparison_attempted": false,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/Structs-basic-spawn-readers.md",
+      "candidate_iterations": 1,
+      "verification_failure": "unsupported_R25_R24_local_string_context",
+      "source_hash_scope": "git_blob"
     }
   ]
 }

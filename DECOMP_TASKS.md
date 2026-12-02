@@ -157,14 +157,24 @@ are preserved in each function evidence document.
 | --- | --- | --- | --- | --- |
 
 | coordinator | AnimObject C1 0x363041; C2 0x36306d | characters,44/44bytes | VERIFIED, MERGED | Complete live MCP refreshed; strict object roles and complete EABI5 context; original linked bytes exact; diagnostic objdiff100% |
-| worker_1 | DataStream::ReadInt 0x369665; ReadFloat 0x3696a5 | persistence,62/58bytes | VERIFIED, INTEGRATING | Three candidates; ordinary source with xscale/no-tree-reassoc; complete raw/linked equality; coordinator record confirms both |
-| worker_3 | DataStream byte-reader trio 0x36991d/0x36992d/0x36993d | persistence,14/14/16bytes | VERIFIED, INTEGRATING | Complete MCP and pinned Stream::Read helper; exact linked bytes; coordinator record confirms selected extents |
-| worker_4 | DataStream byte writers 0x3698b5/0x3698c5 | persistence,14/14bytes | VERIFIED, INTEGRATING | Complete MCP and pinned Stream::Write helper; exact linked bytes; coordinator record confirms selected extents |
+| worker_1 | DataStream::ReadInt 0x369665; ReadFloat 0x3696a5 | persistence,62/58bytes | VERIFIED, MERGED | Three candidates; ordinary source with xscale/no-tree-reassoc; complete raw/linked equality; coordinator record confirms both |
+| worker_3 | DataStream byte-reader trio 0x36991d/0x36992d/0x36993d | persistence,14/14/16bytes | VERIFIED, MERGED | Complete MCP and pinned Stream::Read helper; exact linked bytes; coordinator record confirms selected extents |
+| worker_4 | DataStream byte writers 0x3698b5/0x3698c5 | persistence,14/14bytes | VERIFIED, MERGED | Complete MCP and pinned Stream::Write helper; exact linked bytes; coordinator record confirms selected extents |
 
 ### Record readers and shared stream ABI research
 
 | Worker | Target | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | Structs::GameObjectBasic::Read 0x29db55; SpawnPoint::Read 0x29dd95 | record readers,108/108bytes | ASSIGNED | Pinned WCH matched counterparts; full Miami context required before source; no shared header edits |
-| worker_4 | Structs::SVector3::Read 0x29db0d; Marker::Read 0x29dbc1; Item::Read 0x29dbdd; Rocket::Read 0x29dc01 | related record readers,32/28/36/68bytes | ASSIGNED | Pinned WCH matched counterparts; stage tightly related candidates using independent external helper pins |
+| worker_1 | Structs::GameObjectBasic::Read 0x29db55; SpawnPoint::Read 0x29dd95 | record readers,108/108bytes | BASIC VERIFIED, SPAWN DIAGNOSTIC ONLY | Pinned WCH matched counterparts; full Miami context required before source; no shared header edits |
+| worker_4 | Structs::SVector3::Read 0x29db0d; Marker::Read 0x29dbc1; Item::Read 0x29dbdd; Rocket::Read 0x29dc01 | related record readers,32/28/36/68bytes | VERIFIED, INTEGRATING | Pinned WCH matched counterparts; stage tightly related candidates using independent external helper pins |
 | worker_3 | Stream/DataStream class and vtable reconciliation | read-only ABI research | COMPLETE | docs/STREAM-DATASTREAM-ABI.md records actual slots, fields, extents, ownership evidence and unresolved declarations; no data credit or shared type installation |
+
+### Record-reader integration and continued stream research
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Basic, SVector3, Marker, Item, Rocket readers | core,272bytes | INTEGRATING | Complete MCP; exact linked extents; independent reciprocal review; prior 90 matches preserved by full retail gates |
+| worker_3 | DataStream::WriteInt 0x369755; WriteFloat 0x369791 | persistence,60/60bytes | VERIFIED, INTEGRATING | Four bounded candidates; exact raw/linked extents; legacy aliasing limits documented |
+| worker_1 | SpawnPoint local-string GOT verification design | verification research | ACTIVE | Single ordinary object diagnostic; R25/R24 context unsupported; zero credit pending strict linked proof |
+| worker_4 | Structs::Checkpoint::Read 0x29e235; SceneCamera::Read 0x29e265 | core,46/56bytes | ASSIGNED | Fresh MCP and WCH matched leads; no compiler until gate |
+| worker_3 | DataStream::Peek2 0x3697e9; Peek4 0x369819 | persistence,48/60bytes | ASSIGNED | Fresh MCP and WCH matched leads; no compiler until gate |

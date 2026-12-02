@@ -1106,12 +1106,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29da60	48	thumb	7	47391		world		game	pending	
 0x29da90	56	thumb	7	66029		world		game	pending	
 0x29dac8	68	thumb	7	66400		world		game	pending	
-0x29db0c	32	thumb	7	70962		core		game	pending	
+0x29db0c	32	thumb	7	70962		core		game	matched	src/game/core/StructsSVector3.cpp
 0x29db2c	40	thumb	7	56779		core		game	pending	
-0x29db54	108	thumb	7	69367		core		game	pending	
-0x29dbc0	28	thumb	7	54128		core		game	pending	
-0x29dbdc	36	thumb	7	62026		core		game	pending	
-0x29dc00	68	thumb	7	61485		core		game	pending	
+0x29db54	108	thumb	7	69367		core		game	matched	src/game/core/StructsGameObjectBasic.cpp
+0x29dbc0	28	thumb	7	54128		core		game	matched	src/game/core/StructsMarker.cpp
+0x29dbdc	36	thumb	7	62026		core		game	matched	src/game/core/StructsItem.cpp
+0x29dc00	68	thumb	7	61485		core		game	matched	src/game/core/StructsRocket.cpp
 0x29dc44	68	thumb	7	46245		core		game	pending	
 0x29dc88	68	thumb	7	52169		core		game	pending	
 0x29dccc	80	thumb	7	49070		core		game	pending	
@@ -8363,8 +8363,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3696e0	34	thumb	7	70732		persistence		game	pending	
 0x369704	32	thumb	7	63609		persistence		game	pending	
 0x369724	46	thumb	7	63429		persistence		game	pending	
-0x369754	60	thumb	7	51337		persistence		game	pending	
-0x369790	60	thumb	7	48353		persistence		game	pending	
+0x369754	60	thumb	7	51337		persistence		game	matched	src/game/persistence/DataStreamWriteIntFloat.cpp
+0x369790	60	thumb	7	48353		persistence		game	matched	src/game/persistence/DataStreamWriteIntFloat.cpp
 0x3697cc	26	thumb	7	50197		persistence		game	pending	
 0x3697e8	48	thumb	7	54444		persistence		game	pending	
 0x369818	60	thumb	7	58198		persistence		game	pending	

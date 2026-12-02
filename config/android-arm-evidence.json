@@ -9616,7 +9616,28 @@
           "total_code": 1942,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2743232,
+                2743260
+              ],
+              [
+                2743296,
+                2743364
+              ],
+              [
+                2743260,
+                2743296
+              ],
+              [
+                2743124,
+                2743232
+              ],
+              [
+                2743052,
+                2743084
+              ]
+            ],
             "data": []
           }
         },
@@ -17260,8 +17281,16 @@
                 3577430
               ],
               [
+                3577744,
+                3577804
+              ],
+              [
                 3578140,
                 3578154
+              ],
+              [
+                3577684,
+                3577744
               ],
               [
                 3578156,
@@ -46224,6 +46253,125 @@
             "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
           }
         }
+      }
+    },
+    "structs-basic-read": {
+      "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 108,
+        "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream21ReadAndAllocateStringEv": {
+            "address": "0x3698d5",
+            "size": 72,
+            "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+          },
+          "_ZN7Structs8SVector34ReadER10DataStream": {
+            "address": "0x29db0d",
+            "size": 32,
+            "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c"
+          }
+        }
+      }
+    },
+    "structs-vector": {
+      "_ZN7Structs8SVector34ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 32,
+        "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          }
+        }
+      }
+    },
+    "structs-marker": {
+      "_ZN7Structs6Marker4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 28,
+        "sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+            "address": "0x29db55",
+            "size": 108,
+            "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+          }
+        }
+      }
+    },
+    "structs-item": {
+      "_ZN7Structs4Item4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "20dff9da4023797a8adbde509c979095304a23dfa791708b38395d50b1539404",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN7Structs6Marker4ReadER10DataStream": {
+            "address": "0x29dbc1",
+            "size": 28,
+            "sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f"
+          }
+        }
+      }
+    },
+    "structs-rocket": {
+      "_ZN7Structs6Rocket4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 68,
+        "sha256": "894dc15cdadb79a63ba5b2e0448fcf12c9761b62b7c339137a0af07853fc70f4",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+            "address": "0x29db55",
+            "size": 108,
+            "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+          }
+        }
+      }
+    },
+    "datastream-write-int-float": {
+      "_ZN10DataStream8WriteIntEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+      },
+      "_ZN10DataStream10WriteFloatEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
       }
     }
   }
