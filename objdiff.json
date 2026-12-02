@@ -342,6 +342,21 @@
       "name": "aspritedata-record-swaps",
       "target_path": "build/android-arm/target/aspritedata-record-swaps.o",
       "base_path": "build/android-arm/base/aspritedata-record-swaps.o"
+    },
+    {
+      "name": "asprite-const-getters",
+      "target_path": "build/android-arm/target/asprite-const-getters.o",
+      "base_path": "build/android-arm/base/asprite-const-getters.o"
+    },
+    {
+      "name": "achievement-recorders",
+      "target_path": "build/android-arm/target/achievement-recorders.o",
+      "base_path": "build/android-arm/base/achievement-recorders.elf"
+    },
+    {
+      "name": "savegame-vector-ammo",
+      "target_path": "build/android-arm/target/savegame-vector-ammo.o",
+      "base_path": "build/android-arm/base/savegame-vector-ammo.elf"
     }
   ]
 }

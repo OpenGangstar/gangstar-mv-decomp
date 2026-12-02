@@ -239,3 +239,36 @@ are preserved in each function evidence document.
 | worker_3 | ASprite const GetAnim, GetAFrame(int), GetFrame, GetFModule, GetModule | rendering, 74 bytes | SOURCE PREPARATION | Fresh MCP and pinned WCH implementations; distinct from prior GetAFrame(int,int) near match; no compiler gate yet |
 | worker_1 | AchievementManager::recordJump, recordDrift, recordVehicleSpeed, recordBadgesEscaped | meta, 48 bytes | RESEARCH | Exact pending symbols at 0x2cd23d/0x2cd249/0x2cd28d/0x2cd4d1; pinned matched WCH leads; fresh MCP before source; no compiler gate yet |
 | worker_4 | Nine exact and two near-match database records | provenance | ACTIVE | Independent record-swap review passed; source hashes, exact evidence and zero-credit limitations |
+
+
+### Accessors, achievement counters and serializer siblings
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Nine endian/serialization functions from previous batch | 1,346 bytes | MERGED | PR #38 merged at 8ee652db0a2719e42697172f1cfa194dfb18e95a after full retail record/build, 241 tests, independent review, clean-clone replay and PR CI; post-merge CI 46890430685 and full 8,045-function/228-unit artifact passed |
+| worker_3 | ASprite const getters: GetAnim(int), GetAFrame(int), GetFrame(int), GetFModule(int), GetModule(int) | rendering, 74 bytes | COMPILING | Sole compiler gate after root clean-clone termination; full fresh MCP, independent source/layout review and five exact retail extents |
+| worker_1 | AchievementManager::recordJump(int), recordDrift(int), recordVehicleSpeed(int), recordBadgesEscaped(int) | meta, 48 bytes | SOURCE PREPARED | Fresh MCP and full helper pins; Miami Drift omits WCH increment43 and Badges uses21 rather than22; independent review passed; next serialized gate |
+| worker_4 | SaveGame BlockV3D and BlockAmmo Read/Write | persistence, 144 bytes | SOURCE PREPARED | Four 36-byte methods at 0x2cb555/0x2cb579/0x2cb59d/0x2cb5c1; fresh MCP, actual float register ABI and partial vtable-prefix review; compiler gate pending |
+
+
+All thirteen selected functions above now have isolated exact byte evidence:
+getters 74 bytes in original objects and linked symbols; achievement wrappers
+48 and serializer siblings 144 linked bytes after strict ordinary-call and
+helper fingerprint validation. Independent reviews passed. The coordinator
+holds the compiler gate for complete retail record/build integration.
+
+### Larger cross-game reuse investigations
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | Vehicle::setSpeed() 0x347989 | vehicles, 980 bytes | RESEARCH | Pending game function, unique pinned matched WCH Vehicle.cpp lead; full fresh MCP and layout/dependency assessment before source; no compiler |
+| worker_3 | AnalogStick::processTouch(long) 0x2b8749 | input, 932 bytes | RESEARCH | Pending game function, pinned matched WCH AnalogStick.cpp lead; assess globals, ABI and available verification modes; no compiler |
+| worker_4 | StringManager::loadPackSheet(unsigned,unsigned) 0x366595 | core, 986 bytes | RESEARCH | Pending game function, pinned matched WCH StringManager.cpp lead; full fresh MCP and concrete context requirements; no compiler |
+
+
+The thirteen-function integration passes full retail record/build and all
+241 tests with required ARM fixtures. Coverage is 129/8,045 functions and
+4,842/918,742 code bytes, with zero data and complete-unit credit. Previous
+116 matches and all three closed context descriptors remain unchanged.
+Independent integration review found no actionable issues. Clean-clone replay
+and PR CI remain the final publication gates.

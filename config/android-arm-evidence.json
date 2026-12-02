@@ -14860,7 +14860,24 @@
           "total_code": 4136,
           "total_data": 240,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2937484,
+                2937496
+              ],
+              [
+                2937404,
+                2937416
+              ],
+              [
+                2937416,
+                2937428
+              ],
+              [
+                2938064,
+                2938076
+              ]
+            ],
             "data": []
           }
         },
@@ -18523,6 +18540,22 @@
                 2930202
               ],
               [
+                2930004,
+                2930040
+              ],
+              [
+                2930076,
+                2930112
+              ],
+              [
+                2930040,
+                2930076
+              ],
+              [
+                2930112,
+                2930148
+              ],
+              [
                 2930204,
                 2930256
               ]
@@ -19098,7 +19131,28 @@
           "total_code": 8234,
           "total_data": 36,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3552376,
+                3552392
+              ],
+              [
+                3552408,
+                3552424
+              ],
+              [
+                3552436,
+                3552452
+              ],
+              [
+                3552392,
+                3552406
+              ],
+              [
+                3552424,
+                3552436
+              ]
+            ],
             "data": []
           }
         },
@@ -46877,6 +46931,274 @@
         "section": ".text",
         "size": 178,
         "sha256": "5ea2c5be1341e44ffa7a8a557287ace876b2a37d3b8ce62c736fe573ba921d24"
+      }
+    },
+    "asprite-const-getters": {
+      "_ZNK7ASprite7GetAnimEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "e78ebd5c1caf48787bd1a36b4f7bdce68ba6d9ecfd3bb1fca8415d0bf6b6de8f"
+      },
+      "_ZNK7ASprite9GetAFrameEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 14,
+        "sha256": "92df973f8b1bc963166102180c96225cb2d74c79d71924b71ca8966abcbac0f9"
+      },
+      "_ZNK7ASprite8GetFrameEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
+      },
+      "_ZNK7ASprite10GetFModuleEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
+      },
+      "_ZNK7ASprite9GetModuleEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
+      }
+    },
+    "achievement-recorders": {
+      "_ZN18AchievementManager10recordJumpEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "2b10c1a28188858511f20a0359ecda18b2bc05fcf229fe4c58e936fb873f36bb",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN18AchievementManager10setMaxStatEii": {
+            "address": "0x2cd1f9",
+            "size": 68,
+            "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+          },
+          "_ZN18AchievementManager13incrementStatEii": {
+            "address": "0x2cd419",
+            "size": 40,
+            "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+          }
+        }
+      },
+      "_ZN18AchievementManager11recordDriftEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "9832984218fbf1252ce340283788991682f0c72aea258368cc204ef9040526e6",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN18AchievementManager10setMaxStatEii": {
+            "address": "0x2cd1f9",
+            "size": 68,
+            "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+          },
+          "_ZN18AchievementManager13incrementStatEii": {
+            "address": "0x2cd419",
+            "size": 40,
+            "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+          }
+        }
+      },
+      "_ZN18AchievementManager18recordVehicleSpeedEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "9b1b2c6af8494dea0bfdfa8769981bd414ac2f9bd9cd6ae66978a44da2640183",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN18AchievementManager10setMaxStatEii": {
+            "address": "0x2cd1f9",
+            "size": 68,
+            "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+          },
+          "_ZN18AchievementManager13incrementStatEii": {
+            "address": "0x2cd419",
+            "size": 40,
+            "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+          }
+        }
+      },
+      "_ZN18AchievementManager19recordBadgesEscapedEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "e32d23775d0c5b9bb19f602027b55e87a08c2c1595a92ab9b6235bb1da6a4de1",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN18AchievementManager10setMaxStatEii": {
+            "address": "0x2cd1f9",
+            "size": 68,
+            "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+          },
+          "_ZN18AchievementManager13incrementStatEii": {
+            "address": "0x2cd419",
+            "size": 40,
+            "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+          }
+        }
+      }
+    },
+    "savegame-vector-ammo": {
+      "_ZNK8SaveGame8BlockV3D5WriteEP10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "71facdbe388d1dc5a0614ee2f60650bc1f5bfacfd07ef38173741c7f021d539d",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK11Persistence5Block5WriteEP10DataStream": {
+            "address": "0x2ca95d",
+            "size": 40,
+            "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+          },
+          "_ZN11Persistence5Block4ReadEP10DataStream": {
+            "address": "0x2ca9d9",
+            "size": 24,
+            "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream9ReadFloatEv": {
+            "address": "0x3696a5",
+            "size": 58,
+            "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+          },
+          "_ZN10DataStream8WriteIntEi": {
+            "address": "0x369755",
+            "size": 60,
+            "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+          },
+          "_ZN10DataStream10WriteFloatEf": {
+            "address": "0x369791",
+            "size": 60,
+            "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+          }
+        }
+      },
+      "_ZN8SaveGame8BlockV3D4ReadEP10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "b6239daf53bd112f6e6332119a2a143b1190e6ee611ad8ad8f7836058a0040eb",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK11Persistence5Block5WriteEP10DataStream": {
+            "address": "0x2ca95d",
+            "size": 40,
+            "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+          },
+          "_ZN11Persistence5Block4ReadEP10DataStream": {
+            "address": "0x2ca9d9",
+            "size": 24,
+            "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream9ReadFloatEv": {
+            "address": "0x3696a5",
+            "size": 58,
+            "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+          },
+          "_ZN10DataStream8WriteIntEi": {
+            "address": "0x369755",
+            "size": 60,
+            "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+          },
+          "_ZN10DataStream10WriteFloatEf": {
+            "address": "0x369791",
+            "size": 60,
+            "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+          }
+        }
+      },
+      "_ZNK8SaveGame9BlockAmmo5WriteEP10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "6639925a90cc33515889563e82d65a83c18f42bcd48f669b7036225df2c42217",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK11Persistence5Block5WriteEP10DataStream": {
+            "address": "0x2ca95d",
+            "size": 40,
+            "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+          },
+          "_ZN11Persistence5Block4ReadEP10DataStream": {
+            "address": "0x2ca9d9",
+            "size": 24,
+            "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream9ReadFloatEv": {
+            "address": "0x3696a5",
+            "size": 58,
+            "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+          },
+          "_ZN10DataStream8WriteIntEi": {
+            "address": "0x369755",
+            "size": 60,
+            "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+          },
+          "_ZN10DataStream10WriteFloatEf": {
+            "address": "0x369791",
+            "size": 60,
+            "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+          }
+        }
+      },
+      "_ZN8SaveGame9BlockAmmo4ReadEP10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "b01e2264c0576a1f591297390db295fbd7c106b33222419f90841374093a5b02",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK11Persistence5Block5WriteEP10DataStream": {
+            "address": "0x2ca95d",
+            "size": 40,
+            "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+          },
+          "_ZN11Persistence5Block4ReadEP10DataStream": {
+            "address": "0x2ca9d9",
+            "size": 24,
+            "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream9ReadFloatEv": {
+            "address": "0x3696a5",
+            "size": 58,
+            "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+          },
+          "_ZN10DataStream8WriteIntEi": {
+            "address": "0x369755",
+            "size": 60,
+            "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+          },
+          "_ZN10DataStream10WriteFloatEf": {
+            "address": "0x369791",
+            "size": 60,
+            "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+          }
+        }
       }
     }
   }
