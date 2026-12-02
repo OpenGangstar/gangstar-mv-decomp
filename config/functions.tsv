@@ -7447,7 +7447,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x353518	76	thumb	7	62141		core		game	pending	
 0x353568	472	thumb	7	66270		core		game	pending	
 0x353740	376	thumb	7	47779		core		game	pending	
-0x3538b8	316	thumb	7	48379		core		game	pending	
+0x3538b8	316	thumb	7	48379		core		game	matched	src/game/core/FPSCameraUpdate.cpp
 0x3539f4	4	thumb	7	69745		core		game	pending	
 0x3539f8	20	arm	7	51045		core		game	pending	
 0x353a0c	2	thumb	7	66610		core		game	pending	

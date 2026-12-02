@@ -3797,6 +3797,83 @@
       },
       "context": "config/android-arm-camera-init-context.json",
       "context_sha256": "0279ce13785646c9094bdf5554998c5e6f152b43629c0f598e62c2368e67141e"
+    },
+    "fps-camera-update": {
+      "source": "src/game/core/FPSCameraUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9FPSCamera6updateEf": {
+          "address": "0x3538b9",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN9FPSCamera17updateTouchInputsEv": {
+          "address": "0x353741",
+          "size": 376,
+          "sha256": "18b28c3230e835bcb964018ca7298e239abedf720d27aba68fa4f8e5146ac97f"
+        },
+        "_ZNK6Weapon13getWeaponTypeEv": {
+          "address": "0x2c5525",
+          "size": 4,
+          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch4core10quaternion9normalizeEv": {
+          "address": "0x28fdd9",
+          "size": 158,
+          "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        }
+      }
     }
   }
 }
