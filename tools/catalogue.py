@@ -2,9 +2,9 @@
 """Generate local section, symbol and compilation-unit inventories."""
 
 import csv
-from collections import Counter
+from collections import Counter, defaultdict
 
-from .elf import STT_FILE
+from .elf import STB_LOCAL, STT_FILE
 from .project import CONFIG, address, write_json
 
 
@@ -20,7 +20,7 @@ def inventory(elf, out):
     table = [symbol for symbol in elf.symbols if symbol.table == ".symtab"]
     files = []
     symbols = []
-    functions = set()
+    functions = defaultdict(list)
     for index, symbol in enumerate(table):
         if symbol.st_type == STT_FILE:
             files.append((index, symbol.name))
@@ -29,17 +29,25 @@ def inventory(elf, out):
             continue
         start = address(symbol)
         isa = ("thumb" if symbol.is_thumb else "arm") if symbol.is_func else ""
+        local_file = files[-1][0] if files and symbol.st_bind == STB_LOCAL else None
         in_bounds = section.sh_addr <= start and start + symbol.st_size <= section.sh_addr + section.sh_size
         if symbol.is_func and symbol.st_size and section.is_exec and in_bounds:
-            functions.add((start, symbol.st_size, isa))
+            extent = (start, symbol.st_size, isa, section.index)
+            functions[extent].append((index, local_file))
         symbols.append((index, symbol.name, section.name, hex(symbol.st_value), symbol.st_size,
                         symbol.st_type, symbol.st_bind, isa,
-                        files[-1][0] if files and not symbol.st_bind else ""))
+                        local_file))
     write_tsv(out / "files.tsv", ("file_symbol_index", "name"), files)
     write_tsv(out / "symbols.tsv", ("index", "name", "section", "value", "size", "type",
                                     "binding", "isa", "preceding_local_file"), symbols)
-    write_tsv(out / "functions.tsv", ("address", "size", "isa"),
-              ((hex(start), size, isa) for start, size, isa in sorted(functions)))
+    function_rows = []
+    for (start, size, isa, section_index), members in sorted(functions.items()):
+        marker_indices = {marker for _, marker in members if marker is not None}
+        function_rows.append((hex(start), size, isa, section_index,
+                              ",".join(str(index) for index, _ in members),
+                              ",".join(map(str, sorted(marker_indices)))))
+    write_tsv(out / "functions.tsv", ("address", "size", "isa", "section_index",
+                                     "symbol_indices", "local_file_markers"), function_rows)
     sections = [{"name": s.name, "address": hex(s.sh_addr), "offset": hex(s.sh_offset),
                  "size": s.sh_size, "file_backed": not s.is_nobits}
                 for s in elf.sections if s.is_alloc]
@@ -52,7 +60,7 @@ def inventory(elf, out):
         "needed_libraries": elf.needed_libraries(),
         "symbol_entries": len(table),
         "source_file_markers": len(files),
-        "function_extents": dict(sorted(Counter(isa for _, _, isa in functions).items())),
+        "function_extents": dict(sorted(Counter(isa for _, _, isa, _ in functions).items())),
         "total_code": elf.section(".text").sh_size,
         "total_data": sum(data.values()),
         "stored_data": data,

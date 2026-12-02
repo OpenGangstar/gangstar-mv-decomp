@@ -40,8 +40,15 @@ the ELF symbol value, including bit 0 for Thumb. Configuration writes
 inventory. Local symbol rows record the preceding file marker where
 available. That marker is evidence to cross-check before assigning
 ownership. Global, weak and folded symbols need independent attribution.
-The functions table collapses exact aliases with the same start, size and
-instruction mode. Unsized entries remain visible in the symbol table.
+The functions table groups symbols with the same start, size, instruction
+mode and section index. Join its comma-separated `symbol_indices` to
+`symbols.tsv` to see every name and binding for an extent. The
+`local_file_markers` column lists the distinct file-marker indices
+supplied by local members of that group. A single marker gives a lead
+for reviewing its global aliases. An empty list gives no file evidence,
+and multiple markers require resolving conflicting evidence. The table
+does not assign ownership. Unsized entries remain visible in the symbol
+table.
 
 `sections/` holds file-backed allocatable sections. `.bss` is recorded by
 address and size in the inventory. The fallback command reassembles a
