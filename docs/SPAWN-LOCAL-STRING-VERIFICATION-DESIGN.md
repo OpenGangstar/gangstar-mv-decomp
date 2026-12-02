@@ -1,9 +1,17 @@
 # Strict local-string GOT verification: SpawnPoint
 
-This proposes a separately reviewed profile for the ordinary compiler output
-already captured for `_ZN7Structs10SpawnPoint4ReadER10DataStream`. It does not
-enable a match, extend a verifier, or grant code/data credit. No compiler or
-linker was launched for this design.
+This records the closed design now implemented for
+`_ZN7Structs10SpawnPoint4ReadER10DataStream`. The registered production path
+independently proves the original object, compiler-owned filename, full
+GOT/PLT context and complete linked body. Only the selected 108 code bytes
+receive credit. [Production evidence](matches/Structs-SpawnPoint-local-string.md)
+records the current implementation and reproduction commands.
+
+The original proposal below motivated two preserved research links. The
+output-label retention assumption was corrected from actual GNU ld behavior:
+input `.LC0` ownership is mandatory, while linked proof uses the surviving
+section symbol, exact map contribution and complete bytes. A retained `.LC0`
+is checked, but normal removal is accepted.
 
 ## Evidence and precise missing capability
 
@@ -25,18 +33,17 @@ That sequence occurs once in the pinned image, terminates after 75 non-NUL
 bytes, and has no overlapping effective dynamic relocation. This is an
 anonymous literal span, not an invented original named data object.
 
-Current ordinary Thumb-call verification correctly rejects REL25/REL24.
-The production GOT tools only authorize the two AnimObject constructors.
-They also deliberately reject extra allocated data, so their existing
+Ordinary Thumb-call verification correctly rejects REL25/REL24.
+The original production GOT profile authorizes only the two AnimObject constructors.
+It deliberately rejects extra allocated data, so the existing
 profile must remain unchanged. A successful object diagnostic is not a
 substitute for the missing linked proof.
 
 ## Object-side registered profile
 
-Add an explicit profile such as `spawnpoint_read_local_string_v1`, rather
-than globally allowing arbitrary GOT or local-data relocations. Reusable
-helpers can validate local literal extents and consumers; the registered
-first profile freezes the measured target, role map and metadata:
+The explicit object profile `spawnpoint_read_local_string_v1` validates local
+literal extents and consumers. The registered first profile freezes the
+measured target, role map and metadata:
 
 * ARM ET_REL, flags `0x05000000`; one default-visibility weak Thumb function
   starting at offset zero, exact size/section size 108, section flags6,
@@ -143,8 +150,10 @@ would weaken the established proof and is not proposed.
 Additionally require the filename's exact VMA, complete76-byte file-backed
 read-only/non-executable span, hash, local-symbol identity and section
 membership. No other allocated section may overlap it; no effective dynamic
-relocation of any width may touch it. The linked local symbol must remain a
-real definition in the emitted filename section, not an absolute binding.
+relocation of any width may touch it. The output must retain one canonical local STT_SECTION at the exact pool
+VMA and section index. The linker map must show the sole compiler object
+contributing the complete text and pool extents. A retained `.LC0` must be
+a real local definition in that section; its normal removal is accepted.
 Its mergeable input flags need not be invented as original retail object
 metadata, but the resulting output's complete bytes and safe section extent
 must be checked explicitly. No relocation may remain on selected code.
@@ -179,14 +188,12 @@ callee, DSO or manifest hash; context preemption; output header downgrade;
 wrong source/object bytes; generated GOT order/role/import mismatch;
 unrecognized profile/options; and stale outputs after failure.
 
-After review and an explicit compiler gate, the smallest useful experiment
-is one normal link of the existing unchanged108-byte object, its own76-byte
-pool, and newly derived complete context. Run the full checks above without
-activating progress. Only a successful independent exact result and passing
-negative fixtures justify a separately reviewed production profile. Until
-then SpawnPoint remains nonmatching. Even after acceptance, only the
-108 selected game-code bytes can gain credit: filename, GOT/PLT, DSOs,
-harnesses, metadata, borrowed helper code and complete units remain zero.
+Acceptance requires an ordinary link of the unchanged 108-byte object, its
+own 76-byte pool and independently derived complete context. Exact results
+and passing negative fixtures establish only the separately registered
+production profile. The implementation now satisfies that gate; only the
+108 selected code bytes receive credit. Filename, GOT/PLT, DSOs, harnesses,
+metadata, external helper bodies and complete units remain zero-credit.
 
 ## Reference-tool comparison
 
@@ -211,3 +218,33 @@ changes section directives for configured scalar pools; it does not itself
 solve ARM GOTPC/GOTOFF or arbitrary string placement. Its assembly transforms
 and Python relocation application are not adopted here. Miami can retain
 its emitted input sections unchanged and let GNU ld perform the real link.
+
+## Production implementation and observed corrections
+
+The implemented mode is `miami_local_string_v1`, with the separate registered
+context `miami-local-string-v1`. Its pinned semantic digest includes the
+owned-literal descriptor and equals
+`572bf75b58297f056e56a731da6a3b252d6459dcc5c3734c3385c1868286ddd1`.
+The canonical selected object is `structs-spawnpoint-read.o`. Constructor
+context, defaults, source hashes and previous matches remain unchanged.
+
+The first research link reproduced full GOT/PLT context but Windows path
+selection orphaned the selected text and literal sections. The second used
+an exact basename and CWD; it reproduced all selected bytes and context.
+Its diagnostic retention assertion alone failed because GNU ld discarded
+`.LC0`. The final proof binds original local-symbol/section metadata to the
+surviving output STT_SECTION, exact map contributions, decoded consumers and
+complete code/pool bytes. No retention option or byte transformation was used.
+
+Production checks additionally bind parsed retail to its disk snapshot,
+including extracted APK content, and recheck all inputs/map/output after
+validation. Strict integer-zero context credit and PROGBITS pool ownership
+reject metadata substitutions. Object, context, replay, map, orchestration
+and mode-boundary fixtures exercise these invariants independently.
+
+The complete pinned-retail record and strengthened rebuild verify Spawn's
+108-byte body while preserving 105 earlier game matches. The filename,
+GOT/PLT, harnesses, metadata, helpers, padding outside selected extents and
+complete units receive zero credit. Vehicle remains a separate research
+target with its own 66-byte filename and 68-byte compiler pool; no profile
+or layout assumptions transfer automatically.

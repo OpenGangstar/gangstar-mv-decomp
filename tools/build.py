@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from .attribution import attribute_symbols
-from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, ElfFile
+from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, SHT_PROGBITS, ElfFile
 from .thumb_calls import binding_assembly, binding_specs, retail_bindings, validate_object, validate_record
 from .project import (
     BUILD, CONFIG, ROOT, address, assert_relocation_free, digest, relocation_sites,
@@ -17,21 +17,27 @@ from .project import (
 SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
 MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
 GOT_MODE = "miami_got_v1"
+LOCAL_STRING_MODE = "miami_local_string_v1"
+CONTEXT_MODES = (GOT_MODE, LOCAL_STRING_MODE)
 
 
 def verification_mode(spec):
     mode = spec.get("verification_mode", "default")
-    if mode not in ("default", GOT_MODE):
+    if mode not in ("default", *CONTEXT_MODES):
         raise ValueError("unknown verification mode")
-    if mode == "default" and any(key in spec for key in ("context", "context_sha256", "external_globals")):
+    if mode == "default" and any(key in spec for key in
+            ("context", "context_sha256", "external_globals", "local_strings")):
         raise ValueError("GOT context requires its explicit verification mode")
     return mode
 
 
 def got_manifest(spec):
-    from .got_context import PROFILE
-    if (verification_mode(spec) != GOT_MODE
-            or spec.get("context") != "config/android-arm-got-context.json"
+    from .got_context import PROFILE, LOCAL_STRING_PROFILE
+    mode = verification_mode(spec)
+    profile = LOCAL_STRING_PROFILE if mode == LOCAL_STRING_MODE else PROFILE
+    filename = ("config/android-arm-local-string-context.json" if mode == LOCAL_STRING_MODE
+                else "config/android-arm-got-context.json")
+    if (mode not in CONTEXT_MODES or spec.get("context") != filename
             or not isinstance(spec.get("context_sha256"), str)
             or not re.fullmatch("[0-9a-f]{64}", spec["context_sha256"])):
         raise ValueError("GOT mode requires the versioned pinned context record")
@@ -39,20 +45,30 @@ def got_manifest(spec):
     if digest(raw) != spec["context_sha256"]:
         raise ValueError("GOT context record SHA-256 differs from configuration")
     manifest = json.loads(raw)
-    if (not isinstance(manifest, dict) or manifest.get("profile") != PROFILE["name"]
+    if (not isinstance(manifest, dict) or manifest.get("profile") != profile["name"]
             or manifest.get("retail", {}).get("sha256") != CONFIG["retail_sha256"]
             or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}
             or spec.get("external_globals") != manifest.get("external_globals")
-            or set(spec["symbols"]) != set(PROFILE["selected"])):
+            or set(spec["symbols"]) != set(profile["selected"])):
         raise ValueError("GOT configuration and context evidence disagree")
     for name, entry in spec["symbols"].items():
-        if entry["kind"] != "code" or int(entry["address"], 0) != PROFILE["selected"][name]["address"]:
+        if entry["kind"] != "code" or int(entry["address"], 0) != profile["selected"][name]["address"]:
             raise ValueError("GOT selected code differs from the researched profile")
+    if mode == LOCAL_STRING_MODE:
+        from .local_string_calls import FUNCTION_PINS
+        if (json.dumps(manifest.get("credit"), sort_keys=True) !=
+                json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)
+                or json.dumps(manifest.get("local_strings"), sort_keys=True) !=
+                json.dumps(profile["local_strings"], sort_keys=True)
+                or spec.get("external_globals") != {}
+                or spec.get("external_functions") != FUNCTION_PINS
+                or "local_strings" in spec):
+            raise ValueError("local-string configuration differs from registered code/owned literal profile")
     return manifest
 
 
 def validate_got_retail(retail, spec):
-    from .retail_got import normalize_relocations
+    from .retail_got import normalize_relocations, _read
     manifest = got_manifest(spec)
     for name, entry in spec["external_globals"].items():
         symbol = select(retail, name, int(entry["address"], 0), kind="data")
@@ -62,20 +78,37 @@ def validate_got_retail(retail, spec):
                   "relocations": normalize_relocations(retail, symbol.st_value, symbol.st_size)}
         if actual != entry:
             raise ValueError(f"{name}: external global differs from pinned retail evidence")
+    if verification_mode(spec) == LOCAL_STRING_MODE:
+        for descriptor in manifest["local_strings"].values():
+            start, size = int(descriptor["address"], 0), descriptor["size"]
+            raw = _read(retail, start, size)
+            section = retail.section_for_address(start)
+            if (section is None or section.name != ".rodata" or section.sh_type != SHT_PROGBITS or not section.is_alloc
+                    or section.is_nobits or section.sh_flags & 5
+                    or start + size > section.sh_addr + section.sh_size
+                    or digest(raw) != descriptor["sha256"] or retail.data.count(raw) != 1
+                    or raw[-1:] != b"\0" or b"\0" in raw[:-1]
+                    or normalize_relocations(retail, start, size)):
+                raise ValueError("local filename differs from pinned retail span/ownership")
     return manifest
 
 
 def validate_unit_record(spec, record):
-    if verification_mode(spec) != GOT_MODE:
+    mode = verification_mode(spec)
+    if mode not in CONTEXT_MODES:
         return validate_record(spec, record)
     manifest = got_manifest(spec)
     entries = binding_specs(spec)
-    if (record.get("verification") != "got_linked_code"
+    tag = "local_string_got_linked_code" if mode == LOCAL_STRING_MODE else "got_linked_code"
+    if (record.get("verification") != tag
             or record.get("external_functions") != entries
             or record.get("external_globals") != spec["external_globals"]
             or record.get("context_sha256") != spec["context_sha256"]
             or record.get("context_profile") != manifest["profile"]):
         raise ValueError("GOT verification record disagrees with configuration/context")
+    if mode == LOCAL_STRING_MODE and json.dumps(record.get("local_strings"), sort_keys=True) != json.dumps(
+            manifest["local_strings"], sort_keys=True):
+        raise ValueError("local-string record disagrees with pinned literal context")
     return entries
 
 
@@ -182,7 +215,7 @@ def retail_records(elf):
     for unit, spec in CONFIG["units"].items():
         records[unit] = {}
         mode = verification_mode(spec)
-        manifest = validate_got_retail(elf, spec) if mode == GOT_MODE else None
+        manifest = validate_got_retail(elf, spec) if mode in CONTEXT_MODES else None
         dependencies = retail_bindings(elf, spec)
         for name, entry in spec["symbols"].items():
             symbol = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
@@ -198,11 +231,13 @@ def retail_records(elf):
                 "origin": origin,
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
-            if mode == GOT_MODE:
+            if mode in CONTEXT_MODES:
                 records[unit][name].update(
-                    verification="got_linked_code", external_functions=dependencies,
+                    verification=("local_string_got_linked_code" if mode == LOCAL_STRING_MODE else "got_linked_code"), external_functions=dependencies,
                     external_globals=spec["external_globals"], context_sha256=spec["context_sha256"],
                     context_profile=manifest["profile"])
+                if mode == LOCAL_STRING_MODE:
+                    records[unit][name]["local_strings"] = manifest["local_strings"]
             elif dependencies:
                 records[unit][name].update(verification="linked_code", external_functions=dependencies)
     return records
@@ -289,16 +324,21 @@ def verify(records, out=BUILD, *, retail=None):
                 raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
             placements[section] = expected_address - int(symbol.is_thumb)
 
-        if mode == GOT_MODE:
+        if mode in CONTEXT_MODES:
             from .got_calls import validate_object as validate_got_object
             from .got_build import build_context
             manifest = got_manifest(spec)
-            validate_got_object(compiled, selected, bindings, spec["external_globals"])
+            if mode == LOCAL_STRING_MODE:
+                from .local_string_calls import validate_object as validate_local_object
+                validate_local_object(compiled, selected, bindings)
+            else:
+                validate_got_object(compiled, selected, bindings, spec["external_globals"])
             if retail is not None:
                 retail_bindings(retail, spec)
                 validate_got_retail(retail, spec)
             linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
-                                   manifest, tool=tool, retail=retail)
+                                   manifest, tool=tool, retail=retail,
+                                   **({"profile": manifest["profile"]} if mode == LOCAL_STRING_MODE else {}))
         else:
             if bindings:
                 validate_object(compiled, selected, bindings)
@@ -310,10 +350,10 @@ def verify(records, out=BUILD, *, retail=None):
             symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(linked, symbol, linked_sites)
             check(name, entry, linked, symbol, records[unit][name], "linked")
-            stage = ("GOT object/context validated; linked bytes exact" if mode == GOT_MODE else
+            stage = ("GOT object/context validated; linked bytes exact" if mode in CONTEXT_MODES else
                      "object relocations validated; linked bytes exact" if bindings else "compiled and linked")
             print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} ({stage})")
-        if mode == GOT_MODE:
+        if mode in CONTEXT_MODES:
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
                                spec["symbols"], tool=tool)

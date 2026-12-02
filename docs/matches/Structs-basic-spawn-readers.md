@@ -190,3 +190,13 @@ through MCP and read back; existing comments were preserved. No speculative
 shared types or signatures were installed. Independent review validated the
 five reader bodies and dependency pins; the stream writer source retains its
 legacy aliasing limitations. SpawnPoint remains an unverified research candidate.
+
+## Later SpawnPoint production verification
+
+The original object-only investigation above has now progressed to the
+registered `miami_local_string_v1` path. The same readable C++ body is active
+at src/game/core/StructsSpawnPoint.cpp; independent object, complete context,
+owned pool/map and linked-byte checks verify all 108 retail bytes. Only that
+production result earns credit. The original research source and diagnostic
+artifacts remain preserved. See [current SpawnPoint evidence](Structs-SpawnPoint-local-string.md)
+for the complete proof and its zero-data/context-credit limits.

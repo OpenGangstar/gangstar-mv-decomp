@@ -1,8 +1,8 @@
 """Validate the complete pinned Miami linked context; context earns no credit.
 
 The versioned manifest is trusted retail evidence, never derived from the
-candidate being checked. This initial production profile permits only the
-two independently researched AnimObject constructors as selected code.
+candidate being checked. Closed profiles permit the independently researched
+AnimObject constructors or the Spawn reader with its pinned local string.
 """
 
 from collections import Counter
@@ -34,6 +34,31 @@ PROFILE = {
                                "sha256": "61b5cbdc53eb98fc62f4ee6dc84c50cf32184c8fab14407e18e08e8555b752cb"},
     },
 }
+
+
+
+LOCAL_STRING_DESCRIPTOR = {
+    "input_section": ".rodata.str1.4", "input_offset": 0,
+    "output_section": ".spawn_filename", "address": "0x5b91cc", "size": 76,
+    "sha256": "c8b53f739d89228141b9959554b31443e9b516f2437b609df48c0fd9af06fa48",
+    "flags": 50, "alignment": 4, "entry_size": 1, "relocations": [],
+}
+LOCAL_STRING_PROFILE = {
+    **PROFILE, "name": "miami-local-string-v1",
+    "selected": {"_ZN7Structs10SpawnPoint4ReadER10DataStream": {
+        "address": 0x29dd95, "size": 108, "binding": 2,
+        "sha256": "9231923def4ad4e00ffa58f5d82a1d8b5cb244b8e9a94e5f2aaddac88f9fd711"}},
+    "local_strings": {".LC0": LOCAL_STRING_DESCRIPTOR},
+}
+
+
+def _registered_profile(name):
+    _require(type(name) is str, "profile must be a registered name")
+    if name == "miami-got-v1":
+        return PROFILE
+    if name == "miami-local-string-v1":
+        return LOCAL_STRING_PROFILE
+    raise ValueError("unknown linked-context profile")
 
 
 def _require(condition, message):
@@ -82,20 +107,21 @@ def _section(elf, name, expected):
     return section, data
 
 
-def _selected(elf, symbols):
+def _selected(elf, symbols, *, profile=None):
+    profile = PROFILE if profile is None else profile
     symbols = list(symbols)
     _require(bool(symbols), "selected code must not be empty")
     names = [symbol.name for symbol in symbols]
     _require(len(set(names)) == len(names), "duplicated selected code symbol")
     definitions = elf.defined_symbols(".symtab")
     for symbol in symbols:
-        expected = PROFILE["selected"].get(symbol.name)
+        expected = profile["selected"].get(symbol.name)
         _require(expected is not None, f"{symbol.name}: outside pinned selected-code profile")
         matches = [entry for entry in definitions if entry.name == symbol.name]
         _require(len(matches) == 1 and matches[0] == symbol and symbol.table == ".symtab",
                  f"{symbol.name}: selected symbol is not the unique actual definition")
         _require(0 < symbol.st_shndx < len(elf.sections) and symbol.is_func
-                 and symbol.st_bind == 1 and symbol.st_other == 0
+                 and symbol.st_bind == expected.get("binding", 1) and symbol.st_other == 0
                  and symbol.st_value == expected["address"] and symbol.st_size == expected["size"],
                  f"{symbol.name}: selected code extent/type differs from pinned profile")
         section = elf.sections[symbol.st_shndx]
@@ -109,7 +135,8 @@ def _selected(elf, symbols):
     return set(names), spans
 
 
-def _got_relocations(elf, sites, got, data):
+def _got_relocations(elf, sites, got, data, *, profile=None):
+    profile = PROFILE if profile is None else profile
     start, end = _extent(got)
     tables = {}
     for symbol in elf.symbols:
@@ -141,7 +168,7 @@ def _got_relocations(elf, sites, got, data):
                      and symbol.st_type == (2 if site.type_id == 22 else 1)
                      and site.section == (".rel.plt" if site.type_id == 22 else ".rel.dyn"),
                      "GOT import relocation has incorrect named import identity/role")
-        global_offset = PROFILE["got"]["global_offset"]
+        global_offset = profile["got"]["global_offset"]
         _require(offset >= 12 and (offset < global_offset) == (site.type_id == 22),
                  "GOT relocation appears in the wrong header/PLT/global role")
         roles[site.type_id] += 1
@@ -154,15 +181,16 @@ def _got_relocations(elf, sites, got, data):
                      "symbol_visibility": metadata["visibility"],
                      "symbol_undefined": metadata["undefined"],
                      "raw_value": hex(struct.unpack_from("<I", data, offset)[0])})
-    _require(len(rows) == PROFILE["relocations"] and roles == PROFILE["roles"],
+    _require(len(rows) == profile["relocations"] and roles == profile["roles"],
              "GOT relocation count or role multiplicity differs")
     _require(occupied == set(range(start + 12, end, 4)), "GOT relocation coverage is incomplete")
     return rows
 
 
-def _global_bindings(elf, expected, got, data, rows, selected_names):
+def _global_bindings(elf, expected, got, data, rows, selected_names, *, profile=None):
+    profile = PROFILE if profile is None else profile
     references = expected["global_references"]
-    _require(len(references) == PROFILE["global_references"], "global reference count differs")
+    _require(len(references) == profile["global_references"], "global reference count differs")
     names, slots = set(), set()
     reloc_by_slot = {got.sh_addr + row["offset"]: row for row in rows}
     definitions = elf.defined_symbols(".symtab")
@@ -174,7 +202,7 @@ def _global_bindings(elf, expected, got, data, rows, selected_names):
         slots.add(slot)
         offset = slot - got.sh_addr
         _require(reference["offset"] == offset
-                 and PROFILE["got"]["global_offset"] <= offset < len(data) and offset % 4 == 0,
+                 and profile["got"]["global_offset"] <= offset < len(data) and offset % 4 == 0,
                  "global binding slot/offset differs")
         _require(reference["symbol"]["name"] == name, "global binding name disagrees with symbol identity")
         row = reloc_by_slot[slot]
@@ -194,28 +222,34 @@ def _global_bindings(elf, expected, got, data, rows, selected_names):
             if name not in selected_names:
                 _require(symbol.st_shndx == SHN_ABS,
                          f"{name}: context definition must be an unallocated absolute symbol")
-    _require(slots == set(range(got.sh_addr + PROFILE["got"]["global_offset"],
+    _require(slots == set(range(got.sh_addr + profile["got"]["global_offset"],
                                got.sh_addr + got.sh_size, 4)), "global binding coverage differs")
 
 
-def _validate_linked_context(linked, expected_manifest, selected_symbols):
+def _validate_linked_context(linked, expected_manifest, selected_symbols, *, profile=None):
     """Prove the complete fixed context and selected constructor extents.
 
     Raise ValueError on mismatch. A return value of None grants no game/data
     credit; the caller independently records and checks selected game bytes.
+    The registered Spawn profile also proves its owned local-string context.
     """
+    profile = PROFILE if profile is None else profile
     expected = expected_manifest
+    if profile["name"] == "miami-local-string-v1":
+        _require(json.dumps(expected.get("credit"), sort_keys=True) ==
+                 json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
+                 "Spawn context credit must contain integer zero values")
     _require(type(expected.get("schema_version")) is int and expected["schema_version"] == 1
-             and expected.get("profile") == PROFILE["name"]
-             and expected.get("retail", {}).get("sha256") == PROFILE["retail_sha256"],
+             and expected.get("profile") == profile["name"]
+             and expected.get("retail", {}).get("sha256") == profile["retail_sha256"],
              "manifest is not the pinned Miami GOT profile")
     _require(expected.get("credit") == {"code_bytes": 0, "data_bytes": 0, "complete_units": 0},
              "GOT context manifest must grant zero game/data/unit credit")
     for name in ("got", "plt"):
         _require(all(expected.get(name, {}).get(key) == value
-                     for key, value in PROFILE[name].items()), f"manifest {name} profile differs")
+                     for key, value in profile[name].items()), f"manifest {name} profile differs")
     _require(linked.e_type == ET_DYN and linked.e_machine == EM_ARM
-             and linked.e_flags == PROFILE["e_flags"],
+             and linked.e_flags == profile["e_flags"],
              "linked context must be ARM EABI5 ET_DYN")
     got, got_data = _section(linked, ".got", expected["got"])
     plt, _ = _section(linked, ".plt", expected["plt"])
@@ -225,7 +259,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols):
              and origins[0].st_bind == 0 and origins[0].st_type == 1
              and origins[0].st_size == 0 and origins[0].st_other == 2,
              "_GLOBAL_OFFSET_TABLE_ origin/metadata differs")
-    selected_names, spans = _selected(linked, selected_symbols)
+    selected_names, spans = _selected(linked, selected_symbols, profile=profile)
     sites = list(relocations(linked))
     for site in sites:
         _require(not _overlaps(*_extent(plt), site.location, site.overlap_width),
@@ -233,25 +267,109 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols):
         for start, end in spans:
             _require(not _overlaps(start, end, site.location, site.overlap_width),
                      "dynamic relocation touches selected code")
-    rows = _got_relocations(linked, sites, got, got_data)
+    rows = _got_relocations(linked, sites, got, got_data, profile=profile)
     _require(_multiset(rows) == _multiset(expected["got"]["relocations"]),
              "complete normalized GOT relocation multiset differs")
     imported = [_metadata(symbol) for symbol in linked.symbols
                 if symbol.table == ".dynsym" and symbol.is_undefined and symbol.name]
-    _require(len(imported) == PROFILE["imports"]
+    _require(len(imported) == profile["imports"]
              and len({item["name"] for item in imported}) == len(imported)
              and _multiset(imported) == _multiset(expected["imports"]),
              "complete dynamic import identities differ")
-    _global_bindings(linked, expected, got, got_data, rows, selected_names)
+    _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
+    if profile["name"] == "miami-local-string-v1":
+        _local_string_context(linked, expected, selected_names, sites, profile)
 
 
-def validate_linked_context(linked, expected_manifest, selected_symbols):
+
+def _local_string_context(elf, expected, selected_names, sites, profile):
+    """Closed Spawn profile: prove literal storage and its actual Thumb consumers."""
+    _require(selected_names == set(profile["selected"]), "Spawn selected-code set differs")
+    _require(json.dumps(expected.get("local_strings"), sort_keys=True)
+             == json.dumps(profile["local_strings"], sort_keys=True),
+             "local string descriptor differs from pinned profile")
+    descriptor = profile["local_strings"][".LC0"]
+    matches = [section for section in elf.sections
+               if section.name == descriptor["output_section"]]
+    _require(len(matches) == 1, "Spawn filename requires exactly one output section")
+    section, = matches
+    start, end = _extent(section)
+    _require(section.sh_type == SHT_PROGBITS and section.sh_flags == descriptor["flags"]
+             and section.sh_addr == int(descriptor["address"], 0)
+             and section.sh_size == descriptor["size"]
+             and section.sh_addralign == descriptor["alignment"]
+             and section.sh_entsize == descriptor["entry_size"]
+             and 0 < start < end <= 0x100000000,
+             "Spawn filename section identity/extent/flags differs")
+    _require(0 <= section.sh_offset and section.sh_offset + section.sh_size <= len(elf.data),
+             "Spawn filename is not complete file-backed storage")
+    data = elf.data[section.sh_offset:section.sh_offset + section.sh_size]
+    _require(digest(data) == descriptor["sha256"], "Spawn filename bytes differ")
+    for other in elf.sections:
+        if other is not section and other.is_alloc and other.sh_size:
+            _require(not _overlaps(start, end, other.sh_addr, other.sh_size),
+                     "Spawn filename overlaps another allocated section")
+    for site in sites:
+        _require(not _overlaps(start, end, site.location, site.overlap_width),
+                 "dynamic relocation touches Spawn filename")
+    section_symbols = [symbol for symbol in elf.symbols
+                       if symbol.st_type == 3 and symbol.st_shndx == section.index]
+    _require(len(section_symbols) == 1, "Spawn filename requires one surviving section symbol")
+    section_symbol, = section_symbols
+    _require(section_symbol.table == ".symtab" and section_symbol.name == ""
+             and section_symbol.st_bind == 0 and section_symbol.st_other == 0
+             and section_symbol.st_value == start and section_symbol.st_size == 0,
+             "Spawn filename section-symbol identity differs")
+    labels = [symbol for symbol in elf.symbols if symbol.name == ".LC0"]
+    _require(len(labels) <= 1, "duplicate output local string labels")
+    if labels:
+        label, = labels
+        _require(label.table == ".symtab" and label.st_bind == 0 and label.st_type == 0
+                 and label.st_other == 0 and label.st_size == 0
+                 and label.st_value == start and label.st_shndx == section.index,
+                 "output local string label metadata differs")
+    symbol, = [symbol for symbol in elf.defined_symbols(".symtab")
+               if symbol.name in selected_names]
+    code = symbol_bytes(elf, symbol)
+    _require(len(code) == 108, "Spawn consumer profile requires complete 108 bytes")
+    base = address(symbol)
+    half = lambda offset: struct.unpack_from("<H", code, offset)[0]
+    # Decode both literal loads, the architectural unaligned ADD-PC anchor,
+    # and the combining ADDS; these are not arbitrary GOT/GOTOFF forms.
+    for offset, register, literal in ((24, 4, 100), (26, 1, 104)):
+        instruction = half(offset)
+        _require(instruction & 0xF800 == 0x4800
+                 and (instruction >> 8) & 7 == register
+                 and ((base + offset + 4) & ~3) + (instruction & 255) * 4 == base + literal,
+                 "Spawn literal-load consumer differs")
+    _require(half(30) == 0x447c and half(38) == 0x1861,
+             "Spawn GOTPC/GOTOFF register consumers differ")
+    _require(half(28) == 0x229b and half(34) == 0x2302
+             and half(36) == 0x0080 and half(40) == 0x0052,
+             "Spawn allocation argument consumers differ")
+    got_origin = int(profile["got"]["origin"], 0)
+    gotpc, gotoff = struct.unpack_from("<II", code, 100)
+    _require((base + 34 + gotpc) & 0xFFFFFFFF == got_origin
+             and (got_origin + gotoff) & 0xFFFFFFFF == start,
+             "Spawn GOTPC/GOTOFF literal relationship differs")
+    first, second = half(42), half(44)
+    _require(first & 0xF800 == 0xF000 and second & 0xF800 == 0xF800,
+             "Spawn allocator consumer is not a Thumb BL")
+    displacement = ((first & 0x7FF) << 12) | ((second & 0x7FF) << 1)
+    if displacement & 0x400000:
+        displacement -= 0x800000
+    _require(base + 46 + displacement == 0x281520,
+             "Spawn allocator consumer target differs")
+
+
+def validate_linked_context(linked, expected_manifest, selected_symbols, *, profile="miami-got-v1"):
     """Validate the pinned ET_DYN context, raising ValueError on any mismatch.
 
     Success allocates no game/data credit. The caller must independently pin
     object inputs and retain the selected-function build verification.
     """
     try:
-        _validate_linked_context(linked, expected_manifest, selected_symbols)
+        _validate_linked_context(linked, expected_manifest, selected_symbols,
+                                 profile=_registered_profile(profile))
     except (KeyError, TypeError, IndexError, AttributeError, struct.error) as error:
         raise ValueError(f"malformed linked context or manifest: {error}") from error

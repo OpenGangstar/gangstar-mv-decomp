@@ -199,3 +199,14 @@ are preserved in each function evidence document.
 | worker_1 | SpawnPoint registered object-stage verifier | tooling | ACTIVE | New isolated module and negative fixtures; existing constructor profile unchanged; no game credit |
 | worker_3 | Spawn production integration audit | read-only tooling research | ACTIVE | Narrow additive build/context/record/CI replay changes; preserve prior constructor evidence |
 | worker_4 | Spawn normal-link proof and writer review | read-only verification | ACTIVE | Candidate2 exact108-byte code,76-byte pool and full GOT/PLT context; .L label discarded normally; no production acceptance |
+
+### Registered SpawnPoint local-string verification
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | SpawnPoint::Read 0x29dd95 | core,108bytes | VERIFIED, INTEGRATING | Closed object/consumer/pool/map profile; normal fixed link; full context and original selected bytes exact; stronger provenance checks; 178 tests passed |
+| worker_1 | Owned-literal object proof, generator/replay and map proof | tooling | REVIEWED | Closed metadata/source/object/DSO pins, negative fixtures and actual live/replay/map smoke; constructor records unchanged |
+| worker_3 | Spawn context and mode boundaries | tooling | REVIEWED | Full context and local section/consumer proof; strict integer-zero credit, PROGBITS ownership and surviving STT_SECTION fixtures |
+| worker_4 | Spawn orchestration and independent review | tooling | REVIEWED | Canonical basename/CWD, immutable snapshots/map/output, failure fixtures; all previous game matches preserved |
+| worker_3 | Vehicle object and normal-link research | core,464bytes | RESEARCH EXACT, ZERO CREDIT | One unchanged object and one link; 68-byte pool includes 66-byte filename + 2 zero padding bytes; full context/body exact but no registered production profile |
+| worker_4 | Mission96/WorldDescriptor56 and BlockWeapon54/52 | serialization,258bytes | VERIFIED, QUEUED | Complete MCP, actual linked bytes and reciprocal review; later integration |
