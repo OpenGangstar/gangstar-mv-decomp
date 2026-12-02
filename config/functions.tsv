@@ -639,7 +639,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x28e880	6	thumb	7	64181		rendering		game	pending	
 0x28e888	566	thumb	7	67550		rendering		game	pending	
 0x28eac0	2	thumb	7	49505		rendering		game	pending	
-0x28eac4	4	thumb	7	67546		rendering		game	pending	
+0x28eac4	4	thumb	7	67546		rendering		game	matched	src/game/rendering/GS3DStuff.cpp
 0x28eac8	24	thumb	7	51866		rendering		game	pending	
 0x28eae0	20	thumb	7	64405		rendering		game	pending	
 0x28eaf4	2	thumb	7	53194		rendering		game	pending	

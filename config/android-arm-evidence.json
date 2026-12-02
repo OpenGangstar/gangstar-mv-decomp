@@ -179,6 +179,14 @@
         "size": 4,
         "sha256": "17a5beccb7808fc7e34e1b206e776ab326483491a91f0093a1626cbf6b695322"
       }
+    },
+    "gs3dstuff-optimize-hierarchy": {
+      "_ZN9GS3DStuff17OptimizeHierarchyEPN6glitch5scene10ISceneNodeE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      }
     }
   }
 }

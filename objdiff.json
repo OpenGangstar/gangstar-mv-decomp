@@ -12,6 +12,11 @@
       "name": "vehicle-left-eject-animation",
       "target_path": "build/android-arm/target/vehicle-left-eject-animation.o",
       "base_path": "build/android-arm/base/vehicle-left-eject-animation.o"
+    },
+    {
+      "name": "gs3dstuff-optimize-hierarchy",
+      "target_path": "build/android-arm/target/gs3dstuff-optimize-hierarchy.o",
+      "base_path": "build/android-arm/base/gs3dstuff-optimize-hierarchy.o"
     }
   ]
 }
