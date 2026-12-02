@@ -4,6 +4,7 @@ import json
 import re
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from dataclasses import dataclass
 
 from .project import digest
 
@@ -35,10 +36,17 @@ def direct_branch(data, offset, pc, isa):
     return width, None, None
 
 
-def fingerprint(data, start, isa, regions, destinations):
-    """Keep untouched bytes and replace supported displacements with named edges."""
-    pieces = []
-    cursor = 0
+@dataclass(frozen=True)
+class BranchEdge:
+    offset: int
+    width: int
+    opcode: int
+    destination: int
+    aliases: list[str]
+
+
+def resolved_edges(data, start, isa, regions, destinations):
+    """Find supported edges to unambiguous named external function starts."""
     alignment = 4 if isa == "arm" else 2
     for (begin, mode), (end, _) in zip(regions, regions[1:]):
         if mode != isa or (start + begin) % alignment:
@@ -50,11 +58,19 @@ def fingerprint(data, start, isa, regions, destinations):
                 break
             target = destinations.get((dest, isa))
             if target is not None and not start <= dest < start + len(data):
-                pieces.append([data[cursor:offset].hex(), opcode, target])
-                cursor = offset + width
+                yield BranchEdge(offset, width, opcode, dest, target)
             offset += width
-    if not pieces:
+
+
+def fingerprint(data, edges):
+    """Keep untouched bytes and replace supported displacements with named edges."""
+    if not edges:
         return None
+    pieces = []
+    cursor = 0
+    for edge in edges:
+        pieces.append([data[cursor:edge.offset].hex(), edge.opcode, edge.aliases])
+        cursor = edge.offset + edge.width
     pieces.append(data[cursor:].hex())
     return digest(json.dumps(pieces, separators=(",", ":")).encode("utf-8"))
 
@@ -71,7 +87,10 @@ def populate(elf, functions, names):
             destinations[key] = sorted(aliases)
 
     for fn, start, data, regions in mapped_functions(elf, functions):
-        fn.branch_sha256 = fingerprint(data, start, fn.isa, regions, destinations)
+        edges = list(resolved_edges(data, start, fn.isa, regions, destinations))
+        fn.branch_sha256 = fingerprint(data, edges)
+        if edges:
+            fn.branch_edges = [vars(edge) for edge in edges]
 
 
 def mapped_functions(elf, functions):

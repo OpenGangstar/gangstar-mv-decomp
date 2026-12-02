@@ -65,6 +65,14 @@ retaining opcode and condition bits. Local branches, unsupported instruction
 forms, inline data, literal loads, indirect calls and unresolved destinations
 retain their original bytes.
 
+The report lists the resolved edges used by each fingerprint. Each edge
+includes the function-relative instruction offset, instruction width,
+preserved opcode bits, destination virtual address and normalized aliases.
+An exact-byte row can have `branch_destination_conflicts` when both images
+resolve an instruction at the same offset to disjoint alias sets. This
+adds context while preserving the byte-equality classification. An empty
+or missing conflict field can also reflect unresolved destinations.
+
 The resulting hash describes that specific normalization. It cannot prove
 equivalence of the callees or other address-bearing instructions. Exact byte
 evidence has precedence.
@@ -131,6 +139,11 @@ include engine, runtime and third-party functions. With branch normalization
 enabled, 65 Miami spans (13 game) and 60 West Coast Hustle spans have a
 branch-normalized candidate. All 65 forward candidates are Thumb and agree by
 normalized symbol. Exact counts remain unchanged.
+
+Capstone 5.0.7 independently decoded all 23,744 reported West Coast Hustle
+branch destinations and all 55,185 Miami destinations to the same addresses.
+Five forward exact-byte rows had resolved outgoing branches on both sides.
+None of those rows reported a destination-name conflict.
 
 With Capstone 5.0.7 and threshold 0.85, the forward scan reclassifies 55
 symbol candidates as shape and 130 as similar, including 25 and 58,

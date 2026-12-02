@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from tools.branch_fingerprint import direct_branch, fingerprint
+from tools.branch_fingerprint import direct_branch, fingerprint, resolved_edges
 from tools.compare_elf import Function, compare, normalize_namespace, read_functions
 from tools.elf import EM_ARM, ET_DYN
 from tools.project import digest
@@ -67,6 +67,17 @@ class CompareElfTests(unittest.TestCase):
         self.assertEqual(rows[0]["classification"], "branch_normalized")
         self.assertEqual(rows[0]["evidence"], "branches_and_symbol")
 
+    def test_exact_bytes_can_resolve_to_different_names(self):
+        source = [Function(1, 1, 4, "thumb", "a", ["first"], branch_edges=[
+            {"offset": 0, "aliases": ["callee"]},
+        ])]
+        target = [Function(1, 5, 4, "thumb", "a", ["first"], branch_edges=[
+            {"offset": 0, "aliases": ["other"]},
+        ])]
+        row, = compare(source, target, {"first": ("first", "first")})
+        self.assertEqual(row["classification"], "exact")
+        self.assertEqual(row["branch_destination_conflicts"], [0])
+
     def test_thumb_bl_with_signed_displacements(self):
         self.assertEqual(direct_branch(bytes.fromhex("00f002f8"), 0, 0x100, "thumb"),
                          (4, 0xf000d000, 0x108))
@@ -77,8 +88,11 @@ class CompareElfTests(unittest.TestCase):
         def hash_branch(opcode, target="callee", mode="arm"):
             data = opcode.to_bytes(4, "little")
             _, _, address = direct_branch(data, 0, 0x100, "arm")
-            return fingerprint(data, 0x100, "arm", [(0, mode), (4, None)],
-                               {(address, "arm"): [target]})
+            edges = list(resolved_edges(data, 0x100, "arm", [(0, mode), (4, None)],
+                                       {(address, "arm"): [target]}))
+            if mode == "arm":
+                self.assertEqual((edges[0].offset, edges[0].destination), (0, address))
+            return fingerprint(data, edges)
 
         self.assertEqual(hash_branch(0xeb000004), hash_branch(0xeb000008))
         self.assertNotEqual(hash_branch(0xeb000004), hash_branch(0x1b000004))

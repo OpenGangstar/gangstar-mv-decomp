@@ -23,6 +23,7 @@ class Function:
     sha256: str
     symbols: list[str]
     branch_sha256: str | None = None
+    branch_edges: list[dict] | None = None
 
 
 def read_functions(path, expected_sha256, symbol_table=".symtab"):
@@ -89,6 +90,13 @@ def demangle(names, command, aliases):
     }
 
 
+def branch_conflicts(source, target):
+    source_offsets = {edge["offset"]: edge["aliases"] for edge in source.branch_edges or ()}
+    return [edge["offset"] for edge in target.branch_edges or ()
+            if edge["offset"] in source_offsets
+            and set(edge["aliases"]).isdisjoint(source_offsets[edge["offset"]])]
+
+
 def compare(source, target, names):
     by_bytes = defaultdict(set)
     by_name = defaultdict(set)
@@ -126,8 +134,13 @@ def compare(source, target, names):
                           "symbol": "symbol", "none": "unique"}.get(evidence, "ambiguous")
         if len(candidates) > 1:
             classification = "ambiguous"
-        yield {"target": index, "classification": classification, "evidence": evidence,
+        row = {"target": index, "classification": classification, "evidence": evidence,
                "source_candidates": sorted(candidates)}
+        if classification == "exact":
+            conflicts = branch_conflicts(source[row["source_candidates"][0]], function)
+            if conflicts:
+                row["branch_destination_conflicts"] = conflicts
+        yield row
 
 
 def main():
