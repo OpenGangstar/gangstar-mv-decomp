@@ -3874,6 +3874,75 @@
           "plt_got": "0x673d74"
         }
       }
+    },
+    "scene-camera-load": {
+      "source": "src/game/core/SceneCameraLoad.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11SceneCamera4LoadERKN7Structs11SceneCameraE": {
+          "address": "0x353ae1",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2a1ec9",
+          "size": 624,
+          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      }
+    },
+    "camera-manager-go-to-side": {
+      "source": "src/game/core/CameraManagerGoToSide.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN13CameraManager8goToSideEb": {
+          "kind": "code",
+          "address": "0x350829"
+        }
+      },
+      "external_functions": {
+        "_ZNK6Camera11getPositionEv": {
+          "address": "0x34ff99",
+          "size": 4,
+          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+        },
+        "_ZNK6Camera9getLookAtEv": {
+          "address": "0x34ff9d",
+          "size": 4,
+          "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
+        }
+      }
     }
   }
 }

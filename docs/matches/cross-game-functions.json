@@ -11779,6 +11779,202 @@
       "production_live_replay_evidence": "build/fps-camera-update-integration/production-live-replay-proof.json",
       "production_accepted": true,
       "production_gate_status": "live_retail_replay_full_record_full_build_459_required_tests_repository_progress_and_staged_review_passed"
+    },
+    {
+      "target_symbol": "_ZN11SceneCamera4LoadERKN7Structs11SceneCameraE",
+      "target_address": "0x353ae1",
+      "target_size": 84,
+      "target_sha256": "2284026ffeba27e43c29292c6abcc1685a3193923d07a123c1c15654059acbd4",
+      "target_source": "src/game/core/SceneCameraLoad.cpp",
+      "source_sha256": "6449cfbd08365fb8bbcfbaf11278f5025aa7e27a405045d9e4564a5a7731995d",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "scene-camera-load",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x334fe9",
+          "symbols": [
+            "_ZN11SceneCamera4LoadERKN7Structs11SceneCameraE"
+          ],
+          "size": 96,
+          "sha256": "2076436764302a8ae407c359e4706f7408263167adb43c3ff87ed9689aecd27c"
+        }
+      ],
+      "selected_source_symbol": "_ZN11SceneCamera4LoadERKN7Structs11SceneCameraE",
+      "selected_source_address": "0x334fe9",
+      "source_selection": "Pinned matched SceneCamera Load algorithm with independently proven Miami44-byte secondary base,80-byte integer-vector offset,null factory and double vector assignment",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SceneCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/SceneCamera.cpp": {
+          "sha256": "eecfdf0af3f6a98c8b189b63eea4d0813dc28fbcac5f0c4a042abba0a68e4169",
+          "git_blob": "a5858da507d821f6558d263692ae89671a358e8e"
+        },
+        "src/game/core/SceneCamera.h": {
+          "sha256": "44ae9747b440dc54b8c052e8cada561f18914e07b120eaeaaaa64733c0a52167",
+          "git_blob": "605fdf2a2e2fa1e0ad1db79403d0eb97d3ff7a20"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/Quaternion.h": {
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/characters/Transformation.h": {
+          "sha256": "6208dbf82db67c35643e83f2ecd602d01f2ecc9db576cbfb99b4623f247b55fb",
+          "git_blob": "2bd41cba7137ec909fefdff4526584b982b9df59"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/world/ObjectData.h": {
+          "sha256": "75d674fe455a3a067644e48d108bca9f1afc25b907f8d5832ec1228819584bfa",
+          "git_blob": "837660da42490111a501f1a9b03ac0997a86866f"
+        },
+        "config/matches/sdk-startup-scenecamera.json": {
+          "sha256": "65a1d1ba82ce2320ae668e499a7321d7cf5a9de8d3194df1c5da3dbbc8862a84",
+          "git_blob": "11689268d7f4e01ed12cd28a112be174453591d5"
+        }
+      },
+      "transfer_status": "target_production_verified",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 84,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "b45d94dcf44bfaea85205be568257eed9c2ae192c8f0a9c467f93f70db0f172b",
+      "raw_object_container_sha256": "ec0aa7887cdc7233976be3f7fc1024bad86c197cf7e70730adb03380476ee4bd",
+      "linked_elf_sha256": "3f8429de8dc7ddbf56c956824aefbbaff627dc17536693eb897471bce0e07978",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 95.13158,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 1,
+      "game_credit_bytes": 84,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2a1ec9",
+          "size": 624,
+          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      },
+      "research_document": "docs/matches/SceneCamera-load-research.md",
+      "canonical_call_roles": 4,
+      "credit_scope": "only complete84-byte selected method; no separate helper/type/metadata/data credit",
+      "integration_status": "Complete local production gates passed; clean-clone and exact-head CI gates remain required before merge.",
+      "production_live_replay_evidence": "build/scene-camera-load-integration/production-live-replay-proof.json",
+      "production_accepted": true,
+      "production_gate_status": "live_retail_replay_full_record_full_build_459_required_tests_repository_progress_and_staged_review_passed"
+    },
+    {
+      "target_symbol": "_ZN13CameraManager8goToSideEb",
+      "target_address": "0x350829",
+      "target_size": 192,
+      "target_sha256": "475be1eb466e5c50b9253a174848ad6d44c89d5b931431474d87bcd697cd17fc",
+      "target_source": "src/game/core/CameraManagerGoToSide.cpp",
+      "source_sha256": "ef965aafd1b3d68fadac8be3ce977141f404fd79ea9da4941a09d43f7850e5a0",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "camera-manager-go-to-side",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Unique same-mangled matched WCH game source; Miami current-pointer/byte37/finalenter differences verified independently.",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3350853,
+          "size": 188,
+          "isa": "thumb",
+          "sha256": "e3c51e9847d9635d02d0b127bfd739b631927ae4479ed256a914733a1362f8a1",
+          "symbols": [
+            "_ZN13CameraManager8goToSideEb"
+          ],
+          "branch_sha256": "6d09e750ba604528206279f3c41975d3628a30fac0cfaa589cfc030cd053e766"
+        }
+      ],
+      "selected_source_symbol": "_ZN13CameraManager8goToSideEb",
+      "selected_source_address": "0x332145",
+      "source_selection": "same_mangled_symbol; actual_Miami_body_and_ABI_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CameraManager.cpp",
+      "transfer_status": "target_production_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 192,
+      "raw_object_symbol_sha256": "0064d735120d41f986e09d4c8dc9fbca568952ac134f57371d693ab02b3ccb61",
+      "raw_object_container_sha256": "90501beb24e2eaa94cc10a1b38a249f274a166df480e3d3f7f58e383af083e75",
+      "linked_elf_sha256": "efcfd69db28fc80b721347578c7ea883e9fae78fc931ec7a01ea34990430f820",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.78022,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZNK6Camera11getPositionEv": {
+          "address": "0x34ff99",
+          "size": 4,
+          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+        },
+        "_ZNK6Camera9getLookAtEv": {
+          "address": "0x34ff9d",
+          "size": 4,
+          "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
+        }
+      },
+      "candidate_iterations": 2,
+      "game_credit_bytes": 192,
+      "research_document": "docs/matches/CameraManager-goToSide-research.md",
+      "integration_status": "Complete local production gates passed; clean-clone and exact-head CI gates remain required before merge.",
+      "production_live_replay_evidence": "build/camera-manager-go-to-side-integration/production-live-replay-proof.json",
+      "production_accepted": true,
+      "production_gate_status": "live_retail_replay_full_record_full_build_459_required_tests_repository_progress_and_staged_review_passed"
     }
   ]
 }

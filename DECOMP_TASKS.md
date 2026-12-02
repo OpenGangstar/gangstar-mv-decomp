@@ -578,3 +578,24 @@ grant. FPSCamera candidates 1 and 2 remain uncredited and immutable.
 Coordinator local FPSCamera update gates passed: full 100-unit record/build,
 459 required tests, repository/progress checks and staged review. Local totals
 are 162 matched functions and 13,224 code bytes. Clean-clone and CI gates remain.
+
+
+### SceneCamera and CameraManager integration queue
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | FPSCamera::update 0x3538b9/316 | core | MERGED | PR #53 at 61eca07851aa23d1bd6d6f00d9f24392f665ebdc; 459 required tests, full record/build, clean clone, PR/main CI and uploaded full inventory report passed; 162 functions / 13,224 code bytes |
+| coordinator | SceneCamera::Load 0x353ae1/84 | core | ROOT LIVE AND REPLAY EXACT, QUEUED | First candidate exact; fresh MCP, original roles, full helper pins, MI/ABI/source and complete normal-image reviews passed; root recompile/replay hashes match; no active unit or current credit |
+| coordinator | CameraManager::goToSide 0x350829/192 | core | ROOT LIVE AND REPLAY EXACT, QUEUED | Second candidate fixes two independent shared-helper store orderings; source1 retained uncredited; full original/normal proofs and root recompile/replay pass; no active unit or current credit |
+
+No local compiler gate is currently held. Workers select and prepare their next
+non-overlapping targets through fresh MCP evidence. Each future experiment needs
+a fresh exclusive grant. Existing source, inputs and original outputs remain
+required research evidence under the obsolete-file policy.
+
+
+SceneCamera load84 and CameraManager side192 are now registered and pass all
+local production gates: full 102-unit record/build, 459 required tests,
+repository/progress checks and staged review. Totals are 164 functions and
+13,500 code bytes. Clean-clone and CI publication gates remain. The coordinator
+releases the local compiler gate only after the observed terminal build result.

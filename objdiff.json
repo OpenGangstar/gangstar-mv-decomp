@@ -502,6 +502,16 @@
       "name": "fps-camera-update",
       "target_path": "build/android-arm/target/fps-camera-update.o",
       "base_path": "build/android-arm/base/fps-camera-update.elf"
+    },
+    {
+      "name": "scene-camera-load",
+      "target_path": "build/android-arm/target/scene-camera-load.o",
+      "base_path": "build/android-arm/base/scene-camera-load.elf"
+    },
+    {
+      "name": "camera-manager-go-to-side",
+      "target_path": "build/android-arm/target/camera-manager-go-to-side.o",
+      "base_path": "build/android-arm/base/camera-manager-go-to-side.elf"
     }
   ]
 }
