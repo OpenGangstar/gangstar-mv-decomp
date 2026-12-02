@@ -1211,6 +1211,54 @@
           "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
         }
       }
+    },
+    "touchscreen-clear": {
+      "source": "src/game/input/TouchScreenClear.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN15TouchScreenBase5clearEv": {
+          "address": "0x36723d",
+          "kind": "code"
+        },
+        "_ZN15TouchScreenBase15clearTouchPointEl": {
+          "address": "0x3672ed",
+          "kind": "code"
+        }
+      }
+    },
+    "datastream-position": {
+      "source": "src/game/persistence/DataStreamPosition.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN10DataStream4SeekEii": {
+          "address": "0x369601",
+          "kind": "code"
+        },
+        "_ZNK10DataStream4TellEv": {
+          "address": "0x36960d",
+          "kind": "code"
+        }
+      }
     }
   }
 }

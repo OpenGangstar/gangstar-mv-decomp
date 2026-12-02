@@ -139,5 +139,13 @@ are preserved in each function evidence document.
 | worker_1 | GOT symbol insertion and hash growth | read-only linker diagnosis | ACTIVE | Explain colliding-pair order from actual inputs and binutils behavior; request a compiler gate before any new experiment |
 | worker_3 | DataStream::ReadUnsignedShort 0x369625; ReadShort 0x369659 | persistence,50/12bytes | VERIFIED | Fresh complete MCP; exact retail body/linked bytes and objdiff 100%; signed wrapper uses validated external Thumb call |
 | worker_4 | AnalogStick::switchMode 0x2b8401; reset 0x2b8409 | input/HUD,6/20bytes | VERIFIED | Fresh complete MCP; exact retail object/linked bytes and objdiff 100%; unrelated byte candidates retain ambiguity and earn no credit |
-| worker_4 | TouchScreenBase::clear 0x36723d; clearTouchPoint 0x3672ed | input,24/16bytes | ANALYZED, COMPILE QUEUED | Actual MCP and source ready; subsequent batch; wait for serialized compiler gate |
-| worker_3 | DataStream::Seek 0x369601; Tell const 0x36960d | persistence,12/12bytes | ANALYZED, COMPILE QUEUED | Actual MCP and source ready; subsequent batch; wait for serialized compiler gate |
+| worker_4 | TouchScreenBase::clear 0x36723d; clearTouchPoint 0x3672ed | input,24/16bytes | VERIFIED | Complete MCP, exact object/linked retail verification and objdiff 100%; coordinator integration verified |
+| worker_3 | DataStream::Seek 0x369601; Tell const 0x36960d | persistence,12/12bytes | VERIFIED | Complete MCP, exact object/linked retail verification and object objdiff 100%; additional linked-report parser limit documented |
+
+### Production GOT verification support
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | tools/retail_got.py and tests/test_retail_got.py | reproducible context generation | ACTIVE | Derive sources and typed metadata directly from pinned retail, selected objects and seven real DSOs; no candidate-object dependency or copied payload |
+| worker_3 | tools/got_calls.py and tests/test_got_calls.py | strict constructor object roles | ACTIVE | Separate opt-in C1/C2 profile, canonical REL10/25/26 checks and negative fixtures; preserve existing Thumb-call allowlist |
+| worker_4 | tools/got_context.py and tests/test_got_context.py | linked GOT/PLT context proof | ACTIVE | Full pinned context, normalized relocations/imports and selected constructor extents; no slot-only shortcut or context credit |

@@ -109,3 +109,20 @@ fourteen differing GOT words. The subsequent
 [real-dependency experiment](MIAMI-GOT-HASH-DIAGNOSIS.md) reproduces the
 complete GOT, PLT and constructor bodies. Those experimental bodies remain
 outside the active verifier and receive no matching credit.
+
+## Touch-point clearing and stream positions
+
+Four further individually verified functions add 64 game code bytes:
+
+- [TouchScreenBase clearing](matches/TouchScreen-clear.md): a 24-byte loop
+  clearing eight active flags and a 16-byte indexed clear.
+- [DataStream position forwarding](matches/DataStream-position.md): 12-byte
+  Seek and Tell wrappers through independently observed virtual slots.
+
+All four complete objects and linked symbols match their pinned retail
+spans. Object objdiff reports 100 percent for every selected function.
+An additional linked-image objdiff attempt for the position pair hits a
+parser limitation; no linked objdiff score is claimed for that attempt.
+Independent linked-byte verification still passes. Existing 77 game matches
+are preserved, bringing coverage to 81 of 8,045 functions and 1,272 of
+918,742 code bytes. Data and infrastructure credit remain unchanged.

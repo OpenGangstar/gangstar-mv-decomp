@@ -2654,6 +2654,202 @@
       "research_document": "docs/matches/DataStream-short-readers.md",
       "object_relocations_validated": true,
       "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN15TouchScreenBase5clearEv",
+      "target_address": "0x36723d",
+      "target_size": 24,
+      "target_sha256": "0b61f82e8ee2b51f00f496ced7582aa553868c2340a776f6e215a4af10be3820",
+      "target_source": "src/game/input/TouchScreenClear.cpp",
+      "source_sha256": "f12fef6fb1208e023fbb3c8dfe88e0f861cd238daf8254430f57e0ef8ff07706",
+      "verification_unit": "touchscreen-clear",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34c399",
+          "symbols": [
+            "_ZN15TouchScreenBase5clearEv"
+          ],
+          "size": 32,
+          "sha256": "5ac31a91d831d3bfdfe46d2bc6abe127872efb992073bd83f8be07cfb73c8f0c"
+        }
+      ],
+      "selected_source_symbol": "_ZN15TouchScreenBase5clearEv",
+      "selected_source_address": "0x34c399",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "TouchScreenBase.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 24,
+      "research_document": "docs/matches/TouchScreen-clear.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN15TouchScreenBase15clearTouchPointEl",
+      "target_address": "0x3672ed",
+      "target_size": 16,
+      "target_sha256": "8b5c163481ec6b7c06d2c90f89d36d9fa6a71bb63208d01c4af67cf76679bfcf",
+      "target_source": "src/game/input/TouchScreenClear.cpp",
+      "source_sha256": "f12fef6fb1208e023fbb3c8dfe88e0f861cd238daf8254430f57e0ef8ff07706",
+      "verification_unit": "touchscreen-clear",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34c3b9",
+          "symbols": [
+            "_ZN15TouchScreenBase15clearTouchPointEl"
+          ],
+          "size": 16,
+          "sha256": "b14e74d9621309e488035b7c6ad1c90388d0ec10651f5f8382c91b31ca985ca5"
+        }
+      ],
+      "selected_source_symbol": "_ZN15TouchScreenBase15clearTouchPointEl",
+      "selected_source_address": "0x34c3b9",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "TouchScreenBase.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 16,
+      "research_document": "docs/matches/TouchScreen-clear.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10DataStream4SeekEii",
+      "target_address": "0x369601",
+      "target_size": 12,
+      "target_sha256": "f788c6575e4b2c1bb2745c0f627d8a6bb4ba9b47d35528eb0259cd3c7bf65bf7",
+      "target_source": "src/game/persistence/DataStreamPosition.cpp",
+      "source_sha256": "24c1b63604b28562625489d3051a6d1ac412a56c1bd5d145f948a91d0a480908",
+      "verification_unit": "datastream-position",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e7e9",
+          "symbols": [
+            "_ZN10DataStream4SeekEii"
+          ],
+          "size": 16,
+          "sha256": "b9490dc2bae3a08ee865e9f16e4c963a5dbc275a40def9d23d4683bc53427e47"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream4SeekEii",
+      "selected_source_address": "0x34e7e9",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/DataStream-position.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK10DataStream4TellEv",
+      "target_address": "0x36960d",
+      "target_size": 12,
+      "target_sha256": "2e18d4c18ea8c234a113c13f6e9f505f9b6ac2116e694ee76e11c8e621c21d2d",
+      "target_source": "src/game/persistence/DataStreamPosition.cpp",
+      "source_sha256": "24c1b63604b28562625489d3051a6d1ac412a56c1bd5d145f948a91d0a480908",
+      "verification_unit": "datastream-position",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e7f9",
+          "symbols": [
+            "_ZNK10DataStream4TellEv"
+          ],
+          "size": 16,
+          "sha256": "9c835be631e9bc903c9e7f99c88902a03b4cd1ec01dbcb80c5e879b217fc2cac"
+        }
+      ],
+      "selected_source_symbol": "_ZNK10DataStream4TellEv",
+      "selected_source_address": "0x34e7f9",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/DataStream-position.md",
+      "source_hash_scope": "git_blob"
     }
   ]
 }
