@@ -48,3 +48,22 @@ are preserved in each function evidence document.
 | --- | --- | --- | --- | --- |
 | worker_2 | MenuManager::setRepairCost 0x3548f9; getRepairCost 0x3548fd | UI repair cost | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and independent target verification required |
 | worker_3 | SoundFade::GetNbRemainingFades 0x36a2b9; GetState 0x36a2bd; GetVolume 0x36a2c1 | audio fade accessors | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP layout research and independent target verification required |
+
+### Next cycle after PR #20
+
+| Worker | Retail functions | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | AnimObject::Unload 0x363011; SetPosition 0x3630d9; ChangeAnim 0x3630e1 | sprite animation | REVIEW | Coordinator byte/link and objdiff verified; see per-function docs |
+| worker_2 | MenuManager::setTutorialIds 0x3548d9; isInGameMenu 0x354985; getCharAutoLineFeed 0x35499d; getMapMode 0x357b49 | UI manager | REVIEW | Coordinator verified; see MenuManager-state-accessors.md |
+| worker_3 | Stream::Close 0x36a061; BufferStream::Tell 0x368fc9 | stream accessors | REVIEW | Coordinator verified; see Stream-close-BufferStream-tell.md |
+| worker_4 | FileManager::_GetNumMappings 0x2818e5; _GetDvdName 0x281905; _Debug_GetMaxFileCount 0x2819f5 | file manager | REVIEW | Coordinator verified; see FileManager-index-queries.md |
+
+| worker_2 | Mission::setTextToPrint 0x2e4c85; getCurrentMessage 0x2e4cb5; getState 0x2e4d51 | mission accessors | REVIEW | Coordinator verified; see Mission-message-state.md |
+
+### Next research cycle
+
+| Worker | Retail functions | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | LevelObject::getMaxHealth 0x29f49d; getHealth 0x29f4a1; getSkinMesh 0x29f4d1 | world object accessors | ASSIGNED | WCH counterparts and MCP storage evidence required |
+| worker_3 | TargetMarker::init 0x2bf055 | HUD marker | ASSIGNED | WCH counterpart and MCP constructor/context evidence required |
+| worker_4 | Persistence::Block::Size 0x2ca661; Persistence::SetDataStream 0x2ca6c5 | persistence accessors | ASSIGNED | WCH counterparts and MCP storage evidence required |

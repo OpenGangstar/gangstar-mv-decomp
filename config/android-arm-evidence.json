@@ -751,7 +751,20 @@
           "total_code": 734,
           "total_data": 12,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3551456,
+                3551460
+              ],
+              [
+                3551448,
+                3551456
+              ],
+              [
+                3551248,
+                3551254
+              ]
+            ],
             "data": []
           }
         },
@@ -2321,7 +2334,20 @@
           "total_code": 3102,
           "total_data": 16,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3034292,
+                3034296
+              ],
+              [
+                3034448,
+                3034452
+              ],
+              [
+                3034244,
+                3034250
+              ]
+            ],
             "data": []
           }
         },
@@ -2537,7 +2563,12 @@
           "total_code": 1542,
           "total_data": 44,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3575752,
+                3575760
+              ]
+            ],
             "data": []
           }
         },
@@ -2561,7 +2592,20 @@
           "total_code": 1978,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2627844,
+                2627854
+              ],
+              [
+                2628084,
+                2628090
+              ],
+              [
+                2627812,
+                2627818
+              ]
+            ],
             "data": []
           }
         },
@@ -2693,7 +2737,12 @@
           "total_code": 404,
           "total_data": 44,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3580000,
+                3580006
+              ]
+            ],
             "data": []
           }
         },
@@ -3365,8 +3414,20 @@
           "verification_spans": {
             "code": [
               [
+                3492252,
+                3492256
+              ],
+              [
                 3492092,
                 3492096
+              ],
+              [
+                3492228,
+                3492232
+              ],
+              [
+                3492056,
+                3492062
               ],
               [
                 3492088,
@@ -3384,7 +3445,12 @@
           "total_code": 3948,
           "total_data": 240,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3504968,
+                3504972
+              ]
+            ],
             "data": []
           }
         },
@@ -4324,6 +4390,30 @@
         "section": ".text",
         "size": 4,
         "sha256": "509798c8820f86efd36d535dbcd2b0ea525b92f6c2ebf185a752b7eeb6a116a4"
+      },
+      "_ZN11MenuManager14setTutorialIdsEii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c"
+      },
+      "_ZNK11MenuManager12isInGameMenuEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+      },
+      "_ZN11MenuManager19getCharAutoLineFeedEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "fc1a2c25a0ca1ec792e5f8744c10fa753d0caec97e710f0089dc21717d036b86"
+      },
+      "_ZNK11MenuManager10getMapModeEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
       }
     },
     "soundfade-getters": {
@@ -4344,6 +4434,82 @@
         "section": ".text",
         "size": 4,
         "sha256": "a89b85f8bccd76763270edbe8d4a9000e557118189ef0a663b750b93593d16da"
+      }
+    },
+    "animobject-field-setters": {
+      "_ZN10AnimObject6UnloadEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9"
+      },
+      "_ZN10AnimObject11SetPositionEfff": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "a473d9c951212606a5e9f1c3f785012666faff11b355d1d29ce798823260f1dc"
+      },
+      "_ZN10AnimObject10ChangeAnimEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "f8c6e29e3acfe603450f5c6ed8b77f724f0b225a01d209f10a3360b2f7cfb852"
+      }
+    },
+    "stream-close": {
+      "_ZN6Stream5CloseEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
+      }
+    },
+    "buffer-stream-tell": {
+      "_ZNK12BufferStream4TellEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "27b99afbf93f54aec49c063da2f2ca4c660ff1e34fc867584da648d61ded923a"
+      }
+    },
+    "filemanager-index-queries": {
+      "_ZN11FileManager15_GetNumMappingsEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "e5852017f4aaff676ca955cab56c28d9d12169e7f23239accb02dbdbd7808749"
+      },
+      "_ZN11FileManager11_GetDvdNameEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 10,
+        "sha256": "ea50e0249e909a1df6d1f3481b6fa0e38f0a7435a3d3ff902e8b69374c2293ec"
+      },
+      "_ZN11FileManager22_Debug_GetMaxFileCountEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "e5852017f4aaff676ca955cab56c28d9d12169e7f23239accb02dbdbd7808749"
+      }
+    },
+    "mission-message-state": {
+      "_ZN7Mission14setTextToPrintEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "d86858301e6c1d2afc2eb8997ad1156d45ff9f7a4697d54803ad18c55d5b82b3"
+      },
+      "_ZNK7Mission17getCurrentMessageEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "03d3c1279dcd4124d703e996b0f1580dfdbf807dc1905c964377d1a51fb86992"
+      },
+      "_ZNK7Mission8getStateEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
       }
     }
   }

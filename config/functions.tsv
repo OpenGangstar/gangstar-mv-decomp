@@ -78,17 +78,17 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x281888	34	thumb	7	57336		persistence		game	pending	
 0x2818ac	28	thumb	7	194	188	persistence		game	pending	
 0x2818c8	28	thumb	7	202	199	core		game	pending	
-0x2818e4	6	thumb	7	71870		persistence		game	pending	
+0x2818e4	6	thumb	7	71870		persistence		game	matched	src/game/persistence/FileManager.cpp
 0x2818ec	10	thumb	7	62477		persistence		game	pending	
 0x2818f8	10	thumb	7	56635		persistence		game	pending	
-0x281904	10	thumb	7	51161		persistence		game	pending	
+0x281904	10	thumb	7	51161		persistence		game	matched	src/game/persistence/FileManager.cpp
 0x281910	12	thumb	7	62951		persistence		game	pending	
 0x28191c	56	thumb	7	60498		persistence		game	pending	
 0x281954	34	thumb	7	60660		persistence		game	pending	
 0x281978	34	thumb	7	71587		persistence		game	pending	
 0x28199c	38	thumb	7	57219		persistence		game	pending	
 0x2819c4	46	thumb	7	58031		persistence		game	pending	
-0x2819f4	6	thumb	7	63200		persistence		game	pending	
+0x2819f4	6	thumb	7	63200		persistence		game	matched	src/game/persistence/FileManager.cpp
 0x2819fc	28	thumb	7	221	207	persistence		game	pending	
 0x281a18	18	thumb	7	51201		persistence		game	pending	
 0x281a2c	18	thumb	7	52396		persistence		game	pending	
@@ -3138,14 +3138,14 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e4ae8	292	thumb	7	57779		missions		game	pending	
 0x2e4c0c	60	thumb	7	71415		missions		game	pending	
 0x2e4c48	60	thumb	7	53518		missions		game	pending	
-0x2e4c84	6	thumb	7	62841		missions		game	pending	
+0x2e4c84	6	thumb	7	62841		missions		game	matched	src/game/missions/Mission.cpp
 0x2e4c8c	22	thumb	7	61870		missions		game	pending	
 0x2e4ca4	16	thumb	7	67179		missions		game	pending	
-0x2e4cb4	4	thumb	7	54332		missions		game	pending	
+0x2e4cb4	4	thumb	7	54332		missions		game	matched	src/game/missions/Mission.cpp
 0x2e4cb8	20	thumb	7	55026		missions		game	pending	
 0x2e4ccc	82	thumb	7	69634		missions		game	pending	
 0x2e4d20	46	thumb	7	70010		missions		game	pending	
-0x2e4d50	4	thumb	7	54659		missions		game	pending	
+0x2e4d50	4	thumb	7	54659		missions		game	matched	src/game/missions/Mission.cpp
 0x2e4d54	4	thumb	7	70589		missions		game	pending	
 0x2e4d58	6	thumb	7	59611		missions		game	pending	
 0x2e4d60	8	thumb	7	56163		missions		game	pending	
@@ -7478,7 +7478,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x35483c	64	thumb	7	57886		ui		game	pending	
 0x35487c	8	thumb	7	60566		ui		game	pending	
 0x354884	84	thumb	7	64506		ui		game	pending	
-0x3548d8	6	thumb	7	67717		ui		game	pending	
+0x3548d8	6	thumb	7	67717		ui		game	matched	src/game/ui/MenuManager.cpp
 0x3548e0	24	thumb	7	54704		ui		game	pending	
 0x3548f8	4	thumb	7	69317		ui		game	matched	src/game/ui/MenuManager.cpp
 0x3548fc	4	thumb	7	50375		ui		game	matched	src/game/ui/MenuManager.cpp
@@ -7489,10 +7489,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x354968	6	thumb	7	67304		ui		game	pending	
 0x354970	6	thumb	7	71103		ui		game	pending	
 0x354978	12	thumb	7	69930		ui		game	pending	
-0x354984	4	thumb	7	59905		ui		game	pending	
+0x354984	4	thumb	7	59905		ui		game	matched	src/game/ui/MenuManager.cpp
 0x354988	8	thumb	7	56973		ui		game	pending	
 0x354990	12	thumb	7	69185		ui		game	pending	
-0x35499c	4	thumb	7	47942		ui		game	pending	
+0x35499c	4	thumb	7	47942		ui		game	matched	src/game/ui/MenuManager.cpp
 0x3549a0	18	thumb	7	57450		ui		game	pending	
 0x3549b4	18	thumb	7	54626		ui		game	pending	
 0x3549c8	22	thumb	7	60454		ui		game	pending	
@@ -7567,7 +7567,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x357938	92	thumb	7	55869		ui		game	pending	
 0x357994	68	thumb	7	60715		ui		game	pending	
 0x3579d8	368	thumb	7	57416		ui		game	pending	
-0x357b48	4	thumb	7	52038		ui		game	pending	
+0x357b48	4	thumb	7	52038		ui		game	matched	src/game/ui/MenuManager.cpp
 0x357b4c	68	thumb	7	14920	14916	ui		game	pending	
 0x357b90	584	thumb	7	53484		ui		game	pending	
 0x357dd8	588	thumb	7	49768		ui		game	pending	
@@ -8043,15 +8043,15 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x362fd8	28	thumb	7	15793	15790	app		game	pending	
 0x362ff4	22	thumb	7	71404		core		game	pending	
 0x36300c	4	thumb	7	59142		audio		game	pending	
-0x363010	6	thumb	7	70519		characters		game	pending	
+0x363010	6	thumb	7	70519		characters		game	matched	src/game/characters/AnimObject.cpp
 0x363018	8	thumb	7	66060		characters		game	pending	
 0x363020	32	thumb	7	60218		characters		game	pending	
 0x363040	44	thumb	7	55295		characters		game	pending	
 0x36306c	44	thumb	7	60204		characters		game	pending	
 0x363098	32	thumb	7	50084		characters		game	pending	
 0x3630b8	32	thumb	7	51900		characters		game	pending	
-0x3630d8	8	thumb	7	64644		characters		game	pending	
-0x3630e0	4	thumb	7	55994		characters		game	pending	
+0x3630d8	8	thumb	7	64644		characters		game	matched	src/game/characters/AnimObject.cpp
+0x3630e0	4	thumb	7	55994		characters		game	matched	src/game/characters/AnimObject.cpp
 0x3630e4	6	thumb	7	62825		characters		game	pending	
 0x3630ec	40	thumb	7	67172		characters		game	pending	
 0x363114	14	thumb	7	71629		characters		game	pending	
@@ -8328,7 +8328,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x368e5c	152	thumb	7	49487		persistence		game	pending	
 0x368ef4	152	thumb	7	65362		persistence		game	pending	
 0x368f8c	60	thumb	7	61328		persistence		game	pending	
-0x368fc8	8	thumb	7	64711		persistence		game	pending	
+0x368fc8	8	thumb	7	64711		persistence		game	matched	src/game/persistence/BufferStream.cpp
 0x368fd0	20	thumb	7	60051		persistence		game	pending	
 0x368fe4	36	thumb	7	55075		persistence		game	pending	
 0x369008	28	thumb	7	16395	16387	persistence		game	pending	
@@ -8413,7 +8413,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a010	24	thumb	7	59105		persistence		game	pending	
 0x36a028	28	thumb	7	72300		persistence		game	pending	
 0x36a044	28	thumb	7	66705		persistence		game	pending	
-0x36a060	6	thumb	7	70987		persistence		game	pending	
+0x36a060	6	thumb	7	70987		persistence		game	matched	src/game/persistence/Stream.cpp
 0x36a068	28	thumb	7	70460		persistence		game	pending	
 0x36a084	24	thumb	7	59284		persistence		game	pending	
 0x36a09c	160	thumb	7	56322		persistence		game	pending	

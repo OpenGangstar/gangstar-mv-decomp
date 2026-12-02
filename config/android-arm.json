@@ -309,6 +309,22 @@
         "_ZNK11MenuManager13getRepairCostEv": {
           "address": "0x3548fd",
           "kind": "code"
+        },
+        "_ZN11MenuManager14setTutorialIdsEii": {
+          "address": "0x3548d9",
+          "kind": "code"
+        },
+        "_ZNK11MenuManager12isInGameMenuEv": {
+          "address": "0x354985",
+          "kind": "code"
+        },
+        "_ZN11MenuManager19getCharAutoLineFeedEv": {
+          "address": "0x35499d",
+          "kind": "code"
+        },
+        "_ZNK11MenuManager10getMapModeEv": {
+          "address": "0x357b49",
+          "kind": "code"
         }
       }
     },
@@ -336,6 +352,130 @@
         },
         "_ZN9SoundFade9GetVolumeEv": {
           "address": "0x36a2c1",
+          "kind": "code"
+        }
+      }
+    },
+    "animobject-field-setters": {
+      "source": "src/game/characters/AnimObject.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN10AnimObject6UnloadEv": {
+          "address": "0x363011",
+          "kind": "code"
+        },
+        "_ZN10AnimObject11SetPositionEfff": {
+          "address": "0x3630d9",
+          "kind": "code"
+        },
+        "_ZN10AnimObject10ChangeAnimEi": {
+          "address": "0x3630e1",
+          "kind": "code"
+        }
+      }
+    },
+    "stream-close": {
+      "source": "src/game/persistence/Stream.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN6Stream5CloseEv": {
+          "address": "0x36a061",
+          "kind": "code"
+        }
+      }
+    },
+    "buffer-stream-tell": {
+      "source": "src/game/persistence/BufferStream.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK12BufferStream4TellEv": {
+          "address": "0x368fc9",
+          "kind": "code"
+        }
+      }
+    },
+    "filemanager-index-queries": {
+      "source": "src/game/persistence/FileManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN11FileManager15_GetNumMappingsEv": {
+          "address": "0x2818e5",
+          "kind": "code"
+        },
+        "_ZN11FileManager11_GetDvdNameEi": {
+          "address": "0x281905",
+          "kind": "code"
+        },
+        "_ZN11FileManager22_Debug_GetMaxFileCountEv": {
+          "address": "0x2819f5",
+          "kind": "code"
+        }
+      }
+    },
+    "mission-message-state": {
+      "source": "src/game/missions/Mission.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN7Mission14setTextToPrintEi": {
+          "address": "0x2e4c85",
+          "kind": "code"
+        },
+        "_ZNK7Mission17getCurrentMessageEv": {
+          "address": "0x2e4cb5",
+          "kind": "code"
+        },
+        "_ZNK7Mission8getStateEv": {
+          "address": "0x2e4d51",
           "kind": "code"
         }
       }

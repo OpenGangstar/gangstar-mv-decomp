@@ -29,6 +29,10 @@ class MenuManager {
 public:
     void setRepairCost(int);
     int getRepairCost() const;
+    void setTutorialIds(int, int);
+    int isInGameMenu() const;
+    int getCharAutoLineFeed();
+    int getMapMode() const;
 };
 
 void MenuManager::setRepairCost(int cost)
@@ -39,4 +43,25 @@ void MenuManager::setRepairCost(int cost)
 int MenuManager::getRepairCost() const
 {
     return repairCost;
+}
+
+void MenuManager::setTutorialIds(int id, int textId)
+{
+    tutorialId = id;
+    tutorialTextId = textId;
+}
+
+int MenuManager::isInGameMenu() const
+{
+    return inGameMenu;
+}
+
+int MenuManager::getCharAutoLineFeed()
+{
+    return 17;
+}
+
+int MenuManager::getMapMode() const
+{
+    return mapMode;
 }
