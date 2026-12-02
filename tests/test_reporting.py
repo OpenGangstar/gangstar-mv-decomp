@@ -23,9 +23,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 206)
+            self.assertEqual(progress["linked_code_bytes"], 292)
             self.assertEqual(progress["linked_data_bytes"], 0)
-            self.assertEqual(report["measures"]["matched_functions"], 30)
+            self.assertEqual(report["measures"]["matched_functions"], 45)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -33,7 +33,7 @@ class ReportingTests(unittest.TestCase):
                         "total_functions", "matched_functions"):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
-            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 30)
+            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 45)
             self.assertFalse(any(unit["name"] == "libpng-probe" for unit in report["units"]))
             self.assertTrue(any(unit["name"] == "world/World.cpp" and
                                 unit["measures"]["matched_code"] == 4

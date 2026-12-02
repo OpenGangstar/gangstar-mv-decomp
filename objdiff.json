@@ -67,6 +67,31 @@
       "name": "soundfade-getters",
       "target_path": "build/android-arm/target/soundfade-getters.o",
       "base_path": "build/android-arm/base/soundfade-getters.o"
+    },
+    {
+      "name": "animobject-field-setters",
+      "target_path": "build/android-arm/target/animobject-field-setters.o",
+      "base_path": "build/android-arm/base/animobject-field-setters.o"
+    },
+    {
+      "name": "stream-close",
+      "target_path": "build/android-arm/target/stream-close.o",
+      "base_path": "build/android-arm/base/stream-close.o"
+    },
+    {
+      "name": "buffer-stream-tell",
+      "target_path": "build/android-arm/target/buffer-stream-tell.o",
+      "base_path": "build/android-arm/base/buffer-stream-tell.o"
+    },
+    {
+      "name": "filemanager-index-queries",
+      "target_path": "build/android-arm/target/filemanager-index-queries.o",
+      "base_path": "build/android-arm/base/filemanager-index-queries.o"
+    },
+    {
+      "name": "mission-message-state",
+      "target_path": "build/android-arm/target/mission-message-state.o",
+      "base_path": "build/android-arm/base/mission-message-state.o"
     }
   ]
 }

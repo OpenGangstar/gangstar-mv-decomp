@@ -726,6 +726,366 @@
       "source_catalogue_status": "matched",
       "source_file_label": "CarSounds.cpp",
       "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN11MenuManager14setTutorialIdsEii",
+      "target_address": "0x3548d9",
+      "target_size": 6,
+      "target_sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c",
+      "target_source": "src/game/ui/MenuManager.cpp",
+      "verification_unit": "menu-manager-repair-cost",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2e3e8d",
+          "symbols": [
+            "_ZN11MenuManager14setTutorialIdsEii"
+          ],
+          "size": 6,
+          "sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZNK11MenuManager12isInGameMenuEv",
+      "target_address": "0x354985",
+      "target_size": 4,
+      "target_sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7",
+      "target_source": "src/game/ui/MenuManager.cpp",
+      "verification_unit": "menu-manager-repair-cost",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2e3f15",
+          "symbols": [
+            "_ZNK11MenuManager12isInGameMenuEv"
+          ],
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN11MenuManager19getCharAutoLineFeedEv",
+      "target_address": "0x35499d",
+      "target_size": 4,
+      "target_sha256": "fc1a2c25a0ca1ec792e5f8744c10fa753d0caec97e710f0089dc21717d036b86",
+      "target_source": "src/game/ui/MenuManager.cpp",
+      "verification_unit": "menu-manager-repair-cost",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2e3f2d",
+          "symbols": [
+            "_ZN11MenuManager19getCharAutoLineFeedEv"
+          ],
+          "size": 4,
+          "sha256": "fc1a2c25a0ca1ec792e5f8744c10fa753d0caec97e710f0089dc21717d036b86"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZNK11MenuManager10getMapModeEv",
+      "target_address": "0x357b49",
+      "target_size": 4,
+      "target_sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b",
+      "target_source": "src/game/ui/MenuManager.cpp",
+      "verification_unit": "menu-manager-repair-cost",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2e65d1",
+          "symbols": [
+            "_ZNK11MenuManager10getMapModeEv"
+          ],
+          "size": 4,
+          "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN10AnimObject6UnloadEv",
+      "target_address": "0x363011",
+      "target_size": 6,
+      "target_sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9",
+      "target_source": "src/game/characters/AnimObject.cpp",
+      "verification_unit": "animobject-field-setters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x349339",
+          "symbols": [
+            "_ZN10AnimObject6UnloadEv"
+          ],
+          "size": 6,
+          "sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN10AnimObject11SetPositionEfff",
+      "target_address": "0x3630d9",
+      "target_size": 8,
+      "target_sha256": "a473d9c951212606a5e9f1c3f785012666faff11b355d1d29ce798823260f1dc",
+      "target_source": "src/game/characters/AnimObject.cpp",
+      "verification_unit": "animobject-field-setters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x3493c1",
+          "symbols": [
+            "_ZN10AnimObject11SetPositionEfff"
+          ],
+          "size": 8,
+          "sha256": "a473d9c951212606a5e9f1c3f785012666faff11b355d1d29ce798823260f1dc"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN10AnimObject10ChangeAnimEi",
+      "target_address": "0x3630e1",
+      "target_size": 4,
+      "target_sha256": "f8c6e29e3acfe603450f5c6ed8b77f724f0b225a01d209f10a3360b2f7cfb852",
+      "target_source": "src/game/characters/AnimObject.cpp",
+      "verification_unit": "animobject-field-setters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x3493c9",
+          "symbols": [
+            "_ZN10AnimObject10ChangeAnimEi"
+          ],
+          "size": 4,
+          "sha256": "f8c6e29e3acfe603450f5c6ed8b77f724f0b225a01d209f10a3360b2f7cfb852"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN6Stream5CloseEv",
+      "target_address": "0x36a061",
+      "target_size": 6,
+      "target_sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897",
+      "target_source": "src/game/persistence/Stream.cpp",
+      "verification_unit": "stream-close",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34f001",
+          "symbols": [
+            "_ZN6Stream5CloseEv"
+          ],
+          "size": 6,
+          "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Stream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZNK12BufferStream4TellEv",
+      "target_address": "0x368fc9",
+      "target_size": 8,
+      "target_sha256": "27b99afbf93f54aec49c063da2f2ca4c660ff1e34fc867584da648d61ded923a",
+      "target_source": "src/game/persistence/BufferStream.cpp",
+      "verification_unit": "buffer-stream-tell",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e2dd",
+          "symbols": [
+            "_ZNK12BufferStream4TellEv"
+          ],
+          "size": 8,
+          "sha256": "27b99afbf93f54aec49c063da2f2ca4c660ff1e34fc867584da648d61ded923a"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "BufferStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN11FileManager15_GetNumMappingsEv",
+      "target_address": "0x2818e5",
+      "target_size": 6,
+      "target_sha256": "e5852017f4aaff676ca955cab56c28d9d12169e7f23239accb02dbdbd7808749",
+      "target_source": "src/game/persistence/FileManager.cpp",
+      "verification_unit": "filemanager-index-queries",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2d3501",
+          "symbols": [
+            "_ZN11FileManager15_GetNumMappingsEv"
+          ],
+          "size": 6,
+          "sha256": "e5852017f4aaff676ca955cab56c28d9d12169e7f23239accb02dbdbd7808749"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "FileManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN11FileManager11_GetDvdNameEi",
+      "target_address": "0x281905",
+      "target_size": 10,
+      "target_sha256": "ea50e0249e909a1df6d1f3481b6fa0e38f0a7435a3d3ff902e8b69374c2293ec",
+      "target_source": "src/game/persistence/FileManager.cpp",
+      "verification_unit": "filemanager-index-queries",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2d3521",
+          "symbols": [
+            "_ZN11FileManager11_GetDvdNameEi"
+          ],
+          "size": 10,
+          "sha256": "ea50e0249e909a1df6d1f3481b6fa0e38f0a7435a3d3ff902e8b69374c2293ec"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "FileManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN11FileManager22_Debug_GetMaxFileCountEv",
+      "target_address": "0x2819f5",
+      "target_size": 6,
+      "target_sha256": "e5852017f4aaff676ca955cab56c28d9d12169e7f23239accb02dbdbd7808749",
+      "target_source": "src/game/persistence/FileManager.cpp",
+      "verification_unit": "filemanager-index-queries",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2d361d",
+          "symbols": [
+            "_ZN11FileManager22_Debug_GetMaxFileCountEv"
+          ],
+          "size": 6,
+          "sha256": "e5852017f4aaff676ca955cab56c28d9d12169e7f23239accb02dbdbd7808749"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "FileManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZN7Mission14setTextToPrintEi",
+      "target_address": "0x2e4c85",
+      "target_size": 6,
+      "target_sha256": "d86858301e6c1d2afc2eb8997ad1156d45ff9f7a4697d54803ad18c55d5b82b3",
+      "target_source": "src/game/missions/Mission.cpp",
+      "verification_unit": "mission-message-state",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x335c11",
+          "symbols": [
+            "_ZN7Mission14setTextToPrintEi"
+          ],
+          "size": 6,
+          "sha256": "d86858301e6c1d2afc2eb8997ad1156d45ff9f7a4697d54803ad18c55d5b82b3"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Mission.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZNK7Mission17getCurrentMessageEv",
+      "target_address": "0x2e4cb5",
+      "target_size": 4,
+      "target_sha256": "03d3c1279dcd4124d703e996b0f1580dfdbf807dc1905c964377d1a51fb86992",
+      "target_source": "src/game/missions/Mission.cpp",
+      "verification_unit": "mission-message-state",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x335c49",
+          "symbols": [
+            "_ZNK7Mission17getCurrentMessageEv"
+          ],
+          "size": 4,
+          "sha256": "03d3c1279dcd4124d703e996b0f1580dfdbf807dc1905c964377d1a51fb86992"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Mission.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
+    },
+    {
+      "target_symbol": "_ZNK7Mission8getStateEv",
+      "target_address": "0x2e4d51",
+      "target_size": 4,
+      "target_sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e",
+      "target_source": "src/game/missions/Mission.cpp",
+      "verification_unit": "mission-message-state",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x335c99",
+          "symbols": [
+            "_ZNK7Mission8getStateEv"
+          ],
+          "size": 4,
+          "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Mission.cpp",
+      "transfer_status": "reference_adapted_and_target_verified"
     }
   ]
 }
