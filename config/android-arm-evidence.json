@@ -4238,8 +4238,24 @@
           "verification_spans": {
             "code": [
               [
+                3551552,
+                3551680
+              ],
+              [
                 3551456,
                 3551460
+              ],
+              [
+                3551744,
+                3551828
+              ],
+              [
+                3551264,
+                3551296
+              ],
+              [
+                3551460,
+                3551466
               ],
               [
                 3551448,
@@ -45589,6 +45605,111 @@
             "address": "0x3630ed",
             "size": 40,
             "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+          }
+        }
+      }
+    },
+    "animobject-reset": {
+      "_ZN10AnimObject5ResetEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 32,
+        "sha256": "8a372c52f073733715ab6b9e3afea421bdbcb9d75cdd1b5b2def5b199d4f574c"
+      },
+      "_ZN10AnimObject7RestartEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "9f2059381aad8cd4023e418cf6dc10f255adb636d6e00921c6d0fda3e7443f3d"
+      }
+    },
+    "animobject-draw": {
+      "_ZN10AnimObject4DrawEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 84,
+        "sha256": "e497b14a6df7f7473bd74257d5a53257d4486a4d8dc3416c3192c974ee9c544e",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7ASprite9GetAFrameEii": {
+            "address": "0x36392d",
+            "size": 114,
+            "sha256": "68bb719d3672cef7849ae56fdb08bd8064cd75d07680eed7aafce92624531d13"
+          },
+          "_ZNK7ASprite11PaintAFrameEiiiii": {
+            "address": "0x364825",
+            "size": 76,
+            "sha256": "83f2e4d6c07bb777db17fc459ded806469624a4b14750bcad768770bf585130b"
+          },
+          "__aeabi_f2iz": {
+            "address": "0x27e994",
+            "size": 12,
+            "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+            "plt_got": "0x673d7c"
+          }
+        }
+      }
+    },
+    "animobject-isover": {
+      "_ZN10AnimObject10IsAnimOverEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 128,
+        "sha256": "04728a81866a677c4dfe4f3dfe9108522bac6adad14d65faef3fed59603146a3",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7ASprite15GetAnimDurationEi": {
+            "address": "0x3638d5",
+            "size": 88,
+            "sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_fcmple": {
+            "address": "0x27edcc",
+            "size": 12,
+            "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+            "plt_got": "0x673ee4"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_fcmplt": {
+            "address": "0x27ebe0",
+            "size": 12,
+            "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+            "plt_got": "0x673e40"
+          },
+          "__aeabi_fcmpgt": {
+            "address": "0x27e838",
+            "size": 12,
+            "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+            "plt_got": "0x673d08"
+          },
+          "__aeabi_fcmpge": {
+            "address": "0x27e97c",
+            "size": 12,
+            "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+            "plt_got": "0x673d74"
           }
         }
       }

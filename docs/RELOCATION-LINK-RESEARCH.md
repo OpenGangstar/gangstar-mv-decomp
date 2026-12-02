@@ -7,8 +7,10 @@ for this investigation.
 This document records the research baseline at main 02d590c. The first
 external Thumb-call stage is now implemented and exercised by AnimObject::Load;
 see docs/BUILDING.md and docs/matches/AnimObject-Load.md for its actual
-verification contract. The later ARM PLT, literal-placement and GOT stages
-below remain research proposals.
+verification contract. ARM PLT import bindings are now also implemented,
+with instruction-decoded GOT/import identity and exact linked interworking
+checks. The literal-placement and GOT-construction stages below remain
+research proposals. The original sections retain their baseline findings.
 
 ## Current implementations
 

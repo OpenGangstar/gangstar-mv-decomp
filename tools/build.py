@@ -102,9 +102,10 @@ def link_object(obj, output, placements, *, bindings=None):
             raise ValueError("external Thumb bindings must contain no allocated bytes")
         for name, entry in bindings.items():
             symbol, = (s for s in declarations.defined_symbols(".symtab") if s.name == name)
-            if (symbol.st_shndx != SHN_ABS or not symbol.is_func or not symbol.is_thumb
+            if (symbol.st_shndx != SHN_ABS or not symbol.is_func
+                    or symbol.is_thumb != bool(int(entry["address"], 0) & 1)
                     or symbol.st_value != int(entry["address"], 0)):
-                raise ValueError(f"{name}: invalid absolute Thumb declaration")
+                raise ValueError(f"{name}: invalid absolute function declaration")
         arguments = [binding_obj, "--gc-sections"]
     tool("ld", "-T", script, "-o", output, obj, *arguments)
     return checked_elf(output, ET_EXEC)
