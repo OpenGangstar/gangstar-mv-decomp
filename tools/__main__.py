@@ -10,6 +10,7 @@ from zipfile import BadZipFile
 
 from .build import asm_symbol, assemble_reference, link_object, prepare_targets, retail_records, tool, verify
 from .bytematch import export
+from .analyze import audit
 from .catalogue import inventory, split_sections
 from .elf import ElfError
 from .disasm import DEFAULT_OUTPUT, generate
@@ -52,7 +53,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baselib", type=Path, default=BASE, help="supported .so or APK")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("configure", "build", "record", "ci"):
+    for command in ("configure", "build", "record", "ci", "analyze"):
         commands.add_parser(command)
     for command in ("disasm", "fallback"):
         sub = commands.add_parser(command)
@@ -75,7 +76,11 @@ def main():
             export(evidence["inventory"], evidence["symbols"])
             return 0
         elf = load_retail(args.baselib)
-        if args.command == "disasm-all":
+        if args.command == "analyze":
+            output = BUILD / "analysis.json"
+            write_json(output, audit(elf))
+            print(f"Structural audit written to {output}")
+        elif args.command == "disasm-all":
             generate(elf, args.asm_root, args.limit, args.include_vendored)
         elif args.command == "disasm":
             disassemble(elf, args.symbol, args.address)

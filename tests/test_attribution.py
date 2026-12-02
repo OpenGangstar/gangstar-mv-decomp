@@ -92,6 +92,13 @@ class AttributionTests(unittest.TestCase):
         self.assertEqual(result[1].area, "persistence")
         self.assertEqual(result[2].component, "stb-vorbis")
 
+    def test_explicit_runtime_api_overrides_inherited_allocator_file(self):
+        symbols = [file("dlmalloc.c"), function("__aeabi_f2uiz", 0x101, True),
+                   function("__fixunssfsi", 0x101, True)]
+        result = attribute_symbols(SimpleNamespace(symbols=symbols))
+        self.assertEqual(result[1].component, "compiler-runtime")
+        self.assertEqual(result[2].component, "compiler-runtime")
+
 
 if __name__ == "__main__":
     unittest.main()

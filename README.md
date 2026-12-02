@@ -28,6 +28,7 @@ Put the library in `baselib/libGangster2.so`, or pass
 the subcommand.
 
 ```sh
+python -m tools analyze
 python -m tools configure
 python -m tools disasm-all
 python -m tools build
@@ -40,7 +41,7 @@ source, compares each symbol's bytes, links it at its retail address
 and checks it again. Open the repository in objdiff 3.8.1 to view the
 reference and compiled objects side by side.
 
-The first verification unit contains two libpng probes. The build does
+The calibration unit uses tests/probes/libpng.c, outside the game source tree. The build does
 not produce a playable library. See
 [retail analysis](docs/ANALYSIS.md) and [contributing](CONTRIBUTING.md).
 

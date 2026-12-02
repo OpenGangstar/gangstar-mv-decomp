@@ -107,17 +107,19 @@ def attribute_symbols(elf):
         if not component:
             component = next((library for prefix, library in RULES["library_c_prefixes"].items()
                               if (scope or symbol.name).startswith(prefix)), None)
-        if not component and source:
-            component = LIBRARY_BY_STEM.get(source_stem(source))
+        source_component = LIBRARY_BY_STEM.get(source_stem(source)) if source else None
         for rule in RULES.get("symbol_patterns", ()):
-            if not component and re.search(rule["pattern"],
+            if (not component and (rule["area"] == "libraries" or not source_component)
+                    and re.search(rule["pattern"],
                                            symbol.name if rule.get("target") == "symbol"
-                                           else scope or symbol.name):
+                                           else scope or symbol.name)):
                 result[index] = Attribution(rule["area"], source, rule["evidence"],
                                             rule.get("component", ""))
                 break
         if index in result:
             continue
+        if not component and source:
+            component = source_component
         if component:
             evidence = f"component scope/prefix/source:{scope or symbol.name};{source}"
             result[index] = Attribution("libraries", source, evidence, component)
