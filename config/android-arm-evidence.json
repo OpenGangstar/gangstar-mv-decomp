@@ -9630,6 +9630,10 @@
                 2743296
               ],
               [
+                2744184,
+                2744648
+              ],
+              [
                 2744700,
                 2744882
               ],
@@ -46612,6 +46616,68 @@
             "alignment": 4,
             "entry_size": 1,
             "relocations": []
+          }
+        }
+      }
+    },
+    "structs-vehicle-read": {
+      "_ZN7Structs7Vehicle4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 464,
+        "sha256": "66fb726e94ff66e87ef700c93e6c59b743182517ab098f8ff28ffe03bccacf1d",
+        "verification": "local_string_got_linked_code",
+        "external_functions": {
+          "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+            "address": "0x29db55",
+            "size": 108,
+            "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream9ReadFloatEv": {
+            "address": "0x3696a5",
+            "size": 58,
+            "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+          },
+          "_ZN10DataStream11ReadBooleanEv": {
+            "address": "0x36993d",
+            "size": 16,
+            "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+          },
+          "_ZN10DataStream21ReadAndAllocateStringEv": {
+            "address": "0x3698d5",
+            "size": 72,
+            "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+          },
+          "_Z11CustomAllocjPKcii": {
+            "address": "0x281521",
+            "size": 72,
+            "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "a6a08d812ad88231fa55ef970d95da326ff8f0de74d86a9d8ef5099e3ba96fcf",
+        "context_profile": "miami-vehicle-local-string-v1",
+        "local_strings": {
+          ".LC0": {
+            "input_section": ".rodata.str1.4",
+            "input_offset": 0,
+            "output_section": ".vehicle_filename",
+            "address": "0x5b9218",
+            "size": 68,
+            "sha256": "f2719aaeab02e2aeee2dd645b0a5bd7482879d8763a373acdcaa37a7a499fa5c",
+            "flags": 50,
+            "alignment": 4,
+            "entry_size": 1,
+            "relocations": [],
+            "string_size": 66,
+            "string_sha256": "233e86efdd3ed06b194f37d10c2290f99db9ee2d9401f7b57ef47404b5cb1632",
+            "padding_size": 2,
+            "padding_hex": "0000"
           }
         }
       }

@@ -82,12 +82,14 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     No generated context receives game/data/unit credit.
     """
     obj, output = Path(obj).resolve(), Path(output).resolve()
-    _require(profile in (retail_got.PROFILE, retail_got.LOCAL_STRING_PROFILE),
+    _require(profile in (retail_got.PROFILE, *retail_got.LOCAL_STRING_PROFILES),
              "unknown context build profile")
-    local_string = profile == retail_got.LOCAL_STRING_PROFILE
-    selected = ("_ZN7Structs10SpawnPoint4ReadER10DataStream",) if local_string else SELECTED
-    expected_placements = {".text." + selected[0]: 0x29dd94} if local_string else PLACEMENTS
-    basename = "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o"
+    local_string = profile in retail_got.LOCAL_STRING_PROFILES
+    vehicle = profile == retail_got.VEHICLE_LOCAL_STRING_PROFILE
+    selected = (("_ZN7Structs7Vehicle4ReadER10DataStream",) if vehicle else
+                ("_ZN7Structs10SpawnPoint4ReadER10DataStream",) if local_string else SELECTED)
+    expected_placements = {".text." + selected[0]: 0x29df78 if vehicle else 0x29dd94} if local_string else PLACEMENTS
+    basename = "structs-vehicle-read.o" if vehicle else "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o"
     _require(obj.name == basename, "selected object basename is not canonical")
     _require(placements == expected_placements, "GOT production placements must match the fixed profile")
     _require(output != obj, "context output must not replace selected input")
@@ -104,8 +106,10 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     _require(all(not section.is_alloc or not section.sh_size or section.name in permitted_sections
                  for section in compiled.sections), "selected object contains unrelated allocated payload")
     if local_string:
-        from .local_string_calls import validate_object, FUNCTION_PINS
-        validate_object(compiled, [select(compiled, name, kind="code") for name in selected], FUNCTION_PINS)
+        from .local_string_calls import validate_object, FUNCTION_PINS, VEHICLE_FUNCTION_PINS, VEHICLE_PROFILE
+        validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
+                        VEHICLE_FUNCTION_PINS if vehicle else FUNCTION_PINS,
+                        **({"profile": VEHICLE_PROFILE} if vehicle else {}))
     binaries = {name: _binary(name) for name in ("gcc", "as", "ld")}
     dsos = _dsos(binaries["gcc"])
     original_inputs = [obj, *dsos, *binaries.values()]
@@ -178,9 +182,12 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
                                        if (row[0] in global_names) == late])
     script = directory / "context.ld"
     if local_string:
+        prefix = "vehicle" if vehicle else "spawn"
+        text_address, = expected_placements.values()
+        filename_address = 0x5b9218 if vehicle else 0x5b91cc
         selected_sections = (
-            f' .spawn_read 0x29dd94 : {{ "{basename}"(.text.{selected[0]}) }}\n'
-            f' .spawn_filename 0x5b91cc : {{ "{basename}"(.rodata.str1.4) }}\n')
+            f' .{prefix}_read {text_address:#x} : {{ "{basename}"(.text.{selected[0]}) }}\n'
+            f' .{prefix}_filename {filename_address:#x} : {{ "{basename}"(.rodata.str1.4) }}\n')
         script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n" + selected_sections +
                           " .dynamic 0x673aa0 : { *(.dynamic) }\n"
                           " .got 0x673b88 : { *(.got.plt) *(.got) }\n"

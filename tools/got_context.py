@@ -2,7 +2,7 @@
 
 The versioned manifest is trusted retail evidence, never derived from the
 candidate being checked. Closed profiles permit the independently researched
-AnimObject constructors or the Spawn reader with its pinned local string.
+AnimObject constructors, Spawn, or Vehicle with their pinned local strings.
 """
 
 from collections import Counter
@@ -52,12 +52,32 @@ LOCAL_STRING_PROFILE = {
 }
 
 
+VEHICLE_LOCAL_STRING_DESCRIPTOR = {
+    "input_section": ".rodata.str1.4", "input_offset": 0,
+    "output_section": ".vehicle_filename", "address": "0x5b9218", "size": 68,
+    "sha256": "f2719aaeab02e2aeee2dd645b0a5bd7482879d8763a373acdcaa37a7a499fa5c",
+    "flags": 50, "alignment": 4, "entry_size": 1, "relocations": [],
+    "string_size": 66,
+    "string_sha256": "233e86efdd3ed06b194f37d10c2290f99db9ee2d9401f7b57ef47404b5cb1632",
+    "padding_size": 2, "padding_hex": "0000",
+}
+VEHICLE_LOCAL_STRING_PROFILE = {
+    **PROFILE, "name": "miami-vehicle-local-string-v1",
+    "selected": {"_ZN7Structs7Vehicle4ReadER10DataStream": {
+        "address": 0x29df79, "size": 464, "binding": 2,
+        "sha256": "66fb726e94ff66e87ef700c93e6c59b743182517ab098f8ff28ffe03bccacf1d"}},
+    "local_strings": {".LC0": VEHICLE_LOCAL_STRING_DESCRIPTOR},
+}
+
+
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
     if name == "miami-got-v1":
         return PROFILE
     if name == "miami-local-string-v1":
         return LOCAL_STRING_PROFILE
+    if name == "miami-vehicle-local-string-v1":
+        return VEHICLE_LOCAL_STRING_PROFILE
     raise ValueError("unknown linked-context profile")
 
 
@@ -231,11 +251,11 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
 
     Raise ValueError on mismatch. A return value of None grants no game/data
     credit; the caller independently records and checks selected game bytes.
-    The registered Spawn profile also proves its owned local-string context.
+    Registered local-string profiles also prove their owned literal contexts.
     """
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
-    if profile["name"] == "miami-local-string-v1":
+    if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -277,21 +297,22 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
              and _multiset(imported) == _multiset(expected["imports"]),
              "complete dynamic import identities differ")
     _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
-    if profile["name"] == "miami-local-string-v1":
+    if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1"):
         _local_string_context(linked, expected, selected_names, sites, profile)
 
 
 
 def _local_string_context(elf, expected, selected_names, sites, profile):
-    """Closed Spawn profile: prove literal storage and its actual Thumb consumers."""
-    _require(selected_names == set(profile["selected"]), "Spawn selected-code set differs")
+    """Closed local-string profiles: prove storage and actual Thumb consumers."""
+    label = "Vehicle" if profile["name"] == "miami-vehicle-local-string-v1" else "Spawn"
+    _require(selected_names == set(profile["selected"]), f"{label} selected-code set differs")
     _require(json.dumps(expected.get("local_strings"), sort_keys=True)
              == json.dumps(profile["local_strings"], sort_keys=True),
              "local string descriptor differs from pinned profile")
     descriptor = profile["local_strings"][".LC0"]
     matches = [section for section in elf.sections
                if section.name == descriptor["output_section"]]
-    _require(len(matches) == 1, "Spawn filename requires exactly one output section")
+    _require(len(matches) == 1, f"{label} filename requires exactly one output section")
     section, = matches
     start, end = _extent(section)
     _require(section.sh_type == SHT_PROGBITS and section.sh_flags == descriptor["flags"]
@@ -300,26 +321,26 @@ def _local_string_context(elf, expected, selected_names, sites, profile):
              and section.sh_addralign == descriptor["alignment"]
              and section.sh_entsize == descriptor["entry_size"]
              and 0 < start < end <= 0x100000000,
-             "Spawn filename section identity/extent/flags differs")
+             f"{label} filename section identity/extent/flags differs")
     _require(0 <= section.sh_offset and section.sh_offset + section.sh_size <= len(elf.data),
-             "Spawn filename is not complete file-backed storage")
+             f"{label} filename is not complete file-backed storage")
     data = elf.data[section.sh_offset:section.sh_offset + section.sh_size]
-    _require(digest(data) == descriptor["sha256"], "Spawn filename bytes differ")
+    _require(digest(data) == descriptor["sha256"], f"{label} filename bytes differ")
     for other in elf.sections:
         if other is not section and other.is_alloc and other.sh_size:
             _require(not _overlaps(start, end, other.sh_addr, other.sh_size),
-                     "Spawn filename overlaps another allocated section")
+                     f"{label} filename overlaps another allocated section")
     for site in sites:
         _require(not _overlaps(start, end, site.location, site.overlap_width),
-                 "dynamic relocation touches Spawn filename")
+                 f"dynamic relocation touches {label} filename")
     section_symbols = [symbol for symbol in elf.symbols
                        if symbol.st_type == 3 and symbol.st_shndx == section.index]
-    _require(len(section_symbols) == 1, "Spawn filename requires one surviving section symbol")
+    _require(len(section_symbols) == 1, f"{label} filename requires one surviving section symbol")
     section_symbol, = section_symbols
     _require(section_symbol.table == ".symtab" and section_symbol.name == ""
              and section_symbol.st_bind == 0 and section_symbol.st_other == 0
              and section_symbol.st_value == start and section_symbol.st_size == 0,
-             "Spawn filename section-symbol identity differs")
+             f"{label} filename section-symbol identity differs")
     labels = [symbol for symbol in elf.symbols if symbol.name == ".LC0"]
     _require(len(labels) <= 1, "duplicate output local string labels")
     if labels:
@@ -331,6 +352,9 @@ def _local_string_context(elf, expected, selected_names, sites, profile):
     symbol, = [symbol for symbol in elf.defined_symbols(".symtab")
                if symbol.name in selected_names]
     code = symbol_bytes(elf, symbol)
+    if profile["name"] == "miami-vehicle-local-string-v1":
+        _vehicle_local_string_consumers(code, address(symbol), start, data, descriptor, profile)
+        return
     _require(len(code) == 108, "Spawn consumer profile requires complete 108 bytes")
     base = address(symbol)
     half = lambda offset: struct.unpack_from("<H", code, offset)[0]
@@ -360,6 +384,43 @@ def _local_string_context(elf, expected, selected_names, sites, profile):
         displacement -= 0x800000
     _require(base + 46 + displacement == 0x281520,
              "Spawn allocator consumer target differs")
+
+
+def _vehicle_local_string_consumers(code, base, start, data, descriptor, profile):
+    """Only the measured Vehicle 464-byte caller and 66+2 pool partition."""
+    string_size = descriptor["string_size"]
+    _require(len(data) == string_size + descriptor["padding_size"]
+             and data[string_size:] == bytes.fromhex(descriptor["padding_hex"])
+             and data[string_size - 1:string_size] == b"\0"
+             and b"\0" not in data[:string_size - 1]
+             and digest(data[:string_size]) == descriptor["string_sha256"],
+             "Vehicle filename string/padding partition differs")
+    _require(len(code) == 464, "Vehicle consumer profile requires complete 464 bytes")
+    half = lambda offset: struct.unpack_from("<H", code, offset)[0]
+    for offset, register, literal in ((88, 6, 456), (90, 1, 460)):
+        instruction = half(offset)
+        _require(instruction & 0xF800 == 0x4800
+                 and (instruction >> 8) & 7 == register
+                 and ((base + offset + 4) & ~3) + (instruction & 255) * 4 == base + literal,
+                 "Vehicle literal-load consumer differs")
+    _require(half(94) == 0x447e and half(100) == 0x1871,
+             "Vehicle GOTPC/GOTOFF register consumers differ")
+    _require(half(96) == 0x2302 and half(98) == 0x0080 and half(102) == 0x22c2,
+             "Vehicle allocation argument consumers differ")
+    got_origin = int(profile["got"]["origin"], 0)
+    gotpc, gotoff = struct.unpack_from("<II", code, 456)
+    # ADD-PC at94 uses architectural PC98, unlike aligned LDR bases92.
+    _require((base + 98 + gotpc) & 0xFFFFFFFF == got_origin
+             and (got_origin + gotoff) & 0xFFFFFFFF == start,
+             "Vehicle GOTPC/GOTOFF literal relationship differs")
+    first, second = half(104), half(106)
+    _require(first & 0xF800 == 0xF000 and second & 0xF800 == 0xF800,
+             "Vehicle allocator consumer is not a Thumb BL")
+    displacement = ((first & 0x7FF) << 12) | ((second & 0x7FF) << 1)
+    if displacement & 0x400000:
+        displacement -= 0x800000
+    _require(base + 108 + displacement == 0x281520,
+             "Vehicle allocator consumer target differs")
 
 
 def validate_linked_context(linked, expected_manifest, selected_symbols, *, profile="miami-got-v1"):

@@ -54,6 +54,19 @@ LOCAL_STRINGS = {".LC0": {"input_section": ".rodata.str1.4", "input_offset": 0,
     "output_section": ".spawn_filename", "address": "0x5b91cc", "size": 76,
     "sha256": "c8b53f739d89228141b9959554b31443e9b516f2437b609df48c0fd9af06fa48",
     "flags": 50, "alignment": 4, "entry_size": 1, "relocations": []}}
+VEHICLE_LOCAL_STRING_PROFILE = "miami-vehicle-local-string-v1"
+VEHICLE_LOCAL_STRING_KEYS = LOCAL_STRING_KEYS.copy()
+VEHICLE_LOCAL_STRING_CONTEXT_SHA256 = "55e80275ea23787230898d59c371b5305d0aef63eaa3575634fdb8161695eb64"
+VEHICLE_LOCAL_STRING_SOURCE_PINS = {**SOURCE_PINS,
+    "early_metadata": "8d6d69982c81aafe0baaae6b0a3246f29c462da644787431ef0d32560e7f4cc7"}
+VEHICLE_LOCAL_STRINGS = {".LC0": {"input_section": ".rodata.str1.4", "input_offset": 0,
+    "output_section": ".vehicle_filename", "address": "0x5b9218", "size": 68,
+    "sha256": "f2719aaeab02e2aeee2dd645b0a5bd7482879d8763a373acdcaa37a7a499fa5c",
+    "flags": 50, "alignment": 4, "entry_size": 1, "relocations": [],
+    "string_size": 66,
+    "string_sha256": "233e86efdd3ed06b194f37d10c2290f99db9ee2d9401f7b57ef47404b5cb1632",
+    "padding_size": 2, "padding_hex": "0000"}}
+LOCAL_STRING_PROFILES = (LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE)
 
 
 def _profile_policy(profile):
@@ -61,6 +74,8 @@ def _profile_policy(profile):
         return CONTEXT_KEYS, CONTEXT_SHA256, SOURCE_PINS
     if profile == LOCAL_STRING_PROFILE:
         return LOCAL_STRING_KEYS, LOCAL_STRING_CONTEXT_SHA256, LOCAL_STRING_SOURCE_PINS
+    if profile == VEHICLE_LOCAL_STRING_PROFILE:
+        return VEHICLE_LOCAL_STRING_KEYS, VEHICLE_LOCAL_STRING_CONTEXT_SHA256, VEHICLE_LOCAL_STRING_SOURCE_PINS
     raise ValueError("unknown context generation/replay profile")
 
 
@@ -270,33 +285,53 @@ def _elf_identity(elf, kind, expected_hash=None, *, eabi_versions=(5,)):
         raise ValueError("ELF identity differs from pinned supported input")
 
 
-def _validate_local_string_object(selected_objects):
+def _local_string_specs(profile):
     from . import local_string_calls
+    if profile == LOCAL_STRING_PROFILE:
+        return (local_string_calls.SELECTED, local_string_calls.FUNCTION_PINS,
+                local_string_calls.PROFILE, LOCAL_STRINGS)
+    if profile == VEHICLE_LOCAL_STRING_PROFILE:
+        return (local_string_calls.VEHICLE_SELECTED, local_string_calls.VEHICLE_FUNCTION_PINS,
+                local_string_calls.VEHICLE_PROFILE, VEHICLE_LOCAL_STRINGS)
+    raise ValueError("unknown registered local-string profile")
+
+
+def _validate_local_string_object(selected_objects, *, profile=LOCAL_STRING_PROFILE):
+    from . import local_string_calls
+    name, pins, object_profile, _ = _local_string_specs(profile)
     if len(selected_objects) != 1:
-        raise ValueError("local-string profile requires the sole Spawn object")
+        raise ValueError("local-string profile requires its sole registered reader object")
     elf = selected_objects[0]
     selected = [s for s in elf.symbols if s.table == ".symtab"
-                and s.name == local_string_calls.SELECTED]
-    local_string_calls.validate_object(elf, selected, local_string_calls.FUNCTION_PINS)
+                and s.name == name]
+    local_string_calls.validate_object(elf, selected, pins, profile=object_profile)
 
 
-def _local_string_context(retail, selected_objects):
-    from . import local_string_calls, thumb_calls
-    _validate_local_string_object(selected_objects)
-    descriptor = LOCAL_STRINGS[".LC0"]
+def _local_string_context(retail, selected_objects, *, profile=LOCAL_STRING_PROFILE):
+    from . import thumb_calls
+    name, pins, _, descriptors = _local_string_specs(profile)
+    _validate_local_string_object(selected_objects, profile=profile)
+    descriptor = descriptors[".LC0"]
     start, size = int(descriptor["address"], 0), descriptor["size"]
     raw = _read(retail, start, size)
+    string_size = descriptor.get("string_size", size)
+    string_hash = descriptor.get("string_sha256", descriptor["sha256"])
+    padding = bytes.fromhex(descriptor.get("padding_hex", ""))
     section = retail.section_for_address(start)
     if (section is None or section.name != ".rodata" or section.sh_type != SHT_PROGBITS
             or not section.is_alloc or section.sh_flags & 5
             or digest(raw) != descriptor["sha256"] or retail.data.count(raw) != 1
-            or raw[-1:] != b"\0" or b"\0" in raw[:-1]
+            or string_size + descriptor.get("padding_size", 0) != size
+            or len(padding) != descriptor.get("padding_size", 0)
+            or raw[string_size:] != padding
+            or digest(raw[:string_size]) != string_hash
+            or retail.data.count(raw[:string_size]) != 1
+            or raw[string_size-1:string_size] != b"\0" or b"\0" in raw[:string_size-1]
             or normalize_relocations(retail, start, size)):
         raise ValueError("retail filename span, ownership, bytes or relocations differ")
     thumb_calls.retail_bindings(retail, {
-        "symbols": {local_string_calls.SELECTED: {"kind": "code"}},
-        "external_functions": local_string_calls.FUNCTION_PINS})
-    return json.loads(json.dumps(LOCAL_STRINGS))
+        "symbols": {name: {"kind": "code"}}, "external_functions": pins})
+    return json.loads(json.dumps(descriptors))
 
 
 def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
@@ -306,8 +341,8 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
-    local_strings = (_local_string_context(retail, selected_objects)
-                     if profile == LOCAL_STRING_PROFILE else None)
+    local_strings = (_local_string_context(retail, selected_objects, profile=profile)
+                     if profile in LOCAL_STRING_PROFILES else None)
     if not selected_objects or len(ordered_dsos) != len(DSO_PINS):
         raise ValueError("selected objects and every pinned ordered DSO are required")
     if retail.needed_libraries() != [name for name, _ in DSO_PINS]:
@@ -476,7 +511,7 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
     """Write source/metadata artifacts derived from the pinned retail image."""
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile == LOCAL_STRING_PROFILE:
+    if profile in LOCAL_STRING_PROFILES:
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
@@ -489,16 +524,17 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
                               profile=PROFILE):
     """Replay reviewed metadata in retail-free CI, with fixed profile/source pins."""
     # Copy the JSON record so replay cannot mutate the caller's evidence.
-    _, context_pin, source_pins = _profile_policy(profile)
+    context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
     if (manifest.get("schema_version") != 1 or manifest.get("profile") != profile
             or manifest.get("retail", {}).get("sha256") != RETAIL_SHA256
             or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}):
         raise ValueError("unknown or unpinned recorded context profile")
-    if profile == LOCAL_STRING_PROFILE:
-        keys = set(LOCAL_STRING_KEYS) | {"schema_version", "profile", "retail", "selected_objects",
+    if profile in LOCAL_STRING_PROFILES:
+        _, _, _, descriptors = _local_string_specs(profile)
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
             "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
-        if (set(manifest) != keys or manifest.get("local_strings") != LOCAL_STRINGS
+        if (set(manifest) != keys or manifest.get("local_strings") != descriptors
                 or json.dumps(manifest.get("credit"), sort_keys=True) !=
                    json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
             raise ValueError("recorded local-string schema/descriptor differs")
@@ -512,8 +548,8 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
-    if profile == LOCAL_STRING_PROFILE:
-        _validate_local_string_object(selected_objects)
+    if profile in LOCAL_STRING_PROFILES:
+        _validate_local_string_object(selected_objects, profile=profile)
     if not selected_objects or len(selected_objects) != len(manifest.get("selected_objects", [])):
         raise ValueError("recorded selected object list differs")
     definitions = set()
