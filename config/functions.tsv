@@ -1728,7 +1728,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba908	24	thumb	7	66424		hud		game	pending	
 0x2ba920	20	arm	7	49489		hud		game	pending	
 0x2ba934	4	thumb	7	53746		hud		game	pending	
-0x2ba938	46	thumb	7	56380		hud		game	pending	
+0x2ba938	46	thumb	7	56380		hud		game	matched	src/game/hud/HudElement.cpp
 0x2ba968	6	thumb	7	68312		hud		game	matched	src/game/hud/HudElement.cpp
 0x2ba970	28	thumb	7	3402	3378	hud		game	pending	
 0x2ba98c	456	thumb	7	64946		hud		game	pending	
@@ -7861,7 +7861,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x35e140	4	thumb	7	50040		ui		game	pending	
 0x35e144	4	thumb	7	60479		ui		game	pending	
 0x35e148	4	thumb	7	61887		ui		game	pending	
-0x35e14c	32	thumb	7	55542		ui		game	pending	
+0x35e14c	32	thumb	7	55542		ui		game	matched	src/game/ui/WidgetShop.cpp
 0x35e16c	20	thumb	7	50720		ui		game	pending	
 0x35e180	4	thumb	7	62490		ui		game	pending	
 0x35e184	4	thumb	7	51964		ui		game	pending	
@@ -8415,7 +8415,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a044	28	thumb	7	66705		persistence		game	pending	
 0x36a060	6	thumb	7	70987		persistence		game	matched	src/game/persistence/Stream.cpp
 0x36a068	28	thumb	7	70460		persistence		game	pending	
-0x36a084	24	thumb	7	59284		persistence		game	pending	
+0x36a084	24	thumb	7	59284		persistence		game	matched	src/game/persistence/StreamWrite.cpp
 0x36a09c	160	thumb	7	56322		persistence		game	pending	
 0x36a13c	46	thumb	7	54408		persistence		game	pending	
 0x36a16c	28	thumb	7	16557	16542	persistence		game	pending	
@@ -8437,7 +8437,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a244	60	thumb	7	64371		audio		game	pending	
 0x36a280	2	thumb	7	54301		audio		game	pending	
 0x36a284	2	thumb	7	57734		audio		game	pending	
-0x36a288	22	thumb	7	68478		audio		game	pending	
+0x36a288	22	thumb	7	68478		audio		game	matched	src/game/audio/CarSoundCallbacks.cpp
 0x36a2a0	8	thumb	7	61332		audio		game	pending	
 0x36a2a8	8	thumb	7	70050		audio		game	pending	
 0x36a2b0	2	thumb	7	67209		audio		game	pending	

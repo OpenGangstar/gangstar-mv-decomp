@@ -139,7 +139,8 @@
         "-fdata-sections",
         "-fno-exceptions",
         "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
       ],
       "symbols": {
         "_ZNK10HudElement9isVisibleEv": {
@@ -176,6 +177,10 @@
         },
         "_ZN10HudElement23setWasInRegionLastFrameEb": {
           "address": "0x2ba969",
+          "kind": "code"
+        },
+        "_ZN10HudElement5blinkEbb": {
+          "address": "0x2ba939",
           "kind": "code"
         }
       }
@@ -548,6 +553,67 @@
         },
         "_ZN11Persistence13SetDataStreamEP10DataStream": {
           "address": "0x2ca6c5",
+          "kind": "code"
+        }
+      }
+    },
+    "widget-shop-reset": {
+      "source": "src/game/ui/WidgetShop.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN7Widgets4Shop5ResetEv": {
+          "address": "0x35e14d",
+          "kind": "code"
+        }
+      }
+    },
+    "car-sound-callback-assignment": {
+      "source": "src/game/audio/CarSoundCallbacks.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN17CarSoundCallbacksaSERKS_": {
+          "address": "0x36a289",
+          "kind": "code"
+        }
+      }
+    },
+    "stream-write-char": {
+      "source": "src/game/persistence/StreamWrite.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN6Stream5WriteEc": {
+          "address": "0x36a085",
           "kind": "code"
         }
       }
