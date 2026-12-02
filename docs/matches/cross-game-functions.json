@@ -5200,6 +5200,837 @@
       "candidate_iterations": 5,
       "verification_failure": "compiled_bytes_differ_at_0x8",
       "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK7ASprite7GetAnimEi",
+      "target_address": "0x363479",
+      "target_size": 16,
+      "target_sha256": "e78ebd5c1caf48787bd1a36b4f7bdce68ba6d9ecfd3bb1fca8415d0bf6b6de8f",
+      "target_source": "src/game/rendering/ASpriteConstGetters.cpp",
+      "source_sha256": "622a8e089ba237c42ecf996587001b71dd9524c3d5c7e926114ccdd2d8d8e718",
+      "verification_unit": "asprite-const-getters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3497e5",
+          "symbols": [
+            "_ZNK7ASprite7GetAnimEi"
+          ],
+          "size": 16,
+          "sha256": "754bfaa95bf08c321aa2f609b88f6461ee990b36f383c1339611c13006abe3d6"
+        }
+      ],
+      "selected_source_symbol": "_ZNK7ASprite7GetAnimEi",
+      "selected_source_address": "0x3497e5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 16,
+      "research_document": "docs/matches/ASprite-const-getters.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK7ASprite9GetAFrameEi",
+      "target_address": "0x363489",
+      "target_size": 14,
+      "target_sha256": "92df973f8b1bc963166102180c96225cb2d74c79d71924b71ca8966abcbac0f9",
+      "target_source": "src/game/rendering/ASpriteConstGetters.cpp",
+      "source_sha256": "622a8e089ba237c42ecf996587001b71dd9524c3d5c7e926114ccdd2d8d8e718",
+      "verification_unit": "asprite-const-getters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34979d",
+          "symbols": [
+            "_ZNK7ASprite9GetAFrameEi"
+          ],
+          "size": 14,
+          "sha256": "d9dda0893d27492798991501581c942935e672ec8b6e161fc0841329387a1b51"
+        }
+      ],
+      "selected_source_symbol": "_ZNK7ASprite9GetAFrameEi",
+      "selected_source_address": "0x34979d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 14,
+      "research_document": "docs/matches/ASprite-const-getters.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK7ASprite8GetFrameEi",
+      "target_address": "0x363499",
+      "target_size": 16,
+      "target_sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2",
+      "target_source": "src/game/rendering/ASpriteConstGetters.cpp",
+      "source_sha256": "622a8e089ba237c42ecf996587001b71dd9524c3d5c7e926114ccdd2d8d8e718",
+      "verification_unit": "asprite-const-getters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3497f5",
+          "symbols": [
+            "_ZNK7ASprite8GetFrameEi"
+          ],
+          "size": 16,
+          "sha256": "f1c7edd3f4594188c20043a1b6933753d273f7118fa7a49d8a6e01e9d6efd8c8"
+        }
+      ],
+      "selected_source_symbol": "_ZNK7ASprite8GetFrameEi",
+      "selected_source_address": "0x3497f5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 16,
+      "research_document": "docs/matches/ASprite-const-getters.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK7ASprite10GetFModuleEi",
+      "target_address": "0x3634a9",
+      "target_size": 12,
+      "target_sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe",
+      "target_source": "src/game/rendering/ASpriteConstGetters.cpp",
+      "source_sha256": "622a8e089ba237c42ecf996587001b71dd9524c3d5c7e926114ccdd2d8d8e718",
+      "verification_unit": "asprite-const-getters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349c85",
+          "symbols": [
+            "_ZNK7ASprite10GetFModuleEi"
+          ],
+          "size": 14,
+          "sha256": "8dfdd5cf1b54dc93a11210c0247dbdc7620c1aa9557e0401cb831eb7bc0e62f1"
+        }
+      ],
+      "selected_source_symbol": "_ZNK7ASprite10GetFModuleEi",
+      "selected_source_address": "0x349c85",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/ASprite-const-getters.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK7ASprite9GetModuleEi",
+      "target_address": "0x3634b5",
+      "target_size": 16,
+      "target_sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe",
+      "target_source": "src/game/rendering/ASpriteConstGetters.cpp",
+      "source_sha256": "622a8e089ba237c42ecf996587001b71dd9524c3d5c7e926114ccdd2d8d8e718",
+      "verification_unit": "asprite-const-getters",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349815",
+          "symbols": [
+            "_ZNK7ASprite9GetModuleEi"
+          ],
+          "size": 16,
+          "sha256": "dfcf6ae91124b2dc34465ae0b17983785312afd6eaf056490f26010a950ebb69"
+        }
+      ],
+      "selected_source_symbol": "_ZNK7ASprite9GetModuleEi",
+      "selected_source_address": "0x349815",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 16,
+      "research_document": "docs/matches/ASprite-const-getters.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN18AchievementManager10recordJumpEi",
+      "target_address": "0x2cd23d",
+      "target_size": 12,
+      "target_sha256": "2b10c1a28188858511f20a0359ecda18b2bc05fcf229fe4c58e936fb873f36bb",
+      "target_source": "src/game/meta/AchievementRecorders.cpp",
+      "source_sha256": "110e7a3a8dbce1e1d7753a81d0ca4f59552c01ab5b583e8152a768d02a2f6ddd",
+      "verification_unit": "achievement-recorders",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x345871",
+          "symbols": [
+            "_ZN18AchievementManager10recordJumpEi"
+          ],
+          "size": 16,
+          "sha256": "d90544f46a44c0d0d070e0f070f3bd2ce7e9152a606271529c9bef3f50ebe5e2"
+        }
+      ],
+      "selected_source_symbol": "_ZN18AchievementManager10recordJumpEi",
+      "selected_source_address": "0x345871",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Achievements.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN18AchievementManager10setMaxStatEii": {
+          "address": "0x2cd1f9",
+          "size": 68,
+          "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+        },
+        "_ZN18AchievementManager13incrementStatEii": {
+          "address": "0x2cd419",
+          "size": 40,
+          "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+        }
+      },
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/Achievement-recorders.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN18AchievementManager11recordDriftEi",
+      "target_address": "0x2cd249",
+      "target_size": 12,
+      "target_sha256": "9832984218fbf1252ce340283788991682f0c72aea258368cc204ef9040526e6",
+      "target_source": "src/game/meta/AchievementRecorders.cpp",
+      "source_sha256": "110e7a3a8dbce1e1d7753a81d0ca4f59552c01ab5b583e8152a768d02a2f6ddd",
+      "verification_unit": "achievement-recorders",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x345a31",
+          "symbols": [
+            "_ZN18AchievementManager11recordDriftEi"
+          ],
+          "size": 24,
+          "sha256": "a19eb6101fd3a2c1bae5713699b96f03d828075bf53820a1addfdd70c65ccba7"
+        }
+      ],
+      "selected_source_symbol": "_ZN18AchievementManager11recordDriftEi",
+      "selected_source_address": "0x345a31",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Achievements.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN18AchievementManager10setMaxStatEii": {
+          "address": "0x2cd1f9",
+          "size": 68,
+          "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+        },
+        "_ZN18AchievementManager13incrementStatEii": {
+          "address": "0x2cd419",
+          "size": 40,
+          "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+        }
+      },
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/Achievement-recorders.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN18AchievementManager18recordVehicleSpeedEi",
+      "target_address": "0x2cd28d",
+      "target_size": 12,
+      "target_sha256": "9b1b2c6af8494dea0bfdfa8769981bd414ac2f9bd9cd6ae66978a44da2640183",
+      "target_source": "src/game/meta/AchievementRecorders.cpp",
+      "source_sha256": "110e7a3a8dbce1e1d7753a81d0ca4f59552c01ab5b583e8152a768d02a2f6ddd",
+      "verification_unit": "achievement-recorders",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3458c5",
+          "symbols": [
+            "_ZN18AchievementManager18recordVehicleSpeedEi"
+          ],
+          "size": 16,
+          "sha256": "9ba886f726314faf66750e94c3929f4bb5054597db858203fa9428dfe3cab9a9"
+        }
+      ],
+      "selected_source_symbol": "_ZN18AchievementManager18recordVehicleSpeedEi",
+      "selected_source_address": "0x3458c5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Achievements.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN18AchievementManager10setMaxStatEii": {
+          "address": "0x2cd1f9",
+          "size": 68,
+          "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+        },
+        "_ZN18AchievementManager13incrementStatEii": {
+          "address": "0x2cd419",
+          "size": 40,
+          "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+        }
+      },
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/Achievement-recorders.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN18AchievementManager19recordBadgesEscapedEi",
+      "target_address": "0x2cd4d1",
+      "target_size": 12,
+      "target_sha256": "e32d23775d0c5b9bb19f602027b55e87a08c2c1595a92ab9b6235bb1da6a4de1",
+      "target_source": "src/game/meta/AchievementRecorders.cpp",
+      "source_sha256": "110e7a3a8dbce1e1d7753a81d0ca4f59552c01ab5b583e8152a768d02a2f6ddd",
+      "verification_unit": "achievement-recorders",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x345a59",
+          "symbols": [
+            "_ZN18AchievementManager19recordBadgesEscapedEi"
+          ],
+          "size": 16,
+          "sha256": "3a41dd4a7c48cf73b7fd1f82414589c910df9fb263a73faf4cf967b148612f7a"
+        }
+      ],
+      "selected_source_symbol": "_ZN18AchievementManager19recordBadgesEscapedEi",
+      "selected_source_address": "0x345a59",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Achievements.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN18AchievementManager10setMaxStatEii": {
+          "address": "0x2cd1f9",
+          "size": 68,
+          "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+        },
+        "_ZN18AchievementManager13incrementStatEii": {
+          "address": "0x2cd419",
+          "size": 40,
+          "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+        }
+      },
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/Achievement-recorders.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZNK8SaveGame8BlockV3D5WriteEP10DataStream",
+      "target_address": "0x2cb555",
+      "target_size": 36,
+      "target_sha256": "71facdbe388d1dc5a0614ee2f60650bc1f5bfacfd07ef38173741c7f021d539d",
+      "target_source": "src/game/persistence/SaveGameVectorAmmo.cpp",
+      "source_sha256": "d23697186c44565038ddaa7538b1c50af4af35372440ff02d2250ae44418b5b8",
+      "verification_unit": "savegame-vector-ammo",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x343e55",
+          "symbols": [
+            "_ZNK8SaveGame8BlockV3D5WriteEP10DataStream"
+          ],
+          "size": 40,
+          "sha256": "bb6daee36033d837d881f303cf434e9e2e4471d3db9d5108096844f4564eb76e"
+        }
+      ],
+      "selected_source_symbol": "_ZNK8SaveGame8BlockV3D5WriteEP10DataStream",
+      "selected_source_address": "0x343e55",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SaveGame.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "address": "0x369791",
+          "size": 60,
+          "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+        }
+      },
+      "game_credit_bytes": 36,
+      "research_document": "docs/matches/SaveGame-vector-ammo.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN8SaveGame8BlockV3D4ReadEP10DataStream",
+      "target_address": "0x2cb579",
+      "target_size": 36,
+      "target_sha256": "b6239daf53bd112f6e6332119a2a143b1190e6ee611ad8ad8f7836058a0040eb",
+      "target_source": "src/game/persistence/SaveGameVectorAmmo.cpp",
+      "source_sha256": "d23697186c44565038ddaa7538b1c50af4af35372440ff02d2250ae44418b5b8",
+      "verification_unit": "savegame-vector-ammo",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x343e7d",
+          "symbols": [
+            "_ZN8SaveGame8BlockV3D4ReadEP10DataStream"
+          ],
+          "size": 40,
+          "sha256": "7a53a7fd73af37f759259c4af3257e4f2075b465808bf77bf065f64b953e0817"
+        }
+      ],
+      "selected_source_symbol": "_ZN8SaveGame8BlockV3D4ReadEP10DataStream",
+      "selected_source_address": "0x343e7d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SaveGame.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "address": "0x369791",
+          "size": 60,
+          "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+        }
+      },
+      "game_credit_bytes": 36,
+      "research_document": "docs/matches/SaveGame-vector-ammo.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZNK8SaveGame9BlockAmmo5WriteEP10DataStream",
+      "target_address": "0x2cb59d",
+      "target_size": 36,
+      "target_sha256": "6639925a90cc33515889563e82d65a83c18f42bcd48f669b7036225df2c42217",
+      "target_source": "src/game/persistence/SaveGameVectorAmmo.cpp",
+      "source_sha256": "d23697186c44565038ddaa7538b1c50af4af35372440ff02d2250ae44418b5b8",
+      "verification_unit": "savegame-vector-ammo",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x343ea5",
+          "symbols": [
+            "_ZNK8SaveGame9BlockAmmo5WriteEP10DataStream"
+          ],
+          "size": 40,
+          "sha256": "4cc084575ee2400bf1689f7c28ca501504368f642417f35a0354945ac41a24eb"
+        }
+      ],
+      "selected_source_symbol": "_ZNK8SaveGame9BlockAmmo5WriteEP10DataStream",
+      "selected_source_address": "0x343ea5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SaveGame.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "address": "0x369791",
+          "size": 60,
+          "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+        }
+      },
+      "game_credit_bytes": 36,
+      "research_document": "docs/matches/SaveGame-vector-ammo.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN8SaveGame9BlockAmmo4ReadEP10DataStream",
+      "target_address": "0x2cb5c1",
+      "target_size": 36,
+      "target_sha256": "b01e2264c0576a1f591297390db295fbd7c106b33222419f90841374093a5b02",
+      "target_source": "src/game/persistence/SaveGameVectorAmmo.cpp",
+      "source_sha256": "d23697186c44565038ddaa7538b1c50af4af35372440ff02d2250ae44418b5b8",
+      "verification_unit": "savegame-vector-ammo",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x343ecd",
+          "symbols": [
+            "_ZN8SaveGame9BlockAmmo4ReadEP10DataStream"
+          ],
+          "size": 40,
+          "sha256": "712c7957bc57eb33d37083bbb0abd7ec2b9e14ca68ca46a29ae94807f8913a50"
+        }
+      ],
+      "selected_source_symbol": "_ZN8SaveGame9BlockAmmo4ReadEP10DataStream",
+      "selected_source_address": "0x343ecd",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SaveGame.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "address": "0x369791",
+          "size": 60,
+          "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+        }
+      },
+      "game_credit_bytes": 36,
+      "research_document": "docs/matches/SaveGame-vector-ammo.md",
+      "source_hash_scope": "git_blob",
+      "object_relocations_validated": true
     }
   ]
 }

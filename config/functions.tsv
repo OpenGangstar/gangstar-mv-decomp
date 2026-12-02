@@ -2418,10 +2418,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2cb530	10	thumb	7	61710		persistence		game	pending	
 0x2cb53c	10	thumb	7	58495		persistence		game	pending	
 0x2cb548	10	thumb	7	52082		persistence		game	pending	
-0x2cb554	36	thumb	7	50380		persistence		game	pending	
-0x2cb578	36	thumb	7	53259		persistence		game	pending	
-0x2cb59c	36	thumb	7	51262		persistence		game	pending	
-0x2cb5c0	36	thumb	7	60158		persistence		game	pending	
+0x2cb554	36	thumb	7	50380		persistence		game	matched	src/game/persistence/SaveGameVectorAmmo.cpp
+0x2cb578	36	thumb	7	53259		persistence		game	matched	src/game/persistence/SaveGameVectorAmmo.cpp
+0x2cb59c	36	thumb	7	51262		persistence		game	matched	src/game/persistence/SaveGameVectorAmmo.cpp
+0x2cb5c0	36	thumb	7	60158		persistence		game	matched	src/game/persistence/SaveGameVectorAmmo.cpp
 0x2cb5e4	54	thumb	7	48410		persistence		game	matched	src/game/persistence/SaveGameBlockWeapon.cpp
 0x2cb61c	52	thumb	7	62491		persistence		game	matched	src/game/persistence/SaveGameBlockWeapon.cpp
 0x2cb650	124	thumb	7	69688		persistence		game	pending	
@@ -2461,10 +2461,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2cd138	104	thumb	7	55179		meta		game	pending	
 0x2cd1a0	88	thumb	7	70149		meta		game	pending	
 0x2cd1f8	68	thumb	7	65247		meta		game	pending	
-0x2cd23c	12	thumb	7	49418		meta		game	pending	
-0x2cd248	12	thumb	7	65636		meta		game	pending	
+0x2cd23c	12	thumb	7	49418		meta		game	matched	src/game/meta/AchievementRecorders.cpp
+0x2cd248	12	thumb	7	65636		meta		game	matched	src/game/meta/AchievementRecorders.cpp
 0x2cd254	56	thumb	7	58013		meta		game	pending	
-0x2cd28c	12	thumb	7	48982		meta		game	pending	
+0x2cd28c	12	thumb	7	48982		meta		game	matched	src/game/meta/AchievementRecorders.cpp
 0x2cd298	12	thumb	7	63901		meta		game	pending	
 0x2cd2a4	12	thumb	7	71787		meta		game	pending	
 0x2cd2b0	48	thumb	7	63102		meta		game	pending	
@@ -2486,7 +2486,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2cd46c	12	thumb	7	53150		meta		game	pending	
 0x2cd478	74	thumb	7	48031		meta		game	pending	
 0x2cd4c4	12	thumb	7	53418		meta		game	pending	
-0x2cd4d0	12	thumb	7	71429		meta		game	pending	
+0x2cd4d0	12	thumb	7	71429		meta		game	matched	src/game/meta/AchievementRecorders.cpp
 0x2cd4dc	12	thumb	7	53027		meta		game	pending	
 0x2cd4e8	12	thumb	7	55740		meta		game	pending	
 0x2cd4f4	26	thumb	7	70153		meta		game	pending	
@@ -8071,11 +8071,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3633fc	60	thumb	7	67493		rendering		game	pending	
 0x363438	60	thumb	7	61761		rendering		game	pending	
 0x363474	2	thumb	7	50047		rendering		game	pending	
-0x363478	16	thumb	7	46120		rendering		game	pending	
-0x363488	14	thumb	7	57372		rendering		game	pending	
-0x363498	16	thumb	7	47196		rendering		game	pending	
-0x3634a8	12	thumb	7	59992		rendering		game	pending	
-0x3634b4	16	thumb	7	56638		rendering		game	pending	
+0x363478	16	thumb	7	46120		rendering		game	matched	src/game/rendering/ASpriteConstGetters.cpp
+0x363488	14	thumb	7	57372		rendering		game	matched	src/game/rendering/ASpriteConstGetters.cpp
+0x363498	16	thumb	7	47196		rendering		game	matched	src/game/rendering/ASpriteConstGetters.cpp
+0x3634a8	12	thumb	7	59992		rendering		game	matched	src/game/rendering/ASpriteConstGetters.cpp
+0x3634b4	16	thumb	7	56638		rendering		game	matched	src/game/rendering/ASpriteConstGetters.cpp
 0x3634c4	36	thumb	7	58738		rendering		game	pending	
 0x3634e8	118	thumb	7	66501		rendering		game	pending	
 0x363560	158	thumb	7	63390		rendering		game	pending	

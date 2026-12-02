@@ -2152,6 +2152,154 @@
           "kind": "code"
         }
       }
+    },
+    "asprite-const-getters": {
+      "source": "src/game/rendering/ASpriteConstGetters.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK7ASprite7GetAnimEi": {
+          "address": "0x363479",
+          "kind": "code"
+        },
+        "_ZNK7ASprite9GetAFrameEi": {
+          "address": "0x363489",
+          "kind": "code"
+        },
+        "_ZNK7ASprite8GetFrameEi": {
+          "address": "0x363499",
+          "kind": "code"
+        },
+        "_ZNK7ASprite10GetFModuleEi": {
+          "address": "0x3634a9",
+          "kind": "code"
+        },
+        "_ZNK7ASprite9GetModuleEi": {
+          "address": "0x3634b5",
+          "kind": "code"
+        }
+      }
+    },
+    "achievement-recorders": {
+      "source": "src/game/meta/AchievementRecorders.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN18AchievementManager10recordJumpEi": {
+          "address": "0x2cd23d",
+          "kind": "code"
+        },
+        "_ZN18AchievementManager11recordDriftEi": {
+          "address": "0x2cd249",
+          "kind": "code"
+        },
+        "_ZN18AchievementManager18recordVehicleSpeedEi": {
+          "address": "0x2cd28d",
+          "kind": "code"
+        },
+        "_ZN18AchievementManager19recordBadgesEscapedEi": {
+          "address": "0x2cd4d1",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN18AchievementManager10setMaxStatEii": {
+          "address": "0x2cd1f9",
+          "size": 68,
+          "sha256": "76be3254bf3d0082f174d9827dcb719e2f31d19fc220e34b10bc0cab3a96fa15"
+        },
+        "_ZN18AchievementManager13incrementStatEii": {
+          "address": "0x2cd419",
+          "size": 40,
+          "sha256": "bc74399d8c5f922b7a922233a8b892b48ccc5403e1ce68fd8830a4382c14ec7c"
+        }
+      }
+    },
+    "savegame-vector-ammo": {
+      "source": "src/game/persistence/SaveGameVectorAmmo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZNK8SaveGame8BlockV3D5WriteEP10DataStream": {
+          "address": "0x2cb555",
+          "kind": "code"
+        },
+        "_ZN8SaveGame8BlockV3D4ReadEP10DataStream": {
+          "address": "0x2cb579",
+          "kind": "code"
+        },
+        "_ZNK8SaveGame9BlockAmmo5WriteEP10DataStream": {
+          "address": "0x2cb59d",
+          "kind": "code"
+        },
+        "_ZN8SaveGame9BlockAmmo4ReadEP10DataStream": {
+          "address": "0x2cb5c1",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZNK11Persistence5Block5WriteEP10DataStream": {
+          "address": "0x2ca95d",
+          "size": 40,
+          "sha256": "ed9f5d0c9b54b716556d2c32718961360a016757f144323a162ed0c1faf68f61"
+        },
+        "_ZN11Persistence5Block4ReadEP10DataStream": {
+          "address": "0x2ca9d9",
+          "size": 24,
+          "sha256": "196aee0dea49efd7d1206d61475ce98041c3cb8976eec0a10e378b3d9509d766"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "size": 60,
+          "sha256": "e82959e795f786999e3160bd019fd5cb81727783080c9c3c3d75c7ec94a8a43b"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "address": "0x369791",
+          "size": 60,
+          "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+        }
+      }
     }
   }
 }

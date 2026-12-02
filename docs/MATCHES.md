@@ -345,3 +345,47 @@ settings and retail symbol records, plus all three context descriptors,
 remain unchanged. Independent integration review confirms 29 canonical
 serializer calls, correct weak/global linkage, complete selected extents
 and the absence of both near matches from active units.
+
+
+## Const getters, achievement counters and serializer siblings
+
+Five ASprite const getters now reproduce all 74 selected original object and
+linked bytes. GetAFrame(int) uses an opaque nine-byte array view matching the
+actual serialized stride; the other getters preserve observed typed-array
+strides. Their partial class/return views and declaration-only virtual prefix
+do not establish complete runtime layouts or combined-program ODR behavior.
+
+Four AchievementManager recording wrappers reproduce 48 linked bytes after
+ordinary call relocations and full backend helper fingerprints validate.
+Miami recordDrift calls only setMaxStat(15,value), omitting WCH's additional
+stat43 increment; recordBadgesEscaped increments stat21 rather than WCH22.
+No manager storage layout or backend implementation is reconstructed.
+
+The SaveGame BlockV3D and BlockAmmo Read/Write siblings reproduce 144 linked
+bytes after validating sixteen canonical Thumb calls and six helper pins.
+The actual float ABI transports core-register value bits; decompiler output
+is not used to invent conversions or hidden result arguments. Observed fields
+12/16/20 and the partial virtual base prefix are documented independently.
+
+All thirteen selected comparisons report 100% objdiff on their verified
+original linked images; the relocation-free getters also report 100% on
+original objects. Unresolved raw caller objects are not retail-exact and earn
+no independent credit. Full retail record preserves the preceding 116 matches,
+reaching 129/8,045 game functions and 4,842/918,742 code bytes. Data and complete
+translation-unit credit remain zero. Five preserved near matches remain
+unconfigured with zero credit. Confirmed selected facts were appended to
+Ghidra comments and read back exactly through MCP.
+
+See [const getters](matches/ASprite-const-getters.md),
+[achievement recorders](matches/Achievement-recorders.md), and
+[vector/ammo serialization](matches/SaveGame-vector-ammo.md) for pinned WCH
+provenance, full-byte hashes, flags, actual MCP captures, bounded candidates
+and remaining ABI/metadata limitations.
+
+
+The complete retail rebuild also verifies 129 functions and 4,842 code bytes.
+All 241 regression tests pass with required ARM comparison fixtures, along
+with repository and generated-progress checks. Independent integration review
+confirms all 68 preceding unit definitions and evidence records are unchanged,
+as are the three closed context descriptors and 121 preceding database rows.
+All thirteen source hashes equal the staged Git blobs.
