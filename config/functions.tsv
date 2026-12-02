@@ -915,7 +915,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29a0a4	28	thumb	7	54921		app		game	pending	
 0x29a0c0	24	thumb	7	55314		app		game	pending	
 0x29a0d8	24	thumb	7	53411		app		game	pending	
-0x29a0f0	22	thumb	7	52696		app		game	pending	
+0x29a0f0	22	thumb	7	52696		app		game	matched	src/game/app/GSGameloftLogo.cpp
 0x29a108	2	thumb	7	47681		app		game	pending	
 0x29a10c	2	thumb	7	53410		app		game	pending	
 0x29a110	28	thumb	7	1707	1693	app		game	pending	
@@ -8118,8 +8118,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x364f5c	580	thumb	7	52142		rendering		game	pending	
 0x3651a0	76	thumb	7	65217		rendering		game	pending	
 0x3651ec	580	thumb	7	69019		rendering		game	pending	
-0x365430	18	thumb	7	47409		rendering		game	pending	
-0x365444	18	thumb	7	46310		rendering		game	pending	
+0x365430	18	thumb	7	47409		rendering		game	matched	src/game/rendering/ASpriteData.cpp
+0x365444	18	thumb	7	46310		rendering		game	matched	src/game/rendering/ASpriteData.cpp
 0x365458	2	thumb	7	56611		rendering		game	pending	
 0x36545c	136	thumb	7	47087		rendering		game	pending	
 0x3654e4	178	thumb	7	71399		rendering		game	pending	
@@ -8269,7 +8269,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3685cc	24	thumb	7	51004		input		game	pending	
 0x3685e4	24	thumb	7	52548		input		game	pending	
 0x3685fc	24	thumb	7	57698		input		game	pending	
-0x368614	18	thumb	7	72231		input		game	pending	
+0x368614	18	thumb	7	72231		input		game	matched	src/game/input/AccelerometerBase.cpp
 0x368628	8	thumb	7	69640		input		game	pending	
 0x368630	32	thumb	7	64166		input		game	pending	
 0x368650	32	thumb	7	55506		input		game	pending	

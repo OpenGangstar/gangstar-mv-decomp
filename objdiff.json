@@ -122,6 +122,21 @@
       "name": "stream-write-char",
       "target_path": "build/android-arm/target/stream-write-char.o",
       "base_path": "build/android-arm/base/stream-write-char.o"
+    },
+    {
+      "name": "gameloft-logo-cleanup",
+      "target_path": "build/android-arm/target/gameloft-logo-cleanup.o",
+      "base_path": "build/android-arm/base/gameloft-logo-cleanup.o"
+    },
+    {
+      "name": "accelerometer-base-clear",
+      "target_path": "build/android-arm/target/accelerometer-base-clear.o",
+      "base_path": "build/android-arm/base/accelerometer-base-clear.o"
+    },
+    {
+      "name": "aspritedata-constructors",
+      "target_path": "build/android-arm/target/aspritedata-constructors.o",
+      "base_path": "build/android-arm/base/aspritedata-constructors.o"
     }
   ]
 }

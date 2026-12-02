@@ -2011,7 +2011,12 @@
           "total_code": 300,
           "total_data": 60,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2728176,
+                2728198
+              ]
+            ],
             "data": []
           }
         },
@@ -12733,7 +12738,12 @@
           "total_code": 1176,
           "total_data": 24,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3573268,
+                3573286
+              ]
+            ],
             "data": []
           }
         },
@@ -18940,7 +18950,16 @@
           "total_code": 2454,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3560516,
+                3560534
+              ],
+              [
+                3560496,
+                3560514
+              ]
+            ],
             "data": []
           }
         },
@@ -45477,6 +45496,36 @@
         "section": ".text",
         "size": 24,
         "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+      }
+    },
+    "gameloft-logo-cleanup": {
+      "_ZN14GSGameloftLogo4dtorEPK12StateMachine": {
+        "origin": "game",
+        "section": ".text",
+        "size": 22,
+        "sha256": "78c05d0cedcc1812b5777ead29944b381fd2dc22ae10233e95803b79efec8e81"
+      }
+    },
+    "accelerometer-base-clear": {
+      "_ZN17AccelerometerBase5clearEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "21a511df575dc11acc789365926486a97b145bb5fa492810973eee67cbd39264"
+      }
+    },
+    "aspritedata-constructors": {
+      "_ZN11ASpriteDataC2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "5c5733003d5b1fb5918748f35e0283fee9a4465fe81db627a9346ba295a6601e"
+      },
+      "_ZN11ASpriteDataC1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "5c5733003d5b1fb5918748f35e0283fee9a4465fe81db627a9346ba295a6601e"
       }
     }
   }

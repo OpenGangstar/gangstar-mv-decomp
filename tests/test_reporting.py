@@ -23,9 +23,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 444)
+            self.assertEqual(progress["linked_code_bytes"], 520)
             self.assertEqual(progress["linked_data_bytes"], 0)
-            self.assertEqual(report["measures"]["matched_functions"], 55)
+            self.assertEqual(report["measures"]["matched_functions"], 59)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -53,8 +53,8 @@ class ReportingTests(unittest.TestCase):
                 self.assertEqual(sum(category["measures"][key] for category in report["categories"]),
                                  report["measures"][key])
             input_category = next(c for c in report["categories"] if c["id"] == "input")
-            self.assertEqual(input_category["measures"]["matched_code"], 16)
-            self.assertEqual(input_category["measures"]["matched_functions"], 4)
+            self.assertEqual(input_category["measures"]["matched_code"], 34)
+            self.assertEqual(input_category["measures"]["matched_functions"], 5)
 
     def test_failed_ci_removes_stale_reports(self):
         with tempfile.TemporaryDirectory() as directory:

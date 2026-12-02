@@ -72,15 +72,24 @@ are preserved in each function evidence document.
 
 | Worker | Retail function(s) | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | HudElement::blink 0x2ba939 | HUD blinking | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
-| worker_2 | Widgets::Shop::Reset 0x35e14d | shop UI | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
-| worker_4 | CarSoundCallbacks::operator= 0x36a289 | audio callback copy | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
-| worker_3 | Stream::Write(char) 0x36a085 | stream write | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_1 | HudElement::blink 0x2ba939 | HUD blinking | COMPLETED | PR #23 merged; coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_2 | Widgets::Shop::Reset 0x35e14d | shop UI | COMPLETED | PR #23 merged; coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_4 | CarSoundCallbacks::operator= 0x36a289 | audio callback copy | COMPLETED | PR #23 merged; coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_3 | Stream::Write(char) 0x36a085 | stream write | COMPLETED | PR #23 merged; coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
 
 ### Next reuse investigations
 
 | Worker | Retail function(s) | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | GSGameloftLogo::dtor 0x29a0f1 | app logo cleanup | ASSIGNED | Exact WCH candidate; MCP dispatch and storage evidence required |
-| worker_2 | AccelerometerBase::clear 0x368615 | input samples | ASSIGNED | Exact WCH candidate; MCP field widths and bounds required |
-| worker_4 | ASpriteData constructors 0x365431 / 0x365445 | sprite data | ASSIGNED | Exact WCH candidates; distinguish C1/C2 extents and constructor dependencies |
+| worker_1 | GSGameloftLogo::dtor 0x29a0f1 | app logo cleanup | REVIEW | Coordinator verified exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_2 | AccelerometerBase::clear 0x368615 | input samples | REVIEW | Coordinator verified exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_4 | ASpriteData constructors 0x365431 / 0x365445 | sprite data | REVIEW | Coordinator verified exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
+
+### Larger reuse analysis
+
+| Worker | Retail function | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_2 | SlideControl::processTouch 0x2be241 | touch input, 668 bytes | REVIEW | docs/matches/SlideControl-processTouch-research.md; zero-credit semantic proposal, dependencies and Ghidra boundary error documented |
+| worker_4 | Widgets::Shop::UpdateLocalization 0x360e09 | shop localization, 336 bytes | REVIEW | nonmatching/ui/ShopUpdateLocalization.md; uncompiled candidate, zero credit; Thumb/ARM-PLT/GOT dependencies unresolved |
+
+| worker_1 | Selected-function relocation/link verification design | shared-tool research | REVIEW | docs/RELOCATION-LINK-RESEARCH.md; opt-in Thumb-call binding proposed, not implemented |

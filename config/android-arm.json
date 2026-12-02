@@ -617,6 +617,70 @@
           "kind": "code"
         }
       }
+    },
+    "gameloft-logo-cleanup": {
+      "source": "src/game/app/GSGameloftLogo.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN14GSGameloftLogo4dtorEPK12StateMachine": {
+          "address": "0x29a0f1",
+          "kind": "code"
+        }
+      }
+    },
+    "accelerometer-base-clear": {
+      "source": "src/game/input/AccelerometerBase.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN17AccelerometerBase5clearEv": {
+          "address": "0x368615",
+          "kind": "code"
+        }
+      }
+    },
+    "aspritedata-constructors": {
+      "source": "src/game/rendering/ASpriteData.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN11ASpriteDataC2Ev": {
+          "address": "0x365431",
+          "kind": "code"
+        },
+        "_ZN11ASpriteDataC1Ev": {
+          "address": "0x365445",
+          "kind": "code"
+        }
+      }
     }
   }
 }
