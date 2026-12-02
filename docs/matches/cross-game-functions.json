@@ -7913,6 +7913,457 @@
         "result": "identical selected body to candidate1; no match",
         "reference_only_not_original_Miami_compiler_provenance": true
       }
+    },
+    {
+      "target_symbol": "_ZN13VehicleCamera4initEP11LevelObjecti",
+      "target_address": "0x354611",
+      "target_size": 356,
+      "target_sha256": "0843c2e430851128b66847865a6b9b8c2df280de265680549289361a07048db4",
+      "target_source": "src/game/core/VehicleCameraInit.cpp",
+      "source_sha256": "f950135826595a785f9ac5f78946737546862f8527f2861b1b189471cc7441a2",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "vehicle-camera-init",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x33530d",
+          "symbols": [
+            "_ZN13VehicleCamera4initEP11LevelObjecti"
+          ],
+          "size": 352,
+          "sha256": "2f541db94bdcc9c1371963c4da69950d65ad81bf96aff80fccbb1304a2cc3352"
+        }
+      ],
+      "selected_source_symbol": "_ZN13VehicleCamera4initEP11LevelObjecti",
+      "selected_source_address": "0x33530d",
+      "source_selection": "same_mangled_symbol; actual_Miami_ABI_and_body_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "VehicleCamera.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 356,
+      "raw_object_symbol_sha256": "1b6bd4c663a4d2cf9ba3df29891a088cf2fdb07c56c3ca4a028624dfaec49e6d",
+      "raw_object_container_sha256": "7574f9d5d7fbf403f166ddd3a6d2b62d887c422d0361dd65e6c233f56ca1a80c",
+      "linked_elf_sha256": "9f58cabe0c17c449a420f4202d4389ec0d7810d4eb276f284809690f9bb10ff0",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 93.44936,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "address": "0x350075",
+          "size": 96,
+          "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        }
+      },
+      "candidate_iterations": 2,
+      "game_credit_bytes": 356,
+      "research_document": "docs/matches/VehicleCamera-init.md",
+      "instruction_shape": {
+        "source_instructions": 153,
+        "target_instructions": 158,
+        "source_sha256": "5c4fb2a47f7ea76be576abea0d8d43856c1fbe53bfd1226932f871184c362d5c",
+        "target_sha256": "37f3903ed0d7229b740a822822ad5d16f99ed2e70f53d41a84ca08cab1b082b3",
+        "similarity": 0.199357
+      }
+    },
+    {
+      "target_symbol": "_ZN13VehicleCamera8goToSideEb",
+      "target_address": "0x3540bd",
+      "target_size": 354,
+      "target_sha256": "46e1f476f0006ee330da52c85b96854c5916563fb6da0bcdd698356ad8721239",
+      "target_source": "src/game/core/VehicleCameraGoToSide.cpp",
+      "source_sha256": "311d52472dd5de0f43a53cea354fe9dbfcbe7bb7745b368e574fbda98321226d",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "vehicle-camera-side",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3351dd",
+          "symbols": [
+            "_ZN13VehicleCamera8goToSideEb"
+          ],
+          "size": 304,
+          "sha256": "c8806ab486f8462a9a9762f1c35651ad36abd6dcd51357f5b6103000642b98c5"
+        }
+      ],
+      "selected_source_symbol": "_ZN13VehicleCamera8goToSideEb",
+      "selected_source_address": "0x3351dd",
+      "source_selection": "same_mangled_symbol; actual_Miami_ABI_and_body_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "VehicleCamera.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 354,
+      "raw_object_symbol_sha256": "7ea63198902b48aa8da53e022910fd42d4c47c8d161c75eebd0e058beb0932a8",
+      "raw_object_container_sha256": "ae9e38604c13fdc08af096b81eadbd8ee014302d8529a9ae5f87c578ba3e4c8f",
+      "linked_elf_sha256": "ea942b037f1819f2bb91730993cdc702dbb4317c493a9067e1b547f970c0e3a4",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 93.89937,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 354,
+      "research_document": "docs/matches/VehicleCamera-goToSide.md",
+      "instruction_shape": {
+        "source_instructions": 133,
+        "target_instructions": 159,
+        "source_sha256": "5d059dbc2c2afcc726e1b4f884fe6f405de45ed70a3c266575f2998733c1f20d",
+        "target_sha256": "fd705d0d891512d3a9230dedc0bba01a5fb559261a75a2434fb359c86d0edb1f",
+        "similarity": 0.287671
+      }
+    },
+    {
+      "target_symbol": "_ZN11SideMission14calculateMoneyEN6glitch4core8vector3dIfEES3_ii",
+      "target_address": "0x2e4105",
+      "target_size": 160,
+      "target_sha256": "ec0e76356c068911c68a1997945f15ce765c2107832ed49b7809bcda2d64097a",
+      "target_source": "src/game/missions/SideMissionMoneyRange.cpp",
+      "source_sha256": "899019488266560814702947f2f7ee373503dddea9482e1ad6647692f2ee05ea",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "sidemission-money-range",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x347619",
+          "symbols": [
+            "_ZN11SideMission14calculateMoneyEN3irr4core8vector3dIfEES3_ii"
+          ],
+          "size": 168,
+          "sha256": "15635dfdbd542a72d1839a1d81931914d9b6ae47100ed282d9ae355f1a90a187"
+        }
+      ],
+      "selected_source_symbol": "_ZN11SideMission14calculateMoneyEN3irr4core8vector3dIfEES3_ii",
+      "selected_source_address": "0x347619",
+      "source_selection": "namespace_normalized_symbol; actual_Miami_ABI_and_body_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SideMission.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 160,
+      "raw_object_symbol_sha256": "973df7855c1c55bc1327b29647bd871a2becc2e645c821e656c61ba10f8cc0ff",
+      "raw_object_container_sha256": "483fa52656996c39048b8427142c80e14f13217db4131685d979ef51a77eaf6f",
+      "linked_elf_sha256": "4cdf55e8b3e8061fac6403e3372ad467dc065df0d15c2426444916e70aeafdff",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 84.7619,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 160,
+      "research_document": "docs/matches/SideMission-money-range.md",
+      "instruction_shape": {
+        "source_instructions": 66,
+        "target_instructions": 62,
+        "source_sha256": "f60804bcb7857089d38ae92c47cd6f6f128cf60d3cee33e21b30a8a22df46968",
+        "target_sha256": "01424f1ddf328eaad144976bbb775bb04e2cd24e8ea3113cc16a21e29658a2bd",
+        "similarity": 0.546875
+      }
+    },
+    {
+      "target_symbol": "_ZN11SideMission19isInCheckpointRangeEN6glitch4core8vector3dIfEEP10Checkpoint",
+      "target_address": "0x2e401d",
+      "target_size": 152,
+      "target_sha256": "5ddbd2d1ad82f10133a89afd7a58c6d6cdf23cde7b3548076deae72182622c4f",
+      "target_source": "src/game/missions/SideMissionMoneyRange.cpp",
+      "source_sha256": "899019488266560814702947f2f7ee373503dddea9482e1ad6647692f2ee05ea",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "sidemission-money-range",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x346d3d",
+          "symbols": [
+            "_ZN11SideMission19isInCheckpointRangeEN3irr4core8vector3dIfEEP10Checkpoint"
+          ],
+          "size": 146,
+          "sha256": "c84929d45dbe3f1e7e1a8e17e330220693507e92206bb5a9da6241cb9695cad3"
+        }
+      ],
+      "selected_source_symbol": "_ZN11SideMission19isInCheckpointRangeEN3irr4core8vector3dIfEEP10Checkpoint",
+      "selected_source_address": "0x346d3d",
+      "source_selection": "namespace_normalized_symbol; actual_Miami_ABI_and_body_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SideMission.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 152,
+      "raw_object_symbol_sha256": "c1ff63751649dc58d979556463959aa76bff6673e5772aac26c14964005dd27f",
+      "raw_object_container_sha256": "483fa52656996c39048b8427142c80e14f13217db4131685d979ef51a77eaf6f",
+      "linked_elf_sha256": "4cdf55e8b3e8061fac6403e3372ad467dc065df0d15c2426444916e70aeafdff",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 87.61905,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 152,
+      "research_document": "docs/matches/SideMission-money-range.md",
+      "instruction_shape": {
+        "source_instructions": 60,
+        "target_instructions": 63,
+        "source_sha256": "0997388f4734ef2fbdcca4e7b23540eea68af70a554d8127170a3e0f90574b9c",
+        "target_sha256": "db5638368e4add2eac396ea840bfa8da8dc268e9b191b3604115177ab3943b5f",
+        "similarity": 0.439024
+      }
     }
   ]
 }

@@ -3104,9 +3104,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e3e90	80	thumb	7	65147		libraries	stlport	stlport	excluded	
 0x2e3ee0	88	thumb	7	68675		missions		game	pending	
 0x2e3f38	228	thumb	7	69600		missions		game	pending	
-0x2e401c	152	thumb	7	63711		missions		game	pending	
+0x2e401c	152	thumb	7	63711		missions		game	matched	src/game/missions/SideMissionMoneyRange.cpp
 0x2e40b4	80	thumb	7	53725		missions		game	pending	
-0x2e4104	160	thumb	7	50737		missions		game	pending	
+0x2e4104	160	thumb	7	50737		missions		game	matched	src/game/missions/SideMissionMoneyRange.cpp
 0x2e41a4	212	thumb	7	53454		missions		game	matched	src/game/missions/SideMissionCalculateTime.cpp
 0x2e4278	24	thumb	7	61745		missions		game	pending	
 0x2e4290	2	thumb	7	63725		missions		game	pending	
@@ -7468,9 +7468,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x353d9c	472	thumb	7	56108		core		game	pending	
 0x353f74	188	thumb	7	58065		core		game	pending	
 0x354030	140	thumb	7	58940		core		game	pending	
-0x3540bc	354	thumb	7	46015		core		game	pending	
+0x3540bc	354	thumb	7	46015		core		game	matched	src/game/core/VehicleCameraGoToSide.cpp
 0x354220	1004	thumb	7	66192		core		game	pending	
-0x354610	356	thumb	7	52500		core		game	pending	
+0x354610	356	thumb	7	52500		core		game	matched	src/game/core/VehicleCameraInit.cpp
 0x354774	32	thumb	7	46451		core		game	pending	
 0x354794	32	thumb	7	48608		core		game	pending	
 0x3547b4	68	thumb	7	61980		core		game	pending	

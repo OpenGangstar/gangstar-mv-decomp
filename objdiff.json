@@ -427,6 +427,21 @@
       "name": "gom-spawn-game-object",
       "target_path": "build/android-arm/target/gom-spawn-game-object.o",
       "base_path": "build/android-arm/base/gom-spawn-game-object.elf"
+    },
+    {
+      "name": "vehicle-camera-init",
+      "target_path": "build/android-arm/target/vehicle-camera-init.o",
+      "base_path": "build/android-arm/base/vehicle-camera-init.elf"
+    },
+    {
+      "name": "vehicle-camera-side",
+      "target_path": "build/android-arm/target/vehicle-camera-side.o",
+      "base_path": "build/android-arm/base/vehicle-camera-side.elf"
+    },
+    {
+      "name": "sidemission-money-range",
+      "target_path": "build/android-arm/target/sidemission-money-range.o",
+      "base_path": "build/android-arm/base/sidemission-money-range.elf"
     }
   ]
 }
