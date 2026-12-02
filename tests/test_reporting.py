@@ -23,9 +23,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 292)
+            self.assertEqual(progress["linked_code_bytes"], 320)
             self.assertEqual(progress["linked_data_bytes"], 0)
-            self.assertEqual(report["measures"]["matched_functions"], 45)
+            self.assertEqual(report["measures"]["matched_functions"], 51)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -33,7 +33,17 @@ class ReportingTests(unittest.TestCase):
                         "total_functions", "matched_functions"):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
-            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 45)
+            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
+            boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp")
+            self.assertEqual(len(boat["functions"]), 62)
+            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 61)
+            for unit in report["units"]:
+                self.assertEqual(len(unit["functions"]), unit["measures"]["total_functions"])
+                self.assertEqual(sum(f["fuzzy_match_percent"] == 100 for f in unit["functions"]),
+                                 unit["measures"]["matched_functions"])
+                self.assertEqual(sum(f["size"] for f in unit["functions"]
+                                     if f["fuzzy_match_percent"] == 100),
+                                 unit["measures"]["matched_code"])
             self.assertFalse(any(unit["name"] == "libpng-probe" for unit in report["units"]))
             self.assertTrue(any(unit["name"] == "world/World.cpp" and
                                 unit["measures"]["matched_code"] == 4

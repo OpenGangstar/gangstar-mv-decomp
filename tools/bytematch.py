@@ -7,7 +7,7 @@ from .project import BUILD, CONFIG, write_json
 def unit_reports(summary, records):
     units = []
     for group in summary["game"]["units"]:
-        functions = []
+        verified = {}
         code = data = 0
         for unit, spec in CONFIG["units"].items():
             for name, entry in spec["symbols"].items():
@@ -21,22 +21,30 @@ def unit_reports(summary, records):
                     continue
                 if kind == "code":
                     code += record["size"]
-                    functions.append({"name": name, "size": record["size"],
-                                      "fuzzy_match_percent": 100.0,
-                                      "metadata": {"virtual_address": start}})
+                    verified[(start, record["size"])] = name
                 else:
                     data += record["size"]
         total_code = group["total_code"]
         total_data = group["total_data"]
         count = group["total_functions"]
+        functions = []
+        for function in group["functions"]:
+            name = verified.get((function["address"], function["size"]))
+            functions.append({
+                "name": name or function["name"], "size": function["size"],
+                "fuzzy_match_percent": 100.0 if name else 0.0,
+                "metadata": {"virtual_address": function["address"]},
+            })
+        if len(functions) != count:
+            raise ValueError(f"{group['name']}: incomplete function inventory")
         measures = {
             "total_code": total_code, "matched_code": code,
             "matched_code_percent": 100 * code / total_code if total_code else 0,
             "fuzzy_match_percent": 100 * code / total_code if total_code else 0,
             "total_data": total_data, "matched_data": data,
             "matched_data_percent": 100 * data / total_data if total_data else 0,
-            "total_functions": count, "matched_functions": len(functions),
-            "matched_functions_percent": 100 * len(functions) / count if count else 0,
+            "total_functions": count, "matched_functions": len(verified),
+            "matched_functions_percent": 100 * len(verified) / count if count else 0,
             "total_units": 1, "complete_units": 0,
             "complete_code": 0, "complete_code_percent": 0,
             "complete_data": 0, "complete_data_percent": 0,

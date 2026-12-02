@@ -16,7 +16,7 @@ included in current main-branch progress.
 | TouchScreenWin32 boundary getters (four) | 0x3682d9 through 0x3682e5 | TouchScreenWin32.cpp | none active | COMPLETED | PR #16, sixteen verified body bytes |
 | HudElement flag queries (three) | 0x2b82fd, 0x2b8305, 0x2b8339 | HudElement.cpp | none active | COMPLETED | PR #18, 24 verified body bytes |
 | HudElement flag setters (three) | 0x2b82f1, 0x2b830d, 0x2b8341 | HudElement.cpp | none active | COMPLETED | PR #19, 58 verified body bytes |
-| HudElement hide/reset/touch state (three) | 0x2b82e1, 0x2b8ed9, 0x2ba969 | HudElement.cpp | coordinator | REVIEW | docs/matches/HudElement-flags.md, 32 verified body bytes |
+| HudElement hide/reset/touch state (three) | 0x2b82e1, 0x2b8ed9, 0x2ba969 | HudElement.cpp | coordinator | COMPLETED | docs/matches/HudElement-flags.md, 32 verified body bytes |
 
 [PR #8](https://github.com/OpenGangstar/gangstar-mv-decomp/pull/8) records
 the selected accessor pair. Return types, complete class layout and unwind
@@ -37,33 +37,42 @@ are preserved in each function evidence document.
 
 | Worker | Retail function(s) | Scope | Status | Verification / dependencies |
 | --- | --- | --- | --- | --- |
-| worker_1 | IHud::isVisible 0x2b48a5; IHud::isWalkingHud 0x2b48a9; CWalkingHud::isWalkingHud 0x2b7b15 | hud interfaces | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and target byte verification required |
-| worker_2 | StateBase::isDrawable 0x28e731 | ai state base | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidate; MCP context and target byte verification required |
-| worker_3 | IsSoundPlayingStub 0x36a1f1; PlayStub 0x36a1f5 | audio stubs | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and target byte verification required |
-| worker_4 | CustomSkyBoxSceneNode::getType 0x2dcf05 | rendering sky box | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidate; MCP context and target byte verification required |
+| worker_1 | IHud::isVisible 0x2b48a5; IHud::isWalkingHud 0x2b48a9; CWalkingHud::isWalkingHud 0x2b7b15 | hud interfaces | COMPLETED | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and target byte verification required |
+| worker_2 | StateBase::isDrawable 0x28e731 | ai state base | COMPLETED | Coordinator object+linked and objdiff verified; WCH exact candidate; MCP context and target byte verification required |
+| worker_3 | IsSoundPlayingStub 0x36a1f1; PlayStub 0x36a1f5 | audio stubs | COMPLETED | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and target byte verification required |
+| worker_4 | CustomSkyBoxSceneNode::getType 0x2dcf05 | rendering sky box | COMPLETED | Coordinator object+linked and objdiff verified; WCH exact candidate; MCP context and target byte verification required |
 
 ### Next worker assignments
 
 | Worker | Retail functions | Scope | Status | Verification / dependencies |
 | --- | --- | --- | --- | --- |
-| worker_2 | MenuManager::setRepairCost 0x3548f9; getRepairCost 0x3548fd | UI repair cost | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and independent target verification required |
-| worker_3 | SoundFade::GetNbRemainingFades 0x36a2b9; GetState 0x36a2bd; GetVolume 0x36a2c1 | audio fade accessors | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP layout research and independent target verification required |
+| worker_2 | MenuManager::setRepairCost 0x3548f9; getRepairCost 0x3548fd | UI repair cost | COMPLETED | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and independent target verification required |
+| worker_3 | SoundFade::GetNbRemainingFades 0x36a2b9; GetState 0x36a2bd; GetVolume 0x36a2c1 | audio fade accessors | COMPLETED | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP layout research and independent target verification required |
 
 ### Next cycle after PR #20
 
 | Worker | Retail functions | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | AnimObject::Unload 0x363011; SetPosition 0x3630d9; ChangeAnim 0x3630e1 | sprite animation | REVIEW | Coordinator byte/link and objdiff verified; see per-function docs |
-| worker_2 | MenuManager::setTutorialIds 0x3548d9; isInGameMenu 0x354985; getCharAutoLineFeed 0x35499d; getMapMode 0x357b49 | UI manager | REVIEW | Coordinator verified; see MenuManager-state-accessors.md |
-| worker_3 | Stream::Close 0x36a061; BufferStream::Tell 0x368fc9 | stream accessors | REVIEW | Coordinator verified; see Stream-close-BufferStream-tell.md |
-| worker_4 | FileManager::_GetNumMappings 0x2818e5; _GetDvdName 0x281905; _Debug_GetMaxFileCount 0x2819f5 | file manager | REVIEW | Coordinator verified; see FileManager-index-queries.md |
+| worker_1 | AnimObject::Unload 0x363011; SetPosition 0x3630d9; ChangeAnim 0x3630e1 | sprite animation | COMPLETED | Coordinator byte/link and objdiff verified; see per-function docs |
+| worker_2 | MenuManager::setTutorialIds 0x3548d9; isInGameMenu 0x354985; getCharAutoLineFeed 0x35499d; getMapMode 0x357b49 | UI manager | COMPLETED | Coordinator verified; see MenuManager-state-accessors.md |
+| worker_3 | Stream::Close 0x36a061; BufferStream::Tell 0x368fc9 | stream accessors | COMPLETED | Coordinator verified; see Stream-close-BufferStream-tell.md |
+| worker_4 | FileManager::_GetNumMappings 0x2818e5; _GetDvdName 0x281905; _Debug_GetMaxFileCount 0x2819f5 | file manager | COMPLETED | Coordinator verified; see FileManager-index-queries.md |
 
-| worker_2 | Mission::setTextToPrint 0x2e4c85; getCurrentMessage 0x2e4cb5; getState 0x2e4d51 | mission accessors | REVIEW | Coordinator verified; see Mission-message-state.md |
+| worker_2 | Mission::setTextToPrint 0x2e4c85; getCurrentMessage 0x2e4cb5; getState 0x2e4d51 | mission accessors | COMPLETED | Coordinator verified; see Mission-message-state.md |
 
 ### Next research cycle
 
 | Worker | Retail functions | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | LevelObject::getMaxHealth 0x29f49d; getHealth 0x29f4a1; getSkinMesh 0x29f4d1 | world object accessors | ASSIGNED | WCH counterparts and MCP storage evidence required |
-| worker_3 | TargetMarker::init 0x2bf055 | HUD marker | ASSIGNED | WCH counterpart and MCP constructor/context evidence required |
-| worker_4 | Persistence::Block::Size 0x2ca661; Persistence::SetDataStream 0x2ca6c5 | persistence accessors | ASSIGNED | WCH counterparts and MCP storage evidence required |
+| worker_1 | LevelObject::getMaxHealth 0x29f49d; getHealth 0x29f4a1; getSkinMesh 0x29f4d1 | world object accessors | REVIEW | Coordinator exact object/link and 100% objdiff; LevelObject-base-queries.md |
+| worker_3 | TargetMarker::init 0x2bf055 | HUD marker | REVIEW | Coordinator exact object/link and 100% objdiff; TargetMarker-init.md |
+| worker_4 | Persistence::Block::Size 0x2ca661; Persistence::SetDataStream 0x2ca6c5 | persistence accessors | REVIEW | Coordinator exact object/link and 100% objdiff; Persistence-block-stream.md |
+
+### Reuse cycle after PR #21
+
+| Worker | Retail function(s) | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | HudElement::blink 0x2ba939 | HUD blinking | ASSIGNED | WCH related implementation; full MCP context and bounded compile attempts |
+| worker_2 | Widgets::Shop::Reset 0x35e14d | shop UI | ASSIGNED | Highest-size remaining exact candidate; prove field offsets through MCP |
+| worker_4 | CarSoundCallbacks::operator= 0x36a289 | audio callback copy | ASSIGNED | Exact WCH candidate; MCP field and width evidence |
+| worker_3 | Stream::Write(char) 0x36a085 | stream write | ASSIGNED (queued) | Exact WCH candidate; inspect virtual calls/ABI and dependencies |
