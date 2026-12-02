@@ -14113,7 +14113,16 @@
           "total_code": 2952,
           "total_data": 104,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3568188,
+                3568212
+              ],
+              [
+                3568364,
+                3568380
+              ]
+            ],
             "data": []
           }
         },
@@ -17235,8 +17244,16 @@
           "verification_spans": {
             "code": [
               [
+                3577356,
+                3577368
+              ],
+              [
                 3577380,
                 3577430
+              ],
+              [
+                3577344,
+                3577356
               ],
               [
                 3577432,
@@ -45965,6 +45982,34 @@
             "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
           }
         }
+      }
+    },
+    "touchscreen-clear": {
+      "_ZN15TouchScreenBase5clearEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 24,
+        "sha256": "0b61f82e8ee2b51f00f496ced7582aa553868c2340a776f6e215a4af10be3820"
+      },
+      "_ZN15TouchScreenBase15clearTouchPointEl": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "8b5c163481ec6b7c06d2c90f89d36d9fa6a71bb63208d01c4af67cf76679bfcf"
+      }
+    },
+    "datastream-position": {
+      "_ZN10DataStream4SeekEii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "f788c6575e4b2c1bb2745c0f627d8a6bb4ba9b47d35528eb0259cd3c7bf65bf7"
+      },
+      "_ZNK10DataStream4TellEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "2e18d4c18ea8c234a113c13f6e9f505f9b6ac2116e694ee76e11c8e621c21d2d"
       }
     }
   }

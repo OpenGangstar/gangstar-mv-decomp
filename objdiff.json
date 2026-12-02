@@ -207,6 +207,16 @@
       "name": "datastream-short",
       "target_path": "build/android-arm/target/datastream-short.o",
       "base_path": "build/android-arm/base/datastream-short.elf"
+    },
+    {
+      "name": "touchscreen-clear",
+      "target_path": "build/android-arm/target/touchscreen-clear.o",
+      "base_path": "build/android-arm/base/touchscreen-clear.o"
+    },
+    {
+      "name": "datastream-position",
+      "target_path": "build/android-arm/target/datastream-position.o",
+      "base_path": "build/android-arm/base/datastream-position.o"
     }
   ]
 }

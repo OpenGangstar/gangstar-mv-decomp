@@ -8192,10 +8192,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x367148	2	thumb	7	54270		input		game	pending	
 0x36714c	168	thumb	7	70766		input		game	pending	
 0x3671f4	70	thumb	7	62953		input		game	pending	
-0x36723c	24	thumb	7	59381		input		game	pending	
+0x36723c	24	thumb	7	59381		input		game	matched	src/game/input/TouchScreenClear.cpp
 0x367254	76	thumb	7	49510		input		game	pending	
 0x3672a0	76	thumb	7	50703		input		game	pending	
-0x3672ec	16	thumb	7	59884		input		game	pending	
+0x3672ec	16	thumb	7	59884		input		game	matched	src/game/input/TouchScreenClear.cpp
 0x3672fc	152	thumb	7	49609		input		game	pending	
 0x367394	160	thumb	7	51845		input		game	pending	
 0x367434	44	thumb	7	47231		input		game	pending	
@@ -8353,8 +8353,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3695d0	24	thumb	7	67666		persistence		game	pending	
 0x3695e8	12	thumb	7	68590		persistence		game	pending	
 0x3695f4	12	thumb	7	68174		persistence		game	pending	
-0x369600	12	thumb	7	61262		persistence		game	pending	
-0x36960c	12	thumb	7	46257		persistence		game	pending	
+0x369600	12	thumb	7	61262		persistence		game	matched	src/game/persistence/DataStreamPosition.cpp
+0x36960c	12	thumb	7	46257		persistence		game	matched	src/game/persistence/DataStreamPosition.cpp
 0x369618	12	thumb	7	50491		persistence		game	pending	
 0x369624	50	thumb	7	47479		persistence		game	matched	src/game/persistence/DataStreamUnsignedShort.cpp
 0x369658	12	thumb	7	62290		persistence		game	matched	src/game/persistence/DataStreamShort.cpp
