@@ -1,6 +1,9 @@
 
 # Build and verification
 
+For read-only comparisons between retail ARM libraries, see
+[cross-game binary comparison](CROSS-GAME-ANALYSIS.md).
+
 ## Toolchain
 
 The checked probe uses NDK r4b GNU GCC 4.4.0 and GNU binutils 2.19. It
@@ -78,6 +81,11 @@ explicit RELA addends and is empty for REL entries, whose addends are
 encoded in the relocated bytes. A rejected comparison names the first
 overlapping relocation for inspection.
 
+Overlap checks use a conservative word for ordinary ARM relocations.
+Dynamic TLS descriptors cover two words, and copy relocations use the
+size from their linked symbol-table entry. The verifier still rejects
+overlap rather than applying the relocation.
+
 `sections/` holds file-backed allocatable sections. `.bss` is recorded by
 address and size in the inventory. The fallback command reassembles a
 symbol's retail bytes with their ARM mapping symbols and links the
@@ -92,6 +100,11 @@ It does not verify relocated pointers or imports, whole-library linking,
 or `.bss` placement yet. objdiff 3.8.1 supports the ARMv5TE probe objects
 and rejects objects tagged ARMv7. The exact-byte verifier provides the
 match decision.
+
+If object or linked bytes differ, a local retail build reports the first
+differing symbol-relative byte and both sizes. A common prefix with a
+length difference reports both sizes. CI uses recorded evidence and
+reports expected and actual sizes and SHA-256 hashes when bytes differ.
 
 ## Progress and ByteMatch
 
