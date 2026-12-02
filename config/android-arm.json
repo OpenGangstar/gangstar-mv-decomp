@@ -1,0 +1,14 @@
+{
+  "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+  "stored_data_sections": [".rodata", ".init_array", ".data.rel.ro", ".data"],
+  "units": {
+    "libpng-probe": {
+      "source": "src/probes/libpng.c",
+      "flags": ["-O2", "-march=armv5te", "-mthumb", "-fPIC", "-ffunction-sections", "-fdata-sections"],
+      "symbols": {
+        "png_access_version_number": {"address": "0x4b0759", "kind": "code"},
+        "png_sig": {"address": "0x5d5490", "kind": "data"}
+      }
+    }
+  }
+}

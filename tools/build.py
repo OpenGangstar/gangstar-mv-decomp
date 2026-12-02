@@ -1,0 +1,166 @@
+
+"""Build configured ARM units and verify them against the selected retail ELF."""
+
+import os
+import re
+import subprocess
+
+from .elf import EM_ARM, ET_EXEC, ET_REL, ElfFile
+from .project import (
+    BUILD, CONFIG, ROOT, address, assert_relocation_free, digest, relocation_sites,
+    select, symbol_bytes,
+)
+
+SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
+MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
+
+
+def tool(name, *args, **kwargs):
+    command = os.environ.get("ARM_PREFIX", "arm-eabi-") + name
+    return subprocess.run([command, *map(str, args)], check=True, **kwargs)
+
+
+def check_compiler():
+    version = tool("gcc", "-dumpversion", capture_output=True, text=True).stdout.strip()
+    if version != "4.4.0":
+        raise ValueError(f"expected GCC 4.4.0, found {version!r}")
+
+
+def checked_elf(path, file_type):
+    elf = ElfFile.load(str(path))
+    if elf.e_machine != EM_ARM or elf.e_type != file_type:
+        raise ValueError(f"{path}: unexpected ELF machine or type")
+    return elf
+
+
+def asm_symbol(elf, symbol):
+    """Emit a local reference slice with ARM/Thumb/data mapping symbols."""
+    name = symbol.name
+    if not SYMBOL_NAME.fullmatch(name):
+        raise ValueError(f"{name}: unsupported assembler symbol name")
+    data = symbol_bytes(elf, symbol)
+    section = elf.sections[symbol.st_shndx]
+    flags = "ax" if symbol.is_func else "aw" if section.sh_flags & 1 else "a"
+    mode = "t" if symbol.is_thumb else "a" if symbol.is_func else "d"
+    start = address(symbol)
+    mappings = {0: mode}
+    if symbol.is_func:
+        for marker in elf.symbols:
+            match = MAPPING_NAME.fullmatch(marker.name) if marker.table == ".symtab" else None
+            if match and marker.st_shndx == symbol.st_shndx and start < marker.st_value < start + len(data):
+                mappings[marker.st_value - start] = match[1]
+    lines = [
+        f'.section {section.name}.{name},"{flags}",%progbits',
+        f".balign {4 if not symbol.is_thumb or start % 4 == 0 else 2}",
+        f".global {name}",
+        f".type {name},%{'function' if symbol.is_func else 'object'}",
+    ]
+    if symbol.is_thumb:
+        lines.extend((".thumb", ".thumb_func"))
+    lines.append(f"{name}:")
+    edges = sorted(mappings) + [len(data)]
+    for begin, end in zip(edges, edges[1:]):
+        lines.append(f"${mappings[begin]}.{name}.{begin}:")
+        for offset in range(begin, end, 16):
+            lines.append(".byte " + ",".join(hex(b) for b in data[offset:min(end, offset + 16)]))
+    lines.append(f".size {name}, .-{name}")
+    return "\n".join(lines) + "\n"
+
+
+def assemble_reference(asm, output, architecture):
+    # GNU as 2.19 marks raw byte directives as data. Replace its mapping
+    # symbols with the original modes recorded by asm_symbol().
+    raw = output.with_suffix(".raw.o")
+    tool("as", architecture, "-o", raw, asm)
+    tool("objcopy", "--strip-symbol=$a", "--strip-symbol=$t", "--strip-symbol=$d", raw, output)
+    elf = checked_elf(output, ET_REL)
+    for symbol in elf.defined_symbols(".symtab"):
+        if (0 < symbol.st_shndx < len(elf.sections) and elf.sections[symbol.st_shndx].is_exec
+                and (match := MAPPING_NAME.fullmatch(symbol.name))):
+            tool("objcopy", "--redefine-sym", f"{symbol.name}=${match[1]}", output)
+
+
+def link_object(obj, output, placements):
+    script = output.with_suffix(".ld")
+    script.write_text(
+        "SECTIONS {\n" + "".join(
+            f"  {section} 0x{location:x} : {{ *({section}) }}\n"
+            for section, location in sorted(placements.items(), key=lambda item: item[1])
+        ) + "}\n",
+        encoding="ascii",
+    )
+    tool("ld", "-T", script, "-o", output, obj)
+    return checked_elf(output, ET_EXEC)
+
+
+def retail_records(elf):
+    records = {}
+    sites = relocation_sites(elf)
+    for unit, spec in CONFIG["units"].items():
+        records[unit] = {}
+        for name, entry in spec["symbols"].items():
+            symbol = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
+            assert_relocation_free(elf, symbol, sites)
+            data = symbol_bytes(elf, symbol)
+            section_name = elf.sections[symbol.st_shndx].name
+            allowed = [".text"] if entry["kind"] == "code" else CONFIG["stored_data_sections"]
+            if section_name not in allowed:
+                raise ValueError(f"{name}: unexpected retail section {section_name}")
+            records[unit][name] = {
+                "section": section_name, "size": len(data), "sha256": digest(data),
+            }
+    return records
+
+
+def prepare_targets(elf, out=BUILD):
+    for unit, spec in CONFIG["units"].items():
+        target = out / "target" / f"{unit}.o"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        asm = target.with_suffix(".s")
+        asm.write_text(
+            "".join(asm_symbol(elf, select(elf, name, int(entry["address"], 0), kind=entry["kind"]))
+                    for name, entry in spec["symbols"].items()),
+            encoding="ascii",
+        )
+        architecture, = (flag for flag in spec["flags"] if flag.startswith("-march="))
+        assemble_reference(asm, target, architecture)
+        reference = checked_elf(target, ET_REL)
+        for name, entry in spec["symbols"].items():
+            original = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
+            copied = select(reference, name, kind=entry["kind"])
+            if original.is_thumb != copied.is_thumb or symbol_bytes(elf, original) != symbol_bytes(reference, copied):
+                raise ValueError(f"{name}: generated reference object differs")
+
+
+def verify(records, out=BUILD):
+    check_compiler()
+    for unit, spec in CONFIG["units"].items():
+        obj = out / "base" / f"{unit}.o"
+        obj.parent.mkdir(parents=True, exist_ok=True)
+        tool("gcc", *spec["flags"], "-c", ROOT / spec["source"], "-o", obj)
+        compiled = checked_elf(obj, ET_REL)
+        sites = relocation_sites(compiled)
+        placements = {}
+        for name, entry in spec["symbols"].items():
+            symbol = select(compiled, name, kind=entry["kind"])
+            assert_relocation_free(compiled, symbol, sites)
+            record = records[unit][name]
+            expected_address = int(entry["address"], 0)
+            contents = symbol_bytes(compiled, symbol)
+            if len(contents) != record["size"] or digest(contents) != record["sha256"]:
+                raise ValueError(f"{name}: compiled bytes differ from retail")
+            if symbol.is_func and bool(expected_address & 1) != symbol.is_thumb:
+                raise ValueError(f"{name}: compiled instruction mode differs from retail")
+            section = compiled.sections[symbol.st_shndx].name
+            if not SYMBOL_NAME.fullmatch(section) or section in placements or address(symbol) != 0:
+                raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
+            placements[section] = expected_address - int(symbol.is_thumb)
+
+        linked = link_object(obj, out / "base" / f"{unit}.elf", placements)
+        linked_sites = relocation_sites(linked)
+        for name, entry in spec["symbols"].items():
+            symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
+            assert_relocation_free(linked, symbol, linked_sites)
+            if digest(symbol_bytes(linked, symbol)) != records[unit][name]["sha256"]:
+                raise ValueError(f"{name}: linked bytes differ from retail")
+            print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} (compiled and linked)")

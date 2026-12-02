@@ -1,0 +1,159 @@
+{
+  "inventory": {
+    "compiler_comments": {
+      "GCC: (GNU) 4.2.1": 1,
+      "GCC: (GNU) 4.4.0": 745
+    },
+    "needed_libraries": [
+      "libc.so",
+      "libGLESv2.so",
+      "libGLESv1_CM.so",
+      "libstdc++.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so"
+    ],
+    "symbol_entries": 72547,
+    "source_file_markers": 746,
+    "function_extents": {
+      "arm": 1553,
+      "thumb": 23433
+    },
+    "total_code": 3375024,
+    "total_data": 554864,
+    "stored_data": {
+      ".rodata": 289428,
+      ".init_array": 1804,
+      ".data.rel.ro": 223160,
+      ".data": 40472
+    },
+    "sections": [
+      {
+        "name": ".hash",
+        "address": "0xd4",
+        "offset": "0xd4",
+        "size": 172192,
+        "file_backed": true
+      },
+      {
+        "name": ".dynsym",
+        "address": "0x2a174",
+        "offset": "0x2a174",
+        "size": 426160,
+        "file_backed": true
+      },
+      {
+        "name": ".dynstr",
+        "address": "0x92224",
+        "offset": "0x92224",
+        "size": 1636497,
+        "file_backed": true
+      },
+      {
+        "name": ".rel.dyn",
+        "address": "0x221ab8",
+        "offset": "0x221ab8",
+        "size": 376728,
+        "file_backed": true
+      },
+      {
+        "name": ".rel.plt",
+        "address": "0x27da50",
+        "offset": "0x27da50",
+        "size": 2424,
+        "file_backed": true
+      },
+      {
+        "name": ".plt",
+        "address": "0x27e3c8",
+        "offset": "0x27e3c8",
+        "size": 3656,
+        "file_backed": true
+      },
+      {
+        "name": ".text",
+        "address": "0x27f210",
+        "offset": "0x27f210",
+        "size": 3375024,
+        "file_backed": true
+      },
+      {
+        "name": ".rodata",
+        "address": "0x5b71c0",
+        "offset": "0x5b71c0",
+        "size": 289428,
+        "file_backed": true
+      },
+      {
+        "name": ".ARM.extab",
+        "address": "0x5fdc54",
+        "offset": "0x5fdc54",
+        "size": 53992,
+        "file_backed": true
+      },
+      {
+        "name": ".ARM.exidx",
+        "address": "0x60af3c",
+        "offset": "0x60af3c",
+        "size": 199840,
+        "file_backed": true
+      },
+      {
+        "name": ".init_array",
+        "address": "0x63cbdc",
+        "offset": "0x63bbdc",
+        "size": 1804,
+        "file_backed": true
+      },
+      {
+        "name": ".data.rel.ro",
+        "address": "0x63d2e8",
+        "offset": "0x63c2e8",
+        "size": 223160,
+        "file_backed": true
+      },
+      {
+        "name": ".dynamic",
+        "address": "0x673aa0",
+        "offset": "0x672aa0",
+        "size": 232,
+        "file_backed": true
+      },
+      {
+        "name": ".got",
+        "address": "0x673b88",
+        "offset": "0x672b88",
+        "size": 14000,
+        "file_backed": true
+      },
+      {
+        "name": ".data",
+        "address": "0x677238",
+        "offset": "0x676238",
+        "size": 40472,
+        "file_backed": true
+      },
+      {
+        "name": ".bss",
+        "address": "0x681050",
+        "offset": "0x680050",
+        "size": 4593584,
+        "file_backed": false
+      }
+    ]
+  },
+  "symbols": {
+    "libpng-probe": {
+      "png_access_version_number": {
+        "section": ".text",
+        "size": 8,
+        "sha256": "d64d95507bd7e716f2969e5b97e9d8db48251c8d447f01d9697743081644500f"
+      },
+      "png_sig": {
+        "section": ".rodata",
+        "size": 8,
+        "sha256": "4c4b6a3be1314ab86138bef4314dde022e600960d8689a2c8f8631802d20dab6"
+      }
+    }
+  }
+}

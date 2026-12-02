@@ -1,0 +1,46 @@
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test tooling and check tracked files
+        run: |
+          python -m unittest discover -s tests -v
+          python -m tools.check_repository
+      - name: Install the matching toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libc6-i386 lib32stdc++6
+          bash config/toolchain/setup-linux.sh "$RUNNER_TEMP/ndk" >> "$GITHUB_PATH"
+      - name: Rebuild and verify against recorded retail evidence
+        run: python -m tools ci
+      - name: Validate the ByteMatch report with objdiff
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/encounter/objdiff/releases/download/v3.8.1/objdiff-cli-linux-x86_64 \
+            -o "$RUNNER_TEMP/objdiff-cli"
+          echo "c8290281e82114bcc1a06ff73061110d3902a177822e750337de2537188e358f  $RUNNER_TEMP/objdiff-cli" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/objdiff-cli"
+          "$RUNNER_TEMP/objdiff-cli" report changes \
+            build/android-arm/report.json build/android-arm/report.json \
+            -o "$RUNNER_TEMP/bytematch-report-validation.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-arm_report
+          path: build/android-arm/report.json
+          if-no-files-found: error

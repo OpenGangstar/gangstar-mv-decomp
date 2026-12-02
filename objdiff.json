@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/encounter/objdiff/v3.8.1/config.schema.json",
+  "build_base": false,
+  "build_target": false,
+  "units": [
+    {
+      "name": "libpng-probe",
+      "target_path": "build/android-arm/target/libpng-probe.o",
+      "base_path": "build/android-arm/base/libpng-probe.o"
+    }
+  ]
+}
