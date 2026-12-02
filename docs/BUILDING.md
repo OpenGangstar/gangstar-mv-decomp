@@ -130,9 +130,28 @@ sized definitions sharing its section and relocations outside its extent
 are rejected; the linker still checks section placement overlaps.
 The unresolved object call encoding is not claimed as retail-byte matched.
 For objdiff, these units use their linked `.elf` as `base_path` against the
-retail reference slice. Data, ARM/PLT calls, GOT references and other
-relocations remain unsupported in this first stage. Full-unit completion
+retail reference slice. Data, direct GOT references and other
+relocations remain unsupported. Full-unit completion
 and imported dependency bytes receive no credit.
+
+An ARM PLT import uses the same dependency mapping with an additional
+`plt_got` address. Its entry address must be even and four-byte aligned,
+and its pinned size is12. The retail recorder verifies the standard
+20-byte resolver plus12-byte entry framing, entry hash and ARM instruction
+pattern. It decodes both rotated ADD immediates and the final LDR offset
+to derive the actual GOT slot. That slot must have exactly one overlapping
+REL R_ARM_JUMP_SLOT naming the matching undefined global function import
+in .dynsym. Relocations overlapping the PLT instructions or additional
+relocations overlapping the GOT slot are rejected, including wider TLS/copy
+extents. The recorded context and configuration must agree in CI.
+
+The generated absolute symbol carries ARM function metadata, allowing GNU
+ld to emit the required BLX interworking instruction from the ordinary
+compiler call. This binds existing retail PLT context without reconstructing
+the PLT, imported implementation or runtime GOT. Such context receives zero
+game credit. A synthetic C caller independently checks BLX destination and
+rejects a wrong Thumb target mode; real selected functions must still match
+every linked retail byte.
 
 ## Progress and ByteMatch
 

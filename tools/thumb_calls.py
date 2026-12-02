@@ -3,6 +3,8 @@
 The absolute Thumb declarations follow WCH tools/thumb_bindings.py at
 69988911f45f44aa0abe5305ed57be7161e1d984. Its license is retained in
 src/game/rendering/WCH-LICENSE.txt. Only GNU ld resolves relocations.
+ARM PLT context is independently decoded and tied to its dynamic import;
+the absolute declaration contains no implementation of that import.
 """
 
 import re
@@ -23,23 +25,81 @@ def binding_specs(spec):
         raise ValueError("external Thumb calls support code units only")
     for name, entry in entries.items():
         if (not isinstance(name, str) or not NAME.fullmatch(name) or not isinstance(entry, dict)
-                or set(entry) != {"address", "size", "sha256"}):
+                or set(entry) not in ({"address", "size", "sha256"},
+                                     {"address", "size", "sha256", "plt_got"})):
             raise ValueError("external Thumb binding requires name, address, size and SHA-256")
         if not isinstance(entry["address"], str):
             raise ValueError(f"{name}: external address must be an integer string")
         value = int(entry["address"], 0)
-        if not 0 < value <= 0xffffffff or not value & 1:
+        if "plt_got" in entry:
+            if (not 0 < value <= 0xffffffff or value % 4 or entry["size"] != 12
+                    or not isinstance(entry["plt_got"], str)):
+                raise ValueError(f"{name}: ARM PLT binding requires an aligned 12-byte entry")
+            got = int(entry["plt_got"], 0)
+            if not 0 < got <= 0xfffffffc or got % 4:
+                raise ValueError(f"{name}: invalid ARM PLT GOT slot")
+        elif not 0 < value <= 0xffffffff or not value & 1:
             raise ValueError(f"{name}: external function must have a Thumb symbol address")
-        if type(entry["size"]) is not int or entry["size"] <= 0:
+        if (type(entry["size"]) is not int or entry["size"] <= 0
+                or (value & ~1) + entry["size"] > 0x100000000):
             raise ValueError(f"{name}: invalid external function size")
         if not isinstance(entry["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"]):
             raise ValueError(f"{name}: invalid external function SHA-256")
     return entries
 
 
+def validate_plt(elf, name, entry):
+    """Prove an ARM PLT entry's bytes, decoded GOT slot and loader import identity."""
+    location = int(entry["address"], 0)
+    section = elf.section(".plt")
+    if (section is None or not section.is_exec or not section.is_alloc or section.sh_size < 20
+            or (section.sh_size - 20) % 12
+            or location < section.sh_addr + 20
+            or (location - section.sh_addr - 20) % 12
+            or location + 12 > section.sh_addr + section.sh_size):
+        raise ValueError(f"{name}: address is not a complete ARM PLT entry")
+    data = elf.read_at(location, 12)
+    if digest(data) != entry["sha256"]:
+        raise ValueError(f"{name}: ARM PLT entry hash differs from pinned evidence")
+    first, second, third = struct.unpack("<III", data)
+    if (first & 0xfffff000 != 0xe28fc000 or second & 0xfffff000 != 0xe28cc000
+            or third & 0xfffff000 != 0xe5bcf000):
+        raise ValueError(f"{name}: unsupported ARM PLT instructions")
+
+    def immediate(word):
+        value, rotation = word & 0xff, ((word >> 8) & 15) * 2
+        return ((value >> rotation) | (value << (32 - rotation))) & 0xffffffff
+
+    got = (location + 8 + immediate(first) + immediate(second) + (third & 0xfff)) & 0xffffffff
+    got_section = elf.section(".got")
+    if (got != int(entry["plt_got"], 0) or got % 4 or got_section is None
+            or not got_section.is_alloc or got_section.is_nobits
+            or not got_section.sh_addr <= got < got + 4 <= got_section.sh_addr + got_section.sh_size):
+        raise ValueError(f"{name}: ARM PLT decoded GOT slot disagrees with evidence")
+    effective = [site for site in relocations(elf) if site.type_id and site.overlap_width > 0]
+    if any(site.location < location + 12 and location < site.location + site.overlap_width
+           for site in effective):
+        raise ValueError(f"{name}: relocation touches ARM PLT instructions")
+    sites = [site for site in effective
+             if site.location < got + 4 and got < site.location + site.overlap_width]
+    if (len(sites) != 1 or sites[0].location != got or sites[0].type_id != 22
+            or sites[0].section != ".rel.plt"
+            or sites[0].symbol_table != ".dynsym" or sites[0].target_section is not None
+            or sites[0].addend is not None):
+        raise ValueError(f"{name}: ARM PLT slot lacks a unique REL JUMP_SLOT import")
+    imports = [symbol for symbol in elf.symbols if symbol.table == ".dynsym"]
+    imported = imports[sites[0].symbol_index]
+    if (imported.name != name or not imported.is_undefined
+            or imported.st_bind != 1 or not imported.is_func):
+        raise ValueError(f"{name}: ARM PLT import identity disagrees with evidence")
+
+
 def retail_bindings(elf, spec):
     entries = binding_specs(spec)
     for name, entry in entries.items():
+        if "plt_got" in entry:
+            validate_plt(elf, name, entry)
+            continue
         symbol = select(elf, name, int(entry["address"], 0), kind="code")
         assert_relocation_free(elf, symbol)
         if (not symbol.is_thumb or elf.sections[symbol.st_shndx].name != ".text"
@@ -108,5 +168,9 @@ def validate_object(elf, symbols, entries):
 def binding_assembly(entries):
     lines = [".syntax unified", ".thumb"]
     for name, entry in sorted(entries.items()):
-        lines.extend((f".global {name}", f".thumb_set {name}, 0x{int(entry['address'], 0) & ~1:08x}"))
+        if "plt_got" in entry:
+            lines.extend((f".global {name}", f".type {name}, %function",
+                          f".set {name}, 0x{int(entry['address'], 0):08x}"))
+        else:
+            lines.extend((f".global {name}", f".thumb_set {name}, 0x{int(entry['address'], 0) & ~1:08x}"))
     return "\n".join(lines) + "\n"

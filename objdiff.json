@@ -152,6 +152,21 @@
       "name": "animobject-setanim-limit",
       "target_path": "build/android-arm/target/animobject-setanim-limit.o",
       "base_path": "build/android-arm/base/animobject-setanim-limit.elf"
+    },
+    {
+      "name": "animobject-reset",
+      "target_path": "build/android-arm/target/animobject-reset.o",
+      "base_path": "build/android-arm/base/animobject-reset.o"
+    },
+    {
+      "name": "animobject-draw",
+      "target_path": "build/android-arm/target/animobject-draw.o",
+      "base_path": "build/android-arm/base/animobject-draw.elf"
+    },
+    {
+      "name": "animobject-isover",
+      "target_path": "build/android-arm/target/animobject-isover.o",
+      "base_path": "build/android-arm/base/animobject-isover.elf"
     }
   ]
 }

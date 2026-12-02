@@ -97,7 +97,17 @@ are preserved in each function evidence document.
 | Worker | Target | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
 | worker_1 | Selected-function relocation/link verification design | shared-tool research | REVIEW | docs/RELOCATION-LINK-RESEARCH.md; first Thumb-call stage implemented; ARM/PLT/GOT stages remain proposed |
-| coordinator | AnimObject::Load 0x363019 and external Thumb-call verification | characters / tools | REVIEW | Exact linked8-byte Load; canonical object-call validation; objdiff linked-image100%; docs/matches/AnimObject-Load.md |
+| coordinator | AnimObject::Load 0x363019 and external Thumb-call verification | characters / tools | COMPLETED | PR #25 merged; exact linked8-byte Load; canonical object-call validation; objdiff linked-image100%; docs/matches/AnimObject-Load.md |
 | worker_4 | Thumb-call validation regression fixtures | tests | REVIEW | Seven tests including real GCC/ld fixture, canonical addends and uncredited compiler padding; all50 repository tests pass with ARM fixtures |
 | worker_1 | External Thumb-call verifier review | tools | REVIEW | Canonical-addend finding fixed; symbol-bounded padding proof independently reviewed |
-| worker_2 | AnimObject::SetAnim 0x3630ed / 0x363115 | characters | REVIEW | Coordinator exact linked40/14bytes, validated calls and100% objdiff; docs/matches/AnimObject-SetAnim.md |
+| worker_2 | AnimObject::SetAnim 0x3630ed / 0x363115 | characters | COMPLETED | PR #25 merged; coordinator exact linked40/14bytes, validated calls and100% objdiff; docs/matches/AnimObject-SetAnim.md |
+
+### ARM PLT verification and related reuse
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Validated ARM PLT bindings for Thumb callers | tools | REVIEW | Pinned entry/hash, decoded GOT/import and overlap checks; synthetic interworking fixture and full66-function retail record pass |
+| worker_1 | ARM PLT binding research and review | tools research | REVIEW | Actual ELF/MCP import proof; overlapping-relocation finding fixed with fixtures |
+| worker_2 | AnimObject::Reset 0x363021 and Restart 0x3630e5 | characters | REVIEW | Coordinator exact32/6byte object and linked bodies; docs/matches/AnimObject-Reset-Restart.md |
+| worker_4 | AnimObject::Draw 0x363201 | characters | REVIEW | Coordinator exact84-byte linked body, validated calls and100% linked objdiff; docs/matches/AnimObject-Draw.md |
+| worker_3 | AnimObject::IsAnimOver(float) 0x363141 | characters | REVIEW | Coordinator exact128-byte linked body and50.0literal, validated calls; docs/matches/AnimObject-is-animation-over.md |
