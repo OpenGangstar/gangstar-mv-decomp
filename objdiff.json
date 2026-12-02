@@ -7,6 +7,11 @@
       "name": "libpng-probe",
       "target_path": "build/android-arm/target/libpng-probe.o",
       "base_path": "build/android-arm/base/libpng-probe.o"
+    },
+    {
+      "name": "vehicle-left-eject-animation",
+      "target_path": "build/android-arm/target/vehicle-left-eject-animation.o",
+      "base_path": "build/android-arm/base/vehicle-left-eject-animation.o"
     }
   ]
 }

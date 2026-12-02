@@ -212,7 +212,7 @@ Current game data coverage includes 67,236 classified file-backed
 object bytes. There are 151,873 stored bytes outside all named object
 extents in the selected data sections. This includes unnamed data and
 possible padding, with ownership unresolved. BSS placement is outside
-the stored-data denominator. Game matching remains zero.
+the stored-data denominator. Game matching was zero at this audit baseline. See build/android-arm/progress.json for current verified coverage.
 
 ## Tooling implications and remaining analysis
 

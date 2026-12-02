@@ -165,6 +165,20 @@
         "size": 8,
         "sha256": "4c4b6a3be1314ab86138bef4314dde022e600960d8689a2c8f8631802d20dab6"
       }
+    },
+    "vehicle-left-eject-animation": {
+      "_ZN7Vehicle21getLeftEjectAnimationEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "17a5beccb7808fc7e34e1b206e776ab326483491a91f0093a1626cbf6b695322"
+      },
+      "_ZN7Vehicle22getRightEjectAnimationEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "17a5beccb7808fc7e34e1b206e776ab326483491a91f0093a1626cbf6b695322"
+      }
     }
   }
 }
