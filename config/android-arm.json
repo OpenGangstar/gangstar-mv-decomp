@@ -1417,6 +1417,197 @@
           "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
         }
       }
+    },
+    "structs-basic-read": {
+      "source": "src/game/core/StructsGameObjectBasic.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_ZN7Structs8SVector34ReadER10DataStream": {
+          "address": "0x29db0d",
+          "size": 32,
+          "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c"
+        }
+      }
+    },
+    "structs-vector": {
+      "source": "src/game/core/StructsSVector3.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs8SVector34ReadER10DataStream": {
+          "address": "0x29db0d",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        }
+      }
+    },
+    "structs-marker": {
+      "source": "src/game/core/StructsMarker.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs6Marker4ReadER10DataStream": {
+          "address": "0x29dbc1",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        }
+      }
+    },
+    "structs-item": {
+      "source": "src/game/core/StructsItem.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs4Item4ReadER10DataStream": {
+          "address": "0x29dbdd",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN7Structs6Marker4ReadER10DataStream": {
+          "address": "0x29dbc1",
+          "size": 28,
+          "sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f"
+        }
+      }
+    },
+    "structs-rocket": {
+      "source": "src/game/core/StructsRocket.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs6Rocket4ReadER10DataStream": {
+          "address": "0x29dc01",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        }
+      }
+    },
+    "datastream-write-int-float": {
+      "source": "src/game/persistence/DataStreamWriteIntFloat.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "symbols": {
+        "_ZN10DataStream8WriteIntEi": {
+          "address": "0x369755",
+          "kind": "code"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "address": "0x369791",
+          "kind": "code"
+        }
+      }
     }
   }
 }

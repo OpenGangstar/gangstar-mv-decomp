@@ -237,6 +237,36 @@
       "name": "datastream-write-byte",
       "target_path": "build/android-arm/target/datastream-write-byte.o",
       "base_path": "build/android-arm/base/datastream-write-byte.o"
+    },
+    {
+      "name": "structs-basic-read",
+      "target_path": "build/android-arm/target/structs-basic-read.o",
+      "base_path": "build/android-arm/base/structs-basic-read.elf"
+    },
+    {
+      "name": "structs-vector",
+      "target_path": "build/android-arm/target/structs-vector.o",
+      "base_path": "build/android-arm/base/structs-vector.elf"
+    },
+    {
+      "name": "structs-marker",
+      "target_path": "build/android-arm/target/structs-marker.o",
+      "base_path": "build/android-arm/base/structs-marker.elf"
+    },
+    {
+      "name": "structs-item",
+      "target_path": "build/android-arm/target/structs-item.o",
+      "base_path": "build/android-arm/base/structs-item.elf"
+    },
+    {
+      "name": "structs-rocket",
+      "target_path": "build/android-arm/target/structs-rocket.o",
+      "base_path": "build/android-arm/base/structs-rocket.elf"
+    },
+    {
+      "name": "datastream-write-int-float",
+      "target_path": "build/android-arm/target/datastream-write-int-float.o",
+      "base_path": "build/android-arm/base/datastream-write-int-float.o"
     }
   ]
 }

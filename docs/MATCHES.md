@@ -165,3 +165,31 @@ outside new matching credit.
 confirmed virtual slots, lifecycle behavior, field offsets and base-tail
 padding constraint. It proposes a separate header reconciliation; no shared
 header migration or additional match credit is included here.
+
+## Structured record readers and word stream writers
+
+Seven selected functions add 392 exact game-code bytes:
+
+| Function | Retail Thumb value | Bytes | Verification |
+| --- | --- | ---: | --- |
+| Structs::GameObjectBasic::Read | 0x29db55 | 108 | Canonical external calls and complete linked bytes |
+| Structs::SVector3::Read | 0x29db0d | 32 | Canonical external calls and complete linked bytes |
+| Structs::Marker::Read | 0x29dbc1 | 28 | Canonical external calls and complete linked bytes |
+| Structs::Item::Read | 0x29dbdd | 36 | Canonical external calls and complete linked bytes |
+| Structs::Rocket::Read | 0x29dc01 | 68 | Canonical external calls and complete linked bytes |
+| DataStream::WriteInt | 0x369755 | 60 | Complete raw object and linked bytes |
+| DataStream::WriteFloat | 0x369791 | 60 | Complete raw object and linked bytes |
+
+The full retail record preserves the previous 90 game matches. Coverage is
+97 of 8,045 functions and 1,944 of 918,742 code bytes. No dependency, padding,
+data or complete-unit credit is awarded. All six project objdiff units report
+100% for their selected functions; the readers use linked images and the word
+writers use the raw object. Exact-byte verification remains the match proof.
+
+[Basic and SpawnPoint research](matches/Structs-basic-spawn-readers.md),
+[related record readers](matches/Structs-vector-marker-item-rocket.md), and
+[word writers](matches/DataStream-write-int-float.md) document source provenance,
+per-unit flags, actual MCP context, weak binding and partial-layout limits.
+SpawnPoint's ordinary 108-byte object and 76-byte filename literal were
+investigated once. Its R25/R24 context remains unsupported and earns zero
+credit; source is retained under nonmatching/core/StructsSpawnPoint.cpp.
