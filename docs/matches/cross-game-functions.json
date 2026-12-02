@@ -6111,6 +6111,312 @@
       "game_credit_bytes": 20,
       "data_credit_bytes": 0,
       "research_document": "docs/matches/Application-singleton.md"
+    },
+    {
+      "target_symbol": "_Z9lerpColorRN6glitch5video6SColorERKS1_S4_f",
+      "target_address": "0x31e14d",
+      "target_size": 196,
+      "target_sha256": "3e567db2b8f8e864203067139914064afcda5f13751a6841fe6fd421ee48ea97",
+      "target_source": "nonmatching/rendering/DayTimeLerpColor.cpp",
+      "source_sha256": "b986f70d7384479b190707d1e2a8513fbbe8aec494947cb1f64af27202dc1ea0",
+      "source_hash_scope": "git_blob",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "unique",
+      "cross_game_evidence": "no_signature_or_basename_match_after_irr_to_glitch_namespace_normalization",
+      "source_candidates": [],
+      "source_selection": "no_equivalent_source_after_all_17703_pinned_wch_function_records",
+      "transfer_status": "target_reconstructed_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 188,
+      "raw_object_symbol_sha256": "e9a67b7d67d11bf6cb99a7ae789924cc99126afadf926e7e2803c42f73cd2f91",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2uiz": {
+          "address": "0x376e2c",
+          "size": 84,
+          "sha256": "1bfbab489e0e7b2166376f736f04f891a50f7bf04191cfb8731e5294b752d66f",
+          "arm_code": "aeabi_f2uiz_v1"
+        }
+      },
+      "raw_object_objdiff_percent": 79.23077,
+      "linked_comparison_attempted": false,
+      "linked_objdiff_percent": null,
+      "candidate_iterations": 3,
+      "game_credit_bytes": 0,
+      "verification_failure": "compiled_size_188_differs_from_196_and_unsigned_conversion_import_differs",
+      "research_document": "docs/matches/DayTime-lerpColor-research.md"
+    },
+    {
+      "target_symbol": "_ZN7Vehicle8setSpeedEv",
+      "target_address": "0x347989",
+      "target_size": 980,
+      "target_sha256": "a1f4643d7ed92bd3379d7d5895ea584b9bd492768171ad1a974255b794b8c6bb",
+      "target_source": "nonmatching/vehicles/VehicleSetSpeed.cpp",
+      "source_sha256": "feb66e1356d083f4bc2675c4248e70147a587430a6bed483f8ff2f3330eca3ef",
+      "source_hash_scope": "git_blob",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x30bccd",
+          "symbols": [
+            "_ZN7Vehicle8setSpeedEv"
+          ],
+          "size": 872,
+          "sha256": "a0543178e31bda560c0ba048abea7429eac07bfd10132349a880f83f8c3cf4b9"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Vehicle8setSpeedEv",
+      "selected_source_address": "0x30bccd",
+      "source_selection": "same_mangled_symbol_algorithm_lead_only; target_body_reconstructed_from_actual_context",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Vehicle.cpp",
+      "transfer_status": "target_reconstructed_after_algorithm_reference_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 932,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-finline-limit=70",
+        "-fno-rtti",
+        "-fno-toplevel-reorder",
+        "-fno-short-enums"
+      ],
+      "raw_object_symbol_sha256": "4ed9adc0b0e637a2fb6cae193c2f049eb4c977a4d3d696a42f00b5e671397063",
+      "raw_object_container_sha256": "e8148682dee3adfdf4b8a6272608be983fe21dd3be1459724363a700fee5ba77",
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "linked_comparison_attempted": false,
+      "linked_objdiff_percent": null,
+      "candidate_iterations": 6,
+      "game_credit_bytes": 0,
+      "verification_failure": "compiled_size_932_differs_from_980;45_vs_43_direct_calls;unregistered_three_BSS_GOT_context",
+      "research_document": "docs/matches/Vehicle-setSpeed-research.md",
+      "dependency_research": {
+        "external_plt_functions": {
+          "__aeabi_uidiv": {
+            "address": "0x27f060",
+            "size": 12,
+            "sha256": "112a45851f2e6c90016c774d8f074535a0208056f36791ebccd69ff032779977",
+            "plt_got": "0x673fc0"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_idivmod": {
+            "address": "0x27ed30",
+            "size": 12,
+            "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+            "plt_got": "0x673eb0"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          }
+        },
+        "defined_direct_callees": {
+          "_ZN7Vehicle20getSpawnInitialSpeedEi": {
+            "name": "_ZN7Vehicle20getSpawnInitialSpeedEi",
+            "address": "0x3464dd",
+            "size": 20,
+            "binding": 1,
+            "type": 2,
+            "visibility": 0,
+            "undefined": false,
+            "isa": "thumb",
+            "section": ".text",
+            "sha256": "254811d139431bdcd0d217e23b407e8960be018436b0a59d6ed9778e7de6f796"
+          },
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "name": "_ZN6glitch4core8vector3dIfE9normalizeEv",
+            "address": "0x28fe79",
+            "size": 116,
+            "binding": 2,
+            "type": 2,
+            "visibility": 0,
+            "undefined": false,
+            "isa": "thumb",
+            "section": ".text",
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "__aeabi_f2uiz": {
+            "name": "__aeabi_f2uiz",
+            "address": "0x376e2c",
+            "size": 84,
+            "binding": 1,
+            "type": 2,
+            "visibility": 0,
+            "undefined": false,
+            "isa": "arm",
+            "section": ".text",
+            "sha256": "1bfbab489e0e7b2166376f736f04f891a50f7bf04191cfb8731e5294b752d66f"
+          },
+          "__fixunssfsi": {
+            "name": "__fixunssfsi",
+            "address": "0x376e2c",
+            "size": 84,
+            "binding": 1,
+            "type": 2,
+            "visibility": 0,
+            "undefined": false,
+            "isa": "arm",
+            "section": ".text",
+            "sha256": "1bfbab489e0e7b2166376f736f04f891a50f7bf04191cfb8731e5294b752d66f"
+          }
+        },
+        "external_globals": {
+          "_ZN16PhysicAttributes19s_neighborsWrongWayE": {
+            "name": "_ZN16PhysicAttributes19s_neighborsWrongWayE",
+            "address": "0xaa19bc",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false,
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "file_backed": false,
+            "zero_fill_load": {
+              "index": 2,
+              "offset": 6536156,
+              "vaddr": 6540252,
+              "filesz": 279668,
+              "memsz": 4873252,
+              "flags": 6,
+              "align": 4096,
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            },
+            "relocations": []
+          },
+          "_ZN16PhysicAttributes19s_heightmapPositionE": {
+            "name": "_ZN16PhysicAttributes19s_heightmapPositionE",
+            "address": "0xaa19d0",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false,
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "file_backed": false,
+            "zero_fill_load": {
+              "index": 2,
+              "offset": 6536156,
+              "vaddr": 6540252,
+              "filesz": 279668,
+              "memsz": 4873252,
+              "flags": 6,
+              "align": 4096,
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            },
+            "relocations": []
+          },
+          "_ZN16PhysicAttributes16s_heightmapIndexE": {
+            "name": "_ZN16PhysicAttributes16s_heightmapIndexE",
+            "address": "0xaa19cc",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false,
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "file_backed": false,
+            "zero_fill_load": {
+              "index": 2,
+              "offset": 6536156,
+              "vaddr": 6540252,
+              "filesz": 279668,
+              "memsz": 4873252,
+              "flags": 6,
+              "align": 4096,
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            },
+            "relocations": []
+          }
+        },
+        "required_profiles": [
+          "closed measured setSpeed original-object roles (research evidence; not production-registered)",
+          "closed three-global NOBITS/full-GOT normal context",
+          "defined ARM f2uiz interworking and metadata identity"
+        ]
+      },
+      "measured_object_relocation_counts": {
+        "R_ARM_THM_CALL": 45,
+        "R_ARM_BASE_PREL": 1,
+        "R_ARM_GOT_BREL": 3
+      }
     }
   ]
 }

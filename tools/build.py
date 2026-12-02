@@ -8,10 +8,11 @@ import subprocess
 
 from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, SHT_PROGBITS, ElfFile
-from .thumb_calls import binding_assembly, binding_specs, retail_bindings, validate_object, validate_record
+from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
+                          validate_record, validate_linked_arm_calls)
 from .project import (
     BUILD, CONFIG, ROOT, address, assert_relocation_free, digest, relocation_sites,
-    select, symbol_bytes,
+    select, symbol_bytes, relocations,
 )
 
 SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
@@ -217,10 +218,18 @@ def link_object(obj, output, placements, *, bindings=None):
         asm = output.with_suffix(".bindings.s")
         binding_obj = output.with_suffix(".bindings.o")
         asm.write_text(binding_assembly(bindings), encoding="ascii")
-        tool("as", "-march=armv5te", "-o", binding_obj, asm)
+        arm_code = any("arm_code" in entry for entry in bindings.values())
+        tool("as", "-march=armv5te", *(["-meabi=5"] if arm_code else []), "-o", binding_obj, asm)
         declarations = checked_elf(binding_obj, ET_REL)
         if any(section.is_alloc and section.sh_size for section in declarations.sections):
             raise ValueError("external Thumb bindings must contain no allocated bytes")
+        if arm_code:
+            public = [s for s in declarations.defined_symbols(".symtab") if s.st_bind > 0]
+            if (declarations.e_flags != 0x05000000 or list(relocations(declarations))
+                    or len(public) != len(bindings) or {s.name for s in public} != set(bindings)
+                    or any((s.st_size, s.st_bind, s.st_type, s.st_other) != (0, 1, 2, 0)
+                           for s in public)):
+                raise ValueError("defined ARM binding metadata must be exact zero-byte EABI5 declarations")
         for name, entry in bindings.items():
             symbol, = (s for s in declarations.defined_symbols(".symtab") if s.name == name)
             if (symbol.st_shndx != SHN_ABS or not symbol.is_func
@@ -329,6 +338,9 @@ def verify(records, out=BUILD, *, retail=None):
         sites = relocation_sites(compiled)
         placements = {}
         bindings = binding_specs(spec)
+        arm_code = any("arm_code" in entry for entry in bindings.values())
+        if arm_code and mode != "default":
+            raise ValueError("defined ARM callees require a separately registered GOT caller profile")
         selected = []
         for name, entry in spec["symbols"].items():
             symbol = select(compiled, name, kind=entry["kind"])
@@ -375,6 +387,8 @@ def verify(records, out=BUILD, *, retail=None):
                 if retail is not None:
                     retail_bindings(retail, spec)
             linked = link_object(obj, out / "base" / f"{unit}.elf", placements, bindings=bindings)
+        if arm_code:
+            validate_linked_arm_calls(compiled, selected, bindings, linked)
         linked_sites = relocation_sites(linked)
         for name, entry in spec["symbols"].items():
             symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])

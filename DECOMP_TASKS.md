@@ -295,3 +295,35 @@ and evidence records, three context descriptors and 134 database rows remain
 unchanged. The complete report retains all 8,045 functions across 228 source
 units, with zero game-data and complete-unit credit. Clean-clone replay and
 PR CI remain the final publication gates.
+
+
+### Defined ARM caller integration and next reconstructions
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Singleton/NOBITS production registration | app, 20 bytes | MERGED | PR #40 merged at 77e8c676a3d70a401801f9a00e13cf3a1c4222c3; PR and post-merge CI/artifact plus retail-free clone passed; 130 functions / 4,862 bytes |
+| coordinator | Defined ARM call production integration | verification tooling | ACTIVE | Mandatory post-link hook, zero-allocation EABI5 declarations and required real compiler CI fixture; both actual BLX alignments pass; strict observed entry-flag correction reviewed next |
+| worker_1 | lerpColor(glitch::video::SColor&, const SColor&, const SColor&, float) 0x31e14d | rendering, 196 bytes | RESEARCH, COMPILER GATE | Actual DayTime.cpp game ownership; fresh full 78-instruction/20-call context, no GOT/BSS; normalized WCH counterpart search before source/claims; bounded ordinary candidate proof required |
+| worker_4 | Vehicle::setSpeed() 0x347989 | vehicles, 980 bytes | SOURCE PREPARATION | Source ownership transferred from worker_1; independent full-byte/related ABI context supplements truncated Ghidra flow; separate three-BSS/ARM/GOT profile still required; no compiler or credit |
+| worker_3 | Defined ARM integration review | read-only verification | ACTIVE | Production hook, exact metadata, default-mode boundary and EABI5 entry-presence variants; no compiler |
+
+The defined ARM runtime helper, all compiler fixtures and larger unverified
+functions receive zero game matching credit. Compiler access stays serialized;
+only worker_1 owns the next bounded color probe gate.
+
+
+### ARM prerequisite validation and HUD reuse queue
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Defined ARM default-caller support | tooling | VERIFIED, INTEGRATING | Mandatory post-link hook and actual production binding/link fixture; 300 required-ARM tests and retail rebuild pass; 130 existing matches / 4,862 bytes preserved |
+| worker_1 | DayTime lerpColor 0x31e14d | rendering, 196 bytes | NONMATCHING | Three identical188-byte objects; raw79.23077%; no link or credit; normalized WCH signature absence independently checked |
+| worker_4 | Vehicle::setSpeed 0x347989 | vehicles, 980 bytes | NONMATCHING | Six completed hypotheses, best932; originalR25 objdiff unsupported/no score; no linked proof; zero credit; environment-only retry recorded |
+| worker_1 | CDrivingHud::hide 0x2b4c41 | hud, 312 bytes | VERIFIED, QUEUED | Complete original object/link and objdiff100; observed show-key declaration avoids class metadata; independent review passed |
+| worker_3 | CCameraHud::hide 0x2b4ab5; CSniperHud::hide 0x2b81ed | hud, 216+216 bytes | VERIFIED, QUEUED | First candidate exact object/link/objdiff100 each; no dependencies or class data; reciprocal review passed |
+| worker_4 | CWalkingHud::hide 0x2b7d31 | hud, 200 bytes | VERIFIED, QUEUED | First source exact object/link/objdiff100 after unchanged environment retry; isolated evidence only until integration |
+
+All compiler processes are terminal. The coordinator owns the next clean-clone
+gate. The four HUD probes total 944 bytes and remain outside active units
+until separately recorded, reviewed and published. Seven preserved near matches
+earn zero credit. The overarching matching goal remains active.
