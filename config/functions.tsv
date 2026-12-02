@@ -1410,7 +1410,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b44b8	32	thumb	7	61519		world		game	pending	
 0x2b44d8	24	thumb	7	70574		world		game	pending	
 0x2b44f0	24	thumb	7	59379		world		game	pending	
-0x2b4508	4	thumb	7	62511		world		game	pending	
+0x2b4508	4	thumb	7	62511		world		game	matched	src/game/world/World.cpp
 0x2b450c	28	thumb	7	2760	2748	world		game	pending	
 0x2b4528	18	thumb	7	54611		world		game	pending	
 0x2b453c	60	thumb	7	51447		world		game	pending	
@@ -6983,7 +6983,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x335c34	8	thumb	7	61166		vehicles		game	pending	
 0x335c3c	14	thumb	7	55093		vehicles		game	pending	
 0x335c4c	20	arm	7	46794		vehicles		game	pending	
-0x335c60	6	thumb	7	51892		vehicles		game	pending	
+0x335c60	6	thumb	7	51892		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x335c68	32	thumb	7	59436		vehicles		game	pending	
 0x335c88	8	thumb	7	64578		vehicles		game	pending	
 0x335c90	38	thumb	7	71311		vehicles		game	pending	

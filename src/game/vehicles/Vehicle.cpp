@@ -5,6 +5,7 @@ class Vehicle
 public:
     int getLeftEjectAnimation();
     int getRightEjectAnimation();
+    int getMarkerType();
 };
 
 int Vehicle::getLeftEjectAnimation()
@@ -15,4 +16,12 @@ int Vehicle::getLeftEjectAnimation()
 int Vehicle::getRightEjectAnimation()
 {
     return 147;
+}
+
+// Adapted from gangstar-wch-decomp 69988911, src/game/vehicles/Vehicle.cpp.
+// License retained in ../rendering/WCH-LICENSE.txt.
+// The original enum type remains unknown.
+int __attribute__((weak)) Vehicle::getMarkerType()
+{
+    return -1;
 }

@@ -49,6 +49,10 @@
         "_ZN7Vehicle22getRightEjectAnimationEv": {
           "address": "0x346515",
           "kind": "code"
+        },
+        "_ZN7Vehicle13getMarkerTypeEv": {
+          "address": "0x335c61",
+          "kind": "code"
         }
       }
     },
@@ -68,6 +72,26 @@
       "symbols": {
         "_ZN9GS3DStuff17OptimizeHierarchyEPN6glitch5scene10ISceneNodeE": {
           "address": "0x28eac5",
+          "kind": "code"
+        }
+      }
+    },
+    "world-get-game-object-by-name": {
+      "source": "src/game/world/World.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN5World19GetGameObjectByNameEPP10GameObjectRiPKc": {
+          "address": "0x2b4509",
           "kind": "code"
         }
       }
