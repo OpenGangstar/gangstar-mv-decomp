@@ -56,3 +56,28 @@ Objdiff 3.8.1 reports 100.0 percent for each symbol. The precise enum type,
 full class layout and original unwind metadata remain unresolved for this
 pair. These isolated function-body matches account for eight game-code
 bytes in total.
+
+## Cross-game verification of the eject-animation accessors
+
+The pinned West Coast Hustle checkout at
+`69988911f45f44aa0abe5305ed57be7161e1d984` has both mangled names. The
+West Coast Hustle to Miami binary comparison classifies each as
+`symbol`. West Coast Hustle's Thumb bodies are 14 bytes and both
+have a direct call to `Vehicle::isLowVehicle()` at body offset +4.
+Miami's Thumb bodies are four bytes and have no call. This pair
+establishes shared names with different implementations.
+
+In a clean checkout of that West Coast Hustle revision, GCC 4.2.1 and the
+`vehicle-cleanup` manifest compiled and linked the existing definitions.
+`python -m tools.build --baselib PATH_TO_LIBSANANGELES vehicle-cleanup`
+reported these two lines from the complete passing unit:
+
+```text
+OK  _ZN7Vehicle22getRightEjectAnimationEv  0x00308f95  14 bytes
+OK  _ZN7Vehicle21getLeftEjectAnimationEv  0x00308fa5  14 bytes
+```
+
+The independent Miami build with GCC 4.4.0 gives the four-byte results
+above. Both builders checked their own SHA-256-pinned retail images.
+The two existing Miami definitions account for the same eight verified
+game-code bytes recorded before this comparison.
