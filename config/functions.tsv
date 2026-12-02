@@ -1569,13 +1569,13 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b81ec	216	thumb	7	69128		hud		game	pending	
 0x2b82c4	28	thumb	7	3048	3035	hud		game	pending	
 0x2b82e0	16	thumb	7	55559		hud		game	pending	
-0x2b82f0	10	thumb	7	57574		hud		game	pending	
+0x2b82f0	10	thumb	7	57574		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b82fc	8	thumb	7	70527		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b8304	8	thumb	7	50382		hud		game	matched	src/game/hud/HudElement.cpp
-0x2b830c	24	thumb	7	60599		hud		game	pending	
+0x2b830c	24	thumb	7	60599		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b8324	20	arm	7	72498		hud		game	pending	
 0x2b8338	8	thumb	7	58616		hud		game	matched	src/game/hud/HudElement.cpp
-0x2b8340	24	thumb	7	46025		hud		game	pending	
+0x2b8340	24	thumb	7	46025		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b8358	20	arm	7	63664		hud		game	pending	
 0x2b836c	2	thumb	7	48335		hud		game	pending	
 0x2b8370	24	thumb	7	66312		input		game	pending	

@@ -1531,12 +1531,24 @@
           "verification_spans": {
             "code": [
               [
+                2851648,
+                2851672
+              ],
+              [
                 2851588,
                 2851596
               ],
               [
+                2851568,
+                2851578
+              ],
+              [
                 2851640,
                 2851648
+              ],
+              [
+                2851596,
+                2851620
               ],
               [
                 2851580,
@@ -4142,6 +4154,24 @@
         "section": ".text",
         "size": 8,
         "sha256": "2e6fc283a6a30e7db7c8a67e72941b85caf7853fb72d27b7e5f59d81dbe0a9b4"
+      },
+      "_ZN10HudElement4showEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 10,
+        "sha256": "1931ce6846740d8afc0278dc8a974f686e945b83b0561c636ece6d0ee10e6dab"
+      },
+      "_ZN10HudElement7setHandEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 24,
+        "sha256": "a09a43979f922ec084c0a247a30c804dd4b03be113268ac19da8e75718726e75"
+      },
+      "_ZN10HudElement7setUsedEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 24,
+        "sha256": "1cfe9ea72c42b6baa460288b1211e3a7e03bb530d11d668d10a86b28fedf921f"
       }
     }
   }

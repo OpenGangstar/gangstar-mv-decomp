@@ -27,7 +27,7 @@ come from the pinned retail library and the repository's attribution rules.
 | characters | 626 | 135,374 | 0 |
 | combat | 165 | 23,710 | 0 |
 | core | 281 | 32,168 | 0 |
-| hud | 342 | 33,890 | 24 |
+| hud | 342 | 33,890 | 82 |
 | input | 293 | 19,322 | 16 |
 | meta | 136 | 11,284 | 0 |
 | missions | 278 | 21,470 | 0 |
@@ -37,7 +37,7 @@ come from the pinned retail library and the repository's attribution rules.
 | ui | 798 | 78,286 | 0 |
 | vehicles | 389 | 107,950 | 14 |
 | world | 508 | 97,996 | 4 |
-| **total** | **8,045** | **918,742** | **62** |
+| **total** | **8,045** | **918,742** | **120** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with
