@@ -1259,6 +1259,70 @@
           "kind": "code"
         }
       }
+    },
+    "animobject-constructors": {
+      "source": "src/game/characters/AnimObjectConstructors.cpp",
+      "verification_mode": "miami_got_v1",
+      "context": "config/android-arm-got-context.json",
+      "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZN10AnimObjectC1Ev": {
+          "address": "0x363041",
+          "kind": "code"
+        },
+        "_ZN10AnimObjectC2Ev": {
+          "address": "0x36306d",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10AnimObject5ResetEv": {
+          "address": "0x363021",
+          "size": 32,
+          "sha256": "8a372c52f073733715ab6b9e3afea421bdbcb9d75cdd1b5b2def5b199d4f574c"
+        }
+      },
+      "external_globals": {
+        "_ZTV10AnimObject": {
+          "address": "0x651198",
+          "size": 12,
+          "sha256": "b7b581c2f6d63007df0cb0b87891bd14bbf2f06faa8e29b19cef0bda2b6b25d2",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x363329"
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -142,3 +142,18 @@ still requires a reviewed explicit ET_DYN/GOT verification mode, immutable
 context/dependency pins, negative fixtures, existing-match preservation,
 and independent full repository gates. No shared tooling/configuration,
 Ghidra state, registry or match credit was changed by this experiment.
+
+## EABI and production follow-up
+
+Candidate 6's byte-context result used linked flags `0x04000002`, while the
+retail image uses `0x05000002`. Strict production review caught this difference.
+GNU as defaults had given its zero-allocation metadata objects EABI4 flags.
+Candidate 7 reassembled both metadata sources normally with `-meabi=5` and
+relinked without changing source bytes, slot order or ELF headers afterward.
+The resulting flags are `0x05000002`; the complete GOT, PLT, relocation/import
+identities and both constructors remain byte-exact.
+
+The reviewed [production profile](matches/AnimObject-constructors.md) now
+regenerates context from pinned inputs or recorded symbol metadata and checks
+these exact ABI flags. Historical experiments above remain separate from the
+selected-function matching evidence and receive no independent credit.

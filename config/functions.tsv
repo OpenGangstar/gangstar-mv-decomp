@@ -8046,8 +8046,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x363010	6	thumb	7	70519		characters		game	matched	src/game/characters/AnimObject.cpp
 0x363018	8	thumb	7	66060		characters		game	matched	src/game/characters/AnimObjectLoad.cpp
 0x363020	32	thumb	7	60218		characters		game	matched	src/game/characters/AnimObjectReset.cpp
-0x363040	44	thumb	7	55295		characters		game	pending	
-0x36306c	44	thumb	7	60204		characters		game	pending	
+0x363040	44	thumb	7	55295		characters		game	matched	src/game/characters/AnimObjectConstructors.cpp
+0x36306c	44	thumb	7	60204		characters		game	matched	src/game/characters/AnimObjectConstructors.cpp
 0x363098	32	thumb	7	50084		characters		game	pending	
 0x3630b8	32	thumb	7	51900		characters		game	pending	
 0x3630d8	8	thumb	7	64644		characters		game	matched	src/game/characters/AnimObject.cpp

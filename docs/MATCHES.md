@@ -126,3 +126,17 @@ parser limitation; no linked objdiff score is claimed for that attempt.
 Independent linked-byte verification still passes. Existing 77 game matches
 are preserved, bringing coverage to 81 of 8,045 functions and 1,272 of
 918,742 code bytes. Data and infrastructure credit remain unchanged.
+
+## Constructor GOT-context verification
+
+[AnimObject C1/C2](matches/AnimObject-constructors.md) add two distinct
+44-byte linked matches. The explicit verification mode checks their complete
+object instruction/relocation profile, independently pinned dependencies,
+the entire generated GOT/PLT, all loader identities and final retail bytes.
+Both linked functions compare at 100 percent through a separate byte-preserving
+diagnostic view required by objdiff parser limitations. The original images
+remain the sole verification input.
+
+Coverage becomes 83 of 8,045 game functions and 1,360 of 918,742 code bytes.
+Generated metadata, seed functions, GOT, PLT, external vtable and DSOs remain
+zero-credit context; matched game data and complete units remain zero.
