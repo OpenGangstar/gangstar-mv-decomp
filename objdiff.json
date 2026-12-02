@@ -397,6 +397,16 @@
       "name": "hit-warning-update",
       "target_path": "build/android-arm/target/hit-warning-update.o",
       "base_path": "build/android-arm/base/hit-warning-update.elf"
+    },
+    {
+      "name": "hud-manager-reg-updatable",
+      "target_path": "build/android-arm/target/hud-manager-reg-updatable.o",
+      "base_path": "build/android-arm/base/hud-manager-reg-updatable.elf"
+    },
+    {
+      "name": "hud-manager-unreg-updatable",
+      "target_path": "build/android-arm/target/hud-manager-unreg-updatable.o",
+      "base_path": "build/android-arm/base/hud-manager-unreg-updatable.elf"
     }
   ]
 }

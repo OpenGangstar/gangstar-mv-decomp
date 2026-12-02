@@ -2536,6 +2536,72 @@
           "plt_got": "0x673f0c"
         }
       }
+    },
+    "hud-manager-reg-updatable": {
+      "source": "src/game/hud/CHudManagerRegUpdatable.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN11CHudManager22regUpdatableComponentsEv": {
+          "address": "0x2b6375",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11Application17RegisterForUpdateEP10IUpdatable": {
+          "address": "0x2855c1",
+          "size": 56,
+          "sha256": "0e54e4ce8f8fba77a37a15e07c154b25cee2f3d2d8207c039967d949656e9c4a"
+        }
+      }
+    },
+    "hud-manager-unreg-updatable": {
+      "source": "src/game/hud/CHudManagerUnregUpdatable.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN11CHudManager24unregUpdatableComponentsEv": {
+          "address": "0x2b62c9",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11Application19UnRegisterForUpdateEP10IUpdatable": {
+          "address": "0x28555d",
+          "size": 56,
+          "sha256": "fae2f2ed63440a28b1e479c4accca45df83676b2c60d597da7e7be0405ed6f9d"
+        }
+      }
     }
   }
 }
