@@ -38,6 +38,13 @@ class ReportingTests(unittest.TestCase):
             self.assertTrue(any(unit["name"] == "world/World.cpp" and
                                 unit["measures"]["matched_code"] == 4
                                 for unit in report["units"]))
+            for key in ("total_units", "total_code", "matched_code", "total_functions",
+                        "matched_functions", "total_data", "matched_data"):
+                self.assertEqual(sum(category["measures"][key] for category in report["categories"]),
+                                 report["measures"][key])
+            input_category = next(c for c in report["categories"] if c["id"] == "input")
+            self.assertEqual(input_category["measures"]["matched_code"], 16)
+            self.assertEqual(input_category["measures"]["matched_functions"], 4)
 
     def test_failed_ci_removes_stale_reports(self):
         with tempfile.TemporaryDirectory() as directory:
