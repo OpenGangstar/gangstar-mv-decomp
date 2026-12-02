@@ -111,3 +111,12 @@ are preserved in each function evidence document.
 | worker_2 | AnimObject::Reset 0x363021 and Restart 0x3630e5 | characters | REVIEW | Coordinator exact32/6byte object and linked bodies; docs/matches/AnimObject-Reset-Restart.md |
 | worker_4 | AnimObject::Draw 0x363201 | characters | REVIEW | Coordinator exact84-byte linked body, validated calls and100% linked objdiff; docs/matches/AnimObject-Draw.md |
 | worker_3 | AnimObject::IsAnimOver(float) 0x363141 | characters | REVIEW | Coordinator exact128-byte linked body and50.0literal, validated calls; docs/matches/AnimObject-is-animation-over.md |
+
+### Playback reuse after PR #26
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | AnimObject::UpdateFrame(float) 0x36329d | characters,140bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |
+| worker_2 | FSelect 0x362ff5; PlayPolicy_Onetime 0x36300d | playback helpers,22/4bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |
+| worker_3 | PlayPolicy_Loop 0x363255 | playback helper,72bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |
+| worker_4 | AnimObject::Update(int) 0x363329 | characters,20bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |

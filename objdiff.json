@@ -167,6 +167,31 @@
       "name": "animobject-isover",
       "target_path": "build/android-arm/target/animobject-isover.o",
       "base_path": "build/android-arm/base/animobject-isover.elf"
+    },
+    {
+      "name": "animobject-update-frame",
+      "target_path": "build/android-arm/target/animobject-update-frame.o",
+      "base_path": "build/android-arm/base/animobject-update-frame.elf"
+    },
+    {
+      "name": "fselect",
+      "target_path": "build/android-arm/target/fselect.o",
+      "base_path": "build/android-arm/base/fselect.elf"
+    },
+    {
+      "name": "play-policy-onetime",
+      "target_path": "build/android-arm/target/play-policy-onetime.o",
+      "base_path": "build/android-arm/base/play-policy-onetime.o"
+    },
+    {
+      "name": "play-policy-loop",
+      "target_path": "build/android-arm/target/play-policy-loop.o",
+      "base_path": "build/android-arm/base/play-policy-loop.elf"
+    },
+    {
+      "name": "animobject-update",
+      "target_path": "build/android-arm/target/animobject-update.o",
+      "base_path": "build/android-arm/base/animobject-update.elf"
     }
   ]
 }
