@@ -87,3 +87,37 @@ Verified 15/8045 game functions, 120/918742 code bytes, 0/67236 data bytes
 This adds 58 verified body bytes. Existing queries remain matched.
 Objdiff 3.8.1 reports 100.0 percent for all six HUD functions. Confirmed
 setter observations were synchronized to Ghidra through MCP EOL comments.
+
+## Hide, reset and previous-frame touch state
+
+Ghidra MCP retrieved the complete context for hide (Ghidra 0x2c82e0),
+reset (0x2c8ed8), setWasInRegionLastFrame (0x2ca968) and the related
+SetElemRegion (0x2ca8cc). Context includes exact instructions and memory,
+boundaries, signatures, calls and instruction references.
+
+Hide clears flag bits 0/1 at offset 12 and writes zero to byte offset 40.
+The bool setter writes its argument to byte offset 40. Reset clears only
+flag bit 1. The WCH reset also zeroes its unknown52 member; Miami's
+ten-byte body has no such write, so the transfer omits it.
+
+The partial storage view now includes four coordinate words at 16/20/24/28,
+two unresolved words at 32/36, and previous-frame touch state at 40.
+SetElemRegion's four stores confirm coordinate-word offsets; the reference
+float types and coordinate meanings remain provisional. Prior constructor
+observations supply the zero-initialized words. These fields represent
+observed storage, without establishing the full class or its virtual layout.
+The new functions have no calls, string/global references, jump tables or
+stack access. Data alignment remains four bytes and instruction alignment
+two bytes. Mangling establishes the setter's bool parameter; void returns
+follow the reference.
+
+The same GCC 4.4.0 unit flags verify:
+
+```text
+OK _ZN10HudElement4hideEv: 16 bytes at 0x2b82e1 (compiled and linked)
+OK _ZN10HudElement5resetEv: 10 bytes at 0x2b8ed9 (compiled and linked)
+OK _ZN10HudElement23setWasInRegionLastFrameEb: 6 bytes at 0x2ba969 (compiled and linked)
+Verified 18/8045 game functions, 152/918742 code bytes, 0/67236 data bytes
+```
+
+This adds 32 bytes. Existing matches remain verified.

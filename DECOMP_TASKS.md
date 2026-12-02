@@ -15,7 +15,8 @@ included in current main-branch progress.
 | World::GetGameObjectByName(GameObject**, int&, char const*) | 0x2b4509 | World.cpp | none active | COMPLETED | PR #14, four verified body bytes |
 | TouchScreenWin32 boundary getters (four) | 0x3682d9 through 0x3682e5 | TouchScreenWin32.cpp | none active | COMPLETED | PR #16, sixteen verified body bytes |
 | HudElement flag queries (three) | 0x2b82fd, 0x2b8305, 0x2b8339 | HudElement.cpp | none active | COMPLETED | PR #18, 24 verified body bytes |
-| HudElement flag setters (three) | 0x2b82f1, 0x2b830d, 0x2b8341 | HudElement.cpp | coordinator | REVIEW | docs/matches/HudElement-flags.md, 58 verified body bytes |
+| HudElement flag setters (three) | 0x2b82f1, 0x2b830d, 0x2b8341 | HudElement.cpp | none active | COMPLETED | PR #19, 58 verified body bytes |
+| HudElement hide/reset/touch state (three) | 0x2b82e1, 0x2b8ed9, 0x2ba969 | HudElement.cpp | coordinator | REVIEW | docs/matches/HudElement-flags.md, 32 verified body bytes |
 
 [PR #8](https://github.com/OpenGangstar/gangstar-mv-decomp/pull/8) records
 the selected accessor pair. Return types, complete class layout and unwind
@@ -24,3 +25,26 @@ metadata remain unresolved. Other functions are unassigned.
 Use AVAILABLE, ASSIGNED, IN_PROGRESS, REVIEW, COMPLETED and BLOCKED as
 workflow statuses. These statuses describe research work. Game match credit
 comes from verified evidence and generated progress.
+
+## Worker assignments
+
+All first and second assignments below were submitted and independently
+compiled, linked and checked with objdiff by the coordinator. Exact source
+provenance, addresses, classifications and hashes are recorded in
+[the function database](docs/matches/cross-game-functions.json).
+No unresolved byte differences remain in this batch; type/layout limits
+are preserved in each function evidence document.
+
+| Worker | Retail function(s) | Scope | Status | Verification / dependencies |
+| --- | --- | --- | --- | --- |
+| worker_1 | IHud::isVisible 0x2b48a5; IHud::isWalkingHud 0x2b48a9; CWalkingHud::isWalkingHud 0x2b7b15 | hud interfaces | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and target byte verification required |
+| worker_2 | StateBase::isDrawable 0x28e731 | ai state base | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidate; MCP context and target byte verification required |
+| worker_3 | IsSoundPlayingStub 0x36a1f1; PlayStub 0x36a1f5 | audio stubs | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and target byte verification required |
+| worker_4 | CustomSkyBoxSceneNode::getType 0x2dcf05 | rendering sky box | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidate; MCP context and target byte verification required |
+
+### Next worker assignments
+
+| Worker | Retail functions | Scope | Status | Verification / dependencies |
+| --- | --- | --- | --- | --- |
+| worker_2 | MenuManager::setRepairCost 0x3548f9; getRepairCost 0x3548fd | UI repair cost | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP context and independent target verification required |
+| worker_3 | SoundFade::GetNbRemainingFades 0x36a2b9; GetState 0x36a2bd; GetVolume 0x36a2c1 | audio fade accessors | REVIEW | Coordinator object+linked and objdiff verified; WCH exact candidates; MCP layout research and independent target verification required |

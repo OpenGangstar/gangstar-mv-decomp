@@ -9,6 +9,12 @@ class HudElement {
     const void* drawableVtable;
     const void* touchableVtable;
     unsigned int flags;
+    // Four coordinate words follow flags. Their coordinate meanings and
+    // the two following words remain provisional.
+    float touchRegion[4];
+    unsigned int unknown32;
+    unsigned int unknown36;
+    bool wasInRegionLastFrame;
 public:
     bool isVisible() const;
     bool isBlinking() const;
@@ -16,6 +22,9 @@ public:
     void show();
     void setHand(bool);
     void setUsed(bool);
+    void hide();
+    void reset();
+    void setWasInRegionLastFrame(bool);
 };
 
 bool HudElement::isVisible() const
@@ -48,4 +57,20 @@ void HudElement::setUsed(bool value)
 {
     if (value) flags |= 2;
     else flags &= ~2u;
+}
+
+void HudElement::hide()
+{
+    flags &= ~3u;
+    wasInRegionLastFrame = false;
+}
+
+void HudElement::reset()
+{
+    flags &= ~2u;
+}
+
+void HudElement::setWasInRegionLastFrame(bool value)
+{
+    wasInRegionLastFrame = value;
 }

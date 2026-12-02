@@ -32,6 +32,41 @@
       "name": "hud-element-flags",
       "target_path": "build/android-arm/target/hud-element-flags.o",
       "base_path": "build/android-arm/base/hud-element-flags.o"
+    },
+    {
+      "name": "statebase-is-drawable",
+      "target_path": "build/android-arm/target/statebase-is-drawable.o",
+      "base_path": "build/android-arm/base/statebase-is-drawable.o"
+    },
+    {
+      "name": "ihud-queries",
+      "target_path": "build/android-arm/target/ihud-queries.o",
+      "base_path": "build/android-arm/base/ihud-queries.o"
+    },
+    {
+      "name": "walking-hud-query",
+      "target_path": "build/android-arm/target/walking-hud-query.o",
+      "base_path": "build/android-arm/base/walking-hud-query.o"
+    },
+    {
+      "name": "car-sound-stubs",
+      "target_path": "build/android-arm/target/car-sound-stubs.o",
+      "base_path": "build/android-arm/base/car-sound-stubs.o"
+    },
+    {
+      "name": "custom-skybox-type",
+      "target_path": "build/android-arm/target/custom-skybox-type.o",
+      "base_path": "build/android-arm/base/custom-skybox-type.o"
+    },
+    {
+      "name": "menu-manager-repair-cost",
+      "target_path": "build/android-arm/target/menu-manager-repair-cost.o",
+      "base_path": "build/android-arm/base/menu-manager-repair-cost.o"
+    },
+    {
+      "name": "soundfade-getters",
+      "target_path": "build/android-arm/target/soundfade-getters.o",
+      "base_path": "build/android-arm/base/soundfade-getters.o"
     }
   ]
 }

@@ -105,16 +105,18 @@ def progress(check=False):
     if indexed_matches != set(matched_spans(evidence)):
         raise ValueError("verified game symbols are missing from the function catalogue")
 
-    lines = ["| Area | Functions | Code bytes | Matched bytes |",
+    lines = ["| Area | Functions | Code bytes | Matched |",
              "| --- | ---: | ---: | ---: |"]
     for area in sorted({r["area"] for r in game}):
         members = [r for r in game if r["area"] == area]
         size = union_size([(int(r["address"], 0), int(r["address"], 0) + int(r["size"])) for r in members])
         done = union_size([(int(r["address"], 0), int(r["address"], 0) + int(r["size"]))
                            for r in members if r["status"] == "matched"])
-        lines.append(f"| {area} | {len(members):,} | {size:,} | {done:,} |")
+        percent = 100 * done / size if size else 0.0
+        lines.append(f"| {area} | {len(members):,} | {size:,} | {percent:.2f}% |")
     done = union_size([(int(r["address"], 0), int(r["address"], 0) + int(r["size"])) for r in matched])
-    lines.append(f"| **total** | **{len(game):,}** | **{totals['total_code']:,}** | **{done:,}** |")
+    percent = 100 * done / totals["total_code"] if totals["total_code"] else 0.0
+    lines.append(f"| **total** | **{len(game):,}** | **{totals['total_code']:,}** | **{percent:.2f}%** |")
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
     pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
