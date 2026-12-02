@@ -40,16 +40,19 @@ python -m tools disasm-all
 python -m tools disasm-all --asm-root build/disasm-preview --limit 10
 ```
 
-The default output is the ignored `asm/unassigned/` directory, with a
-`functions.tsv` index under `asm/`. Listings include original and
+The default output is the ignored `asm/<area>/` directory, with a
+`functions.tsv` index under `asm/`. Library components are placed under
+`asm/libraries/<component>/`; unresolved functions use `asm/unassigned/`. Listings include original and
 demangled names, symbol values and sizes, instruction modes, source-marker
 evidence and objdump instruction lines. Bounded, address-qualified filenames
 handle duplicate symbols and long C++ names on Windows. The symbol table
-sets each function's instruction range, including aliases. Output includes
-game and dependency functions because origin and gameplay-area attribution
-remain unresolved. Generation requires `objdump` and `c++filt` from the
+sets each function's instruction range, including aliases. Output selects
+game code by default. Add --include-vendored for library and unresolved
+analysis listings. Gameplay-area labels and their evidence are
+described in [Attribution](ATTRIBUTION.md). Generation requires `objdump` and `c++filt` from the
 configured ARM toolchain. Rerunning updates generated files and the index,
-and preserves existing files outside that index. Keep custom output paths
+and migrates unchanged, previously indexed `unassigned/` copies to their
+assigned directories. Edited copies are preserved and counted in the output. Keep custom output paths
 under ignored directories.
 
 Use `--address 0x...` after the name when it is ambiguous. This takes
@@ -92,22 +95,22 @@ match decision.
 
 ## Progress and ByteMatch
 
-Code coverage uses the size of `.text`. Data coverage uses `.rodata`,
-`.init_array`, `.data.rel.ro` and `.data`. Padding, unnamed bytes and
-dependencies stay in the denominators until a reviewed classification
-supports a narrower view. Function coverage counts distinct sized
-function extents. Assembly fallbacks earn zero credit.
+Code and function coverage count classified game functions. Byte ranges
+are merged and exact aliases counted once. Engine, framework, runtime,
+third-party and unresolved entries are excluded from game progress.
+The catalogues retain the complete analysis inventory.
 
-The local progress file reports verified linked bytes at retail addresses.
-Its scope is `retail_library_including_dependencies`, and the current
-`verified_probe_functions` count describes the libpng compiler probe.
-This count supplies no game-code completion claim. Build, record and CI
-commands remove previous report and progress files before verification,
-so a failed run cannot leave the preceding result available for upload.
-The objdiff report reserves its complete fields for complete original
-compilation units. It publishes one coverage bucket until attribution
-supports original-unit reporting. CI rebuilds against expected hashes
-recorded after a verified retail run. Only the report JSON is uploaded
-under the `android-arm_report` artifact name. ByteMatch reads it from
-successful default-branch pushes once the GitHub repository is registered.
-See [ByteMatch setup](https://bytematch.dev/docs/getting-started).
+Data coverage counts classified file-backed game objects in the selected
+data sections, merging overlapping ranges. Unnamed and unresolved data
+remain outside this provisional denominator. The progress file exposes
+data_scope and unattributed_stored_data_bytes for visibility.
+
+The progress scope is gameloft_game_only. The libpng probes still build
+and verify, but contribute zero bytes and functions to game progress.
+Their successful verification count is reported separately. Failed builds
+remove stale reports. Complete fields remain zero until original units
+are fully verified.
+
+CI rebuilds against recorded retail hashes and uploads the game report as
+android-arm_report. The disasm-all command also selects game code by
+default. Use --include-vendored for the complete analysis listing set.

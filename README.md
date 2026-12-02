@@ -46,10 +46,8 @@ not produce a playable library. See
 
 ## Progress
 
-`build/android-arm/progress.json` tracks exact compiled and linked bytes
-and verified functions. The baseline is one function and eight code bytes,
-plus eight data bytes. The denominator covers the full native library's
-`.text` and selected file-backed data sections, including dependencies
-and unassigned ranges. Game-only attribution remains open. The
-[measurement rules](docs/BUILDING.md#progress-and-bytematch) explain what
-the ByteMatch artifact counts.
+The progress file tracks classified game code and data only. Engine,
+framework, runtime and third-party code are excluded. The libpng probes
+verify the toolchain and earn zero game progress. Full-library analysis
+remains available through the catalogues and disasm-all --include-vendored.
+See the measurement rules in docs/BUILDING.md for attribution limitations.

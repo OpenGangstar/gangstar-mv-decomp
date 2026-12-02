@@ -12,7 +12,7 @@ from tools.project import ROOT
 
 
 class ReportingTests(unittest.TestCase):
-    def test_probe_report_identifies_scope_and_retains_verified_bytes(self):
+    def test_probe_report_excludes_library_matches_from_game_progress(self):
         evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
@@ -20,12 +20,12 @@ class ReportingTests(unittest.TestCase):
                 export(evidence["inventory"], evidence["symbols"], out)
             progress = json.loads((out / "progress.json").read_text())
             report = json.loads((out / "report.json").read_text())
-            self.assertEqual(progress["scope"], "retail_library_including_dependencies")
+            self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 8)
-            self.assertEqual(progress["linked_data_bytes"], 8)
-            self.assertEqual(report["measures"]["matched_functions"], 1)
+            self.assertEqual(progress["linked_code_bytes"], 0)
+            self.assertEqual(progress["linked_data_bytes"], 0)
+            self.assertEqual(report["measures"]["matched_functions"], 0)
             self.assertEqual(report["measures"]["complete_code"], 0)
 
     def test_failed_ci_removes_stale_reports(self):

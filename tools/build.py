@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 
+from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, ElfFile
 from .project import (
     BUILD, CONFIG, ROOT, address, assert_relocation_free, digest, relocation_sites,
@@ -95,6 +96,9 @@ def link_object(obj, output, placements):
 
 def retail_records(elf):
     records = {}
+    attribution = attribute_symbols(elf)
+    indices = {id(symbol): index for index, symbol in enumerate(
+        s for s in elf.symbols if s.table == ".symtab")}
     sites = relocation_sites(elf)
     for unit, spec in CONFIG["units"].items():
         records[unit] = {}
@@ -106,7 +110,10 @@ def retail_records(elf):
             allowed = [".text"] if entry["kind"] == "code" else CONFIG["stored_data_sections"]
             if section_name not in allowed:
                 raise ValueError(f"{name}: unexpected retail section {section_name}")
+            assigned = attribution[indices[id(symbol)]]
+            origin = "game" if assigned.area not in ("libraries", "unassigned") else assigned.area
             records[unit][name] = {
+                "origin": origin,
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
     return records
