@@ -40,16 +40,18 @@ python -m tools disasm-all
 python -m tools disasm-all --asm-root build/disasm-preview --limit 10
 ```
 
-The default output is the ignored `asm/unassigned/` directory, with a
-`functions.tsv` index under `asm/`. Listings include original and
+The default output is the ignored `asm/<area>/` directory, with a
+`functions.tsv` index under `asm/`. Library components are placed under
+`asm/libraries/<component>/`; unresolved functions use `asm/unassigned/`. Listings include original and
 demangled names, symbol values and sizes, instruction modes, source-marker
 evidence and objdump instruction lines. Bounded, address-qualified filenames
 handle duplicate symbols and long C++ names on Windows. The symbol table
 sets each function's instruction range, including aliases. Output includes
-game and dependency functions because origin and gameplay-area attribution
-remain unresolved. Generation requires `objdump` and `c++filt` from the
+game and dependency functions. Gameplay-area labels and their evidence are
+described in [Attribution](ATTRIBUTION.md). Generation requires `objdump` and `c++filt` from the
 configured ARM toolchain. Rerunning updates generated files and the index,
-and preserves existing files outside that index. Keep custom output paths
+and migrates unchanged, previously indexed `unassigned/` copies to their
+assigned directories. Edited copies are preserved and counted in the output. Keep custom output paths
 under ignored directories.
 
 Use `--address 0x...` after the name when it is ambiguous. This takes
