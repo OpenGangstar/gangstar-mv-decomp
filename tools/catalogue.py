@@ -16,6 +16,58 @@ def write_tsv(path, columns, rows):
         writer.writerows(rows)
 
 
+def union_size(spans):
+    end = 0
+    total = 0
+    for start, stop in sorted(spans):
+        total += max(0, stop - max(start, end))
+        end = max(end, stop)
+    return total
+
+
+def game_inventory(elf, attribution):
+    groups = defaultdict(list)
+    for index, symbol in enumerate(s for s in elf.symbols if s.table == ".symtab"):
+        if not (symbol.is_func or symbol.is_object) or not symbol.st_size:
+            continue
+        if not 0 < symbol.st_shndx < len(elf.sections):
+            continue
+        section = elf.sections[symbol.st_shndx]
+        kind = "code" if symbol.is_func else "data"
+        if kind == "code" and not section.is_exec:
+            continue
+        if kind == "data" and section.name not in CONFIG["stored_data_sections"]:
+            continue
+        start = address(symbol)
+        if not section.sh_addr <= start < start + symbol.st_size <= section.sh_addr + section.sh_size:
+            raise ValueError(f"{symbol.name}: extent outside section")
+        groups[(kind, symbol.st_shndx, start, symbol.st_size)].append(attribution[index])
+    spans = {"code": [], "data": []}
+    game_functions = 0
+    all_data = []
+    excluded = Counter()
+    for (kind, section, start, size), labels in groups.items():
+        if kind == "data":
+            all_data.append((start, start + size))
+        if all(label.area not in ("libraries", "unassigned") for label in labels):
+            spans[kind].append((start, start + size))
+            game_functions += kind == "code"
+        else:
+            excluded[kind] += 1
+    return {
+        "total_code": union_size(spans["code"]),
+        "total_data": union_size(spans["data"]),
+        "total_functions": game_functions,
+        "excluded_function_extents": excluded["code"],
+        "excluded_data_extents": excluded["data"],
+        "unattributed_stored_data_bytes": (
+            sum(elf.section(name).sh_size for name in CONFIG["stored_data_sections"])
+            - union_size(all_data)
+        ),
+        "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded",
+    }
+
+
 def inventory(elf, out):
     out.mkdir(parents=True, exist_ok=True)
     table = [symbol for symbol in elf.symbols if symbol.table == ".symtab"]
@@ -73,6 +125,7 @@ def inventory(elf, out):
     blob = elf.data[comments.sh_offset:comments.sh_offset + comments.sh_size]
     compilers = Counter(part.decode("ascii", "replace") for part in blob.split(b"\0") if part)
     summary = {
+        "game": game_inventory(elf, attribution),
         "compiler_comments": dict(sorted(compilers.items())),
         "needed_libraries": elf.needed_libraries(),
         "symbol_entries": len(table),

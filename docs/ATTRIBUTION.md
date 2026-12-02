@@ -25,24 +25,37 @@ wanted-level mission logic uses `missions`.
    source subsystem. Such disagreement remains visible in the evidence.
    Compiler clones can belong to a class while being emitted in a caller's
    translation unit.
-3. A local function's preceding `STT_FILE` marker supplies source evidence.
-   Exact aliases share that evidence only when section, symbol value and
-   size agree. A single recognized source subsystem assigns the area.
-   Conflicting source subsystems remain `unassigned`.
-4. Without a rule, the function stays `unassigned`. Generic `Data`
-   types and unrecognized helpers require further review.
+3. Known `Data::<type>` records use explicit per-type rules. The rules
+   record the observed `ScriptCommand<Data::type>` or
+   `Behavior<Data::type>` template relationship. Records used by both
+   subsystems use shared `core` classification. Other reviewed record
+   responsibilities have explicit rules.
+4. A local function's preceding `STT_FILE` marker supplies source evidence.
+   ARM mapping symbols strictly inside the function's declared span and
+   section supply additional file evidence for global functions. Exact
+   aliases share evidence only when section, symbol value and size agree.
+   A single recognized source subsystem assigns the area. Conflicting
+   source subsystems remain `unassigned`.
+5. Named C API families, stream operators and platform entry points have
+   explicit matching patterns with recorded reasons. Compiler support,
+   allocators, codecs and standard-library APIs have component labels.
+6. Without a matching rule, the function stays `unassigned`. There is no
+   default rule assigning unknown functions to core or a library.
 
 Matching a class name to a unique retail manifest stem supplies a source
 candidate for a global symbol. This remains an inference. Global symbol
 order does not supply source ownership. Unlike the reference project's
 anchor approach, this implementation does not extend the nearest preceding
-address anchor across objects with missing markers.
+address anchor across objects with missing markers. Mapping-symbol evidence
+must fall inside the specific function's own section and half-open address
+range. Standard Itanium substitutions, local names and thunk wrappers are
+handled before scope matching.
 
 ## Outputs and review
 
 Run `python -m tools disasm-all` with the pinned retail input. It generates
-`asm/<area>/*.s`, `asm/libraries/<component>/*.s` and the indexed
-`asm/functions.tsv`. Each index row and listing includes an area,
+`asm/<area>/*.s` and a game-only `asm/functions.tsv` index.
+With --include-vendored, it also writes library and unresolved listings. Each index row and listing includes an area,
 component, source candidate and attribution evidence. Existing unchanged
 indexed copies under `unassigned/` are migrated after generation. Edited
 copies are retained for review.
@@ -55,6 +68,9 @@ which join to the full evidence in those symbol rows.
 
 Labels describe subsystem responsibilities. They do not establish original
 translation-unit boundaries, shared implementation identity, or byte-match
-completion. Existing comparison and progress measurements keep their
-retail-library scope. Review new rules against Miami symbols and source
+completion. Game progress excludes library and unresolved entries. Review new rules against Miami symbols and source
 markers, add a regression case, and regenerate the local listings.
+
+The default listing index selects game code only. Use --include-vendored
+for all analysis listings. Previously generated files outside the current
+index can remain locally. The index defines the current selection.

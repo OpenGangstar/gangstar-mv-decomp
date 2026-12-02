@@ -55,6 +55,43 @@ class AttributionTests(unittest.TestCase):
         self.assertEqual(outer_scope("_ZNSt6vectorIiE3fooEv"), "std")
         self.assertIsNone(outer_scope("_ZN999Vehicle"))
 
+    def test_standard_substitutions_and_local_thunk_scope(self):
+        for name in ("_ZNSsC1Ev", "_ZNSaIiE8allocateEj", "_ZNSo5flushEv"):
+            self.assertEqual(outer_scope(name), "std")
+        self.assertEqual(outer_scope("_ZThn16_ZN6glitch3Foo3barEv"), "glitch")
+        self.assertEqual(outer_scope("_ZZN7gameswf3Foo3barEvEN5Local3bazEv"), "gameswf")
+
+    def test_data_rules_use_concrete_template_records(self):
+        symbols = [function("_ZN4Data11ActorAttackC1Ev", 0x101),
+                   function("_ZN4Data12AnimationSetC1Ev", 0x105)]
+        # ActorAttack is present as a ScriptCommand argument in the retail ELF.
+        result = attribute_symbols(SimpleNamespace(symbols=symbols))
+        self.assertEqual(result[0].area, "scripting")
+        self.assertIn("template argument", result[0].evidence)
+        self.assertEqual(result[1].area, "rendering")
+
+    def test_mapping_source_must_be_inside_the_same_section_and_span(self):
+        symbols = [
+            file("png.c"),
+            Symbol("$t", 0x100, 0, 0, 0, 1),
+            function("anonymous_global", 0x101),
+            file("Weapon.cpp"),
+            Symbol("$t", 0x104, 0, 0, 0, 1),
+            function("unknown_elsewhere", 0x201),
+        ]
+        result = attribute_symbols(SimpleNamespace(symbols=symbols))
+        self.assertEqual((result[2].area, result[2].component), ("libraries", "libpng"))
+        self.assertEqual(result[5].area, "unassigned")
+
+    def test_named_api_rules_and_stream_operator(self):
+        symbols = [function("_Locale_ctype_name", 0x101),
+                   function("_ZlsIfER15WriteFileStreamS1_RKT_", 0x105),
+                   function("stb_vorbis_open_memory", 0x109)]
+        result = attribute_symbols(SimpleNamespace(symbols=symbols))
+        self.assertEqual(result[0].component, "stlport")
+        self.assertEqual(result[1].area, "persistence")
+        self.assertEqual(result[2].component, "stb-vorbis")
+
 
 if __name__ == "__main__":
     unittest.main()

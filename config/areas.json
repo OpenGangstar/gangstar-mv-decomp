@@ -6,16 +6,33 @@
       "Behavior",
       "BehaviorManager",
       "BehaviorState",
+      "DP_Bike",
+      "DP_Default",
+      "DP_Driving",
+      "DP_Melee",
+      "DP_Targeting",
       "NPC",
+      "NPCDebugs",
+      "PlayerDebugs",
       "Predicate",
       "StateBase",
-      "StateMachine"
+      "StateMachine",
+      "PDomain"
     ],
     "app": [
       "Android",
+      "AndroidAddAccEvent",
+      "AndroidAddTouchEvent",
+      "AndroidDestroy",
+      "AndroidUpdate",
       "Android_app",
       "Android_main",
+      "Androidmain",
       "Application",
+      "CreateGLLive",
+      "Destruct",
+      "DeviceKeyPress",
+      "ExecCommand",
       "GSFade",
       "GSFailure",
       "GSGameloftLogo",
@@ -25,69 +42,148 @@
       "GSMinisave",
       "GSMoviePlayer",
       "GSSplash",
+      "GetPreferredLanguages",
       "IPhone",
+      "ISleepable",
+      "IUpdatable",
       "MediaPlayerIPhone",
-      "Win32"
+      "NewApp",
+      "OnInternalInterrupt",
+      "PauseDueInt",
+      "ResumeFromInt",
+      "ResumeStateFromInterrupt",
+      "Str2Lang",
+      "Win32",
+      "hideStatusBar",
+      "isAcceptingInteractionEvents",
+      "isinGLLive",
+      "launchTwitter",
+      "openBrowser",
+      "setPromptOrientation",
+      "setisinGLLive",
+      "showStatusBar"
     ],
     "audio": [
       "AdpcmDecoder",
       "AdpcmState",
+      "AndroidGetSoundFielName",
       "CSound",
       "CarSoundCallbacks",
       "CarSoundParameters",
       "CarSoundSettings",
       "CarSounds",
       "CharacterSFXManager",
+      "IsSoundPlayingStub",
+      "PlayPolicy_Loop",
+      "PlayPolicy_Onetime",
+      "PlayStub",
       "Radio",
       "RadioStationController",
+      "SetPitchStub",
+      "SetVolumeStub",
       "SoundFade",
       "SoundManager",
-      "TurboSoundSettings"
+      "StopStub",
+      "TurboSoundSettings",
+      "VoxBeginScope",
+      "VoxEndScope",
+      "soundEndCallback"
     ],
     "characters": [
       "AnimObject",
+      "AnimatableType",
       "AnimationManager",
       "AnimatorTree",
+      "AnimatorTreeNode",
       "AnimatorTreeNodeBlender",
+      "AnimatorTreeNodeSet",
+      "AnimatorTreeNodeSnapShot",
       "AnimatorTreeSelector",
       "Character",
       "CharacterAnimator",
+      "NpcUnsetupSceneNode",
       "PhysicAttributes",
       "Player",
       "RenderObject",
       "SceneAnimationSet",
+      "SetOrientation",
       "Transformation",
-      "TypedAnimatorTreeNode"
+      "TypedAnimatorTreeNode",
+      "aTransitionCallback"
     ],
     "combat": [
       "BulletTraceManager",
+      "EvNPCAttacked",
       "Explosion",
+      "ExplosionAnimCallback",
       "Grenade",
       "Molotov",
       "Rocket",
       "Weapon",
-      "WeaponManager"
+      "WeaponFlameAnimCallback",
+      "WeaponManager",
+      "WepaonAnimCallback"
     ],
     "core": [
+      "CGRect",
       "Camera",
       "CameraManager",
+      "CustomAlloc",
+      "CustomFree",
+      "CustomRealloc",
       "DebugCamera",
       "DebugConsole",
+      "DebugDisplayLeaks",
       "DebugProfile",
+      "EndBlock",
       "FPSCamera",
+      "FSelect",
       "Float",
       "FlyingCamera",
       "FollowCamera",
+      "FromHexa",
+      "GetMemMgr",
+      "GetMemStat",
+      "GetSystemAllocatedMemory",
+      "GetTimeDT",
+      "GlitchAlloc",
+      "GlitchFree",
+      "GlitchRealloc",
+      "GlobalTweaks",
+      "InitMemory",
       "Lock",
       "Logs",
+      "MemBlock",
+      "MemMgr",
+      "MyGlitchAlloc",
       "MyProfilerScope",
+      "Node",
+      "OptimTweaks",
       "Perfs",
+      "Point2D",
+      "Pool",
+      "PrintMemStats",
+      "Rct",
+      "ResumeManager",
+      "SafeDeleteArray",
       "SceneCamera",
+      "StartBlock",
       "StdAfx",
+      "StrToLower",
       "Structs",
+      "SwfAlloc",
+      "SwfFree",
       "UnitHeap",
+      "UpdateMemValues",
       "VehicleCamera",
-      "memory"
+      "VoxAlloc",
+      "VoxFree",
+      "_GetTime",
+      "memory",
+      "removeAccent",
+      "strRev",
+      "strchrs",
+      "find_range"
     ],
     "hud": [
       "ArmorBar",
@@ -111,7 +207,8 @@
       "TargetMarker",
       "ThrowBar",
       "WantedMeter",
-      "WeaponSelector"
+      "WeaponSelector",
+      "displayNumberWithHUDSprite"
     ],
     "input": [
       "AccelerometerAndroid",
@@ -120,8 +217,23 @@
       "AccelerometerIPhone",
       "AnalogStick",
       "CControlManager",
+      "CanHandleMouseEvent",
       "DrivingControlHandler",
+      "EvAcceleration",
+      "EvKeyboard",
+      "EvLeftRightStickMove",
+      "EvLeftRightStickReleased",
+      "EvMouseButton",
+      "EvMouseWheel",
+      "EvStickMove",
+      "EvStickReleased",
+      "EvUpDownStickMove",
+      "EvUpDownStickReleased",
+      "EvVirtualButton",
+      "EvWheelReleased",
+      "EvWheelTurn",
       "FlyingControlHandler",
+      "GetLocalPosition",
       "IControlHandler",
       "OnFootControlHandler",
       "SniperControlHandler",
@@ -129,7 +241,8 @@
       "TouchScreenBase",
       "TouchScreenGlf",
       "TouchScreenIPhone",
-      "TouchScreenWin32"
+      "TouchScreenWin32",
+      "activateAccelerometer"
     ],
     "meta": [
       "Achievement",
@@ -137,12 +250,15 @@
       "Achievements",
       "FactionsManager",
       "Item",
-      "Race"
+      "Race",
+      "uploadTrophy"
     ],
     "missions": [
       "AmbulanceSideMission",
       "Checkpoint",
       "DeliverySideMission",
+      "IMissionCondition",
+      "IterationConditionName",
       "Mission",
       "MissionConditionBeQuick",
       "MissionConditionDriveWell",
@@ -167,30 +283,52 @@
       "FileStream",
       "FileSystemBase",
       "FileSystemGlf",
+      "IFileStream",
       "IFileStreamGlf",
+      "IStreamBase",
       "Persistence",
       "Preferences",
+      "ReadFileStream",
       "ResStream",
       "SaveGame",
       "Stream",
       "StreamReader",
-      "StringManager"
+      "StringManager",
+      "WriteFileStream",
+      "closeWrapper",
+      "crcReflect",
+      "fs_close_func",
+      "fs_get_eof_func",
+      "fs_open_func",
+      "fs_read_func",
+      "fs_seek_func",
+      "fs_seek_to_end_func",
+      "fs_tell_func",
+      "fs_write_func",
+      "openWrapper",
+      "readWrapper",
+      "seekWrapper",
+      "tellWrapper"
     ],
     "rendering": [
       "ASprite",
       "ASpriteData",
+      "BloodSplashAnimCallback",
       "BufferedRenderer",
       "CCustomBatchGridSceneNode",
       "CCustomBatchMeshExt",
       "CCustomFileSystem",
+      "CCustomIrrFactor",
       "CCustomIrrFactory",
       "CCustomResFactory",
       "CCustomSceneManager",
+      "CGameBillboardFactory",
       "CGameFactory",
       "CLightFactory",
       "CLowResCitySceneManager",
       "CStreamTexture",
       "CStreamTextureManager",
+      "ClearMapTexMat",
       "CustomBillboardSceneNode",
       "CustomSceneNodeAnimator",
       "CustomSceneNodeAnimatorBlender",
@@ -199,18 +337,52 @@
       "CustomSceneNodeAnimatorSnapShot",
       "CustomSkinnedMeshSceneNode",
       "CustomSkyBoxSceneNode",
+      "FireSplashAnimCallback",
       "GS3DStuff",
+      "GetFactoryFromName",
+      "GetLowResFarPlane",
+      "GetRendererName",
+      "GetTextureManager",
+      "GetVideoDriver",
+      "IDrawable",
+      "IsNeonVisible",
       "LODSceneNode",
       "MyBillboard",
+      "PVRTCDecompress",
+      "PVRTDecompress",
+      "PostBatchCompilationStep",
+      "ReadAsyncCallback",
       "RenderFX",
+      "ReportStreamedTextures",
       "RetroEffect",
       "SCustomBatchCompileCallback",
+      "SunMoonBillboardSetup",
+      "SunMoonSetup",
+      "UpdateSkyEntity",
+      "UseMipMaps",
       "bitmap_info_ogl",
-      "render_handler_glitch"
+      "buildBatchMesh",
+      "buildTextureMatIdMap",
+      "createVertexStreams",
+      "drawBox",
+      "getFrameModuleRect",
+      "lerpColor",
+      "makeMaterialSolid",
+      "onDropAnimationFinished",
+      "particlesFXCallback",
+      "render_handler_glitch",
+      "setParamIfPresent",
+      "setupRenderLayer",
+      "MaterialData",
+      "cross",
+      "normalize",
+      "util_number_is_power_2"
     ],
     "scripting": [
       "Event",
       "EventManager",
+      "IEvent",
+      "IEventReceiver",
       "IScriptCommand",
       "Script",
       "ScriptCommand",
@@ -221,6 +393,7 @@
       "AnimatedButton",
       "Background",
       "Cash",
+      "FlushTextCallback",
       "GSBlockingTutorial",
       "GSBustedMenu",
       "GSCarRentalMenu",
@@ -241,41 +414,79 @@
       "Screen",
       "Shop",
       "SlideControl",
+      "SwfTextureLoader",
       "SwipeButton",
       "ToggleButton",
       "VirtualButton",
-      "Widgets"
+      "Widgets",
+      "chapterIntroEndCallback",
+      "get_fontfile",
+      "isChapterTexture",
+      "sprite_can_handle_mouse_event_callback",
+      "menufx"
     ],
     "vehicles": [
       "Boat",
       "CCarMorphingMesh",
       "Car",
+      "EvVehicleDeactivated",
+      "EvVehicleDestroyed",
       "Helicopter",
       "Moto",
       "Vehicle",
-      "Wheel"
+      "VehicleCallBack",
+      "VehicleExplosionAnimCallback",
+      "Wheel",
+      "checkVehicleForQuickFix",
+      "doorTransitionCallback"
     ],
     "world": [
+      "AllInOneDefinition",
+      "AllInOneInfo",
+      "Box2DUserInfo",
       "CappingCollisionManager",
       "CollisionBodyDef",
       "CollisionHelpers",
       "CollisionMesh",
+      "ContactFilter",
+      "ContactListener",
       "CoverObject",
+      "CreateCollisionCallback",
+      "CreateCollisionCallbackWithSleep",
       "DataReloaderManager",
       "DayTime",
+      "DeinitAllInOnes",
+      "DestroyCollisionCallback",
       "DestructibleInfo",
+      "DestructionListener",
+      "DropZ",
       "EnvZone",
       "EnvZoneMgr",
+      "EnvZoneTweak",
       "GameObjectList",
       "GameObjectManager",
+      "GetCenterPos",
+      "GetMetatype",
+      "GetRotationFromTri",
+      "InitAllInOnes",
+      "Intersect",
+      "IsForceRespawn",
+      "IsPointInsideTriangle",
       "LevelObject",
+      "LevelObjectUnsetupSceneNode",
+      "ManagedBroadPhasePair",
       "MeshCollision",
       "Metro",
       "MetroManager",
+      "ParseSceneNodeList",
       "Path",
+      "PhysicInfo",
+      "PrintSpawnInfo",
+      "Prop",
       "PyDataArrays",
       "PyDataConstants",
       "PyDataReloader",
+      "SSegmentExt",
       "SceneNodeManager",
       "SpawnPoint",
       "SpawnZone",
@@ -283,7 +494,17 @@
       "Trail",
       "TrailMgr",
       "World",
-      "WorldDescriptor"
+      "WorldDescriptor",
+      "buildCollisions",
+      "createCollisions",
+      "dropAllInOne",
+      "grabAllInOne",
+      "intersectRayTriangle",
+      "isCollisionSegment",
+      "isSegmentLoaded",
+      "planeBoxOverlap",
+      "removeCollisions",
+      "triBoxOverlap"
     ]
   },
   "library_scopes": {
@@ -321,7 +542,57 @@
     "WhatsNewViewController": "igp",
     "CatalogViewController": "igp",
     "NSScanner": "igp",
-    "fixed": "igp"
+    "fixed": "igp",
+    "tu_queue": "gameswf",
+    "GLStateIGP": "igp",
+    "getPng2Raw": "igp",
+    "GetNativeResourceBytes": "igp",
+    "GetNativeResourceSoundRawLength": "igp",
+    "GetNativeResourceLength": "igp",
+    "getCurrTimeSc": "igp",
+    "getCurrTimeMs": "igp",
+    "loadUnicodeFile": "igp",
+    "fileExists": "igp",
+    "getSaveFileName": "igp",
+    "openFile": "igp",
+    "bufferToACHAR": "igp",
+    "stringByReplacingOccurrencesOfString": "igp",
+    "imageWithData": "igp",
+    "initWithCString": "igp",
+    "UIImage": "igp",
+    "spc_email_isvalid": "igp",
+    "loadTexture": "igp",
+    "bufferFromFile": "igp",
+    "skipTexture": "igp",
+    "GetFileName": "igp",
+    "getPNG": "igp",
+    "loadImage": "igp",
+    "loadDemoIcon": "igp",
+    "loadImageFromFile": "igp",
+    "user_read_data_fcn": "igp",
+    "loadDemoDescription": "igp",
+    "loadDemoTitle": "igp",
+    "OS_Android_GetTime1": "igp",
+    "CFAbsoluteTimeGetCurrent": "igp",
+    "IGPResLibHeader": "igp",
+    "TexQuadrateFixed": "igp",
+    "m_wcslen": "igp",
+    "lineal": "igp",
+    "parabolic": "igp",
+    "blendDif": "igp",
+    "Triangle_Area": "igp",
+    "pointInTriangle": "igp",
+    "imageFromBuffer": "igp",
+    "trace": "igp",
+    "MD5Matches": "igp",
+    "inverse_mdct_slow": "stb-vorbis",
+    "dct_iv_slow": "stb-vorbis",
+    "point_compare": "stb-vorbis",
+    "DistanceGeneric": "box2d",
+    "huff_init_lut": "musepack",
+    "jzero_far": "libjpeg",
+    "GetNativeResourceFull": "igp",
+    "GetNativeSoundRaw": "igp"
   },
   "library_c_prefixes": {
     "png_": "libpng",
@@ -329,7 +600,15 @@
     "FT_": "freetype",
     "__aeabi_": "compiler-runtime",
     "__gnu_": "compiler-runtime",
-    "b2": "box2d"
+    "b2": "box2d",
+    "_Locale_": "stlport",
+    "af_": "freetype",
+    "ps_hints_": "freetype",
+    "streaminfo_": "musepack",
+    "VoxFree_": "vox",
+    "VoxAlloc_": "vox",
+    "irr_": "glitch",
+    "glitch_": "glitch"
   },
   "library_sources": {
     "zlib": [
@@ -346,12 +625,16 @@
       "zutil"
     ],
     "freetype": [
+      "autofit",
+      "bdf",
+      "cff",
       "ftbase",
       "ftbitmap",
+      "ftgzip",
       "ftinit",
-      "ftsystem",
-      "smooth",
+      "ftlzw",
       "ftsynth",
+      "ftsystem",
       "pcf",
       "pfr",
       "psaux",
@@ -359,16 +642,12 @@
       "psmodule",
       "raster",
       "sfnt",
+      "smooth",
       "truetype",
       "type1",
       "type1cid",
       "type42",
-      "winfnt",
-      "autofit",
-      "bdf",
-      "cff",
-      "ftgzip",
-      "ftlzw"
+      "winfnt"
     ],
     "libpng": [
       "png",
@@ -389,6 +668,10 @@
     "libjpeg": [
       "jcapimin",
       "jcapistd",
+      "jccoefct",
+      "jccolor",
+      "jcdctmgr",
+      "jchuff",
       "jcinit",
       "jcmainct",
       "jcmarker",
@@ -400,7 +683,12 @@
       "jcsample",
       "jdapimin",
       "jdapistd",
+      "jdcoefct",
+      "jdcolor",
+      "jddctmgr",
+      "jdhuff",
       "jdinput",
+      "jdmainct",
       "jdmarker",
       "jdmaster",
       "jdmerge",
@@ -408,19 +696,6 @@
       "jdpostct",
       "jdsample",
       "jerror",
-      "jmemmgr",
-      "jquant1",
-      "jquant2",
-      "jutils",
-      "jccoefct",
-      "jccolor",
-      "jcdctmgr",
-      "jchuff",
-      "jdcoefct",
-      "jdcolor",
-      "jddctmgr",
-      "jdhuff",
-      "jdmainct",
       "jfdctflt",
       "jfdctfst",
       "jfdctint",
@@ -428,12 +703,24 @@
       "jidctfst",
       "jidctint",
       "jidctred",
-      "jmemirr"
+      "jmemirr",
+      "jmemmgr",
+      "jquant1",
+      "jquant2",
+      "jutils"
     ],
     "stlport": [
       "allocators",
+      "c_locale",
+      "codecvt",
+      "collate",
+      "ctype",
       "dll_main",
+      "facets_byname",
+      "fstream",
       "ios",
+      "iostream",
+      "locale_catalog",
       "locale_impl",
       "messages",
       "monetary",
@@ -442,16 +729,1376 @@
       "num_put",
       "num_put_float",
       "numpunct",
-      "time_facets",
-      "c_locale",
-      "codecvt",
-      "collate",
-      "ctype",
-      "facets_byname",
-      "iostream",
-      "locale_catalog",
       "stdio_streambuf",
-      "fstream"
+      "time_facets"
+    ],
+    "glitch": [
+      "BatchUtils",
+      "BuildInFont",
+      "C2DDriver",
+      "CAnimatedMeshSceneNode",
+      "CAppendMeshBuffer",
+      "CAttributes",
+      "CBatchDriver",
+      "CBatchMesh",
+      "CBatchSceneNode",
+      "CBillboardSceneNode",
+      "CCameraSceneNode",
+      "CColladaAnimationSetTransformationTemplate",
+      "CColladaAnimationStreamingManager",
+      "CColladaAnimationTrack",
+      "CColladaAnimationTrackFloat",
+      "CColladaAnimationTrackOffsetUV",
+      "CColladaAnimationTrackVector3d",
+      "CColladaAnimationTrackVisibility",
+      "CColladaAnimationTrackWeight",
+      "CColladaBillboardSceneNode",
+      "CColladaBinaryFileLoader",
+      "CColladaCameraSceneNode",
+      "CColladaCoronasSceneNode",
+      "CColladaDatabase",
+      "CColladaEventsManager",
+      "CColladaFactory",
+      "CColladaHardwareMatrixSkinTechnique",
+      "CColladaHardwareQuatSkinTechnique",
+      "CColladaHardwareTextureSkinTechnique",
+      "CColladaLightSceneNode",
+      "CColladaMesh",
+      "CColladaMeshSceneNode",
+      "CColladaModularSkinnedMesh",
+      "CColladaModularSkinnedMeshSceneNode",
+      "CColladaMorphingMesh",
+      "CColladaParticleSystemSceneNode",
+      "CColladaResFileManager",
+      "CColladaRootSceneNode",
+      "CColladaSceneNode",
+      "CColladaSceneNodeAnimator",
+      "CColladaSceneNodeAnimatorBlender",
+      "CColladaSceneNodeAnimatorSet",
+      "CColladaSkinnedMesh",
+      "CColladaSkinnedMeshSceneNode",
+      "CColladaSoftwareSkinTechnique",
+      "CColladaTimelineController",
+      "CCommonGLDriverBase",
+      "CDefaultGUIElementFactory",
+      "CDefaultSceneNodeAnimatorFactory",
+      "CDefaultSceneNodeFactory",
+      "CDriverBinding",
+      "CDummyTransformationSceneNode",
+      "CEmptySceneNode",
+      "CFPSCounter",
+      "CFixedGLLightBaker",
+      "CFixedGLNoLightBaker",
+      "CFixedGLShader",
+      "CFixedGLShaderManager",
+      "CGLFDevice",
+      "CGUIButton",
+      "CGUICheckBox",
+      "CGUIColorSelectDialog",
+      "CGUIComboBox",
+      "CGUIContextMenu",
+      "CGUIEditBox",
+      "CGUIEnvironment",
+      "CGUIFileOpenDialog",
+      "CGUIFont",
+      "CGUIImage",
+      "CGUIInOutFader",
+      "CGUIListBox",
+      "CGUIMenu",
+      "CGUIMeshViewer",
+      "CGUIMessageBox",
+      "CGUIModalScreen",
+      "CGUIScrollBar",
+      "CGUISkin",
+      "CGUISpinBox",
+      "CGUISpriteBank",
+      "CGUIStaticText",
+      "CGUITTFont",
+      "CGUITabControl",
+      "CGUITable",
+      "CGUIToolBar",
+      "CGUIWindow",
+      "CGenericBaker",
+      "CGlfFileList",
+      "CGlfFileSystem",
+      "CGlfReadFile",
+      "CGlfWriteFile",
+      "CGlobalMaterialParameterManager",
+      "CImage",
+      "CImageLoaderATC",
+      "CImageLoaderBMP",
+      "CImageLoaderDDS",
+      "CImageLoaderJPG",
+      "CImageLoaderPNG",
+      "CImageLoaderPVR",
+      "CImageLoaderTGA",
+      "CImageWriterJPG",
+      "CImageWriterPNG",
+      "CImageWriterTGA",
+      "CIrrFactory",
+      "CLight",
+      "CLightSceneNode",
+      "CLimitReadFile",
+      "CLogger",
+      "CMaterial",
+      "CMaterialRenderer",
+      "CMaterialRendererManager",
+      "CMaterialVertexAttributeMap",
+      "CMemoryReadFile",
+      "CMemoryWriteFile",
+      "CMesh",
+      "CMeshBuffer",
+      "CMeshCache",
+      "CMeshConnectivity",
+      "CMeshSceneNode",
+      "CNullDriver",
+      "CNullShader",
+      "CNullShaderManager",
+      "COpenGLESDriver",
+      "CPakReader",
+      "CParticleAnimatedMeshSceneNodeEmitter",
+      "CParticleAttractionAffector",
+      "CParticleBillboardBakerModel",
+      "CParticleBoxEmitter",
+      "CParticleCylinderEmitter",
+      "CParticleFadeOutAffector",
+      "CParticleGenericBakerModel",
+      "CParticleGravityAffector",
+      "CParticleMeshEmitter",
+      "CParticlePointEmitter",
+      "CParticleRingEmitter",
+      "CParticleRotationAffector",
+      "CParticleSizeAffector",
+      "CParticleSphereEmitter",
+      "CParticleSpinAffector",
+      "CParticleSystemSceneNode",
+      "CPrimitiveStream",
+      "CSceneCollisionManager",
+      "CSceneManager",
+      "CSceneNodeAnimatorCameraFPS",
+      "CSceneNodeAnimatorCameraMaya",
+      "CSceneNodeAnimatorCollisionResponse",
+      "CSceneNodeAnimatorDelete",
+      "CSceneNodeAnimatorFlyCircle",
+      "CSceneNodeAnimatorFlyStraight",
+      "CSceneNodeAnimatorFollowSpline",
+      "CSceneNodeAnimatorRotation",
+      "CSceneNodeAnimatorTexture",
+      "CShadowVolumeSceneNode",
+      "CSkyBoxSceneNode",
+      "CTerrainSceneNode",
+      "CTextSceneNode",
+      "CTextureManager",
+      "CTriangleSelector",
+      "CVertexAttributeMap",
+      "CVertexStreams",
+      "CVideoModeList",
+      "CXMLAttributesReader",
+      "CXMLAttributesWriter",
+      "CXMLReader",
+      "CXMLWriter",
+      "CZipReader",
+      "CZipWriter",
+      "EBuffer",
+      "EFixedShaderState",
+      "EGLExtension",
+      "EIndexType",
+      "ELightType",
+      "EMaterialTypes",
+      "EPixelFormat",
+      "EPrimitiveType",
+      "ERenderStates",
+      "EShaderParameterType",
+      "EShaderParameterTypeDetail",
+      "ETexture",
+      "EVertexAttribute",
+      "EVertexAttributeDetail",
+      "GeometryCreator",
+      "GeometryUtil",
+      "IAnimationSetTemplate",
+      "IBatchBaker",
+      "IBuffer",
+      "IColladaMesh",
+      "IColladaSceneNodeAnimator",
+      "IColladaSceneNodeAnimatorDetail",
+      "IColladaSkinTechnique",
+      "IColladaSkinnedMesh",
+      "IDevice",
+      "IImageLoader",
+      "IMaterialTechniqueMapsReader",
+      "IMesh",
+      "IMeshSceneNode",
+      "IOUtils",
+      "IObject",
+      "IRenderTarget",
+      "ISceneNode",
+      "ISceneNodeAnimator",
+      "IShader",
+      "IShaderManager",
+      "IShadowVolumeSceneNode",
+      "ITexture",
+      "IVideoDriver",
+      "MemoryPools",
+      "MemoryProfiler",
+      "PDomain",
+      "ProcessBufferHeap",
+      "ResumeManager",
+      "SColladaAnimationAccessor",
+      "SFixedGLShaderFragmentState",
+      "SFixedGLShaderTexEnv",
+      "SFixedGLShaderVertexState",
+      "SRenderPass",
+      "SSharedStringHeapEntry",
+      "SVertexStream",
+      "ShaderParameterUtil",
+      "TexGen",
+      "Utils",
+      "glitch",
+      "init",
+      "os",
+      "resFile"
+    ],
+    "glf": [
+      "compiler",
+      "fileStream",
+      "fs",
+      "iConfig",
+      "inputDevice"
+    ],
+    "gameswf": [
+      "as_array",
+      "as_color",
+      "as_color_transform",
+      "as_date",
+      "as_event",
+      "as_key",
+      "as_matrix",
+      "as_mcloader",
+      "as_mouse_event",
+      "as_netconnection",
+      "as_point",
+      "as_selection",
+      "as_sound",
+      "as_textformat",
+      "as_timer",
+      "as_transform",
+      "gameswf_action",
+      "gameswf_character",
+      "gameswf_disasm",
+      "gameswf_filters",
+      "gameswf_impl",
+      "gameswf_movie_def",
+      "gameswf_player",
+      "gameswf_render_handler_glitch",
+      "gameswf_root",
+      "gameswf_scene_node",
+      "gameswf_shape",
+      "gameswf_sprite",
+      "gameswf_tesselate",
+      "gameswf_types",
+      "jpeg",
+      "membuf",
+      "stream",
+      "tu_file",
+      "tu_loadlib",
+      "tu_random",
+      "tu_timer",
+      "zlib_adapter"
+    ],
+    "vox": [
+      "vox_driver_callback_template",
+      "vox_filesystem"
+    ],
+    "dlmalloc": [
+      "dlmalloc"
+    ],
+    "stb-vorbis": [
+      "stb_vorbis"
+    ],
+    "musepack": [
+      "huffman",
+      "mpc_bits_reader",
+      "mpc_decoder",
+      "mpc_demux",
+      "requant",
+      "streaminfo",
+      "synth_filter"
+    ],
+    "glu-tessellator": [
+      "dict",
+      "geom",
+      "mesh",
+      "normal",
+      "priorityq",
+      "render",
+      "sweep",
+      "tess",
+      "tessmono"
+    ],
+    "igp": [
+      "ASpriteIGP",
+      "GraphicsXD",
+      "IGP",
+      "IGPGame",
+      "IGPUtil"
+    ],
+    "box2d": [
+      "b2CollidePoly",
+      "b2Distance",
+      "b2Math",
+      "b2PolygonShape",
+      "b2WorldCallbacks"
     ]
+  },
+  "symbol_patterns": [
+    {
+      "pattern": "^png_",
+      "area": "libraries",
+      "component": "libpng",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^pnglib_",
+      "area": "libraries",
+      "component": "libpng",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^ft_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^FT_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^TT_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^_ft_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^tt_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^FTC_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^ftc_",
+      "area": "libraries",
+      "component": "freetype",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^jpeg_",
+      "area": "libraries",
+      "component": "libjpeg",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^jinit_",
+      "area": "libraries",
+      "component": "libjpeg",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^jcopy_",
+      "area": "libraries",
+      "component": "libjpeg",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^jdiv_",
+      "area": "libraries",
+      "component": "libjpeg",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^jround_up",
+      "area": "libraries",
+      "component": "libjpeg",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^deflate",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^inflate",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^compress",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^uncompress",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^adler32",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^crc32",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^zlib",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^get_crc_table",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^gf2_",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^putShort",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^longest_match",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^fill_window",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^flush_pending",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^syncsearch",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^updatewindow",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^init_block",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^_tr_",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^pqdownheap",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^scan_tree",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^send_tree",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^bi_",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^zcfree",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^zcalloc",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^keymatch",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^read_stdin",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^write_stdout",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^gz(open|read|write|close|gets|putc|getc|seek|tell|rewind|flush|eof|error|direct)",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^zError",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^zlibVersion",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^zlibCompileFlags",
+      "area": "libraries",
+      "component": "zlib",
+      "evidence": "named C API family from reference classifier"
+    },
+    {
+      "pattern": "^(dlmalloc|mspace_|create_mspace|destroy_mspace)",
+      "area": "libraries",
+      "component": "dlmalloc",
+      "evidence": "dlmalloc public allocator API"
+    },
+    {
+      "pattern": "^(stb_vorbis_|get_stb_vorbis_)",
+      "area": "libraries",
+      "component": "stb-vorbis",
+      "evidence": "stb_vorbis named decoder API"
+    },
+    {
+      "pattern": "^(mpc_|requant_)",
+      "area": "libraries",
+      "component": "musepack",
+      "evidence": "Musepack decoder API"
+    },
+    {
+      "pattern": "^(__gl_|glu[A-Z])",
+      "area": "libraries",
+      "component": "glu-tessellator",
+      "evidence": "GLU tessellation API"
+    },
+    {
+      "pattern": "^(IGP|isIGP_|isInIGP|paintIGP|releaseIGP|createIGP|sendInfoIGP|OS_Android_GetTimeIGP)",
+      "area": "libraries",
+      "component": "igp",
+      "evidence": "IGP framework entry point"
+    },
+    {
+      "pattern": "^(Java_com_gameloft_|app(Init|Update|Destroy|Resume|Pause|OnTouch|Key|TrackBall)|native[A-Z]|VZPurchase_|Jni|InitGL$|NotifyTrophy$)",
+      "area": "app",
+      "evidence": "Android/JNI platform entry point"
+    },
+    {
+      "pattern": "^_Z(n[aw]|d[al])",
+      "target": "symbol",
+      "area": "core",
+      "evidence": "C++ allocation or deallocation operator"
+    },
+    {
+      "pattern": "^_Z(ls|rs).*ReadFileStream|^_Z(ls|rs).*WriteFileStream",
+      "target": "symbol",
+      "area": "persistence",
+      "evidence": "stream operator with explicit file-stream type"
+    },
+    {
+      "pattern": "^(malloc|calloc|realloc|free|memalign|valloc|pvalloc|malloc_usable_size)$",
+      "area": "libraries",
+      "component": "c-runtime",
+      "evidence": "C allocation API"
+    },
+    {
+      "pattern": "^(fgetc|fread|ftell|fseek|fclose)$",
+      "area": "libraries",
+      "component": "c-runtime",
+      "evidence": "C stdio API"
+    },
+    {
+      "pattern": "^(__fix|__float|__div|__mod|__mul|__udiv|__umod|__aeabi)",
+      "area": "libraries",
+      "component": "compiler-runtime",
+      "evidence": "compiler support routine ABI name"
+    },
+    {
+      "pattern": "^(glitch_malloc)$",
+      "area": "libraries",
+      "component": "glitch",
+      "evidence": "engine allocator entry point"
+    },
+    {
+      "pattern": "^_Z(mL|ml|dV|pL|dv|pl|mI|mi).*5fixed",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "igp",
+      "evidence": "fixed arithmetic operator type used by IGP"
+    },
+    {
+      "pattern": "^(malloc_|mallopt$|mallinfo$|independent_|memisvalid$)",
+      "area": "libraries",
+      "component": "dlmalloc",
+      "evidence": "allocator inspection and control API"
+    },
+    {
+      "pattern": "^(appDebugLog|nativegetDeviceWidth)$",
+      "area": "app",
+      "evidence": "Android application platform entry point"
+    },
+    {
+      "pattern": "^tolower$",
+      "area": "libraries",
+      "component": "c-runtime",
+      "evidence": "C character-conversion API"
+    }
+  ],
+  "data_types": {
+    "ActorAcquireTarget": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorAllowCatchup": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorApproachIntersection": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorArrestTarget": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorAttack": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorBumpManeuver": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorCanFight": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorCombat": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorCopStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorCorrectCrash": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorCutoffManeuver": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDie": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDown": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDrive": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDriveBad": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDriveRecklessly": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDriveTo": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorDriveWell": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorEquipMeleeWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorEquipWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorExitClimb": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorFaceTarget": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorFollow": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorFollowPath": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorFollowTarget": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorGetIn": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorGetOut": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorGoTo": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorGuard": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorKnockOut": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorLeaveCover": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorLowerWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorMeleeAttack": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorMeleeFlinch": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorMeleeHit": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorMeleeKick": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorMove": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorPitManeuver": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorRaiseWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorReload": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorReloadWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorReposition": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorRun": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorRunTo": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSail": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSearchForWanted": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSetAnim": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSetAnim2": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSetMood": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSetTargetDestination": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSetWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorShoot": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorShutdown": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSneakFrom": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSpyTarget": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStartBurst": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStartClimb": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStartHurdle": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStayWithin": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorSteerTowardDeepWater": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStopForObject": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStopShooting": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorStunned": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorTakeCover": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorUnequipWeapon": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorUpdateHurdle": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorUpdateVehicleInteraction": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWaitAndSet": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWaitCurrentAnimAndSet": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWaitGetIn": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWaitGetOut": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWaitStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWalk": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ActorWalkTo": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "Behavior": {
+      "area": "ai",
+      "evidence": "Data record is a template argument of ai"
+    },
+    "CamDefault": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CamSet": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CamToggleSniperScope": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CineExplosion": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CineFadeIn": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CineFadeOut": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CineStart": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "CineStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ControlsSetLock": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "Dialog": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "FactionStatus": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "GameSave": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "HudHighlight": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ItemPlace": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ItemRemoveAll": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "MissionChapterEndAchievement": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "MissionObjective": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "MissionStart": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "MissionStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "MissionStoreID": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectApplyDamage": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectDisable": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectDisableCollisions": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectEnable": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectEnableCollisions": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectMoveTo": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectPlaySFX": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectPlayVFX": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectRelease": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectSetBehavior": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectSetNearestWaterEdgeDestination": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectSetPath": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectSetProperty": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectSetRandomDestination": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectToEscape": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ObjectToProtect": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "PlayerRestorePosition": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "PlayerStorePosition": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "PlayerSwitch": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "PlayerWaitForTargetInSniperSight": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "PropAttach": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "RaceAddRival": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "RaceStart": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "RaceWaitEnded": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ScriptAssign": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ScriptLock": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ScriptPlay": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ScriptRewindStop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "ScriptUnlock": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryDropWanted": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryLockWantedLevel": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryRaiseWanted": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryRemAllFail": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StorySetWanted": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryTimer": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWait": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitBeaten": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitCheckpoint": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitCheckpointVehicle": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitEscape": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitKilled": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitPhoto": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitStolen": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "StoryWaitWantedLevel": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemDebug": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemPlayMusic": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemPlaySfx": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemPreventSpawnInFrontOfVehicle": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemRandom": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemRepeatRandom": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemSpawnEnable": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemStopMusic": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemStopSfx": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "SystemWaitForStreaming": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "TimeSet": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "TutorialHide": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "TutorialPop": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "TutorialShow": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VarSet": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VarWait": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleBounce": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleChasePlayer": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleDestroy": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleDriveTo": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleSetLock": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleSetSpeed": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleStartChase": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "VehicleStopChase": {
+      "area": "scripting",
+      "evidence": "Data record is a template argument of scripting"
+    },
+    "IBehavior": {
+      "area": "ai",
+      "evidence": "explicit Data record responsibility:IBehavior"
+    },
+    "BehaviorChild": {
+      "area": "ai",
+      "evidence": "explicit Data record responsibility:BehaviorChild"
+    },
+    "AnimationSet": {
+      "area": "rendering",
+      "evidence": "explicit Data record responsibility:AnimationSet"
+    },
+    "AnimationDescriptor": {
+      "area": "rendering",
+      "evidence": "explicit Data record responsibility:AnimationDescriptor"
+    },
+    "Prop": {
+      "area": "world",
+      "evidence": "explicit Data record responsibility:Prop"
+    },
+    "MetroPath": {
+      "area": "world",
+      "evidence": "explicit Data record responsibility:MetroPath"
+    },
+    "ScriptCommandPure": {
+      "area": "scripting",
+      "evidence": "explicit Data record responsibility:ScriptCommandPure"
+    }
   }
 }

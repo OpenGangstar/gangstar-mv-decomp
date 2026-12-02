@@ -1,5 +1,14 @@
 {
   "inventory": {
+    "game": {
+      "total_code": 918742,
+      "total_data": 67236,
+      "total_functions": 8045,
+      "excluded_function_extents": 16941,
+      "excluded_data_extents": 2253,
+      "unattributed_stored_data_bytes": 151873,
+      "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded"
+    },
     "compiler_comments": {
       "GCC: (GNU) 4.2.1": 1,
       "GCC: (GNU) 4.4.0": 745
@@ -145,11 +154,13 @@
   "symbols": {
     "libpng-probe": {
       "png_access_version_number": {
+        "origin": "libraries",
         "section": ".text",
         "size": 8,
         "sha256": "d64d95507bd7e716f2969e5b97e9d8db48251c8d447f01d9697743081644500f"
       },
       "png_sig": {
+        "origin": "libraries",
         "section": ".rodata",
         "size": 8,
         "sha256": "4c4b6a3be1314ab86138bef4314dde022e600960d8689a2c8f8631802d20dab6"

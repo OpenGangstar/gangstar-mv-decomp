@@ -47,6 +47,25 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(functions[0]["local_file_markers"], "0,2")
         self.assertEqual(symbols[-1]["preceding_local_file"], "")
 
+    def test_game_inventory_excludes_library_aliases_and_merges_overlaps(self):
+        from tools.attribution import Attribution
+        from tools.catalogue import game_inventory
+        text = SimpleNamespace(name=".text", is_exec=True, sh_addr=0x100, sh_size=32)
+        symbols = [
+            Symbol("game", 0x101, 8, STT_FUNC, 0, 1),
+            Symbol("overlap", 0x105, 8, STT_FUNC, 0, 1),
+            Symbol("library", 0x111, 4, STT_FUNC, 0, 1),
+            Symbol("ambiguous", 0x111, 4, STT_FUNC, 0, 1),
+        ]
+        elf = SimpleNamespace(symbols=symbols, sections=[None, text])
+        labels = {0: Attribution("vehicles"), 1: Attribution("vehicles"),
+                  2: Attribution("libraries", component="glitch"), 3: Attribution("vehicles")}
+        with patch("tools.catalogue.CONFIG", {"stored_data_sections": []}):
+            result = game_inventory(elf, labels)
+        self.assertEqual(result["total_code"], 12)
+        self.assertEqual(result["total_functions"], 2)
+        self.assertEqual(result["excluded_function_extents"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

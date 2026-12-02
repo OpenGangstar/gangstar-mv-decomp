@@ -60,6 +60,8 @@ def main():
         sub.add_argument("--address", type=lambda value: int(value, 0),
                          help="retail symbol value, including the Thumb bit")
     listings = commands.add_parser("disasm-all", help="write annotated per-function listings")
+    listings.add_argument("--include-vendored", action="store_true",
+                          help="also emit library and unresolved analysis listings")
     listings.add_argument("--asm-root", type=Path, default=DEFAULT_OUTPUT)
     listings.add_argument("--limit", type=int, default=0, help="maximum listings; zero means all")
     args = parser.parse_args()
@@ -74,7 +76,7 @@ def main():
             return 0
         elf = load_retail(args.baselib)
         if args.command == "disasm-all":
-            generate(elf, args.asm_root, args.limit)
+            generate(elf, args.asm_root, args.limit, args.include_vendored)
         elif args.command == "disasm":
             disassemble(elf, args.symbol, args.address)
         elif args.command == "fallback":

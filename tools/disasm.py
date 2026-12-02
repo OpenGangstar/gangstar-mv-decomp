@@ -33,7 +33,7 @@ def filename(symbol):
     return f"{symbol.st_value:08x}_{safe}_{suffix}.s"
 
 
-def generate(elf, out=DEFAULT_OUTPUT, limit=0):
+def generate(elf, out=DEFAULT_OUTPUT, limit=0, include_vendored=False):
     if limit < 0:
         raise ValueError("limit must be zero or positive")
     BUILD.mkdir(parents=True, exist_ok=True)
@@ -86,6 +86,9 @@ def generate(elf, out=DEFAULT_OUTPUT, limit=0):
     rows = []
     skipped = 0
     for (key, name), (index, symbol) in sorted(functions.items()):
+        assigned = attribution[index]
+        if not include_vendored and assigned.area in ("libraries", "unassigned"):
+            continue
         start = address(symbol)
         begin = bisect.bisect_left(order, start)
         end = bisect.bisect_left(order, start + symbol.st_size)
@@ -93,7 +96,6 @@ def generate(elf, out=DEFAULT_OUTPUT, limit=0):
         if not body:
             skipped += 1
             continue
-        assigned = attribution[index]
         owner = owners.get(index)
         local_evidence = sorted({owners[i] for i, _ in aliases[key] if i in owners})
         # Escape metadata that could otherwise terminate a C comment.
