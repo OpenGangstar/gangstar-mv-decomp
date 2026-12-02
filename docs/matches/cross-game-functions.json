@@ -3030,6 +3030,385 @@
       },
       "raw_object_objdiff_supported": false,
       "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10DataStream7ReadIntEv",
+      "target_address": "0x369665",
+      "target_size": 62,
+      "target_sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809",
+      "target_source": "src/game/persistence/DataStreamIntFloat.cpp",
+      "source_sha256": "3e284c697dbe8d9c07f3cfab1939925f5b35f4590fd76978f953ef293e0a97bc",
+      "verification_unit": "datastream-int-float",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e961",
+          "symbols": [
+            "_ZN10DataStream7ReadIntEv"
+          ],
+          "size": 66,
+          "sha256": "5ee869dc8d018e2b1772cd15a3a5eb31bb7bfef1ec7a441ef9d7d11e7544b6b7"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream7ReadIntEv",
+      "selected_source_address": "0x34e961",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 62,
+      "research_document": "docs/matches/DataStream-int-float.md"
+    },
+    {
+      "target_symbol": "_ZN10DataStream9ReadFloatEv",
+      "target_address": "0x3696a5",
+      "target_size": 58,
+      "target_sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72",
+      "target_source": "src/game/persistence/DataStreamIntFloat.cpp",
+      "source_sha256": "3e284c697dbe8d9c07f3cfab1939925f5b35f4590fd76978f953ef293e0a97bc",
+      "verification_unit": "datastream-int-float",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e85d",
+          "symbols": [
+            "_ZN10DataStream9ReadFloatEv"
+          ],
+          "size": 64,
+          "sha256": "77c46cd41526d49343527dcc55e61a2b99102aca7f692ae97b9a94453219be18"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream9ReadFloatEv",
+      "selected_source_address": "0x34e85d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 58,
+      "research_document": "docs/matches/DataStream-int-float.md"
+    },
+    {
+      "target_symbol": "_ZN10DataStream16ReadUnsignedByteEv",
+      "target_address": "0x36991d",
+      "target_size": 14,
+      "target_sha256": "b33265a8c4e3c5dab0552680bb1fa6e69605a53a78cf72fb331fe420f0ebdd68",
+      "target_source": "src/game/persistence/DataStreamBytes.cpp",
+      "source_sha256": "591bd0f72934ec94e2a7f535395bed13ecf29c2fb35853dcb2b45244b62000a6",
+      "verification_unit": "datastream-bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e92d",
+          "symbols": [
+            "_ZN10DataStream16ReadUnsignedByteEv"
+          ],
+          "size": 14,
+          "sha256": "e037f56d41df51f8d089b6dbdc3ac1d0dd434d9bd89162297077aca801ded16e"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream16ReadUnsignedByteEv",
+      "selected_source_address": "0x34e92d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_relocation_aware",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {
+        "_ZN6Stream4ReadEv": {
+          "address": "0x36a069",
+          "size": 28,
+          "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+        }
+      },
+      "game_credit_bytes": 14,
+      "research_document": "docs/matches/DataStream-byte-readers.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN10DataStream8ReadByteEv",
+      "target_address": "0x36992d",
+      "target_size": 14,
+      "target_sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422",
+      "target_source": "src/game/persistence/DataStreamBytes.cpp",
+      "source_sha256": "591bd0f72934ec94e2a7f535395bed13ecf29c2fb35853dcb2b45244b62000a6",
+      "verification_unit": "datastream-bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e93d",
+          "symbols": [
+            "_ZN10DataStream8ReadByteEv"
+          ],
+          "size": 14,
+          "sha256": "27012fd6d7b1a7b1efa8bc84c22e2de8b512968523e9b8282ec2e8823871583f"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream8ReadByteEv",
+      "selected_source_address": "0x34e93d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_relocation_aware",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {
+        "_ZN6Stream4ReadEv": {
+          "address": "0x36a069",
+          "size": 28,
+          "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+        }
+      },
+      "game_credit_bytes": 14,
+      "research_document": "docs/matches/DataStream-byte-readers.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN10DataStream11ReadBooleanEv",
+      "target_address": "0x36993d",
+      "target_size": 16,
+      "target_sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a",
+      "target_source": "src/game/persistence/DataStreamBytes.cpp",
+      "source_sha256": "591bd0f72934ec94e2a7f535395bed13ecf29c2fb35853dcb2b45244b62000a6",
+      "verification_unit": "datastream-bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e94d",
+          "symbols": [
+            "_ZN10DataStream11ReadBooleanEv"
+          ],
+          "size": 20,
+          "sha256": "36578d3f86c25fabdda2541825ee34e1b6a9747ca510e99cc527a8a5a5c118d8"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream11ReadBooleanEv",
+      "selected_source_address": "0x34e94d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_relocation_aware",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {
+        "_ZN6Stream4ReadEv": {
+          "address": "0x36a069",
+          "size": 28,
+          "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+        }
+      },
+      "game_credit_bytes": 16,
+      "research_document": "docs/matches/DataStream-byte-readers.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN10DataStream9WriteByteEi",
+      "target_address": "0x3698b5",
+      "target_size": 14,
+      "target_sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f",
+      "target_source": "src/game/persistence/DataStreamWriteByte.cpp",
+      "source_sha256": "c4ba572d04e77584c1f236b75fe9104cf7f98f974c8710c2560b17e88c708ab7",
+      "verification_unit": "datastream-write-byte",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e909",
+          "symbols": [
+            "_ZN10DataStream9WriteByteEi"
+          ],
+          "size": 18,
+          "sha256": "3bbfde6a1393073207364fbbbdd6bae7e845d2239b5c9e118412ab865ca9ee4c"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream9WriteByteEi",
+      "selected_source_address": "0x34e909",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-fsigned-char",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN6Stream5WriteEc": {
+          "address": "0x36a085",
+          "size": 24,
+          "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+        }
+      },
+      "game_credit_bytes": 14,
+      "research_document": "docs/matches/DataStream-byte-writers.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN10DataStream12WriteBooleanEb",
+      "target_address": "0x3698c5",
+      "target_size": 14,
+      "target_sha256": "1c89242d50637a05a523b0cf97e1ef2654083d4af143cc1a08e8ec14262e0d43",
+      "target_source": "src/game/persistence/DataStreamWriteByte.cpp",
+      "source_sha256": "c4ba572d04e77584c1f236b75fe9104cf7f98f974c8710c2560b17e88c708ab7",
+      "verification_unit": "datastream-write-byte",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e91d",
+          "symbols": [
+            "_ZN10DataStream12WriteBooleanEb"
+          ],
+          "size": 14,
+          "sha256": "43c04bb05e16375832d850b26bd57aa696badecdbdcfe2909fbb1c4e0bfaaa42"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream12WriteBooleanEb",
+      "selected_source_address": "0x34e91d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-fsigned-char",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN6Stream5WriteEc": {
+          "address": "0x36a085",
+          "size": 24,
+          "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+        }
+      },
+      "game_credit_bytes": 14,
+      "research_document": "docs/matches/DataStream-byte-writers.md",
+      "object_relocations_validated": true
     }
   ]
 }

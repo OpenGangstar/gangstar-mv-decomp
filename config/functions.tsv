@@ -8358,8 +8358,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369618	12	thumb	7	50491		persistence		game	pending	
 0x369624	50	thumb	7	47479		persistence		game	matched	src/game/persistence/DataStreamUnsignedShort.cpp
 0x369658	12	thumb	7	62290		persistence		game	matched	src/game/persistence/DataStreamShort.cpp
-0x369664	62	thumb	7	60585		persistence		game	pending	
-0x3696a4	58	thumb	7	68585		persistence		game	pending	
+0x369664	62	thumb	7	60585		persistence		game	matched	src/game/persistence/DataStreamIntFloat.cpp
+0x3696a4	58	thumb	7	68585		persistence		game	matched	src/game/persistence/DataStreamIntFloat.cpp
 0x3696e0	34	thumb	7	70732		persistence		game	pending	
 0x369704	32	thumb	7	63609		persistence		game	pending	
 0x369724	46	thumb	7	63429		persistence		game	pending	
@@ -8371,12 +8371,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369854	28	thumb	7	16458	16436	persistence		game	pending	
 0x369870	32	thumb	7	72431		persistence		game	pending	
 0x369890	36	thumb	7	61607		persistence		game	pending	
-0x3698b4	14	thumb	7	53694		persistence		game	pending	
-0x3698c4	14	thumb	7	54450		persistence		game	pending	
+0x3698b4	14	thumb	7	53694		persistence		game	matched	src/game/persistence/DataStreamWriteByte.cpp
+0x3698c4	14	thumb	7	54450		persistence		game	matched	src/game/persistence/DataStreamWriteByte.cpp
 0x3698d4	72	thumb	7	51196		persistence		game	pending	
-0x36991c	14	thumb	7	50644		persistence		game	pending	
-0x36992c	14	thumb	7	51511		persistence		game	pending	
-0x36993c	16	thumb	7	67561		persistence		game	pending	
+0x36991c	14	thumb	7	50644		persistence		game	matched	src/game/persistence/DataStreamBytes.cpp
+0x36992c	14	thumb	7	51511		persistence		game	matched	src/game/persistence/DataStreamBytes.cpp
+0x36993c	16	thumb	7	67561		persistence		game	matched	src/game/persistence/DataStreamBytes.cpp
 0x36994c	68	thumb	7	70994		persistence		game	pending	
 0x369990	68	thumb	7	62981		persistence		game	pending	
 0x3699d4	28	thumb	7	16481	16478	persistence		game	pending	

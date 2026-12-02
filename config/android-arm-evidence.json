@@ -17260,12 +17260,40 @@
                 3577430
               ],
               [
+                3578140,
+                3578154
+              ],
+              [
+                3578156,
+                3578170
+              ],
+              [
+                3578036,
+                3578050
+              ],
+              [
+                3578052,
+                3578066
+              ],
+              [
+                3577444,
+                3577506
+              ],
+              [
                 3577344,
                 3577356
               ],
               [
                 3577432,
                 3577444
+              ],
+              [
+                3578172,
+                3578188
+              ],
+              [
+                3577508,
+                3577566
               ]
             ],
             "data": []
@@ -46108,6 +46136,94 @@
         },
         "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
         "context_profile": "miami-got-v1"
+      }
+    },
+    "datastream-int-float": {
+      "_ZN10DataStream7ReadIntEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 62,
+        "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+      },
+      "_ZN10DataStream9ReadFloatEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 58,
+        "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+      }
+    },
+    "datastream-bytes": {
+      "_ZN10DataStream16ReadUnsignedByteEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 14,
+        "sha256": "b33265a8c4e3c5dab0552680bb1fa6e69605a53a78cf72fb331fe420f0ebdd68",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6Stream4ReadEv": {
+            "address": "0x36a069",
+            "size": 28,
+            "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+          }
+        }
+      },
+      "_ZN10DataStream8ReadByteEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 14,
+        "sha256": "813ade87d84cc3936b67de07d733096feecf9569f06b62df495ed46c4a91a422",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6Stream4ReadEv": {
+            "address": "0x36a069",
+            "size": 28,
+            "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+          }
+        }
+      },
+      "_ZN10DataStream11ReadBooleanEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6Stream4ReadEv": {
+            "address": "0x36a069",
+            "size": 28,
+            "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+          }
+        }
+      }
+    },
+    "datastream-write-byte": {
+      "_ZN10DataStream9WriteByteEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 14,
+        "sha256": "a12b051ccb5df5e83d951b13a1a650887e0897ee5c726aeea5b410b9f003111f",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6Stream5WriteEc": {
+            "address": "0x36a085",
+            "size": 24,
+            "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+          }
+        }
+      },
+      "_ZN10DataStream12WriteBooleanEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 14,
+        "sha256": "1c89242d50637a05a523b0cf97e1ef2654083d4af143cc1a08e8ec14262e0d43",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6Stream5WriteEc": {
+            "address": "0x36a085",
+            "size": 24,
+            "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+          }
+        }
       }
     }
   }

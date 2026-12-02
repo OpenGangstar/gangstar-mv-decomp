@@ -31,13 +31,13 @@ come from the pinned retail library and the repository's attribution rules.
 | input | 293 | 19,322 | 0.52% |
 | meta | 136 | 11,284 | 0.00% |
 | missions | 278 | 21,470 | 0.07% |
-| persistence | 295 | 21,750 | 0.71% |
+| persistence | 295 | 21,750 | 1.59% |
 | rendering | 534 | 118,732 | 0.04% |
 | scripting | 2,746 | 144,144 | 0.00% |
 | ui | 798 | 78,286 | 0.07% |
 | vehicles | 389 | 107,950 | 0.01% |
 | world | 508 | 97,996 | 0.02% |
-| **total** | **8,045** | **918,742** | **0.15%** |
+| **total** | **8,045** | **918,742** | **0.17%** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with

@@ -245,3 +245,8 @@ coverage, source-marker references and game-only code totals.
 
 See LAYOUT.md for schemas, DATA.md for data-accounting limits, and
 ../DECOMPILATION-AGENT.md for the selected-function procedure.
+
+See [Stream/DataStream ABI research](STREAM-DATASTREAM-ABI.md) before adding
+stream units or consolidating their partial class declarations. In particular,
+base tail padding is reused by BufferStream and must not become explicit
+padding merely to stabilize the current selected-function views.

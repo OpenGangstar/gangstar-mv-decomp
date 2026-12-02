@@ -140,3 +140,28 @@ remain the sole verification input.
 Coverage becomes 83 of 8,045 game functions and 1,360 of 918,742 code bytes.
 Generated metadata, seed functions, GOT, PLT, external vtable and DSOs remain
 zero-credit context; matched game data and complete units remain zero.
+
+## Integer, float and byte stream operations
+
+Seven further DataStream functions add 192 independently verified game bytes:
+
+- [ReadInt and ReadFloat](matches/DataStream-int-float.md): 62/58-byte raw
+  object and linked matches, with per-unit reassociation settings established
+  through three bounded candidates.
+- [Byte-reader trio](matches/DataStream-byte-readers.md): 14/14/16-byte
+  linked matches with validated calls to the pinned Stream helper. Object
+  objdiff reports 100 percent through relocation-aware comparison.
+- [Byte writers](matches/DataStream-byte-writers.md): 14/14-byte linked
+  matches and 100-percent linked objdiff. Raw unresolved-call objects remain
+  distinct from retail bytes.
+
+Existing 83 game matches are preserved. Coverage becomes 90 of 8,045 functions
+and 1,552 of 918,742 code bytes. Class layout, float bit handling, signed-char
+settings and incomplete-read behavior are documented per unit; no runtime
+library or complete class claim is made. Data, context and padding remain
+outside new matching credit.
+
+[Stream/DataStream ABI research](STREAM-DATASTREAM-ABI.md) records the
+confirmed virtual slots, lifecycle behavior, field offsets and base-tail
+padding constraint. It proposes a separate header reconciliation; no shared
+header migration or additional match credit is included here.
