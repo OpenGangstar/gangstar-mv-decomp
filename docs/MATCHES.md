@@ -457,3 +457,37 @@ packed geometry, hidden vector-return ABI and unregistered three-BSS context.
 All 300 regression tests pass with required ARM fixtures, and the full retail
 build preserves all 130 functions and 4,862 code bytes, with zero game-data or
 complete-unit credit. Existing unit/evidence/context records are unchanged.
+
+
+## HUD visibility family
+
+Seven ordinary C++ methods now reproduce 2,058 complete retail code bytes:
+Driving/Camera/Sniper/Walking hide (312/216/216/200), Camera/Sniper show
+(362 each), and Walking show (390). Every complete selected original object
+and normal retail-address linked symbol is exact, with actual raw and linked
+objdiff 100%. These isolated units need no direct helper imports or separate GOT context;
+they emit no vtables, RTTI or data. Two-byte natural alignment tails on the
+show sections lie outside the selected symbols and earn no credit.
+
+Pinned WCH bodies supply ordered operations, while actual Miami constructors,
+callers and vtables independently establish visible at offset 4, flag words at 8/12,
+manager at offset 16 and child dispatch. Miami's manager offsets, conditional groups,
+upper-word bits and absent WCH accelerometer branch are adapted rather than
+copied as equivalent layouts. Three show methods reproduce their actual
+reloads through an ordinary logical 64-bit flag view. The known getTouchRegion
+slot is declared accurately; no phantom method body is supplied. Real
+undefined show/hide declarations control isolated key-function ownership,
+with no claim about original whole-translation-unit metadata or full ODR.
+
+The full retail record/rebuild preserves 130 earlier matches and reaches
+137/8,045 functions and 6,920/918,742 code bytes. All 300 tests pass with
+required ARM fixtures. Data and complete-unit credit stay zero. Earlier unit
+settings, retail evidence, four closed contexts and seven zero-credit near
+matches remain unchanged. Confirmed facts are synchronized through live MCP.
+
+See [Driving hide](matches/CDrivingHud-hide.md),
+[Camera/Sniper hide](matches/CameraSniperHud-hide.md),
+[Walking hide](matches/CWalkingHud-hide.md),
+[Camera/Sniper show](matches/CameraSniperHud-show.md), and
+[Walking show](matches/CWalkingHud-show.md) for exact per-unit flags, source
+provenance, hashes, original comparisons and partial-interface limitations.

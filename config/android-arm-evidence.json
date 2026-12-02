@@ -10873,6 +10873,14 @@
                 2836652
               ],
               [
+                2837172,
+                2837388
+              ],
+              [
+                2836808,
+                2837170
+              ],
+              [
                 2836644,
                 2836648
               ]
@@ -10950,7 +10958,12 @@
           "total_code": 1540,
           "total_data": 272,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2837568,
+                2837880
+              ]
+            ],
             "data": []
           }
         },
@@ -11499,8 +11512,16 @@
           "verification_spans": {
             "code": [
               [
+                2850096,
+                2850296
+              ],
+              [
                 2849556,
                 2849560
+              ],
+              [
+                2849704,
+                2850094
               ]
             ],
             "data": []
@@ -12303,7 +12324,16 @@
           "total_code": 750,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2850944,
+                2851306
+              ],
+              [
+                2851308,
+                2851524
+              ]
+            ],
             "data": []
           }
         },
@@ -47236,6 +47266,58 @@
         },
         "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f",
         "context_profile": "miami-application-instance-v1"
+      }
+    },
+    "driving-hud-hide": {
+      "_ZN11CDrivingHud4hideEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 312,
+        "sha256": "5825d60dfe66faf71c5ea734fd0f655b3dae68021e6bd3824f4b9a3c45e64a95"
+      }
+    },
+    "camera-sniper-hud-hide": {
+      "_ZN10CCameraHud4hideEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 216,
+        "sha256": "a87bf0c9814690b5fa9c10117c18fd7f88f7dea24e24013acfe3fad8bae126c6"
+      },
+      "_ZN10CSniperHud4hideEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 216,
+        "sha256": "478fca9470635a9cd3dea6c7845ebd5744e10f2999c38f5be28b98b13f4b67c5"
+      }
+    },
+    "walking-hud-hide": {
+      "_ZN11CWalkingHud4hideEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 200,
+        "sha256": "f9fad82bec885e0e74cabb24eebeae55ed639b73be716411831d992d9bb97a54"
+      }
+    },
+    "camera-sniper-hud-show": {
+      "_ZN10CCameraHud4showEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 362,
+        "sha256": "ddb1a360d2ab270ec8f5df9be9f4c04c11367383439196a78d410f2cf6ba3cc3"
+      },
+      "_ZN10CSniperHud4showEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 362,
+        "sha256": "5c57506e47767973cb8d3f65bac374f6d0ef4fb44d482d1bf747d546d2e6312a"
+      }
+    },
+    "walking-hud-show": {
+      "_ZN11CWalkingHud4showEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 390,
+        "sha256": "09c6169a9054f0b5850d815ed48001b9e278f331231f6fdd05e869a89b9cf234"
       }
     }
   }

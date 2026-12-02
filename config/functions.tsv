@@ -1434,15 +1434,15 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b48e8	48	thumb	7	54988		hud		game	pending	
 0x2b4918	24	thumb	7	68094		hud		game	pending	
 0x2b4930	24	thumb	7	60378		hud		game	pending	
-0x2b4948	362	thumb	7	65978		hud		game	pending	
-0x2b4ab4	216	thumb	7	64143		hud		game	pending	
+0x2b4948	362	thumb	7	65978		hud		game	matched	src/game/hud/CameraSniperHudShow.cpp
+0x2b4ab4	216	thumb	7	64143		hud		game	matched	src/game/hud/CameraSniperHudHide.cpp
 0x2b4b8c	28	thumb	7	2811	2794	hud		game	pending	
 0x2b4ba8	4	thumb	7	55206		hud		game	pending	
 0x2b4bb0	48	thumb	7	58761		hud		game	pending	
 0x2b4be0	48	thumb	7	65121		hud		game	pending	
 0x2b4c10	24	thumb	7	57814		hud		game	pending	
 0x2b4c28	24	thumb	7	56375		hud		game	pending	
-0x2b4c40	312	thumb	7	47761		hud		game	pending	
+0x2b4c40	312	thumb	7	47761		hud		game	matched	src/game/hud/CDrivingHudHide.cpp
 0x2b4d78	60	thumb	7	65413		hud		game	pending	
 0x2b4db4	60	thumb	7	53362		hud		game	pending	
 0x2b4df0	32	thumb	7	64159		hud		game	pending	
@@ -1547,8 +1547,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b7b48	48	thumb	7	67952		hud		game	pending	
 0x2b7b78	24	thumb	7	63962		hud		game	pending	
 0x2b7b90	24	thumb	7	52286		hud		game	pending	
-0x2b7ba8	390	thumb	7	58618		hud		game	pending	
-0x2b7d30	200	thumb	7	48045		hud		game	pending	
+0x2b7ba8	390	thumb	7	58618		hud		game	matched	src/game/hud/CWalkingHudShow.cpp
+0x2b7d30	200	thumb	7	48045		hud		game	matched	src/game/hud/CWalkingHudHide.cpp
 0x2b7df8	34	thumb	7	47940		hud		game	pending	
 0x2b7e1c	24	thumb	7	61172		hud		game	pending	
 0x2b7e34	28	thumb	7	52323		hud		game	pending	
@@ -1565,8 +1565,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b8020	48	thumb	7	71470		hud		game	pending	
 0x2b8050	24	thumb	7	72268		hud		game	pending	
 0x2b8068	24	thumb	7	51260		hud		game	pending	
-0x2b8080	362	thumb	7	56327		hud		game	pending	
-0x2b81ec	216	thumb	7	69128		hud		game	pending	
+0x2b8080	362	thumb	7	56327		hud		game	matched	src/game/hud/CameraSniperHudShow.cpp
+0x2b81ec	216	thumb	7	69128		hud		game	matched	src/game/hud/CameraSniperHudHide.cpp
 0x2b82c4	28	thumb	7	3048	3035	hud		game	pending	
 0x2b82e0	16	thumb	7	55559		hud		game	matched	src/game/hud/HudElement.cpp
 0x2b82f0	10	thumb	7	57574		hud		game	matched	src/game/hud/HudElement.cpp

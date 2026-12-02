@@ -6417,6 +6417,409 @@
         "R_ARM_BASE_PREL": 1,
         "R_ARM_GOT_BREL": 3
       }
+    },
+    {
+      "target_symbol": "_ZN11CDrivingHud4hideEv",
+      "target_address": "0x2b4c41",
+      "target_size": 312,
+      "target_sha256": "5825d60dfe66faf71c5ea734fd0f655b3dae68021e6bd3824f4b9a3c45e64a95",
+      "target_source": "src/game/hud/CDrivingHudHide.cpp",
+      "source_sha256": "2433624afa745c30de9cf5f62e94b2de9ef45a8c05543524f044527b63e6062b",
+      "verification_unit": "driving-hud-hide",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x323301",
+          "symbols": [
+            "_ZN11CDrivingHud4hideEv"
+          ],
+          "size": 332,
+          "sha256": "3ac39003221dd4f5e09ac33c99e08f81d0ac503356474c823cb2a2279b9e6ef2"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CDrivingHud4hideEv",
+      "selected_source_address": "0x323301",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CDrivingHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 312,
+      "research_document": "docs/matches/CDrivingHud-hide.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 164,
+        "target_instructions": 156,
+        "source_sha256": "c6283042756863a47dbfd597a9d5f809ba2dace1534a1f8e890c6403278723de",
+        "target_sha256": "9d558b467c29df3e9258dd2d84a9cfb78b4b87e8f650a0d60a459ab72aa09b72",
+        "similarity": 0.95625
+      }
+    },
+    {
+      "target_symbol": "_ZN10CCameraHud4hideEv",
+      "target_address": "0x2b4ab5",
+      "target_size": 216,
+      "target_sha256": "a87bf0c9814690b5fa9c10117c18fd7f88f7dea24e24013acfe3fad8bae126c6",
+      "target_source": "src/game/hud/CameraSniperHudHide.cpp",
+      "source_sha256": "0a1d3e9e583a8f163ead93d41f531f3b3d9aa1aeb8d03d092cabfdb2a275500d",
+      "verification_unit": "camera-sniper-hud-hide",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x322dd5",
+          "symbols": [
+            "_ZN10CCameraHud4hideEv"
+          ],
+          "size": 212,
+          "sha256": "1e0bc420d4d56a2b40df34d8ecbf75b746f3435a102ecd7251a8249f12012984"
+        }
+      ],
+      "selected_source_symbol": "_ZN10CCameraHud4hideEv",
+      "selected_source_address": "0x322dd5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CCameraHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 216,
+      "research_document": "docs/matches/CameraSniperHud-hide.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 106,
+        "target_instructions": 108,
+        "source_sha256": "a13167b65e0ffca6d6ad2a0d717ec2c61c9de360829c79fe7f85c29173986b66",
+        "target_sha256": "97670b2749c3fca770e4d7cb5ee5e35c4bc9f67b2cf3da3fc424f62a8df30e98",
+        "similarity": 0.953271
+      }
+    },
+    {
+      "target_symbol": "_ZN10CSniperHud4hideEv",
+      "target_address": "0x2b81ed",
+      "target_size": 216,
+      "target_sha256": "478fca9470635a9cd3dea6c7845ebd5744e10f2999c38f5be28b98b13f4b67c5",
+      "target_source": "src/game/hud/CameraSniperHudHide.cpp",
+      "source_sha256": "0a1d3e9e583a8f163ead93d41f531f3b3d9aa1aeb8d03d092cabfdb2a275500d",
+      "verification_unit": "camera-sniper-hud-hide",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x325c79",
+          "symbols": [
+            "_ZN10CSniperHud4hideEv"
+          ],
+          "size": 212,
+          "sha256": "6ec51771c8f89308df4c456b35ddce02f85aea25fb75c742865719dab615bfc1"
+        }
+      ],
+      "selected_source_symbol": "_ZN10CSniperHud4hideEv",
+      "selected_source_address": "0x325c79",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SniperHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 216,
+      "research_document": "docs/matches/CameraSniperHud-hide.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 106,
+        "target_instructions": 108,
+        "source_sha256": "a13167b65e0ffca6d6ad2a0d717ec2c61c9de360829c79fe7f85c29173986b66",
+        "target_sha256": "97670b2749c3fca770e4d7cb5ee5e35c4bc9f67b2cf3da3fc424f62a8df30e98",
+        "similarity": 0.953271
+      }
+    },
+    {
+      "target_symbol": "_ZN11CWalkingHud4hideEv",
+      "target_address": "0x2b7d31",
+      "target_size": 200,
+      "target_sha256": "f9fad82bec885e0e74cabb24eebeae55ed639b73be716411831d992d9bb97a54",
+      "target_source": "src/game/hud/CWalkingHudHide.cpp",
+      "source_sha256": "01e87bced1b3de2ff2540f992ce0f70ecc5e267f227932a60da3fca5d7e4224c",
+      "verification_unit": "walking-hud-hide",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x325809",
+          "symbols": [
+            "_ZN11CWalkingHud4hideEv"
+          ],
+          "size": 182,
+          "sha256": "f700b668f6d952ca6e39dd34254c7f984508b4ce2f55511e5a8cb4e3bb6c58a1"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CWalkingHud4hideEv",
+      "selected_source_address": "0x325809",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CWalkingHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 200,
+      "research_document": "docs/matches/CWalkingHud-hide.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 91,
+        "target_instructions": 100,
+        "source_sha256": "aa37616a169c0d4361cebbe71d1e4c4e9633fe1a25b25a817c0368bfcff59572",
+        "target_sha256": "71451af334b4d7eaabdae1ed6c820c27a28c71006aed67d06fd5ac213f126a51",
+        "similarity": 0.921466
+      }
+    },
+    {
+      "target_symbol": "_ZN10CCameraHud4showEv",
+      "target_address": "0x2b4949",
+      "target_size": 362,
+      "target_sha256": "ddb1a360d2ab270ec8f5df9be9f4c04c11367383439196a78d410f2cf6ba3cc3",
+      "target_source": "src/game/hud/CameraSniperHudShow.cpp",
+      "source_sha256": "6875aff3e6dfb199b371c925d354be27711da27e9302c9be1a567715ee454ea0",
+      "verification_unit": "camera-sniper-hud-show",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x322c5d",
+          "symbols": [
+            "_ZN10CCameraHud4showEv"
+          ],
+          "size": 376,
+          "sha256": "094a79ade5e4d4fb7640fe04120338d9afd8217d0a876f7f3477dd61b2d62e2a"
+        }
+      ],
+      "selected_source_symbol": "_ZN10CCameraHud4showEv",
+      "selected_source_address": "0x322c5d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CCameraHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 362,
+      "research_document": "docs/matches/CameraSniperHud-show.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 188,
+        "target_instructions": 181,
+        "source_sha256": "c0587c0c325c2f7a44b5bd679d8e3a8c61462dd45339a63705809f9667d1060e",
+        "target_sha256": "a9f196c74b0a2a37b6d877d3230b6a0a9b3c4718d08eb730994c10d2aead7364",
+        "similarity": 0.262873
+      }
+    },
+    {
+      "target_symbol": "_ZN10CSniperHud4showEv",
+      "target_address": "0x2b8081",
+      "target_size": 362,
+      "target_sha256": "5c57506e47767973cb8d3f65bac374f6d0ef4fb44d482d1bf747d546d2e6312a",
+      "target_source": "src/game/hud/CameraSniperHudShow.cpp",
+      "source_sha256": "6875aff3e6dfb199b371c925d354be27711da27e9302c9be1a567715ee454ea0",
+      "verification_unit": "camera-sniper-hud-show",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x325b25",
+          "symbols": [
+            "_ZN10CSniperHud4showEv"
+          ],
+          "size": 340,
+          "sha256": "bde4f3ed2429f8a4570ff8d328763d35aa4dbde5a1a1cfc9bcaee8846fec5efd"
+        }
+      ],
+      "selected_source_symbol": "_ZN10CSniperHud4showEv",
+      "selected_source_address": "0x325b25",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SniperHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 362,
+      "research_document": "docs/matches/CameraSniperHud-show.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 170,
+        "target_instructions": 181,
+        "source_sha256": "c07e0050877645b4af70e6a276e02c0cfde07cc9cfd7aba236464e948d056107",
+        "target_sha256": "fb4776b3131afc39c1320ef6b6f95bc105ad307b745efa4ddbaeff12af4c12e6",
+        "similarity": 0.575499
+      }
+    },
+    {
+      "target_symbol": "_ZN11CWalkingHud4showEv",
+      "target_address": "0x2b7ba9",
+      "target_size": 390,
+      "target_sha256": "09c6169a9054f0b5850d815ed48001b9e278f331231f6fdd05e869a89b9cf234",
+      "target_source": "src/game/hud/CWalkingHudShow.cpp",
+      "source_sha256": "e6f4bf37dd20f8cfdcb46bf0025615b813a59432943f60284987898d315c424e",
+      "verification_unit": "walking-hud-show",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3256dd",
+          "symbols": [
+            "_ZN11CWalkingHud4showEv"
+          ],
+          "size": 298,
+          "sha256": "6e4a00f80bb5cd934a8acf90a985fc7efb554f700392e10f6afc0f425e0303e9"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CWalkingHud4showEv",
+      "selected_source_address": "0x3256dd",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CWalkingHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 390,
+      "research_document": "docs/matches/CWalkingHud-show.md",
+      "source_hash_scope": "git_blob",
+      "instruction_shape": {
+        "source_instructions": 149,
+        "target_instructions": 195,
+        "source_sha256": "68d99c29b99406a5ee7947f8ae4e10b975aa543de9e7b286249667a68c9a81a9",
+        "target_sha256": "597ef971ed808bda92490e28512652a5a304532e4c2a3f02bc6118c74e1bb4e1",
+        "similarity": 0.267442
+      }
     }
   ]
 }
