@@ -10,7 +10,7 @@ the library or an APK containing it.
 
 Install Python 3.11 or newer and Android NDK r4b's ARM GCC 4.4.0 toolchain.
 On x86-64 Debian or Ubuntu, install `curl`, `unzip`, `libc6-i386` and
-`lib32stdc++6`, then run:
+`lib32stdc++6`, plus the 32-bit zlib package `lib32z1`, then run:
 
 ```sh
 git clone https://github.com/OpenGangstar/gangstar-mv-decomp.git
