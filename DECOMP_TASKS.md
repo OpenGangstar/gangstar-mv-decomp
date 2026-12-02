@@ -404,3 +404,29 @@ prototypes and near matches earn no game, data or complete-unit credit.
 The full retail rebuild and all 329 required ARM tests pass. New credit is
 950 bytes across two functions. Near matches and external context remain
 uncredited. Clean-clone and CI gates precede merge.
+
+
+### Mission timing and spawn primitive integration
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Driving HUD context and NPC spawning | hud/world, 950 bytes | MERGED | PR #45 at b202767c9ebc8cd4b612cadbfeb98300b4a79861; 329 required tests, retail/clone builds, exact-head CI and post-merge CI/full report passed; 143 functions / 8,364 bytes |
+| coordinator | SideMission::calculateTime 0x2e41a5/212; GameObjectManager::SpawnGameObject 0x29ee51/42 | missions/world | VERIFIED, INTEGRATING | Both first candidates complete normal-linked exact; full retail record 145 functions / 8,618 bytes; 329 required tests pass; retail rebuild and publication gates follow |
+| coordinator | Trail::Update 0x2e2431/264; TouchScreenBase::isRegionPressed 0x3674a9/148 | world/input | NONMATCHING, PRESERVED | Six Trail and four Touch hypotheses closed; exact source/flags/provenance and separate original/preserved hashes prepared for commit with zero credit and no active units |
+| worker_1 | Current two-match/two-near integration | independent verification | REVIEWING | Prior 83 unit settings/evidence, five contexts and 152 database rows must remain unchanged |
+| worker_3 | VehicleCamera::init 0x354611/356 | core | RESERVED, MCP RESEARCH | Full actual virtual vector-return ABI, layouts, callees and pinned WCH per-unit configuration before source; no compiler |
+| worker_4 | SideMission::calculateMoney 0x2e4105/160 and isInCheckpointRange 0x2e401d/152 | missions | SOURCE PREPARED | Real indirect vector ABI; checkpoint hidden-result getter and signed radius at76 independently established; no compiler |
+
+The coordinator owns the exclusive compiler gate for full record, regression,
+retail rebuild and clean-clone verification. All prior verified extents and
+context profiles remain preserved. Near-match scores are diagnostic only.
+
+
+Coordinator validation: full retail record and rebuild pass at 145/8,045
+functions, 8,618/918,742 code bytes and zero game-data bytes. All 329 tests
+pass with required ARM comparison fixtures. Independent integration review
+confirms all 83 prior unit settings/evidence, five context files and 152
+earlier database records remain unchanged. Near-source comment-only changes
+and their immutable original source hashes are explicitly distinguished.
+Repository, clean-clone and CI publication gates are recorded separately
+when executed. Confirmed facts were appended through live MCP and read back.

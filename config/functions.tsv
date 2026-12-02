@@ -1144,7 +1144,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29e7a8	184	thumb	7	55349		world		game	pending	
 0x29e860	1360	thumb	7	51487		world		game	pending	
 0x29edb0	160	thumb	7	70259		world		game	pending	
-0x29ee50	42	thumb	7	53107		world		game	pending	
+0x29ee50	42	thumb	7	53107		world		game	matched	src/game/world/GameObjectManagerSpawnGameObject.cpp
 0x29ee7c	286	thumb	7	67566		world		game	matched	src/game/world/GameObjectManagerSpawnNPC.cpp
 0x29ef9c	140	thumb	7	69217		world		game	pending	
 0x29f028	224	thumb	7	64682		world		game	pending	
@@ -3107,7 +3107,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e401c	152	thumb	7	63711		missions		game	pending	
 0x2e40b4	80	thumb	7	53725		missions		game	pending	
 0x2e4104	160	thumb	7	50737		missions		game	pending	
-0x2e41a4	212	thumb	7	53454		missions		game	pending	
+0x2e41a4	212	thumb	7	53454		missions		game	matched	src/game/missions/SideMissionCalculateTime.cpp
 0x2e4278	24	thumb	7	61745		missions		game	pending	
 0x2e4290	2	thumb	7	63725		missions		game	pending	
 0x2e4294	68	thumb	7	6120	6114	missions		game	pending	
