@@ -1,4 +1,5 @@
 
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,8 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from tools.elf import ET_REL
-from tools.project import assert_relocation_free, digest, retail_blob
+from tools.elf import ET_REL, SHT_REL, SHT_RELA
+from tools.project import Relocation, assert_relocation_free, digest, relocation_sites, retail_blob
 
 
 class RetailInputTests(unittest.TestCase):
@@ -31,9 +32,51 @@ class RelocationTests(unittest.TestCase):
     def test_rejects_relocation_overlapping_start_of_thumb_symbol(self):
         elf = SimpleNamespace(e_type=ET_REL)
         thumb = SimpleNamespace(is_func=True, st_shndx=1, st_size=4, st_value=0x25, name="thumb")
-        with self.assertRaisesRegex(ValueError, "relocation touches symbol"):
-            assert_relocation_free(elf, thumb, {1: {0x22}})
-        assert_relocation_free(elf, thumb, {1: {0x28}, 2: {0x24}})
+        overlap = Relocation(".rel.text", ".symtab", 1, 0x22, 2, 7, None)
+        adjacent = Relocation(".rel.text", ".symtab", 1, 0x28, 2, 7, None)
+        with self.assertRaisesRegex(ValueError, r"relocation touches symbol at 0x22.*ARM type 2"):
+            assert_relocation_free(elf, thumb, {1: [overlap]})
+        assert_relocation_free(elf, thumb, {1: [adjacent], 2: [overlap]})
+
+    def test_relocation_entries_keep_type_symbol_and_signed_addend(self):
+        data = struct.pack("<IIIIi", 8, 0, 12, (7 << 8) | 2, -4)
+        null = SimpleNamespace(sh_type=0)
+        symtab = SimpleNamespace(name=".symtab", sh_type=2, sh_entsize=16, sh_size=128)
+        rel = SimpleNamespace(name=".rel.text", sh_type=SHT_REL, sh_offset=0,
+                              sh_size=8, sh_entsize=8, sh_link=1, sh_info=4)
+        rela = SimpleNamespace(name=".rela.text", sh_type=SHT_RELA, sh_offset=8,
+                               sh_size=12, sh_entsize=12, sh_link=1, sh_info=4)
+        elf = SimpleNamespace(e_type=ET_REL, data=data, sections=[null, symtab, rel, rela, SimpleNamespace(sh_type=1, sh_size=16)])
+        self.assertEqual(relocation_sites(elf), {
+            4: [Relocation(".rela.text", ".symtab", 4, 12, 2, 7, -4)]
+        })
+    def test_malformed_relocations_fail_with_actionable_errors(self):
+        null = SimpleNamespace(sh_type=0)
+        symbols = SimpleNamespace(name=".symtab", sh_type=2, sh_entsize=16, sh_size=32)
+        text = SimpleNamespace(sh_type=1, sh_size=16)
+        section = SimpleNamespace(name=".rel.text", sh_type=SHT_REL, sh_offset=0,
+                                  sh_size=8, sh_entsize=8, sh_link=1, sh_info=2)
+        elf = SimpleNamespace(e_type=ET_REL, data=struct.pack("<II", 0, 2),
+                              sections=[null, symbols, text, section])
+        cases = [
+            ("truncated", b"short", {}, {}, "invalid relocation table"),
+            ("bad link", elf.data, {"sh_link": 2}, {}, "invalid linked symbol table"),
+            ("bad entry size", elf.data, {}, {"sh_entsize": 8}, "invalid linked symbol table"),
+            ("bad symbol index", struct.pack("<II", 0, (2 << 8) | 2), {}, {},
+             "symbol index 2 out of range"),
+            ("bad target offset", struct.pack("<II", 16, 2), {}, {},
+             "relocation offset 0x10 outside target section"),
+        ]
+        for label, data, relocation_changes, symbol_changes, message in cases:
+            with self.subTest(label=label):
+                trial_section = SimpleNamespace(**(vars(section) | relocation_changes))
+                trial_symbols = SimpleNamespace(**(vars(symbols) | symbol_changes))
+                trial = SimpleNamespace(e_type=ET_REL, data=data,
+                                        sections=[null, trial_symbols, text, trial_section])
+                with self.assertRaisesRegex(ValueError, message):
+                    relocation_sites(trial)
+
+
 
 
 if __name__ == "__main__":

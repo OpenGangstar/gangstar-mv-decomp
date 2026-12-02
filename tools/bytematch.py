@@ -63,7 +63,8 @@ def export(summary, records, out=BUILD):
     write_json(out / "report.json", report)
     write_json(out / "progress.json", {
         **measures,
-        "decompiled_functions": len(functions),
+        "scope": "retail_library_including_dependencies",
+        "verified_probe_functions": len(functions),
         "linked_code_bytes": code,
         "linked_data_bytes": data,
     })

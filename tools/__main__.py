@@ -60,6 +60,9 @@ def main():
                          help="retail symbol value, including the Thumb bit")
     args = parser.parse_args()
     try:
+        if args.command in ("build", "record", "ci"):
+            for filename in ("report.json", "progress.json"):
+                (BUILD / filename).unlink(missing_ok=True)
         if args.command == "ci":
             evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
             verify(evidence["symbols"])
@@ -76,13 +79,13 @@ def main():
             records = retail_records(elf)
             prepare_targets(elf)
             if args.command != "configure":
-                verify(records)
-                export(summary, records)
                 evidence = {"inventory": summary, "symbols": records}
+                if args.command == "build" and evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
+                    raise ValueError("retail evidence differs; review with the record command")
+                verify(records)
                 if args.command == "record":
                     write_json(EVIDENCE, evidence)
-                elif evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
-                    raise ValueError("retail evidence differs; review with the record command")
+                export(summary, records)
     except (BadZipFile, ElfError, OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
