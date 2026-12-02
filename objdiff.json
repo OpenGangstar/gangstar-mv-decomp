@@ -192,6 +192,21 @@
       "name": "animobject-update",
       "target_path": "build/android-arm/target/animobject-update.o",
       "base_path": "build/android-arm/base/animobject-update.elf"
+    },
+    {
+      "name": "analogstick-state",
+      "target_path": "build/android-arm/target/analogstick-state.o",
+      "base_path": "build/android-arm/base/analogstick-state.o"
+    },
+    {
+      "name": "datastream-unsignedshort",
+      "target_path": "build/android-arm/target/datastream-unsignedshort.o",
+      "base_path": "build/android-arm/base/datastream-unsignedshort.o"
+    },
+    {
+      "name": "datastream-short",
+      "target_path": "build/android-arm/target/datastream-short.o",
+      "base_path": "build/android-arm/base/datastream-short.elf"
     }
   ]
 }

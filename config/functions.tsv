@@ -1584,8 +1584,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b83b8	24	thumb	7	53569		input		game	pending	
 0x2b83d0	24	thumb	7	69032		input		game	pending	
 0x2b83e8	24	thumb	7	61044		input		game	pending	
-0x2b8400	6	thumb	7	53003		input		game	pending	
-0x2b8408	20	thumb	7	66438		input		game	pending	
+0x2b8400	6	thumb	7	53003		input		game	matched	src/game/input/AnalogStickState.cpp
+0x2b8408	20	thumb	7	66438		input		game	matched	src/game/input/AnalogStickState.cpp
 0x2b841c	24	thumb	7	50602		core		game	pending	
 0x2b8434	28	thumb	7	3084	3053	input		game	pending	
 0x2b8450	32	thumb	7	58879		input		game	pending	
@@ -1722,8 +1722,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba844	48	thumb	7	57495		hud		game	pending	
 0x2ba874	20	arm	7	63821		hud		game	pending	
 0x2ba888	48	thumb	7	72261		hud		game	pending	
-0x2ba8b8	18	thumb	7	57251		hud		game	pending	
-0x2ba8cc	12	thumb	7	71398		hud		game	pending	
+0x2ba8b8	18	thumb	7	57251		hud		game	matched	src/game/hud/HudElement.cpp
+0x2ba8cc	12	thumb	7	71398		hud		game	matched	src/game/hud/HudElement.cpp
 0x2ba8d8	48	thumb	7	64309		hud		game	pending	
 0x2ba908	24	thumb	7	66424		hud		game	pending	
 0x2ba920	20	arm	7	49489		hud		game	pending	
@@ -8356,8 +8356,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369600	12	thumb	7	61262		persistence		game	pending	
 0x36960c	12	thumb	7	46257		persistence		game	pending	
 0x369618	12	thumb	7	50491		persistence		game	pending	
-0x369624	50	thumb	7	47479		persistence		game	pending	
-0x369658	12	thumb	7	62290		persistence		game	pending	
+0x369624	50	thumb	7	47479		persistence		game	matched	src/game/persistence/DataStreamUnsignedShort.cpp
+0x369658	12	thumb	7	62290		persistence		game	matched	src/game/persistence/DataStreamShort.cpp
 0x369664	62	thumb	7	60585		persistence		game	pending	
 0x3696a4	58	thumb	7	68585		persistence		game	pending	
 0x3696e0	34	thumb	7	70732		persistence		game	pending	

@@ -81,3 +81,31 @@ The independent Miami build with GCC 4.4.0 gives the four-byte results
 above. Both builders checked their own SHA-256-pinned retail images.
 The two existing Miami definitions account for the same eight verified
 game-code bytes recorded before this comparison.
+
+## HUD, input and stream reuse
+
+Six additional independently verified functions add 118 game code bytes:
+
+- [HUD touch-region copy and update](matches/hud-touch-region.md): 18-byte
+  getter and 12-byte setter, including Miami's nonconst getter ABI.
+- [AnalogStick mode and reset](matches/AnalogStick-state.md): 6-byte mode
+  setter and 20-byte reset, using independently observed Miami offsets.
+- [DataStream short readers](matches/DataStream-short-readers.md): 50-byte
+  unsigned reader and 12-byte signed wrapper. The wrapper requires a pinned
+  external Thumb call and exact linked comparison.
+
+All six complete linked bodies match the pinned retail image. Raw object
+bytes also match for the five relocation-free functions; the signed wrapper
+has validated call relocations and a 100-percent linked objdiff comparison.
+Together with existing matches, the configured total is 77 of 8,045 game
+functions and 1,208 of 918,742 code bytes. Game data remains zero matched
+bytes. Partial types and runtime limitations are documented per function.
+
+Three [ASprite candidates](../nonmatching/rendering/README.md) remain
+nonmatching after bounded investigations. Their source, flags, exact
+differences and zero-credit database records are preserved for later
+evidence-driven work. Initial [GOT research](MIAMI-GOT-RESEARCH.md) left
+fourteen differing GOT words. The subsequent
+[real-dependency experiment](MIAMI-GOT-HASH-DIAGNOSIS.md) reproduces the
+complete GOT, PLT and constructor bodies. Those experimental bodies remain
+outside the active verifier and receive no matching credit.

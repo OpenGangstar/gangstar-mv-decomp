@@ -182,6 +182,14 @@
         "_ZN10HudElement5blinkEbb": {
           "address": "0x2ba939",
           "kind": "code"
+        },
+        "_ZN10HudElement14getTouchRegionEv": {
+          "address": "0x2ba8b9",
+          "kind": "code"
+        },
+        "_ZN10HudElement13SetElemRegionEffff": {
+          "address": "0x2ba8cd",
+          "kind": "code"
         }
       }
     },
@@ -1129,6 +1137,78 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        }
+      }
+    },
+    "analogstick-state": {
+      "source": "src/game/input/AnalogStickState.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN11AnalogStick10switchModeENS_4ModeE": {
+          "address": "0x2b8401",
+          "kind": "code"
+        },
+        "_ZN11AnalogStick5resetEv": {
+          "address": "0x2b8409",
+          "kind": "code"
+        }
+      }
+    },
+    "datastream-unsignedshort": {
+      "source": "src/game/persistence/DataStreamUnsignedShort.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN10DataStream17ReadUnsignedShortEv": {
+          "address": "0x369625",
+          "kind": "code"
+        }
+      }
+    },
+    "datastream-short": {
+      "source": "src/game/persistence/DataStreamShort.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN10DataStream9ReadShortEv": {
+          "address": "0x369659",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10DataStream17ReadUnsignedShortEv": {
+          "address": "0x369625",
+          "size": 50,
+          "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
         }
       }
     }

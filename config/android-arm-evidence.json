@@ -11888,8 +11888,16 @@
                 2861414
               ],
               [
+                2861240,
+                2861258
+              ],
+              [
                 2861416,
                 2861422
+              ],
+              [
+                2861260,
+                2861272
               ]
             ],
             "data": []
@@ -13015,7 +13023,16 @@
           "total_code": 2860,
           "total_data": 124,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2851840,
+                2851846
+              ],
+              [
+                2851848,
+                2851868
+              ]
+            ],
             "data": []
           }
         },
@@ -17216,7 +17233,16 @@
           "total_code": 1008,
           "total_data": 44,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3577380,
+                3577430
+              ],
+              [
+                3577432,
+                3577444
+              ]
+            ],
             "data": []
           }
         },
@@ -45294,6 +45320,18 @@
         "section": ".text",
         "size": 46,
         "sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a"
+      },
+      "_ZN10HudElement14getTouchRegionEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "f0edec67440c45e49f5114b84c97646a49d53bab233f895494d72f422cd6e3a9"
+      },
+      "_ZN10HudElement13SetElemRegionEffff": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "cb78cad0a2cd859ba02683ba811d6a463a90a10767a49b6749eab062a0f42614"
       }
     },
     "statebase-is-drawable": {
@@ -45887,6 +45925,44 @@
             "size": 12,
             "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
             "plt_got": "0x673ed0"
+          }
+        }
+      }
+    },
+    "analogstick-state": {
+      "_ZN11AnalogStick10switchModeENS_4ModeE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "d9648e62bf0d7624f1c2fc17dc4632876e5b7e51024b4c0aa1aba804f653f157"
+      },
+      "_ZN11AnalogStick5resetEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 20,
+        "sha256": "2323779770188f98ffa0d6e7d9af692cadebab5535dbeaaa32cb72f8158e5780"
+      }
+    },
+    "datastream-unsignedshort": {
+      "_ZN10DataStream17ReadUnsignedShortEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 50,
+        "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
+      }
+    },
+    "datastream-short": {
+      "_ZN10DataStream9ReadShortEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 12,
+        "sha256": "dfeb1272eeb186121989d1295574315bc2b26338e83ae4074a48e6dfec0059c1",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10DataStream17ReadUnsignedShortEv": {
+            "address": "0x369625",
+            "size": 50,
+            "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
           }
         }
       }

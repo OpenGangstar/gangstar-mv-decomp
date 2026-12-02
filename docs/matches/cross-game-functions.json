@@ -2176,6 +2176,484 @@
       "object_verified": true,
       "linked_verified": true,
       "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN7ASprite15GetAnimDurationEi",
+      "target_address": "0x3638d5",
+      "target_size": 88,
+      "target_sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9",
+      "target_source": "nonmatching/rendering/ASpriteDuration.cpp",
+      "source_sha256": "ef6f2368a128722b92d4f52f789b1549eef174eaa748329b83aa47c615f5f5ec",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349d81",
+          "symbols": [
+            "_ZN7ASprite15GetAnimDurationEi"
+          ],
+          "size": 82,
+          "sha256": "cf6265761bdd7bbc74e924e811c099f308d133d362b74347ca41f226bdef3016"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 94,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        }
+      },
+      "raw_object_objdiff_percent": 65.60465,
+      "linked_comparison_attempted": false,
+      "linked_objdiff_percent": null,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/ASprite-GetAnimDuration-near-match.md",
+      "candidate_iterations": 6,
+      "verification_failure": "compiled_size_differs",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN7ASprite9GetAFrameEii",
+      "target_address": "0x36392d",
+      "target_size": 114,
+      "target_sha256": "68bb719d3672cef7849ae56fdb08bd8064cd75d07680eed7aafce92624531d13",
+      "target_source": "nonmatching/rendering/ASpriteAFrame.cpp",
+      "source_sha256": "6ce40ceedd8e83083da86e8d7b5ecd16985891a8553df06729f7998fa8109666",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3499dd",
+          "symbols": [
+            "_ZN7ASprite9GetAFrameEii"
+          ],
+          "size": 106,
+          "sha256": "cad504bfe5ef9571da44a18831a2d8920464c57b56f3f8c7827e1f49c204f0ab"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 116,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        }
+      },
+      "raw_object_objdiff_percent": 78.5,
+      "linked_comparison_attempted": false,
+      "linked_objdiff_percent": null,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/ASprite-get-animation-frame.md",
+      "candidate_iterations": 6,
+      "verification_failure": "compiled_size_differs",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZNK7ASprite11PaintAFrameEiiiii",
+      "target_address": "0x364825",
+      "target_size": 76,
+      "target_sha256": "83f2e4d6c07bb777db17fc459ded806469624a4b14750bcad768770bf585130b",
+      "target_source": "nonmatching/rendering/ASpritePaintAFrame.cpp",
+      "source_sha256": "0d3751ac3df340f4b4a1b6c63add64f662bd878e471efbd527b35a48e2f3808f",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34a145",
+          "symbols": [
+            "_ZNK7ASprite11PaintAFrameEiiiii"
+          ],
+          "size": 64,
+          "sha256": "338a958a74216429460f26e7be9cd0205baae313adf8904cf685b93b6addf557"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "ASprite.cpp",
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "linked_verified": false,
+      "compiled_size": 76,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-ter"
+      ],
+      "external_functions": {
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        }
+      },
+      "raw_object_objdiff_percent": 94.27027,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 94.4054,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/ASprite-PaintAFrame-research.md",
+      "candidate_iterations": 6,
+      "verification_failure": "linked_bytes_differ_at_0x8",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10HudElement14getTouchRegionEv",
+      "target_address": "0x2ba8b9",
+      "target_size": 18,
+      "target_sha256": "f0edec67440c45e49f5114b84c97646a49d53bab233f895494d72f422cd6e3a9",
+      "target_source": "src/game/hud/HudElement.cpp",
+      "source_sha256": "4f4af5c4d3c79f73d213d728158370311273d7d3377236aa52edb154d0eedbe3",
+      "verification_unit": "hud-element-flags",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes",
+      "source_candidates": [
+        {
+          "address": "0x3287e1",
+          "symbols": [
+            "_ZNK10HudElement14getTouchRegionEv"
+          ],
+          "size": 18,
+          "sha256": "f0edec67440c45e49f5114b84c97646a49d53bab233f895494d72f422cd6e3a9"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "HudElement.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "compiled_size": 18,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "raw_object_objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "game_credit_bytes": 18,
+      "research_document": "docs/matches/hud-touch-region.md",
+      "objdiff_percent": 100.0,
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10HudElement13SetElemRegionEffff",
+      "target_address": "0x2ba8cd",
+      "target_size": 12,
+      "target_sha256": "cb78cad0a2cd859ba02683ba811d6a463a90a10767a49b6749eab062a0f42614",
+      "target_source": "src/game/hud/HudElement.cpp",
+      "source_sha256": "4f4af5c4d3c79f73d213d728158370311273d7d3377236aa52edb154d0eedbe3",
+      "verification_unit": "hud-element-flags",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x3287f5",
+          "symbols": [
+            "_ZN10HudElement13SetElemRegionEffff"
+          ],
+          "size": 12,
+          "sha256": "cb78cad0a2cd859ba02683ba811d6a463a90a10767a49b6749eab062a0f42614"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "HudElement.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": true,
+      "linked_verified": true,
+      "compiled_size": 12,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "raw_object_objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/hud-touch-region.md",
+      "objdiff_percent": 100.0,
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11AnalogStick10switchModeENS_4ModeE",
+      "target_address": "0x2b8401",
+      "target_size": 6,
+      "target_sha256": "d9648e62bf0d7624f1c2fc17dc4632876e5b7e51024b4c0aa1aba804f653f157",
+      "target_source": "src/game/input/AnalogStickState.cpp",
+      "source_sha256": "87cde2c6a4d455c152c45f676136604c98e8ced2fb33772dd29455f878500ec1",
+      "verification_unit": "analogstick-state",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "ambiguous",
+      "cross_game_evidence": "conflicting_bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x326341",
+          "symbols": [
+            "_ZN11AnalogStick10switchModeENS_4ModeE"
+          ],
+          "size": 4,
+          "sha256": "d540e8d09a627d45a449a226129cc16507c6577aeed1fdf112a1095c65ff4fe9"
+        },
+        {
+          "address": "0x3fe1c1",
+          "symbols": [
+            "_ZN15b2RevoluteJoint13SetMotorSpeedEf"
+          ],
+          "size": 6,
+          "sha256": "d9648e62bf0d7624f1c2fc17dc4632876e5b7e51024b4c0aa1aba804f653f157"
+        }
+      ],
+      "selected_source_symbol": "_ZN11AnalogStick10switchModeENS_4ModeE",
+      "selected_source_address": "0x326341",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnalogStick.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 6,
+      "research_document": "docs/matches/AnalogStick-state.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN11AnalogStick5resetEv",
+      "target_address": "0x2b8409",
+      "target_size": 20,
+      "target_sha256": "2323779770188f98ffa0d6e7d9af692cadebab5535dbeaaa32cb72f8158e5780",
+      "target_source": "src/game/input/AnalogStickState.cpp",
+      "source_sha256": "87cde2c6a4d455c152c45f676136604c98e8ced2fb33772dd29455f878500ec1",
+      "verification_unit": "analogstick-state",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x326431",
+          "symbols": [
+            "_ZN11AnalogStick5resetEv"
+          ],
+          "size": 24,
+          "sha256": "6fb09b8cd9517adfd81d7e22bf19cbbe87dc8e68ee6c040cd170416477e7cd27"
+        }
+      ],
+      "selected_source_symbol": "_ZN11AnalogStick5resetEv",
+      "selected_source_address": "0x326431",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnalogStick.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 20,
+      "research_document": "docs/matches/AnalogStick-state.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10DataStream17ReadUnsignedShortEv",
+      "target_address": "0x369625",
+      "target_size": 50,
+      "target_sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e",
+      "target_source": "src/game/persistence/DataStreamUnsignedShort.cpp",
+      "source_sha256": "358338e74687f50a61c0ed491c4251ae7a3eb3ca81b83871a1b023bda276c71c",
+      "verification_unit": "datastream-unsignedshort",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e819",
+          "symbols": [
+            "_ZN10DataStream17ReadUnsignedShortEv"
+          ],
+          "size": 52,
+          "sha256": "a1acdb16b242a69c0c3aecc4b0c2106712e96983debfe7d23b432729f0073be8"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream17ReadUnsignedShortEv",
+      "selected_source_address": "0x34e819",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 50,
+      "research_document": "docs/matches/DataStream-short-readers.md",
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10DataStream9ReadShortEv",
+      "target_address": "0x369659",
+      "target_size": 12,
+      "target_sha256": "dfeb1272eeb186121989d1295574315bc2b26338e83ae4074a48e6dfec0059c1",
+      "target_source": "src/game/persistence/DataStreamShort.cpp",
+      "source_sha256": "57a6eda2c1753deaac64c8d4fe3bd2a96cf42b84b598ec37932d1d5f4704069e",
+      "verification_unit": "datastream-short",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e84d",
+          "symbols": [
+            "_ZN10DataStream9ReadShortEv"
+          ],
+          "size": 16,
+          "sha256": "48bcd81180e055325426cc8e46da447c14d50af1bfe924b7018219f799d42cfd"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream9ReadShortEv",
+      "selected_source_address": "0x34e84d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "external_functions": {
+        "_ZN10DataStream17ReadUnsignedShortEv": {
+          "address": "0x369625",
+          "size": 50,
+          "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
+        }
+      },
+      "game_credit_bytes": 12,
+      "research_document": "docs/matches/DataStream-short-readers.md",
+      "object_relocations_validated": true,
+      "source_hash_scope": "git_blob"
     }
   ]
 }
