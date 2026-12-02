@@ -103,7 +103,7 @@ def main():
                 evidence = {"inventory": summary, "symbols": records}
                 if args.command == "build" and evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
                     raise ValueError("retail evidence differs; review with the record command")
-                verify(records)
+                verify(records, retail=elf)
                 if args.command == "record":
                     write_json(EVIDENCE, evidence)
                 export(summary, records)

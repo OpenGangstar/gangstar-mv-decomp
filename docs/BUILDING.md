@@ -96,6 +96,11 @@ or `.bss` placement yet. objdiff 3.8.1 supports the ARMv5TE probe objects
 and rejects objects tagged ARMv7. The exact-byte verifier provides the
 match decision.
 
+If object or linked bytes differ, a local retail build reports the first
+differing symbol-relative byte and both sizes. A common prefix with a
+length difference reports both sizes. CI uses recorded evidence and
+reports expected and actual sizes and SHA-256 hashes when bytes differ.
+
 ## Progress and ByteMatch
 
 Code and function coverage count classified game functions. Byte ranges

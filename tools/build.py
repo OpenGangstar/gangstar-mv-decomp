@@ -139,8 +139,37 @@ def prepare_targets(elf, out=BUILD):
                 raise ValueError(f"{name}: generated reference object differs")
 
 
-def verify(records, out=BUILD):
+def check_bytes(name, stage, actual, record, expected=None):
+    actual_hash = digest(actual)
+    if len(actual) == record["size"] and actual_hash == record["sha256"]:
+        return
+    prefix = f"{name}: {stage} bytes differ from retail"
+    if expected is None:
+        raise ValueError(
+            f"{prefix}; expected {record['size']} bytes (SHA-256 {record['sha256']}), "
+            f"got {len(actual)} bytes (SHA-256 {actual_hash})"
+        )
+    reference = expected()
+    for offset, (want, got) in enumerate(zip(reference, actual)):
+        if want != got:
+            raise ValueError(
+                f"{prefix} at +0x{offset:x}: expected 0x{want:02x}, got 0x{got:02x} "
+                f"(expected size {len(reference)}, actual size {len(actual)})"
+            )
+    raise ValueError(f"{prefix}; expected size {len(reference)}, actual size {len(actual)}")
+
+
+def verify(records, out=BUILD, *, retail=None):
     check_compiler()
+
+    def check(name, entry, image, symbol, record, stage):
+        def reference():
+            original = select(retail, name, int(entry["address"], 0), kind=entry["kind"])
+            return symbol_bytes(retail, original)
+
+        check_bytes(name, stage, symbol_bytes(image, symbol), record,
+                    reference if retail is not None else None)
+
     for unit, spec in CONFIG["units"].items():
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -153,11 +182,9 @@ def verify(records, out=BUILD):
             assert_relocation_free(compiled, symbol, sites)
             record = records[unit][name]
             expected_address = int(entry["address"], 0)
-            contents = symbol_bytes(compiled, symbol)
-            if len(contents) != record["size"] or digest(contents) != record["sha256"]:
-                raise ValueError(f"{name}: compiled bytes differ from retail")
             if symbol.is_func and bool(expected_address & 1) != symbol.is_thumb:
                 raise ValueError(f"{name}: compiled instruction mode differs from retail")
+            check(name, entry, compiled, symbol, record, "compiled")
             section = compiled.sections[symbol.st_shndx].name
             if not SYMBOL_NAME.fullmatch(section) or section in placements or address(symbol) != 0:
                 raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
@@ -168,6 +195,5 @@ def verify(records, out=BUILD):
         for name, entry in spec["symbols"].items():
             symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(linked, symbol, linked_sites)
-            if digest(symbol_bytes(linked, symbol)) != records[unit][name]["sha256"]:
-                raise ValueError(f"{name}: linked bytes differ from retail")
+            check(name, entry, linked, symbol, records[unit][name], "linked")
             print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} (compiled and linked)")
