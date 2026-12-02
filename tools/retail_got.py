@@ -77,8 +77,15 @@ DRIVING_HUD_SHOW_CONTEXT_SHA256 = "1c994ee73eb4376e0cbad89aef4e620f925a9db28a03a
 DRIVING_HUD_SHOW_SOURCE_PINS = {**SOURCE_PINS,
     "early_metadata": "8b9978e7cf171f97d7058329851bf2afc5afa130df17b256f939e9ec6251b4be"}
 
+RACE_RESET_PROFILE = "miami-race-reset-v1"
+RACE_RESET_CONTEXT_SHA256 = "1c01310e95a72ac923e8da7c9ae6b9b897194c2502cbe479b9cc9783b25f6579"
+RACE_RESET_SOURCE_PINS = {**SOURCE_PINS,
+    "early_metadata": "bfd713bd05b343b0951764ba96abbceaca800def0339a820c231d5c912981367"}
+
 
 def _profile_policy(profile):
+    if profile == RACE_RESET_PROFILE:
+        return CONTEXT_KEYS, RACE_RESET_CONTEXT_SHA256, RACE_RESET_SOURCE_PINS
     if profile == DRIVING_HUD_SHOW_PROFILE:
         return CONTEXT_KEYS, DRIVING_HUD_SHOW_CONTEXT_SHA256, DRIVING_HUD_SHOW_SOURCE_PINS
     if profile == APPLICATION_INSTANCE_PROFILE:
@@ -354,6 +361,18 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
+    if profile == RACE_RESET_PROFILE:
+        from .race_reset_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .nobits_globals import describe_global, PLAYER_GLOBAL, PLAYER_PROFILE
+        from .project import select
+        if len(selected_objects) != 1 or Path(selected_objects[0].path).name != "race-reset.o":
+            raise ValueError("Race context requires its canonical sole selected object")
+        from .thumb_calls import retail_bindings
+        checked = retail_bindings(retail, {"symbols": {SELECTED: {"kind": "code"}}, "external_functions": EXTERNAL_FUNCTIONS})
+        if len(checked) != 6 or checked != EXTERNAL_FUNCTIONS:
+            raise ValueError("Race requires every one of its six verified retail helpers")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, {PLAYER_GLOBAL: describe_global(retail, PLAYER_GLOBAL, profile=PLAYER_PROFILE)})
     if profile == DRIVING_HUD_SHOW_PROFILE:
         from .driving_hud_show_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .nobits_globals import describe_global, PLAYER_GLOBAL, PLAYER_PROFILE
@@ -425,7 +444,7 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
             from .nobits_globals import describe_global
             external_globals[name] = describe_global(retail, name)
             continue
-        if profile == DRIVING_HUD_SHOW_PROFILE:
+        if profile in (DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE):
             from .nobits_globals import describe_global, PLAYER_PROFILE
             external_globals[name] = describe_global(retail, name, profile=PLAYER_PROFILE)
             continue
@@ -549,7 +568,7 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
     """Write source/metadata artifacts derived from the pinned retail image."""
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE):
+    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE):
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
@@ -564,6 +583,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     # Copy the JSON record so replay cannot mutate the caller's evidence.
     context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
+    if profile == RACE_RESET_PROFILE:
+        from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or type(manifest.get("schema_version")) is not int
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})
+                or not _same_typed(manifest.get("retail"), {"name": "libGangster2.so", "sha256": RETAIL_SHA256})
+                or set(manifest.get("external_globals", {})) != {PLAYER_GLOBAL}):
+            raise ValueError("recorded Race context schema differs")
+        validate_descriptor(PLAYER_GLOBAL, manifest["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
     if profile == DRIVING_HUD_SHOW_PROFILE:
         from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
         keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
@@ -605,6 +634,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
+    if profile == RACE_RESET_PROFILE:
+        from .race_reset_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .project import select
+        if (len(selected_objects) != 1 or Path(selected_objects[0].path).name != "race-reset.o"
+                or not _same_typed(manifest.get("selected_objects"), [{
+                    "name": "race-reset.o", "sha256": digest(selected_objects[0].data),
+                    "definitions": [SELECTED]}])):
+            raise ValueError("Race replay selected object/basename differs")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, manifest["external_globals"])
     if profile == DRIVING_HUD_SHOW_PROFILE:
         from .driving_hud_show_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .project import select

@@ -463,3 +463,19 @@ added by this batch.
 Each active target has one owner. Compiler access remains exclusive and is
 granted explicitly by the coordinator. Research-only context proposals and
 near matches remain outside active verification units and earn zero credit.
+
+### Camera-facing and Race verification follow-up
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Camera positioning472 and preserved update1004 | core | MERGED | PR #48 at 84fc14d258cab59b2299282da470e8dffff443ef; retail/clone builds, 329 required tests, exact-head and post-merge CI/full artifact passed; 150 functions / 10,112 bytes |
+| coordinator | Race::reset 0x2e715d/276 | meta | VERIFIED, INTEGRATING | New closed profile, canonical LF metadata and full normal/context proofs passed; root full record/build at 153 functions / 10,716 bytes; 359 required ARM tests pass; clone/publication pending |
+| coordinator | VehicleCamera::getFacing 0x353f75/188 | core | VERIFIED, INTEGRATING | First candidate complete normal-linked exact; independent ABI/object/source review and root full gates passed; clone/publication pending |
+| coordinator | VehicleCamera::updateAngles 0x354031/140 | core | VERIFIED, INTEGRATING | Actual dynamic dimensions and 13 original calls verified; independent review and root full gates passed; clone/publication pending |
+| worker_3 | FollowCamera::updatePosition 0x352595/520 | core | ISOLATED EXACT, QUEUED | First candidate normal-linked exact; complete original proof and independent review pending; no active unit or credit in this batch |
+| coordinator | Checkpoint::Update 0x31dcad/196 | missions | NONMATCHING, PRESERVED | Five candidates closed; best complete normal candidate has 41 differing bytes; inactive source/flags/provenance integrated, zero credit |
+
+The coordinator owns integration and publication. Each active function has
+one owner. No compiler is currently granted; further experiments require a
+fresh exclusive grant. Isolated exact results receive credit only after
+production verification and complete repository gates.

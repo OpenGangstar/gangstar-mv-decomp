@@ -83,22 +83,25 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     """
     obj, output = Path(obj).resolve(), Path(output).resolve()
     _require(profile in (retail_got.PROFILE, *retail_got.LOCAL_STRING_PROFILES,
-                        retail_got.APPLICATION_INSTANCE_PROFILE, retail_got.DRIVING_HUD_SHOW_PROFILE),
+                        retail_got.APPLICATION_INSTANCE_PROFILE, retail_got.DRIVING_HUD_SHOW_PROFILE, retail_got.RACE_RESET_PROFILE),
              "unknown context build profile")
     local_string = profile in retail_got.LOCAL_STRING_PROFILES
     vehicle = profile == retail_got.VEHICLE_LOCAL_STRING_PROFILE
     singleton = profile == retail_got.APPLICATION_INSTANCE_PROFILE
+    race = profile == retail_got.RACE_RESET_PROFILE
     driving = profile == retail_got.DRIVING_HUD_SHOW_PROFILE
-    strict_inputs = local_string or singleton or driving
-    selected = (("_ZN11CDrivingHud4showEv",) if driving else
+    strict_inputs = local_string or singleton or driving or race
+    selected = (("_ZN4Race5resetEv",) if race else
+                ("_ZN11CDrivingHud4showEv",) if driving else
                 ("_ZN11Application11GetInstanceEv",) if singleton else
                 ("_ZN7Structs7Vehicle4ReadER10DataStream",) if vehicle else
                 ("_ZN7Structs10SpawnPoint4ReadER10DataStream",) if local_string else SELECTED)
-    expected_placements = ({".text." + selected[0]: 0x2b4f34} if driving else
+    expected_placements = ({".text." + selected[0]: 0x2e715c} if race else
+                           {".text." + selected[0]: 0x2b4f34} if driving else
                            {".text." + selected[0]: 0x282408} if singleton else
                            {".text." + selected[0]: 0x29df78 if vehicle else 0x29dd94}
                            if local_string else PLACEMENTS)
-    basename = ("driving-hud-show.o" if driving else "application-instance.o" if singleton else "structs-vehicle-read.o" if vehicle else
+    basename = ("race-reset.o" if race else "driving-hud-show.o" if driving else "application-instance.o" if singleton else "structs-vehicle-read.o" if vehicle else
                 "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o")
     _require(obj.name == basename, "selected object basename is not canonical")
     _require(placements == expected_placements, "GOT production placements must match the fixed profile")
@@ -124,6 +127,14 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
         from .application_instance_calls import validate_object
         validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
                         {}, manifest["external_globals"])
+    if race:
+        from .race_reset_calls import validate_object, EXTERNAL_FUNCTIONS
+        from .nobits_globals import _same_typed
+        _require(_same_typed(manifest.get("selected_objects"), [{"name": basename,
+            "sha256": digest(compiled.data), "definitions": list(selected)}]),
+            "Race selected object typed record differs")
+        validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
+                        EXTERNAL_FUNCTIONS, manifest["external_globals"])
     if driving:
         from .driving_hud_show_calls import validate_object, EXTERNAL_FUNCTIONS
         validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
@@ -193,16 +204,35 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     objects = {name: path.with_suffix(".o") for name, path in sources.items()}
     for name in ("global_source", "import_source"):
         run("gcc", *retail_got.HARNESS_FLAGS, "-c", sources[name], "-o", objects[name])
+    generated_snapshots = {}
     global_names = {row["name"] for row in manifest["global_references"]}
+    if race:
+        generated_snapshots.update(_hashes([objects["global_source"], objects["import_source"]]))
+        from .race_reset_context import validate_seed_objects
+        validate_seed_objects(objects["global_source"], objects["import_source"])
+        _unchanged(generated_snapshots)
     for name, late in (("early_metadata", False), ("late_metadata", True)):
         run("as", "-march=armv5te", "-meabi=5", "-o", objects[name], sources[name])
+        if race:
+            generated_snapshots.update(_hashes([objects[name]]))
         _metadata_object(objects[name], [row for row in manifest["context_symbols"]
                                        if (row[0] in global_names) == late])
     if driving:
         from .driving_hud_show_context import validate_seed_objects
         validate_seed_objects(objects["global_source"], objects["import_source"])
+    if race:
+        _unchanged(generated_snapshots)
     script = directory / "context.ld"
-    if driving:
+    if race:
+        script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
+                          ' .race_reset 0x2e715c : { "race-reset.o"(.text._ZN4Race5resetEv) }\n'
+                          " .dynamic 0x673aa0 : { *(.dynamic) }\n"
+                          " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
+                          " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
+                          " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
+                          " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
+                          " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
+    elif driving:
         script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
                           ' .driving_show 0x2b4f34 : { "driving-hud-show.o"(.text._ZN11CDrivingHud4showEv) }\n'
                           " .dynamic 0x673aa0 : { *(.dynamic) }\n"
@@ -245,8 +275,13 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
                           " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
                           " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
     _unchanged(initial)
+    if race:
+        _unchanged(generated_snapshots)
     inputs = _hashes([*original_inputs, *sources.values(), *objects.values(), script,
                       directory / "context-manifest.json"])
+    if race:
+        _require(all(inputs[path] == pin for path, pin in generated_snapshots.items()),
+                 "Race generated objects changed before linker input snapshot")
     run("ld", "-shared", "-Bsymbolic", "-L", dsos[0].parent, "-rpath-link", dsos[0].parent,
         "-T", script, "-Map", directory / "context.map", "-o", output,
         objects["early_metadata"], *dsos, objects["global_source"], objects["import_source"],
@@ -260,6 +295,9 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     elif singleton:
         from .application_instance_map import validate_map
         map_evidence = validate_map((directory / "context.map").read_bytes())
+    elif race:
+        from .race_reset_map import validate_map
+        map_evidence = validate_map((directory / "context.map").read_bytes())
     elif driving:
         from .driving_hud_show_map import validate_map
         map_evidence = validate_map((directory / "context.map").read_bytes())
@@ -269,7 +307,7 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     if strict_inputs:
         from dataclasses import asdict
         provenance.update(profile=profile, working_directory=str(obj.parent),
-                          **{"driving_hud_show_map" if driving else "application_instance_map" if singleton else "local_string_map": asdict(map_evidence)})
+                          **{"race_reset_map" if race else "driving_hud_show_map" if driving else "application_instance_map" if singleton else "local_string_map": asdict(map_evidence)})
         if retail is not None:
             provenance["parsed_retail_sha256"] = digest(retail.data)
     (directory / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
