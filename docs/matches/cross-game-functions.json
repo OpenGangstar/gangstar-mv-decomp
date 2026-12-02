@@ -1383,6 +1383,114 @@
       "object_verified": true,
       "linked_verified": true,
       "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN10HudElement5blinkEbb",
+      "target_address": "0x2ba939",
+      "target_size": 46,
+      "target_sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a",
+      "target_source": "src/game/hud/HudElement.cpp",
+      "verification_unit": "hud-element-flags",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x328819",
+          "symbols": [
+            "_ZN10HudElement5blinkEbb"
+          ],
+          "size": 50,
+          "sha256": "b6a75bab3a98730aa47b081260542072f0bc66811246eeb2174fd05c0fc18010"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "HudElement.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN7Widgets4Shop5ResetEv",
+      "target_address": "0x35e14d",
+      "target_size": 32,
+      "target_sha256": "0a0c4e81babb7e9ea7fa38956614421767a3b48b9b49a5fb79c732d530a722e2",
+      "target_source": "src/game/ui/WidgetShop.cpp",
+      "verification_unit": "widget-shop-reset",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x2eef25",
+          "symbols": [
+            "_ZN7Widgets4Shop5ResetEv"
+          ],
+          "size": 32,
+          "sha256": "0a0c4e81babb7e9ea7fa38956614421767a3b48b9b49a5fb79c732d530a722e2"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuWidget.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN17CarSoundCallbacksaSERKS_",
+      "target_address": "0x36a289",
+      "target_size": 22,
+      "target_sha256": "15ae22b0cadbe3fd92b0254b9128134423b7c6be87e152c47b523173b4dc72b8",
+      "target_source": "src/game/audio/CarSoundCallbacks.cpp",
+      "verification_unit": "car-sound-callback-assignment",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34f1d5",
+          "symbols": [
+            "_ZN17CarSoundCallbacksaSERKS_"
+          ],
+          "size": 22,
+          "sha256": "15ae22b0cadbe3fd92b0254b9128134423b7c6be87e152c47b523173b4dc72b8"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "CarSounds.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
+    },
+    {
+      "target_symbol": "_ZN6Stream5WriteEc",
+      "target_address": "0x36a085",
+      "target_size": 24,
+      "target_sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d",
+      "target_source": "src/game/persistence/StreamWrite.cpp",
+      "verification_unit": "stream-write-char",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34f021",
+          "symbols": [
+            "_ZN6Stream5WriteEc"
+          ],
+          "size": 24,
+          "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Stream.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     }
   ]
 }

@@ -4,6 +4,17 @@
 // Partial storage view. Constructor stores establish three vtable pointers
 // at 0/4/8 and a 32-bit flags field at 12. Virtual slots and the remaining
 // object storage are outside this isolated body verification.
+// Observed prefix of the primary virtual interface: two destructor slots,
+// update, hide, show, then visibility. No interface objects are instantiated.
+class HudVisibilityInterface {
+public:
+    virtual ~HudVisibilityInterface() = 0;
+    virtual void update(double) = 0;
+    virtual void hide() = 0;
+    virtual void show() = 0;
+    virtual bool isVisible() const = 0;
+};
+
 class HudElement {
     const void* updatableVtable;
     const void* drawableVtable;
@@ -25,6 +36,7 @@ public:
     void hide();
     void reset();
     void setWasInRegionLastFrame(bool);
+    void blink(bool, bool);
 };
 
 bool HudElement::isVisible() const
@@ -73,4 +85,14 @@ void HudElement::reset()
 void HudElement::setWasInRegionLastFrame(bool value)
 {
     wasInRegionLastFrame = value;
+}
+
+void HudElement::blink(bool enabled, bool force)
+{
+    // The recovered primary vtable dispatches visibility through slot 5.
+    // Keep that dynamic call while the complete virtual hierarchy is unresolved.
+    const HudVisibilityInterface* visibility =
+        reinterpret_cast<const HudVisibilityInterface*>(this);
+    if ((visibility->isVisible() || force) && enabled) flags |= 16;
+    else flags &= ~16u;
 }

@@ -64,15 +64,23 @@ are preserved in each function evidence document.
 
 | Worker | Retail functions | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | LevelObject::getMaxHealth 0x29f49d; getHealth 0x29f4a1; getSkinMesh 0x29f4d1 | world object accessors | REVIEW | Coordinator exact object/link and 100% objdiff; LevelObject-base-queries.md |
-| worker_3 | TargetMarker::init 0x2bf055 | HUD marker | REVIEW | Coordinator exact object/link and 100% objdiff; TargetMarker-init.md |
-| worker_4 | Persistence::Block::Size 0x2ca661; Persistence::SetDataStream 0x2ca6c5 | persistence accessors | REVIEW | Coordinator exact object/link and 100% objdiff; Persistence-block-stream.md |
+| worker_1 | LevelObject::getMaxHealth 0x29f49d; getHealth 0x29f4a1; getSkinMesh 0x29f4d1 | world object accessors | COMPLETED | PR #22 merged; coordinator exact object/link and 100% objdiff; LevelObject-base-queries.md |
+| worker_3 | TargetMarker::init 0x2bf055 | HUD marker | COMPLETED | PR #22 merged; coordinator exact object/link and 100% objdiff; TargetMarker-init.md |
+| worker_4 | Persistence::Block::Size 0x2ca661; Persistence::SetDataStream 0x2ca6c5 | persistence accessors | COMPLETED | PR #22 merged; coordinator exact object/link and 100% objdiff; Persistence-block-stream.md |
 
 ### Reuse cycle after PR #21
 
 | Worker | Retail function(s) | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | HudElement::blink 0x2ba939 | HUD blinking | ASSIGNED | WCH related implementation; full MCP context and bounded compile attempts |
-| worker_2 | Widgets::Shop::Reset 0x35e14d | shop UI | ASSIGNED | Highest-size remaining exact candidate; prove field offsets through MCP |
-| worker_4 | CarSoundCallbacks::operator= 0x36a289 | audio callback copy | ASSIGNED | Exact WCH candidate; MCP field and width evidence |
-| worker_3 | Stream::Write(char) 0x36a085 | stream write | ASSIGNED (queued) | Exact WCH candidate; inspect virtual calls/ABI and dependencies |
+| worker_1 | HudElement::blink 0x2ba939 | HUD blinking | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_2 | Widgets::Shop::Reset 0x35e14d | shop UI | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_4 | CarSoundCallbacks::operator= 0x36a289 | audio callback copy | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_3 | Stream::Write(char) 0x36a085 | stream write | REVIEW | Coordinator exact object/link and 100% objdiff; per-function evidence in docs/matches/ |
+
+### Next reuse investigations
+
+| Worker | Retail function(s) | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | GSGameloftLogo::dtor 0x29a0f1 | app logo cleanup | ASSIGNED | Exact WCH candidate; MCP dispatch and storage evidence required |
+| worker_2 | AccelerometerBase::clear 0x368615 | input samples | ASSIGNED | Exact WCH candidate; MCP field widths and bounds required |
+| worker_4 | ASpriteData constructors 0x365431 / 0x365445 | sprite data | ASSIGNED | Exact WCH candidates; distinguish C1/C2 extents and constructor dependencies |

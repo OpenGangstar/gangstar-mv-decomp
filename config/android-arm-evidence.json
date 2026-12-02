@@ -3415,6 +3415,10 @@
                 3580410
               ],
               [
+                3580552,
+                3580574
+              ],
+              [
                 3580600,
                 3580604
               ]
@@ -11825,6 +11829,10 @@
           "verification_spans": {
             "code": [
               [
+                2861368,
+                2861414
+              ],
+              [
                 2861416,
                 2861422
               ]
@@ -18394,6 +18402,10 @@
           "total_data": 44,
           "verification_spans": {
             "code": [
+              [
+                3580036,
+                3580060
+              ],
               [
                 3580000,
                 3580006
@@ -39159,7 +39171,12 @@
           "total_code": 20284,
           "total_data": 68,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3531084,
+                3531116
+              ]
+            ],
             "data": []
           }
         },
@@ -45202,6 +45219,12 @@
         "section": ".text",
         "size": 6,
         "sha256": "16fedf83bd51f9cd31e16574086ed3a4fc94b2869900a7a3e9a4c96caaac6d07"
+      },
+      "_ZN10HudElement5blinkEbb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 46,
+        "sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a"
       }
     },
     "statebase-is-drawable": {
@@ -45430,6 +45453,30 @@
         "section": ".text",
         "size": 4,
         "sha256": "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750"
+      }
+    },
+    "widget-shop-reset": {
+      "_ZN7Widgets4Shop5ResetEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 32,
+        "sha256": "0a0c4e81babb7e9ea7fa38956614421767a3b48b9b49a5fb79c732d530a722e2"
+      }
+    },
+    "car-sound-callback-assignment": {
+      "_ZN17CarSoundCallbacksaSERKS_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 22,
+        "sha256": "15ae22b0cadbe3fd92b0254b9128134423b7c6be87e152c47b523173b4dc72b8"
+      }
+    },
+    "stream-write-char": {
+      "_ZN6Stream5WriteEc": {
+        "origin": "game",
+        "section": ".text",
+        "size": 24,
+        "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
       }
     }
   }

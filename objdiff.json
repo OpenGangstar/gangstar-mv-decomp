@@ -107,6 +107,21 @@
       "name": "persistence-block-stream",
       "target_path": "build/android-arm/target/persistence-block-stream.o",
       "base_path": "build/android-arm/base/persistence-block-stream.o"
+    },
+    {
+      "name": "widget-shop-reset",
+      "target_path": "build/android-arm/target/widget-shop-reset.o",
+      "base_path": "build/android-arm/base/widget-shop-reset.o"
+    },
+    {
+      "name": "car-sound-callback-assignment",
+      "target_path": "build/android-arm/target/car-sound-callback-assignment.o",
+      "base_path": "build/android-arm/base/car-sound-callback-assignment.o"
+    },
+    {
+      "name": "stream-write-char",
+      "target_path": "build/android-arm/target/stream-write-char.o",
+      "base_path": "build/android-arm/base/stream-write-char.o"
     }
   ]
 }
