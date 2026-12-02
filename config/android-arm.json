@@ -3666,6 +3666,137 @@
           }
         }
       }
+    },
+    "fps-camera-init": {
+      "source": "src/game/core/FPSCameraInit.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9FPSCamera4initEP11LevelObjecti": {
+          "address": "0x3533a1",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "address": "0x350075",
+          "size": 96,
+          "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      }
+    },
+    "camera-init": {
+      "source": "src/game/core/CameraInit.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "kind": "code",
+          "address": "0x350075"
+        }
+      },
+      "external_functions": {
+        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
+          "address": "0x2a3841",
+          "size": 28,
+          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
+        },
+        "_ZN16PhysicAttributes13SetPhysicInfoERKS_ii": {
+          "address": "0x2ad4c1",
+          "size": 196,
+          "sha256": "4c4c4349a12c04289f129e9f11ed253162fdf2bb01e6b0ee6d283a9bd17ed00d"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
+        }
+      },
+      "verification_mode": "miami_camera_init_v1",
+      "external_globals": {
+        "_ZN6Camera12s_physicAttrE": {
+          "address": "0xaa7e98",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_offset": "0x426e48",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "context": "config/android-arm-camera-init-context.json",
+      "context_sha256": "0279ce13785646c9094bdf5554998c5e6f152b43629c0f598e62c2368e67141e"
     }
   }
 }

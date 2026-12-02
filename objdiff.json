@@ -487,6 +487,16 @@
       "name": "follow-camera-update",
       "target_path": "build/android-arm/target/follow-camera-update.o",
       "base_path": "build/android-arm/base/follow-camera-update.objdiff.elf"
+    },
+    {
+      "name": "fps-camera-init",
+      "target_path": "build/android-arm/target/fps-camera-init.o",
+      "base_path": "build/android-arm/base/fps-camera-init.elf"
+    },
+    {
+      "name": "camera-init",
+      "target_path": "build/android-arm/target/camera-init.o",
+      "base_path": "build/android-arm/base/camera-init.objdiff.elf"
     }
   ]
 }
