@@ -273,3 +273,20 @@ function earns credit after all checks. A separate diagnostic objdiff view
 is generated after proof and never supplies progress evidence. See
 [SpawnPoint evidence](matches/Structs-SpawnPoint-local-string.md) for the
 consumer arithmetic, provenance, limitations and reproduction commands.
+
+## Vehicle local-string profile
+
+The separate `miami_vehicle_local_string_v1` mode registers only
+Structs::Vehicle::Read. It requires the independently pinned
+config/android-arm-vehicle-local-string-context.json and closed
+`miami-vehicle-local-string-v1` context/object/helper/source records.
+Its complete compiler and output pool is 68 bytes: a 66-byte NUL-terminated
+filename plus two exact zero padding bytes. String and padding are checked
+independently as well as through the full-pool hash; neither receives data credit.
+
+The fixed normal link/map recipe uses `structs-vehicle-read.o`, complete
+464-byte code at 0x29df78 and the owned pool at 0x5b9218. All existing
+full-context, dependency, section/consumer, snapshot and original linked-byte
+checks apply. Constructor and Spawn defaults remain unchanged. See
+[Vehicle evidence](matches/Structs-Vehicle-local-string.md) for actual
+relocation roles, PC anchors, replay pins and incomplete-ABI limits.

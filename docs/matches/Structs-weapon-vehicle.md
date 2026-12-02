@@ -187,3 +187,14 @@ active verification unit, recorded game match or code/data credit. Its
 68-byte pool and 66-byte string must not inherit SpawnPoint's 76-byte profile.
 The preceding uncompiled-status statements describe the initial preparation
 stage; these later measured results supersede those predictions.
+
+## Later registered Vehicle verification
+
+The unchanged readable body has now progressed to the separate production
+`miami_vehicle_local_string_v1` path. Its 47 object roles, six helper pins,
+68-byte compiler pool with independent 66+2 partition, complete linked body,
+full GOT/PLT context and canonical map/provenance must all pass. Only that
+registered result adds 464 game-code bytes. Earlier probe and diagnostic
+statements above describe the preserved research stage. See
+[current Vehicle evidence](Structs-Vehicle-local-string.md) for the full
+proof and zero-data/context-credit boundaries.

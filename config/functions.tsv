@@ -1121,7 +1121,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29de00	48	thumb	7	45933		core		game	pending	
 0x29de30	240	thumb	7	69726		core		game	matched	src/game/core/StructsNPC.cpp
 0x29df20	88	thumb	7	60513		core		game	pending	
-0x29df78	464	thumb	7	62443		core		game	pending	
+0x29df78	464	thumb	7	62443		core		game	matched	src/game/core/StructsVehicle.cpp
 0x29e148	52	thumb	7	72155		core		game	pending	
 0x29e17c	182	thumb	7	62873		core		game	matched	src/game/core/StructsWeapon.cpp
 0x29e234	46	thumb	7	64364		core		game	matched	src/game/core/StructsCheckpoint.cpp

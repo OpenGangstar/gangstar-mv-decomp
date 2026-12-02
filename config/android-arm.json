@@ -1898,6 +1898,63 @@
       "verification_mode": "miami_local_string_v1",
       "context": "config/android-arm-local-string-context.json",
       "context_sha256": "a39dc9bfe8d24944fc404648a210564cf82ded55673cdf887f71bb3431753256"
+    },
+    "structs-vehicle-read": {
+      "source": "src/game/core/StructsVehicle.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs7Vehicle4ReadER10DataStream": {
+          "address": "0x29df79",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream11ReadBooleanEv": {
+          "address": "0x36993d",
+          "size": 16,
+          "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        }
+      },
+      "external_globals": {},
+      "verification_mode": "miami_vehicle_local_string_v1",
+      "context": "config/android-arm-vehicle-local-string-context.json",
+      "context_sha256": "a6a08d812ad88231fa55ef970d95da326ff8f0de74d86a9d8ef5099e3ba96fcf"
     }
   }
 }

@@ -307,6 +307,11 @@
       "name": "structs-spawnpoint-read",
       "target_path": "build/android-arm/target/structs-spawnpoint-read.o",
       "base_path": "build/android-arm/base/structs-spawnpoint-read.objdiff.elf"
+    },
+    {
+      "name": "structs-vehicle-read",
+      "target_path": "build/android-arm/target/structs-vehicle-read.o",
+      "base_path": "build/android-arm/base/structs-vehicle-read.objdiff.elf"
     }
   ]
 }

@@ -16,6 +16,12 @@ HEX = r"0x[0-9a-fA-F]+"
 EXPECTED = ((".spawn_read", ".text." + SELECTED, 0x29dd94, 108),
             (".spawn_filename", ".rodata.str1.4", 0x5b91cc, 76))
 
+VEHICLE_PROFILE = "miami-vehicle-local-string-v1"
+VEHICLE_INPUT_OBJECT = "structs-vehicle-read.o"
+VEHICLE_SELECTED = "_ZN7Structs7Vehicle4ReadER10DataStream"
+VEHICLE_EXPECTED = ((".vehicle_read", ".text." + VEHICLE_SELECTED, 0x29df78, 464),
+                    (".vehicle_filename", ".rodata.str1.4", 0x5b9218, 68))
+
 
 @dataclass(frozen=True)
 class SectionContribution:
@@ -51,7 +57,8 @@ def _require(condition, message):
         raise ValueError(message)
 
 
-def _block(lines, index, output, input_section, address, size):
+def _block(lines, index, output, input_section, address, size, *, input_object,
+           code_output, filename_output, demangled):
     header = re.fullmatch(re.escape(output) + rf"(?:\s+({HEX})\s+({HEX}))?\s*", lines[index])
     _require(header is not None, "unknown selected output header shape")
     cursor = index + 1
@@ -64,13 +71,13 @@ def _block(lines, index, output, input_section, address, size):
         extent = header
     _require((int(extent.group(1), 16), int(extent.group(2), 16)) == (address, size),
              "selected output address or extent differs")
-    selector = INPUT_OBJECT + "(" + input_section + ")"
+    selector = input_object + "(" + input_section + ")"
     selector_count = contribution_count = symbol_count = 0
     pending = False
     while cursor < len(lines):
         line = lines[cursor]
         if line and not line[0].isspace():
-            following = ".spawn_filename" if output == ".spawn_read" else ".dynamic"
+            following = filename_output if output == code_output else ".dynamic"
             _require(re.match(re.escape(following) + r"(?:\s|$)", line) is not None,
                      "unknown selected block transition")
             break
@@ -98,8 +105,7 @@ def _block(lines, index, output, input_section, address, size):
             if contribution is None:
                 # GNU ld emits the one demangled public symbol on a separate
                 # line; a retained temporary label may similarly be present.
-                label = ("Structs::SpawnPoint::Read(DataStream&)"
-                         if output == ".spawn_read" else ".LC0")
+                label = demangled if output == code_output else ".LC0"
                 match = re.fullmatch(rf"\s+({HEX})\s+" + re.escape(label) + r"\s*", line)
                 _require(match is not None and int(match.group(1), 16) == address
                          and contribution_count == 1 and symbol_count == 0,
@@ -108,13 +114,13 @@ def _block(lines, index, output, input_section, address, size):
                 continue
         _require(selector_count == 1 and contribution_count == 0
                  and (int(contribution.group(1), 16), int(contribution.group(2), 16),
-                      contribution.group(3)) == (address, size, INPUT_OBJECT),
+                      contribution.group(3)) == (address, size, input_object),
                  "selected input identity, address or complete extent differs")
         contribution_count += 1
     _require(not pending and selector_count == 1 and contribution_count == 1
-             and (output != ".spawn_read" or symbol_count == 1),
+             and (output != code_output or symbol_count == 1),
              "incomplete selected output ownership proof")
-    return SectionContribution(output, address, size, INPUT_OBJECT, input_section,
+    return SectionContribution(output, address, size, input_object, input_section,
                                address, size, selector)
 
 
@@ -125,7 +131,16 @@ def validate_map(map_bytes, *, profile=PROFILE):
     supported. Other output sections are outside this helper's proof. Unknown
     rows, fills, extra contributors and aliases in selected blocks reject.
     """
-    _require(profile == PROFILE and type(map_bytes) is bytes, "unsupported map profile or input type")
+    _require(type(profile) is str and type(map_bytes) is bytes,
+             "unsupported map profile or input type")
+    if profile == PROFILE:
+        input_object, expected, demangled = INPUT_OBJECT, EXPECTED, "Structs::SpawnPoint::Read(DataStream&)"
+        excluded = VEHICLE_EXPECTED
+    elif profile == VEHICLE_PROFILE:
+        input_object, expected, demangled = VEHICLE_INPUT_OBJECT, VEHICLE_EXPECTED, "Structs::Vehicle::Read(DataStream&)"
+        excluded = EXPECTED
+    else:
+        raise ValueError("unsupported map profile or input type")
     try:
         text = map_bytes.decode("utf-8")
     except UnicodeDecodeError as error:
@@ -133,11 +148,16 @@ def validate_map(map_bytes, *, profile=PROFILE):
     _require("\0" not in text and text.count("Linker script and memory map") == 1,
              "map marker missing/ambiguous or NUL text")
     lines = text.splitlines()
+    _require(not any(re.match(re.escape(output) + r"(?:\s|$)", line)
+                     for output, *_ in excluded for line in lines),
+             "mixed selected map profiles")
     contributions = []
-    for output, input_section, address, size in EXPECTED:
+    for output, input_section, address, size in expected:
         starts = [i for i, line in enumerate(lines)
                   if re.match(re.escape(output) + r"(?:\s|$)", line)]
         _require(len(starts) == 1, "missing or duplicate selected output section")
-        contributions.append(_block(lines, starts[0], output, input_section, address, size))
+        contributions.append(_block(lines, starts[0], output, input_section, address, size,
+            input_object=input_object, code_output=expected[0][0],
+            filename_output=expected[1][0], demangled=demangled))
     return MapProvenance(1, profile, hashlib.sha256(map_bytes).hexdigest(),
-                         INPUT_OBJECT, tuple(contributions))
+                         input_object, tuple(contributions))

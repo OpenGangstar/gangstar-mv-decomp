@@ -280,3 +280,27 @@ its 464-byte body and full context, but no production profile or game credit
 is registered. Its 68-byte pool contains a 66-byte filename plus two zero
 padding bytes. These distinct extents are preserved as research findings in
 [Weapon/Vehicle evidence](matches/Structs-weapon-vehicle.md).
+
+## Vehicle owned-string context
+
+The separate registered `miami_vehicle_local_string_v1` mode verifies
+Structs::Vehicle::Read at Thumb 0x29df79, all 464 selected bytes. It preserves
+45 canonical Thumb calls and independently validates GOTPC25/GOTOFF24 roles,
+actual PC98/92 consumers, exact weak code and the full normal-linked context.
+Its compiler/output pool is 68 bytes: the 66-byte filename plus two zero
+padding bytes, with independent string and full-pool hashes. Exact canonical
+map contributions and immutable parsed/disk/input/map/output provenance are
+required before successful verification.
+
+Full record/build preserve all 106 prior game matches. Coverage becomes
+107 of 8,045 functions and 3,230 of 918,742 code bytes, with zero game-data
+and complete-unit credit. All 241 tests pass with required ARM fixtures.
+The byte-preserving selected-symbol view reports 100% after original-image
+proof and earns no separate credit. Constructor/Spawn defaults, context
+files, recipes and evidence remain unchanged.
+
+[Production evidence](matches/Structs-Vehicle-local-string.md) and
+[research/design history](VEHICLE-LOCAL-STRING-VERIFICATION-DESIGN.md) describe
+source provenance, exact roles/consumer arithmetic, profile/source pins,
+normal link and ABI limits. Earlier research-only statements document the
+preserved probe stage; only the registered production result grants credit.

@@ -210,3 +210,20 @@ are preserved in each function evidence document.
 | worker_4 | Spawn orchestration and independent review | tooling | REVIEWED | Canonical basename/CWD, immutable snapshots/map/output, failure fixtures; all previous game matches preserved |
 | worker_3 | Vehicle object and normal-link research | core,464bytes | RESEARCH EXACT, ZERO CREDIT | One unchanged object and one link; 68-byte pool includes 66-byte filename + 2 zero padding bytes; full context/body exact but no registered production profile |
 | worker_4 | Mission96/WorldDescriptor56 and BlockWeapon54/52 | serialization,258bytes | VERIFIED, QUEUED | Complete MCP, actual linked bytes and reciprocal review; later integration |
+
+### Vehicle production verification
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Vehicle::Read 0x29df79 | core, 464 bytes | VERIFIED, INTEGRATING | Registered 47-role object proof; exact 66+2 pool partition; full normal context/link/map and immutable provenance; prior profiles unchanged |
+| worker_1 | Shared closed object and generator profiles | tooling | REVIEWED | Prior defaults/evidence preserved; Vehicle live/replay and independently derived digest/source pins; actual object smoke |
+| worker_3 | Vehicle linked-context and mode boundaries | tooling | REVIEWED | Distinct closed descriptor, actual PC98/92 consumers, strict prefix/padding/metadata and cross-profile rejection |
+| worker_4 | Vehicle map/build fixtures and integration review | tooling | REVIEWED | Exact canonical464/68 contributions, basename/CWD, immutable snapshots/failure cases and old settings/context equality |
+
+### ASpriteData endian-swap reuse queue
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_3 | ASpriteData::Swap 0x3659a9; Frame::Swap 0x36580d | rendering, 1066/410 bytes | SOURCE PREPARED | Full fresh MCP, exact ELF boundaries and local constant; separate units with ordinary pinned helper imports; confirmed AFrame byte stride9 |
+| worker_4 | Image::Swap 0x3656a1; Module::Swap 0x365599 | rendering, 184/234 bytes | SOURCE PREPARED | Matched WCH leads, fresh context and bytewise record variants; queued compiler gate after root clone |
+| worker_1 | FModule::Swap 0x36545d; Anim::Swap 0x365759; AFrame::Swap 0x3654e5 | rendering, 136/180/178 bytes | SOURCE PREPARATION | Fresh context; partial record prefixes and source-supported alias/inline flags; queued compiler gate |

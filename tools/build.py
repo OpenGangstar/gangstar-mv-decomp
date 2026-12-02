@@ -18,7 +18,9 @@ SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
 MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
 GOT_MODE = "miami_got_v1"
 LOCAL_STRING_MODE = "miami_local_string_v1"
-CONTEXT_MODES = (GOT_MODE, LOCAL_STRING_MODE)
+VEHICLE_LOCAL_STRING_MODE = "miami_vehicle_local_string_v1"
+LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES)
 
 
 def verification_mode(spec):
@@ -32,11 +34,13 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
-    from .got_context import PROFILE, LOCAL_STRING_PROFILE
+    from .got_context import PROFILE, LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE
     mode = verification_mode(spec)
-    profile = LOCAL_STRING_PROFILE if mode == LOCAL_STRING_MODE else PROFILE
-    filename = ("config/android-arm-local-string-context.json" if mode == LOCAL_STRING_MODE
-                else "config/android-arm-got-context.json")
+    profile, filename = {
+        GOT_MODE: (PROFILE, "config/android-arm-got-context.json"),
+        LOCAL_STRING_MODE: (LOCAL_STRING_PROFILE, "config/android-arm-local-string-context.json"),
+        VEHICLE_LOCAL_STRING_MODE: (VEHICLE_LOCAL_STRING_PROFILE, "config/android-arm-vehicle-local-string-context.json"),
+    }.get(mode, (PROFILE, "config/android-arm-got-context.json"))
     if (mode not in CONTEXT_MODES or spec.get("context") != filename
             or not isinstance(spec.get("context_sha256"), str)
             or not re.fullmatch("[0-9a-f]{64}", spec["context_sha256"])):
@@ -54,14 +58,15 @@ def got_manifest(spec):
     for name, entry in spec["symbols"].items():
         if entry["kind"] != "code" or int(entry["address"], 0) != profile["selected"][name]["address"]:
             raise ValueError("GOT selected code differs from the researched profile")
-    if mode == LOCAL_STRING_MODE:
-        from .local_string_calls import FUNCTION_PINS
+    if mode in LOCAL_STRING_MODES:
+        from .local_string_calls import FUNCTION_PINS, VEHICLE_FUNCTION_PINS
+        expected_pins = VEHICLE_FUNCTION_PINS if mode == VEHICLE_LOCAL_STRING_MODE else FUNCTION_PINS
         if (json.dumps(manifest.get("credit"), sort_keys=True) !=
                 json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)
                 or json.dumps(manifest.get("local_strings"), sort_keys=True) !=
                 json.dumps(profile["local_strings"], sort_keys=True)
                 or spec.get("external_globals") != {}
-                or spec.get("external_functions") != FUNCTION_PINS
+                or spec.get("external_functions") != expected_pins
                 or "local_strings" in spec):
             raise ValueError("local-string configuration differs from registered code/owned literal profile")
     return manifest
@@ -78,16 +83,22 @@ def validate_got_retail(retail, spec):
                   "relocations": normalize_relocations(retail, symbol.st_value, symbol.st_size)}
         if actual != entry:
             raise ValueError(f"{name}: external global differs from pinned retail evidence")
-    if verification_mode(spec) == LOCAL_STRING_MODE:
+    if verification_mode(spec) in LOCAL_STRING_MODES:
         for descriptor in manifest["local_strings"].values():
             start, size = int(descriptor["address"], 0), descriptor["size"]
             raw = _read(retail, start, size)
             section = retail.section_for_address(start)
+            string_size = descriptor.get("string_size", size)
+            padding = bytes.fromhex(descriptor.get("padding_hex", ""))
             if (section is None or section.name != ".rodata" or section.sh_type != SHT_PROGBITS or not section.is_alloc
                     or section.is_nobits or section.sh_flags & 5
                     or start + size > section.sh_addr + section.sh_size
                     or digest(raw) != descriptor["sha256"] or retail.data.count(raw) != 1
-                    or raw[-1:] != b"\0" or b"\0" in raw[:-1]
+                    or string_size + descriptor.get("padding_size", 0) != size
+                    or len(padding) != descriptor.get("padding_size", 0) or raw[string_size:] != padding
+                    or digest(raw[:string_size]) != descriptor.get("string_sha256", descriptor["sha256"])
+                    or retail.data.count(raw[:string_size]) != 1
+                    or raw[string_size-1:string_size] != b"\0" or b"\0" in raw[:string_size-1]
                     or normalize_relocations(retail, start, size)):
                 raise ValueError("local filename differs from pinned retail span/ownership")
     return manifest
@@ -99,14 +110,14 @@ def validate_unit_record(spec, record):
         return validate_record(spec, record)
     manifest = got_manifest(spec)
     entries = binding_specs(spec)
-    tag = "local_string_got_linked_code" if mode == LOCAL_STRING_MODE else "got_linked_code"
+    tag = "local_string_got_linked_code" if mode in LOCAL_STRING_MODES else "got_linked_code"
     if (record.get("verification") != tag
             or record.get("external_functions") != entries
             or record.get("external_globals") != spec["external_globals"]
             or record.get("context_sha256") != spec["context_sha256"]
             or record.get("context_profile") != manifest["profile"]):
         raise ValueError("GOT verification record disagrees with configuration/context")
-    if mode == LOCAL_STRING_MODE and json.dumps(record.get("local_strings"), sort_keys=True) != json.dumps(
+    if mode in LOCAL_STRING_MODES and json.dumps(record.get("local_strings"), sort_keys=True) != json.dumps(
             manifest["local_strings"], sort_keys=True):
         raise ValueError("local-string record disagrees with pinned literal context")
     return entries
@@ -233,10 +244,10 @@ def retail_records(elf):
             }
             if mode in CONTEXT_MODES:
                 records[unit][name].update(
-                    verification=("local_string_got_linked_code" if mode == LOCAL_STRING_MODE else "got_linked_code"), external_functions=dependencies,
+                    verification=("local_string_got_linked_code" if mode in LOCAL_STRING_MODES else "got_linked_code"), external_functions=dependencies,
                     external_globals=spec["external_globals"], context_sha256=spec["context_sha256"],
                     context_profile=manifest["profile"])
-                if mode == LOCAL_STRING_MODE:
+                if mode in LOCAL_STRING_MODES:
                     records[unit][name]["local_strings"] = manifest["local_strings"]
             elif dependencies:
                 records[unit][name].update(verification="linked_code", external_functions=dependencies)
@@ -328,9 +339,10 @@ def verify(records, out=BUILD, *, retail=None):
             from .got_calls import validate_object as validate_got_object
             from .got_build import build_context
             manifest = got_manifest(spec)
-            if mode == LOCAL_STRING_MODE:
-                from .local_string_calls import validate_object as validate_local_object
-                validate_local_object(compiled, selected, bindings)
+            if mode in LOCAL_STRING_MODES:
+                from .local_string_calls import validate_object as validate_local_object, VEHICLE_PROFILE
+                validate_local_object(compiled, selected, bindings,
+                                      **({"profile": VEHICLE_PROFILE} if mode == VEHICLE_LOCAL_STRING_MODE else {}))
             else:
                 validate_got_object(compiled, selected, bindings, spec["external_globals"])
             if retail is not None:
@@ -338,7 +350,7 @@ def verify(records, out=BUILD, *, retail=None):
                 validate_got_retail(retail, spec)
             linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
                                    manifest, tool=tool, retail=retail,
-                                   **({"profile": manifest["profile"]} if mode == LOCAL_STRING_MODE else {}))
+                                   **({"profile": manifest["profile"]} if mode in LOCAL_STRING_MODES else {}))
         else:
             if bindings:
                 validate_object(compiled, selected, bindings)
