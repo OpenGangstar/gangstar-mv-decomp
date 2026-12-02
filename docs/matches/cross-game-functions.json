@@ -11624,6 +11624,161 @@
       "diagnostic_evidence": "build/camera-init-integration/objdiff-commands.json",
       "production_gate_status": "live_retail_replay_full_record_full_build_459_required_tests_repository_progress_checks_passed",
       "integration_status": "Complete local production gates passed; clean-clone and exact-head CI gates remain required before merge."
+    },
+    {
+      "target_symbol": "_ZN9FPSCamera6updateEf",
+      "target_address": "0x3538b9",
+      "target_size": 316,
+      "target_sha256": "fd53989fa500f9bc6ea07cd47e589cae968dfd37bd8c69edbd18440ff6bf0075",
+      "target_source": "src/game/core/FPSCameraUpdate.cpp",
+      "source_sha256": "3b9f87a54e1d1e09676721905a38365f236853234bb3da9901ef8b4692ff7221",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "fps-camera-update",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3344f5",
+          "symbols": [
+            "_ZN9FPSCamera6updateEf"
+          ],
+          "size": 324,
+          "sha256": "6a10a10945dabd07f5ed0f87fa66351c85ad91f7018998d17da73f1949a64371"
+        }
+      ],
+      "selected_source_symbol": "_ZN9FPSCamera6updateEf",
+      "selected_source_address": "0x3344f5",
+      "source_selection": "Pinned matched FPSCamera quaternion/vector lead; independent Miami state/weapon/MI/scene query semantics and nested positive predicates",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FPSCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/FPSCamera.cpp": {
+          "sha256": "ccaa49160d56d1871e1201e5d7d5018f639b32df6d0988a4647b16695e548727",
+          "git_blob": "f7d9ced2315bb86956eed6a7c40ca45084b77eca"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Quaternion.h": {
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/core/IMapTrackable.h": {
+          "sha256": "de43871e0a21a94c4d21f2d7a50743be77623dffaabbbb1b42b1213554f6e729",
+          "git_blob": "21030c6547c6ebd4c888853fc0195732504fff91"
+        },
+        "src/game/characters/PlayerTest.h": {
+          "sha256": "ccc0cfb50b3a7c668bdde847ee6721f0db9ebff85f74066eda919fb90294a9eb",
+          "git_blob": "f51b975ce0f7d3fde254403f63d1b883f289ff2d"
+        },
+        "src/game/characters/Character.h": {
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "config/matches/ai-startup-fpscamera.json": {
+          "sha256": "1188172aa589310ac20247b2d00f399f8291127236fb5b69d98ba1de00b67c16",
+          "git_blob": "6953c55d18903c30bf69e70756e287f89f734e33"
+        }
+      },
+      "transfer_status": "target_production_verified",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 316,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "dd2649b7ecbc731f7bf41837ac56df790a4174f025fab6fc0c602e58322d75f0",
+      "raw_object_container_sha256": "9e1984fa47767964a9b99c7c6292fac23be61d8f8ceda1d9a4fe37f12dab7a6c",
+      "linked_elf_sha256": "d08ff33d78f4146005c1c7acc767f34e1f21361953ca103362fade952475b0dc",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 96.28571,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 3,
+      "game_credit_bytes": 316,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN9FPSCamera17updateTouchInputsEv": {
+          "address": "0x353741",
+          "size": 376,
+          "sha256": "18b28c3230e835bcb964018ca7298e239abedf720d27aba68fa4f8e5146ac97f"
+        },
+        "_ZNK6Weapon13getWeaponTypeEv": {
+          "address": "0x2c5525",
+          "size": 4,
+          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch4core10quaternion9normalizeEv": {
+          "address": "0x28fdd9",
+          "size": 158,
+          "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        }
+      },
+      "research_document": "docs/matches/FPSCamera-update-research.md",
+      "canonical_call_roles": 16,
+      "credit_scope": "only complete316-byte selected function, including internal8literalbytes; no separate helper/type/metadata/data credit",
+      "integration_status": "Complete local production gates passed; clean-clone and exact-head CI gates remain required before merge.",
+      "production_live_replay_evidence": "build/fps-camera-update-integration/production-live-replay-proof.json",
+      "production_accepted": true,
+      "production_gate_status": "live_retail_replay_full_record_full_build_459_required_tests_repository_progress_and_staged_review_passed"
     }
   ]
 }

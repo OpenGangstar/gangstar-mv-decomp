@@ -560,3 +560,21 @@ Coordinator full local gates passed for Camera96 and FPSCamera init236:
 99-unit record/build, 459 required tests, repository/progress and staged review.
 Totals are 161 functions and 12,908 code bytes. Clean-clone and CI gates remain;
 FPSCamera update316 remains inactive and uncredited.
+
+
+### FPSCamera update integration
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Camera::init96 and FPSCamera::init236 | core | MERGED | PR #52 at e6b0ba834e9474c6abbf82b3d0528830c7828bf1; full record/build, 459 required tests, clone, PR/main CI and uploaded full report passed; 161 functions / 12,908 code bytes |
+| coordinator | FPSCamera::update 0x3538b9/316 | core | PRODUCTION LIVE AND REPLAY EXACT, REGISTERED | Third evidence-driven candidate matches; original roles/full normal image and source/ABI independently reviewed, root recompile/replay hashes identical; full gates running |
+| worker_3 | SceneCamera::Load 0x353ae1/84 | core | RESERVED, MCP RESEARCH | WCH substantive body is a lead; Miami secondary-base44 and input/layout differences require independent proof before ordinary source |
+
+The coordinator holds the exclusive compiler gate for full recording and
+regression checks. Other workers perform pure research/review until a fresh
+grant. FPSCamera candidates 1 and 2 remain uncredited and immutable.
+
+
+Coordinator local FPSCamera update gates passed: full 100-unit record/build,
+459 required tests, repository/progress checks and staged review. Local totals
+are 162 matched functions and 13,224 code bytes. Clean-clone and CI gates remain.
