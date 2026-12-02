@@ -33,6 +33,25 @@ python -m tools disasm png_access_version_number
 python -m tools fallback png_access_version_number
 ```
 
+Generate the complete per-function annotated listing set with:
+
+```sh
+python -m tools disasm-all
+python -m tools disasm-all --asm-root build/disasm-preview --limit 10
+```
+
+The default output is the ignored `asm/unassigned/` directory, with a
+`functions.tsv` index under `asm/`. Listings include original and
+demangled names, symbol values and sizes, instruction modes, source-marker
+evidence and objdump instruction lines. Bounded, address-qualified filenames
+handle duplicate symbols and long C++ names on Windows. The symbol table
+sets each function's instruction range, including aliases. Output includes
+game and dependency functions because origin and gameplay-area attribution
+remain unresolved. Generation requires `objdump` and `c++filt` from the
+configured ARM toolchain. Rerunning updates generated files and the index,
+and preserves existing files outside that index. Keep custom output paths
+under ignored directories.
+
 Use `--address 0x...` after the name when it is ambiguous. This takes
 the ELF symbol value, including bit 0 for Thumb. Configuration writes
 `files.tsv`, `symbols.tsv`, `functions.tsv` and `inventory.json` under

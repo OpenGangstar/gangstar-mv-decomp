@@ -12,6 +12,7 @@ from .build import asm_symbol, assemble_reference, link_object, prepare_targets,
 from .bytematch import export
 from .catalogue import inventory, split_sections
 from .elf import ElfError
+from .disasm import DEFAULT_OUTPUT, generate
 from .project import (
     BASE, BUILD, ROOT, address, assert_relocation_free, load_retail, select, symbol_bytes, write_json,
 )
@@ -58,6 +59,9 @@ def main():
         sub.add_argument("symbol")
         sub.add_argument("--address", type=lambda value: int(value, 0),
                          help="retail symbol value, including the Thumb bit")
+    listings = commands.add_parser("disasm-all", help="write annotated per-function listings")
+    listings.add_argument("--asm-root", type=Path, default=DEFAULT_OUTPUT)
+    listings.add_argument("--limit", type=int, default=0, help="maximum listings; zero means all")
     args = parser.parse_args()
     try:
         if args.command in ("build", "record", "ci"):
@@ -69,7 +73,9 @@ def main():
             export(evidence["inventory"], evidence["symbols"])
             return 0
         elf = load_retail(args.baselib)
-        if args.command == "disasm":
+        if args.command == "disasm-all":
+            generate(elf, args.asm_root, args.limit)
+        elif args.command == "disasm":
             disassemble(elf, args.symbol, args.address)
         elif args.command == "fallback":
             fallback(elf, args.symbol, args.address)

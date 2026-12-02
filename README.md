@@ -29,6 +29,7 @@ the subcommand.
 
 ```sh
 python -m tools configure
+python -m tools disasm-all
 python -m tools build
 objdiff-cli diff -p . -u libpng-probe -o build/android-arm/diff.json
 ```
