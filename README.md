@@ -1,57 +1,252 @@
+# Gangstar: Miami Vindication — decompilation
 
-# Gangstar: Miami Vindication decompilation
+[![CI](https://github.com/OpenGangstar/gangstar-mv-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenGangstar/gangstar-mv-decomp/actions/workflows/ci.yml)
 
-Matching decompilation infrastructure for the Android native library,
-`libGangster2.so`. The supported build is identified by its SHA-256 in
-[`config/android-arm.json`](config/android-arm.json). Supply your own copy of
-the library or an APK containing it.
+A reverse-engineering research and matching-decompilation project for the
+Android native library of **Gangstar: Miami Vindication** (Gameloft).
 
-## Setup
+The project analyzes `libGangster2.so` and verifies selected C/C++
+implementations against its retail bytes. Only classified Gameloft game
+code contributes to game progress.
 
-Install Python 3.11 or newer and Android NDK r4b's ARM GCC 4.4.0 toolchain.
-On x86-64 Debian or Ubuntu, install `curl`, `unzip`, `libc6-i386` and
-`lib32stdc++6`, plus the 32-bit zlib package `lib32z1`, then run:
+## Progress
+
+The current classified scope contains **8,045 game functions** and
+**918,742 code bytes** across sixteen gameplay areas. This table reflects
+the verification units committed on `main`. Counts and subsystem labels
+come from the pinned retail library and the repository's attribution rules.
+
+| Area | Functions | Code bytes | Matched bytes |
+| --- | ---: | ---: | ---: |
+| ai | 180 | 19,748 | 0 |
+| app | 273 | 28,402 | 0 |
+| audio | 201 | 24,516 | 0 |
+| characters | 626 | 135,374 | 0 |
+| combat | 165 | 23,710 | 0 |
+| core | 281 | 32,168 | 0 |
+| hud | 342 | 33,890 | 0 |
+| input | 293 | 19,322 | 0 |
+| meta | 136 | 11,284 | 0 |
+| missions | 278 | 21,470 | 0 |
+| persistence | 295 | 21,750 | 0 |
+| rendering | 534 | 118,732 | 0 |
+| scripting | 2,746 | 144,144 | 0 |
+| ui | 798 | 78,286 | 0 |
+| vehicles | 389 | 107,950 | 0 |
+| world | 508 | 97,996 | 0 |
+| **total** | **8,045** | **918,742** | **0** |
+
+Classified file-backed game data currently covers **67,236 bytes**, with
+zero matched or linked game-data bytes. This is a provisional denominator.
+Another **151,873 stored bytes** lie outside all named object extents in the
+selected data sections. Their ownership remains unresolved. BSS placement
+is outside stored-data progress.
+
+Generate current results with `python -m tools build`. The
+`build/android-arm/progress.json` file records game-only measurements.
+The libpng calibration probes earn zero game credit. CI uploads
+`build/android-arm/report.json` as the `android-arm_report` artifact for
+ByteMatch-compatible consumption. See the [measurement rules](docs/BUILDING.md#progress-and-bytematch).
+
+## What the retail library provides
+
+The supported image is unstripped and retains a substantial symbol table.
+
+| Evidence | Finding |
+| --- | --- |
+| Architecture | ELF32, little-endian ARM, EABI5 |
+| Instruction modes | 23,433 Thumb and 1,553 ARM function extents |
+| Function inventory | 24,987 sized definitions, grouped into 24,986 exact extents |
+| Source inventory | 746 `STT_FILE` markers |
+| Compiler records | 745 GCC 4.4.0 strings and one GCC 4.2.1 string |
+| Debug evidence | Limited Bionic allocator and libgcc DWARF records |
+| Matching toolchain probe | Android NDK r4b GCC 4.4.0 and binutils 2.19 |
+
+The symbol and file inventories support function boundaries and source
+candidates. Original translation-unit ownership, complete compiler settings
+and unnamed data need further analysis. The GCC 4.2.1 debug record identifies
+Bionic's `dlmalloc.c`. The original game build's exact NDK release remains
+unestablished. See the [binary analysis](docs/ANALYSIS.md).
+
+## What the library contains
+
+The game-code scope is listed above. The following component classifications
+remain available in the full analysis inventory and are excluded from game
+progress. Counts group exact symbol aliases and merge byte spans within
+each category. Component labels supply no licensing or upstream-version
+guarantee.
+
+| Component | Functions | Code bytes |
+| --- | ---: | ---: |
+| boost | 52 | 3,378 |
+| box2d | 330 | 71,508 |
+| c-runtime | 14 | 2,478 |
+| compiler-runtime | 1 | 84 |
+| dlmalloc | 51 | 15,354 |
+| freetype | 854 | 205,834 |
+| gameswf | 2,419 | 354,762 |
+| glf | 387 | 21,598 |
+| glitch | 8,450 | 1,058,350 |
+| glu-tessellator | 100 | 22,002 |
+| igp | 519 | 109,098 |
+| libjpeg | 260 | 64,318 |
+| libpng | 544 | 131,046 |
+| musepack | 52 | 20,328 |
+| stb-vorbis | 76 | 25,544 |
+| stlport | 1,929 | 227,172 |
+| vox | 812 | 69,472 |
+| zlib | 91 | 41,766 |
+
+The engine uses `glitch` namespaces. It also contains gameswf, GLF, Vox,
+image and audio codecs, compression libraries, runtime support and IGP
+framework code. Version strings identify libpng 1.2.32 and zlib 1.2.3,
+including IGP-specific API copies. Classification evidence and precedence
+are documented in [Attribution](docs/ATTRIBUTION.md).
+
+## Repository layout
+
+```text
+asm/
+  functions.tsv          committed game-only listing index
+  <area>/*.s             annotated game-function disassembly
+config/
+  android-arm.json       retail fingerprint and verification units
+  android-arm-evidence.json
+                         recorded retail hashes and inventory totals
+  areas.json             explicit subsystem and component rules
+  toolchain/             checksum-pinned toolchain installer
+docs/                    build, attribution and binary-analysis findings
+tests/
+  probes/                compiler calibration source
+tools/                   ELF analysis, disassembly, build and report tools
+baselib/                 user-supplied retail library, Git-ignored
+build/android-arm/       local catalogues, section slices, objects and reports
+```
+
+Selected C/C++ reconstructions use the convention
+`src/game/<area>/<File>.cpp`. The sixteen areas follow the West Coast
+Hustle organization. Source-file candidates and area labels are recorded
+with evidence. Committed assembly remains analysis evidence after a match;
+progress is established by byte verification.
+
+Optional library and unresolved listings stay local. Generate the complete
+analysis set under an ignored output directory with:
+
+```sh
+python -m tools disasm-all --include-vendored --asm-root build/full-disassembly
+```
+
+## Getting started with research
+
+Clone the repository and install Python 3.11 or newer. On x86-64 Debian or
+Ubuntu, install the toolchain's host prerequisites:
 
 ```sh
 git clone https://github.com/OpenGangstar/gangstar-mv-decomp.git
 cd gangstar-mv-decomp
+sudo apt-get update
+sudo apt-get install -y curl unzip libc6-i386 lib32stdc++6 lib32z1
 ndk_bin="$(bash config/toolchain/setup-linux.sh toolchain)"
 export PATH="$ndk_bin:$PATH"
 ```
 
-[Windows setup and toolchain details](docs/BUILDING.md)
-
-## Build and compare
-
-Put the library in `baselib/libGangster2.so`, or pass
-`--baselib /path/to/libGangster2.so` or `--baselib /path/to/game.apk` before
-the subcommand.
+Supply the supported original library:
 
 ```sh
+mkdir -p baselib
+cp /path/to/libGangster2.so baselib/libGangster2.so
 python -m tools analyze
 python -m tools configure
-python -m tools disasm-all
 python -m tools build
+```
+
+The required SHA-256 is:
+
+```text
+ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21
+```
+
+Alternatively, pass `--baselib /path/to/libGangster2.so` or
+`--baselib /path/to/game.apk` before the subcommand. APK intake selects
+the supported library and verifies its hash.
+
+Inspect the generated symbol, file, function and relocation tables under
+`build/android-arm/catalogue/`. Reproduce the structural audit in
+`build/android-arm/analysis.json`, then inspect an individual function:
+
+```sh
+python -m tools disasm png_access_version_number
+python -m tools disasm-all --asm-root build/disasm-preview --limit 10
+```
+
+To add an individually selected verification target, record its retail
+symbol and address in `config/android-arm.json`, write readable source,
+and add its comparison object paths to `objdiff.json`. Run
+`python -m tools record` against the retail library and review the source
+and regenerated evidence together. Rebuild with `python -m tools build`.
+
+## Requirements and comparison
+
+The Python tooling uses the standard library. ARM analysis and verification
+require the configured `gcc`, `as`, `ld`, `objcopy`, `objdump`,
+`readelf` and `c++filt` tools on `PATH`. Set `ARM_PREFIX` when using
+an absolute or alternative executable prefix. Follow
+[Windows setup](docs/BUILDING.md#toolchain) for the 32-bit Cygwin runtime.
+
+Use objdiff 3.8.1 to compare configured objects:
+
+```sh
 objdiff-cli diff -p . -u libpng-probe -o build/android-arm/diff.json
 ```
 
-`configure` inventories the retail ELF, splits file-backed sections and
-generates local reference objects. `build` also compiles the configured
-source, compares each symbol's bytes, links it at its retail address
-and checks it again. Open the repository in objdiff 3.8.1 to view the
-reference and compiled objects side by side.
+The compiler-calibration source lives in `tests/probes/libpng.c`.
+It validates the toolchain independently of game-code progress.
+The verifier checks symbol size, ARM/Thumb mode, bytes, relocation freedom
+and linked placement. Current verification units require distinct sections
+and reject relocations touching the compared symbol.
 
-The calibration unit uses tests/probes/libpng.c, outside the game source tree. The build does
-not produce a playable library. See
-[retail analysis](docs/ANALYSIS.md) and [contributing](CONTRIBUTING.md).
+The retained original assembly is independent of match credit. A function
+earns credit after its compiler output and linked bytes verify against the
+pinned library.
 
-## Progress
+## Running the game
 
-The progress file tracks classified game code and data only. Engine,
-framework, runtime and third-party code are excluded. The libpng probes
-verify the toolchain and earn zero game progress. Full-library analysis
-remains available through the catalogues and disasm-all --include-vendored.
-See the measurement rules in docs/BUILDING.md for attribution limitations.
+This repository supplies analysis and verification infrastructure.
+The current build produces isolated comparison objects and images.
+A complete runnable library and launcher integration remain future work.
 
-The game-only annotated listings under asm/ and their functions.tsv index
-are versioned. Library and unresolved analysis listings remain local.
+## Documentation
+
+- [Build and verification](docs/BUILDING.md)
+- [Retail-library analysis](docs/ANALYSIS.md)
+- [Reproducible metadata snapshot](docs/BINARY-ANALYSIS.json)
+- [Gameplay-area attribution](docs/ATTRIBUTION.md)
+- [Contribution workflow](CONTRIBUTING.md)
+- [License](LICENSE)
+
+## Status
+
+The game-only assembly index, analysis tools, classification rules,
+compiler calibration and CI reporting are established. Whole-library
+linking, relocation-aware matching, complete data ownership and runtime
+validation remain open research tasks. Current code and data progress
+must be read within the coverage limits described above.
+
+Run the repository gates before committing:
+
+```sh
+python -m unittest discover -s tests -v
+python -m tools.check_repository
+```
+
+## Related work
+
+- [Gangstar: West Coast Hustle decompilation](https://github.com/OpenGangstar/gangstar-wch-decomp) supplies the project-organization reference.
+- [OpenRAC](https://github.com/OpenRAC/rac1-decomp) documents a compile, compare and verify workflow for individually selected functions.
+- [objdiff](https://github.com/encounter/objdiff) provides object comparisons and the progress-report schema.
+
+## Legal
+
+The original library, game packages, retail assets and downloaded toolchains
+remain user-supplied local inputs. Annotated game-function listings are
+versioned for analysis. Project licensing is recorded in [LICENSE](LICENSE).
