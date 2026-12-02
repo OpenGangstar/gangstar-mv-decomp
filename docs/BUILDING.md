@@ -428,3 +428,30 @@ context sections receive zero code/data/unit credit. Objdiff uses a separate
 byte-preserving diagnostic view only after the original normal image passes.
 See [research and production evidence](matches/FollowCamera-update-research.md)
 and [closed-profile design](FOLLOW-CAMERA-UPDATE-VERIFICATION-DESIGN.md).
+
+
+## Camera initialization and qualified pure-virtual bodies
+
+The separate `miami_camera_init_v1` mode registers only the 96-byte
+`Camera::init(LevelObject*, int)` body at Thumb `0x350075`. Its canonical record
+is `config/android-arm-camera-init-context.json`. This legal qualified-call
+body does not replace the pure-virtual slot in the original Camera table.
+The earlier seven caller registrations and context records remain unchanged.
+
+All five original roles are mandatory: three canonical Thumb calls at offsets
+28, 46 and 74, GOTPC25 at 84 with addend 72, and GOT26 at 88 with addend zero.
+ADD at offset 8 uses architectural PC 12. The existing Camera storage identity
+at `0xaa7e98` is reused without admitting this caller through FollowCamera's
+validator. Normal linking and recorded replay verify the complete selected
+body, full GOT/PLT/context, ten allocated sections, complete seed objects,
+zero-allocation metadata and sole canonical map ownership. Parsed source and
+record bytes, tools, commands, generated objects and output are tied to
+immutable snapshots. Only the selected 96 game-code bytes receive credit.
+
+`fps-camera-init` separately verifies its 236-byte body through the existing
+native-call path. Its dependency on native Camera::init receives no extra
+credit; the Camera body earns credit only through its own verified unit.
+The GOT diagnostic uses a byte-preserving view after original-image proof,
+while the ordinary FPS unit compares its linked ELF directly. See the
+[Camera proof](matches/Camera-init.md), [closed-profile design](CAMERA-INIT-VERIFICATION-DESIGN.md)
+and [FPSCamera proof](matches/FPSCamera-init-research.md).

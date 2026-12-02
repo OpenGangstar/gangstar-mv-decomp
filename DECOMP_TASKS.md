@@ -527,3 +527,36 @@ Coordinator local production gates passed for the update756 and wrapper20:
 full record, full retail build, 412 required tests, repository/progress checks
 and independent staged review. Totals are 159 functions and 12,576 code bytes;
 all existing matches are preserved. Clean-clone and CI publication gates remain.
+
+
+### Camera initialization production follow-up
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | FollowCamera::update756 and init20 | core | MERGED | PR #51 at 21b91c46e912b3b2e82308be4cfe9c93ab1d7252; 412 required tests, full record/build, clean-clone replay, PR/main CI and uploaded 228-unit/8,045-entry report passed; 159 functions / 12,576 bytes |
+| worker_4 | Camera::init 0x350075/96 | core | NORMAL RESEARCH EXACT, PRODUCTION PROPOSAL | First unchanged-original-object normal link matches all 96 bytes; complete context and ten allocated sections independently reviewed; separate closed caller/replay gates remain required; zero current credit |
+| coordinator | FPSCamera::init 0x3533a1/236 | core | ISOLATED EXACT, INTEGRATION QUEUED | First candidate exact; fresh root MCP bytes, six helper pins, original call/sole-allocation proof and full normal retail comparison passed; source retained but no active unit or current credit |
+| worker_3 | FPSCamera::update 0x3538b9/316 | core | RESERVED, MCP RESEARCH | Pinned WCH counterpart is a source lead; complete Miami caller/layout and ABI context required before a bounded candidate |
+
+The coordinator owns integration. No local compiler gate is currently held.
+New isolated research earns no credit until production registration and all
+required verification and publication gates pass. Verified obsolete files are
+permanently deleted under the repository cleanup rule; useful original evidence
+and retained game assembly remain research inputs.
+
+
+Camera96 and FPSCamera init236 production live-retail and retail-free replay
+passed and reproduced independently reviewed original object/normal-image hashes.
+Their units are registered. Full 99-unit recording and 459 required tests passed
+at 161 game functions / 12,908 code bytes; full retail rebuild is running before
+commit. All previous 97 unit records and seven context records are preserved.
+FPSCamera update316 has two bounded nonmatching candidates; measured early-return
+block placement motivates one uncompiled nested-condition hypothesis. Its
+compiler gate remains closed until a fresh explicit grant. Zero credit is added
+for that pending function.
+
+
+Coordinator full local gates passed for Camera96 and FPSCamera init236:
+99-unit record/build, 459 required tests, repository/progress and staged review.
+Totals are 161 functions and 12,908 code bytes. Clean-clone and CI gates remain;
+FPSCamera update316 remains inactive and uncredited.

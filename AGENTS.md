@@ -39,6 +39,14 @@ DECOMP_TASKS.md and use available agent capacity. Each active target has
 one owner. Coordinate shared headers and global tool changes centrally.
 Contributors submit evidence and source changes for review.
 
+## Obsolete files
+
+When a file or directory is no longer needed, verify its Git status,
+references, ownership and remaining research or reproducibility value.
+Permanently delete it once confirmed obsolete. Preserve active inputs,
+unrelated work, required assembly listings and useful original evidence.
+Do not treat an ignored or untracked status alone as proof of obsolescence.
+
 ## Gates and Git
 
 Use codex/ branches for agent work and conventional commit subjects.

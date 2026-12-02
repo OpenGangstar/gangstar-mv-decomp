@@ -98,11 +98,20 @@ FOLLOW_CAMERA_UPDATE_PROFILE = {
         "sha256": "41b91cbbf78801695961905338eb5aa46a2aa12b604692a2bcec3f0b8d04aee5"}},
 }
 
+CAMERA_INIT_PROFILE = {
+    **PROFILE, "name": "miami-camera-init-v1",
+    "selected": {"_ZN6Camera4initEP11LevelObjecti": {
+        "address": 0x350075, "size": 96, "binding": 1,
+        "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"}},
+}
+
 
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
     if name == "miami-follow-camera-update-v1":
         return FOLLOW_CAMERA_UPDATE_PROFILE
+    if name == "miami-camera-init-v1":
+        return CAMERA_INIT_PROFILE
     if name == "miami-got-v1":
         return PROFILE
     if name == "miami-local-string-v1":
@@ -293,7 +302,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
-                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1"):
+                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1", "miami-camera-init-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -339,6 +348,8 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
         _application_instance_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-follow-camera-update-v1":
         _follow_camera_update_context(linked, expected, selected_names, sites, got, got_data)
+    if profile["name"] == "miami-camera-init-v1":
+        _camera_init_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-race-reset-v1":
         _race_reset_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-driving-hud-show-v1":
@@ -608,3 +619,40 @@ def _follow_camera_update_context(elf, expected, selected_names, sites, got, got
                 if s.st_shndx == section.index and s.name in ("$t", "$d")]
     _require(sorted(mappings) == [("$d", 0x352f44, 0, 0, 0), ("$t", 0x352c78, 0, 0, 0)],
              "FollowCamera complete instruction/pool mapping differs")
+
+
+def _camera_init_context(elf, expected, selected_names, sites, got, got_data):
+    from .nobits_globals import validate_descriptor, CAMERA_GLOBAL, CAMERA_PROFILE
+    from .camera_init_context import validate_linked_allocations
+    name = "_ZN6Camera4initEP11LevelObjecti"
+    _require(selected_names == {name} and set(expected.get("external_globals", {})) == {CAMERA_GLOBAL},
+             "Camera init selected/global identities differ")
+    validate_descriptor(CAMERA_GLOBAL, expected["external_globals"][CAMERA_GLOBAL], profile=CAMERA_PROFILE)
+    validate_linked_allocations(elf)
+    raw = elf.read_at(0x350074, 96)
+    for offset, register, pool in ((2, 3, 84), (4, 2, 88), (70, 2, 92)):
+        opcode = struct.unpack_from("<H", raw, offset)[0]
+        _require(opcode & 0xf800 == 0x4800 and (opcode >> 8) & 7 == register
+                 and ((0x350074 + offset + 4) & ~3) + 4 * (opcode & 255) == 0x350074 + pool,
+                 "Camera init aligned literal consumer differs")
+    _require(struct.unpack_from("<HH", raw, 8) == (0x447b, 0x589d)
+             and raw[82:84] == bytes.fromhex("c046") and raw[92:] == bytes.fromhex("00002041"),
+             "Camera init PC12/Camera load/height10 consumers differ")
+    gotpc, index = struct.unpack_from("<2I", raw, 84)
+    _require(0x350074 + 12 + gotpc == got.sh_addr == 0x673b88 and got.sh_addr + index == 0x6745ac
+             and struct.unpack_from("<I", got_data, index)[0] == 0xaa7e98,
+             "Camera init resolved GOT/Camera identity differs")
+    targets = [s for s in elf.symbols if s.name == CAMERA_GLOBAL]
+    _require(len(targets) == 2 and {s.table for s in targets} == {".symtab", ".dynsym"}
+             and all((s.st_value, s.st_size, s.st_info, s.st_other, s.st_shndx) == (0xaa7e98, 4, 0x11, 0, SHN_ABS) for s in targets),
+             "Camera init storage must be typed ABS without allocated BSS")
+    definitions = [s for s in elf.symbols if s.name == name]
+    _require(len(definitions) == 2 and {s.table for s in definitions} == {".symtab", ".dynsym"}
+             and all((s.st_value, s.st_size, s.st_info, s.st_other) == (0x350075, 96, 0x12, 0)
+                     and elf.sections[s.st_shndx].name == ".camera_init" for s in definitions),
+             "Camera init selected symtab/dynsym identities differ")
+    section = next(s for s in elf.sections if s.name == ".camera_init")
+    mappings = [(s.name, s.st_value, s.st_size, s.st_info, s.st_other) for s in elf.symbols
+                if s.st_shndx == section.index and s.name in ("$t", "$d")]
+    _require(sorted(mappings) == [("$d", 0x3500c8, 0, 0, 0), ("$t", 0x350074, 0, 0, 0)],
+             "Camera init complete instruction/pool mapping differs")
