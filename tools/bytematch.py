@@ -49,6 +49,25 @@ def unit_reports(summary, records):
     return units
 
 
+def category_reports(units):
+    categories = []
+    for area in sorted({unit["metadata"]["progress_categories"][0] for unit in units}):
+        members = [unit for unit in units if area in unit["metadata"]["progress_categories"]]
+        measures = {
+            key: sum(unit["measures"][key] for unit in members)
+            for key in members[0]["measures"] if not key.endswith("_percent")
+        }
+        for kind in ("code", "data", "functions"):
+            total = measures["total_" + kind]
+            measures["matched_" + kind + "_percent"] = (
+                100 * measures["matched_" + kind] / total if total else 0.0
+            )
+        measures["fuzzy_match_percent"] = measures["matched_code_percent"]
+        measures["complete_code_percent"] = measures["complete_data_percent"] = 0.0
+        categories.append({"id": area, "name": area, "measures": measures})
+    return categories
+
+
 def export(summary, records, out=BUILD):
     total_code = summary["game"]["total_code"]
     total_data = summary["game"]["total_data"]
@@ -106,8 +125,7 @@ def export(summary, records, out=BUILD):
     report = {
         "version": 2, "measures": measures,
         "units": units,
-        "categories": [{"id": area, "name": area} for area in
-                       sorted({group["area"] for group in summary["game"]["units"]})],
+        "categories": category_reports(units),
     }
     write_json(out / "report.json", report)
     write_json(out / "progress.json", {
