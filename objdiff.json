@@ -22,6 +22,11 @@
       "name": "world-get-game-object-by-name",
       "target_path": "build/android-arm/target/world-get-game-object-by-name.o",
       "base_path": "build/android-arm/base/world-get-game-object-by-name.o"
+    },
+    {
+      "name": "touchscreen-win32-bounds",
+      "target_path": "build/android-arm/target/touchscreen-win32-bounds.o",
+      "base_path": "build/android-arm/base/touchscreen-win32-bounds.o"
     }
   ]
 }

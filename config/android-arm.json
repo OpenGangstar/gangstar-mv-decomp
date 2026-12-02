@@ -95,6 +95,38 @@
           "kind": "code"
         }
       }
+    },
+    "touchscreen-win32-bounds": {
+      "source": "src/game/input/TouchScreenWin32.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK16TouchScreenWin3212getLeftBoundEv": {
+          "address": "0x3682d9",
+          "kind": "code"
+        },
+        "_ZNK16TouchScreenWin3213getRightBoundEv": {
+          "address": "0x3682dd",
+          "kind": "code"
+        },
+        "_ZNK16TouchScreenWin3211getTopBoundEv": {
+          "address": "0x3682e1",
+          "kind": "code"
+        },
+        "_ZNK16TouchScreenWin3214getBottomBoundEv": {
+          "address": "0x3682e5",
+          "kind": "code"
+        }
+      }
     }
   }
 }

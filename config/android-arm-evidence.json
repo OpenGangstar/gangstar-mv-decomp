@@ -2033,7 +2033,24 @@
           "total_code": 558,
           "total_data": 120,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3572440,
+                3572444
+              ],
+              [
+                3572444,
+                3572448
+              ],
+              [
+                3572452,
+                3572456
+              ],
+              [
+                3572448,
+                3572452
+              ]
+            ],
             "data": []
           }
         },
@@ -4062,6 +4079,32 @@
     },
     "world-get-game-object-by-name": {
       "_ZN5World19GetGameObjectByNameEPP10GameObjectRiPKc": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      }
+    },
+    "touchscreen-win32-bounds": {
+      "_ZNK16TouchScreenWin3212getLeftBoundEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      },
+      "_ZNK16TouchScreenWin3213getRightBoundEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      },
+      "_ZNK16TouchScreenWin3211getTopBoundEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      },
+      "_ZNK16TouchScreenWin3214getBottomBoundEv": {
         "origin": "game",
         "section": ".text",
         "size": 4,

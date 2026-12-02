@@ -8245,10 +8245,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3681e8	32	thumb	7	68663		input		game	pending	
 0x368208	104	thumb	7	57194		input		game	pending	
 0x368270	104	thumb	7	67296		input		game	pending	
-0x3682d8	4	thumb	7	49447		input		game	pending	
-0x3682dc	4	thumb	7	49458		input		game	pending	
-0x3682e0	4	thumb	7	64038		input		game	pending	
-0x3682e4	4	thumb	7	57233		input		game	pending	
+0x3682d8	4	thumb	7	49447		input		game	matched	src/game/input/TouchScreenWin32.cpp
+0x3682dc	4	thumb	7	49458		input		game	matched	src/game/input/TouchScreenWin32.cpp
+0x3682e0	4	thumb	7	64038		input		game	matched	src/game/input/TouchScreenWin32.cpp
+0x3682e4	4	thumb	7	57233		input		game	matched	src/game/input/TouchScreenWin32.cpp
 0x3682e8	28	thumb	7	16211	16204	input		game	pending	
 0x368304	20	arm	7	67505		input		game	pending	
 0x368318	220	thumb	7	63443		input		game	pending	
