@@ -845,3 +845,42 @@ five earlier context files remain unchanged. Independent source, ABI,
 original-object, linked/context, provenance and generated-evidence reviews
 passed. Confirmed facts were appended through live MCP and read back.
 Clean-clone and CI publication gates follow separately.
+
+
+## Follow-camera positioning and input methods
+
+Four ordinary C++ functions add 1,084 complete selected game-code bytes:
+`updatePosition` (520), `getFacing` (188), `updateAngles` (140) and
+`goBehind` (236). All
+original calls and full normal-linked extents verify. Actual raw objdiff
+scores are respectively 90.691246%, 92.710846%, 86.320755% and 93.31683%;
+each original linked comparison is 100%. No new caller mode, assembly
+fallback, output editing or dependency/data credit is involved.
+
+Positioning preserves FollowCamera's pitch-bound escape conditions, which
+differ from VehicleCamera. Its actual yaw/pitch fields are 52/56, and a
+nonzero observed owner byte at 1654 clears yaw before the unconditional
+rotation; that byte's original field identity remains unknown. Facing
+preserves the signed cross product and hidden twelve-byte return ABI.
+Input rates use the actual current render-target dimensions and retain
+uncancelled float operations without claiming screen-axis meanings.
+
+The behind method retains six real virtual position getters and the actual
+180/450/250 float pool. Miami's final height is 250, versus WCH's 150; the
+source was corrected from direct retail evidence before its first compile.
+Its only incoming-object null guard and unchecked owner access are retained.
+Partial standalone class views and unused virtual signatures do not establish
+whole-program layouts or ODR equivalence. Exact WCH source/blob pins, flags,
+original files, per-function scores and limitations are recorded in the
+[positioning](matches/FollowCamera-updatePosition.md),
+[facing/input](matches/FollowCamera-facing-angles.md) and
+[behind](matches/FollowCamera-goBehind-research.md) research notes.
+
+Full retail record and rebuild pass at 157/8,045 functions and
+11,800/918,742 code bytes. All 359 required ARM tests pass. The report
+contains all 8,045 actual function entries across 228 units, with zero
+matched data or complete-code credit. All 92 earlier unit definitions and
+evidence groups, 166 earlier database rows and six context files remain
+unchanged. Independent original-object/ABI/source/provenance and integration
+reviews passed. Build documentation was deduplicated without removing any
+distinct instruction. Clean-clone and CI publication gates follow separately.

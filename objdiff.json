@@ -462,6 +462,21 @@
       "name": "vehicle-camera-angles",
       "target_path": "build/android-arm/target/vehicle-camera-angles.o",
       "base_path": "build/android-arm/base/vehicle-camera-angles.elf"
+    },
+    {
+      "name": "follow-camera-position",
+      "target_path": "build/android-arm/target/follow-camera-position.o",
+      "base_path": "build/android-arm/base/follow-camera-position.elf"
+    },
+    {
+      "name": "follow-camera-facing-angles",
+      "target_path": "build/android-arm/target/follow-camera-facing-angles.o",
+      "base_path": "build/android-arm/base/follow-camera-facing-angles.elf"
+    },
+    {
+      "name": "follow-camera-go-behind",
+      "target_path": "build/android-arm/target/follow-camera-go-behind.o",
+      "base_path": "build/android-arm/base/follow-camera-go-behind.elf"
     }
   ]
 }

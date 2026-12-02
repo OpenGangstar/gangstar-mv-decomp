@@ -9498,6 +9498,558 @@
       "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
       "credit_scope": "selected_276_byte_function_only; helpers_Player_storage_GOT_PLT_seed_stubs_metadata_and_all_context_zero_credit",
       "integration_status": "root full retail record and build verified; canonical LF context reproduced; regression passed; clone/publication pending"
+    },
+    {
+      "target_symbol": "_ZN12FollowCamera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff",
+      "target_address": "0x352595",
+      "target_size": 520,
+      "target_sha256": "2d31962952c6e67dd31446ae02e62601216db90707605f04682c86c5d0337fb8",
+      "target_source": "src/game/core/FollowCameraUpdatePosition.cpp",
+      "source_sha256": "b1fbeeed408a7236bc5c0062bfb0e0aae4952a41518112e5417b873ec45442b8",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "follow-camera-position",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x333451",
+          "symbols": [
+            "_ZN12FollowCamera14updatePositionEfRKN3irr4core8vector3dIfEEfRS3_S6_ff"
+          ],
+          "size": 604,
+          "sha256": "adf1b933294ebe13daf00d5cfb26cdad307a932e0e2ed22e7bb24796c4a627b3"
+        }
+      ],
+      "selected_source_symbol": "_ZN12FollowCamera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff",
+      "selected_source_address": "0x333451",
+      "source_selection": "pinned FollowCamera pitch/yaw reference with independently verified Miami rates and owner yaw-suppression byte",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FollowCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/VehicleCamera.cpp": {
+          "sha256": "a4a124216590209c6bb19dc147723bb37a3fc3e11e16c248e937e8c3a5328b39",
+          "git_blob": "6b5f582465f187c5a1f3d5a1b8f464ebd966f0a8"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "config/matches/ai-startup-vehiclecamera.json": {
+          "sha256": "0e2139002f7c003d83d988ee75c6c0f5b2df600672ab7cd5074b465f6b9b6da9",
+          "git_blob": "696345d7dcb1df642dfb08317ffa8dd6572bebb2"
+        },
+        "src/game/core/Quaternion.h": {
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f"
+        },
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 520,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "0462345580bc753090faf912bfbae71a579716b11b4a78d415c87ed11e5c1f69",
+      "raw_object_container_sha256": "ce51b1e2b3594bb01d3d7f094da677ff9749ff81eef99758d7d9000556383527",
+      "linked_elf_sha256": "83da66b4bc4587975f210f282eda065626d1c77c9b5b617d14da3bb352ff04ed",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 90.691246,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 1,
+      "game_credit_bytes": 520,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch4core10quaternion9normalizeEv": {
+          "address": "0x28fdd9",
+          "size": 158,
+          "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        }
+      },
+      "research_document": "docs/matches/FollowCamera-updatePosition.md",
+      "credit_scope": "only complete520-byte compiler-produced selected function, including its original8-byte internal literal pool; no separate data/helper/class credit",
+      "integration_status": "root full retail record/build verified; publication results tracked separately in PR and gate evidence"
+    },
+    {
+      "target_symbol": "_ZNK12FollowCamera9getFacingEv",
+      "target_address": "0x35279d",
+      "target_size": 188,
+      "target_sha256": "4028a82f9b10ac6ddd28379bce8c5a0c2857569dc3f80e1e51b3a52e94026d1b",
+      "target_source": "src/game/core/FollowCameraFacingAngles.cpp",
+      "source_sha256": "7b5ceeb3ddd4f3d6ca796c9ab851d3a60e679ca724ca8eb67be3b3dac9582677",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "follow-camera-facing-angles",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3336ad",
+          "symbols": [
+            "_ZNK12FollowCamera9getFacingEv"
+          ],
+          "size": 220,
+          "sha256": "2a75b747322e141e91c1da4ed8ead1376e86ba0f45f8b70e85a0ded927e4aa9c"
+        }
+      ],
+      "selected_source_symbol": "_ZNK12FollowCamera9getFacingEv",
+      "selected_source_address": "0x3336ad",
+      "source_selection": "pinned FollowCamera method with independently verified Miami layout, ABI and current render-target dimensions",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FollowCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449"
+        },
+        "src/game/app/Application.h": {
+          "sha256": "807ec6762ed70d90121b53dd569b7c2b808497fda46f8259419668a3b1c43363",
+          "git_blob": "c47f44b488a6c44faef63700b95e031b83fca471"
+        },
+        "src/game/app/Application.cpp": {
+          "sha256": "20f17382b7c493ca2dc6daccd5db283402c0334f111a37a467605bd980f8bf23",
+          "git_blob": "6a5fe4fe0b6a6bfb125179fff821af28187437bd"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 188,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "6404b44904c5b2d02edd58c17cb7f783069139ed0669955e2dafff48d53979f7",
+      "raw_object_container_sha256": "426b9e70ee9f573e7e41e3941b6b2abf1e325d6f8d7f1f4362f07ba0c26fc47c",
+      "linked_elf_sha256": "887de1e23802d58a47abf3c6fb2cfde97ab9e9f3e4ea54d510150e287a9a495f",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 92.710846,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 1,
+      "game_credit_bytes": 188,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        }
+      },
+      "research_document": "docs/matches/FollowCamera-facing-angles.md",
+      "canonical_call_roles": 11,
+      "credit_scope": "only this complete selected function; the two-function unit totals328 bytes and no separate data/helper/class credit",
+      "integration_status": "root full retail record/build verified; publication results tracked separately in PR and gate evidence"
+    },
+    {
+      "target_symbol": "_ZN12FollowCamera12updateAnglesEii",
+      "target_address": "0x352859",
+      "target_size": 140,
+      "target_sha256": "7ee8bc48e6b01d81740edc9b1258e8b8ce0ed5bd21c3056ab75b38ae780aba7f",
+      "target_source": "src/game/core/FollowCameraFacingAngles.cpp",
+      "source_sha256": "7b5ceeb3ddd4f3d6ca796c9ab851d3a60e679ca724ca8eb67be3b3dac9582677",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "follow-camera-facing-angles",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x33321d",
+          "symbols": [
+            "_ZN12FollowCamera12updateAnglesEii"
+          ],
+          "size": 116,
+          "sha256": "e9cc76829982a522d53f12194c70954cdd09e9a53555a6881726f50552c81648"
+        }
+      ],
+      "selected_source_symbol": "_ZN12FollowCamera12updateAnglesEii",
+      "selected_source_address": "0x33321d",
+      "source_selection": "pinned FollowCamera method with independently verified Miami layout, ABI and current render-target dimensions",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FollowCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449"
+        },
+        "src/game/app/Application.h": {
+          "sha256": "807ec6762ed70d90121b53dd569b7c2b808497fda46f8259419668a3b1c43363",
+          "git_blob": "c47f44b488a6c44faef63700b95e031b83fca471"
+        },
+        "src/game/app/Application.cpp": {
+          "sha256": "20f17382b7c493ca2dc6daccd5db283402c0334f111a37a467605bd980f8bf23",
+          "git_blob": "6a5fe4fe0b6a6bfb125179fff821af28187437bd"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 140,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "e57c771d7abb5d3b5db759d8f32dbbbe2cbcf869ae9b783f084f51beabd9a0ca",
+      "raw_object_container_sha256": "426b9e70ee9f573e7e41e3941b6b2abf1e325d6f8d7f1f4362f07ba0c26fc47c",
+      "linked_elf_sha256": "887de1e23802d58a47abf3c6fb2cfde97ab9e9f3e4ea54d510150e287a9a495f",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 86.320755,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 1,
+      "game_credit_bytes": 140,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      },
+      "research_document": "docs/matches/FollowCamera-facing-angles.md",
+      "canonical_call_roles": 13,
+      "credit_scope": "only this complete selected function; the two-function unit totals328 bytes and no separate data/helper/class credit",
+      "integration_status": "root full retail record/build verified; publication results tracked separately in PR and gate evidence"
+    },
+    {
+      "target_symbol": "_ZN12FollowCamera8goBehindEP11LevelObject",
+      "target_address": "0x3528e5",
+      "target_size": 236,
+      "target_sha256": "1c2dcf9f73124636757bf7d8b7e38106fd76028e8509ca66b61103bf7a6f6641",
+      "target_source": "src/game/core/FollowCameraGoBehind.cpp",
+      "source_sha256": "d215466d7ea0221fd370adb057756124b6851af0f3d17a192d1b35b786962af9",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "follow-camera-go-behind",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3339bd",
+          "symbols": [
+            "_ZN12FollowCamera8goBehindEP11LevelObject"
+          ],
+          "size": 244,
+          "sha256": "88e7f41e6fbfa0c7065db0cf4eac48300c8ae6aa9053b64ccfca683c505abe9a"
+        }
+      ],
+      "selected_source_symbol": "_ZN12FollowCamera8goBehindEP11LevelObject",
+      "selected_source_address": "0x3339bd",
+      "source_selection": "same_mangled_symbol; actual_Miami_full236_hidden_vector_ABI_and_final_height250_vs_WCH150_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "FollowCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/FollowCamera.cpp": {
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53",
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "size": 8945
+        },
+        "src/game/core/CameraVariants.h": {
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0",
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "size": 3313
+        },
+        "src/game/core/Camera.h": {
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919",
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "size": 816
+        },
+        "src/game/core/Vector3.h": {
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "size": 3437
+        },
+        "config/matches/ai-startup-followcamera.json": {
+          "git_blob": "e08e2f8f1844a444fddf2c3ab2a81cdddd280449",
+          "sha256": "012184e5bed377ccebe2ee4f362086f888a8cb66e192dc25e2c444ac6dfb9d23",
+          "size": 2467
+        }
+      },
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 236,
+      "raw_object_symbol_sha256": "b1cdf54950b376fda9aa1b86efa896a75f815ddbd42ae7e84a32beb276f4c70f",
+      "raw_object_container_sha256": "c132e90f880bb53cad2ae16a9fd1b40bca18314914db6831d8c55b0455d07682",
+      "linked_elf_sha256": "d51d57898f8986505200036b214ec96e0250632bff05443c31200fa802553f76",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 93.31683,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_and_normal_linked_image",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      },
+      "instruction_shape": {
+        "source_instructions": 99,
+        "target_instructions": 98,
+        "source_sha256": "0559399504a89f3a3b5e39b7acfbecc07c36a6d3ff6c6c8dba585cd6bead7941",
+        "target_sha256": "593d0621853f8e69a9ff33e59bc8a56fee9448f425c917a7400fcf053f5e2387",
+        "similarity": 0.411168
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 236,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "metadata_data_dependency_credit_bytes": 0,
+      "research_document": "docs/matches/FollowCamera-goBehind-research.md",
+      "integration_status": "root full retail record/build verified; publication results tracked separately in PR and gate evidence"
     }
   ]
 }

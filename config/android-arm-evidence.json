@@ -9478,7 +9478,24 @@
           "total_code": 2762,
           "total_data": 52,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3483028,
+                3483548
+              ],
+              [
+                3483736,
+                3483876
+              ],
+              [
+                3483876,
+                3484112
+              ],
+              [
+                3483548,
+                3483736
+              ]
+            ],
             "data": []
           }
         },
@@ -48091,6 +48108,229 @@
             "size": 12,
             "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
             "plt_got": "0x673fdc"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          }
+        }
+      }
+    },
+    "follow-camera-position": {
+      "_ZN12FollowCamera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff": {
+        "origin": "game",
+        "section": ".text",
+        "size": 520,
+        "sha256": "2d31962952c6e67dd31446ae02e62601216db90707605f04682c86c5d0337fb8",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+            "address": "0x2a5085",
+            "size": 66,
+            "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+          },
+          "_ZN6glitch4core10quaternion9normalizeEv": {
+            "address": "0x28fdd9",
+            "size": 158,
+            "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+          },
+          "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+            "address": "0x28e545",
+            "size": 360,
+            "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "acosf": {
+            "address": "0x27e8d4",
+            "size": 12,
+            "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+            "plt_got": "0x673d3c"
+          },
+          "__aeabi_fcmpge": {
+            "address": "0x27e97c",
+            "size": 12,
+            "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+            "plt_got": "0x673d74"
+          },
+          "__aeabi_fcmple": {
+            "address": "0x27edcc",
+            "size": 12,
+            "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+            "plt_got": "0x673ee4"
+          },
+          "__aeabi_fcmpgt": {
+            "address": "0x27e838",
+            "size": 12,
+            "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+            "plt_got": "0x673d08"
+          },
+          "__aeabi_fcmplt": {
+            "address": "0x27ebe0",
+            "size": 12,
+            "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+            "plt_got": "0x673e40"
+          }
+        }
+      }
+    },
+    "follow-camera-facing-angles": {
+      "_ZNK12FollowCamera9getFacingEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 188,
+        "sha256": "4028a82f9b10ac6ddd28379bce8c5a0c2857569dc3f80e1e51b3a52e94026d1b",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          }
+        }
+      },
+      "_ZN12FollowCamera12updateAnglesEii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 140,
+        "sha256": "7ee8bc48e6b01d81740edc9b1258e8b8ce0ed5bd21c3056ab75b38ae780aba7f",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          }
+        }
+      }
+    },
+    "follow-camera-go-behind": {
+      "_ZN12FollowCamera8goBehindEP11LevelObject": {
+        "origin": "game",
+        "section": ".text",
+        "size": 236,
+        "sha256": "1c2dcf9f73124636757bf7d8b7e38106fd76028e8509ca66b61103bf7a6f6641",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+            "address": "0x34ff89",
+            "size": 14,
+            "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+          },
+          "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+            "address": "0x34ff79",
+            "size": 14,
+            "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+          },
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
           },
           "__aeabi_fmul": {
             "address": "0x27f18c",
