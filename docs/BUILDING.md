@@ -50,6 +50,12 @@ and multiple markers require resolving conflicting evidence. The table
 does not assign ownership. Unsized entries remain visible in the symbol
 table.
 
+The retail `relocations.tsv` lists relocation virtual addresses, numeric
+ARM types and referenced symbol-table indices. Its addend column holds
+explicit RELA addends and is empty for REL entries, whose addends are
+encoded in the relocated bytes. A rejected comparison names the first
+overlapping relocation for inspection.
+
 `sections/` holds file-backed allocatable sections. `.bss` is recorded by
 address and size in the inventory. The fallback command reassembles a
 symbol's retail bytes with their ARM mapping symbols and links the

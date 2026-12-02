@@ -5,7 +5,7 @@ import csv
 from collections import Counter, defaultdict
 
 from .elf import STB_LOCAL, STT_FILE
-from .project import CONFIG, address, write_json
+from .project import CONFIG, address, relocations, write_json
 
 
 def write_tsv(path, columns, rows):
@@ -48,6 +48,11 @@ def inventory(elf, out):
                               ",".join(map(str, sorted(marker_indices)))))
     write_tsv(out / "functions.tsv", ("address", "size", "isa", "section_index",
                                      "symbol_indices", "local_file_markers"), function_rows)
+    write_tsv(out / "relocations.tsv",
+              ("section", "location", "arm_type", "symbol_table", "symbol_index",
+               "explicit_addend"),
+              ((r.section, hex(r.location), r.type_id, r.symbol_table, r.symbol_index, r.addend)
+               for r in relocations(elf)))
     sections = [{"name": s.name, "address": hex(s.sh_addr), "offset": hex(s.sh_offset),
                  "size": s.sh_size, "file_backed": not s.is_nobits}
                 for s in elf.sections if s.is_alloc]

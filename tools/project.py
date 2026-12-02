@@ -4,6 +4,8 @@
 import hashlib
 import json
 import struct
+from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -80,21 +82,42 @@ def symbol_bytes(elf, symbol):
     return data
 
 
-def relocation_sites(elf):
-    """Return relocation start offsets keyed by target section (or none for dynamic)."""
-    sites = {}
+@dataclass(frozen=True)
+class Relocation:
+    section: str
+    symbol_table: str
+    target_section: int | None
+    location: int
+    type_id: int
+    symbol_index: int
+    addend: int | None
+
+
+def relocations(elf):
+    """Read ELF32 ARM relocations without applying them."""
     for section in elf.sections:
         if section.sh_type not in (SHT_REL, SHT_RELA):
             continue
-        size = 8 if section.sh_type == SHT_REL else 12
-        if section.sh_entsize != size or section.sh_size % size:
+        explicit_addend = section.sh_type == SHT_RELA
+        size = 12 if explicit_addend else 8
+        end = section.sh_offset + section.sh_size
+        if (section.sh_entsize != size or section.sh_size % size or end > len(elf.data)
+                or not 0 < section.sh_link < len(elf.sections)
+                or (elf.e_type == ET_REL and not 0 < section.sh_info < len(elf.sections))):
             raise ValueError(f"{section.name}: invalid relocation table")
-        key = section.sh_info if elf.e_type == ET_REL else None
-        offsets = sites.setdefault(key, set())
-        for offset in range(section.sh_offset, section.sh_offset + section.sh_size, size):
+        target = section.sh_info if elf.e_type == ET_REL else None
+        for offset in range(section.sh_offset, end, size):
             location, info = struct.unpack_from("<II", elf.data, offset)
-            if info & 255:  # R_ARM_NONE has no effect.
-                offsets.add(location)
+            addend = struct.unpack_from("<i", elf.data, offset + 8)[0] if explicit_addend else None
+            yield Relocation(section.name, elf.sections[section.sh_link].name, target,
+                             location, info & 255, info >> 8, addend)
+
+
+def relocation_sites(elf):
+    sites = defaultdict(list)
+    for entry in relocations(elf):
+        if entry.type_id:  # R_ARM_NONE has no effect.
+            sites[entry.target_section].append(entry)
     return sites
 
 
@@ -103,5 +126,10 @@ def assert_relocation_free(elf, symbol, sites=None):
         sites = relocation_sites(elf)
     key = symbol.st_shndx if elf.e_type == ET_REL else None
     start = address(symbol)
-    if any(start - 3 <= site < start + symbol.st_size for site in sites.get(key, ())):
-        raise ValueError(f"{symbol.name}: relocation touches symbol; unsupported by this verifier")
+    for entry in sites.get(key, ()):
+        if start - 3 <= entry.location < start + symbol.st_size:
+            raise ValueError(
+                f"{symbol.name}: relocation touches symbol at 0x{entry.location:x} "
+                f"({entry.section}, ARM type {entry.type_id}, "
+                f"{entry.symbol_table}[{entry.symbol_index}]); unsupported by this verifier"
+            )
