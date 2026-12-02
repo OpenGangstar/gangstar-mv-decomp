@@ -22,7 +22,7 @@ come from the pinned retail library and the repository's attribution rules.
 | Area | Functions | Code bytes | Matched |
 | --- | ---: | ---: | ---: |
 | ai | 180 | 19,748 | 0.02% |
-| app | 273 | 28,402 | 0.08% |
+| app | 273 | 28,402 | 0.15% |
 | audio | 201 | 24,516 | 0.49% |
 | characters | 626 | 135,374 | 0.43% |
 | combat | 165 | 23,710 | 0.00% |

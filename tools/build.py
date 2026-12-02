@@ -19,8 +19,9 @@ MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
 GOT_MODE = "miami_got_v1"
 LOCAL_STRING_MODE = "miami_local_string_v1"
 VEHICLE_LOCAL_STRING_MODE = "miami_vehicle_local_string_v1"
+APPLICATION_INSTANCE_MODE = "miami_application_instance_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE)
 
 
 def verification_mode(spec):
@@ -34,12 +35,13 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
-    from .got_context import PROFILE, LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE
+    from .got_context import PROFILE, LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE, APPLICATION_INSTANCE_PROFILE
     mode = verification_mode(spec)
     profile, filename = {
         GOT_MODE: (PROFILE, "config/android-arm-got-context.json"),
         LOCAL_STRING_MODE: (LOCAL_STRING_PROFILE, "config/android-arm-local-string-context.json"),
         VEHICLE_LOCAL_STRING_MODE: (VEHICLE_LOCAL_STRING_PROFILE, "config/android-arm-vehicle-local-string-context.json"),
+        APPLICATION_INSTANCE_MODE: (APPLICATION_INSTANCE_PROFILE, "config/android-arm-application-instance-context.json"),
     }.get(mode, (PROFILE, "config/android-arm-got-context.json"))
     if (mode not in CONTEXT_MODES or spec.get("context") != filename
             or not isinstance(spec.get("context_sha256"), str)
@@ -58,6 +60,14 @@ def got_manifest(spec):
     for name, entry in spec["symbols"].items():
         if entry["kind"] != "code" or int(entry["address"], 0) != profile["selected"][name]["address"]:
             raise ValueError("GOT selected code differs from the researched profile")
+    if mode == APPLICATION_INSTANCE_MODE:
+        from .nobits_globals import validate_descriptor
+        if (set(spec.get("external_globals", {})) != {"gApplication"}
+                or "external_functions" in spec or "local_strings" in spec
+                or json.dumps(manifest.get("credit"), sort_keys=True) !=
+                   json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True)):
+            raise ValueError("singleton configuration differs from its closed no-call profile")
+        validate_descriptor("gApplication", spec["external_globals"]["gApplication"])
     if mode in LOCAL_STRING_MODES:
         from .local_string_calls import FUNCTION_PINS, VEHICLE_FUNCTION_PINS
         expected_pins = VEHICLE_FUNCTION_PINS if mode == VEHICLE_LOCAL_STRING_MODE else FUNCTION_PINS
@@ -76,6 +86,11 @@ def validate_got_retail(retail, spec):
     from .retail_got import normalize_relocations, _read
     manifest = got_manifest(spec)
     for name, entry in spec["external_globals"].items():
+        if verification_mode(spec) == APPLICATION_INSTANCE_MODE:
+            from .nobits_globals import describe_global
+            if describe_global(retail, name) != entry:
+                raise ValueError(f"{name}: singleton NOBITS retail identity differs")
+            continue
         symbol = select(retail, name, int(entry["address"], 0), kind="data")
         actual = {"address": hex(symbol.st_value), "size": symbol.st_size,
                   "sha256": digest(symbol_bytes(retail, symbol)), "binding": symbol.st_bind,
@@ -319,12 +334,12 @@ def verify(records, out=BUILD, *, retail=None):
             symbol = select(compiled, name, kind=entry["kind"])
             record = records[unit][name]
             validate_unit_record(spec, record)
-            if not bindings:
+            if not bindings and mode not in CONTEXT_MODES:
                 assert_relocation_free(compiled, symbol, sites)
             expected_address = int(entry["address"], 0)
             if symbol.is_func and bool(expected_address & 1) != symbol.is_thumb:
                 raise ValueError(f"{name}: compiled instruction mode differs from retail")
-            if bindings:
+            if bindings or mode in CONTEXT_MODES:
                 if symbol.st_size != record["size"]:
                     raise ValueError(f"{name}: compiled size differs from retail")
                 selected.append(symbol)
@@ -343,6 +358,9 @@ def verify(records, out=BUILD, *, retail=None):
                 from .local_string_calls import validate_object as validate_local_object, VEHICLE_PROFILE
                 validate_local_object(compiled, selected, bindings,
                                       **({"profile": VEHICLE_PROFILE} if mode == VEHICLE_LOCAL_STRING_MODE else {}))
+            elif mode == APPLICATION_INSTANCE_MODE:
+                from .application_instance_calls import validate_object as validate_instance_object
+                validate_instance_object(compiled, selected, bindings, spec["external_globals"])
             else:
                 validate_got_object(compiled, selected, bindings, spec["external_globals"])
             if retail is not None:
@@ -350,7 +368,7 @@ def verify(records, out=BUILD, *, retail=None):
                 validate_got_retail(retail, spec)
             linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
                                    manifest, tool=tool, retail=retail,
-                                   **({"profile": manifest["profile"]} if mode in LOCAL_STRING_MODES else {}))
+                                   **({"profile": manifest["profile"]} if mode in (*LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE) else {}))
         else:
             if bindings:
                 validate_object(compiled, selected, bindings)

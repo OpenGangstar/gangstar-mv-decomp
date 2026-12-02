@@ -6031,6 +6031,86 @@
       "research_document": "docs/matches/SaveGame-vector-ammo.md",
       "source_hash_scope": "git_blob",
       "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN11Application11GetInstanceEv",
+      "target_address": "0x282409",
+      "target_size": 20,
+      "target_sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7",
+      "target_source": "src/game/app/ApplicationGetInstance.cpp",
+      "source_sha256": "fdbb247be80483714f3f4451da9922a4edd6c3bded6768c01643469bc58c2679",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "application-instance",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2d528d",
+          "symbols": [
+            "_ZN11Application11GetInstanceEv"
+          ],
+          "size": 84,
+          "sha256": "914cc6ae69376a4e1758792896294b91ca37ba38a76fe77a65a00566079c02c5"
+        }
+      ],
+      "selected_source_symbol": "_ZN11Application11GetInstanceEv",
+      "selected_source_address": "0x2d528d",
+      "source_selection": "same_mangled_symbol_signature_only; WCH_guarded_static_local_body_not_transferred",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Application.cpp",
+      "transfer_status": "target_reconstructed_with_reference_signature",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 20,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {},
+      "external_globals": {
+        "gApplication": {
+          "address": "0x6813bc",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_offset": "0x36c"
+          }
+        }
+      },
+      "context_profile": "miami-application-instance-v1",
+      "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f",
+      "raw_object_symbol_sha256": "cd65cb9800486ed9d213bef82bd389b004cecd4566482b057a19a43d459926f4",
+      "compiled_object_sha256": "a9f69af999a5bc2ed80676571da0f23d4df9f1914f3eb88b1cfbeb488d4aaf29",
+      "linked_elf_sha256": "94efa652934453a885af34315bb2940fcd37e4c3e5f04e489d395d8921ccb1e7",
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "raw_object_objdiff_supported": false,
+      "original_linked_objdiff_supported": false,
+      "game_credit_bytes": 20,
+      "data_credit_bytes": 0,
+      "research_document": "docs/matches/Application-singleton.md"
     }
   ]
 }

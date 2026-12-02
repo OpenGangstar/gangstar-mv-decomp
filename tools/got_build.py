@@ -82,14 +82,21 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     No generated context receives game/data/unit credit.
     """
     obj, output = Path(obj).resolve(), Path(output).resolve()
-    _require(profile in (retail_got.PROFILE, *retail_got.LOCAL_STRING_PROFILES),
+    _require(profile in (retail_got.PROFILE, *retail_got.LOCAL_STRING_PROFILES,
+                        retail_got.APPLICATION_INSTANCE_PROFILE),
              "unknown context build profile")
     local_string = profile in retail_got.LOCAL_STRING_PROFILES
     vehicle = profile == retail_got.VEHICLE_LOCAL_STRING_PROFILE
-    selected = (("_ZN7Structs7Vehicle4ReadER10DataStream",) if vehicle else
+    singleton = profile == retail_got.APPLICATION_INSTANCE_PROFILE
+    strict_inputs = local_string or singleton
+    selected = (("_ZN11Application11GetInstanceEv",) if singleton else
+                ("_ZN7Structs7Vehicle4ReadER10DataStream",) if vehicle else
                 ("_ZN7Structs10SpawnPoint4ReadER10DataStream",) if local_string else SELECTED)
-    expected_placements = {".text." + selected[0]: 0x29df78 if vehicle else 0x29dd94} if local_string else PLACEMENTS
-    basename = "structs-vehicle-read.o" if vehicle else "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o"
+    expected_placements = ({".text." + selected[0]: 0x282408} if singleton else
+                           {".text." + selected[0]: 0x29df78 if vehicle else 0x29dd94}
+                           if local_string else PLACEMENTS)
+    basename = ("application-instance.o" if singleton else "structs-vehicle-read.o" if vehicle else
+                "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o")
     _require(obj.name == basename, "selected object basename is not canonical")
     _require(placements == expected_placements, "GOT production placements must match the fixed profile")
     _require(output != obj, "context output must not replace selected input")
@@ -110,6 +117,10 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
         validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
                         VEHICLE_FUNCTION_PINS if vehicle else FUNCTION_PINS,
                         **({"profile": VEHICLE_PROFILE} if vehicle else {}))
+    if singleton:
+        from .application_instance_calls import validate_object
+        validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
+                        {}, manifest["external_globals"])
     binaries = {name: _binary(name) for name in ("gcc", "as", "ld")}
     dsos = _dsos(binaries["gcc"])
     original_inputs = [obj, *dsos, *binaries.values()]
@@ -118,7 +129,7 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     _require(output not in {path.resolve() for path in original_inputs},
              "context output must not replace a pinned input")
     initial = _hashes(original_inputs)
-    if local_string:
+    if strict_inputs:
         _require(initial[str(obj)] == digest(compiled.data), "selected object changed before input snapshot")
         _require(not output.exists() or all(not output.samefile(path) for path in original_inputs),
                  "context output aliases a pinned input")
@@ -131,7 +142,7 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
                 _unchanged(initial)
     directory = output.parent / (output.stem + ".context")
     directory.mkdir(parents=True, exist_ok=True)
-    profile_options = {"profile": profile} if local_string else {}
+    profile_options = {"profile": profile} if strict_inputs else {}
     if retail is None:
         generated = retail_got.generate_recorded_context(manifest, [compiled], dsos, directory, **profile_options)
     else:
@@ -181,7 +192,16 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
         _metadata_object(objects[name], [row for row in manifest["context_symbols"]
                                        if (row[0] in global_names) == late])
     script = directory / "context.ld"
-    if local_string:
+    if singleton:
+        script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
+                          ' .application_instance 0x282408 : { "application-instance.o"(.text._ZN11Application11GetInstanceEv) }\n'
+                          " .dynamic 0x673aa0 : { *(.dynamic) }\n"
+                          " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
+                          " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
+                          " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
+                          " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
+                          " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
+    elif local_string:
         prefix = "vehicle" if vehicle else "spawn"
         text_address, = expected_placements.values()
         filename_address = 0x5b9218 if vehicle else 0x5b91cc
@@ -211,20 +231,23 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     run("ld", "-shared", "-Bsymbolic", "-L", dsos[0].parent, "-rpath-link", dsos[0].parent,
         "-T", script, "-Map", directory / "context.map", "-o", output,
         objects["early_metadata"], *dsos, objects["global_source"], objects["import_source"],
-        obj.name if local_string else obj, objects["late_metadata"],
-        **({"cwd": obj.parent} if local_string else {}))
+        obj.name if strict_inputs else obj, objects["late_metadata"],
+        **({"cwd": obj.parent} if strict_inputs else {}))
     _unchanged(inputs)
     map_evidence = None
     if local_string:
         from .local_string_map import validate_map
         map_evidence = validate_map((directory / "context.map").read_bytes(), profile=profile)
+    elif singleton:
+        from .application_instance_map import validate_map
+        map_evidence = validate_map((directory / "context.map").read_bytes())
     provenance = {"commands": commands, "binutils_versions": versions,
                   "input_sha256": inputs, "output_sha256": digest(output.read_bytes()),
                   "credit": {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}}
-    if local_string:
+    if strict_inputs:
         from dataclasses import asdict
         provenance.update(profile=profile, working_directory=str(obj.parent),
-                          local_string_map=asdict(map_evidence))
+                          **{"application_instance_map" if singleton else "local_string_map": asdict(map_evidence)})
         if retail is not None:
             provenance["parsed_retail_sha256"] = digest(retail.data)
     (directory / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
@@ -232,7 +255,7 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     _require(linked.e_type == ET_DYN and linked.e_machine == EM_ARM, "context linker did not produce ARM ET_DYN")
     validate_linked_context(linked, manifest, [select(linked, name, kind="code") for name in selected],
                             **profile_options)
-    if local_string:
+    if strict_inputs:
         _require(digest(linked.data) == provenance["output_sha256"],
                  "linked output changed between snapshot and validation")
         _unchanged(inputs)

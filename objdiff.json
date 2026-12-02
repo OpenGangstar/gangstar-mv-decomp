@@ -357,6 +357,11 @@
       "name": "savegame-vector-ammo",
       "target_path": "build/android-arm/target/savegame-vector-ammo.o",
       "base_path": "build/android-arm/base/savegame-vector-ammo.elf"
+    },
+    {
+      "name": "application-instance",
+      "target_path": "build/android-arm/target/application-instance.o",
+      "base_path": "build/android-arm/base/application-instance.objdiff.elf"
     }
   ]
 }

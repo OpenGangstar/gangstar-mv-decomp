@@ -191,7 +191,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2823fc	2	thumb	7	72313		app		game	pending	
 0x282400	2	thumb	7	62985		app		game	pending	
 0x282404	2	thumb	7	49160		libraries	igp	igp	excluded	
-0x282408	20	thumb	7	51325		app		game	pending	
+0x282408	20	thumb	7	51325		app		game	matched	src/game/app/ApplicationGetInstance.cpp
 0x28241c	20	thumb	7	55470		rendering		game	pending	
 0x282430	24	thumb	7	51756		rendering		game	pending	
 0x282448	6	thumb	7	59326		libraries	glitch	glitch	excluded	

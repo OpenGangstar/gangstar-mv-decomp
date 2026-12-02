@@ -70,6 +70,14 @@ VEHICLE_LOCAL_STRING_PROFILE = {
 }
 
 
+APPLICATION_INSTANCE_PROFILE = {
+    **PROFILE, "name": "miami-application-instance-v1",
+    "selected": {"_ZN11Application11GetInstanceEv": {
+        "address": 0x282409, "size": 20, "binding": 1,
+        "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"}},
+}
+
+
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
     if name == "miami-got-v1":
@@ -78,6 +86,8 @@ def _registered_profile(name):
         return LOCAL_STRING_PROFILE
     if name == "miami-vehicle-local-string-v1":
         return VEHICLE_LOCAL_STRING_PROFILE
+    if name == "miami-application-instance-v1":
+        return APPLICATION_INSTANCE_PROFILE
     raise ValueError("unknown linked-context profile")
 
 
@@ -255,7 +265,8 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     """
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
-    if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1"):
+    if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
+                           "miami-application-instance-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -297,9 +308,51 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
              and _multiset(imported) == _multiset(expected["imports"]),
              "complete dynamic import identities differ")
     _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
+    if profile["name"] == "miami-application-instance-v1":
+        _application_instance_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1"):
         _local_string_context(linked, expected, selected_names, sites, profile)
 
+
+
+def _application_instance_context(elf, expected, selected_names, sites, got, got_data):
+    """Prove the measured singleton consumers without allocating its BSS object."""
+    from .nobits_globals import validate_descriptor
+    name = "_ZN11Application11GetInstanceEv"
+    _require(selected_names == {name} and set(expected.get("external_globals", {})) == {"gApplication"},
+             "singleton selected/global names differ")
+    validate_descriptor("gApplication", expected["external_globals"]["gApplication"])
+    symbols = [symbol for symbol in elf.defined_symbols(".symtab") if symbol.name == name]
+    _require(len(symbols) == 1, "singleton selected definition is not unique")
+    symbol, = symbols
+    code = symbol_bytes(elf, symbol)
+    _require(len(code) == 20 and code[:12] == bytes.fromhex("024b034a7b449b5818687047"),
+             "singleton load/register/return consumers differ")
+    base = address(symbol)
+    first, second = struct.unpack_from("<HH", code)
+    _require(((base + 4) & ~3) + (first & 255) * 4 == base + 12
+             and ((base + 6) & ~3) + (second & 255) * 4 == base + 16,
+             "singleton literal-load PC arithmetic differs")
+    gotpc, slot_offset = struct.unpack_from("<II", code, 12)
+    _require((base + 8 + gotpc) & 0xffffffff == got.sh_addr
+             and slot_offset == 0x14f4 and got.sh_addr + slot_offset == 0x67507c,
+             "singleton GOTPC/slot consumers differ")
+    _require(struct.unpack_from("<I", got_data, slot_offset)[0] == 0x6813bc,
+             "singleton GOT word does not identify its named BSS object")
+    references = [row for row in expected["global_references"] if row["name"] == "gApplication"]
+    _require(len(references) == 1 and references[0]["slot"] == "0x67507c"
+             and references[0]["offset"] == 0x14f4 and references[0]["relocation_type"] == 23
+             and references[0]["value"] == "0x6813bc",
+             "singleton named GOT relocation identity differs")
+    _require(not any(section.is_alloc and section.sh_size
+                     and _overlaps(0x6813bc, 0x6813c0, section.sh_addr, section.sh_size)
+                     for section in elf.sections),
+             "singleton context must not allocate the retail BSS object")
+    _require(not any(section.is_alloc and section.is_nobits and section.sh_size
+                     for section in elf.sections),
+             "singleton context must not allocate substitute BSS storage")
+    _require(not any(_overlaps(0x6813bc, 0x6813c0, site.location, site.overlap_width)
+                     for site in sites), "context relocation touches singleton BSS storage")
 
 
 def _local_string_context(elf, expected, selected_names, sites, profile):
