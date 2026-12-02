@@ -10213,6 +10213,14 @@
               [
                 3489180,
                 3489652
+              ],
+              [
+                3489652,
+                3489840
+              ],
+              [
+                3489840,
+                3489980
               ]
             ],
             "data": []
@@ -15314,7 +15322,12 @@
           "total_code": 2474,
           "total_data": 256,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3043676,
+                3043952
+              ]
+            ],
             "data": []
           }
         },
@@ -47941,6 +47954,149 @@
             "size": 12,
             "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
             "plt_got": "0x673ee4"
+          }
+        }
+      }
+    },
+    "vehicle-camera-facing": {
+      "_ZNK13VehicleCamera9getFacingEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 188,
+        "sha256": "5aefddc64f1d5f59488204551fe96652cbd3521e6407011ff99135f694aa2285",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          }
+        }
+      }
+    },
+    "race-reset": {
+      "_ZN4Race5resetEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 276,
+        "sha256": "0c44b3897db25303f3ab59fa2429dd18ff04c083b348fce3a97e4cb448bdb3c9",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN9Character15clearFollowPathEv": {
+            "address": "0x30c1c5",
+            "size": 14,
+            "sha256": "e22ba07c776aa1d315200c9edb7e9a961165c403a6820de967fb7ac9a49ef41b"
+          },
+          "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
+            "address": "0x2b693d",
+            "size": 84,
+            "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+          },
+          "_ZN11LevelObject13showHighlightEi": {
+            "address": "0x2a1cd1",
+            "size": 292,
+            "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
+          },
+          "_ZN9Character18setDriveRecklesslyEb": {
+            "address": "0x30f955",
+            "size": 96,
+            "sha256": "e585343e9c2d444463543952e7cd0ee2cd06d4b824d0a4e71534902a13fb7fff"
+          },
+          "_ZN11MenuManager11getInstanceEv": {
+            "address": "0x355edd",
+            "size": 84,
+            "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+          },
+          "_ZN11MenuManager7setTextENS_5eTextEiPi": {
+            "address": "0x355275",
+            "size": 96,
+            "sha256": "b167d074af83352d3fae7b5bdd25cf88bed191c0326675bbd67665abb145ecc7"
+          }
+        },
+        "external_globals": {
+          "_ZN6Player8s_playerE": {
+            "address": "0xaa6490",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_offset": "0x425440",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "4ef488a7edb752972c96efc4b47ae20a865da3e55eade51f5d6cefa6b61c83fd",
+        "context_profile": "miami-race-reset-v1"
+      }
+    },
+    "vehicle-camera-angles": {
+      "_ZN13VehicleCamera12updateAnglesEii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 140,
+        "sha256": "bc051538ebc2687300617fa7574360561790e230673084f546a29df7d4d75b91",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
           }
         }
       }

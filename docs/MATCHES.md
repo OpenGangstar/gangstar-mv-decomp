@@ -788,3 +788,60 @@ The final 329-test repeat initially failed only when the legacy compiler
 reported `vfork: Resource temporarily unavailable` in an ARM integration
 fixture. Its terminal failure log is retained. An unchanged full rerun
 passed all 329 tests; tracked-file and generated-progress checks also pass.
+
+
+## Camera facing, dynamic input rates and Race reset
+
+Three ordinary C++ reconstructions add 604 selected game-code bytes after
+complete root verification: VehicleCamera::getFacing188, updateAngles140
+and Race::reset276. Original relocation and normal-link proofs remain
+separate. Actual raw objdiff scores for the two camera functions are
+92.710846% and 86.320755%; both original linked comparisons are 100%.
+Race's raw GOT relocation is unsupported by objdiff; its original complete
+normal-linked proof precedes a byte-preserving diagnostic view scoring 100%.
+
+Camera facing retains the reference cross product's signed negations and
+multiplications by zero, preserving observed IEEE operations and the hidden
+twelve-byte return ABI. Input-rate reconstruction follows the actual current
+render-target stack and signed dimensions, rather than WCH's fixed viewport
+constants. The first input uses height and the second uses width; axis
+semantics remain unproved. Miami's yaw scale and uncancelled float operations
+follow its own literal pool and calls. See the
+[facing](matches/VehicleCamera-getFacing.md) and
+[input-rate](matches/VehicleCamera-updateAngles.md) research.
+
+Race reset uses its own closed caller profile and the established Player
+NOBITS storage identity. Eleven canonical calls and two original GOT roles
+are proved before ordinary linking. Its full 276-byte body, six retail
+helpers, complete GOT/PLT/import/global context, original seed objects, ten
+allocated sections and unique map contribution pass the production path
+and independent review. A research helper-check API-shape gap was corrected
+with an independent actual six-helper proof and explicit cardinality and
+mutation guards; original research artifacts remain unchanged. Only the
+selected body earns credit. See the
+[research](matches/Race-reset-research.md) and
+[closed-profile design](MIAMI-RACE-PLAYER-CALLER-DESIGN.md).
+
+The 196-byte Checkpoint::Update remains nonmatching after five grounded
+hypotheses. Its best complete normal candidate uses the experimental
+fno-reorder-blocks flag and differs at 41 bytes (81.988235% linked objdiff).
+All twelve original calls and seven helper pins verify, but the later
+branch-probability experiment changes size to 184. The preserved source,
+exact flags, source/compiled hashes and all outcomes receive zero credit;
+no active unit is registered. See the
+[bounded research](matches/Checkpoint-Update.md). Full-project and
+publication gate results are recorded separately when executed.
+
+
+Coordinator validation: full retail record and rebuild pass at 153/8,045
+functions and 10,716/918,742 code bytes. All 359 required ARM tests pass,
+including thirty new Race negative/preflight tests. The complete report
+contains all 8,045 actual function entries across 228 source units, with
+zero game-data and complete-code credit. Canonical LF metadata normalization
+changes no parsed data, generated source, original compiler object or normal
+ELF; the canonical-file production rerun and all 359 tests passed again.
+All 89 earlier unit definitions/evidence, 162 earlier database rows and
+five earlier context files remain unchanged. Independent source, ABI,
+original-object, linked/context, provenance and generated-evidence reviews
+passed. Confirmed facts were appended through live MCP and read back.
+Clean-clone and CI publication gates follow separately.

@@ -83,6 +83,13 @@ DRIVING_HUD_SHOW_PROFILE = {
         "sha256": "3707672b9660f9e73b740ff2ce91631630a7a3cfa9d73262378700afe03df3d8"}},
 }
 
+RACE_RESET_PROFILE = {
+    **PROFILE, "name": "miami-race-reset-v1",
+    "selected": {"_ZN4Race5resetEv": {
+        "address": 0x2e715d, "size": 276, "binding": 1,
+        "sha256": "0c44b3897db25303f3ab59fa2429dd18ff04c083b348fce3a97e4cb448bdb3c9"}},
+}
+
 
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
@@ -94,6 +101,8 @@ def _registered_profile(name):
         return VEHICLE_LOCAL_STRING_PROFILE
     if name == "miami-application-instance-v1":
         return APPLICATION_INSTANCE_PROFILE
+    if name == "miami-race-reset-v1":
+        return RACE_RESET_PROFILE
     if name == "miami-driving-hud-show-v1":
         return DRIVING_HUD_SHOW_PROFILE
     raise ValueError("unknown linked-context profile")
@@ -274,7 +283,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
-                           "miami-application-instance-v1", "miami-driving-hud-show-v1"):
+                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -318,10 +327,43 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
     if profile["name"] == "miami-application-instance-v1":
         _application_instance_context(linked, expected, selected_names, sites, got, got_data)
+    if profile["name"] == "miami-race-reset-v1":
+        _race_reset_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-driving-hud-show-v1":
         _driving_hud_show_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1"):
         _local_string_context(linked, expected, selected_names, sites, profile)
+
+def _race_reset_context(elf, expected, selected_names, sites, got, got_data):
+    from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE
+    from .race_reset_context import validate_linked_allocations
+    _require(selected_names == {"_ZN4Race5resetEv"}
+             and set(expected.get("external_globals", {})) == {PLAYER_GLOBAL},
+             "Race selected/global identities differ")
+    validate_descriptor(PLAYER_GLOBAL, expected["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
+    validate_linked_allocations(elf)
+    raw = elf.read_at(0x2e715c, 276)
+    for offset, register, pool in ((12, 3, 260), (14, 2, 264)):
+        instruction = struct.unpack_from("<H", raw, offset)[0]
+        _require(instruction & 0xf800 == 0x4800 and (instruction >> 8) & 7 == register
+                 and ((0x2e715c + offset + 4) & ~3) + (instruction & 255) * 4 == 0x2e715c + pool,
+                 "Race aligned literal-LDR consumer differs")
+    _require(struct.unpack_from("<HH", raw, 18) == (0x447b, 0x589e)
+             and struct.unpack_from("<HH", raw, 26) == (0x6830, 0x3004),
+             "Race ADD-PC/Player/Character consumers differ")
+    gotpc, index, player_word, character_word = struct.unpack_from("<4I", raw, 260)
+    # ADD-PC uses the raw halfword-aligned architectural PC, NEVER LDR alignment.
+    _require(0x2e715c + 22 + gotpc == got.sh_addr == 0x673b88
+             and got.sh_addr + index == 0x6763cc
+             and (player_word, character_word) == (0x5a4, 0x59c)
+             and struct.unpack_from("<I", got_data, index)[0] == 0xaa6490,
+             "Race resolved GOT/Player/field consumers differ")
+    targets = [s for s in elf.symbols if s.name == PLAYER_GLOBAL]
+    _require(len(targets) == 2 and {s.table for s in targets} == {".symtab", ".dynsym"}
+             and all((s.st_value, s.st_size, s.st_info, s.st_other, s.st_shndx) == (
+                 0xaa6490, 4, 0x11, 0, SHN_ABS) for s in targets),
+             "Race Player context must preserve exact typed absolute identity")
+
 
 def _driving_hud_show_context(elf, expected, selected_names, sites, got, got_data):
     from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE

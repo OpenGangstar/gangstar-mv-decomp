@@ -447,6 +447,21 @@
       "name": "vehicle-camera-position",
       "target_path": "build/android-arm/target/vehicle-camera-position.o",
       "base_path": "build/android-arm/base/vehicle-camera-position.elf"
+    },
+    {
+      "name": "vehicle-camera-facing",
+      "target_path": "build/android-arm/target/vehicle-camera-facing.o",
+      "base_path": "build/android-arm/base/vehicle-camera-facing.elf"
+    },
+    {
+      "name": "race-reset",
+      "target_path": "build/android-arm/target/race-reset.o",
+      "base_path": "build/android-arm/base/race-reset.objdiff.elf"
+    },
+    {
+      "name": "vehicle-camera-angles",
+      "target_path": "build/android-arm/target/vehicle-camera-angles.o",
+      "base_path": "build/android-arm/base/vehicle-camera-angles.elf"
     }
   ]
 }

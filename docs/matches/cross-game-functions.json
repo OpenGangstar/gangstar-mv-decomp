@@ -8911,6 +8911,593 @@
           "git_blob": "696345d7dcb1df642dfb08317ffa8dd6572bebb2"
         }
       }
+    },
+    {
+      "target_symbol": "_ZNK13VehicleCamera9getFacingEv",
+      "target_address": "0x353f75",
+      "target_size": 188,
+      "target_sha256": "5aefddc64f1d5f59488204551fe96652cbd3521e6407011ff99135f694aa2285",
+      "target_source": "src/game/core/VehicleCameraGetFacing.cpp",
+      "source_sha256": "e48ac9fa1d660885087abb70b799cda1317372e5c1afaa0bc75735f35d16dd35",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "vehicle-camera-facing",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x335769",
+          "symbols": [
+            "_ZNK13VehicleCamera9getFacingEv"
+          ],
+          "size": 220,
+          "sha256": "b4aa33ea50b713d4bf9a23ab4fa9b4c7338f1db7a099d0fd7ecd3f3f06c655af"
+        }
+      ],
+      "selected_source_symbol": "_ZNK13VehicleCamera9getFacingEv",
+      "selected_source_address": "0x335769",
+      "source_selection": "pinned exact symbol/body reference with independently verified Miami layout and IEEE cross product",
+      "source_catalogue_status": "matched",
+      "source_file_label": "VehicleCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/VehicleCamera.cpp": {
+          "sha256": "a4a124216590209c6bb19dc147723bb37a3fc3e11e16c248e937e8c3a5328b39",
+          "git_blob": "6b5f582465f187c5a1f3d5a1b8f464ebd966f0a8"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "config/matches/ai-startup-vehiclecamera.json": {
+          "sha256": "0e2139002f7c003d83d988ee75c6c0f5b2df600672ab7cd5074b465f6b9b6da9",
+          "git_blob": "696345d7dcb1df642dfb08317ffa8dd6572bebb2"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 188,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "6404b44904c5b2d02edd58c17cb7f783069139ed0669955e2dafff48d53979f7",
+      "raw_object_container_sha256": "8b976bf08ab6d3045885465c26b5c511e8e093e5c7142e0c4711f461b5fc9eda",
+      "linked_elf_sha256": "3f1074aa17e52550641ff58e0eac357469a46d7cc934a98bbe362ff702ac56e7",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 92.710846,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 1,
+      "game_credit_bytes": 188,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        }
+      },
+      "research_document": "docs/matches/VehicleCamera-getFacing.md",
+      "credit_scope": "only complete188-byte compiler-produced selected function; helpers/tables/class metadata excluded",
+      "integration_status": "root full retail record and build verified; canonical LF context reproduced; regression passed; clone/publication pending"
+    },
+    {
+      "target_symbol": "_ZN10Checkpoint6UpdateEi",
+      "target_address": "0x31dcad",
+      "target_size": 196,
+      "target_sha256": "61a4a5ae603fb48f294a55e6449152ef00903dd54210038439172f0634b8322a",
+      "target_source": "nonmatching/missions/CheckpointUpdate.cpp",
+      "source_sha256": "53d02ea04960f7673415908677d0736d79d121027e04f65bd85051b3d2ab6178",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "782948ffd5892c117c8c51ea86a0190bea3114a5f7ad0ffffe90b268cd209f86",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "two leading status/license comments only",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3110641,
+          "size": 200,
+          "isa": "thumb",
+          "sha256": "c858876caa3fb49a0b9bc4e21a5f32994985e510aeb381bb151c9e32bd9785d4",
+          "symbols": [
+            "_ZN10Checkpoint6UpdateEi"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN10Checkpoint6UpdateEi",
+      "selected_source_address": "0x2f76f1",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Checkpoint.cpp",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 196,
+      "raw_object_container_sha256": "00ed704338c0cff3900cf115fc0cfb04bdc8c39d6c1e3cfa52bf96999eac3072",
+      "raw_object_symbol_sha256": "8898dc2c164cc360710816a5ff69d76f5ee2d9deeca52dc0615377d7621e6802",
+      "linked_elf_sha256": "8242b5ac96020f58a20c5605a07db40d418fe7dd773bf1ea93a93a6faba25bd0",
+      "linked_symbol_sha256": "12b005734b48157f48fe413b1f22acf9a19c0cef0b17472232eedcd91d6747f2",
+      "raw_object_objdiff_percent": 70.57647,
+      "linked_objdiff_percent": 81.988235,
+      "objdiff_percent": 81.988235,
+      "objdiff_comparison": "original_linked_code_to_normal_linked_retail_reference",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-reorder-blocks"
+      ],
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN11LevelObject6UpdateEi": {
+          "address": "0x29f6d9",
+          "size": 68,
+          "sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83"
+        }
+      },
+      "candidate_iterations": 5,
+      "selected_candidate": 3,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "research_document": "docs/matches/Checkpoint-Update.md",
+      "selected_linked_mismatch_offsets": [
+        130,
+        140,
+        152,
+        153,
+        154,
+        155,
+        156,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191
+      ],
+      "evidence_directory": "build/checkpoint-update/candidate-3",
+      "source_reference_files": {
+        "src/game/missions/Checkpoint.cpp": {
+          "sha256": "29f02c997208fd9df1142b0ec714bd5ea330ac6fb7e75f20ca3811d82095a71a",
+          "git_blob": "282d340db4a0af204cdb670fd1c2dc56e049405b"
+        },
+        "src/game/missions/Checkpoint.h": {
+          "sha256": "dae09be9c6ce5331e90cecd49bb8d8e36d71102f89ef0429d3e8fc6e9f914a15",
+          "git_blob": "0d5e46d2b06db666f9f0c0f07a31d24e3b014ca1"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/core/SceneNode.h": {
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a",
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d"
+        },
+        "src/game/core/CameraManager.h": {
+          "sha256": "ba3ff19d0a0d82166b683e2ce3c52b37694dff465d73e619acd3e6b72a1a00ae",
+          "git_blob": "6fa8528ef58b6b6702c7a691eeb8962931559def"
+        },
+        "config/matches/ai-startup-checkpoint.json": {
+          "sha256": "134eca80ed9fe2e9b9c0b6fcfa6f449f964dd97e586a6887fe3b3f647aeb9c01",
+          "git_blob": "30852fb9fa66ffa7b991ac27fbc7971ebd7021b6"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "compiler_version": "4.4.0",
+      "linked_differing_bytes": 41,
+      "active_verification_unit_added": false
+    },
+    {
+      "target_symbol": "_ZN13VehicleCamera12updateAnglesEii",
+      "target_address": "0x354031",
+      "target_size": 140,
+      "target_sha256": "bc051538ebc2687300617fa7574360561790e230673084f546a29df7d4d75b91",
+      "target_source": "src/game/core/VehicleCameraUpdateAngles.cpp",
+      "source_sha256": "f05214cb5ff9ee88263db0c377c6e7d9005e0e098888934b1b6bcb8c44fc265a",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "vehicle-camera-angles",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3350fd",
+          "symbols": [
+            "_ZN13VehicleCamera12updateAnglesEii"
+          ],
+          "size": 116,
+          "sha256": "2f469878dccd8a359498a72c6c4e7c9306c075f8b9a715c2d2c4d1e34631b69d"
+        }
+      ],
+      "selected_source_symbol": "_ZN13VehicleCamera12updateAnglesEii",
+      "selected_source_address": "0x3350fd",
+      "source_selection": "pinned symbol/body reference; Miami dynamic current-target dimensions and yaw multiplier independently verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "VehicleCamera.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/VehicleCamera.cpp": {
+          "sha256": "a4a124216590209c6bb19dc147723bb37a3fc3e11e16c248e937e8c3a5328b39",
+          "git_blob": "6b5f582465f187c5a1f3d5a1b8f464ebd966f0a8"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "config/matches/ai-startup-vehiclecamera.json": {
+          "sha256": "0e2139002f7c003d83d988ee75c6c0f5b2df600672ab7cd5074b465f6b9b6da9",
+          "git_blob": "696345d7dcb1df642dfb08317ffa8dd6572bebb2"
+        },
+        "src/game/app/Application.h": {
+          "sha256": "807ec6762ed70d90121b53dd569b7c2b808497fda46f8259419668a3b1c43363",
+          "git_blob": "c47f44b488a6c44faef63700b95e031b83fca471"
+        },
+        "src/game/app/Application.cpp": {
+          "sha256": "20f17382b7c493ca2dc6daccd5db283402c0334f111a37a467605bd980f8bf23",
+          "git_blob": "6a5fe4fe0b6a6bfb125179fff821af28187437bd"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 140,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "41c45f9344c55d0af5e744c5d972bb5cb980c5410f7d033a193924cf3860041a",
+      "raw_object_container_sha256": "1de762cf7224c914644b00aa45424dd9d23ea7c5637851d86708ca99f070321b",
+      "linked_elf_sha256": "16eb655525fbfa19e1ccb0fdb30b3dd96ad3a85c468b6e53f2abe5b885192e4a",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 86.320755,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "candidate_iterations": 1,
+      "game_credit_bytes": 140,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      },
+      "research_document": "docs/matches/VehicleCamera-updateAngles.md",
+      "credit_scope": "only complete140-byte compiler-produced selected function, including its original16-byte internal literal pool; no separate data/helper/class credit",
+      "integration_status": "root full retail record and build verified; canonical LF context reproduced; regression passed; clone/publication pending"
+    },
+    {
+      "target_symbol": "_ZN4Race5resetEv",
+      "target_address": "0x2e715d",
+      "target_size": 276,
+      "target_sha256": "0c44b3897db25303f3ab59fa2429dd18ff04c083b348fce3a97e4cb448bdb3c9",
+      "target_source": "src/game/meta/RaceReset.cpp",
+      "source_sha256": "61340d8613ae70eac0f6e4899e15f951744309c9a5f13a74ee8732c5460963e6",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "race-reset",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3386c9",
+          "symbols": [
+            "_ZN4Race5resetEv"
+          ],
+          "size": 120,
+          "sha256": "4c65f17911683ef7b9cb08b1069e2f4baddce3dd9f59c9ded1681bcb95b8cce6"
+        }
+      ],
+      "selected_source_symbol": "_ZN4Race5resetEv",
+      "selected_source_address": "0x3386c9",
+      "source_selection": "same_mangled_symbol; WCH120 algorithm lead materially differs; actual_Miami_276_Player_Character_Race_layout_and_virtual_slots_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Race.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 276,
+      "raw_object_symbol_sha256": "748f8528c15d5c9e74e0afb24a5b67b4b3932de6a171ea2cced1a05f7f24953d",
+      "raw_object_container_sha256": "c49dfa114f0bc84a9794577cf5df3046c4c6591793079516f12052fdf5dd97f9",
+      "linked_elf_sha256": "0d3af0014f7cf8de9af1ebf5ccc30a01a7988800fd914165f143bb555b56695a",
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN9Character15clearFollowPathEv": {
+          "address": "0x30c1c5",
+          "size": 14,
+          "sha256": "e22ba07c776aa1d315200c9edb7e9a961165c403a6820de967fb7ac9a49ef41b"
+        },
+        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
+          "address": "0x2b693d",
+          "size": 84,
+          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+        },
+        "_ZN11LevelObject13showHighlightEi": {
+          "address": "0x2a1cd1",
+          "size": 292,
+          "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
+        },
+        "_ZN9Character18setDriveRecklesslyEb": {
+          "address": "0x30f955",
+          "size": 96,
+          "sha256": "e585343e9c2d444463543952e7cd0ee2cd06d4b824d0a4e71534902a13fb7fff"
+        },
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN11MenuManager7setTextENS_5eTextEiPi": {
+          "address": "0x355275",
+          "size": 96,
+          "sha256": "b167d074af83352d3fae7b5bdd25cf88bed191c0326675bbd67665abb145ecc7"
+        }
+      },
+      "external_globals": {
+        "_ZN6Player8s_playerE": {
+          "address": "0xaa6490",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_offset": "0x425440",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "context_profile": "miami-race-reset-v1",
+      "context_sha256": "4ef488a7edb752972c96efc4b47ae20a865da3e55eade51f5d6cefa6b61c83fd",
+      "context_semantic_sha256": "1c01310e95a72ac923e8da7c9ae6b9b897194c2502cbe479b9cc9783b25f6579",
+      "candidate_iterations": 1,
+      "game_credit_bytes": 276,
+      "research_document": "docs/matches/Race-reset-research.md",
+      "instruction_shape": {
+        "source_instructions": 54,
+        "target_instructions": 119,
+        "source_sha256": "78f390553b679009c8dcc141d350c731f17e4ecb24f1a14c4cb04d253c5425fe",
+        "target_sha256": "ed0a34eab5f7f459280f5435610cf8ec2065a84785959d023f2338d49f397485",
+        "similarity": null
+      },
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "metadata_data_dependency_credit_bytes": 0,
+      "source_reference_files": {
+        "src/game/meta/Race.cpp": {
+          "sha256": "5cb5dda3dcf580cad1df191dc34a981b9504a985841b6ff43b93b8167e718931",
+          "git_blob": "5ffff4575357698acc5e6c13571821bfbcd92094"
+        },
+        "src/game/meta/Race.h": {
+          "sha256": "8d44195cd843b13c3fe9ffcf2a6cd421d250ed7a3a508e4d3b43c756f05c842e",
+          "git_blob": "098150af2252d9620834f87ae3e45a5bfb6dd9f5"
+        },
+        "config/matches/race.json": {
+          "sha256": "95f09d3508822017ecaeaf4a9c1bdc40707fb89b84dc5d569078e5beb76e4d06",
+          "git_blob": "9e7d654ce6ea039e3ef5b438e903ac9f90aed933"
+        },
+        "src/game/hud/MenuManager.h": {
+          "sha256": "86a0b967977dc9c3983247fba7cdb4596d4055dd325d3c6323197acfd83997c3",
+          "git_blob": "58193252e5d6f170073e126aaecc9446865e8ee0"
+        },
+        "src/game/characters/Character.h": {
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        }
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "credit_scope": "selected_276_byte_function_only; helpers_Player_storage_GOT_PLT_seed_stubs_metadata_and_all_context_zero_credit",
+      "integration_status": "root full retail record and build verified; canonical LF context reproduced; regression passed; clone/publication pending"
     }
   ]
 }
