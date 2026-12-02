@@ -1758,6 +1758,104 @@
           "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
         }
       }
+    },
+    "structs-npc": {
+      "source": "src/game/core/StructsNPC.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN7Structs3NPC4ReadER10DataStream": {
+          "address": "0x29de31",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        }
+      }
+    },
+    "datastream-write-short": {
+      "source": "src/game/persistence/DataStreamWriteShort.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN10DataStream10WriteShortEi": {
+          "address": "0x369725",
+          "kind": "code"
+        }
+      }
+    },
+    "datastream-write-utf": {
+      "source": "src/game/persistence/DataStreamWriteUTF.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN10DataStream8WriteUTFEPKc": {
+          "address": "0x369891",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        },
+        "_ZN10DataStream10WriteShortEi": {
+          "address": "0x369725",
+          "size": 46,
+          "sha256": "a38b3679bdf72675e82aaa99a25ce70a22d167d68473cf8aa0919a60c46a101a"
+        }
+      }
     }
   }
 }

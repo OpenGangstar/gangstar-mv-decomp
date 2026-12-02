@@ -225,3 +225,27 @@ SpawnPoint's 76-byte GameplayPrimitives-header literal.
 documents the missing R25/R24 capability, complete GOT-context requirements and
 negative fixtures for a future reviewed profile. It does not enable either
 research candidate or weaken the current constructor-only profile.
+
+## NPC reader and short/UTF stream writers
+
+Three selected functions add 322 exact game-code bytes:
+
+| Function | Retail Thumb value | Bytes | Verification |
+| --- | --- | ---: | --- |
+| Structs::NPC::Read | 0x29de31 | 240 | 27 canonical external calls and complete linked bytes |
+| DataStream::WriteShort | 0x369725 | 46 | Complete raw object and linked bytes |
+| DataStream::WriteUTF | 0x369891 | 36 | Canonical Thumb/ARM PLT calls and complete linked bytes |
+
+The complete pinned-retail record and rebuild preserve the previous 102 game
+matches. Coverage becomes 105 of 8,045 functions and 2,658 of 918,742 code
+bytes, with zero data and complete-unit credit. Project objdiff reports 100%
+for all three selected functions. Unresolved calls in NPC/UTF raw objects are
+not retail-byte identity; their complete linked comparison is the match proof.
+
+[NPC evidence](matches/Structs-npc-reader.md) documents Miami's 64-byte base
+and 26 subsequent fields, including eight floats absent from WCH's simpler
+reader. [Writer evidence](matches/DataStream-short-utf-writers.md) records
+four bounded short-write candidates, explicit 16-bit narrowing, and the
+independently pinned strlen ARM PLT/import. Field meanings, full class/ODR
+behavior, original return declarations and runtime invalid-input policy
+remain outside the selected-function byte proofs.

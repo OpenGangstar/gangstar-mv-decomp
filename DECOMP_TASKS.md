@@ -183,8 +183,19 @@ are preserved in each function evidence document.
 
 | Worker | Target | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| coordinator | Checkpoint, SceneCamera, Peek2, Peek4 and Weapon | core/persistence,392bytes | INTEGRATING | Full fresh MCP and independent selected-byte/dependency reviews; complete retail record and build required |
-| worker_4 | Structs::Weapon::Read 0x29e17d | core,182bytes | VERIFIED, INTEGRATING | First candidate; 21 canonical external calls; weak definition; complete linked bytes exact |
+| coordinator | Checkpoint, SceneCamera, Peek2, Peek4 and Weapon | core/persistence,392bytes | VERIFIED, MERGED | Full fresh MCP and independent selected-byte/dependency reviews; complete retail record and build required |
+| worker_4 | Structs::Weapon::Read 0x29e17d | core,182bytes | VERIFIED, MERGED | First candidate; 21 canonical external calls; weak definition; complete linked bytes exact |
 | worker_4 | Structs::Vehicle::Read 0x29df79 | core,464bytes | RESEARCH ONLY | Full MCP; local-string GOT context unsupported; no compiler or matching credit |
-| worker_3 | DataStream::WriteShort 0x369725; WriteUTF 0x369891 | persistence,46/36bytes | ASSIGNED | Fresh MCP and strlen ARM PLT/import evidence; source preparation; no compiler until gate |
+| worker_3 | DataStream::WriteShort 0x369725; WriteUTF 0x369891 | persistence,46/36bytes | VERIFIED, INTEGRATING | Fresh MCP and strlen ARM PLT/import evidence; source preparation; no compiler until gate |
 | worker_1 | SpawnPoint local-string normal-link experiment | verification research | PREPARING | Reviewed strict design in docs/SPAWN-LOCAL-STRING-VERIFICATION-DESIGN.md; unchanged source/object/pool; no active match credit |
+
+### NPC reader, remaining stream writers and local-string verification
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | NPC, WriteShort and WriteUTF | core/persistence,322bytes | INTEGRATING | Full live MCP, retail boundaries and ABI context; complete record/build gates required |
+| worker_4 | Structs::NPC::Read 0x29de31 | core,240bytes | VERIFIED, INTEGRATING | First candidate; weak definition; 27 canonical direct calls; complete linked equality |
+| worker_3 | DataStream::WriteShort 0x369725; WriteUTF 0x369891 | persistence,46/36bytes | VERIFIED, INTEGRATING | Four short-write candidates; UTF first compile; pinned strlen ARM PLT and Short dependency |
+| worker_1 | SpawnPoint registered object-stage verifier | tooling | ACTIVE | New isolated module and negative fixtures; existing constructor profile unchanged; no game credit |
+| worker_3 | Spawn production integration audit | read-only tooling research | ACTIVE | Narrow additive build/context/record/CI replay changes; preserve prior constructor evidence |
+| worker_4 | Spawn normal-link proof and writer review | read-only verification | ACTIVE | Candidate2 exact108-byte code,76-byte pool and full GOT/PLT context; .L label discarded normally; no production acceptance |
