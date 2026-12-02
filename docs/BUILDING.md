@@ -375,36 +375,6 @@ unsupported by objdiff. See [complete proof and limitations](matches/CDrivingHud
 The separate `miami_race_reset_v1` mode registers only `Race::reset()` at
 Thumb `0x2e715d`. It reuses the exact Player NOBITS storage descriptor while
 keeping the earlier five caller modes and their context files unchanged.
-Its canonical record is `config/android-arm-race-reset-context.json`.
-The unit records all eleven compiler flags explicitly; there is no inherited
-`cflags` shorthand. Six defined Thumb helpers are independently checked
-against retail, with an exact-six result guard before context generation.
-
-The original object must contain the complete 276-byte template and exactly
-thirteen relocation roles: eleven canonical calls plus GOTPC25 and GOT26.
-All roles are proved before a read-only copied view exposes just the calls
-to the shared validator. Literal LDR consumers align the PC; ADD-PC uses the
-actual halfword-aligned PC at function+22. Normal linking must reproduce all
-276 retail bytes, the Player GOT slot and typed absolute storage identity,
-full GOT/PLT/import/global joins, ten measured allocated sections, complete
-seed objects and one canonical selected map contribution. Generated inputs
-are snapshotted before validation and tied to linker inputs afterward.
-
-Recorded-context replay repeats the same ordinary link without retail input.
-Only the selected 276 game-code bytes receive credit. Player storage, helper
-functions, seed code, linker stubs and every other context section receive
-zero code/data/unit credit. Raw GOT relocations and whole-context absolute
-symbols are unsupported by objdiff; its separate metadata view preserves
-selected bytes and runs only after the original full linked proof. See the
-[research and production evidence](matches/Race-reset-research.md) and
-[closed-profile design](MIAMI-RACE-PLAYER-CALLER-DESIGN.md).
-
-
-## Race reset and the shared Player storage identity
-
-The separate `miami_race_reset_v1` mode registers only `Race::reset()` at
-Thumb `0x2e715d`. It reuses the exact Player NOBITS storage descriptor while
-keeping the earlier five caller modes and their context files unchanged.
 Its canonical metadata record is `config/android-arm-race-reset-context.json`.
 The unit records all eleven compiler flags explicitly; there is no inherited
 `cflags` shorthand. Six defined Thumb helpers are independently checked

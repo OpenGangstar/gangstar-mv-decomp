@@ -479,3 +479,17 @@ The coordinator owns integration and publication. Each active function has
 one owner. No compiler is currently granted; further experiments require a
 fresh exclusive grant. Isolated exact results receive credit only after
 production verification and complete repository gates.
+
+### Follow-camera reconstruction batch
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Race reset276 and VehicleCamera facing188/input140 | meta/core, 604 bytes | MERGED | PR #49 at bd91ce0535b7048709e678db8fe575efde0e86f9; full retail/clone builds, 359 required tests, exact-head and post-merge CI/full artifact passed; 153 functions / 10,716 bytes |
+| coordinator | FollowCamera::updatePosition 0x352595/520 | core | VERIFIED, INTEGRATING | First candidate and root normal links exact; independent full object/ABI/source/owner-byte/bounds review passed; full record/build at 157 functions / 11,800 bytes; clone/publication pending |
+| coordinator | FollowCamera::getFacing 0x35279d/188 and updateAngles 0x352859/140 | core | VERIFIED, INTEGRATING | First paired candidate exact at both boundaries; per-function objdiff, ABI/source and root full gates passed; clone/publication pending |
+| coordinator | FollowCamera::goBehind(LevelObject*) 0x3528e5/236 | core | VERIFIED, INTEGRATING | First candidate exact; actual 180/450/250 literals, six virtual getters and independent proof passed; root full gates passed; clone/publication pending |
+| worker_4 | FollowCamera::update(float) 0x352c79/756 | core | OBJECT EXACT OUTSIDE RELOCATIONS, NORMAL RESEARCH QUEUED | Third object matches all 592 nonrelocation bytes and 41 original roles; Camera physicAttr NOBITS identity needs a separate closed caller/context proof; zero credit |
+
+Each target has one owner. The coordinator issues exclusive compiler grants and owns
+integration and publication; workers preserve previous evidence and request
+a fresh exclusive gate only after preparing a bounded, evidence-based candidate.

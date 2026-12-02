@@ -1,0 +1,45 @@
+# FollowCamera goBehind research
+
+Selected `_ZN12FollowCamera8goBehindEP11LevelObject`, Thumb0x3528e5,236 bytes, retail SHA1c2dcf9f73124636757bf7d8b7e38106fd76028e8509ca66b61103bf7a6f6641, pending game/core. The first unchanged ordinary-source candidate passed complete original-object validation and exact normal linking for all236 bytes. It remains an isolated integration proposal; helper, metadata and separate data credit are zero. Existing matched functions, global tools and profiles remain unchanged.
+
+## Full original context
+
+Fresh actual MCP selected memory equals the pinned ELF for the complete236 bytes. Generic Ghidra function analysis is incomplete: it exposes88 body bytes/41 instructions and stops a path at __aeabi_fsub because of the existing incorrect nonreturn flag. The untruncated decompiler text therefore does not describe the whole function. Independent decoding from actual `$t` at3528e4 to `$d` at3529c4 covers all224 code bytes/98 starts; all98 starts received fresh read-only MCP references, including those omitted by generic function analysis. The12-byte literal pool is exactly floats180,450,250. No Ghidra write or flow repair is claimed.
+
+The full decoded body has14 direct calls and6 computed GetPosition calls through primary slot92. Direct dependencies are Camera::setLookAt14, Camera::setPosition14, native vector normalize116, and ARM PLT imports fadd/fsub/fmul. The direct site counts are1/1/1/2/6/3 respectively. All six distinct bindings were independently checked through the real retail-binding validator using a complete spec and explicit six-entry result, including full native body hashes and PLT entry/GOT/JUMP_SLOT/import identity. Full fresh MCP for all three native helpers, their calls/refs and actual PLT entries is retained. No selected effective dynamic relocation, GOT/global/static data reference or new verifier mode is needed.
+
+Fresh complete related functions include CameraManager::goBehind180, Camera C1/C2 each100, FollowCamera C1/C2 each52, Camera::init96, FollowCamera::init20 and LevelObject::GetPosition14. Full Camera/FollowCamera52-byte and LevelObject216-byte tables are captured separately with original raw retail and loader-memory observations. Camera has no virtual destructor in this observed primary prefix; LevelObject destructor occupies two slots. Actual named virtual declarations through GetPosition retain slot92. The six selected virtual calls pass stack-result storage in r0 and target/object in r1; the14-byte LevelObject getter similarly preserves r0 while loading its sceneNode from r1+16. This independently confirms the nontrivial12-byte vector result ABI, rather than trusting a misleading decompiler prototype.
+
+## Behavior and partial layouts
+
+Only the explicit object argument is null-checked. Camera owner/target pointer4 is dereferenced without a separate guard. The method sets lookAt from target position and sets lookAt.Z at28 to targetZ+180. It subtracts target position from object position, normalizes that direction in place, and sets camera position at8/12/16 to targetPosition-direction*450. Finally position.Z at16 becomes targetZ+250. Float operation sequence and separate final height overwrite are retained.
+
+Fresh setPosition/setLookAt each14 bytes copy exactly three words to8..16 and20..28. Camera init stores the target at4; Follow init delegates to that real method. The base prefix through44 is corroborated by constructor/context, but no complete Camera or FollowCamera size, original unknown fields or whole-program ODR compatibility is asserted. The selected body does not consume Follow yaw52/pitch56 or target byte1654; the earlier verified FollowPosition520 owner-byte observation is not transferred into a guessed field identity here. Standalone class views preserve real named virtual prefixes and an undefined actual update declaration; no instantiated metadata or unrelated class methods are supplied.
+
+## Provenance and prepared experiment
+
+Pinned WCH commit69988911f45f44aa0abe5305ed57be7161e1d984 supplies FollowCamera.cpp:54-66, CameraVariants.h, Camera.h, Vector3.h and per-unit ai-startup-followcamera.json. Their actual Git blobs/SHA256 were independently compared with local LF bytes before reconstruction. The WCH same-mangled matched244-byte function at3339bd is an algorithm reference; cached cross-game evidence is symbol, with99 versus98 instructions and shape similarity0.411168, not a claimed byte-equivalent transfer. Miami changes the final height constant from WCH150 to independently read250. The adapted C++ body follows the decoded Miami behavior, while Miami Camera's extra target pointer and virtual prefix differ from WCH. Game-body MIT notice remains at src/game/world/WCH-LICENSE.txt. Source retains the full altered Irrlicht vector notice and marks its partial changed namespace/interface.
+
+Prepared ordinary source is src/game/core/FollowCameraGoBehind.cpp, SHAd215466d7ea0221fd370adb057756124b6851af0f3d17a192d1b35b786962af9. Vector copy construction is explicitly nontrivial and only consumed operators/normalize declaration are provided. There are no absolute helper pointers, inline assembly, output patches, volatile, source padding or invented null guards.
+
+The inactive unit-proposal.json contains the complete eleven GCC4.4 flags, not an additive cflags key: O2/ARMv5TE/Thumb/PIC/functions+data sections/no exceptions/no unwind, xscale and no-strict-aliasing. These agree with the verified Miami FollowPosition unit and pinned WCH per-unit evidence, without claiming the original retail compiler identity. Six helper bindings remain external and receive zero credit.
+
+The prepared verify_candidate.py ran once under an explicit serialized compiler grant. It uses current root tools, pins the source, records full command/stdout/stderr/terminal output, inventories complete original symbols/ALLOC/relocations and compares full normal bytes at the actual address. It preserves mismatch evidence and real raw/linked objdiff separately. First-pass bound is six meaningful hypotheses or three distinct hypotheses yielding identical unmatched bytes. The first authorized experiment completed with no source/flag iterations or retries; no further candidate was needed.
+
+Evidence is retained under build/follow-camera-go-behind: mcp.json, independent-full-disassembly.json, full-refs-tables-mcp.json, related-mcp.json, follow-init-mcp.json, retail-proof.json, provenance.json, wch-source-pins.json, source-pin.json and unit-proposal.json. All Ghidra capture operations were read-only. Compiler evidence is retained separately under candidate-1 as detailed below.
+
+## Candidate1: exact full normal body
+
+Actual strict output:
+
+```text
+OK _ZN12FollowCamera8goBehindEP11LevelObject: 236 bytes at 0x3528e5 (object relocations validated; linked bytes exact)
+```
+
+The source remained SHAd215466d7ea0221fd370adb057756124b6851af0f3d17a192d1b35b786962af9 throughout the single compile. Before that compile, direct literal decoding corrected the initial feasibility note's inherited WCH150 to actual Miami250; no compiler experiment ever used150.
+
+Original compiler object SHA is c132e90f880bb53cad2ae16a9fd1b40bca18314914db6831d8c55b0455d07682. Its unresolved full236-byte symbol SHA is b1cdf54950b376fda9aa1b86efa896a75f815ddbd42ae7e84a32beb276f4c70f. Normal ELF SHA is d51d57898f8986505200036b214ec96e0250632bff05443c31200fa802553f76; the complete selected body/pool SHA equals the pinned retail1c2dcf9f73124636757bf7d8b7e38106fd76028e8509ca66b61103bf7a6f6641. The unresolved original object is not claimed raw-byte exact. Real objdiff on original files reports93.31683 percent raw object and100 percent normal linked function. No metadata view or compiler-output edit was required.
+
+The sole sized/public definition is the selected GLOBAL/default236-byte Thumb function. The sole nonempty allocated section is its exact236-byte text, including the12-byte literal pool; no alignment tail, class vtable/RTTI, helper implementation or other allocated payload appears. All14 original relocations are canonical REL10 calls to six exact helper bindings. The normal ELF contains zero relocations. The selected method has six additional virtual GetPosition calls; they are actual caller instructions, not generated binding bodies. Helpers, class/runtime dependencies and external constants receive no separate credit.
+
+All nine captured tool commands returned0 with empty stderr. There was no Cygwin retry, source change or repeated candidate. The source and retail input hashes match their before/after snapshots. The complete unit settings, full command ledger, source snapshot, exact records, original/normal/target artifacts, complete original symbol/ALLOC/role inventory and real objdiff command/results are retained under `build/follow-camera-go-behind/candidate-1/`. The pure `postproof.json` rechecks actual original call proof, all six retail helper bindings, exact complete normal bytes, sole allocation/definition, zero normal relocations and source/retail snapshots. `db-row-proposal.json` remains inactive pending root independent review and repository gates.
