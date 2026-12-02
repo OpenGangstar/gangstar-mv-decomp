@@ -11401,7 +11401,16 @@
           "total_code": 8334,
           "total_data": 260,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2843336,
+                2843506
+              ],
+              [
+                2843508,
+                2843678
+              ]
+            ],
             "data": []
           }
         },
@@ -47378,6 +47387,48 @@
             "size": 12,
             "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
             "plt_got": "0x673f0c"
+          }
+        }
+      }
+    },
+    "hud-manager-reg-updatable": {
+      "_ZN11CHudManager22regUpdatableComponentsEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 170,
+        "sha256": "0d8cc68783f924a9db81957e817fa86c79932518dd75b9a9ea47c32206d7d062",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "_ZN11Application17RegisterForUpdateEP10IUpdatable": {
+            "address": "0x2855c1",
+            "size": 56,
+            "sha256": "0e54e4ce8f8fba77a37a15e07c154b25cee2f3d2d8207c039967d949656e9c4a"
+          }
+        }
+      }
+    },
+    "hud-manager-unreg-updatable": {
+      "_ZN11CHudManager24unregUpdatableComponentsEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 170,
+        "sha256": "6eb4e8c02ebc40b73c8855c815c990db60dd81c73c5c7f56f0b5a9ab2ac6934d",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "_ZN11Application19UnRegisterForUpdateEP10IUpdatable": {
+            "address": "0x28555d",
+            "size": 56,
+            "sha256": "fae2f2ed63440a28b1e479c4accca45df83676b2c60d597da7e7be0405ed6f9d"
           }
         }
       }

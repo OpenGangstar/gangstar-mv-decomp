@@ -1511,8 +1511,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b5e84	64	thumb	7	53978		libraries	stlport	stlport	excluded	
 0x2b5ec4	1016	thumb	7	50289		hud		game	pending	
 0x2b62bc	12	thumb	7	52650		hud		game	pending	
-0x2b62c8	170	thumb	7	62369		hud		game	pending	
-0x2b6374	170	thumb	7	66824		hud		game	pending	
+0x2b62c8	170	thumb	7	62369		hud		game	matched	src/game/hud/CHudManagerUnregUpdatable.cpp
+0x2b6374	170	thumb	7	66824		hud		game	matched	src/game/hud/CHudManagerRegUpdatable.cpp
 0x2b6420	300	thumb	7	53626		hud		game	pending	
 0x2b654c	34	thumb	7	60114		hud		game	pending	
 0x2b6570	300	thumb	7	52305		hud		game	pending	

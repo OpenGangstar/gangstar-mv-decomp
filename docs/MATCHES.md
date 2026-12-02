@@ -530,3 +530,39 @@ code bytes and zero game-data bytes. Repository and generated-progress
 checks pass. Independent original-object, linked-byte and provenance review
 found no actionable issues. Retail-free clean-clone and CI are publication
 gates and are reported separately when executed.
+
+
+## HUD update registration
+
+CHudManager::regUpdatableComponents and unregUpdatableComponents each
+reproduce 170 complete retail bytes on the first ordinary C++ candidate.
+Fresh Miami MCP confirms one Application::GetInstance call and sixteen
+registration or unregistration calls, in the original order, to independently
+pinned complete Thumb helpers. The isolated caller has no GOT loads, literal
+pools, direct global references or virtual dispatch. Pinned WCH matched
+168-byte implementations supply algorithm references; Miami pointer offsets
+and calling conventions are verified separately.
+
+Both original objects have seventeen canonical R_ARM_THM_CALL relocations,
+one sized public definition, and a single172-byte allocated text section.
+Only170 bytes per selected symbol count; the natural two-byte alignment
+tails and all dependency context receive zero credit. Original raw objdiff
+is98.75% and original normal-linked comparison is100% for both. Opaque
+manager spans and declared IUpdatable pointer types do not establish full
+class layout, component semantics, inheritance or ODR-safe shared headers.
+
+The complete paired original-object proof is authoritative for both units;
+an earlier isolated harness report overwritten by the loop contains only
+the last unit and is not used as evidence for the pair. Independent review
+confirmed both originals, all relocations and complete linked bytes.
+Production record, regression and publication gates follow separately. See
+[registration](matches/CHudManager-register-updatable.md) and
+[unregistration](matches/CHudManager-unregister-updatable.md).
+
+
+Coordinator production record verifies both new callers among
+141/8,045 functions and 7,414/918,742 code bytes. All 139 earlier matches
+remain verified; game-data and complete-unit credit remain zero. Confirmed
+call order, pointer offsets and ABI facts were appended through live MCP
+and read back. Full rebuild, regression and publication gates are recorded
+separately when completed.

@@ -6983,6 +6983,162 @@
         "target_sha256": "524d9b70b7ca578689c25cf1c8b995bae572bafb6abbccdc51470bdedee5d07e",
         "similarity": 0.9
       }
+    },
+    {
+      "target_symbol": "_ZN11CHudManager22regUpdatableComponentsEv",
+      "target_address": "0x2b6375",
+      "target_size": 170,
+      "target_sha256": "0d8cc68783f924a9db81957e817fa86c79932518dd75b9a9ea47c32206d7d062",
+      "target_source": "src/game/hud/CHudManagerRegUpdatable.cpp",
+      "source_sha256": "fb4d6838242416ec04806b14cc2bc6424fc4bbb656dc339b8be92055a1612cf1",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "hud-manager-reg-updatable",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x32399d",
+          "symbols": [
+            "_ZN11CHudManager22regUpdatableComponentsEv"
+          ],
+          "size": 168,
+          "sha256": "de0b07d7f5e4d703c5c7e0ce459c0c34d27a0abb8c127fb2d1f8f585e50a2881"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CHudManager22regUpdatableComponentsEv",
+      "selected_source_address": "0x32399d",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CHudManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 170,
+      "raw_object_symbol_sha256": "8d5ab05a99c7af2b01d58cce093e1cb571b544a18fc3d8d4f64d6e301dd9ec7d",
+      "raw_object_container_sha256": "668227ba17b4da0837b0f1ca63092c7bd79b8ad4a873f00cabe4471222baf7e4",
+      "linked_elf_sha256": "8fb278a98b3558afdbab61f22fd3895f07f658bff049bf7a842eda05a9dc5ea2",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 98.75,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11Application17RegisterForUpdateEP10IUpdatable": {
+          "address": "0x2855c1",
+          "size": 56,
+          "sha256": "0e54e4ce8f8fba77a37a15e07c154b25cee2f3d2d8207c039967d949656e9c4a"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 170,
+      "research_document": "docs/matches/CHudManager-register-updatable.md",
+      "instruction_shape": {
+        "source_instructions": 67,
+        "target_instructions": 68,
+        "source_sha256": "e4af8c53ef1805f9fa9426ba5f8fd2e9f39f82ffb9d71651d336dd7564e1791e",
+        "target_sha256": "7a00a7d108325cbb0b0b08dc6f9cecbea9f459c24807d90493651c49d9bdebcf",
+        "similarity": 0.82963
+      }
+    },
+    {
+      "target_symbol": "_ZN11CHudManager24unregUpdatableComponentsEv",
+      "target_address": "0x2b62c9",
+      "target_size": 170,
+      "target_sha256": "6eb4e8c02ebc40b73c8855c815c990db60dd81c73c5c7f56f0b5a9ab2ac6934d",
+      "target_source": "src/game/hud/CHudManagerUnregUpdatable.cpp",
+      "source_sha256": "531ec255b3cab4850dc1e5b54e1525bf449bb0f4dbc94935dc8a3220bf2e4d04",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "hud-manager-unreg-updatable",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3238f5",
+          "symbols": [
+            "_ZN11CHudManager24unregUpdatableComponentsEv"
+          ],
+          "size": 168,
+          "sha256": "b8ad0801078157ba39cefe19daf3c9558db6eb3bd22afc25bdbb1cdef4a8d36a"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CHudManager24unregUpdatableComponentsEv",
+      "selected_source_address": "0x3238f5",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CHudManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 170,
+      "raw_object_symbol_sha256": "8d5ab05a99c7af2b01d58cce093e1cb571b544a18fc3d8d4f64d6e301dd9ec7d",
+      "raw_object_container_sha256": "55985ec59a67735431de0efebfcc78b0ded3e7b67e3f1a52a6cf86b480f8e135",
+      "linked_elf_sha256": "8bd4c633dac59c191d82b5a4b22570a82822910fc28dc1d6e8e1f17fc383cc55",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 98.75,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11Application19UnRegisterForUpdateEP10IUpdatable": {
+          "address": "0x28555d",
+          "size": 56,
+          "sha256": "fae2f2ed63440a28b1e479c4accca45df83676b2c60d597da7e7be0405ed6f9d"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 170,
+      "research_document": "docs/matches/CHudManager-unregister-updatable.md",
+      "instruction_shape": {
+        "source_instructions": 67,
+        "target_instructions": 68,
+        "source_sha256": "e4af8c53ef1805f9fa9426ba5f8fd2e9f39f82ffb9d71651d336dd7564e1791e",
+        "target_sha256": "7a00a7d108325cbb0b0b08dc6f9cecbea9f459c24807d90493651c49d9bdebcf",
+        "similarity": 0.82963
+      }
     }
   ]
 }

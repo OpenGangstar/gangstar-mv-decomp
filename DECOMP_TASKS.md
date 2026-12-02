@@ -366,3 +366,18 @@ code bytes and zero game-data bytes. Repository and generated-progress
 checks pass. Independent original-object, linked-byte and provenance review
 found no actionable issues. Retail-free clean-clone and CI are publication
 gates and are reported separately when executed.
+
+
+### HUD update registration family
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Trail lifetime and HitWarning timers | 154 bytes | MERGED | PR #43 at a8557777b3a197de25c87aed96d98391c8c55888; 300 required tests, retail build, clone, PR and post-merge CI/full report passed; 139 functions / 7,074 bytes |
+| coordinator | CHudManager register/unregister updatable components | hud, 170+170 bytes | INTEGRATING | Both first candidates strict original-call validation and normal linked exact; raw98.75%, linked100%; no metadata/data credit; independent review passed |
+| worker_1 | CDrivingHud::show 0x2b4f35/664 | hud | BOUNDED ORIGINAL OBJECT RESEARCH | Two prior same-object candidates differ at two comparison constants; third condition-order hypothesis terminal, diagnostic pending; no accepted global profile or linked credit |
+| worker_3 | Trail::Update 0x2e2431/264 | world | NONMATCHING RESEARCH | Five bounded candidates; best264 size with differing block layout, raw79.379036%, linked81.879036%; zero credit; new evidence required before further iteration |
+| worker_4 | HUD pair complete-object evidence | read-only verification | COMPLETE | All 34 canonical call roles, two complete170-byte linked extents and two outside alignment tails separately recorded |
+
+Compiler gate belongs to the coordinator for production record, regression,
+retail rebuild and clone verification. Existing matches and contexts remain
+unchanged. The overarching matching objective remains active.
