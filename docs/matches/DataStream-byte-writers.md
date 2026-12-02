@@ -150,7 +150,10 @@ The shared ABI research is documented in ../STREAM-DATASTREAM-ABI.md.
 
 The full project report rejects the linked ELF with objdiff 3.8.1:
 `Section 1 (.text._ZN10DataStream12WriteBooleanEb) has non-zero address`.
-The normal project entry therefore uses the raw object and reports the
-99.166664% relocation-aware comparison. The worker linked report above and
+The normal project entry therefore uses the raw object. Against the regenerated
+project target, this relocation-aware comparison reports 100.0% for each
+function; the earlier standalone object report above remains 99.166664%.
+Neither object score establishes raw unresolved-call byte identity.
+The worker linked report above and
 the independent complete linked-byte equality remain separate evidence; no
 project linked-report score is claimed. No verifier or object bytes changed.
