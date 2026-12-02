@@ -919,6 +919,218 @@
           "plt_got": "0x673d74"
         }
       }
+    },
+    "animobject-update-frame": {
+      "source": "src/game/characters/AnimObjectUpdateFrame.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN10AnimObject11UpdateFrameEf": {
+          "address": "0x36329d",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN7ASprite15GetAnimDurationEi": {
+          "address": "0x3638d5",
+          "size": 88,
+          "sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9"
+        },
+        "_Z18PlayPolicy_Onetimefff": {
+          "address": "0x36300d",
+          "size": 4,
+          "sha256": "6747de38058f554b980a7b8eea15f8af35c426591c3061e236cb257e32c409cb"
+        },
+        "_Z15PlayPolicy_Loopfff": {
+          "address": "0x363255",
+          "size": 72,
+          "sha256": "942b142095582d35edb7f1796f09aff866421b6af82fbe63db80eca3144d9c90"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      }
+    },
+    "fselect": {
+      "source": "src/game/core/FSelect.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_Z7FSelectfff": {
+          "address": "0x362ff5",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        }
+      }
+    },
+    "play-policy-onetime": {
+      "source": "src/game/audio/PlayPolicyOnetime.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_Z18PlayPolicy_Onetimefff": {
+          "address": "0x36300d",
+          "kind": "code"
+        }
+      }
+    },
+    "play-policy-loop": {
+      "source": "src/game/characters/PlayPolicyLoop.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_Z15PlayPolicy_Loopfff": {
+          "address": "0x363255",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "fmodf": {
+          "address": "0x27ec64",
+          "size": 12,
+          "sha256": "7b724040f2ff2e5d025ab8ff756c1bafb58164e212f4ade952f2da6983369f0e",
+          "plt_got": "0x673e6c"
+        },
+        "_Z7FSelectfff": {
+          "address": "0x362ff5",
+          "size": 22,
+          "sha256": "f06cc472eff3968dd8cf8047a4339211b1810f168b50b51fee833e5ac9477769"
+        }
+      }
+    },
+    "animobject-update": {
+      "source": "src/game/characters/AnimObjectUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN10AnimObject6UpdateEi": {
+          "address": "0x363329",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10AnimObject11UpdateFrameEf": {
+          "address": "0x36329d",
+          "size": 140,
+          "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      }
     }
   }
 }

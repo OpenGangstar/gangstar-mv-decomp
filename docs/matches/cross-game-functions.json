@@ -1918,6 +1918,264 @@
         "path": "src/game/characters/AnimObject.cpp",
         "selection": "Named WCH Restart body used as source; conflicting byte-identical Revive candidate retained without assigning implementation identity."
       }
+    },
+    {
+      "target_symbol": "_ZN10AnimObject11UpdateFrameEf",
+      "target_address": "0x36329d",
+      "target_size": 140,
+      "target_sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78",
+      "target_source": "src/game/characters/AnimObjectUpdateFrame.cpp",
+      "verification_unit": "animobject-update-frame",
+      "target_status": "linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_candidates": [
+        {
+          "address": "0x3495b1",
+          "symbols": [
+            "_ZN10AnimObject11UpdateFrameEv"
+          ],
+          "size": 136,
+          "sha256": "80b05734d487ac0fcab9ac82c086ea3f6a3f50610de2629d0b475d705ccc1723"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "_ZN7ASprite15GetAnimDurationEi": {
+          "address": "0x3638d5",
+          "size": 88,
+          "sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9"
+        },
+        "_Z18PlayPolicy_Onetimefff": {
+          "address": "0x36300d",
+          "size": 4,
+          "sha256": "6747de38058f554b980a7b8eea15f8af35c426591c3061e236cb257e32c409cb"
+        },
+        "_Z15PlayPolicy_Loopfff": {
+          "address": "0x363255",
+          "size": 72,
+          "sha256": "942b142095582d35edb7f1796f09aff866421b6af82fbe63db80eca3144d9c90"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      }
+    },
+    {
+      "target_symbol": "_Z7FSelectfff",
+      "target_address": "0x362ff5",
+      "target_size": 22,
+      "target_sha256": "f06cc472eff3968dd8cf8047a4339211b1810f168b50b51fee833e5ac9477769",
+      "target_source": "src/game/core/FSelect.cpp",
+      "verification_unit": "fselect",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349315",
+          "symbols": [
+            "_Z7FSelectfff"
+          ],
+          "size": 32,
+          "sha256": "0cf10da705d0ddc55f0b76b4c5c56860f27f54644f061d8a7ab4978e7df8f0d9"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        }
+      }
+    },
+    {
+      "target_symbol": "_Z15PlayPolicy_Loopfff",
+      "target_address": "0x363255",
+      "target_size": 72,
+      "target_sha256": "942b142095582d35edb7f1796f09aff866421b6af82fbe63db80eca3144d9c90",
+      "target_source": "src/game/characters/PlayPolicyLoop.cpp",
+      "verification_unit": "play-policy-loop",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349561",
+          "symbols": [
+            "_Z15PlayPolicy_Loopfff"
+          ],
+          "size": 80,
+          "sha256": "ef70359000104240741641ea384172ad92ad7713ead35170e4c8ea2d67f8520b"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "fmodf": {
+          "address": "0x27ec64",
+          "size": 12,
+          "sha256": "7b724040f2ff2e5d025ab8ff756c1bafb58164e212f4ade952f2da6983369f0e",
+          "plt_got": "0x673e6c"
+        },
+        "_Z7FSelectfff": {
+          "address": "0x362ff5",
+          "size": 22,
+          "sha256": "f06cc472eff3968dd8cf8047a4339211b1810f168b50b51fee833e5ac9477769"
+        }
+      }
+    },
+    {
+      "target_symbol": "_ZN10AnimObject6UpdateEi",
+      "target_address": "0x363329",
+      "target_size": 20,
+      "target_sha256": "a06a3398c62a13447c0b67c1d324fb5d1cd937d1f469fdeb25bf8f33e7c52047",
+      "target_source": "src/game/characters/AnimObjectUpdate.cpp",
+      "verification_unit": "animobject-update",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349639",
+          "symbols": [
+            "_ZN10AnimObject6UpdateEi"
+          ],
+          "size": 12,
+          "sha256": "960a470b8e226e384b86c5964ceb6f0256c5a1cc664b71e78898b11bf2a3f894"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "external_functions": {
+        "_ZN10AnimObject11UpdateFrameEf": {
+          "address": "0x36329d",
+          "size": 140,
+          "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      }
+    },
+    {
+      "target_symbol": "_Z18PlayPolicy_Onetimefff",
+      "target_address": "0x36300d",
+      "target_size": 4,
+      "target_sha256": "6747de38058f554b980a7b8eea15f8af35c426591c3061e236cb257e32c409cb",
+      "target_source": "src/game/audio/PlayPolicyOnetime.cpp",
+      "verification_unit": "play-policy-onetime",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x349335",
+          "symbols": [
+            "_Z18PlayPolicy_Onetimefff"
+          ],
+          "size": 4,
+          "sha256": "6747de38058f554b980a7b8eea15f8af35c426591c3061e236cb257e32c409cb"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "adapted_from_reference",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0
     }
   ]
 }

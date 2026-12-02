@@ -8041,8 +8041,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x362fa0	28	thumb	7	15777	15773	app		game	pending	
 0x362fbc	28	thumb	7	15785	15782	app		game	pending	
 0x362fd8	28	thumb	7	15793	15790	app		game	pending	
-0x362ff4	22	thumb	7	71404		core		game	pending	
-0x36300c	4	thumb	7	59142		audio		game	pending	
+0x362ff4	22	thumb	7	71404		core		game	matched	src/game/core/FSelect.cpp
+0x36300c	4	thumb	7	59142		audio		game	matched	src/game/audio/PlayPolicyOnetime.cpp
 0x363010	6	thumb	7	70519		characters		game	matched	src/game/characters/AnimObject.cpp
 0x363018	8	thumb	7	66060		characters		game	matched	src/game/characters/AnimObjectLoad.cpp
 0x363020	32	thumb	7	60218		characters		game	matched	src/game/characters/AnimObjectReset.cpp
@@ -8059,9 +8059,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x363140	128	thumb	7	53380		characters		game	matched	src/game/characters/AnimObjectIsOver.cpp
 0x3631c0	64	thumb	7	69809		characters		game	pending	
 0x363200	84	thumb	7	56986		characters		game	matched	src/game/characters/AnimObjectDraw.cpp
-0x363254	72	thumb	7	71061		audio		game	pending	
-0x36329c	140	thumb	7	65545		characters		game	pending	
-0x363328	20	thumb	7	56115		characters		game	pending	
+0x363254	72	thumb	7	71061		audio		game	matched	src/game/characters/PlayPolicyLoop.cpp
+0x36329c	140	thumb	7	65545		characters		game	matched	src/game/characters/AnimObjectUpdateFrame.cpp
+0x363328	20	thumb	7	56115		characters		game	matched	src/game/characters/AnimObjectUpdate.cpp
 0x36333c	40	thumb	7	68771		rendering		game	pending	
 0x363364	6	thumb	7	62148		rendering		game	pending	
 0x36336c	14	thumb	7	49292		rendering		game	pending	
