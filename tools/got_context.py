@@ -1,0 +1,257 @@
+"""Validate the complete pinned Miami linked context; context earns no credit.
+
+The versioned manifest is trusted retail evidence, never derived from the
+candidate being checked. This initial production profile permits only the
+two independently researched AnimObject constructors as selected code.
+"""
+
+from collections import Counter
+import json
+import struct
+
+from .elf import EM_ARM, ET_DYN, SHN_ABS, SHT_PROGBITS
+from .project import address, digest, relocations, symbol_bytes
+
+
+PROFILE = {
+    "name": "miami-got-v1",
+    "e_flags": 0x05000002,
+    "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+    "got": {"address": "0x673b88", "size": 14000,
+            "sha256": "b68aebebfe3e5dc915cc6a914273606dddb9e6632b8cd465e59077dff27fc44a",
+            "global_offset": 1224, "origin": "0x673b88"},
+    "plt": {"address": "0x27e3c8", "size": 3656,
+            "sha256": "ca5d74670217f37bc5cd76485fd6da2d380b3eaeca64ffeb2b98f80798b34604",
+            "resolver_size": 20, "entry_size": 12},
+    "relocations": 3497,
+    "roles": {23: 3187, 22: 303, 21: 7},
+    "imports": 310,
+    "global_references": 3194,
+    "selected": {
+        "_ZN10AnimObjectC1Ev": {"address": 0x363041, "size": 44,
+                               "sha256": "5116d88311100b0d94c488b058c605939f46cfc7922f0e0791066fbe21e726fb"},
+        "_ZN10AnimObjectC2Ev": {"address": 0x36306d, "size": 44,
+                               "sha256": "61b5cbdc53eb98fc62f4ee6dc84c50cf32184c8fab14407e18e08e8555b752cb"},
+    },
+}
+
+
+def _require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def _multiset(rows):
+    return Counter(json.dumps(row, sort_keys=True, separators=(",", ":")) for row in rows)
+
+
+def _metadata(symbol):
+    _require(0 <= symbol.st_other <= 3, f"{symbol.name}: unsupported symbol visibility bits")
+    return {"name": symbol.name, "address": hex(symbol.st_value), "size": symbol.st_size,
+            "binding": symbol.st_bind, "type": symbol.st_type,
+            "visibility": symbol.st_other, "undefined": symbol.is_undefined}
+
+
+def _extent(section):
+    return section.sh_addr, section.sh_addr + section.sh_size
+
+
+def _overlaps(start, end, location, width):
+    return location < end and start < location + max(width, 1)
+
+
+def _section(elf, name, expected):
+    matches = [section for section in elf.sections if section.name == name]
+    _require(len(matches) == 1, f"{name}: expected one section")
+    section, = matches
+    start, end = _extent(section)
+    _require(section.sh_type == SHT_PROGBITS and section.is_alloc
+             and section.sh_addr == int(expected["address"], 0)
+             and section.sh_size == expected["size"] and 0 < start < end <= 0x100000000,
+             f"{name}: section extent/type differs from pinned context")
+    _require(section.sh_flags == (6 if name == ".plt" else 3),
+             f"{name}: incorrect allocation/write/execution flags")
+    _require(section.sh_offset >= 0 and section.sh_offset + section.sh_size <= len(elf.data),
+             f"{name}: truncated file-backed context")
+    data = elf.data[section.sh_offset:section.sh_offset + section.sh_size]
+    _require(digest(data) == expected["sha256"], f"{name}: complete bytes differ from pinned context")
+    for other in elf.sections:
+        if other is not section and other.is_alloc and other.sh_size:
+            _require(not _overlaps(start, end, other.sh_addr, other.sh_size),
+                     f"{name}: another allocated section overlaps context")
+    return section, data
+
+
+def _selected(elf, symbols):
+    symbols = list(symbols)
+    _require(bool(symbols), "selected code must not be empty")
+    names = [symbol.name for symbol in symbols]
+    _require(len(set(names)) == len(names), "duplicated selected code symbol")
+    definitions = elf.defined_symbols(".symtab")
+    for symbol in symbols:
+        expected = PROFILE["selected"].get(symbol.name)
+        _require(expected is not None, f"{symbol.name}: outside pinned selected-code profile")
+        matches = [entry for entry in definitions if entry.name == symbol.name]
+        _require(len(matches) == 1 and matches[0] == symbol and symbol.table == ".symtab",
+                 f"{symbol.name}: selected symbol is not the unique actual definition")
+        _require(0 < symbol.st_shndx < len(elf.sections) and symbol.is_func
+                 and symbol.st_bind == 1 and symbol.st_other == 0
+                 and symbol.st_value == expected["address"] and symbol.st_size == expected["size"],
+                 f"{symbol.name}: selected code extent/type differs from pinned profile")
+        section = elf.sections[symbol.st_shndx]
+        _require(section.is_alloc and section.is_exec and not section.is_nobits,
+                 f"{symbol.name}: selected code is not allocated executable storage")
+        _require(digest(symbol_bytes(elf, symbol)) == expected["sha256"],
+                 f"{symbol.name}: complete selected code bytes differ")
+    spans = sorted((address(symbol), address(symbol) + symbol.st_size) for symbol in symbols)
+    _require(all(left[1] <= right[0] for left, right in zip(spans, spans[1:])),
+             "selected code extents overlap")
+    return set(names), spans
+
+
+def _got_relocations(elf, sites, got, data):
+    start, end = _extent(got)
+    tables = {}
+    for symbol in elf.symbols:
+        tables.setdefault(symbol.table, []).append(symbol)
+    rows, occupied, roles = [], set(), Counter()
+    for site in sites:
+        if not _overlaps(start, end, site.location, site.overlap_width):
+            continue
+        _require(start <= site.location and site.location + site.overlap_width <= end
+                 and site.location % 4 == 0 and site.overlap_width == 4
+                 and site.target_section is None and site.addend is None
+                 and site.symbol_table == ".dynsym" and site.type_id in (21, 22, 23),
+                 "GOT relocation has unsupported extent/type/REL form")
+        _require(site.location not in occupied, "overlapping or duplicate GOT relocation")
+        occupied.add(site.location)
+        table = tables.get(site.symbol_table, [])
+        _require(0 <= site.symbol_index < len(table), "GOT relocation symbol index out of bounds")
+        symbol = table[site.symbol_index]
+        offset = site.location - start
+        if site.type_id == 23:
+            _require(site.section == ".rel.dyn" and site.symbol_index == 0
+                     and _metadata(symbol) == {"name": "", "address": "0x0", "size": 0,
+                                              "binding": 0, "type": 0, "visibility": 0,
+                                              "undefined": True},
+                     "RELATIVE GOT relocation does not reference canonical symbol zero")
+        else:
+            _require(symbol.name and symbol.is_undefined and symbol.st_bind == 1
+                     and symbol.st_value == 0 and symbol.st_size == 0 and symbol.st_other == 0
+                     and symbol.st_type == (2 if site.type_id == 22 else 1)
+                     and site.section == (".rel.plt" if site.type_id == 22 else ".rel.dyn"),
+                     "GOT import relocation has incorrect named import identity/role")
+        global_offset = PROFILE["got"]["global_offset"]
+        _require(offset >= 12 and (offset < global_offset) == (site.type_id == 22),
+                 "GOT relocation appears in the wrong header/PLT/global role")
+        roles[site.type_id] += 1
+        metadata = _metadata(symbol)
+        rows.append({"offset": offset, "type": site.type_id, "width": site.overlap_width,
+                     "addend": site.addend, "section": site.section,
+                     "symbol_table": site.symbol_table, "symbol": symbol.name,
+                     "symbol_value": metadata["address"], "symbol_size": metadata["size"],
+                     "symbol_binding": metadata["binding"], "symbol_type": metadata["type"],
+                     "symbol_visibility": metadata["visibility"],
+                     "symbol_undefined": metadata["undefined"],
+                     "raw_value": hex(struct.unpack_from("<I", data, offset)[0])})
+    _require(len(rows) == PROFILE["relocations"] and roles == PROFILE["roles"],
+             "GOT relocation count or role multiplicity differs")
+    _require(occupied == set(range(start + 12, end, 4)), "GOT relocation coverage is incomplete")
+    return rows
+
+
+def _global_bindings(elf, expected, got, data, rows, selected_names):
+    references = expected["global_references"]
+    _require(len(references) == PROFILE["global_references"], "global reference count differs")
+    names, slots = set(), set()
+    reloc_by_slot = {got.sh_addr + row["offset"]: row for row in rows}
+    definitions = elf.defined_symbols(".symtab")
+    imports = [symbol for symbol in elf.symbols if symbol.table == ".dynsym" and symbol.is_undefined]
+    for reference in references:
+        name, slot = reference["name"], int(reference["slot"], 0)
+        _require(name and name not in names and slot not in slots, "duplicate global binding name/slot")
+        names.add(name)
+        slots.add(slot)
+        offset = slot - got.sh_addr
+        _require(reference["offset"] == offset
+                 and PROFILE["got"]["global_offset"] <= offset < len(data) and offset % 4 == 0,
+                 "global binding slot/offset differs")
+        _require(reference["symbol"]["name"] == name, "global binding name disagrees with symbol identity")
+        row = reloc_by_slot[slot]
+        _require(reference["relocation_type"] == row["type"]
+                 and reference["value"] == row["raw_value"], "global binding value/relocation role differs")
+        source = imports if reference["symbol"]["undefined"] else definitions
+        matches = [symbol for symbol in source if symbol.name == name]
+        _require(len(matches) == 1 and _metadata(matches[0]) == reference["symbol"],
+                 f"{name}: named global binding metadata differs")
+        symbol = matches[0]
+        if symbol.is_undefined:
+            _require(row["type"] == 21 and row["symbol"] == name,
+                     f"{name}: global import lacks its named GLOB_DAT relocation")
+        else:
+            _require(row["type"] == 23 and symbol.st_value == int(reference["value"], 0)
+                     and symbol.st_bind in (1, 2), f"{name}: defined global binding role differs")
+            if name not in selected_names:
+                _require(symbol.st_shndx == SHN_ABS,
+                         f"{name}: context definition must be an unallocated absolute symbol")
+    _require(slots == set(range(got.sh_addr + PROFILE["got"]["global_offset"],
+                               got.sh_addr + got.sh_size, 4)), "global binding coverage differs")
+
+
+def _validate_linked_context(linked, expected_manifest, selected_symbols):
+    """Prove the complete fixed context and selected constructor extents.
+
+    Raise ValueError on mismatch. A return value of None grants no game/data
+    credit; the caller independently records and checks selected game bytes.
+    """
+    expected = expected_manifest
+    _require(type(expected.get("schema_version")) is int and expected["schema_version"] == 1
+             and expected.get("profile") == PROFILE["name"]
+             and expected.get("retail", {}).get("sha256") == PROFILE["retail_sha256"],
+             "manifest is not the pinned Miami GOT profile")
+    _require(expected.get("credit") == {"code_bytes": 0, "data_bytes": 0, "complete_units": 0},
+             "GOT context manifest must grant zero game/data/unit credit")
+    for name in ("got", "plt"):
+        _require(all(expected.get(name, {}).get(key) == value
+                     for key, value in PROFILE[name].items()), f"manifest {name} profile differs")
+    _require(linked.e_type == ET_DYN and linked.e_machine == EM_ARM
+             and linked.e_flags == PROFILE["e_flags"],
+             "linked context must be ARM EABI5 ET_DYN")
+    got, got_data = _section(linked, ".got", expected["got"])
+    plt, _ = _section(linked, ".plt", expected["plt"])
+    origins = [symbol for symbol in linked.symbols if symbol.name == "_GLOBAL_OFFSET_TABLE_"]
+    _require(len(origins) == 1 and origins[0].table == ".symtab"
+             and origins[0].st_shndx == SHN_ABS and origins[0].st_value == got.sh_addr
+             and origins[0].st_bind == 0 and origins[0].st_type == 1
+             and origins[0].st_size == 0 and origins[0].st_other == 2,
+             "_GLOBAL_OFFSET_TABLE_ origin/metadata differs")
+    selected_names, spans = _selected(linked, selected_symbols)
+    sites = list(relocations(linked))
+    for site in sites:
+        _require(not _overlaps(*_extent(plt), site.location, site.overlap_width),
+                 "dynamic relocation touches PLT code")
+        for start, end in spans:
+            _require(not _overlaps(start, end, site.location, site.overlap_width),
+                     "dynamic relocation touches selected code")
+    rows = _got_relocations(linked, sites, got, got_data)
+    _require(_multiset(rows) == _multiset(expected["got"]["relocations"]),
+             "complete normalized GOT relocation multiset differs")
+    imported = [_metadata(symbol) for symbol in linked.symbols
+                if symbol.table == ".dynsym" and symbol.is_undefined and symbol.name]
+    _require(len(imported) == PROFILE["imports"]
+             and len({item["name"] for item in imported}) == len(imported)
+             and _multiset(imported) == _multiset(expected["imports"]),
+             "complete dynamic import identities differ")
+    _global_bindings(linked, expected, got, got_data, rows, selected_names)
+
+
+def validate_linked_context(linked, expected_manifest, selected_symbols):
+    """Validate the pinned ET_DYN context, raising ValueError on any mismatch.
+
+    Success allocates no game/data credit. The caller must independently pin
+    object inputs and retain the selected-function build verification.
+    """
+    try:
+        _validate_linked_context(linked, expected_manifest, selected_symbols)
+    except (KeyError, TypeError, IndexError, AttributeError, struct.error) as error:
+        raise ValueError(f"malformed linked context or manifest: {error}") from error

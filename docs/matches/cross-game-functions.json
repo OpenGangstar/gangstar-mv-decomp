@@ -2850,6 +2850,186 @@
       "game_credit_bytes": 12,
       "research_document": "docs/matches/DataStream-position.md",
       "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10AnimObjectC1Ev",
+      "target_address": "0x363041",
+      "target_size": 44,
+      "target_sha256": "5116d88311100b0d94c488b058c605939f46cfc7922f0e0791066fbe21e726fb",
+      "target_source": "src/game/characters/AnimObjectConstructors.cpp",
+      "source_sha256": "9c763d885dbc18f03efc738f6bda21f90ff3fc00d5356f147787882c611ff409",
+      "verification_unit": "animobject-constructors",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349375",
+          "symbols": [
+            "_ZN10AnimObjectC1Ev",
+            "_ZN10AnimObjectC2Ev"
+          ],
+          "size": 44,
+          "sha256": "885f7209d5960f268c8f7f35c2dd979bfc9f325c3ad7053e8cb40c627286a5e2"
+        }
+      ],
+      "selected_source_symbol": "_ZN10AnimObjectC1Ev",
+      "selected_source_address": "0x349375",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "external_functions": {
+        "_ZN10AnimObject5ResetEv": {
+          "address": "0x363021",
+          "size": 32,
+          "sha256": "8a372c52f073733715ab6b9e3afea421bdbcb9d75cdd1b5b2def5b199d4f574c"
+        }
+      },
+      "game_credit_bytes": 44,
+      "research_document": "docs/matches/AnimObject-constructors.md",
+      "object_relocations_validated": true,
+      "context_profile": "miami-got-v1",
+      "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+      "external_globals": {
+        "_ZTV10AnimObject": {
+          "address": "0x651198",
+          "size": 12,
+          "sha256": "b7b581c2f6d63007df0cb0b87891bd14bbf2f06faa8e29b19cef0bda2b6b25d2",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x363329"
+            }
+          ]
+        }
+      },
+      "raw_object_objdiff_supported": false,
+      "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN10AnimObjectC2Ev",
+      "target_address": "0x36306d",
+      "target_size": 44,
+      "target_sha256": "61b5cbdc53eb98fc62f4ee6dc84c50cf32184c8fab14407e18e08e8555b752cb",
+      "target_source": "src/game/characters/AnimObjectConstructors.cpp",
+      "source_sha256": "9c763d885dbc18f03efc738f6bda21f90ff3fc00d5356f147787882c611ff409",
+      "verification_unit": "animobject-constructors",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x349375",
+          "symbols": [
+            "_ZN10AnimObjectC1Ev",
+            "_ZN10AnimObjectC2Ev"
+          ],
+          "size": 44,
+          "sha256": "885f7209d5960f268c8f7f35c2dd979bfc9f325c3ad7053e8cb40c627286a5e2"
+        }
+      ],
+      "selected_source_symbol": "_ZN10AnimObjectC2Ev",
+      "selected_source_address": "0x349375",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "AnimObject.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "external_functions": {
+        "_ZN10AnimObject5ResetEv": {
+          "address": "0x363021",
+          "size": 32,
+          "sha256": "8a372c52f073733715ab6b9e3afea421bdbcb9d75cdd1b5b2def5b199d4f574c"
+        }
+      },
+      "game_credit_bytes": 44,
+      "research_document": "docs/matches/AnimObject-constructors.md",
+      "object_relocations_validated": true,
+      "context_profile": "miami-got-v1",
+      "context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+      "external_globals": {
+        "_ZTV10AnimObject": {
+          "address": "0x651198",
+          "size": 12,
+          "sha256": "b7b581c2f6d63007df0cb0b87891bd14bbf2f06faa8e29b19cef0bda2b6b25d2",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x363329"
+            }
+          ]
+        }
+      },
+      "raw_object_objdiff_supported": false,
+      "source_hash_scope": "git_blob"
     }
   ]
 }

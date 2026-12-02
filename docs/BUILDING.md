@@ -15,6 +15,8 @@ On Linux x86-64, use the checksum-pinned installer in
 `config/toolchain/setup-linux.sh`. It installs the ARM toolchain under
 the directory you supply and prints its bin directory. The host must
 support 32-bit Linux programs.
+The installer also extracts the API 8 ARM shared libraries used by the
+explicit GOT-context profile; their individual hashes are checked at build.
 
 For Windows, extract [Google's NDK r4b Windows archive](https://dl.google.com/android/ndk/android-ndk-r4b-windows.zip)
 (SHA-256 `b6b859e18efa560fa7c6c84e9f9b7c21de360dadb365be8f100d810147728ed4`).
@@ -177,6 +179,36 @@ Per-unit totals must sum to game coverage before a report is written.
 All units retain incomplete status pending full code, data and linking
 verification. Regenerate evidence with `python -m tools record` when
 attribution or the verification configuration changes.
+
+## Constructor GOT verification
+
+The `animobject-constructors` unit opts into `verification_mode=miami_got_v1`.
+The default relocation-free and external Thumb/PLT verification paths remain
+unchanged. This initial mode supports only the researched C1/C2 object shape
+and canonical REL10/25/26 roles. It does not generally accept GOT relocations.
+
+The SHA-256-pinned `config/android-arm-got-context.json` contains ordered
+symbol metadata and fingerprints derived from the original ELF. It contains
+no retail binary or dependency payload. Live retail builds derive the context
+again; CI regenerates identical C++/metadata sources from the versioned record.
+The normally compiled seed functions and zero-allocation metadata declarations
+reproduce the complete GOT/PLT using real, individually pinned NDK DSOs.
+Only selected game function bodies earn credit.
+
+The DSOs are found under the installed NDK's
+`build/platforms/android-8/arch-arm/usr/lib`. Set `MIAMI_GOT_DSO_DIR` to
+another directory containing those exact seven files when needed; the
+override never bypasses hashes or order checks. Metadata assembly explicitly
+uses `-meabi=5`. Per-build `*.context/provenance.json` records commands,
+tool versions and immutable input hashes.
+
+Objdiff 3.8.1 cannot parse the raw GOTPC object or complete linked context.
+After original-image verification succeeds, a separate `*.objdiff.elf`
+diagnostic retains only selected symbols/sections and uses zero-based
+object-style section metadata. All instruction/literal bytes are unchanged
+and checked against the original. This view never supplies verification
+evidence or progress credit. See the
+[constructor proof](matches/AnimObject-constructors.md) for limitations.
 
 Code and function coverage count classified game functions. Byte ranges
 are merged and exact aliases counted once. Engine, framework, runtime,

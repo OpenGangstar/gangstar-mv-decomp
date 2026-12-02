@@ -217,6 +217,11 @@
       "name": "datastream-position",
       "target_path": "build/android-arm/target/datastream-position.o",
       "base_path": "build/android-arm/base/datastream-position.o"
+    },
+    {
+      "name": "animobject-constructors",
+      "target_path": "build/android-arm/target/animobject-constructors.o",
+      "base_path": "build/android-arm/base/animobject-constructors.objdiff.elf"
     }
   ]
 }

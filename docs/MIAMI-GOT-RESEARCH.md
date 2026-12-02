@@ -10,6 +10,9 @@ resolves the fourteen-word difference and reproduces the complete GOT/PLT.
 The failed phases below remain historical evidence. Production integration
 and negative fixtures are still required; no constructor or context credit
 is granted by these experiments.
+The subsequent [selected-constructor production proof](matches/AnimObject-constructors.md)
+adds independently verified game bodies through the reviewed verifier; its
+credit is separate from these historical context experiments.
 
 ## Measured raw ELF layout
 

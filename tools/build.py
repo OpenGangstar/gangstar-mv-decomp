@@ -2,6 +2,7 @@
 """Build configured ARM units and verify them against the selected retail ELF."""
 
 import os
+import json
 import re
 import subprocess
 
@@ -15,6 +16,67 @@ from .project import (
 
 SYMBOL_NAME = re.compile(r"[A-Za-z_.$][A-Za-z0-9_.$]*\Z")
 MAPPING_NAME = re.compile(r"\$([adt])(?:\..*)?\Z")
+GOT_MODE = "miami_got_v1"
+
+
+def verification_mode(spec):
+    mode = spec.get("verification_mode", "default")
+    if mode not in ("default", GOT_MODE):
+        raise ValueError("unknown verification mode")
+    if mode == "default" and any(key in spec for key in ("context", "context_sha256", "external_globals")):
+        raise ValueError("GOT context requires its explicit verification mode")
+    return mode
+
+
+def got_manifest(spec):
+    from .got_context import PROFILE
+    if (verification_mode(spec) != GOT_MODE
+            or spec.get("context") != "config/android-arm-got-context.json"
+            or not isinstance(spec.get("context_sha256"), str)
+            or not re.fullmatch("[0-9a-f]{64}", spec["context_sha256"])):
+        raise ValueError("GOT mode requires the versioned pinned context record")
+    raw = (ROOT / spec["context"]).read_bytes()
+    if digest(raw) != spec["context_sha256"]:
+        raise ValueError("GOT context record SHA-256 differs from configuration")
+    manifest = json.loads(raw)
+    if (not isinstance(manifest, dict) or manifest.get("profile") != PROFILE["name"]
+            or manifest.get("retail", {}).get("sha256") != CONFIG["retail_sha256"]
+            or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}
+            or spec.get("external_globals") != manifest.get("external_globals")
+            or set(spec["symbols"]) != set(PROFILE["selected"])):
+        raise ValueError("GOT configuration and context evidence disagree")
+    for name, entry in spec["symbols"].items():
+        if entry["kind"] != "code" or int(entry["address"], 0) != PROFILE["selected"][name]["address"]:
+            raise ValueError("GOT selected code differs from the researched profile")
+    return manifest
+
+
+def validate_got_retail(retail, spec):
+    from .retail_got import normalize_relocations
+    manifest = got_manifest(spec)
+    for name, entry in spec["external_globals"].items():
+        symbol = select(retail, name, int(entry["address"], 0), kind="data")
+        actual = {"address": hex(symbol.st_value), "size": symbol.st_size,
+                  "sha256": digest(symbol_bytes(retail, symbol)), "binding": symbol.st_bind,
+                  "type": symbol.st_type, "visibility": symbol.st_other,
+                  "relocations": normalize_relocations(retail, symbol.st_value, symbol.st_size)}
+        if actual != entry:
+            raise ValueError(f"{name}: external global differs from pinned retail evidence")
+    return manifest
+
+
+def validate_unit_record(spec, record):
+    if verification_mode(spec) != GOT_MODE:
+        return validate_record(spec, record)
+    manifest = got_manifest(spec)
+    entries = binding_specs(spec)
+    if (record.get("verification") != "got_linked_code"
+            or record.get("external_functions") != entries
+            or record.get("external_globals") != spec["external_globals"]
+            or record.get("context_sha256") != spec["context_sha256"]
+            or record.get("context_profile") != manifest["profile"]):
+        raise ValueError("GOT verification record disagrees with configuration/context")
+    return entries
 
 
 def tool(name, *args, **kwargs):
@@ -119,6 +181,8 @@ def retail_records(elf):
     sites = relocation_sites(elf)
     for unit, spec in CONFIG["units"].items():
         records[unit] = {}
+        mode = verification_mode(spec)
+        manifest = validate_got_retail(elf, spec) if mode == GOT_MODE else None
         dependencies = retail_bindings(elf, spec)
         for name, entry in spec["symbols"].items():
             symbol = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
@@ -134,7 +198,12 @@ def retail_records(elf):
                 "origin": origin,
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
-            if dependencies:
+            if mode == GOT_MODE:
+                records[unit][name].update(
+                    verification="got_linked_code", external_functions=dependencies,
+                    external_globals=spec["external_globals"], context_sha256=spec["context_sha256"],
+                    context_profile=manifest["profile"])
+            elif dependencies:
                 records[unit][name].update(verification="linked_code", external_functions=dependencies)
     return records
 
@@ -191,6 +260,7 @@ def verify(records, out=BUILD, *, retail=None):
                     reference if retail is not None else None)
 
     for unit, spec in CONFIG["units"].items():
+        mode = verification_mode(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
         tool("gcc", *spec["flags"], "-c", ROOT / spec["source"], "-o", obj)
@@ -202,7 +272,7 @@ def verify(records, out=BUILD, *, retail=None):
         for name, entry in spec["symbols"].items():
             symbol = select(compiled, name, kind=entry["kind"])
             record = records[unit][name]
-            validate_record(spec, record)
+            validate_unit_record(spec, record)
             if not bindings:
                 assert_relocation_free(compiled, symbol, sites)
             expected_address = int(entry["address"], 0)
@@ -219,15 +289,31 @@ def verify(records, out=BUILD, *, retail=None):
                 raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
             placements[section] = expected_address - int(symbol.is_thumb)
 
-        if bindings:
-            validate_object(compiled, selected, bindings)
+        if mode == GOT_MODE:
+            from .got_calls import validate_object as validate_got_object
+            from .got_build import build_context
+            manifest = got_manifest(spec)
+            validate_got_object(compiled, selected, bindings, spec["external_globals"])
             if retail is not None:
                 retail_bindings(retail, spec)
-        linked = link_object(obj, out / "base" / f"{unit}.elf", placements, bindings=bindings)
+                validate_got_retail(retail, spec)
+            linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
+                                   manifest, tool=tool, retail=retail)
+        else:
+            if bindings:
+                validate_object(compiled, selected, bindings)
+                if retail is not None:
+                    retail_bindings(retail, spec)
+            linked = link_object(obj, out / "base" / f"{unit}.elf", placements, bindings=bindings)
         linked_sites = relocation_sites(linked)
         for name, entry in spec["symbols"].items():
             symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(linked, symbol, linked_sites)
             check(name, entry, linked, symbol, records[unit][name], "linked")
-            stage = "object relocations validated; linked bytes exact" if bindings else "compiled and linked"
+            stage = ("GOT object/context validated; linked bytes exact" if mode == GOT_MODE else
+                     "object relocations validated; linked bytes exact" if bindings else "compiled and linked")
             print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} ({stage})")
+        if mode == GOT_MODE:
+            from .objdiff_view import linked_symbol_view
+            linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
+                               spec["symbols"], tool=tool)

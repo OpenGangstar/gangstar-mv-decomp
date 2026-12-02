@@ -146,6 +146,17 @@ are preserved in each function evidence document.
 
 | Worker | Target | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | tools/retail_got.py and tests/test_retail_got.py | reproducible context generation | ACTIVE | Derive sources and typed metadata directly from pinned retail, selected objects and seven real DSOs; no candidate-object dependency or copied payload |
-| worker_3 | tools/got_calls.py and tests/test_got_calls.py | strict constructor object roles | ACTIVE | Separate opt-in C1/C2 profile, canonical REL10/25/26 checks and negative fixtures; preserve existing Thumb-call allowlist |
-| worker_4 | tools/got_context.py and tests/test_got_context.py | linked GOT/PLT context proof | ACTIVE | Full pinned context, normalized relocations/imports and selected constructor extents; no slot-only shortcut or context credit |
+| worker_1 | tools/retail_got.py and tests/test_retail_got.py | reproducible context generation | REVIEWED | Sources and typed metadata derived from pinned retail, selected objects and seven real DSOs; recorded replay independently tested |
+| worker_3 | tools/got_calls.py and tests/test_got_calls.py | strict constructor object roles | REVIEWED | Separate opt-in C1/C2 profile, canonical REL10/25/26 checks and negative fixtures; existing Thumb-call allowlist preserved |
+| worker_4 | tools/got_context.py and tests/test_got_context.py | linked GOT/PLT context proof | REVIEWED | Full pinned context, normalized relocations/imports and selected constructor extents; no slot-only shortcut or context credit |
+| worker_4 | tools/got_build.py and tests/test_got_build.py | fixed link orchestration | REVIEWED | Immutable input hashes, pinned DSOs, normal EABI5 assembly and exact manifest replay |
+
+### Constructor verification and queued reader work
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+
+| coordinator | AnimObject C1 0x363041; C2 0x36306d | characters,44/44bytes | VERIFIED, INTEGRATING | Complete live MCP refreshed; strict object roles and complete EABI5 context; original linked bytes exact; diagnostic objdiff100% |
+| worker_1 | DataStream::ReadInt 0x369665; ReadFloat 0x3696a5 | persistence,62/58bytes | VERIFIED, QUEUED | Three candidates; ordinary source with xscale/no-tree-reassoc; complete raw/linked equality, next batch |
+| worker_3 | DataStream byte-reader trio 0x36991d/0x36992d/0x36993d | persistence,14/14/16bytes | VERIFIED, QUEUED | Complete MCP and pinned Stream::Read helper; exact linked bytes; next batch |
+| worker_4 | DataStream byte writers 0x3698b5/0x3698c5 | persistence,14/14bytes | VERIFIED, QUEUED | Complete MCP and pinned Stream::Write helper; exact linked bytes; next batch |
