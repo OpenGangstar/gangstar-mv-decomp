@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .branch_fingerprint import populate
 from .elf import EM_ARM, ET_DYN, ElfError, ElfFile
+from .instruction_shape import annotate
 from .project import digest, symbol_bytes
 
 
@@ -137,8 +138,12 @@ def main():
     parser.add_argument("--namespace-alias", action="append", default=[], metavar="OLD=NEW")
     parser.add_argument("--demangler", default="c++filt")
     parser.add_argument("--normalize-branches", action="store_true")
+    parser.add_argument("--instruction-shape", action="store_true")
+    parser.add_argument("--similarity-threshold", type=float, default=0.85)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if not 0 < args.similarity_threshold <= 1:
+        parser.error("--similarity-threshold must be in (0, 1]")
     try:
         aliases = {}
         for alias in args.namespace_alias:
@@ -156,11 +161,17 @@ def main():
             populate(source_elf, source, names)
             populate(target_elf, target, names)
         rows = list(compare(source, target, names))
+        shape_settings = None
+        if args.instruction_shape:
+            version = annotate(rows, source_elf, source, target_elf, target,
+                               args.similarity_threshold)
+            shape_settings = {"capstone": version, "threshold": args.similarity_threshold}
         counts = Counter(row["classification"] for row in rows)
         report = {
             "schema_version": 2,
             "namespace_aliases": aliases,
             "normalize_branches": args.normalize_branches,
+            "instruction_shape": shape_settings,
             "source": source_info,
             "target": target_info,
             "summary": dict(counts),

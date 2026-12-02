@@ -70,6 +70,11 @@ def populate(elf, functions, names):
         if aliases and address_counts[key] == 1 and all(name_counts[name] == 1 for name in aliases):
             destinations[key] = sorted(aliases)
 
+    for fn, start, data, regions in mapped_functions(elf, functions):
+        fn.branch_sha256 = fingerprint(data, start, fn.isa, regions, destinations)
+
+
+def mapped_functions(elf, functions):
     markers = defaultdict(lambda: defaultdict(set))
     modes = {"a": "arm", "t": "thumb", "d": "data"}
     for symbol in elf.defined_symbols(".symtab"):
@@ -92,4 +97,4 @@ def populate(elf, functions, names):
         section = elf.sections[fn.section]
         file_offset = section.sh_offset + start - section.sh_addr
         data = elf.data[file_offset:file_offset + fn.size]
-        fn.branch_sha256 = fingerprint(data, start, fn.isa, regions, destinations)
+        yield fn, start, data, regions

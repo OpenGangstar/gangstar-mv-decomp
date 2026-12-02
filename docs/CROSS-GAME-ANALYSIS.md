@@ -36,6 +36,8 @@ and use the resulting address, section index, size and ISA together.
 | --- | --- |
 | `exact` | One same-mode, same-size candidate with an identical byte hash. Symbol agreement, where available, resolves repeated byte hashes. |
 | `branch_normalized` | With `--normalize-branches`, one candidate with the same fingerprint after replacing supported branch displacements with named targets. |
+| `shape` | With `--instruction-shape`, a unique symbol candidate with identical instruction shape. |
+| `similar` | With `--instruction-shape`, a unique symbol candidate at or above the similarity threshold. |
 | `symbol` | One normalized-name candidate with no byte or branch fingerprint candidate. |
 | `ambiguous` | Multiple eligible spans, or byte and symbol evidence point to different spans. |
 | `unique` | Neither of the implemented comparisons found a candidate. |
@@ -59,8 +61,25 @@ retain their original bytes.
 
 The resulting hash describes that specific normalization. It cannot prove
 equivalence of the callees or other address-bearing instructions. Exact byte
-evidence has precedence. Instruction shape, CFG similarity and incremental
-fingerprinting for changed binaries are outside this version.
+evidence has precedence.
+
+Add `--instruction-shape` with the optional
+[Capstone 5 Python package](https://www.capstone-engine.org/lang_python.html)
+installed to score remaining, same-mode unique symbol candidates. The tool
+keeps mnemonics, registers, addressing forms and direct local edges. It
+masks immediate values, skips explicit literal-data intervals and records
+external edges without their destination identity. A decode that stops early,
+an unmapped span, or an edge into data cannot earn a shape score. The minimum
+is eight decoded instructions per function.
+
+Identical token sequences earn `shape`. For other pairs the score is the mean
+of the two directional sequence-alignment ratios. The default threshold is
+0.85 and can be set with `--similarity-threshold`. Sequence comparisons that
+would exceed one million cells or cannot meet the threshold from instruction
+counts alone are skipped. The report stores the tool version, threshold,
+instruction counts, token hashes and available scores. Shape scores describe
+the decoded sequence. They omit callee identity, indirect edges and complete
+control-flow graph analysis.
 
 ## Refresh catalogue status without rescanning a binary
 
@@ -106,6 +125,11 @@ include engine, runtime and third-party functions. With branch normalization
 enabled, 65 Miami spans (13 game) and 60 West Coast Hustle spans have a
 branch-normalized candidate. All 65 forward candidates are Thumb and agree by
 normalized symbol. Exact counts remain unchanged.
+
+With Capstone 5.0.7 and threshold 0.85, the forward scan reclassifies 55
+symbol candidates as shape and 130 as similar, including 25 and 58,
+respectively, in Miami game code. The reverse scan finds 48 shape and 76
+similar. Each reciprocal pair with both scores reports the same score.
 
 Catalogue status is distinct from the span counts. West Coast Hustle
 `69988911` records 17,703 function entries, including aliases:
