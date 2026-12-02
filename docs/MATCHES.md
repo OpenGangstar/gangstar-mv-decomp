@@ -424,3 +424,36 @@ and evidence records, three context descriptors and 134 database rows remain
 unchanged. The complete report retains all 8,045 functions across 228 source
 units, with zero game-data and complete-unit credit. Clean-clone replay and
 PR CI remain the final publication gates.
+
+
+## Defined ARM interworking and bounded conventional research
+
+The registered default-caller prerequisite validates the real 84-byte ARM
+float-to-unsigned helper and both aliases, original canonical Thumb call
+relocations, zero-allocation metadata and normal GNU ld interworking. A
+mandatory post-link proof checks direct BLX state/target/PC alignment before
+success or game credit. Actual ordinary C++ fixtures cover both alignments
+and the production link path. Header handling distinguishes the observed
+EABI5 entry-presence variants while preserving exact retail helper pins.
+This tooling itself grants no game credit and accepts no arbitrary ARM or
+new GOT caller profile. [Evidence](DEFINED-ARM-CALL-VERIFICATION.md) records
+the exact fixture hashes, source, validation boundaries and remaining work.
+
+Conventional DayTime lerpColor research produced three identical 188-byte
+objects against retail196; raw objdiff79.23077% remains diagnostic, with no
+linked artifact. Six Vehicle::setSpeed hypotheses produced best932 against
+retail980, with two extra i2f calls and differing scheduling/control flow;
+original objdiff rejects GOTPC relocation25 and no numeric score or linked
+proof is claimed. A compiler environment failure on the sixth hypothesis
+was retried unchanged to obtain its actual object. Both readable sources,
+provenance and exact remaining differences are retained under nonmatching/
+and in the function database, with zero credit. Confirmed research facts
+were appended through live Ghidra MCP and read back exactly.
+
+[Color findings](matches/DayTime-lerpColor-research.md) document namespace-aware
+WCH absence and compiler differences. [Vehicle findings](matches/Vehicle-setSpeed-research.md)
+document the algorithm lead, complete-symbol/partial-Ghidra-flow distinction,
+packed geometry, hidden vector-return ABI and unregistered three-BSS context.
+All 300 regression tests pass with required ARM fixtures, and the full retail
+build preserves all 130 functions and 4,862 code bytes, with zero game-data or
+complete-unit credit. Existing unit/evidence/context records are unchanged.

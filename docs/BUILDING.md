@@ -318,3 +318,28 @@ full-context absolute metadata. The global descriptor and generated context
 earn zero data/code/unit credit. See [complete evidence](matches/Application-singleton.md)
 and [NOBITS design review](NOBITS-GOT-CONTEXT-REVIEW.md). Other globals and
 larger functions require independent closed registrations.
+
+
+## Defined ARM callees from Thumb callers
+
+Default isolated caller units can explicitly declare the registered
+`arm_code: aeabi_f2uiz_v1` dependency for the real Miami
+`__aeabi_f2uiz`/`__fixunssfsi` ARM aliases at 0x376e2c. This is distinct from
+an ARM PLT binding. The exact 84-byte function, aliases, mode, mapping,
+metadata and lack of touching relocations are independently verified.
+Arbitrary ARM addresses or implementations are not accepted.
+
+Original caller relocations must remain canonical REL10 Thumb BL calls with
+-4 addends to unique declared imports. Zero-allocation absolute EABI5 binding
+metadata lets normal GNU ld perform interworking. Before any selected-byte
+success, a mandatory post-link hook checks direct BLX state, architectural
+Align(call+4,4), exact word-aligned target, immutable bytes and absence of
+helper storage/preemption/veneers. Full linked retail-byte comparison remains
+mandatory. Existing Thumb and ARM PLT entry schemas retain their behavior.
+
+The required ARM compiler CI fixture covers both call-site alignments and
+the actual production declaration/link path. Only observed linked EABI5
+entry-presence variants are accepted; retail-helper pins remain exact.
+Existing GOT caller profiles do not authorize defined-ARM dependencies and
+need separate reviewed registrations. No fixture, runtime helper or pending
+GOT context earns game credit. See [full proof and limitations](DEFINED-ARM-CALL-VERIFICATION.md).
