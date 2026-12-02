@@ -1323,6 +1323,100 @@
           ]
         }
       }
+    },
+    "datastream-int-float": {
+      "source": "src/game/persistence/DataStreamIntFloat.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "symbols": {
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "kind": "code"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "kind": "code"
+        }
+      }
+    },
+    "datastream-bytes": {
+      "source": "src/game/persistence/DataStreamBytes.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN10DataStream16ReadUnsignedByteEv": {
+          "address": "0x36991d",
+          "kind": "code"
+        },
+        "_ZN10DataStream8ReadByteEv": {
+          "address": "0x36992d",
+          "kind": "code"
+        },
+        "_ZN10DataStream11ReadBooleanEv": {
+          "address": "0x36993d",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN6Stream4ReadEv": {
+          "address": "0x36a069",
+          "size": 28,
+          "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+        }
+      }
+    },
+    "datastream-write-byte": {
+      "source": "src/game/persistence/DataStreamWriteByte.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-fsigned-char",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN10DataStream9WriteByteEi": {
+          "address": "0x3698b5",
+          "kind": "code"
+        },
+        "_ZN10DataStream12WriteBooleanEb": {
+          "address": "0x3698c5",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN6Stream5WriteEc": {
+          "address": "0x36a085",
+          "size": 24,
+          "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+        }
+      }
     }
   }
 }

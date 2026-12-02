@@ -222,6 +222,21 @@
       "name": "animobject-constructors",
       "target_path": "build/android-arm/target/animobject-constructors.o",
       "base_path": "build/android-arm/base/animobject-constructors.objdiff.elf"
+    },
+    {
+      "name": "datastream-int-float",
+      "target_path": "build/android-arm/target/datastream-int-float.o",
+      "base_path": "build/android-arm/base/datastream-int-float.o"
+    },
+    {
+      "name": "datastream-bytes",
+      "target_path": "build/android-arm/target/datastream-bytes.o",
+      "base_path": "build/android-arm/base/datastream-bytes.o"
+    },
+    {
+      "name": "datastream-write-byte",
+      "target_path": "build/android-arm/target/datastream-write-byte.o",
+      "base_path": "build/android-arm/base/datastream-write-byte.o"
     }
   ]
 }
