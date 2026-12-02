@@ -81,6 +81,11 @@ explicit RELA addends and is empty for REL entries, whose addends are
 encoded in the relocated bytes. A rejected comparison names the first
 overlapping relocation for inspection.
 
+Overlap checks use a conservative word for ordinary ARM relocations.
+Dynamic TLS descriptors cover two words, and copy relocations use the
+size from their linked symbol-table entry. The verifier still rejects
+overlap rather than applying the relocation.
+
 `sections/` holds file-backed allocatable sections. `.bss` is recorded by
 address and size in the inventory. The fallback command reassembles a
 symbol's retail bytes with their ARM mapping symbols and links the

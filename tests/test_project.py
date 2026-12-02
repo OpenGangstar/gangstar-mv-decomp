@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from tools.elf import ET_REL, SHT_REL, SHT_RELA
+from tools.elf import ET_EXEC, ET_REL, SHT_DYNSYM, SHT_REL, SHT_RELA
 from tools.project import Relocation, assert_relocation_free, digest, relocation_sites, retail_blob
 
 
@@ -29,6 +29,25 @@ class RetailInputTests(unittest.TestCase):
 
 
 class RelocationTests(unittest.TestCase):
+    def test_dynamic_copy_and_tls_descriptor_overlap_more_than_one_word(self):
+        relocations = struct.pack("<IIII", 0x100, (1 << 8) | 20, 0x200, (1 << 8) | 13)
+        symbols = bytes(16) + struct.pack("<IIIBBH", 0, 0x100, 12, 0, 0, 0)
+        dynsym = SimpleNamespace(name=".dynsym", sh_type=SHT_DYNSYM, sh_entsize=16,
+                                 sh_offset=len(relocations), sh_size=len(symbols))
+        table = SimpleNamespace(name=".rel.dyn", sh_type=SHT_REL, sh_offset=0,
+                                sh_size=len(relocations), sh_entsize=8, sh_link=1)
+        elf = SimpleNamespace(e_type=ET_EXEC, data=relocations + symbols,
+                              sections=[SimpleNamespace(sh_type=0), dynsym, table])
+        sites = relocation_sites(elf)
+        for start, width in ((0x100, 12), (0x200, 8)):
+            symbol = SimpleNamespace(name="data", is_func=False, st_size=4,
+                                     st_value=start + width - 4)
+            with self.subTest(width=width):
+                with self.assertRaisesRegex(ValueError, f"overlap width {width}"):
+                    assert_relocation_free(elf, symbol, sites)
+                symbol.st_value += 4
+                assert_relocation_free(elf, symbol, sites)
+
     def test_rejects_relocation_overlapping_start_of_thumb_symbol(self):
         elf = SimpleNamespace(e_type=ET_REL)
         thumb = SimpleNamespace(is_func=True, st_shndx=1, st_size=4, st_value=0x25, name="thumb")

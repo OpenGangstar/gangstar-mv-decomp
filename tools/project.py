@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "baselib/libGangster2.so"
 BUILD = ROOT / "build/android-arm"
 CONFIG = json.loads((ROOT / "config/android-arm.json").read_text(encoding="utf-8"))
+R_ARM_TLS_DESC = 13
+R_ARM_COPY = 20
 
 
 def digest(data):
@@ -91,6 +93,7 @@ class Relocation:
     type_id: int
     symbol_index: int
     addend: int | None
+    overlap_width: int = 4
 
 
 def relocations(elf):
@@ -114,13 +117,22 @@ def relocations(elf):
         target = section.sh_info if elf.e_type == ET_REL else None
         for offset in range(section.sh_offset, end, size):
             location, info = struct.unpack_from("<II", elf.data, offset)
-            if info >> 8 >= symbol_count:
-                raise ValueError(f"{section.name}: symbol index {info >> 8} out of range")
-            if target is not None and info & 255 and location >= elf.sections[target].sh_size:
+            symbol_index, type_id = info >> 8, info & 255
+            if symbol_index >= symbol_count:
+                raise ValueError(f"{section.name}: symbol index {symbol_index} out of range")
+            if target is not None and type_id and location >= elf.sections[target].sh_size:
                 raise ValueError(f"{section.name}: relocation offset 0x{location:x} outside target section")
             addend = struct.unpack_from("<i", elf.data, offset + 8)[0] if explicit_addend else None
-            yield Relocation(section.name, elf.sections[section.sh_link].name, target,
-                             location, info & 255, info >> 8, addend)
+            width = 4
+            if target is None and type_id == R_ARM_TLS_DESC:
+                width = 8  # Dynamic descriptor has two ARM32 words.
+            elif target is None and type_id == R_ARM_COPY:
+                start = symbols.sh_offset + symbol_index * symbols.sh_entsize
+                if start < 0 or start + 16 > len(elf.data):
+                    raise ValueError(f"{section.name}: truncated copy relocation symbol")
+                width = struct.unpack_from("<I", elf.data, start + 8)[0]  # Elf32_Sym.st_size
+            yield Relocation(section.name, symbols.name, target, location, type_id,
+                             symbol_index, addend, width)
 
 
 def relocation_sites(elf):
@@ -137,9 +149,11 @@ def assert_relocation_free(elf, symbol, sites=None):
     key = symbol.st_shndx if elf.e_type == ET_REL else None
     start = address(symbol)
     for entry in sites.get(key, ()):
-        if start - 3 <= entry.location < start + symbol.st_size:
+        if (entry.overlap_width > 0 and entry.location < start + symbol.st_size
+                and start < entry.location + entry.overlap_width):
             raise ValueError(
                 f"{symbol.name}: relocation touches symbol at 0x{entry.location:x} "
                 f"({entry.section}, ARM type {entry.type_id}, "
-                f"{entry.symbol_table}[{entry.symbol_index}]); unsupported by this verifier"
+                f"{entry.symbol_table}[{entry.symbol_index}], "
+                f"overlap width {entry.overlap_width}); unsupported by this verifier"
             )
