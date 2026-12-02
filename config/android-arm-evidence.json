@@ -8943,7 +8943,12 @@
           "total_code": 4440,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3475496,
+                3475688
+              ]
+            ],
             "data": []
           }
         },
@@ -10007,7 +10012,12 @@
           "total_code": 834,
           "total_data": 516,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3488480,
+                3488564
+              ]
+            ],
             "data": []
           }
         },
@@ -48648,6 +48658,49 @@
             "size": 12,
             "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
             "plt_got": "0x673d74"
+          }
+        }
+      }
+    },
+    "scene-camera-load": {
+      "_ZN11SceneCamera4LoadERKN7Structs11SceneCameraE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 84,
+        "sha256": "2284026ffeba27e43c29292c6abcc1685a3193923d07a123c1c15654059acbd4",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+            "address": "0x2a1ec9",
+            "size": 624,
+            "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          }
+        }
+      }
+    },
+    "camera-manager-go-to-side": {
+      "_ZN13CameraManager8goToSideEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 192,
+        "sha256": "475be1eb466e5c50b9253a174848ad6d44c89d5b931431474d87bcd697cd17fc",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK6Camera11getPositionEv": {
+            "address": "0x34ff99",
+            "size": 4,
+            "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+          },
+          "_ZNK6Camera9getLookAtEv": {
+            "address": "0x34ff9d",
+            "size": 4,
+            "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
           }
         }
       }

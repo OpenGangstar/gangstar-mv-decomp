@@ -7378,7 +7378,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3506b0	28	thumb	7	14509	14490	core		game	pending	
 0x3506cc	320	thumb	7	54883		core		game	pending	
 0x35080c	28	thumb	7	62210		core		game	pending	
-0x350828	192	thumb	7	70408		core		game	pending	
+0x350828	192	thumb	7	70408		core		game	matched	src/game/core/CameraManagerGoToSide.cpp
 0x3508e8	10	thumb	7	55113		core		game	pending	
 0x3508f4	180	thumb	7	54291		core		game	pending	
 0x3509a8	524	thumb	7	54597		core		game	pending	
@@ -7453,7 +7453,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x353a0c	2	thumb	7	66610		core		game	pending	
 0x353a10	68	thumb	7	14678	14671	core		game	pending	
 0x353a54	138	thumb	7	71306		core		game	pending	
-0x353ae0	84	thumb	7	72099		core		game	pending	
+0x353ae0	84	thumb	7	72099		core		game	matched	src/game/core/SceneCameraLoad.cpp
 0x353b34	180	thumb	7	46759		core		game	pending	
 0x353be8	20	arm	7	70366		core		game	pending	
 0x353bfc	48	thumb	7	72496		core		game	pending	
