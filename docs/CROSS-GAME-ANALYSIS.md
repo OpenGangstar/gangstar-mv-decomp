@@ -35,7 +35,8 @@ and use the resulting address, section index, size and ISA together.
 | Label | Evidence |
 | --- | --- |
 | `exact` | One same-mode, same-size candidate with an identical byte hash. Symbol agreement, where available, resolves repeated byte hashes. |
-| `symbol` | One normalized-name candidate with no same-mode exact-byte candidate. |
+| `branch_normalized` | With `--normalize-branches`, one candidate with the same fingerprint after replacing supported branch displacements with named targets. |
+| `symbol` | One normalized-name candidate with no byte or branch fingerprint candidate. |
 | `ambiguous` | Multiple eligible spans, or byte and symbol evidence point to different spans. |
 | `unique` | Neither of the implemented comparisons found a candidate. |
 
@@ -47,9 +48,19 @@ Function-span hashes include any inline literals and padding.
 
 [OpenRAC's shared-code analysis](https://github.com/OpenRAC/OpenRAC/blob/develop/docs/engine/SHARED_CODE.md)
 separates raw overlap, address-normalized fingerprints and instruction shape.
-This scanner implements raw overlap and symbol comparison. Address-normalized
-fingerprints, instruction similarity, CFG and cross-reference scoring are
-outside this version. A scan is a full rescan of its two binary inputs.
+Neither pinned ELF has recorded relocations in executable sections. Use
+`--normalize-branches` with a fresh output path to compare resolved direct
+branches in the final linked code. The scan decodes A32 B/BL and Thumb BL
+only within matching ARM ELF mapping intervals. It replaces the displacement
+with the normalized symbol aliases at an unambiguous external function start,
+retaining opcode and condition bits. Local branches, unsupported instruction
+forms, inline data, literal loads, indirect calls and unresolved destinations
+retain their original bytes.
+
+The resulting hash describes that specific normalization. It cannot prove
+equivalence of the callees or other address-bearing instructions. Exact byte
+evidence has precedence. Instruction shape, CFG similarity and incremental
+scanning are outside this version.
 
 ## Retail scan results
 
@@ -68,7 +79,10 @@ for compiler and flag evidence. The exact original flags remain incomplete.
 
 GNU c++filt 2.43.1 produced the names. Normalized symbols also agree for
 255 of the 268 Miami game spans with an exact candidate. Full ELF results
-include engine, runtime and third-party functions.
+include engine, runtime and third-party functions. With branch normalization
+enabled, 65 Miami spans (13 game) and 60 West Coast Hustle spans have a
+branch-normalized candidate. All 65 forward candidates are Thumb and agree by
+normalized symbol. Exact counts remain unchanged.
 
 Catalogue status is distinct from the span counts. West Coast Hustle
 `69988911` records 17,703 function entries, including aliases:

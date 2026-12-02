@@ -1,5 +1,6 @@
 import unittest
 
+from tools.branch_fingerprint import direct_branch, fingerprint
 from tools.compare_elf import Function, compare, normalize_namespace
 
 
@@ -33,3 +34,28 @@ class CompareElfTests(unittest.TestCase):
                          ["symbol", "ambiguous", "unique"])
         self.assertEqual(rows[1]["evidence"], "conflicting_bytes_and_symbol")
         self.assertEqual(rows[1]["source_candidates"], [0, 1])
+
+    def test_branch_candidate_is_separate_from_exact_bytes(self):
+        source = [Function(1, 1, 4, "thumb", "a", ["first"], "edge")]
+        target = [Function(1, 5, 4, "thumb", "b", ["first"], "edge")]
+        rows = list(compare(source, target, {"first": ("first", "first")}))
+        self.assertEqual(rows[0]["classification"], "branch_normalized")
+        self.assertEqual(rows[0]["evidence"], "branches_and_symbol")
+
+    def test_thumb_bl_with_signed_displacements(self):
+        self.assertEqual(direct_branch(bytes.fromhex("00f002f8"), 0, 0x100, "thumb"),
+                         (4, 0xf000d000, 0x108))
+        self.assertEqual(direct_branch(bytes.fromhex("fff7fcff"), 0, 0x100, "thumb"),
+                         (4, 0xf000d000, 0xfc))
+
+    def test_fingerprint_preserves_arm_condition_and_destination(self):
+        def hash_branch(opcode, target="callee", mode="arm"):
+            data = opcode.to_bytes(4, "little")
+            _, _, address = direct_branch(data, 0, 0x100, "arm")
+            return fingerprint(data, 0x100, "arm", [(0, mode), (4, None)],
+                               {(address, "arm"): [target]})
+
+        self.assertEqual(hash_branch(0xeb000004), hash_branch(0xeb000008))
+        self.assertNotEqual(hash_branch(0xeb000004), hash_branch(0x1b000004))
+        self.assertNotEqual(hash_branch(0xeb000004), hash_branch(0xeb000004, "other"))
+        self.assertIsNone(hash_branch(0xeb000004, mode="data"))

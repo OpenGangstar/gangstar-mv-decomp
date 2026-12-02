@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from .branch_fingerprint import populate
 from .elf import EM_ARM, ET_DYN, ElfError, ElfFile
 from .project import digest, symbol_bytes
 
@@ -20,6 +21,7 @@ class Function:
     isa: str
     sha256: str
     symbols: list[str]
+    branch_sha256: str | None = None
 
 
 def read_functions(path, expected_sha256):
@@ -54,7 +56,7 @@ def read_functions(path, expected_sha256):
         "sha256": sha256,
         "eabi": elf.e_flags >> 24,
         "function_modes": dict(Counter(function.isa for function in functions)),
-    }, functions
+    }, functions, elf
 
 
 def normalize_namespace(name, aliases):
@@ -88,13 +90,17 @@ def demangle(names, command, aliases):
 def compare(source, target, names):
     by_bytes = defaultdict(set)
     by_name = defaultdict(set)
+    by_branches = defaultdict(set)
     for index, function in enumerate(source):
         by_bytes[function.isa, function.size, function.sha256].add(index)
+        if function.branch_sha256:
+            by_branches[function.isa, function.size, function.branch_sha256].add(index)
         for symbol in function.symbols:
             by_name[names[symbol][1]].add(index)
 
     for index, function in enumerate(target):
         exact = by_bytes.get((function.isa, function.size, function.sha256), set())
+        branches = by_branches.get((function.isa, function.size, function.branch_sha256), set())
         named = set()
         for symbol in function.symbols:
             named.update(by_name.get(names[symbol][1], ()))
@@ -105,9 +111,16 @@ def compare(source, target, names):
             candidates, evidence = exact | named, "conflicting_bytes_and_symbol"
         elif exact:
             candidates, evidence = exact, "bytes"
+        elif branches & named:
+            candidates, evidence = branches & named, "branches_and_symbol"
+        elif branches and named:
+            candidates, evidence = branches | named, "conflicting_branches_and_symbol"
+        elif branches:
+            candidates, evidence = branches, "branches"
         else:
             candidates, evidence = named, "symbol" if named else "none"
         classification = {"bytes_and_symbol": "exact", "bytes": "exact",
+                          "branches_and_symbol": "branch_normalized", "branches": "branch_normalized",
                           "symbol": "symbol", "none": "unique"}.get(evidence, "ambiguous")
         if len(candidates) > 1:
             classification = "ambiguous"
@@ -123,6 +136,7 @@ def main():
     parser.add_argument("--target-sha256", required=True)
     parser.add_argument("--namespace-alias", action="append", default=[], metavar="OLD=NEW")
     parser.add_argument("--demangler", default="c++filt")
+    parser.add_argument("--normalize-branches", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
@@ -134,15 +148,19 @@ def main():
             if old in aliases and aliases[old] != new:
                 raise ValueError(f"conflicting aliases for {old}")
             aliases[old] = new
-        source_info, source = read_functions(args.source, args.source_sha256)
-        target_info, target = read_functions(args.target, args.target_sha256)
+        source_info, source, source_elf = read_functions(args.source, args.source_sha256)
+        target_info, target, target_elf = read_functions(args.target, args.target_sha256)
         names = demangle((symbol for group in (source, target) for function in group
                           for symbol in function.symbols), args.demangler, aliases)
+        if args.normalize_branches:
+            populate(source_elf, source, names)
+            populate(target_elf, target, names)
         rows = list(compare(source, target, names))
         counts = Counter(row["classification"] for row in rows)
         report = {
-            "schema_version": 1,
+            "schema_version": 2,
             "namespace_aliases": aliases,
+            "normalize_branches": args.normalize_branches,
             "source": source_info,
             "target": target_info,
             "summary": dict(counts),
