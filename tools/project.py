@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from zipfile import ZipFile
 
-from .elf import EM_ARM, ET_DYN, ET_REL, SHT_REL, SHT_RELA, ElfFile
+from .elf import EM_ARM, ET_DYN, ET_REL, SHT_REL, SHT_RELA, SHT_SYMTAB, SHT_DYNSYM, ElfFile
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "baselib/libGangster2.so"
@@ -101,13 +101,23 @@ def relocations(elf):
         explicit_addend = section.sh_type == SHT_RELA
         size = 12 if explicit_addend else 8
         end = section.sh_offset + section.sh_size
-        if (section.sh_entsize != size or section.sh_size % size or end > len(elf.data)
+        if (section.sh_entsize != size or section.sh_offset < 0 or section.sh_size < 0
+                or section.sh_size % size or end > len(elf.data)
                 or not 0 < section.sh_link < len(elf.sections)
                 or (elf.e_type == ET_REL and not 0 < section.sh_info < len(elf.sections))):
             raise ValueError(f"{section.name}: invalid relocation table")
+        symbols = elf.sections[section.sh_link]
+        if (symbols.sh_type not in (SHT_SYMTAB, SHT_DYNSYM) or symbols.sh_entsize != 16
+                or symbols.sh_size % 16):
+            raise ValueError(f"{section.name}: invalid linked symbol table")
+        symbol_count = symbols.sh_size // 16
         target = section.sh_info if elf.e_type == ET_REL else None
         for offset in range(section.sh_offset, end, size):
             location, info = struct.unpack_from("<II", elf.data, offset)
+            if info >> 8 >= symbol_count:
+                raise ValueError(f"{section.name}: symbol index {info >> 8} out of range")
+            if target is not None and info & 255 and location >= elf.sections[target].sh_size:
+                raise ValueError(f"{section.name}: relocation offset 0x{location:x} outside target section")
             addend = struct.unpack_from("<i", elf.data, offset + 8)[0] if explicit_addend else None
             yield Relocation(section.name, elf.sections[section.sh_link].name, target,
                              location, info & 255, info >> 8, addend)

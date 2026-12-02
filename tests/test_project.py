@@ -41,15 +41,41 @@ class RelocationTests(unittest.TestCase):
     def test_relocation_entries_keep_type_symbol_and_signed_addend(self):
         data = struct.pack("<IIIIi", 8, 0, 12, (7 << 8) | 2, -4)
         null = SimpleNamespace(sh_type=0)
-        symtab = SimpleNamespace(name=".symtab", sh_type=2)
+        symtab = SimpleNamespace(name=".symtab", sh_type=2, sh_entsize=16, sh_size=128)
         rel = SimpleNamespace(name=".rel.text", sh_type=SHT_REL, sh_offset=0,
-                              sh_size=8, sh_entsize=8, sh_link=1, sh_info=2)
+                              sh_size=8, sh_entsize=8, sh_link=1, sh_info=4)
         rela = SimpleNamespace(name=".rela.text", sh_type=SHT_RELA, sh_offset=8,
-                               sh_size=12, sh_entsize=12, sh_link=1, sh_info=2)
-        elf = SimpleNamespace(e_type=ET_REL, data=data, sections=[null, symtab, rel, rela])
+                               sh_size=12, sh_entsize=12, sh_link=1, sh_info=4)
+        elf = SimpleNamespace(e_type=ET_REL, data=data, sections=[null, symtab, rel, rela, SimpleNamespace(sh_type=1, sh_size=16)])
         self.assertEqual(relocation_sites(elf), {
-            2: [Relocation(".rela.text", ".symtab", 2, 12, 2, 7, -4)]
+            4: [Relocation(".rela.text", ".symtab", 4, 12, 2, 7, -4)]
         })
+    def test_malformed_relocations_fail_with_actionable_errors(self):
+        null = SimpleNamespace(sh_type=0)
+        symbols = SimpleNamespace(name=".symtab", sh_type=2, sh_entsize=16, sh_size=32)
+        text = SimpleNamespace(sh_type=1, sh_size=16)
+        section = SimpleNamespace(name=".rel.text", sh_type=SHT_REL, sh_offset=0,
+                                  sh_size=8, sh_entsize=8, sh_link=1, sh_info=2)
+        elf = SimpleNamespace(e_type=ET_REL, data=struct.pack("<II", 0, 2),
+                              sections=[null, symbols, text, section])
+        cases = [
+            ("truncated", b"short", {}, {}, "invalid relocation table"),
+            ("bad link", elf.data, {"sh_link": 2}, {}, "invalid linked symbol table"),
+            ("bad entry size", elf.data, {}, {"sh_entsize": 8}, "invalid linked symbol table"),
+            ("bad symbol index", struct.pack("<II", 0, (2 << 8) | 2), {}, {},
+             "symbol index 2 out of range"),
+            ("bad target offset", struct.pack("<II", 16, 2), {}, {},
+             "relocation offset 0x10 outside target section"),
+        ]
+        for label, data, relocation_changes, symbol_changes, message in cases:
+            with self.subTest(label=label):
+                trial_section = SimpleNamespace(**(vars(section) | relocation_changes))
+                trial_symbols = SimpleNamespace(**(vars(symbols) | symbol_changes))
+                trial = SimpleNamespace(e_type=ET_REL, data=data,
+                                        sections=[null, trial_symbols, text, trial_section])
+                with self.assertRaisesRegex(ValueError, message):
+                    relocation_sites(trial)
+
 
 
 
