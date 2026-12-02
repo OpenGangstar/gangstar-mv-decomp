@@ -94,7 +94,7 @@ fallback. PC-relative dependencies still refer to the original layout.
 Generated binary slices, assembly and objects stay in the ignored build
 directory.
 
-The verifier checks file-backed symbols in individual sections with
+The default verifier checks file-backed symbols in individual sections with
 deterministic placement, and rejects relocations touching those symbols.
 It does not verify relocated pointers or imports, whole-library linking,
 or `.bss` placement yet. objdiff 3.8.1 supports the ARMv5TE probe objects
@@ -105,6 +105,34 @@ If object or linked bytes differ, a local retail build reports the first
 differing symbol-relative byte and both sizes. A common prefix with a
 length difference reports both sizes. CI uses recorded evidence and
 reports expected and actual sizes and SHA-256 hashes when bytes differ.
+
+### External Thumb calls
+
+A code unit can opt into linked-code verification by declaring a nonempty
+`external_functions` mapping. Each dependency name requires its original
+Thumb symbol `address`, complete function `size` and pinned retail `sha256`.
+The record command independently checks those values against the supported
+retail image. CI requires identical configuration and recorded dependency
+evidence. Dependencies are external context and receive zero extra credit.
+
+This mode accepts only ordinary REL `R_ARM_THM_CALL` relocations to undefined
+global dependencies. Calls must have the canonical -4 implicit addend and
+target the declared function entry. Compiled definitions cannot be replaced
+by bindings. GNU as emits typed absolute Thumb declarations containing no
+allocated bytes; GNU ld resolves the real compiler object while retaining
+selected function sections and discarding unused sections. No dependency
+instructions, output patches or no-op stubs are supplied.
+
+The verifier checks object size, instruction mode and relocations, then
+compares the complete linked function bytes at the original retail address.
+Trailing compiler section padding is outside that symbol's credit. Other
+sized definitions sharing its section and relocations outside its extent
+are rejected; the linker still checks section placement overlaps.
+The unresolved object call encoding is not claimed as retail-byte matched.
+For objdiff, these units use their linked `.elf` as `base_path` against the
+retail reference slice. Data, ARM/PLT calls, GOT references and other
+relocations remain unsupported in this first stage. Full-unit completion
+and imported dependency bytes receive no credit.
 
 ## Progress and ByteMatch
 

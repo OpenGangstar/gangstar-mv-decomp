@@ -4,6 +4,12 @@ Read-only comparison of the current Miami tools and WCH reference tools.
 No compiler runs, infrastructure changes or Ghidra writes were performed
 for this investigation.
 
+This document records the research baseline at main 02d590c. The first
+external Thumb-call stage is now implemented and exercised by AnimObject::Load;
+see docs/BUILDING.md and docs/matches/AnimObject-Load.md for its actual
+verification contract. The later ARM PLT, literal-placement and GOT stages
+below remain research proposals.
+
 ## Current implementations
 
 Miami tools/build.py verifies every configured symbol directly in its

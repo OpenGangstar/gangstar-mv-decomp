@@ -681,6 +681,106 @@
           "kind": "code"
         }
       }
+    },
+    "animobject-load": {
+      "source": "src/game/characters/AnimObjectLoad.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN10AnimObject4LoadEv": {
+          "address": "0x363019",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10AnimObject6UnloadEv": {
+          "address": "0x363011",
+          "size": 6,
+          "sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9"
+        }
+      }
+    },
+    "animobject-setanim": {
+      "source": "src/game/characters/AnimObjectSetAnim.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-mthumb-interwork",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "symbols": {
+        "_ZN10AnimObject7SetAnimEi": {
+          "address": "0x3630ed",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10AnimObject10ChangeAnimEi": {
+          "address": "0x3630e1",
+          "size": 4,
+          "sha256": "f8c6e29e3acfe603450f5c6ed8b77f724f0b225a01d209f10a3360b2f7cfb852"
+        },
+        "_ZN10AnimObject7RestartEv": {
+          "address": "0x3630e5",
+          "size": 6,
+          "sha256": "9f2059381aad8cd4023e418cf6dc10f255adb636d6e00921c6d0fda3e7443f3d"
+        }
+      }
+    },
+    "animobject-setanim-limit": {
+      "source": "src/game/characters/AnimObjectSetAnimLimit.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-mthumb-interwork",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "symbols": {
+        "_ZN10AnimObject7SetAnimEii": {
+          "address": "0x363115",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10AnimObject7SetAnimEi": {
+          "address": "0x3630ed",
+          "size": 40,
+          "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+        }
+      }
     }
   }
 }

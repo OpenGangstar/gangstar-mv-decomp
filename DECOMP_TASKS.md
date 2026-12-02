@@ -81,9 +81,9 @@ are preserved in each function evidence document.
 
 | Worker | Retail function(s) | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| worker_1 | GSGameloftLogo::dtor 0x29a0f1 | app logo cleanup | REVIEW | Coordinator verified exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
-| worker_2 | AccelerometerBase::clear 0x368615 | input samples | REVIEW | Coordinator verified exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
-| worker_4 | ASpriteData constructors 0x365431 / 0x365445 | sprite data | REVIEW | Coordinator verified exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_1 | GSGameloftLogo::dtor 0x29a0f1 | app logo cleanup | COMPLETED | PR #24 merged; coordinator exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_2 | AccelerometerBase::clear 0x368615 | input samples | COMPLETED | PR #24 merged; coordinator exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
+| worker_4 | ASpriteData constructors 0x365431 / 0x365445 | sprite data | COMPLETED | PR #24 merged; coordinator exact object/link bytes and 100% objdiff; per-function evidence in docs/matches/ |
 
 ### Larger reuse analysis
 
@@ -92,4 +92,12 @@ are preserved in each function evidence document.
 | worker_2 | SlideControl::processTouch 0x2be241 | touch input, 668 bytes | REVIEW | docs/matches/SlideControl-processTouch-research.md; zero-credit semantic proposal, dependencies and Ghidra boundary error documented |
 | worker_4 | Widgets::Shop::UpdateLocalization 0x360e09 | shop localization, 336 bytes | REVIEW | nonmatching/ui/ShopUpdateLocalization.md; uncompiled candidate, zero credit; Thumb/ARM-PLT/GOT dependencies unresolved |
 
-| worker_1 | Selected-function relocation/link verification design | shared-tool research | REVIEW | docs/RELOCATION-LINK-RESEARCH.md; opt-in Thumb-call binding proposed, not implemented |
+### External call verification
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | Selected-function relocation/link verification design | shared-tool research | REVIEW | docs/RELOCATION-LINK-RESEARCH.md; first Thumb-call stage implemented; ARM/PLT/GOT stages remain proposed |
+| coordinator | AnimObject::Load 0x363019 and external Thumb-call verification | characters / tools | REVIEW | Exact linked8-byte Load; canonical object-call validation; objdiff linked-image100%; docs/matches/AnimObject-Load.md |
+| worker_4 | Thumb-call validation regression fixtures | tests | REVIEW | Seven tests including real GCC/ld fixture, canonical addends and uncredited compiler padding; all50 repository tests pass with ARM fixtures |
+| worker_1 | External Thumb-call verifier review | tools | REVIEW | Canonical-addend finding fixed; symbol-bounded padding proof independently reviewed |
+| worker_2 | AnimObject::SetAnim 0x3630ed / 0x363115 | characters | REVIEW | Coordinator exact linked40/14bytes, validated calls and100% objdiff; docs/matches/AnimObject-SetAnim.md |

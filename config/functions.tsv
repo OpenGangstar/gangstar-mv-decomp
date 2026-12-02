@@ -8044,7 +8044,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x362ff4	22	thumb	7	71404		core		game	pending	
 0x36300c	4	thumb	7	59142		audio		game	pending	
 0x363010	6	thumb	7	70519		characters		game	matched	src/game/characters/AnimObject.cpp
-0x363018	8	thumb	7	66060		characters		game	pending	
+0x363018	8	thumb	7	66060		characters		game	matched	src/game/characters/AnimObjectLoad.cpp
 0x363020	32	thumb	7	60218		characters		game	pending	
 0x363040	44	thumb	7	55295		characters		game	pending	
 0x36306c	44	thumb	7	60204		characters		game	pending	
@@ -8053,8 +8053,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3630d8	8	thumb	7	64644		characters		game	matched	src/game/characters/AnimObject.cpp
 0x3630e0	4	thumb	7	55994		characters		game	matched	src/game/characters/AnimObject.cpp
 0x3630e4	6	thumb	7	62825		characters		game	pending	
-0x3630ec	40	thumb	7	67172		characters		game	pending	
-0x363114	14	thumb	7	71629		characters		game	pending	
+0x3630ec	40	thumb	7	67172		characters		game	matched	src/game/characters/AnimObjectSetAnim.cpp
+0x363114	14	thumb	7	71629		characters		game	matched	src/game/characters/AnimObjectSetAnimLimit.cpp
 0x363124	28	thumb	7	15820	15798	characters		game	pending	
 0x363140	128	thumb	7	53380		characters		game	pending	
 0x3631c0	64	thumb	7	69809		characters		game	pending	
