@@ -23,9 +23,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 0)
+            self.assertEqual(progress["linked_code_bytes"], 4)
             self.assertEqual(progress["linked_data_bytes"], 0)
-            self.assertEqual(report["measures"]["matched_functions"], 0)
+            self.assertEqual(report["measures"]["matched_functions"], 1)
             self.assertEqual(report["measures"]["complete_code"], 0)
 
     def test_failed_ci_removes_stale_reports(self):

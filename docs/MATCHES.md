@@ -1,0 +1,34 @@
+# Verified function matches
+
+## Vehicle::getLeftEjectAnimation()
+
+The retail symbol is _ZN7Vehicle21getLeftEjectAnimationEv. Its symbol
+value is 0x346511, with the Thumb marker. Instructions occupy four bytes
+starting at 0x346510 and return the constant 147.
+
+The definition is in src/game/vehicles/Vehicle.cpp. The declaration is
+partial and layout-independent because the function does not access this.
+The retail mangling omits the return type. A 32-bit integer return is
+sufficient for the tested ABI, while the original enum or signedness
+remains unestablished.
+
+The configured vehicle-left-eject-animation unit uses GCC 4.4.0 with
+-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections
+-fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables.
+Disabling unwind metadata permits an isolated link without a personality
+routine. These flags establish this function's bytes. They do not recover
+the original translation unit's exception settings or unwind metadata.
+
+Verification through python -m tools build reports:
+
+```text
+OK _ZN7Vehicle21getLeftEjectAnimationEv: 4 bytes at 0x346511 (compiled and linked)
+```
+
+Objdiff 3.8.1 reports 100.0 percent for this symbol. The configured verifier
+also verifies size, instruction mode, absence of overlapping relocations,
+and the linked bytes at the retail address. Retained annotated assembly
+is analysis evidence, independent of progress accounting.
+
+This follows the compile, compare, iterate and rebuild procedure described
+in the [OpenRAC contribution guide](https://github.com/OpenRAC/rac1-decomp/blob/main/CONTRIBUTING.md).
