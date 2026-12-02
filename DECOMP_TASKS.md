@@ -448,3 +448,18 @@ retains the exclusive compiler gate for clean-clone verification. All
 subsequent isolated candidates remain outside active units until reviewed
 and independently registered. No near-match or external-context credit is
 added by this batch.
+
+### Camera-position integration and active research
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Camera init/goToSide and mission money/range | core/missions, 1,022 bytes | MERGED | PR #47 at 7fcbcb535fbec5b4c1b8d60618f0768fbfbd06cd; 329 required tests, full retail and clone builds, exact-head and post-merge CI/full artifact passed; 149 functions / 9,640 bytes |
+| coordinator | VehicleCamera::updatePosition 0x353d9d/472 | core | VERIFIED, INTEGRATING | Root full record/rebuild pass at 150 functions / 10,112 bytes; all 329 required ARM tests pass; original-object and generated-evidence reviews passed; clone/publication gates follow |
+| worker_1 | Race::reset 0x2e715d/276 | meta | ACTIVE, NORMAL-LINK RESEARCH | Original object matches all 224 non-relocation bytes; isolated new closed-context proposal under audit; no normal proof or credit yet |
+| coordinator | VehicleCamera::update 0x354221/1004 | core | NONMATCHING, PRESERVED | Three distinct candidates; best source, complete provenance and original/linked diagnostics retained; zero credit |
+| worker_3 | VehicleCamera::getFacing 0x353f75/188 | core | RESERVED, MCP RESEARCH | Fresh complete target and pinned WCH context required before reconstruction; no compiler grant |
+| worker_4 | Checkpoint::Update 0x31dcad/196 | missions | ACTIVE, NONMATCHING | Four candidates tested; no-reorder candidate reaches 196 bytes but normal bytes differ; next branch-layout hypothesis requires fresh evidence and compiler grant |
+
+Each active target has one owner. Compiler access remains exclusive and is
+granted explicitly by the coordinator. Research-only context proposals and
+near matches remain outside active verification units and earn zero credit.

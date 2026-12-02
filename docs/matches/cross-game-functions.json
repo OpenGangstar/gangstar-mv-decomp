@@ -8364,6 +8364,553 @@
         "target_sha256": "db5638368e4add2eac396ea840bfa8da8dc268e9b191b3604115177ab3943b5f",
         "similarity": 0.439024
       }
+    },
+    {
+      "target_symbol": "_ZN13VehicleCamera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff",
+      "target_address": "0x353d9d",
+      "target_size": 472,
+      "target_sha256": "cd1e04808c3491dd2a215eaffb502ccb07b28ca2af3bec4d6c2ef04a570a2d7c",
+      "target_source": "src/game/core/VehicleCameraUpdatePosition.cpp",
+      "source_sha256": "efe5b918b55edbbe88809577925b70956d9aaa9b4b6d5a5ab593ee30a17a7151",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "vehicle-camera-position",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x33560d",
+          "symbols": [
+            "_ZN13VehicleCamera14updatePositionEfRKN3irr4core8vector3dIfEEfRS3_S6_ff"
+          ],
+          "size": 348,
+          "sha256": "c745d3f29758be3d9f631e502ae9431fd820357318ab71e7d07f87ac3dcc4374"
+        }
+      ],
+      "selected_source_symbol": "_ZN13VehicleCamera14updatePositionEfRKN3irr4core8vector3dIfEEfRS3_S6_ff",
+      "selected_source_address": "0x33560d",
+      "source_selection": "namespace_normalized_VehicleCamera_symbol_lead_plus_related_FollowCamera_algorithm; actual_Miami_pitch_control_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "VehicleCamera.cpp",
+      "additional_source_references": {
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithms_and_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 472,
+      "raw_object_symbol_sha256": "9ccdbb66d06715b7a411aba3766b3348e7f0e7530aaeaec09c135585821cf9a8",
+      "raw_object_container_sha256": "117849a840e95544d869523c638bfdc1bd1c8af27ed2c10d862fe18ff7de5a33",
+      "linked_elf_sha256": "821ed54f6c05ba3a0e5e1a89e67b3c142b8c9fa994cbd249ad5e54e8b5eeada1",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 90.30612,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch4core10quaternion9normalizeEv": {
+          "address": "0x28fdd9",
+          "size": 158,
+          "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 472,
+      "research_document": "docs/matches/VehicleCamera-updatePosition.md",
+      "instruction_shape": {
+        "source_instructions": 141,
+        "target_instructions": 195,
+        "source_sha256": "5d1a1f85ab70fa9cede8561f2575364608d63f938f14d05b7fe0fbc028552b8d",
+        "target_sha256": "679e220ae7cb40c991603996bd23cf604e49fc73c2c89b2b981dd1456aa8840a",
+        "similarity": null
+      },
+      "source_reference_files": {
+        "src/game/vehicles/VehicleCamera.cpp": {
+          "sha256": "a4a124216590209c6bb19dc147723bb37a3fc3e11e16c248e937e8c3a5328b39",
+          "git_blob": "6b5f582465f187c5a1f3d5a1b8f464ebd966f0a8"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "config/matches/ai-startup-vehiclecamera.json": {
+          "sha256": "0e2139002f7c003d83d988ee75c6c0f5b2df600672ab7cd5074b465f6b9b6da9",
+          "git_blob": "696345d7dcb1df642dfb08317ffa8dd6572bebb2"
+        },
+        "src/game/core/Quaternion.h": {
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f"
+        },
+        "src/game/core/FollowCamera.cpp": {
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        }
+      }
+    },
+    {
+      "target_symbol": "_ZN13VehicleCamera6updateEf",
+      "target_address": "0x354221",
+      "target_size": 1004,
+      "target_sha256": "27a404e12fa044ae5e16a839e697d459b3c68192ae3dea6582a54503e7c4ce60",
+      "target_source": "nonmatching/core/VehicleCameraUpdate.cpp",
+      "source_sha256": "ca152923c92510777acab9d631d1bcb5198e9c399345bb20a01aba44c1e87dba",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "5aa1094952b07776f9fcbd900088f9b3185b7c1e681916d9f7fef52e6cec47b4",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "two leading status/license comments only; immutable best compiled source retained verbatim afterward",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x335849",
+          "symbols": [
+            "_ZN13VehicleCamera6updateEf"
+          ],
+          "size": 968,
+          "sha256": "082ce162cb49e1422f115fe368446ed7c187bcabe205806ce43f39c335e0b79b"
+        }
+      ],
+      "selected_source_symbol": "_ZN13VehicleCamera6updateEf",
+      "selected_source_address": "0x335849",
+      "source_selection": "symbol_matched_algorithm_reference_actual_Miami_getters_guard_offsets_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "VehicleCamera.cpp",
+      "transfer_status": "target_reconstructed_with_reference_algorithm_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 1004,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "20f2b56fbf845874d538eb694cbd5050f5606ab4245413c9b53c504da699ac71",
+      "raw_object_container_sha256": "a4f44d2072aa38e2da275a8e3c4b932991de58c96f3fc0aa7949a2a46b052f3f",
+      "linked_elf_sha256": "d104048da182386e9e8e8af1264ce5a8e2a2214d94d5b238870bec866d71fdbd",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 86.37037,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 94.85648,
+      "candidate_iterations": 3,
+      "game_credit_bytes": 0,
+      "verification_failure": "normal full1004 bytes differ at159 offsets; stack frame228 instead of220; register/spill schedule and cold block order differ",
+      "linked_differing_bytes": 159,
+      "linked_mismatch_offsets": [
+        12,
+        14,
+        42,
+        46,
+        60,
+        68,
+        69,
+        74,
+        94,
+        112,
+        114,
+        158,
+        160,
+        172,
+        182,
+        184,
+        228,
+        229,
+        230,
+        231,
+        258,
+        268,
+        270,
+        271,
+        272,
+        274,
+        275,
+        284,
+        285,
+        286,
+        290,
+        294,
+        296,
+        306,
+        307,
+        308,
+        309,
+        318,
+        330,
+        336,
+        346,
+        360,
+        378,
+        379,
+        380,
+        381,
+        394,
+        396,
+        404,
+        410,
+        420,
+        430,
+        432,
+        438,
+        446,
+        456,
+        460,
+        461,
+        468,
+        469,
+        476,
+        480,
+        482,
+        490,
+        496,
+        524,
+        548,
+        556,
+        558,
+        564,
+        590,
+        596,
+        597,
+        600,
+        602,
+        604,
+        606,
+        616,
+        617,
+        618,
+        626,
+        628,
+        632,
+        634,
+        640,
+        644,
+        650,
+        652,
+        654,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        682,
+        714,
+        720,
+        722,
+        738,
+        746,
+        760,
+        761,
+        762,
+        763,
+        764,
+        765,
+        766,
+        767,
+        768,
+        769,
+        770,
+        771,
+        772,
+        773,
+        774,
+        775,
+        776,
+        777,
+        778,
+        779,
+        780,
+        781,
+        782,
+        783,
+        784,
+        785,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        802,
+        826,
+        834,
+        836,
+        837,
+        848,
+        870,
+        872,
+        878,
+        886,
+        898,
+        922,
+        930,
+        932,
+        933,
+        944,
+        960,
+        962
+      ],
+      "external_functions": {
+        "_ZN7Vehicle11getVelDirecEv": {
+          "address": "0x34d069",
+          "size": 204,
+          "sha256": "dc10b7bf75c59764bce6cddc15616ab4b6c80cce919d892402a0e30ff5b7a8df"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_": {
+          "address": "0x3259d9",
+          "size": 184,
+          "sha256": "e91806091a4d71e062d25c9417a93a705a8f209b38bde7f3b47bf531cdca42bb"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "__aeabi_dcmpgt": {
+          "address": "0x27e49c",
+          "plt_got": "0x673bd4",
+          "size": 12,
+          "sha256": "0b2a65da6dc2ef13ebc1c25f696a01439081f73b4641e71aeaf7e8d1ad2de13a"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "plt_got": "0x673d08",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "plt_got": "0x673d2c",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "plt_got": "0x673e40",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753"
+        },
+        "__aeabi_dcmplt": {
+          "address": "0x27ec04",
+          "plt_got": "0x673e4c",
+          "size": 12,
+          "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "plt_got": "0x673e94",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "plt_got": "0x673ed0",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "plt_got": "0x673f94",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "plt_got": "0x673fdc",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "plt_got": "0x674024",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b"
+        }
+      },
+      "research_document": "docs/matches/VehicleCamera-update.md",
+      "stop_reason": "three evidence-backed hypotheses tested; fourth predicate-source-order proposal remains uncompiled because produced predicate order already agrees and no stronger source/type/compiler evidence supports it",
+      "attempt_evidence": [
+        {
+          "candidate": "candidate-1",
+          "source_sha256": "5aa1094952b07776f9fcbd900088f9b3185b7c1e681916d9f7fef52e6cec47b4",
+          "object_sha256": "a4f44d2072aa38e2da275a8e3c4b932991de58c96f3fc0aa7949a2a46b052f3f",
+          "linked_sha256": "d104048da182386e9e8e8af1264ce5a8e2a2214d94d5b238870bec866d71fdbd",
+          "size": 1004,
+          "difference_bytes": 159,
+          "raw_objdiff": 86.37037,
+          "linked_objdiff": 94.85648,
+          "code_credit": 0
+        },
+        {
+          "candidate": "candidate-2-reference-dot-order",
+          "source_sha256": "13d3884d039d24aabafe29c879321f22a0ccf8bd4cc4e86465f1c34a6e3113de",
+          "object_sha256": "79c76051618c188dce75aa16ba088af252f621c4d740f658dd7bd1a43304e841",
+          "linked_sha256": "63d7d4a05d187cc6ea5b6bbbc286924cd265b08669f155f9f1a398e79575c25d",
+          "size": 1004,
+          "difference_bytes": 167,
+          "raw_objdiff": 86.27778,
+          "linked_objdiff": 94.763885,
+          "code_credit": 0
+        },
+        {
+          "candidate": "candidate-3-reference-height-lifetime",
+          "source_sha256": "99524a7b1232a551cd45654d5e9255e97572d43c0cefc8b8debb18f4bee09ae3",
+          "object_sha256": "7f75460fbf1d1b35a0f6ef1d8aaf61fb63284a83c1ef56ce9a571f88e1df309e",
+          "linked_sha256": "9b1b0520294de22950c6ce6ae3f131cb14842b141f392ab406b5d6329430dde4",
+          "size": 1004,
+          "difference_bytes": 900,
+          "raw_objdiff": 81.47454,
+          "linked_objdiff": 90.52315,
+          "code_credit": 0
+        }
+      ],
+      "metadata_data_dependency_credit_bytes": 0,
+      "active_verification_unit_added": false,
+      "source_reference_files": {
+        "src/game/vehicles/VehicleCamera.cpp": {
+          "sha256": "a4a124216590209c6bb19dc147723bb37a3fc3e11e16c248e937e8c3a5328b39",
+          "git_blob": "6b5f582465f187c5a1f3d5a1b8f464ebd966f0a8"
+        },
+        "src/game/core/Camera.h": {
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/CameraVariants.h": {
+          "sha256": "6bc9edb2164ad4600028b6ad8fdb4f7cd25c805bdab7465a76de6d6457cc44d1",
+          "git_blob": "eb0dc1e3d9c9b6da2a1258778a2381cbae71e9a0"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "config/matches/ai-startup-vehiclecamera.json": {
+          "sha256": "0e2139002f7c003d83d988ee75c6c0f5b2df600672ab7cd5074b465f6b9b6da9",
+          "git_blob": "696345d7dcb1df642dfb08317ffa8dd6572bebb2"
+        }
+      }
     }
   ]
 }
