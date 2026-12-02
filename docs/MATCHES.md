@@ -491,3 +491,42 @@ See [Driving hide](matches/CDrivingHud-hide.md),
 [Camera/Sniper show](matches/CameraSniperHud-show.md), and
 [Walking show](matches/CWalkingHud-show.md) for exact per-unit flags, source
 provenance, hashes, original comparisons and partial-interface limitations.
+
+
+## Lifetime and hit-warning timers
+
+Trail::ModifyLife(float) and HitWarning::update(double) reproduce their
+complete 82-byte and 72-byte retail extents using ordinary C++. Pinned WCH
+matched implementations supply algorithm leads; complete Miami MCP captures,
+related constructors and methods, ABI and PLT identities establish the
+target-specific storage and dependencies. Original canonical call relocations
+are validated before normal retail-address linking. Raw objdiff scores are
+95.26316% and 96.25%; both original linked comparisons are 100%. No compiler
+output is rewritten.
+
+Trail uses signed life at record offset 24, stride 28, count 16, pointer 36
+and active count 44. Four bounded hypotheses establish the equivalent
+early-break loop with the reference-backed -fno-strict-aliasing flag.
+HitWarning uses the aligned double argument ABI and the exact promoted
+0.51f constant, subtracting the converted amount from four positive signed
+timers at offsets 88 through 100, without clamping. The first candidate
+matches. Partial class views establish neither full inheritance nor ODR-safe
+shared headers or original metadata ownership.
+
+Full retail record verifies 139/8,045 functions and 7,074/918,742 code bytes,
+preserving all 137 preceding matches. Only 154 selected game-code bytes are
+added. External runtime helpers, alignment outside symbols and class metadata
+receive no credit; data and complete-unit credit remain zero. Regression,
+clean-clone and publication gates are recorded separately after execution.
+
+See [Trail findings](matches/Trail-ModifyLife.md) and
+[hit-warning findings](matches/HitWarning-update.md) for exact hashes,
+per-unit flags, original-object inventories, provenance and limitations.
+
+
+Coordinator validation: all 300 tests pass with required ARM comparison
+fixtures. Full retail rebuild passes at 139/8,045 functions, 7,074/918,742
+code bytes and zero game-data bytes. Repository and generated-progress
+checks pass. Independent original-object, linked-byte and provenance review
+found no actionable issues. Retail-free clean-clone and CI are publication
+gates and are reported separately when executed.

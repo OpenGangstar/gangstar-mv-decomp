@@ -343,3 +343,26 @@ The seven current HUD functions are one visibility batch. All four prior
 closed contexts and 130 preceding matches remain intact. SceneNodeManager
 blood cleanup needs a separate mixed file-backed/NOBITS registration; its
 88-byte research remains zero-credit. Clean-clone and CI gates precede merge.
+
+
+### Lifetime timer integration and next reconstruction queue
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Seven HUD visibility methods | hud, 2,058 bytes | MERGED | PR #42 at f0c4ef07935184ec67979f37f615d995381b854e; retail build, required tests, clone, PR/post-merge CI and full report passed |
+| coordinator | Trail::ModifyLife 0x2e1cc5/82 and HitWarning::update 0x2ba469/72 | world/hud | VERIFIED, INTEGRATING | Full retail record 139 functions / 7,074 bytes; original relocation roles and normal linked exact; raw scores 95.26316/96.25%, linked 100% |
+| worker_1 | CDrivingHud::show 0x2b4f35/664 | hud | ORIGINAL OBJECT RESEARCH | First object 664 bytes, six canonical relocation roles, two nonrelocation bytes differ; no accepted Player NOBITS/GOT profile or linked credit |
+| worker_3 | Trail::Update 0x2e2431/264 | world | ACTIVE, COMPILER GATE | Fresh complete MCP, map-buffer/RAII and dispatch context; ordinary default-call proposal; own-worktree bounded research |
+| worker_4 | CHudManager::regUpdatableComponents 0x2b6375/170 | hud | RESERVED, MCP RESEARCH | Unique pinned matched WCH reference; complete actual dependencies and layout before source; no compiler gate yet |
+
+Compiler access is serialized. Character blood cleanup and HitWarning
+destructor research require unregistered global/vtable contexts and earn
+zero credit. All existing source/evidence and closed contexts are preserved.
+
+
+Coordinator validation: all 300 tests pass with required ARM comparison
+fixtures. Full retail rebuild passes at 139/8,045 functions, 7,074/918,742
+code bytes and zero game-data bytes. Repository and generated-progress
+checks pass. Independent original-object, linked-byte and provenance review
+found no actionable issues. Retail-free clean-clone and CI are publication
+gates and are reported separately when executed.

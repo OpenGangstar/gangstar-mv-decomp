@@ -1705,7 +1705,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba3d4	44	thumb	7	48925		hud		game	pending	
 0x2ba400	52	thumb	7	48419		hud		game	pending	
 0x2ba434	52	thumb	7	54292		hud		game	pending	
-0x2ba468	72	thumb	7	71213		hud		game	pending	
+0x2ba468	72	thumb	7	71213		hud		game	matched	src/game/combat/HitWarningUpdate.cpp
 0x2ba4b0	28	thumb	7	3356	3351	hud		game	pending	
 0x2ba4cc	20	arm	7	49256		hud		game	pending	
 0x2ba4e0	420	thumb	7	56818		hud		game	pending	
@@ -3021,7 +3021,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e1c4c	100	thumb	7	48027		world		game	pending	
 0x2e1cb0	14	thumb	7	57638		world		game	pending	
 0x2e1cc0	2	thumb	7	54391		world		game	pending	
-0x2e1cc4	82	thumb	7	66949		world		game	pending	
+0x2e1cc4	82	thumb	7	66949		world		game	matched	src/game/world/TrailModifyLife.cpp
 0x2e1d18	28	thumb	7	5929	5918	world		game	pending	
 0x2e1d34	108	thumb	7	65665		world		game	pending	
 0x2e1da0	36	thumb	7	72305		libraries	boost	boost	excluded	

@@ -6820,6 +6820,169 @@
         "target_sha256": "597ef971ed808bda92490e28512652a5a304532e4c2a3f02bc6118c74e1bb4e1",
         "similarity": 0.267442
       }
+    },
+    {
+      "target_symbol": "_ZN5Trail10ModifyLifeEf",
+      "target_address": "0x2e1cc5",
+      "target_size": 82,
+      "target_sha256": "708fec075ea9b988d276f59b22745ef9121a672d4ecf8154734a2c20e27ba01d",
+      "target_source": "src/game/world/TrailModifyLife.cpp",
+      "source_sha256": "1308f719013b37a0ead698ca5cf0ab6f306ae2ca20f0fc8df2e96e443b1e9114",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "trail-modify-life",
+      "target_status": "linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x348491",
+          "symbols": [
+            "_ZN5Trail10ModifyLifeEf"
+          ],
+          "size": 82,
+          "sha256": "c9d620d053ebfe0197b58ac88f2d05d6de0170d86a3afed646f0441f1a62817d"
+        }
+      ],
+      "selected_source_symbol": "_ZN5Trail10ModifyLifeEf",
+      "selected_source_address": "0x348491",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Trail.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 82,
+      "raw_object_symbol_sha256": "5a40bcb5239cd3ddf7e6ce90712fed0a61dd327643eb6a036729d2d8bfe1835e",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 95.26316,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        }
+      },
+      "candidate_iterations": 4,
+      "game_credit_bytes": 82,
+      "research_document": "docs/matches/Trail-ModifyLife.md",
+      "instruction_shape": {
+        "source_instructions": 38,
+        "target_instructions": 38,
+        "source_sha256": "2ef03aece0c7443f8f702bc5eee2cac13aab6fcdbda024f4fdc059019f71fbf7",
+        "target_sha256": "3d5f1152591c6cc554d4aeba32c9b03a549850313395cf1a96c399bbf79c1dd5",
+        "similarity": 0.921053
+      }
+    },
+    {
+      "target_symbol": "_ZN10HitWarning6updateEd",
+      "target_address": "0x2ba469",
+      "target_size": 72,
+      "target_sha256": "e7e6b8250121d6db195dec223b710ab9bc9f7df2328e4f64d3249a406c44eb82",
+      "target_source": "src/game/combat/HitWarningUpdate.cpp",
+      "source_sha256": "342933a7961c1abac9d973811f022f0394afcd96667ca51fa5db782ef98ccff5",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "hit-warning-update",
+      "target_status": "linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x3284e9",
+          "symbols": [
+            "_ZN10HitWarning6updateEd"
+          ],
+          "size": 72,
+          "sha256": "0dd484c15ef339c95a4be5728bb8ed43fb10b17eedadb52b136bd59a201df261"
+        }
+      ],
+      "selected_source_symbol": "_ZN10HitWarning6updateEd",
+      "selected_source_address": "0x3284e9",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "HitWarning.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 72,
+      "raw_object_symbol_sha256": "f8efde400f829ce0326f6e20d7ad41661d73b2c8a04810f565f693ba45a98109",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 96.25,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "__aeabi_dmul": {
+          "address": "0x27eeb0",
+          "size": 12,
+          "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
+          "plt_got": "0x673f30"
+        },
+        "__aeabi_d2iz": {
+          "address": "0x27ee44",
+          "size": 12,
+          "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
+          "plt_got": "0x673f0c"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 72,
+      "research_document": "docs/matches/HitWarning-update.md",
+      "instruction_shape": {
+        "source_instructions": 30,
+        "target_instructions": 30,
+        "source_sha256": "739de76dd6c346e25a39f19f6421767a7e9b7cc69e052a15d9c1eeba587c5a06",
+        "target_sha256": "524d9b70b7ca578689c25cf1c8b995bae572bafb6abbccdc51470bdedee5d07e",
+        "similarity": 0.9
+      }
     }
   ]
 }
