@@ -43,6 +43,10 @@ class WorkflowTests(unittest.TestCase):
                     workflow.progress(check=True)
                 workflow.progress()
                 workflow.progress(check=True)
+                table = (root / "README.md").read_text(encoding="utf-8")
+                self.assertIn("| Matched |", table)
+                self.assertNotIn("Matched bytes", table)
+                self.assertIn("%", table)
 
     def test_catalogue_missing_symbol_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
