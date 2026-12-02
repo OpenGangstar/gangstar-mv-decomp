@@ -117,6 +117,10 @@ They are not proof of original compilation-unit boundaries.
 The retail evidence records each group's code, data and function totals
 and the spans needed to assign configured verification results. CI uses
 that evidence to publish every group, including groups with zero matches.
+Each unit lists its full classified function inventory, following West
+Coast Hustle's report structure. Unmatched functions have zero match
+percentage; only verified functions receive 100 percent. Exact aliases
+share one entry, with the configured symbol preferred for verified matches.
 Per-unit totals must sum to game coverage before a report is written.
 All units retain incomplete status pending full code, data and linking
 verification. Regenerate evidence with `python -m tools record` when

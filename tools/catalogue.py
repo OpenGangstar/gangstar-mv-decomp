@@ -27,6 +27,7 @@ def union_size(spans):
 
 def game_inventory(elf, attribution):
     groups = defaultdict(list)
+    names = defaultdict(set)
     for index, symbol in enumerate(s for s in elf.symbols if s.table == ".symtab"):
         if not (symbol.is_func or symbol.is_object) or not symbol.st_size:
             continue
@@ -41,12 +42,16 @@ def game_inventory(elf, attribution):
         start = address(symbol)
         if not section.sh_addr <= start < start + symbol.st_size <= section.sh_addr + section.sh_size:
             raise ValueError(f"{symbol.name}: extent outside section")
-        groups[(kind, symbol.st_shndx, start, symbol.st_size)].append(attribution[index])
+        key = (kind, symbol.st_shndx, start, symbol.st_size)
+        groups[key].append(attribution[index])
+        if symbol.name:
+            names[key].add(symbol.name)
     spans = {"code": [], "data": []}
     game_functions = 0
     all_data = []
     excluded = Counter()
-    units = defaultdict(lambda: {"code_spans": [], "data_spans": [], "total_functions": 0})
+    units = defaultdict(lambda: {"code_spans": [], "data_spans": [], "total_functions": 0,
+                                 "functions": []})
     for (kind, section, start, size), labels in groups.items():
         if kind == "data":
             all_data.append((start, start + size))
@@ -60,6 +65,11 @@ def game_inventory(elf, attribution):
             unit = units[(area, source)]
             unit[kind + "_spans"].append((start, start + size))
             unit["total_functions"] += kind == "code"
+            if kind == "code":
+                unit["functions"].append({
+                    "name": min(names[(kind, section, start, size)]),
+                    "address": start, "size": size,
+                })
         else:
             excluded[kind] += 1
     return {
@@ -77,6 +87,7 @@ def game_inventory(elf, attribution):
             {"name": f"{area}/{source or '<unresolved-source>'}",
              "area": area, "source_file": source,
              "total_functions": values["total_functions"],
+             "functions": sorted(values["functions"], key=lambda item: (item["address"], item["name"])),
              "total_code": union_size(values["code_spans"]),
              "total_data": union_size(values["data_spans"]),
              "verification_spans": {
