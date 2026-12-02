@@ -287,6 +287,21 @@
       "name": "structs-weapon",
       "target_path": "build/android-arm/target/structs-weapon.o",
       "base_path": "build/android-arm/base/structs-weapon.elf"
+    },
+    {
+      "name": "structs-npc",
+      "target_path": "build/android-arm/target/structs-npc.o",
+      "base_path": "build/android-arm/base/structs-npc.elf"
+    },
+    {
+      "name": "datastream-write-short",
+      "target_path": "build/android-arm/target/datastream-write-short.o",
+      "base_path": "build/android-arm/base/datastream-write-short.o"
+    },
+    {
+      "name": "datastream-write-utf",
+      "target_path": "build/android-arm/target/datastream-write-utf.o",
+      "base_path": "build/android-arm/base/datastream-write-utf.elf"
     }
   ]
 }
