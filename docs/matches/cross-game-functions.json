@@ -3864,6 +3864,355 @@
       "candidate_iterations": 1,
       "verification_failure": "unsupported_R25_R24_local_string_context",
       "source_hash_scope": "git_blob"
+    },
+    {
+      "target_symbol": "_ZN7Structs10Checkpoint4ReadER10DataStream",
+      "target_address": "0x29e235",
+      "target_size": 46,
+      "target_sha256": "1a5b60d56ca91845897afc5ca8d57616777d4997a55c6302ecdeb15488afd20a",
+      "target_source": "src/game/core/StructsCheckpoint.cpp",
+      "source_sha256": "eb45304f0d44c6164e4b8969af7114be315565790a8b5c399e820a116aa49bc2",
+      "verification_unit": "structs-checkpoint",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x315585",
+          "symbols": [
+            "_ZN7Structs10Checkpoint4ReadER10DataStream"
+          ],
+          "size": 64,
+          "sha256": "6dd39a4b6ff22ca21d81cb61d6938197e93607c58f9bb7bd296df630e31fdb23"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs10Checkpoint4ReadER10DataStream",
+      "selected_source_address": "0x315585",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN7Structs6Marker4ReadER10DataStream": {
+          "address": "0x29dbc1",
+          "size": 28,
+          "sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream11ReadBooleanEv": {
+          "address": "0x36993d",
+          "size": 16,
+          "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+        }
+      },
+      "game_credit_bytes": 46,
+      "research_document": "docs/matches/Structs-checkpoint-scene-camera.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs11SceneCamera4ReadER10DataStream",
+      "target_address": "0x29e265",
+      "target_size": 56,
+      "target_sha256": "163d33065825abde950fd16d27254983434f293702c52a2fd71af8064684b859",
+      "target_source": "src/game/core/StructsSceneCamera.cpp",
+      "source_sha256": "74336e03b32d496066f41de086055d0f812f5d9ed71f25ea2bcd13ff0d1744f8",
+      "verification_unit": "structs-scene-camera",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x315501",
+          "symbols": [
+            "_ZN7Structs11SceneCamera4ReadER10DataStream"
+          ],
+          "size": 132,
+          "sha256": "bba8fe7139318d890e280b0921349ac971057f4b5304b345b1c11222d77d2649"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs11SceneCamera4ReadER10DataStream",
+      "selected_source_address": "0x315501",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        },
+        "_ZN10DataStream11ReadBooleanEv": {
+          "address": "0x36993d",
+          "size": 16,
+          "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "address": "0x3696a5",
+          "size": 58,
+          "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+        },
+        "_ZN7Structs8SVector34ReadER10DataStream": {
+          "address": "0x29db0d",
+          "size": 32,
+          "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c"
+        }
+      },
+      "game_credit_bytes": 56,
+      "research_document": "docs/matches/Structs-checkpoint-scene-camera.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN10DataStream5Peek2Ev",
+      "target_address": "0x3697e9",
+      "target_size": 48,
+      "target_sha256": "137511ca7f3cc858afdc923b2d07bb450c609a8f45554ed687d284d5731f494a",
+      "target_source": "src/game/persistence/DataStreamPeek.cpp",
+      "source_sha256": "b589968171d0ebde7441be8db7591d26afbe328f50ba6dad65d9b6067a7918f9",
+      "verification_unit": "datastream-peek",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34eaa9",
+          "symbols": [
+            "_ZN10DataStream5Peek2Ev"
+          ],
+          "size": 50,
+          "sha256": "292d20929e26052f4577bc59295941848e7aa8c22ede906d38ca31452326e9c4"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream5Peek2Ev",
+      "selected_source_address": "0x34eaa9",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 48,
+      "research_document": "docs/matches/DataStream-peek.md"
+    },
+    {
+      "target_symbol": "_ZN10DataStream5Peek4Ev",
+      "target_address": "0x369819",
+      "target_size": 60,
+      "target_sha256": "1e1757fca9bbcc11352656517aa61b515676d451d67529cad08d82ea370aa0c0",
+      "target_source": "src/game/persistence/DataStreamPeek.cpp",
+      "source_sha256": "b589968171d0ebde7441be8db7591d26afbe328f50ba6dad65d9b6067a7918f9",
+      "verification_unit": "datastream-peek",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e9ed",
+          "symbols": [
+            "_ZN10DataStream5Peek4Ev"
+          ],
+          "size": 64,
+          "sha256": "f37f202dcd805e48be7293eb0ebcf6dbe89e965b29252abb2de555bcc47dbb8c"
+        }
+      ],
+      "selected_source_symbol": "_ZN10DataStream5Peek4Ev",
+      "selected_source_address": "0x34e9ed",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "DataStream.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "object_verified": true,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "raw_object_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-tree-reassoc"
+      ],
+      "external_functions": {},
+      "game_credit_bytes": 60,
+      "research_document": "docs/matches/DataStream-peek.md"
+    },
+    {
+      "target_symbol": "_ZN7Structs6Weapon4ReadER10DataStream",
+      "target_address": "0x29e17d",
+      "target_size": 182,
+      "target_sha256": "baf74f3e987099f756ff877184d2292cdda592aa79ef420a2ab0120d4b3a8dde",
+      "target_source": "src/game/core/StructsWeapon.cpp",
+      "source_sha256": "2d4d51841729223ed50f0a9c2155e45aa73bffded0811225c0be2e3180e22be9",
+      "verification_unit": "structs-weapon",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x315485",
+          "symbols": [
+            "_ZN7Structs6Weapon4ReadER10DataStream"
+          ],
+          "size": 124,
+          "sha256": "dfd3441674d89b3d5bc804e0050821eaaf78d75de4772f4eb4feb0dc626ce4ab"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs6Weapon4ReadER10DataStream",
+      "selected_source_address": "0x315485",
+      "source_selection": "same_mangled_symbol; byte_only_candidates_are_not_source_provenance",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "linked_verified": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "linked_image_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+          "address": "0x29db55",
+          "size": 108,
+          "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_ZN10DataStream11ReadBooleanEv": {
+          "address": "0x36993d",
+          "size": 16,
+          "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+        }
+      },
+      "game_credit_bytes": 182,
+      "research_document": "docs/matches/Structs-weapon-vehicle.md",
+      "object_relocations_validated": true
+    },
+    {
+      "target_symbol": "_ZN7Structs7Vehicle4ReadER10DataStream",
+      "target_address": "0x29df79",
+      "target_size": 464,
+      "target_sha256": "66fb726e94ff66e87ef700c93e6c59b743182517ab098f8ff28ffe03bccacf1d",
+      "target_source": "nonmatching/core/StructsVehicle.cpp",
+      "source_sha256": "e0b07ca7c0d0b669694649ffefb451a4eee4382f97905752b29ce37155ddca54",
+      "source_hash_scope": "git_blob",
+      "verification_unit": null,
+      "target_status": "uncompiled_research_candidate",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x315165",
+          "symbols": [
+            "_ZN7Structs7Vehicle4ReadER10DataStream"
+          ],
+          "size": 496,
+          "sha256": "0ceaacca8803aa0d572f786c311abf5593f9eb59d0992e715da635bb09858c06"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Structs7Vehicle4ReadER10DataStream",
+      "selected_source_address": "0x315165",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "research_candidate_unsupported_context",
+      "object_verified": false,
+      "linked_verified": false,
+      "candidate_iterations": 0,
+      "linked_comparison_attempted": false,
+      "game_credit_bytes": 0,
+      "research_document": "docs/matches/Structs-weapon-vehicle.md",
+      "verification_failure": "unsupported_local_string_GOT_context_not_compiled",
+      "literal_context": {
+        "address": "0x5b9218",
+        "size": 66,
+        "sha256": "233e86efdd3ed06b194f37d10c2290f99db9ee2d9401f7b57ef47404b5cb1632",
+        "game_credit_bytes": 0
+      }
     }
   ]
 }

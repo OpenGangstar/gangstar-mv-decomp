@@ -9630,6 +9630,18 @@
                 2743296
               ],
               [
+                2744700,
+                2744882
+              ],
+              [
+                2744884,
+                2744930
+              ],
+              [
+                2744932,
+                2744988
+              ],
+              [
                 2743124,
                 2743232
               ],
@@ -17301,8 +17313,16 @@
                 3578050
               ],
               [
+                3577832,
+                3577880
+              ],
+              [
                 3578052,
                 3578066
+              ],
+              [
+                3577880,
+                3577940
               ],
               [
                 3577444,
@@ -46372,6 +46392,108 @@
         "section": ".text",
         "size": 60,
         "sha256": "1f49d7aa62f451f7b83a86056bed4182be294889a3908343833be4f0b85dafbc"
+      }
+    },
+    "structs-checkpoint": {
+      "_ZN7Structs10Checkpoint4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 46,
+        "sha256": "1a5b60d56ca91845897afc5ca8d57616777d4997a55c6302ecdeb15488afd20a",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7Structs6Marker4ReadER10DataStream": {
+            "address": "0x29dbc1",
+            "size": 28,
+            "sha256": "9bc546cc8ac11f083259a629b126f7988ca905caf46792df26e3f529a7c6983f"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream11ReadBooleanEv": {
+            "address": "0x36993d",
+            "size": 16,
+            "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+          }
+        }
+      }
+    },
+    "structs-scene-camera": {
+      "_ZN7Structs11SceneCamera4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 56,
+        "sha256": "163d33065825abde950fd16d27254983434f293702c52a2fd71af8064684b859",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+            "address": "0x29db55",
+            "size": 108,
+            "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+          },
+          "_ZN10DataStream11ReadBooleanEv": {
+            "address": "0x36993d",
+            "size": 16,
+            "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+          },
+          "_ZN10DataStream9ReadFloatEv": {
+            "address": "0x3696a5",
+            "size": 58,
+            "sha256": "b7763af7fa366624737897674fe0554125623697976ca3aea8cbd4cd72b37d72"
+          },
+          "_ZN7Structs8SVector34ReadER10DataStream": {
+            "address": "0x29db0d",
+            "size": 32,
+            "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c"
+          }
+        }
+      }
+    },
+    "datastream-peek": {
+      "_ZN10DataStream5Peek2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 48,
+        "sha256": "137511ca7f3cc858afdc923b2d07bb450c609a8f45554ed687d284d5731f494a"
+      },
+      "_ZN10DataStream5Peek4Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "1e1757fca9bbcc11352656517aa61b515676d451d67529cad08d82ea370aa0c0"
+      }
+    },
+    "structs-weapon": {
+      "_ZN7Structs6Weapon4ReadER10DataStream": {
+        "origin": "game",
+        "section": ".text",
+        "size": 182,
+        "sha256": "baf74f3e987099f756ff877184d2292cdda592aa79ef420a2ab0120d4b3a8dde",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7Structs15GameObjectBasic4ReadER10DataStream": {
+            "address": "0x29db55",
+            "size": 108,
+            "sha256": "a8649fb5b8cb26fc4658ba58cd9be7e7fe56b3f1c522fba4b80f8ba53c9bc267"
+          },
+          "_ZN10DataStream7ReadIntEv": {
+            "address": "0x369665",
+            "size": 62,
+            "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+          },
+          "_ZN10DataStream21ReadAndAllocateStringEv": {
+            "address": "0x3698d5",
+            "size": 72,
+            "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+          },
+          "_ZN10DataStream11ReadBooleanEv": {
+            "address": "0x36993d",
+            "size": 16,
+            "sha256": "97c922b19bc5be70879bbbb13acc5f70173c2f79d9b148b6c0c4aec6df19bd0a"
+          }
+        }
       }
     }
   }

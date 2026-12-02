@@ -173,8 +173,18 @@ are preserved in each function evidence document.
 
 | Worker | Target | Scope | Status | Dependencies / evidence |
 | --- | --- | --- | --- | --- |
-| coordinator | Basic, SVector3, Marker, Item, Rocket readers | core,272bytes | INTEGRATING | Complete MCP; exact linked extents; independent reciprocal review; prior 90 matches preserved by full retail gates |
-| worker_3 | DataStream::WriteInt 0x369755; WriteFloat 0x369791 | persistence,60/60bytes | VERIFIED, INTEGRATING | Four bounded candidates; exact raw/linked extents; legacy aliasing limits documented |
+| coordinator | Basic, SVector3, Marker, Item, Rocket readers | core,272bytes | VERIFIED, MERGED | Complete MCP; exact linked extents; independent reciprocal review; prior 90 matches preserved by full retail gates |
+| worker_3 | DataStream::WriteInt 0x369755; WriteFloat 0x369791 | persistence,60/60bytes | VERIFIED, MERGED | Four bounded candidates; exact raw/linked extents; legacy aliasing limits documented |
 | worker_1 | SpawnPoint local-string GOT verification design | verification research | ACTIVE | Single ordinary object diagnostic; R25/R24 context unsupported; zero credit pending strict linked proof |
-| worker_4 | Structs::Checkpoint::Read 0x29e235; SceneCamera::Read 0x29e265 | core,46/56bytes | ASSIGNED | Fresh MCP and WCH matched leads; no compiler until gate |
-| worker_3 | DataStream::Peek2 0x3697e9; Peek4 0x369819 | persistence,48/60bytes | ASSIGNED | Fresh MCP and WCH matched leads; no compiler until gate |
+| worker_4 | Structs::Checkpoint::Read 0x29e235; SceneCamera::Read 0x29e265 | core,46/56bytes | VERIFIED, INTEGRATING | Fresh MCP and WCH matched leads; no compiler until gate |
+| worker_3 | DataStream::Peek2 0x3697e9; Peek4 0x369819 | persistence,48/60bytes | VERIFIED, INTEGRATING | Fresh MCP and WCH matched leads; no compiler until gate |
+
+### Spatial readers, peeks and entity records
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | Checkpoint, SceneCamera, Peek2, Peek4 and Weapon | core/persistence,392bytes | INTEGRATING | Full fresh MCP and independent selected-byte/dependency reviews; complete retail record and build required |
+| worker_4 | Structs::Weapon::Read 0x29e17d | core,182bytes | VERIFIED, INTEGRATING | First candidate; 21 canonical external calls; weak definition; complete linked bytes exact |
+| worker_4 | Structs::Vehicle::Read 0x29df79 | core,464bytes | RESEARCH ONLY | Full MCP; local-string GOT context unsupported; no compiler or matching credit |
+| worker_3 | DataStream::WriteShort 0x369725; WriteUTF 0x369891 | persistence,46/36bytes | ASSIGNED | Fresh MCP and strlen ARM PLT/import evidence; source preparation; no compiler until gate |
+| worker_1 | SpawnPoint local-string normal-link experiment | verification research | PREPARING | Reviewed strict design in docs/SPAWN-LOCAL-STRING-VERIFICATION-DESIGN.md; unchanged source/object/pool; no active match credit |

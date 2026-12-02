@@ -267,6 +267,26 @@
       "name": "datastream-write-int-float",
       "target_path": "build/android-arm/target/datastream-write-int-float.o",
       "base_path": "build/android-arm/base/datastream-write-int-float.o"
+    },
+    {
+      "name": "structs-checkpoint",
+      "target_path": "build/android-arm/target/structs-checkpoint.o",
+      "base_path": "build/android-arm/base/structs-checkpoint.elf"
+    },
+    {
+      "name": "structs-scene-camera",
+      "target_path": "build/android-arm/target/structs-scene-camera.o",
+      "base_path": "build/android-arm/base/structs-scene-camera.elf"
+    },
+    {
+      "name": "datastream-peek",
+      "target_path": "build/android-arm/target/datastream-peek.o",
+      "base_path": "build/android-arm/base/datastream-peek.o"
+    },
+    {
+      "name": "structs-weapon",
+      "target_path": "build/android-arm/target/structs-weapon.o",
+      "base_path": "build/android-arm/base/structs-weapon.elf"
     }
   ]
 }
