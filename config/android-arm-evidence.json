@@ -9488,8 +9488,16 @@
                 3483876
               ],
               [
+                3485548,
+                3485568
+              ],
+              [
                 3483876,
                 3484112
+              ],
+              [
+                3484792,
+                3485548
               ],
               [
                 3483548,
@@ -48339,6 +48347,127 @@
             "plt_got": "0x674024"
           }
         }
+      }
+    },
+    "follow-camera-init-wrapper": {
+      "_ZN12FollowCamera4initEP11LevelObjecti": {
+        "origin": "game",
+        "section": ".text",
+        "size": 20,
+        "sha256": "e9d990bb4ebc374ce771eee07b8e9734471226441e4fb6602218d0791ba6e8fa",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN12FollowCamera5_initEP11LevelObjecti": {
+            "address": "0x3529d1",
+            "size": 680,
+            "sha256": "fe63409f152ef86b2b0ab927eb6f47cf6b431fa2c3f23f2730ffe21fcca27698"
+          }
+        }
+      }
+    },
+    "follow-camera-update": {
+      "_ZN12FollowCamera6updateEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 756,
+        "sha256": "41b91cbbf78801695961905338eb5aa46a2aa12b604692a2bcec3f0b8d04aee5",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN13CameraManager11getInstanceEv": {
+            "address": "0x350e6d",
+            "size": 84,
+            "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+          },
+          "__aeabi_fcmpge": {
+            "address": "0x27e97c",
+            "size": 12,
+            "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+            "plt_got": "0x673d74"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_f2iz": {
+            "address": "0x27e994",
+            "size": 12,
+            "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+            "plt_got": "0x673d7c"
+          },
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+            "address": "0x34ff79",
+            "size": 14,
+            "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+          },
+          "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+            "address": "0x34ff89",
+            "size": 14,
+            "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+          },
+          "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+            "address": "0x3e95a1",
+            "size": 14,
+            "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+          },
+          "_ZN12FollowCamera5_initEP11LevelObjecti": {
+            "address": "0x3529d1",
+            "size": 680,
+            "sha256": "fe63409f152ef86b2b0ab927eb6f47cf6b431fa2c3f23f2730ffe21fcca27698"
+          }
+        },
+        "external_globals": {
+          "_ZN6Camera12s_physicAttrE": {
+            "address": "0xaa7e98",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_offset": "0x426e48",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "7b4c93db8a0c3e56085b31708067ebf7953962bcb11e1073d85bf274bd122495",
+        "context_profile": "miami-follow-camera-update-v1"
       }
     }
   }

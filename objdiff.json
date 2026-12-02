@@ -477,6 +477,16 @@
       "name": "follow-camera-go-behind",
       "target_path": "build/android-arm/target/follow-camera-go-behind.o",
       "base_path": "build/android-arm/base/follow-camera-go-behind.elf"
+    },
+    {
+      "name": "follow-camera-init-wrapper",
+      "target_path": "build/android-arm/target/follow-camera-init-wrapper.o",
+      "base_path": "build/android-arm/base/follow-camera-init-wrapper.elf"
+    },
+    {
+      "name": "follow-camera-update",
+      "target_path": "build/android-arm/target/follow-camera-update.o",
+      "base_path": "build/android-arm/base/follow-camera-update.objdiff.elf"
     }
   ]
 }

@@ -1,0 +1,68 @@
+# Camera and FollowCamera init research
+
+Two exclusive selected game/core functions are prepared in separate isolated source files: `_ZN6Camera4initEP11LevelObjecti`, Thumb350075/96 bytes, and `_ZN12FollowCamera4initEP11LevelObjecti`, Thumb352f6d/20 bytes. The first Camera object-only probe matches its96-byte extent and all76 non-relocation bytes; full normal verification remains pending and receives zero credit. The first Follow20 wrapper candidate passed default strict original-object and exact normal verification. Helper/data/metadata credit stays zero, and existing caller profiles do not authorize the base method's GOT use.
+
+## Fresh complete context
+
+Own fresh actual MCP selected memory equals the pinned retail ELF for both full extents. Camera init has82 semantic code bytes, a compiler NOP at82, then12 literal bytes at84; independent mapped decoding covers all84 `$t` bytes/39 starts and the `$d` pool. Generic Ghidra function disassembly omits the NOP and reports82 body bytes/38 instructions. Follow init has20 code bytes/9 starts and no literal pool. All mapped starts received fresh read-only instruction-reference queries. No Ghidra flow or prototype changes were made.
+
+Fresh complete related captures include three Camera dependencies: SetIsOnGround28, SetPhysicInfo196 and GetHeight732; Follow::_init680; both LevelObject constructors80; both Camera constructors100; both Follow constructors52; and LevelObject GetPosition14. Camera init's other five direct callers were captured in full: Scene180, Debug264, Flying416, FPS236 and Vehicle356; the sixth is Follow::_init680. The Follow wrapper's only direct callers are its two52-byte constructors. Full independent mapped decoding and fresh references cover the entire GetHeight helper311 starts and Follow::_init301 starts, including portions omitted by generic Ghidra flow. Helpers remain external context rather than credited reconstructions.
+
+Fresh Camera/FollowCamera52-byte and LevelObject216-byte primary tables identify their consumed virtual slots. Raw zeros at Camera init slot4 are resolved through their actual R_ARM_ABS32 import relocation to __cxa_pure_virtual, not ambiguously matched with unrelated undefined symbols. Camera can therefore have a qualified-call body for its pure virtual init; this does not replace the pure table entry. Follow's slot4 contains the real wrapper352f6d. GetPosition is LevelObject primary slot92, with nontrivial12-byte hidden result in r0 and object in r1. LevelObject GetPosition14 independently preserves r0 while loading sceneNode from r1+16.
+
+## Camera init96 behavior, ABI and storage
+
+The body stores the original owner argument at Camera+4 before loading the current shared physics pointer. If Camera::s_physicAttr is non-null, it calls SetIsOnGround(0,false), reloads/checks the Camera owner field, then uses the retained original owner argument for the remaining operations. This distinction matters if the first external call changes Camera fields; no added original-owner null check or repeated physics-pointer null check is supplied.
+
+The original owner's word24 is passed by const PhysicAttributes reference to SetPhysicInfo, with two integer zero arguments. This differs from the pinned WCH signature that accepts PhysicInfo and one integer. Native mangling and the complete196-byte helper independently establish the Miami class/reference/int/int call view. LevelObject constructors clear word24, and its uses here establish the consumed opaque pointer type; original field naming and complete LevelObject storage remain unproved.
+
+The body obtains owner GetPosition through slot92 into stack storage, then calls GetHeight with this-physics in r0, vector reference in r1, float10.0 bits in r2, integer0 in r3 and boolfalse at stack0. Its result is ignored. The third literal word is0x41200000, exactly10.0; no decompiler-derived phantom float argument is used. Return types of helpers whose result is unused are ordinary source declarations supported by related APIs, not recovered return-enum claims.
+
+The final pool words are0x323b08,0xa24,0x41200000. Actual ADD-PC at selected8 uses architectural PC12:350074+12+323b08=673b88. The second word selects GOT6745ac. Independent storage review proves unique Camera::s_physicAttr identity `_ZN6Camera12s_physicAttrE` atAA7E98/4 in both actual symbol tables, GLOBAL OBJECT/default, .bss681050/4593584/flags3/align8 and offset426e48. The sole covering writable load header is index2 with raw SHA ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81 and complete zero-fill coverage. The GOT slot has unique anonymous REL23/null dynamic symbol, raw original addressAA7E98. There are no storage aliases, overlapping allocated sections or effective storage relocations. This is address/storage identity only; no BSS payload or runtime pointer value was read or asserted.
+
+Existing published Camera/Player/other caller profiles remain closed. A new Camera init caller profile would require an actual original-object role/template inventory and a complete ordinary normal-link experiment before production registration. The first actual original object establishes three canonical R10 calls at28/46/74, R25 at84 with implicit72 and R26 at88 with implicit0. The sole96-byte function and sole96-byte allocated section include actual NOPc046 at82 and all12 pool bytes; all76 bytes outside the five relocations equal retail. These are compiler observations, not only source/literal predictions. A separate full normal experiment is still required; no unsupported default verifier escape or output patch is proposed.
+
+## Follow init20 behavior and limits
+
+The wrapper calls actual Follow::_init(LevelObject*,int) at3529d1/680 with unchanged arguments, then clears byte44 followed by Camera byte32. It does not call Camera::init directly. The larger helper separately delegates to Camera::init(owner,0); that does not move its source ownership to this task. Both byte identities remain unknown state fields. Neither is treated as a PhysicAttributes pointer or previous-height member. Related previousHeight48 and yaw52/pitch56 observations are not required by this wrapper's body and are not guessed into the source.
+
+The Follow-only unit can use current default strict verification: one canonical native Thumb dependency whose complete680-byte retail body is pinned and relocation-free. Its local GOT/jump-table internals are uncredited dependency context, not compiler-produced wrapper data. The actual original20-byte object proves exactly one canonical R10 at4 and no selected global/GOT relocation. An undefined real update declaration precedes selected init solely to isolate class metadata ownership in this research TU; original declaration order and whole-program ODR compatibility are not claimed.
+
+## Pinned references and prepared sources
+
+Pinned WCH commit69988911f45f44aa0abe5305ed57be7161e1d984 supplies Camera.cpp/.h, FollowCamera.cpp, CameraVariants.h, Vector3.h, LevelObject.h, PhysicAttributes.h and both per-unit camera/follow config files. All nine exact Git blobs/SHA256 were independently compared with current LF bytes before source. WCH Camera init is pure virtual in its header and has no corresponding compiled source candidate: cached classification is unique/none. This Miami96-byte method is reconstructed from native evidence, not presented as a WCH body transfer. WCH same-mangled Follow init492 is matched but materially different from the Miami20 wrapper; its algorithm now belongs largely to the separate native _init helper. Cached symbol evidence and208-versus9 instruction counts with null shape similarity are preserved.
+
+Source `src/game/core/CameraInit.cpp` has SHA25b94ec7c87535fb61da7bde75d5fadf68a32410b145335d85fc68218f848e40. `src/game/core/FollowCameraInitWrapper.cpp` has SHAb24a8cd509c0c8bc24648f34a8ddf9763d40ae3fd6a4c7613f75de1f4e4e6b6a. Both preserve ordinary readable member calls, actual named virtual prefixes, opaque unobserved intervals and the nontrivial vector return ABI. No class objects are allocated; no complete class size or original unknown member names are asserted. Game reference MIT notice remains at src/game/world/WCH-LICENSE.txt and full altered Irrlicht vector notice remains in source.
+
+The inactive `unit-proposals.json` records all eleven baseline GCC4.4 O2/ARMv5TE/Thumb/PIC/section/no-unwind/no-exception/xscale/no-strict-aliasing flags explicitly. Those settings are supported reference choices, not original-retail compiler provenance. `probe_camera_object.py` is prepared for one fresh object-only Camera96 probe. `verify_follow_candidate.py` is prepared for a separate strict normal Follow20 verification and original raw/linked real objdiff. Both pin source/settings and preserve terminal command/output/object evidence. Exactly the two authorized first probes now ran sequentially; both returned0 and the gate was released immediately. No additional probe or source change is authorized by that first gate.
+
+All evidence is retained under `build/camera-follow-init/`: selected/related/caller MCP, full mapped context, relocation-resolved vtable identities, original storage evidence, target/helper pins, source provenance/reference pins, inactive unit proposals and both prepared runners. Tooling and existing profiles remain unchanged.
+
+Before the first authorized probe, the wrapper filename was changed to FollowCameraInitWrapper.cpp to avoid colliding with the separately owned680-byte helper source. Wrapper source bytes and SHA remain unchanged; its actual compiler STT_FILE basename must reflect the new filename.
+
+## First-probe results and frozen wrapper submission
+
+Camera object SHA is2dce247896e83a6bbd2eb4f8ac85c5ab3df1e57a790bb0ef5478e67c87566681; its unresolved96-byte template SHA is608974da9711212d8de2ef5248b4cc4a2759a8c9c5bafd80546f618edac23d14. `camera-candidate-1/object-report.json` preserves all original symbols/sections/roles, and `actual-consumer-proof.json` proves both aligned LDRs at2/4, ADD-PC8 with PC12, R25A72/R26A0, height10.0 and inside-symbol NOP82. Only GCC version/compile-c were requested; no standalone binding assembly or normal link ran for Camera. Empty captured compiler stderr and exit0 are preserved. Normal credit remains zero.
+
+The renamed Follow wrapper source remains SHAb24a8cd509c0c8bc24648f34a8ddf9763d40ae3fd6a4c7613f75de1f4e4e6b6a. Actual compiler STT_FILE isFollowCameraInitWrapper.cpp, preventing the separately owned680-byte source filename collision. Its sole sized/public GLOBAL/default function and sole nonempty allocation are exactly20 bytes, with one canonical REL10 BL-minus4 call at4 to independently pinned native _init680. Byte44 then byte32 clears match exactly; no tail, vtable, RTTI or helper body is present. Normal ELF has zero relocations.
+
+Strict output was `OK _ZN12FollowCamera4initEP11LevelObjecti: 20 bytes at 0x352f6d (object relocations validated; linked bytes exact)`. Original object SHA8e21b637d1021a1cbc68e5772f8b1e8e53795b51c6bbde7d5b596a72d497bf41; unresolved symbol SHA2883f6f24385e1726c0a079315d47c10ab31997b6fbf8f7f0b27e310ad432a18; normal ELF SHA1eab31bb35f97b187b8ba174546d625a70ddf6d37b1b2a479ad384e0153d1723. All20 selected normal bytes equal retail SHAe9d990bb4ebc374ce771eee07b8e9734471226441e4fb6602218d0791ba6e8fa. Actual objdiff is99.44444 percent raw and100 percent normal linked. The original unresolved object is not claimed byte-exact.
+
+The source and retail snapshots compare equal before/after. Full unit settings, compiler/version/link commands, target, original/normal images, complete symbol/ALLOC/relocation inventory and actual objdiff reports remain under follow-candidate-1. The runner's command ledger records eight successful commands, but some inherited-output commands did not capture per-command stdout/stderr; empty stderr fields therefore do not establish no warning. The original merged exec response reported one internal Cygwin heap/fork retry before successful completion. `observed-terminal-warning.json` explicitly preserves the observed transcribed warning separately, without attributing it to an unknown command index or claiming an original per-command byte stream. No external retry occurred. Neither source nor output was patched.
+
+`follow-wrapper-unit-proposal.json` and `follow-wrapper-db-proposal.json` are frozen integration proposals; `follow-candidate-1/postproof.json` independently rechecks the actual full original call proof, native helper, sole allocation/definition, STT_FILE, both byte clears, exact complete normal bytes and source/retail snapshots. Only the20 selected game-code bytes are eligible after root independent review and full gates; _init680, storage and class metadata receive zero credit. The Camera96 profile proposal remains separate and unaccepted.
+
+
+## Complete coordinator local gates
+
+The full 97-unit retail record and subsequent full retail build both passed.
+All 412 required tests, tracked-file checks and generated-progress checks passed.
+The resulting report contains 159 matched functions and 12,576 code bytes
+(1.37%), zero matched data and zero complete units. All 228 report units contain
+the full 8,045 classified function entries. All 95 prior unit records and six
+prior context records are unchanged. The isolated 20-byte wrapper and 756-byte
+update are the only added credited functions; the retained 680-byte _init
+candidate remains uncredited. Ghidra MCP annotations were written and read back.
+Source/context Git blobs equal verified disk bytes. Independent staged review
+found no issues and no binaries or unrelated assembly were staged. Clean-clone
+and CI publication gates follow this local integration result.

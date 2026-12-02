@@ -83,7 +83,15 @@ RACE_RESET_SOURCE_PINS = {**SOURCE_PINS,
     "early_metadata": "bfd713bd05b343b0951764ba96abbceaca800def0339a820c231d5c912981367"}
 
 
+FOLLOW_CAMERA_UPDATE_PROFILE = "miami-follow-camera-update-v1"
+FOLLOW_CAMERA_UPDATE_CONTEXT_SHA256 = "32927e722d4ade0adf5f3bfc20093005298589e502e17cb9c4c92650731e4799"
+FOLLOW_CAMERA_UPDATE_SOURCE_PINS = {**SOURCE_PINS,
+    "early_metadata": "52852c933907c67df16337c338d4005cc84fee53f47996ad84f81b921adba8a8"}
+
+
 def _profile_policy(profile):
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+        return CONTEXT_KEYS, FOLLOW_CAMERA_UPDATE_CONTEXT_SHA256, FOLLOW_CAMERA_UPDATE_SOURCE_PINS
     if profile == RACE_RESET_PROFILE:
         return CONTEXT_KEYS, RACE_RESET_CONTEXT_SHA256, RACE_RESET_SOURCE_PINS
     if profile == DRIVING_HUD_SHOW_PROFILE:
@@ -361,6 +369,18 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+        from .follow_camera_update_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .nobits_globals import describe_global, CAMERA_GLOBAL, CAMERA_PROFILE
+        from .project import select
+        if len(selected_objects) != 1 or Path(selected_objects[0].path).name != "follow-camera-update.o":
+            raise ValueError("FollowCamera update context requires its canonical sole selected object")
+        from .thumb_calls import retail_bindings
+        checked = retail_bindings(retail, {"symbols": {SELECTED: {"kind": "code"}}, "external_functions": EXTERNAL_FUNCTIONS})
+        if len(checked) != 11 or checked != EXTERNAL_FUNCTIONS:
+            raise ValueError("FollowCamera update requires every one of its eleven verified retail helpers")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, {CAMERA_GLOBAL: describe_global(retail, CAMERA_GLOBAL, profile=CAMERA_PROFILE)})
     if profile == RACE_RESET_PROFILE:
         from .race_reset_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .nobits_globals import describe_global, PLAYER_GLOBAL, PLAYER_PROFILE
@@ -443,6 +463,10 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         if profile == APPLICATION_INSTANCE_PROFILE:
             from .nobits_globals import describe_global
             external_globals[name] = describe_global(retail, name)
+            continue
+        if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+            from .nobits_globals import describe_global, CAMERA_PROFILE
+            external_globals[name] = describe_global(retail, name, profile=CAMERA_PROFILE)
             continue
         if profile in (DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE):
             from .nobits_globals import describe_global, PLAYER_PROFILE
@@ -563,26 +587,56 @@ def _write_sources(manifest, sources, directory, tool_prefix):
     return manifest
 
 
+def _write_follow_camera_sources(manifest, sources, directory, tool_prefix):
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    manifest["artifacts"] = {}
+    for key, (filename, content) in sources.items():
+        raw = content.encode("ascii")
+        (directory / filename).write_bytes(raw)
+        manifest["artifacts"][key] = {"path": filename, "size": len(raw), "sha256": digest(raw)}
+    manifest["build_hints"] = _build_hints(tool_prefix)
+    # Dense rows are metadata, not retail byte payloads; avoid expanding millions of names/fields.
+    (directory / "context-manifest.json").write_bytes((json.dumps(manifest, separators=(",", ":")) + "\n").encode("utf-8"))
+    return manifest
+
+
 def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-",
                      profile=PROFILE):
     """Write source/metadata artifacts derived from the pinned retail image."""
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE and tool_prefix != "arm-eabi-":
+        raise ValueError("FollowCamera requires the fixed recorded tool prefix")
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE):
+    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE, FOLLOW_CAMERA_UPDATE_PROFILE):
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
                 for key, (_, content) in sources.items()):
             raise ValueError("live local-string context/source recipe differs from fixed pins")
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+        return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     return _write_sources(manifest, sources, directory, tool_prefix)
 
 
 def generate_recorded_context(manifest, selected_objects, ordered_dsos, directory, *, tool_prefix="arm-eabi-",
                               profile=PROFILE):
     """Replay reviewed metadata in retail-free CI, with fixed profile/source pins."""
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE and tool_prefix != "arm-eabi-":
+        raise ValueError("FollowCamera requires the fixed recorded tool prefix")
     # Copy the JSON record so replay cannot mutate the caller's evidence.
     context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+        from .nobits_globals import validate_descriptor, CAMERA_GLOBAL, CAMERA_PROFILE, _same_typed
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or type(manifest.get("schema_version")) is not int
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})
+                or not _same_typed(manifest.get("retail"), {"name": "libGangster2.so", "sha256": RETAIL_SHA256})
+                or set(manifest.get("external_globals", {})) != {CAMERA_GLOBAL}):
+            raise ValueError("recorded FollowCamera update context schema differs")
+        validate_descriptor(CAMERA_GLOBAL, manifest["external_globals"][CAMERA_GLOBAL], profile=CAMERA_PROFILE)
     if profile == RACE_RESET_PROFILE:
         from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
         keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
@@ -634,6 +688,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+        from .follow_camera_update_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .project import select
+        if (len(selected_objects) != 1 or Path(selected_objects[0].path).name != "follow-camera-update.o"
+                or not _same_typed(manifest.get("selected_objects"), [{
+                    "name": "follow-camera-update.o", "sha256": digest(selected_objects[0].data),
+                    "definitions": [SELECTED]}])):
+            raise ValueError("FollowCamera update replay selected object/basename differs")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, manifest["external_globals"])
     if profile == RACE_RESET_PROFILE:
         from .race_reset_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .project import select
@@ -691,6 +755,8 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
         expected = {"path": filename, "size": len(raw), "sha256": source_pins[key]}
         if digest(raw) != source_pins[key] or manifest["artifacts"][key] != expected:
             raise ValueError("recorded source differs from pinned context recipe")
+    if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
+        return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     return _write_sources(manifest, sources, directory, tool_prefix)
 
 
