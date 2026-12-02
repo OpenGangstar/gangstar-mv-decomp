@@ -7,11 +7,24 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import __main__ as cli
-from tools.bytematch import export
+from tools.bytematch import demangled_names, export, source_units
 from tools.project import ROOT
 
 
 class ReportingTests(unittest.TestCase):
+    def test_demangled_labels_preserve_symbol_identity(self):
+        symbol = "_ZN10AnimObject6UnloadEv"
+        with (patch("tools.bytematch.shutil.which", return_value="arm-eabi-c++filt"),
+              patch("tools.bytematch.subprocess.run") as run):
+            run.return_value.stdout = "AnimObject::Unload()\n"
+            self.assertEqual(demangled_names([symbol, symbol]), {symbol: "AnimObject::Unload()"})
+            self.assertEqual(run.call_args.kwargs["input"], symbol + "\n")
+            run.return_value.stdout = ""
+            with self.assertRaisesRegex(ValueError, "unexpected number"):
+                demangled_names([symbol])
+        with patch("tools.bytematch.shutil.which", return_value=None):
+            self.assertEqual(demangled_names([symbol]), {symbol: symbol})
+
     def test_probe_report_excludes_library_matches_from_game_progress(self):
         evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
         with tempfile.TemporaryDirectory() as directory:
@@ -53,8 +66,39 @@ class ReportingTests(unittest.TestCase):
                 self.assertEqual(sum(category["measures"][key] for category in report["categories"]),
                                  report["measures"][key])
             input_category = next(c for c in report["categories"] if c["id"] == "input")
-            self.assertEqual(input_category["measures"]["matched_code"], 34)
-            self.assertEqual(input_category["measures"]["matched_functions"], 5)
+            input_members = [u for u in report["units"] if u["metadata"]["progress_categories"] == ["input"]]
+            self.assertEqual(input_category["measures"]["matched_code"],
+                             sum(u["measures"]["matched_code"] for u in input_members))
+            self.assertEqual(input_category["measures"]["matched_functions"],
+                             sum(u["measures"]["matched_functions"] for u in input_members))
+            # Source fragments must not hide functions in other subsystem units.
+            animation = next(u for u in report["units"] if u["name"] == "characters/AnimObject.cpp")
+            fragments = [u for u in evidence["inventory"]["game"]["units"]
+                         if u["source_file"] == "AnimObject.cpp"]
+            expected = {(f["address"], f["size"]) for u in fragments for f in u["functions"]}
+            self.assertEqual({(f["metadata"]["virtual_address"], f["size"])
+                              for f in animation["functions"]}, expected)
+            self.assertEqual(len(animation["functions"]), sum(u["total_functions"] for u in fragments))
+            self.assertEqual(sum(u["metadata"].get("source_path", "").endswith("/AnimObject.cpp")
+                                 for u in report["units"]), 1)
+            for unit in report["units"]:
+                self.assertTrue(all(f["metadata"]["demangled_name"] for f in unit["functions"]))
+
+    def test_unknown_source_fragments_and_unresolved_sources(self):
+        def group(area, source, address):
+            return {"area": area, "source_file": source, "total_code": 4,
+                    "total_data": 0, "total_functions": 1,
+                    "functions": [{"name": str(address), "address": address, "size": 4}],
+                    "verification_spans": {"code": [[address, address + 4]], "data": []}}
+        result = source_units([group("audio", "Unknown.cpp", 4),
+                               group("core", "Unknown.cpp", 8),
+                               group("audio", "", 12), group("core", "", 16)])
+        self.assertEqual([u["name"] for u in result],
+                         ["audio/<unresolved-source>", "core/<unresolved-source>", "shared/Unknown.cpp"])
+        shared = result[-1]
+        self.assertEqual(shared["total_code"], 8)
+        self.assertEqual(shared["total_functions"], 2)
+        self.assertEqual(shared["verification_spans"]["code"], [[4, 8], [8, 12]])
 
     def test_failed_ci_removes_stale_reports(self):
         with tempfile.TemporaryDirectory() as directory:

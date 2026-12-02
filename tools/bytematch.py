@@ -1,12 +1,66 @@
 
 """Export the byte-verified coverage in objdiff report version 2."""
 
+from collections import defaultdict
+import os
+import shutil
+import subprocess
+
+from .attribution import AREA_BY_STEM, source_stem
 from .project import BUILD, CONFIG, write_json
+
+
+def source_units(groups):
+    """Keep every known source's fragments in one viewer unit.
+
+    Function attribution describes the function's subsystem, which can differ
+    from its containing source. The source-stem rules own viewer placement;
+    unknown stems spanning multiple areas use a shared unit. Missing sources
+    stay separate by area rather than becoming one invented source file.
+    """
+    sources = defaultdict(list)
+    for group in groups:
+        key = ("source", group["source_file"]) if group["source_file"] else ("area", group["area"])
+        sources[key].append(group)
+    result = []
+    for fragments in sources.values():
+        source = fragments[0]["source_file"]
+        areas = {fragment["area"] for fragment in fragments}
+        area = AREA_BY_STEM.get(source_stem(source)) if source else None
+        area = area or (next(iter(areas)) if len(areas) == 1 else "shared")
+        result.append({
+            "name": f"{area}/{source or '<unresolved-source>'}",
+            "area": area, "source_file": source,
+            **{key: sum(fragment[key] for fragment in fragments)
+               for key in ("total_code", "total_data", "total_functions")},
+            "functions": sorted((function for fragment in fragments
+                                 for function in fragment["functions"]),
+                                key=lambda function: (function["address"], function["name"])),
+            "verification_spans": {
+                kind: [span for fragment in fragments for span in fragment["verification_spans"][kind]]
+                for kind in ("code", "data")},
+        })
+    return sorted(result, key=lambda group: group["name"])
+
+
+def demangled_names(names):
+    names = sorted(set(names))
+    command = (shutil.which(os.environ.get("ARM_PREFIX", "arm-eabi-") + "c++filt")
+               or shutil.which("c++filt"))
+    if not command or not names:
+        return dict(zip(names, names))
+    output = subprocess.run([command, "-n"], input="\n".join(names) + "\n",
+                            capture_output=True, text=True, check=True).stdout.splitlines()
+    if len(output) != len(names):
+        raise ValueError("demangler returned an unexpected number of names")
+    return dict(zip(names, output))
 
 
 def unit_reports(summary, records):
     units = []
-    for group in summary["game"]["units"]:
+    groups = source_units(summary["game"]["units"])
+    names = demangled_names(function["name"] for group in groups for function in group["functions"])
+    for group in groups:
         verified = {}
         code = data = 0
         for unit, spec in CONFIG["units"].items():
@@ -33,7 +87,8 @@ def unit_reports(summary, records):
             functions.append({
                 "name": name or function["name"], "size": function["size"],
                 "fuzzy_match_percent": 100.0 if name else 0.0,
-                "metadata": {"virtual_address": function["address"]},
+                "metadata": {"virtual_address": function["address"],
+                             "demangled_name": names.get(name or function["name"], name or function["name"])},
             })
         if len(functions) != count:
             raise ValueError(f"{group['name']}: incomplete function inventory")
@@ -121,7 +176,7 @@ def export(summary, records, out=BUILD):
         "matched_data_percent": percentage(data, total_data),
         "total_functions": total_functions, "matched_functions": len(functions),
         "matched_functions_percent": percentage(len(functions), total_functions),
-        "total_units": len(summary["game"]["units"]), "complete_units": 0,
+        "total_units": len(source_units(summary["game"]["units"])), "complete_units": 0,
         "complete_code": 0, "complete_code_percent": 0.0,
         "complete_data": 0, "complete_data_percent": 0.0,
     }

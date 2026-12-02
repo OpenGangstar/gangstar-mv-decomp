@@ -155,8 +155,11 @@ every linked retail byte.
 
 ## Progress and ByteMatch
 
-ByteMatch units group classified game extents by gameplay area and source
-candidate. Unknown or conflicting source ownership appears as
+ByteMatch units group classified game extents by source candidate. All
+fragments of a known source appear together, including helpers attributed
+to other gameplay areas. The existing source-stem rule determines the
+unit's area; an unknown stem spanning multiple areas uses `shared`.
+Unknown or conflicting source ownership appears as
 `<unresolved-source>` within the relevant area. These groups describe the
 current attribution evidence and can change as ownership is refined.
 They are not proof of original compilation-unit boundaries.
@@ -165,7 +168,9 @@ The retail evidence records each group's code, data and function totals
 and the spans needed to assign configured verification results. CI uses
 that evidence to publish every group, including groups with zero matches.
 Each unit lists its full classified function inventory, following West
-Coast Hustle's report structure. Unmatched functions have zero match
+Coast Hustle's report structure, with mangled identity, demangled display
+name and retail address. CI uses the toolchain's `c++filt`; exports without
+an installed demangler retain the original name. Unmatched functions have zero match
 percentage; only verified functions receive 100 percent. Exact aliases
 share one entry, with the configured symbol preferred for verified matches.
 Per-unit totals must sum to game coverage before a report is written.
