@@ -120,3 +120,24 @@ are preserved in each function evidence document.
 | worker_2 | FSelect 0x362ff5; PlayPolicy_Onetime 0x36300d | playback helpers,22/4bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |
 | worker_3 | PlayPolicy_Loop 0x363255 | playback helper,72bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |
 | worker_4 | AnimObject::Update(int) 0x363329 | characters,20bytes | REVIEW | Coordinator exact retail body and linked objdiff100%; per-function MCP/provenance evidence in docs/matches/ |
+
+### ASprite reuse and GOT research after PR #27
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | Miami GOT context and constructor proving target | linker research | NONMATCHING CONTEXT | Five bounded experiments reproduced PLT and both constructor bodies; complete GOT differs at 14 words; no credit |
+| worker_2 | ASprite::GetAnimDuration 0x3638d5 | sprite timing,88bytes | NONMATCHING | Six candidates; retained 94-byte byte-decoding source and exact differences |
+| worker_3 | ASprite::GetAFrame 0x36392d | sprite selection,114bytes | NONMATCHING | Six candidates; retained 116-byte packed-record source and exact differences |
+| worker_4 | ASprite::PaintAFrame 0x364825 | sprite painting,76bytes | NONMATCHING | Six candidates; 76-byte linked body differs at +8; no credit |
+| coordinator | GOT hash traversal diagnostic | linker experiment | NONMATCHING CONTEXT | Seven colliding symbol pairs identified; --hash-size=65521 is clamped to 32749 and leaves all 14 word mismatches |
+| coordinator | HudElement::getTouchRegion 0x2ba8b9; SetElemRegion 0x2ba8cd | HUD rectangle,18/12bytes | VERIFIED | Fresh live MCP; full object and linked retail equality; objdiff 100%; nonconst getter and hidden result-pointer ABI retained |
+
+### Reactivated research after HUD touch-region verification
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| worker_1 | GOT symbol insertion and hash growth | read-only linker diagnosis | ACTIVE | Explain colliding-pair order from actual inputs and binutils behavior; request a compiler gate before any new experiment |
+| worker_3 | DataStream::ReadUnsignedShort 0x369625; ReadShort 0x369659 | persistence,50/12bytes | VERIFIED | Fresh complete MCP; exact retail body/linked bytes and objdiff 100%; signed wrapper uses validated external Thumb call |
+| worker_4 | AnalogStick::switchMode 0x2b8401; reset 0x2b8409 | input/HUD,6/20bytes | VERIFIED | Fresh complete MCP; exact retail object/linked bytes and objdiff 100%; unrelated byte candidates retain ambiguity and earn no credit |
+| worker_4 | TouchScreenBase::clear 0x36723d; clearTouchPoint 0x3672ed | input,24/16bytes | ANALYZED, COMPILE QUEUED | Actual MCP and source ready; subsequent batch; wait for serialized compiler gate |
+| worker_3 | DataStream::Seek 0x369601; Tell const 0x36960d | persistence,12/12bytes | ANALYZED, COMPILE QUEUED | Actual MCP and source ready; subsequent batch; wait for serialized compiler gate |

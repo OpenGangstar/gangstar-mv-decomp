@@ -15,6 +15,11 @@ public:
     virtual bool isVisible() const = 0;
 };
 
+// Four returned coordinates; their original rectangle type remains provisional.
+struct HudTouchRegion {
+    float coordinates[4];
+};
+
 class HudElement {
     const void* updatableVtable;
     const void* drawableVtable;
@@ -37,6 +42,8 @@ public:
     void reset();
     void setWasInRegionLastFrame(bool);
     void blink(bool, bool);
+    HudTouchRegion getTouchRegion();
+    void SetElemRegion(float, float, float, float);
 };
 
 bool HudElement::isVisible() const
@@ -95,4 +102,22 @@ void HudElement::blink(bool enabled, bool force)
         reinterpret_cast<const HudVisibilityInterface*>(this);
     if ((visibility->isVisible() || force) && enabled) flags |= 16;
     else flags &= ~16u;
+}
+
+HudTouchRegion HudElement::getTouchRegion()
+{
+    HudTouchRegion result;
+    result.coordinates[0] = touchRegion[0];
+    result.coordinates[1] = touchRegion[1];
+    result.coordinates[2] = touchRegion[2];
+    result.coordinates[3] = touchRegion[3];
+    return result;
+}
+
+void HudElement::SetElemRegion(float first, float second, float third, float fourth)
+{
+    touchRegion[0] = first;
+    touchRegion[1] = second;
+    touchRegion[2] = third;
+    touchRegion[3] = fourth;
 }
