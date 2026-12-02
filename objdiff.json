@@ -407,6 +407,16 @@
       "name": "hud-manager-unreg-updatable",
       "target_path": "build/android-arm/target/hud-manager-unreg-updatable.o",
       "base_path": "build/android-arm/base/hud-manager-unreg-updatable.elf"
+    },
+    {
+      "name": "gom-spawn-npc",
+      "target_path": "build/android-arm/target/gom-spawn-npc.o",
+      "base_path": "build/android-arm/base/gom-spawn-npc.elf"
+    },
+    {
+      "name": "driving-hud-show",
+      "target_path": "build/android-arm/target/driving-hud-show.o",
+      "base_path": "build/android-arm/base/driving-hud-show.objdiff.elf"
     }
   ]
 }

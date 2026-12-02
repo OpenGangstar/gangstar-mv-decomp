@@ -566,3 +566,66 @@ remain verified; game-data and complete-unit credit remain zero. Confirmed
 call order, pointer offsets and ABI facts were appended through live MCP
 and read back. Full rebuild, regression and publication gates are recorded
 separately when completed.
+
+
+## HUD drawable registration research
+
+Four bounded source/flag hypotheses for CHudManager's drawable registration
+and unregistration each emitted two 300-byte bodies. The best ordinary
+candidate differs from each complete retail body at offsets 70 and 73:
+GCC emits `cmp r2,r4; bhi`, while retail has `cmp r4,r2; blo`. Three
+independent hypotheses produce identical unresolved bodies, so the
+investigation stops pending new source, type or compiler evidence.
+
+All thirteen canonical direct-call roles per function pass existing
+validation. The two pointer-range words at 212/216, eleven fixed component
+pointers and null-preserving IDrawable base conversion at +4 are documented
+from fresh Miami MCP and related constructor/dependency context. Actual raw
+objdiff scores 99.41606%; normal linked scores 99.89051%. Neither function
+is an exact match, and both receive zero credit with no active unit.
+
+[Preserved findings](matches/CHudManager-drawable.md) and the function
+database retain original candidate hashes, flags, exact differences and
+partial-class limitations. The source under nonmatching/hud preserves the
+best body; only its license-location comment changes after moving. Its
+Git-blob hash and the immutable original compiled-source hashes remain
+separate. Confirmed research notes were appended through live Ghidra MCP
+and read back. All earlier matches remain unchanged.
+
+
+## Driving HUD and NPC spawning
+
+The closed Driving HUD show registration adds its complete 664-byte body.
+It proves one original function, four canonical calls, two exact GOT roles,
+Player's fixed NOBITS/loader identity and the complete normal linked context.
+Live and fresh retail-free production API outputs are identical. All ten
+allocated sections and both original seed objects are pinned; context code,
+linker stubs and zero tail remain uncredited. Raw objdiff is unsupported,
+while the established byte-preserving linked diagnostic view scores 100%.
+See [Driving HUD evidence](matches/CDrivingHud-show.md).
+
+GameObjectManager::spawnNPC adds 286 complete normal-linked bytes on its
+first ordinary-source candidate. Miami-specific metatype buckets, sentinel
+checks, signed random remainders, unsigned interval comparisons and the
+unadjusted returned pointer follow fresh actual instructions and related
+callers. Its six original call roles pass canonical validation. Raw objdiff
+is 97.77372%; original linked comparison is 100%. Its natural two-byte
+alignment tail and all helper context receive no credit. Full class layout
+and exact original NPC/base return typedefs remain unproved. See
+[NPC spawning evidence](matches/GameObjectManager-spawnNPC.md).
+
+Full retail record verifies 143/8,045 functions and 8,364/918,742 code bytes,
+adding 950 bytes while preserving all 141 earlier matches. All 329 tests pass
+with required ARM comparison fixtures. Game-data and complete-unit credit
+remain zero. Full retail rebuild, clean-clone replay and publication gates
+are recorded separately when completed. The two drawable near matches
+remain inactive with zero credit.
+
+
+Coordinator gates: full retail record and rebuild pass at 143/8,045 game
+functions, 8,364/918,742 code bytes and zero game-data bytes. All 329 tests
+pass with required ARM comparison fixtures. Independent integration review
+confirms all 81 earlier unit settings/evidence, 148 earlier database rows and
+four context files are preserved. Clean-clone and CI publication gates are
+reported separately when completed. Confirmed facts were appended through
+live Ghidra MCP and read back.

@@ -12,6 +12,7 @@ current pinned-image tooling.
 | config/symbols.tsv | Section-backed defined symbol map with attribution evidence |
 | config/android-arm.json | Fingerprint, source units, flags and addresses |
 | config/android-arm-evidence.json | Recorded hashes and inventory totals |
+| config/android-arm-*-context.json | Independently pinned closed GOT-context replay records |
 | config/areas.json | Explicit component and subsystem rules |
 | config/toolchain/ | Checksum-pinned toolchain installer |
 | src/game/ | Individually selected C/C++ reconstructions |

@@ -1,11 +1,12 @@
 """Closed retail NOBITS identity proof; no payload or runtime-value claim.
 
-Only the registered gApplication object is supported. The caller separately
+Only registered gApplication and isolated Player profiles are supported. The caller separately
 proves its GOT binding, original object and full linked context. Descriptors
 grant no reconstructed data or game-code credit.
 """
 
 from dataclasses import dataclass
+import struct
 
 from .elf import EM_ARM, ET_DYN, SHT_NOBITS
 from .project import digest, relocations
@@ -27,6 +28,14 @@ class _Registration:
 
 
 _REGISTERED = _Registration()
+PLAYER_PROFILE = "driving_hud_show_nobits_v1"
+PLAYER_GLOBAL = "_ZN6Player8s_playerE"
+_PLAYER_REGISTERED = _Registration(name=PLAYER_GLOBAL, address=0xaa6490)
+_PLAYER_LOAD = {"index": 2, "type": 1, "offset": "0x63bbdc",
+                "address": "0x63cbdc", "physical_address": "0x63cbdc",
+                "file_size": "0x44474", "memory_size": "0x4a5c24",
+                "flags": 6, "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"}
 
 
 def _require(condition, message):
@@ -35,6 +44,10 @@ def _require(condition, message):
 
 
 def _registration(name, profile):
+    if type(profile) is str and profile == PLAYER_PROFILE:
+        _require(type(name) is str and name == PLAYER_GLOBAL,
+                 "unknown Player NOBITS global identity")
+        return _PLAYER_REGISTERED
     _require(type(profile) is str and profile == PROFILE
              and type(name) is str and name == _REGISTERED.name,
              "unknown NOBITS profile or global identity")
@@ -42,7 +55,7 @@ def _registration(name, profile):
 
 
 def _descriptor(pin):
-    return {"address": hex(pin.address), "size": pin.size,
+    result = {"address": hex(pin.address), "size": pin.size,
             "binding": 1, "type": 1, "visibility": 0, "relocations": [],
             "storage": {"kind": "elf_nobits", "section": ".bss",
                         "section_type": 8, "section_flags": 3,
@@ -50,6 +63,40 @@ def _descriptor(pin):
                         "section_size": pin.section_size,
                         "section_alignment": pin.section_alignment,
                         "symbol_offset": hex(pin.address - pin.section_address)}}
+    if pin.name == PLAYER_GLOBAL:
+        result["storage"]["load_segment"] = dict(_PLAYER_LOAD)
+    return result
+
+
+def _player_load_segment(retail):
+    """New Player-only loader proof; old gApplication schema is unchanged."""
+    data = retail.data
+    _require(type(data) is bytes and len(data) >= 52, "truncated Player ELF header")
+    _require(data[:7] == b"\x7fELF\x01\x01\x01", "unsupported Player ELF encoding")
+    phoff = struct.unpack_from("<I", data, 28)[0]
+    entsize, count = struct.unpack_from("<HH", data, 42)
+    _require((phoff, entsize, count) == (52, 32, 5)
+             and phoff + entsize * count <= len(data), "Player program-header table differs")
+    expected = (1, 0x63bbdc, 0x63cbdc, 0x63cbdc, 0x44474, 0x4a5c24, 6, 0x1000)
+    matches = []
+    for index in range(count):
+        offset = phoff + index * entsize
+        row = struct.unpack_from("<8I", data, offset)
+        kind, file_offset, va, _, stored, memory, flags, alignment = row
+        if kind != 1:
+            continue
+        _require(stored <= memory and file_offset + stored <= len(data)
+                 and va + memory <= 0x100000000, "invalid Player PT_LOAD extent")
+        start, end = _PLAYER_REGISTERED.address, _PLAYER_REGISTERED.address + 4
+        if va < end and start < va + memory:
+            _require(va <= start and end <= va + memory and va + stored <= start
+                     and flags & 2, "Player global is not wholly writable zero-fill storage")
+            matches.append(index)
+            _require(index == 2 and row == expected
+                     and digest(data[offset:offset + entsize]) == _PLAYER_LOAD["header_sha256"],
+                     "registered Player load header differs")
+    _require(matches == [2], "ambiguous or missing Player load segment")
+    return dict(_PLAYER_LOAD)
 
 
 def _same_typed(actual, expected):
@@ -141,6 +188,8 @@ def _describe_global(retail, pin):
         if site.type_id and site.overlap_width:
             _require(not _overlaps(pin.address, pin.size, site.location, site.overlap_width),
                      "effective relocation touches NOBITS object")
+    if pin.name == PLAYER_GLOBAL:
+        _player_load_segment(retail)
     return _descriptor(pin)
 
 

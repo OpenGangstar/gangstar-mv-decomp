@@ -381,3 +381,26 @@ gates and are reported separately when executed.
 Compiler gate belongs to the coordinator for production record, regression,
 retail rebuild and clone verification. Existing matches and contexts remain
 unchanged. The overarching matching objective remains active.
+
+
+### Driving HUD context and bounded research queue
+
+| Worker | Target | Scope | Status | Dependencies / evidence |
+| --- | --- | --- | --- | --- |
+| coordinator | HUD update registration pair | hud, 340 bytes | MERGED | PR #44 at 3ecc270f711fe5cb41395ba1e68cc404289b63d6; full retail builds, 300 required tests, clone, PR/post-merge CI and complete report passed; 141 functions / 7,414 bytes |
+| coordinator | CDrivingHud::show 0x2b4f35/664 and GameObjectManager::spawnNPC 0x29ee7d/286 | hud/world | VERIFIED, INTEGRATING | Full retail record/build 143 functions / 8,364 bytes; 329 required tests and independent original/context/provenance reviews pass; old 81 units and four contexts preserved |
+| worker_4 | CHudManager drawable register/unregister 0x2b6571/300 and 0x2b6421/300 | hud | NONMATCHING, BOUND COMPLETE | Four valid hypotheses, two loop comparison bytes differ in each; raw 99.41606%, linked 99.89051%; source and database preserved, no active unit or credit |
+| worker_3 | Trail::Update 0x2e2431/264 | world | NONMATCHING, BOUND COMPLETE | Six hypotheses; best normal 264-byte body differs in 231 bytes, raw 79.379036%, linked 81.879036%; separate original/preserved source hashes, zero credit |
+| worker_4 | TouchScreenBase::isRegionPressed 0x3674a9/148 | input | NONMATCHING, BOUND COMPLETE | Three source forms and one independently pinned WCH no-alias flag test retain the same high-register differences; zero credit; separate research publication pending |
+| worker_4 | SideMission::calculateTime 0x2e41a5/212 | missions | SOURCE PREPARED | Fresh full memory and mapped decode supplement truncated Ghidra flow; invisible-reference vector arguments, exact math constants and nine strict PLT imports established; no compiler run |
+
+The coordinator's current database and this latest queue are authoritative
+for ownership. Worker worktrees can contain older registry snapshots.
+Compiler access is exclusive; the coordinator owns the clean-clone and
+publication gates. Both isolated Driving live/replay runs already pass. Research
+prototypes and near matches earn no game, data or complete-unit credit.
+
+
+The full retail rebuild and all 329 required ARM tests pass. New credit is
+950 bytes across two functions. Near matches and external context remain
+uncredited. Clean-clone and CI gates precede merge.

@@ -76,6 +76,12 @@ APPLICATION_INSTANCE_PROFILE = {
         "address": 0x282409, "size": 20, "binding": 1,
         "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"}},
 }
+DRIVING_HUD_SHOW_PROFILE = {
+    **PROFILE, "name": "miami-driving-hud-show-v1",
+    "selected": {"_ZN11CDrivingHud4showEv": {
+        "address": 0x2b4f35, "size": 664, "binding": 1,
+        "sha256": "3707672b9660f9e73b740ff2ce91631630a7a3cfa9d73262378700afe03df3d8"}},
+}
 
 
 def _registered_profile(name):
@@ -88,6 +94,8 @@ def _registered_profile(name):
         return VEHICLE_LOCAL_STRING_PROFILE
     if name == "miami-application-instance-v1":
         return APPLICATION_INSTANCE_PROFILE
+    if name == "miami-driving-hud-show-v1":
+        return DRIVING_HUD_SHOW_PROFILE
     raise ValueError("unknown linked-context profile")
 
 
@@ -266,7 +274,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
-                           "miami-application-instance-v1"):
+                           "miami-application-instance-v1", "miami-driving-hud-show-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -310,8 +318,30 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
     if profile["name"] == "miami-application-instance-v1":
         _application_instance_context(linked, expected, selected_names, sites, got, got_data)
+    if profile["name"] == "miami-driving-hud-show-v1":
+        _driving_hud_show_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1"):
         _local_string_context(linked, expected, selected_names, sites, profile)
+
+def _driving_hud_show_context(elf, expected, selected_names, sites, got, got_data):
+    from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE
+    from .driving_hud_show_context import validate_linked_allocations
+    _require(selected_names == {"_ZN11CDrivingHud4showEv"}
+             and set(expected.get("external_globals", {})) == {PLAYER_GLOBAL},
+             "Driving selected/global identities differ")
+    validate_descriptor(PLAYER_GLOBAL, expected["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
+    validate_linked_allocations(elf)
+    raw = elf.read_at(0x2b4f34, 664)
+    gotpc, field_offset, got_index = struct.unpack_from("<3I", raw, 652)
+    _require(0x2b4f34 + 12 + gotpc == got.sh_addr == 0x673b88
+             and field_offset == 0x179e4 and got.sh_addr + got_index == 0x6763cc
+             and struct.unpack_from("<I", got_data, got_index)[0] == 0xaa6490,
+             "Driving resolved GOT/Player/field consumers differ")
+    targets = [s for s in elf.symbols if s.name == PLAYER_GLOBAL]
+    _require(len(targets) == 2 and {s.table for s in targets} == {".symtab", ".dynsym"}
+             and all((s.st_value, s.st_size, s.st_info, s.st_other, s.st_shndx) == (
+                 0xaa6490, 4, 0x11, 0, SHN_ABS) for s in targets),
+             "Driving Player context must preserve exact typed absolute identity")
 
 
 

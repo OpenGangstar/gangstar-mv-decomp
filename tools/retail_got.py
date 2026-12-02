@@ -72,9 +72,15 @@ APPLICATION_INSTANCE_PROFILE = "miami-application-instance-v1"
 # These pins are populated from that inventory before enabling production replay.
 APPLICATION_INSTANCE_CONTEXT_SHA256 = "fac35fa5ad018878f601b3e5e8c2faafaf552d4aae594fa1e83a5e3d5ef3eced"
 APPLICATION_INSTANCE_SOURCE_PINS = {**SOURCE_PINS, "early_metadata": "ad131590ce7ffad58d60011dfefe8b1846fa65a3a5337022b14aab913aaf6b92"}
+DRIVING_HUD_SHOW_PROFILE = "miami-driving-hud-show-v1"
+DRIVING_HUD_SHOW_CONTEXT_SHA256 = "1c994ee73eb4376e0cbad89aef4e620f925a9db28a03a081c156b49d6ec4d37a"
+DRIVING_HUD_SHOW_SOURCE_PINS = {**SOURCE_PINS,
+    "early_metadata": "8b9978e7cf171f97d7058329851bf2afc5afa130df17b256f939e9ec6251b4be"}
 
 
 def _profile_policy(profile):
+    if profile == DRIVING_HUD_SHOW_PROFILE:
+        return CONTEXT_KEYS, DRIVING_HUD_SHOW_CONTEXT_SHA256, DRIVING_HUD_SHOW_SOURCE_PINS
     if profile == APPLICATION_INSTANCE_PROFILE:
         return CONTEXT_KEYS, APPLICATION_INSTANCE_CONTEXT_SHA256, APPLICATION_INSTANCE_SOURCE_PINS
     if profile == PROFILE:
@@ -348,6 +354,14 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
+    if profile == DRIVING_HUD_SHOW_PROFILE:
+        from .driving_hud_show_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .nobits_globals import describe_global, PLAYER_GLOBAL, PLAYER_PROFILE
+        from .project import select
+        if len(selected_objects) != 1 or Path(selected_objects[0].path).name != "driving-hud-show.o":
+            raise ValueError("Driving context requires its canonical sole selected object")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, {PLAYER_GLOBAL: describe_global(retail, PLAYER_GLOBAL, profile=PLAYER_PROFILE)})
     if profile == APPLICATION_INSTANCE_PROFILE:
         from .application_instance_calls import validate_object
         from .nobits_globals import describe_global
@@ -410,6 +424,10 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         if profile == APPLICATION_INSTANCE_PROFILE:
             from .nobits_globals import describe_global
             external_globals[name] = describe_global(retail, name)
+            continue
+        if profile == DRIVING_HUD_SHOW_PROFILE:
+            from .nobits_globals import describe_global, PLAYER_PROFILE
+            external_globals[name] = describe_global(retail, name, profile=PLAYER_PROFILE)
             continue
         raw = symbol_bytes(retail, symbol)
         rels = normalize_relocations(retail, symbol.st_value, symbol.st_size)
@@ -531,7 +549,7 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
     """Write source/metadata artifacts derived from the pinned retail image."""
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE):
+    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE):
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
@@ -546,6 +564,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     # Copy the JSON record so replay cannot mutate the caller's evidence.
     context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
+    if profile == DRIVING_HUD_SHOW_PROFILE:
+        from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or type(manifest.get("schema_version")) is not int
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})
+                or not _same_typed(manifest.get("retail"), {"name": "libGangster2.so", "sha256": RETAIL_SHA256})
+                or set(manifest.get("external_globals", {})) != {PLAYER_GLOBAL}):
+            raise ValueError("recorded Driving context schema differs")
+        validate_descriptor(PLAYER_GLOBAL, manifest["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
     if (manifest.get("schema_version") != 1 or manifest.get("profile") != profile
             or manifest.get("retail", {}).get("sha256") != RETAIL_SHA256
             or manifest.get("credit") != {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}):
@@ -577,6 +605,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
+    if profile == DRIVING_HUD_SHOW_PROFILE:
+        from .driving_hud_show_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .project import select
+        if (len(selected_objects) != 1 or Path(selected_objects[0].path).name != "driving-hud-show.o"
+                or not _same_typed(manifest.get("selected_objects"), [{
+                    "name": "driving-hud-show.o", "sha256": digest(selected_objects[0].data),
+                    "definitions": [SELECTED]}])):
+            raise ValueError("Driving replay selected object/basename differs")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, manifest["external_globals"])
     if profile == APPLICATION_INSTANCE_PROFILE:
         from .application_instance_calls import validate_object
         from .project import select
