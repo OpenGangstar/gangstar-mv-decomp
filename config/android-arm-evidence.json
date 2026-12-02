@@ -8945,6 +8945,10 @@
           "verification_spans": {
             "code": [
               [
+                3478244,
+                3478860
+              ],
+              [
                 3475496,
                 3475688
               ]
@@ -9314,6 +9318,10 @@
               [
                 3486624,
                 3486860
+              ],
+              [
+                3485736,
+                3485828
               ]
             ],
             "data": []
@@ -48703,6 +48711,177 @@
             "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
           }
         }
+      }
+    },
+    "fps-camera-vertical-angle": {
+      "_ZN9FPSCamera16incVerticalAngleEf": {
+        "origin": "game",
+        "section": ".text",
+        "size": 92,
+        "sha256": "51d806445c56c70a797a668decda4acdeba6266d12f92af2fea83d18a5e4e144",
+        "verification": "linked_code",
+        "external_functions": {
+          "__aeabi_fcmpgt": {
+            "address": "0x27e838",
+            "size": 12,
+            "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+            "plt_got": "0x673d08"
+          },
+          "__aeabi_fcmplt": {
+            "address": "0x27ebe0",
+            "size": 12,
+            "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+            "plt_got": "0x673e40"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          }
+        }
+      }
+    },
+    "camera-manager-update": {
+      "_ZN13CameraManager6updateEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 616,
+        "sha256": "2eaf34a1204bb791d05ba3b4382f949692143c35f0eab71be98f1e0a86084f59",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "_ZN13CameraManager14updateFreeLookEi": {
+            "address": "0x351049",
+            "size": 668,
+            "sha256": "02374bad937597bc735a3a74deda11f9a8e27bc79def03292d2099ec892e8449"
+          },
+          "_ZN14AnimatableTypeIN6glitch4core8vector3dIfEEE6updateEf": {
+            "address": "0x35050d",
+            "size": 418,
+            "sha256": "c505abc2e0d65bd03210591f0fa2ca55ab0b4c19aa0d4e1c6f280cae2c458a65"
+          },
+          "_ZN9Explosion13updateShakeFxEi": {
+            "address": "0x2c3619",
+            "size": 228,
+            "sha256": "7fac005a29f94d25bb7ffd77436c4d3fbd610186777e1929baacee8ea599c994"
+          },
+          "_ZNK6Camera11getPositionEv": {
+            "address": "0x34ff99",
+            "size": 4,
+            "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+          },
+          "_ZNK6Camera9getHeightEN6glitch4core8vector3dIfEE": {
+            "address": "0x35004d",
+            "size": 40,
+            "sha256": "048c69bad48ec24f94e5722371ac0e98200d5a27d5b3053ff7261001d838ea7f"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_fcmplt": {
+            "address": "0x27ebe0",
+            "size": 12,
+            "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+            "plt_got": "0x673e40"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+            "address": "0x28fe79",
+            "size": 116,
+            "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+          },
+          "__aeabi_fcmpgt": {
+            "address": "0x27e838",
+            "size": 12,
+            "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+            "plt_got": "0x673d08"
+          },
+          "__aeabi_fcmpge": {
+            "address": "0x27e97c",
+            "size": 12,
+            "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+            "plt_got": "0x673d74"
+          },
+          "_ZN12SoundManager11getInstanceEv": {
+            "address": "0x284f9d",
+            "size": 60,
+            "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
+          },
+          "_ZN12SoundManager14setListenerPosERKN6glitch4core8vector3dIfEES5_S5_": {
+            "address": "0x36f58d",
+            "size": 54,
+            "sha256": "07a9a30bd2525cf2be1daea6989543508d3e5be3418ce2d4cf047799f7cceb7b"
+          },
+          "_ZN13CameraManager23startPositionTransitionEN6glitch4core8vector3dIfEEf": {
+            "address": "0x35031d",
+            "size": 244,
+            "sha256": "7a8abadd0a7008f51cf9fc35e5ca2d06b1ab6449934b707a6bf051e99ac65a23"
+          },
+          "_ZNK6Camera9getLookAtEv": {
+            "address": "0x34ff9d",
+            "size": 4,
+            "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
+          },
+          "_ZN13CameraManager21startLookAtTransitionEN6glitch4core8vector3dIfEEf": {
+            "address": "0x350411",
+            "size": 252,
+            "sha256": "e4a37b97a5851b69a33718543ecd5e7a2d968caacb24557585da5fb263fec96c"
+          }
+        },
+        "external_globals": {
+          "_ZN6Player8s_playerE": {
+            "address": "0xaa6490",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_offset": "0x425440",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "570311d55dffa7b9ff42e7ec52cc210d7f74b6656999b6fec744c7f1778b556a",
+        "context_profile": "miami-camera-manager-update-v1"
       }
     }
   }

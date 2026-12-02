@@ -512,6 +512,16 @@
       "name": "camera-manager-go-to-side",
       "target_path": "build/android-arm/target/camera-manager-go-to-side.o",
       "base_path": "build/android-arm/base/camera-manager-go-to-side.elf"
+    },
+    {
+      "name": "fps-camera-vertical-angle",
+      "target_path": "build/android-arm/target/fps-camera-vertical-angle.o",
+      "base_path": "build/android-arm/base/fps-camera-vertical-angle.elf"
+    },
+    {
+      "name": "camera-manager-update",
+      "target_path": "build/android-arm/target/camera-manager-update.o",
+      "base_path": "build/android-arm/base/camera-manager-update.objdiff.elf"
     }
   ]
 }

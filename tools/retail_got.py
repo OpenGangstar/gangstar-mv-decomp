@@ -95,11 +95,17 @@ CAMERA_INIT_PROFILE = "miami-camera-init-v1"
 CAMERA_INIT_CONTEXT_SHA256 = "bbba4f5b18644e2ae00701739f0cbe750c30d409ad3b71ba5f6f5f5cc1c8fc48"
 CAMERA_INIT_SOURCE_PINS = {**SOURCE_PINS, "early_metadata": "e3c0ab7e8f4f0dc851f3f5a2876b8c2384f38b733fe6e22902c8560577128965"}
 
+CAMERA_MANAGER_UPDATE_PROFILE = "miami-camera-manager-update-v1"
+CAMERA_MANAGER_UPDATE_CONTEXT_SHA256 = "5e591c8467789344259a1646e68ec5ab07102d527b1558826b307932f6195cb2"
+CAMERA_MANAGER_UPDATE_SOURCE_PINS = {**SOURCE_PINS, "early_metadata": "90a4a4d1280bb10b5bdd56c322115f315ef1efc9f54f41b2d246759e26d42fc5"}
+
 def _profile_policy(profile):
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         return CONTEXT_KEYS, FOLLOW_CAMERA_UPDATE_CONTEXT_SHA256, FOLLOW_CAMERA_UPDATE_SOURCE_PINS
     if profile == CAMERA_INIT_PROFILE:
         return CONTEXT_KEYS, CAMERA_INIT_CONTEXT_SHA256, CAMERA_INIT_SOURCE_PINS
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+        return CONTEXT_KEYS, CAMERA_MANAGER_UPDATE_CONTEXT_SHA256, CAMERA_MANAGER_UPDATE_SOURCE_PINS
     if profile == RACE_RESET_PROFILE:
         return CONTEXT_KEYS, RACE_RESET_CONTEXT_SHA256, RACE_RESET_SOURCE_PINS
     if profile == DRIVING_HUD_SHOW_PROFILE:
@@ -401,6 +407,18 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
             raise ValueError("Camera initialization requires all three verified retail helpers")
         validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
                         EXTERNAL_FUNCTIONS, {CAMERA_GLOBAL: describe_global(retail, CAMERA_GLOBAL, profile=CAMERA_PROFILE)})
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+        from .camera_manager_update_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .nobits_globals import describe_global, PLAYER_GLOBAL, PLAYER_PROFILE
+        from .project import select
+        if len(selected_objects) != 1 or Path(selected_objects[0].path).name != "camera-manager-update.o":
+            raise ValueError("CameraManager update context requires its canonical sole selected object")
+        from .thumb_calls import retail_bindings
+        checked = retail_bindings(retail, {"symbols": {SELECTED: {"kind": "code"}}, "external_functions": EXTERNAL_FUNCTIONS})
+        if len(checked) != 18 or not _same_camera_typed(checked, EXTERNAL_FUNCTIONS):
+            raise ValueError("CameraManager update requires all eighteen verified retail helpers")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, {PLAYER_GLOBAL: describe_global(retail, PLAYER_GLOBAL, profile=PLAYER_PROFILE)})
     if profile == RACE_RESET_PROFILE:
         from .race_reset_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .nobits_globals import describe_global, PLAYER_GLOBAL, PLAYER_PROFILE
@@ -491,6 +509,10 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         if profile == CAMERA_INIT_PROFILE:
             from .nobits_globals import describe_global, CAMERA_PROFILE
             external_globals[name] = describe_global(retail, name, profile=CAMERA_PROFILE)
+            continue
+        if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+            from .nobits_globals import describe_global, PLAYER_PROFILE
+            external_globals[name] = describe_global(retail, name, profile=PLAYER_PROFILE)
             continue
         if profile in (DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE):
             from .nobits_globals import describe_global, PLAYER_PROFILE
@@ -632,9 +654,11 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
         raise ValueError("FollowCamera requires the fixed recorded tool prefix")
     if profile == CAMERA_INIT_PROFILE and tool_prefix != "arm-eabi-":
         raise ValueError("Camera initialization requires the fixed recorded tool prefix")
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE and tool_prefix != "arm-eabi-":
+        raise ValueError("CameraManager update requires the fixed recorded tool prefix")
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE, FOLLOW_CAMERA_UPDATE_PROFILE, CAMERA_INIT_PROFILE):
+    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE, FOLLOW_CAMERA_UPDATE_PROFILE, CAMERA_INIT_PROFILE, CAMERA_MANAGER_UPDATE_PROFILE):
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
@@ -643,6 +667,8 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     if profile == CAMERA_INIT_PROFILE:
+        return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     return _write_sources(manifest, sources, directory, tool_prefix)
 
@@ -654,6 +680,8 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
         raise ValueError("FollowCamera requires the fixed recorded tool prefix")
     if profile == CAMERA_INIT_PROFILE and tool_prefix != "arm-eabi-":
         raise ValueError("Camera initialization requires the fixed recorded tool prefix")
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE and tool_prefix != "arm-eabi-":
+        raise ValueError("CameraManager update requires the fixed recorded tool prefix")
     # Copy the JSON record so replay cannot mutate the caller's evidence.
     context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
@@ -677,6 +705,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
                 or set(manifest.get("external_globals", {})) != {CAMERA_GLOBAL}):
             raise ValueError("recorded Camera initialization context schema differs")
         validate_descriptor(CAMERA_GLOBAL, manifest["external_globals"][CAMERA_GLOBAL], profile=CAMERA_PROFILE)
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+        from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or type(manifest.get("schema_version")) is not int
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})
+                or not _same_typed(manifest.get("retail"), {"name": "libGangster2.so", "sha256": RETAIL_SHA256})
+                or set(manifest.get("external_globals", {})) != {PLAYER_GLOBAL}):
+            raise ValueError("recorded CameraManager update context schema differs")
+        validate_descriptor(PLAYER_GLOBAL, manifest["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
     if profile == RACE_RESET_PROFILE:
         from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
         keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
@@ -748,6 +786,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
             raise ValueError("Camera initialization replay selected object/basename differs")
         validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
                         EXTERNAL_FUNCTIONS, manifest["external_globals"])
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+        from .camera_manager_update_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .project import select
+        if (len(selected_objects) != 1 or Path(selected_objects[0].path).name != "camera-manager-update.o"
+                or not _same_typed(manifest.get("selected_objects"), [{
+                    "name": "camera-manager-update.o", "sha256": digest(selected_objects[0].data),
+                    "definitions": [SELECTED]}])):
+            raise ValueError("CameraManager update replay selected object/basename differs")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, manifest["external_globals"])
     if profile == RACE_RESET_PROFILE:
         from .race_reset_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .project import select
@@ -808,6 +856,8 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     if profile == CAMERA_INIT_PROFILE:
+        return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
+    if profile == CAMERA_MANAGER_UPDATE_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     return _write_sources(manifest, sources, directory, tool_prefix)
 

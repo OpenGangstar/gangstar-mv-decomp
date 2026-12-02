@@ -42,6 +42,18 @@ def _camera_records(manifest):
     _require(digest(source_bytes) == SOURCE_SHA256, "Camera init source bytes differ")
     return {str(record_path.resolve()): digest(record_bytes), str(source_path.resolve()): digest(source_bytes)}
 
+def _manager_records(manifest):
+    from .camera_manager_update_calls import (SOURCE_PATH, SOURCE_SHA256, CONTEXT_PATH, CONTEXT_FILE_SHA256)
+    from .nobits_globals import _same_typed
+    record_path = FOLLOW_RECORD_ROOT / CONTEXT_PATH
+    source_path = FOLLOW_RECORD_ROOT / SOURCE_PATH
+    record_bytes, source_bytes = record_path.read_bytes(), source_path.read_bytes()
+    _require(digest(record_bytes) == CONTEXT_FILE_SHA256 and b"\r" not in record_bytes,
+             "CameraManager update versioned record bytes differ")
+    _require(_same_typed(json.loads(record_bytes), manifest), "CameraManager update parsed/disk record differs")
+    _require(digest(source_bytes) == SOURCE_SHA256, "CameraManager update source bytes differ")
+    return {str(record_path.resolve()): digest(record_bytes), str(source_path.resolve()): digest(source_bytes)}
+
 def _follow_join(snapshot, parsed_hashes, binaries):
     _require(all(snapshot.get(path) == pin for path, pin in parsed_hashes.items()),
              "FollowCamera parsed record/source changed before snapshot")
@@ -137,32 +149,35 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     """
     obj, output = Path(obj).resolve(), Path(output).resolve()
     _require(profile in (retail_got.PROFILE, *retail_got.LOCAL_STRING_PROFILES,
-                        retail_got.APPLICATION_INSTANCE_PROFILE, retail_got.DRIVING_HUD_SHOW_PROFILE, retail_got.RACE_RESET_PROFILE, retail_got.FOLLOW_CAMERA_UPDATE_PROFILE, retail_got.CAMERA_INIT_PROFILE),
+                        retail_got.APPLICATION_INSTANCE_PROFILE, retail_got.DRIVING_HUD_SHOW_PROFILE, retail_got.RACE_RESET_PROFILE, retail_got.FOLLOW_CAMERA_UPDATE_PROFILE, retail_got.CAMERA_INIT_PROFILE, retail_got.CAMERA_MANAGER_UPDATE_PROFILE),
              "unknown context build profile")
     local_string = profile in retail_got.LOCAL_STRING_PROFILES
     vehicle = profile == retail_got.VEHICLE_LOCAL_STRING_PROFILE
     singleton = profile == retail_got.APPLICATION_INSTANCE_PROFILE
     follow = profile == retail_got.FOLLOW_CAMERA_UPDATE_PROFILE
     camera = profile == retail_got.CAMERA_INIT_PROFILE
-    portable = follow or camera
+    manager = profile == retail_got.CAMERA_MANAGER_UPDATE_PROFILE
+    portable = follow or camera or manager
     race = profile == retail_got.RACE_RESET_PROFILE
     driving = profile == retail_got.DRIVING_HUD_SHOW_PROFILE
     strict_inputs = local_string or singleton or driving or race or portable
-    selected = (("_ZN6Camera4initEP11LevelObjecti",) if camera else
+    selected = (("_ZN13CameraManager6updateEi",) if manager else
+                ("_ZN6Camera4initEP11LevelObjecti",) if camera else
                 ("_ZN12FollowCamera6updateEf",) if follow else
                 ("_ZN4Race5resetEv",) if race else
                 ("_ZN11CDrivingHud4showEv",) if driving else
                 ("_ZN11Application11GetInstanceEv",) if singleton else
                 ("_ZN7Structs7Vehicle4ReadER10DataStream",) if vehicle else
                 ("_ZN7Structs10SpawnPoint4ReadER10DataStream",) if local_string else SELECTED)
-    expected_placements = ({".text." + selected[0]: 0x350074} if camera else
+    expected_placements = ({".text." + selected[0]: 0x3512e4} if manager else
+                           {".text." + selected[0]: 0x350074} if camera else
                            {".text." + selected[0]: 0x352c78} if follow else
                            {".text." + selected[0]: 0x2e715c} if race else
                            {".text." + selected[0]: 0x2b4f34} if driving else
                            {".text." + selected[0]: 0x282408} if singleton else
                            {".text." + selected[0]: 0x29df78 if vehicle else 0x29dd94}
                            if local_string else PLACEMENTS)
-    basename = ("camera-init.o" if camera else "follow-camera-update.o" if follow else "race-reset.o" if race else "driving-hud-show.o" if driving else "application-instance.o" if singleton else "structs-vehicle-read.o" if vehicle else
+    basename = ("camera-manager-update.o" if manager else "camera-init.o" if camera else "follow-camera-update.o" if follow else "race-reset.o" if race else "driving-hud-show.o" if driving else "application-instance.o" if singleton else "structs-vehicle-read.o" if vehicle else
                 "structs-spawnpoint-read.o" if local_string else "animobject-constructors.o")
     _require(obj.name == basename, "selected object basename is not canonical")
     _require(placements == expected_placements, "GOT production placements must match the fixed profile")
@@ -189,7 +204,9 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
         validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
                         {}, manifest["external_globals"])
     if portable:
-        if camera:
+        if manager:
+            from .camera_manager_update_calls import validate_object, EXTERNAL_FUNCTIONS
+        elif camera:
             from .camera_init_calls import validate_object, EXTERNAL_FUNCTIONS
         else:
             from .follow_camera_update_calls import validate_object, EXTERNAL_FUNCTIONS
@@ -199,7 +216,7 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
             "FollowCamera selected object typed record differs")
         validate_object(compiled, [select(compiled, name, kind="code") for name in selected],
                         EXTERNAL_FUNCTIONS, manifest["external_globals"])
-        parsed_follow_records = _camera_records(manifest) if camera else _follow_records(manifest)
+        parsed_follow_records = _manager_records(manifest) if manager else _camera_records(manifest) if camera else _follow_records(manifest)
     if race:
         from .race_reset_calls import validate_object, EXTERNAL_FUNCTIONS
         from .nobits_globals import _same_typed
@@ -302,7 +319,9 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
         generated_snapshots = {}
     global_names = {row["name"] for row in manifest["global_references"]}
     if portable:
-        if camera:
+        if manager:
+            from .camera_manager_update_context import validate_seed_objects
+        elif camera:
             from .camera_init_context import validate_seed_objects
         else:
             from .follow_camera_update_context import validate_seed_objects
@@ -325,7 +344,16 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     if race or portable:
         _unchanged(generated_snapshots)
     script = directory / "context.ld"
-    if camera:
+    if manager:
+        script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
+                          ' .manager_update 0x3512e4 : { "camera-manager-update.o"(.text._ZN13CameraManager6updateEi) }\n'
+                          " .dynamic 0x673aa0 : { *(.dynamic) }\n"
+                          " .got 0x673b88 : { *(.got.plt) *(.got) }\n"
+                          " .seeds 0xb00000 : { *global-seed.o(.text) *import-seed.o(.text) }\n"
+                          " .hash 0xc00000 : { *(.hash) }\n .dynsym : { *(.dynsym) }\n"
+                          " .dynstr : { *(.dynstr) }\n .rel.dyn : { *(.rel.dyn) }\n"
+                          " .rel.plt : { *(.rel.plt) }\n}\n", encoding="ascii", newline="\n")
+    elif camera:
         script.write_text("SECTIONS {\n .plt 0x27e3c8 : { *(.plt) }\n"
                           ' .camera_init 0x350074 : { "camera-init.o"(.text._ZN6Camera4initEP11LevelObjecti) }\n'
                           " .dynamic 0x673aa0 : { *(.dynamic) }\n"
@@ -417,6 +445,9 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     elif singleton:
         from .application_instance_map import validate_map
         map_evidence = validate_map((directory / "context.map").read_bytes())
+    elif manager:
+        from .camera_manager_update_map import validate_map
+        map_evidence = validate_map((directory / "context.map").read_bytes())
     elif camera:
         from .camera_init_map import validate_map
         map_evidence = validate_map((directory / "context.map").read_bytes())
@@ -441,7 +472,7 @@ def build_context(obj, output, placements, manifest, *, tool, retail=None, profi
     if strict_inputs:
         from dataclasses import asdict
         provenance.update(profile=profile, working_directory=str(obj.parent),
-                          **{"camera_init_map" if camera else "follow_camera_update_map" if follow else "race_reset_map" if race else "driving_hud_show_map" if driving else "application_instance_map" if singleton else "local_string_map": asdict(map_evidence)})
+                          **{"camera_manager_update_map" if manager else "camera_init_map" if camera else "follow_camera_update_map" if follow else "race_reset_map" if race else "driving_hud_show_map" if driving else "application_instance_map" if singleton else "local_string_map": asdict(map_evidence)})
         if retail is not None:
             provenance["parsed_retail_sha256"] = digest(retail.data)
     (directory / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
