@@ -1,12 +1,14 @@
 
 """Reject retail inputs and generated objects in Git's tracked files."""
 
+import csv
+import io
 import subprocess
 from pathlib import Path
 
 from .project import ROOT
 
-FORBIDDEN_DIRS = {"baselib", "build", "toolchain", "asm"}
+FORBIDDEN_DIRS = {"baselib", "build", "toolchain"}
 FORBIDDEN_SUFFIXES = {".so", ".elf", ".o", ".bin", ".apk", ".ipa", ".obb", ".dex",
                       ".zip", ".tar", ".gz", ".xz", ".7z", ".rar", ".stackdump"}
 
@@ -14,15 +16,52 @@ FORBIDDEN_SUFFIXES = {".so", ".elf", ".o", ".bin", ".apk", ".ipa", ".obb", ".dex
 def main():
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     blocked = []
-    for entry in tracked.decode("utf-8").split("\0"):
-        if not entry:
+    entries = set(tracked.decode("utf-8").split("\0")) - {""}
+    expected_assembly = {"asm/functions.tsv"}
+    if "asm/functions.tsv" in entries:
+        manifest = subprocess.check_output(["git", "cat-file", "blob", ":asm/functions.tsv"], cwd=ROOT)
+        for row in csv.DictReader(io.StringIO(manifest.decode("utf-8")), delimiter="\t"):
+            relative = Path(row["path"])
+            if (row["area"] in ("libraries", "unassigned") or row["component"]
+                    or relative.is_absolute() or ".." in relative.parts
+                    or len(relative.parts) != 2 or relative.parts[0] != row["area"]
+                    or relative.suffix != ".s"):
+                raise SystemExit("Invalid game assembly index row: " + row["path"])
+            expected_assembly.add("asm/" + relative.as_posix())
+        missing = expected_assembly - entries
+        if missing:
+            raise SystemExit("Indexed game listings missing from Git: " + ", ".join(sorted(missing)))
+    staged = subprocess.check_output(["git", "ls-files", "--stage", "-z"], cwd=ROOT)
+    objects = []
+    for record in staged.decode("utf-8").split("\0"):
+        if not record:
             continue
+        metadata, entry = record.split("\t", 1)
+        mode, oid, stage = metadata.split()
+        if stage != "0":
+            raise SystemExit("Unmerged index entry: " + entry)
+        objects.append((entry, oid))
+    contents = subprocess.check_output(
+        ["git", "cat-file", "--batch"], cwd=ROOT,
+        input="".join(oid + "\n" for _, oid in objects).encode("ascii"),
+    )
+    position = 0
+    for entry, oid in objects:
+        end = contents.index(b"\n", position)
+        object_id, kind, size = contents[position:end].split()
+        if object_id.decode("ascii") != oid or kind != b"blob":
+            raise SystemExit("Expected tracked blob: " + entry)
+        start = end + 1
+        position = start + int(size) + 1
+        magic = contents[start:start + 4]
         path = Path(entry)
+        if path.parts[0] == "asm" and entry not in expected_assembly:
+            blocked.append(entry)
+            continue
         if path.parts[0].lower() in FORBIDDEN_DIRS or path.suffix.lower() in FORBIDDEN_SUFFIXES:
             blocked.append(entry)
             continue
-        blob = subprocess.check_output(["git", "cat-file", "blob", f":{entry}"], cwd=ROOT)
-        if blob.startswith((b"\x7fELF", b"PK\x03\x04", b"dex\n")):
+        if magic in (b"\x7fELF", b"PK\x03\x04", b"dex\n"):
             blocked.append(entry)
     if blocked:
         raise SystemExit("Tracked retail input or generated binary:\n" + "\n".join(blocked))

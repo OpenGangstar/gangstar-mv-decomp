@@ -18,7 +18,8 @@ experimental compiler settings in the pull request.
    `python -m unittest discover -s tests -v` and
    `python -m tools.check_repository`.
 
-Keep retail binaries, assets, generated assembly, object files and
-downloaded tools local. Match credit requires compiler-produced bytes
+Keep retail binaries, assets, object files and downloaded tools local.
+Commit the game-only annotated assembly listings together with
+asm/functions.tsv. Optional library and unresolved listings remain local. Match credit requires compiler-produced bytes
 verified against the pinned retail image. Report near matches without
 marking them matched.
