@@ -178,10 +178,24 @@
         "section": ".text",
         "size": 4,
         "sha256": "17a5beccb7808fc7e34e1b206e776ab326483491a91f0093a1626cbf6b695322"
+      },
+      "_ZN7Vehicle13getMarkerTypeEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 6,
+        "sha256": "81fa77e1d0f2a6e9afab154b29a59cdf7c5ae7c424d5cd6cf5e49b441001f0e5"
       }
     },
     "gs3dstuff-optimize-hierarchy": {
       "_ZN9GS3DStuff17OptimizeHierarchyEPN6glitch5scene10ISceneNodeE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4"
+      }
+    },
+    "world-get-game-object-by-name": {
+      "_ZN5World19GetGameObjectByNameEPP10GameObjectRiPKc": {
         "origin": "game",
         "section": ".text",
         "size": 4,

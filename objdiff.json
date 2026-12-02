@@ -17,6 +17,11 @@
       "name": "gs3dstuff-optimize-hierarchy",
       "target_path": "build/android-arm/target/gs3dstuff-optimize-hierarchy.o",
       "base_path": "build/android-arm/base/gs3dstuff-optimize-hierarchy.o"
+    },
+    {
+      "name": "world-get-game-object-by-name",
+      "target_path": "build/android-arm/target/world-get-game-object-by-name.o",
+      "base_path": "build/android-arm/base/world-get-game-object-by-name.o"
     }
   ]
 }
