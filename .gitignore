@@ -1,17 +1,33 @@
+# Game data and proprietary tools are never committed to this repository.
+# These are anchored at the root so that config/toolchain/ is kept.
 /baselib/
 /build/
+/work/
 /toolchain/
-/asm/
-__pycache__/
-*.pyc
-*.apk
-*.ipa
-*.obb
-*.dex
+
+# Retail shared objects and game packages.
 *.so
+*.apk
+*.dex
+*.obb
+*.ipa
+
+# Build output.
 *.o
+*.obj
+*.a
+*.lo
+*.la
+*.d
+*.i
+
+# Additional generated output and local binary analysis inputs.
+# Annotated retail listings are generated locally for Miami Vindication.
+/asm/
 *.elf
 *.bin
+
+# Downloaded toolchains and game archives.
 *.zip
 *.tar
 *.gz
@@ -19,4 +35,23 @@ __pycache__/
 *.7z
 *.rar
 
+# Editor and OS noise.
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Python caches.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local scratch.
+_scratch/
+*.log
+
+# Cygwin tool crash reports.
 *.stackdump
