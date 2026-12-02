@@ -417,6 +417,16 @@
       "name": "driving-hud-show",
       "target_path": "build/android-arm/target/driving-hud-show.o",
       "base_path": "build/android-arm/base/driving-hud-show.objdiff.elf"
+    },
+    {
+      "name": "sidemission-calculate-time",
+      "target_path": "build/android-arm/target/sidemission-calculate-time.o",
+      "base_path": "build/android-arm/base/sidemission-calculate-time.elf"
+    },
+    {
+      "name": "gom-spawn-game-object",
+      "target_path": "build/android-arm/target/gom-spawn-game-object.o",
+      "base_path": "build/android-arm/base/gom-spawn-game-object.elf"
     }
   ]
 }

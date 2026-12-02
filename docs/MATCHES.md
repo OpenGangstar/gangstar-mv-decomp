@@ -629,3 +629,62 @@ confirms all 81 earlier unit settings/evidence, 148 earlier database rows and
 four context files are preserved. Clean-clone and CI publication gates are
 reported separately when completed. Confirmed facts were appended through
 live Ghidra MCP and read back.
+
+
+## Mission timing and spawn primitive
+
+SideMission::calculateTime reproduces its complete 212-byte extent on the
+first ordinary-source candidate. Pinned WCH `irr` references are explicitly
+distinct from Miami's `glitch` symbol. Actual callers establish static
+invisible-reference vector arguments in r0/r1 and two signed ints in r2/r3.
+The declared real copy constructor supplies that ABI without generating a
+constructor body. Float accumulation, double sqrt conversion and the exact
+minimum-time branch are retained. Twenty canonical original calls to nine
+real ARM PLT imports pass validation; raw objdiff is 85.18519%, original
+normal linked comparison 100%. Ghidra's known soft-float nonreturn annotation
+truncates its flow; full MCP memory and independently mapped decoding cover
+the complete symbol, without claiming a flow repair.
+
+GameObjectManager::SpawnGameObject separately reproduces 42 complete bytes
+on its first candidate. It creates and registers the object using the actual
+frame-actions getter, deletes and clears the observed pointer slot at 28,
+and returns the unadjusted pointer. Four original calls pass validation;
+raw objdiff is 98.82353%, original linked comparison 100%. Two natural
+alignment bytes outside the symbol earn no credit. The earlier NPC caller's
+borrowed binding remains unchanged; only the independently verified new
+selected extent adds credit. See [mission evidence](matches/SideMission-calculateTime.md)
+and [spawn evidence](matches/GameObjectManager-SpawnGameObject.md).
+
+Full retail record verifies 145/8,045 functions and 8,618/918,742 code bytes,
+adding 254 bytes while preserving earlier matches and context profiles.
+Data and complete-unit credit remain zero. Regression, retail rebuild,
+clean-clone and publication gates are recorded after execution.
+
+## Preserved Trail and touch-region candidates
+
+Trail::Update remains nonmatching after six evidence-driven candidates. Its
+best 264-byte normal linked body differs in 231 bytes, with raw objdiff
+79.379036% and linked 81.879036%. The final separately grounded reference-max
+test produces the same bytes as the best earlier candidate. TouchScreenBase's
+148-byte region query remains nonmatching at eight high-register operands:
+three source forms and a fourth independently pinned WCH no-alias flag test
+produce identical selected bytes. Its raw/linked scores are 94.117645% and
+99.411766%. The WCH unit flag is reference evidence, not original Miami
+compiler provenance.
+
+Readable sources, exact selected flags, complete original evidence and
+separate original/preserved source hashes are retained under nonmatching/
+and in the cross-game database. Neither function has an active unit or any
+matching credit. New independent source/type/compiler evidence is needed
+before another bounded attempt. See [Trail findings](matches/Trail-Update-research.md)
+and [touch findings](matches/TouchScreen-region-pressed.md).
+
+
+Coordinator validation: full retail record and rebuild pass at 145/8,045
+functions, 8,618/918,742 code bytes and zero game-data bytes. All 329 tests
+pass with required ARM comparison fixtures. Independent integration review
+confirms all 83 prior unit settings/evidence, five context files and 152
+earlier database records remain unchanged. Near-source comment-only changes
+and their immutable original source hashes are explicitly distinguished.
+Repository, clean-clone and CI publication gates are recorded separately
+when executed. Confirmed facts were appended through live MCP and read back.

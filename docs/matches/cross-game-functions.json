@@ -7491,6 +7491,428 @@
         "target_sha256": "d1095ce6461dbb29e350ab2d854627ce28ffc51e5ad137e7d0a0f487f510b203",
         "similarity": 0.524351
       }
+    },
+    {
+      "target_symbol": "_ZN11SideMission13calculateTimeEN6glitch4core8vector3dIfEES3_ii",
+      "target_address": "0x2e41a5",
+      "target_size": 212,
+      "target_sha256": "64f6612e598c63782fb56d28457f934de49f17012644ff33c28d36a8071363e4",
+      "target_source": "src/game/missions/SideMissionCalculateTime.cpp",
+      "source_sha256": "375c318a69bb23ca609fd6ec67ba320d6c776573231bb85f02c822c5778f034b",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "sidemission-calculate-time",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3476c1",
+          "symbols": [
+            "_ZN11SideMission13calculateTimeEN3irr4core8vector3dIfEES3_ii"
+          ],
+          "size": 224,
+          "sha256": "ec7e9e72f1eb5033a083d2dc787890a7f9bbada9036f543a5fb2620bbc6b4e89"
+        }
+      ],
+      "selected_source_symbol": "_ZN11SideMission13calculateTimeEN3irr4core8vector3dIfEES3_ii",
+      "selected_source_address": "0x3476c1",
+      "source_selection": "namespace_normalized_symbol; actual_Miami_ABI_and_body_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SideMission.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 212,
+      "raw_object_symbol_sha256": "65e9cbbd8ceb13198f06dceb2c3ec55416d2e467f118ed107a1a4c77c3fa3844",
+      "raw_object_container_sha256": "743c82809df9ff993ac4eba5b9db9e4a282dffa066bc878e9a45062c815c627d",
+      "linked_elf_sha256": "676229c8e5d2199937c3f4c5ca2e0ad65d6404f95b2d9d94bd31eef8cf2fd227",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 85.18519,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 212,
+      "research_document": "docs/matches/SideMission-calculateTime.md",
+      "instruction_shape": {
+        "source_instructions": 82,
+        "target_instructions": 76,
+        "source_sha256": "c532f3f8d888a82f2962b0724cf405391d8ce3fec5c65e979bfcbee13c9505ac",
+        "target_sha256": "cccdd904dc209c39fd98126bf83f776986003b7e466131ee9f6a6cdfa526500c",
+        "similarity": 0.56962
+      }
+    },
+    {
+      "target_symbol": "_ZN17GameObjectManager15SpawnGameObjectEi",
+      "target_address": "0x29ee51",
+      "target_size": 42,
+      "target_sha256": "fc476feb4b524567f041d94ff37f9954b2e88d32780895ba1fe88f070cfa9578",
+      "target_source": "src/game/world/GameObjectManagerSpawnGameObject.cpp",
+      "source_sha256": "89b82e12152c79b3d261f686cec5f83f493787a019a83845fb452a259b2d620d",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "gom-spawn-game-object",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x315a15",
+          "symbols": [
+            "_ZN17GameObjectManager15SpawnGameObjectEi"
+          ],
+          "size": 42,
+          "sha256": "5138e30c11865e5accb6b860b9e711f0dc4e3be60e6d1859b1921207998cc457"
+        }
+      ],
+      "selected_source_symbol": "_ZN17GameObjectManager15SpawnGameObjectEi",
+      "selected_source_address": "0x315a15",
+      "source_selection": "same_mangled_symbol; actual_Miami_ABI_and_body_independently_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 42,
+      "raw_object_symbol_sha256": "15fee1979c5efa501c0cdc6cc1323607bed21887952fa002263b4416dc0e8c1c",
+      "raw_object_container_sha256": "c4b9b7194c989c8a57aab46a407d95147d7d72608884a8c301b81982484c1bb3",
+      "linked_elf_sha256": "52747bb9543a2cd948b0b0ec113a8da379249debd6709fc089354cc1d123e30d",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 98.82353,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
+          "address": "0x29edb1",
+          "size": 160,
+          "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
+        },
+        "_ZNK11LevelObject15getFrameActionsEv": {
+          "address": "0x29f589",
+          "size": 18,
+          "sha256": "c414d7056a34bbeb37e907f82a26a493545b9718b74209654e16557770e8060f"
+        },
+        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+          "address": "0x29da91",
+          "size": 56,
+          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 42,
+      "research_document": "docs/matches/GameObjectManager-SpawnGameObject.md",
+      "instruction_shape": {
+        "source_instructions": 18,
+        "target_instructions": 17,
+        "source_sha256": "21fd8576fbfc877f4386bc08cae3b887eb266463527b3cc93df87f1cd61e907e",
+        "target_sha256": "a72124ad4a26812da17235b42079403f9970703cf67dd3a9fb7826f3ac203829",
+        "similarity": 0.342857
+      }
+    },
+    {
+      "target_symbol": "_ZN5Trail6UpdateEv",
+      "target_address": "0x2e2431",
+      "target_size": 264,
+      "target_sha256": "13517fd3461acbc38c065d5d214ac02e4b4dad45da762847d5d0334c11d2dbe8",
+      "target_source": "nonmatching/world/TrailUpdate.cpp",
+      "source_sha256": "34f7e2f232ee18aa73505401ea86520554e73221f2ce171d6d44dedd681af727",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "a5b60be1eca626e0cae1def362688893f7e3cadd3e05d101978788d3a8e8432d",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "status/license comments only; immutable compiled source remains separate evidence",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3485f1",
+          "symbols": [
+            "_ZN5Trail6UpdateEv"
+          ],
+          "size": 324,
+          "sha256": "51b8cbc05b320d1118e65eeb72405586124041e77f339b2d894c3a2f0a6d65c3"
+        }
+      ],
+      "selected_source_symbol": "_ZN5Trail6UpdateEv",
+      "selected_source_address": "0x3485f1",
+      "source_selection": "same_mangled_symbol_algorithm_lead; actual_Miami_body_reconstructed",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Trail.cpp",
+      "transfer_status": "target_reconstructed_with_reference_algorithm_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 264,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "8ddf393c45993f665452c4dedaffd075fd52b755e50e05b650596cc66d370fbe",
+      "raw_object_container_sha256": "0115bb55b8746ccabf3a54257b35c4a6647a50685cf46779200cb36226541ea3",
+      "linked_elf_sha256": "bcfc677e4ce02eb13fa208984d380a373be92453885e28df45ab01ebc3474b75",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 79.379036,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 81.879036,
+      "candidate_iterations": 6,
+      "game_credit_bytes": 0,
+      "verification_failure": "normal linked bytes differ; block layout",
+      "research_document": "docs/matches/Trail-Update-research.md",
+      "instruction_shape": {
+        "source_instructions": 151,
+        "target_instructions": 123,
+        "source_sha256": "959c076eb6c2f2bfc6027000da7761c964b8edde7d015a8c2d9071cd4e27b5ce",
+        "target_sha256": "0a1d005dcb7f1e863ac113198e2db6c5f625a3d514fcecd608301ddcd90d6645",
+        "similarity": 0.109489
+      },
+      "linked_differing_bytes": 231,
+      "external_functions": {
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
+          "address": "0x42b531",
+          "size": 118,
+          "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802"
+        },
+        "_ZN6glitch5video15SMapBufferWriteD1Ev": {
+          "address": "0x2e1e8d",
+          "size": 68,
+          "sha256": "109e9e9f80ff18c335c772db920397fd19fe65a3c0df230456c48a3ff0a6ab2f"
+        }
+      }
+    },
+    {
+      "target_symbol": "_ZNK15TouchScreenBase15isRegionPressedERKN6glitch4core4rectIfEE",
+      "target_address": "0x3674a9",
+      "target_size": 148,
+      "target_sha256": "d117d4b8fa45cd64f763ac24f12fef4a7c2ce0e4274319dfad24514138973e60",
+      "target_source": "nonmatching/input/TouchRegionPressed.cpp",
+      "source_sha256": "faa9950cdbd0e478cb9eb26e828d2d924f6848e06bc917e5579c3a77f508cbde",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "87d3925f56adf323166dc79237f1d99dd35e29d61339d043cf369de59e040deb",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "status/license comments only; immutable compiled source remains separate evidence",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34c969",
+          "symbols": [
+            "_ZNK15TouchScreenBase15isRegionPressedERKN3irr4core4rectIfEE"
+          ],
+          "size": 146,
+          "sha256": "e7d208c7fc657fb2f87cf05086c48bb770e7fa67ef6fb3f7cdd6d50d09df276a"
+        }
+      ],
+      "selected_source_symbol": "_ZNK15TouchScreenBase15isRegionPressedERKN3irr4core4rectIfEE",
+      "selected_source_address": "0x34c969",
+      "source_selection": "namespace_normalized_symbol_algorithm_lead; actual_Miami_body_reconstructed",
+      "source_catalogue_status": "matched",
+      "source_file_label": "TouchScreenBase.cpp",
+      "transfer_status": "target_reconstructed_with_reference_algorithm_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 148,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "raw_object_symbol_sha256": "914c80c9bf8a8269ad4d3be46c445adda8711c7ae44089d8623bc92c879f8a8b",
+      "raw_object_container_sha256": "6c1c676c27c4ce1d6dd3e682f0ebbf18af1470bf86514be70c2a24898704744e",
+      "linked_elf_sha256": "7d733cded4700fc037fc37eed99d28ad751e0f7ab1dfa37f82951810b33db74e",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 94.117645,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 99.411766,
+      "candidate_iterations": 4,
+      "game_credit_bytes": 0,
+      "verification_failure": "normal linked bytes differ at eight high-register operands",
+      "research_document": "docs/matches/TouchScreen-region-pressed.md",
+      "instruction_shape": {
+        "source_instructions": 67,
+        "target_instructions": 68,
+        "source_sha256": "a8859003dc8e0434e8c4cb22a233417de8f8e92c18ea15a44cdd1cf449a459ff",
+        "target_sha256": "2f25b9d399615f9c45847030b0031df6f21fcb72a1247a12e0577ea34331aaa8",
+        "similarity": 0.577778
+      },
+      "linked_differing_bytes": 8,
+      "linked_mismatch_offsets": [
+        16,
+        18,
+        30,
+        40,
+        62,
+        76,
+        90,
+        140
+      ],
+      "external_functions": {
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        }
+      },
+      "additional_compiler_hypothesis": {
+        "candidate": 4,
+        "added_flag": "-fno-strict-aliasing",
+        "reference_unit_config": "config/matches/string-startup-touchscreenbase.json",
+        "reference_config_sha256": "fc538c2ec96d06ee8f24d0715a9bcf684fd9b06a85ac6378d2944a2d6bf60f3d",
+        "result": "identical selected body to candidate1; no match",
+        "reference_only_not_original_Miami_compiler_provenance": true
+      }
     }
   ]
 }

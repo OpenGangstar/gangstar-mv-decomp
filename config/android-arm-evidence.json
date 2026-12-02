@@ -16535,7 +16535,12 @@
           "total_code": 2918,
           "total_data": 292,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3031460,
+                3031672
+              ]
+            ],
             "data": []
           }
         },
@@ -43418,6 +43423,10 @@
           "verification_spans": {
             "code": [
               [
+                2747984,
+                2748026
+              ],
+              [
                 2748028,
                 2748314
               ]
@@ -47533,6 +47542,102 @@
         },
         "context_sha256": "3fe890be018bdb4cf47a308ed9ea613a810f404142edaa61a3a1140e155796b9",
         "context_profile": "miami-driving-hud-show-v1"
+      }
+    },
+    "sidemission-calculate-time": {
+      "_ZN11SideMission13calculateTimeEN6glitch4core8vector3dIfEES3_ii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 212,
+        "sha256": "64f6612e598c63782fb56d28457f934de49f17012644ff33c28d36a8071363e4",
+        "verification": "linked_code",
+        "external_functions": {
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
+          },
+          "__aeabi_f2d": {
+            "address": "0x27ecdc",
+            "size": 12,
+            "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+            "plt_got": "0x673e94"
+          },
+          "sqrt": {
+            "address": "0x27e730",
+            "size": 12,
+            "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+            "plt_got": "0x673cb0"
+          },
+          "__aeabi_i2f": {
+            "address": "0x27ed90",
+            "size": 12,
+            "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+            "plt_got": "0x673ed0"
+          },
+          "__aeabi_d2f": {
+            "address": "0x27eba4",
+            "size": 12,
+            "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+            "plt_got": "0x673e2c"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          },
+          "__aeabi_f2iz": {
+            "address": "0x27e994",
+            "size": 12,
+            "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+            "plt_got": "0x673d7c"
+          }
+        }
+      }
+    },
+    "gom-spawn-game-object": {
+      "_ZN17GameObjectManager15SpawnGameObjectEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 42,
+        "sha256": "fc476feb4b524567f041d94ff37f9954b2e88d32780895ba1fe88f070cfa9578",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
+            "address": "0x29edb1",
+            "size": 160,
+            "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
+          },
+          "_ZNK11LevelObject15getFrameActionsEv": {
+            "address": "0x29f589",
+            "size": 18,
+            "sha256": "c414d7056a34bbeb37e907f82a26a493545b9718b74209654e16557770e8060f"
+          },
+          "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+            "address": "0x29da91",
+            "size": 56,
+            "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+          },
+          "_ZdaPv": {
+            "address": "0x281419",
+            "size": 10,
+            "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+          }
+        }
       }
     }
   }
