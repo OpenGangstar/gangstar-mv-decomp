@@ -1123,9 +1123,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29df20	88	thumb	7	60513		core		game	pending	
 0x29df78	464	thumb	7	62443		core		game	pending	
 0x29e148	52	thumb	7	72155		core		game	pending	
-0x29e17c	182	thumb	7	62873		core		game	pending	
-0x29e234	46	thumb	7	64364		core		game	pending	
-0x29e264	56	thumb	7	65957		core		game	pending	
+0x29e17c	182	thumb	7	62873		core		game	matched	src/game/core/StructsWeapon.cpp
+0x29e234	46	thumb	7	64364		core		game	matched	src/game/core/StructsCheckpoint.cpp
+0x29e264	56	thumb	7	65957		core		game	matched	src/game/core/StructsSceneCamera.cpp
 0x29e29c	268	thumb	7	46148		world		game	pending	
 0x29e3a8	316	thumb	7	49008		world		game	pending	
 0x29e4e4	8	thumb	7	70091		world		game	pending	
@@ -8366,8 +8366,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369754	60	thumb	7	51337		persistence		game	matched	src/game/persistence/DataStreamWriteIntFloat.cpp
 0x369790	60	thumb	7	48353		persistence		game	matched	src/game/persistence/DataStreamWriteIntFloat.cpp
 0x3697cc	26	thumb	7	50197		persistence		game	pending	
-0x3697e8	48	thumb	7	54444		persistence		game	pending	
-0x369818	60	thumb	7	58198		persistence		game	pending	
+0x3697e8	48	thumb	7	54444		persistence		game	matched	src/game/persistence/DataStreamPeek.cpp
+0x369818	60	thumb	7	58198		persistence		game	matched	src/game/persistence/DataStreamPeek.cpp
 0x369854	28	thumb	7	16458	16436	persistence		game	pending	
 0x369870	32	thumb	7	72431		persistence		game	pending	
 0x369890	36	thumb	7	61607		persistence		game	pending	

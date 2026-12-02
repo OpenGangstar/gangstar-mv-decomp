@@ -193,3 +193,35 @@ per-unit flags, actual MCP context, weak binding and partial-layout limits.
 SpawnPoint's ordinary 108-byte object and 76-byte filename literal were
 investigated once. Its R25/R24 context remains unsupported and earns zero
 credit; source is retained under nonmatching/core/StructsSpawnPoint.cpp.
+
+## Spatial and Weapon readers with stream peeks
+
+Five selected functions add 392 exact game-code bytes:
+
+| Function | Retail Thumb value | Bytes | Verification |
+| --- | --- | ---: | --- |
+| Structs::Checkpoint::Read | 0x29e235 | 46 | Canonical external calls and complete linked bytes |
+| Structs::SceneCamera::Read | 0x29e265 | 56 | Canonical external calls and complete linked bytes |
+| Structs::Weapon::Read | 0x29e17d | 182 | Canonical external calls and complete linked bytes |
+| DataStream::Peek2 | 0x3697e9 | 48 | Complete raw object and linked bytes |
+| DataStream::Peek4 | 0x369819 | 60 | Complete raw object and linked bytes |
+
+The complete pinned-retail record and rebuild preserve the previous 97 game
+matches. Coverage becomes 102 of 8,045 functions and 2,336 of 918,742 code
+bytes, with zero data and complete-unit credit. All four project objdiff units
+report 100% for the five selected symbols. Unresolved object calls in the
+record readers are not raw retail-byte matches; their linked proof is exact.
+
+[Spatial-reader evidence](matches/Structs-checkpoint-scene-camera.md),
+[peek evidence](matches/DataStream-peek.md), and
+[Weapon/Vehicle evidence](matches/Structs-weapon-vehicle.md) retain per-unit
+compiler settings, WCH provenance, complete MCP context and explicit partial
+layout, weak-binding, short-read and signed-shift limits. Vehicle's 464-byte
+reader is retained as uncompiled research with zero credit. Its distinct
+66-byte Vehicles-header filename is independently pinned; it does not reuse
+SpawnPoint's 76-byte GameplayPrimitives-header literal.
+
+[Strict local-string verification design](SPAWN-LOCAL-STRING-VERIFICATION-DESIGN.md)
+documents the missing R25/R24 capability, complete GOT-context requirements and
+negative fixtures for a future reviewed profile. It does not enable either
+research candidate or weaken the current constructor-only profile.
