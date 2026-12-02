@@ -7202,8 +7202,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3464f8	16	thumb	7	71261		vehicles		game	pending	
 0x346508	4	thumb	7	57307		vehicles		game	pending	
 0x34650c	4	thumb	7	67388		vehicles		game	pending	
-0x346510	4	thumb	7	59682		vehicles		game	pending	
-0x346514	4	thumb	7	50549		vehicles		game	pending	
+0x346510	4	thumb	7	59682		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346514	4	thumb	7	50549		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x346518	48	thumb	7	56736		vehicles		game	pending	
 0x346548	50	thumb	7	68903		vehicles		game	pending	
 0x34657c	48	thumb	7	51100		vehicles		game	pending	

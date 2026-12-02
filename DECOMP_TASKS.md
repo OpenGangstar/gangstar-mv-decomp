@@ -3,13 +3,13 @@
 Record active ownership before parallel work. A symbol has one active
 owner. The coordinator updates assignments and reviews submitted evidence.
 
-The following completed experiments are in open PR #8 and are outside the
-current main-branch progress until merged.
+The following selected experiments were merged through PR #8 and are
+included in current main-branch progress.
 
 | Symbol | Retail symbol value | Source | Owner | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Vehicle::getLeftEjectAnimation() | 0x346511 | Vehicle.cpp | none active | REVIEW | PR #8, four matched body bytes |
-| Vehicle::getRightEjectAnimation() | 0x346515 | Vehicle.cpp | none active | REVIEW | PR #8, four matched body bytes |
+| Vehicle::getLeftEjectAnimation() | 0x346511 | Vehicle.cpp | none active | COMPLETED | PR #8, four matched body bytes |
+| Vehicle::getRightEjectAnimation() | 0x346515 | Vehicle.cpp | none active | COMPLETED | PR #8, four matched body bytes |
 
 [PR #8](https://github.com/OpenGangstar/gangstar-mv-decomp/pull/8) records
 the selected accessor pair. Return types, complete class layout and unwind
