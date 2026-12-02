@@ -7139,6 +7139,358 @@
         "target_sha256": "7a00a7d108325cbb0b0b08dc6f9cecbea9f459c24807d90493651c49d9bdebcf",
         "similarity": 0.82963
       }
+    },
+    {
+      "target_symbol": "_ZN11CHudManager21regDrawableComponentsEv",
+      "target_address": "0x2b6571",
+      "target_size": 300,
+      "target_sha256": "2de27ed99c3b1cca0bce3c5da95f80c819ef0d140b3c491040ff8735d18c0e25",
+      "target_source": "nonmatching/hud/CHudManagerDrawable.cpp",
+      "source_sha256": "cfb5ce27f7f2684fa776adaf2f7eabd7a8c26186aaac43bc4d8bcb141219df64",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "b49bdc4b86d455ab0759f3fee3a141a3333c84c1787a3bdea1f7122a5d32e0f3",
+      "compiled_source_hash_scope": "original_candidate_file_bytes",
+      "compiled_source_sha256_lf": "ebdfc1b12921aaafb6049cdfdc5d2d066a38afc70603956013b31eb66ac4c3f4",
+      "source_preservation_change": "license-location comment only; immutable candidate-1 source remains original compiled evidence",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x323be9",
+          "symbols": [
+            "_ZN11CHudManager21regDrawableComponentsEv"
+          ],
+          "size": 244,
+          "sha256": "74c6eff151326eac79499dc1289c66611acb891ad53f3fb025791e2da4103b4b"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CHudManager21regDrawableComponentsEv",
+      "selected_source_address": "0x323be9",
+      "source_selection": "same_mangled_symbol_algorithm_reference; actual_Miami_layout_and_ABI_reconstructed",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CHudManager.cpp",
+      "transfer_status": "reference_adapted_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 300,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "raw_object_symbol_sha256": "d3832872f43b68db2696176c22aaf993089ec926d2cacf3fa1be3a52f7075bf5",
+      "raw_object_container_sha256": "4fa048a33a023827620d7a6a4304e02b7e3c4b301f00e9807b8a5495ee7007cd",
+      "linked_elf_sha256": "150ec05fca4fad17878469966ce419f4b8a4953982c288f31bc7481207da4d08",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.41606,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 99.89051,
+      "candidate_iterations": 4,
+      "game_credit_bytes": 0,
+      "linked_mismatch_offsets": [
+        70,
+        73
+      ],
+      "verification_failure": "two loop-comparison bytes differ: compiled cmp r2,r4/bhi versus retail cmp r4,r2/blo",
+      "research_document": "docs/matches/CHudManager-drawable.md",
+      "instruction_shape": {
+        "source_instructions": 109,
+        "target_instructions": 137,
+        "source_sha256": "d1a475fe3c75a3eb6d54dbf6c84d70574a6bfa25c539a599faa6caf1c936b767",
+        "target_sha256": "6efb03535b6d1089ddc137e5ba4de962cae791c4eb885b157b974dfb1100a374",
+        "similarity": 0.300813
+      }
+    },
+    {
+      "target_symbol": "_ZN11CHudManager23unregDrawableComponentsEv",
+      "target_address": "0x2b6421",
+      "target_size": 300,
+      "target_sha256": "c514036bf07ac2b1d0cae5a7fd49e136babc018c9680226e231fc294a5eb594f",
+      "target_source": "nonmatching/hud/CHudManagerDrawable.cpp",
+      "source_sha256": "cfb5ce27f7f2684fa776adaf2f7eabd7a8c26186aaac43bc4d8bcb141219df64",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "b49bdc4b86d455ab0759f3fee3a141a3333c84c1787a3bdea1f7122a5d32e0f3",
+      "compiled_source_hash_scope": "original_candidate_file_bytes",
+      "compiled_source_sha256_lf": "ebdfc1b12921aaafb6049cdfdc5d2d066a38afc70603956013b31eb66ac4c3f4",
+      "source_preservation_change": "license-location comment only; immutable candidate-1 source remains original compiled evidence",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x323da9",
+          "symbols": [
+            "_ZN11CHudManager23unregDrawableComponentsEv"
+          ],
+          "size": 244,
+          "sha256": "f00d70a4842a40fedeb3f36bf253fc5409aa54fd3b90c040605f73f9016db785"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CHudManager23unregDrawableComponentsEv",
+      "selected_source_address": "0x323da9",
+      "source_selection": "same_mangled_symbol_algorithm_reference; actual_Miami_layout_and_ABI_reconstructed",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CHudManager.cpp",
+      "transfer_status": "reference_adapted_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 300,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "raw_object_symbol_sha256": "d3832872f43b68db2696176c22aaf993089ec926d2cacf3fa1be3a52f7075bf5",
+      "raw_object_container_sha256": "4fa048a33a023827620d7a6a4304e02b7e3c4b301f00e9807b8a5495ee7007cd",
+      "linked_elf_sha256": "150ec05fca4fad17878469966ce419f4b8a4953982c288f31bc7481207da4d08",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.41606,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 99.89051,
+      "candidate_iterations": 4,
+      "game_credit_bytes": 0,
+      "linked_mismatch_offsets": [
+        70,
+        73
+      ],
+      "verification_failure": "two loop-comparison bytes differ: compiled cmp r2,r4/bhi versus retail cmp r4,r2/blo",
+      "research_document": "docs/matches/CHudManager-drawable.md",
+      "instruction_shape": {
+        "source_instructions": 109,
+        "target_instructions": 137,
+        "source_sha256": "d1a475fe3c75a3eb6d54dbf6c84d70574a6bfa25c539a599faa6caf1c936b767",
+        "target_sha256": "6efb03535b6d1089ddc137e5ba4de962cae791c4eb885b157b974dfb1100a374",
+        "similarity": 0.300813
+      }
+    },
+    {
+      "target_symbol": "_ZN17GameObjectManager8spawnNPCEiii",
+      "target_address": "0x29ee7d",
+      "target_size": 286,
+      "target_sha256": "1315a52f7b62faef3276a8bb0662a873203ee7877c17419478d112546941826e",
+      "target_source": "src/game/world/GameObjectManagerSpawnNPC.cpp",
+      "source_sha256": "b80db72934e343d11f0ca322f4e67454e4362d2874a6577ad10a4a64161d0e02",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "gom-spawn-npc",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x316215",
+          "symbols": [
+            "_ZN17GameObjectManager8spawnNPCEiii"
+          ],
+          "size": 284,
+          "sha256": "6b74bcbf12a0bf509c019064e5b4bf06141d711afe1631ef825dc44c974ee7e1"
+        }
+      ],
+      "selected_source_symbol": "_ZN17GameObjectManager8spawnNPCEiii",
+      "selected_source_address": "0x316215",
+      "source_selection": "same_mangled_symbol; actual_target_selection_constants_and_signed_arithmetic_verified_independently",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectManager.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 286,
+      "raw_object_symbol_sha256": "434470621992801b480fcd2754417739dd54331c2ff2472b82a85228db388974",
+      "raw_object_container_sha256": "c98cc463156ec309fe5e080045c0a80dcf7c4cdf6635fe034c4ef21c89dc3f24",
+      "linked_elf_sha256": "4459a28969b098248b7be8182deca72469ebfc1a61f198e03c198587c7cfe661",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 97.77372,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_retail_slice",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "_ZN17GameObjectManager15SpawnGameObjectEi": {
+          "address": "0x29ee51",
+          "size": 42,
+          "sha256": "fc476feb4b524567f041d94ff37f9954b2e88d32780895ba1fe88f070cfa9578"
+        }
+      },
+      "candidate_iterations": 1,
+      "game_credit_bytes": 286,
+      "research_document": "docs/matches/GameObjectManager-spawnNPC.md",
+      "instruction_shape": {
+        "source_instructions": 134,
+        "target_instructions": 137,
+        "source_sha256": "d880d7a362bd0c0767531403294d3e8bd27b8fca0096d47d58e7f25c8ecc7fc8",
+        "target_sha256": "7ceaaae1f178bba83550c34db369f844d4df0ce783e1edebdb70fada0565b39b",
+        "similarity": 0.369004
+      }
+    },
+    {
+      "target_symbol": "_ZN11CDrivingHud4showEv",
+      "target_address": "0x2b4f35",
+      "target_size": 664,
+      "target_sha256": "3707672b9660f9e73b740ff2ce91631630a7a3cfa9d73262378700afe03df3d8",
+      "target_source": "src/game/hud/CDrivingHudShow.cpp",
+      "source_sha256": "17ef1c8ebb633ba050d5760d57a3aaa2f20980d19c4a6641bd4fddcdbfbbeea6",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "driving-hud-show",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x3230ad",
+          "symbols": [
+            "_ZN11CDrivingHud4showEv"
+          ],
+          "size": 596,
+          "sha256": "1ae9f0506ec3e0c98767fdd9f317178ba4f724de14667f26168f5f521efb7509"
+        }
+      ],
+      "selected_source_symbol": "_ZN11CDrivingHud4showEv",
+      "selected_source_address": "0x3230ad",
+      "source_selection": "same_mangled_symbol; actual_Miami_Player_ABI_GOT_and_metatype_branches_verified",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CDrivingHud.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 664,
+      "raw_object_symbol_sha256": "e18f5956934a37006a113709505896a79c1f6325e2f8093075ad8abd35841438",
+      "raw_object_container_sha256": "a2ff5f51de2b7ea90f6b7479dca7d9182b713da060c5a841ac80a68809dc0309",
+      "linked_elf_sha256": "aa039f25f83d89047a71c155261086a798c6ea5e3e3969925ee8ca4defc83e39",
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_Z21activateAccelerometerb": {
+          "address": "0x2b4f19",
+          "size": 28,
+          "sha256": "816455d737f8c6c1e7b1f4b723029a7165878b25802a772aa164c9c3e24998b8"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN21DrivingControlHandler19enableAccelerometerEv": {
+          "address": "0x2c16f1",
+          "size": 6,
+          "sha256": "1568047f8c1deb4a2c183798981f38d27dda7c7f9d5153c776482251fc2f12dd"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        }
+      },
+      "external_globals": {
+        "_ZN6Player8s_playerE": {
+          "address": "0xaa6490",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_offset": "0x425440",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "context_profile": "miami-driving-hud-show-v1",
+      "context_sha256": "3fe890be018bdb4cf47a308ed9ea613a810f404142edaa61a3a1140e155796b9",
+      "context_semantic_sha256": "1c994ee73eb4376e0cbad89aef4e620f925a9db28a03a081c156b49d6ec4d37a",
+      "candidate_iterations": 3,
+      "game_credit_bytes": 664,
+      "research_document": "docs/matches/CDrivingHud-show.md",
+      "instruction_shape": {
+        "source_instructions": 294,
+        "target_instructions": 322,
+        "source_sha256": "7bdca2f2a813f565f816de64fdd2828a508f8f9f65e9317d840859608d11e520",
+        "target_sha256": "d1095ce6461dbb29e350ab2d854627ce28ffc51e5ad137e7d0a0f487f510b203",
+        "similarity": 0.524351
+      }
     }
   ]
 }

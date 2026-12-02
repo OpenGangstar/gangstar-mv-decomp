@@ -10962,6 +10962,10 @@
               [
                 2837568,
                 2837880
+              ],
+              [
+                2838324,
+                2838988
               ]
             ],
             "data": []
@@ -43412,7 +43416,12 @@
           "total_code": 5076,
           "total_data": 297,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2748028,
+                2748314
+              ]
+            ],
             "data": []
           }
         },
@@ -47431,6 +47440,99 @@
             "sha256": "fae2f2ed63440a28b1e479c4accca45df83676b2c60d597da7e7be0405ed6f9d"
           }
         }
+      }
+    },
+    "gom-spawn-npc": {
+      "_ZN17GameObjectManager8spawnNPCEiii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 286,
+        "sha256": "1315a52f7b62faef3276a8bb0662a873203ee7877c17419478d112546941826e",
+        "verification": "linked_code",
+        "external_functions": {
+          "lrand48": {
+            "address": "0x27f1c8",
+            "size": 12,
+            "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+            "plt_got": "0x674038"
+          },
+          "__aeabi_idivmod": {
+            "address": "0x27ed30",
+            "size": 12,
+            "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+            "plt_got": "0x673eb0"
+          },
+          "_ZN17GameObjectManager15SpawnGameObjectEi": {
+            "address": "0x29ee51",
+            "size": 42,
+            "sha256": "fc476feb4b524567f041d94ff37f9954b2e88d32780895ba1fe88f070cfa9578"
+          }
+        }
+      }
+    },
+    "driving-hud-show": {
+      "_ZN11CDrivingHud4showEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 664,
+        "sha256": "3707672b9660f9e73b740ff2ce91631630a7a3cfa9d73262378700afe03df3d8",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_Z21activateAccelerometerb": {
+            "address": "0x2b4f19",
+            "size": 28,
+            "sha256": "816455d737f8c6c1e7b1f4b723029a7165878b25802a772aa164c9c3e24998b8"
+          },
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "_ZN21DrivingControlHandler19enableAccelerometerEv": {
+            "address": "0x2c16f1",
+            "size": 6,
+            "sha256": "1568047f8c1deb4a2c183798981f38d27dda7c7f9d5153c776482251fc2f12dd"
+          },
+          "_ZN11LevelObject11GetMetatypeEv": {
+            "address": "0x2a1ca1",
+            "size": 48,
+            "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+          }
+        },
+        "external_globals": {
+          "_ZN6Player8s_playerE": {
+            "address": "0xaa6490",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_offset": "0x425440",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "3fe890be018bdb4cf47a308ed9ea613a810f404142edaa61a3a1140e155796b9",
+        "context_profile": "miami-driving-hud-show-v1"
       }
     }
   }

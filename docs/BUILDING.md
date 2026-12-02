@@ -343,3 +343,29 @@ entry-presence variants are accepted; retail-helper pins remain exact.
 Existing GOT caller profiles do not authorize defined-ARM dependencies and
 need separate reviewed registrations. No fixture, runtime helper or pending
 GOT context earns game credit. See [full proof and limitations](DEFINED-ARM-CALL-VERIFICATION.md).
+
+
+## Driving HUD and Player NOBITS context
+
+The separate `miami_driving_hud_show_v1` mode registers only
+`CDrivingHud::show()` at Thumb `0x2b4f35`, with four exact defined-Thumb
+dependencies and the original `Player::s_player` storage identity. Its
+canonical record is `config/android-arm-driving-hud-show-context.json`.
+Earlier constructor, Spawn, Vehicle and Application singleton profiles keep
+their original schemas and pins. Defined-ARM caller overrides and local
+strings are not admitted by this new caller registration.
+
+Original-object verification proves all four canonical call relocations and
+two precise GOT roles before normal GNU linking. The Player-only descriptor
+adds a fixed PT_LOAD zero-fill/header proof without changing gApplication's
+existing descriptor. No BSS payload or runtime pointer value is synthesized.
+The complete selected body, full GOT/PLT/import/global context, ten allocated
+output sections, original seed objects and strict canonical map contribution
+are verified with immutable parsed/disk input and output joins. Recorded
+evidence rebuilds the same normal context without retail.
+
+Only the selected 664 game-code bytes earn credit. Synthetic seed code,
+normal linker stubs, zero tail, imported helpers and NOBITS storage earn
+none. The byte-preserving objdiff view is generated only after original
+linked proof; raw GOT relocations and full-context absolute symbols are
+unsupported by objdiff. See [complete proof and limitations](matches/CDrivingHud-show.md).

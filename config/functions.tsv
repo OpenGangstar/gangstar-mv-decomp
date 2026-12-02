@@ -1145,7 +1145,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29e860	1360	thumb	7	51487		world		game	pending	
 0x29edb0	160	thumb	7	70259		world		game	pending	
 0x29ee50	42	thumb	7	53107		world		game	pending	
-0x29ee7c	286	thumb	7	67566		world		game	pending	
+0x29ee7c	286	thumb	7	67566		world		game	matched	src/game/world/GameObjectManagerSpawnNPC.cpp
 0x29ef9c	140	thumb	7	69217		world		game	pending	
 0x29f028	224	thumb	7	64682		world		game	pending	
 0x29f108	324	thumb	7	70688		world		game	pending	
@@ -1449,7 +1449,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b4e10	196	thumb	7	50787		hud		game	pending	
 0x2b4ed4	68	thumb	7	2837	2817	hud		game	pending	
 0x2b4f18	28	thumb	7	72293		input		game	pending	
-0x2b4f34	664	thumb	7	64709		hud		game	pending	
+0x2b4f34	664	thumb	7	64709		hud		game	matched	src/game/hud/CDrivingHudShow.cpp
 0x2b51cc	4	thumb	7	64407		hud		game	pending	
 0x2b51d0	48	thumb	7	59926		hud		game	pending	
 0x2b5200	48	thumb	7	65937		hud		game	pending	

@@ -21,8 +21,9 @@ GOT_MODE = "miami_got_v1"
 LOCAL_STRING_MODE = "miami_local_string_v1"
 VEHICLE_LOCAL_STRING_MODE = "miami_vehicle_local_string_v1"
 APPLICATION_INSTANCE_MODE = "miami_application_instance_v1"
+DRIVING_HUD_SHOW_MODE = "miami_driving_hud_show_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE)
 
 
 def verification_mode(spec):
@@ -36,13 +37,15 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
-    from .got_context import PROFILE, LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE, APPLICATION_INSTANCE_PROFILE
+    from .got_context import (PROFILE, LOCAL_STRING_PROFILE, VEHICLE_LOCAL_STRING_PROFILE,
+                              APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE)
     mode = verification_mode(spec)
     profile, filename = {
         GOT_MODE: (PROFILE, "config/android-arm-got-context.json"),
         LOCAL_STRING_MODE: (LOCAL_STRING_PROFILE, "config/android-arm-local-string-context.json"),
         VEHICLE_LOCAL_STRING_MODE: (VEHICLE_LOCAL_STRING_PROFILE, "config/android-arm-vehicle-local-string-context.json"),
         APPLICATION_INSTANCE_MODE: (APPLICATION_INSTANCE_PROFILE, "config/android-arm-application-instance-context.json"),
+        DRIVING_HUD_SHOW_MODE: (DRIVING_HUD_SHOW_PROFILE, "config/android-arm-driving-hud-show-context.json"),
     }.get(mode, (PROFILE, "config/android-arm-got-context.json"))
     if (mode not in CONTEXT_MODES or spec.get("context") != filename
             or not isinstance(spec.get("context_sha256"), str)
@@ -61,6 +64,15 @@ def got_manifest(spec):
     for name, entry in spec["symbols"].items():
         if entry["kind"] != "code" or int(entry["address"], 0) != profile["selected"][name]["address"]:
             raise ValueError("GOT selected code differs from the researched profile")
+    if mode == DRIVING_HUD_SHOW_MODE:
+        from .nobits_globals import validate_descriptor, PLAYER_GLOBAL, PLAYER_PROFILE, _same_typed
+        from .driving_hud_show_calls import EXTERNAL_FUNCTIONS
+        if (set(spec.get("external_globals", {})) != {PLAYER_GLOBAL}
+                or not _same_typed(spec.get("external_functions"), EXTERNAL_FUNCTIONS)
+                or "local_strings" in spec
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})):
+            raise ValueError("Driving configuration differs from its closed caller profile")
+        validate_descriptor(PLAYER_GLOBAL, spec["external_globals"][PLAYER_GLOBAL], profile=PLAYER_PROFILE)
     if mode == APPLICATION_INSTANCE_MODE:
         from .nobits_globals import validate_descriptor
         if (set(spec.get("external_globals", {})) != {"gApplication"}
@@ -87,6 +99,11 @@ def validate_got_retail(retail, spec):
     from .retail_got import normalize_relocations, _read
     manifest = got_manifest(spec)
     for name, entry in spec["external_globals"].items():
+        if verification_mode(spec) == DRIVING_HUD_SHOW_MODE:
+            from .nobits_globals import describe_global, PLAYER_PROFILE
+            if describe_global(retail, name, profile=PLAYER_PROFILE) != entry:
+                raise ValueError(f"{name}: Driving NOBITS retail identity differs")
+            continue
         if verification_mode(spec) == APPLICATION_INSTANCE_MODE:
             from .nobits_globals import describe_global
             if describe_global(retail, name) != entry:
@@ -373,6 +390,9 @@ def verify(records, out=BUILD, *, retail=None):
             elif mode == APPLICATION_INSTANCE_MODE:
                 from .application_instance_calls import validate_object as validate_instance_object
                 validate_instance_object(compiled, selected, bindings, spec["external_globals"])
+            elif mode == DRIVING_HUD_SHOW_MODE:
+                from .driving_hud_show_calls import validate_object as validate_driving_object
+                validate_driving_object(compiled, selected, bindings, spec["external_globals"])
             else:
                 validate_got_object(compiled, selected, bindings, spec["external_globals"])
             if retail is not None:
@@ -380,7 +400,7 @@ def verify(records, out=BUILD, *, retail=None):
                 validate_got_retail(retail, spec)
             linked = build_context(obj, out / "base" / f"{unit}.elf", placements,
                                    manifest, tool=tool, retail=retail,
-                                   **({"profile": manifest["profile"]} if mode in (*LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE) else {}))
+                                   **({"profile": manifest["profile"]} if mode in (*LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE) else {}))
         else:
             if bindings:
                 validate_object(compiled, selected, bindings)
