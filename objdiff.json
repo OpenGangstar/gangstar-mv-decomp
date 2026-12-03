@@ -647,6 +647,16 @@
       "name": "menufx-get-current-state",
       "base_path": "build/android-arm/base/menufx-get-current-state.o",
       "target_path": "build/android-arm/target/menufx-get-current-state.o"
+    },
+    {
+      "name": "menufx-get-state",
+      "base_path": "build/android-arm/base/menufx-get-state.elf",
+      "target_path": "build/android-arm/target/menufx-get-state.o"
+    },
+    {
+      "name": "menufx-is-state-in-stack",
+      "base_path": "build/android-arm/base/menufx-is-state-in-stack.o",
+      "target_path": "build/android-arm/target/menufx-is-state-in-stack.o"
     }
   ]
 }

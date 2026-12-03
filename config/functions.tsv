@@ -10500,7 +10500,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b0b1c	20	arm	7	55017		ui		game	pending	
 0x3b0b30	32	thumb	7	70371		ui		game	pending	
 0x3b0b50	28	thumb	7	61113		ui		game	matched	src/game/ui/MenuFXGetCurrentState.cpp
-0x3b0b6c	50	thumb	7	55214		ui		game	pending	
+0x3b0b6c	50	thumb	7	55214		ui		game	matched	src/game/ui/MenuFXIsStateInStack.cpp
 0x3b0ba0	28	thumb	7	20083	20050	ui		game	pending	
 0x3b0bbc	24	thumb	7	72017		libraries	gameswf	gameswf	excluded	
 0x3b0bd4	12	thumb	7	61362		rendering		game	pending	
@@ -10510,7 +10510,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b0c80	144	thumb	7	48066		rendering		game	pending	
 0x3b0d10	92	thumb	7	70176		rendering		game	pending	
 0x3b0d6c	84	thumb	7	57804		libraries	gameswf	gameswf	excluded	
-0x3b0dc0	68	thumb	7	46553		ui		game	pending	
+0x3b0dc0	68	thumb	7	46553		ui		game	matched	src/game/ui/MenuFXGetState.cpp
 0x3b0e04	220	thumb	7	53214		libraries	gameswf	gameswf	excluded	
 0x3b0ee0	48	thumb	7	20098	20050	ui		game	pending	
 0x3b0f10	60	thumb	7	20101	20050	ui		game	pending	
