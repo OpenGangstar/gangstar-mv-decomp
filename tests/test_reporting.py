@@ -61,6 +61,11 @@ class ReportingTests(unittest.TestCase):
                              "vehicles/Vehicle.cpp (retail)")
             self.assertEqual(pending_owners["_ZN14TouchScreenGlf6updateEd"],
                              "input/TouchScreenGlf.cpp")
+            self.assertEqual(pending_owners["_ZTv0_n24_N23CLowResCitySceneManagerD0Ev"],
+                             "rendering/CCustomSceneManager.cpp")
+            self.assertEqual(pending_owners["_ZTv0_n12_N30CustomSceneNodeAnimatorBlenderD0Ev"],
+                             "rendering/CustomSceneNodeAnimator.cpp")
+            self.assertNotIn("rendering/<unresolved-source>", pending_owners.values())
             for unit in report["units"]:
                 self.assertEqual(len(unit["functions"]), unit["measures"]["total_functions"])
                 self.assertEqual(sum(f["fuzzy_match_percent"] == 100 for f in unit["functions"]),
@@ -202,6 +207,30 @@ class ReportingTests(unittest.TestCase):
         self.assertEqual(units["vehicles/VehicleTick.cpp"]["matched_code"], 4)
         self.assertEqual(sum(unit["total_code"] for unit in result), 28)
         self.assertEqual(group["source_file"], "Boat.cpp")
+
+    def test_missing_thunk_source_uses_exact_target_not_class_or_function_order(self):
+        def group(source, names, start):
+            return {"area": "rendering", "source_file": source,
+                    "total_code": 4 * len(names), "total_data": 0,
+                    "total_functions": len(names),
+                    "functions": [{"name": n, "address": start + 4 * i, "size": 4}
+                                  for i, n in enumerate(names)],
+                    "verification_spans": {"code": [], "data": []}}
+        groups = [group("", ["_ZTv0_n12_N6BlenderD0Ev", "_ZThn8_N6BlenderD1Ev",
+                             "_ZTv0_n12_N6Blender4tickEv", "_ZN6Blender3runEv"], 4),
+                  group("Animator.cpp", ["_ZN6BlenderD0Ev", "_ZN6BlenderD1Ev",
+                                         "_ZN6Blender4tickEv"], 20),
+                  group("Tree.cpp", ["_ZN6BlenderC1Ev", "_ZN6Blender4tickEv"], 32),
+                  group("Existing.cpp", ["_ZThn16_N6BlenderD0Ev"], 40)]
+        with patch("tools.bytematch.member_sources", return_value={}):
+            units = {u["name"]: u for u in source_units(groups, {})}
+        owners = {f["name"]: name for name, unit in units.items() for f, _ in unit["functions"]}
+        self.assertEqual(owners["_ZTv0_n12_N6BlenderD0Ev"], "rendering/Animator.cpp")
+        self.assertEqual(owners["_ZThn8_N6BlenderD1Ev"], "rendering/Animator.cpp")
+        self.assertEqual(owners["_ZTv0_n12_N6Blender4tickEv"], "rendering/<unresolved-source>")
+        self.assertEqual(owners["_ZN6Blender3runEv"], "rendering/<unresolved-source>")
+        self.assertEqual(owners["_ZThn16_N6BlenderD0Ev"], "rendering/Existing.cpp")
+        self.assertEqual(sum(u["total_code"] for u in units.values()), 40)
 
     def test_class_candidates_require_unique_recognized_cpp_manifest_names(self):
         with tempfile.TemporaryDirectory() as directory:

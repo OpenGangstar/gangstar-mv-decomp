@@ -3,6 +3,7 @@
 
 import csv
 import os
+import re
 from pathlib import PurePosixPath
 import shutil
 import subprocess
@@ -29,6 +30,14 @@ def source_units(groups, verified):
     owners = {}
     transferred = set()
     candidates = member_sources()
+    # A thunk can have no in-span file marker even when its exact target has
+    # one. Use the method identity, not the class: different methods of one
+    # class can legitimately be emitted in different translation units.
+    method_sources = {}
+    for group in groups:
+        if group["source_file"]:
+            for function in group["functions"]:
+                method_sources.setdefault(function["name"], set()).add(group["source_file"])
 
     def pending_unit(area, source):
         return pending_units.setdefault(f"{area}/{source or '<unresolved-source>'}", {
@@ -82,6 +91,11 @@ def source_units(groups, verified):
                 # with their emission evidence, rather than guessing a class.
                 member = symbol.startswith(("_ZN", "_ZTh", "_ZTv", "_ZTc"))
                 target = candidates.get(outer_scope(symbol)) if member else None
+                if not target and not source:
+                    thunk = re.fullmatch(r"_ZT(?:h[n0-9]+_|v[n0-9]+_[n0-9]+_)(N.+)", symbol)
+                    sources = method_sources.get("_Z" + thunk[1], set()) if thunk else set()
+                    if len(sources) == 1:
+                        target = next(iter(sources))
                 destination = pending_unit(area, target or source)
                 if destination is not pending:
                     pending["total_code"] -= function["size"]
