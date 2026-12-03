@@ -1015,4 +1015,93 @@ and 256/67,236 data bytes. Both containers and report SHA-256
 reproduce exactly. All earlier 120 settings/evidence groups, 199 original
 database rows, ten contexts and original assembly remain preserved.
 The final 203-row regression passed all 592 required ARM tests. Repository
-and generated-progress checks passed. Clean-clone, CI and publication remain pending.
+and generated-progress checks passed. The clean clone passed all 592 required
+tests and replayed all 121 units without the retail image. PR #64 merged as
+`0d8d390f3790d86e879aff790e56766f5b188851`; feature CI `47064577417`
+and merged-main CI `47065977639` passed both jobs. Their report artifacts
+reproduce the recorded report byte for byte.
+
+## Follow-up research ownership
+
+`worker_1_sol` owns `RenderFX::Event::GetCharacterPath`, Thumb
+`0x35bfc1`, 202 bytes. Its WCH counterpart is a 192-byte source lead.
+Fresh Miami MCP context covers the complete body, three native dependencies
+and five caller sites. Three independently reviewed source probes compiled
+to 218, 216 and 214 bytes. GCC retains a duplicate concatenation call and
+a 132-byte frame against retail's 128-byte frame. This source pass closes
+without match credit. Actual raw objdiff scores are 45.010204%, 43.214287%
+and 44.561226% on both sides. The first source is archived unchanged;
+its zero-credit research row takes the database to 206 rows. Further
+changes require materially new evidence from the retail and compiler output.
+
+`worker_3_sol` owns `Vehicle::dropSceneNode` screening and reconstruction,
+subject to checking the current active-unit and research databases. This
+target is reserved separately from the closed collision-rectangle pass.
+Its first original contains the exact 334-byte selected extent: all 302
+non-relocation bytes, eight canonical direct-call relocations and four
+register-call opcodes pass independent audit. The exterior two-byte
+alignment NOP is excluded. Original-address linking matches all 334 retail
+bytes, with actual raw objdiff 99.74843% and linked objdiff 100% on both
+sides. Independent production replay reproduced the original object and
+normal ELF in both live-retail and retail-free modes. The frozen 122-unit,
+207-row intermediate stage passed full retail recording at 183 functions,
+18,084 code bytes and 256 data bytes. Its prior 363 containers and all
+121 prior evidence groups reproduce exactly. That stage remains intact
+to preserve its production inputs while Billboard is integrated separately.
+
+`worker_4_sol` owns independent review and the preservation handoff for the
+closed `RenderFX::SearchIndex::Clear` and `Trail::AddPoint` passes. Their
+best measured raw objdiff scores are 71.40351% and 77.47027% on both sides,
+respectively. Neither has exact linked evidence or earns game progress.
+The coordinator integrated their byte-identical source, provenance and
+zero-credit database entries, preserving the prior 203 rows and all existing
+verification units. The 205-row regression passed all 592 required ARM tests;
+repository and generated-progress checks passed. Independent diff and
+provenance review found no issues. Full 121-unit retail rebuilding passed:
+all 363 original, linked and reference containers and the report reproduce
+the prior published build byte for byte. The retained build receipt records
+the actual 205-row stage before the later Event research row was appended.
+
+`worker_1_sol` next owns `CustomBillboardSceneNode::debug` context and source
+preparation. Its complete 348-byte body, 23 direct calls and one matrix
+dispatch are captured through Miami MCP. Four 348-byte source probes
+produced 78, 14, 30 and zero compared non-relocation byte differences.
+The fourth reuses the pinned WCH explicit vector copy assignment while
+retaining the native per-axis Y, Z, X arithmetic order. This reproduces
+the bytes without establishing the unique original SDK declaration.
+Independent original and normal-link audits passed. Actual raw objdiff is
+92.26667% on both sides; linked objdiff is 100%. Combined production replay
+reproduced Vehicle and Billboard originals and normal ELFs in live-retail
+and retail-free modes. Full 123-unit retail recording and rebuilding passed
+at 184 functions, 18,432 code bytes and 256 data bytes; all 369 containers
+reproduce exactly. The 208-row regression passed all 592 required ARM tests,
+and repository and generated-progress checks passed. The report SHA-256 is
+`a15fee557e8ef97876d83b6689a6441c9cceea16b1326bec992c16773b7de579`.
+Clean-clone and publication checks are recorded with the integrating PR. The selected
+348 bytes include the four-byte 300.0f literal; separate data, native helpers
+and whole viewer units receive no additional credit.
+
+`worker_3_sol` next owns `SceneNodeManager::drop(int, ISceneNode*)`, Thumb
+`0x2b3451`, 228 bytes. Its matched WCH lead has a deliberately different
+const-qualified Irrlicht parameter. This is a manual source adaptation,
+not an exact normalized-symbol or fingerprint match. Full Miami context
+and timer/device dispatch evidence are captured. The first 224-byte compiler
+object differs in entry and exit layout and remains uncredited.
+The second source probe produced an identical original. Actual raw objdiff
+is 73.53571% on both sides. This closed pass and its preserved source remain
+outside the current integration and add no progress credit.
+
+`worker_1_sol` next owns `CustomBillboardSceneNode::onAnimate`, Thumb
+`0x2dbcc5`, 614 bytes. The unique matched WCH lead uses `OnAnimate` with
+an uppercase initial letter. This is a case-aware source lead, not proof of
+an exact namespace-normalized symbol or fingerprint. Fresh complete Miami
+context must establish its helpers, three virtual calls, object lifetimes
+and matrix views before reconstruction. It is outside the current two-match
+integration and receives no progress credit.
+
+`worker_3_sol` next owns `SceneNodeManager::reclaimGarbage(bool)`, Thumb
+`0x2b35bd`, 240 bytes. The matched WCH no-argument variant is a manually
+qualified lifecycle lead. The first 240-byte object preserves all three
+direct calls, timer dispatch and literal but has 18 non-relocation byte
+differences. This future target is outside the current integration and
+remains uncredited pending exact original and linked verification.

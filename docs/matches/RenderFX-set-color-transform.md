@@ -32,7 +32,7 @@ The normal recipe used five GNU commands and two objdiff invocations with no add
 | Retail reference object | `1e9c5edc77191e7126b51be41b884ae1bdf655ccfd29a870366e4d5984136768` |
 | Linked selected symbol and Miami retail span | `cfbc273220d43fe8ad45e36abaaed90ed2c7439051681fc4317f9404fce78ea9` |
 
-The selected RenderFX member is attributed to game rendering. The gameswf setter is excluded as a library function. The proposed repository credit is one game function and 384 code bytes. The runtime imports, gameswf setter, declaration metadata, reference object and separate data earn zero credit.
+The selected RenderFX member is attributed to game rendering. The gameswf setter is excluded as a library function. The published repository credit is one game function and 384 code bytes. The runtime imports, gameswf setter, declaration metadata, reference object and separate data earn zero credit.
 
 ## Production replay
 
@@ -50,5 +50,21 @@ The report retains all 8,045 entries across 228 viewer units, with zero
 completion credit. Source-based grouping places this function in the
 `ui/menufx.cpp` viewer unit; its raw function attribution is rendering.
 Both the earlier run and the final 203-row regression passed all 592 required
-ARM tests. Repository and generated-progress checks passed. Clean-clone,
-CI and publication gates remain pending.
+ARM tests. Repository and generated-progress checks passed. The clean clone
+passed all 592 required tests and reproduced all 121 units with the retail
+image absent. Its report and both CI artifacts match the same report hash.
+
+[PR #64](https://github.com/OpenGangstar/gangstar-mv-decomp/pull/64) merged
+feature `3faf2ab1297c3d74d1e0711a7f4ff393ed49eed7` as main
+`0d8d390f3790d86e879aff790e56766f5b188851`. Feature CI `47064577417`
+and main-push CI `47065977639` passed both jobs; report artifact IDs are
+`15699496915` and `15699033593`. The merge tree equals the verified feature
+tree, `bfac94e2c2420250feb388b859b69b0d717d9814`.
+
+The local publication proof has SHA-256
+`79a2a12b4ddd056154d9d19fe8f1016a7ce0283772789bb4e385c31ca7fb7f89`.
+Final publication provenance was appended to the existing Miami Ghidra EOL
+comment at loaded entry `0x3c20f4`. Readback preserved the former comment as
+an exact prefix, all 384 bytes, the prototype, function metadata, calls,
+xrefs and all 155 other instruction records. That edit receipt has SHA-256
+`f611dd29ffa94e6d5e1ba2a499353fc06c5a1b315e4807e0f68b6c09b932809e`.

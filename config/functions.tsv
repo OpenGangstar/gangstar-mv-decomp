@@ -2834,7 +2834,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2db7a8	484	thumb	7	63309		libraries	glitch	glitch	excluded	
 0x2db98c	148	thumb	7	59296		rendering		game	pending	
 0x2dba20	96	thumb	7	52822		rendering		game	pending	
-0x2dba80	348	thumb	7	58870		rendering		game	pending	
+0x2dba80	348	thumb	7	58870		rendering		game	matched	src/game/rendering/CustomBillboardSceneNodeDebug.cpp
 0x2dbbdc	84	thumb	7	59204		rendering		game	pending	
 0x2dbc30	16	thumb	7	50294		rendering		game	pending	
 0x2dbc40	16	thumb	7	68204		rendering		game	pending	
@@ -7305,7 +7305,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x34b25c	768	thumb	7	51057		vehicles		game	pending	
 0x34b55c	1216	thumb	7	54855		vehicles		game	pending	
 0x34ba1c	320	thumb	7	57130		vehicles		game	pending	
-0x34bb5c	334	thumb	7	65075		vehicles		game	pending	
+0x34bb5c	334	thumb	7	65075		vehicles		game	matched	src/game/vehicles/VehicleDropSceneNode.cpp
 0x34bcac	588	thumb	7	55697		vehicles		game	pending	
 0x34bef8	122	thumb	7	65789		vehicles		game	pending	
 0x34bf74	112	thumb	7	62831		vehicles		game	pending	
