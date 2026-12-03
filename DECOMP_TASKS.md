@@ -609,10 +609,10 @@ baseline contained 164 functions and 13,500 code bytes; later work follows below
 | worker_1 | Character::isTargetInRange(float,float), 0x3145c9/336 | characters | BOUNDED FIRST PASS CLOSED | Four source candidates; besta262 normal differs at91bytes, raw76.79433/linked86.2695; first332 rejected wrong helper, third/fourth identical340; inactive near source and zero credit |
 | worker_3 | Trail::Update(vector3d<float>&,vector3d<float>&,bool), 0x2e2355/218 | world | BOUNDED FIRST PASS CLOSED | Besteb0a+12flags still66 linked differences; raw74.53608/linked79.07217; no unit or credit; distinct from closed no-argument264 research |
 | worker_4 | SoundFade::InitFadeGains, 0x36b359/184 | audio | DEFERRED SCREEN | Complete MCP/retail/2BSS identities/GOT/filename evidence; no source/compiler/credit; separate context support required |
-| worker_1 | Character::turnTowardTarget(LevelObject*,float), 0x313431/288 | characters | PURE RESEARCH | Pending game/characters; pinned WCH324 lead; source aa2ef295 original041275/normal771ff reproduces all288 bytes; all16 strict roles,224 non-relocation bytes, raw93.58871/linked100; coordinator independent normal and production live/replay pass; full109-unit integration gates pending |
-| worker_3 | Vehicle::UpdateCarSounds, 0x347205/438 | vehicles | PURE RESEARCH | Pending game/vehicles; pinned WCH364 lead; source c67b6 first object0d4f has442 selected/444 allocated bytes versus438 retail; all9 strict call roles pass; bounded second observed state464..527 view eb0aac65 emits332 bytes through compact region addressing; closed after two object-only sources, bestc67 inactive, no normal/score/credit |
+| coordinator | Character::turnTowardTarget(LevelObject*,float), 0x313431/288 | characters | MERGED PR #58 | Verified game/characters; pinned WCH324 lead; source aa2ef295 original041275/normal771ff reproduces all288 bytes; all16 strict roles,224 non-relocation bytes, raw93.58871/linked100; coordinator independent normal and production live/replay pass; all109-unit local and clean-clone gates plus exact-head CI passed; mergedc9e6bb77, mainCI/artifact pending |
+| worker_3 | Vehicle::UpdateCarSounds, 0x347205/438 | vehicles | BOUNDED FIRST PASS CLOSED | Pending game/vehicles; pinned WCH364 lead; source c67b6 first object0d4f has442 selected/444 allocated bytes versus438 retail; all9 strict call roles pass; bounded second observed state464..527 view eb0aac65 emits332 bytes through compact region addressing; closed after two object-only sources, bestc67 inactive, no normal/score/credit |
 
-| worker_4 | CameraManager::updateUpVector(float), 0x350bb5/152 | core | PURE RESEARCH | Source6360e5a1 and14inputpins prepared; six proper helpers/six actual WCH refs, manager node0/currentCamera8 and virtualsetter276 verified; coordinator full152 MCP/retail and provenance check pass; independent review and compiler pending |
+| worker_4 | CameraManager::updateUpVector(float), 0x350bb5/152 | core | PURE RESEARCH | Source6360e5a1 and14inputpins prepared; six proper helpers/six actual WCH refs, manager node0/currentCamera8 and virtualsetter276 verified; coordinator full152 MCP/retail and provenance check pass; independent review passed; first object eba2fa80 has exact152 extent/eight roles/all120 non-relocation bytes; normal proof pending |
 | worker_4 | Stream::Write(Stream&,int), 0x36a09d/160 | persistence | DEFERRED SCREEN | Full MCP identifies stackguard/GOT context not implemented by current profiles; no source/compiler/credit |
 
 The published PR #57 baseline contains 108 configured units and 187 database rows. It added
@@ -669,3 +669,60 @@ vfork failure in an ARM PLT fixture; both logs are preserved. Repository and
 progress checks pass. The full109-unit retail build passed, reproducing both complete new hashes
 and the full228-unit/8045-entry report. Clean-clone and publication gates remain pending. No
 additional source candidate is credited.
+
+PR #58 merged at c9e6bb77f04ef971824e3f1bf1e7e1eebeaa8ed3 after
+109-unit retail and clean-clone builds, 506 required tests and exact-head
+CI47010335508 passed. Main push CI47011099340 passed both jobs, and uploaded artifact15673882051
+contains all228 units and8045 actual function entries with171/15550 progress. Published-source baseline is171 matched functions/15550 code
+bytes,189 database rows and109 configured units.
+
+Next first-object queue: worker_3 Vehicle percent skid136 (source6108cec2),
+worker_4 CameraManager up vector152 (source6360e5a1), then worker_1 Character
+start turn144 (sourcec5952364). All three have fresh complete selected MCP
+bytes, proper helper bindings, actual pinned WCH source references and an
+independent pure source/ABI review. Probe drivers are being prepared without tools;
+compiler access requires a new explicit exclusive grant for each target.
+Camera first source6360/objecteba2 emits152 bytes and all120 non-relocation
+bytes match. Character first sourcec595/object8117 emits144 bytes and all120
+non-relocation bytes match. Skid first source6108/object5476 emits140 bytes and
+is correctly rejected for an unbound fcmpge call. A peer-reviewed single ordered
+comparison spelling change produces sourcedd25/object239d with136 bytes, all11
+original call roles and all92 non-relocation bytes exact. No helper binding was
+added. All three original objects pass their unchanged strict bindings; normal
+proofs and actual raw/linked comparisons remain pending, with zero new credit.
+
+Coordinator independent production live recompilation and retail-free replay
+passed for all three candidates: original objects8117/239d/eba2 and normal
+ELFs4b16/8804/6276 reproduce completely. Configuration now registers112 units.
+Only the selected432 additional game bytes are eligible: expected174 functions
+and15982 code bytes, with no data, helper or complete-unit credit. Shared
+full-record/regression/retail/clone/CI publication gates remain pending.
+
+Next pure research reservations: worker_1 Character::OnSpawn(),
+Thumb0x31067d/152, requires a newly identified byte-table GOT role before
+source eligibility; worker_3 Vehicle::_adjustTraction(b2Body*,float),
+Thumb0x345eb1/108, sourced5c3fa3f has full108 MCP/46-instruction evidence,
+three proper helpers/four WCH references and independent pure review, with
+no compiler grant; worker_4 CameraManager::goBehind(LevelObject*),
+Thumb0x3508f5/180, is under fresh MCP/context screening before source.
+Full112 recording passed; the root retains the exclusive compiler gate for subsequent validation.
+
+Removed the obsolete ignored first-probe planning list only after checking
+Git status, zero repository/worker references, root ownership and preserved
+stronger object/normal/production evidence. The deletion audit is retained
+with the integration proofs. Original research inputs and evidence remain
+available.
+
+Current validation: all112 retail records passed at174 functions/15982 code
+bytes. All506 required tests passed on the first run. Repository/progress
+checks pass; prior109 records and the full previous inventory are unchanged
+except the three new verification spans. The full112-unit retail build passed, reproducing all six new complete hashes
+and all228 units/8045 actual report entries. Fifteen scoped source, evidence and documentation
+files are staged with exact staged/worktree bytes and source hashes preserved.
+Clean-clone and PR/CI publication gates follow the retail build.
+
+OnSpawn's new role is now identified as the mutable256-byte
+LevelObject::s_nodePoolID table at6773f8 through GOT6759fc. Setup and Load
+writers invalidate any assumption that file initialization describes live
+values. Worker_1 will propose a narrow, independently verified caller-profile
+design before source reconstruction; no existing profile was widened.

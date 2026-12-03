@@ -547,6 +547,21 @@
       "name": "character-turn-target",
       "target_path": "build/android-arm/target/character-turn-target.o",
       "base_path": "build/android-arm/base/character-turn-target.elf"
+    },
+    {
+      "name": "character-start-turn",
+      "target_path": "build/android-arm/target/character-start-turn.o",
+      "base_path": "build/android-arm/base/character-start-turn.elf"
+    },
+    {
+      "name": "vehicle-percent-skid",
+      "target_path": "build/android-arm/target/vehicle-percent-skid.o",
+      "base_path": "build/android-arm/base/vehicle-percent-skid.elf"
+    },
+    {
+      "name": "camera-manager-up-vector",
+      "target_path": "build/android-arm/target/camera-manager-up-vector.o",
+      "base_path": "build/android-arm/base/camera-manager-up-vector.elf"
     }
   ]
 }

@@ -13837,6 +13837,448 @@
       "raw_object_objdiff_supported": null,
       "raw_object_objdiff_percent": null,
       "linked_objdiff_percent": null
+    },
+    {
+      "target_symbol": "_ZN9Character9startTurnEf",
+      "target_address": "0x30c57d",
+      "target_size": 144,
+      "target_sha256": "2e6bf174fc648860f228ff797a56d4426b90835177c9b232b4ea6edd98eca3d2",
+      "target_source": "src/game/characters/CharacterStartTurn.cpp",
+      "source_sha256": "c595236441397ab50c5000aabfb96ca77aeb5d4c47b909830c762e72654358ad",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "73693e8b631fb735166a5df854e0e7f3d3f29411",
+      "verification_unit": "character-start-turn",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3086209,
+          "size": 136,
+          "isa": "thumb",
+          "sha256": "195ac7cdc6382d54a701bbd7fea46c1bde20862fe64958ab8e3ad29bdd0203aa",
+          "symbols": [
+            "_ZN9Character9startTurnEf"
+          ],
+          "branch_sha256": null
+        }
+      ],
+      "selected_source_symbol": "_ZN9Character9startTurnEf",
+      "selected_source_address": "0x2f1781",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/ai-startup-character.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "instruction_shape": {
+        "source_instructions": 58,
+        "target_instructions": 60,
+        "source_sha256": "ddccba56bb06086ba15e9a101612bd112c38d33ae5413d0677d15317f27c8114",
+        "target_sha256": "2736d4fa7d5fce6c3f46d923c41f7ef8ed041a5ba306b894ff84f36aff08bbf6",
+        "similarity": 0.474576
+      },
+      "transfer_status": "target_reconstructed_with_reference_length_guard_and_independent_native_dispatch_protocol",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 144,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        }
+      },
+      "raw_object_container_sha256": "8117c53ce4c7673822be27aa3950c169324425326b7ca729bdb749f766861105",
+      "raw_object_symbol_sha256": "25253895873457df809017272da7051fac8471499907d514c001f8e29e94af1f",
+      "linked_elf_sha256": "4b16ef88a3de538ac0d4ed0fe6ab098847328ff443cccfa92399bbc6dc5d6365",
+      "linked_selected_sha256": "2e6bf174fc648860f228ff797a56d4426b90835177c9b232b4ea6edd98eca3d2",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 94.28571,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_both_sides": {
+        "object": {
+          "left": 94.28571,
+          "right": 94.28571
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "objdiff_comparison": "original_object_and_original_normal_ELF_vs_independent_retail_reference",
+      "candidate_iterations": 1,
+      "original_object_probes": 1,
+      "normal_experiments": 1,
+      "canonical_call_roles": 6,
+      "nonrelocation_bytes_exact": 120,
+      "game_credit_bytes": 144,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "virtual_context": {
+        "slot": 392,
+        "actual_native": "_ZN9Character13setAnimation2EifbiiPFbPS_N16AnimationManager4ClipEE",
+        "address": "0x30f829",
+        "size": 252,
+        "actual_arguments": [
+          "this",
+          141,
+          "float1",
+          false,
+          6,
+          125,
+          "nullcallback"
+        ],
+        "return_ignored": true,
+        "preceding_unknown_storage_words": 98,
+        "full99word_prefix_sha256": "ecdef2c437322122d8fab632e52ab0c66643c2a8453876a5e4904f567c5056c1",
+        "credit": 0
+      },
+      "limitations": [
+        "Selected caller local normal144 exact; central production/repository/clone/publication gates remain coordinator-owned.",
+        "Typed real vtable storage view only; complete Character/SDK hierarchy, object size, ODR and native scalar return type remain unproved.",
+        "Incomplete Clip parameter view supports only the null callback passed here; callback invocation ABI is not reconstructed.",
+        "Observed141/6/125 animation roles differ from WCH201/oldboolform; enum/frame meanings are provisional.",
+        "No instantiated metadata/table/helper body or data bytes earn credit."
+      ],
+      "research_document": "docs/matches/Character-start-turn.md",
+      "coordinator_live_replay_verified": true,
+      "integration_status": "Registered after independent complete original-address proof and production live/replay reproduced both hashes. Repository, clean-clone and CI gates are recorded separately."
+    },
+    {
+      "target_symbol": "_ZN7Vehicle21_calculatePercentSkidEf",
+      "target_address": "0x345e25",
+      "target_size": 136,
+      "target_sha256": "5da56478ff0f437de2cb85f5c773ba582199127ab1956d553e83034c34037432",
+      "target_source": "src/game/vehicles/VehiclePercentSkid.cpp",
+      "source_sha256": "dd25e97d9586e4c14d50cae8161fb3cb9a522cd2dc011ac9952cc7233c48245b",
+      "source_git_blob": "a282ac30e28a7a6d08f3fafcbab546ed3e00c821",
+      "source_hash_scope": "git_blob",
+      "target_status": "linked_exact",
+      "verification_unit": "vehicle-percent-skid",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0",
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        }
+      },
+      "source_catalogue_status": "matched",
+      "source_file_label": "Vehicle.cpp",
+      "selected_source_symbol": "_ZN7Vehicle21_calculatePercentSkidEf",
+      "selected_source_address": "0x307d7d",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": "0x307d7d",
+          "size": 148,
+          "isa": "thumb",
+          "sha256": "6125dc0ecc5062a5f7dced3bf183b4999b50e2e0c184442cb91043faa55bb476",
+          "symbols": [
+            "_ZN7Vehicle21_calculatePercentSkidEf"
+          ]
+        }
+      ],
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "239dfb6c7447769130280cad00f2173acbf660780d2fef2d3d36bf11f787f843",
+      "raw_object_symbol_sha256": "2c5fcb25d6a2ee28d28a1ae41fdf531b148dc4dfe2cd782fb8abfc824f675dca",
+      "linked_elf_sha256": "880483a6a3d85c4accbfefafd65ec90e0cf483d5b165d94be17a4596cfba2f34",
+      "raw_object_objdiff_percent": 87.54717,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_independent_retail_reference",
+      "candidate_iterations": 2,
+      "compiled_size": 136,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        }
+      },
+      "game_credit_bytes": 136,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "research_document": "docs/matches/Vehicle-percent-skid.md",
+      "limitations": [
+        "Two observed float fields only; no full Vehicle layout, runtime field names, original header or whole-class ODR claim.",
+        "The local inactive submission preceded coordinator registration. Independent production live/replay now reproduce both complete hashes; repository, clone and publication gates are recorded separately.",
+        "Actual helper orientation restored with ordinary <= expression; no helper widening or output patching."
+      ],
+      "verification": "linked_code",
+      "raw_object_objdiff_supported": true,
+      "linked_comparison_attempted": true,
+      "normal_experiments": 1,
+      "coordinator_live_replay_verified": true,
+      "integration_status": "Registered after independent complete original-address proof and production live/replay reproduced both hashes. Repository, clean-clone and CI gates are recorded separately.",
+      "canonical_call_roles": 11
+    },
+    {
+      "target_symbol": "_ZN13CameraManager14updateUpVectorEf",
+      "target_address": "0x350bb5",
+      "target_size": 152,
+      "target_sha256": "8b39f0faa108066fe26cc1cce5cc8ee2861fa161d971da65a48a3a168078d02b",
+      "target_source": "src/game/core/CameraManagerUpVector.cpp",
+      "source_sha256": "6360e5a1993e75214111f011a5da9b2d307e7891e3a24731b360905524487a8e",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "camera-manager-up-vector",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3350657,
+          "size": 196,
+          "isa": "thumb",
+          "sha256": "369f63214b9c44584bd876c6a531361605bf6fb9bbf569e8f34df82869aef00d",
+          "symbols": [
+            "_ZN13CameraManager14updateUpVectorEf"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN13CameraManager14updateUpVectorEf",
+      "selected_source_address": "0x332081",
+      "source_selection": "Unique pinned WCH same-symbol matched196-byte CameraManager reference. Miami152-byte caller independently proves getter-reference timing, public quaternion/axis value ABI and scene-node276 setter.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CameraManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/CameraManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "dd284f25c9b1bf55f3189cddd2bee3a51683300a09c9ae314bb3310810f2096f",
+          "git_blob": "a4eb2b586eb2fce126d6b9f72933c3a9728b64ce"
+        },
+        "src/game/core/CameraManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "ba3ff19d0a0d82166b683e2ce3c52b37694dff465d73e619acd3e6b72a1a00ae",
+          "git_blob": "6fa8528ef58b6b6702c7a691eeb8962931559def"
+        },
+        "src/game/core/SceneNode.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a",
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "src/game/core/Quaternion.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f"
+        },
+        "config/matches/ai-startup-cameramanager.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "476c94044379a7c0b7a183f13ab986c3c2589761371d4bba4af9038e4f769695",
+          "git_blob": "44ac280c48239693f9e242f70e72bf899ff30fb5"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 152,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "502c8f2ab7a87a6bedfd3fff4186a2c63658008f909f064c1ad98cea15774d12",
+      "raw_object_container_sha256": "eba2fa80d670b23e6ece64bb04a551993f4d4841b31072bb9afce3d41da43d3a",
+      "linked_elf_sha256": "62764ae1179126d0450e175319d8cf283a0893ca51afad1f29b59878d9117761",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 96.98529,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "candidate_iterations": 1,
+      "normal_experiments": 1,
+      "game_credit_bytes": 152,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZNK13CameraManager9getLookAtEv": {
+          "address": "0x3508e9",
+          "size": 10,
+          "sha256": "ca323fd67fe8b4e964e4944be7dad8fad4539da64dfe4277411c5a2f02bff737"
+        },
+        "_ZNK13CameraManager11getPositionEv": {
+          "address": "0x35080d",
+          "size": 28,
+          "sha256": "608d7febe45df74a2e2989b8ec8a02cb91518f38f7f31d05d943b991e6c5156f"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZNK6glitch4core10quaternionmlERKNS0_8vector3dIfEE": {
+          "address": "0x28e545",
+          "size": 360,
+          "sha256": "5848ed003cc7bfb4a31ff60ced6ab124a3b592768fc4e39978ec885a6abb6372"
+        }
+      },
+      "canonical_call_roles": 8,
+      "research_document": "docs/matches/CameraManager-up-vector-match.md",
+      "integration_status": "Registered after independent complete original-address proof and production live/replay reproduced both hashes. Repository, clean-clone and CI gates are recorded separately.",
+      "credit_scope": "Only complete selected152-byte caller; no pool/tail; dependencies/class metadata/data receive zero additional credit.",
+      "source_git_blob": "e095161add294b8918b172b3e8383094ab5f6f31",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 96.98529,
+          "right": 96.98529
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "original_object_probes": 1,
+      "compiler_stderr_bytes": 2414,
+      "compiler_external_retries": 0,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_GCC_commands": 0,
+      "normal_stderr_bytes": 0,
+      "abi_limitations": [
+        "Manager node0 and external currentCamera8 are distinct observed roles, not complete class layout.",
+        "Look-at const-reference is retained across second getter callback before XYZ reads; object trace and full normal bytes verified.",
+        "Public fromAngleAxis and quaternion/vector operator consume documented native register ABI; no private clone adapter or synthetic helper.",
+        "Uncalled dispatch signatures, full hierarchy, metadata ownership and cross-TU ODR compatibility remain unproved."
+      ],
+      "coordinator_live_replay_verified": true
     }
   ]
 }
