@@ -22669,6 +22669,403 @@
         "The preserved C1 comparison-worker error and reference/report guard failures did not invalidate successful native output.",
         "No linked or production verification and no progress credit."
       ]
+    },
+    {
+      "target_symbol": "_ZN16SceneNodeManager6manageEiP11LevelObjecti",
+      "target_address": "0x2b3781",
+      "target_size": 148,
+      "target_sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de",
+      "target_source": "nonmatching/world/SceneNodeManagerManage.cpp",
+      "source_sha256": "93d0087c784569540828049726d69a7d50741b6203eeefb67403c3eeb4e5861e",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "38de31174625742d934c49c0cea684669be4edc3",
+      "compiled_source_path": "build/scenenode-manage-research/candidate-4-inputs/src/game/world/SceneNodeManagerManage.cpp",
+      "compiled_source_sha256": "d9b76126ff3b821c530b4ee0d85d37a37068854eb45d88bd9b2d5744a0765673",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Removed exactly one surplus terminal LF. Original compiled raw source is preserved and separately hashed.",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3282585,
+          "size": 136,
+          "isa": "thumb",
+          "sha256": "bfeccedfaae6bc9bff2f10becdd8be087a26b3c6211bc1b2c5b95731a242c610",
+          "symbols": [
+            "_ZN16SceneNodeManager6manageEiP11LevelObjecti"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN16SceneNodeManager6manageEiP11LevelObjecti",
+      "selected_source_address": "0x321699",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SceneNodeManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/SceneNodeManager.cpp": {
+          "git_blob": "d3ba8e931049ef859bdd279c6fd67f045bb60ce1",
+          "sha256": "1fad6725eb6c11098856ebb3fad0727b3f8020a4ac11b42e5caae8d99cc90455"
+        },
+        "src/game/world/SceneNodeManager.h": {
+          "git_blob": "ab70dd9369e09ccd472aae6022d19e88282c3d99",
+          "sha256": "0aa98c8c2b7c8dd3f620cda2a7e7df094883f2557ae9b12fe60ff0c807ff0add"
+        },
+        "src/game/world/LevelObject.h": {
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a",
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        },
+        "config/matches/sdk-startup-scenenodemanager.json": {
+          "git_blob": "628d0117cb53036d65072ecff8609638bec29e45",
+          "sha256": "074102faa112d44612504ba5964333362a0392d34971be1210b1ee2d5988dffa"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Same-symbol matched WCH node-management loop adapted to the verified Miami node and setup-cleanup ABI.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 148,
+      "original_object_filename": "scenenode-manager-manage.o",
+      "raw_object_container_sha256": "d573f1b43ecfa184f810d79e2dc92255c484a56903dc8e6a98e33541f5a35eb9",
+      "raw_object_symbol_sha256": "310d1f0593b802d6fc60aea57eefce25bacb0b59abf8fd116583052fd3607f07",
+      "raw_object_objdiff_percent": 95.79452,
+      "objdiff_percent": 95.79452,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 95.79452,
+          "right": 95.79452
+        }
+      },
+      "raw_objdiff_report_sha256": "3dfcd1758dabf1e9341747ac0be8c2ba697abab2c852f0572aabdc7a5f8ec907",
+      "retail_reference_object_sha256": "f19b52377cbd3dc7356fd80fa6cf5880c1b4881720360855b0f0154d22475b5a",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN4Node14setupUnmanagedEi": {
+          "address": "0x2b3749",
+          "size": 56,
+          "sha256": "8e28a2228a44bd7b223147b14a1ae0805c3380389ca36777a2789257e81bffda"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 4,
+      "selected_candidate": 4,
+      "compiler_invocations": 4,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "matched_integration_status": "Closed without exact original or linked proof. Inactive archive proposal only.",
+      "raw_diagnostic_scope": {
+        "GCC": 0,
+        "linker": 0,
+        "GNU_reference_only": 3,
+        "objdiff": 4
+      },
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "724666da43c5ee23260c39f5d83e862b7edb720e6385d81cd6453f8c3a58df25",
+          "object_sha256": "da5ac95e790e55b59b4201f359a027b9e30f7ec269513c4788ade5ba57dcbd38",
+          "selected_sha256": "a1ca1de915f3b296863c61b6773daedf3cc4efdce4e785158653bab2aff57c9e",
+          "selected_size": 144,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 87.712326,
+            "right": 87.712326
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "479038c927fb272669da5453028228bcdc05994ec796cb50923a20948a0cafe0",
+          "object_sha256": "d573f1b43ecfa184f810d79e2dc92255c484a56903dc8e6a98e33541f5a35eb9",
+          "selected_sha256": "310d1f0593b802d6fc60aea57eefce25bacb0b59abf8fd116583052fd3607f07",
+          "selected_size": 148,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 1208,
+          "raw_selected_scores": {
+            "left": 95.79452,
+            "right": 95.79452
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 3,
+          "source_sha256": "38abf44e7025c70bffb04c1aaaba38647941a3c88dd71773ffe681c13e38930d",
+          "object_sha256": "d573f1b43ecfa184f810d79e2dc92255c484a56903dc8e6a98e33541f5a35eb9",
+          "selected_sha256": "310d1f0593b802d6fc60aea57eefce25bacb0b59abf8fd116583052fd3607f07",
+          "selected_size": 148,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 95.79452,
+            "right": 95.79452
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 4,
+          "source_sha256": "d9b76126ff3b821c530b4ee0d85d37a37068854eb45d88bd9b2d5744a0765673",
+          "object_sha256": "d573f1b43ecfa184f810d79e2dc92255c484a56903dc8e6a98e33541f5a35eb9",
+          "selected_sha256": "310d1f0593b802d6fc60aea57eefce25bacb0b59abf8fd116583052fd3607f07",
+          "selected_size": 148,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 95.79452,
+            "right": 95.79452
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        }
+      ],
+      "doc": "nonmatching/world/SceneNodeManagerManage.md",
+      "limitations": [
+        "All 148 retail bytes and 73 primary instruction rows agree. The original complete layouts and cleanup typedef remain open.",
+        "C2, C3 and C4 produce identical original ELFs and reports, covering both physical call sites. Twenty-one nonrelocation bytes still differ.",
+        "C4 models a genuine four-argument cleanup callback and uses void because the verified native consumer discards its result.",
+        "The recorded helper is a real external Thumb binding. No linked or production proof was attempted. Live WCH MCP was unavailable."
+      ]
+    },
+    {
+      "target_symbol": "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib",
+      "target_address": "0x29d5a1",
+      "target_size": 100,
+      "target_sha256": "4d6e0c79b74c0a7fe3f422138d33bd7c7dabdb7d609eca9e1a51a5957f0ab132",
+      "target_source": "src/game/world/GameObjectListFillList.cpp",
+      "source_git_blob": "658fa96665afa969823aa1ce5f946eebf5820177",
+      "source_sha256": "1c1117187835f24da0fbfe2ef755e7541259bbe3cbbdbc0415523d7085e4e1f0",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "src/game/world/GameObjectListFillList.cpp",
+      "compiled_source_sha256": "1c1117187835f24da0fbfe2ef755e7541259bbe3cbbdbc0415523d7085e4e1f0",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "1552357313592959a6e269bc1fdeb4c8692618a75648934880235e4943ee27a8",
+      "verification_unit": "game-object-list-fill-list",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x314d4d",
+          "size": 106,
+          "symbols": [
+            "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib"
+          ],
+          "sha256": "9bd89cddcaf16a91a9816f188a588f30071f253a288f5231daea689ba5c5808d"
+        }
+      ],
+      "selected_source_symbol": "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib",
+      "selected_source_address": "0x314d4d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GameObjectList.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/GameObjectList.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "1eabfc61f84429075338766edd5de723e11d24a7",
+          "sha256": "c2b37f603012983e9cf21182e57b4d75ac7f604eb9b226671176e655e0aab7b3"
+        },
+        "src/game/world/GameObjectList.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "3635890d8ae72801b2032b2882d7ff623f69dd5a",
+          "sha256": "983f92ef73fa5348e33925b3423ce473ffae86a15f3a3814ab9aa59943146238"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Same-mangled WCH matched traversal. Miami return branches, optional array writes, and iterator argument order verified independently.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
+          "address": "0x29d561",
+          "size": 62,
+          "sha256": "dad5dc786e21b7af43379f416af2787fbb2aabde535b1c7111a68ac4bc9b281a"
+        },
+        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
+          "address": "0x29d531",
+          "size": 46,
+          "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
+        }
+      },
+      "compiled_size": 100,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "54fcd7ac52e5406966bd3e04775e63d60c6eb8dc707b4e7e5b8e29575eeab817",
+      "raw_object_symbol_sha256": "2d38122c26fa63e90e47b74de66615f93224a800b0d852e5032d8e523869f39a",
+      "raw_object_compared_nonrelocated_bytes": 92,
+      "raw_object_call_relocations": 2,
+      "decoded_direct_calls": [
+        {
+          "offset": 36,
+          "call_site": "0x29d5c4",
+          "symbol": "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi",
+          "thumb_target": "0x29d561"
+        },
+        {
+          "offset": 68,
+          "call_site": "0x29d5e4",
+          "symbol": "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi",
+          "thumb_target": "0x29d531"
+        }
+      ],
+      "linked_elf_sha256": "80789e92bd0e038ff38c26c680fed180075363f0f9201b185e68e14536738c5f",
+      "linked_symbol_sha256": "4d6e0c79b74c0a7fe3f422138d33bd7c7dabdb7d609eca9e1a51a5957f0ab132",
+      "selected_thumb_instruction_bytes": 100,
+      "selected_thumb_instructions": 48,
+      "modeled_thumb_instructions": 48,
+      "selected_in_symbol_literal_bytes": 0,
+      "allocated_text_size": 100,
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "selected_compiler_stderr_bytes": 0,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.791664,
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.791664,
+          "right": 99.791664
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_objdiff_report_sha256": "e477b3af454c88d51f418ecefee7e360231e6ace46aaad6f398c849bb50d542c",
+      "linked_objdiff_report_sha256": "1f38b3f5a5d31980aca627b660f931468e20977dff72b2a3c42a5b3fe1a1128b",
+      "retail_reference_object_sha256": "d69cd11b6a2562de6abe87fe41fd1f8795d1e422674f4d495d820634c04d11b3",
+      "external_binding_object_sha256": "df537fc51a6c22b7edecff2f4a207c2ac89e11bcd0ad0543f60da23cc9e45a59",
+      "first_audit_sha256": "ae66480fe16206b8e66fff448aa2458038ec871b456377df49beec6dc953be00",
+      "normal_proof_sha256": "f6cb8057ea6d6d48b276006e2363fced309f5fdfeea922943adb161c99aeba5d",
+      "primary_context_sha256": "40440fc6d3a891b751d773a9c059deeebe105eaa6f604f9956c005133ded930d",
+      "research_document": "docs/matches/GameObjectList-FillList.md",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 100,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "limitations": [
+        "The selected body passes the same local context address through two calls without a preceding store. The historical stack value and every possible predicate callback remain unestablished.",
+        "The candidate declares only the used methods. Full class declarations, complete original prototype metadata, and shipping compiler flags remain unestablished.",
+        "The compiler object contains two unresolved canonical Thumb calls. Byte equality applies to the complete normal linked extent."
+      ],
+      "production_evidence_sha256": "208da7463b76c1438d967bc74b4bf8eddfb656b874d73231e25984e0f208908a",
+      "production_report_sha256": "447c8b6f47bde774b7a0a0b6d140530ef8c9b6214d8b936fe6d6962b2b0b1cbe"
     }
   ]
 }

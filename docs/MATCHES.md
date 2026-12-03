@@ -1225,3 +1225,18 @@ and 613 binary artifacts. Only 128 selected game-code bytes earn credit. See [th
 ## TrailMgr single-slot allocation research
 
 The inactive TrailMgr::AllocTrail archive preserves four original 68-byte compiler outcomes against all 70 selected retail bytes. C3 uses the exact C1 source with the single tested -fno-reorder-blocks option and scores 74.0% on both raw objdiff sides. The remaining latch-placement difference leaves the function unmatched, with zero function, code, data, dependency or complete-unit credit. See the [allocation research](../nonmatching/world/TrailMgrAllocTrail.md).
+
+## SceneNodeManager manage research
+
+The inactive SceneNodeManager::manage archive preserves four original compiler probes against all 148 selected retail bytes. C2 through C4 produced byte-identical originals and score 95.79452% on both raw objdiff sides. C4 models the verified cleanup callback. Twenty-one nonrelocation bytes still differ, and the archive adds zero function, code, data, dependency or complete-unit credit. See the [manage research](../nonmatching/world/SceneNodeManagerManage.md).
+
+
+## GameObjectList FillList
+
+The 100-byte GameObjectList::FillList reconstruction matches every linked
+retail byte at Thumb 0x29d5a1. Original raw objdiff is 99.791664% and linked
+objdiff is 100% on both sides. The full 135-unit retail record, rebuild and
+installed retail-free replay preserve all prior units and production bytes.
+The two iterator dependencies receive zero separate credit. The original
+uninitialized context word and complete prototype metadata remain qualified.
+See the [FillList verification](matches/GameObjectList-FillList.md).

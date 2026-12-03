@@ -1078,7 +1078,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29d510	32	thumb	7	69305		world		game	pending	
 0x29d530	46	thumb	7	70504		world		game	pending	
 0x29d560	62	thumb	7	54395		world		game	pending	
-0x29d5a0	100	thumb	7	46320		world		game	pending	
+0x29d5a0	100	thumb	7	46320		world		game	matched	src/game/world/GameObjectListFillList.cpp
 0x29d604	32	thumb	7	70879		world		game	pending	
 0x29d624	80	thumb	7	52593		world		game	pending	
 0x29d674	42	thumb	7	49036		world		game	pending	
