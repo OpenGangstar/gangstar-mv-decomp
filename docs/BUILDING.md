@@ -455,3 +455,43 @@ The GOT diagnostic uses a byte-preserving view after original-image proof,
 while the ordinary FPS unit compares its linked ELF directly. See the
 [Camera proof](matches/Camera-init.md), [closed-profile design](CAMERA-INIT-VERIFICATION-DESIGN.md)
 and [FPSCamera proof](matches/FPSCamera-init-research.md).
+
+## Character spawn and initialized mutable storage
+
+The separate `miami_character_onspawn_v1` mode selects only the 152-byte
+`Character::OnSpawn()` function at Thumb `0x31067d`. Its canonical context
+is `config/android-arm-character-onspawn-context.json`. Source bytes, all
+eleven compiler flags, the selected symbol, one native base helper and the
+context record are fixed for this caller. Earlier caller registrations keep
+their existing metadata and source pins.
+
+The external `LevelObject::s_nodePoolID` array uses its own closed
+`character_onspawn_initialized_mutable_v1` storage descriptor. It proves the
+original writable, allocated PROGBITS section, exact 256-byte object identity,
+initial file hash and complete stored PT_LOAD coverage, including raw header
+and file-offset congruence. Initial file bytes do not assert runtime values:
+native setup and loading code modify this array. The caller source declares
+the external array without defining a second payload. Normal context metadata
+binds a typed ABS OBJECT at the original address and allocates no table bytes.
+
+Original-object validation accounts for all three relocation roles before
+checking the direct call through a read-only copied view. GOTPC at offset 144
+has implicit addend 132; GOT_BREL at 148 references the array with addend zero.
+ADD-PC at offset 8 uses architectural PC 12. The resulting GOT offset `0x1e74`
+must select the real slot at `0x6759fc`, containing the original array address
+`0x6773f8`. Ordinary full-context linking checks all selected bytes, complete
+GOT/PLT/import/global identity, ten measured allocated sections, both seed
+objects, typed metadata and canonical sole-input linker-map ownership.
+
+Live recording independently reopens the pinned retail image. Recorded replay
+uses the fixed reviewed metadata and reproduces the same sources without a
+retail input. Source, parsed records, compiler tools, command recipe, generated
+objects, map and normal output are joined to immutable snapshots. Only the
+selected function may earn game-code credit after the complete proof;
+dependencies, linker functions, metadata and the array binding earn none.
+The standalone array initializer remains a separate data verification unit.
+Objdiff uses a byte-preserving diagnostic view after original-image proof.
+See the [normal experiment](matches/Character-OnSpawn-normal.md),
+[original object](matches/Character-OnSpawn-object.md) and
+[closed storage design](CHARACTER-ONSPAWN-CONTEXT-DESIGN.md) for evidence and
+the remaining partial-layout, return-type and callback qualifications.

@@ -112,9 +112,18 @@ CAMERA_MANAGER_UPDATE_PROFILE = {
         "sha256": "2eaf34a1204bb791d05ba3b4382f949692143c35f0eab71be98f1e0a86084f59"}},
 }
 
+CHARACTER_ONSPAWN_PROFILE = {
+    **PROFILE, "name": "miami-character-onspawn-v1",
+    "selected": {"_ZN9Character7OnSpawnEv": {
+        "address": 0x31067d, "size": 152, "binding": 1,
+        "sha256": "2118687c3686b7502c2104b542c5cb44ee043edb58d81192515e9e3deca3d6b0"}},
+}
+
 
 def _registered_profile(name):
     _require(type(name) is str, "profile must be a registered name")
+    if name == "miami-character-onspawn-v1":
+        return CHARACTER_ONSPAWN_PROFILE
     if name == "miami-follow-camera-update-v1":
         return FOLLOW_CAMERA_UPDATE_PROFILE
     if name == "miami-camera-init-v1":
@@ -311,7 +320,7 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
     profile = PROFILE if profile is None else profile
     expected = expected_manifest
     if profile["name"] in ("miami-local-string-v1", "miami-vehicle-local-string-v1",
-                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1", "miami-camera-init-v1", "miami-camera-manager-update-v1"):
+                           "miami-application-instance-v1", "miami-driving-hud-show-v1", "miami-race-reset-v1", "miami-follow-camera-update-v1", "miami-camera-init-v1", "miami-camera-manager-update-v1", "miami-character-onspawn-v1"):
         _require(json.dumps(expected.get("credit"), sort_keys=True) ==
                  json.dumps({"code_bytes": 0, "data_bytes": 0, "complete_units": 0}, sort_keys=True),
                  "Spawn context credit must contain integer zero values")
@@ -353,6 +362,8 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
              and _multiset(imported) == _multiset(expected["imports"]),
              "complete dynamic import identities differ")
     _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
+    if profile["name"] == "miami-character-onspawn-v1":
+        _character_onspawn_context(linked, expected, selected_names)
     if profile["name"] == "miami-application-instance-v1":
         _application_instance_context(linked, expected, selected_names, sites, got, got_data)
     if profile["name"] == "miami-follow-camera-update-v1":
@@ -589,10 +600,151 @@ def validate_linked_context(linked, expected_manifest, selected_symbols, *, prof
     object inputs and retain the selected-function build verification.
     """
     try:
+        if type(profile) is str and profile == "miami-character-onspawn-v1":
+            from .nobits_globals import _same_typed
+            selected_symbols = list(selected_symbols)
+            actual = [s for s in linked.symbols if s.name == "_ZN9Character7OnSpawnEv"
+                      and s.table == ".symtab"]
+            _require(len(selected_symbols) == len(actual) == 1
+                     and _same_typed(vars(selected_symbols[0]), vars(actual[0])),
+                     "OnSpawn selected symbol is not its exact actual definition")
         _validate_linked_context(linked, expected_manifest, selected_symbols,
                                  profile=_registered_profile(profile))
     except (KeyError, TypeError, IndexError, AttributeError, struct.error) as error:
         raise ValueError(f"malformed linked context or manifest: {error}") from error
+
+
+def _character_onspawn_context(elf, expected, selected_names):
+    from . import retail_got
+    from .initialized_mutable_globals import GLOBAL
+    from .character_onspawn_context import SELECTED, validate_consumers
+    from .nobits_globals import _same_typed
+    _require(selected_names == {SELECTED}
+             and _same_typed(expected.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})
+             and expected.get("context_sha256") == retail_got.CHARACTER_ONSPAWN_CONTEXT_SHA256
+             and retail_got.context_digest(expected, profile=retail_got.CHARACTER_ONSPAWN_PROFILE)
+                 == retail_got.CHARACTER_ONSPAWN_CONTEXT_SHA256,
+             "OnSpawn selected/credit/reviewed full context record differs")
+    validate_consumers(elf, expected.get("external_globals"))
+    references = [row for row in expected["global_references"] if row["name"] == GLOBAL]
+    _require(len(references) == 1 and references[0]["slot"] == "0x6759fc"
+             and type(references[0]["offset"]) is int and references[0]["offset"] == 0x1e74
+             and references[0]["relocation_type"] == 23 and references[0]["value"] == "0x6773f8",
+             "OnSpawn complete named table GOT binding differs")
+
+
+def inspect_character_onspawn_research(linked, manifest, selected_symbols, *, retail,
+                                      original_object, ordered_dsos, source_directory,
+                                      global_seed, import_seed, early_metadata,
+                                      late_metadata, map_path):
+    """Inspect ONE unregistered OnSpawn experiment against fresh retail proof.
+
+    No caller-supplied expected hash registers this profile. The actual retail,
+    original object and seven DSOs regenerate the entire expected manifest and
+    all four source artifacts. All input bytes are joined to parsed snapshots
+    and rechecked after inspection. Registered production validation/replay
+    separately enforce the reviewed fixed pins; this result grants no credit.
+    """
+    from dataclasses import asdict
+    from pathlib import Path
+    from . import retail_got
+    from .elf import ElfFile
+    from .project import retail_blob
+    from .nobits_globals import _same_typed
+    from .character_onspawn_context import (SELECTED, measure_seed_objects,
+                                            validate_research_consumers)
+    from .character_onspawn_map import validate_map
+    from .got_build import _metadata_object
+
+    def coerce(value):
+        return value if isinstance(value, ElfFile) else ElfFile.load(str(value))
+
+    def parsed_fields(elf):
+        return {"e_type": elf.e_type, "e_machine": elf.e_machine,
+                "e_flags": elf.e_flags, "e_entry": elf.e_entry,
+                "sections": [dict(vars(section)) for section in elf.sections],
+                "symbols": [dict(vars(symbol)) for symbol in elf.symbols]}
+
+    linked, retail, original_object = map(coerce, (linked, retail, original_object))
+    ordered_dsos = [coerce(value) for value in ordered_dsos]
+    global_seed, import_seed = map(coerce, (global_seed, import_seed))
+    selected_symbols = list(selected_symbols)
+    actual_selected = [s for s in linked.symbols if s.name == SELECTED and s.table == ".symtab"]
+    _require(len(selected_symbols) == len(actual_selected) == 1
+             and _same_typed(vars(selected_symbols[0]), vars(actual_selected[0])),
+             "OnSpawn research selected symbol is not its exact actual definition")
+    selected_snapshot = dict(vars(selected_symbols[0]))
+    snapshots = {}
+    parsed_snapshots = []
+    for elf in (linked, original_object, *ordered_dsos, global_seed, import_seed):
+        path = Path(elf.path)
+        raw = path.read_bytes()
+        _require(type(elf.data) is bytes and raw == elf.data,
+                 "OnSpawn research parsed/file snapshots differ")
+        fields = parsed_fields(ElfFile.parse(str(path), raw))
+        _require(_same_typed(parsed_fields(elf), fields),
+                 "OnSpawn research parsed fields differ from original ELF reload")
+        snapshots[path] = raw
+        parsed_snapshots.append((elf, path, raw, fields))
+    retail_path = Path(retail.path)
+    retail_snapshot = retail_blob(retail_path)
+    _require(retail_snapshot == retail.data, "OnSpawn research parsed retail snapshot differs")
+    retail_fields = parsed_fields(ElfFile.parse(str(retail_path), retail_snapshot))
+    _require(_same_typed(parsed_fields(retail), retail_fields),
+             "OnSpawn research parsed retail fields differ from original ELF reload")
+    source_directory = Path(source_directory)
+    paths = [Path(early_metadata), Path(late_metadata), Path(map_path)]
+    paths += [source_directory / filename for filename in
+              ("global-seed.cpp", "import-seed.cpp", "early-context.s", "late-context.s")]
+    for path in paths:
+        snapshots[path] = path.read_bytes()
+    # A JSON roundtrip takes a private evidence snapshot. Typed equality below
+    # rejects booleans/floats and extra fields rather than blessing coercions.
+    supplied = json.loads(json.dumps(manifest))
+    expected = retail_got.inventory_character_onspawn_research(
+        retail, [original_object], ordered_dsos)
+    rendered = retail_got._render_sources(expected)
+    expected["artifacts"] = {}
+    for key, (filename, content) in rendered.items():
+        raw = content.encode("ascii")
+        _require(snapshots[source_directory / filename] == raw,
+                 "OnSpawn research source differs from fresh retail rendering")
+        expected["artifacts"][key] = {"path": filename, "size": len(raw), "sha256": digest(raw)}
+    expected["build_hints"] = retail_got._build_hints("arm-eabi-")
+    _require(_same_typed(supplied, expected),
+             "OnSpawn research manifest differs from fresh full retail inventory")
+    research_profile = {
+        **PROFILE, "name": retail_got.CHARACTER_ONSPAWN_RESEARCH_PROFILE,
+        "selected": {SELECTED: {"address": 0x31067d, "size": 152, "binding": 1,
+                                "sha256": "2118687c3686b7502c2104b542c5cb44ee043edb58d81192515e9e3deca3d6b0"}},
+    }
+    _validate_linked_context(linked, supplied, selected_symbols, profile=research_profile)
+    result = validate_research_consumers(linked, supplied["external_globals"])
+    reference = [row for row in supplied["global_references"]
+                 if row["name"] == "_ZN11LevelObject12s_nodePoolIDE"]
+    _require(len(reference) == 1 and reference[0]["slot"] == "0x6759fc"
+             and type(reference[0]["offset"]) is int and reference[0]["offset"] == 0x1e74
+             and reference[0]["relocation_type"] == 23 and reference[0]["value"] == "0x6773f8",
+             "OnSpawn research named table GOT binding differs")
+    global_names = {row["name"] for row in supplied["global_references"]}
+    for path, late in ((Path(early_metadata), False), (Path(late_metadata), True)):
+        _metadata_object(path, [row for row in supplied["context_symbols"]
+                                if (row[0] in global_names) == late])
+    result["seeds"] = measure_seed_objects(global_seed, import_seed)
+    result["map"] = asdict(validate_map(snapshots[Path(map_path)]))
+    result["context_sha256"] = supplied["context_sha256"]
+    result["source_sha256"] = {key: entry["sha256"] for key, entry in supplied["artifacts"].items()}
+    _require(all(path.read_bytes() == raw for path, raw in snapshots.items())
+             and all(type(elf.data) is bytes and elf.data == raw and Path(elf.path) == path
+                     and _same_typed(parsed_fields(elf), fields)
+                     for elf, path, raw, fields in parsed_snapshots)
+             and Path(retail.path) == retail_path and type(retail.data) is bytes
+             and retail_blob(retail_path) == retail_snapshot and retail.data == retail_snapshot
+             and _same_typed(parsed_fields(retail), retail_fields)
+             and _same_typed(vars(selected_symbols[0]), selected_snapshot)
+             and _same_typed(manifest, supplied),
+             "OnSpawn research input/manifest changed during inspection")
+    return result
 
 
 def _follow_camera_update_context(elf, expected, selected_names, sites, got, got_data):

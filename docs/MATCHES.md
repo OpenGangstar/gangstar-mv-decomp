@@ -1,5 +1,33 @@
 # Verified function matches
 
+## Character spawn and target facing
+
+`Character::OnSpawn()` adds 152 complete selected game-code bytes through
+the closed initialized-mutable-storage GOT profile. The external node-pool
+array remains a typed ABS binding with no allocated replacement payload;
+its initial file bytes do not assert runtime values. Complete normal linking
+and retail-free production replay reproduce the original code and context.
+Objdiff rejects the raw GOTPC relocation; its separate byte-preserving linked
+view scores 100 percent on both sides after original-image proof.
+
+`Character::isFacingTarget(LevelObject*) const` adds 192 complete selected
+bytes through the existing native-call verifier. Its WCH non-const 204-byte
+implementation is a qualified algorithm lead. Miami uses the native vehicle
+classification helper and preserves the measured hidden-vector callback
+order, normalization and ordered threshold comparison. Raw object objdiff is
+94.03615 percent; the original normal image is 100 percent on both sides.
+
+Full 117-unit retail recording and rebuilding, 592 required tests, repository
+checks and progress checks pass at 178/8,045 functions, 16,614/918,742 code
+bytes and 256/67,236 stored-data bytes. All earlier 115 records, 194 function
+database rows and nine contexts are preserved. No helper, metadata, seed,
+additional data or complete-unit credit is granted. The report retains all
+228 viewer units and 8,045 actual function entries. See the
+[spawn proof](matches/Character-OnSpawn-normal.md) and
+[facing proof](matches/Character-facing-target.md) for provenance, exact
+hashes and the remaining partial-layout/ABI qualifications. Clean-clone and
+publication evidence is recorded separately.
+
 ## Vehicle::getLeftEjectAnimation()
 
 The retail symbol is _ZN7Vehicle21getLeftEjectAnimationEv. Its symbol

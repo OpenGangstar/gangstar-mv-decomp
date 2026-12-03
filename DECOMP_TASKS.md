@@ -765,3 +765,76 @@ passed. Existing registries were not changed. This capability will be
 integrated and tested separately from the current source/data batch.
 
 Full115-unit retail build passed, reproducing all six new complete object/ELF hashes and the entire228-unit/8045-entry report. Code176/16270 and stored data256 are independently verified; clean-clone and publication gates remain pending.
+
+## Current coordination after PR 60
+
+PR 60 merged as `0565bdbb43489c10c1ce4c0e03121bab093940b4` after
+independent review, 509 tests, the full 115-unit retail build and clean-clone
+replay. Main CI run `47027124012` passed both jobs. Its report artifact
+`15681714581` contains all 228 units and 8,045 classified game functions,
+with 176 matched functions, 16,270 matched code bytes and 256 matched stored
+data bytes. Earlier pending publication statements above describe prior
+checkpoints rather than the current gate state.
+
+`Character::OnSpawn()` remains the active caller target, coordinated by the
+root in `codex/mv-character-spawn-context`. Worker 1 owns original-object
+analysis and the caller validator; worker 4 owns the initialized-mutable
+research context and map; worker 3 independently reviews those changes.
+The root owns production build integration and serializes native tool runs.
+The first original compiler object is measured and independently reviewed:
+SHA-256 `2b063edbe5e9d271ec9d5df3d87717d7668b19484abb64e558cd899f2456bbcd`.
+Its complete 152-byte template has three original relocation roles and
+140 matching nonrelocated bytes. This prerequisite grants no game credit.
+The new research inventory and inspector remain separate from production
+live/replay acceptance until a complete normal link supplies independently
+reviewed allocation, seed, source, map and immutable-input evidence.
+
+Worker 1 next owns pure analysis and source preparation for
+`Character::isFacingTarget(LevelObject*) const`, Thumb `0x30d1d9`, 192 bytes.
+Fresh MCP and independent full-span decoding identify no GOT dependency;
+the existing direct Thumb/ARM-PLT path is the initial verification hypothesis.
+The WCH 204-byte non-const implementation is a qualified algorithm lead,
+with Miami helper and threshold differences requiring independent proof.
+No compiler execution or match credit has been authorized for this candidate
+before its source/ABI/input plan receives independent review.
+
+Both selected functions have since passed independent original-object and
+complete original-address normal verification. The root's two-unit production
+live/replay run reproduced the four original object/ELF hashes exactly with
+26 successful commands and no external retry. Configuration has 117 units;
+the function database has 196 rows, preserving all earlier 194 rows. Selected
+coverage increases by 152 bytes for `OnSpawn` and 192 for `isFacingTarget`,
+with no additional storage, helper or metadata credit. Required full retail,
+regression, clean-clone and publication gates remain pending at this checkpoint.
+
+Worker 1 completed FacingTarget source/ABI/normal evidence and Ghidra annotation.
+Worker 4 completed the closed initialized-mutable caller profile and prepares
+the post-proof OnSpawn objdiff diagnostic. Worker 3 independently reviews
+both source families and production boundaries. The root owns the complete
+117-unit gate run, metadata integration, final review and publication.
+
+The preceding workers finished their tasks and were retired at the user's
+request. Their replacements `worker_1_sol`, `worker_3_sol` and `worker_4_sol`
+use GPT-6.2 Sol with Medium reasoning. All subsequent workers must use that
+model and reasoning level as specified in `AGENTS.md`.
+
+`worker_1_sol` now owns isolated source preparation and first-object planning
+for `Character::closeVehicleDoorFromInside(bool)`, Thumb `0x315dbd`, 160 bytes,
+in `codex/mv-worker-1-sol`. The pinned 120-byte WCH implementation is a source
+lead; Miami's six native calls, two virtual calls, reference ABI and added
+reparenting/animation behavior require independent proof. No compiler run or
+credit is authorized before source/ABI review and a fresh serialized gate.
+This next target is outside the current two-function publication batch.
+
+The current two-function batch passed the complete 117-unit retail record
+and rebuild, all 592 required tests, repository checks and progress checks.
+The first test run exposed two stale reporting expectations and one terminal
+Cygwin fixture failure; corrected expectations and the unchanged fixture
+passed targeted rechecks, followed by the successful full 592-test run.
+All earlier 115 records, 194 function rows, nine context files and 36 rendered
+sources remain unchanged. Only the two selected verification spans are added.
+The fresh local report independently passes all 228-unit/8,045-row inventory
+checks at 178 functions, 16,614 code bytes and 256 data bytes. OnSpawn's raw
+objdiff relocation-25 error is retained without a score; its linked diagnostic
+view and FacingTarget's original linked image score 100 percent on both sides.
+Clean-clone and CI/publication gates remain pending.

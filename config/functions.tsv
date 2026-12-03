@@ -6127,7 +6127,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x30cdbc	588	thumb	7	46088		characters		game	pending	
 0x30d008	76	thumb	7	63524		characters		game	pending	
 0x30d054	388	thumb	7	48450		characters		game	pending	
-0x30d1d8	192	thumb	7	52004		characters		game	pending	
+0x30d1d8	192	thumb	7	52004		characters		game	matched	src/game/characters/CharacterFacingTarget.cpp
 0x30d298	252	thumb	7	56486		characters		game	pending	
 0x30d394	276	thumb	7	63362		characters		game	pending	
 0x30d4a8	172	thumb	7	55365		characters		game	pending	
@@ -6216,7 +6216,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x310288	96	thumb	7	46496		characters		game	pending	
 0x3102e8	760	thumb	7	48930		characters		game	pending	
 0x3105e0	156	thumb	7	49932		characters		game	pending	
-0x31067c	152	thumb	7	60959		characters		game	pending	
+0x31067c	152	thumb	7	60959		characters		game	matched	src/game/characters/CharacterOnSpawn.cpp
 0x310714	112	thumb	7	64111		characters		game	pending	
 0x310784	200	thumb	7	58128		characters		game	pending	
 0x31084c	436	thumb	7	70039		characters		game	pending	
