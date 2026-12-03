@@ -180,8 +180,13 @@ def validate_record(spec, record):
     return entries
 
 
-def validate_object(elf, symbols, entries):
-    """Allow only complete, non-overlapping REL Thumb calls to declared imports."""
+def validate_object(elf, symbols, entries, *, allow_self_calls=False):
+    """Allow only complete, non-overlapping REL Thumb calls to declared imports.
+
+    The default linker path may additionally enable exact selected-entry self-calls.
+    """
+    if type(allow_self_calls) is not bool:
+        raise ValueError("self-call opt-in must be an internal boolean")
     arm_names = {name for name, entry in entries.items() if "arm_code" in entry}
     if arm_names:
         symbols = list(symbols)
@@ -231,7 +236,15 @@ def validate_object(elf, symbols, entries):
                 raise ValueError(f"{symbol.name}: unsupported external Thumb call relocation")
             table = [s for s in elf.symbols if s.table == relocation.symbol_table]
             target = table[relocation.symbol_index]
-            if (not target.is_undefined
+            self_call = allow_self_calls and not target.is_undefined and target.name == symbol.name
+            if self_call:
+                from .self_calls import validate_target
+                if not entries:
+                    raise ValueError("self-call build path requires external bindings")
+                if arm_names:
+                    raise ValueError("self-calls with defined ARM dependencies require separate verification")
+                validate_target(elf, symbol, target, relocation)
+            elif (not target.is_undefined
                     or target.st_bind != 1 or target.st_type not in (0, 2)
                     or target.name not in entries):
                 raise ValueError(f"{symbol.name}: unsupported external Thumb call relocation")
@@ -245,7 +258,8 @@ def validate_object(elf, symbols, entries):
             if occupied & extent:
                 raise ValueError(f"{symbol.name}: overlapping Thumb call relocations")
             occupied.update(extent)
-            used.add(target.name)
+            if not self_call:
+                used.add(target.name)
     if used != entries.keys():
         raise ValueError("external Thumb binding is not referenced by selected code")
 

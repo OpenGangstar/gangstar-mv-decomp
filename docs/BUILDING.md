@@ -117,7 +117,7 @@ The record command independently checks those values against the supported
 retail image. CI requires identical configuration and recorded dependency
 evidence. Dependencies are external context and receive zero extra credit.
 
-This mode accepts only ordinary REL `R_ARM_THM_CALL` relocations to undefined
+For external dependencies, this mode accepts only ordinary REL `R_ARM_THM_CALL` relocations to undefined
 global dependencies. Calls must have the canonical -4 implicit addend and
 target the declared function entry. Compiled definitions cannot be replaced
 by bindings. GNU as emits typed absolute Thumb declarations containing no
@@ -130,6 +130,17 @@ compares the complete linked function bytes at the original retail address.
 Trailing compiler section padding is outside that symbol's credit. Other
 sized definitions sharing its section and relocations outside its extent
 are rejected; the linker still checks section placement overlaps.
+
+The default linked-code path also validates canonical self-call relocations
+to the same selected global Thumb definition. The caller is never listed as
+an external binding. Unique symbol-table identity, entry and call-site Thumb
+mapping, original metadata and normal linked BL destinations are checked
+before full retail-byte comparison. The linked image may contain no
+relocation tables, extra allocated sections or same-section veneers.
+Registered GOT profiles retain their existing rules; a self-call combined
+with a defined-ARM dependency requires separate verification and is rejected.
+Self-only units without external bindings are not enabled by this path.
+See [the complete boundary and proof](SELF-RECURSIVE-THUMB-CALLS.md).
 The unresolved object call encoding is not claimed as retail-byte matched.
 For objdiff, these units use their linked `.elf` as `base_path` against the
 retail reference slice. Data, direct GOT references and other
