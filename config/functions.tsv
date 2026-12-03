@@ -1264,7 +1264,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2a35a8	42	thumb	7	50013		characters		game	pending	
 0x2a35d4	116	thumb	7	50058		characters		game	pending	
 0x2a3648	78	thumb	7	55195		characters		game	pending	
-0x2a3698	408	thumb	7	69039		characters		game	pending	
+0x2a3698	408	thumb	7	69039		characters		game	matched	src/game/characters/PhysicAttributesSegmentsIntersect.cpp
 0x2a3830	12	thumb	7	55945		characters		game	pending	
 0x2a383c	2	thumb	7	56468		characters		game	pending	
 0x2a3840	28	thumb	7	57186		characters		game	pending	

@@ -597,6 +597,11 @@
       "name": "character-open-vehicle-door",
       "target_path": "build/android-arm/target/character-open-vehicle-door.o",
       "base_path": "build/android-arm/base/character-open-vehicle-door.elf"
+    },
+    {
+      "name": "physic-attributes-segments-intersect",
+      "target_path": "build/android-arm/target/physic-attributes-segments-intersect.o",
+      "base_path": "build/android-arm/base/physic-attributes-segments-intersect.elf"
     }
   ]
 }

@@ -1,5 +1,46 @@
 # Verified function matches
 
+## PhysicAttributes segment intersection
+
+`PhysicAttributes::SegmentsIntersect` reconstructs 408 selected game-code
+bytes through the existing external-call verifier. Its WCH source lead uses
+`irr::core::vector3d<float>`, while Miami's distinct symbol uses
+`glitch::core::vector3d<float>`. Namespace-normalized symbol evidence and
+reviewed arithmetic establish the algorithm lead, with no exact cross-game
+body claim. Both degenerate endpoint guards, all nine subtraction operand
+orders and ordered quotient comparisons retain the observed NaN behavior.
+Collinear disjoint nondegenerate segments retain the native result.
+
+The first candidate produced 406 function bytes and a different placement
+of the fourth endpoint equality. An equivalent early return produced the
+exact 408-byte original object shape. All 296 nonrelocated bytes and 28
+canonical call relocations validate. Complete normal linking resolves those
+calls to the six independently pinned native ARM PLT entries and matches
+every selected retail byte. Original objdiff scores are 90.454544% raw and
+100% linked on both sides. Six zero-allocation bindings supply no replacement
+helper code and earn no helper, data or complete-unit credit.
+
+Canonical LF production live-retail and retail-free replay reproduce both
+the original object and normal ELF. Independent original/ABI, normal/objdiff,
+provenance and production reviews passed. Ghidra's incomplete 142-byte graph
+remains explicit against full 408-byte live memory and 176 retained instruction
+encodings; no flow repair is claimed. Full Glitch type identity and cross-unit
+ODR compatibility remain unresolved. See the
+[research note](matches/PhysicAttributes-segments-intersect.md) for exact
+source, Git/blob, compiler and proof hashes. Full-project regression,
+clean-clone and publication gates are recorded separately when executed.
+The complete 120-unit retail record/rebuild and all 592 required ARM tests pass at
+181/8,045 functions, 17,366/918,742 code bytes and 256/67,236 data bytes.
+Generated catalogue, README, repository and progress checks agree. All 119
+prior evidence groups/settings, 198 database rows, ten contexts and the
+original assembly are preserved. The report retains all 228 viewer units
+and 8,045 function entries with zero completion credit. The rebuild reproduces
+the original object and normal ELF containers and report SHA-256
+`66ddce68f0b4f1f7cae1a66cbb881be79ef648cb49b4c9faf96561f7cf87bb65`.
+Two terminal Cygwin vfork failures were each retried once unchanged and
+successful, with original diagnostics retained. Clean-clone and publication
+results remain pending.
+
 ## Character spawn and target facing
 
 `Character::OnSpawn()` adds 152 complete selected game-code bytes through

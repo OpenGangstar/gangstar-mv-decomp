@@ -6645,7 +6645,12 @@
           "total_code": 33512,
           "total_data": 268,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2766488,
+                2766896
+              ]
+            ],
             "data": []
           }
         },
@@ -49577,6 +49582,53 @@
             "address": "0x34c4ad",
             "size": 152,
             "sha256": "5227a8f9fd20785c70281f8c566221c8796766910070602e27f789d9200e1044"
+          }
+        }
+      }
+    },
+    "physic-attributes-segments-intersect": {
+      "_ZN16PhysicAttributes17SegmentsIntersectERKN6glitch4core8vector3dIfEES5_S5_S5_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 408,
+        "sha256": "3ea9ed632a6ea7623bdeeda2851b01f2e4a95128f7050acf03c143cd960dab12",
+        "verification": "linked_code",
+        "external_functions": {
+          "__aeabi_fcmpeq": {
+            "address": "0x27e580",
+            "size": 12,
+            "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+            "plt_got": "0x673c20"
+          },
+          "__aeabi_fsub": {
+            "address": "0x27e8a4",
+            "size": 12,
+            "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+            "plt_got": "0x673d2c"
+          },
+          "__aeabi_fmul": {
+            "address": "0x27f18c",
+            "size": 12,
+            "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+            "plt_got": "0x674024"
+          },
+          "__aeabi_fdiv": {
+            "address": "0x27f0b4",
+            "size": 12,
+            "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+            "plt_got": "0x673fdc"
+          },
+          "__aeabi_fcmpge": {
+            "address": "0x27e97c",
+            "size": 12,
+            "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+            "plt_got": "0x673d74"
+          },
+          "__aeabi_fcmple": {
+            "address": "0x27edcc",
+            "size": 12,
+            "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+            "plt_got": "0x673ee4"
           }
         }
       }
