@@ -607,6 +607,16 @@
       "name": "renderfx-set-color-transform",
       "target_path": "build/android-arm/target/renderfx-set-color-transform.o",
       "base_path": "build/android-arm/base/renderfx-set-color-transform.elf"
+    },
+    {
+      "name": "vehicle-drop-scene-node",
+      "target_path": "build/android-arm/target/vehicle-drop-scene-node.o",
+      "base_path": "build/android-arm/base/vehicle-drop-scene-node.elf"
+    },
+    {
+      "name": "custom-billboard-debug",
+      "target_path": "build/android-arm/target/custom-billboard-debug.o",
+      "base_path": "build/android-arm/base/custom-billboard-debug.elf"
     }
   ]
 }
