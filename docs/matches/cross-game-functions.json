@@ -14279,6 +14279,260 @@
         "Uncalled dispatch signatures, full hierarchy, metadata ownership and cross-TU ODR compatibility remain unproved."
       ],
       "coordinator_live_replay_verified": true
+    },
+    {
+      "target_symbol": "_ZN7Vehicle15_adjustTractionEP6b2Bodyf",
+      "target_address": "0x345eb1",
+      "target_size": 108,
+      "target_sha256": "63ac329387756904d540ae5ecda5a10eaf904beea89f466b7720c57347926b2a",
+      "target_source": "src/game/vehicles/VehicleAdjustTraction.cpp",
+      "source_sha256": "a4114939c8d2233cc904f9cd2ffafc08cb5e84a565b5ed109cc1375944c1e852",
+      "source_git_blob": "624ba26da46096352aa599a7c0ef4a4c30b99dc1",
+      "source_hash_scope": "git_blob",
+      "target_status": "linked_exact",
+      "verification_unit": "vehicle-adjust-traction",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        },
+        "src/game/core/Physics.h": {
+          "sha256": "dab9ad53a1292d554ddb1f662186542c08e07ceeaacec03ccf39f482dbdfee4a",
+          "git_blob": "61f13b770dab02c1100bd5e42ff280f171c9651a",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0",
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        }
+      },
+      "source_catalogue_status": "matched",
+      "source_file_label": "Vehicle.cpp",
+      "selected_source_symbol": "_ZN7Vehicle15_adjustTractionEP6b2Bodyf",
+      "selected_source_address": "0x3099dd",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": "0x3099dd",
+          "size": 112,
+          "isa": "thumb",
+          "sha256": "b2805a27e87160008ce08a8174cbe4413e991ec5f8c9a3497692e77481565f7b",
+          "symbols": [
+            "_ZN7Vehicle15_adjustTractionEP6b2Bodyf"
+          ]
+        }
+      ],
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "cfb1cfc4c3f6fcf63485820a596f6faca8e561ea5eef49ffd3aa5dc6422e70f5",
+      "raw_object_symbol_sha256": "8aff84ad6a835faf8b18f1e270bdcaab9bd9c10f506d190602ac8af64d30cfc3",
+      "linked_elf_sha256": "b10cac4867fe3f0a7e9e95262d40571eb190630c69c0a0e13a42d850c7a9ba58",
+      "raw_object_objdiff_percent": 89.565216,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_independent_retail_reference",
+      "candidate_iterations": 2,
+      "normal_preflight_failures": 1,
+      "normal_toolchain_experiments": 1,
+      "compiled_size": 108,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      },
+      "game_credit_bytes": 108,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "research_document": "docs/matches/Vehicle-adjust-traction.md",
+      "limitations": [
+        "Four observed body floats only; no full Vehicle or Box2D object/header/ODR claim.",
+        "Explicit real EABI correction multiply is native-ABI adaptation; selected WCH method body itself uses ordinary multiplication.",
+        "Local inactive handoff preceded coordinator production and registration; those proofs now pass. Repository/clone/CI gates are recorded separately; helper metadata/runtime receive zero additional credit."
+      ],
+      "coordinator_live_replay_verified": true,
+      "integration_status": "Registered after independent original-address normal and production live/replay proof. Repository/clone/CI gates recorded separately."
+    },
+    {
+      "target_symbol": "_ZN13CameraManager8goBehindEP11LevelObject",
+      "target_address": "0x3508f5",
+      "target_size": 180,
+      "target_sha256": "1e2695527e7fc23cbbfd75053cf3ea7056d4e2899c83b93a3a6ef81aec93d7d5",
+      "target_source": "src/game/core/CameraManagerGoBehind.cpp",
+      "source_sha256": "f82d10cbce30a3c16a8f11dd06af0e54d1fad7732822b9863faf40011608a263",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "camera-manager-go-behind",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3351041,
+          "size": 188,
+          "isa": "thumb",
+          "sha256": "b790f3cbdd8a12e501e54f2d8e5319237e6d31aee521202b92519423a49bcf5a",
+          "symbols": [
+            "_ZN13CameraManager8goBehindEP11LevelObject"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN13CameraManager8goBehindEP11LevelObject",
+      "selected_source_address": "0x332201",
+      "source_selection": "Unique pinned same-symbol matched188-byte WCH CameraManager reference. Independent Miami180-byte protocol proves Follow12 value snapshots across callback, transitions40/92 and added unnamedbyte37=true.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CameraManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/core/CameraManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "dd284f25c9b1bf55f3189cddd2bee3a51683300a09c9ae314bb3310810f2096f",
+          "git_blob": "a4eb2b586eb2fce126d6b9f72933c3a9728b64ce"
+        },
+        "src/game/core/CameraManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "ba3ff19d0a0d82166b683e2ce3c52b37694dff465d73e619acd3e6b72a1a00ae",
+          "git_blob": "6fa8528ef58b6b6702c7a691eeb8962931559def"
+        },
+        "src/game/core/Camera.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "0eb395d07edd5a3c754c313637e9b760d6f8fa2682d39b6b434358a583bb11b1",
+          "git_blob": "19216bdbb584a98c123840ded8b159558a176919"
+        },
+        "src/game/core/FollowCamera.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "37e6593c593cf6b0b40db3209aeb652544f5fcae181958cad5c2c97ecc493f1e",
+          "git_blob": "d24403dcca16093b148f7bed264a5b649e698e53"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/ai-startup-cameramanager.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "476c94044379a7c0b7a183f13ab986c3c2589761371d4bba4af9038e4f769695",
+          "git_blob": "44ac280c48239693f9e242f70e72bf899ff30fb5"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 180,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "36d2fc302c31adc4379fbf47b705325552e23941cc47e77028833bb0bb4db452",
+      "raw_object_container_sha256": "e971098ff1c3218c931ca6498a7fbf2c8978d19ee187b542d11f243e0ed07ca8",
+      "linked_elf_sha256": "d551628715e34eefa3ee37f61c8f11d8a17e5ff994e7f92d3c53a11bf019af98",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.70238,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "candidate_iterations": 1,
+      "normal_experiments": 1,
+      "game_credit_bytes": 180,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZNK6Camera11getPositionEv": {
+          "address": "0x34ff99",
+          "size": 4,
+          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+        },
+        "_ZNK6Camera9getLookAtEv": {
+          "address": "0x34ff9d",
+          "size": 4,
+          "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
+        },
+        "_ZN12FollowCamera8goBehindEP11LevelObject": {
+          "address": "0x3528e5",
+          "size": 236,
+          "sha256": "1c2dcf9f73124636757bf7d8b7e38106fd76028e8509ca66b61103bf7a6f6641"
+        }
+      },
+      "canonical_call_roles": 5,
+      "research_document": "docs/matches/CameraManager-goBehind.md",
+      "integration_status": "Registered after independent original-address normal and production live/replay proof. Repository/clone/CI gates recorded separately.",
+      "credit_scope": "Only selected180-byte body including natural internalNOP174 and4-byte literal176; no extra helper/data/metadata bytes.",
+      "source_git_blob": "2c63dcf3558180382816cd0e0573978122933bd3",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.70238,
+          "right": 99.70238
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "original_object_probes": 1,
+      "compiler_stderr_bytes": 605,
+      "compiler_external_retries": 0,
+      "normal_GNU_commands": 6,
+      "normal_CLI_commands": 2,
+      "normal_GCC_commands": 0,
+      "normal_stderr_bytes": 0,
+      "abi_limitations": [
+        "Follow12 is distinct from currentCamera8 and Vehicle16; reloads are retained around observable calls.",
+        "Position/lookAt are complete value snapshots before FollowgoBehind; zero-adjusted Camera base protocol supported by actual caller/constructors.",
+        "Two52-byte transition records at40/92 and unnamedbyte37 store observed independently; not copied WCH managerlayout.",
+        "Uncalled virtual signatures, fullhierarchy/objectsize, metadata ownership and cross-TU ODR compatibility remain unproved."
+      ],
+      "coordinator_live_replay_verified": true
     }
   ]
 }

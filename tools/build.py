@@ -543,3 +543,7 @@ def verify(records, out=BUILD, *, retail=None):
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
                                spec["symbols"], tool=tool)
+        elif all(entry["kind"] == "data" for entry in spec["symbols"].values()):
+            from .objdiff_view import linked_symbol_view
+            linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
+                               spec["symbols"], tool=tool, kind="data")

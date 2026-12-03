@@ -4640,6 +4640,109 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ]
+    },
+    "vehicle-adjust-traction": {
+      "source": "src/game/vehicles/VehicleAdjustTraction.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN7Vehicle15_adjustTractionEP6b2Bodyf": {
+          "address": "0x345eb1",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      }
+    },
+    "camera-manager-go-behind": {
+      "symbols": {
+        "_ZN13CameraManager8goBehindEP11LevelObject": {
+          "kind": "code",
+          "address": "0x3508f5"
+        }
+      },
+      "external_functions": {
+        "_ZNK6Camera11getPositionEv": {
+          "address": "0x34ff99",
+          "size": 4,
+          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+        },
+        "_ZNK6Camera9getLookAtEv": {
+          "address": "0x34ff9d",
+          "size": 4,
+          "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
+        },
+        "_ZN12FollowCamera8goBehindEP11LevelObject": {
+          "address": "0x3528e5",
+          "size": 236,
+          "sha256": "1c2dcf9f73124636757bf7d8b7e38106fd76028e8509ca66b61103bf7a6f6641"
+        }
+      },
+      "source": "src/game/core/CameraManagerGoBehind.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ]
+    },
+    "level-object-node-pool-ids": {
+      "source": "src/game/world/LevelObjectNodePoolIDs.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "kind": "data",
+          "address": "0x6773f8"
+        }
+      }
     }
   }
 }

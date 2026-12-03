@@ -15,7 +15,9 @@ from .elf import ElfFile
 from .project import address, digest, select, symbol_bytes
 
 
-def linked_symbol_view(image, output, names, *, tool):
+def linked_symbol_view(image, output, names, *, tool, kind="code"):
+    if type(kind) is not str or kind not in ("code", "data"):
+        raise ValueError("objdiff view requires code or data symbols")
     source, output = Path(image.path).resolve(), Path(output).resolve()
     provenance_path = output.with_suffix(".json").resolve()
     paths = (source, output, provenance_path)
@@ -25,7 +27,8 @@ def linked_symbol_view(image, output, names, *, tool):
     names = tuple(names)
     if not names or len(set(names)) != len(names):
         raise ValueError("objdiff view requires distinct selected symbols")
-    symbols = [select(image, name, kind="code") for name in names]
+    symbols = [select(image, name, kind=kind) for name in names]
+    prefix = ".text." if kind == "code" else ".data."
     sections = {image.sections[symbol.st_shndx].name for symbol in symbols}
     if len(sections) != len(symbols):
         raise ValueError("objdiff view requires one selected function per section")
@@ -33,11 +36,12 @@ def linked_symbol_view(image, output, names, *, tool):
     if original_hash != digest(image.data):
         raise ValueError("linked image changed before preparing objdiff view")
     arguments = [*[f"--only-section={name}" for name in sorted(sections)], "--strip-all",
-                 *[f"--rename-section={image.sections[symbol.st_shndx].name}=.text.{symbol.name}"
+                 *[f"--rename-section={image.sections[symbol.st_shndx].name}={prefix}{symbol.name}"
                    for symbol in symbols],
                  *[f"--change-section-address={name}=0" for name in sorted(sections)],
                  *[f"--keep-symbol={name}" for name in names],
-                 "--keep-symbol=$t", "--keep-symbol=$d", source, output]
+                 *[f"--keep-symbol={marker}" for marker in
+                   (("$t", "$d") if kind == "code" else ("$d",))], source, output]
     tool("objcopy", *arguments)
     if digest(source.read_bytes()) != original_hash:
         raise ValueError("objdiff preparation changed the original linked image")
@@ -46,15 +50,15 @@ def linked_symbol_view(image, output, names, *, tool):
         raise ValueError("objdiff view changed the linked ABI header")
     selected_sections = {}
     for original in symbols:
-        copied = select(view, original.name, int(original.is_thumb), kind="code")
-        if (view.sections[copied.st_shndx].name != ".text." + original.name
+        copied = select(view, original.name, int(original.is_thumb), kind=kind)
+        if (view.sections[copied.st_shndx].name != prefix + original.name
                 or view.sections[copied.st_shndx].sh_addr != 0):
             raise ValueError("objdiff view section does not name its selected function")
         selected_sections.setdefault(copied.st_shndx, []).append(
             (address(copied), address(copied) + copied.st_size))
         if (copied.st_size != original.st_size or copied.is_thumb != original.is_thumb
                 or symbol_bytes(view, copied) != symbol_bytes(image, original)):
-            raise ValueError("objdiff view changed selected linked code")
+            raise ValueError(f"objdiff view changed selected linked {kind}")
     if any(section.is_alloc and section.sh_size and section.index not in selected_sections
            for section in view.sections):
         raise ValueError("objdiff view retains unrelated allocated payload")
@@ -73,6 +77,8 @@ def linked_symbol_view(image, output, names, *, tool):
                   "symbols": [{"name": symbol.name, "address": hex(symbol.st_value),
                                "size": symbol.st_size, "sha256": digest(symbol_bytes(image, symbol))}
                               for symbol in symbols]}
+    if kind == "data":
+        provenance["kind"] = "data"
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     if digest(source.read_bytes()) != original_hash or digest(output.read_bytes()) != digest(view.data):
         raise ValueError("objdiff provenance changed an image")

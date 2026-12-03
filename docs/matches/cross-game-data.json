@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "source_game": "wch",
+  "target_game": "mv",
+  "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+  "target_retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+  "note": "Stored data objects tracked separately from functions. Source initializer evidence does not assert WCH binary data identity or live runtime contents.",
+  "data_objects": [
+    {
+      "target_symbol": "_ZN11LevelObject12s_nodePoolIDE",
+      "target_kind": "data",
+      "target_address": "0x6773f8",
+      "target_size": 256,
+      "target_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+      "target_source": "src/game/world/LevelObjectNodePoolIDs.cpp",
+      "source_sha256": "ea8388d3e9685eceff13dca0f8bf394445673d5398a8b97c162ce0ac57b08e96",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "level-object-node-pool-ids",
+      "target_status": "linked_data_exact",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/LevelObject.cpp": {
+          "sha256": "842e48481b2313ad66c45093e7468af6c798621ca8b92ce1fd6d2ee51a1f875d",
+          "git_blob": "6eb1630938add25b35cbb179575b8a4aebb51ecb",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a",
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984"
+        }
+      },
+      "source_selection": "Pinned WCH declaration/definition with language partial initializer; not a matched function reference or copied payload.",
+      "object_verified": true,
+      "linked_verified": true,
+      "compiled_size": 256,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+      "raw_object_container_sha256": "fd1cc6f9cdb0a42b17b5dd6cc324100be0af299c819b4e2f8b5a0cc8a399643f",
+      "linked_elf_sha256": "9e43e33d1924d8a906f82b35b1fdd65bde8798cc0e31ea16a6db30ea102a6bf2",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 100.0,
+      "raw_object_objdiff_kind": "SYMBOL_OBJECT data; both sides100",
+      "linked_objdiff_supported": false,
+      "linked_objdiff_percent": null,
+      "linked_objdiff_error": "Failed: Symbol address out of section bounds",
+      "candidate_iterations": 1,
+      "normal_experiments": 1,
+      "normal_pretool_guard_failures": 1,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 256,
+      "dependency_credit_bytes": 0,
+      "runtime_values_asserted": false,
+      "coordinator_live_replay_verified": true,
+      "linked_data_view_objdiff_percent": 100,
+      "linked_data_view_source_sha256": "9e43e33d1924d8a906f82b35b1fdd65bde8798cc0e31ea16a6db30ea102a6bf2",
+      "integration_status": "Registered after independent raw/normal data proof and production live/replay; diagnostic view preserves all bytes. File initialization is not runtime contents.",
+      "research_document": "docs/matches/LevelObject-node-pool-ids-data.md",
+      "linked_data_view_purpose": "diagnostic_only_no_credit; source normal ELF and all256 selected bytes remain unchanged"
+    }
+  ]
+}
