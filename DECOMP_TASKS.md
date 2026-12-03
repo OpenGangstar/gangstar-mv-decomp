@@ -1352,3 +1352,35 @@ Fresh full memory, layout, literal and calling-convention context preceded
 its first source adaptation. The original object matches all nonrelocated
 bytes and both canonical ARM PLT call sites. Normal-link verification and
 objdiff remain pending; this separate research target earns no credit.
+
+## Touchscreen update and rectangle research
+
+The coordinator integrates TouchScreenBase::update(double), Thumb
+0x3677a1, 168 bytes, and getDimension(Rct<short>&) const, Thumb 0x3671f5,
+70 bytes, against main 544b0be. Both first source candidates reproduce
+all normal linked retail bytes with the established eleven flags.
+The full 133-unit retail record and rebuild, independent normal/raw
+objdiff, and focused replay without loading retail pass. Clean-clone
+and publication results are recorded in the pull request. Only the
+238 selected bytes receive code credit.
+
+MiniMap::update(double) is CLOSED UNMATCHED after four source probes.
+Actual raw scores are 76.95652%, 77.88043%, 85.76087% and 91.95652% on
+both sides. Candidate 4 is the retained 206-byte source against the
+204-byte retail extent; candidate 3 is the preserved exact-size specimen.
+TrailMgr::AllocTrailList(Trail**, int), Thumb 0x2e2b0d, is CLOSED UNMATCHED
+after two probes. Its 194- and 198-byte objects score 50.333332% and
+74.98148% against all 216 retail bytes. Candidate 2 is retained. Both
+archives and all earlier histories earn zero function, code, data,
+dependency or complete-unit credit. No concrete Trail caller buffer
+capacity has been established; the native write requirements are explicit
+preconditions. The two entry comments were synchronized through MCP with
+unchanged bytes and metadata. Persistence beyond the running Ghidra
+session remains unverified.
+
+Worker 1 owns TrailMgr::Init(int, int, int, int, float, float), Thumb
+0x2e2cd9, 124 bytes. Fresh primary evidence establishes the actual helper
+ABI and writes through receiver offset +368. Two source forms produce
+the same unmatched 118-byte original. A WCH-backed flag-clear expression
+reproduces the native prefix but still emits 120 bytes. Further diagnostics
+remain within the bounded investigation; no match credit is assigned.

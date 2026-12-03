@@ -1168,3 +1168,42 @@ All 601 regression tests pass with the required ARM fixtures in 27.428
 seconds. The preceding run failed one ARM fixture after a terminal Cygwin
 `vfork` allocation failure; its full 41.758-second log is preserved. The
 unchanged retry and repository/generated-progress checks pass.
+
+
+## Touchscreen time update and rectangle bounds
+
+`TouchScreenBase::update(double)` reproduces all 168 retail bytes,
+including two in-symbol NOPs and the local binary64 delay. Its two actual
+ARM PLT calls resolve through authenticated zero-storage bindings. The
+raw score is 98.5% on each side; the linked score is 100%. The reference
+`getDimension(Rct<short>&) const` overload reproduces all 70 bytes before
+and after linking, with 100% raw and linked scores on both sides. Its four
+virtual queries precede the four halfword writes, preserving the output
+rectangle's first word. Its exterior alignment halfword earns no credit.
+See the [time update](matches/TouchScreenBase-update.md) and
+[rectangle query](matches/TouchScreenBase-getDimension.md) notes for ABI,
+WCH provenance, exact artifact hashes and declaration uncertainty.
+
+The full 133-unit retail record and rebuild both pass at 194/8,045 game
+functions, 19,918/918,742 code bytes and 256/67,236 data bytes. They preserve
+all 131 prior settings/evidence units, 604 binary artifacts and 900 prior
+successful native command sequences. Each gate completes 912 successful
+commands in 914 attempts, retaining all 1,828 streams. Record retries are
+555/556 and 772/773; rebuild retries are 549/550 and 652/653. Each pair uses
+identical arguments after a terminal Cygwin fork failure. Report and
+evidence are byte-identical across the two gates. Only the two selected
+function rows gain 100% among all 8,045 identities. The corrected source
+ownership layout has 448 units and sixteen gameplay categories.
+
+A separate six-command replay without loading retail reproduces both
+installed original objects and both normal linked ELFs. Calibration,
+dependencies, separately named delay data and complete units receive no
+additional credit. The two inactive research archives preserve MiniMap's
+four-probe history and TrailMgr AllocTrailList's two-probe history; their
+best actual raw scores are 91.95652% and 74.98148%, respectively, with zero
+match credit. See the [MiniMap](../nonmatching/hud/MiniMapUpdate.md) and
+[allocation-list](../nonmatching/world/TrailMgrAllocTrailList.md) notes.
+Clean-clone and publication results are recorded in the pull request.
+
+All 601 regression tests pass with the required ARM fixtures in 29.099
+seconds. Repository and generated-progress checks pass.

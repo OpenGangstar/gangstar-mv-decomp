@@ -14368,12 +14368,20 @@
           "verification_spans": {
             "code": [
               [
+                3569568,
+                3569736
+              ],
+              [
                 3568188,
                 3568212
               ],
               [
                 3568364,
                 3568380
+              ],
+              [
+                3568116,
+                3568186
               ]
             ],
             "data": []
@@ -49939,6 +49947,37 @@
         "section": ".text",
         "size": 50,
         "sha256": "86a272a1ee37f0ad89ac4615e3e7e270749ea54696c603b047386f5eedb61809"
+      }
+    },
+    "touch-screen-base-update": {
+      "_ZN15TouchScreenBase6updateEd": {
+        "origin": "game",
+        "section": ".text",
+        "size": 168,
+        "sha256": "d9d9002324b685280133779e0226658470539aba3cd84abe24435d974081defa",
+        "verification": "linked_code",
+        "external_functions": {
+          "__aeabi_dadd": {
+            "address": "0x27ef64",
+            "size": 12,
+            "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+            "plt_got": "0x673f6c"
+          },
+          "__aeabi_dcmplt": {
+            "address": "0x27ec04",
+            "size": 12,
+            "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
+            "plt_got": "0x673e4c"
+          }
+        }
+      }
+    },
+    "touch-screen-get-dimension": {
+      "_ZNK15TouchScreenBase12getDimensionER3RctIsE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 70,
+        "sha256": "25dcb5ca051b8b5952773b3d5c76f6cbfab7925537eb5b3958909ec46731e405"
       }
     }
   }
