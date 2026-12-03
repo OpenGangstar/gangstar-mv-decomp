@@ -1415,7 +1415,24 @@ type. No function, code, data, dependency or complete-unit credit applies.
 
 | Owner | Function | Scope | Status | Evidence / next gate |
 | --- | --- | --- | --- | --- |
-| touchscreen_review_sol (GPT-6.2 Sol Medium) | GameObjectList::FillList(IterationCondition const&, int, LevelObject**, int&, bool) const, Thumb 0x29d5a1 / 100 bytes | world object iteration | REVIEW | Local full 100-byte match; 135-unit retail record, rebuild and installed retail-free replay passed; clean-clone and CI gates pending |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | GameObjectList::FillList(IterationCondition const&, int, LevelObject**, int&, bool) const, Thumb 0x29d5a1 / 100 bytes | world object iteration | COMPLETED | PR #77 merged as eae8fe5. Full retail record, rebuild, installed retail-free replay and exact-commit clean clone passed; 604 tests, both CI runs and the live 196-function source audit passed |
 | worker_1_sol (GPT-6.2 Sol Medium) | SceneNodeManager::manage(int, LevelObject*, int), Thumb 0x2b3781 / 148 bytes | world node management | CLOSED UNMATCHED | Four actual probes; C2/C3/C4 original ELFs identical and score 95.79452% both raw sides. C4 inactive archive; zero credit |
-| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of the two targets above | review only | IN_PROGRESS | No ownership of reconstruction or native tool execution; coordinator serializes compiler and comparison commands |
-| worker_1_sol (GPT-6.2 Sol Medium) | RadioStationController::selectRandomJingle(int), Thumb 0x36da91 / 126 bytes | radio queue | IN_PROGRESS | Two actual GCC probes produce identical 126-byte original objects with 15 nonrelocation differences; raw diagnostics pending; zero credit |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of the two targets above | review only | COMPLETED | FillList publication and the zero-credit SceneNodeManager archive independently reviewed; coordinator serialized compiler and comparison commands |
+| worker_1_sol (GPT-6.2 Sol Medium) | RadioStationController::selectRandomJingle(int), Thumb 0x36da91 / 126 bytes | radio queue | CLOSED UNMATCHED | Two byte-identical 126-byte original objects; 97.21311% on both raw sides, 15 nonrelocation byte differences. C1 inactive archive; zero credit |
+
+
+### File-manager prefix research
+
+| Owner | Function | Scope | Status | Evidence / next gate |
+| --- | --- | --- | --- | --- |
+| worker_1_sol (GPT-6.2 Sol Medium) | FileManager::_GetNamesFromPrefix(char const*, char (*)[256]), Thumb 0x281afd / 116 bytes | persistence file names | CLOSED UNMATCHED | Three actual probes; C2 96.163635% on both raw sides, seven nonrelocation byte differences. C2 inactive archive; zero credit |
+
+
+
+### Menu and message reuse research
+
+| Owner | Function | Scope | Status | Evidence / next gate |
+| --- | --- | --- | --- | --- |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | MenuFX::PopAll(), Thumb 0x3b3769 / 134 bytes | UI state stack | REVIEW | Full 134-byte normal linked match; raw objdiff 99.84615% and linked 100% on both sides. The 136-unit retail record, rebuild, installed retail-free replay and 604 tests passed, preserving all 135 prior units and 623 binary artifacts. Publication requires the exact-commit clean clone and passing CI |
+| worker_1_sol (GPT-6.2 Sol Medium) | Message::setMessage(int, int, MenuManager::eText), Thumb 0x2bb435 / 108 bytes | message state | CLOSED UNMATCHED | Four actual probes; C1/C2 original ELFs are identical and score 35.0% on both raw sides, C3/C4 are identical and score 86.59574%. Five nonrelocation exit bytes remain. Inactive C4 archive; zero credit |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent evidence and source review for the two targets | review only | IN_PROGRESS | Coordinator alone runs native toolchain and objdiff commands |

@@ -677,6 +677,11 @@
       "name": "game-object-list-fill-list",
       "base_path": "build/android-arm/base/game-object-list-fill-list.elf",
       "target_path": "build/android-arm/target/game-object-list-fill-list.o"
+    },
+    {
+      "name": "menu-fx-pop-all",
+      "base_path": "build/android-arm/base/menu-fx-pop-all.elf",
+      "target_path": "build/android-arm/target/menu-fx-pop-all.o"
     }
   ]
 }
