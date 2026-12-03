@@ -6255,7 +6255,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x31310c	80	thumb	7	52064		libraries	stlport	stlport	excluded	
 0x31315c	268	thumb	7	12046	11659	characters		game	pending	
 0x313268	200	thumb	7	12051	11659	libraries	glitch	glitch	excluded	
-0x313330	256	thumb	7	71455		characters		game	pending	
+0x313330	256	thumb	7	71455		characters		game	matched	src/game/characters/CharacterTurnToward.cpp
 0x313430	288	thumb	7	67224		characters		game	pending	
 0x313550	40	thumb	7	55283		characters		game	pending	
 0x313578	232	thumb	7	61198		characters		game	pending	
@@ -7322,7 +7322,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x34c548	1208	thumb	7	46185		vehicles		game	pending	
 0x34ca00	416	thumb	7	55441		vehicles		game	pending	
 0x34cba0	1222	thumb	7	62335		vehicles		game	pending	
-0x34d068	204	thumb	7	63893		vehicles		game	pending	
+0x34d068	204	thumb	7	63893		vehicles		game	matched	src/game/vehicles/VehicleVelocityDirection.cpp
 0x34d134	236	thumb	7	55074		vehicles		game	pending	
 0x34d220	664	thumb	7	59378		vehicles		game	pending	
 0x34d4b8	668	thumb	7	51970		vehicles		game	pending	

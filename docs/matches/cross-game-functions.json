@@ -13010,6 +13010,544 @@
       "canonical_call_roles": 12,
       "integration_status": "bounded first pass closed; inactive research only, no verified unit or game credit",
       "revisit_requirement": "independent pinned original source, actual compiler/lowering/branch policy or caller evidence supporting a controlled hypothesis; no source4 or flag search from current evidence"
+    },
+    {
+      "target_symbol": "_ZN9Character10turnTowardEN6glitch4core8vector3dIfEEf",
+      "target_address": "0x313331",
+      "target_size": 256,
+      "target_sha256": "fcdc91cb7adfd0ed5314202ffa13eeb57b0b8474438f09c8a7b900390e87d56f",
+      "target_source": "src/game/characters/CharacterTurnToward.cpp",
+      "source_sha256": "10b52965ea5c2e2866e1c57c8b92a1d3296e4eb89dcabafc54003fe2b0864149",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "character-turn-toward",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3089109,
+          "size": 296,
+          "isa": "thumb",
+          "sha256": "0c2acaf06c34ba275874de7fcd0e1f87e83674ec862598b81d4194f61f84ecbd",
+          "symbols": [
+            "_ZN9Character10turnTowardEN3irr4core8vector3dIfEEf"
+          ],
+          "branch_sha256": null
+        }
+      ],
+      "selected_source_symbol": "_ZN9Character10turnTowardEN3irr4core8vector3dIfEEf",
+      "selected_source_address": "0x2f22d5",
+      "source_selection": "Unique pinned matched WCH irr-namespace Character turnToward(vector3d<float>,float)296-byte reference; Miami glitch-namespace256-byte caller independently proves native clone initialization and four virtual ABI roles. Namespace normalization is explicit.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "config/matches/ai-startup-character.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        },
+        "src/game/core/Quaternion.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm_and_native_clone_abi_adapter",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 256,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "93ec7eff2e52c2702e7e0fce071e91b519b1d2f1e3fd1266542bb1bcdb3e3b4e",
+      "raw_object_container_sha256": "ae202967ee0302af2282f8734457dc1c01b288994f53a0edc0af5fd2dffadfd3",
+      "linked_elf_sha256": "8a1dcf8ab107029fbe909113c3775bb62f7e885307b84cb3852112818d84383a",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 92.201836,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "candidate_iterations": 2,
+      "normal_experiments": 1,
+      "game_credit_bytes": 256,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "_ZN6glitch4core10quaternion3setEfff.clone.1": {
+          "address": "0x313269",
+          "size": 200,
+          "sha256": "9ad0f9994263bd34d58e806388bfb0c75e7fcd8ca17c5ea08490d93225b44a02"
+        },
+        "_ZNK6glitch4core10quaternionmlERKS1_": {
+          "address": "0x30be21",
+          "size": 282,
+          "sha256": "1d8e033de109a17b3cd0731dca40f6ca2787fd8dd72df26c61818f9f37e203ad"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        }
+      },
+      "canonical_call_roles": 16,
+      "research_document": "docs/matches/Character-turn-toward.md",
+      "integration_status": "Registered after complete original-address normal proof and independent production live/replay; full repository, clone and CI gates pending.",
+      "credit_scope": "Only complete selected256-byte body including internal12-byte pool; native helper/PLT/metadata/data receive zero credit.",
+      "native_clone_interface": {
+        "actual_symbol": "_ZN6glitch4core10quaternion3setEfff.clone.1",
+        "address": "0x313269",
+        "size": 200,
+        "actual_interface": "native member thisr0/Zr1 with quaternion-reference return",
+        "reconstruction_interface": "direct extern quaternion-value hidden-destinationr0/Zr1 declaration at actual existing asm label, no wrapper body; not original SDK prototype",
+        "proof": "all four components written before normalize, no prior-state loads, exact original roles and full normal caller bytes"
+      },
+      "failed_candidate_history": {
+        "candidate1_source_sha256": "9a054731652cac468d90cb933984a892f7216deab1e202df80991fdebb354dec",
+        "candidate1_object_sha256": "a95cf39ed8adbcc7c99e14df5f9af886ff47c5d6f4595050caa38fff331fd682",
+        "result": "GCC ignored constructor asm label; strict nonexistent constructor identity rejection; never linked or scored"
+      },
+      "coordinator_live_replay_verified": true
+    },
+    {
+      "target_symbol": "_ZN7Vehicle11getVelDirecEv",
+      "target_address": "0x34d069",
+      "target_size": 204,
+      "target_status": "linked_exact",
+      "verification_unit": "vehicle-velocity-direction",
+      "source_sha256": "4688db4a79269bcd86700982243cdb1f0b16ae2942c8fe2608141c845c564ad0",
+      "source_git_blob": "90287a8f5e8e6a1e99a2f3d4a8d652a6b3979663",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "src/game/world/LevelObject.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/core/Physics.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "dab9ad53a1292d554ddb1f662186542c08e07ceeaacec03ccf39f482dbdfee4a",
+          "git_blob": "61f13b770dab02c1100bd5e42ff280f171c9651a"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0",
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "game_credit_bytes": 204,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "limitations": [
+        "Standalone partial class views; no shared-header/ODR completeness or whole-body layout claim.",
+        "Real compiler-runtime imports earn no dependency bytes.",
+        "Coordinator production live and retail-free replay reproduced exact original/normal hashes; registration and full gates pending."
+      ],
+      "target_source": "src/game/vehicles/VehicleVelocityDirection.cpp",
+      "object_verified": false,
+      "linked_verified": true,
+      "raw_object_container_sha256": "3df4ab293b0a584e7a74fee99c6998c05b2fd7bfba54dfba012a07ec6e6479c0",
+      "linked_elf_sha256": "5efe18f971b40103f08ea842e280c697aaa103f1cd8a71433b406d2ada30a570",
+      "target_sha256": "dc10b7bf75c59764bce6cddc15616ab4b6c80cce919d892402a0e30ff5b7a8df",
+      "raw_object_objdiff_percent": 89.35294,
+      "linked_objdiff_percent": 100.0,
+      "source_hash_scope": "git_blob",
+      "verification": "linked_code",
+      "object_relocations_validated": true,
+      "compiled_size": 204,
+      "compiler_version": "4.4.0",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "selected_source_symbol": "_ZN7Vehicle11getVelDirecEv",
+      "selected_source_address": "0x311cdd",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Vehicle.cpp",
+      "raw_object_objdiff_supported": true,
+      "linked_comparison_attempted": true,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "original_linked_code_to_independent_retail_reference",
+      "candidate_iterations": 3,
+      "compiler_policy_experiments": 1,
+      "diagnostic_recompilations": 1,
+      "research_document": "docs/matches/Vehicle-velocity-direction.md",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        }
+      },
+      "raw_object_symbol_sha256": "124283796b257ac851cdb03b91dc7ae1d9a8f3ca1581634789dc4bb5d89ac6da",
+      "coordinator_live_replay_verified": true,
+      "integration_status": "Registered after complete original-address normal proof and independent production live/replay; full repository, clone and CI gates pending.",
+      "source_selection": "Unique same-symbol pinned matched WCH204 implementation; real WCH ARM EABI multiply imports retained with independently measured Miami Y operand order and scalar velocity capture. Binary identity with WCH is not claimed."
+    },
+    {
+      "target_symbol": "_ZN9Character15isTargetInRangeEff",
+      "target_address": "0x3145c9",
+      "target_size": 336,
+      "target_sha256": "bd49d801cf7badc5b8938f6aa9626623e024fa729e706c1004c23bd26ae12bef",
+      "target_source": "nonmatching/characters/CharacterTargetRange.cpp",
+      "source_sha256": "a26213e7cd848f104839b5f8ac1c5abbe888cd738f04423d911259043b1ce1ce",
+      "source_hash_scope": "git_blob",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2f3d41",
+          "symbols": [
+            "_ZN9Character15isTargetInRangeEff"
+          ],
+          "size": 344,
+          "sha256": "ca84bb007c2a1985d021c20518f902ca371ba5b471826f793b55e3f11444c3ab"
+        }
+      ],
+      "selected_source_symbol": "_ZN9Character15isTargetInRangeEff",
+      "selected_source_address": "0x2f3d41",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/ai-startup-character.json": {
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        }
+      },
+      "transfer_status": "adapted_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 336,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        }
+      },
+      "raw_object_container_sha256": "a422f1b91af3bfeb9e6883c6667cd5362cf2e19544f847f63d04baea589746ab",
+      "raw_object_symbol_sha256": "b9eac0460919609d8cb6056847b66d2ed859f3555951819b6e0c8375e0cff366",
+      "linked_elf_sha256": "81c26832df68e5a44c7a6302b186a8421c6eb9da9cbaec989bdd9f1a06140ea8",
+      "linked_selected_sha256": "5e893f1635d9784d97b16a2c22ebf1e6a8afdc5546800ba5c249a7d65e3bd038",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 76.79433,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 86.2695,
+      "normal_byte_differences": 91,
+      "normal_different_offsets": [
+        77,
+        80,
+        81,
+        82,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        114,
+        118,
+        170,
+        186,
+        188,
+        192,
+        200,
+        204,
+        246,
+        247,
+        248,
+        249,
+        252,
+        253,
+        254,
+        255,
+        256,
+        257,
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299,
+        300,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320
+      ],
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "candidate_iterations": 4,
+      "original_object_probes": 4,
+      "normal_diagnostic_links": 1,
+      "objdiff_runs": 2,
+      "verification_failure": "normal full336 differs91bytes; pointer-clamp block placement and vector temporary register lifetimes remain nonmatching",
+      "research_document": "docs/matches/Character-target-range.md",
+      "canonical_call_roles": 24,
+      "integration_status": "bounded batch closed; retained bestcandidate2 only, inactive research zero credit",
+      "revisit_requirement": "new independent source/compiler-lowering or caller evidence; candidate3/4 identical340-byte address-materialized object, no fifth candidate or flag search authorized"
     }
   ]
 }
