@@ -888,8 +888,50 @@ The rebuild retained two terminal Cygwin vfork failures, each retried once
 with unchanged inputs. Clean-clone and publication gates follow.
 
 `worker_1_sol` next owns `PhysicAttributes::SegmentsIntersect`, Thumb
-`0x2a3699`, 408 bytes, for bounded research. Its WCH same-symbol implementation
+`0x2a3699`, 408 bytes, for bounded research. Its namespace-normalized WCH counterpart
 is an algorithm lead rather than an exact cross-game match. Live Miami MCP
 memory covers the complete extent, while the recovered function graph covers
 only 142 bytes; that analysis discrepancy remains explicit. This reservation
 and source research earn zero credit pending compiler and complete-link proof.
+
+PR 62's door methods are published at main
+`736ae3f96745dae358fd929fde4276dfedb93493`, with the same tree as reviewed
+feature `772b3e58a03b18ff7194baaac53b2ab7c3597bda`. Clean-clone tests passed
+all 592 required cases and the complete 119-unit retail-free replay. Feature
+CI `47045273400` and actual main-push CI `47045898517` passed both jobs.
+Artifacts `15690760062` and `15690073160` were independently audited and
+match the retail and clone report byte-for-byte at SHA-256
+`38ac29450541b2e02e4aa8c5374e977546c92ae8cb5d729b1dc1159dc4f7de3d`.
+Published coverage remains 180 functions, 16,958 code bytes and 256 data
+bytes; all 228 viewer units expose 8,045 actual function entries.
+
+SegmentsIntersect candidate 1 produced 406 selected bytes and two section
+padding bytes with a different placement of the fourth endpoint equality.
+Candidate 2 changes only the second-segment degeneracy guard to an equivalent
+early return. Its original 408-byte GCC object passes all 28 canonical call
+roles and all 296 nonrelocated bytes, with no selected tail or other
+allocation. The source's ordered comparisons preserve unordered-float
+behavior. Independent normal linking and canonical-LF production live-retail
+and retail-free replay subsequently passed for all 408 bytes. Both production
+paths reproduce original object `27281f64...` and normal ELF `6540d104...`.
+Actual raw objdiff is 90.454544% on both sides and complete linked objdiff is
+100% on both sides. All 135 original normal-proof observations and 77 production
+inputs were independently checked. The new configuration has 120 units and
+the database 199 function rows. Full 120-unit retail record/rebuild and all 592
+required ARM tests pass at 181/8,045 functions, 17,366/918,742 code bytes
+and 256/67,236 data bytes. Repository and generated progress checks pass.
+The rebuild reproduces the original object and normal ELF containers and
+report SHA-256 `66ddce68f0b4f1f7cae1a66cbb881be79ef648cb49b4c9faf96561f7cf87bb65`.
+Two terminal Cygwin vfork failures were each retried once unchanged and
+successful; their complete diagnostics remain local. Clean-clone and
+publication gates remain pending.
+
+`worker_1_sol` also owns bounded `MeshCollision::checkCollision` research,
+Thumb `0x2a27c1`, 506 bytes, using the pinned WCH 536-byte namespace-normalized
+algorithm lead. Complete live memory, the retained 216 instruction encodings,
+all 37 calls and related triangle/caller storage context are captured. Its
+candidate and first-object recipe passed independent review. The first GCC
+candidate subsequently produced 512 selected bytes versus retail's 506,
+with differing nonrelocated instructions and call offsets. Its original
+object and evidence remain retained with zero credit. The existing
+Ghidra graph covers only 312 bytes; no flow repair or match credit is claimed.

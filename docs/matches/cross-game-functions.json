@@ -15150,6 +15150,166 @@
       "coordinator_live_replay_verified": true,
       "integration_status": "Canonical-source production live-retail and retail-free replay passed with identical original object and normal ELF hashes; complete repository/publication gates pending.",
       "production_live_replay_evidence": "build/door-live-replay/production-live-replay-proof.json"
+    },
+    {
+      "target_symbol": "_ZN16PhysicAttributes17SegmentsIntersectERKN6glitch4core8vector3dIfEES5_S5_S5_",
+      "target_address": "0x2a3699",
+      "target_size": 408,
+      "target_sha256": "3ea9ed632a6ea7623bdeeda2851b01f2e4a95128f7050acf03c143cd960dab12",
+      "target_source": "src/game/characters/PhysicAttributesSegmentsIntersect.cpp",
+      "source_sha256": "34c2d50e9096930029de873f7e4c26cb0c63babef46820866777379d2a9d76f3",
+      "source_hash_scope": "git_blob",
+      "frozen_compiler_source_sha256": "159fd3f0d268c76a644650adcca322ba6ff1e4d3e822a3db8a446d334645566c",
+      "verification_unit": "physic-attributes-segments-intersect",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3249917,
+          "size": 396,
+          "isa": "thumb",
+          "sha256": "cd37d8221849f1eaab517b8781320bbad85cf037ea12bdbf7071f8631c315b38",
+          "symbols": [
+            "_ZN16PhysicAttributes17SegmentsIntersectERKN3irr4core8vector3dIfEES5_S5_S5_"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN16PhysicAttributes17SegmentsIntersectERKN3irr4core8vector3dIfEES5_S5_S5_",
+      "selected_source_address": "0x3196fd",
+      "source_selection": "Pinned WCH and Miami differ in namespace and mangled symbol. The comparison cache normalizes demangled names and records symbol-derived evidence; WCH396 supplies an algorithm lead for Miami408.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "PhysicAttributes.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/PhysicAttributes.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "240a4a8f7738dee1072b41886272a97b112fed288d38fd98261615bcbd125ea2",
+          "git_blob": "482b3946683184fdcb0b1649f5829632e509fcfe"
+        },
+        "src/game/characters/PhysicAttributes.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "ab7a2655555dd50ef81a50ac5ba0c18c8382628d44d9184c102af94370744fa9",
+          "git_blob": "f65108c7010ba52d33fefa465af01b0586190818"
+        },
+        "config/matches/ai-startup-physicattributes.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "4eff62cb431eeb37bcbdbf0762eb659f83bb105fa5855159f65adcce0551f5ee",
+          "git_blob": "3149ad254872bbd82e549919d4e32ded0041e72d"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "compiled_size": 408,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "raw_object_symbol_sha256": "58fe5d6a3d75a3c87c7f10007d07753182c25b2aa5b0ad7efcbae44497f005dd",
+      "raw_object_container_sha256": "27281f646b8e8b636c43e5bdf8d283deaec0cef0d24121d5194b243cbd4e5c36",
+      "raw_object_compared_nonrelocated_bytes": 296,
+      "raw_object_call_relocations": 28,
+      "candidate_iterations": 2,
+      "compiler_stderr_bytes": 1812,
+      "game_credit_bytes": 408,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "external_functions": {
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        }
+      },
+      "doc": "docs/matches/PhysicAttributes-segments-intersect.md",
+      "limitations": [
+        "WCH and Miami ELF names encode irr and glitch respectively. The cache joins normalized demangled names.",
+        "The measured vector storage and scalar return behavior support this selected member. Full Glitch class identity, SDK coverage and cross-unit ODR compatibility remain unresolved.",
+        "Live Ghidra disassembly covers 142 of 408 bytes. The complete decoded inventory is sourced from the retained listing and checked against live memory.",
+        "The original-address normal link uses the frozen candidate's compiler object. Coordinator replay reproduced the same hashes with the prepared Git source. Full repository and publication gates remain pending."
+      ],
+      "integration_status": "Local complete normal link and coordinator canonical-source production live-retail and retail-free replay passed. Full repository, clean-clone, CI and publication gates remain pending.",
+      "source_git_blob": "57983ae4b5b7edf0b5d7560fc340e684e1c6d9f1",
+      "linked_elf_sha256": "6540d104f22fcd77a5c508a11c146b184fa641b4b230f558b504d41300faa044",
+      "normal_experiments": 1,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "compiler_external_retries": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 90.454544,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 90.454544,
+          "right": 90.454544
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "production_live_replay_evidence": "build/segments-live-replay/production-live-replay-proof.json"
     }
   ]
 }
