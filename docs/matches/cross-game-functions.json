@@ -15310,6 +15310,811 @@
         }
       },
       "production_live_replay_evidence": "build/segments-live-replay/production-live-replay-proof.json"
+    },
+    {
+      "target_symbol": "_ZNK13MeshCollision14checkCollisionERKN6glitch4core10triangle3dIfEERKNS1_6line3dIfEE",
+      "target_address": "0x2a27c1",
+      "target_size": 506,
+      "target_sha256": "8faae09fe60e4aea8c71aa1b840ec25a881a2d3beda4012f530fb209ecfd0807",
+      "target_source": "nonmatching/world/MeshCollisionCheckCollision.cpp",
+      "source_sha256": "153b6335713c0a5d421d04137a8611e9fe8601befd91bf3b755171f1171245c3",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "bfc1140163521a87410d7d8d3f8d61569f984c9f",
+      "compiled_source_path": "src/game/world/MeshCollisionCheckCollision.cpp",
+      "compiled_source_sha256": "153b6335713c0a5d421d04137a8611e9fe8601befd91bf3b755171f1171245c3",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "none; byte-identical archive copy",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3247873,
+          "size": 536,
+          "isa": "thumb",
+          "sha256": "047f8d5220bd93519105ae9bb1f7c8c4bd884d3d52164b4e37be8e330be8da97",
+          "symbols": [
+            "_ZNK13MeshCollision14checkCollisionERKN3irr4core10triangle3dIfEERKNS1_6line3dIfEE"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZNK13MeshCollision14checkCollisionERKN3irr4core10triangle3dIfEERKNS1_6line3dIfEE",
+      "selected_source_address": "0x318f01",
+      "source_catalogue_status": "matched",
+      "source_file_label": "MeshCollision.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/MeshCollision.cpp": {
+          "sha256": "5bcd7740c901c1f35dc412cf4ec896eb662ed05d586e73abba939b13fd2d4bb4",
+          "git_blob": "c7d34d0b9765148bf255979f7598817e87b3f953"
+        },
+        "src/game/world/MeshCollision.h": {
+          "sha256": "6b63be9b41b54e6e46859ceb46473d4e28213fbdeb4b60b69e730eb8f65a43dc",
+          "git_blob": "d2974357a617df733c93ec1247e5a7cc1a118362"
+        },
+        "src/game/core/Geometry.h": {
+          "sha256": "958a40f4f2702d7dd59ba96cca406b22fae9c02bb535333711e1742830ce6370",
+          "git_blob": "76644e6529815d0844ab4eb2767f40ebcbdcf2c6"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/mesh-collision.json": {
+          "sha256": "62db5dabaab4c4c89b9d12eb17e29a270d7b76324fa9027d997c674f5e038253",
+          "git_blob": "ee42f3fc79d0d1f2c399be5c94e3f35682d197f1"
+        },
+        "config/functions.tsv": {
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Pinned namespace-normalized WCH lead with distinct irr and glitch symbol encodings.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 512,
+      "original_object_filename": "mesh-collision.o",
+      "raw_object_container_sha256": "8af56114948c663e2cc1247745297a19314acf11f1f02c5cce6a0ab5725063d0",
+      "raw_object_symbol_sha256": "acab0de79efb9f674bef81c24e3c2b025a4f79ea58500fa85172446e4f53f427",
+      "raw_object_objdiff_percent": 67.875,
+      "objdiff_percent": 67.875,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 67.875,
+          "right": 67.875
+        }
+      },
+      "raw_objdiff_report_sha256": "ff4ca6e889144387839305f53ab9b1254ac03a5bbce4e0f4bcdffb824bb68bca",
+      "retail_reference_object_sha256": "dc88e6ff40476b783a31f1602c4e4f8f28f2fc7fa6a4bc609ee13afb6e003129",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "_ZNK6glitch4core10triangle3dIfE23getIntersectionWithLineERKNS0_8vector3dIfEES6_RS4_": {
+          "address": "0x2a27a5",
+          "size": 28,
+          "sha256": "b17eac17c34744b21ce598b3818602423dabd060903693aac5c5c0cc5614ab55"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 3,
+      "selected_candidate": 2,
+      "compiler_invocations": 3,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "research_document": "docs/matches/MeshCollision-checkCollision.md",
+      "evidence_directory": "build/mesh-collision/second",
+      "selected_first_nonrelocated_difference": {
+        "offset": "0x14",
+        "object": "87",
+        "retail": "85"
+      },
+      "selected_direct_call_sites": 37,
+      "selected_direct_sites_same_offset_and_identity": 5
+    },
+    {
+      "target_symbol": "_ZN4Item6UpdateEi",
+      "target_address": "0x3226d1",
+      "target_size": 272,
+      "target_sha256": "94e5e8086cd759b1b0b9bb3bfa2872a0b2a936eff60e4703715240fc319a9a5e",
+      "target_source": "nonmatching/meta/ItemUpdate.cpp",
+      "source_sha256": "5625936fcd21bc6d645ac416880d0f48e235a69c6db6d06d01f986747e0796e1",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "1dab53180714e25c329e7f215d5e0717ac49e846",
+      "compiled_source_path": "src/game/meta/ItemUpdate.cpp",
+      "compiled_source_sha256": "5625936fcd21bc6d645ac416880d0f48e235a69c6db6d06d01f986747e0796e1",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "none; byte-identical archive copy",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3131209,
+          "size": 264,
+          "isa": "thumb",
+          "sha256": "dd087eecc3b66673fddd3759ba779bb5a8fe47147002cab2e6bc87b78b743396",
+          "symbols": [
+            "_ZN4Item6UpdateEi"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN4Item6UpdateEi",
+      "selected_source_address": "0x2fc749",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Item.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/meta/Item.cpp": {
+          "sha256": "8e27f0523d51a71579d63b04313e22c5e51ec440604fa255f2c1f3797dec0038",
+          "git_blob": "001ee6948ca3d4b8a71527adf5cbbc62cc104d33"
+        },
+        "src/game/meta/Item.h": {
+          "sha256": "1a1614457af61b5438717e7c04fba694bc3fba0610c3fd14e1341a7c45fdd6e4",
+          "git_blob": "3bdb0c8f3f905f8a2df698dd32179bc0797feab9"
+        },
+        "config/matches/item.json": {
+          "sha256": "a5c2c9960b2b1de92a63d5ae878e3603ed55015d52a6668067de40c7c3ff49a8",
+          "git_blob": "73e4610c6127f6f0c60ea814b88ecb42699798a9"
+        },
+        "config/functions.tsv": {
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Pinned same-mangled WCH algorithm lead; Miami independently verifies guard, kind and timing.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "compiled_size": 272,
+      "original_object_filename": "item-update.o",
+      "raw_object_container_sha256": "9e887cb1c171d7157f99431118aedf9aeaf598767e19363226d1c310598a26f6",
+      "raw_object_symbol_sha256": "842ee61228487decde075ad9473f492a57e2d30da9c6be46d51354d11c0ac7be",
+      "raw_object_objdiff_percent": 90.85345,
+      "objdiff_percent": 90.85345,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 90.85345,
+          "right": 90.85345
+        }
+      },
+      "raw_objdiff_report_sha256": "f1d07a6ccbc02caad55e4a04fdd7d4c56119fe5d23f1926f8b9f84091b6aea5d",
+      "retail_reference_object_sha256": "f96838e869987ed41fc828b1c1f82b3ead0411e98bec069cf1931566d59e61be",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZNK4Item8unlockedEv": {
+          "address": "0x321fc9",
+          "size": 18,
+          "sha256": "2d8a54fda5b92f6c22d75a9a0282a998f550ad33ca4a1bf97645a9c612b2c763"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "_ZN4Item4showEv": {
+          "address": "0x322671",
+          "size": 96,
+          "sha256": "3d8359e14b11bfb6d5e065743d435caa15c2179d6a82e1bc4cf8b73c75d2beae"
+        },
+        "_ZN4Item6unlockEv": {
+          "address": "0x321fc1",
+          "size": 6,
+          "sha256": "bdb9e1fad6ad54d05e657fb582d51ccb346b2ee57f291b3dcf1af7c59d810ed7"
+        },
+        "_ZN11LevelObject6UpdateEi": {
+          "address": "0x29f6d9",
+          "size": 68,
+          "sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83"
+        },
+        "_ZN18WantedLevelManager11getInstanceEv": {
+          "address": "0x28861d",
+          "size": 56,
+          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
+        },
+        "_ZN4Item4lockEv": {
+          "address": "0x322601",
+          "size": 60,
+          "sha256": "3662b52371a6602cb723bf15b88b38b09292fc9bfcf4df2c019f8fe44e6afa1e"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "_ZN4Item4hideEv": {
+          "address": "0x3225ad",
+          "size": 84,
+          "sha256": "5aad6c32c056e6990a7317a29e52d6f502e99e5302118df0ca16be45b3a212c7"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 3,
+      "selected_candidate": 2,
+      "compiler_invocations": 4,
+      "compiler_external_retries": 1,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "research_document": "docs/matches/Item-Update.md",
+      "evidence_directory": "build/item-update/candidate-2",
+      "selected_first_nonrelocated_difference": {
+        "offset": "0x1a",
+        "object": "55",
+        "retail": "58"
+      },
+      "selected_direct_call_sites": 19,
+      "selected_direct_sites_same_offset_and_identity": 11
+    },
+    {
+      "target_symbol": "_ZN8RenderFX17SetColorTransformEPN7gameswf9characterEjj",
+      "target_address": "0x3b20f5",
+      "target_size": 384,
+      "target_sha256": "cfbc273220d43fe8ad45e36abaaed90ed2c7439051681fc4317f9404fce78ea9",
+      "target_source": "src/game/rendering/RenderFXSetColorTransform.cpp",
+      "source_sha256": "e9d0b5442ae5b94f234d0729e512262ae1771bbbc81ac19cf2b50ca3408fa0bc",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "462589adf68f260114533a9496b4df6c6b2ed154",
+      "verification_unit": "renderfx-set-color-transform",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 4116229,
+          "size": 456,
+          "isa": "thumb",
+          "sha256": "0423d726f36b97e28c5d2a644ab6f331f4fd9d5c9a7aacb72748e9e23dd40edc",
+          "symbols": [
+            "_ZN8RenderFX17SetColorTransformEPN7gameswf9characterEjj"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN8RenderFX17SetColorTransformEPN7gameswf9characterEjj",
+      "selected_source_address": "0x3ecf05",
+      "source_selection": "Same nonstatic mangled symbol. The matched 456-byte WCH function supplies packed-color arithmetic and layout evidence. Its inlined color update differs from the 384-byte Miami function\u2019s direct Thumb setter.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "menufx.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/rendering/menufx.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c88f444a5feacfcf61b15ef0c6ed57b5f8572a39e1d686b1945b5df5ae6a8a4f",
+          "git_blob": "d325dd177a4493333c4cd7456ff1dc316652ac80"
+        },
+        "src/game/rendering/RenderFX.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba",
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b"
+        },
+        "config/matches/renderfx-animation.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b9068dc67335e0299550ef5fa01fa15b2e359dea36fbb32e4fc6e34a38b5ffde",
+          "git_blob": "0b221087763b7a581ab2cf2c8cf84a11b0d3064e"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "compiled_size": 384,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "raw_object_symbol_sha256": "51650d6f5449191ea15fd4edb6437fe55141f0a9c5d9463298d15231be1a802f",
+      "raw_object_container_sha256": "5e9644413bdbfbd13d351a5ecbc9402558d82c39b8e7129a78afa643a1237dc5",
+      "linked_elf_sha256": "d53899480bc23a931f091f4c39d6bf86932db4e04f7dc5b4af8d35b6d0a091a5",
+      "raw_object_compared_nonrelocated_bytes": 268,
+      "raw_object_call_relocations": 29,
+      "candidate_iterations": 1,
+      "compiler_stderr_bytes": 602,
+      "compiler_external_retries": 0,
+      "normal_experiments": 1,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 89.46875,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 89.46875,
+          "right": 89.46875
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "game_credit_bytes": 384,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "external_functions": {
+        "__aeabi_ui2f": {
+          "address": "0x27e820",
+          "size": 12,
+          "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
+          "plt_got": "0x673d00"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "_ZN7gameswf9character10set_cxformERKNS_6cxformE": {
+          "address": "0x377fe9",
+          "size": 56,
+          "sha256": "7741f9aea2194b8c02b583ef096f9203a4ec124248d82bab7c822cd651048328"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        }
+      },
+      "doc": "docs/matches/RenderFX-set-color-transform.md",
+      "limitations": [
+        "The Miami wrapper and retail setter establish receiver registers and a 32-byte reference argument. Complete receiver class layouts, constructor identity and cross-unit ODR equivalence remain unresolved.",
+        "The live Ghidra graph covers 370 of 384 selected bytes. Full retained instructions, alignment and literal words agree with the live memory and pinned Miami ELF.",
+        "Only the selected game member is eligible for 384 bytes after integration. The excluded gameswf setter, four runtime imports, reference object and literal pool earn zero separate credit."
+      ],
+      "integration_status": "Complete normal link and coordinator production live-retail/retail-free replay passed. Full 121-unit retail record/rebuild and final 203-row regression passed all 592 required ARM tests at 182 functions, 17,750 code bytes and 256 data bytes. Repository and generated-progress checks passed. Clean-clone, CI and publication remain pending.",
+      "production_live_replay_evidence": "build/renderfx-live-replay/production-live-replay-proof.json"
+    },
+    {
+      "target_symbol": "_ZN7Vehicle16getCollisionRectEPN6glitch4core8vector3dIfEEf",
+      "target_address": "0x347f25",
+      "target_size": 692,
+      "target_sha256": "cf945b512aadd0a3c320755ded41ad52c8000dc591c30dce4cef24fd4a3d7a2d",
+      "target_source": "nonmatching/vehicles/VehicleGetCollisionRect.cpp",
+      "source_sha256": "e7e94f4f91fab3c0801508b7d310dd5fdd4787a302d550af45eddab5a319a6f2",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "485dc85042a8e28a79d79d93f1c9e4fca43cfe78",
+      "compiled_source_path": "build/vehicle-collision-rect/candidate-3-inputs/src/game/vehicles/VehicleGetCollisionRect.cpp",
+      "compiled_source_sha256": "e7e94f4f91fab3c0801508b7d310dd5fdd4787a302d550af45eddab5a319a6f2",
+      "compiled_source_hash_scope": "original_candidate_file_LF",
+      "source_preservation_change": "none; byte-identical archive copy",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3190333,
+          "size": 752,
+          "isa": "thumb",
+          "sha256": "4e9155cc2ef322c961684a0f6f8099ad454aee79daadec0fa3f31238bb2c4965",
+          "symbols": [
+            "_ZN7Vehicle16getCollisionRectEPN3irr4core8vector3dIfEEf"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN7Vehicle16getCollisionRectEPN3irr4core8vector3dIfEEf",
+      "selected_source_address": "0x30ae3d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Vehicle.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "src/game/core/Physics.h": {
+          "sha256": "dab9ad53a1292d554ddb1f662186542c08e07ceeaacec03ccf39f482dbdfee4a",
+          "git_blob": "61f13b770dab02c1100bd5e42ff280f171c9651a"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0",
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01"
+        },
+        "config/functions.tsv": {
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        },
+        "src/game/core/Vector3.h": {
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "LICENSE": {
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Matched WCH algorithm lead authenticated by pinned Git and ELF. The namespace-normalized signature joins distinct irr and glitch manglings.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 692,
+      "original_object_filename": "vehicle-get-collision-rect.o",
+      "raw_object_container_sha256": "266a3e282e5c30787661679329a45458bfefdca4193940876504cb96352f177a",
+      "raw_object_symbol_sha256": "81ac1ad2d6e7703d5fb93163b92763a5523f8b8a0cd831b75a957d5253ea3a81",
+      "raw_object_objdiff_percent": 60.550335,
+      "objdiff_percent": 60.550335,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 60.550335,
+          "right": 60.550335
+        }
+      },
+      "raw_objdiff_report_sha256": "38e33db61ede64fff4eaf2de8ad3b98af3c80bddc1cdab625dec336861b65993",
+      "retail_reference_object_sha256": "3d28eff8bdfb84d6a8d8b6e063ffbbe910af9445e4f0823949bc0bd38466305b",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-ivopts"
+      ],
+      "external_functions": {
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "_ZNK11LevelObject8GetRightEv": {
+          "address": "0x29f80d",
+          "size": 38,
+          "sha256": "eca0be0a0e56655c5eddaf807e287b34957fdd6a3655e1615e3e0a11ba0e4482"
+        },
+        "_ZNK11LevelObject8GetFrontEv": {
+          "address": "0x29f835",
+          "size": 38,
+          "sha256": "724004dc6156f59da4e11818893ec5bc8087ad13bda6e38c623761745f270bad"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 5,
+      "selected_candidate": 4,
+      "source_variants": 3,
+      "compiler_invocations": 6,
+      "compiler_external_retries": 1,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "docs/matches/Vehicle-collision-rect-research.md",
+      "limitations": [
+        "Only a raw objdiff diagnostic completed. Both measured candidates differ in call placement and nonrelocated instructions.",
+        "WCH and Miami encode irr and glitch respectively. Class identity, complete engine and Box2D layouts, and cross-unit ODR compatibility remain unresolved.",
+        "Candidate 4 and 5 unit-only flags isolate observed loop transformations. Shipping compiler flags remain unestablished.",
+        "The live Ghidra graph contains 516 bytes. Full memory and retained listing supply the remaining instructions and mapped literals."
+      ],
+      "experiments": [
+        {
+          "candidate": "first",
+          "source_path": "src/game/vehicles/VehicleGetCollisionRect.cpp",
+          "source_sha256": "ae00a9c7d44695fba81fd3d298f75d0720cde98a4bf7023b1226487dbd4b648a",
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "compiled_size": 708,
+          "original_object_container_sha256": "1731291626548a3696e286113243c089080b1c132948167bdff0740c5746a6e6",
+          "selected_symbol_sha256": "fa81f97018f2cd79e3be9e4c33cf239041a9831db3194452596d56a7ced42481",
+          "exact_call_sites": 3,
+          "original_relocation_count": 46,
+          "first_nonrelocated_difference": {
+            "offset": "0xe",
+            "object": "08",
+            "retail": "09"
+          },
+          "raw_objdiff": null,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 605,
+          "nonrelocated_difference_count": null
+        },
+        {
+          "candidate": "second",
+          "source_path": "build/vehicle-collision-rect/candidate-2-inputs/src/game/vehicles/VehicleGetCollisionRect.cpp",
+          "source_sha256": "4433adc6c2580e520e2ef34b3130dc0c5b5373d1a95e8b34bc80658c61a58fa9",
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "compiled_size": 672,
+          "original_object_container_sha256": "35106c86eb4521302005af4b368028b0c2952bdf8da775ea9ca0a18353f93dd8",
+          "selected_symbol_sha256": "24c00cbe5c83461698a408e4c7d192268e10303c6b53225162920922e36058ac",
+          "exact_call_sites": 6,
+          "original_relocation_count": 46,
+          "first_nonrelocated_difference": {
+            "offset": "0xc",
+            "object": "97",
+            "retail": "99"
+          },
+          "raw_objdiff": null,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "nonrelocated_difference_count": null
+        },
+        {
+          "candidate": "third-retry",
+          "source_path": "build/vehicle-collision-rect/candidate-3-inputs/src/game/vehicles/VehicleGetCollisionRect.cpp",
+          "source_sha256": "e7e94f4f91fab3c0801508b7d310dd5fdd4787a302d550af45eddab5a319a6f2",
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "compiled_size": 676,
+          "original_object_container_sha256": "a275a2f577b8c4e22c298bfcd6486b533c8a966ef75d0215545433f8818eab82",
+          "selected_symbol_sha256": "5a251b918213e9a568153024b24645d1ade928d0c9b7118bcc677d59ed773c38",
+          "exact_call_sites": 2,
+          "original_relocation_count": 46,
+          "first_nonrelocated_difference": {
+            "offset": "0x10",
+            "object": "05",
+            "retail": "06"
+          },
+          "raw_objdiff": null,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "nonrelocated_difference_count": null
+        },
+        {
+          "candidate": "fourth",
+          "source_path": "build/vehicle-collision-rect/candidate-3-inputs/src/game/vehicles/VehicleGetCollisionRect.cpp",
+          "source_sha256": "e7e94f4f91fab3c0801508b7d310dd5fdd4787a302d550af45eddab5a319a6f2",
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing",
+            "-fno-ivopts"
+          ],
+          "compiled_size": 692,
+          "original_object_container_sha256": "266a3e282e5c30787661679329a45458bfefdca4193940876504cb96352f177a",
+          "selected_symbol_sha256": "81ac1ad2d6e7703d5fb93163b92763a5523f8b8a0cd831b75a957d5253ea3a81",
+          "exact_call_sites": 23,
+          "original_relocation_count": 46,
+          "first_nonrelocated_difference": {
+            "offset": "0xe",
+            "object": "08",
+            "retail": "09"
+          },
+          "raw_objdiff": {
+            "left": 60.550335,
+            "right": 60.550335
+          },
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 601,
+          "nonrelocated_difference_count": 471
+        },
+        {
+          "candidate": "fifth",
+          "source_path": "build/vehicle-collision-rect/candidate-3-inputs/src/game/vehicles/VehicleGetCollisionRect.cpp",
+          "source_sha256": "e7e94f4f91fab3c0801508b7d310dd5fdd4787a302d550af45eddab5a319a6f2",
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing",
+            "-fno-ivopts",
+            "-fno-tree-loop-ivcanon"
+          ],
+          "compiled_size": 704,
+          "original_object_container_sha256": "55b19c5d525632ab865f3dabb53bcfbbdbf55ba301c2f1bfa26e8596164cda3e",
+          "selected_symbol_sha256": "10868330076df85dd7053d1cd36d776ac2212fb338291f8b3c306f4166af9eb6",
+          "exact_call_sites": 25,
+          "original_relocation_count": 46,
+          "first_nonrelocated_difference": {
+            "offset": "0xe",
+            "object": "08",
+            "retail": "09"
+          },
+          "raw_objdiff": {
+            "left": 54.744965,
+            "right": 54.744965
+          },
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "nonrelocated_difference_count": 474
+        }
+      ]
     }
   ]
 }

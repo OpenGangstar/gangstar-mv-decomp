@@ -935,3 +935,84 @@ candidate subsequently produced 512 selected bytes versus retail's 506,
 with differing nonrelocated instructions and call offsets. Its original
 object and evidence remain retained with zero credit. The existing
 Ghidra graph covers only 312 bytes; no flow repair or match credit is claimed.
+
+PR 63 publishes SegmentsIntersect at main
+`b8db463af9d51a94e2b7ee77410e5c294e38d852`, tree
+`ebff25d705ba66b2346bba4eb0c8c5d80500a3f4`, identical to verified feature
+`1209a77fad3039f2398fcbc896c4c23c63903b04`. All 592 clean-clone tests and
+the complete 120-unit retail-free replay passed. Feature CI `47049980793`
+and actual main-push CI `47051161324` passed both jobs. Audited artifacts
+`15692765626` and `15692739012` match the local retail and clone report
+byte-for-byte at SHA-256
+`66ddce68f0b4f1f7cae1a66cbb881be79ef648cb49b4c9faf96561f7cf87bb65`.
+Published coverage is 181/8,045 functions, 17,366/918,742 code bytes and
+256/67,236 data bytes, with all 228 viewer units and zero completion credit.
+
+MeshCollision candidate 2 normalized to the identical 512-byte original
+compiler object as candidate 1. Candidate 3 uses pinned WCH vector operations
+and produces a different 516-byte body; both remain larger than retail's
+506 bytes. All original sources and receipts remain retained. This first
+pass closed after three grounded probes, with zero match credit. The selected
+exact LF candidate-2 source is preserved under `nonmatching/world/`; its
+byte-identical original matches candidate 1's best raw objdiff score of
+67.875% on both sides. A later pass requires a distinct evidence-supported
+hypothesis rather than another normalized branch spelling.
+
+`worker_3_sol` owns `Item::Update(int)`, Thumb `0x3226d1`, 272 bytes.
+`worker_4_sol` captured its full Miami MCP context and related field/dispatch
+evidence. The first compiler invocation ended in a terminal Cygwin vfork
+failure without an object. A separately frozen unchanged-source retry
+produced a 272-byte object with valid call identities but different layout.
+Candidate 2 corrected the hidden-first comparison identity, while `show()`
+still occupies the wrong block. Candidate 3's ordered failure return
+normalized to the identical candidate-2 original object. This first pass
+closed after three source probes; the selected LF source is preserved under
+`nonmatching/meta/`, with actual raw objdiff 90.85345% on both sides and no
+complete linked verification. Both new research rows are zero-credit and
+append to the unchanged prior 199 rows, for 201 total. All active settings,
+evidence and published game progress remain unchanged.
+
+`worker_4_sol` also owns the read-only context handoff for
+`Vehicle::getCollisionRect`, Thumb `0x347f25`, 692 bytes. Complete Miami
+memory, both scalar literals, all 46 calls, the output/hidden-return ABI,
+actual scene-node matrix dispatch and Box2D storage evidence are captured.
+Its WCH namespace-normalized 752-byte counterpart is an algorithm lead.
+`worker_1_sol` owns the readable reconstruction. Its first 708-byte original
+has all 46 canonical call identities and both native literal values, but
+differs from retail's 692 bytes. A duplicated cold setup block accounts for
+most extra bytes. Candidate 2 removes that block and produces 672 bytes.
+Candidate 3's paired two-float values restore the retail 100-byte frame but
+produce 676 bytes. Its initial host vfork failure and unchanged-source retry
+are preserved separately. All 46 call identities and both scalar values
+remain present, while cursor merging, arithmetic scheduling and offsets
+still differ. Candidate 4 isolates the documented induction-variable pass
+with `-fno-ivopts` and byte-identical candidate-3 source. This experimental
+setting does not establish the shipping flags. No match credit is claimed
+before complete original and linked proof.
+Candidate 5 also disables canonical loop-counter creation and produces
+704 bytes with the observed scratch-end comparison. The six-invocation
+pass closed without a match. Exact LF source, full flags and all five
+measured objects are preserved; selected candidate 4's raw objdiff is
+60.550335% on both sides, and candidate 5's is 54.744965%. This third
+zero-credit research row adds no active unit or game progress.
+
+`worker_3_sol` owns the next `RenderFX::SetColorTransform` research target,
+Thumb `0x3b20f5`, 384 bytes. Its matched WCH 456-byte counterpart is a
+symbol-derived algorithm lead. The fresh Miami capture covers all 384 bytes,
+157 instruction starts, 29 calls, five supported native/ARM-PLT dependencies
+and three scalar literals. Its first GCC original now matches all 268
+nonrelocated bytes and all 29 canonical call roles. Independent original,
+normal and coordinator production audits passed: original
+`5e9644413bdbfbd13d351a5ecbc9402558d82c39b8e7129a78afa643a1237dc5`,
+normal `d53899480bc23a931f091f4c39d6bf86932db4e04f7dc5b4af8d35b6d0a091a5`.
+Actual raw objdiff is 89.46875% on both sides and full linked objdiff 100%.
+The exact LF source reproduces both containers in live-retail and retail-free
+production replay. Configuration contains 121 active units and the database
+203 rows, including three new zero-credit near-match rows. Full 121-unit
+retail record/rebuild passed at 182/8,045 functions, 17,750/918,742 code bytes
+and 256/67,236 data bytes. Both containers and report SHA-256
+`aff255301390b94a6d8326b4f99948e708b93ac5407dabb1a49a5892bb32a36d`
+reproduce exactly. All earlier 120 settings/evidence groups, 199 original
+database rows, ten contexts and original assembly remain preserved.
+The final 203-row regression passed all 592 required ARM tests. Repository
+and generated-progress checks passed. Clean-clone, CI and publication remain pending.

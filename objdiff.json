@@ -602,6 +602,11 @@
       "name": "physic-attributes-segments-intersect",
       "target_path": "build/android-arm/target/physic-attributes-segments-intersect.o",
       "base_path": "build/android-arm/base/physic-attributes-segments-intersect.elf"
+    },
+    {
+      "name": "renderfx-set-color-transform",
+      "target_path": "build/android-arm/target/renderfx-set-color-transform.o",
+      "base_path": "build/android-arm/base/renderfx-set-color-transform.elf"
     }
   ]
 }

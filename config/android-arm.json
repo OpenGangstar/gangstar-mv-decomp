@@ -5033,6 +5033,59 @@
           "plt_got": "0x673ee4"
         }
       }
+    },
+    "renderfx-set-color-transform": {
+      "source": "src/game/rendering/RenderFXSetColorTransform.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN8RenderFX17SetColorTransformEPN7gameswf9characterEjj": {
+          "kind": "code",
+          "address": "0x3b20f5"
+        }
+      },
+      "external_functions": {
+        "__aeabi_ui2f": {
+          "address": "0x27e820",
+          "size": 12,
+          "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
+          "plt_got": "0x673d00"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "_ZN7gameswf9character10set_cxformERKNS_6cxformE": {
+          "address": "0x377fe9",
+          "size": 56,
+          "sha256": "7741f9aea2194b8c02b583ef096f9203a4ec124248d82bab7c822cd651048328"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        }
+      }
     }
   }
 }
