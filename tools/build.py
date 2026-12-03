@@ -564,10 +564,13 @@ def verify(records, out=BUILD, *, retail=None):
                                    **({"profile": manifest["profile"]} if mode in (*LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE) else {}))
         else:
             if bindings:
-                validate_object(compiled, selected, bindings)
+                validate_object(compiled, selected, bindings, allow_self_calls=True)
                 if retail is not None:
                     retail_bindings(retail, spec)
             linked = link_object(obj, out / "base" / f"{unit}.elf", placements, bindings=bindings)
+            if bindings:
+                from .self_calls import validate_linked as validate_linked_self_calls
+                validate_linked_self_calls(compiled, selected, bindings, linked)
         if arm_code:
             validate_linked_arm_calls(compiled, selected, bindings, linked)
         linked_sites = relocation_sites(linked)

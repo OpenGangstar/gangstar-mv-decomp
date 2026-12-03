@@ -53,6 +53,7 @@ jobs:
           python -m unittest discover -s tests -p test_thumb_calls.py -v
           python -m unittest discover -s tests -p test_arm_plt.py -v
           python -m unittest discover -s tests -p test_arm_code.py -v
+          python -m unittest discover -s tests -p test_self_calls.py -v
       - name: Rebuild and verify against recorded retail evidence
         run: python -m tools ci
       - name: Validate the ByteMatch report with objdiff

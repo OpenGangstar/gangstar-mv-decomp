@@ -1121,3 +1121,57 @@ Separate raw objdiff runs scored candidate 1 at 94.56896% and candidates 2
 and 4 at 98.534485% on both sides. The source, findings and inactive database
 row are archived in this integration. No active unit or match credit is
 added; linked verification remains unattempted.
+
+
+### Self-recursive caller verification after PR 66
+
+The published baseline is 124 units, 185 matched game functions, 19,046 code
+bytes, 256 data bytes and 211 research rows at main `b754afc`.
+The coordinator owns an isolated self-call validator change in
+`codex/mv-recursive-thumb-calls`. It admits only the exact selected compiler
+definition through the default linked-code path and separately proves the
+normal linked BL destination. Registered GOT profiles keep their existing
+rules. No recursive game function has been added or credited. See
+`docs/SELF-RECURSIVE-THUMB-CALLS.md` for the acceptance boundary.
+
+`worker_3_sol` owns RenderFX::CollectCharacters at Thumb `0x3b13a9`, 236 bytes.
+Four compiler probes produced 242, 232, 226 and 230 selected bytes. Raw visibility
+and WCH-backed logical string length are now represented, but control flow
+and register allocation remain different. The defined self-call is a proven
+metadata relationship, not an exact match. The pass is closed after four probes. Actual raw scores on both sides are
+55.18421%, 59.675438%, 2.745614% and 67.46491%; candidate 4 is archived with
+zero credit. All 213 research rows preserve the 211 published entries.
+
+`worker_1_sol` closed the three-probe Vehicle::getNearestDoorDummy pass at
+Thumb `0x346d89`, 260 bytes. Actual raw scores are 65.94643%, 78.90179% and
+73.00893% on both sides. Candidate 2 is the inactive archive proposal;
+candidate 3 separately restores the native frame and improves call-aligned
+instruction agreement. All original evidence remains preserved, with zero
+match credit. `worker_4_sol` independently reviews both research and the
+verification change. Every worker remains GPT-6.2 Sol with Medium reasoning.
+
+
+`worker_1_sol` next owns Vehicle::debug at Thumb `0x3481d9`, 220 bytes.
+Its first original object matches all 184 non-relocation bytes and nine
+canonical direct call roles, plus the four virtual opcodes and 50.0f
+literal. Independent normal-link and canonical live/replay production verification
+passed. The 125th unit is configured; full project recording will establish
+the new report. Only the selected 220 code bytes are eligible for credit. The earlier 124-unit verifier
+regression record preserved every prior container and report byte. This
+fresh integration will run the full record/rebuild after the selected
+Vehicle source has passed its individual proof gates.
+
+The current integration contains 214 research rows, including two new
+inactive archives. Published main still reports 185 functions and 19,046
+code bytes until the new batch passes every gate and is merged.
+
+
+The full 125-unit record and rebuild are terminal and passing: 186 game
+functions, 19,266 code bytes and 256 data bytes. All 600 tests passed in
+23.642 seconds, as did repository and generated-progress checks. The
+coordinator retains the native gate for clean-clone validation. Source,
+settings and all 78 Vehicle production inputs remain frozen. Independent
+audits cover the 372 preserved prior containers and three new containers.
+Clean-clone and publication are the remaining gates at this checkpoint.
+MenuFX::GetStateHandler and SoundManager::_getRadioTrack are separately
+owned future research; they add no units or credit to this batch.

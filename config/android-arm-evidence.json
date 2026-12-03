@@ -42444,6 +42444,10 @@
                 3433748
               ],
               [
+                3441112,
+                3441332
+              ],
+              [
                 3461224,
                 3461428
               ],
@@ -49823,6 +49827,33 @@
             "size": 12,
             "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
             "plt_got": "0x673ed0"
+          }
+        }
+      }
+    },
+    "vehicle-debug": {
+      "_ZN7Vehicle5debugEPN6glitch5video12IVideoDriverE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 220,
+        "sha256": "ce4c3e258cdbed73b27ca7a6a44e647f458c80b80e225d75ce5e72157c7f5a4f",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7Vehicle16getCollisionRectEPN6glitch4core8vector3dIfEEf": {
+            "address": "0x347f25",
+            "size": 692,
+            "sha256": "cf945b512aadd0a3c320755ded41ad52c8000dc591c30dce4cef24fd4a3d7a2d"
+          },
+          "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+            "address": "0x29275d",
+            "size": 280,
+            "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
+          },
+          "__aeabi_fadd": {
+            "address": "0x27efdc",
+            "size": 12,
+            "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+            "plt_got": "0x673f94"
           }
         }
       }

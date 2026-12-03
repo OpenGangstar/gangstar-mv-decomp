@@ -622,6 +622,11 @@
       "name": "custom-billboard-animate",
       "target_path": "build/android-arm/target/custom-billboard-animate.o",
       "base_path": "build/android-arm/base/custom-billboard-animate.elf"
+    },
+    {
+      "name": "vehicle-debug",
+      "base_path": "build/android-arm/base/vehicle-debug.elf",
+      "target_path": "build/android-arm/target/vehicle-debug.o"
     }
   ]
 }
