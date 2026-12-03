@@ -1161,9 +1161,9 @@ regression record preserved every prior container and report byte. This
 fresh integration will run the full record/rebuild after the selected
 Vehicle source has passed its individual proof gates.
 
-The current integration contains 214 research rows, including two new
-inactive archives. Published main still reports 185 functions and 19,046
-code bytes until the new batch passes every gate and is merged.
+At this checkpoint the integration contained 214 research rows, including
+two new inactive archives. PR 67 subsequently published the verified
+Vehicle::debug unit; see the current baseline below.
 
 
 The full 125-unit record and rebuild are terminal and passing: 186 game
@@ -1175,3 +1175,74 @@ audits cover the 372 preserved prior containers and three new containers.
 Clean-clone and publication are the remaining gates at this checkpoint.
 MenuFX::GetStateHandler and SoundManager::_getRadioTrack are separately
 owned future research; they add no units or credit to this batch.
+
+
+### HUD, menu and audio research after PR 67
+
+The integration baseline is published main `953bf29`: 125 units, 186 matched
+game functions, 19,266 code bytes, 256 data bytes and 214 research rows.
+Four completed passes append inactive rows 215 through 218 without altering
+any published row or active unit. MenuFX::GetStateHandler preserves candidate 1
+with raw objdiff 49.22449% on both sides after three source probes.
+SoundManager::_getRadioTrack preserves candidate 2 with 92.27273% on both
+sides after three probes; its remaining shift-loop mismatch earns no credit.
+
+worker_1_sol owns CHudManager::setSteeringMode at Thumb `0x2c20b1`, 248 bytes.
+The complete live extent, callee, vtables and four caller windows are pinned.
+A supplemental compound capture was rejected by automatic approval review;
+direct live constructor GOT readback and full caller bodies remain
+unverified. No retry or alternate route is authorized for that rejected
+action. Two source candidates compiled to identical original objects. The source
+pass is closed at two probes. Both actual raw comparisons returned
+90.85965% on each side; six commands and all 139 closing observations
+passed independent review. Candidate 1 is preserved as inactive row 217.
+No match credit has been added.
+
+worker_3_sol owns MenuFX::Update(int, bool) at Thumb `0x3b4af5`, 432 bytes.
+Fresh complete memory, call roles, weak-reference paths and consumed vtables
+are pinned. Two readable source candidates compiled to identical original objects.
+The source pass is closed at two probes; one actual raw comparison scored
+64.061615% on both sides for the identical objects, with the shared result
+explicitly qualified. Four commands and all 113 closing observations
+passed independent review. Candidate 1 is preserved as inactive row 218.
+worker_4_sol independently reviews both raw recipes. All workers remain
+GPT-6.2 Sol with Medium reasoning. Compiler use stays serialized.
+
+worker_1_sol next owns CHudManager::setThrottleMode at Thumb `0x2c201d`,
+148 bytes. Fresh context proves an auxiliary-word read and conditional
+preserved-value write. A local volatile-qualified access models those
+observed operations; the original field declaration remains unknown. Its
+first compiler probe passed process and metadata checks, preserving the
+148-byte extent, literal pool and three virtual-call positions. Thirteen
+byte differences remained in the first candidate. The second candidate
+uses the related matched HUD units' 64-bit visibility representation and
+reproduces all 148 bytes, including the normally linked body. Independent
+coordinator live-retail and retail-free replay both pass.
+
+worker_3_sol next owns MenuFX::RegisterState at Thumb `0x3b4fc9`, 128 bytes.
+The matched WCH implementation supplies the registration algorithm. Two
+Miami candidates produced identical nonmatching objects; the next-batch
+closure below records the actual raw comparison.
+
+The four-archive integration preserves all 214 published research rows and
+all 125 previous verification units; exact throttle adds unit 126 and row 219. Its initial 216-row checkpoint passed all 600
+tests in 23.720 seconds; final gates will rerun after this batch is frozen.
+No archive contributes matching credit.
+
+The full 126-unit record passed at 187 game functions, 19,414 code bytes
+and 256 data bytes. All 375 earlier containers and 866 successful command
+sequences were unchanged; the new unit adds six commands. One terminal
+Cygwin fork failure was retried with identical arguments, with all 1,746
+streams retained. The sole report function delta is the weak throttle
+method in `input/FlyingControlHandler.cpp`; the native source grouping
+and gameplay attribution are preserved. Canonical live and retail-free
+replay reproduce the exact 148-byte object and linked ELF. The full rebuild reproduced the record report byte-for-byte, with all
+872 commands successful and no external retry. All 600 tests passed in 30.463 seconds after an unchanged-suite rerun
+following a terminal Cygwin vfork failure in the first final run. Both
+logs remain preserved. Clean-clone and publication gates remain pending.
+
+RegisterState is closed at two byte-identical original objects. Its actual
+raw score is 98.934425% on both sides. The next-batch inactive archive
+remains in the owner worktree and contributes no current unit or credit.
+The separate reopened steering width probe remains nonmatching at 248
+bytes; its new evidence does not alter this frozen batch.

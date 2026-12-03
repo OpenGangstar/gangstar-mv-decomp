@@ -627,6 +627,11 @@
       "name": "vehicle-debug",
       "base_path": "build/android-arm/base/vehicle-debug.elf",
       "target_path": "build/android-arm/target/vehicle-debug.o"
+    },
+    {
+      "name": "hud-throttle-mode",
+      "base_path": "build/android-arm/base/hud-throttle-mode.o",
+      "target_path": "build/android-arm/target/hud-throttle-mode.o"
     }
   ]
 }

@@ -2036,7 +2036,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c1fb8	48	thumb	7	67565		input		game	pending	
 0x2c1fe8	18	thumb	7	51673		input		game	pending	
 0x2c1ffc	32	thumb	7	65543		input		game	pending	
-0x2c201c	148	thumb	7	54054		hud		game	pending	
+0x2c201c	148	thumb	7	54054		hud		game	matched	src/game/hud/CHudManagerSetThrottleMode.cpp
 0x2c20b0	248	thumb	7	55191		hud		game	pending	
 0x2c21a8	36	thumb	7	52909		input		game	pending	
 0x2c21cc	36	thumb	7	47265		input		game	pending	

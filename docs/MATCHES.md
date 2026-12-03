@@ -1065,3 +1065,32 @@ object/normal ELF hashes and report SHA-256
 Two terminal Cygwin vfork failures were each retried once without changes;
 their original diagnostics remain retained locally. Clean-clone and
 publication results are recorded separately when executed.
+
+
+## HUD throttle mode
+
+`CHudManager::setThrottleMode(ThrottleMode)` reconstructs all 148 selected
+retail bytes with ordinary C++. The original weak Thumb definition has
+no direct imports or relocations. Its normal link at section address `0x2c201c` (Thumb symbol `0x2c201d`), raw and
+linked objdiff comparisons, coordinator live-retail verification and
+retail-free replay all pass; both objdiff sides report 100%.
+
+The second candidate uses the 64-bit visibility-field representation
+already verified in related driving and walking HUD methods. This accounts
+for the native upper-word read and conditional preserved-value writeback.
+Separate low-word masks, manager mode storage and the three virtual calls
+retain their observed order. Compatible partial layouts do not establish
+the original complete class or field declaration. Full source provenance,
+compiler settings, object and linked hashes, and limitations appear in the
+[throttle research note](matches/CHudManager-setThrottleMode.md).
+
+The accompanying inactive archives preserve MenuFX::GetStateHandler,
+SoundManager::_getRadioTrack, CHudManager::setSteeringMode and MenuFX::Update.
+Their selected raw scores are 49.22449%, 92.27273%, 90.85965% and 64.061615%,
+respectively. They add no matching credit. The independent retail record
+preserves all 125 prior units and 375 original, linked and reference
+containers. It reports 187 game functions, 19,414 code bytes and 256 data
+bytes. The full rebuild reproduces the record report byte-for-byte with 872
+successful commands and no external retry. All 600 tests passed in 30.463 seconds after a Cygwin-only failed run;
+both logs are preserved. Clean-clone and publication gates are recorded
+separately when executed.
