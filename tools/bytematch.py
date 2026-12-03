@@ -1,46 +1,74 @@
 
 """Export the byte-verified coverage in objdiff report version 2."""
 
-from collections import defaultdict
 import os
+from pathlib import PurePosixPath
 import shutil
 import subprocess
 
-from .attribution import AREA_BY_STEM, source_stem
-from .project import BUILD, CONFIG, write_json
+from .project import BUILD, CONFIG, ROOT, write_json
 
 
-def source_units(groups):
-    """Keep every known source's fragments in one viewer unit.
-
-    Function attribution describes the function's subsystem, which can differ
-    from its containing source. The source-stem rules own viewer placement;
-    unknown stems spanning multiple areas use a shared unit. Missing sources
-    stay separate by area rather than becoming one invented source file.
-    """
-    sources = defaultdict(list)
+def source_units(groups, verified):
+    """Project verified extents into configured source units."""
+    pending_units = {}
+    owners = {}
+    transferred = set()
     for group in groups:
-        key = ("source", group["source_file"]) if group["source_file"] else ("area", group["area"])
-        sources[key].append(group)
-    result = []
-    for fragments in sources.values():
-        source = fragments[0]["source_file"]
-        areas = {fragment["area"] for fragment in fragments}
-        area = AREA_BY_STEM.get(source_stem(source)) if source else None
-        area = area or (next(iter(areas)) if len(areas) == 1 else "shared")
-        result.append({
-            "name": f"{area}/{source or '<unresolved-source>'}",
-            "area": area, "source_file": source,
-            **{key: sum(fragment[key] for fragment in fragments)
-               for key in ("total_code", "total_data", "total_functions")},
-            "functions": sorted((function for fragment in fragments
-                                 for function in fragment["functions"]),
-                                key=lambda function: (function["address"], function["name"])),
-            "verification_spans": {
-                kind: [span for fragment in fragments for span in fragment["verification_spans"][kind]]
-                for kind in ("code", "data")},
+        area = group["area"]
+        source = group["source_file"]
+        name = f"{area}/{source or '<unresolved-source>'}"
+        pending = pending_units.setdefault(name, {
+            "area": area, "functions": [], "total_code": 0, "total_data": 0,
+            "matched_code": 0, "matched_data": 0,
         })
-    return sorted(result, key=lambda group: group["name"])
+        pending["total_code"] += group["total_code"]
+        pending["total_data"] += group["total_data"]
+        if len(group["functions"]) != group["total_functions"]:
+            raise ValueError(f"{name}: incomplete function inventory")
+        code_owners = {}
+        for kind in ("code", "data"):
+            for start, end in group["verification_spans"][kind]:
+                size = end - start
+                key = (kind, start, size)
+                if key not in verified:
+                    continue
+                if key in transferred:
+                    raise ValueError(f"{name}: duplicate verified {kind} extent at {start:#x}")
+                transferred.add(key)
+                symbol, source_path = verified[key]
+                display_path = PurePosixPath(source_path).relative_to("src/game")
+                owner = owners.setdefault(display_path.as_posix(), {
+                    "area": area, "source_path": source_path, "functions": [],
+                    "total_code": 0, "total_data": 0, "matched_code": 0, "matched_data": 0,
+                })
+                if owner["area"] != area:
+                    raise ValueError(f"{source_path}: conflicting report categories")
+                pending[f"total_{kind}"] -= size
+                owner[f"total_{kind}"] += size
+                owner[f"matched_{kind}"] += size
+                if kind == "code":
+                    code_owners[(start, size)] = (owner, symbol)
+
+        for function in group["functions"]:
+            key = (function["address"], function["size"])
+            ownership = code_owners.pop(key, None)
+            if ownership:
+                owner, symbol = ownership
+                owner["functions"].append(({**function, "name": symbol}, True))
+            else:
+                pending["functions"].append((function, False))
+        if code_owners or pending["total_code"] < 0 or pending["total_data"] < 0:
+            raise ValueError(f"{name}: verified spans disagree with inventory")
+
+    if transferred != verified.keys():
+        raise ValueError("verified symbols lack exact inventory extents")
+    units = [{"name": name, **unit} for name, unit in owners.items()]
+    for name, unit in pending_units.items():
+        if unit["functions"] or unit["total_code"] or unit["total_data"]:
+            # A retail candidate can share a name with the actual configured source.
+            units.append({"name": f"{name} (retail)" if name in owners else name, **unit})
+    return sorted(units, key=lambda unit: unit["name"])
 
 
 def demangled_names(names):
@@ -56,57 +84,38 @@ def demangled_names(names):
     return dict(zip(names, output))
 
 
-def unit_reports(summary, records):
+def unit_reports(groups):
     units = []
-    groups = source_units(summary["game"]["units"])
-    names = demangled_names(function["name"] for group in groups for function in group["functions"])
+    names = demangled_names(function["name"] for group in groups for function, _ in group["functions"])
     for group in groups:
-        verified = {}
-        code = data = 0
-        for unit, spec in CONFIG["units"].items():
-            for name, entry in spec["symbols"].items():
-                record = records[unit][name]
-                if record["origin"] != "game":
-                    continue
-                kind = entry["kind"]
-                start = int(entry["address"], 0) & (~1 if kind == "code" else -1)
-                end = start + record["size"]
-                if not any(a <= start and end <= b for a, b in group["verification_spans"][kind]):
-                    continue
-                if kind == "code":
-                    code += record["size"]
-                    verified[(start, record["size"])] = name
-                else:
-                    data += record["size"]
-        total_code = group["total_code"]
-        total_data = group["total_data"]
-        count = group["total_functions"]
-        functions = []
-        for function in group["functions"]:
-            name = verified.get((function["address"], function["size"]))
-            functions.append({
-                "name": name or function["name"], "size": function["size"],
-                "fuzzy_match_percent": 100.0 if name else 0.0,
+        total_code, code = group["total_code"], group["matched_code"]
+        total_data, data = group["total_data"], group["matched_data"]
+        count = len(group["functions"])
+        matched = sum(verified for _, verified in group["functions"])
+        functions = [
+            {
+                "name": function["name"], "size": function["size"],
+                "fuzzy_match_percent": 100.0 if verified else 0.0,
                 "metadata": {"virtual_address": function["address"],
-                             "demangled_name": names.get(name or function["name"], name or function["name"])},
-            })
-        if len(functions) != count:
-            raise ValueError(f"{group['name']}: incomplete function inventory")
+                             "demangled_name": names[function["name"]]},
+            }
+            for function, verified in sorted(group["functions"], key=lambda row: (row[0]["address"], row[0]["name"]))
+        ]
         measures = {
             "total_code": total_code, "matched_code": code,
             "matched_code_percent": 100 * code / total_code if total_code else 0,
             "fuzzy_match_percent": 100 * code / total_code if total_code else 0,
             "total_data": total_data, "matched_data": data,
             "matched_data_percent": 100 * data / total_data if total_data else 0,
-            "total_functions": count, "matched_functions": len(verified),
-            "matched_functions_percent": 100 * len(verified) / count if count else 0,
+            "total_functions": count, "matched_functions": matched,
+            "matched_functions_percent": 100 * matched / count if count else 0,
             "total_units": 1, "complete_units": 0,
             "complete_code": 0, "complete_code_percent": 0,
             "complete_data": 0, "complete_data_percent": 0,
         }
         metadata = {"complete": False, "progress_categories": [group["area"]]}
-        if group["source_file"]:
-            metadata["source_path"] = f"src/game/{group['area']}/{group['source_file']}"
+        if "source_path" in group:
+            metadata["source_path"] = group["source_path"]
         units.append({"name": group["name"], "measures": measures,
                       "functions": functions, "metadata": metadata})
     return units
@@ -135,7 +144,7 @@ def export(summary, records, out=BUILD):
     total_code = summary["game"]["total_code"]
     total_data = summary["game"]["total_data"]
     total_functions = summary["game"]["total_functions"]
-    functions = []
+    verified = {}
     probes = 0
     occupied = {"code": [], "data": []}
     for unit, spec in CONFIG["units"].items():
@@ -145,12 +154,15 @@ def export(summary, records, out=BUILD):
                 probes += entry["kind"] == "code"
                 continue
             start = int(entry["address"], 0)
-            if entry["kind"] == "code":
+            kind = entry["kind"]
+            if kind == "code":
                 start &= ~1
-                functions.append({"name": name, "size": record["size"],
-                                  "fuzzy_match_percent": 100.0,
-                                  "metadata": {"virtual_address": start}})
-            occupied[entry["kind"]].append((start, start + record["size"]))
+            size = record["size"]
+            source_path = spec["source"]
+            if not (ROOT / source_path).is_file():
+                raise ValueError(f"{unit}: configured source file missing: {source_path}")
+            verified[(kind, start, size)] = (name, source_path)
+            occupied[kind].append((start, start + size))
 
     def verified_bytes(kind):
         seen_end = 0
@@ -168,19 +180,20 @@ def export(summary, records, out=BUILD):
         return 100 * done / total if total else 0.0
 
     code, data = verified_bytes("code"), verified_bytes("data")
+    units = unit_reports(source_units(summary["game"]["units"], verified))
+    matched_functions = len(occupied["code"])
     measures = {
         "total_code": total_code, "matched_code": code,
         "matched_code_percent": percentage(code, total_code),
         "fuzzy_match_percent": percentage(code, total_code),
         "total_data": total_data, "matched_data": data,
         "matched_data_percent": percentage(data, total_data),
-        "total_functions": total_functions, "matched_functions": len(functions),
-        "matched_functions_percent": percentage(len(functions), total_functions),
-        "total_units": len(source_units(summary["game"]["units"])), "complete_units": 0,
+        "total_functions": total_functions, "matched_functions": matched_functions,
+        "matched_functions_percent": percentage(matched_functions, total_functions),
+        "total_units": len(units), "complete_units": 0,
         "complete_code": 0, "complete_code_percent": 0.0,
         "complete_data": 0, "complete_data_percent": 0.0,
     }
-    units = unit_reports(summary, records)
     for key in ("total_code", "total_data", "total_functions", "matched_code",
                 "matched_data", "matched_functions", "total_units"):
         if sum(unit["measures"][key] for unit in units) != measures[key]:
@@ -200,5 +213,5 @@ def export(summary, records, out=BUILD):
         "linked_code_bytes": code,
         "linked_data_bytes": data,
     })
-    print(f"Verified {len(functions)}/{total_functions} game functions, "
+    print(f"Verified {matched_functions}/{total_functions} game functions, "
           f"{code}/{total_code} code bytes, {data}/{total_data} data bytes")

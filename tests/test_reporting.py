@@ -1,3 +1,4 @@
+from collections import Counter, defaultdict
 import contextlib
 import io
 import json
@@ -8,7 +9,7 @@ from unittest.mock import patch
 
 from tools import __main__ as cli
 from tools.bytematch import demangled_names, export, source_units
-from tools.project import ROOT
+from tools.project import CONFIG, ROOT
 
 
 class ReportingTests(unittest.TestCase):
@@ -29,7 +30,8 @@ class ReportingTests(unittest.TestCase):
         evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
-            with contextlib.redirect_stdout(io.StringIO()):
+            with (contextlib.redirect_stdout(io.StringIO()),
+                  patch("tools.bytematch.shutil.which", return_value=None)):
                 export(evidence["inventory"], evidence["symbols"], out)
             progress = json.loads((out / "progress.json").read_text())
             report = json.loads((out / "report.json").read_text())
@@ -48,7 +50,7 @@ class ReportingTests(unittest.TestCase):
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp")
-            self.assertEqual(len(boat["functions"]), 62)
+            self.assertEqual(len(boat["functions"]), 61)
             self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 61)
             for unit in report["units"]:
                 self.assertEqual(len(unit["functions"]), unit["measures"]["total_functions"])
@@ -58,9 +60,6 @@ class ReportingTests(unittest.TestCase):
                                      if f["fuzzy_match_percent"] == 100),
                                  unit["measures"]["matched_code"])
             self.assertFalse(any(unit["name"] == "libpng-probe" for unit in report["units"]))
-            self.assertTrue(any(unit["name"] == "world/World.cpp" and
-                                unit["measures"]["matched_code"] == 4
-                                for unit in report["units"]))
             for key in ("total_units", "total_code", "matched_code", "total_functions",
                         "matched_functions", "total_data", "matched_data"):
                 self.assertEqual(sum(category["measures"][key] for category in report["categories"]),
@@ -71,34 +70,102 @@ class ReportingTests(unittest.TestCase):
                              sum(u["measures"]["matched_code"] for u in input_members))
             self.assertEqual(input_category["measures"]["matched_functions"],
                              sum(u["measures"]["matched_functions"] for u in input_members))
-            # Source fragments must not hide functions in other subsystem units.
-            animation = next(u for u in report["units"] if u["name"] == "characters/AnimObject.cpp")
-            fragments = [u for u in evidence["inventory"]["game"]["units"]
-                         if u["source_file"] == "AnimObject.cpp"]
-            expected = {(f["address"], f["size"]) for u in fragments for f in u["functions"]}
-            self.assertEqual({(f["metadata"]["virtual_address"], f["size"])
-                              for f in animation["functions"]}, expected)
-            self.assertEqual(len(animation["functions"]), sum(u["total_functions"] for u in fragments))
-            self.assertEqual(sum(u["metadata"].get("source_path", "").endswith("/AnimObject.cpp")
-                                 for u in report["units"]), 1)
-            for unit in report["units"]:
-                self.assertTrue(all(f["metadata"]["demangled_name"] for f in unit["functions"]))
+            units = {unit["name"]: unit for unit in report["units"]}
+            self.assertEqual(len(units), len(report["units"]))
+            world = units["world/World.cpp"]
+            self.assertEqual(world["metadata"]["source_path"], "src/game/world/World.cpp")
+            self.assertEqual(world["measures"]["total_code"], 4)
+            self.assertEqual(world["measures"]["matched_code"], 4)
+            retail_world = units["world/World.cpp (retail)"]
+            self.assertNotIn("source_path", retail_world["metadata"])
+            self.assertEqual(retail_world["measures"]["matched_code"], 0)
+            self.assertEqual(len(retail_world["functions"]), 9)
+            inventory = evidence["inventory"]["game"]["units"]
+            self.assertEqual(
+                Counter((f["metadata"]["virtual_address"], f["size"])
+                        for unit in units.values() for f in unit["functions"]),
+                Counter((f["address"], f["size"]) for group in inventory for f in group["functions"]),
+            )
 
-    def test_unknown_source_fragments_and_unresolved_sources(self):
+            owners = {(kind, start, end - start): group["area"]
+                      for group in inventory for kind, spans in group["verification_spans"].items()
+                      for start, end in spans}
+            expected_code = {}
+            expected_data = defaultdict(int)
+            for key, spec in CONFIG["units"].items():
+                for name, symbol in spec["symbols"].items():
+                    record = evidence["symbols"][key][name]
+                    if record["origin"] != "game":
+                        continue
+                    kind = symbol["kind"]
+                    size = record["size"]
+                    start = int(symbol["address"], 0) & (~1 if kind == "code" else -1)
+                    path = spec["source"]
+                    area = owners[kind, start, size]
+                    if kind == "code":
+                        expected_code[name, start, size] = (path, area)
+                    else:
+                        expected_data[path, area] += size
+            actual_code = {}
+            actual_data = {}
+            for unit in units.values():
+                path = unit["metadata"].get("source_path")
+                area, = unit["metadata"]["progress_categories"]
+                if path:
+                    self.assertTrue((ROOT / path).is_file())
+                    self.assertEqual(unit["name"], path.removeprefix("src/game/"))
+                if unit["measures"]["matched_data"]:
+                    actual_data[path, area] = unit["measures"]["matched_data"]
+                for f in unit["functions"]:
+                    self.assertTrue(f["metadata"]["demangled_name"])
+                    if f["fuzzy_match_percent"] == 100:
+                        actual_code[f["name"], f["metadata"]["virtual_address"], f["size"]] = (path, area)
+            self.assertEqual(actual_code, expected_code)
+            self.assertEqual(actual_data, expected_data)
+            self.assertEqual(units["characters/PlayPolicyLoop.cpp"]["metadata"]["progress_categories"], ["audio"])
+            self.assertEqual(units["combat/HitWarningUpdate.cpp"]["metadata"]["progress_categories"], ["hud"])
+
+            self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)
+            retail_level_object = units["world/LevelObject.cpp (retail)"]
+            self.assertEqual(retail_level_object["measures"]["total_data"], 732)
+            self.assertEqual(retail_level_object["measures"]["matched_data"], 0)
+            self.assertNotIn("source_path", retail_level_object["metadata"])
+            self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in retail_level_object["functions"]))
+            self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
+
+            manager = units["world/GameObjectManager.cpp"]
+            self.assertEqual(manager["measures"]["total_functions"], 41)
+            self.assertNotIn("source_path", manager["metadata"])
+            self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 10)
+            self.assertEqual(units["characters/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
+            vector = units["core/StructsSVector3.cpp"]
+            self.assertEqual(vector["metadata"]["source_path"], "src/game/core/StructsSVector3.cpp")
+            reader, = vector["functions"]
+            self.assertEqual(reader["name"], "_ZN7Structs8SVector34ReadER10DataStream")
+            self.assertEqual(reader["fuzzy_match_percent"], 100.0)
+
+    def test_pending_source_fragments_keep_their_inventory_categories(self):
         def group(area, source, address):
             return {"area": area, "source_file": source, "total_code": 4,
                     "total_data": 0, "total_functions": 1,
                     "functions": [{"name": str(address), "address": address, "size": 4}],
                     "verification_spans": {"code": [[address, address + 4]], "data": []}}
+
         result = source_units([group("audio", "Unknown.cpp", 4),
                                group("core", "Unknown.cpp", 8),
-                               group("audio", "", 12), group("core", "", 16)])
+                               group("audio", "", 12), group("core", "", 16)], {})
         self.assertEqual([u["name"] for u in result],
-                         ["audio/<unresolved-source>", "core/<unresolved-source>", "shared/Unknown.cpp"])
-        shared = result[-1]
-        self.assertEqual(shared["total_code"], 8)
-        self.assertEqual(shared["total_functions"], 2)
-        self.assertEqual(shared["verification_spans"]["code"], [[4, 8], [8, 12]])
+                         ["audio/<unresolved-source>", "audio/Unknown.cpp",
+                          "core/<unresolved-source>", "core/Unknown.cpp"])
+        self.assertTrue(all(u["total_code"] == 4 and "source_path" not in u for u in result))
+
+    def test_verified_symbols_require_exact_inventory_extents(self):
+        summary = [{"area": "core", "source_file": "Original.cpp", "total_code": 8,
+                    "total_data": 0, "total_functions": 1,
+                    "functions": [{"name": "Original", "address": 4, "size": 8}],
+                    "verification_spans": {"code": [[4, 12]], "data": []}}]
+        with self.assertRaisesRegex(ValueError, "lack exact inventory extents"):
+            source_units(summary, {("code", 4, 4): ("Partial", "src/game/core/Reconstructed.cpp")})
 
     def test_failed_ci_removes_stale_reports(self):
         with tempfile.TemporaryDirectory() as directory:
