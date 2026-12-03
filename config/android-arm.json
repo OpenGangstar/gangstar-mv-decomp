@@ -5501,6 +5501,40 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ]
+    },
+    "string-manager-unload-pack-sheet": {
+      "source": "src/game/persistence/StringManagerUnloadPackSheet.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN13StringManager15unloadPackSheetEjj": {
+          "kind": "code",
+          "address": "0x366499"
+        }
+      },
+      "external_functions": {
+        "_ZNK13StringManager17isPackSheetLoadedEjj": {
+          "address": "0x365e41",
+          "size": 22,
+          "sha256": "ff8a95678cf35c567cf3cadfdc3295fae4e22fcc3c0eb9b7386e811105e5c42c"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        }
+      }
     }
   }
 }

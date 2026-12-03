@@ -8146,7 +8146,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36616c	48	thumb	7	54813		persistence		game	pending	
 0x36619c	570	thumb	7	59827		core		game	pending	
 0x3663d8	192	thumb	7	56950		persistence		game	pending	
-0x366498	128	thumb	7	49750		persistence		game	pending	
+0x366498	128	thumb	7	49750		persistence		game	matched	src/game/persistence/StringManagerUnloadPackSheet.cpp
 0x366518	34	thumb	7	56326		persistence		game	pending	
 0x36653c	44	thumb	7	56900		persistence		game	pending	
 0x366568	44	thumb	7	52108		persistence		game	pending	
