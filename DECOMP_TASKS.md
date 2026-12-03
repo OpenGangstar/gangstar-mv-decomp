@@ -604,21 +604,23 @@ baseline contained 164 functions and 13,500 code bytes; later work follows below
 | Owner | Target | Scope | Status | Evidence / remaining gates |
 | --- | --- | --- | --- | --- |
 | coordinator | CarSounds update440 and LevelObject range154 | audio/world | MERGED | PR #56 at dc2af0c441da413e4f61ca61c8f50f219eaca65b; 106 units, 506 tests, clean clone, PR/main CI and uploaded full inventory passed; 168 functions / 14,802 code bytes |
-| coordinator | Vehicle::getVelDirec, 0x34d069/204 | vehicles | LOCAL GATES PASSED | Source4688 retains real WCH const EABI multiply calls with Miami operand order; original3df4 and normal5efe exact, raw89.35294/linked100, independent live/replay and MCP annotations confirmed |
-| coordinator | Character::turnToward(vector3d<float>,float), 0x313331/256 | characters | LOCAL GATES PASSED | Source10b uses direct actual native clone declaration with ARM16-byte hidden-result ABI; originalae20/normal8a1 exact, raw92.201836/linked100; independent live/replay and MCP annotations confirmed |
+| coordinator | Vehicle::getVelDirec, 0x34d069/204 | vehicles | MERGED PR #57 | Source4688 retains real WCH const EABI multiply calls with Miami operand order; original3df4 and normal5efe exact, raw89.35294/linked100, independent live/replay and MCP annotations confirmed |
+| coordinator | Character::turnToward(vector3d<float>,float), 0x313331/256 | characters | MERGED PR #57 | Source10b uses direct actual native clone declaration with ARM16-byte hidden-result ABI; originalae20/normal8a1 exact, raw92.201836/linked100; independent live/replay and MCP annotations confirmed |
 | worker_1 | Character::isTargetInRange(float,float), 0x3145c9/336 | characters | BOUNDED FIRST PASS CLOSED | Four source candidates; besta262 normal differs at91bytes, raw76.79433/linked86.2695; first332 rejected wrong helper, third/fourth identical340; inactive near source and zero credit |
 | worker_3 | Trail::Update(vector3d<float>&,vector3d<float>&,bool), 0x2e2355/218 | world | BOUNDED FIRST PASS CLOSED | Besteb0a+12flags still66 linked differences; raw74.53608/linked79.07217; no unit or credit; distinct from closed no-argument264 research |
 | worker_4 | SoundFade::InitFadeGains, 0x36b359/184 | audio | DEFERRED SCREEN | Complete MCP/retail/2BSS identities/GOT/filename evidence; no source/compiler/credit; separate context support required |
-| worker_1 | Character::turnTowardTarget(LevelObject*,float), 0x313431/288 | characters | PURE RESEARCH | Pending game/characters; pinned WCH324 lead; fresh self-position-before-target ABI, node/clone/normalize context; no compiler grant |
-| worker_3 | Vehicle::UpdateCarSounds, 0x347205/438 | vehicles | PURE RESEARCH | Pending game/vehicles; pinned WCH364 lead; fresh9directcalls and existing CarSoundsUpdate440 parameter ABI; Miami state predicates differ; no compiler grant |
+| worker_1 | Character::turnTowardTarget(LevelObject*,float), 0x313431/288 | characters | PURE RESEARCH | Pending game/characters; pinned WCH324 lead; source aa2ef295 original041275/normal771ff reproduces all288 bytes; all16 strict roles,224 non-relocation bytes, raw93.58871/linked100; coordinator independent normal and production live/replay pass; full109-unit integration gates pending |
+| worker_3 | Vehicle::UpdateCarSounds, 0x347205/438 | vehicles | PURE RESEARCH | Pending game/vehicles; pinned WCH364 lead; source c67b6 first object0d4f has442 selected/444 allocated bytes versus438 retail; all9 strict call roles pass; bounded second observed state464..527 view eb0aac65 emits332 bytes through compact region addressing; closed after two object-only sources, bestc67 inactive, no normal/score/credit |
 
-The current batch contains 108 configured units and 187 database rows. It adds
-only 460 selected game-code bytes: expected170 matched functions and15,262 code
+| worker_4 | CameraManager::updateUpVector(float), 0x350bb5/152 | core | PURE RESEARCH | Source6360e5a1 and14inputpins prepared; six proper helpers/six actual WCH refs, manager node0/currentCamera8 and virtualsetter276 verified; coordinator full152 MCP/retail and provenance check pass; independent review and compiler pending |
+| worker_4 | Stream::Write(Stream&,int), 0x36a09d/160 | persistence | DEFERRED SCREEN | Full MCP identifies stackguard/GOT context not implemented by current profiles; no source/compiler/credit |
+
+The published PR #57 baseline contains 108 configured units and 187 database rows. It added
+only 460 selected game-code bytes:170 matched functions and15,262 code
 bytes, with zero data or complete-unit credit. Previous106 settings/records,
 184 database rows and all nine caller contexts must remain unchanged. Full recording passed. All506 required tests passed on an unchanged retry
 after one fixture compiler terminal Cygwin vfork failure; the first log remains
-preserved. Repository/progress checks pass. The full108-unit retail build passed. The coordinator reserves the exclusive
-compiler gate for clean-clone replay; CI publication follows. No worker compiler grant is active.
+preserved. Repository/progress checks pass. The full108-unit retail build passed. Clean-clone replay passed506 tests and all108 units without retail inputs, reproducing both new original/normal hashes. PR #57 merged at ed679d4d4a97a7dd905776f3c019192bf059aa20. Exact-head PR CI47005940919 and main push CI47007541832 passed both jobs; artifact15672212928 contains all228 units and8045 actual function entries. The published baseline is170 matched functions and15262 code bytes. The coordinator assigns the exclusive compiler/binutils gate explicitly for each following probe; no near candidate earns credit.
 
 Vehicle's actual pinned WCH source explicitly imports the real const EABI
 multiply entry for X/Y. Ordinary multiplication was canonicalized by GCC and
@@ -644,3 +646,26 @@ clamp and callback order. The remaining register/clamp differences are recorded;
 more speculative clamp rewrites or flag searches are not justified. Sources,
 all four original objects, the best normal/CLI diagnostics and historical ledgers
 are retained. Existing required assembly and useful research remain preserved.
+
+Next reserved vehicle screen: worker_3 owns Vehicle::_calculatePercentSkid(float),
+Thumb0x345e25/136. The unique pinned WCH148-byte matched implementation is a
+source lead. Source6108cec2 prepared after full136 MCP/retail,49 instruction references,
+five actual helpers and three WCH source pins. Independent pure review and
+coordinator full-byte/provenance checks passed; no compiler grant or credit.
+
+Next reserved pure screen: worker_1 owns Character::startTurn(float),
+Thumb0x30c57d/144. The pinned WCH136-byte matched source is a lead; fresh
+MCP context and ABI feasibility must precede source reconstruction. No compiler
+grant or credit is assigned.
+
+The next integration adds only Character::turnTowardTarget (288 selected bytes).
+Expected totals: 109 configured units, 189 database rows, 171 matched functions
+and 15,550 code bytes; zero additional data, helper or complete-unit credit.
+Its first source and object already reproduce the complete original-address
+normal span. Coordinator independent production live and retail-free replay
+reproduce both hashes. Full109-unit recording passed at171 functions/15550 code bytes. All506
+required tests passed on an unchanged full retry after one terminal Cygwin
+vfork failure in an ARM PLT fixture; both logs are preserved. Repository and
+progress checks pass. The full109-unit retail build passed, reproducing both complete new hashes
+and the full228-unit/8045-entry report. Clean-clone and publication gates remain pending. No
+additional source candidate is credited.

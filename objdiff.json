@@ -542,6 +542,11 @@
       "name": "vehicle-velocity-direction",
       "target_path": "build/android-arm/target/vehicle-velocity-direction.o",
       "base_path": "build/android-arm/base/vehicle-velocity-direction.elf"
+    },
+    {
+      "name": "character-turn-target",
+      "target_path": "build/android-arm/target/character-turn-target.o",
+      "base_path": "build/android-arm/base/character-turn-target.elf"
     }
   ]
 }

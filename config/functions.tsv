@@ -6256,7 +6256,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x31315c	268	thumb	7	12046	11659	characters		game	pending	
 0x313268	200	thumb	7	12051	11659	libraries	glitch	glitch	excluded	
 0x313330	256	thumb	7	71455		characters		game	matched	src/game/characters/CharacterTurnToward.cpp
-0x313430	288	thumb	7	67224		characters		game	pending	
+0x313430	288	thumb	7	67224		characters		game	matched	src/game/characters/CharacterTurnTowardTarget.cpp
 0x313550	40	thumb	7	55283		characters		game	pending	
 0x313578	232	thumb	7	61198		characters		game	pending	
 0x313660	412	thumb	7	50721		characters		game	pending	
