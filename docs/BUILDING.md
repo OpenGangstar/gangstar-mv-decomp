@@ -181,6 +181,10 @@ original source grouping. Fragments in different areas remain separate even when
 their retail source filenames agree. Unknown or conflicting ownership
 appears as `<unresolved-source>` within the relevant area. Pending groups
 do not receive an invented repository source path.
+An adjustment thunk without its own source marker uses the emitted source
+of its exact mangled target method when that source is unique. Other methods
+of the same class do not establish ownership. Ambiguous targets and thunks
+with an existing source marker retain their original grouping.
 If a pending retail group and a reconstructed file share a viewer name,
 the pending group receives a ` (retail)` suffix. They remain separate so
 pending functions are not linked to a reconstruction that omits them.
