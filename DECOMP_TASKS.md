@@ -726,3 +726,42 @@ LevelObject::s_nodePoolID table at6773f8 through GOT6759fc. Setup and Load
 writers invalidate any assumption that file initialization describes live
 values. Worker_1 will propose a narrow, independently verified caller-profile
 design before source reconstruction; no existing profile was widened.
+
+PR #59 merged at7807faf5546ee44fc738080a873eefab3a213f57 after112-unit
+retail/clone builds,506 required tests, exact-head CI47015802490,
+and main push CI47017197071 passed. Artifact15677636433 was independently
+downloaded: all228 units/8045 actual entries,174 functions/15982 code bytes.
+
+The current batch adds CameraManager::goBehind180 and Vehicle::_adjustTraction108
+after independent full normal and production live/replay proof (e971/d551 and
+cfb1/b10c). It separately reconstructs LevelObject::s_nodePoolID's256-byte FILE
+initializer from pinned WCH unsigned-char partial initialization, not runtime
+contents or copied context payload. Originalfd1cc and normal9e43 reproduce
+through production live/replay. Original data objdiff is100 both sides; the
+original-address ELF's CLI bounds error is preserved, and a byte-preserving
+data view now also reports100 both sides. No credit comes from the view.
+
+Configuration now has115 units,194 function database rows and one separate
+data-object row. Expected progress:176 functions/16270 code bytes/256 stored
+data bytes, with no additional helper/metadata credit. The OnSpawn caller
+remains unregistered/uncompiled and earns no data/code credit from this unit.
+Its closed storage helper and tests are isolated pending central review.
+Full115 recording/regression/retail/clone/PR gates follow.
+
+All115 retail records passed at176 functions/16270 code bytes/256 data bytes.
+All509 required tests passed on the first run, including the three focused
+data-view regressions; all existing code-view tests still pass. Real objdiff
+data-view comparison returned100 both sides while all256 bytes and the source
+normal ELF remained unchanged. Prior112 records,192 function rows, nine
+context files and old inventory remain unchanged except new verification
+spans. The root exclusively owns full115 retail build session60276.
+Clean-clone/CI publication gates remain pending.
+
+The next OnSpawn source cc98 and original-only probe are independently
+reviewed but uncompiled, with production acceptance disabled. Its new closed
+storage helper was implemented in a separate staging worktree:20 new pure
+tests plus14 existing storage tests and an independent actual-retail smoke
+passed. Existing registries were not changed. This capability will be
+integrated and tested separately from the current source/data batch.
+
+Full115-unit retail build passed, reproducing all six new complete object/ELF hashes and the entire228-unit/8045-entry report. Code176/16270 and stored data256 are independently verified; clean-clone and publication gates remain pending.

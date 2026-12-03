@@ -83,3 +83,37 @@ class ObjdiffViewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'distinct'):
             linked_symbol_view(self.image, renamed.with_suffix('.elf'), ['constructor'], tool=lambda *args: None)
         self.assertEqual(renamed.read_bytes(), self.image.data)
+
+    def data_view(self):
+        self.image.sections[1] = replace(self.image.sections[1], name='.table', sh_flags=3)
+        self.image.symbols[0] = replace(self.image.symbols[0], name='table',
+                                        st_value=0x1000, st_info=0x11)
+        self.view.sections[1] = replace(self.image.sections[1], name='.data.table', sh_addr=0)
+        self.view.symbols[0] = replace(self.image.symbols[0], st_value=0)
+
+        def tool(name, *args):
+            self.assertEqual(name, 'objcopy')
+            self.assertIn('--rename-section=.table=.data.table', args)
+            self.assertIn('--change-section-address=.table=0', args)
+            self.assertIn('--keep-symbol=$d', args)
+            self.assertNotIn('--keep-symbol=$t', args)
+            self.output.write_bytes(self.view.data)
+
+        with patch('tools.objdiff_view.ElfFile.load', return_value=self.view):
+            return linked_symbol_view(self.image, self.output, ['table'], tool=tool, kind='data')
+
+    def test_data_view_preserves_complete_object_and_original(self):
+        self.assertEqual(self.data_view().data[:4], b'abcd')
+        self.assertEqual(self.source.read_bytes(), self.image.data)
+        self.assertIn('"kind": "data"', self.output.with_suffix('.json').read_text())
+
+    def test_data_view_rejects_changed_initializer(self):
+        self.view.data = b'xbcdselected-metadata'
+        with self.assertRaisesRegex(ValueError, 'selected linked data'):
+            self.data_view()
+
+    def test_unknown_view_kind_rejected_before_command(self):
+        for kind in ('object', True, None):
+            with self.assertRaisesRegex(ValueError, 'code or data'):
+                linked_symbol_view(self.image, self.output, ['constructor'],
+                                   tool=lambda *args: self.fail('unexpected command'), kind=kind)
