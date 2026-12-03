@@ -1246,3 +1246,84 @@ raw score is 98.934425% on both sides. The next-batch inactive archive
 remains in the owner worktree and contributes no current unit or credit.
 The separate reopened steering width probe remains nonmatching at 248
 bytes; its new evidence does not alter this frozen batch.
+
+
+### SpyGauge and menu research after PR 68
+
+Published main `520c069` contains 126 verification units, 219 research rows,
+187 matched game functions, 19,414 code bytes and 256 data bytes. PR 68's
+actual main-push CI and report artifact passed independent verification;
+its local publication receipt joins all 78 production inputs and 14 gate
+and review receipts. The previous integration remains frozen.
+
+worker_1_sol owns CDrivingHud::showSpyGauge(bool), Thumb `0x2b4d79`, 60
+bytes. The first original compiler object and normally linked function
+match every retail byte, including the in-symbol NOP at +54 and mask at
++56. Actual raw and linked objdiff scores are 100% on both sides.
+Independent coordinator live-retail and retail-free replay reproduce the
+same pristine object and ELF. Unit 127 and accepted research row 220 are
+configured; the selected 60 code bytes are the only proposed increment.
+Complete original types and broad runtime behavior remain unestablished.
+
+The reopened steering pass now archives candidate 3, with the 64-bit
+visibility representation supported by the exact throttle result. All
+four commutative AND instruction differences were resolved; relocation
+of a 12-byte block remains. Its actual raw score is 91.03509% on both
+sides, with zero credit. Earlier candidates remain pinned and available
+in the original owner worktree and published Git history. Only this
+existing research row is replaced.
+
+worker_3_sol closed MenuFX::RegisterState after two identical 128-byte
+objects and MenuFX::IsStateInStack after 50- and 56-byte objects. Inactive
+rows 221 and 222 preserve the respective first candidates. The actual
+RegisterState raw score is 98.934425% on both sides; the IsStateInStack
+scores are 80.0% and 37.52%. Neither pass establishes a linked match or
+adds credit. Full source, compiler and actual comparison histories are
+preserved. worker_4_sol independently verified both raw passes.
+
+All workers remain GPT-6.2 Sol with Medium reasoning. Native tool calls
+stay serialized by the coordinator. The full 127-unit retail record is
+running; rebuild, final regression tests, clean-clone and reviewed CI
+publication follow. No earlier source or verification profile is changed.
+
+
+### Combined HUD and menu verification
+
+A fresh integration preserves the completed 127-unit record and its 78
+production input pins. That record passed at 188 functions and 19,474
+code bytes, with all 378 previous containers unchanged. The final batch
+now contains 129 units: driving and walking showSpyGauge each cover 60
+bytes, and MenuFX::GetCurrentState covers 28 bytes. Each original and
+normally linked function independently matches retail, with actual raw
+and linked objdiff scores of 100% on both sides.
+
+The final coordinator live-retail verification and retail-free replay
+reproduce all three original objects and normal ELFs. All 80 frozen
+inputs and 14 native command records are independently verified. Each
+parent command succeeds on its first attempt; the menu replay compiler
+retains 1,815 bytes from internal Cygwin fork recovery. No output is
+patched, and there are no imports or separate data in these units.
+
+The database contains 225 research rows. Existing row 217 is the
+zero-credit steering candidate-3 replacement with both prior experiments
+retained. New rows cover three exact functions and three zero-credit
+MenuFX archives: RegisterState, IsStateInStack and GetState. The last
+has one original candidate and an actual raw score of 83.63636% on both
+sides; its 64 bytes differ from the full 68-byte reference. Its observed
+cursor-versus-index difference remains documented and earns no credit.
+
+The full 129-unit record and rebuild pass, as do all 600 regression tests
+in 23.809 seconds. Clean-clone reconstruction, a reviewed PR and actual
+main-push artifact verification follow. This final build covers every
+previous unit, so no redundant 127-unit rebuild is needed.
+
+
+The full 129-unit record passed: 889 successful commands in 892 attempts,
+three unchanged-argument Cygwin fork retries, and all 1,784 streams retained.
+Every prior container and evidence unit is preserved. The only report
+changes are driving SpyGauge, walking SpyGauge and GetCurrentState, from
+0% to 100%. Recorded totals are 190 functions, 19,562 code bytes and 256
+data bytes. The full rebuild passes with 889 successful commands in 893 attempts,
+four unchanged-argument Cygwin retries and all 1,786 streams preserved.
+Its report and evidence are byte-identical to the record. All 600 tests
+pass in 23.809 seconds; clean-clone and publication gates remain pending.

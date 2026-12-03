@@ -632,6 +632,21 @@
       "name": "hud-throttle-mode",
       "base_path": "build/android-arm/base/hud-throttle-mode.o",
       "target_path": "build/android-arm/target/hud-throttle-mode.o"
+    },
+    {
+      "name": "driving-hud-show-spy-gauge",
+      "base_path": "build/android-arm/base/driving-hud-show-spy-gauge.o",
+      "target_path": "build/android-arm/target/driving-hud-show-spy-gauge.o"
+    },
+    {
+      "name": "walking-hud-show-spy-gauge",
+      "base_path": "build/android-arm/base/walking-hud-show-spy-gauge.o",
+      "target_path": "build/android-arm/target/walking-hud-show-spy-gauge.o"
+    },
+    {
+      "name": "menufx-get-current-state",
+      "base_path": "build/android-arm/base/menufx-get-current-state.o",
+      "target_path": "build/android-arm/target/menufx-get-current-state.o"
     }
   ]
 }

@@ -13,7 +13,7 @@ public:
 
 protected:
     bool visible;
-    unsigned int flags;
+    unsigned long long visibilityBits;
 };
 
 class CHudManager {
@@ -43,7 +43,7 @@ struct HudSteeringStorage {
 };
 
 typedef char CheckSteeringStorage[
-    sizeof(unsigned int) == 4 && sizeof(IHud*) == 4
+    sizeof(unsigned long long) == 8 && sizeof(IHud*) == 4
     && sizeof(CHudManager::SteeringMode) == 4
     && __builtin_offsetof(HudSteeringStorage, drivingHud) == 12
     && __builtin_offsetof(HudSteeringStorage, steeringMode) == 28 ? 1 : -1];
@@ -57,31 +57,31 @@ void CHudManager::setSteeringMode(SteeringMode mode)
 
     switch (mode) {
     case Steering2:
-        hud.drivingHud->flags |= mode;
-        hud.drivingHud->flags &= ~0x00880001u;
+        hud.drivingHud->visibilityBits |= mode;
+        hud.drivingHud->visibilityBits &= ~0x00880001ULL;
         break;
     case Steering80000:
-        hud.drivingHud->flags |= mode;
-        hud.drivingHud->flags &= ~0x00800003u;
+        hud.drivingHud->visibilityBits |= mode;
+        hud.drivingHud->visibilityBits &= ~0x00800003ULL;
         break;
     case Steering800000:
-        hud.drivingHud->flags |= mode;
-        hud.drivingHud->flags &= ~0x00080003u;
+        hud.drivingHud->visibilityBits |= mode;
+        hud.drivingHud->visibilityBits &= ~0x00080003ULL;
         break;
     default:
-        hud.drivingHud->flags |= 1u;
-        hud.drivingHud->flags &= ~0x00880002u;
+        hud.drivingHud->visibilityBits |= 1ULL;
+        hud.drivingHud->visibilityBits &= ~0x00880002ULL;
         break;
     }
 
     if (mode == Steering800000) {
-        if ((hud.drivingHud->flags & 0x0000c004u) == 0x0000c004u
-            || (hud.drivingHud->flags & 0x00008004u) == 0x00008004u) {
+        if ((0x0000c004ULL & hud.drivingHud->visibilityBits) == 0x0000c004ULL
+            || (hud.drivingHud->visibilityBits & 0x00008004ULL) == 0x00008004ULL) {
             setThrottleMode(Throttle300008);
         }
     } else {
-        if ((hud.drivingHud->flags & 0x00300008u) == 0x00300008u
-            || (hud.drivingHud->flags & 0x00200008u) == 0x00200008u) {
+        if ((0x00300008ULL & hud.drivingHud->visibilityBits) == 0x00300008ULL
+            || (hud.drivingHud->visibilityBits & 0x00200008ULL) == 0x00200008ULL) {
             setThrottleMode(ThrottleC004);
         }
     }
