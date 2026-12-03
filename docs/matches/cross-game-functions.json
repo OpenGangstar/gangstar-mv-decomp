@@ -22269,6 +22269,406 @@
         "C1 and C2 are whole-object identical. Exterior c046 belongs to their sections, outside the selected symbols.",
         "The bounded first pass ended after five probes without exact object, linked or production proof. Live WCH MCP was unavailable."
       ]
+    },
+    {
+      "target_symbol": "_ZN13StringManager15unloadPackSheetEjj",
+      "target_address": "0x366499",
+      "target_size": 128,
+      "target_sha256": "c22b9ea299b38e16c994aa3b8ad0b4a32963e38b8ce995cab30e8b0bec66d0f0",
+      "target_source": "src/game/persistence/StringManagerUnloadPackSheet.cpp",
+      "source_sha256": "5b43982c8d3ab9bf5b728f9f5c692857be19442e1a5d45c5a25649470ecb8909",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "1b1d9344bd10c05f698d3604126ababc19a95159",
+      "compiled_source_path": "src/game/persistence/StringManagerUnloadPackSheet.cpp",
+      "compiled_source_sha256": "5b43982c8d3ab9bf5b728f9f5c692857be19442e1a5d45c5a25649470ecb8909",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "e52c20bef4c4b92161a924616f851b509837e173c597b95c44a96bb6da946638",
+      "verification_unit": "string-manager-unload-pack-sheet",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34b5a5",
+          "symbols": [
+            "_ZN13StringManager15unloadPackSheetEjj"
+          ],
+          "size": 114,
+          "sha256": "5ffdb75c344c75a772c41113da6120ae1f1bf933a5a0d0a6a2d68dd5ac91da37"
+        }
+      ],
+      "selected_source_symbol": "_ZN13StringManager15unloadPackSheetEjj",
+      "selected_source_address": "0x34b5a5",
+      "source_catalogue_status": "matched",
+      "source_file_label": "StringManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/persistence/StringManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "80c8a4f19fbb73eab4eba6ebd51e2b79874fc1d5",
+          "sha256": "8ddcca1c4e5b2986f9c6a38432e840167f89f73b57eb3fd27287991f2c1230d8"
+        },
+        "src/game/persistence/StringManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "444bbaa183d9a4735ef2899a2dd3b3957a49c6da",
+          "sha256": "85070b11fa12b9dd01abc3f5fff510a8b5477199c80b548ad5f864ced09530e8"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Same-mangled matched WCH cleanup. Miami's 13-sheet stride, array-delete calls and store order were verified independently.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZNK13StringManager17isPackSheetLoadedEjj": {
+          "address": "0x365e41",
+          "size": 22,
+          "sha256": "ff8a95678cf35c567cf3cadfdc3295fae4e22fcc3c0eb9b7386e811105e5c42c"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        }
+      },
+      "compiled_size": 128,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "12e6b712ce713734d1764ded8f779032a5a206667c1512f28412d3c6c2010d61",
+      "raw_object_symbol_sha256": "1df204fed307ece3a14be9ec0b996fccbbc676eff85adaea4873048a33507412",
+      "linked_elf_sha256": "b0ffac83d577f6201cf3310298d9ff4441f9db84f1d3392c4d17ff93772d6aa6",
+      "linked_symbol_sha256": "c22b9ea299b38e16c994aa3b8ad0b4a32963e38b8ce995cab30e8b0bec66d0f0",
+      "raw_object_compared_nonrelocated_bytes": 116,
+      "raw_object_call_relocations": 3,
+      "decoded_direct_calls": [
+        {
+          "offset": 16,
+          "call_site": "0x3664a8",
+          "symbol": "_ZNK13StringManager17isPackSheetLoadedEjj",
+          "thumb_target": "0x365e41"
+        },
+        {
+          "offset": 54,
+          "call_site": "0x3664ce",
+          "symbol": "_ZdaPv",
+          "thumb_target": "0x281419"
+        },
+        {
+          "offset": 94,
+          "call_site": "0x3664f6",
+          "symbol": "_ZdaPv",
+          "thumb_target": "0x281419"
+        }
+      ],
+      "selected_thumb_instruction_bytes": 128,
+      "selected_thumb_instructions": 61,
+      "modeled_thumb_instructions": 61,
+      "selected_in_symbol_literal_bytes": 0,
+      "allocated_text_size": 128,
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "selected_compiler_stderr_bytes": 1809,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.7541,
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.7541,
+          "right": 99.7541
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_objdiff_report_sha256": "a926241a17292f6a56ddf7510bb956048024a8957e61874a6ff7e20ad278de7e",
+      "linked_objdiff_report_sha256": "3ff02fb5cac3e6a82dd2cbff697abff791fb4dd4a18ef74587150b688cc22014",
+      "retail_reference_object_sha256": "87c848ec852c93f0a41bd5c34bdf973b7a7f1b4f07e37f174eab8f20a6d9b082",
+      "external_binding_object_sha256": "c79e32b6b3e58608492ade84c1d9d8b21e151220e364eeff5ab2de8696b18bf6",
+      "normal_proof_sha256": "9ac59d96b749905f58416f79253ed0bd9af7cefdf8c94e70ca7ce983de679011",
+      "normal_audit_sha256": "5346d231dca1aa08d4c3fa3d228dd458fa41e5de3796d0af74e25d780f742d6a",
+      "primary_context_sha256": "35206ff8736c8f8cbd747ff44deeabfa36583a72a0298798a720a720b4a6ff1e",
+      "research_document": "docs/matches/StringManager-unloadPackSheet.md",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 128,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "limitations": [
+        "The matching source models the consumed table storage. The historical full class declaration, original prototype and shipping flags remain unestablished.",
+        "The raw selected object keeps three unresolved canonical Thumb call encodings. Exact equality covers all 128 normal linked bytes."
+      ],
+      "production_evidence_sha256": "54b3cc960190abe47ba4bde03bb30c333fc5650f322913192a38994e30e3d8ac",
+      "production_report_sha256": "9c23acd7321f643e8dcc0209cb4c30befe41841e2695c408fc49e8b205466669"
+    },
+    {
+      "target_symbol": "_ZN8TrailMgr10AllocTrailEv",
+      "target_address": "0x2e2ac5",
+      "target_size": 70,
+      "target_sha256": "038cabbb7e84fe7727924c7b63559f51cf705d7e950bf7afe39d869ccc10d101",
+      "target_source": "nonmatching/world/TrailMgrAllocTrail.cpp",
+      "source_sha256": "6d9adb1771ed162d2c5dc1c7161c0b0d068a80428276a20a6abf81efcb029ede",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "3d134ab551cd6cc59a4bb3c1b38aad7993eb8da5",
+      "compiled_source_path": "src/game/world/TrailMgrAllocTrail.cpp",
+      "compiled_source_sha256": "0a71d46d64970cc6595654d6fd2b3cf079ba01345762028e0711d5faa766ea50",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Removed one surplus trailing newline from the inactive archive for the repository whitespace gate; the compiled source is retained unchanged under compiled_source_path.",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3445297,
+          "size": 62,
+          "isa": "thumb",
+          "sha256": "3d7284b0d1b20a1e84b71de820f0085e7f67a12b29ac3489492bd5ed53d8d38e",
+          "symbols": [
+            "_ZN8TrailMgr10AllocTrailEv"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN8TrailMgr10AllocTrailEv",
+      "selected_source_address": "0x349231",
+      "source_catalogue_status": "matched",
+      "source_file_label": "TrailMgr.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/TrailMgr.cpp": {
+          "git_blob": "83ddcf955c4d134e73066308967edec8803c466e",
+          "sha256": "97661af8e2fc59515f9b68531ce3fa28be1b9e9f57d9d248a7f395a4438c835e"
+        },
+        "src/game/world/TrailMgr.h": {
+          "git_blob": "3090ffd47ceaaf9b4e1cc46e55d660d1911f9a30",
+          "sha256": "5536aac4dcef9123698e345f7740f469b0eb77e0c08cd7a95ffcfab45a44ff36"
+        },
+        "src/game/world/Trail.h": {
+          "git_blob": "dfb0ea54d715854fdb6e97f6634487861afa3ce6",
+          "sha256": "5ca8b40ffbdaaf7eafebf444a8a7fb1c5393040377238320f597576c9b38ebc1"
+        },
+        "config/matches/string-startup-trailmgr.json": {
+          "git_blob": "37ceb76a682ebf39bc3beae988eb3881cfd277b6",
+          "sha256": "9296b0a37ea1fa3b20a44530e64ec4352989589c61c07ba5994b854664b78812"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Same-symbol matched WCH scan adapted to the verified Miami inline pool and flag-first point access.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 68,
+      "original_object_filename": "trail-mgr-alloc-trail.o",
+      "raw_object_container_sha256": "b3f325085f88693ce58e306e9eaebc51144aa95e4597176b7fdbe329ae1a1927",
+      "raw_object_symbol_sha256": "494b3673565d77f764b7e6d699c4f9a22b6b51ba94b85f5a1ce05b3c12da8e88",
+      "raw_object_objdiff_percent": 74.0,
+      "objdiff_percent": 74.0,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 74.0,
+          "right": 74.0
+        }
+      },
+      "raw_objdiff_report_sha256": "79f7e783a8f7816f5d2fd162f4420ff24d1494c9835169daad21ff75f9bbedcf",
+      "retail_reference_object_sha256": "6237542232dfedd27e11be3585318c7af584d16e07ae8959963a912e8ccbf74d",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-reorder-blocks"
+      ],
+      "external_functions": {},
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 4,
+      "selected_candidate": 3,
+      "compiler_invocations": 4,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "matched_integration_status": "Closed without exact original or linked proof. Inactive archive proposal only.",
+      "raw_diagnostic_scope": {
+        "GCC": 0,
+        "linker": 0,
+        "GNU_reference_only": 3,
+        "objdiff": 4
+      },
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "0a71d46d64970cc6595654d6fd2b3cf079ba01345762028e0711d5faa766ea50",
+          "object_sha256": "ccfc75ac4bee7e79428577bb0832e3a23fbc9ee0324340632a99c6b87fb9051e",
+          "selected_sha256": "1ee29c5ccc334193461f5642c28ddb2e1b47804c2d1152845f8046091d6f6eda",
+          "selected_size": 68,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 604,
+          "raw_selected_scores": {
+            "left": 61.971428,
+            "right": 61.971428
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "4df372d589f1c4859ee27f2b95f8bdeb8896f99c1595db49e873a02e8c2f6e7a",
+          "object_sha256": "389e69170bae0161d6926c389e0a0a11cf164025997584a93402a971f5fbca96",
+          "selected_sha256": "6a0963c186ce40bfb326c8bc88fe53f0ebf34aa7b4a26aa12ead90abefa56499",
+          "selected_size": 68,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 54.142857,
+            "right": 54.142857
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 3,
+          "source_sha256": "0a71d46d64970cc6595654d6fd2b3cf079ba01345762028e0711d5faa766ea50",
+          "object_sha256": "b3f325085f88693ce58e306e9eaebc51144aa95e4597176b7fdbe329ae1a1927",
+          "selected_sha256": "494b3673565d77f764b7e6d699c4f9a22b6b51ba94b85f5a1ce05b3c12da8e88",
+          "selected_size": 68,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 74.0,
+            "right": 74.0
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing",
+            "-fno-reorder-blocks"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 4,
+          "source_sha256": "53ca153b4fe6611b7a76c065f706109a3c98aad4277739876a22927f5454564b",
+          "object_sha256": "ce5b1137be09b6308cc596cf086b2656036c4c91ed48a3c6aeae020eb9692834",
+          "selected_sha256": "776309cefdee30689c492ec57622c9b7b26d59106a3e911fb18269e924d01db3",
+          "selected_size": 68,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 1208,
+          "raw_selected_scores": {
+            "left": 71.542854,
+            "right": 71.542854
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing",
+            "-fno-reorder-blocks"
+          ],
+          "credit": 0
+        }
+      ],
+      "doc": "nonmatching/world/TrailMgrAllocTrail.md",
+      "limitations": [
+        "All four original symbols are 68 bytes. The validated reference selects 70 bytes and excludes exterior c046.",
+        "C3 recovered both shared rejection edges and success fallthrough. Retail places the preceding latch behind an initial skip.",
+        "Complete original declarations and native build settings remain open.",
+        "The preserved C1 comparison-worker error and reference/report guard failures did not invalidate successful native output.",
+        "No linked or production verification and no progress credit."
+      ]
     }
   ]
 }

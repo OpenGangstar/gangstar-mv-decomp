@@ -19044,7 +19044,12 @@
           "total_code": 2402,
           "total_data": 132,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3564696,
+                3564824
+              ]
+            ],
             "data": []
           }
         },
@@ -49978,6 +49983,27 @@
         "section": ".text",
         "size": 70,
         "sha256": "25dcb5ca051b8b5952773b3d5c76f6cbfab7925537eb5b3958909ec46731e405"
+      }
+    },
+    "string-manager-unload-pack-sheet": {
+      "_ZN13StringManager15unloadPackSheetEjj": {
+        "origin": "game",
+        "section": ".text",
+        "size": 128,
+        "sha256": "c22b9ea299b38e16c994aa3b8ad0b4a32963e38b8ce995cab30e8b0bec66d0f0",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK13StringManager17isPackSheetLoadedEjj": {
+            "address": "0x365e41",
+            "size": 22,
+            "sha256": "ff8a95678cf35c567cf3cadfdc3295fae4e22fcc3c0eb9b7386e811105e5c42c"
+          },
+          "_ZdaPv": {
+            "address": "0x281419",
+            "size": 10,
+            "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+          }
+        }
       }
     }
   }

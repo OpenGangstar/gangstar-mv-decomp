@@ -667,6 +667,11 @@
       "name": "touch-screen-get-dimension",
       "base_path": "build/android-arm/base/touch-screen-get-dimension.o",
       "target_path": "build/android-arm/target/touch-screen-get-dimension.o"
+    },
+    {
+      "name": "string-manager-unload-pack-sheet",
+      "base_path": "build/android-arm/base/string-manager-unload-pack-sheet.elf",
+      "target_path": "build/android-arm/target/string-manager-unload-pack-sheet.o"
     }
   ]
 }

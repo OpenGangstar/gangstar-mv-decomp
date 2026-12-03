@@ -1211,3 +1211,17 @@ seconds. Repository and generated-progress checks pass.
 ## TrailMgr initialization research
 
 Miami's 124-byte TrailMgr::Init initializes four inline 88-byte Trails in a 372-byte manager, clears the allocation word at +356 and calls the retail Trail::Init helper. The WCH-backed memset reproduces the native initialization prefix. C5 uses the exact C3 source plus one tested block-reordering flag and scores 92.86885% on both raw objdiff sides. Its true-return block still differs in placement. This inactive archive earns zero credit. See [TrailMgrInit.md](../nonmatching/world/TrailMgrInit.md).
+
+## StringManager sheet cleanup
+
+The 128-byte `StringManager::unloadPackSheet(unsigned, unsigned)` reconstruction
+uses the pinned WCH cleanup structure with Miami's 8-by-13 table and array
+delete calls. The pristine object has 116 exact nonrelocation bytes; the
+normal linked body matches all 128 retail bytes. Raw objdiff is 99.7541%
+and linked objdiff is 100% on both sides. Full retail record/rebuild and
+installed retail-free replay passed while preserving all 133 previous units
+and 613 binary artifacts. Only 128 selected game-code bytes earn credit. See [the match notes](matches/StringManager-unloadPackSheet.md).
+
+## TrailMgr single-slot allocation research
+
+The inactive TrailMgr::AllocTrail archive preserves four original 68-byte compiler outcomes against all 70 selected retail bytes. C3 uses the exact C1 source with the single tested -fno-reorder-blocks option and scores 74.0% on both raw objdiff sides. The remaining latch-placement difference leaves the function unmatched, with zero function, code, data, dependency or complete-unit credit. See the [allocation research](../nonmatching/world/TrailMgrAllocTrail.md).

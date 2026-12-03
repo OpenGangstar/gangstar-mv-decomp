@@ -1387,8 +1387,23 @@ the resulting branches and call position. The inactive archive records
 the 372-byte inline object model and native Trail::Init ABI. No function,
 code, data, dependency or complete-unit credit is assigned.
 
-Worker 1 owns TrailMgr::AllocTrail(), Thumb 0x2e2ac5, 70 bytes.
-Fresh Miami MCP and retail evidence establish the complete instruction
-span, four-slot storage model and direct Vehicle::UpdateCarTireTrails caller.
-The matched WCH source is a research lead; source reconstruction and
-compiler verification are pending. No match credit is assigned.
+TrailMgr::AllocTrail(), Thumb 0x2e2ac5, is CLOSED UNMATCHED after four
+bounded probes. All originals select 68 bytes against the full 70-byte
+retail reference. Raw objdiff scores on both sides are 61.971428%,
+54.142857%, 74.0% and 71.542854%. C3 uses the exact C1 source with one
+tested -fno-reorder-blocks option. The inactive archive earns zero credit.
+
+StringManager::unloadPackSheet(unsigned, unsigned), Thumb 0x366499, is
+locally byte-verified. All 128 normal linked bytes match the retail image.
+The full 134-unit record and rebuild, and the installed retail-free replay,
+preserve all 133 prior units and all 613 previous binary artifacts. Raw
+objdiff is 99.7541% and linked objdiff is 100% on both sides. The verified
+source retains qualified layout and return-type metadata. Only the 128
+selected code bytes earn credit; CI and clean-clone gates remain required.
+
+Worker 1 owns SceneNodeManager::manage(int, LevelObject*, int), Thumb
+0x2b3781, 148 bytes. Primary evidence joins all seven callers and eight
+primary vtable paths. The virtual result is a cleanup callback word stored
+at Node +16 and called by the destructor; the full C++ typedef remains
+unestablished. Two source probes emit 144 and 148 bytes but remain
+unmatched. Further bounded diagnostics are pending; no credit is assigned.
