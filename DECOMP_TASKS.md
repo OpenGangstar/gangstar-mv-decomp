@@ -1394,16 +1394,28 @@ retail reference. Raw objdiff scores on both sides are 61.971428%,
 tested -fno-reorder-blocks option. The inactive archive earns zero credit.
 
 StringManager::unloadPackSheet(unsigned, unsigned), Thumb 0x366499, is
-locally byte-verified. All 128 normal linked bytes match the retail image.
-The full 134-unit record and rebuild, and the installed retail-free replay,
-preserve all 133 prior units and all 613 previous binary artifacts. Raw
-objdiff is 99.7541% and linked objdiff is 100% on both sides. The verified
-source retains qualified layout and return-type metadata. Only the 128
-selected code bytes earn credit; CI and clean-clone gates remain required.
+COMPLETED through PR #75. All 128 normal linked bytes match the retail image.
+The full 134-unit record, rebuild and installed retail-free replay preserve
+all 133 prior units and all 613 previous binary artifacts. Raw objdiff is
+99.7541% and linked objdiff is 100% on both sides. The exact-commit clean
+clone passed 603 tests without skips, both CI runs passed, and the frozen
+ByteMatch report and 195 matched source responses were independently
+verified. Layout and return-type metadata remain qualified. Only the 128
+selected code bytes earn credit.
 
-Worker 1 owns SceneNodeManager::manage(int, LevelObject*, int), Thumb
-0x2b3781, 148 bytes. Primary evidence joins all seven callers and eight
-primary vtable paths. The virtual result is a cleanup callback word stored
-at Node +16 and called by the destructor; the full C++ typedef remains
-unestablished. Two source probes emit 144 and 148 bytes but remain
-unmatched. Further bounded diagnostics are pending; no credit is assigned.
+SceneNodeManager::manage(int, LevelObject*, int), Thumb 0x2b3781, is
+CLOSED UNMATCHED after four source probes. C1 scores 87.712326% on both
+raw objdiff sides against the full 148-byte reference. The identical
+C2/C3/C4 originals score 95.79452% on both sides with 21 nonrelocation
+byte differences. C4 is preserved for its qualified cleanup-pointer
+type. No function, code, data, dependency or complete-unit credit applies.
+
+
+### Current matching research
+
+| Owner | Function | Scope | Status | Evidence / next gate |
+| --- | --- | --- | --- | --- |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | GameObjectList::FillList(IterationCondition const&, int, LevelObject**, int&, bool) const, Thumb 0x29d5a1 / 100 bytes | world object iteration | REVIEW | Local full 100-byte match; 135-unit retail record, rebuild and installed retail-free replay passed; clean-clone and CI gates pending |
+| worker_1_sol (GPT-6.2 Sol Medium) | SceneNodeManager::manage(int, LevelObject*, int), Thumb 0x2b3781 / 148 bytes | world node management | CLOSED UNMATCHED | Four actual probes; C2/C3/C4 original ELFs identical and score 95.79452% both raw sides. C4 inactive archive; zero credit |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of the two targets above | review only | IN_PROGRESS | No ownership of reconstruction or native tool execution; coordinator serializes compiler and comparison commands |
+| worker_1_sol (GPT-6.2 Sol Medium) | RadioStationController::selectRandomJingle(int), Thumb 0x36da91 / 126 bytes | radio queue | IN_PROGRESS | Two actual GCC probes produce identical 126-byte original objects with 15 nonrelocation differences; raw diagnostics pending; zero credit |

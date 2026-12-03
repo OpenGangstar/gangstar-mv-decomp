@@ -5535,6 +5535,40 @@
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         }
       }
+    },
+    "game-object-list-fill-list": {
+      "source": "src/game/world/GameObjectListFillList.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib": {
+          "kind": "code",
+          "address": "0x29d5a1"
+        }
+      },
+      "external_functions": {
+        "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
+          "address": "0x29d561",
+          "size": 62,
+          "sha256": "dad5dc786e21b7af43379f416af2787fbb2aabde535b1c7111a68ac4bc9b281a"
+        },
+        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
+          "address": "0x29d531",
+          "size": 46,
+          "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
+        }
+      }
     }
   }
 }

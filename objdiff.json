@@ -672,6 +672,11 @@
       "name": "string-manager-unload-pack-sheet",
       "base_path": "build/android-arm/base/string-manager-unload-pack-sheet.elf",
       "target_path": "build/android-arm/target/string-manager-unload-pack-sheet.o"
+    },
+    {
+      "name": "game-object-list-fill-list",
+      "base_path": "build/android-arm/base/game-object-list-fill-list.elf",
+      "target_path": "build/android-arm/target/game-object-list-fill-list.o"
     }
   ]
 }

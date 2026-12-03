@@ -43402,7 +43402,12 @@
           "total_code": 862,
           "total_data": 28,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2741664,
+                2741764
+              ]
+            ],
             "data": []
           }
         },
@@ -50002,6 +50007,27 @@
             "address": "0x281419",
             "size": 10,
             "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+          }
+        }
+      }
+    },
+    "game-object-list-fill-list": {
+      "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib": {
+        "origin": "game",
+        "section": ".text",
+        "size": 100,
+        "sha256": "4d6e0c79b74c0a7fe3f422138d33bd7c7dabdb7d609eca9e1a51a5957f0ab132",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
+            "address": "0x29d561",
+            "size": 62,
+            "sha256": "dad5dc786e21b7af43379f416af2787fbb2aabde535b1c7111a68ac4bc9b281a"
+          },
+          "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
+            "address": "0x29d531",
+            "size": 46,
+            "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
           }
         }
       }
