@@ -1133,3 +1133,38 @@ The intermediate 127-unit record is preserved; the full 129-unit rebuild
 covers that checkpoint. The full rebuild reproduces the record report and all nine new
 containers, preserving the 378 earlier containers. All 600 regression
 tests pass in 23.809 seconds. Clean-clone and publication gates follow.
+
+## Indexed menu-state lookup verification
+
+The unchanged WCH-derived C1 sources for `MenuFX::GetState(const char*)`
+and `MenuFX::IsStateInStack(State*)` now reproduce 68 and 50 selected
+retail bytes with the established GCC 4.4.0 flags plus `-fno-ivopts`.
+The flag controls induction-variable optimization. Its measured effect
+restores the stable array base and scaled integer index in these two
+functions; the original shipping settings remain unknown. Earlier failed
+objects, flags, source archives and comparison records remain available.
+See the [name lookup](matches/MenuFX-get-state.md) and
+[stack membership](matches/MenuFX-is-state-in-stack.md) research notes.
+
+The full 131-unit retail record passes at 192/8,045 game functions,
+19,680/918,742 code bytes and 256/67,236 data bytes. It preserves all 129
+prior verification units, their 595 principal and auxiliary binary artifacts,
+and all 889 prior successful command sequences. The two additions require
+11 commands. Three terminal Cygwin fork failures were retried with unchanged
+arguments, for 900 successful commands in 903 attempts. All 1,806 streams
+are retained. The report preserves all 8,045 identities and changes only
+the two selected functions to 100%, placing them in their configured source
+files across 446 viewer units and sixteen categories. The full rebuild reproduces the record report and every binary artifact with
+900 successful commands in 901 attempts, including one unchanged-argument
+Cygwin retry. A six-command independent replay without loading retail
+reproduces both new original and linked containers. Clean-clone and
+publication results are recorded in the pull request.
+
+The inactive `CHudManager::hide` archive preserves both investigated
+compiler outcomes. Its best raw score is 99.545456% on both sides, with
+zero matching credit. See the [unresolved research](../nonmatching/hud/CHudManagerHide.md).
+
+All 601 regression tests pass with the required ARM fixtures in 27.428
+seconds. The preceding run failed one ARM fixture after a terminal Cygwin
+`vfork` allocation failure; its full 41.758-second log is preserved. The
+unchanged retry and repository/generated-progress checks pass.

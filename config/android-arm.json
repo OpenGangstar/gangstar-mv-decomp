@@ -5389,6 +5389,60 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ]
+    },
+    "menufx-get-state": {
+      "symbols": {
+        "_ZN6MenuFX8GetStateEPKc": {
+          "kind": "code",
+          "address": "0x3b0dc1"
+        }
+      },
+      "external_functions": {
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        }
+      },
+      "source": "src/game/ui/MenuFXGetState.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-ivopts"
+      ]
+    },
+    "menufx-is-state-in-stack": {
+      "symbols": {
+        "_ZN6MenuFX14IsStateInStackEPNS_5StateE": {
+          "kind": "code",
+          "address": "0x3b0b6d"
+        }
+      },
+      "source": "src/game/ui/MenuFXIsStateInStack.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-ivopts"
+      ]
     }
   }
 }

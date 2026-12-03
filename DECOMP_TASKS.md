@@ -1327,3 +1327,28 @@ data bytes. The full rebuild passes with 889 successful commands in 893 attempts
 four unchanged-argument Cygwin retries and all 1,786 streams preserved.
 Its report and evidence are byte-identical to the record. All 600 tests
 pass in 23.809 seconds; clean-clone and publication gates remain pending.
+
+## Indexed menu-state loops reopened
+
+Worker 3 owns MenuFX::GetState (Thumb 0x3b0dc1, 68 bytes) and
+MenuFX::IsStateInStack (Thumb 0x3b0b6d, 50 bytes). Both pass local production verification
+against main 79ce586. A single documented compiler setting, -fno-ivopts,
+restores the indexed loops using the unchanged original C1 sources.
+Independent original-object and normal-link comparisons, the full retail
+record/rebuild, and the focused retail-free replay pass. The pull request records clean-clone and
+publication results. Existing unsuccessful experiments
+and their source archives remain available as compiler controls.
+
+CHudManager::hide is CLOSED UNMATCHED after two source hypotheses. Its
+best raw score is 99.545456% on both sides; neither byte similarity nor the
+retained archive earns credit. Worker 1 owns the next MiniMap::update(double)
+investigation at Thumb 0x2bbae5, 204 bytes. Full Ghidra memory and separate
+layout/dependency evidence support two completed compiler probes. Both emit
+206 selected bytes and remain uncredited; a third loop-shape hypothesis is
+ready for its separate compiler probe.
+
+Worker 3 owns TouchScreenBase::update(double) at Thumb 0x3677a1, 168 bytes.
+Fresh full memory, layout, literal and calling-convention context preceded
+its first source adaptation. The original object matches all nonrelocated
+bytes and both canonical ARM PLT call sites. Normal-link verification and
+objdiff remain pending; this separate research target earns no credit.
