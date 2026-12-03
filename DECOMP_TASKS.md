@@ -603,33 +603,44 @@ baseline contained 164 functions and 13,500 code bytes; later work follows below
 
 | Owner | Target | Scope | Status | Evidence / remaining gates |
 | --- | --- | --- | --- | --- |
-| coordinator | SceneCamera load84 and CameraManager side192 | core | MERGED | PR #54 at 30561ed6116f54594727719fdafa559f36e6a7c8; all local, clone, CI and uploaded report gates passed |
-| coordinator | FPSCamera vertical92 and CameraManager update616 | core | MERGED | PR #55 at 44f2758e8f69970ac9b7b9a31741c63ea8f5f5a2; 104 units, 506 tests, clone and both CI runs passed; 166 functions / 14,208 bytes |
-| coordinator | CarSounds::Update, 0x36aed1/440 | audio | LOCAL GATES PASSED | First source/object and full original-address normal exact; actual raw99.60396/linked100; independent live/replay hashes and MCP annotation confirmed |
-| coordinator | LevelObject::isWithinRange, 0x29fb59/154 | world | LOCAL GATES PASSED | First source/object and full normal exact; raw88.671875/linked100; eight helpers, both virtual ABIs and float/double math reviewed; independent live/replay and MCP annotation confirmed |
-| worker_3 | Trail::Update(vector3d<float>&, vector3d<float>&, bool), 0x2e2355/218 | world | BOUNDED FIRST PASS CLOSED | Three original probes and three normal links; best sourceeb0a with baseline plus -fno-reorder-blocks; 66 linked bytes differ, raw74.53608/linked79.07217; no unit or credit |
-| worker_3 | FPSCamera::updateTouchInputs /376 | core | BOUNDED FIRST PASS CLOSED | Two object probes, 368 then356 bytes; source5a3 under nonmatching; no normal link, caller profile, score or credit |
-| worker_1 | Character::isTargetInRange(float,float), 0x3145c9/336 | characters | PURE RESEARCH | Confirmed pending game/characters; pinned matched WCH344 counterpart; full MCP/caller/virtual/math context precedes source and any compiler grant |
-| worker_3 | Vehicle::getVelDirec, 0x34d069/204 | vehicles | PURE RESEARCH | Pending game/vehicles; pinned matched WCH204 counterpart supplies a substantive physics-velocity/front direction lead; fresh context precedes source or any compiler grant |
+| coordinator | CarSounds update440 and LevelObject range154 | audio/world | MERGED | PR #56 at dc2af0c441da413e4f61ca61c8f50f219eaca65b; 106 units, 506 tests, clean clone, PR/main CI and uploaded full inventory passed; 168 functions / 14,802 code bytes |
+| coordinator | Vehicle::getVelDirec, 0x34d069/204 | vehicles | LOCAL GATES PASSED | Source4688 retains real WCH const EABI multiply calls with Miami operand order; original3df4 and normal5efe exact, raw89.35294/linked100, independent live/replay and MCP annotations confirmed |
+| coordinator | Character::turnToward(vector3d<float>,float), 0x313331/256 | characters | LOCAL GATES PASSED | Source10b uses direct actual native clone declaration with ARM16-byte hidden-result ABI; originalae20/normal8a1 exact, raw92.201836/linked100; independent live/replay and MCP annotations confirmed |
+| worker_1 | Character::isTargetInRange(float,float), 0x3145c9/336 | characters | BOUNDED FIRST PASS CLOSED | Four source candidates; besta262 normal differs at91bytes, raw76.79433/linked86.2695; first332 rejected wrong helper, third/fourth identical340; inactive near source and zero credit |
+| worker_3 | Trail::Update(vector3d<float>&,vector3d<float>&,bool), 0x2e2355/218 | world | BOUNDED FIRST PASS CLOSED | Besteb0a+12flags still66 linked differences; raw74.53608/linked79.07217; no unit or credit; distinct from closed no-argument264 research |
+| worker_4 | SoundFade::InitFadeGains, 0x36b359/184 | audio | DEFERRED SCREEN | Complete MCP/retail/2BSS identities/GOT/filename evidence; no source/compiler/credit; separate context support required |
+| worker_1 | Character::turnTowardTarget(LevelObject*,float), 0x313431/288 | characters | PURE RESEARCH | Pending game/characters; pinned WCH324 lead; fresh self-position-before-target ABI, node/clone/normalize context; no compiler grant |
+| worker_3 | Vehicle::UpdateCarSounds, 0x347205/438 | vehicles | PURE RESEARCH | Pending game/vehicles; pinned WCH364 lead; fresh9directcalls and existing CarSoundsUpdate440 parameter ABI; Miami state predicates differ; no compiler grant |
 
-The current batch records 106 configured units successfully: 168 of 8,045 game
-functions and 14,802 of 918,742 code bytes. Data credit remains zero. All previous
-104 unit settings, 181 database rows and nine caller contexts are unchanged.
-The database now contains 184 rows, including the new inactive Trail candidate.
-All 506 required tests, repository/progress checks and the full 106-unit retail
-build passed. Clean-clone and CI publication gates follow.
-The coordinator holds the exclusive compiler gate; no worker grant is active.
+The current batch contains 108 configured units and 187 database rows. It adds
+only 460 selected game-code bytes: expected170 matched functions and15,262 code
+bytes, with zero data or complete-unit credit. Previous106 settings/records,
+184 database rows and all nine caller contexts must remain unchanged. Full recording passed. All506 required tests passed on an unchanged retry
+after one fixture compiler terminal Cygwin vfork failure; the first log remains
+preserved. Repository/progress checks pass. The full108-unit retail build passed. The coordinator reserves the exclusive
+compiler gate for clean-clone replay; CI publication follows. No worker compiler grant is active.
 
-CarSounds uses Miami audio attribution despite WCH's vehicles source location.
-Its startup update occurs before gear/RPM/fades, and the consumed parameter/object
-prefixes remain partial. LevelObject preserves the camera reference across its
-hidden-return object-position callback and the float/double sqrt conversion
-chain. Its two natural section-tail bytes receive no credit. Superseded normal
-plans1/2 are unexecuted history for Windows path/line-ending preflight fixes.
+Vehicle's actual pinned WCH source explicitly imports the real const EABI
+multiply entry for X/Y. Ordinary multiplication was canonicalized by GCC and
+left four differing bytes; disabling copy propagation reproduced the same
+unmatched object. Restoring the real import with measured Miami operand order
+matched. There is no synthetic helper body or added dependency credit. Three
+source revisions compiled, plus one unsuccessful policy and one dump-only
+identical recompile; the initial type draft and typed b2Vec2 proposal were
+uncompiled. All original outputs and compiler evidence remain useful.
 
-Trail's 218-byte overload remains distinct from the closed no-argument264-byte
-research. All three sources/settings/original objects/normal outputs and actual
-six objdiff reports are preserved. Matching corresponding straight-line blocks
-does not establish exact-byte equality. New source, compiler lowering or caller
-evidence is required before another bounded attempt; no further flag search is
-currently justified. Existing useful evidence and required assembly are retained.
+TurnToward's first constructor assembler label was ignored by GCC4.4, yielding
+an absent C1 call and correct verifier rejection. The final direct declaration
+uses the actual clone symbol and maps a16-byte value result onto its proven
+r0 destination/r1 angle ABI. All four fields are initialized before use, with
+no prior-object reads. This is a reconstruction-only machine-ABI interface,
+not the original member-reference prototype or a recovered SDK declaration.
+Only the selected256 caller bytes count; the engine clone/operator and metadata
+receive none. The unchanged strict validator accepts the real six bindings.
+
+Character range keeps field1612 unnamed and distinct from AI target1240.
+Its best336 source preserves the native temporary Z assignment, ordered NaN
+clamp and callback order. The remaining register/clamp differences are recorded;
+more speculative clamp rewrites or flag searches are not justified. Sources,
+all four original objects, the best normal/CLI diagnostics and historical ledgers
+are retained. Existing required assembly and useful research remain preserved.

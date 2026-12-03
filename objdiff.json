@@ -532,6 +532,16 @@
       "name": "level-object-within-range",
       "target_path": "build/android-arm/target/level-object-within-range.o",
       "base_path": "build/android-arm/base/level-object-within-range.elf"
+    },
+    {
+      "name": "character-turn-toward",
+      "target_path": "build/android-arm/target/character-turn-toward.o",
+      "base_path": "build/android-arm/base/character-turn-toward.elf"
+    },
+    {
+      "name": "vehicle-velocity-direction",
+      "target_path": "build/android-arm/target/vehicle-velocity-direction.o",
+      "base_path": "build/android-arm/base/vehicle-velocity-direction.elf"
     }
   ]
 }
