@@ -5301,6 +5301,28 @@
           "plt_got": "0x673f94"
         }
       }
+    },
+    "hud-throttle-mode": {
+      "source": "src/game/hud/CHudManagerSetThrottleMode.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE": {
+          "kind": "code",
+          "address": "0x2c201d"
+        }
+      }
     }
   }
 }

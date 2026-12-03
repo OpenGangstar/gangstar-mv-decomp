@@ -18933,6 +18933,903 @@
         ],
         "object_and_normal_elf_reproduced": true
       }
+    },
+    {
+      "target_symbol": "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE",
+      "target_address": "0x3b4ca5",
+      "target_size": 202,
+      "target_sha256": "4b7a5ee23a2d4a5ba8ca936ca9a26cc002d6308a2c8e391c9555e7bf0cf4f19c",
+      "target_source": "nonmatching/ui/MenuFXGetStateHandler.cpp",
+      "source_sha256": "c7b31376272c6f450ed39caf2d56b9627923be33d479030ec961ed4ac758a5a8",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "2b607b4aa880dae3974a832e27143f0462f552ca",
+      "compiled_source_path": "src/game/ui/MenuFXGetStateHandler.cpp",
+      "compiled_source_sha256": "c7b31376272c6f450ed39caf2d56b9627923be33d479030ec961ed4ac758a5a8",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "1752e6d8460de0b9a9cf5840d92c511293b98955f45bec0dfb2608648f91ea03",
+      "source_preservation_change": "Exact LF candidate 1 archived outside active source. All original compiler inputs and objects remain unchanged.",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 4129233,
+          "size": 142,
+          "isa": "thumb",
+          "sha256": "00f50d2b900d24f61da92cd1da98f234a29782008bcad2aaf5fd3011041132e8",
+          "symbols": [
+            "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE",
+      "selected_source_address": "0x3f01d1",
+      "source_catalogue_status": "matched",
+      "source_file_label": "menufx.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        },
+        "config/matches/renderfx-animation.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b9068dc67335e0299550ef5fa01fa15b2e359dea36fbb32e4fc6e34a38b5ffde",
+          "git_blob": "0b221087763b7a581ab2cf2c8cf84a11b0d3064e"
+        },
+        "src/game/rendering/menufx.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c88f444a5feacfcf61b15ef0c6ed57b5f8572a39e1d686b1945b5df5ae6a8a4f",
+          "git_blob": "d325dd177a4493333c4cd7456ff1dc316652ac80"
+        },
+        "src/game/rendering/RenderFX.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba",
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b"
+        },
+        "src/game/ui/MenuState.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e46ff8e0da1daaf76f45fa1537df35c4b041911c2bc32aca3b9c06ef9c52e7a0",
+          "git_blob": "ff6fb003edf8d32e13a4f5c14898bc85f9fbcf38"
+        }
+      },
+      "cross_game_classification": "reference_only",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_selection": "Unique same-mangled WCH state/parent traversal lead. Target-native weak layouts and cleanup proved independently.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 182,
+      "original_object_filename": "menufx-get-state-handler.o",
+      "raw_object_container_sha256": "8093fba12e2303c4e7e302ff0f678e7ab574a7660abbb9b0a824919ded6e05df",
+      "raw_object_symbol_sha256": "dadb28c8fd9f35ff6f1449461d83a5d7b25f8de59ab907000913f67dd5071873",
+      "raw_object_objdiff_percent": 49.22449,
+      "objdiff_percent": 49.22449,
+      "objdiff_both_sides": {
+        "left": 49.22449,
+        "right": 49.22449
+      },
+      "raw_objdiff_report_sha256": "4ff54eabb8d52ac7ac4397bd2d6b4c1389163081e4f1ce982b36328da3356b3c",
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "retail_reference_object_sha256": "7d0aab1f5f55fdb98f131b73e642b1245a8050db0479b7ee9e534484aa0bf761",
+      "raw_completion_audit_sha256": "7c4a0d5e1d7df3b3d78bddb65dc090b77204cf76ddb3ac7a8df16a4005bf9894",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN7gameswf13free_internalEPvj": {
+          "address": "0x377865",
+          "size": 8,
+          "sha256": "eaacca9a4e935dfe4dbbfeeb8841cf338c7a902e0c829ff9c45e503c493b0be7"
+        },
+        "_ZN6MenuFX15GetCurrentStateEv": {
+          "address": "0x3b0b51",
+          "size": 28,
+          "sha256": "50a597466e123c6c5a192148c94a75efe5024251bcb39ffff199e857aad3335f"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 3,
+      "selected_candidate": 1,
+      "source_variants": 3,
+      "compiler_invocations": 3,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "docs/matches/MenuFX-get-state-handler-research.md",
+      "research_document": "docs/matches/MenuFX-get-state-handler-research.md",
+      "evidence_directory": "build/menufx-get-state-handler",
+      "selected_first_nonrelocated_difference": {
+        "offset": "0x1a",
+        "object": "35",
+        "retail": "52"
+      },
+      "selected_direct_call_sites": 3,
+      "selected_direct_sites_same_offset_and_identity": 0,
+      "experiments": [
+        {
+          "candidate": 1,
+          "compiled_source_path": "src/game/ui/MenuFXGetStateHandler.cpp",
+          "source_sha256": "c7b31376272c6f450ed39caf2d56b9627923be33d479030ec961ed4ac758a5a8",
+          "compiler_invocation_receipt": "1752e6d8460de0b9a9cf5840d92c511293b98955f45bec0dfb2608648f91ea03",
+          "original_elf_sha256": "8093fba12e2303c4e7e302ff0f678e7ab574a7660abbb9b0a824919ded6e05df",
+          "selected_sha256": "dadb28c8fd9f35ff6f1449461d83a5d7b25f8de59ab907000913f67dd5071873",
+          "selected_size": 182,
+          "exterior_padding_hex": "c046",
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "change": "Original weak-link accessor with one state guard reused for all ancestors.",
+          "raw_objdiff_both_sides": {
+            "left": 49.22449,
+            "right": 49.22449
+          },
+          "raw_objdiff_report_sha256": "4ff54eabb8d52ac7ac4397bd2d6b4c1389163081e4f1ce982b36328da3356b3c"
+        },
+        {
+          "candidate": 2,
+          "compiled_source_path": "build/menufx-get-state-handler/candidate-2/MenuFXGetStateHandler.cpp",
+          "source_sha256": "f47acc2ea86d3c2f962836cdccac804d4efa5f6d958685c2ead7a8b1aed00bed",
+          "compiler_invocation_receipt": "1f7bc2f2ebeac30b354911e5a0fcc1d752c26bf7dc38bb47004fdb65dafe2f62",
+          "original_elf_sha256": "e0f8d57a3e2e7f2e9bf2ac53f8cb85a10521e29e6801b40d62aa23c3beb44dfd",
+          "selected_sha256": "ed8ba049e7cd1dad533de00b95709045cc5e7df63bbaea08e6cdf09658a4220c",
+          "selected_size": 186,
+          "exterior_padding_hex": "c046",
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 604,
+          "change": "Explicit pending parent and shared reset. The emitted code still installs the next character before the alive test.",
+          "raw_objdiff_both_sides": {
+            "left": 42.05102,
+            "right": 42.05102
+          },
+          "raw_objdiff_report_sha256": "caa668b1f0bfbb0cfa2fd308e2e86aa03efd785cb7590ddb68a3d3b724b2cd3e"
+        },
+        {
+          "candidate": 3,
+          "compiled_source_path": "build/menufx-get-state-handler/candidate-3/MenuFXGetStateHandler.cpp",
+          "source_sha256": "b713a947c9cf84e75aa17ae9fd86975811a7a52a1faec3f13012db60a24ff61d",
+          "compiler_invocation_receipt": "6cb6882e13f5fa7b811dcb5eaf35ce74c11667f12078e592f12860b6d08be04e",
+          "original_elf_sha256": "cf9b2249c4373f0861d13adf24018c9daf3d4ce0638f2a375b5086c07858f062",
+          "selected_sha256": "c01c1f4a339ab5d8f080d1665bd33de38d95822ef48359ca35104eaaec57e1ef",
+          "selected_size": 240,
+          "exterior_padding_hex": "",
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 604,
+          "change": "Separate first and recurrent state guards with shared reset. GCC kept the cleanup shared but split the live compare and parent-gate blocks.",
+          "raw_objdiff_both_sides": {
+            "left": 37.60204,
+            "right": 37.60204
+          },
+          "raw_objdiff_report_sha256": "c7504068101ec7a40e5859c5f2a3dd5519b42409c1b88ed17d17ab557b8eaf42"
+        }
+      ],
+      "limitations": [
+        "Only the consumed objects, fields, and native weak-reference operations are modeled.",
+        "Finite modeled traces corroborate the C3 proposal on the exercised inputs and do not establish universal equivalence.",
+        "Only original-object role validation and raw objdiff were performed; no linked or production credit."
+      ]
+    },
+    {
+      "target_symbol": "_ZN12SoundManager14_getRadioTrackEi",
+      "target_address": "0x36eefd",
+      "target_size": 238,
+      "target_sha256": "1d3e59c0129ec31b319c44cced23676b34077ea37a6f786c114fc8f481b007ef",
+      "target_source": "nonmatching/audio/SoundManagerGetRadioTrack.cpp",
+      "source_sha256": "b5a50c29ee4654822e28458b022a4b8511605535bb8acba169364587479cc4a4",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "f1f4ca4616a8b4399953807d4e36ca68686b5f5b",
+      "compiled_source_path": "build/sound-manager-radio-track/candidate-2-inputs/src/game/audio/SoundManagerGetRadioTrack.cpp",
+      "compiled_source_sha256": "b5a50c29ee4654822e28458b022a4b8511605535bb8acba169364587479cc4a4",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "none; byte-identical archive copy",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3485281,
+          "size": 192,
+          "isa": "thumb",
+          "sha256": "68b7fc0fa2ae1ec055aa322777a3361cdafc21c21ea01afb65b0b366f0f1ce84",
+          "symbols": [
+            "_ZN12SoundManager14_getRadioTrackEi"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN12SoundManager14_getRadioTrackEi",
+      "selected_source_address": "0x352e61",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SoundManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/audio/SoundManager.cpp": {
+          "git_blob": "4e53fc6948ba96c2ab9cd575444a79f3d104002a",
+          "sha256": "33bcb12d897698d313dd16bad67e0629438fe6d964c5c3fbd8027a2005baa3ce"
+        },
+        "src/game/audio/SoundManager.h": {
+          "git_blob": "dd8ea69f28ddb74641da6bc53df90cbc293bc5c8",
+          "sha256": "1401141e63e1a5b4ee4b4722cd2e7e8cade87d5ff1ca78ee3eae54e0f2c55a27"
+        },
+        "src/game/core/Randomizer.h": {
+          "git_blob": "e7203d0eef537dde5982b2d5a39d47b28ca46691",
+          "sha256": "098626a03b216f9c22f68a45cadec19b300f1f6cfb323978acd13a2da709b9ad"
+        },
+        "src/game/ai/RadioStationController.h": {
+          "git_blob": "47edcc5a00f7a4c1e2f7a9a9fcdf8843884ed569",
+          "sha256": "ff1547ab576c1a5f512a2af23fa7974dd907c8efa1c1b274710f10f0f4050163"
+        },
+        "config/matches/sdk-startup-soundmanager.json": {
+          "git_blob": "43a5dd3c1ef627efa7f1b27b0707207763d2504d",
+          "sha256": "d4cc72d9cd7374715ca1c4e3f6cd8fe0f0087eb665268f2979bc26aabd9f8d9e"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Same-symbol matched WCH radio draw and queue shift, with independently observed Miami fields, embedded receiver, Glitch RNG and signed remainder ABI.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 240,
+      "original_object_filename": "sound-manager-get-radio-track.o",
+      "raw_object_container_sha256": "57aef4e74ef1f1282a02ddf9de6c0f95edf3aa3bc16a0c5be47840f5b654e9ae",
+      "raw_object_symbol_sha256": "d97123aa363d1cb5f43da8fa51297907152c4959d69a3127b410fada8a113bc7",
+      "raw_object_objdiff_percent": 92.27273,
+      "objdiff_percent": 92.27273,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 92.27273,
+          "right": 92.27273
+        }
+      },
+      "raw_objdiff_report_sha256": "b573e8d07432c802cb10b2733d684160d8bd534344ebc5d00490931324c1adb4",
+      "retail_reference_object_sha256": "fda3d09b6332dce7b618e0ebc751b11213fb283ca216f5893e6412bf3f5501c4",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN6glitch2os10Randomizer4randEv": {
+          "address": "0x4a2f3d",
+          "size": 80,
+          "sha256": "5170481149700ac037b76d5b7857b05c1c947650f4933a23a58448ef9e0d4083"
+        },
+        "_ZN12SoundManager17_resetFrequenciesEv": {
+          "address": "0x36e385",
+          "size": 164,
+          "sha256": "71ce1623438a5227580d311d9bbe0ee7427d79561c53965cd78c7a6ecd6eb361"
+        },
+        "_ZN22RadioStationController16selectRandomSongEi": {
+          "address": "0x36db11",
+          "size": 126,
+          "sha256": "d89caa5e34935331f39507e45087415e63b7c828210bc90cfeb547fa4c1c01cd"
+        },
+        "_ZN22RadioStationController14selectRandomAdEv": {
+          "address": "0x36da39",
+          "size": 88,
+          "sha256": "20a554dfb283381bbbff0956e922cf8dd9414bd4760c8bd3596ba300b151fcef"
+        },
+        "_ZN22RadioStationController18selectRandomJingleEi": {
+          "address": "0x36da91",
+          "size": 126,
+          "sha256": "82b149246f343a3ff7b23fd659d9e299669ad37838535625d757fc861c85f1a7"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 3,
+      "selected_candidate": 2,
+      "compiler_invocations": 3,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "matched_integration_status": "Closed without exact original or linked proof. Inactive archive proposal only.",
+      "raw_diagnostic_scope": {
+        "GCC": 0,
+        "linker": 0,
+        "GNU_reference_only": 3,
+        "objdiff": 3
+      },
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "940a914c03154b33c0301f397ba4add99c8ac11aa0c997371a2caa7a9698445f",
+          "object_sha256": "98f8b5d9ad3e5d3fc8f5ac08eb45dd4d9762298be14ebcef04f739473d312d9e",
+          "selected_sha256": "db323f1ffdfafc82a37070da5a3526ffbd1e8a5e6b03206aca77687694f4a2d0",
+          "selected_size": 228,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 83.3,
+            "right": 83.3
+          },
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "b5a50c29ee4654822e28458b022a4b8511605535bb8acba169364587479cc4a4",
+          "object_sha256": "57aef4e74ef1f1282a02ddf9de6c0f95edf3aa3bc16a0c5be47840f5b654e9ae",
+          "selected_sha256": "d97123aa363d1cb5f43da8fa51297907152c4959d69a3127b410fada8a113bc7",
+          "selected_size": 240,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 605,
+          "raw_selected_scores": {
+            "left": 92.27273,
+            "right": 92.27273
+          },
+          "credit": 0
+        },
+        {
+          "candidate": 3,
+          "source_sha256": "83aa8f967a3aa48ca9c41b138209a10cd72b4286a26e97da57cd576114f656e4",
+          "object_sha256": "641bd3005b51440b60fc2e0382a40fa17094dd94a2993f4397cfce68f70d9b88",
+          "selected_sha256": "348269fa353e2ae5ad4582f057c58c94790de7b45d88f01b4ff39986246c70b6",
+          "selected_size": 242,
+          "post_symbol_alignment_hex": "c046",
+          "stdout_bytes": 0,
+          "stderr_bytes": 603,
+          "raw_selected_scores": {
+            "left": 87.954544,
+            "right": 87.954544
+          },
+          "credit": 0
+        }
+      ],
+      "doc": "nonmatching/audio/SoundManagerGetRadioTrack.md",
+      "limitations": [
+        "Live Ghidra and retail agree on all 238 selected bytes and 110 instructions.",
+        "The native class views cover consumed fields and a borrowed receiver. Full layouts remain unestablished.",
+        "C2 has the highest measured raw score and a residual two-byte shift-loop difference. No candidate matched original or linked bytes."
+      ]
+    },
+    {
+      "target_symbol": "_ZN11CHudManager15setSteeringModeENS_12SteeringModeE",
+      "target_address": "0x2c20b1",
+      "target_size": 248,
+      "target_sha256": "ad3440bd5238c8650bd1eaca73267dc368a077e392c47853eca2a29be4530c5d",
+      "target_source": "nonmatching/hud/CHudManagerSetSteeringMode.cpp",
+      "source_sha256": "a5cb3e23a92f02732f9c6e6c1e4562585b285e922602004142eb8b54c136f62d",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "33d2779549d63dfaeed68222f7964cb68b502041",
+      "compiled_source_path": "src/game/hud/CHudManagerSetSteeringMode.cpp",
+      "compiled_source_sha256": "a5cb3e23a92f02732f9c6e6c1e4562585b285e922602004142eb8b54c136f62d",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "none; byte-identical archive copy",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3063081,
+          "size": 244,
+          "isa": "thumb",
+          "sha256": "4b5ba17771b6f9f19bbb42d1b4fd1e80f2726b725ef712ab23ac9800fdbf901e",
+          "symbols": [
+            "_ZN11CHudManager15setSteeringModeENS_12SteeringModeE"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN11CHudManager15setSteeringModeENS_12SteeringModeE",
+      "selected_source_address": "0x2ebd29",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CHudManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/hud/CHudManager.cpp": {
+          "git_blob": "aa6860a2198b24a4e0dc076917bd76c53355b9e8",
+          "sha256": "2da6d4e9c932a440b0d72d874d22279464e3e7e8c2ab2e193696638dac15050c"
+        },
+        "src/game/hud/CHudManager.h": {
+          "git_blob": "79add55ab98daeccdd7f6ef827ea33161d8c03f2",
+          "sha256": "cf27b8439b4361c540220e888397c7343012564783a497d8231a877e691ecfbf"
+        },
+        "src/game/hud/IHud.h": {
+          "git_blob": "07cba1c90791b01465a94721559016d8fdd2eeaa",
+          "sha256": "a50d5977e1ac095c6b2d98c65adec7ae3f2186eb9a924c912a786940625550e0"
+        },
+        "src/game/hud/CDrivingHud.h": {
+          "git_blob": "5143c0d882d8e8b0102f00274d11699b22eb6799",
+          "sha256": "9f13f5e2067c93bb84bcd9becc0bb049e9f6792e08c662f4da9c95c1771968b7"
+        },
+        "config/matches/hud-manager-helpers.json": {
+          "git_blob": "6ebf553158caee8d997b6784a0e4b1bce1600699",
+          "sha256": "33de9c3f1d19326f5f84129e878ed089c0ba8d9f5ac9f1e5cf1fd660fd6abb60"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Same-symbol matched WCH steering setter with verified Miami field offsets, mask values and actual dispatch slots.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 248,
+      "original_object_filename": "hud-steering-mode.o",
+      "raw_object_container_sha256": "bcb37bc80916a319f91e0a36e333a57ffa8db26dbcef0d2a82908645ba2d5c27",
+      "raw_object_symbol_sha256": "323ce5eed11c78af13d3ffb9d94bb21eb10a6b7a6e68db088c2c24da2e8569d4",
+      "raw_object_objdiff_percent": 90.85965,
+      "objdiff_percent": 90.85965,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 90.85965,
+          "right": 90.85965
+        }
+      },
+      "raw_objdiff_report_sha256": "76f378054b9bf8e75f99de772ca83a27b28b6cad71df8fee27b5c231d602cb4a",
+      "retail_reference_object_sha256": "de72a2c785ec032a6f6d88c1979e0f4b39e13c020c79e54726535745d4fb9458",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE": {
+          "address": "0x2c201d",
+          "size": 148,
+          "sha256": "8bc92bbd24cad9a25ccc1f1bbdeff329005b93e52ce7d2761c765bf6dac18d8e"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 2,
+      "selected_candidate": 1,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "matched_integration_status": "Closed without exact original or linked proof. Inactive archive proposal only.",
+      "raw_diagnostic_scope": {
+        "GCC": 0,
+        "linker": 0,
+        "GNU_reference_only": 4,
+        "objdiff": 2
+      },
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "a5cb3e23a92f02732f9c6e6c1e4562585b285e922602004142eb8b54c136f62d",
+          "object_sha256": "bcb37bc80916a319f91e0a36e333a57ffa8db26dbcef0d2a82908645ba2d5c27",
+          "selected_sha256": "323ce5eed11c78af13d3ffb9d94bb21eb10a6b7a6e68db088c2c24da2e8569d4",
+          "selected_size": 248,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 605,
+          "raw_selected_scores": {
+            "left": 90.85965,
+            "right": 90.85965
+          },
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "a1aa4a8c455ab82f2dfe9e3b0f89f927686a2e42fbf9a9ff893bd0fc3f07c5c1",
+          "object_sha256": "bcb37bc80916a319f91e0a36e333a57ffa8db26dbcef0d2a82908645ba2d5c27",
+          "selected_sha256": "323ce5eed11c78af13d3ffb9d94bb21eb10a6b7a6e68db088c2c24da2e8569d4",
+          "selected_size": 248,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 90.85965,
+            "right": 90.85965
+          },
+          "credit": 0
+        }
+      ],
+      "doc": "nonmatching/hud/CHudManagerSetSteeringMode.md",
+      "limitations": [
+        "Live Ghidra and retail agree on all 248 selected bytes and 106 instructions.",
+        "The native class views cover consumed fields and a borrowed receiver. Full layouts remain unestablished.",
+        "Both independent raw scores tie. Two complete original compiler ELFs are byte-identical, and neither reproduces the retail block placement and bitwise AND instruction operands.",
+        "Automatic approval review blocked the supplemental capture. Direct live constructor GOT slot and complete live caller bodies remain unverified."
+      ]
+    },
+    {
+      "target_symbol": "_ZN6MenuFX6UpdateEib",
+      "target_address": "0x3b4af5",
+      "target_size": 432,
+      "target_sha256": "615da72e75507cc8b7c2201e4b0d5a10850c737c83017096bbea5308b0ebb02f",
+      "target_source": "nonmatching/ui/MenuFXUpdate.cpp",
+      "source_sha256": "e9a60656220a5a0005d8fa8cd037ff014816bc3b1d27de0f9033558ccb5ac8aa",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "8b71c3737c5a1753951b7360651634de1947aad4",
+      "compiled_source_path": "src/game/ui/MenuFXUpdate.cpp",
+      "compiled_source_sha256": "e9a60656220a5a0005d8fa8cd037ff014816bc3b1d27de0f9033558ccb5ac8aa",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "8b42c9e570fc440f503a1b74eeb77f431e3d4fe346fddc4c729a304ae4027272",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 4129081,
+          "size": 150,
+          "isa": "thumb",
+          "sha256": "61c46fb67641330e9341cad8c52cd3f2f7dc70dfc9cc05f4d59e9d7a73471583",
+          "symbols": [
+            "_ZN6MenuFX6UpdateEib"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN6MenuFX6UpdateEib",
+      "selected_source_address": "0x3f0139",
+      "source_catalogue_status": "matched",
+      "source_file_label": "menufx.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        },
+        "config/matches/renderfx-animation.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b9068dc67335e0299550ef5fa01fa15b2e359dea36fbb32e4fc6e34a38b5ffde",
+          "git_blob": "0b221087763b7a581ab2cf2c8cf84a11b0d3064e"
+        },
+        "src/game/rendering/menufx.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c88f444a5feacfcf61b15ef0c6ed57b5f8572a39e1d686b1945b5df5ae6a8a4f",
+          "git_blob": "d325dd177a4493333c4cd7456ff1dc316652ac80"
+        },
+        "src/game/rendering/RenderFX.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba",
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b"
+        },
+        "src/game/rendering/CharacterVisibility.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "1c43272a6cf348221338ba4af768b2154bd4b14756ff0e1f36a183164340b88f",
+          "git_blob": "8275b13771bad9242a693d2e853a8357220639e8"
+        },
+        "src/game/ui/MenuState.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e46ff8e0da1daaf76f45fa1537df35c4b041911c2bc32aca3b9c06ef9c52e7a0",
+          "git_blob": "ff6fb003edf8d32e13a4f5c14898bc85f9fbcf38"
+        }
+      },
+      "cross_game_classification": "reference_only",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_selection": "Unique matched WCH base/registered-state lead; Miami-specific visible background traversal and weak operations independently measured.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 424,
+      "original_object_filename": "menufx-update.o",
+      "raw_object_container_sha256": "0cf7b34e1b235a60e6d8fcfb7ef0f05c2f1dc71f57e88f840719a1dd63811a11",
+      "raw_object_symbol_sha256": "d66e8cf55f15fb529888b7e5327f7515f3703f7c2f8c03cee906fabe6a96007e",
+      "raw_object_objdiff_percent": 64.061615,
+      "objdiff_percent": 64.061615,
+      "objdiff_both_sides": {
+        "left": 64.061615,
+        "right": 64.061615
+      },
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "raw_objdiff_report_sha256": "fa4747c4e1a644ea9940d509c28617d2b7d34d2bb760a379de29aaf4d8a9cb05",
+      "retail_reference_object_sha256": "d38a40415e63959ac076e56b111bce759b6b93f823502b36414ef7eda0b3f8c7",
+      "raw_completion_audit_sha256": "a26e995467c298bebd0778eac6d54d4ec17ee492d9d570d2bb52b0d8f2d5060d",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN8RenderFX6UpdateEib": {
+          "address": "0x3b4995",
+          "size": 256,
+          "sha256": "1a5019f940406d2130a385f14bd9918d372adaff2f372656844b6007bf370c8f"
+        },
+        "_ZN7gameswf13free_internalEPvj": {
+          "address": "0x377865",
+          "size": 8,
+          "sha256": "eaacca9a4e935dfe4dbbfeeb8841cf338c7a902e0c829ff9c45e503c493b0be7"
+        },
+        "_ZN7gameswf15smart_ptr_proxyaSEPNS_10weak_proxyE": {
+          "address": "0x377ae5",
+          "size": 48,
+          "sha256": "767f958396f2126940f95f27a2545ebb6e892a5b7fb2ad1a7ef2c76e4f924375"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 2,
+      "selected_candidate": 1,
+      "source_variants": 2,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "docs/matches/MenuFX-update-research.md",
+      "research_document": "docs/matches/MenuFX-update-research.md",
+      "selected_first_nonrelocated_difference": {
+        "offset": "0xd",
+        "object": "24",
+        "retail": "25"
+      },
+      "selected_direct_call_sites": 5,
+      "selected_direct_sites_same_offset_and_identity": 1,
+      "experiments": [
+        {
+          "candidate": 1,
+          "compiled_source_path": "src/game/ui/MenuFXUpdate.cpp",
+          "source_sha256": "e9a60656220a5a0005d8fa8cd037ff014816bc3b1d27de0f9033558ccb5ac8aa",
+          "compiler_invocation_receipt_sha256": "8b42c9e570fc440f503a1b74eeb77f431e3d4fe346fddc4c729a304ae4027272",
+          "compiled_size": 424,
+          "original_elf_sha256": "0cf7b34e1b235a60e6d8fcfb7ef0f05c2f1dc71f57e88f840719a1dd63811a11",
+          "selected_sha256": "d66e8cf55f15fb529888b7e5327f7515f3703f7c2f8c03cee906fabe6a96007e",
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "actual_objdiff_both_sides": {
+            "left": 64.061615,
+            "right": 64.061615
+          },
+          "actual_raw_report_sha256": "fa4747c4e1a644ea9940d509c28617d2b7d34d2bb760a379de29aaf4d8a9cb05"
+        },
+        {
+          "candidate": 2,
+          "compiled_source_path": "build/menufx-update/candidate-2/MenuFXUpdate.cpp",
+          "source_sha256": "ecc53e33e74b58c42be1c858e3653cbec76acb7d726e89ee6157b74023dde1f4",
+          "compiler_invocation_receipt_sha256": "d844fafc883e41039b9d4571cd79a9d373407728c82e2f949f5555299a98e4d4",
+          "compiled_size": 424,
+          "original_elf_sha256": "0cf7b34e1b235a60e6d8fcfb7ef0f05c2f1dc71f57e88f840719a1dd63811a11",
+          "selected_sha256": "d66e8cf55f15fb529888b7e5327f7515f3703f7c2f8c03cee906fabe6a96007e",
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "whole_original_identical_to_candidate": 1,
+          "identical_object_inherits_score_without_independent_cli": true
+        }
+      ],
+      "evidence_directory": "build/menufx-update",
+      "limitations": [
+        "Consumed partial object layouts and virtual slots only.",
+        "One actual raw score on C1; C2 has byte-identical whole original and no independent CLI result.",
+        "No linked, production, or active unit credit."
+      ]
+    },
+    {
+      "target_symbol": "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE",
+      "target_address": "0x2c201d",
+      "target_size": 148,
+      "target_sha256": "8bc92bbd24cad9a25ccc1f1bbdeff329005b93e52ce7d2761c765bf6dac18d8e",
+      "target_source": "src/game/hud/CHudManagerSetThrottleMode.cpp",
+      "source_sha256": "7fde319ee0b157167527f75dd2834e3f0ab7fcc3760876a7622e83a2e9f879c4",
+      "source_git_blob": "a8d6940526a69ffd6b95bb12527c1e9c66c8f86f",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "build/hud-throttle-mode/candidate-2-inputs/src/game/hud/CHudManagerSetThrottleMode.cpp",
+      "compiled_source_sha256": "7fde319ee0b157167527f75dd2834e3f0ab7fcc3760876a7622e83a2e9f879c4",
+      "compiled_source_hash_scope": "raw_bytes",
+      "verification_unit": "hud-throttle-mode",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3062941,
+          "size": 140,
+          "isa": "thumb",
+          "sha256": "071c15ec3c22470489f85e57b26fa3f09bd7a2c321355f174e83a5dd89baf30a",
+          "symbols": [
+            "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE",
+      "selected_source_address": "0x2ebc9d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CHudManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/hud/CHudManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "aa6860a2198b24a4e0dc076917bd76c53355b9e8",
+          "sha256": "2da6d4e9c932a440b0d72d874d22279464e3e7e8c2ab2e193696638dac15050c"
+        },
+        "src/game/hud/CHudManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "79add55ab98daeccdd7f6ef827ea33161d8c03f2",
+          "sha256": "cf27b8439b4361c540220e888397c7343012564783a497d8231a877e691ecfbf"
+        },
+        "src/game/hud/IHud.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "07cba1c90791b01465a94721559016d8fdd2eeaa",
+          "sha256": "a50d5977e1ac095c6b2d98c65adec7ae3f2186eb9a924c912a786940625550e0"
+        },
+        "src/game/hud/CDrivingHud.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5143c0d882d8e8b0102f00274d11699b22eb6799",
+          "sha256": "9f13f5e2067c93bb84bcd9becc0bb049e9f6792e08c662f4da9c95c1771968b7"
+        },
+        "config/matches/hud-manager-helpers.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6ebf553158caee8d997b6784a0e4b1bce1600699",
+          "sha256": "33de9c3f1d19326f5f84129e878ed089c0ba8d9f5ac9f1e5cf1fd660fd6abb60"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Same-symbol matched WCH throttle setter, adapted with verified Miami masks and the related 64-bit visibility field representation.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "compiled_size": 148,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "raw_object_symbol_sha256": "8bc92bbd24cad9a25ccc1f1bbdeff329005b93e52ce7d2761c765bf6dac18d8e",
+      "raw_object_container_sha256": "83f03244de13a64f2c2f847ddee162502b7093892bb66ca656f4345672e9a9bb",
+      "linked_elf_sha256": "d39323ee8de650807e440dde11c999af5740be047035e671ae884a08208da76e",
+      "raw_object_compared_nonrelocated_bytes": 148,
+      "raw_object_call_relocations": 0,
+      "selected_register_call_sites": {
+        "0x2c203a": "9847",
+        "0x2c2046": "9847",
+        "0x2c204e": "9847"
+      },
+      "decoded_direct_calls": [],
+      "selected_thumb_instruction_bytes": 128,
+      "selected_thumb_instructions": 64,
+      "selected_in_symbol_literal_bytes": 20,
+      "selected_in_symbol_literal_hex": "0800300004c00000fb3ff8fff33fcffff7ffc8ff",
+      "selected_symbol_binding": "STB_WEAK",
+      "allocated_text_size": 148,
+      "external_alignment": {
+        "address": "0x2c20b0",
+        "hex": "",
+        "credit_bytes": 0
+      },
+      "candidate_iterations": 2,
+      "selected_candidate": 2,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "selected_compiler_stderr_bytes": 0,
+      "normal_experiments": 1,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_both_sides": {
+        "object": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_objdiff_report_sha256": "29b3c40779126db03e734ae9b31c203a24449f5647cec620130d9d9e4b6f50d3",
+      "linked_objdiff_report_sha256": "23fafbd19439e0a83c1ba0a40a6a0fe2576fc306338adc9433d7af77907cb71e",
+      "retail_reference_object_sha256": "067ad7257b3bbc7d02ff91451622a5bd96bb0367fd90d685789dc98343c68e04",
+      "normal_proof_sha256": "bf7a18181016dc83f9db39c3010534dfbb32c1477a72381d54ed9fcd34be44b0",
+      "game_credit_bytes": 148,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "docs/matches/CHudManager-setThrottleMode.md",
+      "integration_status": "Exact original, normal link and both production modes verified. Full-project gates and publication pending.",
+      "limitations": [
+        "Original class declarations and exact member qualifiers remain unestablished.",
+        "Direct live constructor GOT readback and complete caller bodies remain unverified. Complete selected and callee bytes, caller windows, slot addresses and retail relocation are verified."
+      ],
+      "production_proof_sha256": "1f9e8a8e7799c1dc5a4a3cef910637af22008923b85857df16e7d47d17f7b97f",
+      "production_audit_sha256": "7ca780116f7b832f40d8121d0fe6041783ff1d3bc01de37f24d72d37d71d2237",
+      "production_input_pins": 78,
+      "production_GNU_commands": 6,
+      "production_stderr_bytes": 0
     }
   ]
 }

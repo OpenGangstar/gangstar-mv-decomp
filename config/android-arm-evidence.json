@@ -11753,7 +11753,12 @@
           "total_code": 396,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2891804,
+                2891952
+              ]
+            ],
             "data": []
           }
         },
@@ -49856,6 +49861,14 @@
             "plt_got": "0x673f94"
           }
         }
+      }
+    },
+    "hud-throttle-mode": {
+      "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 148,
+        "sha256": "8bc92bbd24cad9a25ccc1f1bbdeff329005b93e52ce7d2761c765bf6dac18d8e"
       }
     }
   }
