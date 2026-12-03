@@ -5323,6 +5323,72 @@
           "address": "0x2c201d"
         }
       }
+    },
+    "driving-hud-show-spy-gauge": {
+      "source": "src/game/hud/CDrivingHudShowSpyGauge.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11CDrivingHud12showSpyGaugeEb": {
+          "kind": "code",
+          "address": "0x2b4d79"
+        }
+      }
+    },
+    "walking-hud-show-spy-gauge": {
+      "source": "src/game/hud/CWalkingHudShowSpyGauge.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11CWalkingHud12showSpyGaugeEb": {
+          "kind": "code",
+          "address": "0x2b7edd"
+        }
+      }
+    },
+    "menufx-get-current-state": {
+      "symbols": {
+        "_ZN6MenuFX15GetCurrentStateEv": {
+          "kind": "code",
+          "address": "0x3b0b51"
+        }
+      },
+      "source": "src/game/ui/MenuFXGetCurrentState.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ]
     }
   }
 }

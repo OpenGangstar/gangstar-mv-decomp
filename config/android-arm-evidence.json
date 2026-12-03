@@ -11090,6 +11090,10 @@
               [
                 2838324,
                 2838988
+              ],
+              [
+                2837880,
+                2837940
               ]
             ],
             "data": []
@@ -11659,6 +11663,10 @@
               [
                 2849704,
                 2850094
+              ],
+              [
+                2850524,
+                2850584
               ]
             ],
             "data": []
@@ -40431,7 +40439,12 @@
           "total_code": 4180,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3869520,
+                3869548
+              ]
+            ],
             "data": []
           }
         },
@@ -49869,6 +49882,30 @@
         "section": ".text",
         "size": 148,
         "sha256": "8bc92bbd24cad9a25ccc1f1bbdeff329005b93e52ce7d2761c765bf6dac18d8e"
+      }
+    },
+    "driving-hud-show-spy-gauge": {
+      "_ZN11CDrivingHud12showSpyGaugeEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "169a5ba2cbc6dd76ae4a5302e685faf519b6a780adaf723f3d9d2cdbad861ac1"
+      }
+    },
+    "walking-hud-show-spy-gauge": {
+      "_ZN11CWalkingHud12showSpyGaugeEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "169a5ba2cbc6dd76ae4a5302e685faf519b6a780adaf723f3d9d2cdbad861ac1"
+      }
+    },
+    "menufx-get-current-state": {
+      "_ZN6MenuFX15GetCurrentStateEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 28,
+        "sha256": "50a597466e123c6c5a192148c94a75efe5024251bcb39ffff199e857aad3335f"
       }
     }
   }

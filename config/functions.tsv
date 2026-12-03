@@ -1443,7 +1443,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b4c10	24	thumb	7	57814		hud		game	pending	
 0x2b4c28	24	thumb	7	56375		hud		game	pending	
 0x2b4c40	312	thumb	7	47761		hud		game	matched	src/game/hud/CDrivingHudHide.cpp
-0x2b4d78	60	thumb	7	65413		hud		game	pending	
+0x2b4d78	60	thumb	7	65413		hud		game	matched	src/game/hud/CDrivingHudShowSpyGauge.cpp
 0x2b4db4	60	thumb	7	53362		hud		game	pending	
 0x2b4df0	32	thumb	7	64159		hud		game	pending	
 0x2b4e10	196	thumb	7	50787		hud		game	pending	
@@ -1556,7 +1556,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b7e74	14	thumb	7	53747		hud		game	pending	
 0x2b7e84	28	thumb	7	54533		hud		game	pending	
 0x2b7ea0	60	thumb	7	57564		hud		game	pending	
-0x2b7edc	60	thumb	7	59453		hud		game	pending	
+0x2b7edc	60	thumb	7	59453		hud		game	matched	src/game/hud/CWalkingHudShowSpyGauge.cpp
 0x2b7f18	32	thumb	7	56960		hud		game	pending	
 0x2b7f38	60	thumb	7	56710		hud		game	pending	
 0x2b7f74	28	thumb	7	3028	3000	hud		game	pending	
@@ -10499,7 +10499,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b0b18	4	thumb	7	47959		rendering		game	pending	
 0x3b0b1c	20	arm	7	55017		ui		game	pending	
 0x3b0b30	32	thumb	7	70371		ui		game	pending	
-0x3b0b50	28	thumb	7	61113		ui		game	pending	
+0x3b0b50	28	thumb	7	61113		ui		game	matched	src/game/ui/MenuFXGetCurrentState.cpp
 0x3b0b6c	50	thumb	7	55214		ui		game	pending	
 0x3b0ba0	28	thumb	7	20083	20050	ui		game	pending	
 0x3b0bbc	24	thumb	7	72017		libraries	gameswf	gameswf	excluded	

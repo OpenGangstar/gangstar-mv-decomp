@@ -1094,3 +1094,42 @@ bytes. The full rebuild reproduces the record report byte-for-byte with 872
 successful commands and no external retry. All 600 tests passed in 30.463 seconds after a Cygwin-only failed run;
 both logs are preserved. Clean-clone and publication gates are recorded
 separately when executed.
+
+
+## HUD gauge visibility and current menu state
+
+`CDrivingHud::showSpyGauge(bool)` and `CWalkingHud::showSpyGauge(bool)` each
+reproduce 60 retail bytes. `MenuFX::GetCurrentState()` reproduces 28. The
+three original objects, normally linked functions and coordinator live
+and retail-free replay outputs match independently. Actual raw and linked
+objdiff comparisons are 100% on both sides. The units use the existing
+default path without dependency bindings or verification-profile changes.
+
+Both HUD methods call the actual child show/hide virtual slot before
+updating bit 25 of the observed visibility field. They preserve the upper
+word. Each selected 60-byte extent includes a two-byte in-symbol NOP and
+four-byte mask; neither separate data nor exterior padding is credited.
+The menu getter preserves the signed count guard and last-pointer return.
+Only consumed partial layouts and signatures are modeled. These matches
+do not establish complete original class declarations or runtime behavior.
+See the [driving](matches/CDrivingHud-showSpyGauge.md),
+[walking](matches/CWalkingHud-showSpyGauge.md) and
+[menu getter](matches/MenuFX-get-current-state.md) notes.
+
+The reopened steering archive now retains the 64-bit candidate supported
+by the exact throttle finding. It resolves four earlier instructions but
+retains a moved 12-byte block, scoring 91.03509% raw with zero credit.
+Inactive MenuFX RegisterState, IsStateInStack and GetState archives also
+retain their exact source and comparison histories without matching credit.
+Their selected raw scores are 98.934425%, 80.0% and 83.63636%, respectively.
+
+The full 129-unit retail record passes at 190/8,045 game functions,
+19,562/918,742 code bytes and 256/67,236 data bytes. All 378 containers and
+872 successful native command sequences from the published 126-unit
+baseline remain unchanged. Exactly three of the 8,045 report rows gain
+100% status across the same 228 viewer units and 17 categories. The report
+SHA-256 is `ca418c677d1ce9d463c04c8b85bc66e0b8f6c09d31aed57925477fd11138a799`.
+The intermediate 127-unit record is preserved; the full 129-unit rebuild
+covers that checkpoint. The full rebuild reproduces the record report and all nine new
+containers, preserving the 378 earlier containers. All 600 regression
+tests pass in 23.809 seconds. Clean-clone and publication gates follow.
