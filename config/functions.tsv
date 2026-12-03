@@ -10566,7 +10566,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b1f5c	176	thumb	7	71640		input		game	pending	
 0x3b200c	204	thumb	7	50298		rendering		game	pending	
 0x3b20d8	26	thumb	7	60782		rendering		game	pending	
-0x3b20f4	384	thumb	7	60254		rendering		game	pending	
+0x3b20f4	384	thumb	7	60254		rendering		game	matched	src/game/rendering/RenderFXSetColorTransform.cpp
 0x3b2274	26	thumb	7	50941		rendering		game	pending	
 0x3b2290	96	thumb	7	61397		rendering		game	pending	
 0x3b22f0	364	thumb	7	49055		rendering		game	pending	

@@ -1,5 +1,77 @@
 # Verified function matches
 
+## RenderFX color transformation
+
+`RenderFX::SetColorTransform(gameswf::character*, unsigned int, unsigned int)`
+reconstructs 384 selected game-code bytes from the pinned WCH algorithm lead
+and complete Miami MCP evidence. The nonstatic member retains Miami's unused
+receiver argument, packed unsigned channel ABI, RGB/alpha conversion order, four
+divisions by 255, inclusive ordered finite checks and eight interleaved float
+fields. Miami calls the real 56-byte gameswf setter; the WCH body inlines its
+update. The external library helper earns no game-code credit.
+
+The first original compiler object matches all 268 nonrelocated bytes and
+29 canonical call roles. Complete original-address linking resolves 28 ARM
+PLT calls and the Thumb setter, matching every byte and both Thumb/data
+mapping spans. Actual raw objdiff is 89.46875% on both sides; linked objdiff
+is 100% on both sides. All seven diagnostic commands succeeded with empty
+streams. Independent review checked the original, complete normal proof and
+all 117 closing observations.
+
+Coordinator production live-retail and retail-free replay reproduce the
+same original object and normal ELF from the identical LF source. The full
+384-byte selected span includes its three scalar literals, with no separate
+data, helper or complete-unit credit. The original cxform constructor,
+unused return declarations and complete SDK/receiver layouts remain
+unestablished. See the
+[research note](matches/RenderFX-set-color-transform.md) for exact source,
+Git, helper, object and proof hashes. Full-project record/build, regression,
+clean-clone and publication results are recorded separately when executed.
+Full 121-unit retail record/rebuild passed at 182/8,045 functions,
+17,750/918,742 code bytes and 256/67,236 data bytes. RenderFX is the sole
+new matched row; all 228 viewer units and 8,045 entries remain present.
+The report SHA-256 is
+`aff255301390b94a6d8326b4f99948e708b93ac5407dabb1a49a5892bb32a36d`.
+The final 203-row regression passed all 592 required ARM tests. Repository
+and generated-progress checks passed. Clean-clone and publication evidence
+follows separately.
+
+## Preserved collision and item near matches
+
+Three bounded probes for `MeshCollision::checkCollision` preserve valid native
+call identities but produce 512 or 516 bytes versus retail's 506. The best
+original objects are byte-identical across two source spellings and score
+67.875% on both raw objdiff sides. Their 28-byte local frame, intersection
+placement and late false epilogue differ from retail. The selected LF source
+is preserved under `nonmatching/world/`, with no active verification unit.
+
+Three `Item::Update(int)` source probes preserve the 272-byte extent and its
+natural float literal. The best two original objects are byte-identical and
+score 90.85345% on both raw sides. The hidden-first comparison is correct,
+but `show()` remains in the wrong basic block and several call sites shift.
+The selected LF source is preserved under `nonmatching/meta/`. An initial
+terminal Cygwin fork failure and one unchanged-source retry are documented
+separately from source-candidate iteration.
+
+These percentages compare unresolved original objects with independently
+verified complete retail references. Neither function has complete linked
+verification, and both receive zero game-code, data, helper or completion
+credit. The two append-only research database rows leave all 120 active
+verification units and published progress unchanged. See the
+[collision](matches/MeshCollision-checkCollision.md) and
+[item](matches/Item-Update.md) notes for source, flags, hashes, actual
+comparison evidence and remaining differences. Revisit them when new
+ABI, source or compiler evidence supports a distinct hypothesis.
+
+The bounded `Vehicle::getCollisionRect` pass adds a third zero-credit
+research record and source under `nonmatching/vehicles/`. Five measured
+objects and one unchanged host retry tested point lifetimes and two named
+compiler passes. The fourth candidate reaches the 692-byte extent, but its
+raw objdiff is 60.550335% on both sides; the fifth scores 54.744965%.
+Neither has exact original or linked bytes. The diagnostic flags do not
+establish the shipping settings. See the
+[Vehicle research](matches/Vehicle-collision-rect-research.md).
+
 ## PhysicAttributes segment intersection
 
 `PhysicAttributes::SegmentsIntersect` reconstructs 408 selected game-code
