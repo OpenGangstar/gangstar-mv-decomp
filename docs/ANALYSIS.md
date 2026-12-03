@@ -230,3 +230,28 @@ the stored-data denominator. Game matching was zero at this audit baseline. See 
 
 The libpng calibration source is kept at tests/probes/libpng.c.
 It exercises the toolchain and contributes zero game progress.
+
+## Incomplete recovered flow through runtime imports
+
+Some functions have complete retail extents beyond the body or call graph
+recovered by Ghidra. For example, `Vehicle::_adjustTraction(b2Body*, float)`
+at Thumb `0x345eb1` has 108 bytes and eight direct calls. Its recovered graph
+stops after an `__aeabi_fsub` call and lists only six calls; the remaining
+multiply, subtract and component stores are present in the original bytes.
+This is an analysis limitation, not a shorter function or a byte match.
+
+Retrieve the entire symbol extent through MCP `read_memory`, preserve its
+ARM/Thumb mapping, and query instruction references across the full decoded
+span. Record where recovered-body references are absent. Independently
+decode the pinned ELF bytes and validate every direct call against its real
+native or PLT binding. Keep literal pools separate from decoded instructions,
+while comparing the complete selected span, including its pool, at the
+original address.
+
+The MCP tool inventory inspected during this research exposes prototype
+editing but no documented no-return/flow mutation or scripting tool.
+A signature update or annotation alone does not prove that the recovered
+graph was repaired. Current proofs preserve the incomplete graph, full
+memory and per-instruction observations separately; no flow repair is
+claimed. Selected-byte match credit still requires the ordinary compiler,
+strict relocation validation and complete original-address comparison.

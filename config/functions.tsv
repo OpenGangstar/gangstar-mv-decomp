@@ -6086,7 +6086,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x30c554	2	thumb	7	52415		characters		game	pending	
 0x30c558	2	thumb	7	61377		characters		game	pending	
 0x30c55c	32	thumb	7	46933		characters		game	pending	
-0x30c57c	144	thumb	7	56059		characters		game	pending	
+0x30c57c	144	thumb	7	56059		characters		game	matched	src/game/characters/CharacterStartTurn.cpp
 0x30c60c	38	thumb	7	65534		characters		game	pending	
 0x30c634	38	thumb	7	48898		characters		game	pending	
 0x30c65c	20	thumb	7	72439		characters		game	pending	
@@ -7174,7 +7174,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x345dd8	24	thumb	7	52462		vehicles		game	pending	
 0x345df0	24	thumb	7	57122		vehicles		game	pending	
 0x345e08	26	thumb	7	70134		vehicles		game	pending	
-0x345e24	136	thumb	7	46425		vehicles		game	pending	
+0x345e24	136	thumb	7	46425		vehicles		game	matched	src/game/vehicles/VehiclePercentSkid.cpp
 0x345eac	2	thumb	7	72506		vehicles		game	pending	
 0x345eb0	108	thumb	7	53922		vehicles		game	pending	
 0x345f1c	440	thumb	7	72004		vehicles		game	pending	
@@ -7382,7 +7382,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3508e8	10	thumb	7	55113		core		game	pending	
 0x3508f4	180	thumb	7	54291		core		game	pending	
 0x3509a8	524	thumb	7	54597		core		game	pending	
-0x350bb4	152	thumb	7	65930		core		game	pending	
+0x350bb4	152	thumb	7	65930		core		game	matched	src/game/core/CameraManagerUpVector.cpp
 0x350c4c	98	thumb	7	52587		core		game	pending	
 0x350cb0	98	thumb	7	57390		core		game	pending	
 0x350d14	344	thumb	7	62653		core		game	pending	
