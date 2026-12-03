@@ -5182,6 +5182,85 @@
           "plt_got": "0x673f94"
         }
       }
+    },
+    "custom-billboard-animate": {
+      "source": "src/game/rendering/CustomBillboardSceneNodeAnimate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN24CustomBillboardSceneNode9onAnimateEj": {
+          "kind": "code",
+          "address": "0x2dbcc5"
+        }
+      },
+      "external_functions": {
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6glitch4core10quaternionaSERKNS0_8CMatrix4IfEE": {
+          "address": "0x2db7a9",
+          "size": 484,
+          "sha256": "ec7f2a4d1a18cf310d28c906d30b0dbb929126a95c433f9a10be0a97d6020f27"
+        },
+        "_ZN6glitch7collada14CRootSceneNode9onAnimateEj": {
+          "address": "0x495f35",
+          "size": 40,
+          "sha256": "fb60277ded911ad47ac9a65d96c06cb542939d7a07511e4d4bdf884cedda256a"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      }
     }
   }
 }

@@ -1088,20 +1088,36 @@ not an exact normalized-symbol or fingerprint match. Full Miami context
 and timer/device dispatch evidence are captured. The first 224-byte compiler
 object differs in entry and exit layout and remains uncredited.
 The second source probe produced an identical original. Actual raw objdiff
-is 73.53571% on both sides. This closed pass and its preserved source remain
-outside the current integration and add no progress credit.
+is 73.53571% on both sides. This closed pass and its preserved source are archived in this integration.
+No active verification unit or progress credit is added.
 
-`worker_1_sol` next owns `CustomBillboardSceneNode::onAnimate`, Thumb
+`worker_1_sol` owns `CustomBillboardSceneNode::onAnimate`, Thumb
 `0x2dbcc5`, 614 bytes. The unique matched WCH lead uses `OnAnimate` with
 an uppercase initial letter. This is a case-aware source lead, not proof of
 an exact namespace-normalized symbol or fingerprint. Fresh complete Miami
-context must establish its helpers, three virtual calls, object lifetimes
-and matrix views before reconstruction. It is outside the current two-match
-integration and receives no progress credit.
+memory and retained listings cover all 614 bytes and 272 instructions; the
+Ghidra graph retains only 116 bytes and its truncation cause is unestablished.
+Four grounded compiler probes produced 590, 640, 612 and 614 bytes. The fourth
+uses the observed incoming-object field offsets, a WCH-backed value snapshot
+of the camera target and the native camera-position Z clear. It matches all
+474 non-relocation bytes and 35 canonical call relocations. Independent
+original, normal and coordinator production audits passed. Raw objdiff is
+94.70588% and linked objdiff 100% on both sides. Both production modes
+reproduce the original and normal containers. The new 124-unit integration
+has 211 research rows, including the inactive SceneNodeManager drop archive.
+Full 124-unit recording, rebuilding and all 592 regression tests passed,
+as did repository and progress checks. The report counts 185 game functions,
+19,046 code bytes and 256 data bytes. Independent audits preserved all prior
+units and containers. Clean-clone and publication gates remain pending.
+Only the selected 614 code bytes earn credit, with zero separate credit for
+exterior alignment, data, dependencies or units.
 
 `worker_3_sol` next owns `SceneNodeManager::reclaimGarbage(bool)`, Thumb
 `0x2b35bd`, 240 bytes. The matched WCH no-argument variant is a manually
-qualified lifecycle lead. The first 240-byte object preserves all three
-direct calls, timer dispatch and literal but has 18 non-relocation byte
-differences. This future target is outside the current integration and
-remains uncredited pending exact original and linked verification.
+qualified lifecycle lead. The four-probe pass retained the 240-byte extent, all three direct calls,
+timer dispatch and scalar literal. The best original has eight remaining
+non-relocation byte differences; candidates 2, 3 and 4 are byte-identical.
+Separate raw objdiff runs scored candidate 1 at 94.56896% and candidates 2
+and 4 at 98.534485% on both sides. The source, findings and inactive database
+row are archived in this integration. No active unit or match credit is
+added; linked verification remains unattempted.

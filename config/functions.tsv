@@ -2841,7 +2841,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2dbc50	84	thumb	7	69651		libraries	glitch	glitch	excluded	
 0x2dbca4	16	thumb	7	50933		libraries	glitch	glitch	excluded	
 0x2dbcb4	16	thumb	7	46860		libraries	glitch	glitch	excluded	
-0x2dbcc4	614	thumb	7	55794		rendering		game	pending	
+0x2dbcc4	614	thumb	7	55794		rendering		game	matched	src/game/rendering/CustomBillboardSceneNodeAnimate.cpp
 0x2dbf2c	4	thumb	7	59223		libraries	glitch	glitch	excluded	
 0x2dbf30	98	thumb	7	54092		libraries	glitch	glitch	excluded	
 0x2dbf94	24	thumb	7	64720		rendering		game	pending	

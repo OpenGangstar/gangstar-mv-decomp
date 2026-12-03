@@ -17357,6 +17357,917 @@
           "game_credit_bytes": 348
         }
       ]
+    },
+    {
+      "target_symbol": "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE",
+      "target_address": "0x2b3451",
+      "target_size": 228,
+      "target_sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1",
+      "target_source": "nonmatching/world/SceneNodeManagerDrop.cpp",
+      "source_sha256": "10ec94f4e44622a45855682e5d28c3b60e5ad817f6a5be61b604a6a74297a9b7",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "d01df7c993c63828e9ceb67a3a4321b43510a819",
+      "compiled_source_path": "src/game/world/SceneNodeManagerDrop.cpp",
+      "compiled_source_sha256": "10ec94f4e44622a45855682e5d28c3b60e5ad817f6a5be61b604a6a74297a9b7",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Exact LF candidate 1 archived under nonmatching. Candidate 2 occupies the later compile path and has the identical whole original.",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3283405,
+          "size": 210,
+          "isa": "thumb",
+          "sha256": "6461752417cc331b36a8e8b4c10633ef7fbec7e598fdad2f88bd64204d8022aa",
+          "symbols": [
+            "_ZN16SceneNodeManager4dropEiPKN3irr5scene10ISceneNodeE"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN16SceneNodeManager4dropEiPKN3irr5scene10ISceneNodeE",
+      "selected_source_address": "0x3219cd",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SceneNodeManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "src/game/world/SceneNodeManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "d3ba8e931049ef859bdd279c6fd67f045bb60ce1",
+          "sha256": "1fad6725eb6c11098856ebb3fad0727b3f8020a4ac11b42e5caae8d99cc90455"
+        },
+        "src/game/world/SceneNodeManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "ab70dd9369e09ccd472aae6022d19e88282c3d99",
+          "sha256": "0aa98c8c2b7c8dd3f620cda2a7e7df094883f2557ae9b12fe60ff0c807ff0add"
+        },
+        "config/matches/sdk-startup-scenenodemanager.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "628d0117cb53036d65072ecff8609638bec29e45",
+          "sha256": "074102faa112d44612504ba5964333362a0392d34971be1210b1ee2d5988dffa"
+        },
+        "src/game/core/SceneNode.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a",
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d"
+        },
+        "src/game/core/IrrlichtDevice.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "ea658a4755e539ff18be3220ac14930d50cc91ba79576270f79d7505d887e118",
+          "git_blob": "f7fafd7eaed5ac1be4cab2fa5860f500fc6f5ba6"
+        },
+        "src/game/app/Application.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "807ec6762ed70d90121b53dd569b7c2b808497fda46f8259419668a3b1c43363",
+          "git_blob": "c47f44b488a6c44faef63700b95e031b83fca471"
+        }
+      },
+      "cross_game_classification": "reference_only",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_selection": "Unique matched WCH lifecycle algorithm lead with both namespace and const-parameter differences. Miami independently establishes the pool, timer, game-data and visibility behavior.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 224,
+      "original_object_filename": "scene-node-manager-drop.o",
+      "raw_object_container_sha256": "e9c67375054c76380054615630d3f30d8b23a3042fa9a059875ad0714e7e7c6b",
+      "raw_object_symbol_sha256": "d485d7b8e9386305e3916f7815ea5fd4ce2f27f08c2a49169f206617108435f6",
+      "raw_object_objdiff_percent": 73.53571,
+      "objdiff_percent": 73.53571,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "left": 73.53571,
+        "right": 73.53571
+      },
+      "raw_objdiff_report_sha256": "937673c5239ef3585822def407b70688fe750b28a864da192931e893b34e05eb",
+      "retail_reference_object_sha256": "5324239ba6944737820abc482a99b393790572c18e78ee395db94fb9ce96d054",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 2,
+      "selected_candidate": 1,
+      "source_variants": 2,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "docs/matches/SceneNodeManager-drop-research.md",
+      "research_document": "docs/matches/SceneNodeManager-drop-research.md",
+      "evidence_directory": "build/scene-node-manager-drop",
+      "selected_first_nonrelocated_difference": {
+        "offset": "0x8",
+        "object": "00",
+        "retail": "15"
+      },
+      "selected_direct_call_sites": 1,
+      "selected_direct_sites_same_offset_and_identity": 0,
+      "limitations": [
+        "The 32-bit timer result and the consumer's pointer and boolean dispatch roles are observed. Wider original class layouts and uncalled interface declarations remain unresolved.",
+        "The WCH algorithm lead has a different const/namespace signature. The evidence makes no exact cross-game fingerprint or byte match claim.",
+        "Actual objdiff compared only the pristine original object. No linked or complete-unit verification or credit is claimed."
+      ],
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "10ec94f4e44622a45855682e5d28c3b60e5ad817f6a5be61b604a6a74297a9b7",
+          "selected_size": 224,
+          "compiler_stderr_bytes": 603,
+          "original_elf_sha256": "e9c67375054c76380054615630d3f30d8b23a3042fa9a059875ad0714e7e7c6b",
+          "actual_raw_score_both_sides": 73.53571
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "bb02ac61c64d8b680ee493aedd702e4e9821e0125d3dc49739fbe941c5d7ab1b",
+          "selected_size": 224,
+          "compiler_stderr_bytes": 1809,
+          "original_elf_sha256": "e9c67375054c76380054615630d3f30d8b23a3042fa9a059875ad0714e7e7c6b",
+          "identical_whole_object_to_candidate": 1
+        }
+      ]
+    },
+    {
+      "target_symbol": "_ZN24CustomBillboardSceneNode9onAnimateEj",
+      "target_address": "0x2dbcc5",
+      "target_size": 614,
+      "target_sha256": "39cc78fb4b5ff20353d228a01b67d0ff977874fa6d7c00fa353d81f0a464db61",
+      "target_source": "src/game/rendering/CustomBillboardSceneNodeAnimate.cpp",
+      "source_sha256": "6b74dfb0e19f14788442afbc93deb6b75c723bed87b5d1a1987ec6b6a57a80b5",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "164ef935c085947eaf7968847b53809de679b49b",
+      "verification_unit": "custom-billboard-animate",
+      "target_status": "linked_exact",
+      "cross_game_classification": "reference_only",
+      "cross_game_evidence": "Manually reconciled WCH OnAnimate and Miami onAnimate using pinned matched WCH source and independent Miami control flow.",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3112973,
+          "size": 704,
+          "isa": "thumb",
+          "sha256": "f8d720f5eb452e8d442866f2859d9cb19323add24024dc76de373949baf1e95c",
+          "symbols": [
+            "_ZN24CustomBillboardSceneNode9OnAnimateEj"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN24CustomBillboardSceneNode9OnAnimateEj",
+      "selected_source_address": "0x2f800d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "CustomBillboardSceneNode.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_selection": "Pinned WCH case-distinct billboard algorithm and interfaces. Miami uses parent getAbsolutePosition and preserves a camera-position Z clear.",
+      "source_reference_files": {
+        "src/game/rendering/CustomBillboardSceneNode.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "8ceeeb74ea5187bfee848bfd7ae58f5eab3fc7f2",
+          "sha256": "c8d3418dffe4d84286b4d765009d9ac57f242c85a24885eee1f489e7ebb5358c"
+        },
+        "src/game/rendering/CustomBillboardSceneNode.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "efdcd08c0754a765e48d8914af1c48392a2a5e19",
+          "sha256": "0f1b99d3e0ea67141589a257d50f40f13ac4c8068842316f95868619a97dc5fc"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973"
+        },
+        "src/game/core/Matrix4.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "3691b0429f0953e718c8b77d6e25dc2706f8d88e",
+          "sha256": "41d580ca31b8aaf41b46acb4a7a3724d7d9329e71e5920e4fa36a320ede78439"
+        },
+        "src/game/core/Quaternion.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "fe434b24e4a6b700204ffb0962f0603a9f97b03f",
+          "sha256": "a83a1482848c16fbd6248ce8ea076c579eba196fb4fc6fbd326c51a303250ea8"
+        },
+        "src/game/core/CameraManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6fa8528ef58b6b6702c7a691eeb8962931559def",
+          "sha256": "ba3ff19d0a0d82166b683e2ce3c52b37694dff465d73e619acd3e6b72a1a00ae"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/matches/sdk-startup-custombillboardscenenode.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "000b6cecd513e17e5e8cd58200b272b53956d5fa",
+          "sha256": "0fca54157d9668e05a5720e816bcab8b361a5ae2c1b6081a7ad7c6566a5e6988"
+        },
+        "config/matches/custom-billboard-animate-thunk.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "61dad045453668adcf658f6b2432ebe689f27370",
+          "sha256": "b2e18c8bdb398a755eaa64c0d9d8a5f06d79b17659a828814d48f936f3c18d88"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "compiled_size": 614,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "raw_object_symbol_sha256": "8620bad8069fc78a9897f1af885d25070a969785245e5964b5b2190515ea7cdf",
+      "raw_object_container_sha256": "fcf9c7f56eba8ee4bb1dcef22957e9059db60b5eaefcefb40886fc45cc58636f",
+      "linked_elf_sha256": "6c06f9a40a47eabaac66e71cd3a702010ddc5f50ddb5823fb9efe4ad6f66e734",
+      "raw_object_compared_nonrelocated_bytes": 474,
+      "raw_object_call_relocations": 35,
+      "selected_register_call_sites": {
+        "0x2dbd1e": "9847",
+        "0x2dbe9e": "b047",
+        "0x2dbed4": "9847"
+      },
+      "decoded_direct_calls": [
+        {
+          "call_site": "0x2dbcfa",
+          "target": "0x3e95a0",
+          "kind": "Thumb BL",
+          "symbol": "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv"
+        },
+        {
+          "call_site": "0x2dbcfe",
+          "target": "0x350e6c",
+          "kind": "Thumb BL",
+          "symbol": "_ZN13CameraManager11getInstanceEv"
+        },
+        {
+          "call_site": "0x2dbd08",
+          "target": "0x3e95a0",
+          "kind": "Thumb BL",
+          "symbol": "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv"
+        },
+        {
+          "call_site": "0x2dbd0c",
+          "target": "0x350e6c",
+          "kind": "Thumb BL",
+          "symbol": "_ZN13CameraManager11getInstanceEv"
+        },
+        {
+          "call_site": "0x2dbd34",
+          "target": "0x27e8a4",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "call_site": "0x2dbd3e",
+          "target": "0x27e8a4",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fsub"
+        },
+        {
+          "call_site": "0x2dbd4e",
+          "target": "0x28fe78",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch4core8vector3dIfE9normalizeEv"
+        },
+        {
+          "call_site": "0x2dbd68",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbd72",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbd7a",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbd8a",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbd94",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbd9c",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbdae",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbdb8",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbdc0",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbdca",
+          "target": "0x28fe78",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch4core8vector3dIfE9normalizeEv"
+        },
+        {
+          "call_site": "0x2dbde2",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbdee",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbdf6",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbe06",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbe10",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbe18",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbe2a",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbe34",
+          "target": "0x27f18c",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fmul"
+        },
+        {
+          "call_site": "0x2dbe3c",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbe46",
+          "target": "0x28fe78",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch4core8vector3dIfE9normalizeEv"
+        },
+        {
+          "call_site": "0x2dbe54",
+          "target": "0x27e958",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "memset"
+        },
+        {
+          "call_site": "0x2dbe96",
+          "target": "0x2db7a8",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch4core10quaternionaSERKNS0_8CMatrix4IfEE"
+        },
+        {
+          "call_site": "0x2dbeae",
+          "target": "0x3e95a0",
+          "kind": "Thumb BL",
+          "symbol": "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv"
+        },
+        {
+          "call_site": "0x2dbeb8",
+          "target": "0x27ed90",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_i2f"
+        },
+        {
+          "call_site": "0x2dbec0",
+          "target": "0x27efdc",
+          "kind": "Thumb BLX to ARM PLT",
+          "symbol": "__aeabi_fadd"
+        },
+        {
+          "call_site": "0x2dbee4",
+          "target": "0x495f34",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch7collada14CRootSceneNode9onAnimateEj"
+        },
+        {
+          "call_site": "0x2dbf1a",
+          "target": "0x495f34",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch7collada14CRootSceneNode9onAnimateEj"
+        },
+        {
+          "call_site": "0x2dbf24",
+          "target": "0x495f34",
+          "kind": "Thumb BL",
+          "symbol": "_ZN6glitch7collada14CRootSceneNode9onAnimateEj"
+        }
+      ],
+      "selected_thumb_instruction_bytes": 614,
+      "selected_thumb_instructions": 272,
+      "selected_in_symbol_literal_bytes": 0,
+      "selected_in_symbol_literal_hex": "",
+      "allocated_text_size": 616,
+      "exterior_alignment": {
+        "address": "0x2dbf2a",
+        "hex": "c046",
+        "credit_bytes": 0
+      },
+      "candidate_iterations": 4,
+      "compiler_invocations": 4,
+      "compiler_external_retries": 0,
+      "compiler_stderr_bytes": 0,
+      "all_probes_stderr_bytes": 2416,
+      "normal_experiments": 1,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 94.70588,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 94.70588,
+          "right": 94.70588
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_objdiff_report_sha256": "8fe8f1986eee46212ae6bf46e3b8526e60128189e4d2f6f42b2ecbdc346a025c",
+      "linked_objdiff_report_sha256": "7b9b4b3201ec81dff3cc206693dba7289fdfd9d734cd074bba12273cc8f2aac6",
+      "retail_reference_object_sha256": "18002ac68be3317154c9a29e97ea94bcf396517999d8e7bdf12be52b69223e0a",
+      "game_credit_bytes": 614,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "external_functions": {
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZN6glitch4core10quaternionaSERKNS0_8CMatrix4IfEE": {
+          "address": "0x2db7a9",
+          "size": 484,
+          "sha256": "ec7f2a4d1a18cf310d28c906d30b0dbb929126a95c433f9a10be0a97d6020f27"
+        },
+        "_ZN6glitch7collada14CRootSceneNode9onAnimateEj": {
+          "address": "0x495f35",
+          "size": 40,
+          "sha256": "fb60277ded911ad47ac9a65d96c06cb542939d7a07511e4d4bdf884cedda256a"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      },
+      "doc": "docs/matches/CustomBillboardSceneNode-onAnimate.md",
+      "limitations": [
+        "Ghidra models 116 bytes and 53 instructions. Fresh memory confirms the full 614-byte body; the underlying cause of the modeled flow cutoff remains unestablished.",
+        "Case-distinct WCH source is a manually selected algorithm reference. Original Miami local declarations, full SDK layouts and ODR equivalence remain unresolved.",
+        "The 616-byte executable allocation includes two post-symbol alignment bytes. Ten typed dependency bindings allocate zero bytes."
+      ],
+      "integration_status": "Original and original-address normal verification plus independent canonical-source live-retail and retail-free production replay passed. Full 124-unit project gates and publication remain pending.",
+      "normal_proof_sha256": "134567e9257f06850e806b71f64ee9a877fbc4801894008ff88c512c629dc4f9",
+      "independent_normal_audit_sha256": "fdd955097694c39f1b87b0e20eadcc77b89936b89f49c0cb6329656dcfdbfdde",
+      "experiments": [
+        {
+          "attempt": 1,
+          "source_sha256": "4f7de7c7da0aa1405da330a9776b24eac620aa49d3b6a348d542084716b41cce",
+          "selected_bytes": 590,
+          "object_elf_sha256": "c296066a6f4550abf567196dca77bc4e7ee66ddb5ec70222c9ce34a5aded5271",
+          "selected_sha256": "16ecdf1a6a5a70eabdc371b81cd85baa4cb27922210a0e467f2d269275d548bf",
+          "first_fixed_offset_difference": {
+            "offset": "0x12",
+            "object": "89",
+            "retail": "a9"
+          },
+          "fixed_offset_nonrelocation_differences": 471,
+          "gcc_exit": 0,
+          "gcc_stderr_bytes": 1210,
+          "status": "first-object-differs",
+          "credit": 0
+        },
+        {
+          "attempt": 2,
+          "source_sha256": "a62d4107edd2e1daf781be6011b01bf1bca2474cbba9995dda92a0b830a22c01",
+          "selected_bytes": 640,
+          "object_elf_sha256": "1c5308d5da12dd185383ddb9f77cc93ea707f4bb9a24dfb2690c7453622754b6",
+          "selected_sha256": "02d93797a363ab9b39b4a952c9a73614ca8dcc9fd52d5422fcc20198a1fc7d69",
+          "first_fixed_offset_difference": {
+            "offset": "0x10",
+            "object": "c2",
+            "retail": "c3"
+          },
+          "fixed_offset_nonrelocation_differences": 298,
+          "gcc_exit": 0,
+          "gcc_stderr_bytes": 0,
+          "status": "first-object-differs",
+          "credit": 0
+        },
+        {
+          "attempt": 3,
+          "source_sha256": "26155ef924dca8804b7e6cb35e63cc3cda41d8cc568c9bc8867df9959de0eced",
+          "selected_bytes": 612,
+          "object_elf_sha256": "6944447da184d1c384938a268525bde590f46f7a6f63bd10063bdcc7db1cb251",
+          "selected_sha256": "156fb04714390b5cd1d656c24750dce5549a3542dfb4a7524e7070eb804bf6ac",
+          "first_fixed_offset_difference": {
+            "offset": "0x5d",
+            "object": "23",
+            "retail": "22"
+          },
+          "fixed_offset_nonrelocation_differences": 502,
+          "gcc_exit": 0,
+          "gcc_stderr_bytes": 1206,
+          "status": "first-object-differs",
+          "credit": 0
+        },
+        {
+          "attempt": 4,
+          "source_sha256": "6b74dfb0e19f14788442afbc93deb6b75c723bed87b5d1a1987ec6b6a57a80b5",
+          "selected_bytes": 614,
+          "object_elf_sha256": "fcf9c7f56eba8ee4bb1dcef22957e9059db60b5eaefcefb40886fc45cc58636f",
+          "selected_sha256": "8620bad8069fc78a9897f1af885d25070a969785245e5964b5b2190515ea7cdf",
+          "first_fixed_offset_difference": null,
+          "fixed_offset_nonrelocation_differences": 0,
+          "gcc_exit": 0,
+          "gcc_stderr_bytes": 0,
+          "status": "object-ready-for-linked-verification",
+          "credit": 0
+        }
+      ],
+      "production_live_replay_evidence": "build/animate-live-replay/production-live-replay-proof.json",
+      "production_live_replay_proof_sha256": "93a49a7cc624e47d9841bd41fe525ddd0b1954540614dd22a741e9c63c11cd03",
+      "independent_production_audit_sha256": "8d996f4a9fdfdbec7aefd55169ddc9e82a1fe65ea0a9b20becd333e6573263f4"
+    },
+    {
+      "target_symbol": "_ZN16SceneNodeManager14reclaimGarbageEb",
+      "target_address": "0x2b35bd",
+      "target_size": 240,
+      "target_sha256": "29eb7ed324c852fe64931dd953aa6f7f9d3ff7af1eba98a040b1c77818dabd34",
+      "target_source": "nonmatching/world/SceneNodeManagerReclaimGarbage.cpp",
+      "source_sha256": "94972b2f862a53f6afc30b3905bf7d31ae1ac586be06bae7ba83dade49fbf52d",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "5fb1f8cf428545d8fa8f125a9cf078a97a6439d4",
+      "compiled_source_path": "build/scene-node-manager-reclaim/candidate-2/SceneNodeManagerReclaimGarbage.cpp",
+      "compiled_source_sha256": "94972b2f862a53f6afc30b3905bf7d31ae1ac586be06bae7ba83dade49fbf52d",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Byte-identical LF archive of candidate 2. All original compiler input paths remain unchanged.",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3283161,
+          "size": 244,
+          "isa": "thumb",
+          "sha256": "3774a928a75fb745d423b5ac3d7d4ac5e94ef40e780f1b5091c5182006e5909c",
+          "symbols": [
+            "_ZN16SceneNodeManager14reclaimGarbageEv"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN16SceneNodeManager14reclaimGarbageEv",
+      "selected_source_address": "0x3218d9",
+      "source_catalogue_status": "matched",
+      "source_file_label": "SceneNodeManager.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "src/game/world/SceneNodeManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "d3ba8e931049ef859bdd279c6fd67f045bb60ce1",
+          "sha256": "1fad6725eb6c11098856ebb3fad0727b3f8020a4ac11b42e5caae8d99cc90455"
+        },
+        "src/game/world/SceneNodeManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "ab70dd9369e09ccd472aae6022d19e88282c3d99",
+          "sha256": "0aa98c8c2b7c8dd3f620cda2a7e7df094883f2557ae9b12fe60ff0c807ff0add"
+        },
+        "src/game/core/SceneNode.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d",
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a"
+        },
+        "src/game/app/Application.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "c47f44b488a6c44faef63700b95e031b83fca471",
+          "sha256": "807ec6762ed70d90121b53dd569b7c2b808497fda46f8259419668a3b1c43363"
+        },
+        "src/game/core/IrrlichtDevice.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "f7fafd7eaed5ac1be4cab2fa5860f500fc6f5ba6",
+          "sha256": "ea658a4755e539ff18be3220ac14930d50cc91ba79576270f79d7505d887e118"
+        },
+        "config/matches/sdk-startup-scenenodemanager.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "628d0117cb53036d65072ecff8609638bec29e45",
+          "sha256": "074102faa112d44612504ba5964333362a0392d34971be1210b1ee2d5988dffa"
+        }
+      },
+      "cross_game_classification": "reference_only",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_selection": "Unique matched WCH no-argument lifecycle lead. Miami independently establishes the bool, timer threshold and force branch.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 240,
+      "original_object_filename": "scene-node-manager-reclaim-garbage.o",
+      "raw_object_container_sha256": "47530de5bcb6b9c8aa3d3d4e361450924356a95fa04fc6e0041eade5839d3d7c",
+      "raw_object_symbol_sha256": "4f5b0a40cb3c42dca65ebf09191e770bf14ed6425ca13cef6ff9fdf9c38e7268",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN4NodeD1Ev": {
+          "address": "0x2b357d",
+          "size": 62,
+          "sha256": "0aa2616fa2b97c2b71223cdc1ae5ee7d0b9f5b678c7c4b3a754b20a4f33e00f1"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 4,
+      "selected_candidate": 2,
+      "source_variants": 4,
+      "compiler_invocations": 4,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "docs/matches/SceneNodeManager-reclaim-garbage-research.md",
+      "research_document": "docs/matches/SceneNodeManager-reclaim-garbage-research.md",
+      "evidence_directory": "build/scene-node-manager-reclaim",
+      "selected_first_nonrelocated_difference": {
+        "offset": "0x46",
+        "object": "97",
+        "retail": "ba"
+      },
+      "selected_direct_call_sites": 3,
+      "selected_direct_sites_same_offset_and_identity": 3,
+      "selected_nonrelocated_differences": [
+        {
+          "offset": "0x46",
+          "object": "97",
+          "retail": "ba"
+        },
+        {
+          "offset": "0x49",
+          "object": "dd",
+          "retail": "da"
+        },
+        {
+          "offset": "0xa2",
+          "object": "ba",
+          "retail": "d2"
+        },
+        {
+          "offset": "0xa3",
+          "object": "18",
+          "retail": "19"
+        },
+        {
+          "offset": "0xb2",
+          "object": "ba",
+          "retail": "d2"
+        },
+        {
+          "offset": "0xb3",
+          "object": "18",
+          "retail": "19"
+        },
+        {
+          "offset": "0xbc",
+          "object": "d1",
+          "retail": "99"
+        },
+        {
+          "offset": "0xd2",
+          "object": "51",
+          "retail": "8a"
+        }
+      ],
+      "experiments": [
+        {
+          "candidate": 1,
+          "compiled_source_path": "src/game/world/SceneNodeManagerReclaimGarbage.cpp",
+          "source_sha256": "0a1350977fffe5d63f55e4bb4dfa6c48dafa553634882d54c38bf1cf39ef81c7",
+          "selected_size": 240,
+          "original_elf_sha256": "682905d3acdb57abb7e8cf25c544ee9599a8ad7a1c4a31937b77cbdc1f4a2bb3",
+          "selected_sha256": "2351040b36fa248028b1b1b2dcccda1f3777799115cb5b862f264f5cef3a2677",
+          "nonrelocated_difference_count": 18,
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "actual_raw_score_both_sides": 94.56896,
+          "raw_objdiff_report_sha256": "1997167f80237fa0b9a882b1d8e8d2f5e2341455b586d75be17b8deb16dded2d"
+        },
+        {
+          "candidate": 2,
+          "compiled_source_path": "build/scene-node-manager-reclaim/candidate-2/SceneNodeManagerReclaimGarbage.cpp",
+          "source_sha256": "94972b2f862a53f6afc30b3905bf7d31ae1ac586be06bae7ba83dade49fbf52d",
+          "selected_size": 240,
+          "original_elf_sha256": "47530de5bcb6b9c8aa3d3d4e361450924356a95fa04fc6e0041eade5839d3d7c",
+          "selected_sha256": "4f5b0a40cb3c42dca65ebf09191e770bf14ed6425ca13cef6ff9fdf9c38e7268",
+          "nonrelocated_difference_count": 8,
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 1210,
+          "actual_raw_score_both_sides": 98.534485,
+          "raw_objdiff_report_sha256": "c9ff26884f05f9361eb0e088c8164d9e5af1faf7c78904830c7495ff2cd6185e"
+        },
+        {
+          "candidate": 3,
+          "compiled_source_path": "build/scene-node-manager-reclaim/candidate-3/SceneNodeManagerReclaimGarbage.cpp",
+          "source_sha256": "15c49dfb005489cd8c7de71846b28d280c355f21a8697d6fe1089bbb6b72203f",
+          "selected_size": 240,
+          "original_elf_sha256": "47530de5bcb6b9c8aa3d3d4e361450924356a95fa04fc6e0041eade5839d3d7c",
+          "selected_sha256": "4f5b0a40cb3c42dca65ebf09191e770bf14ed6425ca13cef6ff9fdf9c38e7268",
+          "nonrelocated_difference_count": 8,
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 605,
+          "identical_whole_object_to_candidate": 2
+        },
+        {
+          "candidate": 4,
+          "compiled_source_path": "build/scene-node-manager-reclaim/candidate-4/SceneNodeManagerReclaimGarbage.cpp",
+          "source_sha256": "2d24787fd8bc203bb3a407adc38a0938737940c4727601953a333472b344f3b5",
+          "selected_size": 240,
+          "original_elf_sha256": "47530de5bcb6b9c8aa3d3d4e361450924356a95fa04fc6e0041eade5839d3d7c",
+          "selected_sha256": "4f5b0a40cb3c42dca65ebf09191e770bf14ed6425ca13cef6ff9fdf9c38e7268",
+          "nonrelocated_difference_count": 8,
+          "compiler_returncode": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 1210,
+          "identical_whole_object_to_candidate": 2,
+          "actual_raw_score_both_sides": 98.534485,
+          "raw_objdiff_report_sha256": "c9ff26884f05f9361eb0e088c8164d9e5af1faf7c78904830c7495ff2cd6185e"
+        }
+      ],
+      "limitations": [
+        "Timer dispatch and pool/node prefixes model consumed slots and fields.",
+        "The different WCH signature is reference-only; no exact fingerprint is claimed.",
+        "Actual comparisons are raw-only. The bounded pass has no linked, production or complete-unit credit."
+      ],
+      "raw_object_objdiff_percent": 98.534485,
+      "objdiff_percent": 98.534485,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "left": 98.534485,
+        "right": 98.534485
+      },
+      "raw_objdiff_report_sha256": "c9ff26884f05f9361eb0e088c8164d9e5af1faf7c78904830c7495ff2cd6185e",
+      "retail_reference_object_sha256": "2e41bc84130766eb1fb066e69b651f81dd29f59737e8d1b816f807c803d7ab62",
+      "raw_completion_audit_sha256": "4bafba8632a563a59b0659bff20e10a53463255889447aa768e55b755cb3eba0"
     }
   ]
 }
