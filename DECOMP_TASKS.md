@@ -1378,9 +1378,17 @@ preconditions. The two entry comments were synchronized through MCP with
 unchanged bytes and metadata. Persistence beyond the running Ghidra
 session remains unverified.
 
-Worker 1 owns TrailMgr::Init(int, int, int, int, float, float), Thumb
-0x2e2cd9, 124 bytes. Fresh primary evidence establishes the actual helper
-ABI and writes through receiver offset +368. Two source forms produce
-the same unmatched 118-byte original. A WCH-backed flag-clear expression
-reproduces the native prefix but still emits 120 bytes. Further diagnostics
-remain within the bounded investigation; no match credit is assigned.
+TrailMgr::Init(int, int, int, int, float, float), Thumb 0x2e2cd9, is
+CLOSED UNMATCHED after five bounded probes. Both actual raw objdiff sides
+score 67.36066%, 67.36066%, 79.983604%, 76.85246% and 92.86885%. C5
+retains the exact C3 source with one tested -fno-reorder-blocks option.
+Its selected 124 bytes still differ in true-return block placement and
+the resulting branches and call position. The inactive archive records
+the 372-byte inline object model and native Trail::Init ABI. No function,
+code, data, dependency or complete-unit credit is assigned.
+
+Worker 1 owns TrailMgr::AllocTrail(), Thumb 0x2e2ac5, 70 bytes.
+Fresh Miami MCP and retail evidence establish the complete instruction
+span, four-slot storage model and direct Vehicle::UpdateCarTireTrails caller.
+The matched WCH source is a research lead; source reconstruction and
+compiler verification are pending. No match credit is assigned.

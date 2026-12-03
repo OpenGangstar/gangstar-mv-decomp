@@ -1207,3 +1207,7 @@ Clean-clone and publication results are recorded in the pull request.
 
 All 601 regression tests pass with the required ARM fixtures in 29.099
 seconds. Repository and generated-progress checks pass.
+
+## TrailMgr initialization research
+
+Miami's 124-byte TrailMgr::Init initializes four inline 88-byte Trails in a 372-byte manager, clears the allocation word at +356 and calls the retail Trail::Init helper. The WCH-backed memset reproduces the native initialization prefix. C5 uses the exact C3 source plus one tested block-reordering flag and scores 92.86885% on both raw objdiff sides. Its true-return block still differs in placement. This inactive archive earns zero credit. See [TrailMgrInit.md](../nonmatching/world/TrailMgrInit.md).
