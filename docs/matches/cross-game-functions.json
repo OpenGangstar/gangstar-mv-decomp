@@ -21992,6 +21992,283 @@
         "Both original objects have uncredited exterior c046 alignment. The independent 216-byte reference has no exterior bytes or ELF relocation sections.",
         "The bounded pass ended after two probes without exact object or linked verification."
       ]
+    },
+    {
+      "target_symbol": "_ZN8TrailMgr4InitEiiiiff",
+      "target_address": "0x2e2cd9",
+      "target_size": 124,
+      "target_sha256": "e8033d861d7868a0826265d195aa8be66f7e6f916ebcc221100fcc25ad16d053",
+      "target_source": "nonmatching/world/TrailMgrInit.cpp",
+      "source_sha256": "999d6c194c9a97e3d59ac577b5b20e8a6df7bacad699c2bdd7d19623b5eff4af",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "2b026ef6ecad3711424ea3e301eb26ab245b62ae",
+      "compiled_source_path": "build/trail-mgr-init/candidate-3-inputs/src/game/world/TrailMgrInit.cpp",
+      "compiled_source_sha256": "999d6c194c9a97e3d59ac577b5b20e8a6df7bacad699c2bdd7d19623b5eff4af",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "none; byte-identical archive copy",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3445129,
+          "size": 168,
+          "isa": "thumb",
+          "sha256": "189d43f3de649065199f22497ed648cb52b5d8bfebbd68e5c9fc38ca321ba7ef",
+          "symbols": [
+            "_ZN8TrailMgr4InitEiiiiff"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN8TrailMgr4InitEiiiiff",
+      "selected_source_address": "0x349189",
+      "source_catalogue_status": "matched",
+      "source_file_label": "TrailMgr.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/TrailMgr.cpp": {
+          "git_blob": "83ddcf955c4d134e73066308967edec8803c466e",
+          "sha256": "97661af8e2fc59515f9b68531ce3fa28be1b9e9f57d9d248a7f395a4438c835e"
+        },
+        "src/game/world/TrailMgr.h": {
+          "git_blob": "3090ffd47ceaaf9b4e1cc46e55d660d1911f9a30",
+          "sha256": "5536aac4dcef9123698e345f7740f469b0eb77e0c08cd7a95ffcfab45a44ff36"
+        },
+        "src/game/world/Trail.cpp": {
+          "git_blob": "1adbc0c9b89eefd5e6e312057bb6fec569e90782",
+          "sha256": "25a29c040e7392785e28eaed96ad6d01620d96ad7003cc746275ce42e80c4518"
+        },
+        "src/game/world/Trail.h": {
+          "git_blob": "dfb0ea54d715854fdb6e97f6634487861afa3ce6",
+          "sha256": "5ca8b40ffbdaaf7eafebf444a8a7fb1c5393040377238320f597576c9b38ebc1"
+        },
+        "config/matches/string-startup-trailmgr.json": {
+          "git_blob": "37ceb76a682ebf39bc3beae988eb3881cfd277b6",
+          "sha256": "9296b0a37ea1fa3b20a44530e64ec4352989589c61c07ba5994b854664b78812"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Same-symbol matched WCH Trail initialization and flag clear adapted to the verified Miami inline pool and real helper ABI.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "raw_objdiff_diagnostic",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiled_size": 124,
+      "original_object_filename": "trail-mgr-init.o",
+      "raw_object_container_sha256": "38c6d0f88f7ccb7ebc1f48082ab32d467d917b9b203f694b3865340d487f511c",
+      "raw_object_symbol_sha256": "4b92ab400023c3708fcea99c68046c41d3e49f230952bfb1148719ec36d3f0b4",
+      "raw_object_objdiff_percent": 92.86885,
+      "objdiff_percent": 92.86885,
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 92.86885,
+          "right": 92.86885
+        }
+      },
+      "raw_objdiff_report_sha256": "cc50166058f8ecba146e29f4394fd0518dc1438e8f8c24d36228ed22f6ef81f1",
+      "retail_reference_object_sha256": "5711b6e604bbb2aebe8eead5d82bfc6ebcb3376a496e6d4a6724c0a336140b69",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-reorder-blocks"
+      ],
+      "external_functions": {
+        "_ZN5Trail4InitEiiiff": {
+          "address": "0x2e29c9",
+          "size": 136,
+          "sha256": "14929a40579c2d69cdc9bf75b3b8ed50624d26e5b79f08156ff82e08b37587fc"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 5,
+      "selected_candidate": 5,
+      "compiler_invocations": 5,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "matched_integration_status": "Closed without exact original or linked proof. Inactive archive proposal only.",
+      "raw_diagnostic_scope": {
+        "GCC": 0,
+        "linker": 0,
+        "GNU_reference_only": 3,
+        "objdiff": 5
+      },
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "0ca7719d29f409e6c5f8756d6e787488581619746c288f486d354fb400d38747",
+          "object_sha256": "5ceb749dd7c4c58776781ed48a883ffe8a7fc9eabcca59b578dedd491d2d54d8",
+          "selected_sha256": "d3a6d9ec8bba06002b60735ffcfed85ae09b9f5d120768b0323d0e4994a817d3",
+          "selected_size": 118,
+          "post_symbol_alignment_hex": "c046",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 67.36066,
+            "right": 67.36066
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "8a08897ec0942735e373276d1598b7f75c64871b2b9c6d4a265ed05d9f49737a",
+          "object_sha256": "5ceb749dd7c4c58776781ed48a883ffe8a7fc9eabcca59b578dedd491d2d54d8",
+          "selected_sha256": "d3a6d9ec8bba06002b60735ffcfed85ae09b9f5d120768b0323d0e4994a817d3",
+          "selected_size": 118,
+          "post_symbol_alignment_hex": "c046",
+          "stdout_bytes": 0,
+          "stderr_bytes": 1210,
+          "raw_selected_scores": {
+            "left": 67.36066,
+            "right": 67.36066
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 3,
+          "source_sha256": "999d6c194c9a97e3d59ac577b5b20e8a6df7bacad699c2bdd7d19623b5eff4af",
+          "object_sha256": "958279488dc57d753c28128d851f2995994e82b3b57a32c95d7b504c6df53c19",
+          "selected_sha256": "acf3b954e9b89f5572e616ab811b73c51f6cd103e3457773f711886437daa6a1",
+          "selected_size": 120,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 604,
+          "raw_selected_scores": {
+            "left": 79.983604,
+            "right": 79.983604
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 4,
+          "source_sha256": "17651ba9333e32e37a4cf1f0a299a02a51f52ec75866a38b87388be8390de209",
+          "object_sha256": "fb28d2e1c0643c6293fb73363152a90e266129758a7a03db06f2c2c9f6b0c45e",
+          "selected_sha256": "01676f84d391593955144b61aa56ca05808c4d50b510cbb02ca1442c75ee34d4",
+          "selected_size": 124,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 76.85246,
+            "right": 76.85246
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0
+        },
+        {
+          "candidate": 5,
+          "source_sha256": "999d6c194c9a97e3d59ac577b5b20e8a6df7bacad699c2bdd7d19623b5eff4af",
+          "object_sha256": "38c6d0f88f7ccb7ebc1f48082ab32d467d917b9b203f694b3865340d487f511c",
+          "selected_sha256": "4b92ab400023c3708fcea99c68046c41d3e49f230952bfb1148719ec36d3f0b4",
+          "selected_size": 124,
+          "post_symbol_alignment_hex": "",
+          "stdout_bytes": 0,
+          "stderr_bytes": 0,
+          "raw_selected_scores": {
+            "left": 92.86885,
+            "right": 92.86885
+          },
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing",
+            "-fno-reorder-blocks"
+          ],
+          "credit": 0
+        }
+      ],
+      "doc": "nonmatching/world/TrailMgrInit.md",
+      "limitations": [
+        "Full 124-byte Miami primary evidence and genuine Trail::Init binding were verified. Complete original class declarations remain open.",
+        "Exact shipped optimization flags remain unknown. The tested -fno-reorder-blocks option applies only to C5.",
+        "The native true-return block is after the epilogue. C5 places it before call setup, displacing both the call and epilogue by four bytes.",
+        "C1 and C2 are whole-object identical. Exterior c046 belongs to their sections, outside the selected symbols.",
+        "The bounded first pass ended after five probes without exact object, linked or production proof. Live WCH MCP was unavailable."
+      ]
     }
   ]
 }
