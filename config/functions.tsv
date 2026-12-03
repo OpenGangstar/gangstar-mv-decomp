@@ -10599,7 +10599,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b3728	22	thumb	7	48558		rendering		game	pending	
 0x3b3740	26	thumb	7	61704		rendering		game	pending	
 0x3b375c	10	thumb	7	71292		rendering		game	pending	
-0x3b3768	134	thumb	7	69744		ui		game	pending	
+0x3b3768	134	thumb	7	69744		ui		game	matched	src/game/ui/MenuFXPopAll.cpp
 0x3b37f0	132	thumb	7	68232		ui		game	pending	
 0x3b3874	148	thumb	7	72126		ui		game	pending	
 0x3b3908	148	thumb	7	54177		ui		game	pending	

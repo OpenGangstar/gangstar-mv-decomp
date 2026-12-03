@@ -1240,3 +1240,42 @@ installed retail-free replay preserve all prior units and production bytes.
 The two iterator dependencies receive zero separate credit. The original
 uninitialized context word and complete prototype metadata remain qualified.
 See the [FillList verification](matches/GameObjectList-FillList.md).
+
+## RadioStationController selectRandomJingle research
+
+The inactive RadioStationController::selectRandomJingle archive retains two byte-identical 126-byte originals. Each scores 97.21311% on both raw objdiff sides against the complete retail reference. Fifteen nonrelocation bytes differ. The C1 source adds zero function, code, data, dependency or complete-unit credit. See the [jingle selector research](../nonmatching/audio/RadioStationControllerSelectRandomJingle.md).
+
+## FileManager prefix selection research
+
+The inactive FileManager::_GetNamesFromPrefix archive retains three compiler probes. C2 disables the comparison builtin and restores the retail count reload and register frame. Its 116-byte body scores 96.163635% on both raw objdiff sides with seven differing nonrelocation bytes. The original shipping flags remain unknown. This archive adds zero function, code, data, dependency or complete-unit credit. See the [prefix selection research](../nonmatching/persistence/FileManagerGetNamesFromPrefix.md).
+
+## MenuFX PopAll
+
+The 134-byte `MenuFX::PopAll` reconstruction reproduces the full linked retail
+body at Thumb `0x3b3769`. The pristine object has 126 exact nonrelocation bytes
+and two validated Thumb call relocations. Raw objdiff is 99.84615% and linked
+objdiff is 100% on both sides. Full retail record and rebuild preserve the
+135 prior units and 623 prior binary artifacts. The installed retail-free
+replay reproduces the original object, typed binding object, and normal ELF.
+Only the selected 134 game-code bytes earn credit. See the
+[PopAll verification](matches/MenuFX-PopAll.md).
+
+## Message setter research
+
+The inactive integer Message::setMessage archive retains four compiler probes. C3 and C4 restored all seven retail call positions and scored 86.59574% on both raw objdiff sides. Five nonrelocation bytes differ in shared epilogue placement. The archive uses the exact C4 source and tested option profile, with original shipping flags unknown. No function, code, data, dependency or complete-unit credit applies. See the [Message setter research](../nonmatching/ui/MessageSetMessage.md).
+
+## Live Ghidra analysis annotations
+
+The coordinator added one entry EOL note for each of the four routines above
+through Miami Ghidra MCP. Before and after captures verify that only the
+selected comment changed. Full instruction bytes, function metadata, calls
+and cross-references were preserved. These receipts verify live readback;
+durable project persistence has not been established. The three inactive
+archives retain zero matching credit.
+
+| Function | Selected bytes / instructions | Live edit receipt SHA-256 |
+| --- | --- | --- |
+| RadioStationController::selectRandomJingle | 126 / 61 | `e625cbcce30b1c25ba10b9e2e527a15e897e229d42de28d2b1862860d7b34da1` |
+| FileManager::_GetNamesFromPrefix | 116 / 55 | `662cad1bc939dc7577db3db908371df2429b608e64cc835527ad95d2dbb52c04` |
+| MenuFX::PopAll | 134 / 65 | `6d2fd88aa8843c6b36888e0454f6b1fd2fe86c9538ce1450dc221d43961a9157` |
+| Message::setMessage | 108 / 47 | `b22964a27e4107e069bca19213eb4fb2ecfafc578e7a072378dddc6a8b70e1ce` |

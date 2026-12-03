@@ -5569,6 +5569,40 @@
           "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
         }
       }
+    },
+    "menu-fx-pop-all": {
+      "source": "src/game/ui/MenuFXPopAll.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN6MenuFX6PopAllEv": {
+          "kind": "code",
+          "address": "0x3b3769"
+        }
+      },
+      "external_functions": {
+        "_ZN8RenderFX10SetContextEPN7gameswf9characterE": {
+          "address": "0x3b0b15",
+          "size": 4,
+          "sha256": "c07c92865fd65701471b9ef06e8616515105e5be3a211e04e0e17f2f6b973200"
+        },
+        "_ZN7gameswf5arrayIPN6MenuFX5StateEE7reserveEi": {
+          "address": "0x3b0bf9",
+          "size": 68,
+          "sha256": "655d7c689ca10c7be0a9a86ea19bd353a317eac3a09db66461503afb79bc8a75"
+        }
+      }
     }
   }
 }
