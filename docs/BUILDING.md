@@ -168,14 +168,23 @@ every linked retail byte.
 
 ## Progress and ByteMatch
 
-ByteMatch units group classified game extents by source candidate. All
-fragments of a known source appear together, including helpers attributed
-to other gameplay areas. The existing source-stem rule determines the
-unit's area; an unknown stem spanning multiple areas uses `shared`.
-Unknown or conflicting source ownership appears as
-`<unresolved-source>` within the relevant area. These groups describe the
-current attribution evidence and can change as ownership is refined.
-They are not proof of original compilation-unit boundaries.
+ByteMatch places verified game extents in their configured reconstruction
+source files. Each such unit links to the actual repository source path,
+so functions with common names such as `Read` resolve to the correct file.
+Remaining extents stay grouped by attributed gameplay area and retail
+source candidate. Fragments in different areas remain separate even when
+their retail source filenames agree. Unknown or conflicting ownership
+appears as `<unresolved-source>` within the relevant area. Pending groups
+do not receive an invented repository source path.
+If a pending retail group and a reconstructed file share a viewer name,
+the pending group receives a ` (retail)` suffix. They remain separate so
+pending functions are not linked to a reconstruction that omits them.
+
+Retail source candidates remain recorded in the inventory as provenance.
+They can differ from the reconstructed source layout: a weak reader emitted
+in the original `GameObjectManager.cpp` can be reconstructed in its own
+`StructsSVector3.cpp`. Viewer placement does not change that retail evidence
+or establish original compilation-unit boundaries.
 
 The retail evidence records each group's code, data and function totals
 and the spans needed to assign configured verification results. CI uses
