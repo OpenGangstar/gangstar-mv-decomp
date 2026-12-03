@@ -912,3 +912,43 @@ evidence groups, 166 earlier database rows and six context files remain
 unchanged. Independent original-object/ABI/source/provenance and integration
 reviews passed. Build documentation was deduplicated without removing any
 distinct instruction. Clean-clone and CI publication gates follow separately.
+
+## Character vehicle-door methods
+
+`Character::closeVehicleDoorFromInside(bool)` and `openVehicleDoor(bool)`
+reconstruct 160 and 184 selected game-code bytes using ordinary C++. Both
+original compiler objects pass strict dependency/relocation checks; both
+complete normally linked bodies match the pinned retail image. Actual objdiff
+3.8.1 raw scores are 99.5946% and 99.52381%, respectively; linked scores are
+100% on both sides. Coordinator live-retail and retail-free replay reproduce
+the original object and normal ELF containers for both methods.
+
+CloseDoor retains the actual parent-node reattachment, left/right animation
+selection, opened-door guard and animation transition. OpenDoor retains the
+Player/non-Player weapon dispatch, immobilization, closed-door guard and
+distinct animation IDs. The Player Character subobject starts at +4 and uses
+the secondary vtable address point at +184. Partial standalone layouts, unused
+virtual signatures, callback type and original enum/return declarations remain
+qualified; matching does not establish whole-program type equivalence.
+
+OpenDoor's first candidate differed at four bytes: two setup instructions were
+reversed. Changing only its unused setter return declaration to `void`, guided
+by native setter flow and existing matched declarations, reproduced the native
+order. This does not uniquely recover the original unused return declaration.
+CloseDoor's canonical LF source reproduces its historical mixed-line-ending
+object and linked image unchanged. Full source/Git pins, original and normal
+hashes, MCP observations and limitations appear in the
+[CloseDoor](matches/Character-close-vehicle-door-from-inside.md) and
+[OpenDoor](matches/Character-open-vehicle-door.md) research notes.
+
+Full 119-unit retail record/rebuild and all 592 required ARM regression tests pass at
+180/8,045 functions, 16,958/918,742 code bytes and 256/67,236 data bytes.
+Independent report review confirms all 8,045 actual function entries across
+228 viewer units, exactly two new matched rows and zero complete-unit credit.
+All prior 117 settings/evidence groups, 196 database rows, ten contexts and
+original assembly remain preserved. The rebuild reproduces all four original
+object/normal ELF hashes and report SHA-256
+`38ac29450541b2e02e4aa8c5374e977546c92ae8cb5d729b1dc1159dc4f7de3d`.
+Two terminal Cygwin vfork failures were each retried once without changes;
+their original diagnostics remain retained locally. Clean-clone and
+publication results are recorded separately when executed.

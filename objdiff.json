@@ -587,6 +587,16 @@
       "name": "character-facing-target",
       "target_path": "build/android-arm/target/character-facing-target.o",
       "base_path": "build/android-arm/base/character-facing-target.elf"
+    },
+    {
+      "name": "character-close-vehicle-door-from-inside",
+      "target_path": "build/android-arm/target/character-close-vehicle-door-from-inside.o",
+      "base_path": "build/android-arm/base/character-close-vehicle-door-from-inside.elf"
+    },
+    {
+      "name": "character-open-vehicle-door",
+      "target_path": "build/android-arm/target/character-open-vehicle-door.o",
+      "base_path": "build/android-arm/base/character-open-vehicle-door.elf"
     }
   ]
 }

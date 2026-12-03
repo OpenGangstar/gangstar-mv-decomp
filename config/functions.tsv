@@ -6291,7 +6291,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x315904	236	thumb	7	47594		characters		game	pending	
 0x3159f0	504	thumb	7	53298		characters		game	pending	
 0x315be8	468	thumb	7	58107		characters		game	pending	
-0x315dbc	160	thumb	7	53183		characters		game	pending	
+0x315dbc	160	thumb	7	53183		characters		game	matched	src/game/characters/CharacterCloseVehicleDoorFromInside.cpp
 0x315e5c	192	thumb	7	62961		characters		game	pending	
 0x315f1c	118	thumb	7	55045		characters		game	pending	
 0x315f94	962	thumb	7	51840		characters		game	pending	
@@ -6313,7 +6313,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x317394	308	thumb	7	64896		characters		game	pending	
 0x3174c8	20	thumb	7	60418		characters		game	pending	
 0x3174dc	360	thumb	7	62640		characters		game	pending	
-0x317644	184	thumb	7	66425		characters		game	pending	
+0x317644	184	thumb	7	66425		characters		game	matched	src/game/characters/CharacterOpenVehicleDoor.cpp
 0x3176fc	164	thumb	7	66515		characters		game	pending	
 0x3177a0	156	thumb	7	61466		characters		game	pending	
 0x31783c	1444	thumb	7	65403		characters		game	pending	

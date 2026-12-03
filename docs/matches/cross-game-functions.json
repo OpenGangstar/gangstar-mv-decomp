@@ -14856,6 +14856,300 @@
       "normal_GNU_commands": 6,
       "normal_CLI_commands": 2,
       "normal_stderr_bytes": 0
+    },
+    {
+      "target_symbol": "_ZN9Character26closeVehicleDoorFromInsideEb",
+      "target_address": "0x315dbd",
+      "target_size": 160,
+      "target_sha256": "4cc707970a9a2b3897468525cadb4e518c9585f3a1d9a4606604dc48ee643e98",
+      "target_source": "src/game/characters/CharacterCloseVehicleDoorFromInside.cpp",
+      "source_sha256": "3671b310ab3c78a668e4febbf7138fbba7275f91a7a0d17adff949eb265cc7ef",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "1b6542d2cfbecab9a418e0c0933d2f82ce5f44ef",
+      "frozen_candidate_source_sha256": "343ad8e30ad9f0c378389e33cf4b822dd26901d6f8f0aad3c2ee9636c8c2a0b8",
+      "verification_unit": "character-close-vehicle-door-from-inside",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3086625,
+          "size": 120,
+          "isa": "thumb",
+          "sha256": "8cc6aaf7e9019583f3de672af930f680688c1000076e1e3243f7072f3228aec6",
+          "symbols": [
+            "_ZN9Character26closeVehicleDoorFromInsideEb"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN9Character26closeVehicleDoorFromInsideEb",
+      "selected_source_address": "0x2f1921",
+      "source_selection": "Pinned same-symbol matched 120-byte WCH algorithm lead. Miami separately verifies reparenting, the door-side word, animation remapping and virtual dispatch.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2",
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4"
+        },
+        "config/matches/ai-startup-character.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 160,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "fcc7a58e60fc7831add0c4c111f73d06442b1f43e47f69768ac3026933484674",
+      "raw_object_container_sha256": "2b9833ee213b159f9609807aa9d72f9f57c44c304b093d32bc1ccd6d873c4243",
+      "linked_elf_sha256": "eb98b211e0efbc53e68f2924b50783c2e6da7862b2223004694cb3cd3272402e",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.5946,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.5946,
+          "right": 99.5946
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "candidate_iterations": 1,
+      "original_object_probes": 1,
+      "normal_experiments": 1,
+      "compiler_stderr_bytes": 605,
+      "compiler_external_retries": 0,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "game_credit_bytes": 160,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "external_functions": {
+        "_ZN9Character33reparentNodeAndInheritOrientationEPN6glitch5scene10ISceneNodeES3_": {
+          "address": "0x3158b1",
+          "size": 84,
+          "sha256": "28f3996984daf1c698e4ecb1b47faa796747f22e8f013f3b106474b09a37949b"
+        },
+        "_ZN7Vehicle36getRightCloseDoorFromInsideAnimationEv": {
+          "address": "0x34650d",
+          "size": 4,
+          "sha256": "b009dbef3bc6950dffaeae1a92543040285e114c769a6e6ec1a233d0ef270d54"
+        },
+        "_ZN16AnimationManager11getInstanceEv": {
+          "address": "0x29f24d",
+          "size": 64,
+          "sha256": "9d3c8179850586413a5c9df83bbcf8480a239282a9bcb98e44b99986ba6187a7"
+        },
+        "_ZNK16AnimationManager15switchAnimationERN4Data12AnimationSetEiRKS1_i": {
+          "address": "0x32fe39",
+          "size": 30,
+          "sha256": "267554fb988143509a7083c70d681f46bf7358031522e0201da067e528485e49"
+        },
+        "_ZN7Vehicle9closeDoorEb": {
+          "address": "0x346409",
+          "size": 52,
+          "sha256": "6b6b13772dc6e45ad3fe938d49f6ca9fe83c364a51902b75d5811462dfcef273"
+        },
+        "_ZN7Vehicle35getLeftCloseDoorFromInsideAnimationEv": {
+          "address": "0x346509",
+          "size": 4,
+          "sha256": "b793dd577c2d9be67b58d5f17ec635c4217d2095826cce73eab299e6d2dfc317"
+        }
+      },
+      "doc": "docs/matches/Character-close-vehicle-door-from-inside.md",
+      "limitations": [
+        "Observed offsets and vtable prefixes support the selected call sites. Full SDK class layouts, original translation-unit ownership and cross-unit ODR compatibility remain unresolved.",
+        "The animation call discards its scalar result and passes a null callback. Exact return declarations and callback execution ABI remain unresolved.",
+        "Original semantic enum names remain unresolved."
+      ],
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "integration_status": "Canonical-source production live-retail and retail-free replay passed with identical original object and normal ELF hashes; complete repository/publication gates pending.",
+      "production_live_replay_evidence": "build/door-live-replay/production-live-replay-proof.json"
+    },
+    {
+      "target_symbol": "_ZN9Character15openVehicleDoorEb",
+      "target_address": "0x317645",
+      "target_size": 184,
+      "target_sha256": "0c48194dd6f2972b0881c59a6b34a31fd4d08780b6ee1fe8bb244739544a3890",
+      "target_source": "src/game/characters/CharacterOpenVehicleDoor.cpp",
+      "source_sha256": "8d4b7d15d7aba298eb68a032353611045f038a416c830813423a5c4b11bf2f55",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "aab9dc0c878a8dc3c78e5c24b530a404aa1d3e0f",
+      "verification_unit": "character-open-vehicle-door",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3100653,
+          "size": 220,
+          "isa": "thumb",
+          "sha256": "39ea64742096b53b89f53089688c8115a40c37bf5e7a842fc23d9ac7805edd11",
+          "symbols": [
+            "_ZN9Character15openVehicleDoorEb"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN9Character15openVehicleDoorEb",
+      "selected_source_address": "0x2f4fed",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_selection": "Pinned same-symbol matched 220-byte WCH algorithm lead. Miami independently establishes different call and animation behavior.",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "config/matches/ai-startup-character.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 184,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "67096a8ebba4d91a4dd2fe60efe21b4121c325b1153f042a41137a43b7226dd8",
+      "raw_object_container_sha256": "aeb2eb380aee6e6ff36464389f6a1ca66a5cf24c8481c5349788cba5dbb03f0a",
+      "linked_elf_sha256": "87f020ab70b2e7bc4c837e26ecac820eed3fa2a59421c109c96af439cac57b58",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.52381,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.52381,
+          "right": 99.52381
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "candidate_iterations": 2,
+      "original_object_probes": 2,
+      "normal_experiments": 1,
+      "compiler_stderr_bytes": 1210,
+      "compiler_external_retries": 0,
+      "candidate1_compiler_stderr_bytes": 0,
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "game_credit_bytes": 184,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "external_functions": {
+        "_ZNK9Character8isPlayerEv": {
+          "address": "0x30c451",
+          "size": 32,
+          "sha256": "507b009743a1235cc21a4b637f294cff30e9da0a2140cb6f10fe0499b76d463f"
+        },
+        "_ZN9Character12changeWeaponEi": {
+          "address": "0x3174dd",
+          "size": 360,
+          "sha256": "61b35669e58b826d32bca142b02c5fa121816afe7cd09dbd7a88c7be8d3fa990"
+        },
+        "_ZN7Vehicle10immobilizeEv": {
+          "address": "0x347d5d",
+          "size": 104,
+          "sha256": "a5a5f91eec210f590eec3fb984f4a60e2d79f21cbff6227480eb53b8e3c8d1a4"
+        },
+        "_ZNK7Vehicle12isDoorClosedEb": {
+          "address": "0x34638d",
+          "size": 24,
+          "sha256": "a211f8fbb39a834d5fcf6b31fffb188dddcdc7c97676f1d6bcb8d0d29062fa78"
+        },
+        "_ZN7Vehicle8openDoorEb": {
+          "address": "0x34c4ad",
+          "size": 152,
+          "sha256": "5227a8f9fd20785c70281f8c566221c8796766910070602e27f789d9200e1044"
+        }
+      },
+      "doc": "docs/matches/Character-open-vehicle-door.md",
+      "limitations": [
+        "Native snippets and established prefixes support the void setter view, while the compiler comparison does not establish a unique original return declaration.",
+        "Partial receiver and dispatch views leave full native layouts, original translation-unit ownership and ODR compatibility unresolved.",
+        "Animation and weapon constants are numeric ABI observations, with exact semantic names, animation scalar return type and null-callback execution ABI unresolved."
+      ],
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "integration_status": "Canonical-source production live-retail and retail-free replay passed with identical original object and normal ELF hashes; complete repository/publication gates pending.",
+      "production_live_replay_evidence": "build/door-live-replay/production-live-replay-proof.json"
     }
   ]
 }

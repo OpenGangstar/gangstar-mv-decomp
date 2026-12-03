@@ -4870,6 +4870,109 @@
           "plt_got": "0x673e40"
         }
       }
+    },
+    "character-close-vehicle-door-from-inside": {
+      "source": "src/game/characters/CharacterCloseVehicleDoorFromInside.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9Character26closeVehicleDoorFromInsideEb": {
+          "kind": "code",
+          "address": "0x315dbd"
+        }
+      },
+      "external_functions": {
+        "_ZN9Character33reparentNodeAndInheritOrientationEPN6glitch5scene10ISceneNodeES3_": {
+          "address": "0x3158b1",
+          "size": 84,
+          "sha256": "28f3996984daf1c698e4ecb1b47faa796747f22e8f013f3b106474b09a37949b"
+        },
+        "_ZN7Vehicle36getRightCloseDoorFromInsideAnimationEv": {
+          "address": "0x34650d",
+          "size": 4,
+          "sha256": "b009dbef3bc6950dffaeae1a92543040285e114c769a6e6ec1a233d0ef270d54"
+        },
+        "_ZN16AnimationManager11getInstanceEv": {
+          "address": "0x29f24d",
+          "size": 64,
+          "sha256": "9d3c8179850586413a5c9df83bbcf8480a239282a9bcb98e44b99986ba6187a7"
+        },
+        "_ZNK16AnimationManager15switchAnimationERN4Data12AnimationSetEiRKS1_i": {
+          "address": "0x32fe39",
+          "size": 30,
+          "sha256": "267554fb988143509a7083c70d681f46bf7358031522e0201da067e528485e49"
+        },
+        "_ZN7Vehicle9closeDoorEb": {
+          "address": "0x346409",
+          "size": 52,
+          "sha256": "6b6b13772dc6e45ad3fe938d49f6ca9fe83c364a51902b75d5811462dfcef273"
+        },
+        "_ZN7Vehicle35getLeftCloseDoorFromInsideAnimationEv": {
+          "address": "0x346509",
+          "size": 4,
+          "sha256": "b793dd577c2d9be67b58d5f17ec635c4217d2095826cce73eab299e6d2dfc317"
+        }
+      }
+    },
+    "character-open-vehicle-door": {
+      "source": "src/game/characters/CharacterOpenVehicleDoor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9Character15openVehicleDoorEb": {
+          "kind": "code",
+          "address": "0x317645"
+        }
+      },
+      "external_functions": {
+        "_ZNK9Character8isPlayerEv": {
+          "address": "0x30c451",
+          "size": 32,
+          "sha256": "507b009743a1235cc21a4b637f294cff30e9da0a2140cb6f10fe0499b76d463f"
+        },
+        "_ZN9Character12changeWeaponEi": {
+          "address": "0x3174dd",
+          "size": 360,
+          "sha256": "61b35669e58b826d32bca142b02c5fa121816afe7cd09dbd7a88c7be8d3fa990"
+        },
+        "_ZN7Vehicle10immobilizeEv": {
+          "address": "0x347d5d",
+          "size": 104,
+          "sha256": "a5a5f91eec210f590eec3fb984f4a60e2d79f21cbff6227480eb53b8e3c8d1a4"
+        },
+        "_ZNK7Vehicle12isDoorClosedEb": {
+          "address": "0x34638d",
+          "size": 24,
+          "sha256": "a211f8fbb39a834d5fcf6b31fffb188dddcdc7c97676f1d6bcb8d0d29062fa78"
+        },
+        "_ZN7Vehicle8openDoorEb": {
+          "address": "0x34c4ad",
+          "size": 152,
+          "sha256": "5227a8f9fd20785c70281f8c566221c8796766910070602e27f789d9200e1044"
+        }
+      }
     }
   }
 }

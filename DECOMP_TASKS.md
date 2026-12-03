@@ -838,3 +838,58 @@ checks at 178 functions, 16,614 code bytes and 256 data bytes. OnSpawn's raw
 objdiff relocation-25 error is retained without a score; its linked diagnostic
 view and FacingTarget's original linked image score 100 percent on both sides.
 Clean-clone and CI/publication gates remain pending.
+
+## Door research after PR 61
+
+PR 61 is published at main `e59138b21b94b6de6e87749085fb63a5de4018f3`.
+All 592 clean-clone tests and 117-unit retail-free replay passed. Feature CI
+`47035305711` and actual main push CI `47036231696` passed both jobs; main
+artifact `15686009908` is byte-identical to the audited local and clone report.
+Published coverage is 178 functions, 16,614 code bytes and 256 data bytes.
+
+`worker_1_sol` owns `Character::closeVehicleDoorFromInside(bool)`, Thumb
+`0x315dbd`, 160 bytes. Its first original compiler object independently
+passes all six canonical call roles and all 136 nonrelocated bytes, with no
+extra allocation or tail. Original object SHA-256 is
+`2b9833ee213b159f9609807aa9d72f9f57c44c304b093d32bc1ccd6d873c4243`.
+The normal-link recipe subsequently passed input/output receipt-integrity
+checks and independent review; its complete linked body matches retail.
+
+Root owns the readable implementation of `Character::openVehicleDoor(bool)`,
+Thumb `0x317645`, 184 bytes. `worker_4_sol` captures its complete live Miami
+MCP context and pinned WCH provenance. `worker_3_sol` independently reviews
+both targets. No shared header consolidation or source/metadata credit is
+presumed. All workers use GPT-6.2 Sol with Medium reasoning.
+
+The isolated WCH MCP launcher was rejected by automatic approval review
+before process creation with `blocked by policy`; no alternate launch was
+attempted. Miami MCP remains available. WCH comparisons use the pinned source
+and ELF without claiming unavailable live WCH analysis.
+
+Both door candidates subsequently passed independent complete normal linking
+and coordinator production live-retail/retail-free replay. CloseDoor's
+canonical source `3671b310...` reproduces its frozen-source original object
+`2b9833ee...` and normal `eb98b211...`. OpenDoor's first 184-byte object differed
+at four bytes: two independent setup instructions were reversed. Changing only
+the provisional setter declaration from an ignored unsigned return to `void`,
+consistent with native setter flow and established matched declarations,
+produced the exact instruction order. This supports the compiler result without
+uniquely recovering the original unused return declaration. Its second object
+`aeb2eb38...` and normal `87f020ab...` reproduce in production live/replay.
+
+The two complete bodies add 160 and 184 game-code bytes, with zero additional
+helper/data credit. Configuration now contains 119 units and the function
+database 198 rows. All prior 117 settings, 196 rows and ten contexts remain
+unchanged. Full 119-unit retail record/rebuild and all 592 required ARM regression
+tests pass at 180/8,045 functions, 16,958/918,742 code bytes and 256/67,236
+data bytes. Rebuild report SHA-256 is
+`38ac29450541b2e02e4aa8c5374e977546c92ae8cb5d729b1dc1159dc4f7de3d`.
+The rebuild retained two terminal Cygwin vfork failures, each retried once
+with unchanged inputs. Clean-clone and publication gates follow.
+
+`worker_1_sol` next owns `PhysicAttributes::SegmentsIntersect`, Thumb
+`0x2a3699`, 408 bytes, for bounded research. Its WCH same-symbol implementation
+is an algorithm lead rather than an exact cross-game match. Live Miami MCP
+memory covers the complete extent, while the recovered function graph covers
+only 142 bytes; that analysis discrepancy remains explicit. This reservation
+and source research earn zero credit pending compiler and complete-link proof.
