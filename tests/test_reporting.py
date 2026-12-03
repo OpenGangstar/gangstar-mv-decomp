@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import __main__ as cli
-from tools.bytematch import demangled_names, export, source_units
+from tools.bytematch import demangled_names, export, member_sources, source_units
 from tools.project import CONFIG, ROOT
 
 
@@ -50,8 +50,17 @@ class ReportingTests(unittest.TestCase):
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp")
-            self.assertEqual(len(boat["functions"]), 61)
-            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 61)
+            self.assertEqual(len(boat["functions"]), 41)
+            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 41)
+            self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
+            pending_owners = {f["name"]: unit["name"] for unit in report["units"]
+                              for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
+            self.assertEqual(pending_owners["_ZN16AnimationManager11getInstanceEv"],
+                             "characters/AnimationManager.cpp")
+            self.assertEqual(pending_owners["_ZN7Vehicle12setSpawnTypeEi"],
+                             "vehicles/Vehicle.cpp (retail)")
+            self.assertEqual(pending_owners["_ZN14TouchScreenGlf6updateEd"],
+                             "input/TouchScreenGlf.cpp")
             for unit in report["units"]:
                 self.assertEqual(len(unit["functions"]), unit["measures"]["total_functions"])
                 self.assertEqual(sum(f["fuzzy_match_percent"] == 100 for f in unit["functions"]),
@@ -137,7 +146,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(manager["measures"]["total_functions"], 41)
             self.assertNotIn("source_path", manager["metadata"])
             self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 10)
-            self.assertEqual(units["characters/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
+            self.assertNotIn("characters/GameObjectManager.cpp", units)
             vector = units["core/StructsSVector3.cpp"]
             self.assertEqual(vector["metadata"]["source_path"], "src/game/core/StructsSVector3.cpp")
             reader, = vector["functions"]
@@ -166,6 +175,44 @@ class ReportingTests(unittest.TestCase):
                     "verification_spans": {"code": [[4, 12]], "data": []}}]
         with self.assertRaisesRegex(ValueError, "lack exact inventory extents"):
             source_units(summary, {("code", 4, 4): ("Partial", "src/game/core/Reconstructed.cpp")})
+
+    def test_pending_class_placement_preserves_helpers_data_and_verified_sources(self):
+        functions = [
+            ("_ZN7Vehicle4tickEv", 4),
+            ("_ZThn8_N7Vehicle4tickEv", 8),
+            ("_ZN7Vehicle4tickEv.clone.0", 12),
+            ("_ZZN7Vehicle4tickEvEN5Local4callEv", 16),
+            ("_ZL7Vehiclev", 20),
+            ("_ZN12MissingClass4tickEv", 24),
+            ("_ZN7Vehicle5matchEv", 28),
+        ]
+        group = {"area": "vehicles", "source_file": "Boat.cpp", "total_code": 28,
+                 "total_data": 12, "total_functions": len(functions),
+                 "functions": [{"name": name, "address": start, "size": 4}
+                               for name, start in functions],
+                 "verification_spans": {"code": [[28, 32]], "data": []}}
+        with patch("tools.bytematch.member_sources", return_value={"Vehicle": "Vehicle.cpp"}):
+            result = source_units([group], {
+                ("code", 28, 4): ("_ZN7Vehicle5matchEv", "src/game/vehicles/VehicleTick.cpp"),
+            })
+        units = {unit["name"]: unit for unit in result}
+        self.assertEqual([f["address"] for f, _ in units["vehicles/Vehicle.cpp"]["functions"]], [4, 8, 12])
+        self.assertEqual([f["address"] for f, _ in units["vehicles/Boat.cpp"]["functions"]], [16, 20, 24])
+        self.assertEqual(units["vehicles/Boat.cpp"]["total_data"], 12)
+        self.assertEqual(units["vehicles/VehicleTick.cpp"]["matched_code"], 4)
+        self.assertEqual(sum(unit["total_code"] for unit in result), 28)
+        self.assertEqual(group["source_file"], "Boat.cpp")
+
+    def test_class_candidates_require_unique_recognized_cpp_manifest_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "config").mkdir()
+            (root / "config/files.tsv").write_text(
+                "file_symbol_index\tname\n1\ta/Vehicle.cpp\n2\tb/Vehicle.cpp\n"
+                "3\tSoundManager.cpp\n4\tSoundManager.cpp\n5\tUnknownClass.cpp\n"
+                "6\tBoat.c\n", encoding="utf-8")
+            with patch("tools.bytematch.ROOT", root):
+                self.assertEqual(member_sources(), {"SoundManager": "SoundManager.cpp"})
 
     def test_failed_ci_removes_stale_reports(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -171,8 +171,13 @@ every linked retail byte.
 ByteMatch places verified game extents in their configured reconstruction
 source files. Each such unit links to the actual repository source path,
 so functions with common names such as `Read` resolve to the correct file.
-Remaining extents stay grouped by attributed gameplay area and retail
-source candidate. Fragments in different areas remain separate even when
+Remaining member functions use the unique matching game C++ filename in
+the retail manifest, following West Coast Hustle's class-based placement.
+This applies to ordinary members, thunks and compiler clones, including
+members emitted in another object's translation unit. File-scope helpers,
+enclosing-function local names and members without a unique matching
+manifest candidate retain the retail source candidate. Data retains its
+original source grouping. Fragments in different areas remain separate even when
 their retail source filenames agree. Unknown or conflicting ownership
 appears as `<unresolved-source>` within the relevant area. Pending groups
 do not receive an invented repository source path.
@@ -180,7 +185,9 @@ If a pending retail group and a reconstructed file share a viewer name,
 the pending group receives a ` (retail)` suffix. They remain separate so
 pending functions are not linked to a reconstruction that omits them.
 
-Retail source candidates remain recorded in the inventory as provenance.
+Retail source candidates remain recorded unchanged in the inventory and
+assembly listings as compiler-emission provenance. Viewer class placement
+is inferred organization, not a claim about original compilation units.
 They can differ from the reconstructed source layout: a weak reader emitted
 in the original `GameObjectManager.cpp` can be reconstructed in its own
 `StructsSVector3.cpp`. Viewer placement does not change that retail evidence

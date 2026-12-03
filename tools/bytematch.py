@@ -1,12 +1,26 @@
 
 """Export the byte-verified coverage in objdiff report version 2."""
 
+import csv
 import os
 from pathlib import PurePosixPath
 import shutil
 import subprocess
 
 from .project import BUILD, CONFIG, ROOT, write_json
+from .attribution import AREA_BY_STEM, outer_scope, source_stem
+
+
+def member_sources():
+    """Unique game C++ manifest candidates for class-based viewer placement."""
+    candidates = {}
+    with (ROOT / "config/files.tsv").open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            source = row["name"]
+            stem = source_stem(source)
+            if source.endswith(".cpp") and stem in AREA_BY_STEM:
+                candidates.setdefault(stem, set()).add(source)
+    return {scope: next(iter(paths)) for scope, paths in candidates.items() if len(paths) == 1}
 
 
 def source_units(groups, verified):
@@ -14,14 +28,19 @@ def source_units(groups, verified):
     pending_units = {}
     owners = {}
     transferred = set()
+    candidates = member_sources()
+
+    def pending_unit(area, source):
+        return pending_units.setdefault(f"{area}/{source or '<unresolved-source>'}", {
+            "area": area, "functions": [], "total_code": 0, "total_data": 0,
+            "matched_code": 0, "matched_data": 0,
+        })
+
     for group in groups:
         area = group["area"]
         source = group["source_file"]
         name = f"{area}/{source or '<unresolved-source>'}"
-        pending = pending_units.setdefault(name, {
-            "area": area, "functions": [], "total_code": 0, "total_data": 0,
-            "matched_code": 0, "matched_data": 0,
-        })
+        pending = pending_unit(area, source)
         pending["total_code"] += group["total_code"]
         pending["total_data"] += group["total_data"]
         if len(group["functions"]) != group["total_functions"]:
@@ -57,7 +76,17 @@ def source_units(groups, verified):
                 owner, symbol = ownership
                 owner["functions"].append(({**function, "name": symbol}, True))
             else:
-                pending["functions"].append((function, False))
+                symbol = function["name"]
+                # WCH groups named members by matching manifest class files.
+                # Keep file-scope helpers and enclosing-function local names
+                # with their emission evidence, rather than guessing a class.
+                member = symbol.startswith(("_ZN", "_ZTh", "_ZTv", "_ZTc"))
+                target = candidates.get(outer_scope(symbol)) if member else None
+                destination = pending_unit(area, target or source)
+                if destination is not pending:
+                    pending["total_code"] -= function["size"]
+                    destination["total_code"] += function["size"]
+                destination["functions"].append((function, False))
         if code_owners or pending["total_code"] < 0 or pending["total_data"] < 0:
             raise ValueError(f"{name}: verified spans disagree with inventory")
 
