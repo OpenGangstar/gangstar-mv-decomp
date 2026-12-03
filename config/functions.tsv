@@ -8191,7 +8191,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3670b8	140	thumb	7	61994		input		game	pending	
 0x367148	2	thumb	7	54270		input		game	pending	
 0x36714c	168	thumb	7	70766		input		game	pending	
-0x3671f4	70	thumb	7	62953		input		game	pending	
+0x3671f4	70	thumb	7	62953		input		game	matched	src/game/input/TouchScreenGetDimension.cpp
 0x36723c	24	thumb	7	59381		input		game	matched	src/game/input/TouchScreenClear.cpp
 0x367254	76	thumb	7	49510		input		game	pending	
 0x3672a0	76	thumb	7	50703		input		game	pending	
@@ -8208,7 +8208,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3676b8	34	thumb	7	66695		input		game	pending	
 0x3676dc	160	thumb	7	52322		input		game	pending	
 0x36777c	36	thumb	7	69354		input		game	pending	
-0x3677a0	168	thumb	7	47485		input		game	pending	
+0x3677a0	168	thumb	7	47485		input		game	matched	src/game/input/TouchScreenBaseUpdate.cpp
 0x367848	64	thumb	7	66652		input		game	pending	
 0x367888	10	thumb	7	50227		input		game	pending	
 0x367894	10	thumb	7	63896		input		game	pending	

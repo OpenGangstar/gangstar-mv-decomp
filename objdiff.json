@@ -657,6 +657,16 @@
       "name": "menufx-is-state-in-stack",
       "base_path": "build/android-arm/base/menufx-is-state-in-stack.o",
       "target_path": "build/android-arm/target/menufx-is-state-in-stack.o"
+    },
+    {
+      "name": "touch-screen-base-update",
+      "base_path": "build/android-arm/base/touch-screen-base-update.elf",
+      "target_path": "build/android-arm/target/touch-screen-base-update.o"
+    },
+    {
+      "name": "touch-screen-get-dimension",
+      "base_path": "build/android-arm/base/touch-screen-get-dimension.o",
+      "target_path": "build/android-arm/target/touch-screen-get-dimension.o"
     }
   ]
 }

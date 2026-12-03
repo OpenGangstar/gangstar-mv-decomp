@@ -5443,6 +5443,64 @@
         "-fno-strict-aliasing",
         "-fno-ivopts"
       ]
+    },
+    "touch-screen-base-update": {
+      "source": "src/game/input/TouchScreenBaseUpdate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN15TouchScreenBase6updateEd": {
+          "kind": "code",
+          "address": "0x3677a1"
+        }
+      },
+      "external_functions": {
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "__aeabi_dcmplt": {
+          "address": "0x27ec04",
+          "size": 12,
+          "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
+          "plt_got": "0x673e4c"
+        }
+      }
+    },
+    "touch-screen-get-dimension": {
+      "source": "src/game/input/TouchScreenGetDimension.cpp",
+      "symbols": {
+        "_ZNK15TouchScreenBase12getDimensionER3RctIsE": {
+          "kind": "code",
+          "address": "0x3671f5"
+        }
+      },
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ]
     }
   }
 }
