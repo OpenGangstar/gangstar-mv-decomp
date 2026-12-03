@@ -14533,6 +14533,329 @@
         "Uncalled virtual signatures, fullhierarchy/objectsize, metadata ownership and cross-TU ODR compatibility remain unproved."
       ],
       "coordinator_live_replay_verified": true
+    },
+    {
+      "target_symbol": "_ZN9Character7OnSpawnEv",
+      "target_address": "0x31067d",
+      "target_size": 152,
+      "target_sha256": "2118687c3686b7502c2104b542c5cb44ee043edb58d81192515e9e3deca3d6b0",
+      "target_source": "src/game/characters/CharacterOnSpawn.cpp",
+      "source_sha256": "cc98c6d0e37c1791582b24f2522679abf30458935b67218f627d6c1e4e921952",
+      "source_hash_scope": "git_blob",
+      "source_git_blob": "36e3f14513ede6417256de8508398bb2e92d81d3",
+      "verification_unit": "character-onspawn",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3091381,
+          "size": 128,
+          "isa": "thumb",
+          "sha256": "6ee2ddb76cc0de84dd77ce9e41feff09bba0f784fcbe6d6d720630a3e8bb114f",
+          "symbols": [
+            "_ZN9Character7OnSpawnEv"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN9Character7OnSpawnEv",
+      "selected_source_address": "0x2f2bb5",
+      "source_selection": "Pinned same-symbol matched128-byte WCH algorithm lead. Miami independently changes the mutable-table consumer and two animation2 calls after init; no exact cross-game body identity is claimed.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "src/game/world/LevelObject.cpp": {
+          "sha256": "842e48481b2313ad66c45093e7468af6c798621ca8b92ce1fd6d2ee51a1f875d",
+          "git_blob": "6eb1630938add25b35cbb179575b8a4aebb51ecb"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "config/matches/ai-startup-character.json": {
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        },
+        "config/functions.tsv": {
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "compiled_size": 152,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "df370f40b42a97925f22cbbf0fea9301ba0e6889df996017803d16cb4a393490",
+      "raw_object_container_sha256": "2b063edbe5e9d271ec9d5df3d87717d7668b19484abb64e558cd899f2456bbcd",
+      "linked_elf_sha256": "5f0fe23ae20e29c1990ce200aa461738e169998c720f1a7f30b932deee57f2c2",
+      "context_profile": "miami-character-onspawn-v1",
+      "context_sha256": "31bbf2d8fd2b80534ce918aa5ad2168cfd92510c57e765fc797932d22db59cbe",
+      "context_semantic_sha256": "66ee569f445a9ceb4d0b586206f67ca33b098a674819c00da3ddd4900f9fb5fe",
+      "external_functions": {
+        "_ZN11LevelObject7OnSpawnEv": {
+          "address": "0x29f669",
+          "size": 10,
+          "sha256": "d6fcaab1107643c215f745027d5f939fde50d5b73ff8534fc33679ca162c91b9"
+        }
+      },
+      "external_globals": {
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "address": "0x6773f8",
+          "size": 256,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+          "storage": {
+            "kind": "initialized_mutable",
+            "runtime_values": "unasserted",
+            "section": ".data",
+            "section_index": 15,
+            "section_type": 1,
+            "section_flags": 3,
+            "section_address": "0x677238",
+            "section_file_offset": "0x676238",
+            "section_size": 40472,
+            "section_alignment": 4,
+            "symbol_offset": "0x1c0",
+            "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "candidate_iterations": 1,
+      "original_object_probes": 1,
+      "normal_context_experiments": 1,
+      "normal_recipe_commands": 7,
+      "normal_seed_compiler_commands": 2,
+      "normal_metadata_assembler_commands": 2,
+      "normal_linker_commands": 1,
+      "normal_version_commands": 2,
+      "original_object_compiler_stderr_bytes": 3017,
+      "compiler_external_retries": 0,
+      "game_credit_bytes": 152,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "research_document": "docs/matches/Character-OnSpawn-normal.md",
+      "integration_status": "Independent original-address normal proof and production live-retail/retail-free replay passed; full repository/publication gates pending.",
+      "production_live_replay_evidence": "build/character-spawn-facing-integration/production-live-replay-proof.json",
+      "scope_note": "Only selected152 game-code bytes. Mutable initialized storage identity and initial file hash do not assert runtime values; typed ABS256 allocates no table payload. Seeds, linker functions, metadata and helper receive zero credit.",
+      "abi_limitations": [
+        "Isolated partial class and manual table views do not establish complete SDK layouts, original translation-unit ownership or cross-unit ODR compatibility.",
+        "Secondary pointer at752 has provisional semantic identity; uncalled virtual signatures and ignored scalar returns remain unproved.",
+        "Animation IDs83/91 remain numeric observations; callback is name-only/null-only, without a recovered execution ABI."
+      ],
+      "objdiff_percent": 100.0,
+      "objdiff_comparison_attempted": true,
+      "objdiff_comparison": "byte_preserving_view_of_verified_linked_code",
+      "objdiff_both_sides": {
+        "linked_view": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "raw_object_objdiff_error": "Unsupported ARM implicit relocation 25",
+      "original_linked_objdiff_comparison_attempted": false,
+      "diagnostic_evidence": "build/onspawn-objdiff-diagnostic/diagnostic-1/final-proof.json"
+    },
+    {
+      "target_symbol": "_ZNK9Character14isFacingTargetEP11LevelObject",
+      "target_address": "0x30d1d9",
+      "target_size": 192,
+      "target_sha256": "102dd655b2898af97fc99cb4db1113aa246d720e89faf8fc27f47a3dfd002a21",
+      "target_source": "src/game/characters/CharacterFacingTarget.cpp",
+      "source_sha256": "26915bd5a5ac2af21ad1e96b546c3b568c96c632cc12270d774a988c5d79a4a9",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "character-facing-target",
+      "target_status": "linked_exact",
+      "cross_game_classification": "unique",
+      "cross_game_evidence": "none",
+      "source_candidates": [],
+      "manual_source_reference": {
+        "symbol": "_ZN9Character14isFacingTargetEP11LevelObject",
+        "address": "0x2f3b09",
+        "size": 204,
+        "isa": "thumb",
+        "sha256": "38c3414bc9d9136080da85045bca48ca7b591f6a4fc59d8544d598304ab404b0"
+      },
+      "selected_source_symbol": "_ZN9Character14isFacingTargetEP11LevelObject",
+      "selected_source_address": "0x2f3b09",
+      "source_selection": "Actual pinned WCH nonconst matched204 algorithm lead; explicitly different const Miami signature. Threshold classification uses actual native Miami helper and equivalent ordered comparison; not same-mangled or byte-only identity. Original cache unique/none classification preserved.",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Character.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88"
+        },
+        "src/game/characters/Character.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b"
+        },
+        "src/game/world/LevelObject.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/core/Vector3.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e193f8b2b2a0b0901c6b9fedb63356cd375d7e94aa38427cdbb379fc12836973",
+          "git_blob": "33a2b60aa12c076dec493c5a675028c3660344c7"
+        },
+        "config/matches/ai-startup-character.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71",
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        }
+      },
+      "transfer_status": "target_reconstructed_with_reference_algorithm",
+      "verification": "linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiled_size": 192,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "4b767810557b00f8277045d56950df02e6fbc5334e2d7f5e8b4e6caf8cb4aca2",
+      "raw_object_container_sha256": "841fa37d604a4bd809a67c2b09b04ac0f0f86f0ca89684d2741c70ff16d26056",
+      "linked_elf_sha256": "19dc27fdcac1e964affd6ba82604061e5d957653621381fe5cfe4d4a8273e214",
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 94.03615,
+      "linked_comparison_attempted": true,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "original_object_vs_independent_retail_reference_and_original_linked_image",
+      "candidate_iterations": 1,
+      "normal_experiments": 1,
+      "game_credit_bytes": 192,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "external_functions": {
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        }
+      },
+      "doc": "docs/matches/Character-facing-target.md",
+      "limitations": [
+        "partial uninstantiated virtual-prefix/interface views; full SDK class/ODR/original TU identity unproved",
+        "WCH nonconst204 is explicitly a manual algorithm lead for const Miami192",
+        "raw unresolved object differs only in eleven validated call relocations",
+        "Full repository, clean-clone, CI and publication gates remain pending."
+      ],
+      "source_git_blob": "9c6d047379cb832cf5f7f0ebb6bddd9f50a07cba",
+      "coordinator_live_replay_verified": true,
+      "production_accepted": true,
+      "integration_status": "Independent original-address normal proof and production live-retail/retail-free replay passed; full repository/publication gates pending.",
+      "production_live_replay_evidence": "build/character-spawn-facing-integration/production-live-replay-proof.json",
+      "objdiff_both_sides": {
+        "object": {
+          "left": 94.03615,
+          "right": 94.03615
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "original_object_probes": 1,
+      "compiler_stderr_bytes": 0,
+      "compiler_external_retries": 0,
+      "normal_GNU_commands": 6,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0
     }
   ]
 }

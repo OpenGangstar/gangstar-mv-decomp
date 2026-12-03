@@ -24,7 +24,7 @@ come from the pinned retail library and the repository's attribution rules.
 | ai | 180 | 19,748 | 0.02% |
 | app | 273 | 28,402 | 0.15% |
 | audio | 201 | 24,516 | 2.28% |
-| characters | 626 | 135,374 | 0.94% |
+| characters | 626 | 135,374 | 1.19% |
 | combat | 165 | 23,710 | 0.00% |
 | core | 281 | 32,168 | 21.38% |
 | hud | 342 | 33,890 | 9.87% |
@@ -37,11 +37,11 @@ come from the pinned retail library and the repository's attribution rules.
 | ui | 798 | 78,286 | 0.07% |
 | vehicles | 389 | 107,950 | 0.43% |
 | world | 508 | 97,996 | 0.59% |
-| **total** | **8,045** | **918,742** | **1.77%** |
+| **total** | **8,045** | **918,742** | **1.81%** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with
-zero matched or linked game-data bytes. This is a provisional denominator.
+**256 matched and linked game-data bytes**. This is a provisional denominator.
 Another **151,873 stored bytes** lie outside all named object extents in the
 selected data sections. Their ownership remains unresolved. BSS placement
 is outside stored-data progress.

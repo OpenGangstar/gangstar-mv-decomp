@@ -39,6 +39,12 @@ DECOMP_TASKS.md and use available agent capacity. Each active target has
 one owner. Coordinate shared headers and global tool changes centrally.
 Contributors submit evidence and source changes for review.
 
+All new worker agents must use GPT-6.2 Sol with Medium reasoning. Let existing
+worker tasks finish before replacing their agents. When spawning replacements
+or future workers, explicitly set `model="gpt-6.2-sol"`,
+`reasoning_effort="medium"` and `fork_turns="none"`; provide a complete,
+concise task handoff. Do not reactivate a retired worker using its old model.
+
 ## Obsolete files
 
 When a file or directory is no longer needed, verify its Git status,

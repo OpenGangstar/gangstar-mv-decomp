@@ -577,6 +577,16 @@
       "name": "level-object-node-pool-ids",
       "target_path": "build/android-arm/target/level-object-node-pool-ids.o",
       "base_path": "build/android-arm/base/level-object-node-pool-ids.objdiff.elf"
+    },
+    {
+      "name": "character-onspawn",
+      "target_path": "build/android-arm/target/character-onspawn.o",
+      "base_path": "build/android-arm/base/character-onspawn.objdiff.elf"
+    },
+    {
+      "name": "character-facing-target",
+      "target_path": "build/android-arm/target/character-facing-target.o",
+      "base_path": "build/android-arm/base/character-facing-target.elf"
     }
   ]
 }

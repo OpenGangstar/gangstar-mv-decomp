@@ -99,7 +99,19 @@ CAMERA_MANAGER_UPDATE_PROFILE = "miami-camera-manager-update-v1"
 CAMERA_MANAGER_UPDATE_CONTEXT_SHA256 = "5e591c8467789344259a1646e68ec5ab07102d527b1558826b307932f6195cb2"
 CAMERA_MANAGER_UPDATE_SOURCE_PINS = {**SOURCE_PINS, "early_metadata": "90a4a4d1280bb10b5bdd56c322115f315ef1efc9f54f41b2d246759e26d42fc5"}
 
+# Measured original normal/source inventory, independently reviewed before
+# production registration. The separate research APIs still grant no credit.
+CHARACTER_ONSPAWN_PROFILE = "miami-character-onspawn-v1"
+CHARACTER_ONSPAWN_RESEARCH_PROFILE = CHARACTER_ONSPAWN_PROFILE
+CHARACTER_ONSPAWN_CONTEXT_SHA256 = "66ee569f445a9ceb4d0b586206f67ca33b098a674819c00da3ddd4900f9fb5fe"
+CHARACTER_ONSPAWN_SOURCE_PINS = {
+    **SOURCE_PINS,
+    "early_metadata": "612c277e97c2fbaf4b47a547a30fa0d51142472d9106aedc839b9a7fd1266ada",
+}
+
 def _profile_policy(profile):
+    if type(profile) is str and profile == CHARACTER_ONSPAWN_PROFILE:
+        return CONTEXT_KEYS, CHARACTER_ONSPAWN_CONTEXT_SHA256, CHARACTER_ONSPAWN_SOURCE_PINS
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         return CONTEXT_KEYS, FOLLOW_CAMERA_UPDATE_CONTEXT_SHA256, FOLLOW_CAMERA_UPDATE_SOURCE_PINS
     if profile == CAMERA_INIT_PROFILE:
@@ -377,12 +389,39 @@ def _local_string_context(retail, selected_objects, *, profile=LOCAL_STRING_PROF
 
 
 def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
+    """Derive a registered production manifest; unknown profiles reject."""
+    return _inventory(retail, selected_objects, ordered_dsos, profile=profile)
+
+
+def _validate_onspawn_research_inputs(retail, selected_objects):
+    from .character_onspawn_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+    from .initialized_mutable_globals import describe_global, GLOBAL
+    from .project import select
+    from .thumb_calls import retail_bindings
+    if len(selected_objects) != 1 or Path(selected_objects[0].path).name != "character-onspawn.o":
+        raise ValueError("OnSpawn research requires its canonical sole original object")
+    checked = retail_bindings(retail, {"symbols": {SELECTED: {"kind": "code"}},
+                                      "external_functions": EXTERNAL_FUNCTIONS})
+    if len(checked) != 1 or not _same_camera_typed(checked, EXTERNAL_FUNCTIONS):
+        raise ValueError("OnSpawn research requires its one complete verified retail helper")
+    validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                    EXTERNAL_FUNCTIONS, {GLOBAL: describe_global(retail, GLOBAL)})
+
+
+def _inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE,
+               onspawn_research=False):
     """Derive a versioned context manifest; caller-supplied hashes are not trusted."""
-    _profile_policy(profile)
+    if onspawn_research:
+        if type(profile) is not str or profile != CHARACTER_ONSPAWN_RESEARCH_PROFILE:
+            raise ValueError("unknown OnSpawn research inventory profile")
+    else:
+        _profile_policy(profile)
     retail = _coerce_elf(retail)
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
     ordered_dsos = [_coerce_elf(dso) for dso in ordered_dsos]
     _elf_identity(retail, ET_DYN, RETAIL_SHA256)
+    if onspawn_research or profile == CHARACTER_ONSPAWN_PROFILE:
+        _validate_onspawn_research_inputs(retail, selected_objects)
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         from .follow_camera_update_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .nobits_globals import describe_global, CAMERA_GLOBAL, CAMERA_PROFILE
@@ -498,6 +537,10 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
         _, symbol = named[name]
         if not symbol.is_object or symbol.is_undefined:
             raise ValueError("selected GOT target is not a defined retail object")
+        if onspawn_research or profile == CHARACTER_ONSPAWN_PROFILE:
+            from .initialized_mutable_globals import describe_global
+            external_globals[name] = describe_global(retail, name)
+            continue
         if profile == APPLICATION_INSTANCE_PROFILE:
             from .nobits_globals import describe_global
             external_globals[name] = describe_global(retail, name)
@@ -540,8 +583,35 @@ def inventory(retail, selected_objects, ordered_dsos, *, profile=PROFILE):
             "credit": {"code_bytes": 0, "data_bytes": 0, "complete_units": 0}}
     if local_strings is not None:
         manifest["local_strings"] = local_strings
-    manifest["context_sha256"] = context_digest(manifest, profile=profile)
+    manifest["context_sha256"] = (_onspawn_research_digest(manifest) if onspawn_research
+                                  else context_digest(manifest, profile=profile))
     return manifest
+
+
+def _onspawn_research_digest(manifest):
+    """Measured semantic digest, never a registered expected hash."""
+    return digest(json.dumps({key: manifest[key] for key in CONTEXT_KEYS},
+                             sort_keys=True, separators=(",", ":")).encode("ascii"))
+
+
+def inventory_character_onspawn_research(retail, selected_objects, ordered_dsos):
+    """Derive actual pinned-retail evidence for ONE unregistered experiment.
+
+    No production policy is registered and no supplied expected hash is used.
+    The manifest's integer-zero credit is inherited from the full inventory.
+    """
+    return _inventory(retail, selected_objects, ordered_dsos,
+                      profile=CHARACTER_ONSPAWN_RESEARCH_PROFILE, onspawn_research=True)
+
+
+def generate_character_onspawn_research(retail, selected_objects, ordered_dsos, directory):
+    """Write four ordinary, canonical-LF research sources without native tools.
+
+    The measurement result grants no production acceptance or match credit.
+    Registered live/replay entry points separately enforce reviewed fixed pins.
+    """
+    manifest = inventory_character_onspawn_research(retail, selected_objects, ordered_dsos)
+    return _write_follow_camera_sources(manifest, _render_sources(manifest), directory, "arm-eabi-")
 
 
 def metadata_assembly(symbols):
@@ -656,9 +726,11 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
         raise ValueError("Camera initialization requires the fixed recorded tool prefix")
     if profile == CAMERA_MANAGER_UPDATE_PROFILE and tool_prefix != "arm-eabi-":
         raise ValueError("CameraManager update requires the fixed recorded tool prefix")
+    if profile == CHARACTER_ONSPAWN_PROFILE and tool_prefix != "arm-eabi-":
+        raise ValueError("OnSpawn requires the fixed recorded tool prefix")
     manifest = inventory(retail, selected_objects, ordered_dsos, profile=profile)
     sources = _render_sources(manifest)
-    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE, FOLLOW_CAMERA_UPDATE_PROFILE, CAMERA_INIT_PROFILE, CAMERA_MANAGER_UPDATE_PROFILE):
+    if profile in (*LOCAL_STRING_PROFILES, APPLICATION_INSTANCE_PROFILE, DRIVING_HUD_SHOW_PROFILE, RACE_RESET_PROFILE, FOLLOW_CAMERA_UPDATE_PROFILE, CAMERA_INIT_PROFILE, CAMERA_MANAGER_UPDATE_PROFILE, CHARACTER_ONSPAWN_PROFILE):
         _, context_pin, source_pins = _profile_policy(profile)
         if manifest["context_sha256"] != context_pin or any(
                 digest(content.encode("ascii")) != source_pins[key]
@@ -669,6 +741,8 @@ def generate_context(retail, selected_objects, ordered_dsos, directory, *, tool_
     if profile == CAMERA_INIT_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+        return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
+    if profile == CHARACTER_ONSPAWN_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     return _write_sources(manifest, sources, directory, tool_prefix)
 
@@ -682,9 +756,24 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
         raise ValueError("Camera initialization requires the fixed recorded tool prefix")
     if profile == CAMERA_MANAGER_UPDATE_PROFILE and tool_prefix != "arm-eabi-":
         raise ValueError("CameraManager update requires the fixed recorded tool prefix")
+    if profile == CHARACTER_ONSPAWN_PROFILE and tool_prefix != "arm-eabi-":
+        raise ValueError("OnSpawn requires the fixed recorded tool prefix")
     # Copy the JSON record so replay cannot mutate the caller's evidence.
     context_keys, context_pin, source_pins = _profile_policy(profile)
     manifest = json.loads(json.dumps(manifest))
+    if profile == CHARACTER_ONSPAWN_PROFILE:
+        from .initialized_mutable_globals import validate_descriptor, GLOBAL
+        from .nobits_globals import _same_typed
+        keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
+            "dsos", "credit", "context_sha256", "artifacts", "build_hints"}
+        if (set(manifest) != keys or type(manifest.get("schema_version")) is not int
+                or not _same_typed(manifest.get("credit"), {"code_bytes": 0, "data_bytes": 0, "complete_units": 0})
+                or not _same_typed(manifest.get("retail"), {"name": "libGangster2.so", "sha256": RETAIL_SHA256})
+                or type(manifest.get("external_globals")) is not dict
+                or set(manifest["external_globals"]) != {GLOBAL}
+                or not _same_typed(manifest.get("build_hints"), _build_hints("arm-eabi-"))):
+            raise ValueError("recorded OnSpawn context schema differs")
+        validate_descriptor(GLOBAL, manifest["external_globals"][GLOBAL])
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         from .nobits_globals import validate_descriptor, CAMERA_GLOBAL, CAMERA_PROFILE, _same_typed
         keys = set(context_keys) | {"schema_version", "profile", "retail", "selected_objects",
@@ -766,6 +855,16 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
     if not isinstance(hints, dict) or hints != _build_hints(hints.get("tool_prefix")):
         raise ValueError("recorded build hints contain unsupported flags/options")
     selected_objects = [_coerce_elf(obj) for obj in selected_objects]
+    if profile == CHARACTER_ONSPAWN_PROFILE:
+        from .character_onspawn_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
+        from .project import select
+        if (len(selected_objects) != 1 or Path(selected_objects[0].path).name != "character-onspawn.o"
+                or not _same_typed(manifest.get("selected_objects"), [{
+                    "name": "character-onspawn.o", "sha256": digest(selected_objects[0].data),
+                    "definitions": [SELECTED]}])):
+            raise ValueError("OnSpawn replay selected object/basename differs")
+        validate_object(selected_objects[0], [select(selected_objects[0], SELECTED, kind="code")],
+                        EXTERNAL_FUNCTIONS, manifest["external_globals"])
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         from .follow_camera_update_calls import validate_object, SELECTED, EXTERNAL_FUNCTIONS
         from .project import select
@@ -842,6 +941,9 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
         _elf_identity(elf, ET_DYN, expected, eabi_versions=(4, 5))
         if elf.soname() != name or record != {"name": name, "sha256": expected, "size": len(elf.data)}:
             raise ValueError("recorded DSO identity/order differs")
+        if profile == CHARACTER_ONSPAWN_PROFILE and not _same_typed(
+                record, {"name": name, "sha256": expected, "size": len(elf.data)}):
+            raise ValueError("recorded OnSpawn DSO metadata types differ")
     declarations = _decode_context_rows(manifest)
     if definitions.intersection(s.name for s in declarations):
         raise ValueError("recorded context would replace a compiled definition")
@@ -853,11 +955,15 @@ def generate_recorded_context(manifest, selected_objects, ordered_dsos, director
         expected = {"path": filename, "size": len(raw), "sha256": source_pins[key]}
         if digest(raw) != source_pins[key] or manifest["artifacts"][key] != expected:
             raise ValueError("recorded source differs from pinned context recipe")
+        if profile == CHARACTER_ONSPAWN_PROFILE and not _same_typed(manifest["artifacts"][key], expected):
+            raise ValueError("recorded OnSpawn source artifact types differ")
     if profile == FOLLOW_CAMERA_UPDATE_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     if profile == CAMERA_INIT_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     if profile == CAMERA_MANAGER_UPDATE_PROFILE:
+        return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
+    if profile == CHARACTER_ONSPAWN_PROFILE:
         return _write_follow_camera_sources(manifest, sources, directory, tool_prefix)
     return _write_sources(manifest, sources, directory, tool_prefix)
 

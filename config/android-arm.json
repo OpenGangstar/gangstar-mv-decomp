@@ -4743,6 +4743,133 @@
           "address": "0x6773f8"
         }
       }
+    },
+    "character-onspawn": {
+      "source": "src/game/characters/CharacterOnSpawn.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "verification_mode": "miami_character_onspawn_v1",
+      "symbols": {
+        "_ZN9Character7OnSpawnEv": {
+          "kind": "code",
+          "address": "0x31067d"
+        }
+      },
+      "external_functions": {
+        "_ZN11LevelObject7OnSpawnEv": {
+          "address": "0x29f669",
+          "size": 10,
+          "sha256": "d6fcaab1107643c215f745027d5f939fde50d5b73ff8534fc33679ca162c91b9"
+        }
+      },
+      "external_globals": {
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "address": "0x6773f8",
+          "size": 256,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+          "storage": {
+            "kind": "initialized_mutable",
+            "runtime_values": "unasserted",
+            "section": ".data",
+            "section_index": 15,
+            "section_type": 1,
+            "section_flags": 3,
+            "section_address": "0x677238",
+            "section_file_offset": "0x676238",
+            "section_size": 40472,
+            "section_alignment": 4,
+            "symbol_offset": "0x1c0",
+            "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "context": "config/android-arm-character-onspawn-context.json",
+      "context_sha256": "31bbf2d8fd2b80534ce918aa5ad2168cfd92510c57e765fc797932d22db59cbe"
+    },
+    "character-facing-target": {
+      "source": "src/game/characters/CharacterFacingTarget.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK9Character14isFacingTargetEP11LevelObject": {
+          "kind": "code",
+          "address": "0x30d1d9"
+        }
+      },
+      "external_functions": {
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        }
+      }
     }
   }
 }
