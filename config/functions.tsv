@@ -885,7 +885,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2993c0	24	thumb	7	70252		ui		game	pending	
 0x2993d8	2	thumb	7	59725		ui		game	pending	
 0x2993dc	68	thumb	7	1606	1594	ui		game	pending	
-0x299420	128	thumb	7	72369		ui		game	pending	
+0x299420	128	thumb	7	72369		ui		game	matched	src/game/ui/GSCarRepairMenuDraw2d.cpp
 0x2994a0	352	thumb	7	53895		ui		game	pending	
 0x299600	44	thumb	7	46060		ui		game	pending	
 0x29962c	156	thumb	7	53078		ui		game	pending	
@@ -6580,7 +6580,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x327210	68	thumb	7	60035		world		game	pending	
 0x327254	68	thumb	7	62548		world		game	pending	
 0x327298	444	thumb	7	71370		world		game	pending	
-0x327454	124	thumb	7	56185		world		game	pending	
+0x327454	124	thumb	7	56185		world		game	matched	src/game/world/PathLoad.cpp
 0x3274d0	6	thumb	7	49245		characters		game	pending	
 0x3274d8	20	arm	7	55525		characters		game	pending	
 0x3274ec	12	thumb	7	56703		characters		game	pending	

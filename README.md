@@ -34,10 +34,10 @@ come from the pinned retail library and the repository's attribution rules.
 | persistence | 295 | 21,750 | 6.74% |
 | rendering | 534 | 118,732 | 2.15% |
 | scripting | 2,746 | 144,144 | 0.00% |
-| ui | 798 | 78,286 | 1.53% |
+| ui | 798 | 78,286 | 1.69% |
 | vehicles | 389 | 107,950 | 0.94% |
-| world | 508 | 97,996 | 1.04% |
-| **total** | **8,045** | **918,742** | **2.40%** |
+| world | 508 | 97,996 | 1.17% |
+| **total** | **8,045** | **918,742** | **2.42%** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with
