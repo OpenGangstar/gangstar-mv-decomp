@@ -1466,7 +1466,7 @@ The published Seek/Open batch earns 224 code bytes across the two matched functi
 | --- | --- | --- | --- | --- |
 | touchscreen_review_sol (GPT-6.2 Sol Medium) | BufferStream::Open(int, int, void*), Thumb 0x369325 / 104 bytes | buffer stream initialization | COMPLETED | PR #80 merged as b21d5d0. Full normal equality, the 139-unit retail gates, final retail-free replays, clean clone, both CI artifacts and the live source audit passed |
 
-| review_ui_sol (GPT-6.2 Sol Medium), explicitly transferred by the coordinator | GSCarRepairMenu::draw2d(StateMachine const*), Thumb 0x299421 / 128 bytes | UI repair-menu fade | IN_PROGRESS | The former worker_1_sol was instructed not to act after ownership transferred. The coordinator compiled the one-line const-clip correction; all five canonical call bindings and 108 nonrelocated bytes passed. The independently reviewed normal-link recipe is queued. Zero credit |
+| review_ui_sol (GPT-6.2 Sol Medium), explicitly transferred by the coordinator | GSCarRepairMenu::draw2d(StateMachine const*), Thumb 0x299421 / 128 bytes | UI repair-menu fade | IN_PROGRESS | The former worker_1_sol was instructed not to act after ownership transferred. The coordinator compiled the one-line const-clip correction; all five canonical call bindings and 108 nonrelocated bytes passed. The private original-address link and linked objdiff are exact. Production replay is pending. Zero credit |
 
 ### Expanded parallel research assignments
 
@@ -1590,3 +1590,26 @@ units. There is zero additional data, dependency or complete-unit credit.
 The retained private failures and the outstanding successor research keep
 their previously recorded outcomes. Exact-commit clean clone, CI, and merge
 remain pending. See the [local production checkpoint](docs/MATCHES.md#reviewed-contexts-local-production-checkpoint).
+
+## Closing checkpoint and requested pause
+
+All sixteen current workers completed their bounded assignments and are idle.
+Do not assign another research probe as part of this checkpoint. The user
+requested verification and publication of current changes, followed by a
+pause of the active goal.
+
+Repair::draw2d and Path::Load passed installed retail record/rebuild and fresh
+retail-free replays, adding 128 and 124 code bytes respectively. The local
+cohort is 147 configured units, 212 matched functions, 22,264 code bytes,
+256 data bytes and zero complete units. The database has 260 rows and keeps
+all 255 predecessor rows unchanged. Exact-commit clone and CI gates remain
+publication work for the coordinator at this local checkpoint.
+
+Achievement updateRule C3 fixes all nonrelocated bytes but has no accepted
+normal GOT link or Objdiff. GotFocus C4 remains 134 versus 132 bytes. The
+BufferStream Write diagnostic captured 55 GCC dumps and identifies the
+six-instruction tail duplication, but no parameter variant was prepared.
+These three research rows and their preserved nonmatching sources earn zero
+credit. Their next hypotheses are deferred until the user resumes the goal.
+See [the closing evidence](docs/MATCHES.md#closing-research-checkpoint) and
+[the verified ByteMatch source repair](docs/matches/MenuManager-source-view-publication.md).

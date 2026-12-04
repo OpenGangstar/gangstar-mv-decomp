@@ -1,0 +1,564 @@
+{
+  "status": "DIAGNOSTIC_REPRESENTATIVE",
+  "terminal_sha256": "8bc762c096fe7cab3ff38a66f6748c436f60fd69579215a4454275db56c40474",
+  "pins_rehashed": 68,
+  "outputs_rehashed": 61,
+  "object_sha256": "d44c879d9a1bd3a89bf569f5f45263894310c2b9aa500f206a7d840205a3ae10",
+  "passes": {
+    "192r.dce": {
+      "sha256": "661afae3eee9d61266a29b9b0364c8c9e29c0f6be326bc289eac8a8b1029ecef",
+      "ordered_uid_subset": [
+        25,
+        27,
+        28,
+        99,
+        100,
+        32,
+        101,
+        102,
+        34
+      ],
+      "records": {
+        "25": {
+          "bb": 5,
+          "pattern": "(parallel [ (call (mem:SI (symbol_ref:SI (\"_ZN12BufferStream13ReserveBufferEi\") [flags 0x41] <function_decl 0x7fd34a00 ReserveBuffer>) [0 S4 A32]) (const_int 0 [0x0])) (use (const_int 0 [0x0])) (clobber (reg:SI 14 lr)) ])",
+          "line": 298
+        },
+        "27": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 1 r1 [orig:147 <variable>.position ] [147]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 6 r6 [139])) [0 <variable>.position+0 S4 A32]))",
+          "line": 310
+        },
+        "28": {
+          "bb": 5,
+          "pattern": "(set (reg/v:SI 1 r1 [orig:134 endPosition ] [134]) (plus:SI (reg/v:SI 5 r5 [orig:138 count ] [138]) (reg:SI 1 r1 [orig:147 <variable>.position ] [147])))",
+          "line": 317
+        },
+        "99": {
+          "bb": 6,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 325
+        },
+        "100": {
+          "bb": 6,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 329
+        },
+        "32": {
+          "bb": 6,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 334
+        },
+        "101": {
+          "bb": 6,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 340
+        },
+        "102": {
+          "bb": 6,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 344
+        },
+        "34": {
+          "bb": 6,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 349
+        }
+      },
+      "all_six_corresponding_patterns_equal": []
+    },
+    "193r.bbro": {
+      "sha256": "611770364915a0b6516f622d18ab8942e9a0630fa7f0f0cd7af2d909e35b647d",
+      "ordered_uid_subset": [
+        99,
+        100,
+        32,
+        101,
+        102,
+        34,
+        25,
+        27,
+        28,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        130
+      ],
+      "records": {
+        "99": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 288
+        },
+        "100": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 292
+        },
+        "32": {
+          "bb": 5,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 297
+        },
+        "101": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 303
+        },
+        "102": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 307
+        },
+        "34": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 312
+        },
+        "25": {
+          "bb": 8,
+          "pattern": "(parallel [ (call (mem:SI (symbol_ref:SI (\"_ZN12BufferStream13ReserveBufferEi\") [flags 0x41] <function_decl 0x7fd34a00 ReserveBuffer>) [0 S4 A32]) (const_int 0 [0x0])) (use (const_int 0 [0x0])) (clobber (reg:SI 14 lr)) ])",
+          "line": 444
+        },
+        "27": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 1 r1 [orig:147 <variable>.position ] [147]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 6 r6 [139])) [0 <variable>.position+0 S4 A32]))",
+          "line": 456
+        },
+        "28": {
+          "bb": 8,
+          "pattern": "(set (reg/v:SI 1 r1 [orig:134 endPosition ] [134]) (plus:SI (reg/v:SI 5 r5 [orig:138 count ] [138]) (reg:SI 1 r1 [orig:147 <variable>.position ] [147])))",
+          "line": 463
+        },
+        "120": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 467
+        },
+        "121": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 471
+        },
+        "122": {
+          "bb": 8,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 476
+        },
+        "123": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 482
+        },
+        "124": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 486
+        },
+        "125": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 491
+        },
+        "130": {
+          "bb": 8,
+          "pattern": "(set (pc) (label_ref 43))",
+          "line": 498
+        }
+      },
+      "all_six_corresponding_patterns_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "195r.split4": {
+      "sha256": "e3b0b8d47a7b826fa0f4c51053aeea332ad9db81beef9565f1990c89839992a1",
+      "ordered_uid_subset": [
+        99,
+        100,
+        32,
+        101,
+        102,
+        34,
+        25,
+        27,
+        28,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        130
+      ],
+      "records": {
+        "99": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 112
+        },
+        "100": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 116
+        },
+        "32": {
+          "bb": 5,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 121
+        },
+        "101": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 127
+        },
+        "102": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 131
+        },
+        "34": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 136
+        },
+        "25": {
+          "bb": 8,
+          "pattern": "(parallel [ (call (mem:SI (symbol_ref:SI (\"_ZN12BufferStream13ReserveBufferEi\") [flags 0x41] <function_decl 0x7fd34a00 ReserveBuffer>) [0 S4 A32]) (const_int 0 [0x0])) (use (const_int 0 [0x0])) (clobber (reg:SI 14 lr)) ])",
+          "line": 268
+        },
+        "27": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 1 r1 [orig:147 <variable>.position ] [147]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 6 r6 [139])) [0 <variable>.position+0 S4 A32]))",
+          "line": 280
+        },
+        "28": {
+          "bb": 8,
+          "pattern": "(set (reg/v:SI 1 r1 [orig:134 endPosition ] [134]) (plus:SI (reg/v:SI 5 r5 [orig:138 count ] [138]) (reg:SI 1 r1 [orig:147 <variable>.position ] [147])))",
+          "line": 287
+        },
+        "120": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 291
+        },
+        "121": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 295
+        },
+        "122": {
+          "bb": 8,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 300
+        },
+        "123": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 306
+        },
+        "124": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 310
+        },
+        "125": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 315
+        },
+        "130": {
+          "bb": 8,
+          "pattern": "(set (pc) (label_ref 43))",
+          "line": 322
+        }
+      },
+      "all_six_corresponding_patterns_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "196r.sched2": {
+      "sha256": "5cb62cb51fdaf9e89c3d450357fff0f169bcf738a06f473c73585b4903e059df",
+      "ordered_uid_subset": [
+        99,
+        100,
+        32,
+        101,
+        102,
+        34,
+        25,
+        27,
+        120,
+        121,
+        28,
+        122,
+        123,
+        124,
+        125,
+        130
+      ],
+      "records": {
+        "99": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 424
+        },
+        "100": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 428
+        },
+        "32": {
+          "bb": 5,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 433
+        },
+        "101": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 439
+        },
+        "102": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 443
+        },
+        "34": {
+          "bb": 5,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 448
+        },
+        "25": {
+          "bb": 8,
+          "pattern": "(parallel [ (call (mem:SI (symbol_ref:SI (\"_ZN12BufferStream13ReserveBufferEi\") [flags 0x41] <function_decl 0x7fd34a00 ReserveBuffer>) [0 S4 A32]) (const_int 0 [0x0])) (use (const_int 0 [0x0])) (clobber (reg:SI 14 lr)) ])",
+          "line": 580
+        },
+        "27": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 1 r1 [orig:147 <variable>.position ] [147]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 6 r6 [139])) [0 <variable>.position+0 S4 A32]))",
+          "line": 592
+        },
+        "120": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 599
+        },
+        "121": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 603
+        },
+        "28": {
+          "bb": 8,
+          "pattern": "(set (reg/v:SI 1 r1 [orig:134 endPosition ] [134]) (plus:SI (reg/v:SI 5 r5 [orig:138 count ] [138]) (reg:SI 1 r1 [orig:147 <variable>.position ] [147])))",
+          "line": 608
+        },
+        "122": {
+          "bb": 8,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 612
+        },
+        "123": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 618
+        },
+        "124": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 622
+        },
+        "125": {
+          "bb": 8,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 627
+        },
+        "130": {
+          "bb": 8,
+          "pattern": "(set (pc) (label_ref 43))",
+          "line": 634
+        }
+      },
+      "all_six_corresponding_patterns_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "207r.shorten": {
+      "sha256": "50cd9d6b648095602bd6d7c66003a1f723ac0c4fedba08d57825a8d0fec73a7a",
+      "ordered_uid_subset": [
+        99,
+        100,
+        32,
+        101,
+        102,
+        34,
+        25,
+        27,
+        120,
+        121,
+        28,
+        122,
+        123,
+        124,
+        125,
+        134
+      ],
+      "records": {
+        "99": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 110
+        },
+        "100": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 114
+        },
+        "32": {
+          "bb": null,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 119
+        },
+        "101": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 125
+        },
+        "102": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 129
+        },
+        "34": {
+          "bb": null,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 134
+        },
+        "25": {
+          "bb": null,
+          "pattern": "(parallel [ (call (mem:SI (symbol_ref:SI (\"_ZN12BufferStream13ReserveBufferEi\") [flags 0x41] <function_decl 0x7fd34a00 ReserveBuffer>) [0 S4 A32]) (const_int 0 [0x0])) (use (const_int 0 [0x0])) (clobber (reg:SI 14 lr)) ])",
+          "line": 267
+        },
+        "27": {
+          "bb": null,
+          "pattern": "(set (reg:SI 1 r1 [orig:147 <variable>.position ] [147]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 6 r6 [139])) [0 <variable>.position+0 S4 A32]))",
+          "line": 279
+        },
+        "120": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [148]) (const_int 130 [0x82]))",
+          "line": 286
+        },
+        "121": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [148]) (ashift:SI (reg:SI 3 r3 [148]) (const_int 3 [0x3])))",
+          "line": 290
+        },
+        "28": {
+          "bb": null,
+          "pattern": "(set (reg/v:SI 1 r1 [orig:134 endPosition ] [134]) (plus:SI (reg/v:SI 5 r5 [orig:138 count ] [138]) (reg:SI 1 r1 [orig:147 <variable>.position ] [147])))",
+          "line": 295
+        },
+        "122": {
+          "bb": null,
+          "pattern": "(set (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [148])) [0 <variable>.size+0 S4 A32]) (reg/v:SI 1 r1 [orig:134 endPosition ] [134]))",
+          "line": 299
+        },
+        "123": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [149]) (const_int 131 [0x83]))",
+          "line": 305
+        },
+        "124": {
+          "bb": null,
+          "pattern": "(set (reg:SI 3 r3 [149]) (ashift:SI (reg:SI 3 r3 [149]) (const_int 3 [0x3])))",
+          "line": 309
+        },
+        "125": {
+          "bb": null,
+          "pattern": "(set (reg:SI 2 r2 [orig:133 prephitmp.23 ] [133]) (mem/s/j:SI (plus:SI (reg/f:SI 4 r4 [orig:136 this ] [136]) (reg:SI 3 r3 [149])) [0 <variable>.position+0 S4 A32]))",
+          "line": 314
+        },
+        "134": {
+          "bb": null,
+          "pattern": "(set (pc) (label_ref 43))",
+          "line": 321
+        }
+      },
+      "all_six_corresponding_patterns_equal": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "before_scheduling_equivalent_suffix_pairs": [
+    [
+      99,
+      120
+    ],
+    [
+      100,
+      121
+    ],
+    [
+      32,
+      122
+    ],
+    [
+      101,
+      123
+    ],
+    [
+      102,
+      124
+    ],
+    [
+      34,
+      125
+    ]
+  ],
+  "after_scheduling_equivalent_suffix_pairs": [
+    [
+      32,
+      122
+    ],
+    [
+      101,
+      123
+    ],
+    [
+      102,
+      124
+    ],
+    [
+      34,
+      125
+    ]
+  ],
+  "after_scheduling_first_unmatched_backward_pair": [
+    100,
+    28
+  ],
+  "credit": 0
+}

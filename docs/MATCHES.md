@@ -1402,3 +1402,69 @@ receipt is `43f0a6d2789f5cc12a9dbc59ac084fb4896bcb3bdb8e5b11b92c822960cf84a7`;
 the independent live readback is
 `ba5d3d830201e50111a1fb7ad85debbd6b28276a94da12c1286f78401e0fd3f6`.
 Persistence across a Ghidra restart remains unverified.
+
+### GSCarRepairMenu draw2d
+
+The original-address private link reproduces all 128 selected bytes and the
+actual linked objdiff scores are 100% on both sides. The default external-call
+verifier covers three Thumb calls and two calls to the same ARM divide PLT
+entry. Production replay is pending. See [GSCarRepairMenu draw2d](matches/GSCarRepairMenu-draw2d.md).
+
+## Closing research checkpoint
+
+At the user's request, all sixteen GPT-6.2 Sol Medium workers finished their
+current assignments and became idle. No next research probe was assigned.
+The coordinator is publishing the completed evidence before pausing the goal.
+
+| Selected function | Local result | Added code credit |
+| --- | --- | ---: |
+| [GSCarRepairMenu::draw2d](matches/GSCarRepairMenu-draw2d.md) | Complete 128-byte retail span; raw Objdiff 97.67242%, linked 100% on both sides | 128 |
+| [Path::Load](matches/Path-load-research.md) | Complete 124-byte retail span; raw Objdiff 95.36364%, linked 100% on both sides | 124 |
+| [AchievementManager::updateRule](../nonmatching/meta/AchievementUpdateRule.md) | C3 fixes the two residual nonrelocation bytes; normal GOT link and Objdiff remain pending | 0 |
+| [OptionGameSettings::GotFocus](../nonmatching/ui/OptionGameSettingsGotFocus.md) | C4 preserves nine calls but remains 134 versus 132 bytes | 0 |
+| [BufferStream::Write](matches/BufferStream-Write-compiler-analysis.md) | Byte-identical diagnostic object; 55 dumps locate duplication at block reorder and subsequent scheduling | 0 |
+
+The full record and rebuild each verified 212 of 8,045 game functions,
+22,264 of 918,742 code bytes, and 256 of 67,236 data bytes. Configuration
+contains 147 verification units. The cross-game database preserves all 255
+predecessor rows byte for byte and adds two locally accepted match rows plus
+three explicitly uncredited research rows, for 260 total. Complete units
+remain zero. All earlier function identities and all unaffected owners are
+preserved.
+
+Record completed 1,039 successful native commands in 1,042 attempts; its three
+external retries followed only literal terminal `vfork: Resource temporarily
+unavailable` errors and repeated the unchanged command. Rebuild completed
+1,039 commands in 1,039 attempts. Both reports are byte-identical at
+SHA-256 `9f76162942e0af2afcce752e3f30f1df2f9e51f07b348ed61fe0660f8e97de66`.
+All 713 prior stable object/image paths remain byte-identical. Each generated
+Statistics scratch directory independently matches the four accepted seed
+objects; random directory names are not treated as binary differences.
+
+Both installed retail-free replays passed four commands without retry.
+Production diagnostics report 100% for both linked spans while preserving
+the original and reference binaries. A first Windows diagnostic project
+failed to resolve an absolute drive path before comparison; a new project
+using relative paths completed all four diagnostics. The failed receipt is
+retained. The earlier Path private diagnostic wrapper also stopped on the
+reference assembler's EABI4 flag after a valid original-address link; its
+separate validated continuation ran only the two remaining Objdiff commands.
+These wrapper failures were not compiler retries or new match evidence.
+
+[PR 83 source-view publication](matches/MenuManager-source-view-publication.md)
+is independently verified: both MenuManager constructors return the exact
+C++ definition, all 210 matched owners are preserved, and 210 source requests
+return 209 exact C++ definitions plus one known assembly fallback.
+
+The final local suite passed all 637 tests with no skips, including the
+required ARM fixture. Its 28 captured native tool calls succeeded without
+retry. Repository, generated-progress and staged-whitespace checks passed.
+The first suite encountered one terminal Cygwin vfork failure; a subsequent
+local capture-harness attempt stopped on a missing Python binding. Both failed
+runs remain archived. The corrected harness runs the unchanged full suite;
+the repository test files and CI commands retain their normal behavior.
+
+This is the local production checkpoint. The exact feature commit still
+requires its independent clone and authenticated PR CI before merge. Those
+publication gates do not grant additional code credit. Retail binaries,
+compiler products and raw native outputs stay local.

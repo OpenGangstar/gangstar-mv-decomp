@@ -28137,6 +28137,530 @@
       "raw_objdiff_invocation_receipt_sha256": "701d2c55a0f4d3376e42f215ef2bf7bcc78359bb525cceb5d135268dc601319f",
       "linked_diagnostic_invocation_receipt_sha256": "b5a62a11a29fa4a80c1ddcb50d6415c35243b53f1cc578724a74c0785bece904",
       "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
+    },
+    {
+      "target_symbol": "_ZN15GSCarRepairMenu6draw2dEPK12StateMachine",
+      "target_address": "0x299421",
+      "target_size": 128,
+      "target_sha256": "5e87476654911df6cc1ad7a14ef5b8a15b877a5f100915b7453b34d1fd91eb6b",
+      "target_source": "src/game/ui/GSCarRepairMenuDraw2d.cpp",
+      "source_git_blob": "a8475fd82d05513bdd7b28246471d3472cd2663a",
+      "source_sha256": "239c490c7d472a8b4497e07362a722025eef8486f9dea27474c9799a5e9633c4",
+      "source_hash_scope": "raw_bytes",
+      "research_compiled_source_path": "build/review_ui_sol/repair-c2/GSCarRepairMenuDraw2d.cpp",
+      "research_compiled_source_sha256": "239c490c7d472a8b4497e07362a722025eef8486f9dea27474c9799a5e9633c4",
+      "research_compiled_source_hash_scope": "raw_bytes",
+      "research_compiled_source_invocation_receipt_sha256": "a0cd91530c7ec8d03bbac9a723f09f967b3c02acbcceebd9d9a9c753907424a6",
+      "verification_unit": "gs-car-repair-menu-draw2d",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2e1571",
+          "size": 136,
+          "symbols": [
+            "_ZN15GSCarRepairMenu6draw2dEPK12StateMachine"
+          ],
+          "sha256": "b5f7bf3bf9fcca3ce6276fc9228be5b9163a18dc5563abea952d34663ae8aa02"
+        }
+      ],
+      "selected_source_symbol": "_ZN15GSCarRepairMenu6draw2dEPK12StateMachine",
+      "selected_source_address": "0x2e1571",
+      "source_catalogue_status": "matched",
+      "source_file_label": "GSCarRepairMenu.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ui/GSCarRepairMenu.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5aaa1f866ae26d414c5c836c763f38c7afadec35",
+          "sha256": "28d228884dbccc7c02c1d4622ca64055d6d39f523cc3b632edd325fc3e9697b8"
+        },
+        "src/game/ui/GSCarRepairMenu.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "2c451eb6be96c6a7b35a0387e07a7ba64945808e",
+          "sha256": "da203c84a40d49631ad39b6c02489fba6e1cba68c1f7b04e898402c88cd4070c"
+        },
+        "src/game/core/StateBase.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "bdbc687b889a3c47a90bc19e38652c4b6e1145e7",
+          "sha256": "7f96b52f8e7e61289e97406bab945d63c0a2772252633dd5ed99ac85d1011f34"
+        },
+        "config/matches/state-hooks-gscarrepairmenu.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "e2c31fd3282881e7b3882efbfe9a1078c6051b1c",
+          "sha256": "6545470d166635af80aee1d34c150f729e365d65b1e0c6d601e5b2c13f833179"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        },
+        "src/game/core/Color.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "93372f63c624cfe7a82605e5359ff93d3cc523d6",
+          "sha256": "d60910f5d083cfdc96dfcd85ca0ac4942b6fc2e0b75749086f52f52fdd711e2f"
+        },
+        "src/game/core/Rect.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5c66210107a4bc94e6ec9bc8779124cd2b867599",
+          "sha256": "4c5fabec185fe6c12ae5e40894345fb5e1ce6c60d539339a3b60ac51d5b121be"
+        },
+        "src/game/core/VideoDriver.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "635c0dcef6b861cf30d06e0a32d75162969e41b0",
+          "sha256": "eea30ff71cd4899b24926a8e04da0a8e9acc35f1c2cecf24e8835da0e72507ae"
+        }
+      },
+      "source_selection": "Matched WCH fade hook adapted to Miami state fields, Application device and screen dimensions, and the real nonvirtual C2DDriver rectangle call.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZNK11Application19GetScreenDimensionsERiS0_": {
+          "address": "0x2836cd",
+          "size": 28,
+          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
+        },
+        "_ZN6glitch5video9C2DDriver15draw2DRectangleENS0_6SColorERKNS_4core4rectIiEEPS6_": {
+          "address": "0x4682c9",
+          "size": 144,
+          "sha256": "49cd32d7cd036fbe231e52e36cc9abb7f9f2c5344c058c5dcec2636c90d1631a"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        }
+      },
+      "compiled_size": 128,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "3df22f9299b9b880470f2b5bcc2a672c24b37ba6f26be9734e971e59f6a5b1c1",
+      "raw_object_symbol_sha256": "670ef4bd010a799557b8d2cd7cfc2cd9e6d9f8fe7773e018fc846cdb66e3e9ec",
+      "raw_object_compared_nonrelocated_bytes": 108,
+      "raw_object_call_relocations": 5,
+      "decoded_direct_calls": [
+        {
+          "offset": 30,
+          "mode": "Thumb BL",
+          "target": "0x282408",
+          "symbol": "_ZN11Application11GetInstanceEv"
+        },
+        {
+          "offset": 44,
+          "mode": "Thumb BL",
+          "target": "0x2836cc",
+          "symbol": "_ZNK11Application19GetScreenDimensionsERiS0_"
+        },
+        {
+          "offset": 80,
+          "mode": "Thumb BL",
+          "target": "0x4682c8",
+          "symbol": "_ZN6glitch5video9C2DDriver15draw2DRectangleENS0_6SColorERKNS_4core4rectIiEEPS6_"
+        },
+        {
+          "offset": 94,
+          "mode": "ARM BLX",
+          "target": "0x27e7fc",
+          "symbol": "__aeabi_idiv"
+        },
+        {
+          "offset": 118,
+          "mode": "ARM BLX",
+          "target": "0x27e7fc",
+          "symbol": "__aeabi_idiv"
+        }
+      ],
+      "linked_elf_sha256": "eaad7dd6b56b12f5f061214881a24b104e906e62bd7a83006e211fe5bf1033f8",
+      "normal_link_map_sha256": "0b8b32639e10a8dc74a84847135d7595efe63d9b516977c3371765c1c36cc52d",
+      "linked_symbol_sha256": "5e87476654911df6cc1ad7a14ef5b8a15b877a5f100915b7453b34d1fd91eb6b",
+      "selected_thumb_instruction_bytes": 124,
+      "selected_thumb_instructions": 57,
+      "modeled_thumb_instructions": 57,
+      "selected_in_symbol_literal_bytes": 4,
+      "allocated_text_size": 128,
+      "compiler_owned_literal_pool": {
+        "offset": 124,
+        "size": 4,
+        "hex": "bc790100",
+        "value": "0x179bc"
+      },
+      "raw_objdiff_report_sha256": "3d52fcd25a6db4dd2689157f88bdcf33ba32852afa65bb0064dacd9e48a26efa",
+      "raw_selected_scores": {
+        "left": 97.67242,
+        "right": 97.67242
+      },
+      "linked_objdiff_report_sha256": "a00a0a0afe1f168d5f8f6070117f894466c4bb8d727dcb64cc1f22dee8727286",
+      "linked_selected_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 128,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "matches/GSCarRepairMenu-draw2d.md",
+      "matched_integration_status": "Local production record, rebuild, installed retail-free replay and actual objdiff verified. Exact-commit clone and CI pending at this checkpoint.",
+      "limitations": [
+        "Isolated Miami class declarations cover only the selected hook and its verified dependencies.",
+        "Binding declarations allocate zero bytes. The WCH symbol, vtable context, and native helper bodies receive zero credit.",
+        "Archived C1 failed on host transport and then on its mutable clip relocation. An archived C2 diagnostic parser failed after the genuine raw report; a linked-only continuation recovered the missing diagnostic."
+      ],
+      "compiled_source_path": "src/game/ui/GSCarRepairMenuDraw2d.cpp",
+      "compiled_source_sha256": "239c490c7d472a8b4497e07362a722025eef8486f9dea27474c9799a5e9633c4",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "c2d5274adb7de91a6ee63d1fb9ec7aff2e65b4de936261ee100b068d8ad18129",
+      "compiled_source_receipt_scope": "installed retail-free compiler terminal",
+      "production_integration_base": "63e075ffe054d11764c2bc0f61060e1071bbccb1",
+      "compiler_argv": [
+        "arm-eabi-gcc",
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-c",
+        "src/game/ui/GSCarRepairMenuDraw2d.cpp",
+        "-o",
+        "build/android-arm/base/gs-car-repair-menu-draw2d.o"
+      ],
+      "compiler_argv_scope": "repository-relative reproduction; exact executed argv preserved by invocation receipt hash",
+      "normal_link_map_scope": "Retained private C2 map; original, bindings and linked ELF are byte-identical in the installed replay.",
+      "production_verification": {
+        "record_report_sha256": "9f76162942e0af2afcce752e3f30f1df2f9e51f07b348ed61fe0660f8e97de66",
+        "build_report_sha256": "9f76162942e0af2afcce752e3f30f1df2f9e51f07b348ed61fe0660f8e97de66",
+        "record_evidence_sha256": "c6967651c6571f751528c05e36982703b2788c8094487747272220e0318e45fb",
+        "build_evidence_sha256": "c6967651c6571f751528c05e36982703b2788c8094487747272220e0318e45fb",
+        "record_preservation_sha256": "97829a1a593a08ff36896668e3e2d8dd7047fe498f2dd6a2f8fc86df029897c3",
+        "build_preservation_sha256": "f277812c1f199e120b52379bf3bf6a76f540a187976a0cfb1c36ab164818c519",
+        "actual_objdiff_proof_sha256": "9f02c97507db10a2b8e3f29babbbe33a86870a5457cdd8b115d8922cf4d367cb",
+        "pre_promotion_database_sha256": "61e9e77c137a5c5035bd2570e6023044fddb59d643fe81cf89822e3294bf66aa",
+        "installed_retail_free_proof_sha256": "bee6dfaec6792b6554392184ed94bf00124b2c8d13be9ac2d2053d48e4ca64fa",
+        "publication": "pending exact-commit clone and CI"
+      }
+    },
+    {
+      "target_symbol": "_ZN4Path4LoadERKN7Structs4PathEPN6glitch7collada15CColladaFactoryE",
+      "target_address": "0x327455",
+      "target_size": 124,
+      "target_sha256": "fcc398d3a540abd7934ada6c69b4e6ae7e4e8295f1017909198efccee242b734",
+      "target_source": "src/game/world/PathLoad.cpp",
+      "source_sha256": "23527c8b8e5ee5b59bc0c061beec7af53ce1a93edebc2288329cf401b5360eeb",
+      "source_hash_scope": "raw_bytes",
+      "verification_unit": "path-load",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "namespace-normalized symbol and separately verified source adaptation",
+      "source_candidates": [
+        {
+          "address": "0x300bc5",
+          "size": 200,
+          "symbols": [
+            "_ZN4Path4LoadERKN7Structs4PathEPN3irr7collada15CColladaFactoryE"
+          ],
+          "sha256": "ca258f798eb711e7b28f7aed4a0939c53eb0ac4170564704eb0939fb2f3be799"
+        }
+      ],
+      "selected_source_symbol": "_ZN4Path4LoadERKN7Structs4PathEPN3irr7collada15CColladaFactoryE",
+      "selected_source_address": "0x300bc5",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Path.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/world/Path.cpp": {
+          "git_blob": "7640300387ac589f2eb336dc9838eb3145145774",
+          "sha256": "581713c530b938d677322aa5d5757ce78f25d55ddbc6624eef8cd2cc8e39e02e"
+        },
+        "src/game/world/Path.h": {
+          "git_blob": "f8863b0774328ac9ab59492c9141985d7fd1e62c",
+          "sha256": "6d299d0162f3f054fa06001ce3a62ee65a9bd421b5bb15f08a59c07f2c278878"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "WCH top-tested waypoint loop adapted to independently verified Miami serialized fields, live signed bound, vector ABI and conversion order.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2a1ec9",
+          "size": 624,
+          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "_ZN4Path11addWaypointEN6glitch4core8vector3dIfEE": {
+          "address": "0x327299",
+          "size": 444,
+          "sha256": "e9a52d92f46921ba77df6cde1a4421be379bb40bd96305d4120bd4b01dc4d2b7"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        }
+      },
+      "research_compiler_object_sha256": "f1598f2060c212671ae55e33e56d9f22901d89c05f16a3494ec256a71093a86d",
+      "research_linked_elf_sha256": "226c9dad9f557ac15d8d131352210c36adef303f3304c919c638d4190dc8970b",
+      "research_raw_objdiff_report_sha256": "714b1cdd56edbed483ed6b6d154b2318e998b0d0bd45723ae1db484b9b5244c5",
+      "research_linked_objdiff_report_sha256": "d694354a9e846274c7236bdf57ca33860b8816eeb5b678ce7b106e305a60953f",
+      "research_raw_selected_scores": {
+        "left": 95.36364,
+        "right": 95.36364
+      },
+      "research_linked_selected_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "research_normal_continuation_sha256": "526321e6c53377be8c5bc22ccc3dafb2bee73245c1ffd770a7fa38d69b1455b7",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 124,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "matches/Path-load-research.md",
+      "limitations": [
+        "Isolated class declarations and original translation-unit ownership remain unverified.",
+        "External helpers and bindings earn no additional credit.",
+        "Private source and installed source differ only in a license-comment path; the installed compile must be verified independently."
+      ],
+      "source_git_blob": "90324393767ee814337e5b8eb8b12119dfe7c07d",
+      "compiled_source_path": "src/game/world/PathLoad.cpp",
+      "compiled_source_sha256": "23527c8b8e5ee5b59bc0c061beec7af53ce1a93edebc2288329cf401b5360eeb",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "3ff014aa4607ca38cfa71c4d21716b81146552ea0513f1cea016c852b28536d0",
+      "compiled_source_receipt_scope": "installed retail-free command ledger, compiler entry 1",
+      "production_integration_base": "63e075ffe054d11764c2bc0f61060e1071bbccb1",
+      "compiler_argv": [
+        "arm-eabi-gcc",
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-c",
+        "src/game/world/PathLoad.cpp",
+        "-o",
+        "build/android-arm/base/path-load.o"
+      ],
+      "compiler_argv_scope": "repository-relative reproduction; exact executed argv preserved by invocation receipt hash",
+      "compiled_size": 124,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "matched_integration_status": "Local production record, rebuild, installed retail-free replay and actual objdiff verified. Exact-commit clone and CI pending at this checkpoint.",
+      "raw_object_container_sha256": "f1598f2060c212671ae55e33e56d9f22901d89c05f16a3494ec256a71093a86d",
+      "raw_object_symbol_sha256": "86774acc7182f7bd427fd47d32aa10824affdd958df09b5356287f89756ef92f",
+      "linked_elf_sha256": "226c9dad9f557ac15d8d131352210c36adef303f3304c919c638d4190dc8970b",
+      "linked_symbol_sha256": "fcc398d3a540abd7934ada6c69b4e6ae7e4e8295f1017909198efccee242b734",
+      "raw_objdiff_report_sha256": "714b1cdd56edbed483ed6b6d154b2318e998b0d0bd45723ae1db484b9b5244c5",
+      "raw_selected_scores": {
+        "left": 95.36364,
+        "right": 95.36364
+      },
+      "linked_objdiff_report_sha256": "d694354a9e846274c7236bdf57ca33860b8816eeb5b678ce7b106e305a60953f",
+      "linked_selected_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "production_verification": {
+        "record_report_sha256": "9f76162942e0af2afcce752e3f30f1df2f9e51f07b348ed61fe0660f8e97de66",
+        "build_report_sha256": "9f76162942e0af2afcce752e3f30f1df2f9e51f07b348ed61fe0660f8e97de66",
+        "record_evidence_sha256": "c6967651c6571f751528c05e36982703b2788c8094487747272220e0318e45fb",
+        "build_evidence_sha256": "c6967651c6571f751528c05e36982703b2788c8094487747272220e0318e45fb",
+        "record_preservation_sha256": "97829a1a593a08ff36896668e3e2d8dd7047fe498f2dd6a2f8fc86df029897c3",
+        "build_preservation_sha256": "f277812c1f199e120b52379bf3bf6a76f540a187976a0cfb1c36ab164818c519",
+        "actual_objdiff_proof_sha256": "9f02c97507db10a2b8e3f29babbbe33a86870a5457cdd8b115d8922cf4d367cb",
+        "pre_promotion_database_sha256": "61e9e77c137a5c5035bd2570e6023044fddb59d643fe81cf89822e3294bf66aa",
+        "installed_retail_free_proof_sha256": "12fa45918bda9d3a6a2205c2bd8cce7b1fedaa3580cc9a466a9bfb5a00e65db1",
+        "publication": "pending exact-commit clone and CI"
+      }
+    },
+    {
+      "target_symbol": "_ZN18AchievementManager10updateRuleEi",
+      "target_address": "0x2cd139",
+      "target_size": 104,
+      "target_sha256": "f411b720613153e56feb625f6c5298c00fc3d2b0c20502f676318b992d764f31",
+      "target_source": "nonmatching/meta/AchievementUpdateRule.cpp",
+      "source_sha256": "3b0ccce0f9ec072bec460f8bd0d9e38405c85d16ece45b933fabc7ad00f52fdb",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "object_exact_link_pending",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "WCH source lead; Miami compiler experiment independently audited",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "transfer_status": "research_only_production_unverified",
+      "verification": "compiler_research_only",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "research_object_container_sha256": "6f7d7646cbaba07d44f74fae60869a1c248de3e4ea97d42fafbe22f6f2087bc0",
+      "research_selected_size": 104,
+      "research_result": "C3 fixes both C1 residual bytes and preserves all 88 nonrelocated bytes plus four canonical relocation roles. Original-address GOT context and objdiff remain unverified.",
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "../nonmatching/meta/AchievementUpdateRule.md",
+      "research_compiled_source_sha256": "909ffc789ed683199ffadb9fcebf8ba54b1c44db5aaa40019c40499f8b4bdfb2",
+      "source_preservation_change": "One CRLF is normalized to repository LF and a trailing blank line is removed. The private compiled input remains separately pinned; no normal-link or production claim is made."
+    },
+    {
+      "target_symbol": "_ZN5Menus18OptionGameSettings8GotFocusEv",
+      "target_address": "0x35aa45",
+      "target_size": 132,
+      "target_sha256": "140ceda89f2716c69ee8c73c14f98864dd7d39a7f32bad177f49c8d77da420d6",
+      "target_source": "nonmatching/ui/OptionGameSettingsGotFocus.cpp",
+      "source_sha256": "64aa1355cad78d9badb3c1b986e420bc29830c49f0481cf9801f996f4a3ce5cf",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "unmatched",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "WCH source lead; Miami compiler experiment independently audited",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "transfer_status": "research_only_production_unverified",
+      "verification": "compiler_research_only",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-reorder-blocks"
+      ],
+      "research_object_container_sha256": "191ce31a856452bfb2758790e98ee3f7e7752a05bca4ce21a7257825776b4711",
+      "research_selected_size": 134,
+      "research_result": "C4 retains nine canonical calls and retail positive-arm register operations, but remains 134 versus 132 bytes; only four call sites align. No linked image or objdiff.",
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "../nonmatching/ui/OptionGameSettingsGotFocus.md"
+    },
+    {
+      "target_symbol": "_ZN12BufferStream5WriteEPKvi",
+      "target_address": "0x3692b5",
+      "target_size": 112,
+      "target_sha256": "4f640571d7c27933809a9b3ba5c43350c1bec51092f9960492f929b2f59a1944",
+      "target_source": "nonmatching/persistence/BufferStreamWrite.cpp",
+      "source_sha256": "1e9a53d9b57a9eb308e5fa9c1825dec86d9890f16edcdb8007e9896d779c2294",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "unmatched",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "WCH source lead; Miami compiler experiment independently audited",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "transfer_status": "research_only_production_unverified",
+      "verification": "compiler_research_only",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "research_object_container_sha256": "d44c879d9a1bd3a89bf569f5f45263894310c2b9aa500f206a7d840205a3ae10",
+      "research_selected_size": 124,
+      "research_result": "C2 remains 124 versus 112 bytes. Byte-identical GCC diagnostic rebuild brackets six-instruction duplication at 193r.bbro and its scheduling at 196r.sched2. No parameter variant or match credit.",
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "matches/BufferStream-Write-compiler-analysis.md"
     }
   ]
 }

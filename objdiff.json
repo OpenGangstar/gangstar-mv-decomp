@@ -727,6 +727,16 @@
       "name": "objective-update-localization",
       "target_path": "build/android-arm/target/objective-update-localization.o",
       "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
+    },
+    {
+      "name": "gs-car-repair-menu-draw2d",
+      "target_path": "build/android-arm/target/gs-car-repair-menu-draw2d.o",
+      "base_path": "build/android-arm/base/gs-car-repair-menu-draw2d.elf"
+    },
+    {
+      "name": "path-load",
+      "target_path": "build/android-arm/target/path-load.o",
+      "base_path": "build/android-arm/base/path-load.elf"
     }
   ]
 }
