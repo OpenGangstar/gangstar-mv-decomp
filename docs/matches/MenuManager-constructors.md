@@ -92,3 +92,17 @@ Its SHA-256 is `d54f8983bc55be512b88ff63346f2f6d9e6dd81c4af7fff75e4f8f1a7448786e
 Local database credit for this unit is 560 game-code bytes.
 The isolated class declaration and the separate accessor declaration still require reconciliation for a combined C++ library. The [batch checkpoint](../MATCHES.md#reviewed-contexts-local-production-checkpoint)
 records the common receipt hashes and outstanding publication gates.
+
+## ByteMatch source view
+
+The ByteMatch parser at `37153b5d1b30531d4410d5a595592080962ce883`
+rejects periods in the constructor’s initializer list. The source spells
+the two float literals as `5e-1f` and `1e-2f`, preserving the values of
+`0.5f` and `0.01f`. A local run of that parser extracts C++ lines 107–121
+for both C1 and C2. Each query uses the same source definition.
+
+A coordinator GCC 4.4.0 compile with the accepted flags reproduced the
+entire 1,920-byte compiler object byte for byte. Its SHA-256 is
+`6f2ae83f42a6e453281587c6b00a31a1bc0e63b922a5761e6c9ca3cef68c2145`.
+This source-view repair adds zero match credit. Live source delivery
+remains pending ingestion and verification of the repair.
