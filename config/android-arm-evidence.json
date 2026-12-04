@@ -44810,7 +44810,16 @@
           "total_code": 2552,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2831196,
+                2831316
+              ],
+              [
+                2831076,
+                2831196
+              ]
+            ],
             "data": []
           }
         },
@@ -50114,6 +50123,36 @@
             "address": "0x369169",
             "size": 120,
             "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+          }
+        }
+      }
+    },
+    "scene-node-manager-constructors": {
+      "_ZN16SceneNodeManagerC2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 120,
+        "sha256": "e3813f99c2cf275d512270df71cdf8b1744c15b3bbb8d73d5480cf6ec1f39aee",
+        "verification": "linked_code",
+        "external_functions": {
+          "_Z10crcReflectjc": {
+            "address": "0x2b32bd",
+            "size": 38,
+            "sha256": "3d560592fd9048410e4808a1091c526b5c2e054e2190a25c0ff8d92e6473b940"
+          }
+        }
+      },
+      "_ZN16SceneNodeManagerC1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 120,
+        "sha256": "354bf2b7ce7c7ef43e3a0efe9afacfd0f12654b1245d82dbc9014b54a77cf05b",
+        "verification": "linked_code",
+        "external_functions": {
+          "_Z10crcReflectjc": {
+            "address": "0x2b32bd",
+            "size": 38,
+            "sha256": "3d560592fd9048410e4808a1091c526b5c2e054e2190a25c0ff8d92e6473b940"
           }
         }
       }

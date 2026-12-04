@@ -1373,8 +1373,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b23c4	588	thumb	7	70392		characters		game	pending	
 0x2b2610	3244	thumb	7	57616		world		game	pending	
 0x2b32bc	38	thumb	7	49905		persistence		game	pending	
-0x2b32e4	120	thumb	7	68207		world		game	pending	
-0x2b335c	120	thumb	7	63498		world		game	pending	
+0x2b32e4	120	thumb	7	68207		world		game	matched	src/game/world/SceneNodeManagerConstructors.cpp
+0x2b335c	120	thumb	7	63498		world		game	matched	src/game/world/SceneNodeManagerConstructors.cpp
 0x2b33d4	2	thumb	7	64890		world		game	pending	
 0x2b33d8	66	thumb	7	63699		world		game	pending	
 0x2b341c	28	thumb	7	2700	2690	world		game	pending	
