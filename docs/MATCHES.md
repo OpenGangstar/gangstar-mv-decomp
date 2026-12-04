@@ -1279,3 +1279,31 @@ archives retain zero matching credit.
 | FileManager::_GetNamesFromPrefix | 116 / 55 | `662cad1bc939dc7577db3db908371df2429b608e64cc835527ad95d2dbb52c04` |
 | MenuFX::PopAll | 134 / 65 | `6d2fd88aa8843c6b36888e0454f6b1fd2fe86c9538ce1450dc221d43961a9157` |
 | Message::setMessage | 108 / 47 | `b22964a27e4107e069bca19213eb4fb2ecfafc578e7a072378dddc6a8b70e1ce` |
+
+## SoundManager playing count
+
+The 100-byte `SoundManager::getNumberOfPlayingSounds` reconstruction reproduces
+the full linked retail body at Thumb `0x36f3e1`. The original compiler object
+has 96 exact nonrelocation bytes and one validated Thumb call relocation.
+Raw objdiff is 99.89796% and linked objdiff is 100% on both sides. Full retail
+record and rebuild preserve 136 prior units and 628 prior binary artifacts.
+The installed retail-free replay reproduces the original object, typed binding
+object, and normal ELF. Only the selected 100 game-code bytes earn credit.
+See the [playing-count verification](matches/SoundManager-playing-count.md).
+
+The coordinator added the matched-body findings to the live Ghidra entry
+comment. Complete bytes, all 49 instructions, signature metadata, calls and
+cross-references were preserved. The live readback receipt is SHA-256
+`dbe64b4003287392d3699f6840c0d5a19b8d526e771b697ab6f99689bbc0ca3d`.
+Durable project persistence remains unverified.
+
+## FileManager DVD folder resource IDs research
+
+The inactive FileManager::_GetResIdsFromDvdFolder archive keeps four successful compiler objects and the separate no-object C2 host failure. C3 and C4 tie at 93.69231% on both raw objdiff sides against the complete 136-byte retail reference. Eighteen nonrelocated bytes still differ. The C4 source retains the WCH signed length on its valid domain and both tested compiler options without claiming original shipping flags. This archive earns zero function, code, data, dependency or complete-unit credit. See the [folder-ID scan research](../nonmatching/persistence/FileManagerGetResIdsFromDvdFolder.md).
+
+The coordinator appended the qualified findings to the live Ghidra entry
+comment. Before and after captures preserved the complete 136-byte body,
+65 instruction rows, prototype metadata, calls and cross-references. The
+live edit receipt is SHA-256
+`3756923e5e25069da43a2ed7ba60c740c2d41c802ce1720839b8ea940cb12eaf`.
+Durable project persistence remains unverified.
