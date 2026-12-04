@@ -14,7 +14,7 @@ from .thumb_calls import retail_bindings
 MODE = "miami_menu_manager_ctor_v1"
 PROFILE = "miami-menu-manager-ctor-v1"
 CONTEXT_PATH = "config/android-arm-menu-manager-ctor-context.json"
-CONTEXT_RECORD_SHA = "5af9f0e36da57f7cb017841ff8c8bf72928ab326f75a80adfa6e062ca44843dc"
+CONTEXT_RECORD_SHA = "26ed5dbe117a3c1fe936258a6b0dc681f60cfe69ff35ad5901810635e2fe8d99"
 OBJECT = "menu-manager-constructors.o"
 TARGETS = {
     "_ZN11MenuManagerC1Ev": (0x355dc5, ".menu_ctor1", "1b685031c7e1596ddc1a5a528989c4c53904b7d571ae49fdb69340a99a974d48"),

@@ -106,8 +106,8 @@ inline MenuManager::Entry::Entry()
 
 MenuManager::MenuManager()
     : unknown4(0), unknown8(0), unknown12(0), unknown16(0), unknown20(0), unknown24(0),
-      unknown40(0.5f), unknown44(0), unknown48(0), unknown52(0), unknown56(0),
-      mapMode(0), unknown64(0.01f), inGameMenu(0), tutorialId(-1), tutorialTextId(-1),
+      unknown40(5e-1f), unknown44(0), unknown48(0), unknown52(0), unknown56(0),
+      mapMode(0), unknown64(1e-2f), inGameMenu(0), tutorialId(-1), tutorialTextId(-1),
       repairCost(0), unknown176(0), menuFX(0), unknown184(0), widgetVisibility(false),
       clearingFocus(false), unknown468(23), asianFont(false), animsEnabled(true),
       cheatsUnlocked(true), cheatsUnlockAllowed(true), unknown476(false),

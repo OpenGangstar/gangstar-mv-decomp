@@ -8,7 +8,7 @@
   },
   "source": {
     "path": "src/game/ui/MenuManagerConstructors.cpp",
-    "sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474"
+    "sha256": "3092cd673381751835cb694167c3984459d65d91e0b882a8183cec3c07da4b5b"
   },
   "flags": [
     "-O2",
