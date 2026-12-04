@@ -8339,9 +8339,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36913c	44	thumb	7	52657		persistence		game	pending	
 0x369168	120	thumb	7	67887		persistence		game	pending	
 0x3691e0	92	thumb	7	51952		persistence		game	pending	
-0x36923c	120	thumb	7	61026		persistence		game	pending	
+0x36923c	120	thumb	7	61026		persistence		game	matched	src/game/persistence/BufferStreamSeek.cpp
 0x3692b4	112	thumb	7	54574		persistence		game	pending	
-0x369324	104	thumb	7	63269		persistence		game	pending	
+0x369324	104	thumb	7	63269		persistence		game	matched	src/game/persistence/BufferStreamOpen.cpp
 0x36938c	24	thumb	7	48681		persistence		game	pending	
 0x3693a4	18	thumb	7	63617		persistence		game	pending	
 0x3693b8	88	thumb	7	67850		persistence		game	pending	

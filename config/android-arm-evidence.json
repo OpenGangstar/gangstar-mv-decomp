@@ -17381,6 +17381,14 @@
           "verification_spans": {
             "code": [
               [
+                3576380,
+                3576500
+              ],
+              [
+                3576612,
+                3576716
+              ],
+              [
                 3575752,
                 3575760
               ]
@@ -50074,6 +50082,38 @@
             "address": "0x36d5dd",
             "size": 38,
             "sha256": "f7ae13bfa0d2d5a563c5ad89c40ed9545a4dd3458fcd206885278fd84e8bf53e"
+          }
+        }
+      }
+    },
+    "buffer-stream-seek": {
+      "_ZN12BufferStream4SeekEii": {
+        "origin": "game",
+        "section": ".text",
+        "size": 120,
+        "sha256": "b33e8fa59059544ed6f620dc7ac82bd4e00e2bf77f3f1df2f18b775ed70b940a",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN12BufferStream13ReserveBufferEi": {
+            "address": "0x369169",
+            "size": 120,
+            "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+          }
+        }
+      }
+    },
+    "buffer-stream-open": {
+      "_ZN12BufferStream4OpenEiiPv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 104,
+        "sha256": "c9e322eea27297b2b61cc4b1e39f8e6c6e1e38326bd76dfaefa0ec9c80312353",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN12BufferStream13ReserveBufferEi": {
+            "address": "0x369169",
+            "size": 120,
+            "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
           }
         }
       }
