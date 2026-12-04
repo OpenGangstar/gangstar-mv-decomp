@@ -17381,12 +17381,20 @@
           "verification_spans": {
             "code": [
               [
+                3577040,
+                3577144
+              ],
+              [
                 3576380,
                 3576500
               ],
               [
                 3576612,
                 3576716
+              ],
+              [
+                3576936,
+                3577040
               ],
               [
                 3575752,
@@ -37381,6 +37389,14 @@
                 3492096
               ],
               [
+                3497412,
+                3497692
+              ],
+              [
+                3497920,
+                3498200
+              ],
+              [
                 3492228,
                 3492232
               ],
@@ -39731,8 +39747,20 @@
           "verification_spans": {
             "code": [
               [
+                3539076,
+                3539176
+              ],
+              [
                 3531084,
                 3531116
+              ],
+              [
+                3532900,
+                3533000
+              ],
+              [
+                3538976,
+                3539076
               ]
             ],
             "data": []
@@ -44062,6 +44090,10 @@
               [
                 2751320,
                 2751474
+              ],
+              [
+                2760180,
+                2760280
               ]
             ],
             "data": [
@@ -50155,6 +50187,1070 @@
             "sha256": "3d560592fd9048410e4808a1091c526b5c2e054e2190a25c0ff8d92e6473b940"
           }
         }
+      }
+    },
+    "menu-manager-constructors": {
+      "_ZN11MenuManagerC1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 280,
+        "sha256": "1b685031c7e1596ddc1a5a528989c4c53904b7d571ae49fdb69340a99a974d48",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "memset": {
+            "address": "0x27e958",
+            "size": 12,
+            "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+            "plt_got": "0x673d68"
+          }
+        },
+        "external_globals": {
+          "_ZTV11MenuManager": {
+            "address": "0x650290",
+            "size": 16,
+            "sha256": "c3339c21004808985cb8e782c38eda572ca24415d72fb0d156bd7da497c17cfa",
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [
+              {
+                "offset": 8,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35697d"
+              },
+              {
+                "offset": 12,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3569d9"
+              }
+            ]
+          }
+        },
+        "context_sha256": "5af9f0e36da57f7cb017841ff8c8bf72928ab326f75a80adfa6e062ca44843dc",
+        "context_profile": "miami-menu-manager-ctor-v1"
+      },
+      "_ZN11MenuManagerC2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 280,
+        "sha256": "02a8974bbc94ad580f128518b295dc83a837a6c40cf75ae374a7f11a97ae2f0d",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "memset": {
+            "address": "0x27e958",
+            "size": 12,
+            "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+            "plt_got": "0x673d68"
+          }
+        },
+        "external_globals": {
+          "_ZTV11MenuManager": {
+            "address": "0x650290",
+            "size": 16,
+            "sha256": "c3339c21004808985cb8e782c38eda572ca24415d72fb0d156bd7da497c17cfa",
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [
+              {
+                "offset": 8,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35697d"
+              },
+              {
+                "offset": 12,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3569d9"
+              }
+            ]
+          }
+        },
+        "context_sha256": "5af9f0e36da57f7cb017841ff8c8bf72928ab326f75a80adfa6e062ca44843dc",
+        "context_profile": "miami-menu-manager-ctor-v1"
+      }
+    },
+    "level-object-drop-scene-node": {
+      "_ZN11LevelObject13dropSceneNodeEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 100,
+        "sha256": "a13687128b9aa9e461230e3cf905764ee4e8d5e01fa60a39da873ae462c686fa",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11LevelObject13showHighlightEi": {
+            "address": "0x2a1cd1",
+            "size": 292,
+            "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
+          },
+          "_ZN16SceneNodeManager11getInstanceEv": {
+            "address": "0x2b3929",
+            "size": 84,
+            "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+          },
+          "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
+            "address": "0x2b3451",
+            "size": 228,
+            "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
+          }
+        },
+        "external_globals": {
+          "_ZN11LevelObject12s_nodePoolIDE": {
+            "address": "0x6773f8",
+            "size": 256,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_file_offset": "0x676238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "symbol_offset": "0x1c0",
+              "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "814de7db4e104f1c844c5fa632202f80ac1cd58210eca2d7d3f9c60067efc14f",
+        "context_profile": "miami-levelobject-drop-scene-node-v1"
+      }
+    },
+    "statistics-constructors": {
+      "_ZN7Widgets10StatisticsC1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 100,
+        "sha256": "041a332954f8b82ba2fbcbbbc833e14584c2274ddd5c217ad4a2fd4776628ce4",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN10MenuWidgetC2EPKc": {
+            "address": "0x35f4f5",
+            "size": 76,
+            "sha256": "72ba625e2a87b2d3c054a13241664c4de8dcf07974303d459391cf169ba332e0"
+          },
+          "_ZN8RenderFX4FindEPKc": {
+            "address": "0x3b1871",
+            "size": 70,
+            "sha256": "4a409a21ef950f3f135805d26cd1e196674a37ea71cd35ae1e5bca52270a93be"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          },
+          "memset": {
+            "address": "0x27e958",
+            "size": 12,
+            "plt_got": "0x673d68",
+            "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+          }
+        },
+        "external_globals": {
+          "_ZTVN7Widgets10StatisticsE": {
+            "address": "0x650d30",
+            "size": 36,
+            "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [
+              {
+                "offset": 8,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35e021"
+              },
+              {
+                "offset": 12,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x36229d"
+              },
+              {
+                "offset": 16,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3621f1"
+              },
+              {
+                "offset": 20,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x362bdd"
+              },
+              {
+                "offset": 24,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x362ae5"
+              },
+              {
+                "offset": 28,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35f04d"
+              },
+              {
+                "offset": 32,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35eef9"
+              }
+            ]
+          }
+        },
+        "context_sha256": "7637d39b04520f7c6368c74b9e0d50740fb66524e0ead4ffb7f381a2c414046f",
+        "context_profile": "miami-statistics-constructors-v1"
+      },
+      "_ZN7Widgets10StatisticsC2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 100,
+        "sha256": "d44b8805524942fa2b2fab001c276296f54cd8ac93b75b3b18594d5eff33e5f9",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN10MenuWidgetC2EPKc": {
+            "address": "0x35f4f5",
+            "size": 76,
+            "sha256": "72ba625e2a87b2d3c054a13241664c4de8dcf07974303d459391cf169ba332e0"
+          },
+          "_ZN8RenderFX4FindEPKc": {
+            "address": "0x3b1871",
+            "size": 70,
+            "sha256": "4a409a21ef950f3f135805d26cd1e196674a37ea71cd35ae1e5bca52270a93be"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          },
+          "memset": {
+            "address": "0x27e958",
+            "size": 12,
+            "plt_got": "0x673d68",
+            "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+          }
+        },
+        "external_globals": {
+          "_ZTVN7Widgets10StatisticsE": {
+            "address": "0x650d30",
+            "size": 36,
+            "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [
+              {
+                "offset": 8,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35e021"
+              },
+              {
+                "offset": 12,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x36229d"
+              },
+              {
+                "offset": 16,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3621f1"
+              },
+              {
+                "offset": 20,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x362bdd"
+              },
+              {
+                "offset": 24,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x362ae5"
+              },
+              {
+                "offset": 28,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35f04d"
+              },
+              {
+                "offset": 32,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x35eef9"
+              }
+            ]
+          }
+        },
+        "context_sha256": "7637d39b04520f7c6368c74b9e0d50740fb66524e0ead4ffb7f381a2c414046f",
+        "context_profile": "miami-statistics-constructors-v1"
+      }
+    },
+    "buffer-stream-constructors": {
+      "_ZN12BufferStreamC1EiiPvb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 104,
+        "sha256": "0f768fd98232fca26fc6df61586df32c5fff5a48a65efbcb6b56af5900064f69",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN6StreamC2Ev": {
+            "address": "0x36a029",
+            "size": 28,
+            "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+          },
+          "_ZN12BufferStream4OpenEiiPvb": {
+            "address": "0x36938d",
+            "size": 24,
+            "sha256": "30a2127eefdcf23ae2b67b0efce685d79b14c4c821c1040e4b4ef8208a0c1d85"
+          }
+        },
+        "external_globals": {
+          "_ZTV12BufferStream": {
+            "storage_kind": "file_backed_symbolic_vtable",
+            "original_elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+            "identity": {
+              "name": "_ZTV12BufferStream",
+              "address": "0x651550",
+              "size": 44,
+              "binding": 1,
+              "type": 1,
+              "visibility": 0,
+              "undefined": false
+            },
+            "address_point": "0x651558",
+            "raw_sha256": "ec1aa90a7cdc97c6e1d3ce38e1fbff1a8a484658016641f4c02ef74c3ef66494",
+            "symbol_table_memberships": {
+              ".symtab": {
+                "symbol_index": 52784,
+                "section_index": 12,
+                "metadata": {
+                  "name": "_ZTV12BufferStream",
+                  "address": "0x651550",
+                  "size": 44,
+                  "binding": 1,
+                  "type": 1,
+                  "visibility": 0,
+                  "undefined": false
+                }
+              },
+              ".dynsym": {
+                "symbol_index": 6872,
+                "section_index": 12,
+                "metadata": {
+                  "name": "_ZTV12BufferStream",
+                  "address": "0x651550",
+                  "size": 44,
+                  "binding": 1,
+                  "type": 1,
+                  "visibility": 0,
+                  "undefined": false
+                }
+              }
+            },
+            "section": {
+              "index": 12,
+              "name": ".data.rel.ro",
+              "type": 1,
+              "flags": 3,
+              "address": "0x63d2e8",
+              "file_offset": "0x63c2e8",
+              "size": 223160,
+              "alignment": 8,
+              "symbol_offset": "0x14268"
+            },
+            "symbol_file_offset": "0x650550",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "file_offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            },
+            "relocations": [
+              {
+                "offset": 8,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x369111"
+              },
+              {
+                "offset": 12,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3693a5"
+              },
+              {
+                "offset": 16,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3690c9"
+              },
+              {
+                "offset": 20,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x369025"
+              },
+              {
+                "offset": 24,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3692b5"
+              },
+              {
+                "offset": 28,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x36923d"
+              },
+              {
+                "offset": 32,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x368fc9"
+              },
+              {
+                "offset": 36,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3691e1"
+              },
+              {
+                "offset": 40,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x36a13d"
+              }
+            ],
+            "got": {
+              "origin": "0x673b88",
+              "slot": "0x674dc4",
+              "offset": "0x123c",
+              "target": "0x651550",
+              "relocations": [
+                {
+                  "offset": 0,
+                  "type": 23,
+                  "width": 4,
+                  "addend": null,
+                  "section": ".rel.dyn",
+                  "symbol_table": ".dynsym",
+                  "symbol": "",
+                  "symbol_value": "0x0",
+                  "symbol_size": 0,
+                  "symbol_binding": 0,
+                  "symbol_type": 0,
+                  "symbol_visibility": 0,
+                  "symbol_undefined": true,
+                  "raw_value": "0x651550"
+                }
+              ]
+            }
+          }
+        },
+        "context_sha256": "e21cd2342243c59f1ff3f537b89f0fd47344031336946550137b74daeccdc4e6",
+        "context_profile": "miami-buffer-stream-ctors-v1"
+      },
+      "_ZN12BufferStreamC2EiiPvb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 104,
+        "sha256": "018cda760012eaeeab61fbf6838d499da71f9e8c74fe45795196d58f00a56e53",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN6StreamC2Ev": {
+            "address": "0x36a029",
+            "size": 28,
+            "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+          },
+          "_ZN12BufferStream4OpenEiiPvb": {
+            "address": "0x36938d",
+            "size": 24,
+            "sha256": "30a2127eefdcf23ae2b67b0efce685d79b14c4c821c1040e4b4ef8208a0c1d85"
+          }
+        },
+        "external_globals": {
+          "_ZTV12BufferStream": {
+            "storage_kind": "file_backed_symbolic_vtable",
+            "original_elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+            "identity": {
+              "name": "_ZTV12BufferStream",
+              "address": "0x651550",
+              "size": 44,
+              "binding": 1,
+              "type": 1,
+              "visibility": 0,
+              "undefined": false
+            },
+            "address_point": "0x651558",
+            "raw_sha256": "ec1aa90a7cdc97c6e1d3ce38e1fbff1a8a484658016641f4c02ef74c3ef66494",
+            "symbol_table_memberships": {
+              ".symtab": {
+                "symbol_index": 52784,
+                "section_index": 12,
+                "metadata": {
+                  "name": "_ZTV12BufferStream",
+                  "address": "0x651550",
+                  "size": 44,
+                  "binding": 1,
+                  "type": 1,
+                  "visibility": 0,
+                  "undefined": false
+                }
+              },
+              ".dynsym": {
+                "symbol_index": 6872,
+                "section_index": 12,
+                "metadata": {
+                  "name": "_ZTV12BufferStream",
+                  "address": "0x651550",
+                  "size": 44,
+                  "binding": 1,
+                  "type": 1,
+                  "visibility": 0,
+                  "undefined": false
+                }
+              }
+            },
+            "section": {
+              "index": 12,
+              "name": ".data.rel.ro",
+              "type": 1,
+              "flags": 3,
+              "address": "0x63d2e8",
+              "file_offset": "0x63c2e8",
+              "size": 223160,
+              "alignment": 8,
+              "symbol_offset": "0x14268"
+            },
+            "symbol_file_offset": "0x650550",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "file_offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            },
+            "relocations": [
+              {
+                "offset": 8,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x369111"
+              },
+              {
+                "offset": 12,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3693a5"
+              },
+              {
+                "offset": 16,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3690c9"
+              },
+              {
+                "offset": 20,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x369025"
+              },
+              {
+                "offset": 24,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3692b5"
+              },
+              {
+                "offset": 28,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x36923d"
+              },
+              {
+                "offset": 32,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x368fc9"
+              },
+              {
+                "offset": 36,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x3691e1"
+              },
+              {
+                "offset": 40,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x36a13d"
+              }
+            ],
+            "got": {
+              "origin": "0x673b88",
+              "slot": "0x674dc4",
+              "offset": "0x123c",
+              "target": "0x651550",
+              "relocations": [
+                {
+                  "offset": 0,
+                  "type": 23,
+                  "width": 4,
+                  "addend": null,
+                  "section": ".rel.dyn",
+                  "symbol_table": ".dynsym",
+                  "symbol": "",
+                  "symbol_value": "0x0",
+                  "symbol_size": 0,
+                  "symbol_binding": 0,
+                  "symbol_type": 0,
+                  "symbol_visibility": 0,
+                  "symbol_undefined": true,
+                  "raw_value": "0x651550"
+                }
+              ]
+            }
+          }
+        },
+        "context_sha256": "e21cd2342243c59f1ff3f537b89f0fd47344031336946550137b74daeccdc4e6",
+        "context_profile": "miami-buffer-stream-ctors-v1"
+      }
+    },
+    "objective-update-localization": {
+      "_ZN7Widgets9Objective18UpdateLocalizationEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 100,
+        "sha256": "a737e3edf47361f7db174c52e35b4d8c7537cd5e8e9197519f3ef62346d77f49",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget18UpdateLocalizationEv": {
+            "address": "0x35e02d",
+            "size": 2,
+            "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+          },
+          "_ZN11MenuManager11getInstanceEv": {
+            "address": "0x355edd",
+            "size": 84,
+            "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+          },
+          "_ZN11Application11GetInstanceEv": {
+            "address": "0x282409",
+            "size": 20,
+            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+          },
+          "_ZNK13StringManager9getStringEi": {
+            "address": "0x366971",
+            "size": 84,
+            "sha256": "0b8693130d497f7ebbc497f35eca75a385f42dbad9f4179ba98a1087dd7189c4"
+          },
+          "_ZN8RenderFX7SetTextEPKcS1_b": {
+            "address": "0x3b19d9",
+            "size": 26,
+            "sha256": "72fad97df12f3d0683cd04b2a73b12b12afb4800912f786f8bf9695bbe857373"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "2afc13960defc2892c53a62199130778066f848617cea63d1d8c6f5e0bfe5520",
+        "context_profile": "miami-objective-localization-v1"
       }
     }
   }

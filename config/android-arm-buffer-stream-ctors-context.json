@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "profile": "miami-buffer-stream-ctors-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "base_context": {
+    "path": "config/android-arm-got-context.json",
+    "sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
+  },
+  "source": {
+    "path": "src/game/persistence/BufferStreamConstructors.cpp",
+    "sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51"
+  },
+  "flags": [
+    "-O2",
+    "-fpic",
+    "-fno-rtti",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mthumb",
+    "-march=armv5te",
+    "-mtune=xscale",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "selected": {
+    "_ZN12BufferStreamC1EiiPvb": {
+      "address": "0x369469",
+      "size": 104,
+      "sha256": "0f768fd98232fca26fc6df61586df32c5fff5a48a65efbcb6b56af5900064f69"
+    },
+    "_ZN12BufferStreamC2EiiPvb": {
+      "address": "0x3694d1",
+      "size": 104,
+      "sha256": "018cda760012eaeeab61fbf6838d499da71f9e8c74fe45795196d58f00a56e53"
+    }
+  },
+  "external_functions": {
+    "_ZN6StreamC2Ev": {
+      "address": "0x36a029",
+      "size": 28,
+      "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+    },
+    "_ZN12BufferStream4OpenEiiPvb": {
+      "address": "0x36938d",
+      "size": 24,
+      "sha256": "30a2127eefdcf23ae2b67b0efce685d79b14c4c821c1040e4b4ef8208a0c1d85"
+    }
+  },
+  "external_globals": {
+    "_ZTV12BufferStream": {
+      "storage_kind": "file_backed_symbolic_vtable",
+      "original_elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+      "identity": {
+        "name": "_ZTV12BufferStream",
+        "address": "0x651550",
+        "size": 44,
+        "binding": 1,
+        "type": 1,
+        "visibility": 0,
+        "undefined": false
+      },
+      "address_point": "0x651558",
+      "raw_sha256": "ec1aa90a7cdc97c6e1d3ce38e1fbff1a8a484658016641f4c02ef74c3ef66494",
+      "symbol_table_memberships": {
+        ".symtab": {
+          "symbol_index": 52784,
+          "section_index": 12,
+          "metadata": {
+            "name": "_ZTV12BufferStream",
+            "address": "0x651550",
+            "size": 44,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false
+          }
+        },
+        ".dynsym": {
+          "symbol_index": 6872,
+          "section_index": 12,
+          "metadata": {
+            "name": "_ZTV12BufferStream",
+            "address": "0x651550",
+            "size": 44,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false
+          }
+        }
+      },
+      "section": {
+        "index": 12,
+        "name": ".data.rel.ro",
+        "type": 1,
+        "flags": 3,
+        "address": "0x63d2e8",
+        "file_offset": "0x63c2e8",
+        "size": 223160,
+        "alignment": 8,
+        "symbol_offset": "0x14268"
+      },
+      "symbol_file_offset": "0x650550",
+      "load_segment": {
+        "index": 2,
+        "type": 1,
+        "file_offset": "0x63bbdc",
+        "address": "0x63cbdc",
+        "physical_address": "0x63cbdc",
+        "file_size": "0x44474",
+        "memory_size": "0x4a5c24",
+        "flags": 6,
+        "alignment": "0x1000",
+        "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+      },
+      "relocations": [
+        {
+          "offset": 8,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x369111"
+        },
+        {
+          "offset": 12,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x3693a5"
+        },
+        {
+          "offset": 16,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x3690c9"
+        },
+        {
+          "offset": 20,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x369025"
+        },
+        {
+          "offset": 24,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x3692b5"
+        },
+        {
+          "offset": 28,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36923d"
+        },
+        {
+          "offset": 32,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x368fc9"
+        },
+        {
+          "offset": 36,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x3691e1"
+        },
+        {
+          "offset": 40,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a13d"
+        }
+      ],
+      "got": {
+        "origin": "0x673b88",
+        "slot": "0x674dc4",
+        "offset": "0x123c",
+        "target": "0x651550",
+        "relocations": [
+          {
+            "offset": 0,
+            "type": 23,
+            "width": 4,
+            "addend": null,
+            "section": ".rel.dyn",
+            "symbol_table": ".dynsym",
+            "symbol": "",
+            "symbol_value": "0x0",
+            "symbol_size": 0,
+            "symbol_binding": 0,
+            "symbol_type": 0,
+            "symbol_visibility": 0,
+            "symbol_undefined": true,
+            "raw_value": "0x651550"
+          }
+        ]
+      }
+    }
+  },
+  "restore_base_context_rows": [
+    {
+      "index": 12196,
+      "row": [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    },
+    {
+      "index": 17045,
+      "row": [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    }
+  ],
+  "vtable_slot_names": [
+    "_ZN12BufferStreamD1Ev",
+    "_ZN12BufferStreamD0Ev",
+    "_ZN12BufferStream5CloseEv",
+    "_ZN12BufferStream4ReadEPvi",
+    "_ZN12BufferStream5WriteEPKvi",
+    "_ZN12BufferStream4SeekEii",
+    "_ZNK12BufferStream4TellEv",
+    "_ZN12BufferStream5WriteER6Streami",
+    "_ZN6Stream4PeekEPvi"
+  ],
+  "generated": {
+    "global-seed.cpp": {
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12",
+      "size": 341806
+    },
+    "import-seed.cpp": {
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d",
+      "size": 20110
+    },
+    "early-context.s": {
+      "sha256": "a216d132c4705df7889cad0690f36d6a17389870be52559161cebd4bbb69c188",
+      "size": 7237429
+    },
+    "late-context.s": {
+      "sha256": "0d3e590bba46f7c27c09f2bfd808b7e1a1465e6c8b5ec1e0f14ece387ef206a5",
+      "size": 730926
+    },
+    "context.ld": {
+      "sha256": "1b618b7004dc75a9b2beabd001605561468411d13abf658849e5b30064de9b6c",
+      "size": 633
+    },
+    "global-seed.o": {
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9",
+      "size": 253980
+    },
+    "import-seed.o": {
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52",
+      "size": 12956
+    },
+    "early-context.o": {
+      "sha256": "32fce2d91f78d8d2e856e3d0ce267b36212e7162405c9b318afeff7ebbe6e3e7",
+      "size": 1868526
+    },
+    "late-context.o": {
+      "sha256": "782a2746238d994b2caaae947188dcb4ab1096e326c6c042011696ada149da52",
+      "size": 195920
+    }
+  },
+  "original_object": {
+    "size": 1612,
+    "sha256": "19677fa1836fd7a75b5330ac66924a1665fc662e9b20d03ceedd7b3d638e6bb9"
+  },
+  "original_body_sha256": "7b14f9f7149065815da7212e90c46547823a638eb0d7cd4cd5a8108b96953610",
+  "seed_measurements": {
+    "global-seed": {
+      "size": 32012,
+      "sha256": "be9e9cb26702c5503e7e720e680cd7e1219356b4a34b556877393063bd6e113f",
+      "roles": 3195,
+      "role_sha256": "c3c12607b5b4b525d330f941120f2dd6dd8b2317ffa63c98dd79e813ff37605e",
+      "public": {
+        "name": "seed_globals",
+        "st_value": 1,
+        "st_size": 32012,
+        "st_info": 18,
+        "st_other": 0,
+        "st_shndx": 1,
+        "table": ".symtab"
+      }
+    },
+    "import-seed": {
+      "size": 1220,
+      "sha256": "6ab5b13b28b830d988da4c7ecde0937d3f92756c199d57047aab9a4c35300f60",
+      "roles": 303,
+      "role_sha256": "205ebec728880c3cd4b718b7f0a3cccd41d92d843e74834afbbe1b2d538369af",
+      "public": {
+        "name": "seed_imports",
+        "st_value": 1,
+        "st_size": 1220,
+        "st_info": 18,
+        "st_other": 0,
+        "st_shndx": 1,
+        "table": ".symtab"
+      }
+    }
+  },
+  "linked_sha256": "4aacec06f33897bce8ab85c257e8c71f81c600556554858b48266f3b28790bb4",
+  "linked_segments": {
+    "constructors": {
+      "index": 1,
+      "program_header": [
+        "0x1",
+        "0x1468",
+        "0x369468",
+        "0x369468",
+        "0xd0",
+        "0xd0",
+        "0x5",
+        "0x1000"
+      ]
+    },
+    "vtable": {
+      "index": 2,
+      "program_header": [
+        "0x1",
+        "0x1550",
+        "0x651550",
+        "0x651550",
+        "0x2c",
+        "0x2c",
+        "0x6",
+        "0x1000"
+      ]
+    }
+  },
+  "context_input_selectors": "defer_context_filenames_to_command_line",
+  "v2_private_proof_sha256": "2a00d9f9b8aa2653301a8b432f20ffa230996888c434fe34a4a1d6e9a3066078",
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}

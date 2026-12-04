@@ -1353,3 +1353,52 @@ the inactive Mission archive, helper context, data and complete units earn
 none. Both live Ghidra EOL appends passed full guarded readback; durable
 persistence remains unverified. Exact-commit clone, CI and publication checks
 remain release gates for this feature.
+
+## Reviewed contexts local production checkpoint
+
+The 145-unit retail record and rebuild both exited zero and produced
+byte-identical reports. The installed evidence is byte-identical to the
+record output. Both phases preserved all 140 previous units and 648
+previous flat base/target object and ELF files. All 637 tests passed in
+42.493 seconds, including the required ARM fixture. The installed retail-free replay
+completed 42 native commands and reproduced all 15 object, linked ELF,
+and diagnostic-view containers for the five units. The replay verified all
+eight original-address spans without loading retail.
+
+| Unit | Functions | Code bytes |
+| --- | ---: | ---: |
+| [MenuManager constructors](matches/MenuManager-constructors.md) | 2 | 560 |
+| [LevelObject::dropSceneNode](matches/LevelObject-dropSceneNode.md) | 1 | 100 |
+| [Objective::UpdateLocalization](matches/Objective-UpdateLocalization.md) | 1 | 100 |
+| [Statistics constructors](matches/Statistics-constructors.md) | 2 | 200 |
+| [BufferStream constructors](matches/BufferStream-constructors.md) | 2 | 208 |
+| **Total** | **8** | **1,168** |
+
+The production objdiff proof records ten CLI runs, one raw and one linked
+comparison per unit. All five raw runs rejected ARM implicit relocation 25 and left
+their scores `null`. All five linked runs returned 100% on both sides
+for all eight selected functions. The linked diagnostics supplement the
+full original-address verification.
+
+| Local receipt | SHA-256 |
+| --- | --- |
+| Identical record and rebuild report | `1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286` |
+| Identical recorded and accepted evidence | `73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb` |
+| Installed retail-free replay proof | `4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d` |
+| Actual production objdiff proof | `40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af` |
+| Initial local promotion (255 rows) | `59291e92aa874a7ed31ebe5fedc28707fa3a24557592084576fcaa79f5f84a9f` |
+| Local database after provenance refinement | `3e3b55a7f4195e2166350c0c4bf1e6938dbcd1b849e075fd33ae25c8b3fb977d` |
+
+The local batch adds 1,168 game-code bytes across eight functions and
+preserves the 247 prior database rows. It now reports 210 matched functions,
+22,012 linked code bytes and the existing 256 linked data bytes. Data,
+dependencies and complete units earn zero additional credit. Exact-commit
+clean-clone verification, CI, and merge/publication remain release gates.
+
+Eight source-verification entry comments were then applied through Ghidra
+MCP and independently read back. All 1,168 selected bytes, prototypes,
+calls, references and other listing comments were preserved. The coordinator
+receipt is `43f0a6d2789f5cc12a9dbc59ac084fb4896bcb3bdb8e5b11b92c822960cf84a7`;
+the independent live readback is
+`ba5d3d830201e50111a1fb7ad85debbd6b28276a94da12c1286f78401e0fd3f6`.
+Persistence across a Ghidra restart remains unverified.

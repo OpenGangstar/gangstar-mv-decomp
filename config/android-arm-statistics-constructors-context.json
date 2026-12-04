@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "profile": "miami-statistics-constructors-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "anchor_base_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "selected_object": {
+    "name": "statistics-constructors.o",
+    "sha256": "e321031e19dbd379029e788bb7b4fecc694cbbd621d8d2cb09d7155e34b5553f",
+    "definitions": [
+      "_ZN7Widgets10StatisticsC1Ev",
+      "_ZN7Widgets10StatisticsC2Ev"
+    ]
+  },
+  "selected": {
+    "_ZN7Widgets10StatisticsC1Ev": {
+      "address": "0x360021",
+      "size": 100,
+      "sha256": "041a332954f8b82ba2fbcbbbc833e14584c2274ddd5c217ad4a2fd4776628ce4"
+    },
+    "_ZN7Widgets10StatisticsC2Ev": {
+      "address": "0x360085",
+      "size": 100,
+      "sha256": "d44b8805524942fa2b2fab001c276296f54cd8ac93b75b3b18594d5eff33e5f9"
+    }
+  },
+  "declarations_sha256": "58890080e79f327a89cf123a5a6784b2ccb614e557d7e65a29e3aa12054ef94e",
+  "virtuals": [
+    "_ZNK10MenuWidget8AutoHideEv",
+    "_ZN7Widgets10Statistics4ShowEv",
+    "_ZN10MenuWidget4HideEb",
+    "_ZN7Widgets10Statistics6EnableEv",
+    "_ZN7Widgets10Statistics7DisableEv",
+    "_ZN7Widgets10Statistics7OnEventERN8RenderFX5EventE",
+    "_ZN7Widgets10Statistics18UpdateLocalizationEv"
+  ],
+  "external_globals": {
+    "_ZTVN7Widgets10StatisticsE": {
+      "address": "0x650d30",
+      "size": 36,
+      "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "relocations": [
+        {
+          "offset": 8,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x35e021"
+        },
+        {
+          "offset": 12,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36229d"
+        },
+        {
+          "offset": 16,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x3621f1"
+        },
+        {
+          "offset": 20,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x362bdd"
+        },
+        {
+          "offset": 24,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x362ae5"
+        },
+        {
+          "offset": 28,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x35f04d"
+        },
+        {
+          "offset": 32,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x35eef9"
+        }
+      ]
+    }
+  },
+  "vtable": {
+    "symbol": "_ZTVN7Widgets10StatisticsE",
+    "address": "0x650d30",
+    "size": 36,
+    "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
+    "address_point": "0x650d38",
+    "got_origin": "0x673b88",
+    "got_slot": "0x674dec",
+    "virtual_slots": [
+      "_ZNK10MenuWidget8AutoHideEv",
+      "_ZN7Widgets10Statistics4ShowEv",
+      "_ZN10MenuWidget4HideEb",
+      "_ZN7Widgets10Statistics6EnableEv",
+      "_ZN7Widgets10Statistics7DisableEv",
+      "_ZN7Widgets10Statistics7OnEventERN8RenderFX5EventE",
+      "_ZN7Widgets10Statistics18UpdateLocalizationEv"
+    ],
+    "got_relocations": [
+      {
+        "offset": 0,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x650d30"
+      }
+    ]
+  },
+  "readonly_sections": [
+    {
+      "input_section": ".rodata._ZL20widgetStatisticsName",
+      "address": "0x5c4164",
+      "owner": "_ZL20widgetStatisticsName",
+      "anchor": ".LANCHOR0",
+      "size": 20,
+      "string_size": 17,
+      "sha256": "23e4cce1c4366c3816100354cd3df2dd06bfd0fae03f917bafc0c264d03b5c35",
+      "parent_section": ".rodata",
+      "alignment": 4,
+      "flags": 2,
+      "string_sha256": "126396851d8d8262faecba610a6e8ebcfd63d502af9033ed14572daa01529f5d",
+      "padding_size": 3,
+      "relocations": []
+    },
+    {
+      "input_section": ".rodata._ZL25widgetStatisticsAnimation",
+      "address": "0x5c4178",
+      "owner": "_ZL25widgetStatisticsAnimation",
+      "anchor": ".LANCHOR1",
+      "size": 24,
+      "string_size": 22,
+      "sha256": "da5a5d2ce443aacc0bb6c4c3ebbb480f595bcf9c9368f89a1ce26185a31a189b",
+      "parent_section": ".rodata",
+      "alignment": 4,
+      "flags": 2,
+      "string_sha256": "c48368506535b0aad278737644bf316457f2cb467136cea22cd51126885bd64b",
+      "padding_size": 2,
+      "relocations": []
+    }
+  ],
+  "retail_shape": {
+    "mappings": [
+      [
+        0,
+        "$t"
+      ],
+      [
+        84,
+        "$d"
+      ]
+    ],
+    "gotpc_arch_pc_offset": 12,
+    "roles": [
+      {
+        "offset": 12,
+        "kind": "call",
+        "type": 10,
+        "symbol": "_ZN10MenuWidgetC2EPKc",
+        "implicit_addend": -4,
+        "retail_opcode": "bl"
+      },
+      {
+        "offset": 50,
+        "kind": "call",
+        "type": 10,
+        "symbol": "memset",
+        "implicit_addend": -4,
+        "retail_opcode": "blx"
+      },
+      {
+        "offset": 60,
+        "kind": "call",
+        "type": 10,
+        "symbol": "_ZN8RenderFX4FindEPKc",
+        "implicit_addend": -4,
+        "retail_opcode": "bl"
+      },
+      {
+        "offset": 74,
+        "kind": "call",
+        "type": 10,
+        "symbol": "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib",
+        "implicit_addend": -4,
+        "retail_opcode": "bl"
+      },
+      {
+        "offset": 84,
+        "kind": "gotpc",
+        "type": 25,
+        "symbol": "_GLOBAL_OFFSET_TABLE_",
+        "ldr_offset": 2,
+        "implicit_addend": 72
+      },
+      {
+        "offset": 88,
+        "kind": "gotoff",
+        "type": 24,
+        "ldr_offset": 4,
+        "retail_string": "0x5c4164"
+      },
+      {
+        "offset": 92,
+        "kind": "got_brel",
+        "type": 26,
+        "symbol": "_ZTVN7Widgets10StatisticsE",
+        "ldr_offset": 16,
+        "implicit_addend": 0
+      },
+      {
+        "offset": 96,
+        "kind": "gotoff",
+        "type": 24,
+        "ldr_offset": 54,
+        "retail_string": "0x5c4178"
+      }
+    ]
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "artifacts": {
+    "global_source": {
+      "path": "global-seed.cpp",
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12",
+      "size": 341806
+    },
+    "import_source": {
+      "path": "import-seed.cpp",
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d",
+      "size": 20110
+    },
+    "early_metadata": {
+      "path": "early-context.s",
+      "sha256": "2383158046a2aba8bd402b1ad7e394f6d927ee5f32d6d5069050e6944484c681",
+      "size": 7237413
+    },
+    "late_metadata": {
+      "path": "late-context.s",
+      "sha256": "12e7e7260f57d365ab4063cfcc16054b940219a7df292788f0dadfe9550170ef",
+      "size": 730929
+    },
+    "linker_script": {
+      "path": "context.ld",
+      "sha256": "45e8c5188b0bc5c8d36f4a434ddb96a507f08ee2d6c87e830aa1eae1eb80b92c",
+      "size": 838
+    }
+  }
+}
