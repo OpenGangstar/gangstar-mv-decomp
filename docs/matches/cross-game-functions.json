@@ -25465,6 +25465,2596 @@
         "Both original-object CLI attempts were rejected on ARM implicit relocation 25. No report or score was produced.",
         "The Miami Mission prefix, HUD fields and menu enum use incomplete isolated declarations."
       ]
+    },
+    {
+      "target_source": "src/game/ui/MenuManagerConstructors.cpp",
+      "source_git_blob": "8a25a895764000bd8cea229a14239ea56c3bd048",
+      "source_sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "menu-manager-constructors",
+      "verification_mode": "miami_menu_manager_ctor_v1",
+      "verification_context": "config/android-arm-menu-manager-ctor-context.json",
+      "verification_context_sha256": "5af9f0e36da57f7cb017841ff8c8bf72928ab326f75a80adfa6e062ca44843dc",
+      "target_status": "linked_exact",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_candidates": [
+        {
+          "address": "0x2e477d",
+          "symbols": [
+            "_ZN11MenuManagerC1Ev",
+            "_ZN11MenuManagerC2Ev"
+          ],
+          "size": 280,
+          "sha256": "145053ac1cf0bc7abb4f2d1c63971fef529c84be8cb03c36bd9f757231b82e84"
+        }
+      ],
+      "selected_source_address": "0x2e477d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuManager.cpp",
+      "source_selection": "Matched WCH constructor aliases with Miami-specific initialization, buffer flags, and 23-slot arrays derived from primary evidence.",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ui/MenuManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "2640ecfc37835a7fcaf40c830b7bd012a4730f26",
+          "sha256": "e3ffa48ceb9012225263f2dccbe65349e671e25a28dce74bde28491b1c8542c4"
+        },
+        "src/game/hud/MenuManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "58193252e5d6f170073e126aaecc9446865e8ee0",
+          "sha256": "86a0b967977dc9c3983247fba7cdb4596d4055dd325d3c6323197acfd83997c3"
+        },
+        "config/matches/menu-manager-helpers.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "626a9256ee063bc234cff755c6f3f9909d58a1b0",
+          "sha256": "06892d7b2f6869c5123c0cd1f62827aa9641ed1444fe57bd5088a285ada2e1dc"
+        },
+        "config/linker/MenuManagerHelpers.ld": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "66208c76a049271f918d6110c1b0d7a6f63788a7",
+          "sha256": "b724e284d2220e00718fb561d92a4be39aece881d3096a418680902219f22c5f"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_line": 561,
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "external_functions": {
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        }
+      },
+      "external_globals": {
+        "_ZTV11MenuManager": {
+          "address": "0x650290",
+          "size": 16,
+          "sha256": "c3339c21004808985cb8e782c38eda572ca24415d72fb0d156bd7da497c17cfa",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35697d"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3569d9"
+            }
+          ]
+        }
+      },
+      "private_compiled_source_path": "build/research_menu_manager_sol/proposed/MenuManagerConstructors.cpp",
+      "private_compiled_source_sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474",
+      "private_compiled_source_hash_scope": "raw_bytes",
+      "private_compiler_invocation_sha256": "35e5bb0fd64a3028064ad09c51503aa2adb2b100b77f5ada0ec9a3fb34de4ca4",
+      "private_compiler_terminal_sha256": "7a0ab1ccc56fcba161ff1c1396673fc4febaea0bbf87a0287aaa2ad4efb1bd55",
+      "final_raw_object_sha256": "6f2ae83f42a6e453281587c6b00a31a1bc0e63b922a5761e6c9ca3cef68c2145",
+      "linked_elf_sha256": "9ea8e43926e014faffc3c6fe6efd142350aef9b26fb47d7fffd7543cc344c013",
+      "raw_objdiff_attempted": true,
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_exit_code": 1,
+      "raw_object_objdiff_error": "Unsupported ARM implicit relocation 25",
+      "raw_object_objdiff_percent": null,
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_terminal_sha256": "6dcd6d08b46a2e4243ea6be0c42b3e2573ebeb03d0d3762cc4883b0c7ca09673",
+      "raw_objdiff_stderr_sha256": "81d9b82216ba88b9b5565eea69dad0345f24b16944e1bb65cab554d3fe2361f9",
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "linked_objdiff_both_sides": {
+        "left": 100,
+        "right": 100
+      },
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "linked_objdiff_report_sha256": "d54f8983bc55be512b88ff63346f2f6d9e6dd81c4af7fff75e4f8f1a7448786e",
+      "linked_objdiff_terminal_sha256": "62203d0383d8372e06929e19881bbcc126ef133ceee14ee7555ed5acac7a0857",
+      "retail_reference_object_sha256": "197d647530be92f07884453f22db3e35e8bf23435c9d72c6bbefcaf06306bf39",
+      "linked_view_object_sha256": "e162a8c7d43293e8db186df428294cfbf80e461faa8a6073365ee0e66cc5c9c6",
+      "normal_proof_sha256": "5f0e1443272b3f3aac3a51fbc5ab36408855f72e5f2306ffd0e6864140ca710f",
+      "normal_audit_sha256": "84949aa22c3eab52f93f725143e9dbd718dcf0c018cc770b0ac0bcfdb9a94d75",
+      "independent_normal_audit_sha256": "206badd149ad0c07158f76a69a8f5e4426dd00e9179726ff1a9ca5d2f8da6db4",
+      "research_document": "docs/matches/MenuManager-constructors.md",
+      "research_document_sha256": "62ec62a42ea520be96add86f244f912874efb7b82ac41252d0186b0efcf75995",
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 280,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "limitations": [
+        "The isolated declaration models the observed constructor layout. The complete class ABI and cross-translation-unit consistency remain provisional.",
+        "The complete selected extent includes alignment and four literal words, with zero separate data credit.",
+        "Production acceptance requires separate installed-source compile, record, rebuild and replay receipts."
+      ],
+      "target_symbol": "_ZN11MenuManagerC1Ev",
+      "target_address": "0x355dc5",
+      "target_size": 280,
+      "target_sha256": "1b685031c7e1596ddc1a5a528989c4c53904b7d571ae49fdb69340a99a974d48",
+      "linked_symbol_sha256": "1b685031c7e1596ddc1a5a528989c4c53904b7d571ae49fdb69340a99a974d48",
+      "selected_source_symbol": "_ZN11MenuManagerC1Ev",
+      "private_compiled_source_path_root": "mv-radio-stream-integration research worktree",
+      "compiled_source_path": "src/game/ui/MenuManagerConstructors.cpp",
+      "compiled_source_sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "0c4f7cff060b6728e01076a643dbd675f509292833b9d0c9dd60dc4ffd1cfdb5",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "raw_object_container_sha256": "6f2ae83f42a6e453281587c6b00a31a1bc0e63b922a5761e6c9ca3cef68c2145",
+      "raw_object_symbol_sha256": "bddd202141c373a98ccb4f33c5aa4d35a15ba6668e5fe02d079ead7f67ef12d2",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "linked_diagnostic_receipt_sha256": "62203d0383d8372e06929e19881bbcc126ef133ceee14ee7555ed5acac7a0857",
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "0c4f7cff060b6728e01076a643dbd675f509292833b9d0c9dd60dc4ffd1cfdb5"
+      },
+      "private_raw_objdiff_stderr_sha256": "1991a494781fc6a0d0b1fe34ae6b332763669f2e383dced934ee9e3af367d68f",
+      "private_linked_objdiff_report_sha256": "2368de57ea9591c1557e84e7be6e6f214e22c0ac58d5ec5a1a895cfe9dd2ac89",
+      "private_raw_objdiff_terminal_sha256": "6d9c10b050e1ff21a0a2141608f27c3a90441dbc0e12f374905bbbdfd5b99a5c",
+      "private_linked_objdiff_terminal_sha256": "eb0af9547318d0caf4a3c9cd7419bff2782b01d4fd1cd895f74d5986886b1130",
+      "private_retail_reference_object_sha256": "09fa11f488508a4caaa7c6ca46433b1b15bfadd4a139be68e51e23a536f6f684",
+      "private_linked_view_object_sha256": "09fa11f488508a4caaa7c6ca46433b1b15bfadd4a139be68e51e23a536f6f684",
+      "linked_objdiff_view_sha256": "e162a8c7d43293e8db186df428294cfbf80e461faa8a6073365ee0e66cc5c9c6",
+      "raw_objdiff_invocation_receipt_sha256": "0f4995241571c388cd31b56e87350deb1b62de0439a2448f45a3d8046791cb95",
+      "linked_diagnostic_invocation_receipt_sha256": "82dfe9e7552e13dbd0e28463d5967f865e03a16f24b94dcac97088f7defe9339"
+    },
+    {
+      "target_source": "src/game/ui/MenuManagerConstructors.cpp",
+      "source_git_blob": "8a25a895764000bd8cea229a14239ea56c3bd048",
+      "source_sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "menu-manager-constructors",
+      "verification_mode": "miami_menu_manager_ctor_v1",
+      "verification_context": "config/android-arm-menu-manager-ctor-context.json",
+      "verification_context_sha256": "5af9f0e36da57f7cb017841ff8c8bf72928ab326f75a80adfa6e062ca44843dc",
+      "target_status": "linked_exact",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_candidates": [
+        {
+          "address": "0x2e477d",
+          "symbols": [
+            "_ZN11MenuManagerC1Ev",
+            "_ZN11MenuManagerC2Ev"
+          ],
+          "size": 280,
+          "sha256": "145053ac1cf0bc7abb4f2d1c63971fef529c84be8cb03c36bd9f757231b82e84"
+        }
+      ],
+      "selected_source_address": "0x2e477d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuManager.cpp",
+      "source_selection": "Matched WCH constructor aliases with Miami-specific initialization, buffer flags, and 23-slot arrays derived from primary evidence.",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ui/MenuManager.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "2640ecfc37835a7fcaf40c830b7bd012a4730f26",
+          "sha256": "e3ffa48ceb9012225263f2dccbe65349e671e25a28dce74bde28491b1c8542c4"
+        },
+        "src/game/hud/MenuManager.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "58193252e5d6f170073e126aaecc9446865e8ee0",
+          "sha256": "86a0b967977dc9c3983247fba7cdb4596d4055dd325d3c6323197acfd83997c3"
+        },
+        "config/matches/menu-manager-helpers.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "626a9256ee063bc234cff755c6f3f9909d58a1b0",
+          "sha256": "06892d7b2f6869c5123c0cd1f62827aa9641ed1444fe57bd5088a285ada2e1dc"
+        },
+        "config/linker/MenuManagerHelpers.ld": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "66208c76a049271f918d6110c1b0d7a6f63788a7",
+          "sha256": "b724e284d2220e00718fb561d92a4be39aece881d3096a418680902219f22c5f"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_line": 561,
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "external_functions": {
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        }
+      },
+      "external_globals": {
+        "_ZTV11MenuManager": {
+          "address": "0x650290",
+          "size": 16,
+          "sha256": "c3339c21004808985cb8e782c38eda572ca24415d72fb0d156bd7da497c17cfa",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35697d"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3569d9"
+            }
+          ]
+        }
+      },
+      "private_compiled_source_path": "build/research_menu_manager_sol/proposed/MenuManagerConstructors.cpp",
+      "private_compiled_source_sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474",
+      "private_compiled_source_hash_scope": "raw_bytes",
+      "private_compiler_invocation_sha256": "35e5bb0fd64a3028064ad09c51503aa2adb2b100b77f5ada0ec9a3fb34de4ca4",
+      "private_compiler_terminal_sha256": "7a0ab1ccc56fcba161ff1c1396673fc4febaea0bbf87a0287aaa2ad4efb1bd55",
+      "final_raw_object_sha256": "6f2ae83f42a6e453281587c6b00a31a1bc0e63b922a5761e6c9ca3cef68c2145",
+      "linked_elf_sha256": "9ea8e43926e014faffc3c6fe6efd142350aef9b26fb47d7fffd7543cc344c013",
+      "raw_objdiff_attempted": true,
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_exit_code": 1,
+      "raw_object_objdiff_error": "Unsupported ARM implicit relocation 25",
+      "raw_object_objdiff_percent": null,
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_terminal_sha256": "6dcd6d08b46a2e4243ea6be0c42b3e2573ebeb03d0d3762cc4883b0c7ca09673",
+      "raw_objdiff_stderr_sha256": "81d9b82216ba88b9b5565eea69dad0345f24b16944e1bb65cab554d3fe2361f9",
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "linked_objdiff_both_sides": {
+        "left": 100,
+        "right": 100
+      },
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "linked_objdiff_report_sha256": "d54f8983bc55be512b88ff63346f2f6d9e6dd81c4af7fff75e4f8f1a7448786e",
+      "linked_objdiff_terminal_sha256": "62203d0383d8372e06929e19881bbcc126ef133ceee14ee7555ed5acac7a0857",
+      "retail_reference_object_sha256": "197d647530be92f07884453f22db3e35e8bf23435c9d72c6bbefcaf06306bf39",
+      "linked_view_object_sha256": "e162a8c7d43293e8db186df428294cfbf80e461faa8a6073365ee0e66cc5c9c6",
+      "normal_proof_sha256": "5f0e1443272b3f3aac3a51fbc5ab36408855f72e5f2306ffd0e6864140ca710f",
+      "normal_audit_sha256": "84949aa22c3eab52f93f725143e9dbd718dcf0c018cc770b0ac0bcfdb9a94d75",
+      "independent_normal_audit_sha256": "206badd149ad0c07158f76a69a8f5e4426dd00e9179726ff1a9ca5d2f8da6db4",
+      "research_document": "docs/matches/MenuManager-constructors.md",
+      "research_document_sha256": "62ec62a42ea520be96add86f244f912874efb7b82ac41252d0186b0efcf75995",
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 280,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "limitations": [
+        "The isolated declaration models the observed constructor layout. The complete class ABI and cross-translation-unit consistency remain provisional.",
+        "The complete selected extent includes alignment and four literal words, with zero separate data credit.",
+        "Production acceptance requires separate installed-source compile, record, rebuild and replay receipts."
+      ],
+      "target_symbol": "_ZN11MenuManagerC2Ev",
+      "target_address": "0x355fc1",
+      "target_size": 280,
+      "target_sha256": "02a8974bbc94ad580f128518b295dc83a837a6c40cf75ae374a7f11a97ae2f0d",
+      "linked_symbol_sha256": "02a8974bbc94ad580f128518b295dc83a837a6c40cf75ae374a7f11a97ae2f0d",
+      "selected_source_symbol": "_ZN11MenuManagerC2Ev",
+      "private_compiled_source_path_root": "mv-radio-stream-integration research worktree",
+      "compiled_source_path": "src/game/ui/MenuManagerConstructors.cpp",
+      "compiled_source_sha256": "cbbf0858d6c2e9784cabfc82d30134208bb743da19c97a262fe80b5be49ae474",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "0c4f7cff060b6728e01076a643dbd675f509292833b9d0c9dd60dc4ffd1cfdb5",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "raw_object_container_sha256": "6f2ae83f42a6e453281587c6b00a31a1bc0e63b922a5761e6c9ca3cef68c2145",
+      "raw_object_symbol_sha256": "bddd202141c373a98ccb4f33c5aa4d35a15ba6668e5fe02d079ead7f67ef12d2",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "linked_diagnostic_receipt_sha256": "62203d0383d8372e06929e19881bbcc126ef133ceee14ee7555ed5acac7a0857",
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "0c4f7cff060b6728e01076a643dbd675f509292833b9d0c9dd60dc4ffd1cfdb5"
+      },
+      "private_raw_objdiff_stderr_sha256": "1991a494781fc6a0d0b1fe34ae6b332763669f2e383dced934ee9e3af367d68f",
+      "private_linked_objdiff_report_sha256": "2368de57ea9591c1557e84e7be6e6f214e22c0ac58d5ec5a1a895cfe9dd2ac89",
+      "private_raw_objdiff_terminal_sha256": "6d9c10b050e1ff21a0a2141608f27c3a90441dbc0e12f374905bbbdfd5b99a5c",
+      "private_linked_objdiff_terminal_sha256": "eb0af9547318d0caf4a3c9cd7419bff2782b01d4fd1cd895f74d5986886b1130",
+      "private_retail_reference_object_sha256": "09fa11f488508a4caaa7c6ca46433b1b15bfadd4a139be68e51e23a536f6f684",
+      "private_linked_view_object_sha256": "09fa11f488508a4caaa7c6ca46433b1b15bfadd4a139be68e51e23a536f6f684",
+      "linked_objdiff_view_sha256": "e162a8c7d43293e8db186df428294cfbf80e461faa8a6073365ee0e66cc5c9c6",
+      "raw_objdiff_invocation_receipt_sha256": "0f4995241571c388cd31b56e87350deb1b62de0439a2448f45a3d8046791cb95",
+      "linked_diagnostic_invocation_receipt_sha256": "82dfe9e7552e13dbd0e28463d5967f865e03a16f24b94dcac97088f7defe9339"
+    },
+    {
+      "target_symbol": "_ZN11LevelObject13dropSceneNodeEv",
+      "target_address": "0x2a1df5",
+      "target_size": 100,
+      "target_sha256": "a13687128b9aa9e461230e3cf905764ee4e8d5e01fa60a39da873ae462c686fa",
+      "target_source": "src/game/world/LevelObjectDropSceneNode.cpp",
+      "source_sha256": "2b6c3358474a1f85f0a48967e81683829308366fa84dfba5605ab7cc2e41f942",
+      "source_git_blob": "98e4cf5bad01c987a0842a4389da1db9ea275347",
+      "source_hash_scope": "git_blob",
+      "compiled_source_sha256": "2b6c3358474a1f85f0a48967e81683829308366fa84dfba5605ab7cc2e41f942",
+      "compiled_source_hash_scope": "raw_bytes",
+      "verification_unit": "level-object-drop-scene-node",
+      "target_status": "linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "MCP_control_flow_and_reference_source",
+      "source_candidates": [
+        {
+          "address": "0x316e1d",
+          "symbols": [
+            "_ZN11LevelObject13dropSceneNodeEv"
+          ],
+          "size": 100,
+          "sha256": "4f9a8ff80cc0fd185e23eddf1053397736da0581495ac251804c9fa626c73f95",
+          "isa": "thumb"
+        }
+      ],
+      "selected_source_symbol": "_ZN11LevelObject13dropSceneNodeEv",
+      "selected_source_address": "0x316e1d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "LevelObject.cpp",
+      "source_line": 288,
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "LICENSE": {
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf"
+        },
+        "src/game/world/LevelObject.cpp": {
+          "sha256": "842e48481b2313ad66c45093e7468af6c798621ca8b92ce1fd6d2ee51a1f875d",
+          "git_blob": "6eb1630938add25b35cbb179575b8a4aebb51ecb"
+        },
+        "src/game/world/LevelObject.h": {
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a"
+        },
+        "src/game/world/SceneNodeManager.h": {
+          "sha256": "0aa98c8c2b7c8dd3f620cda2a7e7df094883f2557ae9b12fe60ff0c807ff0add",
+          "git_blob": "ab70dd9369e09ccd472aae6022d19e88282c3d99"
+        },
+        "src/game/world/SceneNodeManager.cpp": {
+          "sha256": "1fad6725eb6c11098856ebb3fad0727b3f8020a4ac11b42e5caae8d99cc90455",
+          "git_blob": "d3ba8e931049ef859bdd279c6fd67f045bb60ce1"
+        },
+        "src/game/core/SceneNode.h": {
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a",
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d"
+        },
+        "config/functions.tsv": {
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+        },
+        "config/matches/level-object.json": {
+          "sha256": "9bf0fd8f85cb72a2e555174f5fbbbe99e038595ba9588cea080b9fd994b782ef",
+          "git_blob": "a20929c8b7232504c8ec8b10de75a95acbf6adb7"
+        },
+        "config/linker/LevelObject.ld": {
+          "sha256": "49fef26b830363590d0dd9bed5eab1570d2bcfce548ad64b266b812ae24ba94f",
+          "git_blob": "49b4aa5537fe31bfa5aec3c4059406f856b97964"
+        }
+      },
+      "source_selection": "Matched WCH body adapted to Miami's highlight byte +0x25, scene vptr slot +0x48 and native non-const pool-drop signature.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "compiled_size": 100,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "raw_object_symbol_sha256": "bba0df3c779320f3f7ba5b3309b114fc12be8071db6f4a4d56cc5f2deba37883",
+      "raw_object_container_sha256": "d64618f05c84aceef863183a405966ca77b09eefe505dbadc7f31629d66de79e",
+      "linked_elf_sha256": "f2531f325af6b4aab776200bd3c4e5b93b712ddde33b4f70ef6d1ec5d64e93f0",
+      "linked_symbol_sha256": "a13687128b9aa9e461230e3cf905764ee4e8d5e01fa60a39da873ae462c686fa",
+      "context_profile": "miami-levelobject-drop-scene-node-v1",
+      "context_sha256": "814de7db4e104f1c844c5fa632202f80ac1cd58210eca2d7d3f9c60067efc14f",
+      "context_semantic_sha256": "4d6ddd1e5d24cf53dd85c51226c5ece55ec1599cc3e20fd7c9879f858c0f9696",
+      "external_functions": {
+        "_ZN11LevelObject13showHighlightEi": {
+          "address": "0x2a1cd1",
+          "size": 292,
+          "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
+        },
+        "_ZN16SceneNodeManager11getInstanceEv": {
+          "address": "0x2b3929",
+          "size": 84,
+          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+        },
+        "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
+          "address": "0x2b3451",
+          "size": 228,
+          "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
+        }
+      },
+      "external_globals": {
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "address": "0x6773f8",
+          "size": 256,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+          "storage": {
+            "kind": "initialized_mutable",
+            "runtime_values": "unasserted",
+            "section": ".data",
+            "section_index": 15,
+            "section_type": 1,
+            "section_flags": 3,
+            "section_address": "0x677238",
+            "section_file_offset": "0x676238",
+            "section_size": 40472,
+            "section_alignment": 4,
+            "symbol_offset": "0x1c0",
+            "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+            "load_segment": {
+              "index": 2,
+              "type": 1,
+              "offset": "0x63bbdc",
+              "address": "0x63cbdc",
+              "physical_address": "0x63cbdc",
+              "file_size": "0x44474",
+              "memory_size": "0x4a5c24",
+              "flags": 6,
+              "alignment": "0x1000",
+              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "original_relocation_roles": [
+        {
+          "offset": 48,
+          "type": 10,
+          "symbol": "_ZN11LevelObject13showHighlightEi",
+          "implicit_addend": -4,
+          "object_addend_hex": "fff7feff"
+        },
+        {
+          "offset": 62,
+          "type": 10,
+          "symbol": "_ZN16SceneNodeManager11getInstanceEv",
+          "implicit_addend": -4,
+          "object_addend_hex": "fff7feff"
+        },
+        {
+          "offset": 76,
+          "type": 10,
+          "symbol": "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE",
+          "implicit_addend": -4,
+          "object_addend_hex": "fff7feff"
+        },
+        {
+          "offset": 92,
+          "type": 25,
+          "symbol": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 80,
+          "object_addend_hex": "50000000"
+        },
+        {
+          "offset": 96,
+          "type": 26,
+          "symbol": "_ZN11LevelObject12s_nodePoolIDE",
+          "implicit_addend": 0,
+          "object_addend_hex": "00000000"
+        }
+      ],
+      "candidate_iterations": 1,
+      "original_object_probes": 1,
+      "normal_context_experiments": 1,
+      "normal_recipe_commands": 5,
+      "normal_seed_compiler_commands": 2,
+      "normal_metadata_assembler_commands": 2,
+      "normal_linker_commands": 1,
+      "compiler_external_retries": 0,
+      "original_object_compiler_stderr_bytes": 0,
+      "verification_map_sha256": "7372590b5c0b1be5e7dd24be385f4e5149d8b16e21f13ede420d9ca59a3e236c",
+      "original_object_audit_sha256": "7c34b7ee1616f6fdfcf11a2b378f7b6428a31253a28b0057e11bcb86cc6944ae",
+      "normal_audit_sha256": "bbafeebb0fc975ba825e80db454c1026240131aceec7654533fb45a4af0aa503",
+      "independent_normal_audit_sha256": "a42a7c2cf778eb3f70af4f5acb0e9b6aa5b07c5127753c3bcb8561f79e479547",
+      "objdiff_percent": 100.0,
+      "objdiff_comparison_attempted": true,
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "raw_object_objdiff_error": "Unsupported ARM implicit relocation 25",
+      "original_linked_objdiff_comparison_attempted": false,
+      "linked_objdiff_report_sha256": "7429fdfed83bf7b0e53538b7b4bdb28c1010232ce7aa02ef1e3661aeed5a1325",
+      "retail_reference_object_sha256": "2057545b92e10e9957ddfd76715015d6f307bbef6338bcce525283234b1bdfca",
+      "game_credit_bytes": 100,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "research_document": "docs/matches/LevelObject-dropSceneNode.md",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "abi_limitations": [
+        "Partial isolated C++ declarations establish consumed offsets and primary slots only.",
+        "The exact runtime ISceneNode implementation depends on the receiver; the selected call stays virtual.",
+        "Initialized mutable table bytes describe original file storage only. Normal context has typed ABS metadata and no duplicate table payload."
+      ],
+      "decoded_direct_thumb_calls": [
+        {
+          "offset": 48,
+          "symbol": "_ZN11LevelObject13showHighlightEi"
+        },
+        {
+          "offset": 62,
+          "symbol": "_ZN16SceneNodeManager11getInstanceEv"
+        },
+        {
+          "offset": 76,
+          "symbol": "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE"
+        }
+      ],
+      "research_compiled_source_sha256": "fd150defc00ce0869b66f619915d5a65680f4031b15c5ad99e304ca5281bde90",
+      "compiled_source_path": "src/game/world/LevelObjectDropSceneNode.cpp",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "71cbffdeccc9a24e215a67e1773a1a9fe685f5312e482818d35795e721108fa0",
+      "verification_mode": "miami_levelobject_drop_scene_node_v1",
+      "linked_objdiff_percent": 100.0,
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_stderr_sha256": "01f883505df039fb5e4a1785b5ae5627f6d4d4edcec715dee1b212e73ff44e3f",
+      "linked_diagnostic_receipt_sha256": "ed9a52239138144bd67bec4201ce6be3ca8c42d8ac5f4dea31b2bcd2c70dc831",
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "71cbffdeccc9a24e215a67e1773a1a9fe685f5312e482818d35795e721108fa0"
+      },
+      "private_compiled_source_sha256": "fd150defc00ce0869b66f619915d5a65680f4031b15c5ad99e304ca5281bde90",
+      "raw_objdiff_terminal_sha256": "b0efddad9ff71d1f9b8253c9619f4e30d953ac272d09953539c3b44255dd9e2b",
+      "linked_objdiff_terminal_sha256": "ed9a52239138144bd67bec4201ce6be3ca8c42d8ac5f4dea31b2bcd2c70dc831",
+      "private_retail_reference_object_sha256": "ef4714676218eeb03798b3dfb5681621fab94cbc9e82c218fc2e39b74096c5f4",
+      "linked_view_object_sha256": "bafee9fe023ce6829d640f19249ae4382048753c627c2304d65b8485ba40b4c4",
+      "linked_objdiff_view_sha256": "bafee9fe023ce6829d640f19249ae4382048753c627c2304d65b8485ba40b4c4",
+      "raw_objdiff_invocation_receipt_sha256": "3a482df4946f591a860bd0570f2a0195a5e7b1e0c9a86f0ac5ca25e8a7abb8ab",
+      "linked_diagnostic_invocation_receipt_sha256": "883a8ea35e70a2a1b2216be406e6bd454109e2c63aa16683d8424b343419f243",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
+    },
+    {
+      "target_symbol": "_ZN7Widgets10StatisticsC1Ev",
+      "target_address": "0x360021",
+      "target_size": 100,
+      "target_sha256": "041a332954f8b82ba2fbcbbbc833e14584c2274ddd5c217ad4a2fd4776628ce4",
+      "target_source": "src/game/ui/StatisticsConstructor.cpp",
+      "source_sha256": "bfb4fcecfda5f96f1f6b0d0be2ab4d43f7e8ec45cca1ddf54c59dafb62b498c5",
+      "source_hash_scope": "raw_worktree_bytes",
+      "verification_unit": "statistics-constructors",
+      "target_status": "linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2ec49d",
+          "size": 104,
+          "sha256": "7571e6067b17379cba258467d343648807dfe46b914f1182eef1fc79795281eb",
+          "symbols": [
+            "_ZN7Widgets10StatisticsC1Ev",
+            "_ZN7Widgets10StatisticsC2Ev"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN7Widgets10StatisticsC1Ev",
+      "selected_source_address": "0x2ec49d",
+      "source_selection": "same_mangled_symbol; WCH source and related machine-code bindings were inspected",
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuWidget.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": false,
+      "linked_verified": true,
+      "object_relocations_validated": true,
+      "objdiff_percent": 100.0,
+      "game_credit_bytes": 100,
+      "research_document": "docs/matches/Statistics-constructors.md",
+      "verification": "got_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "external_functions": {
+        "_ZN10MenuWidgetC2EPKc": {
+          "address": "0x35f4f5",
+          "size": 76,
+          "sha256": "72ba625e2a87b2d3c054a13241664c4de8dcf07974303d459391cf169ba332e0"
+        },
+        "_ZN8RenderFX4FindEPKc": {
+          "address": "0x3b1871",
+          "size": 70,
+          "sha256": "4a409a21ef950f3f135805d26cd1e196674a37ea71cd35ae1e5bca52270a93be"
+        },
+        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+          "address": "0x3b0a0d",
+          "size": 60,
+          "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "plt_got": "0x673d68",
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+        }
+      },
+      "external_globals": {
+        "_ZTVN7Widgets10StatisticsE": {
+          "address": "0x650d30",
+          "size": 36,
+          "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35e021"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36229d"
+            },
+            {
+              "offset": 16,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3621f1"
+            },
+            {
+              "offset": 20,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x362bdd"
+            },
+            {
+              "offset": 24,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x362ae5"
+            },
+            {
+              "offset": 28,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35f04d"
+            },
+            {
+              "offset": 32,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35eef9"
+            }
+          ]
+        }
+      },
+      "context_sha256": "7637d39b04520f7c6368c74b9e0d50740fb66524e0ead4ffb7f381a2c414046f",
+      "context_profile": "miami-statistics-constructors-v1",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "installed_source_sha256": "bfb4fcecfda5f96f1f6b0d0be2ab4d43f7e8ec45cca1ddf54c59dafb62b498c5",
+      "installed_source_hash_scope": "raw_worktree_bytes",
+      "installed_source_candidate_git_blob": "663e13c2443218b9fe814fa14e194a38a82bd20e",
+      "compiled_source_path": "src/game/ui/StatisticsConstructor.cpp",
+      "compiled_source_sha256": "bfb4fcecfda5f96f1f6b0d0be2ab4d43f7e8ec45cca1ddf54c59dafb62b498c5",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Installed source updates the attribution comment only. The frozen private object used the earlier source bytes.",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ui/MenuWidget.cpp": {
+          "git_blob": "0eef2062e75f7db4da101309318720a8f277f74a",
+          "sha256": "703c10615fc2a787863bc7cc86c50771900be898d9e6c224960d642ccbec160b"
+        },
+        "src/game/ui/WidgetDialog.h": {
+          "git_blob": "672df237baa4e455252e8fd991ea30d24cd6af2c",
+          "sha256": "ff5491679dabdb4c48304d2c2f6e0a98d72f96780f33099d2653401d5314ca96"
+        },
+        "src/game/rendering/RenderFX.h": {
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba"
+        },
+        "config/matches/ai-startup-menuwidget.json": {
+          "git_blob": "6aa6e63eb50de73d4b651189ac55d28d8f010cb9",
+          "sha256": "4723a775484bf1f92529bb4f89bb4b43c6f1af63d45fd875516b294bfd2b1d66"
+        },
+        "config/linker/MenuWidgetAiStartup.ld": {
+          "git_blob": "d096f7efa65149a459d41443a5988348fcffa02d",
+          "sha256": "8e546dfa7d50b1a85a134b194e7074e79f97c35ae0a41cb826fc9dcd19eaa9d0"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "private_compiler_and_link_proof": {
+        "compiler_invocation_sha256": "90302bf55c6f446efecd5f8c05f0530d6b88d87b7eb6173af76778e433dcabd2",
+        "compiler_exit": 0,
+        "original_object_sha256": "e321031e19dbd379029e788bb7b4fecc694cbbd621d8d2cb09d7155e34b5553f",
+        "original_relocations_validated": true,
+        "linked_image_sha256": "378e61f31577098540cb1dedefc29adb226afb243fbfbec4b0a45b7676a2ec1a",
+        "linked_extent_sha256": "041a332954f8b82ba2fbcbbbc833e14584c2274ddd5c217ad4a2fd4776628ce4",
+        "linked_extent_bytes": 100,
+        "linked_verified": true,
+        "normal_proof_sha256": "4b31bc950748ff5128acbdb67b7495a04f57c1dbf4b305704733f638c1dae2eb",
+        "raw_original_objdiff_attempt": {
+          "scope": "one shared original C1/C2 compiler object attempt",
+          "exit": 1,
+          "receipt_sha256": "6530eb9f4f2b9fd9d8b6d8a2b80bfdcfd803a301b690f2cb7975d776bf4b883b",
+          "score": null,
+          "error": "Unsupported ARM implicit relocation 25"
+        },
+        "linked_objdiff": {
+          "scope": "byte-preserving views extracted after full private normal-link verification",
+          "report_sha256": "9b511523d8bf348853c8ae7ad3d75bb538ba468807d9d2759153b0d2dad0b223",
+          "scores": {
+            "left": 100.0,
+            "right": 100.0
+          }
+        }
+      },
+      "research_compiled_source_sha256": "cf54da809a1fbe2845e46baf4ef9b021b7b85ba45a1cbb6bbc14e76b957c3ab3",
+      "research_compiled_source_path": "build/research_statistics_sol/StatisticsConstructor.cpp",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "03b74664daaa92855a55ac8c909a01323b357bea397eb503a1888b409e3c27e6",
+      "verification_mode": "miami_statistics_constructors_v1",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "raw_object_container_sha256": "e321031e19dbd379029e788bb7b4fecc694cbbd621d8d2cb09d7155e34b5553f",
+      "raw_object_symbol_sha256": "d315746894d2ca8f950b1d96f645658b73a393a7c8b46cfe93af24fbee7935ef",
+      "linked_elf_sha256": "378e61f31577098540cb1dedefc29adb226afb243fbfbec4b0a45b7676a2ec1a",
+      "linked_symbol_sha256": "041a332954f8b82ba2fbcbbbc833e14584c2274ddd5c217ad4a2fd4776628ce4",
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_stderr_sha256": "d1d304c7f32bb83a0ac9708e091124b4e3e474d682ff263622a568c6760d3f36",
+      "linked_objdiff_report_sha256": "16ef099e0bb8b6790189611f53cf7917034f10c1bdce23c80e314e2f91f61182",
+      "linked_diagnostic_receipt_sha256": "4f32bf79953d7117984714a11452e9f8f275530b0021fc7e9580403978f71021",
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "03b74664daaa92855a55ac8c909a01323b357bea397eb503a1888b409e3c27e6"
+      },
+      "private_compiled_source_sha256": "cf54da809a1fbe2845e46baf4ef9b021b7b85ba45a1cbb6bbc14e76b957c3ab3",
+      "raw_objdiff_terminal_sha256": "6dc5d2c28be414bee5bff80ffe6158fcfc7ff5c8c4c545b1a458704d6f7099c6",
+      "linked_objdiff_terminal_sha256": "4f32bf79953d7117984714a11452e9f8f275530b0021fc7e9580403978f71021",
+      "retail_reference_object_sha256": "1550e94105c5a211f97a9fc14cc485452ea8cfe0f6c94ea3ce398509f5e13982",
+      "linked_view_object_sha256": "4ea7ce1a17373d6437cca8363a86fa5fe27c07d906a634d1e0d2da431ce36661",
+      "linked_objdiff_view_sha256": "4ea7ce1a17373d6437cca8363a86fa5fe27c07d906a634d1e0d2da431ce36661",
+      "raw_objdiff_invocation_receipt_sha256": "7605e57597f658047305a0956eb5b41d78600d7a5bc2134479bc4edc48d6bcbf",
+      "linked_diagnostic_invocation_receipt_sha256": "5865188e81213202f23c4a799b5e9ce56e33050626a5b84ae1d78d90b19ddc69",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
+    },
+    {
+      "target_symbol": "_ZN7Widgets10StatisticsC2Ev",
+      "target_address": "0x360085",
+      "target_size": 100,
+      "target_sha256": "d44b8805524942fa2b2fab001c276296f54cd8ac93b75b3b18594d5eff33e5f9",
+      "target_source": "src/game/ui/StatisticsConstructor.cpp",
+      "source_sha256": "bfb4fcecfda5f96f1f6b0d0be2ab4d43f7e8ec45cca1ddf54c59dafb62b498c5",
+      "source_hash_scope": "raw_worktree_bytes",
+      "verification_unit": "statistics-constructors",
+      "target_status": "linked_exact",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2ec49d",
+          "size": 104,
+          "sha256": "7571e6067b17379cba258467d343648807dfe46b914f1182eef1fc79795281eb",
+          "symbols": [
+            "_ZN7Widgets10StatisticsC1Ev",
+            "_ZN7Widgets10StatisticsC2Ev"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN7Widgets10StatisticsC2Ev",
+      "selected_source_address": "0x2ec49d",
+      "source_selection": "same_mangled_symbol; WCH source and related machine-code bindings were inspected",
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuWidget.cpp",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "object_verified": false,
+      "linked_verified": true,
+      "object_relocations_validated": true,
+      "objdiff_percent": 100.0,
+      "game_credit_bytes": 100,
+      "research_document": "docs/matches/Statistics-constructors.md",
+      "verification": "got_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "external_functions": {
+        "_ZN10MenuWidgetC2EPKc": {
+          "address": "0x35f4f5",
+          "size": 76,
+          "sha256": "72ba625e2a87b2d3c054a13241664c4de8dcf07974303d459391cf169ba332e0"
+        },
+        "_ZN8RenderFX4FindEPKc": {
+          "address": "0x3b1871",
+          "size": 70,
+          "sha256": "4a409a21ef950f3f135805d26cd1e196674a37ea71cd35ae1e5bca52270a93be"
+        },
+        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+          "address": "0x3b0a0d",
+          "size": 60,
+          "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "plt_got": "0x673d68",
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa"
+        }
+      },
+      "external_globals": {
+        "_ZTVN7Widgets10StatisticsE": {
+          "address": "0x650d30",
+          "size": 36,
+          "sha256": "920d35727dcd7c8ada42d91d8f8c29fdda3eb8d54a2f922ff33906c8c45c2ff1",
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35e021"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36229d"
+            },
+            {
+              "offset": 16,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3621f1"
+            },
+            {
+              "offset": 20,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x362bdd"
+            },
+            {
+              "offset": 24,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x362ae5"
+            },
+            {
+              "offset": 28,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35f04d"
+            },
+            {
+              "offset": 32,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x35eef9"
+            }
+          ]
+        }
+      },
+      "context_sha256": "7637d39b04520f7c6368c74b9e0d50740fb66524e0ead4ffb7f381a2c414046f",
+      "context_profile": "miami-statistics-constructors-v1",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "installed_source_sha256": "bfb4fcecfda5f96f1f6b0d0be2ab4d43f7e8ec45cca1ddf54c59dafb62b498c5",
+      "installed_source_hash_scope": "raw_worktree_bytes",
+      "installed_source_candidate_git_blob": "663e13c2443218b9fe814fa14e194a38a82bd20e",
+      "compiled_source_path": "src/game/ui/StatisticsConstructor.cpp",
+      "compiled_source_sha256": "bfb4fcecfda5f96f1f6b0d0be2ab4d43f7e8ec45cca1ddf54c59dafb62b498c5",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Installed source updates the attribution comment only. The frozen private object used the earlier source bytes.",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ui/MenuWidget.cpp": {
+          "git_blob": "0eef2062e75f7db4da101309318720a8f277f74a",
+          "sha256": "703c10615fc2a787863bc7cc86c50771900be898d9e6c224960d642ccbec160b"
+        },
+        "src/game/ui/WidgetDialog.h": {
+          "git_blob": "672df237baa4e455252e8fd991ea30d24cd6af2c",
+          "sha256": "ff5491679dabdb4c48304d2c2f6e0a98d72f96780f33099d2653401d5314ca96"
+        },
+        "src/game/rendering/RenderFX.h": {
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba"
+        },
+        "config/matches/ai-startup-menuwidget.json": {
+          "git_blob": "6aa6e63eb50de73d4b651189ac55d28d8f010cb9",
+          "sha256": "4723a775484bf1f92529bb4f89bb4b43c6f1af63d45fd875516b294bfd2b1d66"
+        },
+        "config/linker/MenuWidgetAiStartup.ld": {
+          "git_blob": "d096f7efa65149a459d41443a5988348fcffa02d",
+          "sha256": "8e546dfa7d50b1a85a134b194e7074e79f97c35ae0a41cb826fc9dcd19eaa9d0"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "private_compiler_and_link_proof": {
+        "compiler_invocation_sha256": "90302bf55c6f446efecd5f8c05f0530d6b88d87b7eb6173af76778e433dcabd2",
+        "compiler_exit": 0,
+        "original_object_sha256": "e321031e19dbd379029e788bb7b4fecc694cbbd621d8d2cb09d7155e34b5553f",
+        "original_relocations_validated": true,
+        "linked_image_sha256": "378e61f31577098540cb1dedefc29adb226afb243fbfbec4b0a45b7676a2ec1a",
+        "linked_extent_sha256": "d44b8805524942fa2b2fab001c276296f54cd8ac93b75b3b18594d5eff33e5f9",
+        "linked_extent_bytes": 100,
+        "linked_verified": true,
+        "normal_proof_sha256": "4b31bc950748ff5128acbdb67b7495a04f57c1dbf4b305704733f638c1dae2eb",
+        "raw_original_objdiff_attempt": {
+          "scope": "one shared original C1/C2 compiler object attempt",
+          "exit": 1,
+          "receipt_sha256": "6530eb9f4f2b9fd9d8b6d8a2b80bfdcfd803a301b690f2cb7975d776bf4b883b",
+          "score": null,
+          "error": "Unsupported ARM implicit relocation 25"
+        },
+        "linked_objdiff": {
+          "scope": "byte-preserving views extracted after full private normal-link verification",
+          "report_sha256": "9b511523d8bf348853c8ae7ad3d75bb538ba468807d9d2759153b0d2dad0b223",
+          "scores": {
+            "left": 100.0,
+            "right": 100.0
+          }
+        }
+      },
+      "research_compiled_source_sha256": "cf54da809a1fbe2845e46baf4ef9b021b7b85ba45a1cbb6bbc14e76b957c3ab3",
+      "research_compiled_source_path": "build/research_statistics_sol/StatisticsConstructor.cpp",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "03b74664daaa92855a55ac8c909a01323b357bea397eb503a1888b409e3c27e6",
+      "verification_mode": "miami_statistics_constructors_v1",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "raw_object_container_sha256": "e321031e19dbd379029e788bb7b4fecc694cbbd621d8d2cb09d7155e34b5553f",
+      "raw_object_symbol_sha256": "d315746894d2ca8f950b1d96f645658b73a393a7c8b46cfe93af24fbee7935ef",
+      "linked_elf_sha256": "378e61f31577098540cb1dedefc29adb226afb243fbfbec4b0a45b7676a2ec1a",
+      "linked_symbol_sha256": "d44b8805524942fa2b2fab001c276296f54cd8ac93b75b3b18594d5eff33e5f9",
+      "linked_objdiff_percent": 100.0,
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_stderr_sha256": "d1d304c7f32bb83a0ac9708e091124b4e3e474d682ff263622a568c6760d3f36",
+      "linked_objdiff_report_sha256": "16ef099e0bb8b6790189611f53cf7917034f10c1bdce23c80e314e2f91f61182",
+      "linked_diagnostic_receipt_sha256": "4f32bf79953d7117984714a11452e9f8f275530b0021fc7e9580403978f71021",
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "03b74664daaa92855a55ac8c909a01323b357bea397eb503a1888b409e3c27e6"
+      },
+      "private_compiled_source_sha256": "cf54da809a1fbe2845e46baf4ef9b021b7b85ba45a1cbb6bbc14e76b957c3ab3",
+      "raw_objdiff_terminal_sha256": "6dc5d2c28be414bee5bff80ffe6158fcfc7ff5c8c4c545b1a458704d6f7099c6",
+      "linked_objdiff_terminal_sha256": "4f32bf79953d7117984714a11452e9f8f275530b0021fc7e9580403978f71021",
+      "retail_reference_object_sha256": "1550e94105c5a211f97a9fc14cc485452ea8cfe0f6c94ea3ce398509f5e13982",
+      "linked_view_object_sha256": "4ea7ce1a17373d6437cca8363a86fa5fe27c07d906a634d1e0d2da431ce36661",
+      "linked_objdiff_view_sha256": "4ea7ce1a17373d6437cca8363a86fa5fe27c07d906a634d1e0d2da431ce36661",
+      "raw_objdiff_invocation_receipt_sha256": "7605e57597f658047305a0956eb5b41d78600d7a5bc2134479bc4edc48d6bcbf",
+      "linked_diagnostic_invocation_receipt_sha256": "5865188e81213202f23c4a799b5e9ce56e33050626a5b84ae1d78d90b19ddc69",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
+    },
+    {
+      "target_symbol": "_ZN12BufferStreamC1EiiPvb",
+      "target_address": "0x369469",
+      "target_size": 104,
+      "target_sha256": "0f768fd98232fca26fc6df61586df32c5fff5a48a65efbcb6b56af5900064f69",
+      "target_source": "src/game/persistence/BufferStreamConstructors.cpp",
+      "source_git_blob": "e74466e89dc7539185f062912c07673cbe74bea9",
+      "source_sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "buffer-stream-constructors",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e6bd",
+          "size": 108,
+          "symbols": [
+            "_ZN12BufferStreamC1EiiPvb",
+            "_ZN12BufferStreamC2EiiPvb"
+          ],
+          "sha256": "0ff224c17c878756b95ee1978b5a18bdda065f4a9d89ba136bd34d99300040f1"
+        }
+      ],
+      "selected_source_symbol": "_ZN12BufferStreamC1EiiPvb",
+      "selected_source_address": "0x34e6bd",
+      "source_catalogue_status": "matched",
+      "source_file_label": "BufferStream.cpp",
+      "source_file_line": 150,
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/persistence/BufferStream.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "93a0d90ee524493dea2026a3aafb1a03c84a4b44",
+          "sha256": "1e2af13f070281a46ad5a3392649d3358f2554dc94dc23663e644df8775182e5"
+        },
+        "src/game/persistence/BufferStream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "1a025da95f4c911fe0939fb00b3ca8b937a1f904",
+          "sha256": "9d4e4a88b233fe90b05c865615dc3122d6492a41013098f442e7f973049f6e3b"
+        },
+        "src/game/persistence/Stream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+          "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+        },
+        "src/game/persistence/Stream.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "be29b9d32abb9c3d24974fc3ac290b3df8140420",
+          "sha256": "87391c38f1f7c27ca650410e01144d7d5cb2c44ff0f689ccc17fc21ab3b74057"
+        },
+        "config/matches/buffer-stream.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "531047ed005c63b7a1bb8daad63a646fba66b8af",
+          "sha256": "653a80082b59f2e1b92a3326539b2d55c9d8c00cdb0d41fa77c79d3989e4edad"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/linker/BufferStream.ld": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "ecf354a7ecc01e9351c0c54519e9a8eb084ff503",
+          "sha256": "5e2557501d36cbbaa3ba56f0176747fd803b213c2e0996f385ad26da6fc5d1d1"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "WCH constructor adapted with equivalent initializers and Open4 call, independently reconstructed Miami Stream inheritance and retail bindings.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "verification": "got_linked_code",
+      "object_relocations_validated": true,
+      "object_verified": false,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "context_profile": "miami-buffer-stream-ctors-v1",
+      "context_sha256": "e21cd2342243c59f1ff3f537b89f0fd47344031336946550137b74daeccdc4e6",
+      "external_functions": {
+        "_ZN6StreamC2Ev": {
+          "address": "0x36a029",
+          "size": 28,
+          "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+        },
+        "_ZN12BufferStream4OpenEiiPvb": {
+          "address": "0x36938d",
+          "size": 24,
+          "sha256": "30a2127eefdcf23ae2b67b0efce685d79b14c4c821c1040e4b4ef8208a0c1d85"
+        }
+      },
+      "external_globals": {
+        "_ZTV12BufferStream": {
+          "storage_kind": "file_backed_symbolic_vtable",
+          "original_elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+          "identity": {
+            "name": "_ZTV12BufferStream",
+            "address": "0x651550",
+            "size": 44,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false
+          },
+          "address_point": "0x651558",
+          "raw_sha256": "ec1aa90a7cdc97c6e1d3ce38e1fbff1a8a484658016641f4c02ef74c3ef66494",
+          "symbol_table_memberships": {
+            ".symtab": {
+              "symbol_index": 52784,
+              "section_index": 12,
+              "metadata": {
+                "name": "_ZTV12BufferStream",
+                "address": "0x651550",
+                "size": 44,
+                "binding": 1,
+                "type": 1,
+                "visibility": 0,
+                "undefined": false
+              }
+            },
+            ".dynsym": {
+              "symbol_index": 6872,
+              "section_index": 12,
+              "metadata": {
+                "name": "_ZTV12BufferStream",
+                "address": "0x651550",
+                "size": 44,
+                "binding": 1,
+                "type": 1,
+                "visibility": 0,
+                "undefined": false
+              }
+            }
+          },
+          "section": {
+            "index": 12,
+            "name": ".data.rel.ro",
+            "type": 1,
+            "flags": 3,
+            "address": "0x63d2e8",
+            "file_offset": "0x63c2e8",
+            "size": 223160,
+            "alignment": 8,
+            "symbol_offset": "0x14268"
+          },
+          "symbol_file_offset": "0x650550",
+          "load_segment": {
+            "index": 2,
+            "type": 1,
+            "file_offset": "0x63bbdc",
+            "address": "0x63cbdc",
+            "physical_address": "0x63cbdc",
+            "file_size": "0x44474",
+            "memory_size": "0x4a5c24",
+            "flags": 6,
+            "alignment": "0x1000",
+            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+          },
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x369111"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3693a5"
+            },
+            {
+              "offset": 16,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3690c9"
+            },
+            {
+              "offset": 20,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x369025"
+            },
+            {
+              "offset": 24,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3692b5"
+            },
+            {
+              "offset": 28,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36923d"
+            },
+            {
+              "offset": 32,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x368fc9"
+            },
+            {
+              "offset": 36,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3691e1"
+            },
+            {
+              "offset": 40,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a13d"
+            }
+          ],
+          "got": {
+            "origin": "0x673b88",
+            "slot": "0x674dc4",
+            "offset": "0x123c",
+            "target": "0x651550",
+            "relocations": [
+              {
+                "offset": 0,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x651550"
+              }
+            ]
+          }
+        }
+      },
+      "raw_object_container_sha256": "19677fa1836fd7a75b5330ac66924a1665fc662e9b20d03ceedd7b3d638e6bb9",
+      "raw_object_symbol_sha256": "7b14f9f7149065815da7212e90c46547823a638eb0d7cd4cd5a8108b96953610",
+      "raw_object_compared_nonrelocated_bytes": 88,
+      "raw_object_relocations": [
+        {
+          "offset": "0x18",
+          "type": 10,
+          "target": "_ZN6StreamC2Ev",
+          "implicit_addend": -4,
+          "retail_destination": "0x36a028",
+          "object_word": "fff7feff",
+          "retail_word": "00f0d2fd"
+        },
+        {
+          "offset": "0x46",
+          "type": 10,
+          "target": "_ZN12BufferStream4OpenEiiPvb",
+          "implicit_addend": -4,
+          "retail_destination": "0x36938c",
+          "object_word": "fff7feff",
+          "retail_word": "fff76dff"
+        },
+        {
+          "offset": "0x58",
+          "type": 25,
+          "target": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 54,
+          "retail_destination": "0x673b88",
+          "object_word": "36000000",
+          "retail_word": "fea63000"
+        },
+        {
+          "offset": "0x5c",
+          "type": 26,
+          "target": "_ZTV12BufferStream",
+          "implicit_addend": 0,
+          "retail_destination": "0x674dc4",
+          "object_word": "00000000",
+          "retail_word": "3c120000"
+        }
+      ],
+      "research_document": "docs/matches/BufferStream-constructors.md",
+      "game_credit_bytes": 104,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "private_compiler_observation": {
+        "path": "build/research_buffer_ctor_sol/candidate-1-inputs/BufferStreamConstructors.cpp",
+        "sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+        "size": 1500,
+        "hash_scope": "raw_bytes",
+        "invocation_receipt": {
+          "path": "build/research_buffer_ctor_sol/first/invocation.json",
+          "sha256": "1716ce5240eff8f7f00304046cf47e1ee570b738e709669976df5f58340ab02c",
+          "size": 14714,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "terminal_receipt": {
+          "path": "build/research_buffer_ctor_sol/first/terminal.json",
+          "sha256": "27a6d1f6c77e18c4e4c604d40e207991baee4cd0854a68fc9ebdf03e2cadc3aa",
+          "size": 2038,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "return_code": 0,
+        "object": {
+          "path": "build/research_buffer_ctor_sol/first/buffer-stream-constructors.o",
+          "sha256": "19677fa1836fd7a75b5330ac66924a1665fc662e9b20d03ceedd7b3d638e6bb9",
+          "size": 1612,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "path_scope": "private_research_worktree_relative",
+        "working_directory": {
+          "path": "build/research_buffer_ctor_sol/first",
+          "path_scope": "private_research_worktree_relative"
+        },
+        "literal_argv": {
+          "storage": "exact compiler_argv retained as argv in original private invocation receipt",
+          "invocation_receipt_sha256": "1716ce5240eff8f7f00304046cf47e1ee570b738e709669976df5f58340ab02c",
+          "canonical_json_array_sha256": "bde7bad5009e44a80d1579218169225ae809485503ae8a1301391ccecba118aa",
+          "argument_count": 16
+        }
+      },
+      "installed_source_snapshot": {
+        "path": "src/game/persistence/BufferStreamConstructors.cpp",
+        "raw_sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+        "git_blob": "e74466e89dc7539185f062912c07673cbe74bea9",
+        "canonical_production_invocation_verified": true,
+        "path_scope": "integration_worktree_relative",
+        "canonical_production_invocation_receipt_sha256": "59c1b1ee696edc4cb7ff089fc03c62f88f358dae9b37ad2f074e6b8cba74ba0a"
+      },
+      "private_normal_link_observation": {
+        "selected_sha256": "0f768fd98232fca26fc6df61586df32c5fff5a48a65efbcb6b56af5900064f69",
+        "size": 104,
+        "thumb_address": "0x369469",
+        "actual_normal_link": {
+          "path": "build/research_buffer_ctor_sol/normal-v2/buffer-stream-normal.elf",
+          "sha256": "4aacec06f33897bce8ab85c257e8c71f81c600556554858b48266f3b28790bb4",
+          "size": 4415727,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "normal_proof": {
+          "path": "build/research_buffer_ctor_sol/normal-v2/normal-proof.json",
+          "sha256": "2a00d9f9b8aa2653301a8b432f20ffa230996888c434fe34a4a1d6e9a3066078",
+          "size": 12224,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "independent_normal_audit": {
+          "path": "build/research_buffer_ctor_sol/production-proposal/v2-actual-audit.json",
+          "sha256": "4fe337a91fe8d0bda959c8c08cf0a9bd2b8f6dd5d05be47cf857036ceefa8bc6",
+          "size": 7419,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "raw_objdiff": {
+          "supported": false,
+          "exit": 1,
+          "score": null,
+          "stderr": {
+            "path": "build/research_buffer_ctor_sol/normal-v2/objdiff_raw.stderr",
+            "sha256": "30ace644d917dc53952597b23ce6d4d5e766e786a30408bb8baa6bf3439fdc62",
+            "size": 111,
+            "path_scope": "private_research_worktree_relative"
+          },
+          "failure": "Unsupported ARM implicit relocation 25"
+        },
+        "linked_objdiff": {
+          "exit": 0,
+          "scores": {
+            "left": 100.0,
+            "right": 100.0
+          },
+          "report": {
+            "path": "build/research_buffer_ctor_sol/normal-v2/objdiff-linked.json",
+            "sha256": "d3a466b11a029b5270e76b078cfe73bb933812912abbba0eade9b8ffe4c5212a",
+            "size": 43126,
+            "path_scope": "private_research_worktree_relative"
+          },
+          "comparison": "byte-preserving views of verified original-address bytes"
+        }
+      },
+      "private_linked_verified": true,
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "compiled_source_path": "src/game/persistence/BufferStreamConstructors.cpp",
+      "compiled_source_sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "59c1b1ee696edc4cb7ff089fc03c62f88f358dae9b37ad2f074e6b8cba74ba0a",
+      "verification_mode": "miami_buffer_stream_ctors_v1",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "linked_elf_sha256": "4aacec06f33897bce8ab85c257e8c71f81c600556554858b48266f3b28790bb4",
+      "linked_symbol_sha256": "0f768fd98232fca26fc6df61586df32c5fff5a48a65efbcb6b56af5900064f69",
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_stderr_sha256": "8d943d1ea355747f76e02d3eabe429a6e29b04f7a91c7e95ce9d0a5e26e20f5d",
+      "linked_objdiff_report_sha256": "29bca35095a4a3f30a2b5196ff7068ef1025d956c24f77fec0cb6e1d1c2f3211",
+      "linked_diagnostic_receipt_sha256": "9f8b79972e6693d5f34b50e2f127b5bbee9dbcca183d16857804ba5c978bb0e2",
+      "complete_units_credit": 0,
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "59c1b1ee696edc4cb7ff089fc03c62f88f358dae9b37ad2f074e6b8cba74ba0a"
+      },
+      "raw_objdiff_terminal_sha256": "9262f4ce18cfc329d68ef4fcb76b895080474d64ac34c0c0e3e7ab4a41937a78",
+      "linked_objdiff_terminal_sha256": "9f8b79972e6693d5f34b50e2f127b5bbee9dbcca183d16857804ba5c978bb0e2",
+      "retail_reference_object_sha256": "23e78926c5612665f710f05f69eb80b0470706c767dd692fa8d13fbdaa2a8efc",
+      "linked_view_object_sha256": "1a2eb469b4216b26e7f74bd4abeace64fae9c786a0ccf369e621369849134495",
+      "linked_objdiff_view_sha256": "1a2eb469b4216b26e7f74bd4abeace64fae9c786a0ccf369e621369849134495",
+      "raw_objdiff_invocation_receipt_sha256": "09291c9d5ae35b12f7b6ebcab086abb32befce9c54e09a8c460738201f71062a",
+      "linked_diagnostic_invocation_receipt_sha256": "88b961029f5d5cb5dcdc610addc0039b9499782028eee8775b6cd98357f954e2",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
+    },
+    {
+      "target_symbol": "_ZN12BufferStreamC2EiiPvb",
+      "target_address": "0x3694d1",
+      "target_size": 104,
+      "target_sha256": "018cda760012eaeeab61fbf6838d499da71f9e8c74fe45795196d58f00a56e53",
+      "target_source": "src/game/persistence/BufferStreamConstructors.cpp",
+      "source_git_blob": "e74466e89dc7539185f062912c07673cbe74bea9",
+      "source_sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+      "source_hash_scope": "git_blob",
+      "verification_unit": "buffer-stream-constructors",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e6bd",
+          "size": 108,
+          "symbols": [
+            "_ZN12BufferStreamC1EiiPvb",
+            "_ZN12BufferStreamC2EiiPvb"
+          ],
+          "sha256": "0ff224c17c878756b95ee1978b5a18bdda065f4a9d89ba136bd34d99300040f1"
+        }
+      ],
+      "selected_source_symbol": "_ZN12BufferStreamC2EiiPvb",
+      "selected_source_address": "0x34e6bd",
+      "source_catalogue_status": "matched",
+      "source_file_label": "BufferStream.cpp",
+      "source_file_line": 150,
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/persistence/BufferStream.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "93a0d90ee524493dea2026a3aafb1a03c84a4b44",
+          "sha256": "1e2af13f070281a46ad5a3392649d3358f2554dc94dc23663e644df8775182e5"
+        },
+        "src/game/persistence/BufferStream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "1a025da95f4c911fe0939fb00b3ca8b937a1f904",
+          "sha256": "9d4e4a88b233fe90b05c865615dc3122d6492a41013098f442e7f973049f6e3b"
+        },
+        "src/game/persistence/Stream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+          "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+        },
+        "src/game/persistence/Stream.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "be29b9d32abb9c3d24974fc3ac290b3df8140420",
+          "sha256": "87391c38f1f7c27ca650410e01144d7d5cb2c44ff0f689ccc17fc21ab3b74057"
+        },
+        "config/matches/buffer-stream.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "531047ed005c63b7a1bb8daad63a646fba66b8af",
+          "sha256": "653a80082b59f2e1b92a3326539b2d55c9d8c00cdb0d41fa77c79d3989e4edad"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/linker/BufferStream.ld": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "ecf354a7ecc01e9351c0c54519e9a8eb084ff503",
+          "sha256": "5e2557501d36cbbaa3ba56f0176747fd803b213c2e0996f385ad26da6fc5d1d1"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "WCH constructor adapted with equivalent initializers and Open4 call, independently reconstructed Miami Stream inheritance and retail bindings.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "verification": "got_linked_code",
+      "object_relocations_validated": true,
+      "object_verified": false,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "context_profile": "miami-buffer-stream-ctors-v1",
+      "context_sha256": "e21cd2342243c59f1ff3f537b89f0fd47344031336946550137b74daeccdc4e6",
+      "external_functions": {
+        "_ZN6StreamC2Ev": {
+          "address": "0x36a029",
+          "size": 28,
+          "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+        },
+        "_ZN12BufferStream4OpenEiiPvb": {
+          "address": "0x36938d",
+          "size": 24,
+          "sha256": "30a2127eefdcf23ae2b67b0efce685d79b14c4c821c1040e4b4ef8208a0c1d85"
+        }
+      },
+      "external_globals": {
+        "_ZTV12BufferStream": {
+          "storage_kind": "file_backed_symbolic_vtable",
+          "original_elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+          "identity": {
+            "name": "_ZTV12BufferStream",
+            "address": "0x651550",
+            "size": 44,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "undefined": false
+          },
+          "address_point": "0x651558",
+          "raw_sha256": "ec1aa90a7cdc97c6e1d3ce38e1fbff1a8a484658016641f4c02ef74c3ef66494",
+          "symbol_table_memberships": {
+            ".symtab": {
+              "symbol_index": 52784,
+              "section_index": 12,
+              "metadata": {
+                "name": "_ZTV12BufferStream",
+                "address": "0x651550",
+                "size": 44,
+                "binding": 1,
+                "type": 1,
+                "visibility": 0,
+                "undefined": false
+              }
+            },
+            ".dynsym": {
+              "symbol_index": 6872,
+              "section_index": 12,
+              "metadata": {
+                "name": "_ZTV12BufferStream",
+                "address": "0x651550",
+                "size": 44,
+                "binding": 1,
+                "type": 1,
+                "visibility": 0,
+                "undefined": false
+              }
+            }
+          },
+          "section": {
+            "index": 12,
+            "name": ".data.rel.ro",
+            "type": 1,
+            "flags": 3,
+            "address": "0x63d2e8",
+            "file_offset": "0x63c2e8",
+            "size": 223160,
+            "alignment": 8,
+            "symbol_offset": "0x14268"
+          },
+          "symbol_file_offset": "0x650550",
+          "load_segment": {
+            "index": 2,
+            "type": 1,
+            "file_offset": "0x63bbdc",
+            "address": "0x63cbdc",
+            "physical_address": "0x63cbdc",
+            "file_size": "0x44474",
+            "memory_size": "0x4a5c24",
+            "flags": 6,
+            "alignment": "0x1000",
+            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+          },
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x369111"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3693a5"
+            },
+            {
+              "offset": 16,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3690c9"
+            },
+            {
+              "offset": 20,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x369025"
+            },
+            {
+              "offset": 24,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3692b5"
+            },
+            {
+              "offset": 28,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36923d"
+            },
+            {
+              "offset": 32,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x368fc9"
+            },
+            {
+              "offset": 36,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x3691e1"
+            },
+            {
+              "offset": 40,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a13d"
+            }
+          ],
+          "got": {
+            "origin": "0x673b88",
+            "slot": "0x674dc4",
+            "offset": "0x123c",
+            "target": "0x651550",
+            "relocations": [
+              {
+                "offset": 0,
+                "type": 23,
+                "width": 4,
+                "addend": null,
+                "section": ".rel.dyn",
+                "symbol_table": ".dynsym",
+                "symbol": "",
+                "symbol_value": "0x0",
+                "symbol_size": 0,
+                "symbol_binding": 0,
+                "symbol_type": 0,
+                "symbol_visibility": 0,
+                "symbol_undefined": true,
+                "raw_value": "0x651550"
+              }
+            ]
+          }
+        }
+      },
+      "raw_object_container_sha256": "19677fa1836fd7a75b5330ac66924a1665fc662e9b20d03ceedd7b3d638e6bb9",
+      "raw_object_symbol_sha256": "7b14f9f7149065815da7212e90c46547823a638eb0d7cd4cd5a8108b96953610",
+      "raw_object_compared_nonrelocated_bytes": 88,
+      "raw_object_relocations": [
+        {
+          "offset": "0x18",
+          "type": 10,
+          "target": "_ZN6StreamC2Ev",
+          "implicit_addend": -4,
+          "retail_destination": "0x36a028",
+          "object_word": "fff7feff",
+          "retail_word": "00f09efd"
+        },
+        {
+          "offset": "0x46",
+          "type": 10,
+          "target": "_ZN12BufferStream4OpenEiiPvb",
+          "implicit_addend": -4,
+          "retail_destination": "0x36938c",
+          "object_word": "fff7feff",
+          "retail_word": "fff739ff"
+        },
+        {
+          "offset": "0x58",
+          "type": 25,
+          "target": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 54,
+          "retail_destination": "0x673b88",
+          "object_word": "36000000",
+          "retail_word": "96a63000"
+        },
+        {
+          "offset": "0x5c",
+          "type": 26,
+          "target": "_ZTV12BufferStream",
+          "implicit_addend": 0,
+          "retail_destination": "0x674dc4",
+          "object_word": "00000000",
+          "retail_word": "3c120000"
+        }
+      ],
+      "research_document": "docs/matches/BufferStream-constructors.md",
+      "game_credit_bytes": 104,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "private_compiler_observation": {
+        "path": "build/research_buffer_ctor_sol/candidate-1-inputs/BufferStreamConstructors.cpp",
+        "sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+        "size": 1500,
+        "hash_scope": "raw_bytes",
+        "invocation_receipt": {
+          "path": "build/research_buffer_ctor_sol/first/invocation.json",
+          "sha256": "1716ce5240eff8f7f00304046cf47e1ee570b738e709669976df5f58340ab02c",
+          "size": 14714,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "terminal_receipt": {
+          "path": "build/research_buffer_ctor_sol/first/terminal.json",
+          "sha256": "27a6d1f6c77e18c4e4c604d40e207991baee4cd0854a68fc9ebdf03e2cadc3aa",
+          "size": 2038,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "return_code": 0,
+        "object": {
+          "path": "build/research_buffer_ctor_sol/first/buffer-stream-constructors.o",
+          "sha256": "19677fa1836fd7a75b5330ac66924a1665fc662e9b20d03ceedd7b3d638e6bb9",
+          "size": 1612,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "path_scope": "private_research_worktree_relative",
+        "working_directory": {
+          "path": "build/research_buffer_ctor_sol/first",
+          "path_scope": "private_research_worktree_relative"
+        },
+        "literal_argv": {
+          "storage": "exact compiler_argv retained as argv in original private invocation receipt",
+          "invocation_receipt_sha256": "1716ce5240eff8f7f00304046cf47e1ee570b738e709669976df5f58340ab02c",
+          "canonical_json_array_sha256": "bde7bad5009e44a80d1579218169225ae809485503ae8a1301391ccecba118aa",
+          "argument_count": 16
+        }
+      },
+      "installed_source_snapshot": {
+        "path": "src/game/persistence/BufferStreamConstructors.cpp",
+        "raw_sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+        "git_blob": "e74466e89dc7539185f062912c07673cbe74bea9",
+        "canonical_production_invocation_verified": true,
+        "path_scope": "integration_worktree_relative",
+        "canonical_production_invocation_receipt_sha256": "59c1b1ee696edc4cb7ff089fc03c62f88f358dae9b37ad2f074e6b8cba74ba0a"
+      },
+      "private_normal_link_observation": {
+        "selected_sha256": "018cda760012eaeeab61fbf6838d499da71f9e8c74fe45795196d58f00a56e53",
+        "size": 104,
+        "thumb_address": "0x3694d1",
+        "actual_normal_link": {
+          "path": "build/research_buffer_ctor_sol/normal-v2/buffer-stream-normal.elf",
+          "sha256": "4aacec06f33897bce8ab85c257e8c71f81c600556554858b48266f3b28790bb4",
+          "size": 4415727,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "normal_proof": {
+          "path": "build/research_buffer_ctor_sol/normal-v2/normal-proof.json",
+          "sha256": "2a00d9f9b8aa2653301a8b432f20ffa230996888c434fe34a4a1d6e9a3066078",
+          "size": 12224,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "independent_normal_audit": {
+          "path": "build/research_buffer_ctor_sol/production-proposal/v2-actual-audit.json",
+          "sha256": "4fe337a91fe8d0bda959c8c08cf0a9bd2b8f6dd5d05be47cf857036ceefa8bc6",
+          "size": 7419,
+          "path_scope": "private_research_worktree_relative"
+        },
+        "raw_objdiff": {
+          "supported": false,
+          "exit": 1,
+          "score": null,
+          "stderr": {
+            "path": "build/research_buffer_ctor_sol/normal-v2/objdiff_raw.stderr",
+            "sha256": "30ace644d917dc53952597b23ce6d4d5e766e786a30408bb8baa6bf3439fdc62",
+            "size": 111,
+            "path_scope": "private_research_worktree_relative"
+          },
+          "failure": "Unsupported ARM implicit relocation 25"
+        },
+        "linked_objdiff": {
+          "exit": 0,
+          "scores": {
+            "left": 100.0,
+            "right": 100.0
+          },
+          "report": {
+            "path": "build/research_buffer_ctor_sol/normal-v2/objdiff-linked.json",
+            "sha256": "d3a466b11a029b5270e76b078cfe73bb933812912abbba0eade9b8ffe4c5212a",
+            "size": 43126,
+            "path_scope": "private_research_worktree_relative"
+          },
+          "comparison": "byte-preserving views of verified original-address bytes"
+        }
+      },
+      "private_linked_verified": true,
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "compiled_source_path": "src/game/persistence/BufferStreamConstructors.cpp",
+      "compiled_source_sha256": "df021c42abb86f9c144f4cb6b566b17a1cc31c27f6193bf81e4b8d55b3f58d51",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "compiled_source_invocation_receipt_sha256": "59c1b1ee696edc4cb7ff089fc03c62f88f358dae9b37ad2f074e6b8cba74ba0a",
+      "verification_mode": "miami_buffer_stream_ctors_v1",
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "linked_elf_sha256": "4aacec06f33897bce8ab85c257e8c71f81c600556554858b48266f3b28790bb4",
+      "linked_symbol_sha256": "018cda760012eaeeab61fbf6838d499da71f9e8c74fe45795196d58f00a56e53",
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_stderr_sha256": "8d943d1ea355747f76e02d3eabe429a6e29b04f7a91c7e95ce9d0a5e26e20f5d",
+      "linked_objdiff_report_sha256": "29bca35095a4a3f30a2b5196ff7068ef1025d956c24f77fec0cb6e1d1c2f3211",
+      "linked_diagnostic_receipt_sha256": "9f8b79972e6693d5f34b50e2f127b5bbee9dbcca183d16857804ba5c978bb0e2",
+      "complete_units_credit": 0,
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "59c1b1ee696edc4cb7ff089fc03c62f88f358dae9b37ad2f074e6b8cba74ba0a"
+      },
+      "raw_objdiff_terminal_sha256": "9262f4ce18cfc329d68ef4fcb76b895080474d64ac34c0c0e3e7ab4a41937a78",
+      "linked_objdiff_terminal_sha256": "9f8b79972e6693d5f34b50e2f127b5bbee9dbcca183d16857804ba5c978bb0e2",
+      "retail_reference_object_sha256": "23e78926c5612665f710f05f69eb80b0470706c767dd692fa8d13fbdaa2a8efc",
+      "linked_view_object_sha256": "1a2eb469b4216b26e7f74bd4abeace64fae9c786a0ccf369e621369849134495",
+      "linked_objdiff_view_sha256": "1a2eb469b4216b26e7f74bd4abeace64fae9c786a0ccf369e621369849134495",
+      "raw_objdiff_invocation_receipt_sha256": "09291c9d5ae35b12f7b6ebcab086abb32befce9c54e09a8c460738201f71062a",
+      "linked_diagnostic_invocation_receipt_sha256": "88b961029f5d5cb5dcdc610addc0039b9499782028eee8775b6cd98357f954e2",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
+    },
+    {
+      "target_symbol": "_ZN7Widgets9Objective18UpdateLocalizationEv",
+      "target_address": "0x35e865",
+      "target_size": 100,
+      "target_sha256": "a737e3edf47361f7db174c52e35b4d8c7537cd5e8e9197519f3ef62346d77f49",
+      "target_source": "src/game/ui/MenuWidget.cpp",
+      "source_sha256": "007ad346eb8d58cf1a30822c42547b4c662a9e19941f13b7f66cca3214621104",
+      "source_hash_scope": "raw_bytes",
+      "source_git_blob": "fe21d9f625f02172538378561a78771f7f5c3858",
+      "production_integration_base": "31d2a4353d52bba9b3def8c97fe0b2a5eff320b9",
+      "compiled_source_path": "src/game/ui/MenuWidget.cpp",
+      "compiled_source_sha256": "007ad346eb8d58cf1a30822c42547b4c662a9e19941f13b7f66cca3214621104",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "ffdd7ce59617769d6383da42c3ab8d23f480874595159568fb93b68299232b9e",
+      "compiled_source_receipt_scope": "installed_retail_free_replay",
+      "source_preservation_change": "Installed path follows the retail MenuWidget.cpp marker. Only the license-comment path differs from the private C1 input.",
+      "verification_unit": "objective-update-localization",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2edc1d",
+          "size": 96,
+          "symbols": [
+            "_ZN7Widgets9Objective18UpdateLocalizationEv"
+          ],
+          "sha256": "79116474b03b27c91f769c642b06218510ccd494994b7b0e3e482a3915ef9840"
+        }
+      ],
+      "selected_source_symbol": "_ZN7Widgets9Objective18UpdateLocalizationEv",
+      "selected_source_address": "0x2edc1d",
+      "source_catalogue_status": "matched",
+      "source_file_label": "MenuWidget.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ui/MenuWidget.cpp": {
+          "git_blob": "0eef2062e75f7db4da101309318720a8f277f74a",
+          "sha256": "703c10615fc2a787863bc7cc86c50771900be898d9e6c224960d642ccbec160b"
+        },
+        "src/game/ui/WidgetDialog.h": {
+          "git_blob": "672df237baa4e455252e8fd991ea30d24cd6af2c",
+          "sha256": "ff5491679dabdb4c48304d2c2f6e0a98d72f96780f33099d2653401d5314ca96"
+        },
+        "src/game/app/Application.h": {
+          "git_blob": "c47f44b488a6c44faef63700b95e031b83fca471",
+          "sha256": "807ec6762ed70d90121b53dd569b7c2b808497fda46f8259419668a3b1c43363"
+        },
+        "src/game/persistence/StringManager.h": {
+          "git_blob": "444bbaa183d9a4735ef2899a2dd3b3957a49c6da",
+          "sha256": "85070b11fa12b9dd01abc3f5fff510a8b5477199c80b548ad5f864ced09530e8"
+        },
+        "src/game/rendering/RenderFX.h": {
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba"
+        },
+        "src/game/hud/MenuManager.h": {
+          "git_blob": "58193252e5d6f170073e126aaecc9446865e8ee0",
+          "sha256": "86a0b967977dc9c3983247fba7cdb4596d4055dd325d3c6323197acfd83997c3"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/matches/ai-startup-menuwidget.json": {
+          "git_blob": "6aa6e63eb50de73d4b651189ac55d28d8f010cb9",
+          "sha256": "4723a775484bf1f92529bb4f89bb4b43c6f1af63d45fd875516b294bfd2b1d66"
+        },
+        "config/linker/MenuWidgetFunctions.ld": {
+          "git_blob": "f74303595c7d5a876a95fd8079324da721e0c5b5",
+          "sha256": "677c0b96284928a685d0f201651f60fa2aafa3c72bdae8b3a5c74383e1b906a6"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Matched WCH source shares the ordered seven calls, sentinel and two paths. Miami has independently verified Application field and label-ID changes.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "verification_mode": "miami_objective_localization_v1",
+      "context": "config/android-arm-objective-localization-context.json",
+      "context_sha256": "2afc13960defc2892c53a62199130778066f848617cea63d1d8c6f5e0bfe5520",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "external_functions": {
+        "_ZN10MenuWidget18UpdateLocalizationEv": {
+          "address": "0x35e02d",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZNK13StringManager9getStringEi": {
+          "address": "0x366971",
+          "size": 84,
+          "sha256": "0b8693130d497f7ebbc497f35eca75a385f42dbad9f4179ba98a1087dd7189c4"
+        },
+        "_ZN8RenderFX7SetTextEPKcS1_b": {
+          "address": "0x3b19d9",
+          "size": 26,
+          "sha256": "72fad97df12f3d0683cd04b2a73b12b12afb4800912f786f8bf9695bbe857373"
+        }
+      },
+      "external_globals": {},
+      "compiled_size": 100,
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "object_verified": false,
+      "linked_verified": true,
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "production_verification": {
+        "status": "LOCAL_PRODUCTION_VERIFIED_PUBLICATION_PENDING",
+        "record_report_sha256": "1758fbc82aa3cb5728318042c496718f4e8b6ed7e78062169e70a9b6ca308286",
+        "record_evidence_sha256": "73fd868cb1e3109f126248bf52a033b557b9cc2d07d4ab046b7f33348c4464eb",
+        "record_binary_audit_sha256": "2594798ed3b75550954845947b24d7eb851ea3ff5f53c2bf56cf93729d61faf3",
+        "rebuild_binary_audit_sha256": "ce7604f7f6aac8ede427f6f04d683e28c0a756bc4c61326ce421eb920cbd9d7a",
+        "installed_replay_sha256": "4e474d11ae61521037b2c71e693f85d07e64d6847db5c980110bf2f36c04932d",
+        "production_objdiff_proof_sha256": "40aab0ed208629ebba22159959c94fc8c04d401495165e3d9b5a08ae2fff99af",
+        "actual_installed_compile_receipt_sha256": "ffdd7ce59617769d6383da42c3ab8d23f480874595159568fb93b68299232b9e"
+      },
+      "private_research_object_verified": true,
+      "private_research_object_relocations_validated": true,
+      "private_research_linked_verified": true,
+      "raw_object_container_sha256": "efaf18eb8786c109b356e892177dd8fcf6a8b8c48fb8efac267fb5476b162a48",
+      "raw_object_symbol_sha256": "0a2d1e07f77022c8c36da286977d1f095954992033395e41162037d2381792ac",
+      "raw_object_compared_nonrelocated_bytes": 60,
+      "raw_object_call_relocations": 7,
+      "raw_object_total_relocations": 10,
+      "raw_object_objdiff_attempted": true,
+      "raw_object_objdiff_supported": false,
+      "raw_object_objdiff_percent": null,
+      "raw_objdiff_report_sha256": null,
+      "raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+      "raw_objdiff_stderr_sha256": "7335c9f0867c9fce4a71698beb11f90c2b62d71631896c83592731aec388356e",
+      "private_linked_elf_sha256": "9a147ba0aeefd5bc10563cf9c89b3e5d235027210ccfefa110a860baf98119cf",
+      "private_linked_symbol_sha256": "a737e3edf47361f7db174c52e35b4d8c7537cd5e8e9197519f3ef62346d77f49",
+      "private_linker_map_sha256": "2730a9bd13a415c73ca08101d18aae90f0a40d98bda6ed5bef0c59b97bb20718",
+      "private_normal_v2_validation": "predecessor_specific_linked_seed_hash_rejected",
+      "private_normal_v2_frozen_receipt_sha256": "273b4ced92bba8c40749144e45ab6de71f1c226d9de0ab4d5d509b09f3c61b67",
+      "private_semantic_seed_import_paths": 303,
+      "private_semantic_successor_proof_sha256": "ec81a3cde7e0a4e929644aeb470f0fc31f24ae9b28bef37ae150535cd6e91737",
+      "private_linked_objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_percent": 100.0,
+      "objdiff_comparison": "actual installed linked-view objdiff CLI against independent retail reference",
+      "objdiff_both_sides": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "linked_objdiff_report_sha256": "053a7e6c8b8dba550945ba8e444670ffeafaa09122a1333c7a6bb32cbcb4654c",
+      "retail_reference_object_sha256": "2fd50c409f31140dcbf888850b16a93c777e8eac79c1b1532e10c342265bdad5",
+      "linked_objdiff_view_sha256": "831c8bc9bcceaad2205920c667dcc05e175aa7436910787a7eb829f24749979a",
+      "linked_diagnostic_receipt_sha256": "1b67425e3e78c25936a257bbbacd87b45c39d44c2f2029a49e17391f407e88a5",
+      "primary_context_sha256": "d6a2199dfbcbd885f7f53699f65f9761b6e92bc6058f6145594f6f21f8cd6770",
+      "primary_related_context_sha256": "b820ea43f0321648383538c2541c8b72e7eae8a9b242617e553837c0b1b0e0af",
+      "research_document": "docs/matches/Objective-UpdateLocalization.md",
+      "game_credit_bytes": 100,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "limitations": [
+        "The verified function uses partial Application, MenuWidget, Objective and RenderFX declarations. The observed offsets, virtual slot and qualified call are represented without asserting complete class layouts.",
+        "Raw object diagnostic rejected ARM implicit relocation 25 and has no score. The private linked diagnostic followed full original-address proof and scored 100 on both actual byte-preserving views.",
+        "The canonical installed source was independently compiled and linked in the full retail record, rebuild and retail-free replay. Private compiler receipts retain their separately scoped source identity. Clean-clone verification, CI and publication remain pending."
+      ],
+      "research_compiled_source_sha256": "0a80e648626ac711c61407b62f723658afaceb648f796b8b85afd0926d552b61",
+      "research_compiled_source_path": "build/research_localization_sol/ObjectiveUpdateLocalizationC1.cpp",
+      "object_relocations_validated": true,
+      "integration_status": "local_production_verified; clean_clone_ci_publication_pending",
+      "linked_elf_sha256": "f5353873e780487f21a7fa4216490631e72aa49b1e94afdb81fa7898c95006cf",
+      "linked_symbol_sha256": "a737e3edf47361f7db174c52e35b4d8c7537cd5e8e9197519f3ef62346d77f49",
+      "private_compiled_source_sha256": "0a80e648626ac711c61407b62f723658afaceb648f796b8b85afd0926d552b61",
+      "private_compiled_source_invocation_receipt_sha256": "98a250ae142114a8993347d82fddc9199f42ccaf24103be9624d29e1bf77ca8c",
+      "private_raw_object_container_sha256": "02682ddd922e2d022db2013e041d34a8e239de7eb252fd4536e8324796d6057f",
+      "private_raw_objdiff_stderr_sha256": "18a9cfe1c5266694885d117c2cb1c915d1d5dbae67ac477c146f27e01aa186bf",
+      "private_linked_objdiff_report_sha256": "d59f63389a908e2d65ba1086d705059d5f13ccc7ab033a72ad098182250e5e78",
+      "private_linked_diagnostic_receipt_sha256": "bab77bbe0a91b6f375bceec0f97572eb4a79000e6c0385b5fb4d1816a44117e9",
+      "raw_objdiff_terminal_sha256": "9e1b971638ce70ddb2ffd07620b373fa2d937b2cf93864c21e4e7e65ec94da87",
+      "linked_objdiff_terminal_sha256": "1b67425e3e78c25936a257bbbacd87b45c39d44c2f2029a49e17391f407e88a5",
+      "private_retail_reference_object_sha256": "5686f1dbc3108f7169c439c206d9d587aa5a6648f6cdf152001d5f287f845e20",
+      "linked_view_object_sha256": "831c8bc9bcceaad2205920c667dcc05e175aa7436910787a7eb829f24749979a",
+      "private_linked_objdiff_view_sha256": "5686f1dbc3108f7169c439c206d9d587aa5a6648f6cdf152001d5f287f845e20",
+      "raw_objdiff_invocation_receipt_sha256": "701d2c55a0f4d3376e42f215ef2bf7bcc78359bb525cceb5d135268dc601319f",
+      "linked_diagnostic_invocation_receipt_sha256": "b5a62a11a29fa4a80c1ddcb50d6415c35243b53f1cc578724a74c0785bece904",
+      "verification_scope": "installed_full_record_rebuild_and_retail_free_replay"
     }
   ]
 }

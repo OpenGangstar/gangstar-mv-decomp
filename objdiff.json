@@ -702,6 +702,31 @@
       "name": "scene-node-manager-constructors",
       "target_path": "build/android-arm/target/scene-node-manager-constructors.o",
       "base_path": "build/android-arm/base/scene-node-manager-constructors.elf"
+    },
+    {
+      "name": "menu-manager-constructors",
+      "target_path": "build/android-arm/target/menu-manager-constructors.o",
+      "base_path": "build/android-arm/base/menu-manager-constructors.objdiff.elf"
+    },
+    {
+      "name": "level-object-drop-scene-node",
+      "target_path": "build/android-arm/target/level-object-drop-scene-node.o",
+      "base_path": "build/android-arm/base/level-object-drop-scene-node.objdiff.elf"
+    },
+    {
+      "name": "statistics-constructors",
+      "target_path": "build/android-arm/target/statistics-constructors.o",
+      "base_path": "build/android-arm/base/statistics-constructors.objdiff.elf"
+    },
+    {
+      "name": "buffer-stream-constructors",
+      "target_path": "build/android-arm/target/buffer-stream-constructors.o",
+      "base_path": "build/android-arm/base/buffer-stream-constructors.objdiff.elf"
+    },
+    {
+      "name": "objective-update-localization",
+      "target_path": "build/android-arm/target/objective-update-localization.o",
+      "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
     }
   ]
 }

@@ -1535,7 +1535,58 @@ data bytes and zero complete units. Both full native phases preserved all
 139 predecessor units and 643 predecessor binary artifacts; the new total
 is 648 named binaries. The local report has 430 viewer units and 139 source
 paths, with all 8,045 identities and 200 prior matched owners intact.
-The published main baseline remains PR #80's b21d5d0 until the exact-commit
-clone, reviewed CI artifacts and merge complete. The separate 138-unit record
+PR #81 merged at `31d2a4353d52bba9b3def8c97fe0b2a5eff320b9` after the
+exact-commit clean clone, required fixture, independently reviewed PR CI and
+main CI passed. ByteMatch ingested that merge; its live audit preserved all
+200 predecessor matched owners and verified both constructor source bodies.
+The separate 138-unit record
 and Seek replay remain immutable historical evidence; no 138-unit rebuild
 is claimed.
+
+### Reviewed context integration after PR #81
+
+The coordinator integrates the five reviewed context packages on
+`codex/mv-reviewed-contexts`, based on published main `31d2a435`.
+The existing 140 unit definitions and viewer entries are preserved.
+MenuManager constructors, LevelObject::dropSceneNode, Statistics
+constructors, BufferStream constructors and Objective::UpdateLocalization
+passed the full 145-unit retail record, independently checked against all
+140 predecessor units and 648 predecessor binary artifacts. The eight new
+spans add 1,168 verified code bytes locally: 210 functions and 22,012 code
+bytes, with 256 data bytes, 435 viewer units and 144 source paths. All 637
+tests passed, including the required ARM fixture. Catalogue, progress and
+repository checks passed. Full rebuild, installed retail-free replay,
+clean clone, CI, database promotion and publication remain pending.
+Repair::draw2d has independently verified
+private linked bytes; its separate default-mode import is being reviewed.
+
+BufferStream::Write C2 compiled successfully but produced the entire same
+1,196-byte object as C1. It remains unmatched. Achievement::updateRule's
+dump-only experiment reproduced the entire original 1,364-byte object;
+the actual loop-header copying pass explains the comparison reversal.
+Path::Load C2 reaches the complete 124-byte extent and all seven retail
+call offsets; twelve nonrelocation bytes still differ through register
+allocation and the signed comparison. GotFocus C2 is 134 bytes versus
+retail's 132; C3 changes two register-assignment bytes but returns to the
+148-byte first layout. Achievement C2 retains the two original differences
+and adds three register-allocation differences. These research targets retain zero credit;
+further source proposals require bounded, independently reviewed evidence.
+
+### Reviewed contexts local production checkpoint
+
+The earlier pending entries preserve the pre-rebuild checkpoint. Local
+production now passes the 145-unit record and rebuild, the installed
+retail-free replay, all 637 tests with the required ARM fixture, and the
+ten production objdiff calls. All 140 previous units and 648 previous
+object and ELF files under the flat base/target directories are
+preserved. The replay reproduces 15 containers with 42 native
+commands and covers eight complete selected spans. The five raw objdiff
+scores are null after the implicit relocation-25 rejection. Every selected
+linked score is 100% on both sides.
+
+The locally promoted database preserves 247 rows and adds eight accepted
+rows, totaling 255. This grants 1,168 local game-code bytes across the five
+units. There is zero additional data, dependency or complete-unit credit.
+The retained private failures and the outstanding successor research keep
+their previously recorded outcomes. Exact-commit clean clone, CI, and merge
+remain pending. See the [local production checkpoint](docs/MATCHES.md#reviewed-contexts-local-production-checkpoint).

@@ -1220,7 +1220,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2a1c0c	148	thumb	7	58676		world		game	pending	
 0x2a1ca0	48	thumb	7	57648		world		game	pending	
 0x2a1cd0	292	thumb	7	53921		world		game	pending	
-0x2a1df4	100	thumb	7	71176		world		game	pending	
+0x2a1df4	100	thumb	7	71176		world		game	matched	src/game/world/LevelObjectDropSceneNode.cpp
 0x2a1e58	112	thumb	7	71196		world		game	pending	
 0x2a1ec8	624	thumb	7	60953		world		game	pending	
 0x2a2138	336	thumb	7	61348		world		game	pending	
@@ -7539,10 +7539,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x355638	236	thumb	7	57198		ui		game	pending	
 0x355724	1628	thumb	7	52818		ui		game	pending	
 0x355d80	68	thumb	7	70762		libraries	gameswf	gameswf	excluded	
-0x355dc4	280	thumb	7	50810		ui		game	pending	
+0x355dc4	280	thumb	7	50810		ui		game	matched	src/game/ui/MenuManagerConstructors.cpp
 0x355edc	84	thumb	7	49666		ui		game	pending	
 0x355f30	144	thumb	7	68120		ui		game	pending	
-0x355fc0	280	thumb	7	55418		ui		game	pending	
+0x355fc0	280	thumb	7	55418		ui		game	matched	src/game/ui/MenuManagerConstructors.cpp
 0x3560d8	40	thumb	7	64738		core		game	pending	
 0x356100	44	thumb	7	64027		ui		game	pending	
 0x35612c	10	thumb	7	64410		ui		game	pending	
@@ -7884,7 +7884,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x35e708	92	thumb	7	68931		ui		game	pending	
 0x35e764	64	thumb	7	48144		ui		game	pending	
 0x35e7a4	192	thumb	7	62200		ui		game	pending	
-0x35e864	100	thumb	7	64247		ui		game	pending	
+0x35e864	100	thumb	7	64247		ui		game	matched	src/game/ui/MenuWidget.cpp
 0x35e8c8	76	thumb	7	49720		ui		game	pending	
 0x35e914	64	thumb	7	62579		ui		game	pending	
 0x35e954	400	thumb	7	56106		ui		game	pending	
@@ -7962,8 +7962,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x35ffa8	40	thumb	7	63723		ui		game	pending	
 0x35ffd0	40	thumb	7	48556		ui		game	pending	
 0x35fff8	40	thumb	7	56637		ui		game	pending	
-0x360020	100	thumb	7	68542		ui		game	pending	
-0x360084	100	thumb	7	50450		ui		game	pending	
+0x360020	100	thumb	7	68542		ui		game	matched	src/game/ui/StatisticsConstructor.cpp
+0x360084	100	thumb	7	50450		ui		game	matched	src/game/ui/StatisticsConstructor.cpp
 0x3600e8	92	thumb	7	52508		ui		game	pending	
 0x360144	92	thumb	7	56880		ui		game	pending	
 0x3601a0	180	thumb	7	64297		ui		game	pending	
@@ -8346,8 +8346,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3693a4	18	thumb	7	63617		persistence		game	pending	
 0x3693b8	88	thumb	7	67850		persistence		game	pending	
 0x369410	88	thumb	7	67118		persistence		game	pending	
-0x369468	104	thumb	7	64684		persistence		game	pending	
-0x3694d0	104	thumb	7	46511		persistence		game	pending	
+0x369468	104	thumb	7	64684		persistence		game	matched	src/game/persistence/BufferStreamConstructors.cpp
+0x3694d0	104	thumb	7	46511		persistence		game	matched	src/game/persistence/BufferStreamConstructors.cpp
 0x369538	76	thumb	7	60148		persistence		game	pending	
 0x369584	76	thumb	7	58713		persistence		game	pending	
 0x3695d0	24	thumb	7	67666		persistence		game	pending	
