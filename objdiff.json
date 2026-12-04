@@ -682,6 +682,11 @@
       "name": "menu-fx-pop-all",
       "base_path": "build/android-arm/base/menu-fx-pop-all.elf",
       "target_path": "build/android-arm/target/menu-fx-pop-all.o"
+    },
+    {
+      "name": "sound-manager-playing-count",
+      "base_path": "build/android-arm/base/sound-manager-playing-count.elf",
+      "target_path": "build/android-arm/target/sound-manager-playing-count.o"
     }
   ]
 }

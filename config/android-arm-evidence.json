@@ -4118,7 +4118,12 @@
           "total_code": 9720,
           "total_data": 32,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3601376,
+                3601476
+              ]
+            ],
             "data": []
           }
         },
@@ -50053,6 +50058,22 @@
             "address": "0x3b0bf9",
             "size": 68,
             "sha256": "655d7c689ca10c7be0a9a86ea19bd353a317eac3a09db66461503afb79bc8a75"
+          }
+        }
+      }
+    },
+    "sound-manager-playing-count": {
+      "_ZN12SoundManager24getNumberOfPlayingSoundsEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 100,
+        "sha256": "f0c7649e076f901d895751dafd5ad3bc6f5c0847979d9c9bd094a038c60780b8",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN6CSound9GetStatusEv": {
+            "address": "0x36d5dd",
+            "size": 38,
+            "sha256": "f7ae13bfa0d2d5a563c5ad89c40ed9545a4dd3458fcd206885278fd84e8bf53e"
           }
         }
       }

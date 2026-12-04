@@ -8575,7 +8575,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36f12c	60	thumb	7	52206		audio		game	pending	
 0x36f168	356	thumb	7	68850		audio		game	pending	
 0x36f2cc	276	thumb	7	60781		audio		game	pending	
-0x36f3e0	100	thumb	7	60928		audio		game	pending	
+0x36f3e0	100	thumb	7	60928		audio		game	matched	src/game/audio/SoundManagerGetNumberOfPlayingSounds.cpp
 0x36f444	328	thumb	7	56669		audio		game	pending	
 0x36f58c	54	thumb	7	47717		audio		game	pending	
 0x36f5c4	108	thumb	7	62515		audio		game	pending	

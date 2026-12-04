@@ -1433,6 +1433,14 @@ type. No function, code, data, dependency or complete-unit credit applies.
 
 | Owner | Function | Scope | Status | Evidence / next gate |
 | --- | --- | --- | --- | --- |
-| touchscreen_review_sol (GPT-6.2 Sol Medium) | MenuFX::PopAll(), Thumb 0x3b3769 / 134 bytes | UI state stack | REVIEW | Full 134-byte normal linked match; raw objdiff 99.84615% and linked 100% on both sides. The 136-unit retail record, rebuild, installed retail-free replay and 604 tests passed, preserving all 135 prior units and 623 binary artifacts. Publication requires the exact-commit clean clone and passing CI |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | MenuFX::PopAll(), Thumb 0x3b3769 / 134 bytes | UI state stack | COMPLETED | PR #78 merged as 260321b. Full 136-unit retail record, rebuild, installed retail-free replay, 604 tests, exact-commit clean clone and both CI runs passed. All 135 prior units and 623 binary artifacts preserved |
 | worker_1_sol (GPT-6.2 Sol Medium) | Message::setMessage(int, int, MenuManager::eText), Thumb 0x2bb435 / 108 bytes | message state | CLOSED UNMATCHED | Four actual probes; C1/C2 original ELFs are identical and score 35.0% on both raw sides, C3/C4 are identical and score 86.59574%. Five nonrelocation exit bytes remain. Inactive C4 archive; zero credit |
-| worker_4_sol (GPT-6.2 Sol Medium) | Independent evidence and source review for the two targets | review only | IN_PROGRESS | Coordinator alone runs native toolchain and objdiff commands |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent evidence and source review for the two targets | review only | COMPLETED | PopAll production, exact-commit clone and both CI artifacts reviewed; Message archived with zero credit |
+
+### File-index and audio-state reuse research
+
+| Owner | Function | Scope | Status | Evidence / next gate |
+| --- | --- | --- | --- | --- |
+| worker_1_sol (GPT-6.2 Sol Medium) | FileManager::_GetResIdsFromDvdFolder(char const*, int*, int), Thumb 0x281a75 / 136 bytes | persistence resource index | CLOSED UNMATCHED | Four candidates and one host retry retained. C3/C4 original ELFs are identical and score 93.69231% on both raw sides; 18 nonrelocation bytes differ. C4 inactive archive; zero credit |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | SoundManager::getNumberOfPlayingSounds(), Thumb 0x36f3e1 / 100 bytes | audio channel state | REVIEW | Full 100-byte normal linked match; raw objdiff 99.89796% and linked 100% on both sides. The 137-unit retail record, rebuild, installed retail-free replay and 604 tests passed, preserving all 136 prior units and 628 artifacts. Publication requires an exact-commit clean clone and passing CI |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of the two targets and preserved 136-unit baseline | review only | IN_PROGRESS | No reconstruction ownership; coordinator serializes every local native compiler and comparison command |

@@ -5603,6 +5603,35 @@
           "sha256": "655d7c689ca10c7be0a9a86ea19bd353a317eac3a09db66461503afb79bc8a75"
         }
       }
+    },
+    "sound-manager-playing-count": {
+      "source": "src/game/audio/SoundManagerGetNumberOfPlayingSounds.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12SoundManager24getNumberOfPlayingSoundsEv": {
+          "kind": "code",
+          "address": "0x36f3e1"
+        }
+      },
+      "external_functions": {
+        "_ZN6CSound9GetStatusEv": {
+          "address": "0x36d5dd",
+          "size": 38,
+          "sha256": "f7ae13bfa0d2d5a563c5ad89c40ed9545a4dd3458fcd206885278fd84e8bf53e"
+        }
+      }
     }
   }
 }
