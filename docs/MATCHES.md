@@ -1307,3 +1307,30 @@ comment. Before and after captures preserved the complete 136-byte body,
 live edit receipt is SHA-256
 `3756923e5e25069da43a2ed7ba60c740c2d41c802ce1720839b8ea940cb12eaf`.
 Durable project persistence remains unverified.
+## BufferStream Seek
+
+The 120-byte `BufferStream::Seek` reconstruction reproduces the full
+linked retail extent at Thumb `0x36923d`, including 112 Thumb instruction
+bytes and eight in-symbol literal bytes. Raw objdiff is 99.91228% and linked
+objdiff is 100% on both sides. See the [Seek verification](matches/BufferStream-Seek.md).
+## RadioStationController song selector research
+
+Two source probes of RadioStationController::selectRandomSong produced the same 126-byte selected body and byte-identical original ELFs. Both call sites agree with retail. Fifteen nonrelocation bytes still differ in the refill latch and post-modulo register assignments. One raw objdiff report scored 97.21311% left and 97.21311% right against the full 126-byte retail reference and applies to both identical ELFs. The simpler C1 source is retained inactive with zero match credit. See the [song selector research](../nonmatching/audio/RadioStationControllerSelectRandomSong.md).
+## BufferStream Open
+
+The 104-byte `BufferStream::Open(int, int, void*)` reconstruction
+reproduces the full linked retail extent at Thumb `0x369325`, including
+92 Thumb instruction bytes and 12 in-symbol literal bytes. Raw objdiff
+is 99.895836% and linked objdiff is 100% on both sides. See the
+[Open verification](matches/BufferStream-Open.md).
+
+## BufferStream positioning and initialization production batch
+
+Seek and Open reproduce all 120 and 104 selected retail bytes respectively.
+Both actual linked objdiff comparisons are 100% on both sides; raw results
+are 99.91228% and 99.895836%. The 139-unit retail record, rebuild, both fresh
+retail-free replays and 604 tests passed, preserving all 137 previous units
+and 633 binary artifacts. The batch adds 224 code bytes and two functions,
+with no data, dependency or complete-unit credit. Both Ghidra entry EOL
+notes passed complete live readback; durable persistence is unverified.
+The exact-commit clone and publication checks remain pending.

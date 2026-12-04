@@ -1442,5 +1442,45 @@ type. No function, code, data, dependency or complete-unit credit applies.
 | Owner | Function | Scope | Status | Evidence / next gate |
 | --- | --- | --- | --- | --- |
 | worker_1_sol (GPT-6.2 Sol Medium) | FileManager::_GetResIdsFromDvdFolder(char const*, int*, int), Thumb 0x281a75 / 136 bytes | persistence resource index | CLOSED UNMATCHED | Four candidates and one host retry retained. C3/C4 original ELFs are identical and score 93.69231% on both raw sides; 18 nonrelocation bytes differ. C4 inactive archive; zero credit |
-| touchscreen_review_sol (GPT-6.2 Sol Medium) | SoundManager::getNumberOfPlayingSounds(), Thumb 0x36f3e1 / 100 bytes | audio channel state | REVIEW | Full 100-byte normal linked match; raw objdiff 99.89796% and linked 100% on both sides. The 137-unit retail record, rebuild, installed retail-free replay and 604 tests passed, preserving all 136 prior units and 628 artifacts. Publication requires an exact-commit clean clone and passing CI |
-| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of the two targets and preserved 136-unit baseline | review only | IN_PROGRESS | No reconstruction ownership; coordinator serializes every local native compiler and comparison command |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | SoundManager::getNumberOfPlayingSounds(), Thumb 0x36f3e1 / 100 bytes | audio channel state | COMPLETED | PR #79 merged as 172d9a5. Full 100-byte normal linked match; raw objdiff 99.89796% and linked 100% on both sides. The 137-unit retail record, rebuild, installed retail-free replay and 604 tests passed, preserving all 136 prior units and 628 artifacts. The exact-commit clean clone passed 604 tests and retail-free verification. Both strict CI artifact audits and the full live 198-function source audit passed; main publishes 198 matched functions and 20,380 code bytes |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of the two targets and preserved 136-unit baseline | review only | COMPLETED | Production, clone, actual CI step metadata and live source receipts passed; coordinator serialized all native commands |
+
+### Radio-song and buffer-seek reuse research
+
+The frozen working baseline is feature commit bf6f834, with 137 units
+and 241 database rows. PR #79 published the identical tree as 172d9a5.
+The original strict CI checks passed once actual step metadata became
+available; both CI artifacts and all 198 matched source responses were verified.
+
+| Owner | Function | Scope | Status | Evidence / next gate |
+| --- | --- | --- | --- | --- |
+| worker_1_sol (GPT-6.2 Sol Medium) | RadioStationController::selectRandomSong(int), Thumb 0x36db11 / 126 bytes | radio song queue | CLOSED UNMATCHED | Two byte-identical compiler objects; one actual raw objdiff scores 97.21311% on both sides. Fifteen nonrelocation bytes differ. Reviewed C1 inactive archive and database row; zero credit |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | BufferStream::Seek(int, int), Thumb 0x36923d / 120 bytes | buffer stream positioning | REVIEW | Independently verified full 120-byte normal link, raw objdiff 99.91228% and linked 100% on both sides. The full 139-unit retail record, rebuild, both fresh installed replays and 604 tests passed. All 137 prior units and 633 artifacts are preserved; clone and feature publication remain pending |
+| worker_4_sol (GPT-6.2 Sol Medium) | Independent review of radio-song and buffer-seek targets | review only | IN_PROGRESS | Existing publication gate remains unchanged; coordinator alone invokes the local ARM toolchain and objdiff |
+
+The related Seek/Open batch has passed the 139-unit retail record and rebuild, both fresh retail-free replays and 604 tests. Only the two selected functions earn 224 additional code bytes. Data and complete-unit credit are unchanged. RadioStationController::selectRandomSong is archived with zero credit after two identical objects and 97.21311% actual raw objdiff on both sides.
+
+| Owner | Function | Scope | Status | Evidence / next gate |
+| --- | --- | --- | --- | --- |
+| touchscreen_review_sol (GPT-6.2 Sol Medium) | BufferStream::Open(int, int, void*), Thumb 0x369325 / 104 bytes | buffer stream initialization | REVIEW | Full 104-byte normal equality, raw 99.895836% and linked 100% on both sides, plus the complete 139-unit production gates. Exact-commit clone and publication remain pending |
+
+| worker_1_sol (GPT-6.2 Sol Medium) | GSCarRepairMenu::draw2d(StateMachine const*), Thumb 0x299421 / 128 bytes | UI repair-menu fade | IN_PROGRESS | Primary and original C1 code bytes verified; the const clip pointee fixes the one unresolved binding mismatch. Declaration-only C2 preparation is pending; zero credit |
+
+### Expanded parallel research assignments
+
+All owners below use GPT-6.2 Sol with Medium reasoning. These are separate, zero-credit research targets. The coordinator alone changes active sources, shared declarations, configuration, database rows and publication state, and alone runs every local ARM compiler, GNU tool and objdiff command. The current Seek/Open production batch is unchanged by these assignments.
+
+| Owner | Target | Retail Thumb extent | Status |
+| --- | --- | --- | --- |
+| research_persistence_sol (GPT-6.2 Sol Medium) | Persistence::SeekBlock(int) | 0x2ca7a1 / 104 bytes | READ_ONLY_ANALYSIS_COMPLETE; true bindings and verifier prerequisites documented; zero credit |
+| research_statistics_sol (GPT-6.2 Sol Medium) | Widgets::Statistics constructor pair | 0x360021 and 0x360085 / 100 bytes each | ORIGINAL_OBJECT_AUDITED; both constructors and compiler-owned arrays verified outside relocations; normal link pending; zero credit |
+| research_localization_sol (GPT-6.2 Sol Medium) | Widgets::Objective::UpdateLocalization() | 0x35e865 / 100 bytes | ORIGINAL_OBJECT_AUDITED; all seven calls, GOT roles and owned arrays verified; normal link pending; zero credit |
+| research_buffer_ctor_sol (GPT-6.2 Sol Medium) | BufferStream four-argument constructor pair | 0x369469 and 0x3694d1 / 104 bytes each | ORIGINAL_OBJECT_AUDITED; both 104-byte definitions and four real relocation roles verified; normal link pending; zero credit |
+| research_level_object_sol (GPT-6.2 Sol Medium) | LevelObject::dropSceneNode() | 0x2a1df5 / 100 bytes | ORIGINAL_OBJECT_AUDITED; all 100 bytes accounted for by the original and five real relocation roles; normal link pending; zero credit |
+| research_menu_manager_sol (GPT-6.2 Sol Medium) | MenuManager constructor pair | 0x355dc5 and 0x355fc1 / 280 bytes each | ORIGINAL_OBJECT_AUDITED; both 280-byte definitions and six real relocation roles each verified; normal link pending; zero credit |
+| research_mission_sol (GPT-6.2 Sol Medium) | Mission::idle() | 0x2e4ea1 / 100 bytes | C2_UNMATCHED; one tuning addition corrected four bytes, four prologue bytes still differ; raw tool diagnostics pending; zero credit |
+| research_scene_ctor_sol (GPT-6.2 Sol Medium) | SceneNodeManager constructor pair | 0x2b335d and 0x2b32e5 / 120 bytes each | C2_ORIGINAL_OBJECT_AUDITED; initializer-order correction matches both 120-byte definitions outside two calls each; normal link pending; zero credit |
+
+Independent reviewers review_persistence_sol, review_widgets_sol, review_world_sol, review_ui_sol and review_source_sol also use GPT-6.2 Sol Medium. They have no reconstruction ownership and may not execute native tools or modify the reviewed inputs.
+
+The current batch contains 139 configured units and 244 database rows. Independent record, rebuild, both final 139 replays and six-field database promotion passed, granting 224 code bytes across Seek and Open. The separate 138-unit record and Seek replay remain immutable historical evidence; no 138-unit rebuild is claimed. PR #79 main CI and live source audit passed. The new feature still requires its exact-commit clone, CI and publication audit.

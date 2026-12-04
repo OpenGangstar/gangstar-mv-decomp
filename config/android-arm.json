@@ -5632,6 +5632,64 @@
           "sha256": "f7ae13bfa0d2d5a563c5ad89c40ed9545a4dd3458fcd206885278fd84e8bf53e"
         }
       }
+    },
+    "buffer-stream-seek": {
+      "source": "src/game/persistence/BufferStreamSeek.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12BufferStream4SeekEii": {
+          "kind": "code",
+          "address": "0x36923d"
+        }
+      },
+      "external_functions": {
+        "_ZN12BufferStream13ReserveBufferEi": {
+          "address": "0x369169",
+          "size": 120,
+          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+        }
+      }
+    },
+    "buffer-stream-open": {
+      "source": "src/game/persistence/BufferStreamOpen.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12BufferStream4OpenEiiPv": {
+          "kind": "code",
+          "address": "0x369325"
+        }
+      },
+      "external_functions": {
+        "_ZN12BufferStream13ReserveBufferEi": {
+          "address": "0x369169",
+          "size": 120,
+          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+        }
+      }
     }
   }
 }

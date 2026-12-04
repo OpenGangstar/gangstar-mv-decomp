@@ -687,6 +687,16 @@
       "name": "sound-manager-playing-count",
       "base_path": "build/android-arm/base/sound-manager-playing-count.elf",
       "target_path": "build/android-arm/target/sound-manager-playing-count.o"
+    },
+    {
+      "name": "buffer-stream-seek",
+      "base_path": "build/android-arm/base/buffer-stream-seek.elf",
+      "target_path": "build/android-arm/target/buffer-stream-seek.o"
+    },
+    {
+      "name": "buffer-stream-open",
+      "base_path": "build/android-arm/base/buffer-stream-open.elf",
+      "target_path": "build/android-arm/target/buffer-stream-open.o"
     }
   ]
 }

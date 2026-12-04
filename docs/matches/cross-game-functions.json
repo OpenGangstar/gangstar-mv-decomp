@@ -24344,6 +24344,605 @@
         "One exact-source C2 retry followed a recorded vfork failure. The original failed invocation produced no object and was excluded from raw objdiff.",
         "Live WCH MCP was unavailable. WCH context is from exact Git and ELF identities."
       ]
+    },
+    {
+      "target_symbol": "_ZN12BufferStream4SeekEii",
+      "target_address": "0x36923d",
+      "target_size": 120,
+      "target_sha256": "b33e8fa59059544ed6f620dc7ac82bd4e00e2bf77f3f1df2f18b775ed70b940a",
+      "target_source": "src/game/persistence/BufferStreamSeek.cpp",
+      "source_git_blob": "d3b131a1a4fb6f759a4f03b33df2b2fc276de52e",
+      "source_sha256": "0dfe8b5a7d378d8161ea9a947ad54bc86ca85a8ad627e01177ce11d6b0c37de7",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "src/game/persistence/BufferStreamSeek.cpp",
+      "compiled_source_sha256": "0dfe8b5a7d378d8161ea9a947ad54bc86ca85a8ad627e01177ce11d6b0c37de7",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "2f35a02e3ebf729a6f356b904a0d5d9ab66be0303badd051f77e80f1a02bd190",
+      "verification_unit": "buffer-stream-seek",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e4b9",
+          "size": 132,
+          "symbols": [
+            "_ZN12BufferStream4SeekEii"
+          ],
+          "sha256": "dd270bf97989486f3efc3905e2d410f341272d4b90e41607cfca832af9b587ff"
+        }
+      ],
+      "selected_source_symbol": "_ZN12BufferStream4SeekEii",
+      "selected_source_address": "0x34e4b9",
+      "source_catalogue_status": "matched",
+      "source_file_label": "BufferStream.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/persistence/BufferStream.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "93a0d90ee524493dea2026a3aafb1a03c84a4b44",
+          "sha256": "1e2af13f070281a46ad5a3392649d3358f2554dc94dc23663e644df8775182e5"
+        },
+        "src/game/persistence/BufferStream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "1a025da95f4c911fe0939fb00b3ca8b937a1f904",
+          "sha256": "9d4e4a88b233fe90b05c865615dc3122d6492a41013098f442e7f973049f6e3b"
+        },
+        "src/game/persistence/Stream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+          "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/matches/buffer-stream.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "531047ed005c63b7a1bb8daad63a646fba66b8af",
+          "sha256": "653a80082b59f2e1b92a3326539b2d55c9d8c00cdb0d41fa77c79d3989e4edad"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Matched WCH Seek body adapted with verified Stream tail reuse, signed origin behavior, BufferStream fields, literal consumers, and its genuine ReserveBuffer call.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN12BufferStream13ReserveBufferEi": {
+          "address": "0x369169",
+          "size": 120,
+          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+        }
+      },
+      "compiled_size": 120,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "4001e328cea7f34a79d609b68ecc6bbab8f829426bb5a93a17975dd855110c88",
+      "raw_object_symbol_sha256": "7dcb9d54ea5d403ef78159760adc49c35d7360ec5a6c2ad869b72f086d030c02",
+      "raw_object_compared_nonrelocated_bytes": 116,
+      "raw_object_call_relocations": 1,
+      "decoded_direct_calls": [
+        {
+          "offset": 60,
+          "call_site": "0x369278",
+          "symbol": "_ZN12BufferStream13ReserveBufferEi",
+          "thumb_target": "0x369169"
+        }
+      ],
+      "linked_elf_sha256": "fa502db722a7139253180f254b0f3a82686c590e4df0ac3b1fee4268c9b2c10b",
+      "linked_symbol_sha256": "b33e8fa59059544ed6f620dc7ac82bd4e00e2bf77f3f1df2f18b775ed70b940a",
+      "selected_thumb_instruction_bytes": 112,
+      "selected_thumb_instructions": 55,
+      "modeled_thumb_instructions": 55,
+      "selected_in_symbol_literal_bytes": 8,
+      "allocated_text_size": 120,
+      "compiler_owned_literal_pool": {
+        "size": 8,
+        "hex": "1c04000014040000",
+        "sha256": "1aec31f9d44aed35fd662553477c7163f9e82960cf3b94f12e39819277e4e0dc",
+        "consumers": [
+          [
+            30,
+            112,
+            1052
+          ],
+          [
+            48,
+            116,
+            1044
+          ]
+        ],
+        "selected_modes": [
+          [
+            "$t",
+            0
+          ],
+          [
+            "$d",
+            112
+          ]
+        ]
+      },
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "selected_compiler_stderr_bytes": 603,
+      "selected_compiler_stderr_sha256": "2cfadd51042eab0c677ae944713782e4ad98d295687215b62a63e36c53618fa1",
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.91228,
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.91228,
+          "right": 99.91228
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_objdiff_report_sha256": "13d114219c6647822feea543080a0fb4981861f33c54ea644665a9b9413efaa5",
+      "linked_objdiff_report_sha256": "3bea142c9c315b3276dba69d6e6d353ca45fed94eb6ed2b47dbe4746ce43223b",
+      "retail_reference_object_sha256": "b2d22828871e8ebf4bdef961bde0ff4dd46c7b62eab91802c1bd184e544f1de3",
+      "external_binding_object_sha256": "28a85dd9ebd662ac4f4987a71252b62c81e1f865dc76c46ef1ffee544f9df6b6",
+      "first_audit_sha256": "494421e5a90c76e9968d1ba9e21982515251d264b8e7717ea61b96271e83c9b3",
+      "normal_proof_sha256": "8ca46d9d2a064fb5da8d667134e0efaeb13af1d9b6333b1f1061637a0842a26a",
+      "normal_audit_sha256": "4a1494f0c0d9f9fef9082e81032a935e93c2c9124f4c7f5c256bd3bca10af862",
+      "primary_context_sha256": "58f66d30825f0a5819e61d3599fcb8f15eef375ab7c6c233605c4b40aabfcb94",
+      "primary_related_context_sha256": "315e29d00ef86d8c224a6514d27f15b5c4e49d65c350bd770665df565f447a66",
+      "research_document": "docs/matches/BufferStream-Seek.md",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 120,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "limitations": [
+        "The per-unit declarations model the observed Stream and BufferStream object layout and dispatch slots. Complete class identities, exact return prototype metadata and shipping flags remain unestablished.",
+        "The selected 120-byte text extent contains 112 instruction bytes and eight compiler-generated in-symbol literal bytes. The literal pool earns no independent data credit.",
+        "Full byte equality applies to the complete normal linked body. The original object has one canonical unresolved Thumb call."
+      ]
+    },
+    {
+      "target_symbol": "_ZN22RadioStationController16selectRandomSongEi",
+      "target_address": "0x36db11",
+      "target_size": 126,
+      "target_sha256": "d89caa5e34935331f39507e45087415e63b7c828210bc90cfeb547fa4c1c01cd",
+      "target_source": "nonmatching/audio/RadioStationControllerSelectRandomSong.cpp",
+      "source_sha256": "ef2238eeda45f2e6f8d7bf7cfc3a1d6b55ed06c691c17b61ec1c8cd2e20273ff",
+      "source_git_blob": "7e6c1d57d4e6751235bd5411a1f6fd4d638a5884",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "build/radio-song-research/candidate-1-inputs/src/game/audio/RadioStationControllerSelectRandomSong.cpp",
+      "compiled_source_sha256": "ef2238eeda45f2e6f8d7bf7cfc3a1d6b55ed06c691c17b61ec1c8cd2e20273ff",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Archive is byte-identical to the actual C1 compiler input.",
+      "verification_unit": null,
+      "target_status": "nonmatching",
+      "active_verification_unit_added": false,
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3482289,
+          "size": 130,
+          "isa": "thumb",
+          "sha256": "d24708de16b0b5f1755ff778069557eb962692079e67178cb80915d977c5ee22",
+          "symbols": [
+            "_ZN22RadioStationController16selectRandomSongEi"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN22RadioStationController16selectRandomSongEi",
+      "selected_source_address": "0x3522b1",
+      "source_catalogue_status": "matched",
+      "source_file_label": "RadioStationController.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/ai/RadioStationController.cpp": {
+          "git_blob": "76bd653be0c9fa6efe2c4d5d543b4e1356d98a5f",
+          "sha256": "d3f79442a3880bdfad16d786871d59d655377ce68452591167d5fd20f77b160a"
+        },
+        "src/game/ai/RadioStationController.h": {
+          "git_blob": "47edcc5a00f7a4c1e2f7a9a9fcdf8843884ed569",
+          "sha256": "ff1547ab576c1a5f512a2af23fa7974dd907c8efa1c1b274710f10f0f4050163"
+        },
+        "src/game/core/Randomizer.h": {
+          "git_blob": "e7203d0eef537dde5982b2d5a39d47b28ca46691",
+          "sha256": "098626a03b216f9c22f68a45cadec19b300f1f6cfb323978acd13a2da709b9ad"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/matches/string-startup-radiostationcontroller.json": {
+          "git_blob": "07d3d2af5546446b6f4c93f514436e95e685a1bc",
+          "sha256": "e19bfdec5c6a6e4ab10f697d3f28cb91a52720291aef92757ad60ed15b57f52f"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_selection": "Same-symbol matched WCH song shuffle adapted to separately verified Miami storage and native bindings.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "raw_objdiff_attempted": true,
+      "compiled_size": 126,
+      "original_object_filename": "radio-station-controller-select-random-song.o",
+      "raw_object_container_sha256": "f9c1c92ed8856d375a9d00e0e339abd5eb7be7f1874520d5fbca321af5fcf823",
+      "raw_object_symbol_sha256": "9f98d8ccb678b6a7050b035739bdfd9a0763a009829fd1b69830e16e082c7725",
+      "raw_object_compared_nonrelocated_bytes": 118,
+      "nonrelocated_difference_offsets": [
+        "0x34",
+        "0x37",
+        "0x4e",
+        "0x50",
+        "0x54",
+        "0x58",
+        "0x5a",
+        "0x5c",
+        "0x66",
+        "0x6a",
+        "0x6e",
+        "0x70",
+        "0x73",
+        "0x74",
+        "0x76"
+      ],
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN6glitch2os10Randomizer4randEv": {
+          "address": "0x4a2f3d",
+          "size": 80,
+          "sha256": "5170481149700ac037b76d5b7857b05c1c947650f4933a23a58448ef9e0d4083"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        }
+      },
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 2,
+      "selected_candidate": 1,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "compiler_host_failures": 0,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "nonmatching/audio/RadioStationControllerSelectRandomSong.md",
+      "experiments": [
+        {
+          "candidate": 1,
+          "source_sha256": "ef2238eeda45f2e6f8d7bf7cfc3a1d6b55ed06c691c17b61ec1c8cd2e20273ff",
+          "object_sha256": "f9c1c92ed8856d375a9d00e0e339abd5eb7be7f1874520d5fbca321af5fcf823",
+          "selected_sha256": "9f98d8ccb678b6a7050b035739bdfd9a0763a009829fd1b69830e16e082c7725",
+          "selected_size": 126,
+          "post_symbol_alignment_hex": "c046",
+          "stdout_bytes": 0,
+          "stderr_bytes": 604,
+          "internal_fork_recoveries": 1,
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0,
+          "raw_selected_scores": {
+            "left": 97.21311,
+            "right": 97.21311
+          },
+          "raw_objdiff_report_sha256": "2482714d754836e926b7fcebe7be497b4e2cabf931523c3c0966cc4c650c7227",
+          "raw_report_reused_from_candidate": null
+        },
+        {
+          "candidate": 2,
+          "source_sha256": "2b233d557c28b8d4b5c6ff9433b863cc0c63647051970d04fbff5f0d0d017810",
+          "object_sha256": "f9c1c92ed8856d375a9d00e0e339abd5eb7be7f1874520d5fbca321af5fcf823",
+          "selected_sha256": "9f98d8ccb678b6a7050b035739bdfd9a0763a009829fd1b69830e16e082c7725",
+          "selected_size": 126,
+          "post_symbol_alignment_hex": "c046",
+          "stdout_bytes": 0,
+          "stderr_bytes": 604,
+          "internal_fork_recoveries": 1,
+          "flags": [
+            "-O2",
+            "-march=armv5te",
+            "-mthumb",
+            "-fPIC",
+            "-ffunction-sections",
+            "-fdata-sections",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mtune=xscale",
+            "-fno-strict-aliasing"
+          ],
+          "credit": 0,
+          "raw_selected_scores": {
+            "left": 97.21311,
+            "right": 97.21311
+          },
+          "raw_objdiff_report_sha256": "2482714d754836e926b7fcebe7be497b4e2cabf931523c3c0966cc4c650c7227",
+          "raw_report_reused_from_candidate": 1
+        }
+      ],
+      "matched_integration_status": "Closed without exact original or linked proof. Inactive source archive.",
+      "limitations": [
+        "Full 126-byte retail extent and 61 live instruction rows agree, including the two real call destinations. Original full layouts and typedefs remain unestablished.",
+        "Both complete original ELFs are byte-identical. A mirrored signed refill guard did not change GCC output. Fifteen nonrelocation bytes differ from retail.",
+        "The source requires valid station/storage, positive divisor after refill, and in-range remainder.",
+        "One actual raw objdiff report covers C1 and is reused for C2 by whole-object identity. No linked or production comparison was performed. WCH provenance comes from pinned Git and ELF."
+      ],
+      "verification": "raw_objdiff_diagnostic",
+      "raw_object_objdiff_percent": 97.21311,
+      "objdiff_percent": 97.21311,
+      "objdiff_both_sides": {
+        "raw": {
+          "left": 97.21311,
+          "right": 97.21311
+        }
+      },
+      "objdiff_comparison": "original_compiler_object_vs_independently_verified_retail_reference",
+      "raw_objdiff_report_sha256": "2482714d754836e926b7fcebe7be497b4e2cabf931523c3c0966cc4c650c7227",
+      "raw_diagnostic_scope": {
+        "GCC": 0,
+        "linker": 0,
+        "GNU_reference_only": 3,
+        "objdiff": 1
+      },
+      "raw_score_reuse": {
+        "candidate": 2,
+        "report_from_candidate": 1,
+        "basis": "whole original ELF byte equality"
+      },
+      "retail_reference_object_sha256": "548c50be0b51238f8a43457dc23e2c349dd68e52dd6a374b0c0b2ff1c10a76c6"
+    },
+    {
+      "target_symbol": "_ZN12BufferStream4OpenEiiPv",
+      "target_address": "0x369325",
+      "target_size": 104,
+      "target_sha256": "c9e322eea27297b2b61cc4b1e39f8e6c6e1e38326bd76dfaefa0ec9c80312353",
+      "target_source": "src/game/persistence/BufferStreamOpen.cpp",
+      "source_git_blob": "8569169bebbde8d417240940f81ca6559b0bb82a",
+      "source_sha256": "9457354bfcf324e6b9102ba2504247a2ad1d028b3dc1003c609b2522a8a84373",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "src/game/persistence/BufferStreamOpen.cpp",
+      "compiled_source_sha256": "9457354bfcf324e6b9102ba2504247a2ad1d028b3dc1003c609b2522a8a84373",
+      "compiled_source_hash_scope": "raw_bytes",
+      "compiled_source_invocation_receipt_sha256": "c8f8972e3c22251fac2456f757793270c3ac47c744b10eaa20b95a7b6fca7336",
+      "verification_unit": "buffer-stream-open",
+      "target_status": "compiled_and_linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x34e5a9",
+          "size": 108,
+          "symbols": [
+            "_ZN12BufferStream4OpenEiiPv"
+          ],
+          "sha256": "dc9581b01102a65bb3427df57ce3043ac8e65cf8e40f9c2b9854e49c76ca43a4"
+        }
+      ],
+      "selected_source_symbol": "_ZN12BufferStream4OpenEiiPv",
+      "selected_source_address": "0x34e5a9",
+      "source_catalogue_status": "matched",
+      "source_file_label": "BufferStream.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/persistence/BufferStream.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "93a0d90ee524493dea2026a3aafb1a03c84a4b44",
+          "sha256": "1e2af13f070281a46ad5a3392649d3358f2554dc94dc23663e644df8775182e5"
+        },
+        "src/game/persistence/BufferStream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "1a025da95f4c911fe0939fb00b3ca8b937a1f904",
+          "sha256": "9d4e4a88b233fe90b05c865615dc3122d6492a41013098f442e7f973049f6e3b"
+        },
+        "src/game/persistence/Stream.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+          "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+        },
+        "config/functions.tsv": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        },
+        "config/matches/buffer-stream.json": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "531047ed005c63b7a1bb8daad63a646fba66b8af",
+          "sha256": "653a80082b59f2e1b92a3326539b2d55c9d8c00cdb0d41fa77c79d3989e4edad"
+        },
+        "LICENSE": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Matched WCH Open body adapted with verified Stream tail reuse, virtual Close dispatch, owned and borrowed field effects, and its genuine ReserveBuffer call.",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "raw_object_and_linked_code",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "external_functions": {
+        "_ZN12BufferStream13ReserveBufferEi": {
+          "address": "0x369169",
+          "size": 120,
+          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+        }
+      },
+      "compiled_size": 104,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "raw_object_container_sha256": "867909f4561dafffd7bd0a61d31adcf4b72a08182571f00c58deaef9a58f270d",
+      "raw_object_symbol_sha256": "8f01dda05fac00ad532672050a2ae0388f6055daf7e2b9cdf79c41f2d2e66098",
+      "raw_object_compared_nonrelocated_bytes": 100,
+      "raw_object_call_relocations": 1,
+      "decoded_direct_calls": [
+        {
+          "offset": 84,
+          "call_site": "0x369378",
+          "symbol": "_ZN12BufferStream13ReserveBufferEi",
+          "thumb_target": "0x369169"
+        }
+      ],
+      "virtual_close": {
+        "slot_offset": 8,
+        "buffer_and_resource_known_target": "_ZN12BufferStream5CloseEv"
+      },
+      "computed_call_encodings": {
+        "0xe": "9847"
+      },
+      "linked_elf_sha256": "69c40bc0867003a4d1a8e2a9ef9c4f95075765a716e0eba136dfb31fd7de215d",
+      "linked_symbol_sha256": "c9e322eea27297b2b61cc4b1e39f8e6c6e1e38326bd76dfaefa0ec9c80312353",
+      "selected_thumb_instruction_bytes": 92,
+      "selected_thumb_instructions": 45,
+      "modeled_thumb_instructions": 45,
+      "selected_in_symbol_literal_bytes": 12,
+      "allocated_text_size": 104,
+      "compiler_owned_literal_pool": {
+        "size": 12,
+        "hex": "0c0400001c04000014040000",
+        "sha256": "b7d14ea86eacbd148759d6c33198ed61a246ea737fdf55f826868a84744a71ae",
+        "consumers": [
+          [
+            40,
+            92,
+            1036
+          ],
+          [
+            60,
+            96,
+            1052
+          ],
+          [
+            74,
+            100,
+            1044
+          ]
+        ],
+        "selected_modes": [
+          [
+            "$t",
+            0
+          ],
+          [
+            "$d",
+            92
+          ]
+        ]
+      },
+      "candidate_iterations": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "selected_compiler_stderr_bytes": 605,
+      "selected_compiler_stderr_sha256": "158a0e58549d580a425e3c26c5453cb33be6ccf220eb03d76f284d9e4fedc9c5",
+      "normal_GNU_commands": 5,
+      "normal_CLI_commands": 2,
+      "normal_stderr_bytes": 0,
+      "raw_object_objdiff_supported": true,
+      "raw_object_objdiff_percent": 99.895836,
+      "objdiff_percent": 100.0,
+      "linked_objdiff_percent": 100.0,
+      "linked_comparison_attempted": true,
+      "objdiff_both_sides": {
+        "object": {
+          "left": 99.895836,
+          "right": 99.895836
+        },
+        "linked": {
+          "left": 100.0,
+          "right": 100.0
+        }
+      },
+      "raw_objdiff_report_sha256": "7c61daae9215613b6c37a197ffdaf26f8e53d463a86c59cf3ba3c64d13b9bf4a",
+      "linked_objdiff_report_sha256": "a57beb1cff5404360e584781b7c5967fc67b3e9dff840a62546d1e5902db04df",
+      "retail_reference_object_sha256": "177ac2fbcbd8ed98478cbccc2b33b46e6c8bdb5ea78814342191ec2692c342e4",
+      "external_binding_object_sha256": "28a85dd9ebd662ac4f4987a71252b62c81e1f865dc76c46ef1ffee544f9df6b6",
+      "first_audit_sha256": "cb581e28b0f5d83d7b95667e78e66c479fae94721381421be05e9ef8f2b0ad8b",
+      "normal_proof_sha256": "55617dc2312143d78e658bd5ad36ee59d0de42e425087b4c7de77a3af20cb38b",
+      "normal_audit_sha256": "ff20ff3448292e5eeeabb685f500397f6da6c366485ad8fa958bf88c6ee578f4",
+      "primary_context_sha256": "1cf8bcac5213924eedf4121587e80b76f177b01f1d5910d2543641f23f59e858",
+      "primary_related_context_sha256": "deed1a3b71123c5351b5c4d61dd31feba8df5e3cce5dd3da654bcf06f5af5b65",
+      "research_document": "docs/matches/BufferStream-Open.md",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 104,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "limitations": [
+        "The per-unit declarations model the observed Stream and BufferStream object layout and dispatch slots. Complete class identities, exact return prototype metadata and shipping flags remain unestablished.",
+        "The selected 104-byte text extent contains 92 instruction bytes and 12 compiler-generated in-symbol literal bytes. The literal pool earns no independent data credit.",
+        "Full byte equality applies to the complete normal linked body. The original object has one canonical unresolved Thumb call."
+      ]
     }
   ]
 }
