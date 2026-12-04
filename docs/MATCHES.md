@@ -1333,4 +1333,23 @@ retail-free replays and 604 tests passed, preserving all 137 previous units
 and 633 binary artifacts. The batch adds 224 code bytes and two functions,
 with no data, dependency or complete-unit credit. Both Ghidra entry EOL
 notes passed complete live readback; durable persistence is unverified.
-The exact-commit clone and publication checks remain pending.
+The exact-commit clone passed all 604 tests without skips. PR #80 merged as
+`b21d5d084bbefb4919ddedac0bc5ab84f1653ea1`; both authenticated CI artifacts
+match the local report. The live publication audit verified all 204 HTTP
+receipts and all 200 matched-source responses, retaining the 198 previous
+owners. One previously documented exact-symbol assembly fallback remains.
+
+### SceneNodeManager constructors
+
+The two separate 120-byte Thumb constructors use the default external-call verifier. The ordinary original-address link resolves two native CRC reflection calls per entry. Both full linked extents and both linked objdiff comparisons are exact. See [SceneNodeManager constructors](matches/SceneNodeManager-constructors.md).
+
+- Mission::idle remains unmatched. C2 preserved all ten relocation roles and corrected four bytes. Four prologue bytes still differ. Both raw objdiff comparisons were rejected on ARM implicit relocation 25, without reports or scores. Zero credit.
+
+The Scene constructor production batch passed the full 140-unit retail record
+and rebuild, the installed retail-free replay, and all 604 tests without skips.
+All 139 prior units, 244 prior database rows and 643 prior binary artifacts
+are preserved. Only the two selected constructors earn 240 new code bytes;
+the inactive Mission archive, helper context, data and complete units earn
+none. Both live Ghidra EOL appends passed full guarded readback; durable
+persistence remains unverified. Exact-commit clone, CI and publication checks
+remain release gates for this feature.

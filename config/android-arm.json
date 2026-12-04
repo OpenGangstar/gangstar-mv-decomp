@@ -5690,6 +5690,39 @@
           "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
         }
       }
+    },
+    "scene-node-manager-constructors": {
+      "source": "src/game/world/SceneNodeManagerConstructors.cpp",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZN16SceneNodeManagerC2Ev": {
+          "kind": "code",
+          "address": "0x2b32e5"
+        },
+        "_ZN16SceneNodeManagerC1Ev": {
+          "kind": "code",
+          "address": "0x2b335d"
+        }
+      },
+      "external_functions": {
+        "_Z10crcReflectjc": {
+          "address": "0x2b32bd",
+          "size": 38,
+          "sha256": "3d560592fd9048410e4808a1091c526b5c2e054e2190a25c0ff8d92e6473b940"
+        }
+      }
     }
   }
 }

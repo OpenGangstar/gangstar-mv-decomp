@@ -697,6 +697,11 @@
       "name": "buffer-stream-open",
       "base_path": "build/android-arm/base/buffer-stream-open.elf",
       "target_path": "build/android-arm/target/buffer-stream-open.o"
+    },
+    {
+      "name": "scene-node-manager-constructors",
+      "target_path": "build/android-arm/target/scene-node-manager-constructors.o",
+      "base_path": "build/android-arm/base/scene-node-manager-constructors.elf"
     }
   ]
 }
