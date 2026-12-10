@@ -1540,3 +1540,31 @@ Objdiff rejects relocation 25 with a null score; byte-preserving linked
 diagnostic views score 100% on both sides. Its production profile remains
 separate work and contributes zero credit here. Independent clone and
 exact-commit CI remain publication gates for this local checkpoint.
+
+## LoadSpawnPoints production checkpoint
+
+[GameObjectManager::LoadSpawnPoints](matches/GameObjectManager-LoadSpawnPoints.md)
+now passes the installed retail record, rebuild and retail-free replay.
+Its complete 224-byte Thumb extent at `0x29f029` is compiler-produced and
+exact at the original address. The closed profile verifies the original
+object, all fourteen relocations, stack protector, complete GOT and PLT,
+loader identities and original-object map ownership. Dependency context
+receives no separate credit. Actual raw Objdiff rejects relocation 25
+with a null score; the independently checked linked views score 100%.
+
+The repository now has 150 compiler verification units and 440 report
+groups, with 215 matched game functions, 22,704 matched code bytes,
+256 matched data bytes and zero complete units. The increment is 224
+game code bytes. All 149 predecessor specifications and evidence records,
+all 214 prior matched source owners and all 266 predecessor database rows
+are unchanged. All 8,045 function identities retain exactly one owner.
+Only LoadSpawnPoints moves into its new verified source unit.
+
+Record and rebuild reports are identical at SHA-256
+`0da12d820d4c5ab36e9d6cbda57e1b2bf0b98b89c320b01037ff6a197cd198b4`.
+The retail-free replay passed ten native calls without retry. The full
+suite passed 645 tests without skips and all 28 native calls passed.
+The initial suite found one stale expected retail-group count, 41 versus
+40 after the selected function moved; only the expected progress and
+ownership constants changed. Clean-clone and exact-commit CI verification
+remain publication gates for this checkpoint.

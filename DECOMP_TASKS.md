@@ -1696,3 +1696,72 @@ one owner, and all 212 prior matched source owners are unchanged.
 Independent clone and exact-commit CI remain the coordinator's publication
 gates. The coordinator continues to serialize all native toolchain and
 Objdiff work; completed owners remain idle while those gates run.
+
+## LoadSpawnPoints production integration
+
+PR 85 is merged at `be75c379d18e931c4bc9eeb9731a8aa9103ce867` and both
+authenticated PR/main CI artifacts match the independently rebuilt report.
+The accepted baseline is 149 verification units, 214 game functions,
+22,480 code bytes, 256 data bytes and zero complete units.
+
+`spawnpoints_reuse` remains the sole owner of
+`GameObjectManager::LoadSpawnPoints(char const*)`, Thumb `0x29f029` / 224
+bytes. Its complete primary captures, original GCC object, ordinary link
+and actual Objdiff diagnostics are preserved. The coordinator is staging
+the independently reviewed closed SSP/GOT profile against this new
+baseline; no additional source variant is authorized and no new credit
+is granted before installed verification. `world_mission_plan_review`
+reviews rebased inputs and final production evidence. Both workers use
+GPT-6.2 Sol with Medium reasoning; only the coordinator runs native tools.
+
+`achievement_resume` may rank the next unmatched Gameloft game-function
+reuse leads through read-only ELF/source inspection. Ranking does not
+claim or reconstruct those functions; the coordinator records ownership
+before any subsequent implementation or compiler work.
+
+### Next bounded reuse assignments
+
+The read-only ranking screened 919 eligible same-symbol WCH leads. It grants
+no match credit. The following distinct targets may receive fresh primary
+captures, readable private candidates and reviewed first-object plans while
+the coordinator completes LoadSpawnPoints production gates. Workers do not
+modify tracked files or run native toolchain commands. All use GPT-6.2 Sol
+with Medium reasoning; the coordinator retains the native queue.
+
+| Owner | Target | Boundary |
+| --- | --- | --- |
+| message_ctors_reuse | RenderFX::Controller D1, Thumb `0x3b1dd1` / 58 bytes | Verify game attribution, complete primary context, cleanup fields and all five helper calls; preserve any ABI counterpart facts without claiming unverified variants. Prepare one readable candidate and one first-object plan. |
+| buffer_write_resume | Vehicle::postExplosion, Thumb `0x347e99` / 36 bytes | Verify both fields, native helpers and literal/alignment ownership before one WCH-derived candidate and first-object plan. No padding or compiler-output edits. |
+| achievement_resume | Item, NPC and Vehicle WarmUp, Thumb `0x3227f5`, `0x326571`, `0x348a09` / 52 bytes each | Treat the three related methods as one bounded family; verify the shared initialized node-pool table and differing category constants. Prepare readable candidates and one first-object proposal before any new production profile. |
+
+`constructors_plan_review` reviews the two ordinary Thumb plans;
+`compiler_plan_review` reviews the WarmUp-family plan. The first-object
+boundary authorizes no worker compiler invocation, normal link, new default
+unit or game/data/dependency credit. Further iterations require actual
+compiler evidence and the repository's existing bounded procedure.
+
+### Installed LoadSpawnPoints checkpoint
+
+The coordinator completed the 150-unit retail record and rebuild, then a
+retail-free installed replay of the selected 224-byte function. All ten
+replay native calls passed. The full suite passed 645 tests without skips.
+Independent review confirmed unchanged predecessor specifications,
+evidence, source owners and database rows. The accepted local measures
+are 215 matched game functions, 22,704 code bytes, 256 data bytes and zero
+complete units. Clean-clone and exact-commit CI gates remain pending.
+
+The next targets remain private and contribute zero production credit.
+RenderFX Controller D1 has a clean ordinary 58-byte link from its original
+compiler object; the separate compiler D2 was discarded. Its diagnostic
+comparison requires a separate reviewed proposal. The three WarmUp
+methods have a complete original-address shared-link proof for 156 bytes
+and actual linked Objdiff scores of 100% on both sides. Raw Objdiff rejects
+relocation 25 with a null score. Their production integration requires a
+separate reviewed profile after this publication checkpoint.
+
+Vehicle postExplosion remains host-blocked before producing an object.
+Both bounded attempts ended with literal Cygwin vfork failures. The second
+attempt changed only the empty original stackdump's modification time;
+all 55 input byte pins and all original artifact bytes are intact. The
+metadata failure and valid process-exit proof remain preserved. No third
+compile or source variant is authorized by those attempts.

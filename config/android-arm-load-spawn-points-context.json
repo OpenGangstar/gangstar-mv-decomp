@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "profile": "miami-load-spawn-points-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "counterparts": [
+    [
+      12196,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17045,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "declarations_sha256": "63325d35e25a60187519d8bf49f324f8106a255c4632472429cd72b1c3f0d993",
+  "external_functions": {
+    "_ZN9ResStreamC1EPKci": {
+      "address": "0x369ef5",
+      "size": 72,
+      "sha256": "3d359b004d4e8eb6513260727397e6e358e611d6c21bb9962d3282c8308c9bb5"
+    },
+    "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+      "address": "0x36994d",
+      "size": 68,
+      "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+    },
+    "_ZN10DataStream7ReadIntEv": {
+      "address": "0x369665",
+      "size": 62,
+      "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+    },
+    "_ZNK10DataStream4TellEv": {
+      "address": "0x36960d",
+      "size": 12,
+      "sha256": "2e18d4c18ea8c234a113c13f6e9f505f9b6ac2116e694ee76e11c8e621c21d2d"
+    },
+    "_ZN10DataStream4SeekEii": {
+      "address": "0x369601",
+      "size": 12,
+      "sha256": "f788c6575e4b2c1bb2745c0f627d8a6bb4ba9b47d35528eb0259cd3c7bf65bf7"
+    },
+    "_ZN10DataStream5Peek4Ev": {
+      "address": "0x369819",
+      "size": 60,
+      "sha256": "1e1757fca9bbcc11352656517aa61b515676d451d67529cad08d82ea370aa0c0"
+    },
+    "_ZN17GameObjectManager14LoadGameObjectER10DataStream": {
+      "address": "0x29e861",
+      "size": 1360,
+      "sha256": "2eae9ae90178440e991cc89c4e8fa04573453b239ccd96be9e3a5784a115fe3b"
+    },
+    "_ZN9ResStreamD1Ev": {
+      "address": "0x369fc1",
+      "size": 60,
+      "sha256": "4c25fbf1448a6d109da1be9841983c82b21ca48b3222e9e2ddef458048e2fd37"
+    },
+    "__stack_chk_fail": {
+      "address": "0x27e850",
+      "size": 12,
+      "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+      "plt_got": "0x673d10"
+    }
+  },
+  "external_globals": {
+    "_ZTV6Stream": {
+      "address": "0x651610",
+      "size": 44,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "sha256": "2024aa398ee07d9b7aab567f67e51b72fd519b266f2d29fe6eb89dca3aaa8b0e",
+      "relocations": [
+        {
+          "offset": 8,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a011"
+        },
+        {
+          "offset": 12,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a189"
+        },
+        {
+          "offset": 16,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a061"
+        },
+        {
+          "offset": 20,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 24,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 28,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 32,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 36,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a09d"
+        },
+        {
+          "offset": 40,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a13d"
+        }
+      ]
+    }
+  },
+  "roles": [
+    [
+      52,
+      10,
+      "_ZN9ResStreamC1EPKci",
+      "fff7feff"
+    ],
+    [
+      62,
+      10,
+      "_ZN10DataStreamC1ER6StreamNS_6endianE",
+      "fff7feff"
+    ],
+    [
+      68,
+      10,
+      "_ZN10DataStream7ReadIntEv",
+      "fff7feff"
+    ],
+    [
+      82,
+      10,
+      "_ZNK10DataStream4TellEv",
+      "fff7feff"
+    ],
+    [
+      96,
+      10,
+      "_ZN10DataStream4SeekEii",
+      "fff7feff"
+    ],
+    [
+      108,
+      10,
+      "_ZN10DataStream7ReadIntEv",
+      "fff7feff"
+    ],
+    [
+      116,
+      10,
+      "_ZNK10DataStream4TellEv",
+      "fff7feff"
+    ],
+    [
+      124,
+      10,
+      "_ZN10DataStream5Peek4Ev",
+      "fff7feff"
+    ],
+    [
+      138,
+      10,
+      "_ZN17GameObjectManager14LoadGameObjectER10DataStream",
+      "fff7feff"
+    ],
+    [
+      156,
+      10,
+      "_ZN9ResStreamD1Ev",
+      "fff7feff"
+    ],
+    [
+      194,
+      10,
+      "__stack_chk_fail",
+      "fff7feff"
+    ],
+    [
+      200,
+      25,
+      "_GLOBAL_OFFSET_TABLE_",
+      "b0000000"
+    ],
+    [
+      204,
+      26,
+      "__stack_chk_guard",
+      "00000000"
+    ],
+    [
+      216,
+      26,
+      "_ZTV6Stream",
+      "00000000"
+    ]
+  ],
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237518,
+      "sha256": "278bd1c88b4ac8a612bf642a010dc54f5849f004cb129d7fcc7468792611210a"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 469,
+      "sha256": "1ef2fe297d5d203dc31d812a3fa2afc533e71771f140f6e268059b0f2acf12b0"
+    }
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}
