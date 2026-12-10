@@ -28548,15 +28548,15 @@
       "target_address": "0x2cd139",
       "target_size": 104,
       "target_sha256": "f411b720613153e56feb625f6c5298c00fc3d2b0c20502f676318b992d764f31",
-      "target_source": "nonmatching/meta/AchievementUpdateRule.cpp",
-      "source_sha256": "3b0ccce0f9ec072bec460f8bd0d9e38405c85d16ece45b933fabc7ad00f52fdb",
+      "target_source": "src/game/meta/AchievementUpdateRule.cpp",
+      "source_sha256": "1d8da97d952e60e9ed0199abb8eaf7c7287a1be636a46538d005cac82fc60e2d",
       "source_hash_scope": "raw_bytes",
-      "target_status": "object_exact_link_pending",
+      "target_status": "linked_exact",
       "cross_game_classification": "symbol",
       "cross_game_evidence": "WCH source lead; Miami compiler experiment independently audited",
       "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
-      "transfer_status": "research_only_production_unverified",
-      "verification": "compiler_research_only",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
       "compiler_version": "4.4.0",
       "flags": [
         "-O2",
@@ -28572,16 +28572,40 @@
       ],
       "research_object_container_sha256": "6f7d7646cbaba07d44f74fae60869a1c248de3e4ea97d42fafbe22f6f2087bc0",
       "research_selected_size": 104,
-      "research_result": "C3 fixes both C1 residual bytes and preserves all 88 nonrelocated bytes plus four canonical relocation roles. Original-address GOT context and objdiff remain unverified.",
-      "production_accepted": false,
-      "coordinator_live_replay_verified": false,
-      "game_credit_bytes": 0,
+      "research_result": "C3 has 88 exact nonrelocated bytes and four canonical REL roles. The coordinator's accepted normal link matches all 104 retail bytes in the full GOT/PLT context.",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 104,
       "data_credit_bytes": 0,
       "dependency_credit_bytes": 0,
       "complete_units_credit": 0,
       "doc": "../nonmatching/meta/AchievementUpdateRule.md",
       "research_compiled_source_sha256": "909ffc789ed683199ffadb9fcebf8ba54b1c44db5aaa40019c40499f8b4bdfb2",
-      "source_preservation_change": "One CRLF is normalized to repository LF and a trailing blank line is removed. The private compiled input remains separately pinned; no normal-link or production claim is made."
+      "source_preservation_change": "The tracked checkpoint is a one-CRLF and one-trailing-line normalization of the private C3 input. The production overlay preserves the exact method body and notices and shares one partial class declaration with the existing recorder methods. Both production sources require a new replay.",
+      "verification_unit": "achievement-update-rule",
+      "context_profile": "miami-achievement-update-rule-v1",
+      "context_sha256": "e5ffe4bc37e9da9661a94c5adcabec39a9292166a36774b49febe008a2d7e361",
+      "research_compiled_source_path": "candidate-3-proposal/AchievementUpdateRule.cpp",
+      "canonical_research_source_sha256": "3b0ccce0f9ec072bec460f8bd0d9e38405c85d16ece45b933fabc7ad00f52fdb",
+      "production_header_sha256": "9266307a473c9cbdfe6b8e2b0295587bc508b29830a9db7a7ac9f2bd5643a62b",
+      "private_link_proof_sha256": "54a3a70c00ad32af917577a29843e94563fdf064e8bb57317b4b38176e90445e",
+      "private_link_independent_review_sha256": "2d59c2d9b832a76656b7701cdf37cba08122c44821d5009531f824b78a9bf656",
+      "private_link_artifact_sha256": "d628c74dfc224affd111d251b09616d68d59f9fa0d72b7fb7d8c4ffa14630cad",
+      "private_raw_objdiff_scores": null,
+      "private_raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+      "private_linked_objdiff_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_report_sha256": "70898e97de38e03bed906c85af8bcbc5f44b760435e3290c3568e4ab0213034c",
+      "production_original_object_sha256": "6f7d7646cbaba07d44f74fae60869a1c248de3e4ea97d42fafbe22f6f2087bc0",
+      "production_linked_elf_sha256": "d628c74dfc224affd111d251b09616d68d59f9fa0d72b7fb7d8c4ffa14630cad",
+      "independent_production_record_review_sha256": "f7ea0ba2b0ec58581e477bdc9a70c3c1b4d1dec839fd262991c17c5ee561523f",
+      "coordinator_retail_free_replay_proof_sha256": "e9d996f1ac8747314b53ce2bc27be6e3c7d1e53c87c41470d4d88a344af19cbe",
+      "linked_objdiff_percent": 100.0,
+      "raw_object_objdiff_percent": null
     },
     {
       "target_symbol": "_ZN5Menus18OptionGameSettings8GotFocusEv",
@@ -28621,22 +28645,52 @@
       "data_credit_bytes": 0,
       "dependency_credit_bytes": 0,
       "complete_units_credit": 0,
-      "doc": "../nonmatching/ui/OptionGameSettingsGotFocus.md"
+      "doc": "../nonmatching/ui/OptionGameSettingsGotFocus.md",
+      "compiler_followup_c5": {
+        "status": "nonmatching_research",
+        "compiler": "GCC 4.4.0",
+        "source_sha256": "64aa1355cad78d9badb3c1b986e420bc29830c49f0481cf9801f996f4a3ce5cf",
+        "settings_change": [
+          "--param",
+          "max-grow-copy-bb-insns=6"
+        ],
+        "diagnostic_options": [
+          "-fdump-tree-optimized-blocks-details",
+          "-fdump-rtl-all"
+        ],
+        "original_object_sha256": "3af4b180e373512a29d9816eb3225178a75533c9b04a8df09119f99e0c856ea1",
+        "selected_size": 136,
+        "selected_sha256": "20ab1cef20d3eae9c3ab5b3475145aea4e1f5c5a4be3b2ea2b50e0daaf2d66d6",
+        "retail_size": 132,
+        "canonical_call_roles": 9,
+        "common_call_sites": 4,
+        "common_call_bytes_masked": 16,
+        "offsetwise_differences_after_common_call_mask": 81,
+        "first_difference": "0x36",
+        "identical_numbered_dumps_before_block_reordering": 44,
+        "first_changed_pass": ".193r.bbro",
+        "result": "The 12-byte block-copy limit rejects the 14-byte clone and preserves the cold query, but leaves a 136-byte body with different branch layout.",
+        "independent_review_sha256": "fcfbb91ca90d2c9398d09a80860089ecb174a43b3a2055fdec905bf42d93524a",
+        "normal_link_performed": false,
+        "exact_object_gate_passed": false,
+        "game_credit_bytes": 0,
+        "data_credit_bytes": 0
+      }
     },
     {
       "target_symbol": "_ZN12BufferStream5WriteEPKvi",
       "target_address": "0x3692b5",
       "target_size": 112,
       "target_sha256": "4f640571d7c27933809a9b3ba5c43350c1bec51092f9960492f929b2f59a1944",
-      "target_source": "nonmatching/persistence/BufferStreamWrite.cpp",
+      "target_source": "src/game/persistence/BufferStreamWrite.cpp",
       "source_sha256": "1e9a53d9b57a9eb308e5fa9c1825dec86d9890f16edcdb8007e9896d779c2294",
       "source_hash_scope": "raw_bytes",
-      "target_status": "unmatched",
+      "target_status": "linked_exact",
       "cross_game_classification": "symbol",
       "cross_game_evidence": "WCH source lead; Miami compiler experiment independently audited",
       "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
-      "transfer_status": "research_only_production_unverified",
-      "verification": "compiler_research_only",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "linked_code",
       "compiler_version": "4.4.0",
       "flags": [
         "-O2",
@@ -28649,18 +28703,2243 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "--param",
+        "max-grow-copy-bb-insns=5"
       ],
       "research_object_container_sha256": "d44c879d9a1bd3a89bf569f5f45263894310c2b9aa500f206a7d840205a3ae10",
       "research_selected_size": 124,
-      "research_result": "C2 remains 124 versus 112 bytes. Byte-identical GCC diagnostic rebuild brackets six-instruction duplication at 193r.bbro and its scheduling at 196r.sched2. No parameter variant or match credit.",
+      "research_result": "C2 baseline remains 124 bytes. A single narrowed-cap GCC experiment produced a 112-byte original body and an independently verified full normal link. Production no-dump verification is pending.",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "game_credit_bytes": 112,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "matches/BufferStream-Write.md",
+      "proposed_verification_unit": "buffer-stream-write",
+      "proposed_production_source": "src/game/persistence/BufferStreamWrite.cpp",
+      "proposed_production_flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "--param",
+        "max-grow-copy-bb-insns=5"
+      ],
+      "private_verification": {
+        "original_container_sha256": "5616ad6a09c7fa1085fc5b07d1ad92d43c6c23fdbf2fc5e37c81fec93947b35d",
+        "original_selected_sha256": "0a29e0cffed95bd9e96dd934dcec03b8c43674a4bf0a845db7eb553bbff4c68e",
+        "original_selected_size": 112,
+        "strict_nonrelocated_bytes": 104,
+        "call_relocations": [
+          64,
+          88
+        ],
+        "linked_elf_sha256": "1fe06ff3af642ebe0e9cd66d0210a15407eab43672dbb4ff2a00550c705d61a4",
+        "linked_selected_sha256": "4f640571d7c27933809a9b3ba5c43350c1bec51092f9960492f929b2f59a1944",
+        "linked_selected_size": 112,
+        "raw_objdiff_percent": 98.72549,
+        "linked_objdiff_percent": 100.0,
+        "independent_normal_proof_sha256": "a7cc3729807d8f3225a57fb1a749e241aca2037476766f27dcb03ef71aa1191f"
+      },
+      "verification_unit": "buffer-stream-write",
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_report_sha256": "70898e97de38e03bed906c85af8bcbc5f44b760435e3290c3568e4ab0213034c",
+      "production_original_object_sha256": "5616ad6a09c7fa1085fc5b07d1ad92d43c6c23fdbf2fc5e37c81fec93947b35d",
+      "production_linked_elf_sha256": "1fe06ff3af642ebe0e9cd66d0210a15407eab43672dbb4ff2a00550c705d61a4",
+      "independent_production_record_review_sha256": "8610a402655918cb0b79a9d4774b83ccceeef7d28afa32ce44511610be7f8418",
+      "coordinator_retail_free_replay_proof_sha256": "e9d996f1ac8747314b53ce2bc27be6e3c7d1e53c87c41470d4d88a344af19cbe",
+      "linked_objdiff_percent": 100.0,
+      "raw_object_objdiff_percent": 98.72549
+    },
+    {
+      "target_symbol": "_ZN7MessageC1EP7ASpriteN11MenuManager5eTextEii",
+      "target_address": "0x2bb779",
+      "target_size": 140,
+      "target_sha256": "8112ec7a6803f69759ddfffa28ec91f7e61bed1c2832f9e4cb59b9854217c485",
+      "target_source": "nonmatching/ui/MessageConstructors.cpp",
+      "source_sha256": "9d1396e14c782b7575991da807d737adbee6716accef00bcf00d54c67379493e",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "nonmatching_research",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "WCH same-symbol source lead with native body, aliases and source independently checked",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_candidates": [
+        {
+          "address": "0x329101",
+          "symbols": [
+            "_ZN7MessageC1EP7ASpriteN11MenuManager5eTextEii",
+            "_ZN7MessageC2EP7ASpriteN11MenuManager5eTextEii"
+          ],
+          "size": 136,
+          "sha256": "5475510ccea68d2d151767324c785c261d2890fbea5d9759599c2bf3f8f0ebf6"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Message.cpp",
+      "selected_source_address": "0x329101",
+      "source_reference_files": {
+        "src/game/ui/Message.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e17c954318ad3d6ec5a7fc1d5322c1f5fc2c973bfd7eb021fe993c67d2a56758",
+          "git_blob": "fefa249afd198c1f305183c6d39350955dd202c3"
+        },
+        "src/game/ui/Message.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "637f19e5795e830901c73ac9aea136a98df7580520d85422b2f9ee38fcfa7bef",
+          "git_blob": "60523dc507a65f9a77e8e85d6d93e8f2057e5648"
+        },
+        "src/game/hud/HudElement.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395"
+        },
+        "src/game/core/FrameInterfaces.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "de59e454cf99926ce368d7867a0b550630c391e915ad38113e8466d7295a7ed8",
+          "git_blob": "e142facad95c0e963c785b026820b09ee4e891a3"
+        },
+        "src/game/core/TouchInterfaces.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "3863a97d54e53297c687951660c2cc522be05b3a040619ca4c46cd76e3a802ce",
+          "git_blob": "eddd2f08fa5576657c0aa98692e93ba86d535139"
+        }
+      },
+      "transfer_status": "research_only_production_unverified",
+      "verification": "compiler_research_only",
+      "verification_unit": null,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "linked_comparison_attempted": false,
+      "objdiff_percent": null,
+      "raw_object_objdiff_percent": null,
+      "linked_objdiff_percent": null,
+      "research_object_container_sha256": "345167307f5e256a9ecc560d90f82728857f44fc2c47e1b7a4efa8963174a797",
+      "research_selected_sha256": "ab7e979f2536c5d1c06e6495f89672473711da421cbc871ba4283d59ec6cbba9",
+      "research_selected_size": 140,
+      "research_result": "One compiler object preserves each 140-byte extent and all seven canonical REL roles. Eleven nonrelocation byte positions differ across six reordered Thumb instructions.",
+      "research_comparison": {
+        "raw_different_bytes": 33,
+        "relocation_covered_different_bytes": 22,
+        "nonrelocation_bytes_checked": 112,
+        "equal_nonrelocation_bytes": 101,
+        "nonrelocation_differences": [
+          {
+            "offset": 34,
+            "retail": "19",
+            "object": "a5"
+          },
+          {
+            "offset": 35,
+            "retail": "49",
+            "object": "66"
+          },
+          {
+            "offset": 38,
+            "retail": "a5",
+            "object": "e5"
+          },
+          {
+            "offset": 40,
+            "retail": "71",
+            "object": "25"
+          },
+          {
+            "offset": 41,
+            "retail": "18",
+            "object": "67"
+          },
+          {
+            "offset": 82,
+            "retail": "e5",
+            "object": "0d"
+          },
+          {
+            "offset": 83,
+            "retail": "66",
+            "object": "49"
+          },
+          {
+            "offset": 86,
+            "retail": "25",
+            "object": "16"
+          },
+          {
+            "offset": 87,
+            "retail": "67",
+            "object": "22"
+          },
+          {
+            "offset": 88,
+            "retail": "16",
+            "object": "71"
+          },
+          {
+            "offset": 89,
+            "retail": "22",
+            "object": "18"
+          }
+        ],
+        "relocations": [
+          {
+            "offset": 26,
+            "type": 10,
+            "target": "_ZN10HudElementC2EP7ASpriteib",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 92,
+            "type": 10,
+            "target": "_Z11CustomAllocjPKcii",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 98,
+            "type": 10,
+            "target": "_ZN10AnimObjectC1Ev",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 112,
+            "type": 10,
+            "target": "_ZN10AnimObject7SetAnimEii",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 128,
+            "type": 25,
+            "target": "_GLOBAL_OFFSET_TABLE_",
+            "hex": "5c000000",
+            "implicit_addend": 92,
+            "validated_role": true
+          },
+          {
+            "offset": 132,
+            "type": 26,
+            "target": "_ZTV7Message",
+            "hex": "00000000",
+            "implicit_addend": 0,
+            "validated_role": true
+          },
+          {
+            "offset": 136,
+            "type": 24,
+            "target": ".LC0",
+            "hex": "00000000",
+            "implicit_addend": 0,
+            "validated_role": true
+          }
+        ],
+        "owned_filename_section_size": 68,
+        "fresh_primary_capture_sha256": "e8c1a99e1edf1f9b786c908a06462c9788533b98605873a8bbcfccae6d96442e",
+        "fresh_primary_response_count": 401,
+        "original_object_plan_sha256": "6d66ed99d4a149b9726ca6bfa92020069a9cfb93ddeef479bcc3199b80ade623",
+        "compiler_comparison_sha256": "66e96d08aa8500cd67ee4152089c56f7e108b3f285e9c25bc0922ac537ca7088",
+        "direct_retail_elf_audit_sha256": "d9fc38f274e4e57d7cff8efbfb10d77dce220b69b04a64559e594de3a89095b7",
+        "independent_actual_object_review_sha256": "736d1bbff1b0e283f06aff08aa463fb50beea0510abcb570e59a8758cb1e7add"
+      },
       "production_accepted": false,
       "coordinator_live_replay_verified": false,
       "game_credit_bytes": 0,
       "data_credit_bytes": 0,
       "dependency_credit_bytes": 0,
       "complete_units_credit": 0,
-      "doc": "matches/BufferStream-Write-compiler-analysis.md"
+      "doc": "../nonmatching/ui/MessageConstructors.md",
+      "compiled_source_sha256": "0cf26bf7dae3b4f1f5a034bceca9d3ea79c9ea769b319ece947878c8487ed317",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Canonical archive removes one trailing blank line required by the staged whitespace check; compiler input, comments and method bodies are preserved."
+    },
+    {
+      "target_symbol": "_ZN7MessageC2EP7ASpriteN11MenuManager5eTextEii",
+      "target_address": "0x2bb805",
+      "target_size": 140,
+      "target_sha256": "c8c3874a6448b3835f6eb452d7fee61655aa9340dbebf4721aac26f9cb868421",
+      "target_source": "nonmatching/ui/MessageConstructors.cpp",
+      "source_sha256": "9d1396e14c782b7575991da807d737adbee6716accef00bcf00d54c67379493e",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "nonmatching_research",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "WCH same-symbol source lead with native body, aliases and source independently checked",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_candidates": [
+        {
+          "address": "0x329101",
+          "symbols": [
+            "_ZN7MessageC1EP7ASpriteN11MenuManager5eTextEii",
+            "_ZN7MessageC2EP7ASpriteN11MenuManager5eTextEii"
+          ],
+          "size": 136,
+          "sha256": "5475510ccea68d2d151767324c785c261d2890fbea5d9759599c2bf3f8f0ebf6"
+        }
+      ],
+      "source_catalogue_status": "matched",
+      "source_file_label": "Message.cpp",
+      "selected_source_address": "0x329101",
+      "source_reference_files": {
+        "src/game/ui/Message.cpp": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "e17c954318ad3d6ec5a7fc1d5322c1f5fc2c973bfd7eb021fe993c67d2a56758",
+          "git_blob": "fefa249afd198c1f305183c6d39350955dd202c3"
+        },
+        "src/game/ui/Message.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "637f19e5795e830901c73ac9aea136a98df7580520d85422b2f9ee38fcfa7bef",
+          "git_blob": "60523dc507a65f9a77e8e85d6d93e8f2057e5648"
+        },
+        "src/game/hud/HudElement.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395"
+        },
+        "src/game/core/FrameInterfaces.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "de59e454cf99926ce368d7867a0b550630c391e915ad38113e8466d7295a7ed8",
+          "git_blob": "e142facad95c0e963c785b026820b09ee4e891a3"
+        },
+        "src/game/core/TouchInterfaces.h": {
+          "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+          "sha256": "3863a97d54e53297c687951660c2cc522be05b3a040619ca4c46cd76e3a802ce",
+          "git_blob": "eddd2f08fa5576657c0aa98692e93ba86d535139"
+        }
+      },
+      "transfer_status": "research_only_production_unverified",
+      "verification": "compiler_research_only",
+      "verification_unit": null,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "linked_comparison_attempted": false,
+      "objdiff_percent": null,
+      "raw_object_objdiff_percent": null,
+      "linked_objdiff_percent": null,
+      "research_object_container_sha256": "345167307f5e256a9ecc560d90f82728857f44fc2c47e1b7a4efa8963174a797",
+      "research_selected_sha256": "ab7e979f2536c5d1c06e6495f89672473711da421cbc871ba4283d59ec6cbba9",
+      "research_selected_size": 140,
+      "research_result": "One compiler object preserves each 140-byte extent and all seven canonical REL roles. Eleven nonrelocation byte positions differ across six reordered Thumb instructions.",
+      "research_comparison": {
+        "raw_different_bytes": 33,
+        "relocation_covered_different_bytes": 22,
+        "nonrelocation_bytes_checked": 112,
+        "equal_nonrelocation_bytes": 101,
+        "nonrelocation_differences": [
+          {
+            "offset": 34,
+            "retail": "19",
+            "object": "a5"
+          },
+          {
+            "offset": 35,
+            "retail": "49",
+            "object": "66"
+          },
+          {
+            "offset": 38,
+            "retail": "a5",
+            "object": "e5"
+          },
+          {
+            "offset": 40,
+            "retail": "71",
+            "object": "25"
+          },
+          {
+            "offset": 41,
+            "retail": "18",
+            "object": "67"
+          },
+          {
+            "offset": 82,
+            "retail": "e5",
+            "object": "0d"
+          },
+          {
+            "offset": 83,
+            "retail": "66",
+            "object": "49"
+          },
+          {
+            "offset": 86,
+            "retail": "25",
+            "object": "16"
+          },
+          {
+            "offset": 87,
+            "retail": "67",
+            "object": "22"
+          },
+          {
+            "offset": 88,
+            "retail": "16",
+            "object": "71"
+          },
+          {
+            "offset": 89,
+            "retail": "22",
+            "object": "18"
+          }
+        ],
+        "relocations": [
+          {
+            "offset": 26,
+            "type": 10,
+            "target": "_ZN10HudElementC2EP7ASpriteib",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 92,
+            "type": 10,
+            "target": "_Z11CustomAllocjPKcii",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 98,
+            "type": 10,
+            "target": "_ZN10AnimObjectC1Ev",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 112,
+            "type": 10,
+            "target": "_ZN10AnimObject7SetAnimEii",
+            "hex": "fff7feff",
+            "implicit_addend": -4,
+            "validated_role": true
+          },
+          {
+            "offset": 128,
+            "type": 25,
+            "target": "_GLOBAL_OFFSET_TABLE_",
+            "hex": "5c000000",
+            "implicit_addend": 92,
+            "validated_role": true
+          },
+          {
+            "offset": 132,
+            "type": 26,
+            "target": "_ZTV7Message",
+            "hex": "00000000",
+            "implicit_addend": 0,
+            "validated_role": true
+          },
+          {
+            "offset": 136,
+            "type": 24,
+            "target": ".LC0",
+            "hex": "00000000",
+            "implicit_addend": 0,
+            "validated_role": true
+          }
+        ],
+        "owned_filename_section_size": 68,
+        "fresh_primary_capture_sha256": "e8c1a99e1edf1f9b786c908a06462c9788533b98605873a8bbcfccae6d96442e",
+        "fresh_primary_response_count": 401,
+        "original_object_plan_sha256": "6d66ed99d4a149b9726ca6bfa92020069a9cfb93ddeef479bcc3199b80ade623",
+        "compiler_comparison_sha256": "66e96d08aa8500cd67ee4152089c56f7e108b3f285e9c25bc0922ac537ca7088",
+        "direct_retail_elf_audit_sha256": "d9fc38f274e4e57d7cff8efbfb10d77dce220b69b04a64559e594de3a89095b7",
+        "independent_actual_object_review_sha256": "736d1bbff1b0e283f06aff08aa463fb50beea0510abcb570e59a8758cb1e7add"
+      },
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "../nonmatching/ui/MessageConstructors.md",
+      "compiled_source_sha256": "0cf26bf7dae3b4f1f5a034bceca9d3ea79c9ea769b319ece947878c8487ed317",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Canonical archive removes one trailing blank line required by the staged whitespace check; compiler input, comments and method bodies are preserved."
+    },
+    {
+      "target_symbol": "_ZN6MenuFXC1Ev",
+      "target_address": "0x3b10e5",
+      "target_size": 104,
+      "target_sha256": "b93a748ff48495b678a4d8bcdf88e7d30698d424e4af979681d26b81fecfcb27",
+      "target_source": "nonmatching/ui/MenuFXConstructors.cpp",
+      "source_sha256": "96ce9bbece6338e5da681d8a8cb9101704ea18dd1d7ac18e4124cdb3a61891e2",
+      "source_git_blob": "a00ff473f5a676075d6cbb32b607cfb18394c107",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "build/menufx-ctors-reuse-20261211/MenuFXConstructors.cpp",
+      "compiled_source_sha256": "a1bfab912e79ee4a08de8f7a79c06204fa57942c092235d595e1a22c38efe15d",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "The repository normalizes the compiler input's final CRLF to LF.",
+      "target_status": "nonmatching_research",
+      "verification_unit": null,
+      "active_verification_unit_added": false,
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 4116825,
+          "size": 100,
+          "isa": "thumb",
+          "sha256": "30dcbed24f1c5b1a203c62a58c5b2953a885f95d2fe599d5648ecf70fea48f40",
+          "symbols": [
+            "_ZN6MenuFXC1Ev",
+            "_ZN6MenuFXC2Ev"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN6MenuFXC1Ev",
+      "selected_source_address": "0x3ed159",
+      "source_catalogue_status": "matched",
+      "source_file_label": "menufx.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        },
+        "src/game/rendering/menufx.cpp": {
+          "git_blob": "d325dd177a4493333c4cd7456ff1dc316652ac80",
+          "sha256": "c88f444a5feacfcf61b15ef0c6ed57b5f8572a39e1d686b1945b5df5ae6a8a4f",
+          "size": 104478,
+          "constructor_start_line": 792
+        },
+        "src/game/rendering/RenderFX.h": {
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba",
+          "size": 9463
+        },
+        "src/game/ui/MenuState.h": {
+          "git_blob": "ff6fb003edf8d32e13a4f5c14898bc85f9fbcf38",
+          "sha256": "e46ff8e0da1daaf76f45fa1537df35c4b041911c2bc32aca3b9c06ef9c52e7a0",
+          "size": 2811
+        },
+        "config/matches/renderfx-animation.json": {
+          "git_blob": "0b221087763b7a581ab2cf2c8cf84a11b0d3064e",
+          "sha256": "b9068dc67335e0299550ef5fa01fa15b2e359dea36fbb32e4fc6e34a38b5ffde",
+          "size": 11895
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "size": 3262400
+        }
+      },
+      "source_selection": "Matched same-symbol WCH constructor adapted to independently verified Miami multiple inheritance and array layout.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "original_compiler_object_audited_after_quiescence",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "linked_comparison_attempted": false,
+      "production_accepted": false,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "candidate_iterations": 1,
+      "selected_candidate": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "compiler_exit_code": 0,
+      "compiler_stdout_bytes": 0,
+      "compiler_stderr_bytes": 605,
+      "internal_fork_recoveries": 1,
+      "original_wrapper": "Stopped at unexpected Cygwin stderr and empty stackdump before object comparison.",
+      "compiled_size": 104,
+      "original_object_filename": "menufx-constructors.o",
+      "raw_object_container_sha256": "670cb6d6bb912b790d7535457a27e000b1ce2fa56ee0e8c87178656bee6787cd",
+      "raw_object_symbol_sha256": "9eacee9250ea46016070c244fac5e0e44929e5c3f15fef5b0026aa1ba6f000e3",
+      "raw_object_mapping": [
+        [
+          0,
+          "$t",
+          0,
+          0,
+          0
+        ],
+        [
+          96,
+          "$d",
+          0,
+          0,
+          0
+        ]
+      ],
+      "raw_object_original_relocations": [
+        {
+          "offset": 6,
+          "type": 10,
+          "section": ".rel.text._ZN6MenuFXC1Ev",
+          "symbol_index": 16,
+          "symbol_name": "_ZN8RenderFXC2Ev",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "fff7feff",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": -4
+        },
+        {
+          "offset": 86,
+          "type": 10,
+          "section": ".rel.text._ZN6MenuFXC1Ev",
+          "symbol_index": 17,
+          "symbol_name": "_ZN8RenderFX16SetEventListenerEPNS_13EventListenerE",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "fff7feff",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": -4
+        },
+        {
+          "offset": 96,
+          "type": 25,
+          "section": ".rel.text._ZN6MenuFXC1Ev",
+          "symbol_index": 18,
+          "symbol_name": "_GLOBAL_OFFSET_TABLE_",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "50000000",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": 80
+        },
+        {
+          "offset": 100,
+          "type": 26,
+          "section": ".rel.text._ZN6MenuFXC1Ev",
+          "symbol_index": 19,
+          "symbol_name": "_ZTV6MenuFX",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "00000000",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": 0
+        }
+      ],
+      "raw_object_compared_nonrelocated_bytes": 88,
+      "raw_object_equal_nonrelocated_bytes": 24,
+      "raw_object_differing_nonrelocated_bytes": 64,
+      "nonrelocated_difference_offsets": [
+        "0xe",
+        "0xf",
+        "0x12",
+        "0x13",
+        "0x14",
+        "0x15",
+        "0x16",
+        "0x18",
+        "0x19",
+        "0x1a",
+        "0x1b",
+        "0x1c",
+        "0x1e",
+        "0x1f",
+        "0x20",
+        "0x21",
+        "0x24",
+        "0x26",
+        "0x27",
+        "0x28",
+        "0x29",
+        "0x2a",
+        "0x2b",
+        "0x2c",
+        "0x2d",
+        "0x2e",
+        "0x2f",
+        "0x30",
+        "0x31",
+        "0x32",
+        "0x33",
+        "0x34",
+        "0x35",
+        "0x36",
+        "0x37",
+        "0x38",
+        "0x39",
+        "0x3a",
+        "0x3b",
+        "0x3c",
+        "0x3d",
+        "0x3e",
+        "0x3f",
+        "0x40",
+        "0x41",
+        "0x42",
+        "0x43",
+        "0x44",
+        "0x45",
+        "0x46",
+        "0x47",
+        "0x48",
+        "0x49",
+        "0x4a",
+        "0x4c",
+        "0x4d",
+        "0x4e",
+        "0x4f",
+        "0x50",
+        "0x51",
+        "0x52",
+        "0x53",
+        "0x54",
+        "0x55"
+      ],
+      "nonrelocated_byte_differences": [
+        {
+          "offset": "0xe",
+          "retail": "80",
+          "compiler": "61"
+        },
+        {
+          "offset": "0xf",
+          "retail": "22",
+          "compiler": "1c"
+        },
+        {
+          "offset": "0x12",
+          "retail": "52",
+          "compiler": "20"
+        },
+        {
+          "offset": "0x13",
+          "retail": "00",
+          "compiler": "1c"
+        },
+        {
+          "offset": "0x14",
+          "retail": "20",
+          "compiler": "ff"
+        },
+        {
+          "offset": "0x15",
+          "retail": "1c",
+          "compiler": "31"
+        },
+        {
+          "offset": "0x16",
+          "retail": "19",
+          "compiler": "1a"
+        },
+        {
+          "offset": "0x18",
+          "retail": "44",
+          "compiler": "08"
+        },
+        {
+          "offset": "0x19",
+          "retail": "33",
+          "compiler": "32"
+        },
+        {
+          "offset": "0x1a",
+          "retail": "a3",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x1b",
+          "retail": "50",
+          "compiler": "60"
+        },
+        {
+          "offset": "0x1c",
+          "retail": "82",
+          "compiler": "80"
+        },
+        {
+          "offset": "0x1e",
+          "retail": "00",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x1f",
+          "retail": "23",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x20",
+          "retail": "52",
+          "compiler": "44"
+        },
+        {
+          "offset": "0x21",
+          "retail": "00",
+          "compiler": "33"
+        },
+        {
+          "offset": "0x24",
+          "retail": "84",
+          "compiler": "82"
+        },
+        {
+          "offset": "0x26",
+          "retail": "52",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x27",
+          "retail": "00",
+          "compiler": "23"
+        },
+        {
+          "offset": "0x28",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x29",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x2a",
+          "retail": "86",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x2b",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x2c",
+          "retail": "52",
+          "compiler": "84"
+        },
+        {
+          "offset": "0x2d",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x2e",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x2f",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x30",
+          "retail": "88",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x31",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x32",
+          "retail": "52",
+          "compiler": "86"
+        },
+        {
+          "offset": "0x33",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x34",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x35",
+          "retail": "54",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x36",
+          "retail": "8a",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x37",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x38",
+          "retail": "52",
+          "compiler": "88"
+        },
+        {
+          "offset": "0x39",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x3a",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x3b",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x3c",
+          "retail": "8c",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x3d",
+          "retail": "22",
+          "compiler": "54"
+        },
+        {
+          "offset": "0x3e",
+          "retail": "52",
+          "compiler": "8a"
+        },
+        {
+          "offset": "0x3f",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x40",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x41",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x42",
+          "retail": "8e",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x43",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x44",
+          "retail": "52",
+          "compiler": "8c"
+        },
+        {
+          "offset": "0x45",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x46",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x47",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x48",
+          "retail": "08",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x49",
+          "retail": "31",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x4a",
+          "retail": "90",
+          "compiler": "8e"
+        },
+        {
+          "offset": "0x4c",
+          "retail": "21",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x4d",
+          "retail": "60",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x4e",
+          "retail": "52",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x4f",
+          "retail": "00",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x50",
+          "retail": "61",
+          "compiler": "90"
+        },
+        {
+          "offset": "0x51",
+          "retail": "1c",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x52",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x53",
+          "retail": "54",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x54",
+          "retail": "ff",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x55",
+          "retail": "31",
+          "compiler": "54"
+        }
+      ],
+      "raw_objdiff_attempted": false,
+      "raw_object_objdiff_supported": null,
+      "raw_object_objdiff_percent": null,
+      "objdiff_percent": null,
+      "linked_objdiff_percent": null,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "nonmatching/ui/MenuFXConstructors.md",
+      "research_document": "nonmatching/ui/MenuFXConstructors.md",
+      "research_evidence": {
+        "first_object_plan": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object-plan-v3.json",
+          "size": 19322,
+          "sha256": "585b3fa3371d61ab32445f44acd405e916ff976a8b385c2bc2c2392849dbe4f9"
+        },
+        "compiler_invocation": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/invocation.json",
+          "size": 2046,
+          "sha256": "21c8e5b230cfa74bb6a6c82d7eef32e398fb30d4b0e696cbbfe130184f75cc37"
+        },
+        "compiler_terminal": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/terminal.json",
+          "size": 1923,
+          "sha256": "c2205c7c25ec9b19776f594e2698e03dc07e8e4e4efa2576883e3896b3091965"
+        },
+        "compiler_stdout": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/stdout.log",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "compiler_stderr": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/stderr.log",
+          "size": 605,
+          "sha256": "141673e49733be0705cb063d8236654bfff56c5c2dbefc33b1826c3dc6d62d18"
+        },
+        "compiler_stackdump": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/arm-eabi-gcc.exe.stackdump",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "coordinator_native_quiescence": {
+          "path": "build/menufx-ctors-reuse-20261211/root-quiescence.json",
+          "size": 142,
+          "sha256": "fc79ae81a3cbae41b0113c3e10e0527d3dea7d7f1fa9f9e91a37779a88ade143"
+        },
+        "fresh_mcp_elf_agreement": {
+          "path": "build/menufx-ctors-reuse-20261211/fresh-mcp-proof.json",
+          "size": 3786,
+          "sha256": "0d412b09838b8b62920c7cfa21353ecbe8690255132be13578729dde0c3a5a29"
+        },
+        "source_and_binary_provenance": {
+          "path": "build/menufx-ctors-reuse-20261211/source-provenance.json",
+          "size": 3855,
+          "sha256": "3c24a6513a07cadc4c7564ec54cd4f9c4b779b5af6c64dea00861abd3cdd55b8"
+        },
+        "owner_post_quiescence_object_comparison": {
+          "path": "build/menufx-ctors-reuse-20261211/post-quiescence-object-comparison.json",
+          "size": 16828,
+          "sha256": "4086fdc4ce945a764b0670483b0d7897c9fde165bb007a1437c68a0473cd3d06"
+        },
+        "independent_precompile_review": {
+          "path": "build/constructors-plan-review-20261211/menufx-v3-plan-review.json",
+          "size": 4308,
+          "sha256": "23ab559f18b46015cd137aa048d70387cc7c3df26e4708d865adcd99d505e8c5"
+        },
+        "independent_object_review": {
+          "path": "build/constructors-plan-review-20261211/menufx-v3-actual-object-review.json",
+          "size": 3607,
+          "sha256": "a4f5d8ceaa80e474073e06d73ccecad3abab5837665486cd9dd8f942398b87b0"
+        }
+      },
+      "limitations": [
+        "C1 and C2 are distinct Miami extents. WCH marks both aliases matched at its shared 100-byte extent.",
+        "The candidate moves the primary vptr store and adjusted listener calculation earlier than retail.",
+        "The original declaration, unidentified flag meanings and complete RenderFX layout remain provisional.",
+        "No link, Objdiff comparison, or production verification occurred."
+      ]
+    },
+    {
+      "target_symbol": "_ZN6MenuFXC2Ev",
+      "target_address": "0x3b114d",
+      "target_size": 104,
+      "target_sha256": "6b0b57225d1da71eb76b93f22e42d1b70827272958638f671d0c0b24fad38d7f",
+      "target_source": "nonmatching/ui/MenuFXConstructors.cpp",
+      "source_sha256": "96ce9bbece6338e5da681d8a8cb9101704ea18dd1d7ac18e4124cdb3a61891e2",
+      "source_git_blob": "a00ff473f5a676075d6cbb32b607cfb18394c107",
+      "source_hash_scope": "git_blob",
+      "compiled_source_path": "build/menufx-ctors-reuse-20261211/MenuFXConstructors.cpp",
+      "compiled_source_sha256": "a1bfab912e79ee4a08de8f7a79c06204fa57942c092235d595e1a22c38efe15d",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "The repository normalizes the compiler input's final CRLF to LF.",
+      "target_status": "nonmatching_research",
+      "verification_unit": null,
+      "active_verification_unit_added": false,
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 4116825,
+          "size": 100,
+          "isa": "thumb",
+          "sha256": "30dcbed24f1c5b1a203c62a58c5b2953a885f95d2fe599d5648ecf70fea48f40",
+          "symbols": [
+            "_ZN6MenuFXC1Ev",
+            "_ZN6MenuFXC2Ev"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN6MenuFXC2Ev",
+      "selected_source_address": "0x3ed159",
+      "source_catalogue_status": "matched",
+      "source_file_label": "menufx.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        },
+        "src/game/rendering/menufx.cpp": {
+          "git_blob": "d325dd177a4493333c4cd7456ff1dc316652ac80",
+          "sha256": "c88f444a5feacfcf61b15ef0c6ed57b5f8572a39e1d686b1945b5df5ae6a8a4f",
+          "size": 104478,
+          "constructor_start_line": 792
+        },
+        "src/game/rendering/RenderFX.h": {
+          "git_blob": "c42af178c0bed5eb05f1aa6d70487c07d062098b",
+          "sha256": "95ba719b6a69f0e381f4f036f3b70ac1ba1c6be1cd48a6f701f11a49b2dc41ba",
+          "size": 9463
+        },
+        "src/game/ui/MenuState.h": {
+          "git_blob": "ff6fb003edf8d32e13a4f5c14898bc85f9fbcf38",
+          "sha256": "e46ff8e0da1daaf76f45fa1537df35c4b041911c2bc32aca3b9c06ef9c52e7a0",
+          "size": 2811
+        },
+        "config/matches/renderfx-animation.json": {
+          "git_blob": "0b221087763b7a581ab2cf2c8cf84a11b0d3064e",
+          "sha256": "b9068dc67335e0299550ef5fa01fa15b2e359dea36fbb32e4fc6e34a38b5ffde",
+          "size": 11895
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+          "size": 3262400
+        }
+      },
+      "source_selection": "Matched same-symbol WCH constructor adapted to independently verified Miami multiple inheritance and array layout.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "original_compiler_object_audited_after_quiescence",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "linked_comparison_attempted": false,
+      "production_accepted": false,
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "candidate_iterations": 1,
+      "selected_candidate": 1,
+      "compiler_invocations": 1,
+      "compiler_external_retries": 0,
+      "compiler_exit_code": 0,
+      "compiler_stdout_bytes": 0,
+      "compiler_stderr_bytes": 605,
+      "internal_fork_recoveries": 1,
+      "original_wrapper": "Stopped at unexpected Cygwin stderr and empty stackdump before object comparison.",
+      "compiled_size": 104,
+      "original_object_filename": "menufx-constructors.o",
+      "raw_object_container_sha256": "670cb6d6bb912b790d7535457a27e000b1ce2fa56ee0e8c87178656bee6787cd",
+      "raw_object_symbol_sha256": "9eacee9250ea46016070c244fac5e0e44929e5c3f15fef5b0026aa1ba6f000e3",
+      "raw_object_mapping": [
+        [
+          0,
+          "$t",
+          0,
+          0,
+          0
+        ],
+        [
+          96,
+          "$d",
+          0,
+          0,
+          0
+        ]
+      ],
+      "raw_object_original_relocations": [
+        {
+          "offset": 6,
+          "type": 10,
+          "section": ".rel.text._ZN6MenuFXC2Ev",
+          "symbol_index": 16,
+          "symbol_name": "_ZN8RenderFXC2Ev",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "fff7feff",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": -4
+        },
+        {
+          "offset": 86,
+          "type": 10,
+          "section": ".rel.text._ZN6MenuFXC2Ev",
+          "symbol_index": 17,
+          "symbol_name": "_ZN8RenderFX16SetEventListenerEPNS_13EventListenerE",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "fff7feff",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": -4
+        },
+        {
+          "offset": 96,
+          "type": 25,
+          "section": ".rel.text._ZN6MenuFXC2Ev",
+          "symbol_index": 18,
+          "symbol_name": "_GLOBAL_OFFSET_TABLE_",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "50000000",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": 80
+        },
+        {
+          "offset": 100,
+          "type": 26,
+          "section": ".rel.text._ZN6MenuFXC2Ev",
+          "symbol_index": 19,
+          "symbol_name": "_ZTV6MenuFX",
+          "symbol_value": 0,
+          "symbol_size": 0,
+          "symbol_type_and_binding": 16,
+          "symbol_other": 0,
+          "symbol_section_index": 0,
+          "site_bytes": "00000000",
+          "width": 4,
+          "explicit_addend": null,
+          "implicit_addend": 0
+        }
+      ],
+      "raw_object_compared_nonrelocated_bytes": 88,
+      "raw_object_equal_nonrelocated_bytes": 24,
+      "raw_object_differing_nonrelocated_bytes": 64,
+      "nonrelocated_difference_offsets": [
+        "0xe",
+        "0xf",
+        "0x12",
+        "0x13",
+        "0x14",
+        "0x15",
+        "0x16",
+        "0x18",
+        "0x19",
+        "0x1a",
+        "0x1b",
+        "0x1c",
+        "0x1e",
+        "0x1f",
+        "0x20",
+        "0x21",
+        "0x24",
+        "0x26",
+        "0x27",
+        "0x28",
+        "0x29",
+        "0x2a",
+        "0x2b",
+        "0x2c",
+        "0x2d",
+        "0x2e",
+        "0x2f",
+        "0x30",
+        "0x31",
+        "0x32",
+        "0x33",
+        "0x34",
+        "0x35",
+        "0x36",
+        "0x37",
+        "0x38",
+        "0x39",
+        "0x3a",
+        "0x3b",
+        "0x3c",
+        "0x3d",
+        "0x3e",
+        "0x3f",
+        "0x40",
+        "0x41",
+        "0x42",
+        "0x43",
+        "0x44",
+        "0x45",
+        "0x46",
+        "0x47",
+        "0x48",
+        "0x49",
+        "0x4a",
+        "0x4c",
+        "0x4d",
+        "0x4e",
+        "0x4f",
+        "0x50",
+        "0x51",
+        "0x52",
+        "0x53",
+        "0x54",
+        "0x55"
+      ],
+      "nonrelocated_byte_differences": [
+        {
+          "offset": "0xe",
+          "retail": "80",
+          "compiler": "61"
+        },
+        {
+          "offset": "0xf",
+          "retail": "22",
+          "compiler": "1c"
+        },
+        {
+          "offset": "0x12",
+          "retail": "52",
+          "compiler": "20"
+        },
+        {
+          "offset": "0x13",
+          "retail": "00",
+          "compiler": "1c"
+        },
+        {
+          "offset": "0x14",
+          "retail": "20",
+          "compiler": "ff"
+        },
+        {
+          "offset": "0x15",
+          "retail": "1c",
+          "compiler": "31"
+        },
+        {
+          "offset": "0x16",
+          "retail": "19",
+          "compiler": "1a"
+        },
+        {
+          "offset": "0x18",
+          "retail": "44",
+          "compiler": "08"
+        },
+        {
+          "offset": "0x19",
+          "retail": "33",
+          "compiler": "32"
+        },
+        {
+          "offset": "0x1a",
+          "retail": "a3",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x1b",
+          "retail": "50",
+          "compiler": "60"
+        },
+        {
+          "offset": "0x1c",
+          "retail": "82",
+          "compiler": "80"
+        },
+        {
+          "offset": "0x1e",
+          "retail": "00",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x1f",
+          "retail": "23",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x20",
+          "retail": "52",
+          "compiler": "44"
+        },
+        {
+          "offset": "0x21",
+          "retail": "00",
+          "compiler": "33"
+        },
+        {
+          "offset": "0x24",
+          "retail": "84",
+          "compiler": "82"
+        },
+        {
+          "offset": "0x26",
+          "retail": "52",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x27",
+          "retail": "00",
+          "compiler": "23"
+        },
+        {
+          "offset": "0x28",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x29",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x2a",
+          "retail": "86",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x2b",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x2c",
+          "retail": "52",
+          "compiler": "84"
+        },
+        {
+          "offset": "0x2d",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x2e",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x2f",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x30",
+          "retail": "88",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x31",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x32",
+          "retail": "52",
+          "compiler": "86"
+        },
+        {
+          "offset": "0x33",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x34",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x35",
+          "retail": "54",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x36",
+          "retail": "8a",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x37",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x38",
+          "retail": "52",
+          "compiler": "88"
+        },
+        {
+          "offset": "0x39",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x3a",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x3b",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x3c",
+          "retail": "8c",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x3d",
+          "retail": "22",
+          "compiler": "54"
+        },
+        {
+          "offset": "0x3e",
+          "retail": "52",
+          "compiler": "8a"
+        },
+        {
+          "offset": "0x3f",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x40",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x41",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x42",
+          "retail": "8e",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x43",
+          "retail": "22",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x44",
+          "retail": "52",
+          "compiler": "8c"
+        },
+        {
+          "offset": "0x45",
+          "retail": "00",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x46",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x47",
+          "retail": "50",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x48",
+          "retail": "08",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x49",
+          "retail": "31",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x4a",
+          "retail": "90",
+          "compiler": "8e"
+        },
+        {
+          "offset": "0x4c",
+          "retail": "21",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x4d",
+          "retail": "60",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x4e",
+          "retail": "52",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x4f",
+          "retail": "00",
+          "compiler": "50"
+        },
+        {
+          "offset": "0x50",
+          "retail": "61",
+          "compiler": "90"
+        },
+        {
+          "offset": "0x51",
+          "retail": "1c",
+          "compiler": "22"
+        },
+        {
+          "offset": "0x52",
+          "retail": "a3",
+          "compiler": "52"
+        },
+        {
+          "offset": "0x53",
+          "retail": "54",
+          "compiler": "00"
+        },
+        {
+          "offset": "0x54",
+          "retail": "ff",
+          "compiler": "a3"
+        },
+        {
+          "offset": "0x55",
+          "retail": "31",
+          "compiler": "54"
+        }
+      ],
+      "raw_objdiff_attempted": false,
+      "raw_object_objdiff_supported": null,
+      "raw_object_objdiff_percent": null,
+      "objdiff_percent": null,
+      "linked_objdiff_percent": null,
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "nonmatching/ui/MenuFXConstructors.md",
+      "research_document": "nonmatching/ui/MenuFXConstructors.md",
+      "research_evidence": {
+        "first_object_plan": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object-plan-v3.json",
+          "size": 19322,
+          "sha256": "585b3fa3371d61ab32445f44acd405e916ff976a8b385c2bc2c2392849dbe4f9"
+        },
+        "compiler_invocation": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/invocation.json",
+          "size": 2046,
+          "sha256": "21c8e5b230cfa74bb6a6c82d7eef32e398fb30d4b0e696cbbfe130184f75cc37"
+        },
+        "compiler_terminal": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/terminal.json",
+          "size": 1923,
+          "sha256": "c2205c7c25ec9b19776f594e2698e03dc07e8e4e4efa2576883e3896b3091965"
+        },
+        "compiler_stdout": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/stdout.log",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "compiler_stderr": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/stderr.log",
+          "size": 605,
+          "sha256": "141673e49733be0705cb063d8236654bfff56c5c2dbefc33b1826c3dc6d62d18"
+        },
+        "compiler_stackdump": {
+          "path": "build/menufx-ctors-reuse-20261211/first-object/arm-eabi-gcc.exe.stackdump",
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "coordinator_native_quiescence": {
+          "path": "build/menufx-ctors-reuse-20261211/root-quiescence.json",
+          "size": 142,
+          "sha256": "fc79ae81a3cbae41b0113c3e10e0527d3dea7d7f1fa9f9e91a37779a88ade143"
+        },
+        "fresh_mcp_elf_agreement": {
+          "path": "build/menufx-ctors-reuse-20261211/fresh-mcp-proof.json",
+          "size": 3786,
+          "sha256": "0d412b09838b8b62920c7cfa21353ecbe8690255132be13578729dde0c3a5a29"
+        },
+        "source_and_binary_provenance": {
+          "path": "build/menufx-ctors-reuse-20261211/source-provenance.json",
+          "size": 3855,
+          "sha256": "3c24a6513a07cadc4c7564ec54cd4f9c4b779b5af6c64dea00861abd3cdd55b8"
+        },
+        "owner_post_quiescence_object_comparison": {
+          "path": "build/menufx-ctors-reuse-20261211/post-quiescence-object-comparison.json",
+          "size": 16828,
+          "sha256": "4086fdc4ce945a764b0670483b0d7897c9fde165bb007a1437c68a0473cd3d06"
+        },
+        "independent_precompile_review": {
+          "path": "build/constructors-plan-review-20261211/menufx-v3-plan-review.json",
+          "size": 4308,
+          "sha256": "23ab559f18b46015cd137aa048d70387cc7c3df26e4708d865adcd99d505e8c5"
+        },
+        "independent_object_review": {
+          "path": "build/constructors-plan-review-20261211/menufx-v3-actual-object-review.json",
+          "size": 3607,
+          "sha256": "a4f5d8ceaa80e474073e06d73ccecad3abab5837665486cd9dd8f942398b87b0"
+        }
+      },
+      "limitations": [
+        "C1 and C2 are distinct Miami extents. WCH marks both aliases matched at its shared 100-byte extent.",
+        "The candidate moves the primary vptr store and adjusted listener calculation earlier than retail.",
+        "The original declaration, unidentified flag meanings and complete RenderFX layout remain provisional.",
+        "No link, Objdiff comparison, or production verification occurred."
+      ]
+    },
+    {
+      "target_symbol": "_ZN7MissionC1Ev",
+      "target_address": "0x2e5849",
+      "target_size": 128,
+      "target_sha256": "f0d28b7bb842c6e53dab0885d8e41bc79cdc3dcc2a97b0c7611c4ea964654e22",
+      "target_source": "nonmatching/missions/MissionConstructorsVariant2.cpp",
+      "source_sha256": "7c94c987b767f48e974107aaea00eef5ba0dec131217a68ce00203f68b6eb2d6",
+      "source_git_blob": "94518d0ed3fc4525fe1dbe10f97424830fa87cfe",
+      "source_hash_scope": "raw_bytes",
+      "compiled_source_sha256": "7c94c987b767f48e974107aaea00eef5ba0dec131217a68ce00203f68b6eb2d6",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Both archived candidates are byte-for-byte copies of their compiler inputs.",
+      "target_status": "nonmatching_research",
+      "verification_unit": null,
+      "active_verification_unit_added": false,
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3367105,
+          "size": 128,
+          "isa": "thumb",
+          "sha256": "00c6a75a4b149c97695a3644a8a0de371c23bdd8b73be3fa5d31037e4bc11da8",
+          "symbols": [
+            "_ZN7MissionC1Ev",
+            "_ZN7MissionC2Ev"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN7MissionC1Ev",
+      "selected_source_address": "0x3360c1",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Mission.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/missions/Mission.cpp": {
+          "git_blob": "8e6d5848052d2f665bc728bd8a9c4829fbfa9446",
+          "sha256": "1806179fb8a38973462332cc86a9c5ad59c8440b38f1d5c80e05670dc23a93bd",
+          "constructor_start_line": 275
+        },
+        "src/game/missions/Mission.h": {
+          "git_blob": "abb996fca780851fe43d819da688f532ca3fbc04",
+          "sha256": "29251e1ee9aa65105447e8bb185800866d681c884f5e58c439b5ac783f9b7e49"
+        },
+        "src/game/characters/AnimObject.h": {
+          "git_blob": "92a61b27e8d164af88df91e3396ed5ca4d0b87e0",
+          "sha256": "58d3e8567f43eee5e4d59892de4241753d1c4b10b236162c9f94292830982c9e"
+        },
+        "config/matches/ai-startup-mission.json": {
+          "git_blob": "3d1afc9db69f35260957752e498c764dcb309a90",
+          "sha256": "58deea83c9668cc1adcb1eee1f0f3dd87e314e8acfb80de21a5b014d31fb6de1"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Same-symbol WCH source lead. The two WCH symbols alias one matched span. Miami has two independently measured extents.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "compiler_research_only",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "linked_comparison_attempted": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 2,
+      "selected_candidate": 2,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "compiled_size": 128,
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "original_object_filename": "mission-constructors.o",
+      "raw_object_container_sha256": "6e8c87e31803cc37054ac1f1695bed135ed1593a20741e5a0128d3b7c179109d",
+      "raw_object_symbol_sha256": "74081f408e89274f31c252162ece6e6e7eb423e88cc0a02180c05f500231d3bd",
+      "raw_object_compared_nonrelocated_bytes": 116,
+      "raw_object_equal_nonrelocated_bytes": 112,
+      "nonrelocated_difference_offsets": [
+        "0x5a",
+        "0x5b",
+        "0x72",
+        "0x73"
+      ],
+      "nonrelocated_byte_differences": [
+        {
+          "offset": "0x5a",
+          "retail": "04",
+          "object": "ac"
+        },
+        {
+          "offset": "0x5b",
+          "retail": "33",
+          "object": "23"
+        },
+        {
+          "offset": "0x72",
+          "retail": "1d",
+          "object": "e5"
+        },
+        {
+          "offset": "0x73",
+          "retail": "60",
+          "object": "50"
+        }
+      ],
+      "research_result": "Variant 2 restores final mask store order. GCC materializes receiver +172 with an immediate and indexed store. Retail increments and reuses the address register.",
+      "raw_objdiff_attempted": false,
+      "raw_object_objdiff_percent": null,
+      "objdiff_percent": null,
+      "research_document": "nonmatching/missions/MissionConstructors.md",
+      "independent_original_object_review_sha256": "c4e6bf7f6c3af397945f8d51d5a0b160fb57157feedcb0bc0a84f1c2d48e625d",
+      "experiments": [
+        {
+          "candidate": 1,
+          "archived_source": "nonmatching/missions/MissionConstructorsVariant1.cpp",
+          "source_sha256": "4a06a21a27659a5215a3066b46ee5b3dc135b251692abf78675b0c2e0e353c83",
+          "flags": [
+            "-O2",
+            "-fpic",
+            "-fno-rtti",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mthumb",
+            "-march=armv5te",
+            "-mtune=xscale",
+            "-ffunction-sections",
+            "-fdata-sections"
+          ],
+          "compiler_exit_code": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 604,
+          "internal_fork_recoveries": 1,
+          "object_sha256": "c895699569a8b6fd35a27c4809e1b09288351082d375c8c006ffd3cc2b9ff5a8",
+          "selected_sha256": "026cd4d4e0f45b6f99ff229ee91b9732dc79ff077c4462c915055a93e3f16722",
+          "selected_size": 128,
+          "original_relocations_validated": 3,
+          "raw_object_equal_nonrelocated_bytes": 103,
+          "nonrelocated_difference_offsets": [
+            "0x62",
+            "0x63",
+            "0x64",
+            "0x66",
+            "0x67",
+            "0x68",
+            "0x6a",
+            "0x6c",
+            "0x6e",
+            "0x6f",
+            "0x70",
+            "0x72",
+            "0x73"
+          ],
+          "actual_audit_sha256": "02be44054a326f4fd4a016899da450185154e314e1ef3472325b7e3c02295487",
+          "independent_review_sha256": "fe94c9210271cadb0242f6c0cf7520b5ecb56f52016bc94e0531f5a60a6e7885",
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "archived_source": "nonmatching/missions/MissionConstructorsVariant2.cpp",
+          "source_sha256": "7c94c987b767f48e974107aaea00eef5ba0dec131217a68ce00203f68b6eb2d6",
+          "flags": [
+            "-O2",
+            "-fpic",
+            "-fno-rtti",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mthumb",
+            "-march=armv5te",
+            "-mtune=xscale",
+            "-ffunction-sections",
+            "-fdata-sections"
+          ],
+          "compiler_exit_code": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "internal_fork_recoveries": 0,
+          "object_sha256": "6e8c87e31803cc37054ac1f1695bed135ed1593a20741e5a0128d3b7c179109d",
+          "selected_sha256": "74081f408e89274f31c252162ece6e6e7eb423e88cc0a02180c05f500231d3bd",
+          "selected_size": 128,
+          "original_relocations_validated": 3,
+          "raw_object_equal_nonrelocated_bytes": 112,
+          "nonrelocated_difference_offsets": [
+            "0x5a",
+            "0x5b",
+            "0x72",
+            "0x73"
+          ],
+          "actual_audit_sha256": "c1af888aa415fa2d50d0a61236eb3d9cc451029db547971ecc6dfed32da638e2",
+          "independent_review_sha256": "c4e6bf7f6c3af397945f8d51d5a0b160fb57157feedcb0bc0a84f1c2d48e625d",
+          "credit": 0
+        }
+      ],
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0
+    },
+    {
+      "target_symbol": "_ZN7MissionC2Ev",
+      "target_address": "0x2e58c9",
+      "target_size": 128,
+      "target_sha256": "c972c6d649e5447c6f45b13b3859677218b64795f5abdd2ca293e3941402aec5",
+      "target_source": "nonmatching/missions/MissionConstructorsVariant2.cpp",
+      "source_sha256": "7c94c987b767f48e974107aaea00eef5ba0dec131217a68ce00203f68b6eb2d6",
+      "source_git_blob": "94518d0ed3fc4525fe1dbe10f97424830fa87cfe",
+      "source_hash_scope": "raw_bytes",
+      "compiled_source_sha256": "7c94c987b767f48e974107aaea00eef5ba0dec131217a68ce00203f68b6eb2d6",
+      "compiled_source_hash_scope": "raw_bytes",
+      "source_preservation_change": "Both archived candidates are byte-for-byte copies of their compiler inputs.",
+      "target_status": "nonmatching_research",
+      "verification_unit": null,
+      "active_verification_unit_added": false,
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "section": 7,
+          "address": 3367105,
+          "size": 128,
+          "isa": "thumb",
+          "sha256": "00c6a75a4b149c97695a3644a8a0de371c23bdd8b73be3fa5d31037e4bc11da8",
+          "symbols": [
+            "_ZN7MissionC1Ev",
+            "_ZN7MissionC2Ev"
+          ]
+        }
+      ],
+      "selected_source_symbol": "_ZN7MissionC2Ev",
+      "selected_source_address": "0x3360c1",
+      "source_catalogue_status": "matched",
+      "source_file_label": "Mission.cpp",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_reference_files": {
+        "src/game/missions/Mission.cpp": {
+          "git_blob": "8e6d5848052d2f665bc728bd8a9c4829fbfa9446",
+          "sha256": "1806179fb8a38973462332cc86a9c5ad59c8440b38f1d5c80e05670dc23a93bd",
+          "constructor_start_line": 275
+        },
+        "src/game/missions/Mission.h": {
+          "git_blob": "abb996fca780851fe43d819da688f532ca3fbc04",
+          "sha256": "29251e1ee9aa65105447e8bb185800866d681c884f5e58c439b5ac783f9b7e49"
+        },
+        "src/game/characters/AnimObject.h": {
+          "git_blob": "92a61b27e8d164af88df91e3396ed5ca4d0b87e0",
+          "sha256": "58d3e8567f43eee5e4d59892de4241753d1c4b10b236162c9f94292830982c9e"
+        },
+        "config/matches/ai-startup-mission.json": {
+          "git_blob": "3d1afc9db69f35260957752e498c764dcb309a90",
+          "sha256": "58deea83c9668cc1adcb1eee1f0f3dd87e314e8acfb80de21a5b014d31fb6de1"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_selection": "Same-symbol WCH source lead. The two WCH symbols alias one matched span. Miami has two independently measured extents.",
+      "transfer_status": "bounded_target_reconstruction_nonmatching",
+      "verification": "compiler_research_only",
+      "object_verified": false,
+      "object_relocations_validated": true,
+      "linked_verified": false,
+      "linked_comparison_attempted": false,
+      "production_accepted": false,
+      "coordinator_live_replay_verified": false,
+      "compiler_version": "4.4.0",
+      "candidate_iterations": 2,
+      "selected_candidate": 2,
+      "compiler_invocations": 2,
+      "compiler_external_retries": 0,
+      "compiled_size": 128,
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "original_object_filename": "mission-constructors.o",
+      "raw_object_container_sha256": "6e8c87e31803cc37054ac1f1695bed135ed1593a20741e5a0128d3b7c179109d",
+      "raw_object_symbol_sha256": "74081f408e89274f31c252162ece6e6e7eb423e88cc0a02180c05f500231d3bd",
+      "raw_object_compared_nonrelocated_bytes": 116,
+      "raw_object_equal_nonrelocated_bytes": 112,
+      "nonrelocated_difference_offsets": [
+        "0x5a",
+        "0x5b",
+        "0x72",
+        "0x73"
+      ],
+      "nonrelocated_byte_differences": [
+        {
+          "offset": "0x5a",
+          "retail": "04",
+          "object": "ac"
+        },
+        {
+          "offset": "0x5b",
+          "retail": "33",
+          "object": "23"
+        },
+        {
+          "offset": "0x72",
+          "retail": "1d",
+          "object": "e5"
+        },
+        {
+          "offset": "0x73",
+          "retail": "60",
+          "object": "50"
+        }
+      ],
+      "research_result": "Variant 2 restores final mask store order. GCC materializes receiver +172 with an immediate and indexed store. Retail increments and reuses the address register.",
+      "raw_objdiff_attempted": false,
+      "raw_object_objdiff_percent": null,
+      "objdiff_percent": null,
+      "research_document": "nonmatching/missions/MissionConstructors.md",
+      "independent_original_object_review_sha256": "c4e6bf7f6c3af397945f8d51d5a0b160fb57157feedcb0bc0a84f1c2d48e625d",
+      "experiments": [
+        {
+          "candidate": 1,
+          "archived_source": "nonmatching/missions/MissionConstructorsVariant1.cpp",
+          "source_sha256": "4a06a21a27659a5215a3066b46ee5b3dc135b251692abf78675b0c2e0e353c83",
+          "flags": [
+            "-O2",
+            "-fpic",
+            "-fno-rtti",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mthumb",
+            "-march=armv5te",
+            "-mtune=xscale",
+            "-ffunction-sections",
+            "-fdata-sections"
+          ],
+          "compiler_exit_code": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 604,
+          "internal_fork_recoveries": 1,
+          "object_sha256": "c895699569a8b6fd35a27c4809e1b09288351082d375c8c006ffd3cc2b9ff5a8",
+          "selected_sha256": "026cd4d4e0f45b6f99ff229ee91b9732dc79ff077c4462c915055a93e3f16722",
+          "selected_size": 128,
+          "original_relocations_validated": 3,
+          "raw_object_equal_nonrelocated_bytes": 103,
+          "nonrelocated_difference_offsets": [
+            "0x62",
+            "0x63",
+            "0x64",
+            "0x66",
+            "0x67",
+            "0x68",
+            "0x6a",
+            "0x6c",
+            "0x6e",
+            "0x6f",
+            "0x70",
+            "0x72",
+            "0x73"
+          ],
+          "actual_audit_sha256": "02be44054a326f4fd4a016899da450185154e314e1ef3472325b7e3c02295487",
+          "independent_review_sha256": "fe94c9210271cadb0242f6c0cf7520b5ecb56f52016bc94e0531f5a60a6e7885",
+          "credit": 0
+        },
+        {
+          "candidate": 2,
+          "archived_source": "nonmatching/missions/MissionConstructorsVariant2.cpp",
+          "source_sha256": "7c94c987b767f48e974107aaea00eef5ba0dec131217a68ce00203f68b6eb2d6",
+          "flags": [
+            "-O2",
+            "-fpic",
+            "-fno-rtti",
+            "-fno-exceptions",
+            "-fno-unwind-tables",
+            "-fno-asynchronous-unwind-tables",
+            "-mthumb",
+            "-march=armv5te",
+            "-mtune=xscale",
+            "-ffunction-sections",
+            "-fdata-sections"
+          ],
+          "compiler_exit_code": 0,
+          "compiler_stdout_bytes": 0,
+          "compiler_stderr_bytes": 0,
+          "internal_fork_recoveries": 0,
+          "object_sha256": "6e8c87e31803cc37054ac1f1695bed135ed1593a20741e5a0128d3b7c179109d",
+          "selected_sha256": "74081f408e89274f31c252162ece6e6e7eb423e88cc0a02180c05f500231d3bd",
+          "selected_size": 128,
+          "original_relocations_validated": 3,
+          "raw_object_equal_nonrelocated_bytes": 112,
+          "nonrelocated_difference_offsets": [
+            "0x5a",
+            "0x5b",
+            "0x72",
+            "0x73"
+          ],
+          "actual_audit_sha256": "c1af888aa415fa2d50d0a61236eb3d9cc451029db547971ecc6dfed32da638e2",
+          "independent_review_sha256": "c4e6bf7f6c3af397945f8d51d5a0b160fb57157feedcb0bc0a84f1c2d48e625d",
+          "credit": 0
+        }
+      ],
+      "game_credit_bytes": 0,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0
     }
   ]
 }

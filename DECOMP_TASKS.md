@@ -1613,3 +1613,86 @@ These three research rows and their preserved nonmatching sources earn zero
 credit. Their next hypotheses are deferred until the user resumes the goal.
 See [the closing evidence](docs/MATCHES.md#closing-research-checkpoint) and
 [the verified ByteMatch source repair](docs/matches/MenuManager-source-view-publication.md).
+
+## Resumed research on 2026-12-11
+
+The user reactivated the goal after the published PR 84 checkpoint. The
+earlier pause boundary remains historical. The accepted baseline is main
+`f29f0ea72d93b1bde71815fd08ab08b66e5a90eb`: 147 verification units,
+212 matched functions, 22,264 code bytes, 256 data bytes and zero complete
+units. The following assignments own the resumed work; earlier source,
+compiler output and verification packets remain preserved.
+
+| Owner | Selected target | Current boundary |
+| --- | --- | --- |
+| achievement_resume (GPT-6.2 Sol Medium) | AchievementManager::updateRule(int), Thumb 0x2cd139 / 104 bytes | Revalidate the original C3 object and prepare the normal GNU link and complete GOT-context validator. Fresh MCP refresh and independent review precede execution. |
+| buffer_write_resume (GPT-6.2 Sol Medium) | BufferStream::Write(void const*, int), Thumb 0x3692b5 / 112 bytes | Prepare one unchanged-source growth-parameter experiment grounded in the retained block-reordering dumps. Fresh MCP evidence and peer review remain required. |
+| gotfocus_resume (GPT-6.2 Sol Medium) | Menus::OptionGameSettings::GotFocus(), Thumb 0x35aa45 / 132 bytes | Preserved objects and source revalidated. One dump-only C4 diagnostic is proposed; no new source variant or native execution. |
+
+`achievement_plan_review` independently reviews the normal-link admission
+packet. `compiler_plan_review` reviews the two compiler diagnostic plans.
+Both reviewers use GPT-6.2 Sol Medium and perform read-only verification.
+The coordinator exclusively serializes native toolchain and Objdiff calls.
+
+At this resume checkpoint, Miami MCP port 8084 has no listener. Automatic
+approval review rejected the existing service startup twice with only
+"blocked by policy" as the reason. The user received the existing manual
+startup command. Saved-artifact verification continues; no fresh Ghidra
+findings, new compiler results or additional match credit are claimed.
+
+The service subsequently became available with the pinned image and load
+bias. After one process exit and user restart, its analysis completed and
+fresh primary captures resumed. The original BufferStream parameter probe
+now has a 112-byte Thumb definition and an exact original-address normal
+link; Achievement updateRule has an exact 104-byte normal link. Both still
+await installed production admission. GotFocus diagnostics reproduced the
+complete C4 object byte for byte and are being analyzed without new credit.
+
+Additional reuse assignments are distinct from those three targets:
+
+| Owner | Selected target | Current boundary |
+| --- | --- | --- |
+| message_ctors_reuse (GPT-6.2 Sol Medium) | Message C1/C2, Thumb 0x2bb779 and 0x2bb805 / 140 bytes each | Fresh primary captures complete; paired first-object proposal requires independent review. |
+| spawnpoints_reuse (GPT-6.2 Sol Medium) | GameObjectManager::LoadSpawnPoints, Thumb 0x29f029 / 224 bytes | Full primary target and dependency captures complete; one SSP/PIC object proposal requires review. |
+| menufx_ctors_reuse (GPT-6.2 Sol Medium) | MenuFX C1/C2, Thumb 0x3b10e5 and 0x3b114d / 104 bytes each | Fresh constructor, vtable and caller context complete; paired first-object proposal requires review. |
+| mission_ctors_reuse (GPT-6.2 Sol Medium) | Mission C1/C2, Thumb 0x2e5849 and 0x2e58c9 / 128 bytes each | Fresh primary context complete; first-object source and plan are being prepared. |
+
+`constructors_plan_review` reviews the Message and MenuFX proposals;
+`world_mission_plan_review` reviews LoadSpawnPoints and Mission. Both are
+read-only GPT-6.2 Sol Medium reviewers. No compiler output, branch similarity
+or planned validation alone grants match credit. Existing accepted units
+and all earlier research packets remain preserved.
+
+## Current integration checkpoint after resumed verification
+
+The goal remains active. The integration branch has completed retail
+record and rebuild for 149 verification units and 214 matched game
+functions, totaling 22,480 code bytes and 256 data bytes. Complete units
+remain zero. All 147 predecessor unit specifications and evidence records
+are unchanged. This is an integration result, not a claim that every viable
+reuse opportunity or the overarching goal has been completed.
+
+| Owner | Completed bounded result | Next boundary |
+| --- | --- | --- |
+| achievement_resume | Installed updateRule object and ordinary linked ELF equal reviewed C3; all four existing recorder methods retain their accepted bytes | Owner idle; coordinator handles publication gates |
+| buffer_write_resume | Installed no-dump growth-cap-5 unit reproduces the reviewed 112-byte object/link proof | Owner idle; coordinator handles publication gates |
+| gotfocus_resume | C3/C4 diagnostics and C5 growth-cap-6 probe establish the block-copy cause; C5 remains 136 versus 132 bytes, zero credit | Owner idle; preserve source, defaults and actual dumps |
+| message_ctors_reuse | Both 140-byte constructor objects have eleven differing nonrelocation bytes each; source, notes and two zero-credit database entries preserved | Owner idle; no additional source variant authorized |
+| menufx_ctors_reuse | Both 104-byte constructor objects have sixty-four differing nonrelocation bytes each; source, notes and two zero-credit database entries preserved | Owner idle; no additional source variant authorized |
+| mission_ctors_reuse | Second readable source variant reduces each 128-byte constructor mismatch to four bytes; both variants and two zero-credit database entries preserved | Owner idle; no additional source variant authorized |
+| spawnpoints_reuse | Original object and full 224-byte private link independently pass GOT/PLT/loader/SSP checks; actual linked Objdiff scores 100% on both sides, raw relocation-25 score null | Private minimal production overlay under review; no production credit or active new unit yet |
+
+The database now has 266 rows: 257 unchanged predecessors, two production
+promotions, one additive GotFocus compiler follow-up and six new inactive
+constructor entries. The inactive research entries contribute no code,
+data, dependency or complete-unit credit. The duplicate inactive
+BufferStream source was removed after checking canonical byte equality,
+references and preserved evidence. Required game assembly remains intact.
+
+The full suite passed 642 tests with no skips. A fresh installed record-only
+replay verified both new functions and the four recorder methods while
+forbidding retail-image access. Every one of the 8,045 report functions has
+one owner, and all 212 prior matched source owners are unchanged.
+Independent clone and exact-commit CI remain the coordinator's publication
+gates. The coordinator continues to serialize all native toolchain and
+Objdiff work; completed owners remain idle while those gates run.

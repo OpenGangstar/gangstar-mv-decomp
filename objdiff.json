@@ -699,6 +699,11 @@
       "target_path": "build/android-arm/target/buffer-stream-open.o"
     },
     {
+      "name": "buffer-stream-write",
+      "base_path": "build/android-arm/base/buffer-stream-write.elf",
+      "target_path": "build/android-arm/target/buffer-stream-write.o"
+    },
+    {
       "name": "scene-node-manager-constructors",
       "target_path": "build/android-arm/target/scene-node-manager-constructors.o",
       "base_path": "build/android-arm/base/scene-node-manager-constructors.elf"
@@ -737,6 +742,11 @@
       "name": "path-load",
       "target_path": "build/android-arm/target/path-load.o",
       "base_path": "build/android-arm/base/path-load.elf"
+    },
+    {
+      "name": "achievement-update-rule",
+      "target_path": "build/android-arm/target/achievement-update-rule.o",
+      "base_path": "build/android-arm/base/achievement-update-rule.objdiff.elf"
     }
   ]
 }
