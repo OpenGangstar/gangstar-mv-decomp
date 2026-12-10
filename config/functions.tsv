@@ -1147,7 +1147,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29ee50	42	thumb	7	53107		world		game	matched	src/game/world/GameObjectManagerSpawnGameObject.cpp
 0x29ee7c	286	thumb	7	67566		world		game	matched	src/game/world/GameObjectManagerSpawnNPC.cpp
 0x29ef9c	140	thumb	7	69217		world		game	pending	
-0x29f028	224	thumb	7	64682		world		game	pending	
+0x29f028	224	thumb	7	64682		world		game	matched	src/game/world/GameObjectManagerLoadSpawnPoints.cpp
 0x29f108	324	thumb	7	70688		world		game	pending	
 0x29f24c	64	thumb	7	59510		characters		game	pending	
 0x29f28c	180	thumb	7	71803		world		game	pending	

@@ -30940,6 +30940,283 @@
       "data_credit_bytes": 0,
       "dependency_credit_bytes": 0,
       "complete_units_credit": 0
+    },
+    {
+      "target_symbol": "_ZN17GameObjectManager15LoadSpawnPointsEPKc",
+      "target_address": "0x29f029",
+      "target_size": 224,
+      "target_sha256": "861d5abb579c89a570434dd3cb0b61b429c5a9b8d0b8d80625f97646db6bec59",
+      "target_source": "src/game/world/GameObjectManagerLoadSpawnPoints.cpp",
+      "source_sha256": "96ee1d18602516e3d29163d567b69941912910d08be36996543607e9d9d10c60",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Same-symbol matched WCH implementation and separate Miami ELF/MCP/normal-link validation",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/world/GameObjectManager.cpp",
+      "source_candidates": [
+        {
+          "address": "0x315c61",
+          "size": 224,
+          "symbols": [
+            "_ZN17GameObjectManager15LoadSpawnPointsEPKc"
+          ],
+          "sha256": "9bcb5ac1a0dd5fbf2c764e6ae1c1087631160101ce5a3af02b22e6c96be2a783"
+        }
+      ],
+      "source_provenance": {
+        "method_lines": [
+          456,
+          467
+        ],
+        "source_files": [
+          {
+            "path": "LICENSE",
+            "git_blob_oid": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+            "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+          },
+          {
+            "path": "src/game/world/GameObjectManager.cpp",
+            "git_blob_oid": "23a67980a6a2891b61d084ec7d0c060f089c1ad1",
+            "sha256": "c5c351fc141d9b2c4b4ae9af49b8848cec2eb522cf3791353ae1a1db90fc2330"
+          },
+          {
+            "path": "src/game/world/GameObjectManager.h",
+            "git_blob_oid": "7a1df76dbd9099ad0d64b296f97e40b4cb9bff90",
+            "sha256": "c5b45d1a778dd8cf3fc9a638bc999cec69fc8aa4886e926d0a38db098b5bcaa4"
+          },
+          {
+            "path": "src/game/world/ResStream.h",
+            "git_blob_oid": "9c49206b2f4b645c4942bc919c784c3914cc580e",
+            "sha256": "a91012cd8cca92c7cb46fad858b63f687c7b17c41b96bfe555f7329495725c88"
+          },
+          {
+            "path": "src/game/persistence/DataStream.h",
+            "git_blob_oid": "e7a7ff55371d4f0b9d7dee75fcd2f1e3be7b0b74",
+            "sha256": "85e583fa8ad1f5df5f2925e872b63d92c7936425fc344d7a7a2a7864b73654fb"
+          },
+          {
+            "path": "src/game/persistence/Stream.h",
+            "git_blob_oid": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+            "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+          },
+          {
+            "path": "src/game/persistence/BufferStream.h",
+            "git_blob_oid": "1a025da95f4c911fe0939fb00b3ca8b937a1f904",
+            "sha256": "9d4e4a88b233fe90b05c865615dc3122d6492a41013098f442e7f973049f6e3b"
+          },
+          {
+            "path": "config/matches/game-object-manager.json",
+            "git_blob_oid": "b0c3f02f6e0fbd69010ff9b1dfca5d7e46edc830",
+            "sha256": "ac531b21ba327e2dd164c6989bcc9de11c749d007cd75ae5df0534bb4a45df45"
+          }
+        ],
+        "wch_retail_sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
+        "wch_linked_reference_sha256": "7cc7648bd05b9be62532314c10fad210e76ea586abf74eaa0091b16c2d5c8f88",
+        "license_notice": "src/game/rendering/WCH-LICENSE.txt"
+      },
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification_unit": "game-object-manager-load-spawn-points",
+      "verification": "got_linked_code",
+      "context_profile": "miami-load-spawn-points-v1",
+      "context_sha256": "04f730b5b428aab953e0900ffebbc07484b7596da68f1a08b360d3da3b91152d",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector"
+      ],
+      "research_compiled_source_sha256": "78e6372a4dde1b2abd47a191a43303ca1c9c9e6a2329513bea318a91199e6e78",
+      "source_preservation_change": "Normalized the final CRLF to LF. Source body and local declarations are byte-identical otherwise.",
+      "private_verification": {
+        "original_container_sha256": "15423a1cdea772f33997b203647bc5cc81b5184628c7d82a0bbc0f3db518385f",
+        "original_selected_sha256": "3d60545d82716becb8823c82267794b65d5637b9a7675f24826a642c016efc94",
+        "original_selected_size": 224,
+        "strict_nonrelocated_bytes": 168,
+        "original_relocation_roles": [
+          {
+            "offset": 52,
+            "type": 10,
+            "symbol": "_ZN9ResStreamC1EPKci",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 62,
+            "type": 10,
+            "symbol": "_ZN10DataStreamC1ER6StreamNS_6endianE",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 68,
+            "type": 10,
+            "symbol": "_ZN10DataStream7ReadIntEv",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 82,
+            "type": 10,
+            "symbol": "_ZNK10DataStream4TellEv",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 96,
+            "type": 10,
+            "symbol": "_ZN10DataStream4SeekEii",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 108,
+            "type": 10,
+            "symbol": "_ZN10DataStream7ReadIntEv",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 116,
+            "type": 10,
+            "symbol": "_ZNK10DataStream4TellEv",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 124,
+            "type": 10,
+            "symbol": "_ZN10DataStream5Peek4Ev",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 138,
+            "type": 10,
+            "symbol": "_ZN17GameObjectManager14LoadGameObjectER10DataStream",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 156,
+            "type": 10,
+            "symbol": "_ZN9ResStreamD1Ev",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 194,
+            "type": 10,
+            "symbol": "__stack_chk_fail",
+            "implicit_addend": -4
+          },
+          {
+            "offset": 200,
+            "type": 25,
+            "symbol": "_GLOBAL_OFFSET_TABLE_",
+            "implicit_addend": 176
+          },
+          {
+            "offset": 204,
+            "type": 26,
+            "symbol": "__stack_chk_guard",
+            "implicit_addend": 0
+          },
+          {
+            "offset": 216,
+            "type": 26,
+            "symbol": "_ZTV6Stream",
+            "implicit_addend": 0
+          }
+        ],
+        "linked_elf_sha256": "e60bb60d67d2217ebd1ac838d8dbad387911fb07d977233d845e27d1ddc8de39",
+        "linked_map_sha256": "8fb785417c8a7817a4de4590159eef1240a4daccd3e43b559dee3ce566be6c2e",
+        "linked_selected_sha256": "861d5abb579c89a570434dd3cb0b61b429c5a9b8d0b8d80625f97646db6bec59",
+        "linked_selected_size": 224,
+        "got_bytes": 14000,
+        "plt_bytes": 3656,
+        "got_relocations": 3497,
+        "dynamic_imports": 310,
+        "named_global_joins": 3194,
+        "stack_failure": {
+          "arm_plt": "0x27e850",
+          "jump_slot": "0x673d10"
+        },
+        "stack_guard": {
+          "got_slot": "0x676a50",
+          "loader_role": "R_ARM_GLOB_DAT",
+          "saved_stack_offset": "0x434"
+        },
+        "stream_vtable": {
+          "got_slot": "0x675ed0",
+          "loader_role": "R_ARM_RELATIVE",
+          "retail_symbol": "0x651610",
+          "address_point_offset": 8
+        },
+        "raw_objdiff_percent": null,
+        "raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+        "raw_objdiff_exit_code": 1,
+        "linked_objdiff_percent": 100.0,
+        "linked_objdiff_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_objdiff_report_sha256": "3455d2a9d7ff03e3ea905da17eb7770f75b9e1a164423c30aaea1f36ed382978",
+        "independent_original_review_sha256": "8f540caa9b563d2fe3346cac1ff67986b89831f7071623f36e4a622f6ba5e06b",
+        "independent_link_review_sha256": "55ec2a66d4701bee4ed87dea8b819a8dc3670b4ea26c1aa6b88010ba17c79ca0",
+        "independent_objdiff_review_sha256": "461da47e0c97e267febef576d229e9db07b6e5daa6c89ee504631d6c328c8d25"
+      },
+      "primary_context": {
+        "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_bias": "0x10000",
+        "mcp_requests": 270,
+        "related_complete_thumb_extents": 15,
+        "separate_arm_failure_plt_extent": 12,
+        "captures": [
+          {
+            "group": "selected",
+            "count": 97,
+            "sha256": "428cafd84cfe2c033861dfab030cadda22441c832811a2d7561074c9357088d9"
+          },
+          {
+            "group": "related",
+            "count": 122,
+            "sha256": "a382aadb6b3c6279420dd876105fbfedb15d5c35d905c9d62b7688eb9d036b6a"
+          },
+          {
+            "group": "data",
+            "count": 51,
+            "sha256": "d603a272d667d19677fc43c12d7b0781950e9891803526e16eb06a1d7f6d5ebd"
+          }
+        ],
+        "production_primary_refresh": {
+          "requests": 4,
+          "sha256": "85fb50a6454ce404bca312114a64b7f698c2a7fa5357d3eb1fa93b67229be098"
+        }
+      },
+      "research_result": "The complete private normal link is exact. Miami passes little-endian mode 0 and dispatches tags 12 and 13. The partial stream and manager declarations leave complete class layouts, the meaning of ResStream byte 0x41d, and original unwind settings unresolved.",
+      "private_overlay_review_sha256": "7f26d543f52b7756da0501c059fc0a4f839fc62ef8ca32fda53f48c305210d09",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "game_credit_bytes": 224,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "doc": "matches/GameObjectManager-LoadSpawnPoints.md",
+      "production_report_sha256": "0da12d820d4c5ab36e9d6cbda57e1b2bf0b98b89c320b01037ff6a197cd198b4",
+      "production_original_object_sha256": "15423a1cdea772f33997b203647bc5cc81b5184628c7d82a0bbc0f3db518385f",
+      "production_linked_elf_sha256": "e60bb60d67d2217ebd1ac838d8dbad387911fb07d977233d845e27d1ddc8de39",
+      "production_evidence_sha256": "db9f7fa82de6f082ed7d5574d2c5eb5d6373e6ba0514d0012762b29fc81feafd",
+      "independent_production_record_review_sha256": "28275468ca4f9c9ee8682df9c0b8b9afaceaafa9e8c9bbc0e4ea8ad96d41a13f",
+      "coordinator_retail_free_replay_proof_sha256": "d2335f9d9ebf4e11290df2bab2abc1591069c0eca7f27fc21106383235eac31b",
+      "linked_objdiff_percent": 100.0,
+      "raw_object_objdiff_percent": null,
+      "production_replay_native_attempts": 10,
+      "production_replay_native_successes": 10
     }
   ]
 }

@@ -747,6 +747,11 @@
       "name": "achievement-update-rule",
       "target_path": "build/android-arm/target/achievement-update-rule.o",
       "base_path": "build/android-arm/base/achievement-update-rule.objdiff.elf"
+    },
+    {
+      "name": "game-object-manager-load-spawn-points",
+      "target_path": "build/android-arm/target/game-object-manager-load-spawn-points.o",
+      "base_path": "build/android-arm/base/game-object-manager-load-spawn-points.objdiff.elf"
     }
   ]
 }
