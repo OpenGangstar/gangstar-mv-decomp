@@ -2458,7 +2458,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2cd020	72	thumb	7	46261		meta		game	pending	
 0x2cd068	140	thumb	7	46550		meta		game	pending	
 0x2cd0f4	68	thumb	7	48108		meta		game	pending	
-0x2cd138	104	thumb	7	55179		meta		game	pending	
+0x2cd138	104	thumb	7	55179		meta		game	matched	src/game/meta/AchievementUpdateRule.cpp
 0x2cd1a0	88	thumb	7	70149		meta		game	pending	
 0x2cd1f8	68	thumb	7	65247		meta		game	pending	
 0x2cd23c	12	thumb	7	49418		meta		game	matched	src/game/meta/AchievementRecorders.cpp
@@ -8340,7 +8340,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369168	120	thumb	7	67887		persistence		game	pending	
 0x3691e0	92	thumb	7	51952		persistence		game	pending	
 0x36923c	120	thumb	7	61026		persistence		game	matched	src/game/persistence/BufferStreamSeek.cpp
-0x3692b4	112	thumb	7	54574		persistence		game	pending	
+0x3692b4	112	thumb	7	54574		persistence		game	matched	src/game/persistence/BufferStreamWrite.cpp
 0x369324	104	thumb	7	63269		persistence		game	matched	src/game/persistence/BufferStreamOpen.cpp
 0x36938c	24	thumb	7	48681		persistence		game	pending	
 0x3693a4	18	thumb	7	63617		persistence		game	pending	

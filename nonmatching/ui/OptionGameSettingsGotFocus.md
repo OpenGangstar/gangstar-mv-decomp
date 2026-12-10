@@ -58,3 +58,39 @@ For the same isolated GCC 4.4.0 probe, the exact option order is:
 The preserved source is byte-identical to the actual C3-input pathname compiled
 for C4. The private machine handoff pins the exact absolute argv and toolchain,
 the compiler original, all four artifact sets and the WCH provenance.
+
+## Resumed compiler investigation
+
+Fresh Miami Ghidra context again verified the complete 132-byte target and
+its nine direct calls. Separate dump-only compilations reproduced the whole
+original C3 and C4 objects, not merely their selected sections. All 44
+numbered dumps before `.193r.bbro` are byte-identical between those cases.
+Block reordering first changes the layout: the default trace connection
+duplicates a 14-byte shared listener/load-test block and moves the optional
+query past the return. C4 disables that pass and avoids the duplicate, but
+does not reproduce the retail cold-query layout.
+
+One subsequent compiler-settings probe, C5, retained the exact C3 source and
+its eleven flags, adding `--param max-grow-copy-bb-insns=6` and the proven
+diagnostic dump options. The resulting 12-byte copy limit rejected the
+14-byte clone while preserving the cold query. The actual selected extent
+was 136 bytes, as predicted, with nine canonical calls. Only four call
+offsets coincide with retail; the first other difference remains +0x36.
+After excluding the sixteen coincident call bytes, 81 offsetwise byte
+differences remain. This includes displaced instructions and does not
+measure semantic disagreement.
+
+The unchanged original ELF has SHA-256
+`3af4b180e373512a29d9816eb3225178a75533c9b04a8df09119f99e0c856ea1`;
+the selected 136-byte body is
+`20ab1cef20d3eae9c3ab5b3475145aea4e1f5c5a4be3b2ea2b50e0daaf2d66d6`.
+Independent review checked all 55 dumps and the exact-object gate. C5 is a
+causal compiler result, not a match. No normal link, new default flags or
+additional game/data credit follows. The original C4 source and all five
+probe outcomes remain preserved.
+
+The exact ordered C5 options were:
+
+```text
+-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing --param max-grow-copy-bb-insns=6 -fdump-tree-optimized-blocks-details -fdump-rtl-all
+```

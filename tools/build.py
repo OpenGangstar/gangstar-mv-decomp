@@ -8,6 +8,7 @@ import subprocess
 
 from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, SHT_PROGBITS, ElfFile
+from .achievement_update_rule import MODE as ACHIEVEMENT_UPDATE_RULE_MODE, SELECTED as ACHIEVEMENT_UPDATE_RULE
 from .level_object_drop import MODE as LEVEL_OBJECT_DROP_MODE
 from .objective_localization_pins import MODE as OBJECTIVE_LOCALIZATION_MODE
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
@@ -33,7 +34,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE)
 
 
 def verification_mode(spec):
@@ -42,6 +43,9 @@ def verification_mode(spec):
     owned = set(spec.get("symbols", ())) & set(STATISTICS_SYMBOLS)
     if (owned and mode != STATISTICS_CONSTRUCTORS_MODE) or (mode == STATISTICS_CONSTRUCTORS_MODE and owned != set(STATISTICS_SYMBOLS)):
         raise ValueError("Statistics constructors require their complete dedicated verification profile")
+    owns_achievement = ACHIEVEMENT_UPDATE_RULE in spec.get("symbols", ())
+    if owns_achievement != (mode == ACHIEVEMENT_UPDATE_RULE_MODE):
+        raise ValueError("Achievement updateRule requires its dedicated verification profile")
     if mode not in ("default", *CONTEXT_MODES):
         raise ValueError("unknown verification mode")
     if mode == "default" and any(key in spec for key in
@@ -51,6 +55,9 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
+    if verification_mode(spec) == ACHIEVEMENT_UPDATE_RULE_MODE:
+        from .achievement_update_rule import validate_spec
+        return validate_spec(spec)
     if verification_mode(spec) == MENU_MANAGER_CTOR_MODE:
         from .menu_manager_ctor import read_context
         return read_context(spec)
@@ -233,6 +240,9 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == STATISTICS_CONSTRUCTORS_MODE:
         from .statistics_constructor_context import validate_retail
         return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == ACHIEVEMENT_UPDATE_RULE_MODE:
+        from .achievement_update_rule import validate_retail
+        return validate_retail(retail, spec, manifest)
     for name, entry in spec["external_globals"].items():
         if verification_mode(spec) == CHARACTER_ONSPAWN_MODE:
             from .initialized_mutable_globals import describe_global
@@ -307,6 +317,9 @@ def validate_unit_record(spec, record):
     if mode == STATISTICS_CONSTRUCTORS_MODE:
         from .statistics_constructor_context import validate_unit_record as validate_statistics_record
         return validate_statistics_record(spec, record, manifest)
+    if mode == ACHIEVEMENT_UPDATE_RULE_MODE:
+        from .achievement_update_rule import validate_unit_record as validate_achievement_record
+        return validate_achievement_record(spec, record, manifest)
     entries = binding_specs(spec)
     if mode == LEVEL_OBJECT_DROP_MODE:
         from .level_object_drop import check_record
@@ -555,7 +568,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode == OBJECTIVE_LOCALIZATION_MODE:
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -612,6 +625,9 @@ def verify(records, out=BUILD, *, retail=None):
         elif mode == STATISTICS_CONSTRUCTORS_MODE:
             from .statistics_constructor_context import build_context as build_statistics_context
             linked = build_statistics_context(obj, out / "base" / f"{unit}.elf", spec, got_manifest(spec), tool=tool, retail=retail)
+        elif mode == ACHIEVEMENT_UPDATE_RULE_MODE:
+            from .achievement_update_rule import build_context as build_achievement_context
+            linked = build_achievement_context(obj, out / "base" / f"{unit}.elf", spec, tool=tool, retail=retail)
         elif mode == BUFFER_STREAM_CTOR_MODE:
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,

@@ -1468,3 +1468,75 @@ This is the local production checkpoint. The exact feature commit still
 requires its independent clone and authenticated PR CI before merge. Those
 publication gates do not grant additional code credit. Retail binaries,
 compiler products and raw native outputs stay local.
+
+## Resumed production checkpoint
+
+After the user resumed the goal, fresh Miami MCP captures and independent
+reviews supported two additional production functions. The local cohort
+contains 149 configured verification units, 214 matched game functions,
+22,480 matched code bytes, 256 matched data bytes and zero complete units.
+The increment is 216 game-code bytes. Engine, runtime, framework, library
+and dependency bytes remain outside that increment.
+
+| Function | Thumb symbol | Code bytes | Raw Objdiff | Linked Objdiff |
+| --- | --- | ---: | --- | ---: |
+| [AchievementManager::updateRule](matches/AchievementManager-updateRule.md) | `0x2cd139` | 104 | Actual relocation-25 rejection; score `null` | 100% |
+| [BufferStream::Write](matches/BufferStream-Write.md) | `0x3692b5` | 112 | 98.72549% | 100% |
+
+The installed compiler objects and ordinary linked ELFs are byte-identical
+to their independently reviewed private counterparts. BufferStream uses
+the demonstrated unit-specific `--param max-grow-copy-bb-insns=5` setting
+without diagnostic dump options; historical retail flags remain unknown.
+Achievement shares its partial declaration with the existing recorder
+translation unit. All four twelve-byte recorder methods remain exact.
+All 147 predecessor unit specifications and evidence records are unchanged.
+
+Retail record completed 1,059 successful native commands in 1,061 attempts;
+rebuild completed 1,059 in 1,060 attempts. The only external retries repeated
+unchanged commands after literal terminal `vfork: Resource temporarily
+unavailable` failures. Successful GCC commands can also retain recovered
+Cygwin fork diagnostics; their original streams remain archived. Both full
+reports are byte-identical at SHA-256
+`70898e97de38e03bed906c85af8bcbc5f44b760435e3290c3568e4ab0213034c`.
+
+Every one of the 8,045 game functions appears exactly once in the report.
+All 212 earlier matched source owners are unchanged. Only the two newly
+matched functions move from their prior unmatched retail groups into their
+own C++ source units; total report units therefore increase from 437 to 439.
+These report groups are distinct from the 149 compiler verification units.
+
+A fresh installed replay forbade opening the retail image and verified
+both new functions and the four recorder methods from recorded evidence.
+All sixteen native commands passed without retry. Its first local harness
+attempt used an incomplete record selection for the full verifier and
+stopped after a calibration compile; the corrected harness selects the
+three unchanged production specifications explicitly. Both runs remain
+preserved. The full suite subsequently passed 642 tests with no skips and
+28 successful native calls without retry. The earlier full-suite failure
+identified a missing Git test PATH entry and stale progress expectations;
+only those expectations and the local environment required correction.
+
+The cross-game database contains 266 rows. Of 260 predecessors, 257 remain
+unchanged, two research entries now record verified production, and the
+GotFocus entry gains a separately identified compiler follow-up. Six new
+constructor research rows have no active verification unit and zero credit:
+
+| Research target | Current result | Credit |
+| --- | --- | ---: |
+| [Message C1/C2](../nonmatching/ui/MessageConstructors.md) | Eleven differing nonrelocation bytes per 140-byte body; instruction scheduling remains unresolved | 0 |
+| [MenuFX C1/C2](../nonmatching/ui/MenuFXConstructors.md) | Sixty-four differing nonrelocation bytes per 104-byte body; store ordering and register allocation differ | 0 |
+| [Mission C1/C2](../nonmatching/missions/MissionConstructors.md) | Second source variant reduces thirteen differences to four per 128-byte body; address calculation still differs | 0 |
+| [GotFocus C5](../nonmatching/ui/OptionGameSettingsGotFocus.md) | Copy cap prevents the fourteen-byte clone, but produces 136 bytes versus 132 retail bytes | 0 |
+
+The exact compiler inputs and original outputs remain preserved. MenuFX's
+canonical archive normalizes one final CRLF to LF and records both source
+hashes. The duplicate inactive BufferStream source was removed only after
+checking equal canonical bytes, references and retained research evidence.
+Required game assembly listings remain committed.
+
+LoadSpawnPoints has a separately reviewed 224-byte original-address private
+link with complete GOT, PLT, loader and stack-protector checks. Actual raw
+Objdiff rejects relocation 25 with a null score; byte-preserving linked
+diagnostic views score 100% on both sides. Its production profile remains
+separate work and contributes zero credit here. Independent clone and
+exact-commit CI remain publication gates for this local checkpoint.

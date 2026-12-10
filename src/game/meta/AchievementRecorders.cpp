@@ -5,16 +5,7 @@
 
 // Method-only ABI view. These wrappers neither access nor allocate manager
 // storage; both backend methods remain independently pinned retail imports.
-class AchievementManager {
-public:
-    void recordJump(int value);
-    void recordDrift(int value);
-    void recordVehicleSpeed(int value);
-    void recordBadgesEscaped(int count);
-private:
-    void setMaxStat(int id, int value);
-    void incrementStat(int id, int amount);
-};
+#include "AchievementManager.h"
 
 void AchievementManager::recordJump(int value)
 {

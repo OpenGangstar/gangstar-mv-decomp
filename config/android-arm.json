@@ -5691,6 +5691,43 @@
         }
       }
     },
+    "buffer-stream-write": {
+      "source": "src/game/persistence/BufferStreamWrite.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "--param",
+        "max-grow-copy-bb-insns=5"
+      ],
+      "symbols": {
+        "_ZN12BufferStream5WriteEPKvi": {
+          "kind": "code",
+          "address": "0x3692b5"
+        }
+      },
+      "external_functions": {
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
+        "_ZN12BufferStream13ReserveBufferEi": {
+          "address": "0x369169",
+          "size": 120,
+          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+        }
+      }
+    },
     "scene-node-manager-constructors": {
       "source": "src/game/world/SceneNodeManagerConstructors.cpp",
       "flags": [
@@ -6487,6 +6524,63 @@
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         }
       }
+    },
+    "achievement-update-rule": {
+      "source": "src/game/meta/AchievementUpdateRule.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN18AchievementManager10updateRuleEi": {
+          "kind": "code",
+          "address": "0x2cd139"
+        }
+      },
+      "external_functions": {
+        "_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE": {
+          "address": "0x2ccc51",
+          "size": 172,
+          "sha256": "e1ad8e5b110bedadcb0fa5e16c6e410994643287d8dd5848fc6b54d84434aaee"
+        },
+        "_ZN18AchievementManager16checkAchievementEi": {
+          "address": "0x2cd0f5",
+          "size": 68,
+          "sha256": "47598f43e073397084dd4f2de5b189b50888d0a0c1a694cf158432b1f6382a68"
+        }
+      },
+      "external_globals": {
+        "_ZN18AchievementManager7s_rulesE": {
+          "address": "0xaa54a8",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_offset": "0x424458",
+            "load_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+          }
+        }
+      },
+      "verification_mode": "miami_achievement_update_rule_v1",
+      "context": "config/android-arm-achievement-update-rule-context.json",
+      "context_sha256": "e5ffe4bc37e9da9661a94c5adcabec39a9292166a36774b49febe008a2d7e361"
     }
   }
 }
