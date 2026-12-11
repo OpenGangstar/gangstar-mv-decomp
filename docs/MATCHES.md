@@ -1875,3 +1875,67 @@ The exact public database SHA-256 is
 `92abfe2c94c7f46a5bcc5a2632b8ebf1de40e5cfc9d23d743714c02e071ac10e`.
 Independent public-promotion review is
 `c6814e4d560cc18552800c4f8fe31a0374351bba4b991c1ba75be2bd0d56a63a`.
+
+## HUD, widget and weapon reuse checkpoint
+
+Three production units add ten independently verified game functions and 408
+code bytes. All 174 predecessor unit definitions, recorded matches and Objdiff
+routes are preserved. The resulting local record has 177 compiler units and
+265 selected verification symbols: 262 matched game functions, 27,984 matched
+code bytes (3.05%), 256 matched data bytes, 469 report groups and zero complete
+units. Only the selected game-function extents gain credit.
+
+| Production unit | Functions | Code bytes | Actual raw Objdiff | Actual linked Objdiff |
+| --- | ---: | ---: | --- | --- |
+| [HudElement destructors](matches/HudElement-destructors.md) | 5 | 154 | Relocation 25 refused; no report or scores | 100% on both sides |
+| [Widgets Disable family](matches/Widgets-Disable-family.md) | 3 | 108 | 99.375% on both sides for each function | 100% on both sides |
+| [Weapon show/hide](matches/Weapon-show-hide.md) | 2 | 146 | 99.411766% / 99.354836%, on both sides | 100% on both sides |
+
+The canonical retail record and rebuild reproduce all ten whole
+compiler/reference/link/view artifact roles from the independently reviewed
+research. The prior actual Objdiff reports therefore describe those same
+bytes; the production gates do not invent or rerun diagnostic scores. Both
+ordinary direct-call units use the existing default verifier. HudElement uses
+its closed mixed ARM/Thumb destructor profile, including compiler-owned weak
+companions and table relocations. Vtables, weak companion bodies, external
+helpers, synthetic context, padding and complete translation units receive no
+additional credit. Partial layouts and nominal ABI types retain the limitations
+in each linked research note.
+
+| Local gate | Terminal SHA-256 | Independent review SHA-256 |
+| --- | --- | --- |
+| Full retail record | `5bc8544234d6f42b3e9ace003f4f3928dab6c12e840139ce1bd4f31eb031ee00` | `5b5dd59e559d8ccd44f958109aaab585293cf3520357d6728f071c4bd6496713` |
+| Full regression | `003a7ec038ddb9f4bf63c5e809efbeefe1ac66d8b6d83d5c78975fc282ecea02` | `d5d35348db42ae8c8be3833c04fbd3db034f80f90a519a1557d0463a2547280b` |
+| Full retail rebuild | `0968a3c8de749b59dfc5c050eb4b458b1a91e18e90eede08a7d5b82bbbd395c9` | `d67a91ffdaf88e2524cb73d3b9a6782fbd1f9d2f0647834fa3fbd42733548f32` |
+| Installed retail-free replay | `4b9a8cc0581e0daff287973ca308d1113cc19a8d8a7ca19d373ba3946bc704e3` | `d52202f73ea1569f3d6e5ccaa4025bbfdb3613e7cd6c7bef17a4bdc331b607d9` |
+
+The regression run discovered and passed all 772 tests with zero skips, failures
+or errors. The full rebuild completed 1,389 logical requests in 1,391 attempts;
+its two unchanged-input GCC retries matched the retained Cygwin fork grammar.
+All eleven required outputs were freshly written. Each gate ended with its Job
+at zero active processes and its driver signalled.
+
+The installed retail-free replay freshly rebuilt seven runtime artifacts across
+the three units and verified all ten selected functions. It regenerated no
+retail reference targets. All fourteen requests completed without retries. Its
+retail-access checks cover Python opens and recognized explicit native path
+operands, not arbitrary internal native file access or an operating-system
+filesystem sandbox. The production report and evidence remained unchanged.
+
+The accepted report has SHA-256
+`39f9957bfe6359cb5eadc82e405c039f0da6da28d0ed95feb8c3a45aee49e81f`;
+recorded evidence has SHA-256
+`b1db8ed6c310ed53d23aead2918199a05fd0c90632aa7153bd787603eafc9e6d`.
+The supported catalogue and progress commands changed exactly the ten selected
+function statuses and verified source paths. Other inventory fields and rows,
+files.tsv and symbols.tsv stayed unchanged.
+
+The cross-game database preserves its 306-row predecessor prefix byte-for-byte
+and appends ten locally verified rows, for 316 total. Its SHA-256 is
+`a698daff4e84f151bb135777d9ac500090f4ceeeb86c7e6aed66b01625814cac`.
+Independent final promotion review
+`b1c1bec021a030f9964e0bb1e46fd0c117d64b85ea8c255c443be21641697a52`
+binds the four actual gates, original source provenance, classifications and
+actual linked comparisons. Destructor ambiguity and structural similarities
+remain distinct from exact named matches. Exact-commit clean-clone verification
+and hosted CI gate publication.

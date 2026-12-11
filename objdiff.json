@@ -872,6 +872,21 @@
       "name": "hit-warning-destructors",
       "target_path": "build/android-arm/target/hit-warning-destructors.o",
       "base_path": "build/android-arm/base/hit-warning-destructors.objdiff.elf"
+    },
+    {
+      "name": "hud-element-destructors",
+      "target_path": "build/android-arm/target/hud-element-destructors.o",
+      "base_path": "build/android-arm/base/hud-element-destructors.objdiff.elf"
+    },
+    {
+      "name": "weapon-visibility",
+      "target_path": "build/android-arm/target/weapon-visibility.o",
+      "base_path": "build/android-arm/base/weapon-visibility.elf"
+    },
+    {
+      "name": "widgets-disable-family",
+      "base_path": "build/android-arm/base/widgets-disable-family.elf",
+      "target_path": "build/android-arm/target/widgets-disable-family.o"
     }
   ]
 }

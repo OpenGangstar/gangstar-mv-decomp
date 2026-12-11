@@ -30,6 +30,7 @@ from .file_stream_load import MODE as FILE_STREAM_LOAD_MODE, SELECTED as FILE_ST
 from .file_manager_constructors import MODE as FILE_MANAGER_CTORS_MODE, SELECTED as FILE_MANAGER_CONSTRUCTORS
 from .hit_warning_constructors import MODE as HIT_WARNING_CTORS_MODE, SELECTED as HIT_WARNING_CONSTRUCTORS
 from .hit_warning_destructors import MODE as HIT_WARNING_DTORS_MODE, SELECTED as HIT_WARNING_DESTRUCTORS
+from .hud_element_destructors import MODE as HUD_ELEMENT_DTORS_MODE, SELECTED as HUD_ELEMENT_DESTRUCTORS
 from .item_setup_scene_node import MODE as ITEM_SETUP_SCENE_NODE_MODE, SELECTED as ITEM_SETUP_SCENE_NODE
 from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
 from .menu_focus import MODE as MENU_FOCUS_MODE, SELECTED as MENU_FOCUS_FAMILY
@@ -56,7 +57,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE)
 
 
 def verification_mode(spec):
@@ -86,6 +87,10 @@ def verification_mode(spec):
     if ((owns_hit_warning_dtors and mode != HIT_WARNING_DTORS_MODE)
             or (mode == HIT_WARNING_DTORS_MODE and selected_symbols != set(HIT_WARNING_DESTRUCTORS))):
         raise ValueError("HitWarning destructors require their complete dedicated verification profile")
+    owns_hud_element_dtors = selected_symbols & set(HUD_ELEMENT_DESTRUCTORS)
+    if ((owns_hud_element_dtors and mode != HUD_ELEMENT_DTORS_MODE)
+            or (mode == HUD_ELEMENT_DTORS_MODE and selected_symbols != set(HUD_ELEMENT_DESTRUCTORS))):
+        raise ValueError("HudElement destructors require their complete dedicated verification profile")
     owns_menu_focus = selected_symbols & set(MENU_FOCUS_FAMILY)
     if ((owns_menu_focus and mode != MENU_FOCUS_MODE)
             or (mode == MENU_FOCUS_MODE and selected_symbols != set(MENU_FOCUS_FAMILY))):
@@ -144,6 +149,9 @@ def got_manifest(spec):
         return validate_spec(spec)
     if verification_mode(spec) == HIT_WARNING_DTORS_MODE:
         from .hit_warning_destructors import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == HUD_ELEMENT_DTORS_MODE:
+        from .hud_element_destructors import validate_spec
         return validate_spec(spec)
     if verification_mode(spec) == FILE_MANAGER_CTORS_MODE:
         from .file_manager_constructors import validate_spec
@@ -379,6 +387,9 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == HIT_WARNING_DTORS_MODE:
         from .hit_warning_destructors import validate_retail
         return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == HUD_ELEMENT_DTORS_MODE:
+        from .hud_element_destructors import validate_retail
+        return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == FILE_MANAGER_CTORS_MODE:
         from .file_manager_constructors import validate_retail
         return validate_retail(retail, spec, manifest)
@@ -524,6 +535,9 @@ def validate_unit_record(spec, record):
     if mode == HIT_WARNING_DTORS_MODE:
         from .hit_warning_destructors import validate_unit_record as validate_hit_warning_dtors_record
         return validate_hit_warning_dtors_record(spec, record, manifest)
+    if mode == HUD_ELEMENT_DTORS_MODE:
+        from .hud_element_destructors import validate_unit_record as validate_hud_element_dtors_record
+        return validate_hud_element_dtors_record(spec, record, manifest)
     if mode == FILE_MANAGER_CTORS_MODE:
         from .file_manager_constructors import validate_unit_record as validate_file_manager_record
         return validate_file_manager_record(spec, record, manifest)
@@ -764,6 +778,10 @@ def prepare_targets(elf, out=BUILD):
             from .hit_warning_destructors import prepare_diagnostic_target
             prepare_diagnostic_target(elf, target, spec, tool=tool, asm_symbol=asm_symbol)
             continue
+        if verification_mode(spec) == HUD_ELEMENT_DTORS_MODE:
+            from .hud_element_destructors import prepare_diagnostic_target
+            prepare_diagnostic_target(elf, target, spec, tool=tool, asm_symbol=asm_symbol)
+            continue
         asm = target.with_suffix(".s")
         asm.write_text(
             "".join(asm_symbol(elf, select(elf, name, int(entry["address"], 0), kind=entry["kind"]))
@@ -815,7 +833,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -954,6 +972,10 @@ def verify(records, out=BUILD, *, retail=None):
             from .hit_warning_destructors import build_context as build_hit_warning_dtors_context
             linked = build_hit_warning_dtors_context(obj, out / "base" / f"{unit}.elf",
                                                      spec, tool=tool, retail=retail)
+        elif mode == HUD_ELEMENT_DTORS_MODE:
+            from .hud_element_destructors import build_context as build_hud_element_dtors_context
+            linked = build_hud_element_dtors_context(obj, out / "base" / f"{unit}.elf",
+                                                     spec, tool=tool, retail=retail)
         elif mode == BUFFER_STREAM_CTOR_MODE:
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,
@@ -1016,6 +1038,9 @@ def verify(records, out=BUILD, *, retail=None):
             print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} ({stage})")
         if mode == HIT_WARNING_DTORS_MODE:
             from .hit_warning_destructors import prepare_diagnostic_view
+            prepare_diagnostic_view(linked, out / "base" / f"{unit}.objdiff.elf", spec, tool=tool)
+        elif mode == HUD_ELEMENT_DTORS_MODE:
+            from .hud_element_destructors import prepare_diagnostic_view
             prepare_diagnostic_view(linked, out / "base" / f"{unit}.objdiff.elf", spec, tool=tool)
         elif mode in CONTEXT_MODES:
             from .objdiff_view import linked_symbol_view
