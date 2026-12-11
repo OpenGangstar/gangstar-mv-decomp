@@ -37621,6 +37621,1832 @@
       "data_credit_bytes": 0,
       "dependency_credit_bytes": 0,
       "complete_units_credit": 0
+    },
+    {
+      "target_symbol": "_ZThn4_N10HitWarningD1Ev",
+      "target_address": "0x2ba684",
+      "target_size": 20,
+      "target_sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+      "target_mode": "ARM",
+      "target_source": "src/game/hud/HitWarningDestructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "target_baseline_commit": "902d5b54114daca5be9db9c9f5ef8bbb5bc4034e",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/combat/HitWarning.cpp",
+      "source_git_blob_oid": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+      "source_file_sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+      "source_reference_files": {
+        "src/game/combat/HitWarning.cpp": {
+          "git_blob": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+          "sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+          "size": 4434
+        },
+        "src/game/combat/HitWarning.h": {
+          "git_blob": "5cbed4abc91aea6c83b74abc03b8136fa50b7cc9",
+          "sha256": "09679aa41e94e4c99b4d678ca5a22bf0d99928ed54e65e1c013393326629171b",
+          "size": 326
+        },
+        "src/game/hud/HudElement.cpp": {
+          "git_blob": "1e1c502910c6886314123dd231bf63c943443470",
+          "sha256": "6b8a3e173e45ab801f41119f0516e4e6e871d9ab57ddb98adbec8e78bd456474",
+          "size": 4791
+        },
+        "src/game/hud/HudElement.h": {
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "size": 1522
+        },
+        "config/matches/hit-warning.json": {
+          "git_blob": "6ac263ce074c65d8e977280b07f1e3cec898345b",
+          "sha256": "358cd13e3dc102c579b37822193588f675fdd9ad71b23a37d5e852b3f22e3df8",
+          "size": 5027
+        },
+        "config/linker/HitWarning.ld": {
+          "git_blob": "a31cefa654feb706eff44940db9473428e74d303",
+          "sha256": "9df8777f41905131048689126f2058232dc898493982d6f93480ad6e603ff2f6",
+          "size": 2315
+        },
+        "config/matches/hud-element.json": {
+          "git_blob": "ee5433a2d9cd36a2cadbfb8c641839575a50390c",
+          "sha256": "82497c7dd03266f049e0fc84c5fc29839a07a42a151aadb771b51af50ba55f11",
+          "size": 3821
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "hit-warning.o",
+          "size": 6436,
+          "sha256": "0c1887a18584a26390d5639ce4671da13763433912d1534aee75016b94f9e3e2"
+        },
+        "linked": {
+          "artifact": "hit-warning.elf",
+          "size": 1440224,
+          "sha256": "a9a6f1a9f9dc7bfa0fec07647b1aa5f02a259ebb6c6ece50e675ec63d8e31f65"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "source_line": 24,
+      "source_signature": "HitWarning::~HitWarning()",
+      "wch_source_area": "combat",
+      "source_candidates": [
+        {
+          "address": "0x3285a4",
+          "size": 20,
+          "mode": "ARM",
+          "symbols": [
+            "_ZThn4_N10HitWarningD1Ev"
+          ],
+          "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a"
+        }
+      ],
+      "wch_original_selected_size": 20,
+      "wch_original_selected_sha256": "c6deeb3a42c7227df79933b0e99032b96c414d693fc386c8c76991a28c1bb520",
+      "source_wch_validation": "Pinned Git source, original object, normal link, and retail ELF. The WCH Ghidra read-only connection attempt failed.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "hit-warning-destructors",
+      "verification": "got_linked_code",
+      "context_profile": "miami-hit-warning-destructors-v1",
+      "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552",
+      "private_original_object": {
+        "artifact": "original.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "private_original_selected_sha256": "c6deeb3a42c7227df79933b0e99032b96c414d693fc386c8c76991a28c1bb520",
+      "private_original_selected_size": 20,
+      "private_original_relocation_counts": {
+        "3": 1
+      },
+      "private_normal_link_elf": {
+        "artifact": "linked.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "private_normal_link_map": {
+        "artifact": "context.map",
+        "size": 6643,
+        "sha256": "3404ce654c8dec6fac963ce34cd44071f1211c2b8292ae46059c79c0174eaec5"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "audited-primary.json",
+          "size": 90966,
+          "sha256": "2c1296cb0612a08de6d4a1eff148532f710770616b312ca93a13b310a9fa459e"
+        },
+        "supplement": {
+          "artifact": "audited-base-supplement.json",
+          "size": 8392,
+          "sha256": "469e9257818f9d6a8ce58189ba2f5ec75ff87d74823e74c01e6a013915908879"
+        },
+        "ordinary": {
+          "artifact": "independent-actual-ordinary-object-review.json",
+          "size": 11336,
+          "sha256": "23c310bf1844cf9389fb94f9e3f62923d26642c5ef83f0ce9036b4ee4b91d14f"
+        },
+        "normal": {
+          "artifact": "independent-actual-normal-link-review.json",
+          "size": 32254,
+          "sha256": "524df8b8c460642382e7af5fc91ab999a3dfd6fbf2c829092b1385960fa56e9b"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-mapping-continuation-review.json",
+          "size": 10258,
+          "sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757"
+        },
+        "comments": {
+          "artifact": "after-readback.json",
+          "size": 119862,
+          "sha256": "4f740b4cf8d0aa530efcfeda38225a796d737d2ae51ce1bebe27448cc1b1e1b7"
+        }
+      },
+      "private_primary_selected_extent": {
+        "capture": {
+          "artifact": "miami-destructor-primary.json",
+          "size": 6016393,
+          "sha256": "9c47f49e77180daf614b6311ea0d1d87825fa5ce807c61ea78a43946af55be09"
+        },
+        "supplement": {
+          "artifact": "miami-base-dependency-primary.json",
+          "size": 203960,
+          "sha256": "2510636bbf686b8461f19e14369027e71fd7223d1516d190427b4df4aa56a733"
+        },
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2ca684",
+        "bytes": 20,
+        "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+        "read_only_responses": 501,
+        "elf_verified_functions": 26
+      },
+      "ordinary_compiler_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 3222,
+          "sha256": "696508867f2c9383234941cc8428ddc8127bba3dff7024a5f44469d21548be6b"
+        },
+        "stderr": {
+          "artifact": "gcc.stderr",
+          "size": 602,
+          "sha256": "25876c59973045eb2ccf46f48d22110dd8ce28a2f4e3b5b40b8088215c2a778b"
+        },
+        "continuation": {
+          "artifact": "actual-ordinary-object-continuation.json",
+          "size": 40225,
+          "sha256": "c589ef9a49df3122de040d78656bd257033eeda8b0b227a0291e3368c87e7ffe"
+        },
+        "explanation": "Exit zero with a recovered Cygwin heap and fork diagnostic. The separate pure continuation and independent audit accepted the identical ordinary object."
+      },
+      "normal_link_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 11691,
+          "sha256": "c1c50ce804471cc48eabe120d42d9aaf6b2a78d548333baf8c2c1e309ddd3908"
+        },
+        "explanation": "The original verifier requested a size-zero read at 0x2ba718 outside the D2 section. Only a pure in-memory replay special-cased that expression. Both native ELF/map and original receipt remain byte-exact."
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_scores": {
+          "left": null,
+          "right": null
+        },
+        "raw_refusal_type": 3,
+        "raw_report": null,
+        "raw_stderr": {
+          "artifact": "raw.stderr",
+          "size": 115,
+          "sha256": "b8d6e5193053a54f2b6634f9bf024059f2d4fa150842b8919c625e37838b2c30"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 20,
+            "rows": 5
+          },
+          "right": {
+            "bytes": 20,
+            "rows": 5
+          }
+        },
+        "linked_report": {
+          "artifact": "linked-objdiff.json",
+          "size": 29606,
+          "sha256": "44b2dfec12aeeb6706fad27aad04de4a0ef4f2c095278a59efffd6209bb0824a"
+        },
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 24441,
+          "sha256": "eb431752eec9b1a6e36063b9e00f61c0a762ba71ebc3ae10f7370edc323bdac6"
+        },
+        "prior_stopped_terminal": {
+          "artifact": "terminal.json",
+          "size": 9356,
+          "sha256": "d743c909c10e1c173a3fe68eb923b7a74cb6eb74abf22d2c1e27d5632f8376af"
+        }
+      },
+      "focused_production_gate_verified": true,
+      "focused_production_terminal": {
+        "artifact": "terminal.json",
+        "size": 36747,
+        "sha256": "5d524fcb91f5fb4d353fa6b40fa6d1fc01c9358bec953b288833ce30f10a405a"
+      },
+      "focused_production_artifacts": {
+        "original_object": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 3608,
+          "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+        },
+        "normal_elf": {
+          "artifact": "hit-warning-destructors.elf",
+          "size": 4420266,
+          "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+        },
+        "diagnostic_target": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 1448,
+          "sha256": "675cd9e9e44b510742fe1419887483209a5a0cd224eeb784cc0ed04e6130555e"
+        },
+        "diagnostic_view": {
+          "artifact": "hit-warning-destructors.objdiff.elf",
+          "size": 21492,
+          "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+        }
+      },
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "hud",
+      "original_report_owner": "hud/HitWarning.cpp",
+      "report_unit": "hud/HitWarningDestructors.cpp",
+      "research_result": "The separately addressed 20-byte ARM thunk has the same measured retail digest in both games. It adjusts this by four bytes before entering Thumb code. The 88-byte base and 120-byte derived extents are supported by existing evidence. Complete layouts and cross-unit type compatibility remain unverified.",
+      "excluded_context": {
+        "compiler_vtable_address": "0x643460",
+        "compiler_vtable_bytes": 124,
+        "compiler_vtable_sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+        "compiler_vtable_runtime_relocations": 25,
+        "padding_bytes": 6,
+        "input_relocations_in_full_unit": 35,
+        "helper_credit_bytes": 0
+      },
+      "game_credit_bytes": 20,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/hud/WCH-LICENSE.txt",
+      "doc": "matches/HitWarning-destructors.md",
+      "production_record_terminal_sha256": "78c239dfd5c3d83d89f5366d9d781f9e8a3aca482dd2822dcfad14fc47b892d6",
+      "production_preservation_sha256": "00f7f02bdc07c5a065aafc649c83cece95264e3cceada21d3dd6a6f44dbc55f9",
+      "production_rebuild_proof_sha256": "2760e7d9847ff21789a2fd99bf06f22fadcb4f76de1b37918107b7dade284a1f",
+      "production_rebuild_independent_proof_sha256": "65bf44089f25730c7d96ec7dd7277a934692c7cfaf3d229081b6e67eb5b87f30",
+      "production_retail_free_replay_proof_sha256": "d48025133c1d19c9d48d15e99789ee35e4b0ea32d1c0f2d6d92b1c4d361b50cc",
+      "production_retail_free_replay_independent_proof_sha256": "0ad2c3eec7f16b954e8b112f3ef1c1de37747d68cfb92c366768dc8d5d27c85e",
+      "production_test_proof_sha256": "53118a81628b6d93da1fb9ffde374ae83e6a09d06e3eeee656fa5e0f5f36b1a0",
+      "production_objdiff_proof_sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757",
+      "production_report_sha256": "f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff",
+      "production_evidence_sha256": "28d57aeca026792d8c54aded4008fda6859febd5ce9aaf97a28d0563d321893a",
+      "production_original_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "production_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_diagnostic_view": {
+        "artifact": "hit-warning-destructors.objdiff.elf",
+        "size": 21492,
+        "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+      }
+    },
+    {
+      "target_symbol": "_ZN10HitWarningD1Ev",
+      "target_address": "0x2ba699",
+      "target_size": 44,
+      "target_sha256": "ead6b7b2cd98041ce235a977987d5c5b6d471fd285a9fec621235b3862485390",
+      "target_mode": "Thumb",
+      "target_source": "src/game/hud/HitWarningDestructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "target_baseline_commit": "902d5b54114daca5be9db9c9f5ef8bbb5bc4034e",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/combat/HitWarning.cpp",
+      "source_git_blob_oid": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+      "source_file_sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+      "source_reference_files": {
+        "src/game/combat/HitWarning.cpp": {
+          "git_blob": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+          "sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+          "size": 4434
+        },
+        "src/game/combat/HitWarning.h": {
+          "git_blob": "5cbed4abc91aea6c83b74abc03b8136fa50b7cc9",
+          "sha256": "09679aa41e94e4c99b4d678ca5a22bf0d99928ed54e65e1c013393326629171b",
+          "size": 326
+        },
+        "src/game/hud/HudElement.cpp": {
+          "git_blob": "1e1c502910c6886314123dd231bf63c943443470",
+          "sha256": "6b8a3e173e45ab801f41119f0516e4e6e871d9ab57ddb98adbec8e78bd456474",
+          "size": 4791
+        },
+        "src/game/hud/HudElement.h": {
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "size": 1522
+        },
+        "config/matches/hit-warning.json": {
+          "git_blob": "6ac263ce074c65d8e977280b07f1e3cec898345b",
+          "sha256": "358cd13e3dc102c579b37822193588f675fdd9ad71b23a37d5e852b3f22e3df8",
+          "size": 5027
+        },
+        "config/linker/HitWarning.ld": {
+          "git_blob": "a31cefa654feb706eff44940db9473428e74d303",
+          "sha256": "9df8777f41905131048689126f2058232dc898493982d6f93480ad6e603ff2f6",
+          "size": 2315
+        },
+        "config/matches/hud-element.json": {
+          "git_blob": "ee5433a2d9cd36a2cadbfb8c641839575a50390c",
+          "sha256": "82497c7dd03266f049e0fc84c5fc29839a07a42a151aadb771b51af50ba55f11",
+          "size": 3821
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "hit-warning.o",
+          "size": 6436,
+          "sha256": "0c1887a18584a26390d5639ce4671da13763433912d1534aee75016b94f9e3e2"
+        },
+        "linked": {
+          "artifact": "hit-warning.elf",
+          "size": 1440224,
+          "sha256": "a9a6f1a9f9dc7bfa0fec07647b1aa5f02a259ebb6c6ece50e675ec63d8e31f65"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "source_line": 24,
+      "source_signature": "HitWarning::~HitWarning()",
+      "wch_source_area": "combat",
+      "source_candidates": [
+        {
+          "address": "0x3285b9",
+          "size": 44,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN10HitWarningD1Ev",
+            "_ZN10HitWarningD2Ev"
+          ],
+          "sha256": "6d5656917bf0db036a991c39dfa04a09c17638328d7e1dc24c74f0a96a396fde"
+        }
+      ],
+      "wch_original_selected_size": 44,
+      "wch_original_selected_sha256": "09b54aa3258feca0edbb0f00d2f36b0e09e9a5a189dff3d17fc427c001b495f3",
+      "source_wch_validation": "Pinned Git source, original object, normal link, and retail ELF. The WCH Ghidra read-only connection attempt failed.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "hit-warning-destructors",
+      "verification": "got_linked_code",
+      "context_profile": "miami-hit-warning-destructors-v1",
+      "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552",
+      "private_original_object": {
+        "artifact": "original.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "private_original_selected_sha256": "7485f6994d7e7709734c463955c162e35aadcaba1410345faaa9c26fd6afc2f6",
+      "private_original_selected_size": 44,
+      "private_original_relocation_counts": {
+        "10": 1,
+        "25": 1,
+        "26": 1
+      },
+      "private_normal_link_elf": {
+        "artifact": "linked.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "private_normal_link_map": {
+        "artifact": "context.map",
+        "size": 6643,
+        "sha256": "3404ce654c8dec6fac963ce34cd44071f1211c2b8292ae46059c79c0174eaec5"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "audited-primary.json",
+          "size": 90966,
+          "sha256": "2c1296cb0612a08de6d4a1eff148532f710770616b312ca93a13b310a9fa459e"
+        },
+        "supplement": {
+          "artifact": "audited-base-supplement.json",
+          "size": 8392,
+          "sha256": "469e9257818f9d6a8ce58189ba2f5ec75ff87d74823e74c01e6a013915908879"
+        },
+        "ordinary": {
+          "artifact": "independent-actual-ordinary-object-review.json",
+          "size": 11336,
+          "sha256": "23c310bf1844cf9389fb94f9e3f62923d26642c5ef83f0ce9036b4ee4b91d14f"
+        },
+        "normal": {
+          "artifact": "independent-actual-normal-link-review.json",
+          "size": 32254,
+          "sha256": "524df8b8c460642382e7af5fc91ab999a3dfd6fbf2c829092b1385960fa56e9b"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-mapping-continuation-review.json",
+          "size": 10258,
+          "sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757"
+        },
+        "comments": {
+          "artifact": "after-readback.json",
+          "size": 119862,
+          "sha256": "4f740b4cf8d0aa530efcfeda38225a796d737d2ae51ce1bebe27448cc1b1e1b7"
+        }
+      },
+      "private_primary_selected_extent": {
+        "capture": {
+          "artifact": "miami-destructor-primary.json",
+          "size": 6016393,
+          "sha256": "9c47f49e77180daf614b6311ea0d1d87825fa5ce807c61ea78a43946af55be09"
+        },
+        "supplement": {
+          "artifact": "miami-base-dependency-primary.json",
+          "size": 203960,
+          "sha256": "2510636bbf686b8461f19e14369027e71fd7223d1516d190427b4df4aa56a733"
+        },
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2ca698",
+        "bytes": 44,
+        "sha256": "ead6b7b2cd98041ce235a977987d5c5b6d471fd285a9fec621235b3862485390",
+        "read_only_responses": 501,
+        "elf_verified_functions": 26
+      },
+      "ordinary_compiler_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 3222,
+          "sha256": "696508867f2c9383234941cc8428ddc8127bba3dff7024a5f44469d21548be6b"
+        },
+        "stderr": {
+          "artifact": "gcc.stderr",
+          "size": 602,
+          "sha256": "25876c59973045eb2ccf46f48d22110dd8ce28a2f4e3b5b40b8088215c2a778b"
+        },
+        "continuation": {
+          "artifact": "actual-ordinary-object-continuation.json",
+          "size": 40225,
+          "sha256": "c589ef9a49df3122de040d78656bd257033eeda8b0b227a0291e3368c87e7ffe"
+        },
+        "explanation": "Exit zero with a recovered Cygwin heap and fork diagnostic. The separate pure continuation and independent audit accepted the identical ordinary object."
+      },
+      "normal_link_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 11691,
+          "sha256": "c1c50ce804471cc48eabe120d42d9aaf6b2a78d548333baf8c2c1e309ddd3908"
+        },
+        "explanation": "The original verifier requested a size-zero read at 0x2ba718 outside the D2 section. Only a pure in-memory replay special-cased that expression. Both native ELF/map and original receipt remain byte-exact."
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_scores": {
+          "left": null,
+          "right": null
+        },
+        "raw_refusal_type": 3,
+        "raw_report": null,
+        "raw_stderr": {
+          "artifact": "raw.stderr",
+          "size": 115,
+          "sha256": "b8d6e5193053a54f2b6634f9bf024059f2d4fa150842b8919c625e37838b2c30"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 44,
+            "rows": 19
+          },
+          "right": {
+            "bytes": 44,
+            "rows": 19
+          }
+        },
+        "linked_report": {
+          "artifact": "linked-objdiff.json",
+          "size": 29606,
+          "sha256": "44b2dfec12aeeb6706fad27aad04de4a0ef4f2c095278a59efffd6209bb0824a"
+        },
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 24441,
+          "sha256": "eb431752eec9b1a6e36063b9e00f61c0a762ba71ebc3ae10f7370edc323bdac6"
+        },
+        "prior_stopped_terminal": {
+          "artifact": "terminal.json",
+          "size": 9356,
+          "sha256": "d743c909c10e1c173a3fe68eb923b7a74cb6eb74abf22d2c1e27d5632f8376af"
+        }
+      },
+      "focused_production_gate_verified": true,
+      "focused_production_terminal": {
+        "artifact": "terminal.json",
+        "size": 36747,
+        "sha256": "5d524fcb91f5fb4d353fa6b40fa6d1fc01c9358bec953b288833ce30f10a405a"
+      },
+      "focused_production_artifacts": {
+        "original_object": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 3608,
+          "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+        },
+        "normal_elf": {
+          "artifact": "hit-warning-destructors.elf",
+          "size": 4420266,
+          "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+        },
+        "diagnostic_target": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 1448,
+          "sha256": "675cd9e9e44b510742fe1419887483209a5a0cd224eeb784cc0ed04e6130555e"
+        },
+        "diagnostic_view": {
+          "artifact": "hit-warning-destructors.objdiff.elf",
+          "size": 21492,
+          "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+        }
+      },
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "hud",
+      "original_report_owner": "hud/HitWarning.cpp",
+      "report_unit": "hud/HitWarningDestructors.cpp",
+      "research_result": "WCH D1 and D2 alias one 44-byte body. Miami D1 and D2 are distinct 44-byte functions. The 88-byte base and 120-byte derived extents are supported by existing evidence. Complete layouts and cross-unit type compatibility remain unverified.",
+      "excluded_context": {
+        "compiler_vtable_address": "0x643460",
+        "compiler_vtable_bytes": 124,
+        "compiler_vtable_sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+        "compiler_vtable_runtime_relocations": 25,
+        "padding_bytes": 6,
+        "input_relocations_in_full_unit": 35,
+        "helper_credit_bytes": 0
+      },
+      "game_credit_bytes": 44,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/hud/WCH-LICENSE.txt",
+      "doc": "matches/HitWarning-destructors.md",
+      "production_record_terminal_sha256": "78c239dfd5c3d83d89f5366d9d781f9e8a3aca482dd2822dcfad14fc47b892d6",
+      "production_preservation_sha256": "00f7f02bdc07c5a065aafc649c83cece95264e3cceada21d3dd6a6f44dbc55f9",
+      "production_rebuild_proof_sha256": "2760e7d9847ff21789a2fd99bf06f22fadcb4f76de1b37918107b7dade284a1f",
+      "production_rebuild_independent_proof_sha256": "65bf44089f25730c7d96ec7dd7277a934692c7cfaf3d229081b6e67eb5b87f30",
+      "production_retail_free_replay_proof_sha256": "d48025133c1d19c9d48d15e99789ee35e4b0ea32d1c0f2d6d92b1c4d361b50cc",
+      "production_retail_free_replay_independent_proof_sha256": "0ad2c3eec7f16b954e8b112f3ef1c1de37747d68cfb92c366768dc8d5d27c85e",
+      "production_test_proof_sha256": "53118a81628b6d93da1fb9ffde374ae83e6a09d06e3eeee656fa5e0f5f36b1a0",
+      "production_objdiff_proof_sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757",
+      "production_report_sha256": "f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff",
+      "production_evidence_sha256": "28d57aeca026792d8c54aded4008fda6859febd5ce9aaf97a28d0563d321893a",
+      "production_original_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "production_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_diagnostic_view": {
+        "artifact": "hit-warning-destructors.objdiff.elf",
+        "size": 21492,
+        "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+      }
+    },
+    {
+      "target_symbol": "_ZThn4_N10HitWarningD0Ev",
+      "target_address": "0x2ba6c4",
+      "target_size": 20,
+      "target_sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+      "target_mode": "ARM",
+      "target_source": "src/game/hud/HitWarningDestructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "target_baseline_commit": "902d5b54114daca5be9db9c9f5ef8bbb5bc4034e",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/combat/HitWarning.cpp",
+      "source_git_blob_oid": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+      "source_file_sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+      "source_reference_files": {
+        "src/game/combat/HitWarning.cpp": {
+          "git_blob": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+          "sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+          "size": 4434
+        },
+        "src/game/combat/HitWarning.h": {
+          "git_blob": "5cbed4abc91aea6c83b74abc03b8136fa50b7cc9",
+          "sha256": "09679aa41e94e4c99b4d678ca5a22bf0d99928ed54e65e1c013393326629171b",
+          "size": 326
+        },
+        "src/game/hud/HudElement.cpp": {
+          "git_blob": "1e1c502910c6886314123dd231bf63c943443470",
+          "sha256": "6b8a3e173e45ab801f41119f0516e4e6e871d9ab57ddb98adbec8e78bd456474",
+          "size": 4791
+        },
+        "src/game/hud/HudElement.h": {
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "size": 1522
+        },
+        "config/matches/hit-warning.json": {
+          "git_blob": "6ac263ce074c65d8e977280b07f1e3cec898345b",
+          "sha256": "358cd13e3dc102c579b37822193588f675fdd9ad71b23a37d5e852b3f22e3df8",
+          "size": 5027
+        },
+        "config/linker/HitWarning.ld": {
+          "git_blob": "a31cefa654feb706eff44940db9473428e74d303",
+          "sha256": "9df8777f41905131048689126f2058232dc898493982d6f93480ad6e603ff2f6",
+          "size": 2315
+        },
+        "config/matches/hud-element.json": {
+          "git_blob": "ee5433a2d9cd36a2cadbfb8c641839575a50390c",
+          "sha256": "82497c7dd03266f049e0fc84c5fc29839a07a42a151aadb771b51af50ba55f11",
+          "size": 3821
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "hit-warning.o",
+          "size": 6436,
+          "sha256": "0c1887a18584a26390d5639ce4671da13763433912d1534aee75016b94f9e3e2"
+        },
+        "linked": {
+          "artifact": "hit-warning.elf",
+          "size": 1440224,
+          "sha256": "a9a6f1a9f9dc7bfa0fec07647b1aa5f02a259ebb6c6ece50e675ec63d8e31f65"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "source_line": 24,
+      "source_signature": "HitWarning::~HitWarning()",
+      "wch_source_area": "combat",
+      "source_candidates": [
+        {
+          "address": "0x328560",
+          "size": 20,
+          "mode": "ARM",
+          "symbols": [
+            "_ZThn4_N10HitWarningD0Ev"
+          ],
+          "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a"
+        }
+      ],
+      "wch_original_selected_size": 20,
+      "wch_original_selected_sha256": "c6deeb3a42c7227df79933b0e99032b96c414d693fc386c8c76991a28c1bb520",
+      "source_wch_validation": "Pinned Git source, original object, normal link, and retail ELF. The WCH Ghidra read-only connection attempt failed.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "hit-warning-destructors",
+      "verification": "got_linked_code",
+      "context_profile": "miami-hit-warning-destructors-v1",
+      "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552",
+      "private_original_object": {
+        "artifact": "original.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "private_original_selected_sha256": "c6deeb3a42c7227df79933b0e99032b96c414d693fc386c8c76991a28c1bb520",
+      "private_original_selected_size": 20,
+      "private_original_relocation_counts": {
+        "3": 1
+      },
+      "private_normal_link_elf": {
+        "artifact": "linked.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "private_normal_link_map": {
+        "artifact": "context.map",
+        "size": 6643,
+        "sha256": "3404ce654c8dec6fac963ce34cd44071f1211c2b8292ae46059c79c0174eaec5"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "audited-primary.json",
+          "size": 90966,
+          "sha256": "2c1296cb0612a08de6d4a1eff148532f710770616b312ca93a13b310a9fa459e"
+        },
+        "supplement": {
+          "artifact": "audited-base-supplement.json",
+          "size": 8392,
+          "sha256": "469e9257818f9d6a8ce58189ba2f5ec75ff87d74823e74c01e6a013915908879"
+        },
+        "ordinary": {
+          "artifact": "independent-actual-ordinary-object-review.json",
+          "size": 11336,
+          "sha256": "23c310bf1844cf9389fb94f9e3f62923d26642c5ef83f0ce9036b4ee4b91d14f"
+        },
+        "normal": {
+          "artifact": "independent-actual-normal-link-review.json",
+          "size": 32254,
+          "sha256": "524df8b8c460642382e7af5fc91ab999a3dfd6fbf2c829092b1385960fa56e9b"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-mapping-continuation-review.json",
+          "size": 10258,
+          "sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757"
+        },
+        "comments": {
+          "artifact": "after-readback.json",
+          "size": 119862,
+          "sha256": "4f740b4cf8d0aa530efcfeda38225a796d737d2ae51ce1bebe27448cc1b1e1b7"
+        }
+      },
+      "private_primary_selected_extent": {
+        "capture": {
+          "artifact": "miami-destructor-primary.json",
+          "size": 6016393,
+          "sha256": "9c47f49e77180daf614b6311ea0d1d87825fa5ce807c61ea78a43946af55be09"
+        },
+        "supplement": {
+          "artifact": "miami-base-dependency-primary.json",
+          "size": 203960,
+          "sha256": "2510636bbf686b8461f19e14369027e71fd7223d1516d190427b4df4aa56a733"
+        },
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2ca6c4",
+        "bytes": 20,
+        "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+        "read_only_responses": 501,
+        "elf_verified_functions": 26
+      },
+      "ordinary_compiler_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 3222,
+          "sha256": "696508867f2c9383234941cc8428ddc8127bba3dff7024a5f44469d21548be6b"
+        },
+        "stderr": {
+          "artifact": "gcc.stderr",
+          "size": 602,
+          "sha256": "25876c59973045eb2ccf46f48d22110dd8ce28a2f4e3b5b40b8088215c2a778b"
+        },
+        "continuation": {
+          "artifact": "actual-ordinary-object-continuation.json",
+          "size": 40225,
+          "sha256": "c589ef9a49df3122de040d78656bd257033eeda8b0b227a0291e3368c87e7ffe"
+        },
+        "explanation": "Exit zero with a recovered Cygwin heap and fork diagnostic. The separate pure continuation and independent audit accepted the identical ordinary object."
+      },
+      "normal_link_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 11691,
+          "sha256": "c1c50ce804471cc48eabe120d42d9aaf6b2a78d548333baf8c2c1e309ddd3908"
+        },
+        "explanation": "The original verifier requested a size-zero read at 0x2ba718 outside the D2 section. Only a pure in-memory replay special-cased that expression. Both native ELF/map and original receipt remain byte-exact."
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_scores": {
+          "left": null,
+          "right": null
+        },
+        "raw_refusal_type": 3,
+        "raw_report": null,
+        "raw_stderr": {
+          "artifact": "raw.stderr",
+          "size": 115,
+          "sha256": "b8d6e5193053a54f2b6634f9bf024059f2d4fa150842b8919c625e37838b2c30"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 20,
+            "rows": 5
+          },
+          "right": {
+            "bytes": 20,
+            "rows": 5
+          }
+        },
+        "linked_report": {
+          "artifact": "linked-objdiff.json",
+          "size": 29606,
+          "sha256": "44b2dfec12aeeb6706fad27aad04de4a0ef4f2c095278a59efffd6209bb0824a"
+        },
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 24441,
+          "sha256": "eb431752eec9b1a6e36063b9e00f61c0a762ba71ebc3ae10f7370edc323bdac6"
+        },
+        "prior_stopped_terminal": {
+          "artifact": "terminal.json",
+          "size": 9356,
+          "sha256": "d743c909c10e1c173a3fe68eb923b7a74cb6eb74abf22d2c1e27d5632f8376af"
+        }
+      },
+      "focused_production_gate_verified": true,
+      "focused_production_terminal": {
+        "artifact": "terminal.json",
+        "size": 36747,
+        "sha256": "5d524fcb91f5fb4d353fa6b40fa6d1fc01c9358bec953b288833ce30f10a405a"
+      },
+      "focused_production_artifacts": {
+        "original_object": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 3608,
+          "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+        },
+        "normal_elf": {
+          "artifact": "hit-warning-destructors.elf",
+          "size": 4420266,
+          "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+        },
+        "diagnostic_target": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 1448,
+          "sha256": "675cd9e9e44b510742fe1419887483209a5a0cd224eeb784cc0ed04e6130555e"
+        },
+        "diagnostic_view": {
+          "artifact": "hit-warning-destructors.objdiff.elf",
+          "size": 21492,
+          "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+        }
+      },
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "hud",
+      "original_report_owner": "hud/HitWarning.cpp",
+      "report_unit": "hud/HitWarningDestructors.cpp",
+      "research_result": "The separately addressed 20-byte ARM thunk has the same measured retail digest in both games. It adjusts this by four bytes before entering Thumb code. The 88-byte base and 120-byte derived extents are supported by existing evidence. Complete layouts and cross-unit type compatibility remain unverified.",
+      "excluded_context": {
+        "compiler_vtable_address": "0x643460",
+        "compiler_vtable_bytes": 124,
+        "compiler_vtable_sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+        "compiler_vtable_runtime_relocations": 25,
+        "padding_bytes": 6,
+        "input_relocations_in_full_unit": 35,
+        "helper_credit_bytes": 0
+      },
+      "game_credit_bytes": 20,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/hud/WCH-LICENSE.txt",
+      "doc": "matches/HitWarning-destructors.md",
+      "production_record_terminal_sha256": "78c239dfd5c3d83d89f5366d9d781f9e8a3aca482dd2822dcfad14fc47b892d6",
+      "production_preservation_sha256": "00f7f02bdc07c5a065aafc649c83cece95264e3cceada21d3dd6a6f44dbc55f9",
+      "production_rebuild_proof_sha256": "2760e7d9847ff21789a2fd99bf06f22fadcb4f76de1b37918107b7dade284a1f",
+      "production_rebuild_independent_proof_sha256": "65bf44089f25730c7d96ec7dd7277a934692c7cfaf3d229081b6e67eb5b87f30",
+      "production_retail_free_replay_proof_sha256": "d48025133c1d19c9d48d15e99789ee35e4b0ea32d1c0f2d6d92b1c4d361b50cc",
+      "production_retail_free_replay_independent_proof_sha256": "0ad2c3eec7f16b954e8b112f3ef1c1de37747d68cfb92c366768dc8d5d27c85e",
+      "production_test_proof_sha256": "53118a81628b6d93da1fb9ffde374ae83e6a09d06e3eeee656fa5e0f5f36b1a0",
+      "production_objdiff_proof_sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757",
+      "production_report_sha256": "f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff",
+      "production_evidence_sha256": "28d57aeca026792d8c54aded4008fda6859febd5ce9aaf97a28d0563d321893a",
+      "production_original_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "production_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_diagnostic_view": {
+        "artifact": "hit-warning-destructors.objdiff.elf",
+        "size": 21492,
+        "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+      }
+    },
+    {
+      "target_symbol": "_ZN10HitWarningD0Ev",
+      "target_address": "0x2ba6d9",
+      "target_size": 18,
+      "target_sha256": "0e80e04081ad71c10de2c26f2e5ad4c37345ec0870101461665ba8ac7d635918",
+      "target_mode": "Thumb",
+      "target_source": "src/game/hud/HitWarningDestructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "target_baseline_commit": "902d5b54114daca5be9db9c9f5ef8bbb5bc4034e",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/combat/HitWarning.cpp",
+      "source_git_blob_oid": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+      "source_file_sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+      "source_reference_files": {
+        "src/game/combat/HitWarning.cpp": {
+          "git_blob": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+          "sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+          "size": 4434
+        },
+        "src/game/combat/HitWarning.h": {
+          "git_blob": "5cbed4abc91aea6c83b74abc03b8136fa50b7cc9",
+          "sha256": "09679aa41e94e4c99b4d678ca5a22bf0d99928ed54e65e1c013393326629171b",
+          "size": 326
+        },
+        "src/game/hud/HudElement.cpp": {
+          "git_blob": "1e1c502910c6886314123dd231bf63c943443470",
+          "sha256": "6b8a3e173e45ab801f41119f0516e4e6e871d9ab57ddb98adbec8e78bd456474",
+          "size": 4791
+        },
+        "src/game/hud/HudElement.h": {
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "size": 1522
+        },
+        "config/matches/hit-warning.json": {
+          "git_blob": "6ac263ce074c65d8e977280b07f1e3cec898345b",
+          "sha256": "358cd13e3dc102c579b37822193588f675fdd9ad71b23a37d5e852b3f22e3df8",
+          "size": 5027
+        },
+        "config/linker/HitWarning.ld": {
+          "git_blob": "a31cefa654feb706eff44940db9473428e74d303",
+          "sha256": "9df8777f41905131048689126f2058232dc898493982d6f93480ad6e603ff2f6",
+          "size": 2315
+        },
+        "config/matches/hud-element.json": {
+          "git_blob": "ee5433a2d9cd36a2cadbfb8c641839575a50390c",
+          "sha256": "82497c7dd03266f049e0fc84c5fc29839a07a42a151aadb771b51af50ba55f11",
+          "size": 3821
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "hit-warning.o",
+          "size": 6436,
+          "sha256": "0c1887a18584a26390d5639ce4671da13763433912d1534aee75016b94f9e3e2"
+        },
+        "linked": {
+          "artifact": "hit-warning.elf",
+          "size": 1440224,
+          "sha256": "a9a6f1a9f9dc7bfa0fec07647b1aa5f02a259ebb6c6ece50e675ec63d8e31f65"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "source_line": 24,
+      "source_signature": "HitWarning::~HitWarning()",
+      "wch_source_area": "combat",
+      "source_candidates": [
+        {
+          "address": "0x328575",
+          "size": 48,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN10HitWarningD0Ev"
+          ],
+          "sha256": "6bbd80b7f671c270c01604d24dd2ce68e9d503415bb49f26addf4cf39597985c"
+        }
+      ],
+      "wch_original_selected_size": 48,
+      "wch_original_selected_sha256": "e3d63ed0985a95b617a49e7a1930a7f650a6bd52ec72d0b4b4f60c799171aede",
+      "source_wch_validation": "Pinned Git source, original object, normal link, and retail ELF. The WCH Ghidra read-only connection attempt failed.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "hit-warning-destructors",
+      "verification": "got_linked_code",
+      "context_profile": "miami-hit-warning-destructors-v1",
+      "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552",
+      "private_original_object": {
+        "artifact": "original.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "private_original_selected_sha256": "6d3d993c1e4c20940cfab9d39232e6bbeb549a5fd7b5aa089e93887b67743770",
+      "private_original_selected_size": 18,
+      "private_original_relocation_counts": {
+        "10": 2
+      },
+      "private_normal_link_elf": {
+        "artifact": "linked.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "private_normal_link_map": {
+        "artifact": "context.map",
+        "size": 6643,
+        "sha256": "3404ce654c8dec6fac963ce34cd44071f1211c2b8292ae46059c79c0174eaec5"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "audited-primary.json",
+          "size": 90966,
+          "sha256": "2c1296cb0612a08de6d4a1eff148532f710770616b312ca93a13b310a9fa459e"
+        },
+        "supplement": {
+          "artifact": "audited-base-supplement.json",
+          "size": 8392,
+          "sha256": "469e9257818f9d6a8ce58189ba2f5ec75ff87d74823e74c01e6a013915908879"
+        },
+        "ordinary": {
+          "artifact": "independent-actual-ordinary-object-review.json",
+          "size": 11336,
+          "sha256": "23c310bf1844cf9389fb94f9e3f62923d26642c5ef83f0ce9036b4ee4b91d14f"
+        },
+        "normal": {
+          "artifact": "independent-actual-normal-link-review.json",
+          "size": 32254,
+          "sha256": "524df8b8c460642382e7af5fc91ab999a3dfd6fbf2c829092b1385960fa56e9b"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-mapping-continuation-review.json",
+          "size": 10258,
+          "sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757"
+        },
+        "comments": {
+          "artifact": "after-readback.json",
+          "size": 119862,
+          "sha256": "4f740b4cf8d0aa530efcfeda38225a796d737d2ae51ce1bebe27448cc1b1e1b7"
+        }
+      },
+      "private_primary_selected_extent": {
+        "capture": {
+          "artifact": "miami-destructor-primary.json",
+          "size": 6016393,
+          "sha256": "9c47f49e77180daf614b6311ea0d1d87825fa5ce807c61ea78a43946af55be09"
+        },
+        "supplement": {
+          "artifact": "miami-base-dependency-primary.json",
+          "size": 203960,
+          "sha256": "2510636bbf686b8461f19e14369027e71fd7223d1516d190427b4df4aa56a733"
+        },
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2ca6d8",
+        "bytes": 18,
+        "sha256": "0e80e04081ad71c10de2c26f2e5ad4c37345ec0870101461665ba8ac7d635918",
+        "read_only_responses": 501,
+        "elf_verified_functions": 26
+      },
+      "ordinary_compiler_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 3222,
+          "sha256": "696508867f2c9383234941cc8428ddc8127bba3dff7024a5f44469d21548be6b"
+        },
+        "stderr": {
+          "artifact": "gcc.stderr",
+          "size": 602,
+          "sha256": "25876c59973045eb2ccf46f48d22110dd8ce28a2f4e3b5b40b8088215c2a778b"
+        },
+        "continuation": {
+          "artifact": "actual-ordinary-object-continuation.json",
+          "size": 40225,
+          "sha256": "c589ef9a49df3122de040d78656bd257033eeda8b0b227a0291e3368c87e7ffe"
+        },
+        "explanation": "Exit zero with a recovered Cygwin heap and fork diagnostic. The separate pure continuation and independent audit accepted the identical ordinary object."
+      },
+      "normal_link_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 11691,
+          "sha256": "c1c50ce804471cc48eabe120d42d9aaf6b2a78d548333baf8c2c1e309ddd3908"
+        },
+        "explanation": "The original verifier requested a size-zero read at 0x2ba718 outside the D2 section. Only a pure in-memory replay special-cased that expression. Both native ELF/map and original receipt remain byte-exact."
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_scores": {
+          "left": null,
+          "right": null
+        },
+        "raw_refusal_type": 3,
+        "raw_report": null,
+        "raw_stderr": {
+          "artifact": "raw.stderr",
+          "size": 115,
+          "sha256": "b8d6e5193053a54f2b6634f9bf024059f2d4fa150842b8919c625e37838b2c30"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 18,
+            "rows": 7
+          },
+          "right": {
+            "bytes": 18,
+            "rows": 7
+          }
+        },
+        "linked_report": {
+          "artifact": "linked-objdiff.json",
+          "size": 29606,
+          "sha256": "44b2dfec12aeeb6706fad27aad04de4a0ef4f2c095278a59efffd6209bb0824a"
+        },
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 24441,
+          "sha256": "eb431752eec9b1a6e36063b9e00f61c0a762ba71ebc3ae10f7370edc323bdac6"
+        },
+        "prior_stopped_terminal": {
+          "artifact": "terminal.json",
+          "size": 9356,
+          "sha256": "d743c909c10e1c173a3fe68eb923b7a74cb6eb74abf22d2c1e27d5632f8376af"
+        }
+      },
+      "focused_production_gate_verified": true,
+      "focused_production_terminal": {
+        "artifact": "terminal.json",
+        "size": 36747,
+        "sha256": "5d524fcb91f5fb4d353fa6b40fa6d1fc01c9358bec953b288833ce30f10a405a"
+      },
+      "focused_production_artifacts": {
+        "original_object": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 3608,
+          "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+        },
+        "normal_elf": {
+          "artifact": "hit-warning-destructors.elf",
+          "size": 4420266,
+          "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+        },
+        "diagnostic_target": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 1448,
+          "sha256": "675cd9e9e44b510742fe1419887483209a5a0cd224eeb784cc0ed04e6130555e"
+        },
+        "diagnostic_view": {
+          "artifact": "hit-warning-destructors.objdiff.elf",
+          "size": 21492,
+          "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+        }
+      },
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "hud",
+      "original_report_owner": "hud/HitWarning.cpp",
+      "report_unit": "hud/HitWarningDestructors.cpp",
+      "research_result": "WCH inlines teardown into its 48-byte D0. Miami uses an 18-byte D0 that calls D1 and then operator delete. The 88-byte base and 120-byte derived extents are supported by existing evidence. Complete layouts and cross-unit type compatibility remain unverified.",
+      "excluded_context": {
+        "compiler_vtable_address": "0x643460",
+        "compiler_vtable_bytes": 124,
+        "compiler_vtable_sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+        "compiler_vtable_runtime_relocations": 25,
+        "padding_bytes": 6,
+        "input_relocations_in_full_unit": 35,
+        "helper_credit_bytes": 0
+      },
+      "game_credit_bytes": 18,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/hud/WCH-LICENSE.txt",
+      "doc": "matches/HitWarning-destructors.md",
+      "production_record_terminal_sha256": "78c239dfd5c3d83d89f5366d9d781f9e8a3aca482dd2822dcfad14fc47b892d6",
+      "production_preservation_sha256": "00f7f02bdc07c5a065aafc649c83cece95264e3cceada21d3dd6a6f44dbc55f9",
+      "production_rebuild_proof_sha256": "2760e7d9847ff21789a2fd99bf06f22fadcb4f76de1b37918107b7dade284a1f",
+      "production_rebuild_independent_proof_sha256": "65bf44089f25730c7d96ec7dd7277a934692c7cfaf3d229081b6e67eb5b87f30",
+      "production_retail_free_replay_proof_sha256": "d48025133c1d19c9d48d15e99789ee35e4b0ea32d1c0f2d6d92b1c4d361b50cc",
+      "production_retail_free_replay_independent_proof_sha256": "0ad2c3eec7f16b954e8b112f3ef1c1de37747d68cfb92c366768dc8d5d27c85e",
+      "production_test_proof_sha256": "53118a81628b6d93da1fb9ffde374ae83e6a09d06e3eeee656fa5e0f5f36b1a0",
+      "production_objdiff_proof_sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757",
+      "production_report_sha256": "f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff",
+      "production_evidence_sha256": "28d57aeca026792d8c54aded4008fda6859febd5ce9aaf97a28d0563d321893a",
+      "production_original_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "production_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_diagnostic_view": {
+        "artifact": "hit-warning-destructors.objdiff.elf",
+        "size": 21492,
+        "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+      }
+    },
+    {
+      "target_symbol": "_ZN10HitWarningD2Ev",
+      "target_address": "0x2ba6ed",
+      "target_size": 44,
+      "target_sha256": "e22877ea55a3fe481de39795a85c409ae3f147bbe5f61a741f17196e79ab5def",
+      "target_mode": "Thumb",
+      "target_source": "src/game/hud/HitWarningDestructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6",
+      "target_baseline_commit": "902d5b54114daca5be9db9c9f5ef8bbb5bc4034e",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/combat/HitWarning.cpp",
+      "source_git_blob_oid": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+      "source_file_sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+      "source_reference_files": {
+        "src/game/combat/HitWarning.cpp": {
+          "git_blob": "ba64f623562f0c94c99cd6a5e7ca2ecde0b18078",
+          "sha256": "8d13c59b31207b0beadf419cfd7a2587463973c662607384337359ce1041cfec",
+          "size": 4434
+        },
+        "src/game/combat/HitWarning.h": {
+          "git_blob": "5cbed4abc91aea6c83b74abc03b8136fa50b7cc9",
+          "sha256": "09679aa41e94e4c99b4d678ca5a22bf0d99928ed54e65e1c013393326629171b",
+          "size": 326
+        },
+        "src/game/hud/HudElement.cpp": {
+          "git_blob": "1e1c502910c6886314123dd231bf63c943443470",
+          "sha256": "6b8a3e173e45ab801f41119f0516e4e6e871d9ab57ddb98adbec8e78bd456474",
+          "size": 4791
+        },
+        "src/game/hud/HudElement.h": {
+          "git_blob": "30d21dc039ecc930192ad3980fc0677c6fda7395",
+          "sha256": "8799709254487a5aa5f3e4a6855cc1b8b8d8a23e2122cd78ba36b0251c079fc2",
+          "size": 1522
+        },
+        "config/matches/hit-warning.json": {
+          "git_blob": "6ac263ce074c65d8e977280b07f1e3cec898345b",
+          "sha256": "358cd13e3dc102c579b37822193588f675fdd9ad71b23a37d5e852b3f22e3df8",
+          "size": 5027
+        },
+        "config/linker/HitWarning.ld": {
+          "git_blob": "a31cefa654feb706eff44940db9473428e74d303",
+          "sha256": "9df8777f41905131048689126f2058232dc898493982d6f93480ad6e603ff2f6",
+          "size": 2315
+        },
+        "config/matches/hud-element.json": {
+          "git_blob": "ee5433a2d9cd36a2cadbfb8c641839575a50390c",
+          "sha256": "82497c7dd03266f049e0fc84c5fc29839a07a42a151aadb771b51af50ba55f11",
+          "size": 3821
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+          "size": 2243
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "hit-warning.o",
+          "size": 6436,
+          "sha256": "0c1887a18584a26390d5639ce4671da13763433912d1534aee75016b94f9e3e2"
+        },
+        "linked": {
+          "artifact": "hit-warning.elf",
+          "size": 1440224,
+          "sha256": "a9a6f1a9f9dc7bfa0fec07647b1aa5f02a259ebb6c6ece50e675ec63d8e31f65"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "source_line": 24,
+      "source_signature": "HitWarning::~HitWarning()",
+      "wch_source_area": "combat",
+      "source_candidates": [
+        {
+          "address": "0x3285b9",
+          "size": 44,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN10HitWarningD1Ev",
+            "_ZN10HitWarningD2Ev"
+          ],
+          "sha256": "6d5656917bf0db036a991c39dfa04a09c17638328d7e1dc24c74f0a96a396fde"
+        }
+      ],
+      "wch_original_selected_size": 44,
+      "wch_original_selected_sha256": "09b54aa3258feca0edbb0f00d2f36b0e09e9a5a189dff3d17fc427c001b495f3",
+      "source_wch_validation": "Pinned Git source, original object, normal link, and retail ELF. The WCH Ghidra read-only connection attempt failed.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "hit-warning-destructors",
+      "verification": "got_linked_code",
+      "context_profile": "miami-hit-warning-destructors-v1",
+      "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552",
+      "private_original_object": {
+        "artifact": "original.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "private_original_selected_sha256": "7485f6994d7e7709734c463955c162e35aadcaba1410345faaa9c26fd6afc2f6",
+      "private_original_selected_size": 44,
+      "private_original_relocation_counts": {
+        "10": 1,
+        "25": 1,
+        "26": 1
+      },
+      "private_normal_link_elf": {
+        "artifact": "linked.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "private_normal_link_map": {
+        "artifact": "context.map",
+        "size": 6643,
+        "sha256": "3404ce654c8dec6fac963ce34cd44071f1211c2b8292ae46059c79c0174eaec5"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "audited-primary.json",
+          "size": 90966,
+          "sha256": "2c1296cb0612a08de6d4a1eff148532f710770616b312ca93a13b310a9fa459e"
+        },
+        "supplement": {
+          "artifact": "audited-base-supplement.json",
+          "size": 8392,
+          "sha256": "469e9257818f9d6a8ce58189ba2f5ec75ff87d74823e74c01e6a013915908879"
+        },
+        "ordinary": {
+          "artifact": "independent-actual-ordinary-object-review.json",
+          "size": 11336,
+          "sha256": "23c310bf1844cf9389fb94f9e3f62923d26642c5ef83f0ce9036b4ee4b91d14f"
+        },
+        "normal": {
+          "artifact": "independent-actual-normal-link-review.json",
+          "size": 32254,
+          "sha256": "524df8b8c460642382e7af5fc91ab999a3dfd6fbf2c829092b1385960fa56e9b"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-mapping-continuation-review.json",
+          "size": 10258,
+          "sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757"
+        },
+        "comments": {
+          "artifact": "after-readback.json",
+          "size": 119862,
+          "sha256": "4f740b4cf8d0aa530efcfeda38225a796d737d2ae51ce1bebe27448cc1b1e1b7"
+        }
+      },
+      "private_primary_selected_extent": {
+        "capture": {
+          "artifact": "miami-destructor-primary.json",
+          "size": 6016393,
+          "sha256": "9c47f49e77180daf614b6311ea0d1d87825fa5ce807c61ea78a43946af55be09"
+        },
+        "supplement": {
+          "artifact": "miami-base-dependency-primary.json",
+          "size": 203960,
+          "sha256": "2510636bbf686b8461f19e14369027e71fd7223d1516d190427b4df4aa56a733"
+        },
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2ca6ec",
+        "bytes": 44,
+        "sha256": "e22877ea55a3fe481de39795a85c409ae3f147bbe5f61a741f17196e79ab5def",
+        "read_only_responses": 501,
+        "elf_verified_functions": 26
+      },
+      "ordinary_compiler_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 3222,
+          "sha256": "696508867f2c9383234941cc8428ddc8127bba3dff7024a5f44469d21548be6b"
+        },
+        "stderr": {
+          "artifact": "gcc.stderr",
+          "size": 602,
+          "sha256": "25876c59973045eb2ccf46f48d22110dd8ce28a2f4e3b5b40b8088215c2a778b"
+        },
+        "continuation": {
+          "artifact": "actual-ordinary-object-continuation.json",
+          "size": 40225,
+          "sha256": "c589ef9a49df3122de040d78656bd257033eeda8b0b227a0291e3368c87e7ffe"
+        },
+        "explanation": "Exit zero with a recovered Cygwin heap and fork diagnostic. The separate pure continuation and independent audit accepted the identical ordinary object."
+      },
+      "normal_link_capture": {
+        "status": "STOPPED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 11691,
+          "sha256": "c1c50ce804471cc48eabe120d42d9aaf6b2a78d548333baf8c2c1e309ddd3908"
+        },
+        "explanation": "The original verifier requested a size-zero read at 0x2ba718 outside the D2 section. Only a pure in-memory replay special-cased that expression. Both native ELF/map and original receipt remain byte-exact."
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_scores": {
+          "left": null,
+          "right": null
+        },
+        "raw_refusal_type": 3,
+        "raw_report": null,
+        "raw_stderr": {
+          "artifact": "raw.stderr",
+          "size": 115,
+          "sha256": "b8d6e5193053a54f2b6634f9bf024059f2d4fa150842b8919c625e37838b2c30"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 44,
+            "rows": 19
+          },
+          "right": {
+            "bytes": 44,
+            "rows": 19
+          }
+        },
+        "linked_report": {
+          "artifact": "linked-objdiff.json",
+          "size": 29606,
+          "sha256": "44b2dfec12aeeb6706fad27aad04de4a0ef4f2c095278a59efffd6209bb0824a"
+        },
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 24441,
+          "sha256": "eb431752eec9b1a6e36063b9e00f61c0a762ba71ebc3ae10f7370edc323bdac6"
+        },
+        "prior_stopped_terminal": {
+          "artifact": "terminal.json",
+          "size": 9356,
+          "sha256": "d743c909c10e1c173a3fe68eb923b7a74cb6eb74abf22d2c1e27d5632f8376af"
+        }
+      },
+      "focused_production_gate_verified": true,
+      "focused_production_terminal": {
+        "artifact": "terminal.json",
+        "size": 36747,
+        "sha256": "5d524fcb91f5fb4d353fa6b40fa6d1fc01c9358bec953b288833ce30f10a405a"
+      },
+      "focused_production_artifacts": {
+        "original_object": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 3608,
+          "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+        },
+        "normal_elf": {
+          "artifact": "hit-warning-destructors.elf",
+          "size": 4420266,
+          "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+        },
+        "diagnostic_target": {
+          "artifact": "hit-warning-destructors.o",
+          "size": 1448,
+          "sha256": "675cd9e9e44b510742fe1419887483209a5a0cd224eeb784cc0ed04e6130555e"
+        },
+        "diagnostic_view": {
+          "artifact": "hit-warning-destructors.objdiff.elf",
+          "size": 21492,
+          "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+        }
+      },
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "hud",
+      "original_report_owner": "hud/HitWarning.cpp",
+      "report_unit": "hud/HitWarningDestructors.cpp",
+      "research_result": "WCH D1 and D2 alias one 44-byte body. Miami D1 and D2 are distinct 44-byte functions. The 88-byte base and 120-byte derived extents are supported by existing evidence. Complete layouts and cross-unit type compatibility remain unverified.",
+      "excluded_context": {
+        "compiler_vtable_address": "0x643460",
+        "compiler_vtable_bytes": 124,
+        "compiler_vtable_sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+        "compiler_vtable_runtime_relocations": 25,
+        "padding_bytes": 6,
+        "input_relocations_in_full_unit": 35,
+        "helper_credit_bytes": 0
+      },
+      "game_credit_bytes": 44,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/hud/WCH-LICENSE.txt",
+      "doc": "matches/HitWarning-destructors.md",
+      "production_record_terminal_sha256": "78c239dfd5c3d83d89f5366d9d781f9e8a3aca482dd2822dcfad14fc47b892d6",
+      "production_preservation_sha256": "00f7f02bdc07c5a065aafc649c83cece95264e3cceada21d3dd6a6f44dbc55f9",
+      "production_rebuild_proof_sha256": "2760e7d9847ff21789a2fd99bf06f22fadcb4f76de1b37918107b7dade284a1f",
+      "production_rebuild_independent_proof_sha256": "65bf44089f25730c7d96ec7dd7277a934692c7cfaf3d229081b6e67eb5b87f30",
+      "production_retail_free_replay_proof_sha256": "d48025133c1d19c9d48d15e99789ee35e4b0ea32d1c0f2d6d92b1c4d361b50cc",
+      "production_retail_free_replay_independent_proof_sha256": "0ad2c3eec7f16b954e8b112f3ef1c1de37747d68cfb92c366768dc8d5d27c85e",
+      "production_test_proof_sha256": "53118a81628b6d93da1fb9ffde374ae83e6a09d06e3eeee656fa5e0f5f36b1a0",
+      "production_objdiff_proof_sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757",
+      "production_report_sha256": "f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff",
+      "production_evidence_sha256": "28d57aeca026792d8c54aded4008fda6859febd5ce9aaf97a28d0563d321893a",
+      "production_original_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "production_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_object": {
+        "artifact": "hit-warning-destructors.o",
+        "size": 3608,
+        "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "hit-warning-destructors.elf",
+        "size": 4420266,
+        "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+      },
+      "public_replay_diagnostic_view": {
+        "artifact": "hit-warning-destructors.objdiff.elf",
+        "size": 21492,
+        "sha256": "6352f11b21b0dbb0e444a9f023540eddbec7fd63beb9ae5f24df00d0cab387f0"
+      }
     }
   ]
 }

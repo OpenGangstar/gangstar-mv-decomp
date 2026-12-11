@@ -1,0 +1,1581 @@
+{
+  "status": "DRAFT_REQUIRES_CANONICAL_PUBLIC_BUILD_REPLAY_ZERO_CREDIT",
+  "schema_version": 1,
+  "profile": "miami-hit-warning-destructors-v1",
+  "source": {
+    "path": "src/game/hud/HitWarningDestructors.cpp",
+    "size": 2157,
+    "sha256": "ceeeb05e802ba0eee64eb6fa2464cc49e5bd0c90ca2106f48e65d640c2bf9df6"
+  },
+  "license": {
+    "path": "src/game/hud/WCH-LICENSE.txt",
+    "size": 2243,
+    "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+  },
+  "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+  "flags": [
+    "-O2",
+    "-fpic",
+    "-fno-rtti",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mthumb",
+    "-march=armv5te",
+    "-mtune=xscale",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "observed_diagnostic_flags": [
+    "-fdump-tree-optimized-blocks-details",
+    "-fdump-rtl-all"
+  ],
+  "selected": {
+    "_ZThn4_N10HitWarningD1Ev": {
+      "address": "0x2ba684",
+      "size": 20,
+      "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+      "mode": "ARM",
+      "input": ".text._ZThn4_N10HitWarningD1Ev",
+      "section_size": 20,
+      "alignment": 4,
+      "map": [
+        [
+          "$a",
+          0
+        ],
+        [
+          "$d",
+          16
+        ]
+      ],
+      "tail": "",
+      "input_rel": [
+        [
+          16,
+          3,
+          ".LTHUNK0",
+          "05000000"
+        ]
+      ]
+    },
+    "_ZN10HitWarningD1Ev": {
+      "address": "0x2ba699",
+      "size": 44,
+      "sha256": "ead6b7b2cd98041ce235a977987d5c5b6d471fd285a9fec621235b3862485390",
+      "mode": "Thumb",
+      "input": ".text._ZN10HitWarningD1Ev",
+      "section_size": 44,
+      "alignment": 4,
+      "map": [
+        [
+          "$t",
+          0
+        ],
+        [
+          "$d",
+          36
+        ]
+      ],
+      "tail": "",
+      "input_rel": [
+        [
+          26,
+          10,
+          "_ZN10HudElementD2Ev",
+          "fff7feff"
+        ],
+        [
+          36,
+          25,
+          "_GLOBAL_OFFSET_TABLE_",
+          "18000000"
+        ],
+        [
+          40,
+          26,
+          "_ZTV10HitWarning",
+          "00000000"
+        ]
+      ]
+    },
+    "_ZThn4_N10HitWarningD0Ev": {
+      "address": "0x2ba6c4",
+      "size": 20,
+      "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+      "mode": "ARM",
+      "input": ".text._ZThn4_N10HitWarningD0Ev",
+      "section_size": 20,
+      "alignment": 4,
+      "map": [
+        [
+          "$a",
+          0
+        ],
+        [
+          "$d",
+          16
+        ]
+      ],
+      "tail": "",
+      "input_rel": [
+        [
+          16,
+          3,
+          ".LTHUNK1",
+          "05000000"
+        ]
+      ]
+    },
+    "_ZN10HitWarningD0Ev": {
+      "address": "0x2ba6d9",
+      "size": 18,
+      "sha256": "0e80e04081ad71c10de2c26f2e5ad4c37345ec0870101461665ba8ac7d635918",
+      "mode": "Thumb",
+      "input": ".text._ZN10HitWarningD0Ev",
+      "section_size": 20,
+      "alignment": 4,
+      "map": [
+        [
+          "$t",
+          0
+        ]
+      ],
+      "tail": "c046",
+      "input_rel": [
+        [
+          4,
+          10,
+          "_ZN10HitWarningD1Ev",
+          "fff7feff"
+        ],
+        [
+          10,
+          10,
+          "_ZdlPv",
+          "fff7feff"
+        ]
+      ]
+    },
+    "_ZN10HitWarningD2Ev": {
+      "address": "0x2ba6ed",
+      "size": 44,
+      "sha256": "e22877ea55a3fe481de39795a85c409ae3f147bbe5f61a741f17196e79ab5def",
+      "mode": "Thumb",
+      "input": ".text._ZN10HitWarningD2Ev",
+      "section_size": 44,
+      "alignment": 4,
+      "map": [
+        [
+          "$t",
+          0
+        ],
+        [
+          "$d",
+          36
+        ]
+      ],
+      "tail": "",
+      "input_rel": [
+        [
+          26,
+          10,
+          "_ZN10HudElementD2Ev",
+          "fff7feff"
+        ],
+        [
+          36,
+          25,
+          "_GLOBAL_OFFSET_TABLE_",
+          "18000000"
+        ],
+        [
+          40,
+          26,
+          "_ZTV10HitWarning",
+          "00000000"
+        ]
+      ]
+    }
+  },
+  "runtime_direct_helpers": {
+    "_ZN10HudElementD2Ev": {
+      "address": "0x2ba845",
+      "size": 48,
+      "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+    },
+    "_ZdlPv": {
+      "address": "0x281425",
+      "size": 10,
+      "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+    }
+  },
+  "external_vtable_code_bindings": [
+    {
+      "name": "_ZN10HitWarning6updateEd",
+      "address": "0x2ba469",
+      "size": 72,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement12processTouchEl",
+      "address": "0x2b922d",
+      "size": 14,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement14getTouchRegionEv",
+      "address": "0x2ba8b9",
+      "size": 18,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement19processTouchReleaseEv",
+      "address": "0x2b9251",
+      "size": 22,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement4hideEv",
+      "address": "0x2b82e1",
+      "size": 16,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement4showEv",
+      "address": "0x2b82f1",
+      "size": 10,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement5resetEv",
+      "address": "0x2b8ed9",
+      "size": 10,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement7setHandEb",
+      "address": "0x2b830d",
+      "size": 24,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElement7setUsedEb",
+      "address": "0x2b8341",
+      "size": 24,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZN10HudElementD2Ev",
+      "address": "0x2ba845",
+      "size": 48,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZNK10HitWarning6draw2dEv",
+      "address": "0x2ba4e1",
+      "size": 420,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZNK10HudElement10isBlinkingEv",
+      "address": "0x2b8305",
+      "size": 8,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZNK10HudElement15getDrawingLayerEv",
+      "address": "0x2ba935",
+      "size": 4,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZNK10HudElement4drawEv",
+      "address": "0x2b836d",
+      "size": 2,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZNK10HudElement6isUsedEv",
+      "address": "0x2b8339",
+      "size": 8,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZNK10HudElement9isVisibleEv",
+      "address": "0x2b82fd",
+      "size": 8,
+      "mode": "Thumb"
+    },
+    {
+      "name": "_ZThn4_NK10HitWarning6draw2dEv",
+      "address": "0x2ba4cc",
+      "size": 20,
+      "mode": "ARM"
+    },
+    {
+      "name": "_ZThn4_NK10HudElement15getDrawingLayerEv",
+      "address": "0x2ba920",
+      "size": 20,
+      "mode": "ARM"
+    },
+    {
+      "name": "_ZThn4_NK10HudElement4drawEv",
+      "address": "0x2b8358",
+      "size": 20,
+      "mode": "ARM"
+    },
+    {
+      "name": "_ZThn8_N10HudElement12processTouchEl",
+      "address": "0x2b9218",
+      "size": 20,
+      "mode": "ARM"
+    },
+    {
+      "name": "_ZThn8_N10HudElement19processTouchReleaseEv",
+      "address": "0x2b923c",
+      "size": 20,
+      "mode": "ARM"
+    },
+    {
+      "name": "_ZThn8_NK10HudElement6isUsedEv",
+      "address": "0x2b8324",
+      "size": 20,
+      "mode": "ARM"
+    },
+    {
+      "name": "_ZdlPv",
+      "address": "0x281425",
+      "size": 10,
+      "mode": "Thumb"
+    }
+  ],
+  "compiler_owned_vtable": {
+    "name": "_ZTV10HitWarning",
+    "address": "0x643460",
+    "size": 124,
+    "section_size": 128,
+    "alignment": 8,
+    "credit": 0,
+    "ownership": "compiler_original_context_storage",
+    "got_slot": "0x675e20",
+    "address_points": [
+      8,
+      84,
+      112
+    ],
+    "sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+    "header_words": {
+      "0": 0,
+      "4": 0,
+      "76": -4,
+      "80": 0,
+      "104": -8,
+      "108": 0
+    },
+    "input_kind": "R_ARM_ABS32",
+    "runtime_kind": "R_ARM_RELATIVE",
+    "tail": "00000000",
+    "pointer_roles": [
+      {
+        "offset": 8,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HitWarningD1Ev",
+        "input_is_defined": true,
+        "retail_address": "0x2ba699",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 8,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba699"
+        }
+      },
+      {
+        "offset": 12,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HitWarningD0Ev",
+        "input_is_defined": true,
+        "retail_address": "0x2ba6d9",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 12,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba6d9"
+        }
+      },
+      {
+        "offset": 16,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HitWarning6updateEd",
+        "input_is_defined": false,
+        "retail_address": "0x2ba469",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 16,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba469"
+        }
+      },
+      {
+        "offset": 20,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement4hideEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b82e1",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 20,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b82e1"
+        }
+      },
+      {
+        "offset": 24,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement4showEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b82f1",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 24,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b82f1"
+        }
+      },
+      {
+        "offset": 28,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZNK10HudElement9isVisibleEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b82fd",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 28,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b82fd"
+        }
+      },
+      {
+        "offset": 32,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZNK10HudElement10isBlinkingEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b8305",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 32,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b8305"
+        }
+      },
+      {
+        "offset": 36,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement14getTouchRegionEv",
+        "input_is_defined": false,
+        "retail_address": "0x2ba8b9",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 36,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba8b9"
+        }
+      },
+      {
+        "offset": 40,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement5resetEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b8ed9",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 40,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b8ed9"
+        }
+      },
+      {
+        "offset": 44,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement7setHandEb",
+        "input_is_defined": false,
+        "retail_address": "0x2b830d",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 44,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b830d"
+        }
+      },
+      {
+        "offset": 48,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement12processTouchEl",
+        "input_is_defined": false,
+        "retail_address": "0x2b922d",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 48,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b922d"
+        }
+      },
+      {
+        "offset": 52,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement19processTouchReleaseEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b9251",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 52,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b9251"
+        }
+      },
+      {
+        "offset": 56,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZNK10HudElement6isUsedEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b8339",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 56,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b8339"
+        }
+      },
+      {
+        "offset": 60,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZN10HudElement7setUsedEb",
+        "input_is_defined": false,
+        "retail_address": "0x2b8341",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 60,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b8341"
+        }
+      },
+      {
+        "offset": 64,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZNK10HudElement4drawEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b836d",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 64,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b836d"
+        }
+      },
+      {
+        "offset": 68,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZNK10HitWarning6draw2dEv",
+        "input_is_defined": false,
+        "retail_address": "0x2ba4e1",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 68,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba4e1"
+        }
+      },
+      {
+        "offset": 72,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZNK10HudElement15getDrawingLayerEv",
+        "input_is_defined": false,
+        "retail_address": "0x2ba935",
+        "mode": "Thumb",
+        "runtime_relative_role": {
+          "offset": 72,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba935"
+        }
+      },
+      {
+        "offset": 84,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn4_N10HitWarningD1Ev",
+        "input_is_defined": true,
+        "retail_address": "0x2ba684",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 84,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba684"
+        }
+      },
+      {
+        "offset": 88,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn4_N10HitWarningD0Ev",
+        "input_is_defined": true,
+        "retail_address": "0x2ba6c4",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 88,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba6c4"
+        }
+      },
+      {
+        "offset": 92,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn4_NK10HudElement4drawEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b8358",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 92,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b8358"
+        }
+      },
+      {
+        "offset": 96,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn4_NK10HitWarning6draw2dEv",
+        "input_is_defined": false,
+        "retail_address": "0x2ba4cc",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 96,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba4cc"
+        }
+      },
+      {
+        "offset": 100,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn4_NK10HudElement15getDrawingLayerEv",
+        "input_is_defined": false,
+        "retail_address": "0x2ba920",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 100,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2ba920"
+        }
+      },
+      {
+        "offset": 112,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn8_N10HudElement12processTouchEl",
+        "input_is_defined": false,
+        "retail_address": "0x2b9218",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 112,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b9218"
+        }
+      },
+      {
+        "offset": 116,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn8_N10HudElement19processTouchReleaseEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b923c",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 116,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b923c"
+        }
+      },
+      {
+        "offset": 120,
+        "input_type": 2,
+        "input_addend": 0,
+        "name": "_ZThn8_NK10HudElement6isUsedEv",
+        "input_is_defined": false,
+        "retail_address": "0x2b8324",
+        "mode": "ARM",
+        "runtime_relative_role": {
+          "offset": 120,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x2b8324"
+        }
+      }
+    ]
+  },
+  "thunk_rel32": [
+    {
+      "thunk": "_ZThn4_N10HitWarningD1Ev",
+      "local_alias": ".LTHUNK0",
+      "final_thumb": "0x2ba699",
+      "S_cleared": "0x2ba698",
+      "A": 5,
+      "P": "0x2ba694",
+      "T": 1,
+      "word_at_placement": 9,
+      "arm_add_pc": "0x2ba690",
+      "this_adjustment": -4
+    },
+    {
+      "thunk": "_ZThn4_N10HitWarningD0Ev",
+      "local_alias": ".LTHUNK1",
+      "final_thumb": "0x2ba6d9",
+      "S_cleared": "0x2ba6d8",
+      "A": 5,
+      "P": "0x2ba6d4",
+      "T": 1,
+      "word_at_placement": 9,
+      "arm_add_pc": "0x2ba6d0",
+      "this_adjustment": -4
+    }
+  ],
+  "original_extent": {
+    "code_sections": 148,
+    "code_symbols": 146,
+    "vtable_section": 128,
+    "vtable_symbol": 124,
+    "padding": 6,
+    "total": 276,
+    "input_rel_rows": 35
+  },
+  "observed_original_with_dumps": {
+    "size": 3608,
+    "sha256": "3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22"
+  },
+  "got_base_context": {
+    "path": "config/android-arm-got-context.json",
+    "sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
+  },
+  "got_context_declarations": {
+    "count": 26624,
+    "sha256": "725d753ccaf68863ed8e2c565907831fc53ae23e025a55eee5cc1ec02b2b3d1a"
+  },
+  "observed_normal": {
+    "elf": {
+      "size": 4420266,
+      "sha256": "280562f15e2b4ce44ed05b6cffe1142538fb3b38d8d2bb817af1a15673f121ee"
+    },
+    "map": {
+      "size": 6643,
+      "sha256": "3404ce654c8dec6fac963ce34cd44071f1211c2b8292ae46059c79c0174eaec5"
+    },
+    "loader": {
+      "elf_header": "7f454c460101010000000000000000000300280001000000c094b00034000000f098230002000005340020000800280015001200",
+      "program_headers": [
+        [
+          1,
+          0,
+          2613248,
+          2613248,
+          4624,
+          4624,
+          5,
+          4096
+        ],
+        [
+          1,
+          5764,
+          2860676,
+          2860676,
+          148,
+          148,
+          5,
+          4096
+        ],
+        [
+          1,
+          9312,
+          6567008,
+          6567008,
+          128,
+          128,
+          6,
+          4096
+        ],
+        [
+          1,
+          10912,
+          6765216,
+          6765216,
+          14232,
+          14232,
+          6,
+          4096
+        ],
+        [
+          1,
+          28672,
+          11534336,
+          11534336,
+          38080,
+          38080,
+          5,
+          4096
+        ],
+        [
+          1,
+          69632,
+          12582912,
+          12582912,
+          2263008,
+          2263008,
+          4,
+          4096
+        ],
+        [
+          2,
+          10912,
+          6765216,
+          6765216,
+          208,
+          208,
+          6,
+          4
+        ],
+        [
+          1685382481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          4
+        ]
+      ],
+      "loads": [
+        {
+          "index": 0,
+          "sections": [
+            ".plt"
+          ],
+          "program_header": [
+            1,
+            0,
+            2613248,
+            2613248,
+            4624,
+            4624,
+            5,
+            4096
+          ],
+          "file_backed_sha256": "1b9b5d8e776b38a01b808c645f73eb8ceecc6193b915015494098ab4c7bf3dc6"
+        },
+        {
+          "index": 1,
+          "sections": [
+            ".hit_thunk1",
+            ".hit_d1",
+            ".hit_thunk0",
+            ".hit_d0",
+            ".hit_d2"
+          ],
+          "program_header": [
+            1,
+            5764,
+            2860676,
+            2860676,
+            148,
+            148,
+            5,
+            4096
+          ],
+          "file_backed_sha256": "4414bdf8c9c6e85cad85451c3a732f9c5197885a14e876c9955fe2e94391b20a"
+        },
+        {
+          "index": 2,
+          "sections": [
+            ".data.rel.ro"
+          ],
+          "program_header": [
+            1,
+            9312,
+            6567008,
+            6567008,
+            128,
+            128,
+            6,
+            4096
+          ],
+          "file_backed_sha256": "1d989895e360d32a1debc4c84dffead5baab0cccb12a23a5809820204d7ad1a5"
+        },
+        {
+          "index": 3,
+          "sections": [
+            ".dynamic",
+            ".got"
+          ],
+          "program_header": [
+            1,
+            10912,
+            6765216,
+            6765216,
+            14232,
+            14232,
+            6,
+            4096
+          ],
+          "file_backed_sha256": "735ba467e96dd063003f42595c7617b24ceac2991df894788cc0445a3f2125ff"
+        },
+        {
+          "index": 4,
+          "sections": [
+            ".seeds"
+          ],
+          "program_header": [
+            1,
+            28672,
+            11534336,
+            11534336,
+            38080,
+            38080,
+            5,
+            4096
+          ],
+          "file_backed_sha256": "c5657edea1e5969b3194ee150c52114434106ad2dae6fae3689bf0946127375a"
+        },
+        {
+          "index": 5,
+          "sections": [
+            ".hash",
+            ".dynsym",
+            ".dynstr",
+            ".rel.dyn",
+            ".rel.plt"
+          ],
+          "program_header": [
+            1,
+            69632,
+            12582912,
+            12582912,
+            2263008,
+            2263008,
+            4,
+            4096
+          ],
+          "file_backed_sha256": "92cdd55dfe55ac784653766bad3646094d63a49cac5eba41da28cc1f281c0ea7"
+        }
+      ],
+      "dynamic": {
+        "active": [
+          [
+            1,
+            1492698
+          ],
+          [
+            1,
+            1492706
+          ],
+          [
+            1,
+            1492719
+          ],
+          [
+            1,
+            1492735
+          ],
+          [
+            1,
+            1492748
+          ],
+          [
+            1,
+            1492756
+          ],
+          [
+            1,
+            1492765
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            4,
+            12582912
+          ],
+          [
+            5,
+            13181264
+          ],
+          [
+            6,
+            12755104
+          ],
+          [
+            10,
+            1636477
+          ],
+          [
+            11,
+            16
+          ],
+          [
+            3,
+            6765448
+          ],
+          [
+            2,
+            2424
+          ],
+          [
+            20,
+            17
+          ],
+          [
+            23,
+            14843496
+          ],
+          [
+            17,
+            14817744
+          ],
+          [
+            18,
+            25752
+          ],
+          [
+            19,
+            8
+          ],
+          [
+            1879048186,
+            3212
+          ]
+        ],
+        "zero_rows": 5,
+        "relative_prefix": 3212,
+        "needed": [
+          {
+            "name": "libc.so",
+            "dynstr_offset": 1492698
+          },
+          {
+            "name": "libGLESv2.so",
+            "dynstr_offset": 1492706
+          },
+          {
+            "name": "libGLESv1_CM.so",
+            "dynstr_offset": 1492719
+          },
+          {
+            "name": "libstdc++.so",
+            "dynstr_offset": 1492735
+          },
+          {
+            "name": "libm.so",
+            "dynstr_offset": 1492748
+          },
+          {
+            "name": "libdl.so",
+            "dynstr_offset": 1492756
+          },
+          {
+            "name": "liblog.so",
+            "dynstr_offset": 1492765
+          }
+        ]
+      },
+      "relocations": {
+        "got": 3497,
+        "vtable": 25,
+        "total": 3522
+      }
+    },
+    "map_scope": [
+      {
+        "name": "_ZThn4_N10HitWarningD1Ev",
+        "output": ".hit_thunk1",
+        "input": ".text._ZThn4_N10HitWarningD1Ev",
+        "start": 2860676,
+        "size": 20,
+        "owner": "original.o",
+        "map_symbol": "0x002ba684                non-virtual thunk to HitWarning::~HitWarning()"
+      },
+      {
+        "name": "_ZN10HitWarningD1Ev",
+        "output": ".hit_d1",
+        "input": ".text._ZN10HitWarningD1Ev",
+        "start": 2860696,
+        "size": 44,
+        "owner": "original.o",
+        "map_symbol": "0x002ba698                HitWarning::~HitWarning()"
+      },
+      {
+        "name": "_ZThn4_N10HitWarningD0Ev",
+        "output": ".hit_thunk0",
+        "input": ".text._ZThn4_N10HitWarningD0Ev",
+        "start": 2860740,
+        "size": 20,
+        "owner": "original.o",
+        "map_symbol": "0x002ba6c4                non-virtual thunk to HitWarning::~HitWarning()"
+      },
+      {
+        "name": "_ZN10HitWarningD0Ev",
+        "output": ".hit_d0",
+        "input": ".text._ZN10HitWarningD0Ev",
+        "start": 2860760,
+        "size": 20,
+        "owner": "original.o",
+        "map_symbol": "0x002ba6d8                HitWarning::~HitWarning()"
+      },
+      {
+        "name": "_ZN10HitWarningD2Ev",
+        "output": ".hit_d2",
+        "input": ".text._ZN10HitWarningD2Ev",
+        "start": 2860780,
+        "size": 44,
+        "owner": "original.o",
+        "map_symbol": "0x002ba6ec                HitWarning::~HitWarning()"
+      },
+      {
+        "name": "_ZTV10HitWarning",
+        "output": ".data.rel.ro",
+        "input": ".data.rel.ro._ZTV10HitWarning",
+        "start": 6567008,
+        "size": 128,
+        "owner": "original.o",
+        "map_symbol": "0x00643460                vtable for HitWarning"
+      }
+    ],
+    "dynamic_symbols": 26632,
+    "dsos": [
+      "libc.so",
+      "libGLESv2.so",
+      "libGLESv1_CM.so",
+      "libstdc++.so",
+      "libm.so",
+      "libdl.so",
+      "liblog.so"
+    ],
+    "got_plt_imports": 310,
+    "seed_import_veneer_paths": 303
+  },
+  "observed_objdiff": {
+    "raw": {
+      "unsupported_relocation": 3,
+      "left": null,
+      "right": null
+    },
+    "linked_score_rows": {
+      "_ZThn4_N10HitWarningD1Ev": {
+        "left": {
+          "score": 100.0,
+          "selected_bytes": 20,
+          "rows": 5
+        },
+        "right": {
+          "score": 100.0,
+          "selected_bytes": 20,
+          "rows": 5
+        }
+      },
+      "_ZN10HitWarningD1Ev": {
+        "left": {
+          "score": 100.0,
+          "selected_bytes": 44,
+          "rows": 19
+        },
+        "right": {
+          "score": 100.0,
+          "selected_bytes": 44,
+          "rows": 19
+        }
+      },
+      "_ZThn4_N10HitWarningD0Ev": {
+        "left": {
+          "score": 100.0,
+          "selected_bytes": 20,
+          "rows": 5
+        },
+        "right": {
+          "score": 100.0,
+          "selected_bytes": 20,
+          "rows": 5
+        }
+      },
+      "_ZN10HitWarningD0Ev": {
+        "left": {
+          "score": 100.0,
+          "selected_bytes": 18,
+          "rows": 7
+        },
+        "right": {
+          "score": 100.0,
+          "selected_bytes": 18,
+          "rows": 7
+        }
+      },
+      "_ZN10HitWarningD2Ev": {
+        "left": {
+          "score": 100.0,
+          "selected_bytes": 44,
+          "rows": 19
+        },
+        "right": {
+          "score": 100.0,
+          "selected_bytes": 44,
+          "rows": 19
+        }
+      }
+    },
+    "report": {
+      "size": 29606,
+      "sha256": "44b2dfec12aeeb6706fad27aad04de4a0ef4f2c095278a59efffd6209bb0824a"
+    },
+    "independent_review_sha256": "737905381926526cbb64c1d321e4872cccdecc7967321e09b756e986ba687757"
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "original_body_sha256": {
+    "_ZThn4_N10HitWarningD1Ev": "c6deeb3a42c7227df79933b0e99032b96c414d693fc386c8c76991a28c1bb520",
+    "_ZN10HitWarningD1Ev": "7485f6994d7e7709734c463955c162e35aadcaba1410345faaa9c26fd6afc2f6",
+    "_ZThn4_N10HitWarningD0Ev": "c6deeb3a42c7227df79933b0e99032b96c414d693fc386c8c76991a28c1bb520",
+    "_ZN10HitWarningD0Ev": "6d3d993c1e4c20940cfab9d39232e6bbeb549a5fd7b5aa089e93887b67743770",
+    "_ZN10HitWarningD2Ev": "7485f6994d7e7709734c463955c162e35aadcaba1410345faaa9c26fd6afc2f6"
+  },
+  "original_table_sha256": "e1c78c708cab3bbc3e4013ba4898322a69f6d235fe6d1a4cc3c328cd2e0f632a",
+  "artifacts": {
+    "context.ld": {
+      "size": 764,
+      "sha256": "e9c397b5c8980f8883120ae91c5cb381d138152573bd094f62dd80fdc0482e5b"
+    },
+    "early-context.s": {
+      "size": 7237043,
+      "sha256": "01c99011b4be5fb280430c263b783d8c88124caeedf0c8657aa94c04282909fb"
+    },
+    "late-context.s": {
+      "size": 730395,
+      "sha256": "0b0a0881ead4fc28bba5613c410f5b1047b38ee5585ea8726770ade267be1c19"
+    },
+    "early-context.o": {
+      "size": 1868420,
+      "sha256": "3f36e9a6d48e7d97752577da8c485a21cec8a975bb97ae1300f83b6d3085e4ed"
+    },
+    "late-context.o": {
+      "size": 195239,
+      "sha256": "58ab16c03399bc349ee10e343571fc67c31dc41009afc737920b34cac1562dcc"
+    },
+    "global-seed.o": {
+      "size": 253980,
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9"
+    },
+    "import-seed.o": {
+      "size": 12956,
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+    }
+  },
+  "original_inventory": {
+    "code_sections": 148,
+    "code_symbols": 146,
+    "vtable_section": 128,
+    "vtable_symbol": 124,
+    "padding": 6,
+    "total": 276,
+    "input_rel_rows": 35
+  }
+}

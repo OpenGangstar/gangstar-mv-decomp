@@ -2375,3 +2375,112 @@ A separate pure continuation corrected a zero-length tail read; the original
 STOPPED capture receipt remains intact. This family is not registered or
 included in the current progress, and it earns zero credit pending separate
 Objdiff, production-verifier and publication work. It does not delay this cohort.
+
+### Published six-function cohort and next destructor integration (2026-12-12)
+
+PR 94 published the StreamReader strings, HitWarning constructors and
+FileStream Exist cohort. Feature commit `3b63025e4bcea75f37eb46ca1994c755357f8e09`
+merged as `902d5b54114daca5be9db9c9f5ef8bbb5bc4034e`, with reviewed tree
+`edd132ffbaebdb10173d0c4c730e4302f8958113`. PR CI 48796580362 and main CI
+48797370426 passed both jobs and the required ARM fixtures. Both authenticated
+report artifacts match the local and independent-clone report
+`464013c2f6d04c00ce982f1454667eecf9b0f47ddc4fec4ff135dd6e08d08e99`.
+The independent clone verified all 8,781 tracked files before and after its
+retail-free build. Local main was fast-forwarded with all 102 unrelated
+untracked assembly files preserved. Published progress is 247 functions,
+27,430 code bytes, 2.99%, and 256 data bytes; the database has 301 rows.
+
+The coordinator now owns production integration of the five HitWarning
+destructor entries on `codex/mv-hit-warning-destructors`. Source research and
+the match note came from gotfocus_resume; constructors_plan_review supplied
+the closed verifier and tests, with independent compiler_plan_review and
+world_mission_plan_review checks. The current unit is registered locally as
+`hit-warning-destructors`, mode `miami_hit_warning_dtors_v1`, with five selected
+symbols and the eleven verified code-generation flags. All 173 predecessor
+unit specifications and Objdiff routes are preserved. There are now 174
+configured units and 255 selected symbols, while the existing evidence,
+catalogue and published matching credit remain unchanged pending record.
+
+The ordinary compiler invocation, without either diagnostic dump switch,
+returned zero and reproduced the entire 3,608-byte object
+`3943ce53ab38a2afeb3c84e3378a86c9d00a8e03fb3977e6c7b6b8edeb1a0c22`.
+Its strict capture remains STOPPED because stderr contained one recovered
+Cygwin heap/fork diagnostic. A separate pure continuation and independent
+audit `23c310bf1844cf9389fb94f9e3f62923d26642c5ef83f0ce9036b4ee4b91d14f`
+verified the original capture, all 35 relocations, five code bodies totaling
+146 bytes, the 124-byte owned vtable and six padding bytes. No compiler reran.
+Actual linked Objdiff already measured 100% bilaterally for all five bodies;
+raw Objdiff refused relocation 3 and produced no score. The compiler-owned
+vtable and padding remain unselected and uncredited.
+
+The reviewed source, portable context, verifier and tests are integrated
+locally. All eight focused tests passed against the retained normal image and
+diagnostic fixtures with subprocess launches forbidden. Canonical retail
+record, generated metadata, full regression and retail rebuild, retail-free
+replay, clean clone and reviewed CI publication remain pending. This local
+registration grants no new matching credit.
+
+The focused live-retail production gate subsequently passed the canonical
+`retail_records`, `prepare_targets` and `verify` operations for just this unit.
+Its terminal receipt is
+`5d524fcb91f5fb4d353fa6b40fa6d1fc01c9358bec953b288833ce30f10a405a`.
+All five selected records and 146 bytes passed; the complete object, normal
+ELF, diagnostic target and linked view reproduce the retained actual proof
+artifacts. The worker exited zero and its Job reached zero active processes.
+All source inputs and retained outputs were independently rehashed before
+this worklog update. Full-record and publication gates remain pending, and
+the focused run changed no public evidence or matching credit.
+
+Its independent focused audit is
+`6a65167010c4cb1b011ac6c6163581a0a5d4800c391237bffb0732888f50abdd`:
+557 inputs, 70 outputs and all 14 successful native commands were checked,
+with no retries. The actual complete artifacts and their code, table, loader,
+mapping and ownership proofs agree with the retained diagnostic pair.
+
+The full 174-unit retail record then passed with accepted terminal
+`78c239dfd5c3d83d89f5366d9d781f9e8a3aca482dd2822dcfad14fc47b892d6`.
+Independent audit
+`00f7f02bdc07c5a065aafc649c83cece95264e3cceada21d3dd6a6f44dbc55f9`
+checked all 566 inputs and 4,218 outputs, preserved the 173 prior records and
+8,045 game identities, and admitted only five new code spans totaling 146 bytes.
+All 1,361 logical native commands succeeded, with six bounded retries and no
+remaining Job processes. The actual evidence is
+`28d57aeca026792d8c54aded4008fda6859febd5ce9aaf97a28d0563d321893a`;
+the report is
+`f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff`.
+The report contains 252 matched functions and 27,576 code bytes (3.00%), with
+256 data bytes and zero completed units unchanged. Function identities,
+multiplicity and matched source/group/category ownership were preserved.
+The complete object, normal ELF and both diagnostic copies reproduce the
+earlier actual comparison inputs. Canonical catalogue/progress regeneration
+changed only the five intended function rows and the generated percentages.
+Only the reporting test's two affected totals were updated to 252 and 27,576.
+At that record checkpoint, full regression, rebuild and publication remained
+pending. The regression suite subsequently passed all 764 tests without skips,
+errors or failures, followed by a passing full 174-unit retail rebuild.
+Regression terminal:
+`53118a81628b6d93da1fb9ffde374ae83e6a09d06e3eeee656fa5e0f5f36b1a0`.
+Rebuild terminal:
+`2760e7d9847ff21789a2fd99bf06f22fadcb4f76de1b37918107b7dade284a1f`.
+Independent combined audit
+`65bf44089f25730c7d96ec7dd7277a934692c7cfaf3d229081b6e67eb5b87f30`
+verified all 563 rebuild and 560 regression inputs and their 4,209 and 224
+outputs. Both Jobs reached zero active processes. The rebuild reproduced the
+same evidence, report and all four complete diagnostic/provenance artifacts.
+The installed retail-free replay subsequently passed with `retail=None`,
+terminal `d48025133c1d19c9d48d15e99789ee35e4b0ea32d1c0f2d6d92b1c4d361b50cc`.
+Its independent audit
+`0ad2c3eec7f16b954e8b112f3ef1c1de37747d68cfb92c366768dc8d5d27c85e`
+verified all 562 inputs and 45 outputs, eight successful native commands,
+the five selected functions and all three complete replay artifacts. No
+retries or active Job processes remained. Public report and evidence stayed
+unchanged. The Python-open and recognized-native-operand guard makes no
+operating-system filesystem sandbox claim.
+
+The final cross-game database adds five verified rows while preserving all
+301 predecessor rows, for 306 total. Independent final review
+`821adfc52707e63e85e80cc79fcdfa2adeea24d2b1162a29df2b927004e6f14e`
+approved the exact rows and their record, rebuild, regression, replay and
+actual Objdiff provenance. Only 146 code bytes are credited; vtable, padding,
+data, dependency and complete-unit credits remain unchanged. Exact-commit
+clean-clone verification and CI still gate publication.
