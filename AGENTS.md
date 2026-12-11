@@ -67,7 +67,11 @@ python -m tools.check_repository
 python -m tools progress --check
 ```
 
-When source or verification settings change, also run the retail build.
+When registered source or verification settings change, also run the retail build.
+A research checkpoint confined to nonmatching candidates, notes and ownership
+records keeps normal build inputs and matching credit unchanged. Run the
+standard checks and applicable focused validation, then publish that checkpoint
+without waiting for a complete match; follow docs/WORK-ORDER.md.
 After a confirmed new match, regenerate evidence with python -m tools
 record, run python -m tools catalogue, then python -m tools progress,
 and rebuild with python -m tools build. CI recompiles configured units
