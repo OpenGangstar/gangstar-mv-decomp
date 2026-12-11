@@ -2243,3 +2243,27 @@ reviews and evidence preparation. Its completion counter is not a count of
 unmerged source branches. The audit also inventoried 102 pre-existing untracked
 assembly paths in the primary checkout; they were preserved and are not missing
 C++ integrations. No binaries or game assets were read for that inventory.
+
+## TouchScreenBase getID research checkpoint (2026-12-12)
+
+Owner: coordinator, with the metatypes_load_reuse worker handoff reviewed and
+accepted as a nonmatching checkpoint. The older worker-3 candidate is preserved
+at `nonmatching/input/TouchScreenGetID-367849/TouchScreenGetID.cpp`, with its
+comparison metadata and research note beside it. This closes the unpublished
+candidate disposition identified in the completed-worker audit.
+
+`_ZN15TouchScreenBase5getIDEl` at Thumb `0x367849` has a 64-byte extent. The
+retained original compiler object reproduces all 64 bytes without relocations;
+this checkpoint does not rerun the compiler, ordinary linker or Objdiff. Fresh
+Miami Ghidra analysis covered the nine direct callers and related initialization
+and cleanup. It did not establish a free slot for every new identifier or
+initialized identifier lanes before every read. The candidate's exhausted array
+access therefore remains outside defined C++ behavior. Exact object bytes do
+not resolve that source contract.
+
+Disposition: parked as nonmatching, unregistered, zero match credit. Original
+source and flags are unchanged. Pinned WCH source and retained artifacts supply
+reuse provenance; WCH Ghidra was unavailable. Next work requires evidence for
+the initialization and capacity preconditions, or a separately validated,
+defined readable model of the native behavior. Matching promotion remains
+subject to ordinary linking, actual comparisons and all project gates.

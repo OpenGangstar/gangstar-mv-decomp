@@ -1,0 +1,189 @@
+{
+  "status": "unmatched",
+  "credit": 0,
+  "symbol": "_ZN15TouchScreenBase5getIDEl",
+  "source": {
+    "path": "nonmatching/input/TouchScreenGetID-367849/TouchScreenGetID.cpp",
+    "bytes": 1061,
+    "sha256": "48ce60c7f832d8583040e8c5786a57fdebf90e2e94a129f13135ce9af285f103"
+  },
+  "retail": {
+    "thumb_symbol_value": "0x367849",
+    "extent_bytes": 64,
+    "body_sha256": "72baa76e32d8a1fd136b926366d9faaa1be62ceae6e87d15fb2ca809ebaa5f29",
+    "elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+    "section": ".text",
+    "instruction_rows": 32,
+    "declared_direct_callers": 9,
+    "direct_callees": 0,
+    "literal_pool_bytes": 0
+  },
+  "compiler": {
+    "name": "Android NDK r4b ARM GCC 4.4.0",
+    "translation_unit": "TouchScreenGetID.cpp",
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing"
+    ],
+    "reproduce_argv": [
+      "$ARM_EABI_GCC",
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing",
+      "-c",
+      "nonmatching/input/TouchScreenGetID-367849/TouchScreenGetID.cpp",
+      "-o",
+      "build/touch-screen-get-id-research/touch-screen-get-id.o"
+    ]
+  },
+  "attempts": [
+    {
+      "attempt": "historical_original",
+      "source_sha256": "48ce60c7f832d8583040e8c5786a57fdebf90e2e94a129f13135ce9af285f103",
+      "object": {
+        "filename": "touch-screen-get-id.o",
+        "bytes": 982,
+        "sha256": "2de8eba811bd2043f397f422c3a70177306384e3457086a921f672ccd5e02ba9"
+      },
+      "selected_bytes": 64,
+      "selected_sha256": "72baa76e32d8a1fd136b926366d9faaa1be62ceae6e87d15fb2ca809ebaa5f29",
+      "fixed_byte_differences": 0,
+      "relocations": 0,
+      "other_allocated_bytes": 0,
+      "driver_returncode": 0,
+      "compiler_external_retries": 0,
+      "gcc_stdout": {
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "gcc_stderr": {
+        "size": 605,
+        "sha256": "586f6acd5a035d4f61ae7b10ef3764dab35e942d6c16036001cf5fa58ba44780",
+        "classification": "Recovered internal Cygwin fork diagnostic. The driver completed and the original object was retained."
+      },
+      "audit": {
+        "filename": "first-original-audit.json",
+        "bytes": 1524,
+        "sha256": "1cda7e1851d8e6654afd852bea0085e5853989b8095106c48e1b429f207c565c"
+      },
+      "terminal": {
+        "filename": "terminal.json",
+        "bytes": 491,
+        "sha256": "275ca9290b7a0b778be878741a35285fb0c1608605061bb4c758c685abccbbba"
+      },
+      "invocation": {
+        "filename": "invocation.json",
+        "bytes": 4584,
+        "sha256": "0877453ca8b1847a36126c99c13fcf58738a7ed037b8ee1cbc3b9b873c701139"
+      }
+    }
+  ],
+  "verification": {
+    "retained_original_body": "exact_unlinked",
+    "reproduction_in_this_checkpoint": "not_run",
+    "ordinary_link": {
+      "status": "unattempted",
+      "archived_preparation_receipt_sha256": "c401dbe3462a62202017b7f1304703a1d618729faf670293910c0edbba5bbb64"
+    },
+    "objdiff": {
+      "status": "unattempted",
+      "scores": null
+    },
+    "registered": false,
+    "matching_progress": 0
+  },
+  "primary_capture": {
+    "filename": "fresh-primary.json",
+    "bytes": 739126,
+    "sha256": "33d582df51c10177c439e8ab616440b949652c23ec06d32bc5e9d1088897a9ee",
+    "image_base": "0x10000",
+    "read_only_responses": 231,
+    "full_function_spans": 27,
+    "independent_research_checkpoint_sha256": "63d71062b78927acbfd4b581e002114f30fbd4cbd97a4551c4c009dff6e93627"
+  },
+  "wch_reference": {
+    "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "source_blobs": {
+      "src/game/input/TouchScreenBase.cpp": {
+        "sha256": "4c521e887b2bd10bc7a0f6725cc1d50a97b392ab140cf56e996c637c75c0f392",
+        "size": 9587,
+        "git_blob": "ac55cf4974b8b898d6156e42557afdfe70e77bcc"
+      },
+      "src/game/input/TouchScreenBase.h": {
+        "sha256": "37bffa021014e1a063789bc43f87f2cbfe216194290ffaa244a534b792f732f0",
+        "size": 2533,
+        "git_blob": "4215671b9ddb76b43880910a0b1c6250b2416200"
+      },
+      "config/functions.tsv": {
+        "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603",
+        "size": 3262400,
+        "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932"
+      },
+      "config/matches/string-startup-touchscreenbase.json": {
+        "sha256": "fc538c2ec96d06ee8f24d0715a9bcf684fd9b06a85ac6378d2944a2d6bf60f3d",
+        "size": 7071,
+        "git_blob": "4201cb06b4ef3c66382763214fab82e935210659"
+      }
+    },
+    "mcp_endpoint": 8083,
+    "mcp_status": "unavailable_connection_refused",
+    "same_symbol_thumb": "0x34c599",
+    "complete_body_bytes": 68,
+    "body_sha256": "741d2da05ba53a9d15bff96b83aa69bf9cf44a7fbed4544801f5efc92bea2c99",
+    "retained_artifacts": {
+      "retail": {
+        "filename": "libsanangeles.so",
+        "bytes": 6905077,
+        "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+      },
+      "linked": {
+        "filename": "string-startup-touchscreenbase.elf",
+        "bytes": 1444413,
+        "sha256": "7634b1ac155531deb99569e988ef8267df3698ea1b2d4d6bb27f90ee072f9915"
+      },
+      "original": {
+        "filename": "string-startup-touchscreenbase.o",
+        "bytes": 15772,
+        "sha256": "1ee510d42d1bf6452d066f72284929275be94f9619dc0f8a2d27b424e20d44e2"
+      },
+      "map": {
+        "filename": "string-startup-touchscreenbase.map",
+        "bytes": 2016557,
+        "sha256": "5db48e9ef163ab26015eb5559cfbe9dd27826b01e1baf2f9737203157829f463"
+      }
+    }
+  },
+  "source_contract": {
+    "slot_count": 8,
+    "first_slot_receiver_offset": 8,
+    "slot_stride": 56,
+    "active_slot_offset": 44,
+    "external_id_slot_offset": 48,
+    "source_language_exhaustion": "A miss with every slot active leaves freeSlot at -1, then the source accesses outside the array.",
+    "identifier_initialization": "The examined constructors clear point-presence and active markers. They do not establish that the identifier lane is initialized before reads on every path.",
+    "caller_capacity_invariant": "unproved",
+    "caller_initialization_invariant": "unproved"
+  },
+  "next_evidence": [
+    "Trace upstream ID materialization and object initialization through the first lookup for every observed caller family.",
+    "Establish a caller or platform capacity invariant for all new identifiers, or independently establish a defined readable model of the full native behavior.",
+    "Review a bounded stock ordinary link only after resolving the source-level preconditions or validating that readable model. Retained original byte equality grants zero credit."
+  ]
+}
