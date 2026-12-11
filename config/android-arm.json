@@ -8682,6 +8682,144 @@
       "verification_mode": "miami_menu_focus_v1",
       "context": "config/android-arm-menu-focus-context.json",
       "context_sha256": "ac978e38e2ea18668554509e6d2e49a10968f9eafce10b54e4fb949f243d38ae"
+    },
+    "hit-warning-constructors": {
+      "source": "src/game/hud/HitWarningConstructors.cpp",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZN10HitWarningC1EP7ASpritei": {
+          "kind": "code",
+          "address": "0x2ba719"
+        },
+        "_ZN10HitWarningC2EP7ASpritei": {
+          "kind": "code",
+          "address": "0x2ba761"
+        }
+      },
+      "external_functions": {
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        }
+      },
+      "external_globals": {
+        "_ZTV10HitWarning": {
+          "address": "0x643460",
+          "size": 124,
+          "got_slot": "0x675e20",
+          "address_points": [
+            "0x643468",
+            "0x6434b4",
+            "0x6434d0"
+          ],
+          "allocated_in_carrier": false
+        }
+      },
+      "verification_mode": "miami_hit_warning_ctors_v1",
+      "context": "config/android-arm-hit-warning-constructors-context.json",
+      "context_sha256": "124ca8f4f888c04de7a483c310655253d4c73c0ba9446b78d3d95f9bf25b25e2"
+    },
+    "stream-reader-strings": {
+      "source": "src/game/persistence/StreamReaderStrings.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12StreamReader10readStringEP11IStreamBasePcy": {
+          "address": "0x2817e5",
+          "kind": "code"
+        },
+        "_ZN12StreamReader11writeStringEP11IStreamBasePKcy": {
+          "address": "0x281855",
+          "kind": "code"
+        },
+        "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
+          "address": "0x281889",
+          "kind": "code"
+        }
+      }
+    },
+    "file-stream-exists": {
+      "source": "src/game/persistence/FileStreamExists.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-fno-short-enums",
+        "-x",
+        "c++"
+      ],
+      "symbols": {
+        "_ZN10FileStream5ExistEPKc": {
+          "kind": "code",
+          "address": "0x369dc5"
+        }
+      },
+      "external_functions": {
+        "_ZN10FileStreamC1Ev": {
+          "address": "0x369d9d",
+          "size": 40,
+          "sha256": "462cbcd4fefe18f6c777aac326465a2b2380392751fc229e531175d570784098"
+        },
+        "_ZN10FileStream4OpenEPKci": {
+          "address": "0x369b3d",
+          "size": 192,
+          "sha256": "05502e4fd5685ad7086a8ac69ec1db775c1ed2dc84c65f7e572ebffd057ca9c3"
+        },
+        "_ZN10FileStream5CloseEv": {
+          "address": "0x369b11",
+          "size": 42,
+          "sha256": "2d4dfff3550f8784cc4a2e3f185bdd8d39dc7642b2aec2e22e6f3a563fa6ef21"
+        },
+        "_ZN10FileStreamD1Ev": {
+          "address": "0x369c1d",
+          "size": 52,
+          "sha256": "fa459df7d9e7e21471b842ede261a9c0756026a8543c46122196f6eda369f6d5"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        }
+      },
+      "external_globals": {},
+      "verification_mode": "miami_file_stream_exists_v1",
+      "context": "config/android-arm-file-stream-exists-context.json",
+      "context_sha256": "ddd33d721881d876c47f579ddb5ce524055db65bcfa4b9437595a483b6c11bd9"
     }
   }
 }

@@ -73,9 +73,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x28172c	8	thumb	7	60350		core		game	pending	
 0x281734	148	thumb	7	58147		core		game	pending	
 0x2817c8	28	thumb	7	183	180	core		game	pending	
-0x2817e4	112	thumb	7	61067		persistence		game	pending	
-0x281854	50	thumb	7	57621		persistence		game	pending	
-0x281888	34	thumb	7	57336		persistence		game	pending	
+0x2817e4	112	thumb	7	61067		persistence		game	matched	src/game/persistence/StreamReaderStrings.cpp
+0x281854	50	thumb	7	57621		persistence		game	matched	src/game/persistence/StreamReaderStrings.cpp
+0x281888	34	thumb	7	57336		persistence		game	matched	src/game/persistence/StreamReaderStrings.cpp
 0x2818ac	28	thumb	7	194	188	persistence		game	pending	
 0x2818c8	28	thumb	7	202	199	core		game	pending	
 0x2818e4	6	thumb	7	71870		persistence		game	matched	src/game/persistence/FileManager.cpp
@@ -1714,8 +1714,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba6c4	20	arm	7	60931		hud		game	pending	
 0x2ba6d8	18	thumb	7	47709		hud		game	pending	
 0x2ba6ec	44	thumb	7	64109		hud		game	pending	
-0x2ba718	72	thumb	7	47190		hud		game	pending	
-0x2ba760	72	thumb	7	53428		hud		game	pending	
+0x2ba718	72	thumb	7	47190		hud		game	matched	src/game/hud/HitWarningConstructors.cpp
+0x2ba760	72	thumb	7	53428		hud		game	matched	src/game/hud/HitWarningConstructors.cpp
 0x2ba7a8	2	thumb	7	67464		hud		game	pending	
 0x2ba7ac	76	thumb	7	56733		hud		game	pending	
 0x2ba7f8	76	thumb	7	67744		hud		game	pending	
@@ -8398,7 +8398,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369cd0	148	thumb	7	67797		persistence		game	matched	src/game/persistence/FileStreamLoad.cpp
 0x369d64	56	thumb	7	59316		persistence		game	pending	
 0x369d9c	40	thumb	7	56433		persistence		game	pending	
-0x369dc4	108	thumb	7	46678		persistence		game	pending	
+0x369dc4	108	thumb	7	46678		persistence		game	matched	src/game/persistence/FileStreamExists.cpp
 0x369e30	40	thumb	7	55250		persistence		game	pending	
 0x369e58	28	thumb	7	16520	16517	persistence		game	pending	
 0x369e74	32	thumb	7	46874		persistence		game	pending	
