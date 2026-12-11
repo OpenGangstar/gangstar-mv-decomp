@@ -32022,6 +32022,329 @@
       "raw_object_objdiff_percent": null,
       "objdiff_evidence_scope": "Actual private diagnostics on the untouched compiler object and byte-preserving linked views. Production reproduced both original inputs byte-for-byte.",
       "production_publication_status": "local_verification_complete"
+    },
+    {
+      "target_symbol": "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi",
+      "target_address": "0x29edb1",
+      "target_size": 160,
+      "target_sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad",
+      "target_source": "src/game/world/CreateGameObjectFromMetatype.cpp",
+      "source_sha256": "70c78ab70465dc90fe5ef3d813021026dd2550ece1da05a64d2a209cdb84bf5a",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Same-symbol matched WCH source and retail-identical retained WCH linked span",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/world/GameObjectManager.cpp",
+      "source_line": 405,
+      "source_git_blob_oid": "23a67980a6a2891b61d084ec7d0c060f089c1ad1",
+      "source_file_sha256": "c5c351fc141d9b2c4b4ae9af49b8848cec2eb522cf3791353ae1a1db90fc2330",
+      "source_candidates": [
+        {
+          "address": "0x315969",
+          "size": 172,
+          "symbols": [
+            "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi"
+          ],
+          "sha256": "5be0e7ff2cd3e3ef9dcbda2a3ebb9afe76d913933d377cd19db708fb22ef2033"
+        }
+      ],
+      "source_reference_files": {
+        "src/game/world/GameObjectManager.cpp": {
+          "git_blob": "23a67980a6a2891b61d084ec7d0c060f089c1ad1",
+          "sha256": "c5c351fc141d9b2c4b4ae9af49b8848cec2eb522cf3791353ae1a1db90fc2330"
+        },
+        "src/game/world/GameObjectManager.h": {
+          "git_blob": "7a1df76dbd9099ad0d64b296f97e40b4cb9bff90",
+          "sha256": "c5b45d1a778dd8cf3fc9a638bc999cec69fc8aa4886e926d0a38db098b5bcaa4"
+        },
+        "src/game/world/LevelObject.h": {
+          "git_blob": "344941d004589397e372c72be1ac4575f67bde6a",
+          "sha256": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39"
+        },
+        "src/game/persistence/BufferStream.h": {
+          "git_blob": "1a025da95f4c911fe0939fb00b3ca8b937a1f904",
+          "sha256": "9d4e4a88b233fe90b05c865615dc3122d6492a41013098f442e7f973049f6e3b"
+        },
+        "src/game/persistence/DataStream.h": {
+          "git_blob": "e7a7ff55371d4f0b9d7dee75fcd2f1e3be7b0b74",
+          "sha256": "85e583fa8ad1f5df5f2925e872b63d92c7936425fc344d7a7a2a7864b73654fb"
+        },
+        "src/game/persistence/Stream.h": {
+          "git_blob": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+          "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+        },
+        "config/matches/game-object-manager.json": {
+          "git_blob": "b0c3f02f6e0fbd69010ff9b1dfca5d7e46edc830",
+          "sha256": "ac531b21ba327e2dd164c6989bcc9de11c749d007cd75ae5df0534bb4a45df45"
+        },
+        "config/linker/GameObjectManager.ld": {
+          "git_blob": "87fa9cdf9a16e7887bc599c6a549ec64fcc15596",
+          "sha256": "3fcd858280087a25fc839bb5ac3dd1ee340d78732c2259d3e02fa0cbda17a2f6"
+        },
+        "LICENSE": {
+          "git_blob": "6b521b892340623c3b8d036dfd6dcbd6edd39ecf",
+          "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-ffunction-sections",
+        "-fstack-protector",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-fdata-sections",
+        "-finline-limit=40",
+        "-fno-short-enums"
+      ],
+      "source_wch_linked_elf_sha256": "7cc7648bd05b9be62532314c10fad210e76ea586abf74eaa0091b16c2d5c8f88",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification_unit": "game-object-manager-create-from-metatype",
+      "context_profile": "miami-metatype-factory-v1",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector"
+      ],
+      "private_original_object_sha256": "e64fb71005faad06254b33bacf76ea36cd70fc09e607ceaa610a3c2d44e57ee6",
+      "private_original_object_symbol_sha256": "2336e269b8a46ada18970bf58219affc20e49dce6fbc2349ffe35e619b4db49c",
+      "private_normal_link_elf_sha256": "411788c54314a51e6be7ba3182c616a061eac2a79fc9cf7835f2bf8421661f09",
+      "private_evidence_receipt_sha256": {
+        "primary": "3d2d343694fd88b0af565e2508f783e0deb5b473faec4a3cb6b107f12a885144",
+        "object_review": "b1b32d2277199558d6eb2679b85dc8b9ef8a0624cb2b7d83f05233b247ef7757",
+        "link_review": "88c591b0f38ae6d4c2d9118a732109b0037e2825f7155bc004f85fc9427d71ad",
+        "raw_objdiff_review": "e461d7d79d1d720f2b73a263ad42d62a092b7829b94e4ae4486e316ed303197d",
+        "objdiff_review": "b01639c1392ad0734f4a118b87345e7dd28763b8f16c03da5caad419ac1ef3ba"
+      },
+      "private_raw_objdiff_scores": {
+        "left": null,
+        "right": null
+      },
+      "private_raw_objdiff_rejection": "Unsupported ARM implicit relocation 26",
+      "private_linked_objdiff_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "research_result": "Private normal link matches the 160-byte Miami selection including the seven literal words. The factory calls the original BufferStream and DataStream constructors, LoadGameObject and BufferStream destructor. The PLT stack check and external vtable, global, metadata and object lifetimes earn no separate credit.",
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "game_credit_bytes": 160,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "report_area": "world",
+      "report_unit": "world/CreateGameObjectFromMetatype.cpp",
+      "production_publication_status": "local_verification_complete",
+      "private_source_sha256": "ff235af08cd6f5f8c38b5cafa9d760b6b9d9b6361b5513ec57d80cdd7932fc3d",
+      "source_canonicalization": "final CRLF to LF",
+      "verification": "got_linked_code",
+      "context_sha256": "71228e8e2b5903383cf8484486921cf176a2cb118ab958c8d95b23fc293703d3",
+      "private_flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-x",
+        "c++"
+      ],
+      "doc": "matches/GameObjectManager-create-from-metatype.md",
+      "private_original_relocations_validated": 8,
+      "private_original_equal_nonrelocated_bytes": 128,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "coordinator_live_replay_verified": true,
+      "production_report_sha256": "d3001983bc10a1855eb114f06c771cc4a0ca248f471e437c802789d566d7457d",
+      "production_evidence_sha256": "0fd1968f359b02e5f68b31ddc1086e2305448f92cfc8d73d6eda246abf35b745",
+      "production_original_object_sha256": "e64fb71005faad06254b33bacf76ea36cd70fc09e607ceaa610a3c2d44e57ee6",
+      "production_linked_elf_sha256": "411788c54314a51e6be7ba3182c616a061eac2a79fc9cf7835f2bf8421661f09",
+      "production_preservation_sha256": "bbcee2e84aa39d233cf5e90d737d6ae5ff09bc26e95e67c07dd49df31e5e7f33",
+      "production_rebuild_proof_sha256": "4bcde93671309d41f5d399ebbff19c79316f59b8ee468028b540f51932252f07",
+      "production_retail_free_replay_proof_sha256": "f43b98d4285a4f7c1fb6a6f4c9ed5e6ac2dcf0e2fa111e9ad3dfcd5b867a20b2",
+      "production_retail_free_artifact_proof_sha256": "25ec89d76489651368a0c36a8ace2dc2de3d891a787611902c622b9d41df81f7",
+      "raw_object_objdiff_percent": null,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_evidence_scope": "Private score inputs were reproduced byte-for-byte in production."
+    },
+    {
+      "target_symbol": "_ZN6Stream5WriteERS_i",
+      "target_address": "0x36a09d",
+      "target_size": 160,
+      "target_sha256": "22b7065ef2eefed8531b73586647c7bf9a1ac57988d1b8ba6a0e9d34a876a6c4",
+      "target_source": "src/game/persistence/StreamWriteStream.cpp",
+      "source_sha256": "0b36c74adf532af2d1cd055b000c088e17f133ed436943c940765fc9481445d0",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Same-symbol matched WCH source and retail-identical retained WCH linked span",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/persistence/Stream.cpp",
+      "source_line": 34,
+      "source_git_blob_oid": "be29b9d32abb9c3d24974fc3ac290b3df8140420",
+      "source_file_sha256": "87391c38f1f7c27ca650410e01144d7d5cb2c44ff0f689ccc17fc21ab3b74057",
+      "source_candidates": [
+        {
+          "address": "0x34f039",
+          "size": 148,
+          "symbols": [
+            "_ZN6Stream5WriteERS_i"
+          ],
+          "sha256": "aa7cff8e7899202db452023a80db861facb123673de8add5caf9c96e9877d451"
+        }
+      ],
+      "source_reference_files": {
+        "src/game/persistence/Stream.cpp": {
+          "git_blob": "be29b9d32abb9c3d24974fc3ac290b3df8140420",
+          "sha256": "87391c38f1f7c27ca650410e01144d7d5cb2c44ff0f689ccc17fc21ab3b74057"
+        },
+        "src/game/persistence/Stream.h": {
+          "git_blob": "5f257eaaa4378195ec70f6e1164bb21cc3eedeaf",
+          "sha256": "d718a3d2275af3d068c4fe178d3e81ba12ffd2cd9c2f161c913d5ba4728f6056"
+        },
+        "config/matches/stream.json": {
+          "git_blob": "7c40d29ead7402722ad30932a2f7063bbfad15f4",
+          "sha256": "d4edc5353156ecfd25c38b70ffd5665e7601cfaebded32718d20c01c363e376a"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-ffunction-sections",
+        "-fstack-protector",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-fno-short-enums"
+      ],
+      "source_wch_linked_elf_sha256": "83765d4ae736859c959610b61c4019d1d422c01b0231bef93320bbed8cd98b95",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification_unit": "stream-write-stream",
+      "context_profile": "miami-stream-write-stream-v1",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-x",
+        "c++"
+      ],
+      "private_original_object_sha256": "6a0d16c924cd6b90ddb9add5c95e401606c1618ff8942ab195693f75a2bb9546",
+      "private_original_object_symbol_sha256": "14782be9ab1da8627f5c711e93fc8ebde7567366e40da995b7cad8816d9bf4b3",
+      "private_normal_link_elf_sha256": "21f4ac6386723043a7860dae442897d4bb451943ce3261630413c46ba9289838",
+      "private_evidence_receipt_sha256": {
+        "primary": "3ec302b72bf7a3b8aec973a18572049a6ae4a62e160f1ab39f9540d09e53f822",
+        "object_review": "2d1c8fa291818aaf0e244f86b67523bd73255e3b8686c19770177a9497993c5f",
+        "link_review": "b8f94c74b0ce52e1ba3ae903e03cb812b1a7d86e943761906dfdbd3e78d42916",
+        "objdiff_review": "4d229112d1517c93e48c89a59554b346ef12ba0a6d6a4575c2f413fa59cb6bce"
+      },
+      "private_raw_objdiff_scores": {
+        "left": null,
+        "right": null
+      },
+      "private_raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+      "private_linked_objdiff_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "research_result": "Private normal link matches the 160-byte Miami body including five literal words. The original virtual stream calls, explicit buffer, stack protection and GOT linkage remain context evidence. The linked private Objdiff views both scored 100%; raw relocation type 25 produced no score.",
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "game_credit_bytes": 160,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "report_area": "persistence",
+      "report_unit": "persistence/StreamWriteStream.cpp",
+      "production_publication_status": "local_verification_complete",
+      "private_source_sha256": "0b36c74adf532af2d1cd055b000c088e17f133ed436943c940765fc9481445d0",
+      "source_canonicalization": "identical to private compiler input",
+      "verification": "got_linked_code",
+      "context_sha256": "c13d2197718b77fb1db61b6093b02f625f9896f013ce45033c011ebed31237fe",
+      "private_flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-x",
+        "c++"
+      ],
+      "doc": "matches/Stream-write-stream.md",
+      "private_original_relocations_validated": 3,
+      "private_original_equal_nonrelocated_bytes": 148,
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "coordinator_live_replay_verified": true,
+      "production_report_sha256": "d3001983bc10a1855eb114f06c771cc4a0ca248f471e437c802789d566d7457d",
+      "production_evidence_sha256": "0fd1968f359b02e5f68b31ddc1086e2305448f92cfc8d73d6eda246abf35b745",
+      "production_original_object_sha256": "6a0d16c924cd6b90ddb9add5c95e401606c1618ff8942ab195693f75a2bb9546",
+      "production_linked_elf_sha256": "21f4ac6386723043a7860dae442897d4bb451943ce3261630413c46ba9289838",
+      "production_preservation_sha256": "bbcee2e84aa39d233cf5e90d737d6ae5ff09bc26e95e67c07dd49df31e5e7f33",
+      "production_rebuild_proof_sha256": "4bcde93671309d41f5d399ebbff19c79316f59b8ee468028b540f51932252f07",
+      "production_retail_free_replay_proof_sha256": "f43b98d4285a4f7c1fb6a6f4c9ed5e6ac2dcf0e2fa111e9ad3dfcd5b867a20b2",
+      "production_retail_free_artifact_proof_sha256": "25ec89d76489651368a0c36a8ace2dc2de3d891a787611902c622b9d41df81f7",
+      "raw_object_objdiff_percent": null,
+      "linked_objdiff_percent": 100.0,
+      "objdiff_evidence_scope": "Private score inputs were reproduced byte-for-byte in production."
     }
   ]
 }

@@ -1143,7 +1143,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29e794	18	thumb	7	68685		world		game	pending	
 0x29e7a8	184	thumb	7	55349		world		game	pending	
 0x29e860	1360	thumb	7	51487		world		game	pending	
-0x29edb0	160	thumb	7	70259		world		game	pending	
+0x29edb0	160	thumb	7	70259		world		game	matched	src/game/world/CreateGameObjectFromMetatype.cpp
 0x29ee50	42	thumb	7	53107		world		game	matched	src/game/world/GameObjectManagerSpawnGameObject.cpp
 0x29ee7c	286	thumb	7	67566		world		game	matched	src/game/world/GameObjectManagerSpawnNPC.cpp
 0x29ef9c	140	thumb	7	69217		world		game	pending	
@@ -8416,7 +8416,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a060	6	thumb	7	70987		persistence		game	matched	src/game/persistence/Stream.cpp
 0x36a068	28	thumb	7	70460		persistence		game	pending	
 0x36a084	24	thumb	7	59284		persistence		game	matched	src/game/persistence/StreamWrite.cpp
-0x36a09c	160	thumb	7	56322		persistence		game	pending	
+0x36a09c	160	thumb	7	56322		persistence		game	matched	src/game/persistence/StreamWriteStream.cpp
 0x36a13c	46	thumb	7	54408		persistence		game	pending	
 0x36a16c	28	thumb	7	16557	16542	persistence		game	pending	
 0x36a188	32	thumb	7	53479		persistence		game	pending	

@@ -777,6 +777,16 @@
       "name": "character-free-blood-objects",
       "target_path": "build/android-arm/target/character-free-blood-objects.o",
       "base_path": "build/android-arm/base/character-free-blood-objects.objdiff.elf"
+    },
+    {
+      "name": "game-object-manager-create-from-metatype",
+      "target_path": "build/android-arm/target/game-object-manager-create-from-metatype.o",
+      "base_path": "build/android-arm/base/game-object-manager-create-from-metatype.objdiff.elf"
+    },
+    {
+      "name": "stream-write-stream",
+      "target_path": "build/android-arm/target/stream-write-stream.o",
+      "base_path": "build/android-arm/base/stream-write-stream.objdiff.elf"
     }
   ]
 }

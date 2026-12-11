@@ -1900,3 +1900,63 @@ for their complete 240-, 316-, 140- and 196-byte spans: all 740 fixed bytes
 and 38 canonical relocation roles agree. LoadMetatypes also reproduces its
 88-byte compiler string pool. Normal linking and Objdiff remain pending;
 these four routines earn zero additional credit in this checkpoint.
+
+### Published callback checkpoint and stream/factory integration
+
+PR #88 merged as `a86ce5f735a07b81cb031994dcff63cc6b1a7dd9`.
+The independent clone passed 671 tests without skips and rebuilt all 155
+units without retail access. PR CI run 48700255701 and main CI run
+48701582815 passed both jobs, including the ARM fixtures. Their authenticated
+report artifacts equal the local retail record, rebuild and clone report
+`5eb7f7cd88ff7d23ac0a3dd2311e827d81b9254e89db3738d489d21dcca239df`.
+Published totals are 222 matched game functions, 23,090 code bytes and
+256 data bytes. The restarted Miami MCP service was independently checked
+against the pinned retail identity and the complete callback function span.
+
+The coordinator authorizes achievement_resume to implement the isolated
+160-byte metatype factory unit and buffer_write_resume to implement the
+isolated 160-byte Stream copy unit in the stream-factory integration
+checkout. Each owner may change only its source, dedicated verifier,
+context, focused tests and match note. Both use GPT-6.2 Sol with Medium
+reasoning. The coordinator retains shared build hooks, registries,
+generated files, native tool execution and Git operations. Existing private
+normal-link and actual Objdiff evidence supports implementation; no new
+production credit is granted before the complete verification gates.
+
+The bounded lookup linker fixture is closed with a negative result. Early
+and late ordinary weak anchors and an early same-signature COMDAT anchor
+all produced byte-identical synthetic ELFs. They removed the extra runtime
+relocation but failed to retain the required weak absolute vtable identity
+and retained the pure-virtual import. The original compiler object, stopped
+normal-link receipt, initial fixture stop and all authentic outputs remain
+local research evidence. The lookup normal-link harness stays unresolved;
+neither the fixture nor the near match contributes progress.
+
+### Verified local Stream and factory checkpoint
+
+The two dedicated profiles passed the 157-unit retail record and rebuild.
+Both reports equal
+`d3001983bc10a1855eb114f06c771cc4a0ca248f471e437c802789d566d7457d`.
+The complete original objects and normal ELFs remain byte-identical to their
+private artifacts. Real installed replay forbade retail-file access and
+passed both selected functions in 19 calls, reproducing all four artifacts.
+The full suite passed 680 tests with zero skips, errors or failures. The
+reporting snapshot now correctly leaves 39 pending world manager functions.
+
+Local totals are 224 matched functions, 23,410 code bytes, 256 data bytes,
+157 compiler units, 449 report groups and zero complete units. All 155
+predecessor specifications/evidence units, 222 matched owners and 8,045
+function identities remain preserved. Only the two selected owners and
+inventory verification spans change. The cross-game database retains its
+274-row prefix and appends two locally verified rows. Independent-clone and
+exact-commit CI remain publication gates.
+
+The four next candidates have exact private normal links covering 240,
+316, 140 and 196 code bytes. LoadMetatypes also reproduces its separate
+88-byte read-only string pool. Item, LoadMetatypes and positional spawnNPC
+have actual linked Objdiff scores of 100% on both sides. Pool's final linked
+diagnostic remains pending; its exact retained reference and normal image
+are preserved. These candidates remain outside this production cohort and
+contribute zero additional credit. Lookup remains parked on its unresolved
+normal-link metadata, and GOM Load retains its documented 320/324-byte
+nonmatch. Earlier stopped receipts and original evidence remain intact.

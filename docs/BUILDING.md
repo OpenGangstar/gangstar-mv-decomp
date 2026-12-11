@@ -543,3 +543,25 @@ sole map contribution. The three new functions contribute 172 game-code
 bytes. Mutable storage and synthetic context receive zero extra credit.
 Live record/build and recorded retail-free replay use the same sources
 and checks. See the [checkpoint](MATCHES.md#callback-and-cleanup-production-checkpoint).
+
+## Stream copy and metatype factory profiles
+
+The `stream-write-stream` and `game-object-manager-create-from-metatype`
+units isolate two 160-byte game functions. Their dedicated profiles bind
+the exact source, flags, complete original object and original-address
+normal image. Both reuse the pinned GOT context, seven API 8 DSOs,
+metadata declarations and synthetic seed generation. The loader checks
+cover all GOT and PLT bytes, runtime relocations, imports, program headers,
+complete file-backed LOAD contents and sole original-object map ownership.
+The stack guard remains an undefined runtime import. The factory's Stream
+vtable remains an absolute binding outside the isolated image's allocation.
+
+The same closed checks apply to live retail verification and recorded
+retail-free rebuilds. In-function literal words belong to their selected
+function spans. External helper bodies, vtable bytes, loader context,
+scratch seeds and partial class declarations earn no additional credit.
+Raw Objdiff rejects the factory's relocation 26 and the copy loop's
+relocation 25; actual linked diagnostics cover both complete functions.
+See the [factory evidence](matches/GameObjectManager-create-from-metatype.md)
+and [Stream evidence](matches/Stream-write-stream.md) for the source
+provenance and remaining ABI uncertainties.

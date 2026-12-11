@@ -7263,6 +7263,255 @@
       "verification_mode": "miami_character_free_blood_v1",
       "context": "config/android-arm-character-free-blood-context.json",
       "context_sha256": "8be6cfbf13d11a1a88d762adfd71bac0b37a66c08b7e3c64ed30c03511260b26"
+    },
+    "game-object-manager-create-from-metatype": {
+      "source": "src/game/world/CreateGameObjectFromMetatype.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
+          "kind": "code",
+          "address": "0x29edb1"
+        }
+      },
+      "external_functions": {
+        "_ZN12BufferStreamC1EiiPv": {
+          "address": "0x3693b9",
+          "size": 88,
+          "sha256": "6ea3f36d606d1bd3c035839edd102877ba72d256e432bc6e9c69db9dc1477d7a"
+        },
+        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+          "address": "0x36994d",
+          "size": 68,
+          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+        },
+        "_ZN17GameObjectManager14LoadGameObjectER10DataStream": {
+          "address": "0x29e861",
+          "size": 1360,
+          "sha256": "2eae9ae90178440e991cc89c4e8fa04573453b239ccd96be9e3a5784a115fe3b"
+        },
+        "_ZN12BufferStreamD1Ev": {
+          "address": "0x369111",
+          "size": 44,
+          "sha256": "252c11f6524b4d788714fb8e7705594fc63c96be48c178c57013e0cf9e327e23"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        }
+      },
+      "external_globals": {
+        "_ZTV6Stream": {
+          "address": "0x651610",
+          "size": 44,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "sha256": "2024aa398ee07d9b7aab567f67e51b72fd519b266f2d29fe6eb89dca3aaa8b0e",
+          "relocations": [
+            {
+              "offset": 8,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a011"
+            },
+            {
+              "offset": 12,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a189"
+            },
+            {
+              "offset": 16,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a061"
+            },
+            {
+              "offset": 20,
+              "type": 2,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "__cxa_pure_virtual",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 1,
+              "symbol_type": 2,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x0"
+            },
+            {
+              "offset": 24,
+              "type": 2,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "__cxa_pure_virtual",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 1,
+              "symbol_type": 2,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x0"
+            },
+            {
+              "offset": 28,
+              "type": 2,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "__cxa_pure_virtual",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 1,
+              "symbol_type": 2,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x0"
+            },
+            {
+              "offset": 32,
+              "type": 2,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "__cxa_pure_virtual",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 1,
+              "symbol_type": 2,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x0"
+            },
+            {
+              "offset": 36,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a09d"
+            },
+            {
+              "offset": 40,
+              "type": 23,
+              "width": 4,
+              "addend": null,
+              "section": ".rel.dyn",
+              "symbol_table": ".dynsym",
+              "symbol": "",
+              "symbol_value": "0x0",
+              "symbol_size": 0,
+              "symbol_binding": 0,
+              "symbol_type": 0,
+              "symbol_visibility": 0,
+              "symbol_undefined": true,
+              "raw_value": "0x36a13d"
+            }
+          ]
+        }
+      },
+      "verification_mode": "miami_metatype_factory_v1",
+      "context": "config/android-arm-metatype-factory-context.json",
+      "context_sha256": "71228e8e2b5903383cf8484486921cf176a2cb118ab958c8d95b23fc293703d3"
+    },
+    "stream-write-stream": {
+      "source": "src/game/persistence/StreamWriteStream.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-x",
+        "c++"
+      ],
+      "symbols": {
+        "_ZN6Stream5WriteERS_i": {
+          "kind": "code",
+          "address": "0x36a09d"
+        }
+      },
+      "external_functions": {
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "plt_got": "0x673d10",
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794"
+        }
+      },
+      "external_globals": {},
+      "verification_mode": "miami_stream_write_stream_v1",
+      "context": "config/android-arm-stream-write-stream-context.json",
+      "context_sha256": "c13d2197718b77fb1db61b6093b02f625f9896f013ce45033c011ebed31237fe"
     }
   }
 }
