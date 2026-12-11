@@ -1,0 +1,640 @@
+{
+  "schema_version": 1,
+  "profile": "miami-menu-focus-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "anchor_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "selected": {
+    "_ZN5Menus8Services8GotFocusEv": {
+      "start": 3517376,
+      "size": 172,
+      "retail_sha256": "f5f0b99064281ae41a46e1ed31ef0e6929676485628dba3989f99315cc8de7ef",
+      "object_sha256": "4710f9852121d277183750ad8f28f109a64c2270616d6dba14f5ce2cfe38ca8b",
+      "input": ".text._ZN5Menus8Services8GotFocusEv",
+      "output": ".services_focus",
+      "display": "Menus::Services::GotFocus()",
+      "pool_start": 140,
+      "roles": [
+        [
+          2,
+          10,
+          "_ZN5Menus10InGameMenu8GotFocusEv",
+          "fff7feff"
+        ],
+        [
+          6,
+          10,
+          "_ZN11MenuManager11getInstanceEv",
+          "fff7feff"
+        ],
+        [
+          44,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          56,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          68,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          80,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          88,
+          10,
+          "_ZN7Widgets6IGMenu12SetTitleTextEi",
+          "fff7feff"
+        ],
+        [
+          96,
+          10,
+          "_ZN7Widgets6IGMenu17SetBackButtonTextEi",
+          "fff7feff"
+        ],
+        [
+          106,
+          10,
+          "_ZN7Widgets6IGMenu9GoToFrameEPKc",
+          "fff7feff"
+        ],
+        [
+          132,
+          10,
+          "_ZN7Widgets8BlackBox8SetStateENS0_6eStateE",
+          "fff7feff"
+        ],
+        [
+          140,
+          25,
+          "_GLOBAL_OFFSET_TABLE_",
+          "74000000"
+        ],
+        [
+          168,
+          24,
+          ".LANCHOR0",
+          "00000000"
+        ]
+      ],
+      "fixed_bytes": 124,
+      "fixed_sha256": "cb183779f1d381c985aadb0a7564bceef66dc98d601192f6e832e77725b24076"
+    },
+    "_ZN5Menus5Infos8GotFocusEv": {
+      "start": 3516212,
+      "size": 188,
+      "retail_sha256": "dcc831eb16ab4d0eb7de61d805f1b9380c7ecf9d92794f07ad7c6c92272010f3",
+      "object_sha256": "4d0a16d1b4406217b958e3e04d935d83012d8e1a0132f6cb31b976d3eebab2b7",
+      "input": ".text._ZN5Menus5Infos8GotFocusEv",
+      "output": ".infos_focus",
+      "display": "Menus::Infos::GotFocus()",
+      "pool_start": 152,
+      "roles": [
+        [
+          2,
+          10,
+          "_ZN5Menus10InGameMenu8GotFocusEv",
+          "fff7feff"
+        ],
+        [
+          6,
+          10,
+          "_ZN11MenuManager11getInstanceEv",
+          "fff7feff"
+        ],
+        [
+          20,
+          10,
+          "_ZNK11MenuManager8getStateEPKc",
+          "fff7feff"
+        ],
+        [
+          24,
+          10,
+          "_ZNK9MenuState8GetDepthEv",
+          "fff7feff"
+        ],
+        [
+          56,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          68,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          80,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          92,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          100,
+          10,
+          "_ZN7Widgets6IGMenu12SetTitleTextEi",
+          "fff7feff"
+        ],
+        [
+          108,
+          10,
+          "_ZN7Widgets6IGMenu17SetBackButtonTextEi",
+          "fff7feff"
+        ],
+        [
+          118,
+          10,
+          "_ZN7Widgets6IGMenu9GoToFrameEPKc",
+          "fff7feff"
+        ],
+        [
+          144,
+          10,
+          "_ZN7Widgets8BlackBox8SetStateENS0_6eStateE",
+          "fff7feff"
+        ],
+        [
+          152,
+          25,
+          "_GLOBAL_OFFSET_TABLE_",
+          "84000000"
+        ],
+        [
+          156,
+          24,
+          ".LANCHOR1",
+          "00000000"
+        ],
+        [
+          184,
+          24,
+          ".LANCHOR2",
+          "00000000"
+        ]
+      ],
+      "fixed_bytes": 128,
+      "fixed_sha256": "ccf2753fece7b6618b54cc7dc1ab736284b74a6791a4f815324a81393f725751"
+    },
+    "_ZN5Menus7Options8GotFocusEv": {
+      "start": 3516824,
+      "size": 172,
+      "retail_sha256": "582e178cf7add0b89a9386862da5955a367cbd757942034c61c3042a8790130f",
+      "object_sha256": "454bac5c5d1da66fc7093afc9afeabe5c5108c98bdc707b9ebcd02bbcf0471da",
+      "input": ".text._ZN5Menus7Options8GotFocusEv",
+      "output": ".options_focus",
+      "display": "Menus::Options::GotFocus()",
+      "pool_start": 140,
+      "roles": [
+        [
+          2,
+          10,
+          "_ZN5Menus10InGameMenu8GotFocusEv",
+          "fff7feff"
+        ],
+        [
+          6,
+          10,
+          "_ZN11MenuManager11getInstanceEv",
+          "fff7feff"
+        ],
+        [
+          44,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          56,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          68,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          80,
+          10,
+          "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib",
+          "fff7feff"
+        ],
+        [
+          88,
+          10,
+          "_ZN7Widgets6IGMenu12SetTitleTextEi",
+          "fff7feff"
+        ],
+        [
+          96,
+          10,
+          "_ZN7Widgets6IGMenu17SetBackButtonTextEi",
+          "fff7feff"
+        ],
+        [
+          106,
+          10,
+          "_ZN7Widgets6IGMenu9GoToFrameEPKc",
+          "fff7feff"
+        ],
+        [
+          132,
+          10,
+          "_ZN7Widgets8BlackBox8SetStateENS0_6eStateE",
+          "fff7feff"
+        ],
+        [
+          140,
+          25,
+          "_GLOBAL_OFFSET_TABLE_",
+          "74000000"
+        ],
+        [
+          168,
+          24,
+          ".LANCHOR0",
+          "00000000"
+        ]
+      ],
+      "fixed_bytes": 124,
+      "fixed_sha256": "ef170a0d3dda1ebf594daea827a1cfb5c67f63275a96ef590d5cc4fa226b7443"
+    }
+  },
+  "external_functions": {
+    "_ZN11MenuManager11getInstanceEv": {
+      "address": "0x355edd",
+      "size": 84,
+      "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+    },
+    "_ZN5Menus10InGameMenu8GotFocusEv": {
+      "address": "0x35a6e1",
+      "size": 84,
+      "sha256": "e20df84acf469c594eeb9e44f64794f0aae3c70397d1b64515b19b5ccf197d71"
+    },
+    "_ZN7Widgets6IGMenu12SetTitleTextEi": {
+      "address": "0x35e0b5",
+      "size": 4,
+      "sha256": "c9dd07655b48363420a746a6abadd3033933cfd55ede85a449b6b4c11a80664e"
+    },
+    "_ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib": {
+      "address": "0x35ec25",
+      "size": 96,
+      "sha256": "c673b7fb4cd5a1cbc9052b7b24a1d58353d6155a5cae3ed6784fe640aa2db2ad"
+    },
+    "_ZN7Widgets6IGMenu17SetBackButtonTextEi": {
+      "address": "0x35e0b9",
+      "size": 4,
+      "sha256": "c07c92865fd65701471b9ef06e8616515105e5be3a211e04e0e17f2f6b973200"
+    },
+    "_ZN7Widgets6IGMenu9GoToFrameEPKc": {
+      "address": "0x36041d",
+      "size": 32,
+      "sha256": "7deaa12d954d6080fc1d83fc1724aa84e16bf54d1b6e43948ebb9e09e5143614"
+    },
+    "_ZN7Widgets8BlackBox8SetStateENS0_6eStateE": {
+      "address": "0x3621a5",
+      "size": 76,
+      "sha256": "fe344b8b5491bb04d910069592e6969ebb01d58e5017c214122035a45374db80"
+    },
+    "_ZNK11MenuManager8getStateEPKc": {
+      "address": "0x355325",
+      "size": 12,
+      "sha256": "56299fd9d350c1d7882737cdf5aeacd520899d1cabb46bcd87e42b0e1535997d"
+    },
+    "_ZNK9MenuState8GetDepthEv": {
+      "address": "0x358b11",
+      "size": 4,
+      "sha256": "bde9017aa01b86a0e833742c8b99f8ff970b85568d97b079907c6c29c912a5ec"
+    }
+  },
+  "external_globals": {},
+  "string_pools": {
+    "Map": {
+      "input": ".rodata._ZL7mapName",
+      "output": ".focus_map",
+      "address": 5994524,
+      "size": 4,
+      "symbol": "_ZL7mapName",
+      "anchor": ".LANCHOR1",
+      "bytes": "4d617000"
+    },
+    "Show4": {
+      "input": ".rodata._ZL19fourButtonMenuFrame",
+      "output": ".focus_show4",
+      "address": 6044068,
+      "size": 8,
+      "symbol": "_ZL19fourButtonMenuFrame",
+      "anchor": ".LANCHOR0",
+      "bytes": "53686f7734000000"
+    },
+    "Show5": {
+      "input": ".rodata._ZL14infosMenuFrame",
+      "output": ".focus_show5",
+      "address": 6044060,
+      "size": 8,
+      "symbol": "_ZL14infosMenuFrame",
+      "anchor": ".LANCHOR2",
+      "bytes": "53686f7735000000"
+    }
+  },
+  "external_show4": {
+    "symbol": "_ZN5Menus3Map8GotFocusEv",
+    "thumb": "0x35af75",
+    "size": 304,
+    "sha256": "26cfa295f204721fd555874264866836d42667f415e05d4551fa4e8ebece7ddc",
+    "got_literal": "0x35b078",
+    "string_literal": "0x35b094",
+    "target": "0x5c39a4",
+    "consumer": "0x35afec",
+    "call_site": "0x35afee"
+  },
+  "got_consumers": {
+    "_ZN5Menus8Services8GotFocusEv": {
+      "load": 14,
+      "add": 20,
+      "strings": {
+        "Show4": {
+          "offset": 168,
+          "load": 100,
+          "add": 104,
+          "address": "0x5c39a4"
+        }
+      }
+    },
+    "_ZN5Menus5Infos8GotFocusEv": {
+      "load": 10,
+      "add": 16,
+      "strings": {
+        "Map": {
+          "offset": 156,
+          "load": 12,
+          "add": 18,
+          "address": "0x5b781c"
+        },
+        "Show5": {
+          "offset": 184,
+          "load": 112,
+          "add": 116,
+          "address": "0x5c399c"
+        }
+      }
+    },
+    "_ZN5Menus7Options8GotFocusEv": {
+      "load": 14,
+      "add": 20,
+      "strings": {
+        "Show4": {
+          "offset": 168,
+          "load": 100,
+          "add": 104,
+          "address": "0x5c39a4"
+        }
+      }
+    }
+  },
+  "declarations_sha256": "e244817541f8811a91c3df16254066e1c42b21e95b8c6478381ace89c2603b13",
+  "counterparts": [
+    [
+      12196,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17045,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237236,
+      "sha256": "a156aae94bbb3c0fa3d854e7151d2f9301c29d3f4be3825f387ce92997440355"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 856,
+      "sha256": "8cd5fb01ff90643ae2f075ed4c90ebb24921c18d3100726a64e8af90d9eb2db1"
+    }
+  },
+  "linked_program_headers": [
+    [
+      1,
+      0,
+      2613248,
+      2613248,
+      4624,
+      4624,
+      5,
+      4096
+    ],
+    [
+      1,
+      5940,
+      3516212,
+      3516212,
+      1336,
+      1336,
+      5,
+      4096
+    ],
+    [
+      1,
+      10268,
+      5994524,
+      5994524,
+      4,
+      4,
+      4,
+      4096
+    ],
+    [
+      1,
+      10652,
+      6044060,
+      6044060,
+      16,
+      16,
+      4,
+      4096
+    ],
+    [
+      1,
+      10912,
+      6765216,
+      6765216,
+      14232,
+      14232,
+      6,
+      4096
+    ],
+    [
+      1,
+      28672,
+      11534336,
+      11534336,
+      38080,
+      38080,
+      5,
+      4096
+    ],
+    [
+      1,
+      69632,
+      12582912,
+      12582912,
+      2262788,
+      2262788,
+      4,
+      4096
+    ],
+    [
+      2,
+      10912,
+      6765216,
+      6765216,
+      208,
+      208,
+      6,
+      4
+    ],
+    [
+      1685382481,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      4
+    ]
+  ],
+  "linked_full_load_sha256": [
+    [
+      0,
+      "bb7d687af4ac6b03e49e75cd5fd0c09eed4dba24802371940ba9b2e9c9b0c3c6"
+    ],
+    [
+      1,
+      "1ac4188d673b2eebf6db5f75c17787813945a799a7a5afa99e37e369e26d513e"
+    ],
+    [
+      2,
+      "bcd9eb15484b9fb5c47ec312cd9ab45fc99ba38ea0a144a19c2ea469f9e0e8ab"
+    ],
+    [
+      3,
+      "d3905bc8afdd8676e049f27851b6607ba37dee61afef3c5a6e958aa75550caf2"
+    ],
+    [
+      4,
+      "a8478fd9fa4ec8a1f3659ace5a4d833b5fcb5e9c51ce51d4a67f47fa933db0d9"
+    ],
+    [
+      5,
+      "5ddc19f80810c2b0d5ebb67e1c5ad1ad395b8b97cb323eebce9fc44f1e964aac"
+    ],
+    [
+      6,
+      "84d4ae17c9d39e7a761ccef6bca69e2b54056acc33a7b6a3d595acc091e931aa"
+    ]
+  ],
+  "original_sha256": "c39de078ced8c56ae0fdc81f8d5642a1998b8c9a83a76b1e730f8c6fce360571",
+  "linked_sha256": "778b4263c2b24598fbe6b6f139e261ac4a8cd5a24f3a047217abaab951f2161e",
+  "linked_size": 4420129,
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}

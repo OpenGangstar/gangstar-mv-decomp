@@ -2074,3 +2074,137 @@ FileManager destructors and Item setup await their separate executable
 recipe and independent review. The coordinator retains the single native
 queue. Workers may finish their assigned reviews without beginning new
 function reconstruction or changing the frozen production sources.
+
+### Published world reuse checkpoint and next compiler cohort
+
+PR #90 merged as `c6474f806afc194589287749b2035e4bcf1a1216`, with tree
+`47a4823670649a67a91ccdc9f958e7b3405c9f96`. The local and independent-clone
+suites each passed 698 tests with zero skips, errors or failures. The clone
+rebuilt every configured unit with retail access forbidden. PR CI run
+48719752579 and main CI run 48720735679 passed both jobs and the required ARM
+fixtures. Their authenticated artifacts equal all four local reports,
+SHA-256 `bec06e5a11eb96ffce02f8f32708fe727bb2fe9a043d6589d9711235a748173c`.
+The primary main checkout is updated, with all 102 pre-existing untracked
+files preserved. The local publication receipt is
+`6c8276d9f5f3f5a030f18154720d0f593400844af8508898fc99c5421e5c4aad`.
+
+This separate reuse-families checkout starts at that merge. Its baseline
+contains 161 compiler units, 228 matched game functions, 24,302 code bytes,
+256 data bytes, 453 report groups, 280 cross-game records and zero complete
+units. All 8,045 game identities and predecessor specifications, evidence,
+owners and database rows must remain preserved. The baseline snapshot is
+`d10547056abb5a587f7155734e34427286118a22ae3ab658e50f4875e06fe33c`.
+
+Nine first-object GCC invocations investigated the already reserved thirteen
+functions, covering 2,680 retail code bytes. The original objects support
+the fixed bytes and relocation roles. Alignment padding and actual local
+symbol metadata are documented separately from the original strict stops.
+No compiler object or linked image was patched. Cygwin diagnostic streams,
+Job receipts and stopped validations remain intact. These private objects
+receive no production matching credit.
+
+The following production owners may implement their listed files in this
+checkout. Their original private research packets stay immutable. The
+BufferStream researcher continues only the separate diagnostic work, while
+the listed integration owner exclusively edits its new production files.
+The coordinator owns shared build hooks, unit and evidence registries,
+Objdiff configuration, generated catalogues, progress, the cross-game
+database, native execution and Git.
+
+| Integration owner | Function family | Exclusive production files |
+| --- | --- | --- |
+| metatypes_load_reuse | BufferStream::ReserveBuffer and ReadString | `src/game/persistence/BufferStreamReserveBuffer.cpp`, `BufferStreamReadString.cpp`; `tools/buffer_stream_operations.py`; two dedicated context records; focused tests and two match notes. |
+| gotfocus_resume | CHudManager::blink | `src/game/hud/CHudManagerBlink.cpp`; `tools/hud_blink.py`; dedicated context, focused tests and match note. |
+| world_mission_plan_review | FileStream::Load | `src/game/persistence/FileStreamLoad.cpp`; `tools/file_stream_load.py`; dedicated context, focused tests and match note. |
+
+The original-address BufferStream, HUD and FileStream private links passed.
+The destructor pair also passed a custom diagnostic link; a separate stock
+link must establish the canonical existing default-verifier output before
+integration. The Achievements retained link requires its corrected manifest
+envelope to pass independent replay. FileManager constructors, Item setup
+and MenuFocus retain their original-object proofs and separately reviewed
+normal-link proposals. Linker, header and map uncertainties remain explicit.
+
+Production code must preserve the exact compiler source, flags, object
+roles and complete selected bytes, with ordinary GNU relocation at each
+retail address. Closed profiles must account for the complete true loader
+context, code and readonly ownership, headers, file-backed LOAD contents
+and padding. External storage, dependency bodies, strings, jump tables and
+context receive zero additional data or completion credit. Real Objdiff
+results and complete coverage remain required; no raw score or full-image
+failure may be inferred from an earlier function. Registration and credit
+remain pending the coordinator's record, rebuild, preservation, tests,
+independent-clone and publication gates.
+
+### Reuse-family integration verification checkpoint
+
+All nine private compiler objects and all thirteen original-address linked
+function spans now pass independent verification. The canonical FileManager
+destructor output is the stock default-verifier ELF; the earlier custom
+link remains separate research evidence. Achievements passed the corrected
+strict manifest-envelope replay without any repeated native operation.
+
+The production ownership assignments also include:
+
+| Integration owner | Function family | Exclusive production files |
+| --- | --- | --- |
+| mission_ctors_reuse | FileManager constructors C1 and C2 | `src/game/persistence/FileManagerConstructors.cpp`; dedicated verifier, context, tests and match note. |
+| menufx_ctors_reuse | FileManager destructors D1 and D2 | `src/game/persistence/FileManagerDestructors.cpp`; match note; existing default verifier. |
+| item_grab_reuse | Item::setupSceneNode | `src/game/meta/ItemSetupSceneNode.cpp`; dedicated verifier, context, tests and match note. |
+| achievement_plan_review | Achievements::UpdateLocalization | `src/game/ui/AchievementsUpdateLocalization.cpp`; dedicated verifier, context, tests and match note. |
+| achievement_resume | Services, Infos and Options GotFocus | `src/game/ui/MenuFocusFamily.cpp`; dedicated verifier, context, tests and match note. |
+
+The coordinator registered 170 units and 244 selected verification symbols.
+All 161 predecessor specifications, evidence and Objdiff entries remain
+unchanged. Forty-three focused tests passed with no skips or failures;
+fifty-six malformed specifications were rejected before candidate compiler
+execution. Constructor and menu profiles require the complete selected
+family and reject partial sets, additional symbols and generic profiles.
+
+The actual HUD and FileStream diagnostics are independently audited. Their
+official selected linked views each score 100% on both sides over 204 and
+148 bytes respectively. The raw comparisons were refused on ARM implicit
+relocations 25 and 26 respectively and have no report or score. Their full
+ET_DYN images were not submitted to Objdiff. BufferStream's two earlier
+linked diagnostics also passed. The remaining family diagnostics will use
+the actual production reference and official comparison view after record.
+
+Production credit, catalogue promotion and publication remain pending the
+coordinator's record, rebuild, preservation, retail-denied replay, complete
+Objdiff evidence, full tests, independent clone and exact-commit CI gates.
+The MCP service is online with the pinned Miami program identity confirmed.
+
+### Completed retail record and diagnostic checkpoint
+
+The nine-unit cohort passed the full retail record and independent preservation
+audit. All eighteen whole original/linked artifacts reproduce the approved
+private files; all thirteen selected spans match their 2,680 retail bytes.
+The report is 94f236341319d643ef40770e9aa040e714f5e6b42dc1dc910de36f2454bd731d.
+All thirteen linked Objdiff comparisons passed at 100% on both sides, with
+complete instruction and literal coverage. The two destructor raw comparisons
+scored 99.5098% on each side; other raw comparisons were refused on observed
+relocation 25, except FileStream Load on relocation 26, with no scores.
+All five final two-call packets passed independent actual-output audits.
+The catalogue and README now reflect 241 matches and 26,982 code bytes
+(2.94%); the cross-game database remains at 280 rows pending final promotion.
+The full rebuild is running as reuse-families-rebuild-1. The retail-denied
+replay, full tests, database promotion, clean clone and CI remain pending.
+No new function reconstruction is assigned while this cohort is integrated.
+
+### Local validation completed; publication pending
+
+The full retail rebuild passed with the same 94f23634 report and all eighteen
+whole artifacts. Its audit is 5645241bd37e5165ff371a656f54db84bf7e30fa5b712ec69dea2e108ea1026b.
+The independent rebuild review is 3901f95dae93599b44c09659c9f1cb792e6cb9066c7a82bb5e0829ba810cdc22.
+After bytecode-identical Python LF/EOF normalization, a separate retail-denied
+replay passed all nine units and thirteen functions in 68/68 native operations.
+All eighteen whole artifacts and twenty uncredited pools reproduced.
+The full required-fixture suite passed 741 tests with zero skips, errors or
+failures. The reviewed database now has 293 rows, preserving the exact 280-row
+predecessor prefix. Current totals remain 241 matched game functions, 26,982
+code bytes, 256 data bytes and zero complete units. Repository, progress,
+index-byte and whitespace checks passed.
+
+All assigned reconstruction and peer-review tasks have finished. The coordinator
+is preparing the verified commit, independent clean clone, CI and merge.
+No new function reconstruction is assigned while publication is pending.

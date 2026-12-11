@@ -21,6 +21,15 @@ from .stream_write_stream import MODE as STREAM_WRITE_STREAM_MODE, SELECTED as S
 from .load_metatypes import MODE as LOAD_METATYPES_MODE, SELECTED as LOAD_METATYPES
 from .spawn_npc_position import MODE as SPAWN_NPC_POSITION_MODE, SELECTED as SPAWN_NPC_POSITION
 from .scene_node_pool_name import MODE as SCENE_NODE_POOL_NAME_MODE, SELECTED as SCENE_NODE_POOL_NAME
+from .buffer_stream_operations import (RESERVE_MODE as BUFFER_STREAM_RESERVE_MODE,
+                                       READ_STRING_MODE as BUFFER_STREAM_READ_STRING_MODE,
+                                       MODE_SYMBOLS as BUFFER_STREAM_OPERATION_SYMBOLS)
+from .hud_blink import MODE as HUD_BLINK_MODE, SELECTED as HUD_BLINK
+from .file_stream_load import MODE as FILE_STREAM_LOAD_MODE, SELECTED as FILE_STREAM_LOAD
+from .file_manager_constructors import MODE as FILE_MANAGER_CTORS_MODE, SELECTED as FILE_MANAGER_CONSTRUCTORS
+from .item_setup_scene_node import MODE as ITEM_SETUP_SCENE_NODE_MODE, SELECTED as ITEM_SETUP_SCENE_NODE
+from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
+from .menu_focus import MODE as MENU_FOCUS_MODE, SELECTED as MENU_FOCUS_FAMILY
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
                           validate_record, validate_linked_arm_calls)
 from .project import (
@@ -44,7 +53,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_MANAGER_CTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE)
 
 
 def verification_mode(spec):
@@ -62,6 +71,14 @@ def verification_mode(spec):
     if (warmup and mode != WARMUP_FAMILY_MODE) or (mode == WARMUP_FAMILY_MODE and warmup != set(WARMUP_FAMILY)):
         raise ValueError("The three WarmUp methods require their complete dedicated verification profile")
     selected_symbols = set(spec.get("symbols", ()))
+    owns_file_manager_ctors = selected_symbols & set(FILE_MANAGER_CONSTRUCTORS)
+    if ((owns_file_manager_ctors and mode != FILE_MANAGER_CTORS_MODE)
+            or (mode == FILE_MANAGER_CTORS_MODE and selected_symbols != set(FILE_MANAGER_CONSTRUCTORS))):
+        raise ValueError("FileManager constructors require their complete dedicated verification profile")
+    owns_menu_focus = selected_symbols & set(MENU_FOCUS_FAMILY)
+    if ((owns_menu_focus and mode != MENU_FOCUS_MODE)
+            or (mode == MENU_FOCUS_MODE and selected_symbols != set(MENU_FOCUS_FAMILY))):
+        raise ValueError("Menu focus methods require their complete dedicated verification profile")
     for symbol, dedicated_mode, label in (
             (CAR_SOUNDS_UNREGISTER, CAR_SOUNDS_UNREGISTER_MODE, "CarSounds UnregisterCallbacks"),
             (CHARACTER_FREE_BLOOD, CHARACTER_FREE_BLOOD_MODE, "Character freeBloodObjects"),
@@ -70,7 +87,13 @@ def verification_mode(spec):
             (STREAM_WRITE_STREAM, STREAM_WRITE_STREAM_MODE, "Stream copy"),
             (LOAD_METATYPES, LOAD_METATYPES_MODE, "LoadMetatypes"),
             (SPAWN_NPC_POSITION, SPAWN_NPC_POSITION_MODE, "Positional NPC spawn"),
-            (SCENE_NODE_POOL_NAME, SCENE_NODE_POOL_NAME_MODE, "Scene-node pool-name lookup")):
+            (SCENE_NODE_POOL_NAME, SCENE_NODE_POOL_NAME_MODE, "Scene-node pool-name lookup"),
+            (BUFFER_STREAM_OPERATION_SYMBOLS[BUFFER_STREAM_RESERVE_MODE], BUFFER_STREAM_RESERVE_MODE, "BufferStream ReserveBuffer"),
+            (BUFFER_STREAM_OPERATION_SYMBOLS[BUFFER_STREAM_READ_STRING_MODE], BUFFER_STREAM_READ_STRING_MODE, "BufferStream ReadString"),
+            (HUD_BLINK, HUD_BLINK_MODE, "HUD blink"),
+            (FILE_STREAM_LOAD, FILE_STREAM_LOAD_MODE, "FileStream Load"),
+            (ITEM_SETUP_SCENE_NODE, ITEM_SETUP_SCENE_NODE_MODE, "Item setupSceneNode"),
+            (ACHIEVEMENTS_LOCALIZATION, ACHIEVEMENTS_LOCALIZATION_MODE, "Achievements UpdateLocalization")):
         if ((symbol in selected_symbols and mode != dedicated_mode)
                 or (mode == dedicated_mode and selected_symbols != {symbol})):
             raise ValueError(f"{label} requires its dedicated verification profile")
@@ -83,6 +106,27 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
+    if verification_mode(spec) == MENU_FOCUS_MODE:
+        from .menu_focus import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == ITEM_SETUP_SCENE_NODE_MODE:
+        from .item_setup_scene_node import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == ACHIEVEMENTS_LOCALIZATION_MODE:
+        from .achievements_localization import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) in BUFFER_STREAM_OPERATION_SYMBOLS:
+        from .buffer_stream_operations import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == HUD_BLINK_MODE:
+        from .hud_blink import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == FILE_STREAM_LOAD_MODE:
+        from .file_stream_load import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == FILE_MANAGER_CTORS_MODE:
+        from .file_manager_constructors import validate_spec
+        return validate_spec(spec)
     if verification_mode(spec) == LOAD_METATYPES_MODE:
         from .load_metatypes import validate_spec
         return validate_spec(spec)
@@ -287,6 +331,27 @@ def validate_got_retail(retail, spec):
         return validate_live(retail, spec)
     from .retail_got import normalize_relocations, _read
     manifest = got_manifest(spec)
+    if verification_mode(spec) == MENU_FOCUS_MODE:
+        from .menu_focus import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == ITEM_SETUP_SCENE_NODE_MODE:
+        from .item_setup_scene_node import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == ACHIEVEMENTS_LOCALIZATION_MODE:
+        from .achievements_localization import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) in BUFFER_STREAM_OPERATION_SYMBOLS:
+        from .buffer_stream_operations import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == HUD_BLINK_MODE:
+        from .hud_blink import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == FILE_STREAM_LOAD_MODE:
+        from .file_stream_load import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == FILE_MANAGER_CTORS_MODE:
+        from .file_manager_constructors import validate_retail
+        return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == LEVEL_OBJECT_DROP_MODE:
         from .level_object_drop import validate_retail
         validate_retail(retail, manifest)
@@ -402,6 +467,27 @@ def validate_unit_record(spec, record):
     if mode not in CONTEXT_MODES:
         return validate_record(spec, record)
     manifest = got_manifest(spec)
+    if mode == MENU_FOCUS_MODE:
+        from .menu_focus import validate_unit_record as validate_menu_focus_record
+        return validate_menu_focus_record(spec, record, manifest)
+    if mode == ITEM_SETUP_SCENE_NODE_MODE:
+        from .item_setup_scene_node import validate_unit_record as validate_item_setup_record
+        return validate_item_setup_record(spec, record, manifest)
+    if mode == ACHIEVEMENTS_LOCALIZATION_MODE:
+        from .achievements_localization import validate_unit_record as validate_achievements_localization_record
+        return validate_achievements_localization_record(spec, record, manifest)
+    if mode in BUFFER_STREAM_OPERATION_SYMBOLS:
+        from .buffer_stream_operations import validate_unit_record as validate_buffer_operation_record
+        return validate_buffer_operation_record(spec, record, manifest)
+    if mode == HUD_BLINK_MODE:
+        from .hud_blink import validate_unit_record as validate_hud_blink_record
+        return validate_hud_blink_record(spec, record, manifest)
+    if mode == FILE_STREAM_LOAD_MODE:
+        from .file_stream_load import validate_unit_record as validate_file_stream_record
+        return validate_file_stream_record(spec, record, manifest)
+    if mode == FILE_MANAGER_CTORS_MODE:
+        from .file_manager_constructors import validate_unit_record as validate_file_manager_record
+        return validate_file_manager_record(spec, record, manifest)
     if mode == STATISTICS_CONSTRUCTORS_MODE:
         from .statistics_constructor_context import validate_unit_record as validate_statistics_record
         return validate_statistics_record(spec, record, manifest)
@@ -686,7 +772,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_MANAGER_CTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -785,6 +871,34 @@ def verify(records, out=BUILD, *, retail=None):
             from .scene_node_pool_name import build_context as build_pool_name_context
             linked = build_pool_name_context(obj, out / "base" / f"{unit}.elf",
                                              spec, tool=tool, retail=retail)
+        elif mode == MENU_FOCUS_MODE:
+            from .menu_focus import build_context as build_menu_focus_context
+            linked = build_menu_focus_context(obj, out / "base" / f"{unit}.elf",
+                                             spec, tool=tool, retail=retail)
+        elif mode == ITEM_SETUP_SCENE_NODE_MODE:
+            from .item_setup_scene_node import build_context as build_item_setup_context
+            linked = build_item_setup_context(obj, out / "base" / f"{unit}.elf",
+                                            spec, tool=tool, retail=retail)
+        elif mode == ACHIEVEMENTS_LOCALIZATION_MODE:
+            from .achievements_localization import build_context as build_achievements_localization_context
+            linked = build_achievements_localization_context(obj, out / "base" / f"{unit}.elf",
+                                                            spec, tool=tool, retail=retail)
+        elif mode in BUFFER_STREAM_OPERATION_SYMBOLS:
+            from .buffer_stream_operations import build_context as build_buffer_operation_context
+            linked = build_buffer_operation_context(obj, out / "base" / f"{unit}.elf",
+                                                    spec, tool=tool, retail=retail)
+        elif mode == HUD_BLINK_MODE:
+            from .hud_blink import build_context as build_hud_blink_context
+            linked = build_hud_blink_context(obj, out / "base" / f"{unit}.elf",
+                                           spec, tool=tool, retail=retail)
+        elif mode == FILE_STREAM_LOAD_MODE:
+            from .file_stream_load import build_context as build_file_stream_context
+            linked = build_file_stream_context(obj, out / "base" / f"{unit}.elf",
+                                              spec, tool=tool, retail=retail)
+        elif mode == FILE_MANAGER_CTORS_MODE:
+            from .file_manager_constructors import build_context as build_file_manager_context
+            linked = build_file_manager_context(obj, out / "base" / f"{unit}.elf",
+                                               spec, tool=tool, retail=retail)
         elif mode == BUFFER_STREAM_CTOR_MODE:
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,

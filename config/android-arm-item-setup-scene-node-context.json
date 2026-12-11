@@ -1,0 +1,721 @@
+{
+  "schema_version": 1,
+  "profile": "miami-item-setup-scene-node-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "source_sha256": "3589747bd53e7a7e57c4fb5ea74495b58f66114f0c9acff5fcdaf76dee61c9c7",
+  "private_source_sha256": "3589747bd53e7a7e57c4fb5ea74495b58f66114f0c9acff5fcdaf76dee61c9c7",
+  "base_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "declaration_additions": [
+    [
+      12196,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17045,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "declarations_sha256": "94aeab3b998054f505c50e98175a6eca2427a6359b15f45a9302ee1f7dda4cf0",
+  "selected": {
+    "symbol": "_ZN4Item14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv",
+    "address": "0x32289d",
+    "size": 152,
+    "sha256": "12c972d1702f66bf3dce45a6481253772567bb5cdd97bd5dda0fe2d0e0affec2"
+  },
+  "external_functions": {
+    "_ZN11LevelObject14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+      "address": "0x29f72d",
+      "size": 20,
+      "sha256": "be5afcf2e30d2c61f09d1e3aa02d9c085b1f6000ce205d8fc2bda2ab8e269589"
+    },
+    "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+      "address": "0x3ea6f5",
+      "size": 72,
+      "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+    },
+    "_ZN16SceneNodeManager11getInstanceEv": {
+      "address": "0x2b3929",
+      "size": 84,
+      "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+    },
+    "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
+      "address": "0x2b4259",
+      "size": 576,
+      "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
+    }
+  },
+  "external_globals": {
+    "_ZN11LevelObject21s_nodePoolMinimumSizeE": {
+      "symbol": "_ZN11LevelObject21s_nodePoolMinimumSizeE",
+      "address": "0x9ed85c",
+      "size": 256,
+      "section": ".bss",
+      "binding": 1,
+      "load_header": [
+        1,
+        6536156,
+        6540252,
+        6540252,
+        279668,
+        4873252,
+        6,
+        4096
+      ],
+      "got_slot": "0x676800",
+      "got_relocation": {
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "target_section": null,
+        "location": 6776832,
+        "type_id": 23,
+        "symbol_index": 0,
+        "addend": null,
+        "overlap_width": 4
+      }
+    },
+    "_ZL18s_billboardFactory": {
+      "symbol": "_ZL18s_billboardFactory",
+      "address": "0xaa639c",
+      "size": 4,
+      "section": ".bss",
+      "binding": 0,
+      "load_header": [
+        1,
+        6536156,
+        6540252,
+        6540252,
+        279668,
+        4873252,
+        6,
+        4096
+      ]
+    }
+  },
+  "original": {
+    "size": 2488,
+    "sha256": "f12026cb4a4ca99f56065bbd758180a98e83a21c8a17658cb7d5c6fad3da3484",
+    "body_sha256": "196348554156be46d0fd80afd035bf9811aaa986358f4110c148cf4e2013fe09",
+    "roles": [
+      {
+        "offset": "0x10",
+        "role": "_ZN11LevelObject14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "7cf73eff",
+        "reference": {
+          "name": "_ZN11LevelObject14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x20",
+        "role": "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "c7f01aff",
+        "reference": {
+          "name": "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x2a",
+        "role": "_ZN16SceneNodeManager11getInstanceEv",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "91f72ff8",
+        "reference": {
+          "name": "_ZN16SceneNodeManager11getInstanceEv",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x42",
+        "role": "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "91f7bbfc",
+        "reference": {
+          "name": "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x58",
+        "role": "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "c7f0fefe",
+        "reference": {
+          "name": "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x5e",
+        "role": "_ZN16SceneNodeManager11getInstanceEv",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "91f715f8",
+        "reference": {
+          "name": "_ZN16SceneNodeManager11getInstanceEv",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x74",
+        "role": "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE",
+        "implicit_addend": -4,
+        "original_word": "fff7feff",
+        "retail_word": "91f7a2fc",
+        "reference": {
+          "name": "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 10
+      },
+      {
+        "offset": "0x7c",
+        "role": "_GLOBAL_OFFSET_TABLE_",
+        "implicit_addend": 94,
+        "original_word": "5e000000",
+        "retail_word": "ce123500",
+        "reference": {
+          "name": "_GLOBAL_OFFSET_TABLE_",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 25
+      },
+      {
+        "offset": "0x80",
+        "role": ".rodata.item_collectible_glow",
+        "implicit_addend": 0,
+        "original_word": "00000000",
+        "retail_word": "889ff4ff",
+        "reference": {
+          "name": ".LANCHOR0",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 0,
+          "st_other": 0,
+          "st_shndx": 8,
+          "table": ".symtab"
+        },
+        "type": 24
+      },
+      {
+        "offset": "0x84",
+        "role": "_ZN11LevelObject21s_nodePoolMinimumSizeE",
+        "implicit_addend": 0,
+        "original_word": "00000000",
+        "retail_word": "782c0000",
+        "reference": {
+          "name": "_ZN11LevelObject21s_nodePoolMinimumSizeE",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 26
+      },
+      {
+        "offset": "0x88",
+        "role": ".rodata.item_collectible_scene",
+        "implicit_addend": 0,
+        "original_word": "00000000",
+        "retail_word": "d49ff4ff",
+        "reference": {
+          "name": ".LANCHOR1",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 0,
+          "st_other": 0,
+          "st_shndx": 7,
+          "table": ".symtab"
+        },
+        "type": 24
+      },
+      {
+        "offset": "0x8c",
+        "role": "_ZL18s_billboardFactory",
+        "implicit_addend": 0,
+        "original_word": "00000000",
+        "retail_word": "14284300",
+        "reference": {
+          "name": "_ZL18s_billboardFactory",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 16,
+          "st_other": 0,
+          "st_shndx": 0,
+          "table": ".symtab"
+        },
+        "type": 24
+      },
+      {
+        "offset": "0x90",
+        "role": ".rodata.item_badge_glow",
+        "implicit_addend": 0,
+        "original_word": "00000000",
+        "retail_word": "a49ff4ff",
+        "reference": {
+          "name": ".LANCHOR2",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 0,
+          "st_other": 0,
+          "st_shndx": 9,
+          "table": ".symtab"
+        },
+        "type": 24
+      },
+      {
+        "offset": "0x94",
+        "role": ".rodata.item_badge_scene",
+        "implicit_addend": 0,
+        "original_word": "00000000",
+        "retail_word": "bc9ff4ff",
+        "reference": {
+          "name": ".LANCHOR3",
+          "st_value": 0,
+          "st_size": 0,
+          "st_info": 0,
+          "st_other": 0,
+          "st_shndx": 6,
+          "table": ".symtab"
+        },
+        "type": 24
+      }
+    ]
+  },
+  "readonly": [
+    {
+      "input_section": ".rodata.item_collectible_glow",
+      "anchor": ".LANCHOR0",
+      "address": "0x5bdb10",
+      "value": "collectible_glow_dummy-node",
+      "extent": 28,
+      "string_bytes": 28,
+      "padding_bytes": 0,
+      "sha256": "64ac1911eec86a6d2f73377fefb880b55f8f24899ee725331214b0ae14a8933a"
+    },
+    {
+      "input_section": ".rodata.item_collectible_scene",
+      "anchor": ".LANCHOR1",
+      "address": "0x5bdb5c",
+      "value": "./sfx_glow_collectible.bdae",
+      "extent": 28,
+      "string_bytes": 28,
+      "padding_bytes": 0,
+      "sha256": "af1eeb7ee1047779fad09b01c1b792e982ee7891a499e793a75e22e70924fbef"
+    },
+    {
+      "input_section": ".rodata.item_badge_glow",
+      "anchor": ".LANCHOR2",
+      "address": "0x5bdb2c",
+      "value": "badge_glow_dummy-node",
+      "extent": 24,
+      "string_bytes": 22,
+      "padding_bytes": 2,
+      "sha256": "5585e73abd3d63d863a86d1fe4322428f74adb3d6a0a42552262fa7266c2d505"
+    },
+    {
+      "input_section": ".rodata.item_badge_scene",
+      "anchor": ".LANCHOR3",
+      "address": "0x5bdb44",
+      "value": "./sfx_glow_badge.bdae",
+      "extent": 24,
+      "string_bytes": 22,
+      "padding_bytes": 2,
+      "sha256": "366100cea8e4e94a9f5d4b739ba2ddc0dabec281d723997f7b119b517cbe5492"
+    }
+  ],
+  "literal_words": [
+    3478222,
+    4294221704,
+    11384,
+    4294221780,
+    4401172,
+    4294221732,
+    4294221756
+  ],
+  "factory_metadata": {
+    "name": "_ZL18s_billboardFactory",
+    "value": 11166620,
+    "size": 4,
+    "info": 1,
+    "other": 2,
+    "section": 65521
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237633,
+      "sha256": "b70c667e21971acb4c4aa3da48c7ea5cf6d36478a2408dfc221776b382501270"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 755,
+      "sha256": "a43a48c70f0c42dff6106b2667cf1b7604795af932f1c371fc1e8e40537bfac5"
+    }
+  },
+  "seed_objects": {
+    "global-seed.o": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9",
+    "import-seed.o": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52",
+    "early-context.o": "6780d87a6435ed5f0a504fae3471280726c4482e9a291e1f3dfd4bcdf79ba2ef",
+    "late-context.o": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d"
+  },
+  "linked": {
+    "size": 4420182,
+    "sha256": "003cf05d95d9a6c36929ce96e5fcf16ce27b7c57281dea7e7b3183a010cefd99",
+    "framing": {
+      "ehdr_sha256": "58f22f43e76ef9894a5ca6780c65fb5dbacacf93e9db088664662dbd2002b85d",
+      "section_headers_sha256": "79bdadeef161ab2a427f6f6496dc3c02e421c2f2ad8d7bbe0b999adec11798b2",
+      "section_header_offset": "0x239830",
+      "section_count": 20,
+      "entry": "0xb094c0"
+    },
+    "loader": {
+      "program_headers": [
+        [
+          1,
+          0,
+          2613248,
+          2613248,
+          4624,
+          4624,
+          5,
+          4096
+        ],
+        [
+          1,
+          6300,
+          3287196,
+          3287196,
+          152,
+          152,
+          5,
+          4096
+        ],
+        [
+          1,
+          6928,
+          6019856,
+          6019856,
+          104,
+          104,
+          4,
+          4096
+        ],
+        [
+          1,
+          10912,
+          6765216,
+          6765216,
+          14232,
+          14232,
+          6,
+          4096
+        ],
+        [
+          1,
+          28672,
+          11534336,
+          11534336,
+          38080,
+          38080,
+          5,
+          4096
+        ],
+        [
+          1,
+          69632,
+          12582912,
+          12582912,
+          2262788,
+          2262788,
+          4,
+          4096
+        ],
+        [
+          2,
+          10912,
+          6765216,
+          6765216,
+          208,
+          208,
+          6,
+          4
+        ],
+        [
+          1685382481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          4
+        ]
+      ],
+      "load_fingerprints": [
+        {
+          "words": [
+            1,
+            0,
+            2613248,
+            2613248,
+            4624,
+            4624,
+            5,
+            4096
+          ],
+          "sections": [
+            ".plt"
+          ],
+          "header_sha256": "a9731f2c86820c434a3750d17a473b9d0a952499db963a1cfde91b0965dad4bb",
+          "payload_sha256": "15684bf72e147efc8d2a2bf415fb58ea63bf2a629be6f1b63469f82cf0d21bdb"
+        },
+        {
+          "words": [
+            1,
+            6300,
+            3287196,
+            3287196,
+            152,
+            152,
+            5,
+            4096
+          ],
+          "sections": [
+            ".item_setup"
+          ],
+          "header_sha256": "053cdd4c4ad9d5ec2df4c3524a3a1fbb48b6b0a3698bf6a87eb659c65e7aaec7",
+          "payload_sha256": "12c972d1702f66bf3dce45a6481253772567bb5cdd97bd5dda0fe2d0e0affec2"
+        },
+        {
+          "words": [
+            1,
+            6928,
+            6019856,
+            6019856,
+            104,
+            104,
+            4,
+            4096
+          ],
+          "sections": [
+            ".item_collectible_uid",
+            ".item_badge_uid",
+            ".item_badge_asset",
+            ".item_collectible_asset"
+          ],
+          "header_sha256": "e9a0d6d24739bc3d164aa73ec429540545fb339b6562af7d9a91bda1fbbb4d8f",
+          "payload_sha256": "6981f94fa534f9e9143b310805263ae21c81012dbd44f2dd64abd0a11ff6690f"
+        },
+        {
+          "words": [
+            1,
+            10912,
+            6765216,
+            6765216,
+            14232,
+            14232,
+            6,
+            4096
+          ],
+          "sections": [
+            ".dynamic",
+            ".got"
+          ],
+          "header_sha256": "f7d13cdf477ec96c83fcd6b54de5124c7a000f4cf4321ac0294379bb261e9edb",
+          "payload_sha256": "1a2336dd38e7e76ab719ff746be8ddc2a79da52db20cf9b02e1cde5d16a08bda"
+        },
+        {
+          "words": [
+            1,
+            28672,
+            11534336,
+            11534336,
+            38080,
+            38080,
+            5,
+            4096
+          ],
+          "sections": [
+            ".seeds"
+          ],
+          "header_sha256": "b6e5bcaeb35f8a65d88578bb4ddf1e91bf91606e09a6b06dcefdb191f08cf55c",
+          "payload_sha256": "529cd2103d1d5dcace99266443b941eb19fbb17309c59371344f027398129107"
+        },
+        {
+          "words": [
+            1,
+            69632,
+            12582912,
+            12582912,
+            2262788,
+            2262788,
+            4,
+            4096
+          ],
+          "sections": [
+            ".hash",
+            ".dynsym",
+            ".dynstr",
+            ".rel.dyn",
+            ".rel.plt"
+          ],
+          "header_sha256": "540102b0ac806da806fbbf1d2827b9e9e32fb287590ddf84724b8e027e26e407",
+          "payload_sha256": "6ba267c1e427553e04f408302590d18944dd934eb1ae0bf86bf400793eaf023c"
+        }
+      ],
+      "loaded_zero_gaps": [
+        {
+          "offset": "0x134",
+          "size": 660,
+          "sha256": "213e3a2ae54f25b06fa2c6712c23310e8cea297ecc0d77c984cf1372e8c115f3",
+          "next_section": ".plt"
+        },
+        {
+          "offset": "0x2b70",
+          "size": 24,
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "next_section": ".got"
+        },
+        {
+          "offset": "0x2329b9",
+          "size": 3,
+          "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+          "next_section": ".rel.dyn"
+        }
+      ]
+    },
+    "normalized_map_sha256": "ce6477cb72343cc2d9e7d958dfd8d12219f60f0e81191f1cf5add7eb365bb157",
+    "private_map_sha256": "dd4ed1f27766fdc00214dd75c2f4f22401908eea5d2df032df56bad11d5d151d"
+  }
+}

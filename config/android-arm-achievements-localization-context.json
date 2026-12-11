@@ -1,0 +1,908 @@
+{
+  "schema_version": 1,
+  "profile": "miami-achievements-localization-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "declarations_sha256": "f982c452216a574832ac526c9b1d461d3107743da2405148e89240d6c2bef01a",
+  "counterparts": [
+    [
+      12197,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17046,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237502,
+      "sha256": "8cfaf756636bedda3c2dcfa682702b253e2af7dbed8872a7cf05ecc0cb626ceb"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 1295,
+      "sha256": "5212c27ed125666bb8d98c75df80c2295d581dd203086e1b20ff668aee8c4a77"
+    }
+  },
+  "seed_objects": {
+    "early-context.o": "07d17f7d00f74bfc9a06cee3fe9b03248d7558f525c8f1150594a7a0591419da",
+    "late-context.o": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d",
+    "global-seed.o": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9",
+    "import-seed.o": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+  },
+  "external_functions": {
+    "_ZN11Application11GetInstanceEv": {
+      "address": "0x282409",
+      "size": 20,
+      "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+    },
+    "_ZN11MenuManager11getInstanceEv": {
+      "address": "0x355edd",
+      "size": 84,
+      "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+    },
+    "__aeabi_idivmod": {
+      "address": "0x27ed30",
+      "size": 12,
+      "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+      "plt_got": "0x673eb0"
+    },
+    "_ZNK18AchievementManager20getAchievementFromIDEi": {
+      "address": "0x2ccbfd",
+      "size": 28,
+      "sha256": "82f2ec7454ba155c3e030cb42e17b298c52f59f276e920c87dd0069b96a5d5df"
+    },
+    "sprintf": {
+      "address": "0x27eee0",
+      "size": 12,
+      "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+      "plt_got": "0x673f40"
+    },
+    "_ZNK13StringManager9getStringEi": {
+      "address": "0x366971",
+      "size": 84,
+      "sha256": "0b8693130d497f7ebbc497f35eca75a385f42dbad9f4179ba98a1087dd7189c4"
+    },
+    "_ZN11MenuManager13setMenuFXTextEPKcS1_bb": {
+      "address": "0x354c7d",
+      "size": 40,
+      "sha256": "2746723679d224b3be05abcde3c9192eb7d1b8d3a175c44e6f6e371a36e3161b"
+    },
+    "_ZN8RenderFX10SetVisibleEPKcb": {
+      "address": "0x3b1935",
+      "size": 18,
+      "sha256": "310a5d4bcc280bde697fdb9cc0e9fc83b4dfa940f3849675d8103be6b56a215c"
+    },
+    "_ZN8RenderFX9GotoFrameEPKcS1_b": {
+      "address": "0x3b3741",
+      "size": 26,
+      "sha256": "1b7798a269a98eb7dd3d1b97e8a87e6b8ed23b2db0597948f68b8bad92013e2f"
+    },
+    "_ZN8RenderFX16InvokeASCallbackEPKcS1_PKN7gameswf8as_valueEi": {
+      "address": "0x3b4a95",
+      "size": 34,
+      "sha256": "69db602f7a717d56ab54b06a8f17c8c4c4617761ac186c0c94575f0f792204a8"
+    },
+    "__stack_chk_fail": {
+      "address": "0x27e850",
+      "size": 12,
+      "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+      "plt_got": "0x673d10"
+    }
+  },
+  "external_globals": {
+    "_ZN18AchievementManager20s_achievementManagerE": {
+      "address": "0xaa54b8",
+      "size": 4,
+      "section": ".bss",
+      "kind": "nobits",
+      "type": 1,
+      "binding": 1,
+      "visibility": 0,
+      "storage_load_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+    }
+  },
+  "source_sha256": "a07590a5da410ef5febc12e9532a46971eafc5b56add52c68762d5af7b572627",
+  "private_source_sha256": "166d94fea92e4e69bd0adb8648a804d2e3afefbf0a21c5a14bb2d3642b25a7d4",
+  "first_object": {
+    "size": 4124,
+    "sha256": "4d1f39391154ac2e3a83d14ad76c2d889b0940f3fa00e72633eee1affa7fbb7f",
+    "selected_sha256": "9e0aa0736424efeccc99d785c08c5c1bd088a04c872dc8489d03ef3e84e9601d",
+    "nonrelocated_equal": 392,
+    "relocations": [
+      [
+        38,
+        10,
+        "_ZN11Application11GetInstanceEv",
+        "fff7feff"
+      ],
+      [
+        50,
+        10,
+        "_ZN11MenuManager11getInstanceEv",
+        "fff7feff"
+      ],
+      [
+        116,
+        10,
+        "__aeabi_idivmod",
+        "fff7feff"
+      ],
+      [
+        142,
+        10,
+        "_ZNK18AchievementManager20getAchievementFromIDEi",
+        "fff7feff"
+      ],
+      [
+        158,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        166,
+        10,
+        "_ZNK13StringManager9getStringEi",
+        "fff7feff"
+      ],
+      [
+        184,
+        10,
+        "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+        "fff7feff"
+      ],
+      [
+        198,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        220,
+        10,
+        "_ZNK13StringManager9getStringEi",
+        "fff7feff"
+      ],
+      [
+        238,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        254,
+        10,
+        "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+        "fff7feff"
+      ],
+      [
+        268,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        278,
+        10,
+        "_ZN8RenderFX10SetVisibleEPKcb",
+        "fff7feff"
+      ],
+      [
+        300,
+        10,
+        "_ZN8RenderFX9GotoFrameEPKcS1_b",
+        "fff7feff"
+      ],
+      [
+        310,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        324,
+        10,
+        "_ZN8RenderFX16InvokeASCallbackEPKcS1_PKN7gameswf8as_valueEi",
+        "fff7feff"
+      ],
+      [
+        378,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        392,
+        10,
+        "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+        "fff7feff"
+      ],
+      [
+        406,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        420,
+        10,
+        "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+        "fff7feff"
+      ],
+      [
+        434,
+        10,
+        "sprintf",
+        "fff7feff"
+      ],
+      [
+        444,
+        10,
+        "_ZN8RenderFX10SetVisibleEPKcb",
+        "fff7feff"
+      ],
+      [
+        458,
+        10,
+        "_ZNK13StringManager9getStringEi",
+        "fff7feff"
+      ],
+      [
+        474,
+        10,
+        "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+        "fff7feff"
+      ],
+      [
+        480,
+        10,
+        "__stack_chk_fail",
+        "fff7feff"
+      ],
+      [
+        484,
+        25,
+        "_GLOBAL_OFFSET_TABLE_",
+        "cc010000"
+      ],
+      [
+        488,
+        26,
+        "__stack_chk_guard",
+        "00000000"
+      ],
+      [
+        500,
+        26,
+        "_ZN18AchievementManager20s_achievementManagerE",
+        "00000000"
+      ],
+      [
+        504,
+        24,
+        ".LANCHOR1",
+        "00000000"
+      ],
+      [
+        508,
+        24,
+        ".LANCHOR3",
+        "00000000"
+      ],
+      [
+        512,
+        24,
+        ".LANCHOR0",
+        "00000000"
+      ],
+      [
+        516,
+        24,
+        ".LANCHOR8",
+        "00000000"
+      ],
+      [
+        520,
+        24,
+        ".LANCHOR6",
+        "00000000"
+      ],
+      [
+        524,
+        24,
+        ".LANCHOR7",
+        "00000000"
+      ],
+      [
+        528,
+        24,
+        ".LANCHOR5",
+        "00000000"
+      ],
+      [
+        532,
+        24,
+        ".LANCHOR2",
+        "00000000"
+      ],
+      [
+        536,
+        24,
+        ".LANCHOR4",
+        "00000000"
+      ]
+    ]
+  },
+  "selected": {
+    "address": "0x36045d",
+    "size": 540,
+    "sha256": "385c93eb1d8aed6938ec18695b456980cb4c2975846c79e3f49033307bb76a5b"
+  },
+  "call_sites": [
+    [
+      38,
+      "_ZN11Application11GetInstanceEv",
+      "bl"
+    ],
+    [
+      50,
+      "_ZN11MenuManager11getInstanceEv",
+      "bl"
+    ],
+    [
+      116,
+      "__aeabi_idivmod",
+      "blx"
+    ],
+    [
+      142,
+      "_ZNK18AchievementManager20getAchievementFromIDEi",
+      "bl"
+    ],
+    [
+      158,
+      "sprintf",
+      "blx"
+    ],
+    [
+      166,
+      "_ZNK13StringManager9getStringEi",
+      "bl"
+    ],
+    [
+      184,
+      "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+      "bl"
+    ],
+    [
+      198,
+      "sprintf",
+      "blx"
+    ],
+    [
+      220,
+      "_ZNK13StringManager9getStringEi",
+      "bl"
+    ],
+    [
+      238,
+      "sprintf",
+      "blx"
+    ],
+    [
+      254,
+      "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+      "bl"
+    ],
+    [
+      268,
+      "sprintf",
+      "blx"
+    ],
+    [
+      278,
+      "_ZN8RenderFX10SetVisibleEPKcb",
+      "bl"
+    ],
+    [
+      300,
+      "_ZN8RenderFX9GotoFrameEPKcS1_b",
+      "bl"
+    ],
+    [
+      310,
+      "sprintf",
+      "blx"
+    ],
+    [
+      324,
+      "_ZN8RenderFX16InvokeASCallbackEPKcS1_PKN7gameswf8as_valueEi",
+      "bl"
+    ],
+    [
+      378,
+      "sprintf",
+      "blx"
+    ],
+    [
+      392,
+      "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+      "bl"
+    ],
+    [
+      406,
+      "sprintf",
+      "blx"
+    ],
+    [
+      420,
+      "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+      "bl"
+    ],
+    [
+      434,
+      "sprintf",
+      "blx"
+    ],
+    [
+      444,
+      "_ZN8RenderFX10SetVisibleEPKcb",
+      "bl"
+    ],
+    [
+      458,
+      "_ZNK13StringManager9getStringEi",
+      "bl"
+    ],
+    [
+      474,
+      "_ZN11MenuManager13setMenuFXTextEPKcS1_bb",
+      "bl"
+    ],
+    [
+      480,
+      "__stack_chk_fail",
+      "blx"
+    ]
+  ],
+  "literal_words": [
+    [
+      484,
+      3225364
+    ],
+    [
+      488,
+      11976
+    ],
+    [
+      492,
+      4294966596
+    ],
+    [
+      496,
+      96736
+    ],
+    [
+      500,
+      2384
+    ],
+    [
+      504,
+      4294248180
+    ],
+    [
+      508,
+      4294248280
+    ],
+    [
+      512,
+      4294248120
+    ],
+    [
+      516,
+      4294473236
+    ],
+    [
+      520,
+      4294248352
+    ],
+    [
+      524,
+      4294248404
+    ],
+    [
+      528,
+      4294248344
+    ],
+    [
+      532,
+      4294248248
+    ],
+    [
+      536,
+      4294248336
+    ]
+  ],
+  "got_slots": [
+    {
+      "literal_offset": 488,
+      "slot": 6777424,
+      "rows": [
+        {
+          "offset": 0,
+          "type": 21,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__stack_chk_guard",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 1,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        }
+      ]
+    },
+    {
+      "literal_offset": 500,
+      "slot": 6767832,
+      "rows": [
+        {
+          "offset": 0,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0xaa54b8"
+        }
+      ]
+    }
+  ],
+  "readonly_strings": [
+    {
+      "input": ".rodata._ZL12rowTitlePath",
+      "output": ".ach_loc_str_0",
+      "address": 6046272,
+      "size": 60,
+      "string_size": 59,
+      "string_sha256": "23c1a2717ec3d66a146babc0fb2ac24c61477d67cb29bee5bc395bd37d26857f",
+      "section_sha256": "82b89d757c7b2472666b0aca3402a08b68d8197493b4484a68a737ad4734a178",
+      "anchor": ".LANCHOR0",
+      "relocation_offset": 512,
+      "symbol": "_ZL12rowTitlePath"
+    },
+    {
+      "input": ".rodata._ZL18rowDescriptionPath",
+      "output": ".ach_loc_str_1",
+      "address": 6046332,
+      "size": 68,
+      "string_size": 65,
+      "string_sha256": "ba087b1656e3ee47ea788e7c15af3fb0b916f8899425b510a79ec722c06ac028",
+      "section_sha256": "c957d5b402e74466c4810c0e032b4518b3db0bb8bcf1f09fdf03be6526b190a9",
+      "anchor": ".LANCHOR1",
+      "relocation_offset": 504,
+      "symbol": "_ZL18rowDescriptionPath"
+    },
+    {
+      "input": ".rodata._ZL20completedDescription",
+      "output": ".ach_loc_str_2",
+      "address": 6046400,
+      "size": 32,
+      "string_size": 32,
+      "string_sha256": "e0bd5b257fa4465c950e512ad86f8f72986a2e0c3ca01548a7b0bdabf3d74952",
+      "section_sha256": "e0bd5b257fa4465c950e512ad86f8f72986a2e0c3ca01548a7b0bdabf3d74952",
+      "anchor": ".LANCHOR2",
+      "relocation_offset": 532,
+      "symbol": "_ZL20completedDescription"
+    },
+    {
+      "input": ".rodata._ZL11rowIconPath",
+      "output": ".ach_loc_str_3",
+      "address": 6046432,
+      "size": 56,
+      "string_size": 55,
+      "string_sha256": "d35ef9e49c5e95c8dffffcb1704f536579c6c3f49914d24da9fb358046c4d0c2",
+      "section_sha256": "d195893708da7a2da30c307980be42b4f0b98c85e5aadd55b3c1b6b3cc458d60",
+      "anchor": ".LANCHOR3",
+      "relocation_offset": 508,
+      "symbol": "_ZL11rowIconPath"
+    },
+    {
+      "input": ".rodata._ZL11lockedFrame",
+      "output": ".ach_loc_str_4",
+      "address": 6046488,
+      "size": 8,
+      "string_size": 5,
+      "string_sha256": "2c2698012d2f67081a30567d7e738e0db3e22253e6ef9336a16989e61e900c0d",
+      "section_sha256": "9cf580f1def3b6cff1f4739b478eeed6a47c476e15b020995a951cf0bea06784",
+      "anchor": ".LANCHOR4",
+      "relocation_offset": 536,
+      "symbol": "_ZL11lockedFrame"
+    },
+    {
+      "input": ".rodata._ZL13unlockedFrame",
+      "output": ".ach_loc_str_5",
+      "address": 6046496,
+      "size": 8,
+      "string_size": 7,
+      "string_sha256": "f6e001a26083ddef45f9ee7388aeba9863a941864a3630c55350b0c16280c76e",
+      "section_sha256": "dea950547bf6df64fe0de2fdea31b2147682f1b1c5ccc252b0da69ddffe9491f",
+      "anchor": ".LANCHOR5",
+      "relocation_offset": 528,
+      "symbol": "_ZL13unlockedFrame"
+    },
+    {
+      "input": ".rodata._ZL9entryPath",
+      "output": ".ach_loc_str_6",
+      "address": 6046504,
+      "size": 52,
+      "string_size": 50,
+      "string_sha256": "80fd187cf14df005ece506351c351dff652123d54250b1c006e3ff90376a5296",
+      "section_sha256": "108d816954ef32cc9b2d4b05786bce57fe2476734c75c79d338b1ff454b289c8",
+      "anchor": ".LANCHOR6",
+      "relocation_offset": 520,
+      "symbol": "_ZL9entryPath"
+    },
+    {
+      "input": ".rodata._ZL14layoutCallback",
+      "output": ".ach_loc_str_7",
+      "address": 6046556,
+      "size": 16,
+      "string_size": 13,
+      "string_sha256": "e5bc52f7545a9cb72b8cc11a8aecf0193d6c9849bc89f9956a2350b5a647f2ba",
+      "section_sha256": "08b6d60316e0f57bad4e30c116b8fc70d6326c1d4a3b4e50004274f7868857ff",
+      "anchor": ".LANCHOR7",
+      "relocation_offset": 524,
+      "symbol": "_ZL14layoutCallback"
+    },
+    {
+      "input": ".rodata._ZL9emptyText",
+      "output": ".ach_loc_str_8",
+      "address": 6271388,
+      "size": 4,
+      "string_size": 1,
+      "string_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "section_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "anchor": ".LANCHOR8",
+      "relocation_offset": 516,
+      "symbol": "_ZL9emptyText"
+    }
+  ],
+  "linked": {
+    "size": 4424844,
+    "sha256": "198d36aca50b8a0915090fcb3eeeaf353da14b53d41688dd106ceeaa3ab6dafa",
+    "header": [
+      "7f454c46010101000000000000000000",
+      3,
+      40,
+      1,
+      11572416,
+      52,
+      2336888,
+      83886082,
+      52,
+      32,
+      9,
+      40,
+      25,
+      22
+    ],
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        5212,
+        3540060,
+        3540060,
+        540,
+        540,
+        5,
+        4096
+      ],
+      [
+        1,
+        8768,
+        6046272,
+        6046272,
+        300,
+        300,
+        4,
+        4096
+      ],
+      [
+        1,
+        12700,
+        6271388,
+        6271388,
+        4,
+        4,
+        4,
+        4096
+      ],
+      [
+        1,
+        15008,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        32768,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        73728,
+        12582912,
+        12582912,
+        2262788,
+        2262788,
+        4,
+        4096
+      ],
+      [
+        2,
+        15008,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "section_names": [
+      "",
+      ".plt",
+      ".achievements_localization",
+      ".ach_loc_str_0",
+      ".ach_loc_str_1",
+      ".ach_loc_str_2",
+      ".ach_loc_str_3",
+      ".ach_loc_str_4",
+      ".ach_loc_str_5",
+      ".ach_loc_str_6",
+      ".ach_loc_str_7",
+      ".ach_loc_str_8",
+      ".dynamic",
+      ".got",
+      ".seeds",
+      ".hash",
+      ".dynsym",
+      ".dynstr",
+      ".rel.dyn",
+      ".rel.plt",
+      ".comment",
+      ".ARM.attributes",
+      ".shstrtab",
+      ".symtab",
+      ".strtab"
+    ],
+    "load_sha256": [
+      "87fc6b5b4c9665afa9eaf88796bab417658b379e26e5b48ca6ba7b8d4798a21f",
+      "385c93eb1d8aed6938ec18695b456980cb4c2975846c79e3f49033307bb76a5b",
+      "0b666b0d51bac3a145d9fafee2c686d4d7ae5b0f1223e5232b25f46deb058b00",
+      "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "a9e111593c0a0a66790f0ba3f6656c27fa1a1cb0c1adc72d7f8f98dea2a2b2bd",
+      "1c6261b5c95e742cb0cf64d03422e45388ab6ea29da4fb1ad18315c21017a3d3",
+      "03f034c3f8a1f4def71adccaf05e0fe96f22bef7b965a40e895d9f2876004f5b"
+    ]
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}
