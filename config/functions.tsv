@@ -1709,11 +1709,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba4b0	28	thumb	7	3356	3351	hud		game	pending	
 0x2ba4cc	20	arm	7	49256		hud		game	pending	
 0x2ba4e0	420	thumb	7	56818		hud		game	pending	
-0x2ba684	20	arm	7	69262		hud		game	pending	
-0x2ba698	44	thumb	7	46047		hud		game	pending	
-0x2ba6c4	20	arm	7	60931		hud		game	pending	
-0x2ba6d8	18	thumb	7	47709		hud		game	pending	
-0x2ba6ec	44	thumb	7	64109		hud		game	pending	
+0x2ba684	20	arm	7	69262		hud		game	matched	src/game/hud/HitWarningDestructors.cpp
+0x2ba698	44	thumb	7	46047		hud		game	matched	src/game/hud/HitWarningDestructors.cpp
+0x2ba6c4	20	arm	7	60931		hud		game	matched	src/game/hud/HitWarningDestructors.cpp
+0x2ba6d8	18	thumb	7	47709		hud		game	matched	src/game/hud/HitWarningDestructors.cpp
+0x2ba6ec	44	thumb	7	64109		hud		game	matched	src/game/hud/HitWarningDestructors.cpp
 0x2ba718	72	thumb	7	47190		hud		game	matched	src/game/hud/HitWarningConstructors.cpp
 0x2ba760	72	thumb	7	53428		hud		game	matched	src/game/hud/HitWarningConstructors.cpp
 0x2ba7a8	2	thumb	7	67464		hud		game	pending	

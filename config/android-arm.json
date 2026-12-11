@@ -8820,6 +8820,60 @@
       "verification_mode": "miami_file_stream_exists_v1",
       "context": "config/android-arm-file-stream-exists-context.json",
       "context_sha256": "ddd33d721881d876c47f579ddb5ce524055db65bcfa4b9437595a483b6c11bd9"
+    },
+    "hit-warning-destructors": {
+      "source": "src/game/hud/HitWarningDestructors.cpp",
+      "flags": [
+        "-O2",
+        "-fpic",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mthumb",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZThn4_N10HitWarningD1Ev": {
+          "address": "0x2ba684",
+          "kind": "code"
+        },
+        "_ZN10HitWarningD1Ev": {
+          "address": "0x2ba699",
+          "kind": "code"
+        },
+        "_ZThn4_N10HitWarningD0Ev": {
+          "address": "0x2ba6c4",
+          "kind": "code"
+        },
+        "_ZN10HitWarningD0Ev": {
+          "address": "0x2ba6d9",
+          "kind": "code"
+        },
+        "_ZN10HitWarningD2Ev": {
+          "address": "0x2ba6ed",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {},
+      "verification_mode": "miami_hit_warning_dtors_v1",
+      "context": "config/android-arm-hit-warning-destructors-context.json",
+      "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552"
     }
   }
 }
