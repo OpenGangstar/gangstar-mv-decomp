@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "profile": "miami-stream-write-stream-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "anchor_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "declarations_sha256": "84a4798a40f887fce8316d6d0a352d5f2b7fac664220b8fdcf50050c012ed990",
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237606,
+      "sha256": "619d8f433b23ae6bd644bc6d8e365c2bc8f9044e2eb4fea5e409f09e6d9fbe5e"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 428,
+      "sha256": "36860d63816c9893a630fd54f0c4e9b739c832c8219a6955cae46d0a8f6395fb"
+    }
+  },
+  "seed_objects": {
+    "global-seed.o": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9",
+    "import-seed.o": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52",
+    "late-context.o": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d"
+  },
+  "original_object": {
+    "size": 1256,
+    "sha256": "6a0d16c924cd6b90ddb9add5c95e401606c1618ff8942ab195693f75a2bb9546"
+  },
+  "linked_elf": {
+    "size": 4419544,
+    "sha256": "21f4ac6386723043a7860dae442897d4bb451943ce3261630413c46ba9289838"
+  },
+  "linked_loader": {
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        8348,
+        3580060,
+        3580060,
+        160,
+        160,
+        5,
+        4096
+      ],
+      [
+        1,
+        10912,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        28672,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        69632,
+        12582912,
+        12582912,
+        2262788,
+        2262788,
+        4,
+        4096
+      ],
+      [
+        2,
+        10912,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "b2ea4715c7ecb8d56ff808c5c5f87b80d889e57a307c01243afac18fb48a306e",
+      "22b7065ef2eefed8531b73586647c7bf9a1ac57988d1b8ba6a0e9d34a876a6c4",
+      "7970a1e1c81dbe922d1b1e183125e8b7887b1f8a7b82a04f36ffe72023dc3c65",
+      "8a3863fe583a2ed3932038ed7118d43a50ffb8d52d867d7416a847428331900c",
+      "94197f543f698e75780272eecb02ff521326407695ada1a1cc8ceadf53a3ae7a"
+    ]
+  }
+}

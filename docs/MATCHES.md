@@ -1671,3 +1671,47 @@ preserved existing comments, and read back the appended research findings.
 The annotation receipt SHA-256 is `60aa01765c52ec82c7726647d59c949cd974f537214e81f1bbcbcaf811a4037c`.
 No uncertain signatures or class types were replaced. Callback signatures,
 ignored helper returns and original compilation-unit metadata remain inferred.
+
+## Stream copy and metatype factory checkpoint
+
+Two WCH-derived routines passed their dedicated original-address profiles:
+
+| Routine | Miami Thumb address | New game-code bytes | Evidence |
+| --- | --- | ---: | --- |
+| GameObjectManager::CreateGameObjectFromMetatype | `0x29edb1` | 160 | [Stack streams, endian difference and factory proof](matches/GameObjectManager-create-from-metatype.md) |
+| Stream::Write(Stream&, int) | `0x36a09d` | 160 | [Virtual transfer loop and stack-guard proof](matches/Stream-write-stream.md) |
+
+The 157-unit retail record and rebuild both completed 1,160 successful
+captured tool calls. The record needed eight unchanged external retries
+after literal terminal Cygwin vfork failures; the rebuild needed two.
+Original diagnostics remain retained. Both complete original objects and
+both complete normal ELFs reproduce their independently verified private
+fingerprints. A separate installed replay forbade retail-file access and
+verified the two functions in 19 successful calls without external retry;
+its four artifacts also reproduce those exact fingerprints.
+
+The common report SHA-256 is
+`d3001983bc10a1855eb114f06c771cc4a0ca248f471e437c802789d566d7457d`.
+It contains 224 matched game functions, 23,410 code bytes, 256 data bytes,
+449 report groups and zero complete units. All 155 predecessor specifications
+and evidence units, 222 prior matched owners and 8,045 function identities
+are preserved. Exactly two selected functions move to their real source
+owners; all other 8,043 owner records remain identical. The original Stream
+and manager groups retain their other functions. The database preserves all
+274 predecessor rows and appends only the two verified transfers. No helper,
+vtable, GOT, PLT, synthetic seed or extra storage receives new credit.
+
+Actual raw Objdiff rejected relocation 26 for the factory and relocation 25
+for Stream, with null scores and no raw reports. Their linked diagnostics
+scored 100% on both sides across each complete 160-byte extent. The full
+suite passed 680 tests without skips, errors or failures; all 28 captured
+native fixture calls succeeded. The reporting snapshot reflects the two new
+matches and the manager's remaining 39 pending functions. Independent-clone
+and authenticated exact-commit CI evidence are required before publication.
+
+Nine fresh Ghidra responses verified both complete memory extents,
+preserved earlier comments and read back the appended findings. The comment
+receipt SHA-256 is
+`148ba840b79973d7ea4c37b49ab1d63be0577e109d810daaaa9f57c04f4cd2e4`.
+No signatures or types were replaced. The reconstructed stream classes,
+unrelated virtual methods and complete object layouts remain qualified.

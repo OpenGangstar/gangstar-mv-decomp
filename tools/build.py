@@ -16,6 +16,8 @@ from .warmup_family import MODE as WARMUP_FAMILY_MODE, SELECTED as WARMUP_FAMILY
 from .car_sounds_unregister import MODE as CAR_SOUNDS_UNREGISTER_MODE, SELECTED as CAR_SOUNDS_UNREGISTER
 from .character_free_blood import MODE as CHARACTER_FREE_BLOOD_MODE, SELECTED as CHARACTER_FREE_BLOOD
 from .side_mission_next_timer import MODE as SIDE_MISSION_NEXT_TIMER_MODE, SELECTED as SIDE_MISSION_NEXT_TIMER
+from .metatype_factory import MODE as METATYPE_FACTORY_MODE, SELECTED as METATYPE_FACTORY
+from .stream_write_stream import MODE as STREAM_WRITE_STREAM_MODE, SELECTED as STREAM_WRITE_STREAM
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
                           validate_record, validate_linked_arm_calls)
 from .project import (
@@ -39,7 +41,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE)
 
 
 def verification_mode(spec):
@@ -60,7 +62,9 @@ def verification_mode(spec):
     for symbol, dedicated_mode, label in (
             (CAR_SOUNDS_UNREGISTER, CAR_SOUNDS_UNREGISTER_MODE, "CarSounds UnregisterCallbacks"),
             (CHARACTER_FREE_BLOOD, CHARACTER_FREE_BLOOD_MODE, "Character freeBloodObjects"),
-            (SIDE_MISSION_NEXT_TIMER, SIDE_MISSION_NEXT_TIMER_MODE, "SideMission next timer")):
+            (SIDE_MISSION_NEXT_TIMER, SIDE_MISSION_NEXT_TIMER_MODE, "SideMission next timer"),
+            (METATYPE_FACTORY, METATYPE_FACTORY_MODE, "GameObject metatype factory"),
+            (STREAM_WRITE_STREAM, STREAM_WRITE_STREAM_MODE, "Stream copy")):
         if ((symbol in selected_symbols and mode != dedicated_mode)
                 or (mode == dedicated_mode and selected_symbols != {symbol})):
             raise ValueError(f"{label} requires its dedicated verification profile")
@@ -73,6 +77,12 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
+    if verification_mode(spec) == METATYPE_FACTORY_MODE:
+        from .metatype_factory import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == STREAM_WRITE_STREAM_MODE:
+        from .stream_write_stream import validate_spec
+        return validate_spec(spec)
     if verification_mode(spec) == CAR_SOUNDS_UNREGISTER_MODE:
         from .car_sounds_unregister import read_manifest
         return read_manifest(spec)
@@ -291,6 +301,12 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == SIDE_MISSION_NEXT_TIMER_MODE:
         from .side_mission_next_timer import validate_retail
         return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == METATYPE_FACTORY_MODE:
+        from .metatype_factory import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == STREAM_WRITE_STREAM_MODE:
+        from .stream_write_stream import validate_retail
+        return validate_retail(retail, spec, manifest)
     for name, entry in spec["external_globals"].items():
         if verification_mode(spec) == CHARACTER_ONSPAWN_MODE:
             from .initialized_mutable_globals import describe_global
@@ -382,6 +398,12 @@ def validate_unit_record(spec, record):
         return check_record(spec, record, manifest)
     if mode == SIDE_MISSION_NEXT_TIMER_MODE:
         from .side_mission_next_timer import check_record
+        return check_record(spec, record, manifest)
+    if mode == METATYPE_FACTORY_MODE:
+        from .metatype_factory import validate_unit_record as validate_factory_record
+        return validate_factory_record(spec, record, manifest)
+    if mode == STREAM_WRITE_STREAM_MODE:
+        from .stream_write_stream import check_record
         return check_record(spec, record, manifest)
     entries = binding_specs(spec)
     if mode == LEVEL_OBJECT_DROP_MODE:
@@ -631,7 +653,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -710,6 +732,14 @@ def verify(records, out=BUILD, *, retail=None):
             from .side_mission_next_timer import build_context as build_side_mission_timer_context
             linked = build_side_mission_timer_context(obj, out / "base" / f"{unit}.elf", placements,
                                                      spec, tool=tool, retail=retail)
+        elif mode == METATYPE_FACTORY_MODE:
+            from .metatype_factory import build_context as build_metatype_factory_context
+            linked = build_metatype_factory_context(obj, out / "base" / f"{unit}.elf",
+                                                   spec, tool=tool, retail=retail)
+        elif mode == STREAM_WRITE_STREAM_MODE:
+            from .stream_write_stream import build_context as build_stream_write_context
+            linked = build_stream_write_context(obj, out / "base" / f"{unit}.elf", placements,
+                                               spec, tool=tool, retail=retail)
         elif mode == BUFFER_STREAM_CTOR_MODE:
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,

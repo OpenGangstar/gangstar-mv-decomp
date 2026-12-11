@@ -38,9 +38,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 23090)
+            self.assertEqual(progress["linked_code_bytes"], 23410)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 222)
+            self.assertEqual(report["measures"]["matched_functions"], 224)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -153,7 +153,7 @@ class ReportingTests(unittest.TestCase):
             self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
 
             manager = units["world/GameObjectManager.cpp"]
-            self.assertEqual(manager["measures"]["total_functions"], 40)
+            self.assertEqual(manager["measures"]["total_functions"], 39)
             self.assertNotIn("source_path", manager["metadata"])
             self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 10)
             self.assertNotIn("characters/GameObjectManager.cpp", units)

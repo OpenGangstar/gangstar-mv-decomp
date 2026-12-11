@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "profile": "miami-metatype-factory-v1",
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "counterparts": [
+    [
+      12196,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17045,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "declarations_sha256": "4fc24102b53118c442c541647a25f52a6b8c9d054b1eb492389af59c007afaf2",
+  "external_functions": {
+    "_ZN12BufferStreamC1EiiPv": {
+      "address": "0x3693b9",
+      "size": 88,
+      "sha256": "6ea3f36d606d1bd3c035839edd102877ba72d256e432bc6e9c69db9dc1477d7a"
+    },
+    "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+      "address": "0x36994d",
+      "size": 68,
+      "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+    },
+    "_ZN17GameObjectManager14LoadGameObjectER10DataStream": {
+      "address": "0x29e861",
+      "size": 1360,
+      "sha256": "2eae9ae90178440e991cc89c4e8fa04573453b239ccd96be9e3a5784a115fe3b"
+    },
+    "_ZN12BufferStreamD1Ev": {
+      "address": "0x369111",
+      "size": 44,
+      "sha256": "252c11f6524b4d788714fb8e7705594fc63c96be48c178c57013e0cf9e327e23"
+    },
+    "__stack_chk_fail": {
+      "address": "0x27e850",
+      "size": 12,
+      "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+      "plt_got": "0x673d10"
+    }
+  },
+  "external_globals": {
+    "_ZTV6Stream": {
+      "address": "0x651610",
+      "size": 44,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "sha256": "2024aa398ee07d9b7aab567f67e51b72fd519b266f2d29fe6eb89dca3aaa8b0e",
+      "relocations": [
+        {
+          "offset": 8,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a011"
+        },
+        {
+          "offset": 12,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a189"
+        },
+        {
+          "offset": 16,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a061"
+        },
+        {
+          "offset": 20,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 24,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 28,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 32,
+          "type": 2,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "__cxa_pure_virtual",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 1,
+          "symbol_type": 2,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x0"
+        },
+        {
+          "offset": 36,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a09d"
+        },
+        {
+          "offset": 40,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x36a13d"
+        }
+      ]
+    }
+  },
+  "roles": [
+    [
+      58,
+      10,
+      "_ZN12BufferStreamC1EiiPv",
+      "fff7feff"
+    ],
+    [
+      68,
+      10,
+      "_ZN10DataStreamC1ER6StreamNS_6endianE",
+      "fff7feff"
+    ],
+    [
+      76,
+      10,
+      "_ZN17GameObjectManager14LoadGameObjectER10DataStream",
+      "fff7feff"
+    ],
+    [
+      98,
+      10,
+      "_ZN12BufferStreamD1Ev",
+      "fff7feff"
+    ],
+    [
+      128,
+      10,
+      "__stack_chk_fail",
+      "fff7feff"
+    ],
+    [
+      136,
+      26,
+      "__stack_chk_guard",
+      "00000000"
+    ],
+    [
+      144,
+      25,
+      "_GLOBAL_OFFSET_TABLE_",
+      "76000000"
+    ],
+    [
+      152,
+      26,
+      "_ZTV6Stream",
+      "00000000"
+    ]
+  ],
+  "linked_program_headers": [
+    [
+      1,
+      0,
+      2613248,
+      2613248,
+      4624,
+      4624,
+      5,
+      4096
+    ],
+    [
+      1,
+      7600,
+      2747824,
+      2747824,
+      160,
+      160,
+      5,
+      4096
+    ],
+    [
+      1,
+      10912,
+      6765216,
+      6765216,
+      14232,
+      14232,
+      6,
+      4096
+    ],
+    [
+      1,
+      28672,
+      11534336,
+      11534336,
+      38080,
+      38080,
+      5,
+      4096
+    ],
+    [
+      1,
+      69632,
+      12582912,
+      12582912,
+      2262788,
+      2262788,
+      4,
+      4096
+    ],
+    [
+      2,
+      10912,
+      6765216,
+      6765216,
+      208,
+      208,
+      6,
+      4
+    ],
+    [
+      1685382481,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      4
+    ]
+  ],
+  "linked_full_load_sha256": [
+    [
+      0,
+      "070582e719ca73490be5b3aed8eee7ed59828feb3577e7e84e9c0af470604bff"
+    ],
+    [
+      1,
+      "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
+    ],
+    [
+      2,
+      "aa3e3581f697888e3e49004946a60f6e83f85632cded4892faa4c4b5fa07b112"
+    ],
+    [
+      3,
+      "8a3863fe583a2ed3932038ed7118d43a50ffb8d52d867d7416a847428331900c"
+    ],
+    [
+      4,
+      "0f8b52be177d564cde260b6d2a53e78dc2212e690dc2079b7cbb1bb73f178f1b"
+    ]
+  ],
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237474,
+      "sha256": "7fdd282359e9d2d9ed7cff0e36d471217fcf168975edf8f1154b12933e5e33b3"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 482,
+      "sha256": "caea9830f3a9a3e18a1abaf9a0d6f7c93e2f8b76347ec534c690cdbdfc904b52"
+    }
+  }
+}
