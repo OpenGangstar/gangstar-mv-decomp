@@ -1,0 +1,157 @@
+"""Closed WarmUp mode, storage schema and original selection guards."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import unittest
+
+from tools import build, warmup_family as warm
+from tools.bytematch import source_units
+from tools.project import ROOT as REPO_ROOT, digest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class WarmUpFamilyTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = json.loads((ROOT / "config/android-arm.json").read_bytes())["units"][warm.UNIT]
+
+    def test_all_three_symbols_require_the_closed_mode(self):
+        self.assertEqual(build.verification_mode(self.spec), warm.MODE)
+        for selected in warm.SELECTED:
+            spec = deepcopy(self.spec)
+            del spec["symbols"][selected]
+            with self.assertRaisesRegex(ValueError, "complete dedicated verification profile"):
+                build.verification_mode(spec)
+        for mode in ("default", build.GOT_MODE, build.ACHIEVEMENT_UPDATE_RULE_MODE):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "dedicated verification profile"):
+                build.verification_mode(self.spec | {"verification_mode": mode})
+
+    def test_storage_metadata_and_all_five_generated_inputs_are_pinned(self):
+        context = warm.read_manifest(self.spec, ROOT)
+        for key, value in (("context_sha256", "0" * 64), ("flags", []), ("external_globals", {})):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "closed unit specification"):
+                warm.read_manifest(self.spec | {key: value}, ROOT)
+        copy = deepcopy(self.spec)
+        copy["external_globals"][warm.TABLE]["size"] = 256.0
+        with self.assertRaisesRegex(ValueError, "closed unit specification"):
+            warm.read_manifest(copy, ROOT)
+        expanded = warm.expand(context, ROOT)
+        self.assertEqual(len(expanded["context_symbols"]), 26627)
+        self.assertFalse(set(warm.SELECTED) & {row[0] for row in expanded["context_symbols"]})
+        for role, (name, source) in warm.render(expanded, context).items():
+            raw = source.encode("ascii")
+            self.assertEqual(context["artifacts"][role], {"name": name, "size": len(raw), "sha256": digest(raw)})
+
+    def test_shared_source_keeps_each_function_in_its_original_area(self):
+        groups = []
+        verified = {}
+        for (name, (label, address, _)), area in zip(warm.SELECTED.items(), ("meta", "ai", "vehicles"), strict=True):
+            start = address & ~1
+            groups.append({"area": area, "source_file": label + ".cpp", "total_code": 52,
+                           "total_data": 0, "total_functions": 1,
+                           "functions": [{"name": name, "address": start, "size": 52}],
+                           "verification_spans": {"code": [[start, start + 52]], "data": []}})
+            verified[("code", start, 52)] = (name, warm.SOURCE)
+        reports = source_units(groups, verified)
+        self.assertEqual([(row["name"], row["area"]) for row in reports],
+                         [(f"{area}/WarmUpFamily.cpp", area) for area in ("ai", "meta", "vehicles")])
+        self.assertTrue(all(row["source_path"] == warm.SOURCE and row["matched_code"] == 52
+                            and row["matched_data"] == 0 for row in reports))
+        unexpected = {key: (name, "src/game/world/Other.cpp") for key, (name, _) in verified.items()}
+        with self.assertRaisesRegex(ValueError, "conflicting report categories"):
+            source_units(groups, unexpected)
+
+        groups[0]["area"] = "world"
+        with self.assertRaisesRegex(ValueError, "invalid shared report identity"):
+            source_units(groups, verified)
+        groups[0]["area"] = "meta"
+        key = next(iter(verified))
+        verified[key] = ("_ZN4Item7UnknownEv", warm.SOURCE)
+        with self.assertRaisesRegex(ValueError, "invalid shared report identity"):
+            source_units(groups, verified)
+
+    def test_full_inventory_preserves_all_other_report_owners(self):
+        evidence = json.loads((REPO_ROOT / "config/android-arm-evidence.json").read_bytes())
+        config = json.loads((ROOT / "config/android-arm.json").read_bytes())
+        observed = evidence["inventory"]["game"]["units"]
+        previous = deepcopy(observed)
+        projected = deepcopy(observed)
+        baseline = {}
+        for unit, spec in config["units"].items():
+            if unit == warm.UNIT:
+                continue
+            for name, entry in spec["symbols"].items():
+                record = evidence["symbols"][unit][name]
+                if record["origin"] == "game":
+                    address = int(entry["address"], 0)
+                    kind = entry["kind"]
+                    start = address & ~1 if kind == "code" else address
+                    baseline[kind, start, record["size"]] = (name, spec["source"])
+        selected = {(address & ~1, 52): name for name, (_, address, _) in warm.SELECTED.items()}
+        new_owners = {("code", start, size): (name, warm.SOURCE) for (start, size), name in selected.items()}
+        for start, size in selected:
+            def actual_group(inventory):
+                groups = [group for group in inventory if any(
+                    fn["address"] == start and fn["size"] == size for fn in group["functions"])]
+                self.assertEqual(len(groups), 1)
+                return groups[0]
+            span = [start, start + size]
+            old_spans = actual_group(previous)["verification_spans"]["code"]
+            old_spans[:] = [value for value in old_spans if value != span]
+            next_spans = actual_group(projected)["verification_spans"]["code"]
+            if span not in next_spans:
+                next_spans.append(span)
+
+        def owners(inventory, verified):
+            units = source_units(inventory, verified)
+            self.assertEqual(len({unit["name"] for unit in units}), len(units))
+            result = {}
+            for unit in units:
+                for fn, matched in unit["functions"]:
+                    key = fn["address"], fn["size"]
+                    self.assertNotIn(key, result)
+                    result[key] = (fn["name"], unit["name"], unit["area"], unit.get("source_path"), matched)
+            self.assertEqual(len(result), 8045)
+            return result
+
+        before = owners(previous, baseline)
+        after = owners(projected, baseline | new_owners)
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual({key for key, owner in before.items() if after[key] != owner}, set(selected))
+        for extent, name in selected.items():
+            area = warm.REPORT_AREAS[name]
+            self.assertEqual(after[extent], (name, f"{area}/WarmUpFamily.cpp", area, warm.SOURCE, True))
+
+    def test_production_record_rejects_unsupported_claims(self):
+        context = warm.read_manifest(self.spec, ROOT)
+        for selected in context["selected"].values():
+            record = {"origin": "game", "section": ".text", "size": 52, "verification": "got_linked_code",
+                      "external_functions": context["external_functions"], "external_globals": context["external_globals"],
+                      "context_sha256": warm.CONTEXT_SHA, "context_profile": warm.PROFILE,
+                      "sha256": selected["retail_sha256"]}
+            self.assertEqual(warm.check_record(self.spec, record, context), context["external_functions"])
+            for altered in ({"size": 52.0}, {"sha256": selected["object_body_sha256"]},
+                            {"external_globals": {}}, {"raw_objdiff_percent": 100}):
+                with self.subTest(altered=altered), self.assertRaisesRegex(ValueError, "verification record differs"):
+                    warm.check_record(self.spec, record | altered, context)
+
+    def test_map_rejects_filler_veneer_and_foreign_original_owner(self):
+        rows = warm.placements(warm.read_manifest(self.spec, ROOT))
+        for p in rows:
+            lines = ["Linker script and memory map",
+                     f'{p["output"]} {p["address"]:#x} 0x34', f' {p["owner"]}({p["input"]})',
+                     f' {p["input"]} {p["address"]:#x} 0x34 {p["owner"]}',
+                     f' {p["address"]:#x} {p["display"]}']
+            for entry in (" *fill* 0x3227f4 0x4", " .text.stub 0x3227f4 0x4 linker stubs"):
+                modified = "\n".join(lines[:4] + [entry] + lines[4:]).encode()
+                with self.assertRaisesRegex(ValueError, "Unexpected symbol map lines"):
+                    warm.map_proof(modified, [p], {}, None)
+            lines[3] = lines[3].replace(p["owner"], "copy.o")
+            with self.assertRaisesRegex(ValueError, "map contribution differs"):
+                warm.map_proof("\n".join(lines).encode(), [p], {}, None)
+
+
+if __name__ == "__main__":
+    unittest.main()
+

@@ -892,7 +892,12 @@
           "total_code": 5260,
           "total_data": 676,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3302768,
+                3302820
+              ]
+            ],
             "data": []
           }
         },
@@ -15361,7 +15366,12 @@
           "total_code": 3952,
           "total_data": 284,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3287028,
+                3287080
+              ]
+            ],
             "data": []
           }
         },
@@ -22266,6 +22276,10 @@
           "total_data": 0,
           "verification_spans": {
             "code": [
+              [
+                3874256,
+                3874314
+              ],
               [
                 3875060,
                 3875444
@@ -42551,6 +42565,10 @@
               [
                 3455836,
                 3456170
+              ],
+              [
+                3443208,
+                3443260
               ]
             ],
             "data": []
@@ -51624,6 +51642,213 @@
         },
         "context_sha256": "04f730b5b428aab953e0900ffebbc07484b7596da68f1a08b360d3da3b91152d",
         "context_profile": "miami-load-spawn-points-v1"
+      }
+    },
+    "warmup-family": {
+      "_ZN4Item6WarmUpEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 52,
+        "sha256": "40b9ca2400bba618609db429f2c47105c5b75c6db6aa2168668295c58979ae6a",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11LevelObject6WarmUpEv": {
+            "address": "0x29f665",
+            "size": 2,
+            "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+          },
+          "_ZN16SceneNodeManager11getInstanceEv": {
+            "address": "0x2b3929",
+            "size": 84,
+            "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+          },
+          "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+            "address": "0x2b3781",
+            "size": 148,
+            "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
+          }
+        },
+        "external_globals": {
+          "_ZN11LevelObject12s_nodePoolIDE": {
+            "address": "0x6773f8",
+            "size": 256,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_file_offset": "0x676238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "symbol_offset": "0x1c0",
+              "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "f08bedda8927f507d1768690b71adc0716c7dc32c19970944153c631dd3dfe20",
+        "context_profile": "miami-warmup-family-v1"
+      },
+      "_ZN3NPC6WarmUpEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 52,
+        "sha256": "3a12ddebaaa9ff02f749fed8c783a9be3bc034a76616c89beefb01ba3a0e7664",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11LevelObject6WarmUpEv": {
+            "address": "0x29f665",
+            "size": 2,
+            "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+          },
+          "_ZN16SceneNodeManager11getInstanceEv": {
+            "address": "0x2b3929",
+            "size": 84,
+            "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+          },
+          "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+            "address": "0x2b3781",
+            "size": 148,
+            "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
+          }
+        },
+        "external_globals": {
+          "_ZN11LevelObject12s_nodePoolIDE": {
+            "address": "0x6773f8",
+            "size": 256,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_file_offset": "0x676238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "symbol_offset": "0x1c0",
+              "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "f08bedda8927f507d1768690b71adc0716c7dc32c19970944153c631dd3dfe20",
+        "context_profile": "miami-warmup-family-v1"
+      },
+      "_ZN7Vehicle6WarmUpEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 52,
+        "sha256": "776f694732eaccc769f0bacedee73f959bb230af43c2c6d0285bcc8b5b115a2a",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11LevelObject6WarmUpEv": {
+            "address": "0x29f665",
+            "size": 2,
+            "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+          },
+          "_ZN16SceneNodeManager11getInstanceEv": {
+            "address": "0x2b3929",
+            "size": 84,
+            "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+          },
+          "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+            "address": "0x2b3781",
+            "size": 148,
+            "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
+          }
+        },
+        "external_globals": {
+          "_ZN11LevelObject12s_nodePoolIDE": {
+            "address": "0x6773f8",
+            "size": 256,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_file_offset": "0x676238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "symbol_offset": "0x1c0",
+              "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+              "load_segment": {
+                "index": 2,
+                "type": 1,
+                "offset": "0x63bbdc",
+                "address": "0x63cbdc",
+                "physical_address": "0x63cbdc",
+                "file_size": "0x44474",
+                "memory_size": "0x4a5c24",
+                "flags": 6,
+                "alignment": "0x1000",
+                "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "f08bedda8927f507d1768690b71adc0716c7dc32c19970944153c631dd3dfe20",
+        "context_profile": "miami-warmup-family-v1"
+      }
+    },
+    "renderfx-controller-destructor": {
+      "_ZN8RenderFX10ControllerD1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 58,
+        "sha256": "e95c46a492c0b19eaa0ae597cdfd3184330638ff57cbb49d7a3e0fbb7ba39c6d",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN7gameswf11ref_counted8drop_refEv": {
+            "address": "0x37b601",
+            "size": 18,
+            "sha256": "2f44254715d335312a2d5f942ed3ae7dd831442255dd38e99bbc49e279a995ba"
+          }
+        }
       }
     }
   }

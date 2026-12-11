@@ -38,9 +38,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 22704)
+            self.assertEqual(progress["linked_code_bytes"], 22918)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 215)
+            self.assertEqual(report["measures"]["matched_functions"], 219)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -127,7 +127,12 @@ class ReportingTests(unittest.TestCase):
                 area, = unit["metadata"]["progress_categories"]
                 if path:
                     self.assertTrue((ROOT / path).is_file())
-                    self.assertEqual(unit["name"], path.removeprefix("src/game/"))
+                    expected_name = path.removeprefix("src/game/")
+                    if path == "src/game/world/WarmUpFamily.cpp":
+                        expected_name = {"meta": "meta/WarmUpFamily.cpp",
+                                         "ai": "ai/WarmUpFamily.cpp",
+                                         "vehicles": "vehicles/WarmUpFamily.cpp"}[area]
+                    self.assertEqual(unit["name"], expected_name)
                 if unit["measures"]["matched_data"]:
                     actual_data[path, area] = unit["measures"]["matched_data"]
                 for f in unit["functions"]:
