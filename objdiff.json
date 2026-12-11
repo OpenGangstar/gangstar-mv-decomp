@@ -787,6 +787,26 @@
       "name": "stream-write-stream",
       "target_path": "build/android-arm/target/stream-write-stream.o",
       "base_path": "build/android-arm/base/stream-write-stream.objdiff.elf"
+    },
+    {
+      "name": "item-grab-scene-node",
+      "target_path": "build/android-arm/target/item-grab-scene-node.o",
+      "base_path": "build/android-arm/base/item-grab-scene-node.elf"
+    },
+    {
+      "name": "game-object-manager-load-metatypes",
+      "target_path": "build/android-arm/target/game-object-manager-load-metatypes.o",
+      "base_path": "build/android-arm/base/game-object-manager-load-metatypes.objdiff.elf"
+    },
+    {
+      "name": "spawn-npc",
+      "target_path": "build/android-arm/target/spawn-npc.o",
+      "base_path": "build/android-arm/base/spawn-npc.objdiff.elf"
+    },
+    {
+      "name": "scene-node-manager-get-pool-id",
+      "target_path": "build/android-arm/target/scene-node-manager-get-pool-id.o",
+      "base_path": "build/android-arm/base/scene-node-manager-get-pool-id.objdiff.elf"
     }
   ]
 }

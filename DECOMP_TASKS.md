@@ -1960,3 +1960,117 @@ are preserved. These candidates remain outside this production cohort and
 contribute zero additional credit. Lookup remains parked on its unresolved
 normal-link metadata, and GOM Load retains its documented 320/324-byte
 nonmatch. Earlier stopped receipts and original evidence remain intact.
+
+### Published Stream/factory checkpoint and next reuse cohort
+
+PR #89 merged as `ceb68f361a20a2b43990f3a3281dde0ffe7859a0` with
+tree `cebdfe6f722b2cf2d0bfd33b0a286e0eaead2f14`. Both independent-clone
+tests and the local suite passed all 680 tests without skips. The independent
+clone rebuilt every configured unit without retail access. PR CI run
+48711631474 and main CI run 48712089707 passed both jobs and the required
+ARM fixtures. Their authenticated artifacts equal the record, rebuild and
+clone report `d3001983bc10a1855eb114f06c771cc4a0ca248f471e437c802789d566d7457d`.
+Published totals are 157 compiler units, 224 matched game functions,
+23,410 code bytes, 256 data bytes, 449 report groups and zero complete units.
+The primary main checkout is updated, with all 102 pre-existing untracked
+files preserved byte-for-byte. One obsolete empty local crash report was
+removed after checking ownership, Git status, references and quiescence;
+the raw diagnostic streams and original probe evidence remain retained.
+
+The coordinator authorizes the following bounded implementations in the
+world-reuse integration checkout. Each existing worker uses GPT-6.2 Sol
+with Medium reasoning and owns only its listed source family, dedicated
+profile/context if needed, focused tests and match note. Item uses the
+existing default verifier and needs no new profile. The coordinator owns
+shared hooks, registries, generated files, native execution and Git.
+
+| Owner | Target | Complete private code span | Implementation boundary |
+| --- | --- | ---: | --- |
+| item_grab_reuse | Item::grabSceneNode, Thumb `0x322965` | 240 bytes | `src/game/meta/ItemGrabSceneNode.cpp`; retain measured scene-node ABI and existing mixed Thumb/ARM-PLT verification. |
+| metatypes_load_reuse | GameObjectManager::LoadMetatypes, Thumb `0x29e3a9` | 316 bytes | Preserve the compiler's separate 88-byte read-only pool and complete GOT/PLT/loader proof without extra data credit. |
+| spawn_npc_reuse | Positional GameObjectManager::spawnNPC, Thumb `0x29ef9d` | 140 bytes | Preserve the by-value Glitch vector, signed-byte type table and qualified virtual slots; bind existing storage without counting it again. |
+| pool_name_reuse | SceneNodeManager::getPoolID(const char*) const, Thumb `0x2b3df5` | 196 bytes | Preserve weak string/drop helper bindings, string lifetime, virtual filesystem slot and stack-check imports. |
+
+All four original objects and normal-address spans passed independent
+verification. Actual linked Objdiff diagnostics scored 100% on both sides
+for every complete span. Item's raw score was 98.16964%, confined to its
+eight unresolved calls. The other raw comparisons reported unsupported
+relocation 25 with null scores. The complete original ELF and all earlier
+stops remain preserved; approved byte-preserving views address the pinned
+Objdiff backend's full-image GOT limitation. These private findings grant
+zero new production credit until the new cohort passes its own record,
+rebuild, preservation, tests, independent-clone and publication gates.
+
+While the coordinator runs these gates, achievement_resume may rank the
+next larger WCH-verified game leads, and buffer_write_resume may rank the
+Stream/resource/persistence families. Their tasks are read-only evidence
+ranking: no new function claims, source reconstruction, native tools or
+tracked changes. The coordinator will reserve distinct functions only
+after checking the retained WCH match proof and current Miami ownership.
+
+### Next private MCP research assignments
+
+The ranked packets independently verified retained WCH source, flags,
+normal links and retail spans. The following distinct targets are now
+reserved for fresh Miami MCP context and one readable first-object proposal
+per family. All work remains under ignored build directories. These
+assignments authorize no tracked edits, native tools, compiler retries or
+production credit. Current world-reuse source/profile files remain frozen.
+The coordinator reviews each proposed compiler recipe before scheduling
+it on the single native queue. Unknown types and layout differences remain
+explicit; source presence alone is insufficient evidence of equivalence.
+
+| Owner | Target | Miami Thumb boundary |
+| --- | --- | --- |
+| achievement_resume | Menus::Services, Infos and Options GotFocus family | `0x35abc1` / 172, `0x35a735` / 188 and `0x35a999` / 172 bytes |
+| buffer_write_resume | BufferStream::ReserveBuffer and ReadString | `0x369169` / 120 and `0x369061` / 104 bytes |
+| mission_ctors_reuse | FileManager constructor C1/C2(bool) | `0x281cbd` / 328 and `0x281e65` / 328 bytes |
+| menufx_ctors_reuse | FileManager destructor D1/D2 | `0x28201d` / 112 and `0x281fad` / 112 bytes |
+| gotfocus_resume | CHudManager::blink(int) | `0x2b5c05` / 204 bytes |
+| item_grab_reuse | Item::setupSceneNode | `0x32289d` / 152 bytes |
+| achievement_plan_review | Widgets::Achievements::UpdateLocalization | `0x36045d` / 540 bytes |
+| world_mission_plan_review | FileStream::Load(char const*, int*) | `0x369cd1` / 148 bytes |
+
+GameObjectManager::LoadGameObject remains a lower-confidence lead. Its
+756-byte WCH span is genuinely matched, but Miami's 1,360-byte dispatcher
+has substantial allocation and constructor differences. It is not promoted
+as an exact reuse opportunity. The existing Persistence::SeekBlock claim
+remains excluded from these assignments.
+
+### World reuse local record and replay checkpoint
+
+The four selected functions passed the 161-unit retail record and full
+rebuild. Both reports are byte-identical with SHA-256
+`bec06e5a11eb96ffce02f8f32708fe727bb2fe9a043d6589d9711235a748173c`.
+The record preservation receipt is
+`62565d215d83c1e7e7b0473bab33a22b5e2e4299cd3e9dffe1a4d40d74c5959a`
+and the rebuild preservation receipt is
+`7caf5b09d350b86d0e4e91fd981cd7929447bf4b50640c736274275977f6f951`.
+The real retail-denied replay passed all four selected functions in 31
+native calls, with receipt
+`8430fcd0e079ae2004fc76de3a83e3456b2ec4cadd6f7ff0f1d79e837bb86bb3`.
+All four complete compiler objects and four normal ELFs reproduce their
+private, record, rebuild and replay fingerprints. The separate 88-byte
+loader pool remains exact and receives zero extra data credit.
+
+Local measured totals are 228 matched game functions, 24,302 code bytes,
+256 data bytes, 161 compiler units, 453 report groups and zero complete
+units. All 157 predecessor specifications and evidence entries, 224 prior
+matched owners and 8,045 function identities remain preserved. The record
+required two unchanged retries after terminal Cygwin vfork failures; the
+rebuild required one. The replay required none. Earlier diagnostics remain
+retained. The append-only database promotion passed independent review and
+retains all 276 predecessor rows while adding four verified records. The
+full suite passed all 698 tests with zero skips, errors or failures and
+28 successful native calls. Its summary SHA-256 is
+`b03b276534f38fb5b02e9dfbdb2819d8c4754467a8d852b8eea986815dac7913`.
+Independent-clone validation and exact-commit CI remain publication gates.
+
+The next private packets are complete. They remain uncompiled hypotheses
+with zero production credit. Peer approvals cover one first-object GCC
+invocation each for the BufferStream pair, MenuFocus family, HUD blink,
+FileStream Load and achievement localization. FileManager constructors,
+FileManager destructors and Item setup await their separate executable
+recipe and independent review. The coordinator retains the single native
+queue. Workers may finish their assigned reviews without beginning new
+function reconstruction or changing the frozen production sources.

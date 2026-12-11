@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "profile": "miami-scene-node-pool-name-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "baseline_context_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "restore_removed_constructor_context": [
+    [
+      12197,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17046,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "remove_selected_context": "_ZNK16SceneNodeManager9getPoolIDEPKc",
+  "declarations_count": 26629,
+  "declarations_sha256": "adf17c72161607457f9fa60442395dfe6cefc5f6a9fe521471fbb5bdb6fb9f1b",
+  "external_functions": {
+    "_ZN11Application11GetInstanceEv": {
+      "address": "0x282409",
+      "size": 20,
+      "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+    },
+    "_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEEC1EPKcRKS6_": {
+      "address": "0x288ab9",
+      "size": 34,
+      "sha256": "208a8adffc535d082e22ca28485487937fb39f57f99b48bbf1fd6c4370941d16"
+    },
+    "_ZNK16SceneNodeManager3crcEPKc": {
+      "address": "0x2b3815",
+      "size": 56,
+      "sha256": "293ac9b47af64d05231533fdee5d0a2a6d9ab9a52b92432324c06896cae77cfc"
+    },
+    "_Z10GlitchFreePv": {
+      "address": "0x281455",
+      "size": 10,
+      "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
+    },
+    "_ZNK16SceneNodeManager9getPoolIDEi": {
+      "address": "0x2b33d9",
+      "size": 66,
+      "sha256": "c4a628a83faa1d94b0d681e4eac65fb2b22a56598e8ae6ce027309aa76b052c3"
+    },
+    "_ZNK6glitch17IReferenceCounted4dropEv": {
+      "address": "0x2820ed",
+      "size": 36,
+      "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+    },
+    "__stack_chk_fail": {
+      "address": "0x27e850",
+      "size": 12,
+      "plt_got": "0x673d10",
+      "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794"
+    }
+  },
+  "external_globals": {},
+  "defined_thumb_symbol_metadata": {
+    "_ZN11Application11GetInstanceEv": [
+      18,
+      0
+    ],
+    "_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEEC1EPKcRKS6_": [
+      34,
+      0
+    ],
+    "_ZNK16SceneNodeManager3crcEPKc": [
+      18,
+      0
+    ],
+    "_Z10GlitchFreePv": [
+      18,
+      0
+    ],
+    "_ZNK16SceneNodeManager9getPoolIDEi": [
+      18,
+      0
+    ],
+    "_ZNK6glitch17IReferenceCounted4dropEv": [
+      34,
+      0
+    ]
+  },
+  "selected": {
+    "name": "_ZNK16SceneNodeManager9getPoolIDEPKc",
+    "address": "0x2b3df5",
+    "size": 196,
+    "sha256": "337106993b0494ebb657e2915fa7ceb3ad9f4cbc2589cb6290852385d1c5f0fb",
+    "original_body_sha256": "ee3ea7479e86c8fa1798976d0457d99fa7188aef36b20ddd987ce35d017b5d87",
+    "input_section": ".text._ZNK16SceneNodeManager9getPoolIDEPKc",
+    "output_section": ".pool_name",
+    "mapping": [
+      [
+        "$t",
+        0
+      ],
+      [
+        "$d",
+        184
+      ]
+    ],
+    "roles": [
+      {
+        "offset": "0x20",
+        "type": 10,
+        "symbol": "_ZN11Application11GetInstanceEv",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "cef7f8fa"
+      },
+      {
+        "offset": "0x44",
+        "type": 10,
+        "symbol": "_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEEC1EPKcRKS6_",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "d4f73efe"
+      },
+      {
+        "offset": "0x60",
+        "type": 10,
+        "symbol": "_ZNK16SceneNodeManager3crcEPKc",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "fff7defc"
+      },
+      {
+        "offset": "0x72",
+        "type": 10,
+        "symbol": "_Z10GlitchFreePv",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "cdf7f5fa"
+      },
+      {
+        "offset": "0x84",
+        "type": 10,
+        "symbol": "_Z10GlitchFreePv",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "cdf7ecfa"
+      },
+      {
+        "offset": "0x8c",
+        "type": 10,
+        "symbol": "_ZNK16SceneNodeManager9getPoolIDEi",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "fff7aafa"
+      },
+      {
+        "offset": "0x94",
+        "type": 10,
+        "symbol": "_ZNK6glitch17IReferenceCounted4dropEv",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "cef730f9"
+      },
+      {
+        "offset": "0xb4",
+        "type": 10,
+        "symbol": "__stack_chk_fail",
+        "object_le_hex": "fff7feff",
+        "retail_le_hex": "caf7d2ec"
+      },
+      {
+        "offset": "0xb8",
+        "type": 25,
+        "symbol": "_GLOBAL_OFFSET_TABLE_",
+        "object_le_hex": "a2000000",
+        "retail_le_hex": "7efd3b00"
+      },
+      {
+        "offset": "0xbc",
+        "type": 26,
+        "symbol": "__stack_chk_guard",
+        "object_le_hex": "00000000",
+        "retail_le_hex": "c82e0000"
+      }
+    ]
+  },
+  "guard_context": {
+    "address": "0x673b88",
+    "guard_address": "0x676a50",
+    "guard_relocations": [
+      {
+        "offset": 0,
+        "type": 21,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "__stack_chk_guard",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 1,
+        "symbol_type": 1,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x0"
+      }
+    ]
+  },
+  "failure_context": {
+    "address": "0x27e850",
+    "bytes": "03c68fe2f5ca8ce2b8f4bce5",
+    "jump_slot_address": "0x673d10",
+    "failure_relocations": [
+      {
+        "offset": 0,
+        "type": 22,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.plt",
+        "symbol_table": ".dynsym",
+        "symbol": "__stack_chk_fail",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 1,
+        "symbol_type": 2,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x27e3c8"
+      }
+    ]
+  },
+  "dynamic_relocations": 3497,
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "linked_loader": {
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        7668,
+        2833908,
+        2833908,
+        196,
+        196,
+        5,
+        4096
+      ],
+      [
+        1,
+        10912,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        28672,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        69632,
+        12582912,
+        12582912,
+        2262788,
+        2262788,
+        4,
+        4096
+      ],
+      [
+        2,
+        10912,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "a1c8a6e9a09311b24031c4cd1902defe0afff782f14fbf2a3506da3c72c6401f",
+      "337106993b0494ebb657e2915fa7ceb3ad9f4cbc2589cb6290852385d1c5f0fb",
+      "7970a1e1c81dbe922d1b1e183125e8b7887b1f8a7b82a04f36ffe72023dc3c65",
+      "8a3863fe583a2ed3932038ed7118d43a50ffb8d52d867d7416a847428331900c",
+      "a9d9177db9809f17e60103936e7322437e840992a10cc9dcca58a48e7a4a63b0"
+    ]
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237546,
+      "sha256": "5fd74abf59dc8319162811456e57a45d8555660bec9c911d0f4e0d16ba6f7d52"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 422,
+      "sha256": "8220a6fa748672d79728dc142d36d62aa1b938335318c4cb50c040dbe99d616a"
+    }
+  },
+  "seed_objects": {
+    "global-seed.o": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9",
+    "import-seed.o": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52",
+    "late-context.o": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d"
+  }
+}

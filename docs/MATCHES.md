@@ -1715,3 +1715,76 @@ receipt SHA-256 is
 `148ba840b79973d7ea4c37b49ab1d63be0577e109d810daaaa9f57c04f4cd2e4`.
 No signatures or types were replaced. The reconstructed stream classes,
 unrelated virtual methods and complete object layouts remain qualified.
+
+## World reuse production checkpoint
+
+The 161-unit retail record and rebuild verified these four WCH-derived functions:
+
+| Routine | Miami Thumb address | Recorded game-code bytes | Evidence |
+| --- | --- | ---: | --- |
+| Item::grabSceneNode | `0x322965` | 240 | [Scene-node ABI and mixed-mode calls](matches/Item-grabSceneNode.md) |
+| GameObjectManager::LoadMetatypes | `0x29e3a9` | 316 | [Loader, allocator and string pool](matches/GameObjectManager-LoadMetatypes.md) |
+| GameObjectManager::spawnNPC, positional overload | `0x29ef9d` | 140 | [By-value vector, virtual calls and type table](matches/GameObjectManager-spawnNPC-position.md) |
+| SceneNodeManager::getPoolID, string overload | `0x2b3df5` | 196 | [String lifetime and weak helper bindings](matches/SceneNodeManager-pool-name.md) |
+
+The byte-identical record and rebuild report has SHA-256
+`bec06e5a11eb96ffce02f8f32708fe727bb2fe9a043d6589d9711235a748173c`.
+The record covers 231 configured verification symbols. The report counts
+228 matched game functions, 24,302 game-code bytes, 256 data bytes, 453
+report groups and zero complete units. The 892-byte code increase comes only from the four selected
+functions. The 88-byte read-only pool and 256-byte signed type table earn
+zero additional credit, as do helpers and loader context.
+
+The preservation receipt SHA-256 is
+`62565d215d83c1e7e7b0473bab33a22b5e2e4299cd3e9dffe1a4d40d74c5959a`.
+The independent review SHA-256 is
+`8844afcc92e964424ad28672ce513a9c2cd59f947756828677a9f7aeedc48a28`.
+All four complete compiler objects and all four normal ELFs reproduce the
+private fingerprints. The record preserves all 157 predecessor specifications and
+evidence units, all 224 predecessor matched owners, and all 8,045 function
+identities. Only the four selected report owners change. The retail
+inventory gains exactly four verification spans. The database preserves the
+276-row predecessor prefix and appends four verified rows for 892 game-code
+bytes and zero additional data, dependency or complete-unit credit. The
+280-row database SHA-256 is
+`f0e72ffa5f72100ed2ecdeb477ce7184be5d9132484295d0f890969003075385`.
+The independent review of the four-row promotion SHA-256 is
+`5b2c9fa566cdbc7cded9d901b1db1b836346fecf3b547b3e2081a8761d8d1012`.
+
+Item's raw Objdiff scores were 98.16964% on both sides. All eight raw
+differences lie at call relocation sites. The other three raw comparisons
+stopped at unsupported implicit ARM relocation 25 and retain null scores.
+The positional spawn full-image comparison stopped at a section-address
+error. LoadMetatypes did not attempt a full-image comparison. The Pool
+packet retains its earlier verification and diagnostic stops. The actual
+linked diagnostics scored 100% on both sides for all four selected spans.
+The normal original-address images supply the byte-match proof.
+
+The WCH source is pinned to commit
+`69988911f45f44aa0abe5305ed57be7161e1d984`. Each retained WCH linked span
+was verified against its original WCH retail extent. The Miami class and
+stream declarations, by-value vector model, virtual prefixes and string
+layout remain qualified. The Ghidra comment synchronization receipt
+SHA-256 is
+`1e7c0dd171a4aa0cfe60294db2fc9cfb4ab8e056f26ef9a7d1325d0f4df25637`.
+It records comment readback, with signatures and types untouched.
+
+The record and rebuild each completed 1,205 successful captured helper
+calls. The record had 1,207 attempts and two unchanged external retries
+after terminal Cygwin vfork failures. The rebuild had 1,206 attempts and
+one unchanged retry. The original diagnostics are retained. The rebuild
+preservation receipt SHA-256 is
+`7caf5b09d350b86d0e4e91fd981cd7929447bf4b50640c736274275977f6f951`.
+
+The installed replay forbade retail-file access and completed all 31 helper
+calls successfully. Its receipt SHA-256 is
+`8430fcd0e079ae2004fc76de3a83e3456b2ec4cadd6f7ff0f1d79e837bb86bb3` and
+its command journal SHA-256 is
+`1888c9cf50bdac38f86d3016b90827bdbb13785aefb71bea45dd1da11deccd01`.
+Across the private run, record, rebuild and replay, the four complete
+original compiler objects and four complete normal ELFs are byte-identical.
+
+The full suite passed 698 tests with zero skips, errors or failures. All
+28 captured native fixture calls succeeded. The suite receipt SHA-256 is
+`b03b276534f38fb5b02e9dfbdb2819d8c4754467a8d852b8eea986815dac7913`.
+Clean-clone validation and exact-commit CI remain pending.

@@ -18,6 +18,9 @@ from .character_free_blood import MODE as CHARACTER_FREE_BLOOD_MODE, SELECTED as
 from .side_mission_next_timer import MODE as SIDE_MISSION_NEXT_TIMER_MODE, SELECTED as SIDE_MISSION_NEXT_TIMER
 from .metatype_factory import MODE as METATYPE_FACTORY_MODE, SELECTED as METATYPE_FACTORY
 from .stream_write_stream import MODE as STREAM_WRITE_STREAM_MODE, SELECTED as STREAM_WRITE_STREAM
+from .load_metatypes import MODE as LOAD_METATYPES_MODE, SELECTED as LOAD_METATYPES
+from .spawn_npc_position import MODE as SPAWN_NPC_POSITION_MODE, SELECTED as SPAWN_NPC_POSITION
+from .scene_node_pool_name import MODE as SCENE_NODE_POOL_NAME_MODE, SELECTED as SCENE_NODE_POOL_NAME
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
                           validate_record, validate_linked_arm_calls)
 from .project import (
@@ -41,7 +44,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE)
 
 
 def verification_mode(spec):
@@ -64,7 +67,10 @@ def verification_mode(spec):
             (CHARACTER_FREE_BLOOD, CHARACTER_FREE_BLOOD_MODE, "Character freeBloodObjects"),
             (SIDE_MISSION_NEXT_TIMER, SIDE_MISSION_NEXT_TIMER_MODE, "SideMission next timer"),
             (METATYPE_FACTORY, METATYPE_FACTORY_MODE, "GameObject metatype factory"),
-            (STREAM_WRITE_STREAM, STREAM_WRITE_STREAM_MODE, "Stream copy")):
+            (STREAM_WRITE_STREAM, STREAM_WRITE_STREAM_MODE, "Stream copy"),
+            (LOAD_METATYPES, LOAD_METATYPES_MODE, "LoadMetatypes"),
+            (SPAWN_NPC_POSITION, SPAWN_NPC_POSITION_MODE, "Positional NPC spawn"),
+            (SCENE_NODE_POOL_NAME, SCENE_NODE_POOL_NAME_MODE, "Scene-node pool-name lookup")):
         if ((symbol in selected_symbols and mode != dedicated_mode)
                 or (mode == dedicated_mode and selected_symbols != {symbol})):
             raise ValueError(f"{label} requires its dedicated verification profile")
@@ -77,6 +83,15 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
+    if verification_mode(spec) == LOAD_METATYPES_MODE:
+        from .load_metatypes import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == SPAWN_NPC_POSITION_MODE:
+        from .spawn_npc_position import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == SCENE_NODE_POOL_NAME_MODE:
+        from .scene_node_pool_name import validate_spec
+        return validate_spec(spec)
     if verification_mode(spec) == METATYPE_FACTORY_MODE:
         from .metatype_factory import validate_spec
         return validate_spec(spec)
@@ -307,6 +322,15 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == STREAM_WRITE_STREAM_MODE:
         from .stream_write_stream import validate_retail
         return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == LOAD_METATYPES_MODE:
+        from .load_metatypes import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == SPAWN_NPC_POSITION_MODE:
+        from .spawn_npc_position import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == SCENE_NODE_POOL_NAME_MODE:
+        from .scene_node_pool_name import validate_retail
+        return validate_retail(retail, spec, manifest)
     for name, entry in spec["external_globals"].items():
         if verification_mode(spec) == CHARACTER_ONSPAWN_MODE:
             from .initialized_mutable_globals import describe_global
@@ -405,6 +429,15 @@ def validate_unit_record(spec, record):
     if mode == STREAM_WRITE_STREAM_MODE:
         from .stream_write_stream import check_record
         return check_record(spec, record, manifest)
+    if mode == LOAD_METATYPES_MODE:
+        from .load_metatypes import validate_unit_record as validate_metatypes_record
+        return validate_metatypes_record(spec, record, manifest)
+    if mode == SPAWN_NPC_POSITION_MODE:
+        from .spawn_npc_position import check_record
+        return check_record(spec, record, manifest)
+    if mode == SCENE_NODE_POOL_NAME_MODE:
+        from .scene_node_pool_name import validate_unit_record as validate_pool_name_record
+        return validate_pool_name_record(spec, record, manifest)
     entries = binding_specs(spec)
     if mode == LEVEL_OBJECT_DROP_MODE:
         from .level_object_drop import check_record
@@ -653,7 +686,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -740,6 +773,18 @@ def verify(records, out=BUILD, *, retail=None):
             from .stream_write_stream import build_context as build_stream_write_context
             linked = build_stream_write_context(obj, out / "base" / f"{unit}.elf", placements,
                                                spec, tool=tool, retail=retail)
+        elif mode == LOAD_METATYPES_MODE:
+            from .load_metatypes import build_context as build_metatypes_context
+            linked = build_metatypes_context(obj, out / "base" / f"{unit}.elf",
+                                             spec, tool=tool, retail=retail)
+        elif mode == SPAWN_NPC_POSITION_MODE:
+            from .spawn_npc_position import build_context as build_spawn_npc_position_context
+            linked = build_spawn_npc_position_context(obj, out / "base" / f"{unit}.elf", placements,
+                                                      spec, tool=tool, retail=retail)
+        elif mode == SCENE_NODE_POOL_NAME_MODE:
+            from .scene_node_pool_name import build_context as build_pool_name_context
+            linked = build_pool_name_context(obj, out / "base" / f"{unit}.elf",
+                                             spec, tool=tool, retail=retail)
         elif mode == BUFFER_STREAM_CTOR_MODE:
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,

@@ -1127,7 +1127,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29e234	46	thumb	7	64364		core		game	matched	src/game/core/StructsCheckpoint.cpp
 0x29e264	56	thumb	7	65957		core		game	matched	src/game/core/StructsSceneCamera.cpp
 0x29e29c	268	thumb	7	46148		world		game	pending	
-0x29e3a8	316	thumb	7	49008		world		game	pending	
+0x29e3a8	316	thumb	7	49008		world		game	matched	src/game/world/GameObjectManagerLoadMetatypes.cpp
 0x29e4e4	8	thumb	7	70091		world		game	pending	
 0x29e4ec	22	thumb	7	70920		world		game	pending	
 0x29e504	22	thumb	7	50080		world		game	pending	
@@ -1146,7 +1146,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x29edb0	160	thumb	7	70259		world		game	matched	src/game/world/CreateGameObjectFromMetatype.cpp
 0x29ee50	42	thumb	7	53107		world		game	matched	src/game/world/GameObjectManagerSpawnGameObject.cpp
 0x29ee7c	286	thumb	7	67566		world		game	matched	src/game/world/GameObjectManagerSpawnNPC.cpp
-0x29ef9c	140	thumb	7	69217		world		game	pending	
+0x29ef9c	140	thumb	7	69217		world		game	matched	src/game/world/GameObjectManagerSpawnNPCAtPosition.cpp
 0x29f028	224	thumb	7	64682		world		game	matched	src/game/world/GameObjectManagerLoadSpawnPoints.cpp
 0x29f108	324	thumb	7	70688		world		game	pending	
 0x29f24c	64	thumb	7	59510		characters		game	pending	
@@ -1399,7 +1399,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b3d4c	72	thumb	7	70982		world		game	pending	
 0x2b3d94	48	thumb	7	53927		world		game	pending	
 0x2b3dc4	48	thumb	7	51795		world		game	pending	
-0x2b3df4	196	thumb	7	54005		world		game	pending	
+0x2b3df4	196	thumb	7	54005		world		game	matched	src/game/world/SceneNodeManagerGetPoolID.cpp
 0x2b3eb8	168	thumb	7	50304		libraries	stlport	stlport	excluded	
 0x2b3f60	456	thumb	7	63891		world		game	pending	
 0x2b4128	48	thumb	7	55717		libraries	stlport	stlport	excluded	
@@ -6466,7 +6466,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x322828	116	thumb	7	70066		meta		game	pending	
 0x32289c	152	thumb	7	65246		meta		game	pending	
 0x322934	46	thumb	7	50464		meta		game	pending	
-0x322964	240	thumb	7	56051		meta		game	pending	
+0x322964	240	thumb	7	56051		meta		game	matched	src/game/meta/ItemGrabSceneNode.cpp
 0x322a54	40	thumb	7	53631		meta		game	pending	
 0x322a7c	18	thumb	7	48218		meta		game	pending	
 0x322a90	40	thumb	7	58476		meta		game	pending	
