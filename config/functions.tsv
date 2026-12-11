@@ -6462,7 +6462,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x322670	96	thumb	7	56274		meta		game	pending	
 0x3226d0	272	thumb	7	72391		meta		game	pending	
 0x3227e0	20	thumb	7	57585		meta		game	pending	
-0x3227f4	52	thumb	7	59148		meta		game	pending	
+0x3227f4	52	thumb	7	59148		meta		game	matched	src/game/world/WarmUpFamily.cpp
 0x322828	116	thumb	7	70066		meta		game	pending	
 0x32289c	152	thumb	7	65246		meta		game	pending	
 0x322934	46	thumb	7	50464		meta		game	pending	
@@ -6553,7 +6553,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x326350	66	thumb	7	70251		ai		game	pending	
 0x326394	144	thumb	7	52607		ai		game	pending	
 0x326424	332	thumb	7	55332		ai		game	pending	
-0x326570	52	thumb	7	47124		ai		game	pending	
+0x326570	52	thumb	7	47124		ai		game	matched	src/game/world/WarmUpFamily.cpp
 0x3265a4	424	thumb	7	47760		ai		game	pending	
 0x32674c	152	thumb	7	54386		ai		game	pending	
 0x3267e4	96	thumb	7	62347		ai		game	pending	
@@ -7284,7 +7284,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3488fc	80	thumb	7	62198		libraries	stlport	stlport	excluded	
 0x34894c	24	thumb	7	67367		libraries	stlport	stlport	excluded	
 0x348964	164	thumb	7	60449		vehicles		game	pending	
-0x348a08	52	thumb	7	70627		vehicles		game	pending	
+0x348a08	52	thumb	7	70627		vehicles		game	matched	src/game/world/WarmUpFamily.cpp
 0x348a3c	1094	thumb	7	52074		vehicles		game	pending	
 0x348e84	1094	thumb	7	70289		vehicles		game	pending	
 0x3492cc	392	thumb	7	14294	14083	vehicles		game	pending	
@@ -10556,7 +10556,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b1d38	40	thumb	7	20162	20050	ui		game	pending	
 0x3b1d60	70	thumb	7	56266		libraries	gameswf	gameswf	excluded	
 0x3b1da8	40	thumb	7	70505		libraries	gameswf	gameswf	excluded	
-0x3b1dd0	58	thumb	7	55849		rendering		game	pending	
+0x3b1dd0	58	thumb	7	55849		rendering		game	matched	src/game/rendering/RenderFXControllerDestructor.cpp
 0x3b1e0c	40	thumb	7	63981		rendering		game	pending	
 0x3b1e34	40	thumb	7	58053		rendering		game	pending	
 0x3b1e5c	40	thumb	7	70800		rendering		game	pending	

@@ -1568,3 +1568,64 @@ The initial suite found one stale expected retail-group count, 41 versus
 40 after the selected function moved; only the expected progress and
 ownership constants changed. Clean-clone and exact-commit CI verification
 remain publication gates for this checkpoint.
+
+## WarmUp family private checkpoint
+
+The [Item, NPC and Vehicle WarmUp methods](matches/WarmUp-family.md) reproduce
+all three original-address 52-byte spans in a private ordinary shared link.
+The linked views score 100% on both sides for all three methods. Raw Objdiff
+rejected ARM implicit relocation 25 and reports a null score. Each method
+uses the same initialized mutable LevelObject pool table and preserves its
+observed Miami category. This private checkpoint preceded production
+replay and carried zero credit. The installed results follow below.
+
+## RenderFX Controller destructor private checkpoint
+
+The [RenderFX Controller D1 destructor](matches/RenderFX-Controller-destructor.md)
+has a verified private normal link covering all 58 original-address bytes.
+Raw Objdiff reports 98.958336% on both sides and linked Objdiff reports 100%.
+The existing default Thumb verifier accepts the five external calls and
+keeps only D1. The compiler-only D2 and gameswf dependency receive zero
+credit. This private checkpoint preceded production verification and
+carried zero credit. The installed results follow below.
+
+## WarmUp and RenderFX production checkpoint
+
+The three [WarmUp methods](matches/WarmUp-family.md) and the
+[RenderFX Controller D1 destructor](matches/RenderFX-Controller-destructor.md)
+now pass the installed retail record, rebuild and retail-free replay.
+Their complete original-address extents add 156 and 58 game code bytes,
+respectively. Both original compiler objects and both normal linked ELFs
+are byte-identical to the independently reviewed private artifacts.
+Actual raw Objdiff remains null for WarmUp after the relocation-25 refusal;
+RenderFX raw scores are 98.958336% on both sides. All four linked diagnostic
+function comparisons score 100% on both sides.
+
+The standard full record and rebuild each verified 152 compiler units.
+Their reports are byte-identical at SHA-256
+`d933c4fb38961059b7e53acd7194ff8842f58e4fa00ce76105310ffa4c6dbb22`.
+Each phase captured 1,095 successful tool calls in 1,098 attempts. The only
+external retries repeated unchanged commands after literal terminal
+`vfork: Resource temporarily unavailable` failures. Recovered Cygwin
+diagnostics from successful commands remain preserved with their outputs.
+
+The report contains 219 matched game functions, 22,918 matched code bytes,
+256 matched data bytes, 444 report groups and zero complete units.
+All 150 predecessor specifications and evidence records, all 215 previous
+matched source owners and all 8,045 function identities are preserved.
+Only the four selected functions change owners; the other 8,041 owner
+records remain identical. The shared WarmUp source has distinct meta, ai
+and vehicles groups with the same real source path. No broader source or
+class attribution changes. Dependencies, compiler-only D2, exterior padding
+and existing pool-table storage receive no new credit.
+
+A fresh installed replay forbade opening the retail library and verified
+all four functions in thirteen captured tool calls without retry. The full
+suite passed 651 tests with no skips, errors or failures, including six
+new closed-profile and report-ownership tests. Its captured build-helper
+calls all passed. The existing reporting test only updates its progress
+expectations and the three registered shared-source display names.
+Verified instruction, field and binding findings were added to four Ghidra
+comments and read back; uncertain signatures and class types were retained.
+Clean-clone and authenticated exact-commit CI verification remain the
+publication gates for this local checkpoint.

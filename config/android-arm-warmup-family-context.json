@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "profile": "miami-warmup-family-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "anchor_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "selected": {
+    "_ZN4Item6WarmUpEv": {
+      "retail_sha256": "40b9ca2400bba618609db429f2c47105c5b75c6db6aa2168668295c58979ae6a",
+      "object_body_sha256": "689bfc3966862144c40fb3ac8fa6b64005313ef467f26c6be6e3bc633f71f168"
+    },
+    "_ZN3NPC6WarmUpEv": {
+      "retail_sha256": "3a12ddebaaa9ff02f749fed8c783a9be3bc034a76616c89beefb01ba3a0e7664",
+      "object_body_sha256": "f9708e362a304c4a6a96469f64f6c3a3d53c3641b2bb09292e9e067d9a730e88"
+    },
+    "_ZN7Vehicle6WarmUpEv": {
+      "retail_sha256": "776f694732eaccc769f0bacedee73f959bb230af43c2c6d0285bcc8b5b115a2a",
+      "object_body_sha256": "01d61b7dfc679d1dde0fd69313916a55e2289246aa73dce4944d25b17c61c77f"
+    }
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "size": 1139428,
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2"
+    },
+    {
+      "name": "libGLESv2.so",
+      "size": 74372,
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc"
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "size": 79588,
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d"
+    },
+    {
+      "name": "libstdc++.so",
+      "size": 15860,
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a"
+    },
+    {
+      "name": "libm.so",
+      "size": 449756,
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228"
+    },
+    {
+      "name": "libdl.so",
+      "size": 31532,
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04"
+    },
+    {
+      "name": "liblog.so",
+      "size": 42136,
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0"
+    }
+  ],
+  "declarations_sha256": "204a5ad2246d960a1ecae38666f64a27a08d14bef5e82775771456da1888e8ed",
+  "external_functions": {
+    "_ZN11LevelObject6WarmUpEv": {
+      "address": "0x29f665",
+      "size": 2,
+      "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+    },
+    "_ZN16SceneNodeManager11getInstanceEv": {
+      "address": "0x2b3929",
+      "size": 84,
+      "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+    },
+    "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+      "address": "0x2b3781",
+      "size": 148,
+      "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
+    }
+  },
+  "external_globals": {
+    "_ZN11LevelObject12s_nodePoolIDE": {
+      "address": "0x6773f8",
+      "size": 256,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "relocations": [],
+      "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+      "storage": {
+        "kind": "initialized_mutable",
+        "runtime_values": "unasserted",
+        "section": ".data",
+        "section_index": 15,
+        "section_type": 1,
+        "section_flags": 3,
+        "section_address": "0x677238",
+        "section_file_offset": "0x676238",
+        "section_size": 40472,
+        "section_alignment": 4,
+        "symbol_offset": "0x1c0",
+        "initial_file_sha256": "bf747ad2897664e3a11507c37a46cc0699c7c20f2e7369659d69234d0322b676",
+        "load_segment": {
+          "index": 2,
+          "type": 1,
+          "offset": "0x63bbdc",
+          "address": "0x63cbdc",
+          "physical_address": "0x63cbdc",
+          "file_size": "0x44474",
+          "memory_size": "0x4a5c24",
+          "flags": 6,
+          "alignment": "0x1000",
+          "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237359,
+      "sha256": "4f125452162fca019f5b1415fcccc7115ff0cd8637b216da945aac6dc2041755"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 567,
+      "sha256": "ac81e28293aa16fe6582bdaa8ad0cd7e36f0ff277c1de2334074da3314d9d676"
+    }
+  }
+}

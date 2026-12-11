@@ -1765,3 +1765,74 @@ attempt changed only the empty original stackdump's modification time;
 all 55 input byte pins and all original artifact bytes are intact. The
 metadata failure and valid process-exit proof remain preserved. No third
 compile or source variant is authorized by those attempts.
+
+## WarmUp production integration and next research
+
+PR 86 is merged at `8f4da43399ef35c51eeda11e62fae27e5996c94a`.
+Both authenticated CI artifacts reproduce the independently rebuilt
+150-unit report. The accepted baseline is 215 matched game functions,
+22,704 code bytes, 256 data bytes and zero complete units.
+
+The coordinator is staging the independently reviewed WarmUp family
+profile. `achievement_resume` owns the three readable methods and
+`compiler_plan_review` reviews their production evidence. The original
+source and private normal-link proof are unchanged. The shared source
+requires three unique report groups in the methods' existing meta, ai and
+vehicles areas; all 8,042 other function owners must remain unchanged.
+Production credit requires actual record, rebuild and retail-free replay.
+
+The following distinct leads are assigned for primary research and one
+private first-object proposal each. All workers use GPT-6.2 Sol with Medium
+reasoning. Workers do not modify tracked files, run native toolchain tools
+or mutate Git. Only the coordinator runs native tools, sequentially.
+
+| Owner | Target | Research boundary |
+| --- | --- | --- |
+| gotfocus_resume | CarSounds::UnregisterCallbacks, Thumb `0x36a3dd` / 44 bytes | Verify callback object lifecycle, field offsets, complete callee context and NOBITS global identity before adapting WCH source. |
+| menufx_ctors_reuse | Character::freeBloodObjects, Thumb `0x310055` / 88 bytes | Verify both scene-node paths, initialized and NOBITS storage, and Miami glitch namespace identities before one readable candidate. |
+| mission_ctors_reuse | SideMissionManager::setNextMissionTimer, Thumb `0x2e42d9` / 40 bytes | Verify timer field and random/modulus arithmetic, NOBITS context, both ARM PLT imports and loader identities before one candidate. |
+
+The ranking supplies leads, not implementation evidence or match credit.
+Fresh MCP captures and the pinned Miami ELF remain authoritative. No new
+source variant, normal link, production unit or game/data/dependency credit
+is authorized by these first-object proposal assignments.
+
+### Installed four-function checkpoint
+
+WarmUp and RenderFX now pass the full 152-unit retail record and rebuild,
+with identical reports at `d933c4fb38961059b7e53acd7194ff8842f58e4fa00ce76105310ffa4c6dbb22`.
+The local measures are 219 matched game functions, 22,918 code bytes,
+256 data bytes and zero complete units. The four-function retail-free
+replay passed thirteen captured calls, and the full suite passed 651 tests
+without skips. All 150 predecessor specifications and evidence records,
+215 earlier matched owners and 8,045 unique function identities remain
+preserved. Clean-clone and exact-commit CI gates remain pending.
+
+CarSounds has an exact 44-byte private normal link and complete callback
+NOBITS/GOT/PLT proof; actual Objdiff remains pending. Character cleanup has
+an exact 88-byte private normal link. A separate read-only checker corrected
+a dotted manifest-key lookup and retained the original stopped receipt;
+its complete loader and storage proof passes without relinking. The timer
+has an exact original 40-byte compiler body outside four canonical REL
+fields; its separately reviewed mixed ARM-PLT/GOT link remains pending.
+These three functions remain private and contribute zero production credit.
+Their source hypotheses and original compiler objects have not changed.
+
+### Next larger reuse assignments
+
+The next read-only ranking verified WCH matched-source and complete linked
+retail provenance for six primary leads. These assignments authorize fresh
+MCP research and a readable first-object proposal, with no worker native
+tools, tracked writes or Git mutation. All workers use GPT-6.2 Sol with
+Medium reasoning; the coordinator retains the serialized native queue.
+
+| Owner | Target | Boundary |
+| --- | --- | --- |
+| spawnpoints_reuse | GameObjectManager::Load(char*), Thumb `0x29f109` / 324 bytes | Reuse verified ResStream/DataStream context; investigate the 40-byte WCH size difference, all seventeen named calls, stack guard, object-count global and vtable relationships. |
+| buffer_write_resume | Stream::Write(Stream&, int), Thumb `0x36a09d` / 160 bytes | Verify both virtual stream operations, stack buffer, guard import, exact vtable slots and the 12-byte WCH size difference before one candidate. |
+| achievement_resume | CreateGameObjectFromMetatype, Thumb `0x29edb1` / 160 bytes, and GameObjectList::GetGameObjectByName, Thumb `0x29d6d5` / 140 bytes | Treat the related factory and optional-respawn lookup as one research family; verify all named and virtual call roles, allocation sizes, list fields, strings and target namespaces. Use separate verification units if their compiler settings differ. |
+
+The ranking grants no credit or claim of semantic equivalence. Original
+Miami context and bytes must confirm every transfer. Normal links,
+additional source variants and production integration remain separate
+review boundaries after the first compiler evidence.

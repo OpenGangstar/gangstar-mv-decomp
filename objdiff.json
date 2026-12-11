@@ -752,6 +752,16 @@
       "name": "game-object-manager-load-spawn-points",
       "target_path": "build/android-arm/target/game-object-manager-load-spawn-points.o",
       "base_path": "build/android-arm/base/game-object-manager-load-spawn-points.objdiff.elf"
+    },
+    {
+      "name": "warmup-family",
+      "target_path": "build/android-arm/target/warmup-family.o",
+      "base_path": "build/android-arm/base/warmup-family.objdiff.elf"
+    },
+    {
+      "name": "renderfx-controller-destructor",
+      "base_path": "build/android-arm/base/renderfx-controller-destructor.elf",
+      "target_path": "build/android-arm/target/renderfx-controller-destructor.o"
     }
   ]
 }
