@@ -31631,6 +31631,397 @@
       "linked_objdiff_percent": 100.0,
       "raw_object_objdiff_percent": 98.958336,
       "production_publication_status": "local_verified_clean_clone_and_exact_commit_ci_pending"
+    },
+    {
+      "target_symbol": "_ZN9CarSounds19UnregisterCallbacksEv",
+      "target_address": "0x36a3dd",
+      "target_size": 44,
+      "target_sha256": "ff28d5c233d2441de1632db3c3274881c376b9b27d30958d4ff607c7bf0798f6",
+      "target_source": "src/game/audio/CarSoundsUnregisterCallbacks.cpp",
+      "source_sha256": "7a94254de4e9a4dc325dd38b67e582878595335cabbe404ed680a854f2c529fe",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Same-symbol matched WCH source and retail-identical retained WCH linked span",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/vehicles/CarSounds.cpp",
+      "source_line": 670,
+      "source_git_blob_oid": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84",
+      "source_file_sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60",
+      "source_candidates": [
+        {
+          "address": "0x34f32d",
+          "size": 44,
+          "symbols": [
+            "_ZN9CarSounds19UnregisterCallbacksEv"
+          ],
+          "sha256": "1e7d567dd3e28bdf78f693658e55c54e62ff54d97eda9bdf1bb1d232ec66cced"
+        }
+      ],
+      "source_reference_files": {
+        "src/game/vehicles/CarSounds.cpp": {
+          "git_blob": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84",
+          "sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60"
+        },
+        "src/game/vehicles/CarSoundCallbacks.h": {
+          "git_blob": "63190a74ae17b1475ded9fa5e03bc02e7d12819c",
+          "sha256": "8018aef54871009cd4997648df278d85aaaa42ac80815a26cc8ff95e0a61270f"
+        },
+        "config/matches/car-sound-callbacks.json": {
+          "git_blob": "eb9be635696208c8c345c282e2349fb1b2b2832f",
+          "sha256": "2f11d149e3ffdd5377a594899ac27c9d1912d33684a2b618c7ad3317c02b2864"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_linked_elf_sha256": "62fa8a1a8d14b42601bc105f71c323b1d311caea4009147e068520113c1376de",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "verification_unit": "car-sounds-unregister",
+      "context_profile": "miami-car-sounds-unregister-v1",
+      "context_sha256": "304957a098875acd2f7b5f9305dcdc916660576d9a1616d2a7607ae3fb8b2b70",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "private_original_object_sha256": "b90b997ed76b956c21b6d0750ad40379e013f49ba89c68d6f7b65e5d00ad07a2",
+      "private_original_object_symbol_sha256": "dd8bbea2a71dbe44c4b27880f6163e5fb5fddf6d459d99c94325c8c65774a1d1",
+      "private_original_relocations_validated": 5,
+      "private_original_equal_nonrelocated_bytes": 24,
+      "private_normal_link_elf_sha256": "09e369fce685db74b0409f224d87155db20ba4d21211027965dd6985a092614f",
+      "private_evidence_receipt_sha256": {
+        "primary": "8fadbe71fd8addcc0c6025712ebc46f0ef7572f64dba2f9a733cae19180db468",
+        "object_review": "014421869459d1c28081ec697db590c73bd94fdf21cad9a874481190ab4ad1ff",
+        "link_review": "594a12393dbfb895348f073f5622c50e3e1572bc5789ed649d99624c9383011c",
+        "objdiff_review": "1edaa9babd08b8ba495cee8d8607d708fcd4c2e74deef01cc42ecbfc1466fbb0"
+      },
+      "private_raw_objdiff_scores": {
+        "left": null,
+        "right": null
+      },
+      "private_raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+      "private_linked_objdiff_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "research_result": "Exact 44-byte original-address normal link. Temporary construction, assignment and destruction resolve directly to the three retail Thumb helpers. The GOT joins the original 20-byte callback table in writable NOBITS. The canonical source shares the partial callback declaration with the existing assignment unit. Private linked Objdiff scored 100% on both sides.",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_report_sha256": "5eb7f7cd88ff7d23ac0a3dd2311e827d81b9254e89db3738d489d21dcca239df",
+      "production_evidence_sha256": "6a0ee9781a5fd72bae112401440f3ecbb331e0290f2d658d4ace368caabef82a",
+      "game_credit_bytes": 44,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "report_area": "audio",
+      "report_unit": "audio/CarSoundsUnregisterCallbacks.cpp",
+      "doc": "matches/CarSounds-UnregisterCallbacks.md",
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_original_object_sha256": "b90b997ed76b956c21b6d0750ad40379e013f49ba89c68d6f7b65e5d00ad07a2",
+      "production_linked_elf_sha256": "09e369fce685db74b0409f224d87155db20ba4d21211027965dd6985a092614f",
+      "production_preservation_sha256": "2ab16429fe64f448336bf10893eb9437a49b2fa5a447b28a58e91e6a32a418b0",
+      "production_rebuild_proof_sha256": "8690cbe8d12a856b9e40466eda1a8b5781e09e5b9deaf75ccbd772f1e62c3a15",
+      "production_retail_free_replay_proof_sha256": "c379ce87306c1a9959c056aa7bc9ab1038db25f782b889c9b66dae3a07ca680a",
+      "production_ghidra_comment_proof_sha256": "60aa01765c52ec82c7726647d59c949cd974f537214e81f1bbcbcaf811a4037c",
+      "linked_objdiff_percent": 100.0,
+      "raw_object_objdiff_percent": null,
+      "objdiff_evidence_scope": "Actual private diagnostics on the untouched compiler object and byte-preserving linked views. Production reproduced both original inputs byte-for-byte.",
+      "production_publication_status": "local_verification_complete"
+    },
+    {
+      "target_symbol": "_ZN9Character16freeBloodObjectsEv",
+      "target_address": "0x310055",
+      "target_size": 88,
+      "target_sha256": "db5adef48563805aa1695a369d363d9b992fbd0f04238b5b4d469d0daca44757",
+      "target_source": "src/game/characters/CharacterFreeBloodObjects.cpp",
+      "source_sha256": "a94b75aa0c2351fbb0a051385b8803e162cc5179ab0dce011894348ba8a8ae7c",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Same-symbol matched WCH source and retail-identical retained WCH linked span",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/characters/Character.cpp",
+      "source_line": 445,
+      "source_git_blob_oid": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88",
+      "source_file_sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+      "source_candidates": [
+        {
+          "address": "0x2f185d",
+          "size": 88,
+          "symbols": [
+            "_ZN9Character16freeBloodObjectsEv"
+          ],
+          "sha256": "8bf9fddf1aad74c06ec8fab120fb81834d29063b06ce2ddf4bc87ae7120d3354"
+        }
+      ],
+      "source_reference_files": {
+        "src/game/characters/Character.cpp": {
+          "git_blob": "6dee09aa4aab7f61e46047587bd9ee05cfb9bc88",
+          "sha256": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b"
+        },
+        "src/game/characters/Character.h": {
+          "git_blob": "c311add4cec67b1f2258b9fbe954b18fab5a8b3b",
+          "sha256": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9"
+        },
+        "src/game/world/SceneNodeManager.cpp": {
+          "git_blob": "d3ba8e931049ef859bdd279c6fd67f045bb60ce1",
+          "sha256": "1fad6725eb6c11098856ebb3fad0727b3f8020a4ac11b42e5caae8d99cc90455"
+        },
+        "src/game/world/SceneNodeManager.h": {
+          "git_blob": "ab70dd9369e09ccd472aae6022d19e88282c3d99",
+          "sha256": "0aa98c8c2b7c8dd3f620cda2a7e7df094883f2557ae9b12fe60ff0c807ff0add"
+        },
+        "config/matches/ai-startup-character.json": {
+          "git_blob": "17edee4971b70c971f63896e267e9522331bce8a",
+          "sha256": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_linked_elf_sha256": "8abeaf73f4683634492bcbe01db96ffc012424fcd920c94f3d60c2a06c9c9a22",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "verification_unit": "character-free-blood-objects",
+      "context_profile": "miami-character-free-blood-v1",
+      "context_sha256": "8be6cfbf13d11a1a88d762adfd71bac0b37a66c08b7e3c64ed30c03511260b26",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "private_original_object_sha256": "1220c48fbd799fdcc7e4f9fe3a2506f379df08d818d649ed9d993a11522bb9c5",
+      "private_original_object_symbol_sha256": "fb5c5d01d7c46a8b51e0bc29b838f1ea905adf6fa61447d2d2258e2baec731e1",
+      "private_original_relocations_validated": 9,
+      "private_original_equal_nonrelocated_bytes": 52,
+      "private_normal_link_elf_sha256": "e06f8407a8c49d6c2b15f92ffe136b7f3d976be1e39ec66f266b32158662ad80",
+      "private_evidence_receipt_sha256": {
+        "primary": "b0ac10b481cbc4c19175a80c577cbdc52369b5deb5a459f09c450a16be93a478",
+        "object_review": "3310aa2c35682591e033e90ebee4cf7d515e94aafc42750ef3c38bac14bfa9d6",
+        "link_continuation": "824ffb83648cbe601cda92c129ce1e3e7af794f661291a0e73ed129900d39c72",
+        "original_link_terminal": "500ab00a00e71c8db8696c07ca97c1fbec523fc479e7d3957d13c6712f20a630",
+        "objdiff_terminal": "21a92761d3996748eb428e9ae790ab8aa3b81e45a554ca8758fd70c4d9077909"
+      },
+      "private_raw_objdiff_scores": {
+        "left": null,
+        "right": null
+      },
+      "private_raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+      "private_linked_objdiff_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "research_result": "Exact 88-byte original-address normal link. The saved native link stopped during a verifier lookup. A read-only continuation proved the 88 original-address bytes on the unchanged ELF and GNU map. Two direct helper identities and four original static global identities are dependencies; the Miami node type differs from WCH. Private linked Objdiff scored 100% on both sides.",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_report_sha256": "5eb7f7cd88ff7d23ac0a3dd2311e827d81b9254e89db3738d489d21dcca239df",
+      "production_evidence_sha256": "6a0ee9781a5fd72bae112401440f3ecbb331e0290f2d658d4ace368caabef82a",
+      "game_credit_bytes": 88,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "report_area": "characters",
+      "report_unit": "characters/CharacterFreeBloodObjects.cpp",
+      "doc": "matches/Character-freeBloodObjects.md",
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_original_object_sha256": "1220c48fbd799fdcc7e4f9fe3a2506f379df08d818d649ed9d993a11522bb9c5",
+      "production_linked_elf_sha256": "e06f8407a8c49d6c2b15f92ffe136b7f3d976be1e39ec66f266b32158662ad80",
+      "production_preservation_sha256": "2ab16429fe64f448336bf10893eb9437a49b2fa5a447b28a58e91e6a32a418b0",
+      "production_rebuild_proof_sha256": "8690cbe8d12a856b9e40466eda1a8b5781e09e5b9deaf75ccbd772f1e62c3a15",
+      "production_retail_free_replay_proof_sha256": "c379ce87306c1a9959c056aa7bc9ab1038db25f782b889c9b66dae3a07ca680a",
+      "production_ghidra_comment_proof_sha256": "60aa01765c52ec82c7726647d59c949cd974f537214e81f1bbcbcaf811a4037c",
+      "linked_objdiff_percent": 100.0,
+      "raw_object_objdiff_percent": null,
+      "objdiff_evidence_scope": "Actual private diagnostics on the untouched compiler object and byte-preserving linked views. Production reproduced both original inputs byte-for-byte.",
+      "production_publication_status": "local_verification_complete"
+    },
+    {
+      "target_symbol": "_ZN18SideMissionManager19setNextMissionTimerEv",
+      "target_address": "0x2e42d9",
+      "target_size": 40,
+      "target_sha256": "b929b66d70d905f3266a0da4eba941e1c4004852dae3c8896ee2399660f0e1ac",
+      "target_source": "src/game/missions/SideMissionManagerNextTimer.cpp",
+      "source_sha256": "db47c6625be603903c4dcadff99a29a1715f9fc312b03dc337570906bae641e3",
+      "source_hash_scope": "raw_bytes",
+      "target_status": "linked_exact",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "Same-symbol matched WCH source and retail-identical retained WCH linked span",
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_file_label": "src/game/missions/SideMissionManager.cpp",
+      "source_line": 111,
+      "source_git_blob_oid": "46316bab5c48c7be3568bb1089d61709878ec7dd",
+      "source_file_sha256": "7ec068eb24f56512fce242b028d5ac29bbdd799ef09ca0832786402e4fcc35cc",
+      "source_candidates": [
+        {
+          "address": "0x3477ed",
+          "size": 40,
+          "symbols": [
+            "_ZN18SideMissionManager19setNextMissionTimerEv"
+          ],
+          "sha256": "c8a2b8910ee7868b15c3f9bd9e0163bfae36a0b0093f990f23863b9ed9b2b34c"
+        }
+      ],
+      "source_reference_files": {
+        "src/game/missions/SideMissionManager.cpp": {
+          "git_blob": "46316bab5c48c7be3568bb1089d61709878ec7dd",
+          "sha256": "7ec068eb24f56512fce242b028d5ac29bbdd799ef09ca0832786402e4fcc35cc"
+        },
+        "src/game/missions/SideMissionManager.h": {
+          "git_blob": "d249d99572f6c58694dc95a5b5e7251d6fb9b70c",
+          "sha256": "e2f82513d092c2a607c0280b1c8a3f6332c1f41bbe88f1f99fa933bf86369b84"
+        },
+        "config/matches/ai-startup-sidemissionmanager.json": {
+          "git_blob": "d4739f758aa50d9689f1660af875c5a3aedf6915",
+          "sha256": "808ba935cfdbf3f5593374a4747e4784d521079dbd8cf8bddf82b55f8a4264a7"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fstack-protector",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_linked_elf_sha256": "a85f221346875597ae94a7fd4939acb368b1a00421988ba4590ba4917a57bfc9",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "verification": "got_linked_code",
+      "verification_unit": "side-mission-next-timer",
+      "context_profile": "miami-side-mission-next-timer-v1",
+      "context_sha256": "f98597308d6160d2a3ded4d9b990feda23d440a296ab831ae34eca33fa4a9e75",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "private_original_object_sha256": "dfd62bfdfecbc4cac6bd79694fd63b3dc1f501bf9ed9c02a194593f805136480",
+      "private_original_object_symbol_sha256": "3aa503d66898f71dc6f7b504e88e016b97ec4d5c98a705c864875bb207a6b7e5",
+      "private_original_relocations_validated": 4,
+      "private_original_equal_nonrelocated_bytes": 24,
+      "private_normal_link_elf_sha256": "dc4d2b79d8ee5a018b716ae314ace5bd8579398fedabfd74308a248e444aabb4",
+      "private_evidence_receipt_sha256": {
+        "primary": "b68681b1cdc4260e7a7fa3aa0c041697fe5d5339d05c7544ba3d2f8a2da36b88",
+        "object_continuation": "510200ad9ed402a29eaf56f23d1a2fb738f7013ed4678e80d9219a7c1bd3b796",
+        "object_review": "c7f156bc0d85612623634a54baeecaad596ddeabad090ec242bfd51b525ead47",
+        "link_review": "12a4dafa559b27a302a250b8fe7f3cb6ca6a9cedd19a72fd56ebf9a2b99104a5",
+        "objdiff_review": "fa6adf80ae2c1055873183fe2b99a19b22937593f3f7bfa0873238ed080f1b87"
+      },
+      "private_raw_objdiff_scores": {
+        "left": null,
+        "right": null
+      },
+      "private_raw_objdiff_rejection": "Unsupported ARM implicit relocation 25",
+      "private_linked_objdiff_scores": {
+        "left": 100.0,
+        "right": 100.0
+      },
+      "research_result": "Exact 40-byte original-address normal link. Thumb BLX calls use the resolved lrand48 and __aeabi_idivmod ARM PLT identities. The linked GOT resolves the original four-byte NOBITS timer. A read-only continuation accepted the original object after GCC recovered three Cygwin child-fork failures and exited zero. Private linked Objdiff scored 100% on both sides.",
+      "production_accepted": true,
+      "coordinator_live_replay_verified": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_report_sha256": "5eb7f7cd88ff7d23ac0a3dd2311e827d81b9254e89db3738d489d21dcca239df",
+      "production_evidence_sha256": "6a0ee9781a5fd72bae112401440f3ecbb331e0290f2d658d4ace368caabef82a",
+      "game_credit_bytes": 40,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "report_area": "missions",
+      "report_unit": "missions/SideMissionManagerNextTimer.cpp",
+      "doc": "matches/SideMissionManager-next-timer.md",
+      "object_verified": true,
+      "object_relocations_validated": true,
+      "linked_verified": true,
+      "production_original_object_sha256": "dfd62bfdfecbc4cac6bd79694fd63b3dc1f501bf9ed9c02a194593f805136480",
+      "production_linked_elf_sha256": "dc4d2b79d8ee5a018b716ae314ace5bd8579398fedabfd74308a248e444aabb4",
+      "production_preservation_sha256": "2ab16429fe64f448336bf10893eb9437a49b2fa5a447b28a58e91e6a32a418b0",
+      "production_rebuild_proof_sha256": "8690cbe8d12a856b9e40466eda1a8b5781e09e5b9deaf75ccbd772f1e62c3a15",
+      "production_retail_free_replay_proof_sha256": "c379ce87306c1a9959c056aa7bc9ab1038db25f782b889c9b66dae3a07ca680a",
+      "production_ghidra_comment_proof_sha256": "60aa01765c52ec82c7726647d59c949cd974f537214e81f1bbcbcaf811a4037c",
+      "linked_objdiff_percent": 100.0,
+      "raw_object_objdiff_percent": null,
+      "objdiff_evidence_scope": "Actual private diagnostics on the untouched compiler object and byte-preserving linked views. Production reproduced both original inputs byte-for-byte.",
+      "production_publication_status": "local_verification_complete"
     }
   ]
 }

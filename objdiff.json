@@ -762,6 +762,21 @@
       "name": "renderfx-controller-destructor",
       "base_path": "build/android-arm/base/renderfx-controller-destructor.elf",
       "target_path": "build/android-arm/target/renderfx-controller-destructor.o"
+    },
+    {
+      "name": "car-sounds-unregister",
+      "target_path": "build/android-arm/target/car-sounds-unregister.o",
+      "base_path": "build/android-arm/base/car-sounds-unregister.objdiff.elf"
+    },
+    {
+      "name": "side-mission-next-timer",
+      "target_path": "build/android-arm/target/side-mission-next-timer.o",
+      "base_path": "build/android-arm/base/side-mission-next-timer.objdiff.elf"
+    },
+    {
+      "name": "character-free-blood-objects",
+      "target_path": "build/android-arm/target/character-free-blood-objects.o",
+      "base_path": "build/android-arm/base/character-free-blood-objects.objdiff.elf"
     }
   ]
 }

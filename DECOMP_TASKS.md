@@ -1836,3 +1836,67 @@ The ranking grants no credit or claim of semantic equivalence. Original
 Miami context and bytes must confirm every transfer. Normal links,
 additional source variants and production integration remain separate
 review boundaries after the first compiler evidence.
+
+### Published checkpoint and next integration
+
+PR #87 merged as `f80d8d69af5277fdf3723ca1cea57c166729a248`.
+The independent clone passed 651 tests without skips and rebuilt all
+152 units without retail access. PR CI run 48688315454 and main CI run
+48689217277 passed both jobs, including the required ARM fixtures. Their
+authenticated artifacts passed the original strict metadata and ZIP gate;
+both reports equal the retail record, rebuild and independent clone report.
+Published totals remain 219 matched functions, 22,918 code bytes and
+256 data bytes. Existing assembly remains retained.
+
+The coordinator has authorized gotfocus_resume, menufx_ctors_reuse and
+mission_ctors_reuse to implement their reviewed CarSounds, Character and
+timer units in the callback-cleanup integration checkout. Each owns only
+its source, closed profile, context, focused tests and match note. CarSounds
+also owns the shared callback declaration and declaration-only refactor of
+the existing assignment source. The coordinator owns shared build hooks,
+registry, generated files, all native commands and Git mutations. These
+implementation assignments supersede the earlier proposal-only boundary
+for these three owners. They grant no match credit before production gates.
+
+### Additional independent reuse research
+
+These distinct targets are reserved for GPT-6.2 Sol workers with Medium
+reasoning. Each assignment permits fresh MCP research and one private
+first-object proposal only. Workers preserve the pinned retail and WCH
+inputs, run no native tools, modify no tracked files and perform no Git
+mutations. The coordinator retains the serialized native queue.
+
+| Owner | Target | Boundary |
+| --- | --- | --- |
+| item_grab_reuse | Item::grabSceneNode, Thumb `0x322965` / 240 bytes | Verify the complete scene-node lifecycle, returned pool pointers, virtual slots and WCH source provenance before proposing one candidate. |
+| metatypes_load_reuse | GameObjectManager::LoadMetatypes, Thumb `0x29e3a9` / 316 bytes | Verify the metatypes filename, count/data/size arrays, allocation and stream cleanup; share related manager context without assuming matching layouts. |
+| spawn_npc_reuse | GameObjectManager::spawnNPC, Thumb `0x29ef9d` / 140 bytes | Preserve Miami's `glitch::core::vector3d<float>` ABI while comparing WCH's `irr::` symbol; verify argument widths, construction and list insertion. |
+| pool_name_reuse | SceneNodeManager::getPoolID(char const*) const, Thumb `0x2b3df5` / 196 bytes | Verify string lifetimes, filesystem virtual calls, CRC and integer-pool lookup, guard import and namespace differences before source transfer. |
+
+These leads remain pending and contribute zero code, data or complete-unit
+credit. Verified related routines may be reused as context but are not
+implicitly assigned or promoted with these targets.
+
+### Verified local callback and cleanup checkpoint
+
+All three dedicated profiles passed the 155-unit retail record and rebuild,
+with report SHA-256 `5eb7f7cd88ff7d23ac0a3dd2311e827d81b9254e89db3738d489d21dcca239df`.
+The installed replay forbade retail opens and passed all four selected
+routines, including the existing assignment, in 30 captured calls. All new
+original objects and normal images retain their private fingerprints; the
+existing assignment's complete original object is unchanged.
+
+Local totals are 222 matched functions, 23,090 code bytes, 256 data bytes
+and zero complete units. All 152 predecessor specifications/evidence and
+219 prior matched owners are preserved. All 8,045 function identities are
+unique; only three source owners and three inventory verification spans
+change. The full suite passed 671 tests without skips, errors or failures.
+Clean-clone and exact-commit CI checks are required before publication.
+The metatype factory and Stream copy loop have verified private
+normal links and remain outside this cohort. Lookup is held on its extra
+loader row and weak-symbol identity; GOM Load retains its 320/324-byte
+nonmatch. The four additional candidates passed original-object comparison
+for their complete 240-, 316-, 140- and 196-byte spans: all 740 fixed bytes
+and 38 canonical relocation roles agree. LoadMetatypes also reproduces its
+88-byte compiler string pool. Normal linking and Objdiff remain pending;
+these four routines earn zero additional credit in this checkpoint.

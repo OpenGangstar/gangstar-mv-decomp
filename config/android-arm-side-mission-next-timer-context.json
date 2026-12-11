@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "profile": "miami-side-mission-next-timer-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "anchor_sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80",
+  "external_globals": {
+    "_ZN18SideMissionManager18s_nextMissionTimerE": {
+      "address": "0xaa586c",
+      "size": 4,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "relocations": [],
+      "storage": {
+        "kind": "elf_nobits",
+        "section": ".bss",
+        "section_index": 16,
+        "section_type": 8,
+        "section_flags": 3,
+        "section_address": "0x681050",
+        "section_size": 4593584,
+        "section_alignment": 8,
+        "symbol_alignment": 4,
+        "symbol_offset": "0x42481c",
+        "program_header_index": 2,
+        "program_header_words": [
+          1,
+          6536156,
+          6540252,
+          6540252,
+          279668,
+          4873252,
+          6,
+          4096
+        ],
+        "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+      }
+    }
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "declarations_sha256": "c2bfd91b9807d94fdd99a6135fb5c893f99a60c51697dcdddb26c8b531af45a6",
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237507,
+      "sha256": "4e39f5f0d89af4afe71939140e8763228eb28e3305d554e1401c9cb39f88b218"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 461,
+      "sha256": "b1d7d7b2c1e520bbcd1d3ef4afe01f87da13e0b71fc7439be3a931cc9cb3127a"
+    }
+  },
+  "linked_loader": {
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        4824,
+        3031768,
+        3031768,
+        40,
+        40,
+        5,
+        4096
+      ],
+      [
+        1,
+        6816,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        24576,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        65536,
+        12582912,
+        12582912,
+        2262788,
+        2262788,
+        4,
+        4096
+      ],
+      [
+        2,
+        6816,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "d25c301f0d569a6454decb696b3516851d79db4b81747ca3bba7aae1b6a18713",
+      "b929b66d70d905f3266a0da4eba941e1c4004852dae3c8896ee2399660f0e1ac",
+      "4a030a05128e976cc6d8b83602bcfb250853622edcb4354a6d502d49c1c10a5c",
+      "8a3863fe583a2ed3932038ed7118d43a50ffb8d52d867d7416a847428331900c",
+      "50b004d98a39e98f30c927529e48ed892d2eb8e45b3cb9c0990a9ae5bada156c"
+    ]
+  }
+}

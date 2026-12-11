@@ -1629,3 +1629,45 @@ Verified instruction, field and binding findings were added to four Ghidra
 comments and read back; uncertain signatures and class types were retained.
 Clean-clone and authenticated exact-commit CI verification remain the
 publication gates for this local checkpoint.
+
+## Callback and cleanup production checkpoint
+
+Three WCH-derived routines passed the installed closed profiles:
+
+| Routine | Miami Thumb address | New game-code bytes | Evidence |
+| --- | --- | ---: | --- |
+| CarSounds::UnregisterCallbacks | `0x36a3dd` | 44 | [Shared callback declaration and original-object proof](matches/CarSounds-UnregisterCallbacks.md) |
+| Character::freeBloodObjects | `0x310055` | 88 | [Static storage and complete loader proof](matches/Character-freeBloodObjects.md) |
+| SideMissionManager::setNextMissionTimer | `0x2e42d9` | 40 | [Mixed-mode PLT and timer storage proof](matches/SideMissionManager-next-timer.md) |
+
+The full 155-unit retail record and rebuild produced the same report at
+SHA-256 `5eb7f7cd88ff7d23ac0a3dd2311e827d81b9254e89db3738d489d21dcca239df`. Both gates completed
+1,134 successful captured helper calls. The record needed four unchanged
+external retries after literal terminal Cygwin vfork failures; the rebuild
+needed one. Original diagnostics are retained. Every new original object and
+normal ELF is byte-identical to its independently reviewed private artifact.
+The existing callback assignment also retains its whole original object.
+
+The report has 222 matched game functions, 23,090 code bytes, 256 data bytes,
+447 report groups and zero complete units. All 152 predecessor specifications
+and evidence records, all 219 prior matched owners and all 8,045 identities
+are preserved. Only three report owners change; the other 8,042 remain
+identical. The retail inventory gains exactly the three expected verification
+spans. No dependency, storage or compiler metadata earns new credit.
+
+Actual private raw Objdiff comparisons rejected implicit ARM relocation 25
+and retained null scores. The linked views scored 100% on both sides;
+independent normal-address byte checks supply the matching proof. A fresh
+installed replay verified the three routines and the existing assignment in
+30 captured helper calls with retail opens forbidden. Twenty focused tests
+passed, including mutations of executable segment boundaries and loaded
+nonsection padding. The full suite passed 671 tests with zero skips, errors
+or failures. Its 28 captured native helper calls succeeded, with one unchanged
+external retry after a literal terminal vfork failure. Independent-clone and
+exact-commit CI checks are required before merge.
+
+Sixteen fresh Ghidra responses verified all three complete memory extents,
+preserved existing comments, and read back the appended research findings.
+The annotation receipt SHA-256 is `60aa01765c52ec82c7726647d59c949cd974f537214e81f1bbcbcaf811a4037c`.
+No uncertain signatures or class types were replaced. Callback signatures,
+ignored helper returns and original compilation-unit metadata remain inferred.

@@ -6928,6 +6928,341 @@
           "sha256": "2f44254715d335312a2d5f942ed3ae7dd831442255dd38e99bbc49e279a995ba"
         }
       }
+    },
+    "car-sounds-unregister": {
+      "source": "src/game/audio/CarSoundsUnregisterCallbacks.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9CarSounds19UnregisterCallbacksEv": {
+          "kind": "code",
+          "address": "0x36a3dd"
+        }
+      },
+      "external_functions": {
+        "_ZN17CarSoundCallbacksC1Ev": {
+          "address": "0x36a245",
+          "size": 60,
+          "sha256": "5e8a5edbddfa25566d4abdb97133cf80d058ac9302b84c1a0fa54b15eab2897c"
+        },
+        "_ZN17CarSoundCallbacksaSERKS_": {
+          "address": "0x36a289",
+          "size": 22,
+          "sha256": "15ae22b0cadbe3fd92b0254b9128134423b7c6be87e152c47b523173b4dc72b8"
+        },
+        "_ZN17CarSoundCallbacksD1Ev": {
+          "address": "0x36a285",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        }
+      },
+      "external_globals": {
+        "_ZN9CarSounds16s_SoundCallbacksE": {
+          "address": "0xaa9454",
+          "size": 20,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_index": 16,
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_alignment": 4,
+            "symbol_offset": "0x428404",
+            "program_header_index": 2,
+            "program_header_words": [
+              1,
+              6536156,
+              6540252,
+              6540252,
+              279668,
+              4873252,
+              6,
+              4096
+            ],
+            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+          }
+        }
+      },
+      "verification_mode": "miami_car_sounds_unregister_v1",
+      "context": "config/android-arm-car-sounds-unregister-context.json",
+      "context_sha256": "304957a098875acd2f7b5f9305dcdc916660576d9a1616d2a7607ae3fb8b2b70"
+    },
+    "side-mission-next-timer": {
+      "source": "src/game/missions/SideMissionManagerNextTimer.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale"
+      ],
+      "symbols": {
+        "_ZN18SideMissionManager19setNextMissionTimerEv": {
+          "kind": "code",
+          "address": "0x2e42d9"
+        }
+      },
+      "external_functions": {
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "plt_got": "0x674038",
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "plt_got": "0x673eb0",
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81"
+        }
+      },
+      "external_globals": {
+        "_ZN18SideMissionManager18s_nextMissionTimerE": {
+          "address": "0xaa586c",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "section": ".bss",
+            "section_index": 16,
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "symbol_alignment": 4,
+            "symbol_offset": "0x42481c",
+            "program_header_index": 2,
+            "program_header_words": [
+              1,
+              6536156,
+              6540252,
+              6540252,
+              279668,
+              4873252,
+              6,
+              4096
+            ],
+            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+          }
+        }
+      },
+      "verification_mode": "miami_side_mission_next_timer_v1",
+      "context": "config/android-arm-side-mission-next-timer-context.json",
+      "context_sha256": "f98597308d6160d2a3ded4d9b990feda23d440a296ab831ae34eca33fa4a9e75"
+    },
+    "character-free-blood-objects": {
+      "source": "src/game/characters/CharacterFreeBloodObjects.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9Character16freeBloodObjectsEv": {
+          "kind": "code",
+          "address": "0x310055"
+        }
+      },
+      "external_functions": {
+        "_ZN16SceneNodeManager11getInstanceEv": {
+          "address": "0x2b3929",
+          "size": 84,
+          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+        },
+        "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
+          "address": "0x2b3451",
+          "size": 228,
+          "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
+        }
+      },
+      "external_globals": {
+        "_ZN9Character11b_isBloodOnE": {
+          "address": "0x67796c",
+          "size": 1,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "got_slot": "0x675e30",
+          "relocations": [],
+          "storage": {
+            "kind": "initialized_mutable",
+            "runtime_values": "unasserted",
+            "section": ".data",
+            "section_index": 15,
+            "section_type": 1,
+            "section_flags": 3,
+            "section_address": "0x677238",
+            "section_size": 40472,
+            "section_alignment": 4,
+            "section_file_offset": "0x676238",
+            "symbol_offset": "0x734",
+            "initial_file_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+            "load_segment": {
+              "index": 2,
+              "program_header": [
+                1,
+                6536156,
+                6540252,
+                6540252,
+                279668,
+                4873252,
+                6,
+                4096
+              ],
+              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        },
+        "_ZN9Character13s_bloodpuddleE": {
+          "address": "0x677964",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "got_slot": "0x676624",
+          "relocations": [],
+          "storage": {
+            "kind": "initialized_mutable",
+            "runtime_values": "unasserted",
+            "section": ".data",
+            "section_index": 15,
+            "section_type": 1,
+            "section_flags": 3,
+            "section_address": "0x677238",
+            "section_size": 40472,
+            "section_alignment": 4,
+            "section_file_offset": "0x676238",
+            "symbol_offset": "0x72c",
+            "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+            "load_segment": {
+              "index": 2,
+              "program_header": [
+                1,
+                6536156,
+                6540252,
+                6540252,
+                279668,
+                4873252,
+                6,
+                4096
+              ],
+              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        },
+        "_ZN9Character13s_bloodsplashE": {
+          "address": "0x677968",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "got_slot": "0x676620",
+          "relocations": [],
+          "storage": {
+            "kind": "initialized_mutable",
+            "runtime_values": "unasserted",
+            "section": ".data",
+            "section_index": 15,
+            "section_type": 1,
+            "section_flags": 3,
+            "section_address": "0x677238",
+            "section_size": 40472,
+            "section_alignment": 4,
+            "section_file_offset": "0x676238",
+            "symbol_offset": "0x730",
+            "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+            "load_segment": {
+              "index": 2,
+              "program_header": [
+                1,
+                6536156,
+                6540252,
+                6540252,
+                279668,
+                4873252,
+                6,
+                4096
+              ],
+              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        },
+        "_ZN9Character13m_bloodSplashE": {
+          "address": "0xaa5fc4",
+          "size": 4,
+          "binding": 1,
+          "type": 1,
+          "visibility": 0,
+          "got_slot": "0x675b7c",
+          "relocations": [],
+          "storage": {
+            "kind": "elf_nobits",
+            "runtime_values": "unasserted",
+            "section": ".bss",
+            "section_index": 16,
+            "section_type": 8,
+            "section_flags": 3,
+            "section_address": "0x681050",
+            "section_size": 4593584,
+            "section_alignment": 8,
+            "section_file_offset": null,
+            "symbol_offset": "0x424f74",
+            "initial_file_sha256": null,
+            "load_segment": {
+              "index": 2,
+              "program_header": [
+                1,
+                6536156,
+                6540252,
+                6540252,
+                279668,
+                4873252,
+                6,
+                4096
+              ],
+              "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        }
+      },
+      "verification_mode": "miami_character_free_blood_v1",
+      "context": "config/android-arm-character-free-blood-context.json",
+      "context_sha256": "8be6cfbf13d11a1a88d762adfd71bac0b37a66c08b7e3c64ed30c03511260b26"
     }
   }
 }

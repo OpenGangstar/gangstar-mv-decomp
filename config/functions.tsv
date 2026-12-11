@@ -3111,7 +3111,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e4278	24	thumb	7	61745		missions		game	pending	
 0x2e4290	2	thumb	7	63725		missions		game	pending	
 0x2e4294	68	thumb	7	6120	6114	missions		game	pending	
-0x2e42d8	40	thumb	7	51530		missions		game	pending	
+0x2e42d8	40	thumb	7	51530		missions		game	matched	src/game/missions/SideMissionManagerNextTimer.cpp
 0x2e4300	36	thumb	7	64052		missions		game	pending	
 0x2e4324	240	thumb	7	47747		missions		game	pending	
 0x2e4414	56	thumb	7	57349		missions		game	pending	
@@ -6208,7 +6208,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x30ffa4	72	thumb	7	66625		characters		game	pending	
 0x30ffec	44	thumb	7	53365		characters		game	pending	
 0x310018	60	thumb	7	53118		characters		game	pending	
-0x310054	88	thumb	7	54535		characters		game	pending	
+0x310054	88	thumb	7	54535		characters		game	matched	src/game/characters/CharacterFreeBloodObjects.cpp
 0x3100ac	52	thumb	7	64547		characters		game	pending	
 0x3100e0	248	thumb	7	58945		characters		game	pending	
 0x3101d8	112	thumb	7	46844		characters		game	pending	
@@ -8451,7 +8451,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a378	26	thumb	7	50449		audio		game	pending	
 0x36a394	42	thumb	7	52031		audio		game	pending	
 0x36a3c0	28	thumb	7	58706		audio		game	pending	
-0x36a3dc	44	thumb	7	67627		audio		game	pending	
+0x36a3dc	44	thumb	7	67627		audio		game	matched	src/game/audio/CarSoundsUnregisterCallbacks.cpp
 0x36a408	10	thumb	7	62869		audio		game	pending	
 0x36a414	66	thumb	7	57295		audio		game	pending	
 0x36a458	436	thumb	7	60676		audio		game	pending	

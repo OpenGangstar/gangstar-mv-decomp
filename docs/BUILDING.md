@@ -526,3 +526,20 @@ See the [normal experiment](matches/Character-OnSpawn-normal.md),
 [original object](matches/Character-OnSpawn-object.md) and
 [closed storage design](CHARACTER-ONSPAWN-CONTEXT-DESIGN.md) for evidence and
 the remaining partial-layout, return-type and callback qualifications.
+
+## Callback and cleanup profiles
+
+The `car-sounds-unregister`, `character-free-blood-objects` and
+`side-mission-next-timer` units use their own closed original-address
+profiles. Each admits exactly one registered game symbol, source, flags
+and context. The callback methods share a declaration; the existing
+assignment remains its own verification unit.
+
+These profiles reuse the pinned GOT anchor, metadata and seed generation,
+DSO checks and ordinary GNU linking. They validate the original compiler
+object, helper and storage identities, complete GOT and PLT, dynamic
+tables, exact program headers, every byte of each file-backed LOAD and
+sole map contribution. The three new functions contribute 172 game-code
+bytes. Mutable storage and synthetic context receive zero extra credit.
+Live record/build and recorded retail-free replay use the same sources
+and checks. See the [checkpoint](MATCHES.md#callback-and-cleanup-production-checkpoint).
