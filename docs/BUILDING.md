@@ -565,3 +565,32 @@ relocation 25; actual linked diagnostics cover both complete functions.
 See the [factory evidence](matches/GameObjectManager-create-from-metatype.md)
 and [Stream evidence](matches/Stream-write-stream.md) for the source
 provenance and remaining ABI uncertainties.
+
+## World reuse verification profiles
+
+`item-grab-scene-node` uses the existing mixed Thumb-call and ARM PLT
+verifier. The other three units have closed original-address GOT profiles.
+Each profile pins its source, compiler flags, original relocation roles,
+complete normal image, and sole selected linker-map contribution. The GOT
+profiles also verify the complete GOT and PLT, loader records, and
+file-backed LOAD contents.
+
+- `miami_load_metatypes_v1` verifies the 316-byte loader and its two local
+  GOT-relative references to the original 88-byte read-only string pool.
+  The compiler's pool and its dedicated read-only LOAD are checked in full.
+  The pool earns zero stored-data credit.
+- `miami_spawn_npc_position_v1` verifies the 140-byte positional overload.
+  It preserves the by-value Glitch vector ABI and the measured virtual
+  calls. The separate initialized mutable storage descriptor verifies the
+  256-byte signed-byte `LevelObject::s_type` table and binds it at its
+  original address. The descriptor carries no storage credit and makes no
+  assertion about values after native initialization or mutation.
+- `miami_scene_node_pool_name_v1` verifies the 196-byte string overload.
+  It retains the measured weak string-constructor and reference-counted
+  drop bindings, the string lifetime calls and the stack-check imports.
+
+The four selected functions account for 892 game-code bytes in the retail
+record. The helper bodies, GOT and PLT, synthetic seeds, and external
+storage receive zero additional credit. The selected Objdiff views
+preserve the original function bytes and mapping symbols and supplement
+the original-address link proof. See the [world reuse checkpoint](MATCHES.md#world-reuse-production-checkpoint).
