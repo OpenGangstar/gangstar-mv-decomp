@@ -807,6 +807,51 @@
       "name": "scene-node-manager-get-pool-id",
       "target_path": "build/android-arm/target/scene-node-manager-get-pool-id.o",
       "base_path": "build/android-arm/base/scene-node-manager-get-pool-id.objdiff.elf"
+    },
+    {
+      "name": "buffer-stream-reserve-buffer",
+      "target_path": "build/android-arm/target/buffer-stream-reserve-buffer.o",
+      "base_path": "build/android-arm/base/buffer-stream-reserve-buffer.objdiff.elf"
+    },
+    {
+      "name": "buffer-stream-read-string",
+      "target_path": "build/android-arm/target/buffer-stream-read-string.o",
+      "base_path": "build/android-arm/base/buffer-stream-read-string.objdiff.elf"
+    },
+    {
+      "name": "hud-manager-blink",
+      "target_path": "build/android-arm/target/hud-manager-blink.o",
+      "base_path": "build/android-arm/base/hud-manager-blink.objdiff.elf"
+    },
+    {
+      "name": "file-stream-load",
+      "target_path": "build/android-arm/target/file-stream-load.o",
+      "base_path": "build/android-arm/base/file-stream-load.objdiff.elf"
+    },
+    {
+      "name": "file-manager-constructors",
+      "target_path": "build/android-arm/target/file-manager-constructors.o",
+      "base_path": "build/android-arm/base/file-manager-constructors.objdiff.elf"
+    },
+    {
+      "name": "file-manager-destructors",
+      "base_path": "build/android-arm/base/file-manager-destructors.elf",
+      "target_path": "build/android-arm/target/file-manager-destructors.o"
+    },
+    {
+      "name": "item-setup-scene-node",
+      "base_path": "build/android-arm/base/item-setup-scene-node.objdiff.elf",
+      "target_path": "build/android-arm/target/item-setup-scene-node.o"
+    },
+    {
+      "name": "achievements-localization",
+      "base_path": "build/android-arm/base/achievements-localization.objdiff.elf",
+      "target_path": "build/android-arm/target/achievements-localization.o"
+    },
+    {
+      "name": "menu-focus-family",
+      "target_path": "build/android-arm/target/menu-focus-family.o",
+      "base_path": "build/android-arm/base/menu-focus-family.objdiff.elf"
     }
   ]
 }

@@ -1788,3 +1788,90 @@ The full suite passed 698 tests with zero skips, errors or failures. All
 28 captured native fixture calls succeeded. The suite receipt SHA-256 is
 `b03b276534f38fb5b02e9dfbdb2819d8c4754467a8d852b8eea986815dac7913`.
 Clean-clone validation and exact-commit CI remain pending.
+
+## Stream and interface reuse families
+
+Nine additional verification units reproduce thirteen game functions and
+2,680 code bytes from the pinned Miami library. Each untouched GCC 4.4.0
+object and its ordinary original-address linked ELF reproduce their retained,
+independently verified private artifacts byte for byte. Source provenance,
+compiler flags, dependencies and qualified layout inferences are documented
+in the individual notes and closed unit specifications.
+
+| Unit | Functions | Code bytes | Raw Objdiff result | Linked Objdiff result |
+| --- | ---: | ---: | --- | --- |
+| [BufferStream::ReserveBuffer](matches/BufferStream-ReserveBuffer.md) | 1 | 120 | Unsupported relocation 25; no score | 100% on both sides |
+| [BufferStream::ReadString](matches/BufferStream-ReadString.md) | 1 | 104 | Unsupported relocation 25; no score | 100% on both sides |
+| [CHudManager::blink](matches/CHudManager-blink.md) | 1 | 204 | Unsupported relocation 25; no score | 100% on both sides |
+| [FileStream::Load](matches/FileStream-Load.md) | 1 | 148 | Unsupported relocation 26; no score | 100% on both sides |
+| [FileManager constructors](matches/FileManager-constructors.md) | 2 | 656 | Unsupported relocation 25; no scores | 100% for both sides of each function |
+| [FileManager destructors](matches/FileManager-destructors.md) | 2 | 224 | 99.5098% for both sides of each function | 100% for both sides of each function |
+| [Item::setupSceneNode](matches/Item-setupSceneNode.md) | 1 | 152 | Unsupported relocation 25; no score | 100% on both sides |
+| [Achievements::UpdateLocalization](matches/Achievements-UpdateLocalization.md) | 1 | 540 | Unsupported relocation 25; no score | 100% on both sides |
+| [Services, Infos and Options GotFocus](matches/Menus-GotFocus-family.md) | 3 | 532 | Unsupported relocation 25; no scores | 100% for both sides of all three functions |
+
+Every linked diagnostic covers each complete selected function, including
+its literal words. The destructor raw differences are confined to the five
+named call relocations in each function. The observed raw parser refusals
+produce neither JSON reports nor numeric scores. The GOT units use the
+existing official selected comparison view; their full ET_DYN images were
+not submitted to Objdiff. The destructor comparison directly uses its stock
+default-verifier ELF.
+
+Twenty separate read-only pool and table sections across seven units are
+verified context and receive zero additional data credit. Dependency bodies,
+loader context and inferred complete class layouts receive no completion
+credit. Only the selected compiler-produced game code contributes to progress.
+
+The local record and independent preservation audit retain all 161 preceding
+unit specifications and evidence records, 228 previously matched game owners,
+8,032 other function identities and all 8,045 game identities. The resulting
+report contains 170 compiler units, 244 selected verification symbols, 241
+matched game functions, 26,982 code bytes, 256 data bytes and 462 report groups,
+with zero complete units. Its SHA-256 is
+`94f236341319d643ef40770e9aa040e714f5e6b42dc1dc910de36f2454bd731d`.
+
+The root retail record completed 1,314 successful native operations in 1,320
+attempts. Six terminal Cygwin vfork failures were retried with unchanged
+arguments under the existing bounded rule; every attempt and stream is
+retained locally. Preservation proof SHA-256 is
+`8dc52d4bcf02775c6344ca4ac4ee289b51c32738562d99325bd66a9ac5499fe9`;
+independent record review is
+`424df8a5813f58264bc2de9e3129d8fb5ec509fb1d2aac7d2409085e0964999b`.
+Confirmed research notes were appended to all thirteen Ghidra function-entry
+comments with prior comments preserved and read back. No speculative type or
+signature changes were applied, and no Ghidra project-save claim is made.
+
+The full retail rebuild produced the same report and all eighteen whole
+artifacts, with 1,314 successful native operations in 1,318 attempts. The four
+terminal Cygwin vfork failures and unchanged retries remain captured. Rebuild
+preservation proof is
+`5645241bd37e5165ff371a656f54db84bf7e30fa5b712ec69dea2e108ea1026b`,
+and its independent review is
+`3901f95dae93599b44c09659c9f1cb792e6cb9066c7a82bb5e0829ba810cdc22`.
+
+A separate installed-toolchain replay forbade retail and APK access and
+reproduced all eighteen artifacts across nine units in 68 successful operations
+without retries. Its proof is
+`adac54e70e4bdce87c362a1c67effd589f8b76f43d25651ef33675494c4dd720`.
+The full local suite passed 741 tests without skips, failures or errors, with
+required ARM comparison fixtures enabled and Capstone 5.0.7 available. The
+captured tool wrapper recorded 28 successful native calls. Suite summary is
+`18244527dde86d1497f09e5e232c0ceb17f0974499111b3945eeb3e9fb7a8721`.
+
+Before that replay and suite, three Python files were normalized to Git's LF
+policy and terminal blank lines in two files were removed. Their full ASTs and
+marshaled Python code remained identical. Original byte snapshots are retained
+locally; the MenuFocus verifier changed from raw SHA-256
+`9e55a23d0005b20cf5eb827e49d7521b0709bc09462650a7a1e656599f3688cd`
+to `edfd4a76850b5605b9a20a847133e6e2480db7fc60595300f92b06561c7bd786`.
+C++ sources, flags, contexts and recorded evidence were unchanged. Historical
+diagnostic receipts retain their original byte pins.
+
+The cross-game database appends thirteen verified rows to its exact 280-row
+predecessor prefix, for 293 total. Actual evidence artifacts are represented by
+portable names, sizes and hashes; machine-local paths stay in private receipts.
+The exact public database SHA-256 is
+`92abfe2c94c7f46a5bcc5a2632b8ebf1de40e5cfc9d23d743714c02e071ac10e`.
+Independent public-promotion review is
+`c6814e4d560cc18552800c4f8fe31a0374351bba4b991c1ba75be2bd0d56a63a`.

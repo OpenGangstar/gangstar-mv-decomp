@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "profile": "miami-hud-blink-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "external_functions": {
+    "_ZN10HudElement5blinkEbb": {
+      "address": "0x2ba939",
+      "size": 46,
+      "sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a"
+    }
+  },
+  "external_globals": {},
+  "counterparts": [
+    [
+      12197,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17046,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "declarations": {
+    "count": 26629,
+    "sha256": "c49ff275c73c4ed6cacaf020b2d3bbd3cc5c07e63757596bd4a78294ce7a3016"
+  },
+  "switch_table": {
+    "address": "0x5b97ac",
+    "size": 40,
+    "sha256": "9c5517fae9a7a6ceb8512b234bb410396ffbfd0c38500ed191ff49e147ff5e9b",
+    "targets": [
+      "0x2b5c34",
+      "0x2b5c40",
+      "0x2b5c56",
+      "0x2b5c8a",
+      "0x2b5c96",
+      "0x2b5ca2",
+      "0x2b5cae",
+      "0x2b5cbc",
+      "0x2b5c28",
+      "0x2b5c1c"
+    ],
+    "original_object_sha256": "69975f96bee7719abdd28c9917c5e4a054aea36e85bdeb3c6bbedd870a43ca5e",
+    "rel32_implicit_addends": [
+      48,
+      64,
+      90,
+      146,
+      162,
+      178,
+      194,
+      212,
+      68,
+      60
+    ]
+  },
+  "selected": {
+    "size": 204,
+    "thumb": "0x2b5c05",
+    "sha256": "1ed63a5384fa7596426733d832ba0114dd63f91bc93ae57fb14be35f7bcb76c8",
+    "original_body_sha256": "8feb3f2b3103ed1ad95803446ee017f51dc8b7f7e293ea92df17594c67c53475",
+    "fixed_text_sha256": "9d0800f3a2d77bc4de1bc3c9a2c4471b301b6d67ef7324b0856b98a437b87117",
+    "call_relocations": [
+      30,
+      42,
+      54,
+      66,
+      76,
+      88,
+      98,
+      108,
+      118,
+      128,
+      140,
+      152,
+      164,
+      178,
+      190
+    ]
+  },
+  "compiler_original": {
+    "size": 1684,
+    "sha256": "dc05ca534420496332948d2e6b8ffff1124a365ffe59aa35392d9de96f533622"
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237594,
+      "sha256": "5e71985e2f9d0b71a5d3bfb3b43cf5c42c522f336105e3b9d458e1ffb413d274"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 490,
+      "sha256": "e7e6c87aaed0bf07384e9efcd42a9bbbbfbb72dc0cd8869080fcfb665d903f06"
+    }
+  },
+  "context_elf_objects": {
+    "global-seed.o": {
+      "name": "global-seed.o",
+      "size": 253980,
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9"
+    },
+    "import-seed.o": {
+      "name": "import-seed.o",
+      "size": 12956,
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+    },
+    "early-context.o": {
+      "name": "early-context.o",
+      "size": 1868569,
+      "sha256": "51a4539b4bc3fdad4efe6d95a4215754ca19fea1176260cff35617dc56908c27"
+    },
+    "late-context.o": {
+      "name": "late-context.o",
+      "size": 195272,
+      "sha256": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d"
+    }
+  },
+  "linked": {
+    "size": 4419640,
+    "sha256": "d53b2a4512f7e6b17d2ca67e7ba71343e69cc3641922d4774a28be0520d1f376",
+    "elf_header": {
+      "ident_hex": "7f454c46010101000000000000000000",
+      "file_type": 3,
+      "machine": 40,
+      "version": 1,
+      "entry": 11572416,
+      "flags": 83886082,
+      "file_header_size": 52,
+      "program_header_offset": 52,
+      "program_header_entry_size": 32,
+      "program_header_count": 8,
+      "section_header_offset": 2332656,
+      "section_header_entry_size": 40,
+      "section_header_count": 17,
+      "section_names_index": 14
+    },
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        7172,
+        2841604,
+        2841604,
+        204,
+        204,
+        5,
+        4096
+      ],
+      [
+        1,
+        10156,
+        6002604,
+        6002604,
+        40,
+        40,
+        4,
+        4096
+      ],
+      [
+        1,
+        10912,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        28672,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        69632,
+        12582912,
+        12582912,
+        2262788,
+        2262788,
+        4,
+        4096
+      ],
+      [
+        2,
+        10912,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "5d492433f7e40e066f53a6ec8ad42b4dbcb9e2fe1973da6dcb5412ac81894cac",
+      "1ed63a5384fa7596426733d832ba0114dd63f91bc93ae57fb14be35f7bcb76c8",
+      "9c5517fae9a7a6ceb8512b234bb410396ffbfd0c38500ed191ff49e147ff5e9b",
+      "a8478fd9fa4ec8a1f3659ace5a4d833b5fcb5e9c51ce51d4a67f47fa933db0d9",
+      "62209d826fdba8da916498aa200c095eed76cedd9de4f29dabfb36f112ad6ea7",
+      "423d3a6626e6462cdd19d177eb495180dfa6baacbd5bc40e09a4c910248801fd"
+    ],
+    "data_credit": 0
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}
