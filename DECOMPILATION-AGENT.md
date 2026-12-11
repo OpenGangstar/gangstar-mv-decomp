@@ -42,6 +42,11 @@ the best source, flags, exact differences and next hypothesis under
 nonmatching/<area>/. Grant zero match credit. Revisit with new evidence or
 an explicitly bounded experiment.
 
+Review and publish useful nonmatching source and findings as independent
+checkpoints under docs/WORK-ORDER.md. Do not make a stalled function or a
+separate environment repair hold up every reviewed worker handoff. A checkpoint
+earns no match credit; later promotion still requires all exact-byte gates.
+
 ## Integrate
 
 Review affected existing matches and run all repository gates. Keep original

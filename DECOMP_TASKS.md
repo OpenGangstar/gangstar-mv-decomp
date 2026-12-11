@@ -2208,3 +2208,38 @@ index-byte and whitespace checks passed.
 All assigned reconstruction and peer-review tasks have finished. The coordinator
 is preparing the verified commit, independent clean clone, CI and merge.
 No new function reconstruction is assigned while publication is pending.
+
+### Independent nonmatching checkpoint: FileStream::Open
+
+The WCH checkpoint workflow is now explicit in `docs/WORK-ORDER.md`.
+`FileStream::Open` at Thumb `0x369b3d` remains unmatched. Three source/flag
+candidates emitted 196, 196 and 200 bytes against retail's 192, each with three
+`strstr` call sites against retail's two. The best candidate, exact comparison
+metadata and next evidence are published under
+`nonmatching/persistence/FileStreamOpen-369b3d/`. Its paired historical `Exist`
+body is retained only to reproduce the original compiler object; neither is
+registered by this checkpoint. Matching progress and normal unit inputs stay
+unchanged. Source experiments are parked; environment repair is tracked
+separately. This checkpoint does not claim the still-local 173-unit promotion.
+
+### Completed-worker integration audit
+
+A completed worker run is not a separate branch or an accepted match. The
+coordinator audited 43 existing worktrees against main at
+`c17b7faee6e1aa9da3eb1b2e632cc836760bfe25`; every audited HEAD was already
+an ancestor of or equal to main. The separate checkpoint worktree is excluded
+from that count. Local edits were inspected separately from commit ancestry.
+
+| Result | Verified integration state | Next action |
+| --- | --- | --- |
+| Earlier reviewed cohorts, including PRs 86–91 | Committed work is on main; PR 91 includes 13 stream/interface functions | Preserve published evidence and passing baselines |
+| StreamReader strings, HitWarning constructor pair, isolated FileStream Exist | Six functions / 448 bytes have independent private link proofs; source, profiles and tests are applied in local `codex/mv-stream-reader` (173 units / 250 selections), not published | Complete canonical production verification, then publish a separate match-promotion PR |
+| FileStream Open at `0x369b3d` | Best unmatched candidate and exact differences are integrated in this checkpoint; zero match credit | Revisit only with a supported new hypothesis |
+| Older TouchScreenBase::getID(long) at `0x367849` | One older unpublished candidate remains; retained 64-byte original-object comparison passed, normal linking and caller-contract review are pending | Review it independently; do not report it as a completed match |
+| Other older differing C++ source occurrences | Eight correspond to active implementations on main and 34 to retained research/nonmatching variants | Keep their recorded dispositions; do not treat repeated snapshots as new matches |
+
+The desktop completion log contains repeated runs by the same agents, including
+reviews and evidence preparation. Its completion counter is not a count of
+unmerged source branches. The audit also inventoried 102 pre-existing untracked
+assembly paths in the primary checkout; they were preserved and are not missing
+C++ integrations. No binaries or game assets were read for that inventory.

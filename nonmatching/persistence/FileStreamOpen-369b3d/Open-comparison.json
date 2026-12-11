@@ -1,0 +1,304 @@
+{
+  "status": "unmatched",
+  "credit": 0,
+  "symbol": "_ZN10FileStream4OpenEPKci",
+  "best": "candidate2",
+  "retail": {
+    "thumb_symbol_value": "0x369b3d",
+    "size": 192,
+    "body_sha256": "05502e4fd5685ad7086a8ac69ec1db775c1ed2dc84c65f7e572ebffd057ca9c3",
+    "elf_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+    "pool_offset": 172,
+    "elf_enum_size_attribute": 2,
+    "strstr_offsets": [
+      46,
+      92
+    ]
+  },
+  "compiler": {
+    "name": "Android NDK r4b ARM GCC 4.4.0",
+    "translation_unit": "FileStreamOpenExists.cpp",
+    "arm_mode": "ARMv5TE Thumb",
+    "optimization": "-O2"
+  },
+  "attempts": [
+    {
+      "attempt": "candidate1",
+      "source_sha256": "618a2066f901e32c10798c0b2ca39b887d22e30b43e5bbbafbe2e5c4f7581ff7",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector"
+      ],
+      "object_bytes": 2288,
+      "object_sha256": "12ca427674063df7cad01f22417c83a31873beb5a2faa7e4335dec97578a5aa6",
+      "open_bytes": 196,
+      "open_sha256": "e0c53d50b5ee894a9e3edceda7e9af0a06c234247e7f714846d0e5c1b480cb7c",
+      "pool_offset": 176,
+      "enum_size_attribute": 1,
+      "strstr_rel_offsets": [
+        60,
+        114,
+        128
+      ],
+      "open_relocations": [
+        {
+          "offset": 60,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 80,
+          "type": 10,
+          "symbol": "_ZN3glf10FileStream4OpenEPKcNS_3ios8openflagE"
+        },
+        {
+          "offset": 86,
+          "type": 10,
+          "symbol": "_ZNK3glf6Stream8IsOpenedEv"
+        },
+        {
+          "offset": 114,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 128,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 146,
+          "type": 10,
+          "symbol": "_Z11CustomAllocjPKcii"
+        },
+        {
+          "offset": 154,
+          "type": 10,
+          "symbol": "_ZN6glitch2io12CGlfReadFileC1EPKc"
+        },
+        {
+          "offset": 176,
+          "type": 25,
+          "symbol": "_GLOBAL_OFFSET_TABLE_"
+        },
+        {
+          "offset": 184,
+          "type": 24,
+          "symbol": ".LC0"
+        },
+        {
+          "offset": 188,
+          "type": 24,
+          "symbol": ".LC1"
+        },
+        {
+          "offset": 192,
+          "type": 24,
+          "symbol": ".LC2"
+        }
+      ]
+    },
+    {
+      "attempt": "candidate2",
+      "source_sha256": "618a2066f901e32c10798c0b2ca39b887d22e30b43e5bbbafbe2e5c4f7581ff7",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-fno-short-enums"
+      ],
+      "object_bytes": 2288,
+      "object_sha256": "d55b9502bfb6398edc0a529892b18ff71143e48e231a60727c5dbb1ef5768f06",
+      "open_bytes": 196,
+      "open_sha256": "e516f51ff5846ab3a25e46e6fac2e062ee3146ccb5532acb29d058d8c076dc16",
+      "pool_offset": 176,
+      "enum_size_attribute": 2,
+      "strstr_rel_offsets": [
+        60,
+        112,
+        126
+      ],
+      "open_relocations": [
+        {
+          "offset": 60,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 78,
+          "type": 10,
+          "symbol": "_ZN3glf10FileStream4OpenEPKcNS_3ios8openflagE"
+        },
+        {
+          "offset": 84,
+          "type": 10,
+          "symbol": "_ZNK3glf6Stream8IsOpenedEv"
+        },
+        {
+          "offset": 112,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 126,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 144,
+          "type": 10,
+          "symbol": "_Z11CustomAllocjPKcii"
+        },
+        {
+          "offset": 152,
+          "type": 10,
+          "symbol": "_ZN6glitch2io12CGlfReadFileC1EPKc"
+        },
+        {
+          "offset": 176,
+          "type": 25,
+          "symbol": "_GLOBAL_OFFSET_TABLE_"
+        },
+        {
+          "offset": 184,
+          "type": 24,
+          "symbol": ".LC0"
+        },
+        {
+          "offset": 188,
+          "type": 24,
+          "symbol": ".LC1"
+        },
+        {
+          "offset": 192,
+          "type": 24,
+          "symbol": ".LC2"
+        }
+      ]
+    },
+    {
+      "attempt": "candidate3",
+      "source_sha256": "c4d5eb5dfb1ac9709e0bc57356ded23b2c5be299fb79154cf7d455f4f9a98833",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fpic",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector",
+        "-fno-short-enums"
+      ],
+      "object_bytes": 2292,
+      "object_sha256": "baf1f0bd80d7dbff3ad09b9aaa04e2758b75cf21032de2ab50f7c6a6f959d726",
+      "open_bytes": 200,
+      "open_sha256": "95787ccac13c5c48067be854e5e34ca7bd15e5f3504a56ad0004c2b6f67c8c8e",
+      "pool_offset": 180,
+      "enum_size_attribute": 2,
+      "strstr_rel_offsets": [
+        62,
+        118,
+        132
+      ],
+      "open_relocations": [
+        {
+          "offset": 62,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 82,
+          "type": 10,
+          "symbol": "_ZN3glf10FileStream4OpenEPKcNS_3ios8openflagE"
+        },
+        {
+          "offset": 88,
+          "type": 10,
+          "symbol": "_ZNK3glf6Stream8IsOpenedEv"
+        },
+        {
+          "offset": 118,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 132,
+          "type": 10,
+          "symbol": "strstr"
+        },
+        {
+          "offset": 150,
+          "type": 10,
+          "symbol": "_Z11CustomAllocjPKcii"
+        },
+        {
+          "offset": 158,
+          "type": 10,
+          "symbol": "_ZN6glitch2io12CGlfReadFileC1EPKc"
+        },
+        {
+          "offset": 180,
+          "type": 25,
+          "symbol": "_GLOBAL_OFFSET_TABLE_"
+        },
+        {
+          "offset": 188,
+          "type": 24,
+          "symbol": ".LC0"
+        },
+        {
+          "offset": 192,
+          "type": 24,
+          "symbol": ".LC1"
+        },
+        {
+          "offset": 196,
+          "type": 24,
+          "symbol": ".LC2"
+        }
+      ]
+    }
+  ],
+  "wch": {
+    "revision": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "source": "src/game/persistence/FileStream.cpp",
+    "open_line": 86,
+    "exist_line": 116,
+    "source_blob": "c4a664f812a07fddb7eb8601c57faaaee1a005fb",
+    "open_retail_size": 216,
+    "open_retail_sha256": "71d917cb0dba3cc564524b0021a38807f7094eed0a480fcc1e75b70db14a5678"
+  },
+  "verification": {
+    "open_linked_comparison": "unattempted",
+    "open_objdiff": "unattempted",
+    "historical_exist_emitted_in_all_three_objects": true
+  },
+  "diagnostics_retained_privately": true
+}
