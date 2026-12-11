@@ -2484,3 +2484,143 @@ approved the exact rows and their record, rebuild, regression, replay and
 actual Objdiff provenance. Only 146 code bytes are credited; vtable, padding,
 data, dependency and complete-unit credits remain unchanged. Exact-commit
 clean-clone verification and CI still gate publication.
+
+### HitWarning destructor publication completed
+
+PR 95 merged as `ce10aeef7574f21a6de5b1ca2bd057a5557bf5cb`. Exact-head
+PR CI 48816417550 and main CI 48817901689 passed both required jobs. Their
+authenticated report artifacts are byte-identical to the accepted local report,
+SHA-256 `f9879835289037b436c27395a837097ae8e07209a7c1415da1ab36198b6181ff`.
+Independent clone verification rechecked all 8,786 tracked files and reproduced
+the complete compiler artifacts. Local main was fast-forwarded after verification;
+all 102 pre-existing untracked assembly files retained their paths and hashes.
+
+Published totals are 252 matched game functions, 27,576 code bytes (3.00%),
+256 data bytes and zero complete units. The database contains 306 rows.
+
+### Reuse-family handoff before the canonical record
+
+The following findings describe the pre-record handoff. At that checkpoint they
+were research or local integration work and added no published match credit.
+Each family had one source owner; the coordinator owned native command
+sequencing, shared registry changes, review and publication. Later sections
+record the canonical verification and database promotion.
+
+| Owner | Selected target | Area | Current disposition | Next action |
+| --- | --- | --- | --- | --- |
+| gotfocus_resume | HudElement D2 `0x2ba845`/48, D1 thunk `0x2ba874`/20, D1 `0x2ba889`/48, D0 thunk `0x2bab90`/20, D0 `0x2baba5`/18 | hud | Source, verifier, context and registration integrated locally. Eight installed offline tests and the actual fourteen-command focused gate passed; independent review confirmed all four complete artifacts and 154 selected bytes. | Complete canonical record, regression, rebuild, replay, clone and CI. |
+| menufx_ctors_reuse | Widgets::Statistics::Disable `0x362ae5`/36, Achievements::Disable `0x362b09`/36, About::Disable `0x362b2d`/36 | ui | First source, ordinary link and actual Objdiff independently verified. Raw scores are 99.375% and linked scores are 100% on both sides. The reviewed default-verifier source and registration are integrated locally. | Include all 108 bytes in canonical verification; retain partial-layout and WCH structural-similarity limits. |
+| item_grab_reuse | Weapon::show `0x2c5611`/76 and hide `0x2c565d`/70 | combat | First source and ordinary link independently verified. Raw scores are 99.411766% and 99.354836%; both linked entries score 100% on both sides. The reviewed default-verifier source and registration are integrated locally. | Include all 146 bytes in canonical verification; keep the two-byte alignment tail outside credit. |
+| mission_ctors_reuse | MissionConditionBeQuick D1 `0x2e5aad`/56 and D2 `0x2e5ae5`/56 | missions | First source emits two distinct bodies. Ordinary link and actual bilateral 100% linked Objdiff independently verify 112 bytes across 46 rows per side. Raw Objdiff refuses relocation 25 without a report or scores. | Prepare the next additive production proposal; D0, the vtable and padding remain uncredited. |
+| spawn_npc_reuse | Character::removeBloodPuddle `0x30c881`/68 and loadBloodObjects `0x310289`/96 | characters | First source, ordinary link and actual bilateral 100% linked Objdiff independently verify 164 bytes across 70 rows per side. Raw Objdiff refuses relocation 25 without a report or scores. | Prepare the next additive production proposal, retaining inferred ABI and context limits. |
+
+Each of the four newly compiled families has consumed one source hypothesis.
+Recovered compiler-host diagnostics and subsequent representation checks did not
+trigger new source or flag experiments. Original captures remain intact. The
+Widgets raw report was audited after correcting only the renderer's two-operand
+spelling of a same-register shift; the completed reference stages and raw CLI
+were not repeated. Its subsequent linked comparison used the one unspent call.
+
+An additional Character SysV lookup check initially reported a nonselected
+bucket discrepancy. An independent raw ELF32 check traced that report to missing
+32-bit truncation in the Python hash calculation. Character, its pinned carrier
+and retail all place the named CollisionMesh symbol in the correct bucket.
+The historical audit remains intact with a separate correction; this lookup
+check does not establish complete runtime correctness.
+
+At that checkpoint, HudElement database work was a private pending preview. It
+preserved all 306 published rows and distinguished global destructor-variant
+ambiguity from the exact named ARM thunk pairs and the differing Thumb semantic
+counterparts. No vtable, weak companion, padding, dependency or pending row
+earned new credit.
+
+The proposed production cohort contained HudElement, Widgets and Weapon: three
+added units with ten functions and 408 potential code bytes. The local registry
+had 177 units and 265 selected verification symbols; all 174 published unit
+definitions and Objdiff routes were preserved. Public matching evidence,
+progress and the 306-row database remained unchanged before the canonical gates
+and promotion described below.
+The independently audited focused receipt is
+`8558b098141cf7e99012a54ffe9135c013f6891cba24c6d1f0e055d2ea309215`.
+
+### Canonical record and generated metadata verified
+
+The full 177-unit retail record passed. Independent actual review
+`5b5dd59e559d8ccd44f958109aaab585293cf3520357d6728f071c4bd6496713`
+verified 555 immutable inputs, 4,287 retained outputs, 1,389 successful logical
+requests and four approved unchanged-input GCC retries. The Job ended with zero
+active processes. All 174 predecessor records and all 8,045 game identities
+were preserved. Only the ten selected functions gained 408 code bytes; data,
+auxiliary storage and complete-unit credit did not increase.
+
+The accepted evidence is SHA-256
+`b1db8ed6c310ed53d23aead2918199a05fd0c90632aa7153bd787603eafc9e6d`.
+The archived canonical report is SHA-256
+`39f9957bfe6359cb5eadc82e405c039f0da6da28d0ed95feb8c3a45aee49e81f`:
+262 matched functions, 27,984 code bytes (3.05%), 256 data bytes, 469 report
+groups and zero complete units. All ten whole compiler/reference/link/view
+artifact roles reproduced the independently audited research inputs exactly.
+The prior actual Objdiff results therefore refer to these reproduced bytes;
+this record did not invent or rerun diagnostic scores.
+
+After the record audit closed its input epoch, the supported catalogue and
+progress commands regenerated the metadata with subprocess creation denied.
+Exactly ten function rows changed status and verified source path; all other
+fields and rows, files.tsv and symbols.tsv remained unchanged. The README
+progress block now reflects the accepted local record. Metadata receipt
+`90a5e5c21d120b10e2f53b39e4c23f65575ecaa883aeeb83502fa0dbd1de9c75`
+binds the complete before and after bytes. The subsequent regression, rebuild,
+retail-free replay and database promotion are recorded below. Exact-commit clone
+and CI verification still gate publication.
+
+### Ten-function production cohort verified locally
+
+The full suite passed all 772 discovered tests with zero skips, failures or
+errors. Independent review
+`d5d35348db42ae8c8be3833c04fbd3db034f80f90a519a1557d0463a2547280b`
+checked every test result, 634 immutable inputs and the complete retained output
+inventory. The rebuild then reproduced all ten complete artifact roles and all
+eleven required fresh outputs while preserving the report, evidence and 174
+predecessor records. Its independent review is
+`d67a91ffdaf88e2524cb73d3b9a6782fbd1f9d2f0647834fa3fbd42733548f32`.
+
+The installed retail-free replay reproduced seven runtime artifacts and all ten
+selected extents, totaling 408 game-code bytes, with no reference targets
+regenerated. All fourteen requests passed without retry. Independent review
+`d52202f73ea1569f3d6e5ccaa4025bbfdb3613e7cd6c7bef17a4bdc331b607d9`
+verified the closed Job, complete artifacts, ten canonical success lines and
+retained diagnostic streams. Its first offline checker expected empty stdout;
+the corrected checker verified those lines without rerunning native commands.
+The access guard covers Python opens and recognized native operands, not an
+operating-system sandbox.
+
+Independent database promotion review
+`b1c1bec021a030f9964e0bb1e46fd0c117d64b85ea8c255c443be21641697a52`
+approved the exact 316-row successor. All 306 predecessor rows remain
+byte-preserved. Ten locally verified rows account for 408 code bytes with zero
+new data, helper, vtable, padding or complete-unit credit. The public database
+now has SHA-256
+`a698daff4e84f151bb135777d9ac500090f4ceeeb86c7e6aed66b01625814cac`.
+
+The coordinator owns exact-commit clone verification, source review, CI and
+publication for HudElement, Widgets Disable and Weapon show/hide. Their local
+production verification is complete. Character blood-puddle helpers (two
+functions, 164 bytes), MissionConditionBeQuick D1/D2/D0 (three functions, 130
+bytes) and Widgets Enable (three functions, 68 bytes) have reviewed private
+production proposals; they are outside this 177-unit cohort and earn no new
+production credit here. Their research findings and actual linked diagnostics
+remain retained for the next additive cohort.
+
+The next Weapon investigation belongs to buffer_write_resume: isGun, isDouble,
+isProjectile and getWeaponType, totaling 82 pending bytes. All four currently
+appear only as external dependency pins, not selected matches. Fresh primary
+MCP memory reads agree with their retail extents. The reopened saved project
+initially had one-byte function labels without recovered instructions or call
+graphs, so reconstruction paused for full primary analysis. The coordinator
+restarted the attached loopback service with automatic analysis enabled and an
+immediate project checkpoint. Analysis completed and was saved. Fresh primary
+MCP captures now recover all four complete instruction sequences and their 108
+caller sites. MCP reports 26,548 internal functions and 305 external entries;
+the backend checkpoint's count of 26,853 includes both. Previous complete
+captures and the incomplete reopened graph remain separate evidence. The new
+helper family remains outside production matching credit.

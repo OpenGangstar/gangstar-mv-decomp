@@ -8358,7 +8358,16 @@
           "total_code": 9142,
           "total_data": 460,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2905616,
+                2905692
+              ],
+              [
+                2905692,
+                2905762
+              ]
+            ],
             "data": []
           }
         },
@@ -12178,6 +12187,10 @@
           "verification_spans": {
             "code": [
               [
+                2861988,
+                2862006
+              ],
+              [
                 2861368,
                 2861414
               ],
@@ -12186,12 +12199,28 @@
                 2861258
               ],
               [
+                2861124,
+                2861172
+              ],
+              [
+                2861968,
+                2861988
+              ],
+              [
+                2861172,
+                2861192
+              ],
+              [
                 2861416,
                 2861422
               ],
               [
                 2861260,
                 2861272
+              ],
+              [
+                2861192,
+                2861240
               ]
             ],
             "data": []
@@ -39894,12 +39923,24 @@
                 3540600
               ],
               [
+                3549924,
+                3549960
+              ],
+              [
                 3539076,
                 3539176
               ],
               [
+                3549996,
+                3550032
+              ],
+              [
                 3531084,
                 3531116
+              ],
+              [
+                3549960,
+                3549996
               ],
               [
                 3532900,
@@ -54045,6 +54086,212 @@
         "external_globals": {},
         "context_sha256": "6286eb3222eb9d9f21b9b1bb401d17dff00ef04158603de1664a2c1c7d7c4552",
         "context_profile": "miami-hit-warning-destructors-v1"
+      }
+    },
+    "hud-element-destructors": {
+      "_ZN10HudElementD2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 48,
+        "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "63064924e7e2f68af9ff3f78a109e513aabbcc49e1fcab8fb5ce4ebfbf5416e6",
+        "context_profile": "miami-hud-element-destructors-v1"
+      },
+      "_ZThn4_N10HudElementD1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 20,
+        "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "63064924e7e2f68af9ff3f78a109e513aabbcc49e1fcab8fb5ce4ebfbf5416e6",
+        "context_profile": "miami-hud-element-destructors-v1"
+      },
+      "_ZN10HudElementD1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 48,
+        "sha256": "50223baa3933f10a20443b9d73bd8f51809258320c586e16ca7188ce4d88589e",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "63064924e7e2f68af9ff3f78a109e513aabbcc49e1fcab8fb5ce4ebfbf5416e6",
+        "context_profile": "miami-hud-element-destructors-v1"
+      },
+      "_ZThn4_N10HudElementD0Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 20,
+        "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "63064924e7e2f68af9ff3f78a109e513aabbcc49e1fcab8fb5ce4ebfbf5416e6",
+        "context_profile": "miami-hud-element-destructors-v1"
+      },
+      "_ZN10HudElementD0Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "38c171a7575da365e356ed278d89d8647f7b29b8b52d7549ebdef52d9745b793",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "63064924e7e2f68af9ff3f78a109e513aabbcc49e1fcab8fb5ce4ebfbf5416e6",
+        "context_profile": "miami-hud-element-destructors-v1"
+      }
+    },
+    "weapon-visibility": {
+      "_ZN6Weapon4showEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 76,
+        "sha256": "af627c67c328fba179fad89b6ac11fd13341e688ac55d7d7449b5b6e777b1b30",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK6Weapon5isGunEv": {
+            "address": "0x2c5591",
+            "size": 54,
+            "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
+          },
+          "_ZNK6Weapon8isDoubleEv": {
+            "address": "0x2c5581",
+            "size": 8,
+            "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
+          },
+          "_ZNK6Weapon12isProjectileEv": {
+            "address": "0x2c55e1",
+            "size": 16,
+            "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
+          },
+          "_ZNK6Weapon13getWeaponTypeEv": {
+            "address": "0x2c5525",
+            "size": 4,
+            "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+          }
+        }
+      },
+      "_ZN6Weapon4hideEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 70,
+        "sha256": "1a51b02947534af5a27798ec033ecc634299c50f087e5ed4f415e5de43a8bcc6",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZNK6Weapon5isGunEv": {
+            "address": "0x2c5591",
+            "size": 54,
+            "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
+          },
+          "_ZNK6Weapon8isDoubleEv": {
+            "address": "0x2c5581",
+            "size": 8,
+            "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
+          },
+          "_ZNK6Weapon12isProjectileEv": {
+            "address": "0x2c55e1",
+            "size": 16,
+            "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
+          },
+          "_ZNK6Weapon13getWeaponTypeEv": {
+            "address": "0x2c5525",
+            "size": 4,
+            "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+          }
+        }
+      }
+    },
+    "widgets-disable-family": {
+      "_ZN7Widgets10Statistics7DisableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "dac9dc56fc078d6da55264683c21c8f64a36cfd6327114c11889b610d95387b0",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget7DisableEv": {
+            "address": "0x362a91",
+            "size": 84,
+            "sha256": "877367320bca0052c8d303d751fad59eeb421fb88d4ed1cae17c6c67f4f96a41"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          }
+        }
+      },
+      "_ZN7Widgets12Achievements7DisableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "1cc6168516397502a06b07ab4b11079f69749d6246ae1681c080994be0f4bc53",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget7DisableEv": {
+            "address": "0x362a91",
+            "size": 84,
+            "sha256": "877367320bca0052c8d303d751fad59eeb421fb88d4ed1cae17c6c67f4f96a41"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          }
+        }
+      },
+      "_ZN7Widgets5About7DisableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "483678e15027a986eb89df4b9b077b638f55194921bdbfb324efeda38f05dd52",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget7DisableEv": {
+            "address": "0x362a91",
+            "size": 84,
+            "sha256": "877367320bca0052c8d303d751fad59eeb421fb88d4ed1cae17c6c67f4f96a41"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          }
+        }
       }
     }
   }

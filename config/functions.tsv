@@ -1719,9 +1719,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba7a8	2	thumb	7	67464		hud		game	pending	
 0x2ba7ac	76	thumb	7	56733		hud		game	pending	
 0x2ba7f8	76	thumb	7	67744		hud		game	pending	
-0x2ba844	48	thumb	7	57495		hud		game	pending	
-0x2ba874	20	arm	7	63821		hud		game	pending	
-0x2ba888	48	thumb	7	72261		hud		game	pending	
+0x2ba844	48	thumb	7	57495		hud		game	matched	src/game/hud/HudElementDestructors.cpp
+0x2ba874	20	arm	7	63821		hud		game	matched	src/game/hud/HudElementDestructors.cpp
+0x2ba888	48	thumb	7	72261		hud		game	matched	src/game/hud/HudElementDestructors.cpp
 0x2ba8b8	18	thumb	7	57251		hud		game	matched	src/game/hud/HudElement.cpp
 0x2ba8cc	12	thumb	7	71398		hud		game	matched	src/game/hud/HudElement.cpp
 0x2ba8d8	48	thumb	7	64309		hud		game	pending	
@@ -1734,8 +1734,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2ba98c	456	thumb	7	64946		hud		game	pending	
 0x2bab54	20	arm	7	71586		hud		game	pending	
 0x2bab68	40	thumb	7	57561		hud		game	pending	
-0x2bab90	20	arm	7	61363		hud		game	pending	
-0x2baba4	18	thumb	7	48309		hud		game	pending	
+0x2bab90	20	arm	7	61363		hud		game	matched	src/game/hud/HudElementDestructors.cpp
+0x2baba4	18	thumb	7	48309		hud		game	matched	src/game/hud/HudElementDestructors.cpp
 0x2babb8	20	thumb	7	68949		hud		game	pending	
 0x2babcc	144	thumb	7	60329		libraries	stlport	stlport	excluded	
 0x2bac5c	28	thumb	7	3422	3416	hud		game	pending	
@@ -2184,8 +2184,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c55e0	16	thumb	7	56946		combat		game	pending	
 0x2c55f0	16	thumb	7	50447		combat		game	pending	
 0x2c5600	16	thumb	7	68515		combat		game	pending	
-0x2c5610	76	thumb	7	55548		combat		game	pending	
-0x2c565c	70	thumb	7	58392		combat		game	pending	
+0x2c5610	76	thumb	7	55548		combat		game	matched	src/game/combat/WeaponVisibility.cpp
+0x2c565c	70	thumb	7	58392		combat		game	matched	src/game/combat/WeaponVisibility.cpp
 0x2c56a4	68	thumb	7	4381	4351	combat		game	pending	
 0x2c56e8	42	thumb	7	56595		combat		game	pending	
 0x2c5714	140	thumb	7	61762		combat		game	pending	
@@ -8027,9 +8027,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36287c	472	thumb	7	71539		ui		game	pending	
 0x362a54	60	thumb	7	64233		ui		game	pending	
 0x362a90	84	thumb	7	69385		ui		game	pending	
-0x362ae4	36	thumb	7	50134		ui		game	pending	
-0x362b08	36	thumb	7	57212		ui		game	pending	
-0x362b2c	36	thumb	7	55140		ui		game	pending	
+0x362ae4	36	thumb	7	50134		ui		game	matched	src/game/ui/WidgetDisableFamily.cpp
+0x362b08	36	thumb	7	57212		ui		game	matched	src/game/ui/WidgetDisableFamily.cpp
+0x362b2c	36	thumb	7	55140		ui		game	matched	src/game/ui/WidgetDisableFamily.cpp
 0x362b50	72	thumb	7	53815		ui		game	pending	
 0x362b98	68	thumb	7	50257		ui		game	pending	
 0x362bdc	26	thumb	7	49953		ui		game	pending	
