@@ -12031,6 +12031,14 @@
           "verification_spans": {
             "code": [
               [
+                2860824,
+                2860896
+              ],
+              [
+                2860896,
+                2860968
+              ],
+              [
                 2860136,
                 2860208
               ]
@@ -17988,6 +17996,10 @@
           "verification_spans": {
             "code": [
               [
+                3579332,
+                3579440
+              ],
+              [
                 3579088,
                 3579236
               ]
@@ -19017,7 +19029,20 @@
           "total_code": 224,
           "total_data": 0,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                2627720,
+                2627754
+              ],
+              [
+                2627668,
+                2627718
+              ],
+              [
+                2627556,
+                2627668
+              ]
+            ],
             "data": []
           }
         },
@@ -53768,6 +53793,126 @@
         "external_globals": {},
         "context_sha256": "ac978e38e2ea18668554509e6d2e49a10968f9eafce10b54e4fb949f243d38ae",
         "context_profile": "miami-menu-focus-v1"
+      }
+    },
+    "hit-warning-constructors": {
+      "_ZN10HitWarningC1EP7ASpritei": {
+        "origin": "game",
+        "section": ".text",
+        "size": 72,
+        "sha256": "526e1e8175c291fb67b83ed5a401181769c17082af857ae8bb6cb1ab82249b8f",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN10HudElementC2EP7ASpriteib": {
+            "address": "0x2ba7ad",
+            "size": 76,
+            "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+          }
+        },
+        "external_globals": {
+          "_ZTV10HitWarning": {
+            "address": "0x643460",
+            "size": 124,
+            "got_slot": "0x675e20",
+            "address_points": [
+              "0x643468",
+              "0x6434b4",
+              "0x6434d0"
+            ],
+            "allocated_in_carrier": false
+          }
+        },
+        "context_sha256": "124ca8f4f888c04de7a483c310655253d4c73c0ba9446b78d3d95f9bf25b25e2",
+        "context_profile": "miami-hit-warning-constructors-v1"
+      },
+      "_ZN10HitWarningC2EP7ASpritei": {
+        "origin": "game",
+        "section": ".text",
+        "size": 72,
+        "sha256": "26484b9e98793ec21b84f6f2547372357a766ff1c75ceeed186345843205ec3f",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN10HudElementC2EP7ASpriteib": {
+            "address": "0x2ba7ad",
+            "size": 76,
+            "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+          }
+        },
+        "external_globals": {
+          "_ZTV10HitWarning": {
+            "address": "0x643460",
+            "size": 124,
+            "got_slot": "0x675e20",
+            "address_points": [
+              "0x643468",
+              "0x6434b4",
+              "0x6434d0"
+            ],
+            "allocated_in_carrier": false
+          }
+        },
+        "context_sha256": "124ca8f4f888c04de7a483c310655253d4c73c0ba9446b78d3d95f9bf25b25e2",
+        "context_profile": "miami-hit-warning-constructors-v1"
+      }
+    },
+    "stream-reader-strings": {
+      "_ZN12StreamReader10readStringEP11IStreamBasePcy": {
+        "origin": "game",
+        "section": ".text",
+        "size": 112,
+        "sha256": "280476113bd8c1ef643a4bad053f66b3615a6ccf8005436e7db4e4caef9ae405"
+      },
+      "_ZN12StreamReader11writeStringEP11IStreamBasePKcy": {
+        "origin": "game",
+        "section": ".text",
+        "size": 50,
+        "sha256": "d90788c3132f2c78dde3417cfcc546d795376eb0efc61521f0ae2cf3a89e014e"
+      },
+      "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
+        "origin": "game",
+        "section": ".text",
+        "size": 34,
+        "sha256": "bd62de353186ccbb2b5359a39e6a7e6578d496bae52a34b241d1ae70342bfe05"
+      }
+    },
+    "file-stream-exists": {
+      "_ZN10FileStream5ExistEPKc": {
+        "origin": "game",
+        "section": ".text",
+        "size": 108,
+        "sha256": "93329288d377eb124c21d73493a9be2a4ca987ea26b8b36672e792bffd202f7f",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN10FileStreamC1Ev": {
+            "address": "0x369d9d",
+            "size": 40,
+            "sha256": "462cbcd4fefe18f6c777aac326465a2b2380392751fc229e531175d570784098"
+          },
+          "_ZN10FileStream4OpenEPKci": {
+            "address": "0x369b3d",
+            "size": 192,
+            "sha256": "05502e4fd5685ad7086a8ac69ec1db775c1ed2dc84c65f7e572ebffd057ca9c3"
+          },
+          "_ZN10FileStream5CloseEv": {
+            "address": "0x369b11",
+            "size": 42,
+            "sha256": "2d4dfff3550f8784cc4a2e3f185bdd8d39dc7642b2aec2e22e6f3a563fa6ef21"
+          },
+          "_ZN10FileStreamD1Ev": {
+            "address": "0x369c1d",
+            "size": 52,
+            "sha256": "fa459df7d9e7e21471b842ede261a9c0756026a8543c46122196f6eda369f6d5"
+          },
+          "__stack_chk_fail": {
+            "address": "0x27e850",
+            "size": 12,
+            "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+            "plt_got": "0x673d10"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "ddd33d721881d876c47f579ddb5ce524055db65bcfa4b9437595a483b6c11bd9",
+        "context_profile": "miami-file-stream-exists-v1"
       }
     }
   }

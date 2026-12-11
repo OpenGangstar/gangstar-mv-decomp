@@ -2267,3 +2267,111 @@ reuse provenance; WCH Ghidra was unavailable. Next work requires evidence for
 the initialization and capacity preconditions, or a separately validated,
 defined readable model of the native behavior. Matching promotion remains
 subject to ordinary linking, actual comparisons and all project gates.
+
+### Resumed research after the verified PR 91 publication
+
+The active goal resumed after the requested pause. PR 91 is merged as
+`c17b7faee6e1aa9da3eb1b2e632cc836760bfe25`, tree
+`86f0848e07abe2da3d78da7c319f929e0169b41c`. PR CI 48743155698 and main
+CI 48744413607 passed both jobs and the required ARM fixtures. Their
+authenticated report artifacts match all four independent local report
+copies, SHA-256 94f236341319d643ef40770e9aa040e714f5e6b42dc1dc910de36f2454bd731d.
+Local and clean-clone suites each passed 741 tests without skips. All 102
+pre-existing untracked primary files were preserved during the main update.
+The worker cohort is finished; the following separate target is newly claimed.
+
+### Resumed research at the V8 record/diagnostic checkpoint (historical)
+
+The table below preserves that checkpoint's states. The later verified record,
+rebuild and replay results below supersede its pending gate descriptions.
+
+| Owner | Target | Scope | State |
+| --- | --- | --- | --- |
+| root | StreamReader readString / writeString / readStringEx, Thumb 0x2817e5 /112, 0x281855 /50, 0x281889 /34 bytes | persistence; one WCH-referenced string helper family | Source and default unit registered. All 196 original-address bytes independently exact; actual raw and linked Objdiff both 100% for all 98 Thumb rows per side. Ghidra comments read back. V8 production record passed and independently preserved all 170 predecessor units. Existing actual raw and linked Objdiff results apply to byte-identical production outputs. Full rebuild, replay, clean clone and CI publication remain pending. |
+| world_mission_plan_review | FileStream::Open / Exist, Thumb 0x369b3d /192 and 0x369dc5 /108 bytes | persistence; reuse the verified FileStream Load context | Open closed after three probes (196/196/200 versus 192); exact best source and findings preserved under nonmatching. Isolated Exist independently links all 108 bytes with retained host and synthetic seed enum warnings. The corrected production wrapper, V8 record and actual linked Objdiff passed for isolated Exist; raw Objdiff refuses relocation 26 without a score. Open remains a published zero-credit checkpoint. Publication gates remain pending. |
+| gotfocus_resume | HitWarning constructors C1 / C2, Thumb 0x2ba719 /72 and 0x2ba761 /72 bytes | hud; WCH constructor reference | Both distinct 72-byte constructor bodies independently link exactly, including all three vptr stores. Dedicated pair source/profile/context registered. V8 production record and actual linked Objdiff passed for both constructors, 100% on each side across all 144 bytes. Raw Objdiff refuses relocation 25 without scores. Full regression, ARM fixture and publication gates remain pending. |
+
+The coordinator owns the serial native-tool queue and all shared registries.
+The first pass permits at most six evidence-driven candidate compilations,
+stopping earlier after three distinct sources yield identical unmatched bytes.
+The three registered families above form the current production cohort. Separate research is tracked below.
+
+### Initial production integration checkpoint (superseded)
+
+The registered checkout contains 172 compiler units and 249 selections. All
+170 predecessor unit specifications and Objdiff routes remain unchanged.
+The installed HitWarning and StreamReader integration passed independent
+review. The full retail record, catalogue/progress refresh, required ARM
+fixtures, regression suite, clean clone and CI publication have not run for
+this cohort. Existing published progress remains unchanged.
+
+The isolated Exist object and linked image, like the retail file, advertise
+merged AEABI enum-size attribute 2. The synthetic seed objects advertise 1.
+The planned fifth compiler probe was canceled after this correction; no
+original translation-unit flags or whole-game ABI compatibility are claimed.
+Both historical STOPPED receipts, recovered host diagnostics and the exact
+two linker warnings remain retained with independently verified byte proofs.
+
+### Verified retail record and diagnostic checkpoint (2026-12-12)
+
+The coordinator accepted the three registered families for the final publication
+checks. The checkout has 173 compiler units and 250 selected verification
+symbols. All 170 predecessor specifications and evidence entries are preserved.
+The canonical retail record adds six code spans totaling 448 bytes. Independent
+review verifies all 8,045 game identities, 320 raw inventory groups and 465
+source-view groups. Local generated progress is 247 matched game functions,
+27,430 matched code bytes (2.99%) and 256 matched data bytes. No helper, synthetic
+context, vtable or padding outside the selected extents receives extra credit.
+
+The successful contained record terminal has SHA-256
+`5fb6893d4a0e6f6e35b78da74a9524d686dd4514263d1db7faabcc0b8c3d2035`;
+the recorded evidence is
+`a0d4de9b97a7c06f534b08e2277e23a1bda50741789afe7f4b94a33503beb512`.
+The independent preservation audit is
+`08abff2639253eae953271843ffc7649fa83d31ec8c297877b77a33f20c919ea`.
+Its first ordering comparison was corrected in a separate checker: all fields
+of the six rows matched, and the successor rejects duplicate or changed spans.
+The earlier failed checker and stopped host runs remain preserved.
+
+Actual linked Objdiff reports score 100% on both sides for both HitWarning
+constructors and FileStream Exist. Their raw runs refuse unsupported relocations
+25 and 26 respectively and provide no scores. StreamReader's earlier actual raw
+and linked comparisons apply to its byte-identical production object and ELF.
+The combined independent diagnostic review is
+`3db4e67bd5d5be575275ff83bd099ab7b2418733a7b4caf394bfcced95c3c845`.
+All native Jobs reached zero active processes. The catalogue and README were
+regenerated canonically; exactly six function rows changed from pending to
+matched, and symbol/file catalogues remained byte-identical. Full regression
+passed all 756 tests with zero skips. The canonical 173-unit retail rebuild
+passed, preserving all six compiler objects and ordinary linked images from
+the accepted record. Its report is
+`464013c2f6d04c00ce982f1454667eecf9b0f47ddc4fec4ff135dd6e08d08e99`;
+its independent review is
+`3d8e0b660d74571dae4110a124981617fd8d7770f291b772b0cd1b9fddfe3680`.
+The installed three-unit replay passed with `retail=None`, reproducing all six
+whole compiler objects and ordinary linked images byte-for-byte and checking
+the six selected functions across 448 code bytes. Its terminal receipt is
+`f739c219ea1cbf5548b16c941d763db88e2d1da4344f1ecbbb765fec31f65ee1` and
+its independent review is
+`95aee12148b240e40f35a3d4a704c8ecfab6e41fe317dddf4be66b8f8a5c1eab`.
+All 19 native requests succeeded without retries and the Job reached zero
+active processes. The guard covers Python opens and recognized explicit
+native operands, without an operating-system filesystem sandbox claim.
+Clean-clone and exact-commit CI gates still precede merge.
+
+The completed worker handoffs for these sources, two verification profiles,
+contexts and three match notes are integrated locally. Open and TouchScreen getID
+remain the separate zero-credit checkpoints published in PRs 92 and 93. The
+source and input hashes survived the documentation-only update to main
+`28fadd7d72e6c26d1abdf16caedd397bc7325379`.
+
+Separate owner: gotfocus_resume, with independent world_mission_plan_review
+verification. HitWarning D1/D2, D0 and two ARM adjustment thunks account for five
+additional research entries and 146 code bytes. One ordinary C++ destructor
+compile and a retained two-assembly/one-link experiment reproduce those bytes
+and the compiler-owned 124-byte vtable. The independent normal audit is
+`524df8b8c460642382e7af5fc91ab999a3dfd6fbf2c829092b1385960fa56e9b`.
+A separate pure continuation corrected a zero-length tail read; the original
+STOPPED capture receipt remains intact. This family is not registered or
+included in the current progress, and it earns zero credit pending separate
+Objdiff, production-verifier and publication work. It does not delay this cohort.

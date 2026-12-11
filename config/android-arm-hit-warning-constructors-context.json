@@ -1,0 +1,863 @@
+{
+  "schema_version": 1,
+  "profile": "miami-hit-warning-constructors-v1",
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "source": {
+    "path": "src/game/hud/HitWarningConstructors.cpp",
+    "size": 2240,
+    "sha256": "7d5f185c554c9c28129d37a65e2a476b6b81405882d3a2c9487b0a36b0940dc3"
+  },
+  "source_license": {
+    "path": "src/game/hud/WCH-LICENSE.txt",
+    "size": 2243,
+    "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+  },
+  "selected": {
+    "_ZN10HitWarningC1EP7ASpritei": {
+      "address": "0x2ba719",
+      "size": 72,
+      "sha256": "526e1e8175c291fb67b83ed5a401181769c17082af857ae8bb6cb1ab82249b8f",
+      "consumers": {
+        "helper": "0x2ba7ad",
+        "got": "0x673b88",
+        "slot": "0x675e20",
+        "address_points": [
+          "0x643468",
+          "0x6434b4",
+          "0x6434d0"
+        ]
+      }
+    },
+    "_ZN10HitWarningC2EP7ASpritei": {
+      "address": "0x2ba761",
+      "size": 72,
+      "sha256": "26484b9e98793ec21b84f6f2547372357a766ff1c75ceeed186345843205ec3f",
+      "consumers": {
+        "helper": "0x2ba7ad",
+        "got": "0x673b88",
+        "slot": "0x675e20",
+        "address_points": [
+          "0x643468",
+          "0x6434b4",
+          "0x6434d0"
+        ]
+      }
+    }
+  },
+  "external_functions": {
+    "_ZN10HudElementC2EP7ASpriteib": {
+      "address": "0x2ba7ad",
+      "size": 76,
+      "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+    }
+  },
+  "external_globals": {
+    "_ZTV10HitWarning": {
+      "address": "0x643460",
+      "size": 124,
+      "got_slot": "0x675e20",
+      "address_points": [
+        "0x643468",
+        "0x6434b4",
+        "0x6434d0"
+      ],
+      "allocated_in_carrier": false
+    }
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "counterparts": [
+    [
+      12197,
+      [
+        "_ZN10AnimObjectC2Ev",
+        "0x36306d",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ],
+    [
+      17046,
+      [
+        "_ZN10AnimObjectC1Ev",
+        "0x363041",
+        44,
+        1,
+        2,
+        0,
+        false
+      ]
+    ]
+  ],
+  "declarations": {
+    "count": 26628,
+    "sha256": "e142c966567af117e29ab60803c1bad443b4ce12f5789dc532ee53c3fd8b1f0f"
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237407,
+      "sha256": "cec6cfacbab5f07821142c486f051ce7810f36bea3fbbb83c6e43b06ede2244d"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 500,
+      "sha256": "eef133b23a4ba9843512364b5bb968ed81e59a7ff74cc080035f3fff5d061ec3"
+    }
+  },
+  "metadata_objects": {
+    "global-seed.o": {
+      "name": "global-seed.o",
+      "size": 253980,
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9"
+    },
+    "import-seed.o": {
+      "name": "import-seed.o",
+      "size": 12956,
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+    },
+    "early-context.o": {
+      "name": "early-context.o",
+      "size": 1868520,
+      "sha256": "c54d04f7d0bf1da21e94eb85f7c4d701f078c342152805ef551fb1c4122ee0b7"
+    },
+    "late-context.o": {
+      "name": "late-context.o",
+      "size": 195272,
+      "sha256": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d"
+    }
+  },
+  "original": {
+    "size": 1512,
+    "sha256": "44c62345356a3b126794fa778ea60484ce95ffa5fba582feb370d23467c51aac"
+  },
+  "fixed_bytes_sha256": "d1b61fa148f48c4f70b5a52f701b679a67fd9b1dacda0b39e834f175f83aa58c",
+  "linked": {
+    "sha256": "380c38573d45165acdd6870ebe4a51175fb481224503a874af2d15688d6d1d43",
+    "elf_header": {
+      "ident_hex": "7f454c46010101000000000000000000",
+      "file_type": 3,
+      "machine": 40,
+      "version": 1,
+      "entry": 11572416,
+      "flags": 83886082,
+      "file_header_size": 52,
+      "program_header_offset": 52,
+      "program_header_entry_size": 32,
+      "program_header_count": 7,
+      "section_header_offset": 2328564,
+      "section_header_entry_size": 40,
+      "section_header_count": 17,
+      "section_names_index": 14
+    },
+    "loader": {
+      "program_headers": [
+        [
+          1,
+          0,
+          2613248,
+          2613248,
+          4624,
+          4624,
+          5,
+          4096
+        ],
+        [
+          1,
+          5912,
+          2860824,
+          2860824,
+          144,
+          144,
+          5,
+          4096
+        ],
+        [
+          1,
+          6816,
+          6765216,
+          6765216,
+          14232,
+          14232,
+          6,
+          4096
+        ],
+        [
+          1,
+          24576,
+          11534336,
+          11534336,
+          38080,
+          38080,
+          5,
+          4096
+        ],
+        [
+          1,
+          65536,
+          12582912,
+          12582912,
+          2262788,
+          2262788,
+          4,
+          4096
+        ],
+        [
+          2,
+          6816,
+          6765216,
+          6765216,
+          208,
+          208,
+          6,
+          4
+        ],
+        [
+          1685382481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          4
+        ]
+      ],
+      "load_file_sha256": [
+        "ed4b06c6dfd593c35c0213bac31efc9354b0c3ecde4a790be4c6531896853d91",
+        "5ee691d7cd23064b95f4f14d32b076742a9f90e48f58fa13ff43c49869eb5800",
+        "681ae0b1573908ebb4ad466cf3b202f8666d5ccb760591cd639b9b030ef9c72a",
+        "62209d826fdba8da916498aa200c095eed76cedd9de4f29dabfb36f112ad6ea7",
+        "af8976354fb2fc1c236dd64e10fb8b683859d5c9a564aa8a658901419d505f6c"
+      ]
+    },
+    "dynamic": {
+      "active_rows": [
+        [
+          1,
+          1492825
+        ],
+        [
+          1,
+          1492833
+        ],
+        [
+          1,
+          1492846
+        ],
+        [
+          1,
+          1492862
+        ],
+        [
+          1,
+          1492875
+        ],
+        [
+          1,
+          1492883
+        ],
+        [
+          1,
+          1492892
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          4,
+          12582912
+        ],
+        [
+          5,
+          13181244
+        ],
+        [
+          6,
+          12755100
+        ],
+        [
+          10,
+          1636477
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          3,
+          6765448
+        ],
+        [
+          2,
+          2424
+        ],
+        [
+          20,
+          17
+        ],
+        [
+          23,
+          14843276
+        ],
+        [
+          17,
+          14817724
+        ],
+        [
+          18,
+          25552
+        ],
+        [
+          19,
+          8
+        ],
+        [
+          1879048186,
+          3187
+        ]
+      ],
+      "zero_rows": 5,
+      "sha256": "4191068ded6dea2dff487999fa137f98e993f5b63f178ba6c30e17ffcab679d6",
+      "needed": [
+        {
+          "name": "libc.so",
+          "dynstr_offset": 1492825
+        },
+        {
+          "name": "libGLESv2.so",
+          "dynstr_offset": 1492833
+        },
+        {
+          "name": "libGLESv1_CM.so",
+          "dynstr_offset": 1492846
+        },
+        {
+          "name": "libstdc++.so",
+          "dynstr_offset": 1492862
+        },
+        {
+          "name": "libm.so",
+          "dynstr_offset": 1492875
+        },
+        {
+          "name": "libdl.so",
+          "dynstr_offset": 1492883
+        },
+        {
+          "name": "liblog.so",
+          "dynstr_offset": 1492892
+        }
+      ]
+    },
+    "map_sha256": "5048a21c95e388853ef4b39e6d0e7c2db6eaf574fcabea66753720420a5c7fd8",
+    "context_rel_rows": 3497,
+    "context_imports": 310,
+    "context_seed_paths": 303
+  },
+  "vtable": {
+    "symbol": {
+      "name": "_ZTV10HitWarning",
+      "address": "0x643460",
+      "size": 124,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "undefined": false
+    },
+    "retail_sha256": "dab2cf8a38848374935e8a32a99f0ab6f68b585b861c0cf9c1db155b86cb9d89",
+    "size": 124,
+    "retail_relocations": [
+      {
+        "offset": 8,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba699"
+      },
+      {
+        "offset": 12,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba6d9"
+      },
+      {
+        "offset": 16,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba469"
+      },
+      {
+        "offset": 20,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b82e1"
+      },
+      {
+        "offset": 24,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b82f1"
+      },
+      {
+        "offset": 28,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b82fd"
+      },
+      {
+        "offset": 32,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b8305"
+      },
+      {
+        "offset": 36,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba8b9"
+      },
+      {
+        "offset": 40,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b8ed9"
+      },
+      {
+        "offset": 44,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b830d"
+      },
+      {
+        "offset": 48,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b922d"
+      },
+      {
+        "offset": 52,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b9251"
+      },
+      {
+        "offset": 56,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b8339"
+      },
+      {
+        "offset": 60,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b8341"
+      },
+      {
+        "offset": 64,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b836d"
+      },
+      {
+        "offset": 68,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba4e1"
+      },
+      {
+        "offset": 72,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba935"
+      },
+      {
+        "offset": 84,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba684"
+      },
+      {
+        "offset": 88,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba6c4"
+      },
+      {
+        "offset": 92,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b8358"
+      },
+      {
+        "offset": 96,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba4cc"
+      },
+      {
+        "offset": 100,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2ba920"
+      },
+      {
+        "offset": 112,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b9218"
+      },
+      {
+        "offset": 116,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b923c"
+      },
+      {
+        "offset": 120,
+        "type": 23,
+        "width": 4,
+        "addend": null,
+        "section": ".rel.dyn",
+        "symbol_table": ".dynsym",
+        "symbol": "",
+        "symbol_value": "0x0",
+        "symbol_size": 0,
+        "symbol_binding": 0,
+        "symbol_type": 0,
+        "symbol_visibility": 0,
+        "symbol_undefined": true,
+        "raw_value": "0x2b8324"
+      }
+    ],
+    "got_role": {
+      "address": "0x675e20",
+      "target": "0x643460",
+      "relocation": [
+        {
+          "offset": 0,
+          "type": 23,
+          "width": 4,
+          "addend": null,
+          "section": ".rel.dyn",
+          "symbol_table": ".dynsym",
+          "symbol": "",
+          "symbol_value": "0x0",
+          "symbol_size": 0,
+          "symbol_binding": 0,
+          "symbol_type": 0,
+          "symbol_visibility": 0,
+          "symbol_undefined": true,
+          "raw_value": "0x643460"
+        }
+      ]
+    },
+    "address_points": [
+      "0x643468",
+      "0x6434b4",
+      "0x6434d0"
+    ],
+    "allocated_in_carrier": false
+  }
+}
