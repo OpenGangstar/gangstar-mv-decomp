@@ -9708,6 +9708,54 @@
       "verification_mode": "miami_character_remove_collisions_v1",
       "context": "config/android-arm-character-remove-collisions-context.json",
       "context_sha256": "06103a1afce7c3826d2b81f1d7e86b354e2285618ff2439ed7ef8dcf4e6afee2"
+    },
+    "renderfx-frame-queries": {
+      "source": "src/game/rendering/RenderFXFrameQueries.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN8RenderFX13GetFrameCountEPN7gameswf9characterE": {
+          "kind": "code",
+          "address": "0x3b0a49"
+        },
+        "_ZN8RenderFX10IsAnimOverEPN7gameswf9characterE": {
+          "kind": "code",
+          "address": "0x3b0a71"
+        }
+      }
+    },
+    "widgets-arrows-set-page-count": {
+      "source": "src/game/ui/ArrowsSetPageCount.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN7Widgets6Arrows12SetPageCountEiib": {
+          "address": "0x35e0cd",
+          "kind": "code"
+        }
+      }
     }
   }
 }

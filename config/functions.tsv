@@ -7856,7 +7856,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x35e0bc	4	thumb	7	60576		ui		game	pending	
 0x35e0c0	4	thumb	7	59720		ui		game	pending	
 0x35e0c4	6	thumb	7	71375		ui		game	pending	
-0x35e0cc	112	thumb	7	66509		ui		game	pending	
+0x35e0cc	112	thumb	7	66509		ui		game	matched	src/game/ui/ArrowsSetPageCount.cpp
 0x35e13c	4	thumb	7	49020		ui		game	pending	
 0x35e140	4	thumb	7	50040		ui		game	pending	
 0x35e144	4	thumb	7	60479		ui		game	pending	
@@ -10490,8 +10490,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3b09cc	12	thumb	7	57890		rendering		game	pending	
 0x3b09d8	52	thumb	7	51218		rendering		game	pending	
 0x3b0a0c	60	thumb	7	47667		rendering		game	pending	
-0x3b0a48	38	thumb	7	60980		rendering		game	pending	
-0x3b0a70	82	thumb	7	65651		rendering		game	pending	
+0x3b0a48	38	thumb	7	60980		rendering		game	matched	src/game/rendering/RenderFXFrameQueries.cpp
+0x3b0a70	82	thumb	7	65651		rendering		game	matched	src/game/rendering/RenderFXFrameQueries.cpp
 0x3b0ac4	18	thumb	7	49574		rendering		game	pending	
 0x3b0ad8	28	thumb	7	60579		rendering		game	pending	
 0x3b0af4	32	thumb	7	62238		rendering		game	pending	

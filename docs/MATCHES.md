@@ -2035,3 +2035,96 @@ progress credit. Cross-game classifications do not substitute for Miami byte pro
 At completion of these local gates, main and ByteMatch reflected independently
 verified PR #100 commit `99a6b814f43262b9753424b3bffcb7c552549aef` at 3.12%.
 Exact-commit standalone clone verification and hosted CI gate publication.
+
+## RenderFX and Arrows canonical record
+
+The next small increment adapts three WCH game methods at commit
+`69988911f45f44aa0abe5305ed57be7161e1d984`:
+
+| Unit | Selected methods | Selected code bytes |
+| --- | ---: | ---: |
+| [RenderFX frame queries](matches/RenderFX-frame-queries.md) | 2 | 120 |
+| [Arrows page count](matches/Widgets-Arrows-SetPageCount.md) | 1 | 112 |
+
+Fresh compilation used the installed LF sources. Both complete compiler objects
+and stock targets reproduced their retained references. RenderFX's complete
+ordinary ELF also reproduced its reference. The canonical Arrows ELF differs
+from its private reference only at entry-point header offsets 24 through 26:
+the private entry was zero and the canonical entry is `0x35e13c`, immediately
+after the selected function. All other bytes agree. These are static function
+comparisons; neither entry value establishes a runnable game image.
+
+All four fresh raw and linked Objdiff reports reproduced the private results.
+Each selected function scored 100% on both sides, covering 19, 41 and 56 Thumb
+instructions. Four RenderFX section-alignment bytes remain outside the selected
+functions and receive no credit. The gameswf virtual callees, unused interface
+slots and partial class layouts remain separate from the proven instruction
+bytes. No engine or third-party implementation receives game credit.
+
+Independent focused review is
+`0828715751176b5b3fb999bdfd53062f7aa82dc00dbaee7753b80adb13136831`.
+The full canonical record covers 193 units and 299 selections. It preserves all
+191 predecessor records and verifies 62 complete retained products, every
+selected retail extent and all 8,045 game identities. Exactly three functions
+add 232 code bytes; the other 8,042 source assignments remain unchanged.
+Independent actual record review is
+`4657b2823b8e8ce92341763a1e6e2a64e820abfbceb0d47896361e0a2d1ce51c`.
+The accepted evidence is
+`2c98306001b7b5bde063500087e282d7c804b2f7cfc25efc70d798aa6a9ff520`;
+the report is
+`633bc0e457eabe48926075c9f1c9f9ff93da092f213af2c240c308f505c2ccc0`.
+
+The record contains 296 matched game functions and 29,608 of 918,742 code bytes
+(3.22%), with 256 matched data bytes, 485 viewer groups and zero complete units.
+Its 194 source-path mappings refer to 192 distinct paths. The record completed
+1,537 requests in 1,546 attempts, including nine guarded unchanged-input retries.
+All captured compiler recoveries and warnings were independently classified;
+failed or missing scores were not inferred.
+
+Official catalogue and progress regeneration changed exactly three function
+source/status rows, the measured README block and two reporting assertions.
+Files, symbols and area rules are unchanged. Independent actual metadata review
+is `709953182b5a04b1d31884836aaba53726e7e1b42d7952bda021c10f13100bb8`.
+The three cross-game relationships remain symbol-only: their branch fingerprints
+have no eligible direct external BL edges. This is a documented normalizer
+limitation, not a missing module or a failed scan.
+
+At record acceptance, published main was independently verified PR #102 commit
+`92d4634ab5419dcb7ba21ee3824dd386f3ee3910`, with 293 matched functions and
+29,376 code bytes (3.20%). Regression, full rebuild, installed replay,
+exact-commit clone, hosted CI and exact ByteMatch import remain publication
+requirements for the new increment. No game code was executed.
+
+Subsequent regression validation passed all 829 tests without skips, errors or
+failures, plus repository and progress checks. The repository check used the
+parent Git index; it must also run on the final staged release. Independent
+test review is
+`eca975d817eccdce8221c684cabe76d02b6d27c8b7f556b9c7648deec039f583`.
+The full rebuild reproduced all 62 products and the report with 63 fresh file
+stamps. Its 1,537 successful commands took 1,545 attempts, including eight
+guarded unchanged-input retries. Independent actual build review is
+`a8b235e4a6fe5b5c56279c923d998f2cd2122272e3ca06f1e429d624ee678407`.
+
+Installed replay freshly reproduced four runtime products and four complete
+Objdiff reports in nine commands without external retries. It reused the two
+existing stock references without copying or regenerating them. Every canonical
+product and report retained its hash and file stamp. The guard checked 482
+Python file opens and nine recognized native argument lists; it could not
+observe opens inside native tools. Independent actual replay review is
+`dfa2507fc0bbed85f99888ece7bf35a85eda7f4c87ca9293ee96a6ad7eb7b531`.
+
+The installed 347-row cross-game database preserves the exact 2,498,349-byte
+prefix containing all 344 preceding rows. Three new symbol-only relationships
+cover the same 232 bytes already included in the record and add no credit.
+WCH build history remains unverified. The database SHA-256 is
+`52925c086e09083b5b56965b7ceff72e8d12ef9e59ddabb57019a0e126973bb2`;
+independent final proposal review is
+`8ecc69d0263cadd34269f861e5342ed90d410de943ee5ae0926e4c515cb0a841`.
+
+Three behavior notes were synchronized to the live Ghidra entry EOL fields.
+Fresh independent readback checked all 232 bytes, unchanged function metadata,
+the three exact notes and 113 other explicitly empty EOL fields in those bodies.
+The Arrows note distinguishes the stored count reloaded after its listener
+callback from the original argument. No type or signature was changed and no
+project-save persistence is claimed. The readback proof is
+`c7042580eac5ca5f33f0e2ea15e35aa0e81518b2e05ad7850eec178e50040793`.

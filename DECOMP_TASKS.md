@@ -2867,3 +2867,47 @@ verification confirmed that exact commit and reproduced the accepted report, inc
 all function owners and displayed source mappings. Published game progress is
 293 matched functions and 29,376 of 918,742 code bytes (3.20%). This nonmatching
 checkpoint adds no code, data, function or unit credit.
+
+### RenderFX and Arrows record acceptance
+
+The coordinator integrated the completed `rendering_next_63` and `ui_next_63`
+handoffs as a small, separate increment. The installed source is under
+`src/game/rendering/RenderFXFrameQueries.cpp` and
+`src/game/ui/ArrowsSetPageCount.cpp`. Both workers' exact sources, provenance,
+private compiler products and raw/normal diagnostics received independent
+review. LF normalization was followed by fresh focused compilation and all
+four Objdiff measurements, with 100% on both sides for the three methods.
+
+| Owner | Unit | Selected functions | Code bytes |
+| --- | --- | ---: | ---: |
+| rendering_next_63 | renderfx-frame-queries | 2 | 120 |
+| ui_next_63 | widgets-arrows-set-page-count | 1 | 112 |
+
+The accepted canonical record covers 193 units and 299 selections, preserving
+all 191 predecessor records. Its local result is 296 matched game functions
+and 29,608 of 918,742 code bytes (3.22%). All 62 retained products and 8,045
+game identities passed independent review. Data matching remains 256 bytes;
+alignment, callees, helper context and unused interfaces earn no new credit.
+The Arrows entry-point header difference is documented in `docs/MATCHES.md`.
+Type and layout uncertainty remains explicit in the two method notes.
+
+Official metadata regeneration changed three function rows, the README block
+and two existing reporting assertions, with no new tests or altered area rules.
+This records local acceptance rather than publication. All 829 regression tests,
+the full rebuild and installed replay subsequently passed independent review.
+Exact-commit clone, CI and exact ByteMatch verification still gate release.
+At record completion, independently verified main was PR #102
+commit `92d4634ab5419dcb7ba21ee3824dd386f3ee3910` at 3.20%.
+
+Other workers' completed source and verification handoffs remain separate
+research batches. Their private products and near matches receive no credit
+from this increment and must pass their own remaining gates before integration.
+
+The full rebuild reproduced 62 products and the report with 63 fresh stamps.
+Installed replay reproduced four runtime products and four complete comparison
+reports without regenerating its two stock targets. The reviewed 347-row
+database adds three symbol-only relationships and preserves all 344 preceding
+rows, with zero additional progress credit. Three live Ghidra EOL behavior
+notes were independently read back without changing types, signatures or bytes;
+the project-save state is not claimed. The final staged repository/progress
+checks remain required because the earlier check used the parent index.
