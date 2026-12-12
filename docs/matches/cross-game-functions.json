@@ -51172,6 +51172,4687 @@
       "production_rebuild_independent_proof_sha256": "317ecbb781108a47b39b18ace390d18e89522163497dd5ac7f55667ee1b6a813",
       "production_retail_free_replay_proof_sha256": "9567fbe7a1b4d1bc34561c29c2867c83a5aa27b31226cb168688659a154ea94e",
       "production_retail_free_replay_independent_proof_sha256": "9922233bbfd1501cdf6f4e84fd4582a0ac6b81cdc850bae516a654516d2f69c0"
+    },
+    {
+      "target_symbol": "_ZN11CWalkingHud8showCashEb",
+      "target_address": "0x2b7f19",
+      "target_size": 32,
+      "target_sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee",
+      "target_mode": "Thumb",
+      "target_source": "src/game/hud/CWalkingHudVisibility.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "271f1bec4b3fd3a99970b3b66b71f61172cf250993cd0935a301970ebef22cc4",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "783dc9f81356389b5dcfe596c7df6cbdbdf527c5469006ddf8945887ea614b56",
+      "target_baseline_commit": "45f3216c9d55483d173a0bfbd373b13d47debd3f",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x32598d",
+          "size": 32,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN11CWalkingHud8showCashEb"
+          ],
+          "sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "instruction_shape": {
+              "source_instructions": 14,
+              "target_instructions": 14,
+              "source_sha256": "b62c77eea247fb0b6396e25e351119e0fe5cd3b7a1a384cde64710580d670dbd",
+              "target_sha256": "5b3f42870ad2c2163ff012f17677d297a574472c82ab03beede690963750835d",
+              "similarity": 0.214286
+            },
+            "query": {
+              "address": "0x2b7f19",
+              "size": 32,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN11CWalkingHud8showCashEb"
+              ],
+              "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+            },
+            "candidates": [
+              {
+                "address": "0x32598d",
+                "size": 32,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN11CWalkingHud8showCashEb"
+                ],
+                "sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x2b7f19",
+              "size": 32,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN11CWalkingHud8showCashEb"
+              ],
+              "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+            },
+            "candidates": [
+              {
+                "address": "0x32598d",
+                "size": 32,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN11CWalkingHud8showCashEb"
+                ],
+                "sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "instruction_shape": {
+              "source_instructions": 14,
+              "target_instructions": 14,
+              "source_sha256": "5b3f42870ad2c2163ff012f17677d297a574472c82ab03beede690963750835d",
+              "target_sha256": "b62c77eea247fb0b6396e25e351119e0fe5cd3b7a1a384cde64710580d670dbd",
+              "similarity": 0.214286
+            },
+            "query": {
+              "address": "0x32598d",
+              "size": 32,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN11CWalkingHud8showCashEb"
+              ],
+              "sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881"
+            },
+            "candidates": [
+              {
+                "address": "0x2b7f19",
+                "size": 32,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN11CWalkingHud8showCashEb"
+                ],
+                "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x32598d",
+              "size": 32,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN11CWalkingHud8showCashEb"
+              ],
+              "sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881"
+            },
+            "candidates": [
+              {
+                "address": "0x2b7f19",
+                "size": 32,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN11CWalkingHud8showCashEb"
+                ],
+                "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZN11CWalkingHud8showCashEb",
+        "source": {
+          "address": "0x32598d",
+          "size": 32,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN11CWalkingHud8showCashEb"
+          ],
+          "sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881"
+        },
+        "target": {
+          "address": "0x2b7f19",
+          "size": 32,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN11CWalkingHud8showCashEb"
+          ],
+          "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": false
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 91,
+      "source_signature": "CWalkingHud::showCash(bool)",
+      "source_file_label": "src/game/hud/CWalkingHud.cpp",
+      "source_git_blob_oid": "f62d80bbebaee03b748c621173b27174e72ad6a2",
+      "source_file_sha256": "8974a7d83f9f038e6cc3fd35237512ea30eb1423563bb80c79d6bd842b9bc044",
+      "source_reference_files": {
+        "src/game/hud/CWalkingHud.cpp": {
+          "git_blob": "f62d80bbebaee03b748c621173b27174e72ad6a2",
+          "size": 6294,
+          "sha256": "8974a7d83f9f038e6cc3fd35237512ea30eb1423563bb80c79d6bd842b9bc044"
+        },
+        "src/game/hud/CWalkingHud.h": {
+          "git_blob": "06fe5000b7d23b1ec0c6514d29f28a6d539202b8",
+          "size": 539,
+          "sha256": "60595e942cce039062d42c4f8910f1595b2d258fb56391791213a16d0f53818b"
+        },
+        "config/matches/sdk-startup-cwalkinghud.json": {
+          "git_blob": "5bce66a43939bd6da3a7c7abc1fabff3ceb088c1",
+          "size": 2113,
+          "sha256": "50b2ed51ae17f50c2fed831e5af3d0a38be7a50b8b25acd08c3abc0e3d50109f"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "sdk-startup-cwalkinghud.o",
+          "size": 6232,
+          "sha256": "4678a77da94eb80fbc851e1ad9ca7f20b24f7e8bc29cfcb8ff1e03029e5103af"
+        },
+        "linked": {
+          "artifact": "sdk-startup-cwalkinghud.elf",
+          "size": 1428161,
+          "sha256": "a64105f0b84e9c35374ade94c2909ca0711c61696a75ca5958e3094e2b8bd735"
+        },
+        "map": {
+          "artifact": "sdk-startup-cwalkinghud.map",
+          "size": 2004576,
+          "sha256": "a8c15cddcd1622ba585cb5bf154407a338dcd7566a33a440620217d505f028bb"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 32,
+      "wch_original_selected_sha256": "b7aa805347afcd1919508fd9e3b7de671833ed2bb22fb9b35f9dd06bd89a4881",
+      "wch_source_area": "hud",
+      "source_wch_validation": "Live WCH MCP and retail reference spans. Existing local object build history unverified.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "walking-hud-visibility",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {},
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "walking-hud-visibility.o",
+        "size": 1409,
+        "sha256": "b0717d2a4b05d95015d249cbbb503345a02538b03fd4b34f88124bae809ccb58"
+      },
+      "private_original_selected_sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee",
+      "private_original_selected_size": 32,
+      "private_original_relocation_counts": {},
+      "private_original_relocations": [],
+      "private_normal_link_elf": {
+        "artifact": "walking-hud-visibility.elf",
+        "size": 4889,
+        "sha256": "5455ea718b45f7a7afe10460a2411d6de63d6e185e355d84adb2039b8f9771b0"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "context.json",
+          "size": 113636,
+          "sha256": "d5b35127ead6d4fe7d85938e4b0b01b10baac7f7bc88ed087deb2b37340ded3d"
+        },
+        "original": {
+          "artifact": "actual-object-review.json",
+          "size": 4722,
+          "sha256": "353f98d897898b97b2063d09df3cef09108a41c1773f178347b29aa1a41b4b0a"
+        },
+        "recovery": {
+          "artifact": "plan.json",
+          "size": 16933,
+          "sha256": "cb1c77614a097eda4ade5e2cb22f924e7ce75fade9d6ed0aea71404763908212"
+        },
+        "normal": {
+          "artifact": "actual-link-target-review.json",
+          "size": 14929,
+          "sha256": "7df00d77902d295ba2cbb90fb06190856de8a4e5ae4e4743e4aa09eac10c8209"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 41482,
+          "sha256": "9c17a9adc7419f92c245e68bd7f43909cc862672bb071069aad995411df1ee7f"
+        },
+        "objdiff_terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "original_terminal": {
+          "artifact": "terminal.json",
+          "size": 3913,
+          "sha256": "defcd2394e901d8c54242bdbd59de9b69ed36a28fc2c38986e4af9f0d029222c"
+        },
+        "authority": {
+          "artifact": "f185-1.manifest.json",
+          "size": 158618,
+          "sha256": "844ccb1e568f8415412f20626df9d72675e118cc1d1e931dc5dc05e326701e9f"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "context.json",
+            "size": 113636,
+            "sha256": "d5b35127ead6d4fe7d85938e4b0b01b10baac7f7bc88ed087deb2b37340ded3d"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2c7f18",
+        "bytes": 32,
+        "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+      },
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_185_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        }
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_refusal_type": null,
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "retail_reference": {
+          "artifact": "walking-hud-visibility.o",
+          "size": 1179,
+          "sha256": "35cae0f96bed803304d0485f1a47cde1a035eb736d50c61917ca1937ee11c8cc"
+        },
+        "comparison_base": "build/android-arm/base/walking-hud-visibility.o",
+        "raw_report": {
+          "artifact": "walking-hud-visibility-raw.json",
+          "size": 37938,
+          "sha256": "ddda4b8aeae91a89915e792ec2c20b82b4453fc096c5f114dc06dc27b130a4ec"
+        },
+        "raw_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 32,
+            "rows": 15
+          },
+          "right": {
+            "bytes": 32,
+            "rows": 15
+          }
+        },
+        "linked_report": {
+          "artifact": "walking-hud-visibility-linked.json",
+          "size": 38222,
+          "sha256": "a3fa431d683a638140f9606ffacdbc233b57d53287603979b4cb43934819ad0c"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 32,
+            "rows": 15
+          },
+          "right": {
+            "bytes": 32,
+            "rows": 15
+          }
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "hud",
+      "original_report_owner": "hud/CWalkingHud.cpp (retail)",
+      "report_unit": "hud/CWalkingHudVisibility.cpp",
+      "research_result": "Miami bit 13 replaces WCH bit 15. A 64-bit mask models two word accesses. Original layout and types remain uncertain.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_bytes": 0
+      },
+      "game_credit_bytes": 32,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/world/WCH-LICENSE.txt",
+      "doc": "matches/CWalkingHudVisibility.md",
+      "production_record_terminal_sha256": "86bb1dc47e65beb4c6c4eb1079c6dda504564c047e653632b60af4dc7758cc22",
+      "production_preservation_sha256": "80e30023bba633c4d42625c6b70c70df2d1cc0ec7f52af2e4e27920e8ca01c0d",
+      "production_test_proof_sha256": "4ab1150b1f6242d36dda2e31d85c96541d29dda5970622611503e42674b1aaec",
+      "production_test_independent_proof_sha256": "3091c11e705a878fb5097e5dedb3a21e8468de24fb8e553022afca96e32c8138",
+      "production_rebuild_proof_sha256": "aadf21d88002b88cdcc1450f47761d023779db7c9e8247c603e0f6fcaeb2adb3",
+      "production_rebuild_independent_proof_sha256": "c3d5dc459fa8ab021119b8f4f7330a24478e9cbc5c5e5978a09ea9bee308a7c9",
+      "production_retail_free_replay_proof_sha256": "2f15c7ea26398f9fe0054fe14a515a9c36737e14abf9151c9478db83acc40985",
+      "production_retail_free_replay_independent_proof_sha256": "871a33c1fbf137d9755ed0d4d52b7d216683571378869aa1ef096059770d72f3",
+      "production_report_sha256": "a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c",
+      "production_evidence_sha256": "f1f3f95f355971eedab60d03f13adf5f21b6ac11f73aa8799c072e6889e75ec0",
+      "production_original_object": {
+        "artifact": "walking-hud-visibility.o",
+        "size": 1409,
+        "sha256": "b0717d2a4b05d95015d249cbbb503345a02538b03fd4b34f88124bae809ccb58"
+      },
+      "production_linked_elf": {
+        "artifact": "walking-hud-visibility.elf",
+        "size": 4889,
+        "sha256": "5455ea718b45f7a7afe10460a2411d6de63d6e185e355d84adb2039b8f9771b0"
+      },
+      "public_replay_object": {
+        "artifact": "walking-hud-visibility.o",
+        "size": 1409,
+        "sha256": "b0717d2a4b05d95015d249cbbb503345a02538b03fd4b34f88124bae809ccb58"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "walking-hud-visibility.elf",
+        "size": 4889,
+        "sha256": "5455ea718b45f7a7afe10460a2411d6de63d6e185e355d84adb2039b8f9771b0"
+      },
+      "production_objdiff_proof_sha256": "ddda4b8aeae91a89915e792ec2c20b82b4453fc096c5f114dc06dc27b130a4ec"
+    },
+    {
+      "target_symbol": "_ZNK7Vehicle12isDoorOpenedEb",
+      "target_address": "0x346359",
+      "target_size": 28,
+      "target_sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59",
+      "target_mode": "Thumb",
+      "target_source": "src/game/vehicles/VehicleDoorQueries.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "a6a0de6bc7e7c3b7b1fdcb6bd412d285a9b7542b25c88cf406cafb4077d46d87",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "71fad1c677778ad3384e9b5ffc753a173fc0d862f12d3aebf18afd76482a9546",
+      "target_baseline_commit": "45f3216c9d55483d173a0bfbd373b13d47debd3f",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x307e59",
+          "size": 32,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK7Vehicle12isDoorOpenedEb"
+          ],
+          "sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x346359",
+              "size": 28,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK7Vehicle12isDoorOpenedEb"
+              ],
+              "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+            },
+            "candidates": [
+              {
+                "address": "0x307e59",
+                "size": 32,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7Vehicle12isDoorOpenedEb"
+                ],
+                "sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            },
+            "instruction_shape": {
+              "source_instructions": 12,
+              "target_instructions": 12,
+              "source_sha256": "9d77d43d9f1ec225c3cfb88e72b92d7593c71dbe27339ab6904614b023570fb2",
+              "target_sha256": "57139a13949b03f9426f0e005f4a827ae2597f261b6c27375149817a0324e735",
+              "similarity": 0.25
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x346359",
+              "size": 28,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK7Vehicle12isDoorOpenedEb"
+              ],
+              "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+            },
+            "candidates": [
+              {
+                "address": "0x307e59",
+                "size": 32,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7Vehicle12isDoorOpenedEb"
+                ],
+                "sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x307e59",
+              "size": 32,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK7Vehicle12isDoorOpenedEb"
+              ],
+              "sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8"
+            },
+            "candidates": [
+              {
+                "address": "0x346359",
+                "size": 28,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7Vehicle12isDoorOpenedEb"
+                ],
+                "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            },
+            "instruction_shape": {
+              "source_instructions": 12,
+              "target_instructions": 12,
+              "source_sha256": "57139a13949b03f9426f0e005f4a827ae2597f261b6c27375149817a0324e735",
+              "target_sha256": "9d77d43d9f1ec225c3cfb88e72b92d7593c71dbe27339ab6904614b023570fb2",
+              "similarity": 0.25
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x307e59",
+              "size": 32,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK7Vehicle12isDoorOpenedEb"
+              ],
+              "sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8"
+            },
+            "candidates": [
+              {
+                "address": "0x346359",
+                "size": 28,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7Vehicle12isDoorOpenedEb"
+                ],
+                "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZNK7Vehicle12isDoorOpenedEb",
+        "source": {
+          "address": "0x307e59",
+          "size": 32,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK7Vehicle12isDoorOpenedEb"
+          ],
+          "sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8"
+        },
+        "target": {
+          "address": "0x346359",
+          "size": 28,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK7Vehicle12isDoorOpenedEb"
+          ],
+          "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": false
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 346,
+      "source_signature": "Vehicle::isDoorOpened(bool) const",
+      "source_file_label": "src/game/vehicles/Vehicle.cpp",
+      "source_git_blob_oid": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+      "source_file_sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+          "size": 217120,
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4",
+          "size": 13590,
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01",
+          "size": 35952,
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fstack-protector",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "vehicle-cleanup.o",
+          "size": 180736,
+          "sha256": "4ab12c27d1f16ae6a2890080b4520b0ec87384c7ac74477b4c660f705c366edb"
+        },
+        "linked": {
+          "artifact": "vehicle-cleanup.elf",
+          "size": 1566210,
+          "sha256": "478d00054d158dd53f9882e67364638effba715e3c90d2666905bf7a78a33888"
+        }
+      },
+      "wch_original_selected_size": 32,
+      "wch_original_selected_sha256": "387b758d2e6ff1485eb78983d09f0aa68f1fe481331f97a0b482139718adb8c8",
+      "wch_source_area": "vehicles",
+      "source_wch_validation": "Pinned source, WCH retail and live MCP agree on the selector. Existing WCH original and linked spans match WCH retail. No new WCH compilation.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "vehicle-door-queries",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {},
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "vehicle-door-queries.o",
+        "size": 1161,
+        "sha256": "f5f696c8cd8eca05cac4ad1b4328c4da4f59756b3c2e6c21e00a8431709995a9"
+      },
+      "private_original_selected_sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59",
+      "private_original_selected_size": 28,
+      "private_original_relocation_counts": {},
+      "private_original_relocations": [],
+      "private_normal_link_elf": {
+        "artifact": "vehicle-door-queries.elf",
+        "size": 1693,
+        "sha256": "a227f3da4839d40224740656871e8198bc6d37dabc976bc81daff0c7f2a5f1d3"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "proof.json",
+          "size": 4165,
+          "sha256": "4615ae5ea1314ee36ea13f30b4fe1baaed329268be8f1102e928bc5c9f0c4100"
+        },
+        "original": {
+          "artifact": "actual-object-review.json",
+          "size": 4767,
+          "sha256": "d32664b70f461d8fb67ed511bcd1051fe09f9d44cdb7f3dd9a314828d4d1fdde"
+        },
+        "normal": {
+          "artifact": "independent-actual-batch-review.json",
+          "size": 41743,
+          "sha256": "3c37e6582744e06aae7d7e8cf3d8f814395ea82b3595fe6e726560ce457d2134"
+        },
+        "objdiff": {
+          "artifact": "summary.json",
+          "size": 6065,
+          "sha256": "811ce69e871a167ed5a6f1adcdd31de74af91b6943b229f64582193b29c6dcc8"
+        },
+        "objdiff_terminal": {
+          "artifact": "terminal.json",
+          "size": 5220,
+          "sha256": "56ac1ae821f2bf1cce0ed6dc6743226f4f93c2af78c0646a21ddd9d0855baebc"
+        },
+        "original_terminal": {
+          "artifact": "terminal.json",
+          "size": 3880,
+          "sha256": "a9dd9003ced054010afe23ccdb74d9fad63a63209dc5501d13df074fa851b38a"
+        },
+        "authority": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 41482,
+          "sha256": "9c17a9adc7419f92c245e68bd7f43909cc862672bb071069aad995411df1ee7f"
+        },
+        "wch_mcp": {
+          "artifact": "wch-mcp.json",
+          "size": 251922,
+          "sha256": "977e67159ded4c6d3440f36e176af3b69fd9fcf58871986644ff1fb56c7317ad"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "primary-mcp.json",
+            "size": 252536,
+            "sha256": "fb6f91470b2f41384e3d6e639696e5568776f63b57a2c93b790be9be460f1a12"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x356358",
+        "bytes": 28,
+        "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+      },
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_185_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "vehicles",
+      "original_report_owner": "vehicles/Vehicle.cpp (retail)",
+      "report_unit": "vehicles/VehicleDoorQueries.cpp",
+      "research_result": "WCH and Miami both invert the selected closed flag. Miami reads +0x3f4 or +0x3f5 instead of +0x3ea or +0x3eb. Boolean return and storage inferred. Full layout unresolved.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_bytes": 0
+      },
+      "game_credit_bytes": 28,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/world/WCH-LICENSE.txt",
+      "doc": "matches/Vehicle-door-queries.md",
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_refusal_type": null,
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "retail_reference": {
+          "artifact": "vehicle-door-queries.o",
+          "size": 934,
+          "sha256": "59e6a015c7c5f7e407502470343dea4e517878b38b5b067e7a60742dd46533f9"
+        },
+        "comparison_base": "build/android-arm/base/vehicle-door-queries.o",
+        "raw_report": {
+          "artifact": "vehicle-door-queries-raw.json",
+          "size": 13440,
+          "sha256": "96ced65d719f0b376c5f57ed88e4e70b9d6364ccfb89b791175f2e322686efab"
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 28,
+            "rows": 13
+          },
+          "right": {
+            "bytes": 28,
+            "rows": 13
+          }
+        },
+        "raw_scores": {
+          "left": 100,
+          "right": 100
+        },
+        "linked_report": {
+          "artifact": "vehicle-door-queries-linked.json",
+          "size": 13305,
+          "sha256": "6b8fa2b351607fae6a1036bcd1c320944f4f3bac59e714ef60103eb1d6051852"
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 28,
+            "rows": 13
+          },
+          "right": {
+            "bytes": 28,
+            "rows": 13
+          }
+        },
+        "linked_scores": {
+          "left": 100,
+          "right": 100
+        }
+      },
+      "production_record_terminal_sha256": "86bb1dc47e65beb4c6c4eb1079c6dda504564c047e653632b60af4dc7758cc22",
+      "production_preservation_sha256": "80e30023bba633c4d42625c6b70c70df2d1cc0ec7f52af2e4e27920e8ca01c0d",
+      "production_test_proof_sha256": "4ab1150b1f6242d36dda2e31d85c96541d29dda5970622611503e42674b1aaec",
+      "production_test_independent_proof_sha256": "3091c11e705a878fb5097e5dedb3a21e8468de24fb8e553022afca96e32c8138",
+      "production_rebuild_proof_sha256": "aadf21d88002b88cdcc1450f47761d023779db7c9e8247c603e0f6fcaeb2adb3",
+      "production_rebuild_independent_proof_sha256": "c3d5dc459fa8ab021119b8f4f7330a24478e9cbc5c5e5978a09ea9bee308a7c9",
+      "production_retail_free_replay_proof_sha256": "2f15c7ea26398f9fe0054fe14a515a9c36737e14abf9151c9478db83acc40985",
+      "production_retail_free_replay_independent_proof_sha256": "871a33c1fbf137d9755ed0d4d52b7d216683571378869aa1ef096059770d72f3",
+      "production_report_sha256": "a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c",
+      "production_evidence_sha256": "f1f3f95f355971eedab60d03f13adf5f21b6ac11f73aa8799c072e6889e75ec0",
+      "production_original_object": {
+        "artifact": "vehicle-door-queries.o",
+        "size": 1161,
+        "sha256": "f5f696c8cd8eca05cac4ad1b4328c4da4f59756b3c2e6c21e00a8431709995a9"
+      },
+      "production_linked_elf": {
+        "artifact": "vehicle-door-queries.elf",
+        "size": 1693,
+        "sha256": "a227f3da4839d40224740656871e8198bc6d37dabc976bc81daff0c7f2a5f1d3"
+      },
+      "public_replay_object": {
+        "artifact": "vehicle-door-queries.o",
+        "size": 1161,
+        "sha256": "f5f696c8cd8eca05cac4ad1b4328c4da4f59756b3c2e6c21e00a8431709995a9"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "vehicle-door-queries.elf",
+        "size": 1693,
+        "sha256": "a227f3da4839d40224740656871e8198bc6d37dabc976bc81daff0c7f2a5f1d3"
+      },
+      "production_objdiff_proof_sha256": "96ced65d719f0b376c5f57ed88e4e70b9d6364ccfb89b791175f2e322686efab"
+    },
+    {
+      "target_symbol": "_ZN9SoundFadeC2Ev",
+      "target_address": "0x36a2a1",
+      "target_size": 8,
+      "target_sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e",
+      "target_mode": "Thumb",
+      "target_source": "src/game/audio/SoundFadeConstructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "55b28fd614a0baf0ce57951a3488f99ea20af1596bb27bde311e2362f4ffc3ec",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "fe78800bb421722842ea4c4839e41e01c0c5f1201236e312b45a19e15284b824",
+      "target_baseline_commit": "45f3216c9d55483d173a0bfbd373b13d47debd3f",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34f1ed",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN9SoundFadeC1Ev",
+            "_ZN9SoundFadeC2Ev"
+          ],
+          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "exact",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x36a2a1",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC2Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x34f1ed",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev",
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            }
+          },
+          "branches": {
+            "classification": "exact",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x36a2a1",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC2Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x34f1ed",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev",
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "ambiguous",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x34f1ed",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC1Ev",
+                "_ZN9SoundFadeC2Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x36a2a1",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              },
+              {
+                "address": "0x36a2a9",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            }
+          },
+          "branches": {
+            "classification": "ambiguous",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x34f1ed",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC1Ev",
+                "_ZN9SoundFadeC2Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x36a2a1",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              },
+              {
+                "address": "0x36a2a9",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZN9SoundFadeC2Ev",
+        "source": {
+          "address": "0x34f1ed",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN9SoundFadeC1Ev",
+            "_ZN9SoundFadeC2Ev"
+          ],
+          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+        },
+        "target": {
+          "address": "0x36a2a1",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN9SoundFadeC2Ev"
+          ],
+          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": true
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 41,
+      "source_signature": "SoundFade::SoundFade()",
+      "source_file_label": "src/game/vehicles/CarSounds.cpp",
+      "source_git_blob_oid": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84",
+      "source_file_sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60",
+      "source_reference_files": {
+        "src/game/vehicles/CarSounds.cpp": {
+          "git_blob": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84",
+          "size": 28272,
+          "sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60"
+        },
+        "config/matches/car-sound-callbacks.json": {
+          "git_blob": "eb9be635696208c8c345c282e2349fb1b2b2832f",
+          "size": 4929,
+          "sha256": "2f11d149e3ffdd5377a594899ac27c9d1912d33684a2b618c7ad3317c02b2864"
+        },
+        "src/game/vehicles/CarSoundCallbacks.h": {
+          "git_blob": "63190a74ae17b1475ded9fa5e03bc02e7d12819c",
+          "size": 6240,
+          "sha256": "8018aef54871009cd4997648df278d85aaaa42ac80815a26cc8ff95e0a61270f"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "car-sound-callbacks.o",
+          "size": 19516,
+          "sha256": "6e849157bc4f3352f31cca79985a40fc474417b4dbd0f2948cb982ed898f0678"
+        },
+        "linked": {
+          "artifact": "car-sound-callbacks.elf",
+          "size": 1435681,
+          "sha256": "62fa8a1a8d14b42601bc105f71c323b1d311caea4009147e068520113c1376de"
+        },
+        "map": {
+          "artifact": "car-sound-callbacks.map",
+          "size": 2013138,
+          "sha256": "1e0a8be0ae8307fc3585c93a379dcbc019c0f3ae487eb39f1477ddebd05bf34f"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 8,
+      "wch_original_selected_sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e",
+      "wch_source_area": "vehicles",
+      "source_wch_validation": "Pinned WCH source, catalogue, retained object and linked alias spans, retail and MCP. No fresh WCH build.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "soundfade-constructors",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {},
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "soundfade-constructors.o",
+        "size": 1046,
+        "sha256": "024eaa604d4ad9da71cfa58faa2177a3fdb78312a4b3928aea231204afeb0833"
+      },
+      "private_original_selected_sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e",
+      "private_original_selected_size": 8,
+      "private_original_relocation_counts": {},
+      "private_original_relocations": [],
+      "private_normal_link_elf": {
+        "artifact": "soundfade-constructors.elf",
+        "size": 1394,
+        "sha256": "4d26cb7a6b01d43b5c08d24667a01138c0810865c2714cf5cc2f84679cc213f8"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "context.json",
+          "size": 298027,
+          "sha256": "59ab11988916c165858400c30e61afeb02294fa8b5f52c8d5fad7bd1e284954d"
+        },
+        "reference": {
+          "artifact": "wch-context.json",
+          "size": 106212,
+          "sha256": "f17df0e8a51915c5fc8d799680e5512f077d299227097a639f09a25d83e1bc9e"
+        },
+        "original": {
+          "artifact": "actual-object-review.json",
+          "size": 5427,
+          "sha256": "edfe7c3177197e5726833b4b613edf84ad1fa77f55f2b8ff844761feb4c1313e"
+        },
+        "normal": {
+          "artifact": "plan.json",
+          "size": 7802,
+          "sha256": "ad6346d45adb7d8772f4f7b09cc8f72491960f15da56a0ac54038521c9bf8325"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 41482,
+          "sha256": "9c17a9adc7419f92c245e68bd7f43909cc862672bb071069aad995411df1ee7f"
+        },
+        "objdiff_terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "original_terminal": {
+          "artifact": "terminal.json",
+          "size": 3909,
+          "sha256": "a9d73ccb7cc68e22daf31fd32a00f345d07d0b206779396dd1fd55c06c4f564e"
+        },
+        "authority": {
+          "artifact": "f185-1.manifest.json",
+          "size": 158618,
+          "sha256": "844ccb1e568f8415412f20626df9d72675e118cc1d1e931dc5dc05e326701e9f"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "context.json",
+            "size": 298027,
+            "sha256": "59ab11988916c165858400c30e61afeb02294fa8b5f52c8d5fad7bd1e284954d"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x37a2a0",
+        "bytes": 8,
+        "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+      },
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_185_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        }
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_refusal_type": null,
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "retail_reference": {
+          "artifact": "soundfade-constructors.o",
+          "size": 816,
+          "sha256": "76cc3ae9f4f8777cb047e4b1bc972b2c218564908cc7694e731da178ba589ead"
+        },
+        "comparison_base": "build/android-arm/base/soundfade-constructors.o",
+        "raw_report": {
+          "artifact": "soundfade-constructors-raw.json",
+          "size": 6735,
+          "sha256": "0fc35fda2dc384d68d28a8bdb00103e67e556fd17122889ffb994403e4935699"
+        },
+        "raw_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 8,
+            "rows": 4
+          },
+          "right": {
+            "bytes": 8,
+            "rows": 4
+          }
+        },
+        "linked_report": {
+          "artifact": "soundfade-constructors-linked.json",
+          "size": 6428,
+          "sha256": "af569fdd40d0618cfb0a4f048f7c024a1563b939ebbe0ff41385e8adbfda8f3d"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 8,
+            "rows": 4
+          },
+          "right": {
+            "bytes": 8,
+            "rows": 4
+          }
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "audio",
+      "original_report_owner": "audio/CarSounds.cpp (retail)",
+      "report_unit": "audio/SoundFadeConstructors.cpp",
+      "research_result": "WCH aliases C1 and C2 in one body. Miami emits two independent bodies. Both clear words +8 and +4 while leaving +0 untouched. Field types and full layout remain provisional.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_bytes": 0
+      },
+      "game_credit_bytes": 8,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/rendering/WCH-LICENSE.txt",
+      "doc": "matches/SoundFade-constructors.md",
+      "production_record_terminal_sha256": "86bb1dc47e65beb4c6c4eb1079c6dda504564c047e653632b60af4dc7758cc22",
+      "production_preservation_sha256": "80e30023bba633c4d42625c6b70c70df2d1cc0ec7f52af2e4e27920e8ca01c0d",
+      "production_test_proof_sha256": "4ab1150b1f6242d36dda2e31d85c96541d29dda5970622611503e42674b1aaec",
+      "production_test_independent_proof_sha256": "3091c11e705a878fb5097e5dedb3a21e8468de24fb8e553022afca96e32c8138",
+      "production_rebuild_proof_sha256": "aadf21d88002b88cdcc1450f47761d023779db7c9e8247c603e0f6fcaeb2adb3",
+      "production_rebuild_independent_proof_sha256": "c3d5dc459fa8ab021119b8f4f7330a24478e9cbc5c5e5978a09ea9bee308a7c9",
+      "production_retail_free_replay_proof_sha256": "2f15c7ea26398f9fe0054fe14a515a9c36737e14abf9151c9478db83acc40985",
+      "production_retail_free_replay_independent_proof_sha256": "871a33c1fbf137d9755ed0d4d52b7d216683571378869aa1ef096059770d72f3",
+      "production_report_sha256": "a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c",
+      "production_evidence_sha256": "f1f3f95f355971eedab60d03f13adf5f21b6ac11f73aa8799c072e6889e75ec0",
+      "production_original_object": {
+        "artifact": "soundfade-constructors.o",
+        "size": 1046,
+        "sha256": "024eaa604d4ad9da71cfa58faa2177a3fdb78312a4b3928aea231204afeb0833"
+      },
+      "production_linked_elf": {
+        "artifact": "soundfade-constructors.elf",
+        "size": 1394,
+        "sha256": "4d26cb7a6b01d43b5c08d24667a01138c0810865c2714cf5cc2f84679cc213f8"
+      },
+      "public_replay_object": {
+        "artifact": "soundfade-constructors.o",
+        "size": 1046,
+        "sha256": "024eaa604d4ad9da71cfa58faa2177a3fdb78312a4b3928aea231204afeb0833"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "soundfade-constructors.elf",
+        "size": 1394,
+        "sha256": "4d26cb7a6b01d43b5c08d24667a01138c0810865c2714cf5cc2f84679cc213f8"
+      },
+      "production_objdiff_proof_sha256": "0fc35fda2dc384d68d28a8bdb00103e67e556fd17122889ffb994403e4935699"
+    },
+    {
+      "target_symbol": "_ZN9SoundFadeC1Ev",
+      "target_address": "0x36a2a9",
+      "target_size": 8,
+      "target_sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e",
+      "target_mode": "Thumb",
+      "target_source": "src/game/audio/SoundFadeConstructors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "55b28fd614a0baf0ce57951a3488f99ea20af1596bb27bde311e2362f4ffc3ec",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "fe78800bb421722842ea4c4839e41e01c0c5f1201236e312b45a19e15284b824",
+      "target_baseline_commit": "45f3216c9d55483d173a0bfbd373b13d47debd3f",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "exact",
+      "cross_game_evidence": "bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x34f1ed",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN9SoundFadeC1Ev",
+            "_ZN9SoundFadeC2Ev"
+          ],
+          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "exact",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x36a2a9",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC1Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x34f1ed",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev",
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            }
+          },
+          "branches": {
+            "classification": "exact",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x36a2a9",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC1Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x34f1ed",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev",
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "ambiguous",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x34f1ed",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC1Ev",
+                "_ZN9SoundFadeC2Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x36a2a1",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              },
+              {
+                "address": "0x36a2a9",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            }
+          },
+          "branches": {
+            "classification": "ambiguous",
+            "evidence": "bytes_and_symbol",
+            "query": {
+              "address": "0x34f1ed",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN9SoundFadeC1Ev",
+                "_ZN9SoundFadeC2Ev"
+              ],
+              "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+            },
+            "candidates": [
+              {
+                "address": "0x36a2a1",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC2Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              },
+              {
+                "address": "0x36a2a9",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9SoundFadeC1Ev"
+                ],
+                "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZN9SoundFadeC1Ev",
+        "source": {
+          "address": "0x34f1ed",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN9SoundFadeC1Ev",
+            "_ZN9SoundFadeC2Ev"
+          ],
+          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+        },
+        "target": {
+          "address": "0x36a2a9",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN9SoundFadeC1Ev"
+          ],
+          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": true
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 41,
+      "source_signature": "SoundFade::SoundFade()",
+      "source_file_label": "src/game/vehicles/CarSounds.cpp",
+      "source_git_blob_oid": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84",
+      "source_file_sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60",
+      "source_reference_files": {
+        "src/game/vehicles/CarSounds.cpp": {
+          "git_blob": "bc22ebe8a13b5cb480a2f64106dbbcf509852d84",
+          "size": 28272,
+          "sha256": "312b3c4ef3294b29f6c6d7d924ce2d45b3f0677cf10aa5ed4ba5fa2b210a2a60"
+        },
+        "config/matches/car-sound-callbacks.json": {
+          "git_blob": "eb9be635696208c8c345c282e2349fb1b2b2832f",
+          "size": 4929,
+          "sha256": "2f11d149e3ffdd5377a594899ac27c9d1912d33684a2b618c7ad3317c02b2864"
+        },
+        "src/game/vehicles/CarSoundCallbacks.h": {
+          "git_blob": "63190a74ae17b1475ded9fa5e03bc02e7d12819c",
+          "size": 6240,
+          "sha256": "8018aef54871009cd4997648df278d85aaaa42ac80815a26cc8ff95e0a61270f"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "car-sound-callbacks.o",
+          "size": 19516,
+          "sha256": "6e849157bc4f3352f31cca79985a40fc474417b4dbd0f2948cb982ed898f0678"
+        },
+        "linked": {
+          "artifact": "car-sound-callbacks.elf",
+          "size": 1435681,
+          "sha256": "62fa8a1a8d14b42601bc105f71c323b1d311caea4009147e068520113c1376de"
+        },
+        "map": {
+          "artifact": "car-sound-callbacks.map",
+          "size": 2013138,
+          "sha256": "1e0a8be0ae8307fc3585c93a379dcbc019c0f3ae487eb39f1477ddebd05bf34f"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 8,
+      "wch_original_selected_sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e",
+      "wch_source_area": "vehicles",
+      "source_wch_validation": "Pinned WCH source, catalogue, retained object and linked alias spans, retail and MCP. No fresh WCH build.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "soundfade-constructors",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {},
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "soundfade-constructors.o",
+        "size": 1046,
+        "sha256": "024eaa604d4ad9da71cfa58faa2177a3fdb78312a4b3928aea231204afeb0833"
+      },
+      "private_original_selected_sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e",
+      "private_original_selected_size": 8,
+      "private_original_relocation_counts": {},
+      "private_original_relocations": [],
+      "private_normal_link_elf": {
+        "artifact": "soundfade-constructors.elf",
+        "size": 1394,
+        "sha256": "4d26cb7a6b01d43b5c08d24667a01138c0810865c2714cf5cc2f84679cc213f8"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "context.json",
+          "size": 298027,
+          "sha256": "59ab11988916c165858400c30e61afeb02294fa8b5f52c8d5fad7bd1e284954d"
+        },
+        "reference": {
+          "artifact": "wch-context.json",
+          "size": 106212,
+          "sha256": "f17df0e8a51915c5fc8d799680e5512f077d299227097a639f09a25d83e1bc9e"
+        },
+        "original": {
+          "artifact": "actual-object-review.json",
+          "size": 5427,
+          "sha256": "edfe7c3177197e5726833b4b613edf84ad1fa77f55f2b8ff844761feb4c1313e"
+        },
+        "normal": {
+          "artifact": "plan.json",
+          "size": 7802,
+          "sha256": "ad6346d45adb7d8772f4f7b09cc8f72491960f15da56a0ac54038521c9bf8325"
+        },
+        "objdiff": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 41482,
+          "sha256": "9c17a9adc7419f92c245e68bd7f43909cc862672bb071069aad995411df1ee7f"
+        },
+        "objdiff_terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "original_terminal": {
+          "artifact": "terminal.json",
+          "size": 3909,
+          "sha256": "a9d73ccb7cc68e22daf31fd32a00f345d07d0b206779396dd1fd55c06c4f564e"
+        },
+        "authority": {
+          "artifact": "f185-1.manifest.json",
+          "size": 158618,
+          "sha256": "844ccb1e568f8415412f20626df9d72675e118cc1d1e931dc5dc05e326701e9f"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "context.json",
+            "size": 298027,
+            "sha256": "59ab11988916c165858400c30e61afeb02294fa8b5f52c8d5fad7bd1e284954d"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x37a2a8",
+        "bytes": 8,
+        "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+      },
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_185_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        }
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_refusal_type": null,
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "retail_reference": {
+          "artifact": "soundfade-constructors.o",
+          "size": 816,
+          "sha256": "76cc3ae9f4f8777cb047e4b1bc972b2c218564908cc7694e731da178ba589ead"
+        },
+        "comparison_base": "build/android-arm/base/soundfade-constructors.o",
+        "raw_report": {
+          "artifact": "soundfade-constructors-raw.json",
+          "size": 6735,
+          "sha256": "0fc35fda2dc384d68d28a8bdb00103e67e556fd17122889ffb994403e4935699"
+        },
+        "raw_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 8,
+            "rows": 4
+          },
+          "right": {
+            "bytes": 8,
+            "rows": 4
+          }
+        },
+        "linked_report": {
+          "artifact": "soundfade-constructors-linked.json",
+          "size": 6428,
+          "sha256": "af569fdd40d0618cfb0a4f048f7c024a1563b939ebbe0ff41385e8adbfda8f3d"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 8,
+            "rows": 4
+          },
+          "right": {
+            "bytes": 8,
+            "rows": 4
+          }
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "audio",
+      "original_report_owner": "audio/CarSounds.cpp (retail)",
+      "report_unit": "audio/SoundFadeConstructors.cpp",
+      "research_result": "WCH aliases C1 and C2 in one body. Miami emits two independent bodies. Both clear words +8 and +4 while leaving +0 untouched. Field types and full layout remain provisional.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_bytes": 0
+      },
+      "game_credit_bytes": 8,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/rendering/WCH-LICENSE.txt",
+      "doc": "matches/SoundFade-constructors.md",
+      "production_record_terminal_sha256": "86bb1dc47e65beb4c6c4eb1079c6dda504564c047e653632b60af4dc7758cc22",
+      "production_preservation_sha256": "80e30023bba633c4d42625c6b70c70df2d1cc0ec7f52af2e4e27920e8ca01c0d",
+      "production_test_proof_sha256": "4ab1150b1f6242d36dda2e31d85c96541d29dda5970622611503e42674b1aaec",
+      "production_test_independent_proof_sha256": "3091c11e705a878fb5097e5dedb3a21e8468de24fb8e553022afca96e32c8138",
+      "production_rebuild_proof_sha256": "aadf21d88002b88cdcc1450f47761d023779db7c9e8247c603e0f6fcaeb2adb3",
+      "production_rebuild_independent_proof_sha256": "c3d5dc459fa8ab021119b8f4f7330a24478e9cbc5c5e5978a09ea9bee308a7c9",
+      "production_retail_free_replay_proof_sha256": "2f15c7ea26398f9fe0054fe14a515a9c36737e14abf9151c9478db83acc40985",
+      "production_retail_free_replay_independent_proof_sha256": "871a33c1fbf137d9755ed0d4d52b7d216683571378869aa1ef096059770d72f3",
+      "production_report_sha256": "a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c",
+      "production_evidence_sha256": "f1f3f95f355971eedab60d03f13adf5f21b6ac11f73aa8799c072e6889e75ec0",
+      "production_original_object": {
+        "artifact": "soundfade-constructors.o",
+        "size": 1046,
+        "sha256": "024eaa604d4ad9da71cfa58faa2177a3fdb78312a4b3928aea231204afeb0833"
+      },
+      "production_linked_elf": {
+        "artifact": "soundfade-constructors.elf",
+        "size": 1394,
+        "sha256": "4d26cb7a6b01d43b5c08d24667a01138c0810865c2714cf5cc2f84679cc213f8"
+      },
+      "public_replay_object": {
+        "artifact": "soundfade-constructors.o",
+        "size": 1046,
+        "sha256": "024eaa604d4ad9da71cfa58faa2177a3fdb78312a4b3928aea231204afeb0833"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "soundfade-constructors.elf",
+        "size": 1394,
+        "sha256": "4d26cb7a6b01d43b5c08d24667a01138c0810865c2714cf5cc2f84679cc213f8"
+      },
+      "production_objdiff_proof_sha256": "0fc35fda2dc384d68d28a8bdb00103e67e556fd17122889ffb994403e4935699"
+    },
+    {
+      "target_symbol": "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv",
+      "target_address": "0x2dcf0d",
+      "target_size": 8,
+      "target_sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a",
+      "target_mode": "Thumb",
+      "target_source": "src/game/rendering/CustomSkyBoxSceneNodeAccessors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "7dd0ad3eeae39b035c1e0c78c6d1a521c5ec0186ae08e4a55969e47281517f07",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "7dd0ad3eeae39b035c1e0c78c6d1a521c5ec0186ae08e4a55969e47281517f07",
+      "target_baseline_commit": "45f3216c9d55483d173a0bfbd373b13d47debd3f",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x2f8481",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+          ],
+          "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x2dcf0d",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+              ],
+              "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+            },
+            "candidates": [
+              {
+                "address": "0x2f8481",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+                ],
+                "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x2dcf0d",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+              ],
+              "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+            },
+            "candidates": [
+              {
+                "address": "0x2f8481",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+                ],
+                "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x2f8481",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+              ],
+              "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+            },
+            "candidates": [
+              {
+                "address": "0x2dcf0d",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+                ],
+                "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x2f8481",
+              "size": 8,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+              ],
+              "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+            },
+            "candidates": [
+              {
+                "address": "0x2dcf0d",
+                "size": 8,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+                ],
+                "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv",
+        "source": {
+          "address": "0x2f8481",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+          ],
+          "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+        },
+        "target": {
+          "address": "0x2dcf0d",
+          "size": 8,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv"
+          ],
+          "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": false
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 94,
+      "source_signature": "CustomSkyBoxSceneNode::getBoundingBox() const",
+      "source_file_label": "src/game/rendering/CustomSkyBoxSceneNode.cpp",
+      "source_git_blob_oid": "aab2404b634abf845c6ea600e9c315fd30c7f9bd",
+      "source_file_sha256": "d065c5c1f3c27272084e1935e5ecabfed4d2520a6b89803205ca80b3cb0db443",
+      "source_reference_files": {
+        "src/game/rendering/CustomSkyBoxSceneNode.cpp": {
+          "git_blob": "aab2404b634abf845c6ea600e9c315fd30c7f9bd",
+          "sha256": "d065c5c1f3c27272084e1935e5ecabfed4d2520a6b89803205ca80b3cb0db443",
+          "size": 18831
+        },
+        "src/game/rendering/CustomSkyBoxSceneNode.h": {
+          "git_blob": "f8f1865f9f28248f07879728be01e86ad7f98f61",
+          "sha256": "e89fec894234acb0d119361cc71c3c12a09691ac2234cbbb2cc487a480d1e425",
+          "size": 1286
+        },
+        "config/matches/sdk-startup-customskyboxscenenode.json": {
+          "git_blob": "964d46c5d9cdebe76c25ef54d910fd99ef21ead5",
+          "sha256": "3aeea30de493ab8fa238828c1e56991deb9ca6ecb2582769b5333af559d64e38",
+          "size": 3307
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "sdk-startup-customskyboxscenenode.o",
+          "size": 32976,
+          "sha256": "428efb1f0e23abdb4dc4926ea87c5730d393dba1d7a10e79c8783448fb85da71"
+        },
+        "linked": {
+          "artifact": "sdk-startup-customskyboxscenenode.elf",
+          "size": 1450121,
+          "sha256": "31c4b2c8c423f1ef12008e3569faa4bd5867cb5eaf9e048b6e08fbdbc135009f"
+        },
+        "map": {
+          "artifact": "sdk-startup-customskyboxscenenode.map",
+          "size": 2011536,
+          "sha256": "5e38b91eedf5603811d597f20be7749587d0d6c779116f44fae56f87e5217596"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 8,
+      "wch_original_selected_sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b",
+      "wch_source_area": "rendering",
+      "source_wch_validation": "Pinned WCH source, existing original object and linked symbol spans, live Ghidra MCP and WCH retail agree. No WCH rebuild.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "custom-skybox-accessors",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {},
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "custom-skybox-accessors.o",
+        "size": 1169,
+        "sha256": "fc42e7fc93361d3d1291f0a15ae32f3e089b16e6e6aa58ce0d1dd3421a4ab9b0"
+      },
+      "private_original_selected_sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a",
+      "private_original_selected_size": 8,
+      "private_original_relocation_counts": {},
+      "private_original_relocations": [],
+      "private_normal_link_elf": {
+        "artifact": "custom-skybox-accessors.elf",
+        "size": 4717,
+        "sha256": "40991817f04f7ae412169a3082dd3a821d7d6d77084ef04e00c08ace255c1407"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "primary-mcp.json",
+          "size": 562620,
+          "sha256": "e691b55b27d04462bab032f2cb41ffc067264ff53723529b8cc832b663ff9059"
+        },
+        "wch": {
+          "artifact": "wch-mcp.json",
+          "size": 195493,
+          "sha256": "d10b10ce8b8389ddde307a10f875c0c56d1ea0e8da7dc8af6ba559226e1e38d6"
+        },
+        "authority": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 41482,
+          "sha256": "9c17a9adc7419f92c245e68bd7f43909cc862672bb071069aad995411df1ee7f"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "primary-mcp.json",
+            "size": 562620,
+            "sha256": "e691b55b27d04462bab032f2cb41ffc067264ff53723529b8cc832b663ff9059"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2dcf0c",
+        "bytes": 8,
+        "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_refusal_type": null,
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "retail_reference": {
+          "artifact": "custom-skybox-accessors.o",
+          "size": 930,
+          "sha256": "35ef9d2ca45779e5dbf04f8d382727f30abc5e4d164e92db820ca92f739f982d"
+        },
+        "comparison_base": "build/android-arm/base/custom-skybox-accessors.o",
+        "raw_report": {
+          "artifact": "custom-skybox-accessors-raw.json",
+          "size": 5734,
+          "sha256": "8fb2c8e9b483f698cabeba51aeb5a9f385ef0db24b3030fc4da3252e4465958a"
+        },
+        "raw_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 8,
+            "rows": 4
+          },
+          "right": {
+            "bytes": 8,
+            "rows": 4
+          }
+        },
+        "linked_report": {
+          "artifact": "custom-skybox-accessors-linked.json",
+          "size": 5415,
+          "sha256": "a1ba63c04602b39e0d83bec634fafbf14b6b4043f2d8fa108151511d6682bf5b"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 8,
+            "rows": 4
+          },
+          "right": {
+            "bytes": 8,
+            "rows": 4
+          }
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "rendering",
+      "original_report_owner": "rendering/CustomSkyBoxSceneNode.cpp (retail)",
+      "report_unit": "rendering/CustomSkyBoxSceneNodeAccessors.cpp",
+      "research_result": "Miami returns this + 0x540, WCH this + 0x148. The bounding box type and complete layout remain inferred.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_bytes": 0
+      },
+      "game_credit_bytes": 8,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/rendering/WCH-LICENSE.txt",
+      "doc": "matches/CustomSkyBoxSceneNode-accessors.md",
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_185_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        }
+      },
+      "production_record_terminal_sha256": "86bb1dc47e65beb4c6c4eb1079c6dda504564c047e653632b60af4dc7758cc22",
+      "production_preservation_sha256": "80e30023bba633c4d42625c6b70c70df2d1cc0ec7f52af2e4e27920e8ca01c0d",
+      "production_test_proof_sha256": "4ab1150b1f6242d36dda2e31d85c96541d29dda5970622611503e42674b1aaec",
+      "production_test_independent_proof_sha256": "3091c11e705a878fb5097e5dedb3a21e8468de24fb8e553022afca96e32c8138",
+      "production_rebuild_proof_sha256": "aadf21d88002b88cdcc1450f47761d023779db7c9e8247c603e0f6fcaeb2adb3",
+      "production_rebuild_independent_proof_sha256": "c3d5dc459fa8ab021119b8f4f7330a24478e9cbc5c5e5978a09ea9bee308a7c9",
+      "production_retail_free_replay_proof_sha256": "2f15c7ea26398f9fe0054fe14a515a9c36737e14abf9151c9478db83acc40985",
+      "production_retail_free_replay_independent_proof_sha256": "871a33c1fbf137d9755ed0d4d52b7d216683571378869aa1ef096059770d72f3",
+      "production_report_sha256": "a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c",
+      "production_evidence_sha256": "f1f3f95f355971eedab60d03f13adf5f21b6ac11f73aa8799c072e6889e75ec0",
+      "production_original_object": {
+        "artifact": "custom-skybox-accessors.o",
+        "size": 1169,
+        "sha256": "fc42e7fc93361d3d1291f0a15ae32f3e089b16e6e6aa58ce0d1dd3421a4ab9b0"
+      },
+      "production_linked_elf": {
+        "artifact": "custom-skybox-accessors.elf",
+        "size": 4717,
+        "sha256": "40991817f04f7ae412169a3082dd3a821d7d6d77084ef04e00c08ace255c1407"
+      },
+      "public_replay_object": {
+        "artifact": "custom-skybox-accessors.o",
+        "size": 1169,
+        "sha256": "fc42e7fc93361d3d1291f0a15ae32f3e089b16e6e6aa58ce0d1dd3421a4ab9b0"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "custom-skybox-accessors.elf",
+        "size": 4717,
+        "sha256": "40991817f04f7ae412169a3082dd3a821d7d6d77084ef04e00c08ace255c1407"
+      },
+      "production_objdiff_proof_sha256": "8fb2c8e9b483f698cabeba51aeb5a9f385ef0db24b3030fc4da3252e4465958a"
+    },
+    {
+      "target_symbol": "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv",
+      "target_address": "0x2dcf29",
+      "target_size": 4,
+      "target_sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454",
+      "target_mode": "Thumb",
+      "target_source": "src/game/rendering/CustomSkyBoxSceneNodeAccessors.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "7dd0ad3eeae39b035c1e0c78c6d1a521c5ec0186ae08e4a55969e47281517f07",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "7dd0ad3eeae39b035c1e0c78c6d1a521c5ec0186ae08e4a55969e47281517f07",
+      "target_baseline_commit": "45f3216c9d55483d173a0bfbd373b13d47debd3f",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "ambiguous",
+      "cross_game_evidence": "conflicting_bytes_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x1c853d",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr2io16CStringAttribute7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x209bb9",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr2ps10PDCylinder7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x212c75",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene11CMeshBufferINS_5video17S3DVertexTangentsEE13getVertexTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x221c45",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene16CAnimatedMeshMD311getMeshTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x269ed5",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene12CIndexBuffer18CSpecificIndexListItE6strideEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x269ee1",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene13CVertexBuffer19CSpecificVertexListINS_5video17S3DVertexTangentsEE7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x27614d",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene19IParticleBoxEmitter7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x277551",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene24IParticleFadeOutAffector7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x286ecd",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene30CSceneNodeAnimatorFollowSpline7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x2b0de5",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK3irr5scene19CColladaSkinnedMesh7getTypeEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        {
+          "address": "0x2f8491",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+          ],
+          "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "ambiguous",
+            "evidence": "conflicting_bytes_and_symbol",
+            "query": {
+              "address": "0x2dcf29",
+              "size": 4,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+              ],
+              "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+            },
+            "candidates": [
+              {
+                "address": "0x1c853d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr2io16CStringAttribute7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x209bb9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr2ps10PDCylinder7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x212c75",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene11CMeshBufferINS_5video17S3DVertexTangentsEE13getVertexTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x221c45",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene16CAnimatedMeshMD311getMeshTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x269ed5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene12CIndexBuffer18CSpecificIndexListItE6strideEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x269ee1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene13CVertexBuffer19CSpecificVertexListINS_5video17S3DVertexTangentsEE7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x27614d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene19IParticleBoxEmitter7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x277551",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene24IParticleFadeOutAffector7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x286ecd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene30CSceneNodeAnimatorFollowSpline7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x2b0de5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene19CColladaSkinnedMesh7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x2f8491",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            }
+          },
+          "branches": {
+            "classification": "ambiguous",
+            "evidence": "conflicting_bytes_and_symbol",
+            "query": {
+              "address": "0x2dcf29",
+              "size": 4,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+              ],
+              "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+            },
+            "candidates": [
+              {
+                "address": "0x1c853d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr2io16CStringAttribute7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x209bb9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr2ps10PDCylinder7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x212c75",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene11CMeshBufferINS_5video17S3DVertexTangentsEE13getVertexTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x221c45",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene16CAnimatedMeshMD311getMeshTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x269ed5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene12CIndexBuffer18CSpecificIndexListItE6strideEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x269ee1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene13CVertexBuffer19CSpecificVertexListINS_5video17S3DVertexTangentsEE7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x27614d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene19IParticleBoxEmitter7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x277551",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene24IParticleFadeOutAffector7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x286ecd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene30CSceneNodeAnimatorFollowSpline7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x2b0de5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3irr5scene19CColladaSkinnedMesh7getTypeEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x2f8491",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "ambiguous",
+            "evidence": "conflicting_bytes_and_symbol",
+            "query": {
+              "address": "0x2f8491",
+              "size": 4,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+              ],
+              "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+            },
+            "candidates": [
+              {
+                "address": "0x282531",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch2io15CFloatAttribute7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x283215",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch2io17CNumbersAttribute12isNumberListEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x28e731",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9StateBase10isDrawableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x29c62d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN16CollisionHelpers8Circle2D7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x29f4a5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK11LevelObject6isDeadEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2a309d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN23CappingCollisionManager13shouldCollideEP7b2ShapeS1_"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2b4ba9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK11CDrivingHud12isDrivingHudEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2b51cd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10CFlyingHud11isFlyingHudEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2b7b15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK11CWalkingHud12isWalkingHudEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2ba935",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10HudElement15getDrawingLayerEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c1681",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN15IControlHandler8enteringEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c1685",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN15IControlHandler7exitingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c2b0d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN20OnFootControlHandler7exitingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c325d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN20SniperControlHandler7exitingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2cea95",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Z15isSegmentLoadedP25CCustomBatchGridSceneNodePv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2dbf2d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch7collada18ISceneNodeAnimator14isTrackEnabledEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2dcf29",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x2e8195",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN14IScriptCommand6updateEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2e8e65",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN14ScriptCommands13ActorKnockOut6updateEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x30bf85",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK9Character13hasMeleeTokenEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x30bf89",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK9Character26hasFinishedEnteringVehicleEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x32750d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6Player12isTargetableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x335cfd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK4Boat12isDoorOpenedEb"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x335d0d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN4Boat11isDoorClearEbP6b2Body"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x339a7d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7Vehicle9hasWheelsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x339ab1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3Car8hasDoorsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x33dee1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10Helicopter8hasDoorsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3412d1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK4Moto12isDoorOpenedEb"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3414b9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK4Moto27shouldOverrideCharacterTurnEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x358af1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6MenuFX5State14CanHandleEventERN8RenderFX5EventE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x358af9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK5Menus7Confirm7IsModalEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x35e021",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10MenuWidget8AutoHideEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x366d01",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Z28isAcceptingInteractionEventsv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x368c51",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK14IFileStreamGlf7canReadEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x368d11",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK13FileSystemGlf15isFileNewerThanEPKcS1_"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x373cf1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoundsOfSameInstance"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x37791d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7gameswf9as_object7to_boolEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x377985",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9character14get_play_stateEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x377a49",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9character21get_accept_anim_movesEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x377a65",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9character10is_enabledEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x37b161",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf14place_object_212is_place_tagEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x37b369",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf15remove_object_213is_remove_tagEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3b095d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN8RenderFX13EventListener14CanHandleEventERNS_5EventE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3bd4a9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9do_action13is_action_tagEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3c5c51",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7gameswf25button_character_instance22can_handle_mouse_eventEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3e4ea9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene19CBillboardSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3e9305",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5scene10ISceneNode19onRegisterSceneNodeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x401341",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch2io15CMemoryReadFile13isAllInMemoryEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x457c15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video15CImageLoaderATC9CDataInfo14isLittleEndianEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x458b4d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video15CImageLoaderDDS23hasTextureLoadInterfaceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x458b99",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video15CImageLoaderDDS9CDataInfo14isLittleEndianEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4592a1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video15CImageLoaderJPG17fill_input_bufferEP22jpeg_decompress_struct"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x459af1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video15CImageLoaderPVR23hasTextureLoadInterfaceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x459afd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video15CImageLoaderPVR9CDataInfo14isLittleEndianEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x467179",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver10beginSceneEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x467181",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver11swapBuffersEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x467189",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver12beginScene2DEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x46718d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver10endScene2DEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4671d5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video11CNullDriver12getDepthFuncEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4671d9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video11CNullDriver12getDepthMaskEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x482461",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch7collada15CColladaFactory20isSharingMeshBuffersERKNS0_16CColladaDatabaseEPNS0_9SGeometryE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x489e85",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch7collada13CMorphingMesh7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a0db5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch7collada6detail29CColladaSoftwareSkinTechnique16needOutputBufferEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a0db9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch7collada6detail29CColladaSoftwareSkinTechnique17checkAvailabilityERKNS_5video10STechniqueE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a3379",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch10CGlfDevice14isWindowActiveEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a337d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch10CGlfDevice15isWindowFocusedEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4c137d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch2ps8PDSphere7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d15ad",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5scene23CBillboardTextSceneNode19onRegisterSceneNodeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d2a09",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene24CParticleSystemSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d5bad",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene27CSceneNodeAnimatorCameraFPS22isEventReceiverEnabledEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d6c0d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene28CSceneNodeAnimatorCameraMaya22isEventReceiverEnabledEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d8c15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene29CSceneNodeAnimatorFlyStraight7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5084bd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene37IParticleAnimatedMeshSceneNodeEmitter7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x508e2d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene27IParticleAttractionAffector7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x510511",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3glf8Runnable6CanRunEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x512bcd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf10FileStream7CanSeekEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x514e55",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf6Stream14GetOffsetAlignEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x514e59",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf6Stream12GetSizeAlignEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x514e5d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf6Stream14GetBufferAlignEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x515005",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf3App10IsRunnableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x53465d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "t1_ps_has_glyph_names"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x538b79",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "t42_ps_has_glyph_names"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x549911",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox10EmitterObj7IsReadyEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5507b5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Z11mpc_canseekP12mpc_reader_t"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x550d15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox12DecoderMSWav7GetTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x55fd51",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox11StreamCFile7GetTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x55fd55",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox17StreamCFileCursor10IsSeekableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x560231",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox24StreamMemoryBufferCursor10IsSeekableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x560239",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox24StreamMemoryBufferCursor20AllowBufferReferenceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x560531",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox29DriverCallbackSourceInterface20AllowBufferReferenceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x56ef21",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN12b2MouseJoint24SolvePositionConstraintsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b30e9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Locale_is_stateless"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b31d9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNKSt7codecvtIcc9mbstate_tE13do_max_lengthEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b31dd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNKSt7codecvtIcc9mbstate_tE16do_always_noconvEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b31e1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNKSt7codecvtIcc9mbstate_tE11do_encodingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            }
+          },
+          "branches": {
+            "classification": "ambiguous",
+            "evidence": "conflicting_bytes_and_symbol",
+            "query": {
+              "address": "0x2f8491",
+              "size": 4,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+              ],
+              "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+            },
+            "candidates": [
+              {
+                "address": "0x282531",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch2io15CFloatAttribute7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x283215",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch2io17CNumbersAttribute12isNumberListEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x28e731",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN9StateBase10isDrawableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x29c62d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN16CollisionHelpers8Circle2D7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x29f4a5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK11LevelObject6isDeadEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2a309d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN23CappingCollisionManager13shouldCollideEP7b2ShapeS1_"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2b4ba9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK11CDrivingHud12isDrivingHudEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2b51cd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10CFlyingHud11isFlyingHudEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2b7b15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK11CWalkingHud12isWalkingHudEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2ba935",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10HudElement15getDrawingLayerEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c1681",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN15IControlHandler8enteringEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c1685",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN15IControlHandler7exitingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c2b0d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN20OnFootControlHandler7exitingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2c325d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN20SniperControlHandler7exitingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2cea95",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Z15isSegmentLoadedP25CCustomBatchGridSceneNodePv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2dbf2d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch7collada18ISceneNodeAnimator14isTrackEnabledEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2dcf29",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+              },
+              {
+                "address": "0x2e8195",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN14IScriptCommand6updateEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x2e8e65",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN14ScriptCommands13ActorKnockOut6updateEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x30bf85",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK9Character13hasMeleeTokenEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x30bf89",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK9Character26hasFinishedEnteringVehicleEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x32750d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6Player12isTargetableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x335cfd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK4Boat12isDoorOpenedEb"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x335d0d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN4Boat11isDoorClearEbP6b2Body"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x339a7d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7Vehicle9hasWheelsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x339ab1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3Car8hasDoorsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x33dee1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10Helicopter8hasDoorsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3412d1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK4Moto12isDoorOpenedEb"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3414b9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK4Moto27shouldOverrideCharacterTurnEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x358af1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6MenuFX5State14CanHandleEventERN8RenderFX5EventE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x358af9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK5Menus7Confirm7IsModalEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x35e021",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK10MenuWidget8AutoHideEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x366d01",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Z28isAcceptingInteractionEventsv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x368c51",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK14IFileStreamGlf7canReadEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x368d11",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK13FileSystemGlf15isFileNewerThanEPKcS1_"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x373cf1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoundsOfSameInstance"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x37791d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7gameswf9as_object7to_boolEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x377985",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9character14get_play_stateEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x377a49",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9character21get_accept_anim_movesEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x377a65",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9character10is_enabledEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x37b161",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf14place_object_212is_place_tagEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x37b369",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf15remove_object_213is_remove_tagEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3b095d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN8RenderFX13EventListener14CanHandleEventERNS_5EventE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3bd4a9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK7gameswf9do_action13is_action_tagEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3c5c51",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7gameswf25button_character_instance22can_handle_mouse_eventEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3e4ea9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene19CBillboardSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x3e9305",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5scene10ISceneNode19onRegisterSceneNodeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x401341",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch2io15CMemoryReadFile13isAllInMemoryEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x457c15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video15CImageLoaderATC9CDataInfo14isLittleEndianEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x458b4d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video15CImageLoaderDDS23hasTextureLoadInterfaceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x458b99",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video15CImageLoaderDDS9CDataInfo14isLittleEndianEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4592a1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video15CImageLoaderJPG17fill_input_bufferEP22jpeg_decompress_struct"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x459af1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video15CImageLoaderPVR23hasTextureLoadInterfaceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x459afd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video15CImageLoaderPVR9CDataInfo14isLittleEndianEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x467179",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver10beginSceneEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x467181",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver11swapBuffersEi"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x467189",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver12beginScene2DEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x46718d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5video11CNullDriver10endScene2DEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4671d5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video11CNullDriver12getDepthFuncEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4671d9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5video11CNullDriver12getDepthMaskEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x482461",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch7collada15CColladaFactory20isSharingMeshBuffersERKNS0_16CColladaDatabaseEPNS0_9SGeometryE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x489e85",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch7collada13CMorphingMesh7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a0db5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch7collada6detail29CColladaSoftwareSkinTechnique16needOutputBufferEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a0db9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch7collada6detail29CColladaSoftwareSkinTechnique17checkAvailabilityERKNS_5video10STechniqueE"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a3379",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch10CGlfDevice14isWindowActiveEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4a337d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch10CGlfDevice15isWindowFocusedEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4c137d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch2ps8PDSphere7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d15ad",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN6glitch5scene23CBillboardTextSceneNode19onRegisterSceneNodeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d2a09",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene24CParticleSystemSceneNode16getMaterialCountEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d5bad",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene27CSceneNodeAnimatorCameraFPS22isEventReceiverEnabledEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d6c0d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene28CSceneNodeAnimatorCameraMaya22isEventReceiverEnabledEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x4d8c15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene29CSceneNodeAnimatorFlyStraight7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5084bd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene37IParticleAnimatedMeshSceneNodeEmitter7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x508e2d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK6glitch5scene27IParticleAttractionAffector7getTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x510511",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3glf8Runnable6CanRunEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x512bcd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf10FileStream7CanSeekEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x514e55",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf6Stream14GetOffsetAlignEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x514e59",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf6Stream12GetSizeAlignEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x514e5d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf6Stream14GetBufferAlignEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x515005",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNK3glf3App10IsRunnableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x53465d",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "t1_ps_has_glyph_names"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x538b79",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "t42_ps_has_glyph_names"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x549911",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox10EmitterObj7IsReadyEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5507b5",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Z11mpc_canseekP12mpc_reader_t"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x550d15",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox12DecoderMSWav7GetTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x55fd51",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox11StreamCFile7GetTypeEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x55fd55",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox17StreamCFileCursor10IsSeekableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x560231",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox24StreamMemoryBufferCursor10IsSeekableEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x560239",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox24StreamMemoryBufferCursor20AllowBufferReferenceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x560531",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN3vox29DriverCallbackSourceInterface20AllowBufferReferenceEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x56ef21",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN12b2MouseJoint24SolvePositionConstraintsEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b30e9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_Locale_is_stateless"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b31d9",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNKSt7codecvtIcc9mbstate_tE13do_max_lengthEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b31dd",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNKSt7codecvtIcc9mbstate_tE16do_always_noconvEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              },
+              {
+                "address": "0x5b31e1",
+                "size": 4,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZNKSt7codecvtIcc9mbstate_tE11do_encodingEv"
+                ],
+                "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv",
+        "source": {
+          "address": "0x2f8491",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+          ],
+          "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+        },
+        "target": {
+          "address": "0x2dcf29",
+          "size": 4,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv"
+          ],
+          "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": false
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 104,
+      "source_signature": "CustomSkyBoxSceneNode::getMaterialCount() const",
+      "source_file_label": "src/game/rendering/CustomSkyBoxSceneNode.cpp",
+      "source_git_blob_oid": "aab2404b634abf845c6ea600e9c315fd30c7f9bd",
+      "source_file_sha256": "d065c5c1f3c27272084e1935e5ecabfed4d2520a6b89803205ca80b3cb0db443",
+      "source_reference_files": {
+        "src/game/rendering/CustomSkyBoxSceneNode.cpp": {
+          "git_blob": "aab2404b634abf845c6ea600e9c315fd30c7f9bd",
+          "sha256": "d065c5c1f3c27272084e1935e5ecabfed4d2520a6b89803205ca80b3cb0db443",
+          "size": 18831
+        },
+        "src/game/rendering/CustomSkyBoxSceneNode.h": {
+          "git_blob": "f8f1865f9f28248f07879728be01e86ad7f98f61",
+          "sha256": "e89fec894234acb0d119361cc71c3c12a09691ac2234cbbb2cc487a480d1e425",
+          "size": 1286
+        },
+        "config/matches/sdk-startup-customskyboxscenenode.json": {
+          "git_blob": "964d46c5d9cdebe76c25ef54d910fd99ef21ead5",
+          "sha256": "3aeea30de493ab8fa238828c1e56991deb9ca6ecb2582769b5333af559d64e38",
+          "size": 3307
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "sdk-startup-customskyboxscenenode.o",
+          "size": 32976,
+          "sha256": "428efb1f0e23abdb4dc4926ea87c5730d393dba1d7a10e79c8783448fb85da71"
+        },
+        "linked": {
+          "artifact": "sdk-startup-customskyboxscenenode.elf",
+          "size": 1450121,
+          "sha256": "31c4b2c8c423f1ef12008e3569faa4bd5867cb5eaf9e048b6e08fbdbc135009f"
+        },
+        "map": {
+          "artifact": "sdk-startup-customskyboxscenenode.map",
+          "size": 2011536,
+          "sha256": "5e38b91eedf5603811d597f20be7749587d0d6c779116f44fae56f87e5217596"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 4,
+      "wch_original_selected_sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb",
+      "wch_source_area": "rendering",
+      "source_wch_validation": "Pinned WCH source, existing original object and linked symbol spans, live Ghidra MCP and WCH retail agree. No WCH rebuild.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "custom-skybox-accessors",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {},
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "custom-skybox-accessors.o",
+        "size": 1169,
+        "sha256": "fc42e7fc93361d3d1291f0a15ae32f3e089b16e6e6aa58ce0d1dd3421a4ab9b0"
+      },
+      "private_original_selected_sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454",
+      "private_original_selected_size": 4,
+      "private_original_relocation_counts": {},
+      "private_original_relocations": [],
+      "private_normal_link_elf": {
+        "artifact": "custom-skybox-accessors.elf",
+        "size": 4717,
+        "sha256": "40991817f04f7ae412169a3082dd3a821d7d6d77084ef04e00c08ace255c1407"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "primary-mcp.json",
+          "size": 562620,
+          "sha256": "e691b55b27d04462bab032f2cb41ffc067264ff53723529b8cc832b663ff9059"
+        },
+        "wch": {
+          "artifact": "wch-mcp.json",
+          "size": 195493,
+          "sha256": "d10b10ce8b8389ddde307a10f875c0c56d1ea0e8da7dc8af6ba559226e1e38d6"
+        },
+        "authority": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 41482,
+          "sha256": "9c17a9adc7419f92c245e68bd7f43909cc862672bb071069aad995411df1ee7f"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "primary-mcp.json",
+            "size": 562620,
+            "sha256": "e691b55b27d04462bab032f2cb41ffc067264ff53723529b8cc832b663ff9059"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "read_start": "0x2dcf28",
+        "bytes": 4,
+        "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "raw_refusal_type": null,
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        },
+        "retail_reference": {
+          "artifact": "custom-skybox-accessors.o",
+          "size": 930,
+          "sha256": "35ef9d2ca45779e5dbf04f8d382727f30abc5e4d164e92db820ca92f739f982d"
+        },
+        "comparison_base": "build/android-arm/base/custom-skybox-accessors.o",
+        "raw_report": {
+          "artifact": "custom-skybox-accessors-raw.json",
+          "size": 5734,
+          "sha256": "8fb2c8e9b483f698cabeba51aeb5a9f385ef0db24b3030fc4da3252e4465958a"
+        },
+        "raw_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 4,
+            "rows": 2
+          },
+          "right": {
+            "bytes": 4,
+            "rows": 2
+          }
+        },
+        "linked_report": {
+          "artifact": "custom-skybox-accessors-linked.json",
+          "size": 5415,
+          "sha256": "a1ba63c04602b39e0d83bec634fafbf14b6b4043f2d8fa108151511d6682bf5b"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 4,
+            "rows": 2
+          },
+          "right": {
+            "bytes": 4,
+            "rows": 2
+          }
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "rendering",
+      "original_report_owner": "rendering/CustomSkyBoxSceneNode.cpp (retail)",
+      "report_unit": "rendering/CustomSkyBoxSceneNodeAccessors.cpp",
+      "research_result": "Miami returns 2, WCH 1. The constant bodies collide with unrelated functions. The named WCH implementation is retained separately from the ambiguous global scan.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_bytes": 0
+      },
+      "game_credit_bytes": 4,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/rendering/WCH-LICENSE.txt",
+      "doc": "matches/CustomSkyBoxSceneNode-accessors.md",
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_185_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 67293,
+          "sha256": "ed43c018637a6430dbb11f3a0f8be3064566567848c67d1be9a42dd8bed6ac11"
+        }
+      },
+      "production_record_terminal_sha256": "86bb1dc47e65beb4c6c4eb1079c6dda504564c047e653632b60af4dc7758cc22",
+      "production_preservation_sha256": "80e30023bba633c4d42625c6b70c70df2d1cc0ec7f52af2e4e27920e8ca01c0d",
+      "production_test_proof_sha256": "4ab1150b1f6242d36dda2e31d85c96541d29dda5970622611503e42674b1aaec",
+      "production_test_independent_proof_sha256": "3091c11e705a878fb5097e5dedb3a21e8468de24fb8e553022afca96e32c8138",
+      "production_rebuild_proof_sha256": "aadf21d88002b88cdcc1450f47761d023779db7c9e8247c603e0f6fcaeb2adb3",
+      "production_rebuild_independent_proof_sha256": "c3d5dc459fa8ab021119b8f4f7330a24478e9cbc5c5e5978a09ea9bee308a7c9",
+      "production_retail_free_replay_proof_sha256": "2f15c7ea26398f9fe0054fe14a515a9c36737e14abf9151c9478db83acc40985",
+      "production_retail_free_replay_independent_proof_sha256": "871a33c1fbf137d9755ed0d4d52b7d216683571378869aa1ef096059770d72f3",
+      "production_report_sha256": "a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c",
+      "production_evidence_sha256": "f1f3f95f355971eedab60d03f13adf5f21b6ac11f73aa8799c072e6889e75ec0",
+      "production_original_object": {
+        "artifact": "custom-skybox-accessors.o",
+        "size": 1169,
+        "sha256": "fc42e7fc93361d3d1291f0a15ae32f3e089b16e6e6aa58ce0d1dd3421a4ab9b0"
+      },
+      "production_linked_elf": {
+        "artifact": "custom-skybox-accessors.elf",
+        "size": 4717,
+        "sha256": "40991817f04f7ae412169a3082dd3a821d7d6d77084ef04e00c08ace255c1407"
+      },
+      "public_replay_object": {
+        "artifact": "custom-skybox-accessors.o",
+        "size": 1169,
+        "sha256": "fc42e7fc93361d3d1291f0a15ae32f3e089b16e6e6aa58ce0d1dd3421a4ab9b0"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "custom-skybox-accessors.elf",
+        "size": 4717,
+        "sha256": "40991817f04f7ae412169a3082dd3a821d7d6d77084ef04e00c08ace255c1407"
+      },
+      "production_objdiff_proof_sha256": "8fb2c8e9b483f698cabeba51aeb5a9f385ef0db24b3030fc4da3252e4465958a"
     }
   ]
 }

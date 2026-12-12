@@ -1555,10 +1555,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b7e50	36	thumb	7	61039		hud		game	pending	
 0x2b7e74	14	thumb	7	53747		hud		game	pending	
 0x2b7e84	28	thumb	7	54533		hud		game	pending	
-0x2b7ea0	60	thumb	7	57564		hud		game	pending	
+0x2b7ea0	60	thumb	7	57564		hud		game	matched	src/game/hud/CWalkingHudVisibility.cpp
 0x2b7edc	60	thumb	7	59453		hud		game	matched	src/game/hud/CWalkingHudShowSpyGauge.cpp
-0x2b7f18	32	thumb	7	56960		hud		game	pending	
-0x2b7f38	60	thumb	7	56710		hud		game	pending	
+0x2b7f18	32	thumb	7	56960		hud		game	matched	src/game/hud/CWalkingHudVisibility.cpp
+0x2b7f38	60	thumb	7	56710		hud		game	matched	src/game/hud/CWalkingHudVisibility.cpp
 0x2b7f74	28	thumb	7	3028	3000	hud		game	pending	
 0x2b7f90	92	thumb	7	71585		hud		game	pending	
 0x2b7ff0	48	thumb	7	62348		hud		game	pending	
@@ -2898,9 +2898,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2dcee8	20	arm	7	65898		libraries	glitch	glitch	excluded	
 0x2dcefc	8	thumb	7	54303		libraries	glitch	glitch	excluded	
 0x2dcf04	8	thumb	7	47569		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
-0x2dcf0c	8	thumb	7	60950		rendering		game	pending	
+0x2dcf0c	8	thumb	7	60950		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeAccessors.cpp
 0x2dcf14	18	thumb	7	61530		rendering		game	pending	
-0x2dcf28	4	thumb	7	63774		rendering		game	pending	
+0x2dcf28	4	thumb	7	63774		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNodeAccessors.cpp
 0x2dcf2c	6	thumb	7	46379		rendering		game	pending	
 0x2dcf34	68	thumb	7	5695	5680	rendering		game	pending	
 0x2dcf78	32	thumb	7	47361		libraries	glitch	glitch	excluded	
@@ -7188,8 +7188,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x346318	38	thumb	7	51509		vehicles		game	pending	
 0x346340	14	thumb	7	54992		vehicles		game	pending	
 0x346350	8	thumb	7	67301		vehicles		game	pending	
-0x346358	28	thumb	7	62227		vehicles		game	pending	
-0x346374	24	thumb	7	68420		vehicles		game	pending	
+0x346358	28	thumb	7	62227		vehicles		game	matched	src/game/vehicles/VehicleDoorQueries.cpp
+0x346374	24	thumb	7	68420		vehicles		game	matched	src/game/vehicles/VehicleDoorQueries.cpp
 0x34638c	24	thumb	7	47791		vehicles		game	pending	
 0x3463a4	100	thumb	7	57931		vehicles		game	pending	
 0x346408	52	thumb	7	68514		vehicles		game	pending	
@@ -8438,8 +8438,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36a280	2	thumb	7	54301		audio		game	pending	
 0x36a284	2	thumb	7	57734		audio		game	pending	
 0x36a288	22	thumb	7	68478		audio		game	matched	src/game/audio/CarSoundCallbacks.cpp
-0x36a2a0	8	thumb	7	61332		audio		game	pending	
-0x36a2a8	8	thumb	7	70050		audio		game	pending	
+0x36a2a0	8	thumb	7	61332		audio		game	matched	src/game/audio/SoundFadeConstructors.cpp
+0x36a2a8	8	thumb	7	70050		audio		game	matched	src/game/audio/SoundFadeConstructors.cpp
 0x36a2b0	2	thumb	7	67209		audio		game	pending	
 0x36a2b4	2	thumb	7	49213		audio		game	pending	
 0x36a2b8	4	thumb	7	72148		audio		game	matched	src/game/audio/SoundFade.cpp
