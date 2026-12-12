@@ -957,6 +957,16 @@
       "name": "character-remove-collisions",
       "target_path": "build/android-arm/target/character-remove-collisions.o",
       "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
+    },
+    {
+      "name": "renderfx-frame-queries",
+      "target_path": "build/android-arm/target/renderfx-frame-queries.o",
+      "base_path": "build/android-arm/base/renderfx-frame-queries.o"
+    },
+    {
+      "name": "widgets-arrows-set-page-count",
+      "target_path": "build/android-arm/target/widgets-arrows-set-page-count.o",
+      "base_path": "build/android-arm/base/widgets-arrows-set-page-count.o"
     }
   ]
 }

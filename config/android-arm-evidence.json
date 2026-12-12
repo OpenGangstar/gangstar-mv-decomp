@@ -22521,6 +22521,14 @@
               [
                 3875060,
                 3875444
+              ],
+              [
+                3869256,
+                3869294
+              ],
+              [
+                3869296,
+                3869378
               ]
             ],
             "data": []
@@ -40065,6 +40073,10 @@
                 3533000
               ],
               [
+                3530956,
+                3531068
+              ],
+              [
                 3538976,
                 3539076
               ]
@@ -55245,6 +55257,28 @@
         },
         "context_sha256": "06103a1afce7c3826d2b81f1d7e86b354e2285618ff2439ed7ef8dcf4e6afee2",
         "context_profile": "miami-character-remove-collisions-v1"
+      }
+    },
+    "renderfx-frame-queries": {
+      "_ZN8RenderFX13GetFrameCountEPN7gameswf9characterE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 38,
+        "sha256": "fc0b193387d886cceddbf46f826d97a2839164eb25ebad8c4b9270cb1530990a"
+      },
+      "_ZN8RenderFX10IsAnimOverEPN7gameswf9characterE": {
+        "origin": "game",
+        "section": ".text",
+        "size": 82,
+        "sha256": "8ecd94ae15961071e7619b2e19fb6e695a3db3d7a6f8c28f1542a48b85f550f3"
+      }
+    },
+    "widgets-arrows-set-page-count": {
+      "_ZN7Widgets6Arrows12SetPageCountEiib": {
+        "origin": "game",
+        "section": ".text",
+        "size": 112,
+        "sha256": "32de1a16700811563ba38dcd571b9af098f07f86e8583947f1a72ab24d477527"
       }
     }
   }
