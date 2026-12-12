@@ -39,11 +39,18 @@ DECOMP_TASKS.md and use available agent capacity. Each active target has
 one owner. Coordinate shared headers and global tool changes centrally.
 Contributors submit evidence and source changes for review.
 
-All new worker agents must use GPT-6.2 Sol with Medium reasoning. Let existing
+All new worker agents must use GPT-6.3 Astra with Medium reasoning. Let existing
 worker tasks finish before replacing their agents. When spawning replacements
-or future workers, explicitly set `model="gpt-6.2-sol"`,
+or future workers, explicitly set `model="gpt-6.3-astra"`,
 `reasoning_effort="medium"` and `fork_turns="none"`; provide a complete,
 concise task handoff. Do not reactivate a retired worker using its old model.
+
+For the current goal, maintain the user's requested pool of 16 subagents in
+addition to the coordinator while independent work is available. Check live
+agent status rather than treating historical registry rows as running workers.
+Review completed handoffs and assign the next concrete task. Keep native
+compiler and comparison tools serialized through the coordinator; source
+research, MCP inspection and independent reviews can proceed in parallel.
 
 ## Obsolete files
 

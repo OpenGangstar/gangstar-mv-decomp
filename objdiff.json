@@ -887,6 +887,26 @@
       "name": "widgets-disable-family",
       "base_path": "build/android-arm/base/widgets-disable-family.elf",
       "target_path": "build/android-arm/target/widgets-disable-family.o"
+    },
+    {
+      "name": "character-blood-puddle-objects",
+      "target_path": "build/android-arm/target/character-blood-puddle-objects.o",
+      "base_path": "build/android-arm/base/character-blood-puddle-objects.objdiff.elf"
+    },
+    {
+      "name": "mission-condition-be-quick-destructors",
+      "target_path": "build/android-arm/target/mission-condition-be-quick-destructors.o",
+      "base_path": "build/android-arm/base/mission-condition-be-quick-destructors.objdiff.elf"
+    },
+    {
+      "name": "widgets-enable-family",
+      "base_path": "build/android-arm/base/widgets-enable-family.elf",
+      "target_path": "build/android-arm/target/widgets-enable-family.o"
+    },
+    {
+      "name": "weapon-classification",
+      "base_path": "build/android-arm/base/weapon-classification.o",
+      "target_path": "build/android-arm/target/weapon-classification.o"
     }
   ]
 }

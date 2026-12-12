@@ -6232,6 +6232,10 @@
           "verification_spans": {
             "code": [
               [
+                3211912,
+                3212008
+              ],
+              [
                 3199448,
                 3199640
               ],
@@ -6246,6 +6250,10 @@
               [
                 3196284,
                 3196428
+              ],
+              [
+                3197056,
+                3197124
               ],
               [
                 3212924,
@@ -8360,8 +8368,24 @@
           "verification_spans": {
             "code": [
               [
+                2905488,
+                2905542
+              ],
+              [
+                2905472,
+                2905480
+              ],
+              [
+                2905380,
+                2905384
+              ],
+              [
                 2905616,
                 2905692
+              ],
+              [
+                2905568,
+                2905584
               ],
               [
                 2905692,
@@ -16175,7 +16199,20 @@
           "total_code": 526,
           "total_data": 28,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3037924,
+                3037980
+              ],
+              [
+                3037868,
+                3037924
+              ],
+              [
+                3038236,
+                3038254
+              ]
+            ],
             "data": []
           }
         },
@@ -39923,12 +39960,24 @@
                 3540600
               ],
               [
+                3550172,
+                3550198
+              ],
+              [
+                3550216,
+                3550242
+              ],
+              [
                 3549924,
                 3549960
               ],
               [
                 3539076,
                 3539176
+              ],
+              [
+                3550200,
+                3550216
               ],
               [
                 3549996,
@@ -54292,6 +54341,469 @@
             "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
           }
         }
+      }
+    },
+    "character-blood-puddle-objects": {
+      "_ZN9Character17removeBloodPuddleEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 68,
+        "sha256": "9849b111103cd3161ed46c239177a1569757e2d0bb867fc49d14308806813af2",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN13CLightFactory11getInstanceEv": {
+            "address": "0x285821",
+            "size": 88,
+            "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
+          },
+          "_ZN16SceneNodeManager11getInstanceEv": {
+            "address": "0x2b3929",
+            "size": 84,
+            "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+          },
+          "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
+            "address": "0x2b4259",
+            "size": 576,
+            "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
+          }
+        },
+        "external_globals": {
+          "_ZN9Character11b_isBloodOnE": {
+            "address": "0x67796c",
+            "size": 1,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "got_slot": "0x675e30",
+            "relocations": [],
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "section_file_offset": "0x676238",
+              "symbol_offset": "0x734",
+              "initial_file_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+              "load_segment": {
+                "index": 2,
+                "program_header": [
+                  1,
+                  6536156,
+                  6540252,
+                  6540252,
+                  279668,
+                  4873252,
+                  6,
+                  4096
+                ],
+                "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          },
+          "_ZN9Character13s_bloodpuddleE": {
+            "address": "0x677964",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "got_slot": "0x676624",
+            "relocations": [],
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "section_file_offset": "0x676238",
+              "symbol_offset": "0x72c",
+              "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+              "load_segment": {
+                "index": 2,
+                "program_header": [
+                  1,
+                  6536156,
+                  6540252,
+                  6540252,
+                  279668,
+                  4873252,
+                  6,
+                  4096
+                ],
+                "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          },
+          "_ZN9Character13s_bloodsplashE": {
+            "address": "0x677968",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "got_slot": "0x676620",
+            "relocations": [],
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "section_file_offset": "0x676238",
+              "symbol_offset": "0x730",
+              "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+              "load_segment": {
+                "index": 2,
+                "program_header": [
+                  1,
+                  6536156,
+                  6540252,
+                  6540252,
+                  279668,
+                  4873252,
+                  6,
+                  4096
+                ],
+                "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "ad582484b7da97fd3efc83a51a81f2c87ce4d1a54994f2cea6be983945740737",
+        "context_profile": "miami-character-blood-puddle-objects-v1"
+      },
+      "_ZN9Character16loadBloodObjectsEPKcS1_": {
+        "origin": "game",
+        "section": ".text",
+        "size": 96,
+        "sha256": "1527d3ca828556afa17f2548cc2f18461795a10e17b13dcf7343cce44d918b83",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN13CLightFactory11getInstanceEv": {
+            "address": "0x285821",
+            "size": 88,
+            "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
+          },
+          "_ZN16SceneNodeManager11getInstanceEv": {
+            "address": "0x2b3929",
+            "size": 84,
+            "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+          },
+          "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
+            "address": "0x2b4259",
+            "size": 576,
+            "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
+          }
+        },
+        "external_globals": {
+          "_ZN9Character11b_isBloodOnE": {
+            "address": "0x67796c",
+            "size": 1,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "got_slot": "0x675e30",
+            "relocations": [],
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "section_file_offset": "0x676238",
+              "symbol_offset": "0x734",
+              "initial_file_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+              "load_segment": {
+                "index": 2,
+                "program_header": [
+                  1,
+                  6536156,
+                  6540252,
+                  6540252,
+                  279668,
+                  4873252,
+                  6,
+                  4096
+                ],
+                "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          },
+          "_ZN9Character13s_bloodpuddleE": {
+            "address": "0x677964",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "got_slot": "0x676624",
+            "relocations": [],
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "section_file_offset": "0x676238",
+              "symbol_offset": "0x72c",
+              "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+              "load_segment": {
+                "index": 2,
+                "program_header": [
+                  1,
+                  6536156,
+                  6540252,
+                  6540252,
+                  279668,
+                  4873252,
+                  6,
+                  4096
+                ],
+                "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          },
+          "_ZN9Character13s_bloodsplashE": {
+            "address": "0x677968",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "got_slot": "0x676620",
+            "relocations": [],
+            "storage": {
+              "kind": "initialized_mutable",
+              "runtime_values": "unasserted",
+              "section": ".data",
+              "section_index": 15,
+              "section_type": 1,
+              "section_flags": 3,
+              "section_address": "0x677238",
+              "section_size": 40472,
+              "section_alignment": 4,
+              "section_file_offset": "0x676238",
+              "symbol_offset": "0x730",
+              "initial_file_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+              "load_segment": {
+                "index": 2,
+                "program_header": [
+                  1,
+                  6536156,
+                  6540252,
+                  6540252,
+                  279668,
+                  4873252,
+                  6,
+                  4096
+                ],
+                "sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+              }
+            }
+          }
+        },
+        "context_sha256": "ad582484b7da97fd3efc83a51a81f2c87ce4d1a54994f2cea6be983945740737",
+        "context_profile": "miami-character-blood-puddle-objects-v1"
+      }
+    },
+    "mission-condition-be-quick-destructors": {
+      "_ZN23MissionConditionBeQuickD1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 56,
+        "sha256": "18bad97be8d28b3260830d821d6eaf7f18beccf28969d5dcdd34794b9876f2c6",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11MenuManager11getInstanceEv": {
+            "address": "0x355edd",
+            "size": 84,
+            "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+          },
+          "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+            "address": "0x354e09",
+            "size": 1132,
+            "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "d1ee38408684d3f4a73b816605f2d5b5a02ec648fe90a5cd7dc3b2ffccfeaa20",
+        "context_profile": "miami-mission-condition-be-quick-destructors-v2"
+      },
+      "_ZN23MissionConditionBeQuickD2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 56,
+        "sha256": "8bd9ad87848cacfd973db25426c95be06699da609bcecacf9fb097d092c47b34",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11MenuManager11getInstanceEv": {
+            "address": "0x355edd",
+            "size": 84,
+            "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+          },
+          "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+            "address": "0x354e09",
+            "size": 1132,
+            "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "d1ee38408684d3f4a73b816605f2d5b5a02ec648fe90a5cd7dc3b2ffccfeaa20",
+        "context_profile": "miami-mission-condition-be-quick-destructors-v2"
+      },
+      "_ZN23MissionConditionBeQuickD0Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "2ff87565b4970b6b1f87edc706293d793aaec4d63918767cbacc4ad5682644d8",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11MenuManager11getInstanceEv": {
+            "address": "0x355edd",
+            "size": 84,
+            "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+          },
+          "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+            "address": "0x354e09",
+            "size": 1132,
+            "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "d1ee38408684d3f4a73b816605f2d5b5a02ec648fe90a5cd7dc3b2ffccfeaa20",
+        "context_profile": "miami-mission-condition-be-quick-destructors-v2"
+      }
+    },
+    "widgets-enable-family": {
+      "_ZN7Widgets10Statistics6EnableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 26,
+        "sha256": "6bf95d0149a4e2666cb02c67b9a2991624e99d805a32cbd70d20844e937253fe",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget6EnableEv": {
+            "address": "0x362b99",
+            "size": 68,
+            "sha256": "86e81a2aa6308b5a2c2c0e87e877f537dcc5f0dbc6c3973d7130ec6e6ba67f6c"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          },
+          "_ZN7Widgets12Achievements5ResetEv": {
+            "address": "0x35eec9",
+            "size": 24,
+            "sha256": "4cd791a53904c0310f1825f10af3d84a3a72978ee7cffbb74a680beb2ddb8dcd"
+          }
+        }
+      },
+      "_ZN7Widgets12Achievements6EnableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "8ad092168ce0ae58602e599ce9611aaa1295d385ca03f1c48d8c3192e2bcb96c",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget6EnableEv": {
+            "address": "0x362b99",
+            "size": 68,
+            "sha256": "86e81a2aa6308b5a2c2c0e87e877f537dcc5f0dbc6c3973d7130ec6e6ba67f6c"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          },
+          "_ZN7Widgets12Achievements5ResetEv": {
+            "address": "0x35eec9",
+            "size": 24,
+            "sha256": "4cd791a53904c0310f1825f10af3d84a3a72978ee7cffbb74a680beb2ddb8dcd"
+          }
+        }
+      },
+      "_ZN7Widgets5About6EnableEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 26,
+        "sha256": "2fe6e2ae7f0c240a05305f19476e5b9072b8ce7364c8eda2c563ac2fc29efbf4",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN10MenuWidget6EnableEv": {
+            "address": "0x362b99",
+            "size": 68,
+            "sha256": "86e81a2aa6308b5a2c2c0e87e877f537dcc5f0dbc6c3973d7130ec6e6ba67f6c"
+          },
+          "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+            "address": "0x3b0a0d",
+            "size": 60,
+            "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
+          },
+          "_ZN7Widgets12Achievements5ResetEv": {
+            "address": "0x35eec9",
+            "size": 24,
+            "sha256": "4cd791a53904c0310f1825f10af3d84a3a72978ee7cffbb74a680beb2ddb8dcd"
+          }
+        }
+      }
+    },
+    "weapon-classification": {
+      "_ZNK6Weapon13getWeaponTypeEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+      },
+      "_ZNK6Weapon8isDoubleEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
+      },
+      "_ZNK6Weapon5isGunEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 54,
+        "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
+      },
+      "_ZNK6Weapon12isProjectileEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 16,
+        "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
       }
     }
   }
