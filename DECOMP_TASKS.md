@@ -2713,6 +2713,59 @@ helper, vtable, padding or complete-unit credit. Four ambiguous cross-game
 relationships remain explicitly flagged. Source settings and partial-layout
 uncertainties are documented in the individual match notes.
 
-Exact-commit clean-clone verification and hosted CI remain required before this
-matched release is merged. The separate uncredited first-pass checkpoints were
+Exact-commit clean-clone verification and hosted CI subsequently passed. PR #98
+merged as 86b39ddfe87cc246addf4d4ab783701446489c12. Main CI and the imported
+ByteMatch report were independently verified at 274 game functions and 28,428
+code bytes, or 3.09%. The separate uncredited first-pass checkpoints were
 published through PR #97; they do not change matching progress.
+
+### Cohort 185 local record and validation recovery
+
+| Owner | Unit | Selected functions | Game-code bytes | Current gate |
+| --- | --- | ---: | ---: | --- |
+| hud_next_63 | walking-hud-visibility | 3 | 152 | Record, tests, rebuild and replay accepted; clone and CI pending |
+| vehicle_next_63 | vehicle-door-queries | 2 | 52 | Record, tests, rebuild and replay accepted; clone and CI pending |
+| audio_next_63 | soundfade-constructors | 2 | 16 | Record, tests, rebuild and replay accepted; clone and CI pending |
+| rendering_next_63 | custom-skybox-accessors | 2 | 12 | Record, tests, rebuild and replay accepted; clone and CI pending |
+
+The nine functions passed fresh GCC compilation, ordinary original-address
+linking, and eight actual raw and linked Objdiff comparisons. The full record
+produced 185 configured units and 286 selections. All 181 predecessor units and
+277 selections remain intact. The local report contains 283 matched game
+functions, 28,660 code bytes, 256 data bytes, 477 viewer groups, and zero complete
+units. The nine new extents contribute 232 bytes; intervening gaps, helper code,
+metadata, the existing skybox getType, and third-party units add no new credit.
+
+The original record controller reached its 40-minute limit during a redundant
+post-record validation pass after all 1,458 native requests had completed. Its
+stopped receipt and buffered output remain preserved. A first validation-only
+controller also stopped because its two-process accounting exceeded the planned
+single process; the extra process was not identified. Neither stopped attempt
+was relabeled as successful. A separately reviewed validation used a detached
+Python process, a hard one-process job limit, and subprocess audit guards. It
+exited successfully with one process and no native tool launches. Independent
+review checked both stopped lineages, all 1,465 original command attempts, 26
+complete artifacts, the exact generated report, all 8,045 function identities,
+and the 8,036 unchanged owners. No compilation was repeated for this recovery.
+
+Catalogue and progress metadata were then regenerated. Six supported WCH pairs
+cover 88 of the new bytes. The remaining 144 bytes belong to Miami functions
+without a direct WCH counterpart and stay outside that pair database. The
+328-row database predecessor is byte-for-byte preserved in the independently
+reviewed 334-row database. The new rows retain their symbol, exact, or ambiguous
+relationship classifications separately from target-byte verification.
+
+All 791 tests passed without skips, errors or failures. The full retail rebuild
+passed independent review of 1,458 requests and four guarded unchanged-input
+retries. All 27 output stamps were fresh, covering 26 complete artifacts and the
+report. Installed retail-free replay then regenerated four objects and four
+linked ELFs, reproducing all 232 new bytes. Its nine commands had no wrapper
+retries. Reference targets were not regenerated. The retail guard covered Python
+opens and explicit native path operands; it did not observe internal native file
+opens. No game code was executed.
+
+The accepted report is SHA-256
+`a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c`.
+Exact-commit clean-clone verification and hosted CI remain required before
+publication. Public main and ByteMatch remain at the verified cohort 181 result
+until then.

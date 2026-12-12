@@ -9304,6 +9304,108 @@
           "address": "0x2c55e1"
         }
       }
+    },
+    "walking-hud-visibility": {
+      "source": "src/game/hud/CWalkingHudVisibility.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11CWalkingHud12showMinisaveEb": {
+          "kind": "code",
+          "address": "0x2b7ea1"
+        },
+        "_ZN11CWalkingHud8showCashEb": {
+          "kind": "code",
+          "address": "0x2b7f19"
+        },
+        "_ZN11CWalkingHud10showSprintEb": {
+          "kind": "code",
+          "address": "0x2b7f39"
+        }
+      }
+    },
+    "vehicle-door-queries": {
+      "source": "src/game/vehicles/VehicleDoorQueries.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK7Vehicle12isDoorOpenedEb": {
+          "address": "0x346359",
+          "kind": "code"
+        },
+        "_ZNK7Vehicle13isDoorOpeningEb": {
+          "address": "0x346375",
+          "kind": "code"
+        }
+      }
+    },
+    "soundfade-constructors": {
+      "source": "src/game/audio/SoundFadeConstructors.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZN9SoundFadeC2Ev": {
+          "address": "0x36a2a1",
+          "kind": "code"
+        },
+        "_ZN9SoundFadeC1Ev": {
+          "address": "0x36a2a9",
+          "kind": "code"
+        }
+      }
+    },
+    "custom-skybox-accessors": {
+      "source": "src/game/rendering/CustomSkyBoxSceneNodeAccessors.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables"
+      ],
+      "symbols": {
+        "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv": {
+          "address": "0x2dcf0d",
+          "kind": "code"
+        },
+        "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv": {
+          "address": "0x2dcf29",
+          "kind": "code"
+        }
+      }
     }
   }
 }

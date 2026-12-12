@@ -83,3 +83,17 @@ After a confirmed new match, regenerate evidence with python -m tools
 record, run python -m tools catalogue, then python -m tools progress,
 and rebuild with python -m tools build. CI recompiles configured units
 against recorded hashes. It cannot independently reread the retail image.
+
+## Push reports and ByteMatch
+
+After every push, tell the user the verified code match percentage for
+the pushed commit. Calculate it as `100 * matched_code / total_code` from
+the game report and include both byte counts. While verification is pending,
+say so and follow up with the result. Report the branch and public ByteMatch
+figures separately until ByteMatch imports the update.
+
+Update ByteMatch through the default branch. After a merge or a push to
+main, confirm that CI succeeded and published the `android-arm_report`
+artifact for that commit. Check that ByteMatch shows the latest main commit
+and that its measures agree with the artifact. Follow up on any failed job,
+delayed import or discrepancy. Never publish a pull request report as main.
