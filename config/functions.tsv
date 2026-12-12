@@ -2162,7 +2162,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c54f0	30	thumb	7	65827		combat		game	pending	
 0x2c5510	14	thumb	7	52005		combat		game	pending	
 0x2c5520	2	thumb	7	67789		combat		game	pending	
-0x2c5524	4	thumb	7	55366		combat		game	pending	
+0x2c5524	4	thumb	7	55366		combat		game	matched	src/game/combat/WeaponClassification.cpp
 0x2c5528	4	thumb	7	58579		combat		game	pending	
 0x2c552c	4	thumb	7	69550		combat		game	pending	
 0x2c5530	4	thumb	7	51195		combat		game	pending	
@@ -2177,11 +2177,11 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c555c	4	thumb	7	47898		combat		game	pending	
 0x2c5560	4	thumb	7	67292		combat		game	pending	
 0x2c5564	26	thumb	7	68318		combat		game	pending	
-0x2c5580	8	thumb	7	49687		combat		game	pending	
+0x2c5580	8	thumb	7	49687		combat		game	matched	src/game/combat/WeaponClassification.cpp
 0x2c5588	8	thumb	7	58809		combat		game	pending	
-0x2c5590	54	thumb	7	47071		combat		game	pending	
+0x2c5590	54	thumb	7	47071		combat		game	matched	src/game/combat/WeaponClassification.cpp
 0x2c55c8	22	thumb	7	56785		combat		game	pending	
-0x2c55e0	16	thumb	7	56946		combat		game	pending	
+0x2c55e0	16	thumb	7	56946		combat		game	matched	src/game/combat/WeaponClassification.cpp
 0x2c55f0	16	thumb	7	50447		combat		game	pending	
 0x2c5600	16	thumb	7	68515		combat		game	pending	
 0x2c5610	76	thumb	7	55548		combat		game	matched	src/game/combat/WeaponVisibility.cpp
@@ -3180,10 +3180,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e5a74	24	thumb	7	46138		missions		game	pending	
 0x2e5a8c	2	thumb	7	48595		missions		game	pending	
 0x2e5a90	28	thumb	7	6274	6263	missions		game	pending	
-0x2e5aac	56	thumb	7	57977		missions		game	pending	
-0x2e5ae4	56	thumb	7	55696		missions		game	pending	
+0x2e5aac	56	thumb	7	57977		missions		game	matched	src/game/missions/MissionConditionBeQuickDestructors.cpp
+0x2e5ae4	56	thumb	7	55696		missions		game	matched	src/game/missions/MissionConditionBeQuickDestructors.cpp
 0x2e5b1c	256	thumb	7	47915		missions		game	pending	
-0x2e5c1c	18	thumb	7	66051		missions		game	pending	
+0x2e5c1c	18	thumb	7	66051		missions		game	matched	src/game/missions/MissionConditionBeQuickDestructors.cpp
 0x2e5c30	32	thumb	7	64760		missions		game	pending	
 0x2e5c50	2	thumb	7	55001		missions		game	pending	
 0x2e5c54	68	thumb	7	6294	6290	missions		game	pending	
@@ -6096,7 +6096,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x30c850	12	thumb	7	70012		characters		game	pending	
 0x30c85c	8	thumb	7	59420		characters		game	pending	
 0x30c864	28	thumb	7	61452		rendering		game	pending	
-0x30c880	68	thumb	7	58509		characters		game	pending	
+0x30c880	68	thumb	7	58509		characters		game	matched	src/game/characters/CharacterBloodPuddleObjects.cpp
 0x30c8c4	2	thumb	7	52543		characters		game	pending	
 0x30c8c8	16	thumb	7	52520		characters		game	pending	
 0x30c8d8	20	thumb	7	62672		characters		game	pending	
@@ -6213,7 +6213,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3100e0	248	thumb	7	58945		characters		game	pending	
 0x3101d8	112	thumb	7	46844		characters		game	pending	
 0x310248	64	thumb	7	46038		characters		game	pending	
-0x310288	96	thumb	7	46496		characters		game	pending	
+0x310288	96	thumb	7	46496		characters		game	matched	src/game/characters/CharacterBloodPuddleObjects.cpp
 0x3102e8	760	thumb	7	48930		characters		game	pending	
 0x3105e0	156	thumb	7	49932		characters		game	pending	
 0x31067c	152	thumb	7	60959		characters		game	matched	src/game/characters/CharacterOnSpawn.cpp
@@ -8032,9 +8032,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x362b2c	36	thumb	7	55140		ui		game	matched	src/game/ui/WidgetDisableFamily.cpp
 0x362b50	72	thumb	7	53815		ui		game	pending	
 0x362b98	68	thumb	7	50257		ui		game	pending	
-0x362bdc	26	thumb	7	49953		ui		game	pending	
-0x362bf8	16	thumb	7	52668		ui		game	pending	
-0x362c08	26	thumb	7	49963		ui		game	pending	
+0x362bdc	26	thumb	7	49953		ui		game	matched	src/game/ui/WidgetEnableFamily.cpp
+0x362bf8	16	thumb	7	52668		ui		game	matched	src/game/ui/WidgetEnableFamily.cpp
+0x362c08	26	thumb	7	49963		ui		game	matched	src/game/ui/WidgetEnableFamily.cpp
 0x362c24	44	thumb	7	15761	15409	audio		game	pending	
 0x362c50	840	thumb	7	57848		ui		game	pending	
 0x362f98	6	thumb	7	72183		app		game	pending	

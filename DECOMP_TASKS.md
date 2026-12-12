@@ -2624,3 +2624,95 @@ caller sites. MCP reports 26,548 internal functions and 305 external entries;
 the backend checkpoint's count of 26,853 includes both. Previous complete
 captures and the incomplete reopened graph remain separate evidence. The new
 helper family remains outside production matching credit.
+
+### Character, BeQuick and Widgets Enable production integration
+
+The coordinator owns production gates for the three registered units below.
+The reviewed private source and diagnostic evidence support these eight game
+functions as candidates. Production record, test, rebuild, replay and
+publication results are pending for this cohort.
+
+| Unit | Selected scope | Production status |
+| --- | --- | --- |
+| character-blood-puddle-objects | Character removeBloodPuddle and loadBloodObjects, 2 functions and 164 bytes | Dedicated original-address verifier installed, full gates pending |
+| mission-condition-be-quick-destructors | MissionConditionBeQuick D1, D2 and D0, 3 functions and 130 bytes | Dedicated V2 verifier installed, full gates pending |
+| widgets-enable-family | Widgets Statistics, Achievements and About Enable, 3 functions and 68 bytes | Existing default verifier, full gates pending |
+
+The overlay adds three units and eight selections to the prior 177 units and
+265 selections. The 362 selected code bytes remain pending production credit.
+The predecessor evidence, catalogues, progress and database stay in their
+published epoch until canonical production gates are reviewed.
+
+### Weapon classification canonical integration
+
+The coordinator integrated the reviewed Weapon classification source and
+default object route. Four functions cover 82 candidate code bytes. Both
+the compiler object and ordinary original-address link match the retail
+extents. The canonical EABI4 reference and actual raw Objdiff comparison
+were independently verified: all four reciprocal scores are 100 percent.
+The initial private EABI5 reference remains historical evidence.
+
+This fourth unit brings the pending cohort to 181 units and 277 selected
+symbols, including twelve candidate functions and 444 code bytes. The 177
+published units remain unchanged. Production record, full regression,
+rebuild, replay and publication remain pending; no new credit is granted
+by this source integration. See docs/matches/Weapon-classification.md.
+
+### Active 16-worker pool, 13 December 2026
+
+The user requested restoration of 16 active subagents. The live inventory had
+only three registered workers, all with completed handoffs and no next task.
+Historical REVIEW and IN_PROGRESS rows above do not establish live ownership;
+several describe work already published. The current assignments below
+supersede earlier owners for the same pending targets. All workers use
+GPT-6.3 Astra with Medium reasoning. The coordinator retains integration and
+the serialized native compiler/comparison queue. New research stays private
+until its independent review and appropriate publication gates pass.
+
+| Worker | Current assignment | Status |
+| --- | --- | --- |
+| canonical_review_63 | Independent current-release metadata, bound gates and actual rebuild review | ACTIVE |
+| record_review_63 | Independent 783-test audit and retail-free replay verification | ACTIVE |
+| weapon_bridge_63 | Finalize the reviewed 328-row database only after accepted production gates | ACTIVE |
+| mcp_service_63 | Restore and verify primary Miami MCP and reference WCH MCP | ACTIVE |
+| handoff_audit_63 | Reconcile historical worker handoffs with actual files, evidence and publication | ACTIVE |
+| character_next_63 | Character::resetCollisions 0x310ac5 / 92 bytes and removeCollisions 0x310b8d / 72 bytes | ACTIVE |
+| vehicle_next_63 | Vehicle::isDoorOpened 0x346359 / 28 bytes and isDoorOpening 0x346375 / 24 bytes | ACTIVE |
+| world_next_63 | LevelObject::grabSceneNode 0x2a1ad9 / 120 bytes and Update 0x29f6d9 / 68 bytes | ACTIVE |
+| mission_next_63 | MissionConditionProtectCar D1 0x2e6319 / 56, D0 0x2e6351 / 18 and D2 0x2e6365 / 56 bytes | ACTIVE |
+| ui_next_63 | Revalidate the pending Widgets::Shop::UpdateLocalization research and its next supported experiment | ACTIVE |
+| hud_next_63 | CWalkingHud::showMinisave 0x2b7ea1 / 60, showCash 0x2b7f19 / 32 and showSprint 0x2b7f39 / 60 bytes | ACTIVE |
+| audio_next_63 | SoundFade::Clean 0x36b315 / 36, C2 0x36a2a1 / 8 and C1 0x36a2a9 / 8 bytes | ACTIVE |
+| input_next_63 | SlideControl::processTouch 0x2be241 / 668 bytes, including prior boundary/context findings | ACTIVE |
+| persistence_next_63 | BufferStream::Write(Stream&, int) 0x3691e1 / 92 bytes; the pointer overload is already matched | ACTIVE |
+| rendering_next_63 | CustomSkyBoxSceneNode bounding-box 0x2dcf0d / 8, material 0x2dcf15 / 18 and material-count 0x2dcf29 / 4-byte queries | ACTIVE |
+| meta_next_63 | AchievementManager::updateStat 0x2cd1a1 / 88 bytes; updateRule is already matched | ACTIVE |
+
+The 181-unit canonical retail record passed and was independently reviewed.
+All 177 predecessor records remain intact, with twelve additional exact game
+functions covering 444 code bytes. Generated progress is 274 of 8,045 game
+functions and 28,428 of 918,742 code bytes (3.09%), with 256 matched data bytes
+and zero complete units. Full regression, rebuild, replay, database promotion,
+exact-commit clone and CI publication remain pending. None of the new worker
+claims above changes that matching credit.
+
+### Cohort 181 local production verification
+
+The Character blood-puddle pair, MissionConditionBeQuick destructor family,
+Widgets Enable family and four Weapon classification helpers passed the full
+retail record and rebuild. All 177 predecessor units remain intact. Independent
+reviews accepted 783 tests with zero skips, failures or errors, followed by
+retail-free regeneration of ten complete runtime products for the twelve
+additions. The four reference targets were retained fingerprints, not regenerated
+from unavailable retail bytes. Recorded warnings and unchanged-input host retries
+were audited separately from source hypotheses.
+
+The database now contains 328 rows. Its 316-row predecessor prefix is byte-for-byte
+preserved; the twelve additions account for 444 game-code bytes and no extra data,
+helper, vtable, padding or complete-unit credit. Four ambiguous cross-game
+relationships remain explicitly flagged. Source settings and partial-layout
+uncertainties are documented in the individual match notes.
+
+Exact-commit clean-clone verification and hosted CI remain required before this
+matched release is merged. The separate uncredited first-pass checkpoints were
+published through PR #97; they do not change matching progress.
