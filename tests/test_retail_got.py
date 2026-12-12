@@ -59,6 +59,39 @@ class RetailGotTests(unittest.TestCase):
     def inventory(self):
         return got.inventory(self.retail, [self.selected], [self.dso])
 
+    def test_normalization_scans_once_per_referenced_symbol_table(self):
+        class CountingSymbols(list):
+            scans = 0
+
+            def __iter__(self):
+                self.scans += 1
+                return super().__iter__()
+
+        elf = self.retail
+        elf.symbols = CountingSymbols(elf.symbols)
+        elf.test_relocations.extend([
+            Relocation(".rel.dyn", ".symtab", None, 0x3004, 2, 1, None),
+            Relocation(".rel.dyn", ".symtab", None, 0x3000, 2, 2, None),
+        ])
+        rows = got.normalize_relocations(elf, 0x3000, 24)
+        self.assertEqual(elf.symbols.scans, 2)
+        self.assertEqual([(r["offset"], r["symbol_table"], r["symbol"]) for r in rows], [
+            (0, ".symtab", "imported_data"), (4, ".symtab", "observed"),
+            (12, ".dynsym", "imported_fn"), (16, ".dynsym", ""),
+            (20, ".dynsym", "imported_data"),
+        ])
+
+    def test_normalization_reloads_changed_symbol_table_between_calls(self):
+        elf = self.retail
+        before = got.normalize_relocations(elf, 0x300c, 4)
+        elf.symbols[1] = Symbol("replacement", 0, 0, 0x12, 0, 0, ".dynsym")
+        after = got.normalize_relocations(elf, 0x300c, 4)
+        self.assertEqual(before[0]["symbol"], "imported_fn")
+        self.assertEqual(after[0]["symbol"], "replacement")
+        del elf.symbols[:3]
+        with self.assertRaisesRegex(ValueError, "invalid context relocation symbol index"):
+            got.normalize_relocations(elf, 0x300c, 4)
+
     def test_derives_slots_imports_and_external_data_without_saved_inventory(self):
         manifest = self.inventory()
         self.assertEqual(manifest["schema_version"], 1)
