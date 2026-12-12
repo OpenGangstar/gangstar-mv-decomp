@@ -2982,3 +2982,20 @@ One of six candidate attempts has been consumed per function. No first-object
 result authorizes linking or match credit. Original sources, diagnostics and
 independent review results remain separate from this Vehicle release; later
 source changes require evidence and a fresh bounded compiler plan.
+
+### GetNextRandomPos nonmatching checkpoint
+
+Root reviewed `character_next_63`'s C2 handoff and
+`weapon_bridge_63`'s independent source review against main `576a405c`.
+The source, reproduction notes and measured evidence are integrated locally
+under `nonmatching/characters/PhysicAttributes-GetNextRandomPos-002b0ab1/`.
+Publication checks remain pending. This checkpoint preserves the useful
+unsigned extraction change independently of the other larger investigations.
+
+Two of six source attempts are consumed. The selected section remains
+1,896 bytes against 1,874 retail bytes, with 1,810 raw differences across
+the shared extent, including unresolved relocation sites. Neither candidate
+has a linked comparison or an Objdiff score. The game function remains
+pending, with zero matching credit and unchanged verification registrations.
+The next experiment requires evidence for conversion order and value reuse;
+the candidate stays parked until that evidence exists.

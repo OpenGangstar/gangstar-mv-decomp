@@ -1,0 +1,161 @@
+{
+  "attempt_count": 2,
+  "attempt_limit": 6,
+  "retained": "C2",
+  "match_credit": 0,
+  "linked_miami": false,
+  "objdiff_score": null,
+  "miami": {
+    "symbol": "_ZN16PhysicAttributes16GetNextRandomPosEiiN6glitch4core8vector3dIfEE",
+    "symbol_index": 57825,
+    "entry": "0x2b0ab1",
+    "isa": "thumb",
+    "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+    "symbol_sha256": "356f96f05fde83a1c99a4383716a5d7dd169bab6e1c6db499f2cc1e48f5979a2",
+    "symbol_bytes": 1874,
+    "pool_offsets_end_exclusive": [
+      [
+        808,
+        852
+      ],
+      [
+        1776,
+        1824
+      ]
+    ]
+  },
+  "wch": {
+    "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "source": "src/game/characters/PhysicAttributes.cpp",
+    "lines": [
+      1279,
+      1417
+    ],
+    "source_sha256": "240a4a8f7738dee1072b41886272a97b112fed288d38fd98261615bcbd125ea2",
+    "notice": "src/game/rendering/WCH-LICENSE.txt",
+    "notice_sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d",
+    "entry": "0x31cf75",
+    "symbol_bytes": 1748,
+    "retail_sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
+    "linked_and_retail_symbol_sha256": "7179f03bbcad6f2736000cd40f293c590ac9c63422043688b93ea909aa32a0bf"
+  },
+  "compiler": "NDK r4b arm-eabi-gcc 4.4.0",
+  "flags": [
+    "-O2",
+    "-march=armv5te",
+    "-mthumb",
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mtune=xscale",
+    "-fno-strict-aliasing"
+  ],
+  "basename": "PhysicAttributesGetNextRandomPos.cpp",
+  "C1": {
+    "source": {
+      "size": 7552,
+      "sha256": "3d6c1eb2d69453ad7a5cf76dadb6bbe7deac998dd27a40683f647f0fe21629a3"
+    },
+    "object": {
+      "size": 4560,
+      "sha256": "ca6b5cbfeba7eceacba433e0076a34b5ac708fb8c9935239a08db09d3b8435f4"
+    },
+    "section_sha256": "2049556b67f603d71538e93d78c279710c303a349abb4df1d8f385b5f077f916",
+    "driver_exit": 0,
+    "internal_fork_recoveries": 4,
+    "stderr_sha256": "78aa44faccb44c4d77d7818e2c7113027ad545845e66679b5b1789b32f23c8a9",
+    "raw_common_difference_count": 1810
+  },
+  "C2": {
+    "source": {
+      "size": 7714,
+      "sha256": "4fcad5e6b75571676813a71c9a07f6cb261782213ab1e254c7ae5c84a72b5a7a"
+    },
+    "object": {
+      "size": 4560,
+      "sha256": "18dd2f2760f2cd8b6d842dca86a80ea3af4bc3f486f94a17294312047445d194"
+    },
+    "section_sha256": "ffe33673213e091512c22b1cad0cd4dbb1876128ad159e6ff63deab2f303f790",
+    "driver_exit": 0,
+    "internal_fork_recoveries": 3,
+    "stderr_sha256": "921a19d1156cd2b0e140abf428ce11701f7c1dea253418737607450ed42c5162",
+    "raw_common_difference_count": 1810
+  },
+  "both_objects": {
+    "section_index": 4,
+    "section_bytes": 1896,
+    "pool_offsets_end_exclusive": [
+      [
+        848,
+        892
+      ],
+      [
+        1820,
+        1868
+      ]
+    ],
+    "raw_common_bytes": 1874,
+    "extra_bytes": 22,
+    "first_raw_difference": 12,
+    "raw_differences_inside_rel_sites": 296,
+    "raw_differences_elsewhere": 1514,
+    "relocations": {
+      "R_ARM_THM_CALL": 63,
+      "R_ARM_BASE_PREL": 1,
+      "R_ARM_GOT_BREL": 13
+    }
+  },
+  "delta_columns": [
+    "file offset",
+    "function byte offset",
+    "C1 byte (decimal)",
+    "C2 byte (decimal)"
+  ],
+  "changed_bytes": [
+    [
+      179,
+      "0x7f",
+      19,
+      11
+    ],
+    [
+      337,
+      "0x11d",
+      19,
+      11
+    ],
+    [
+      637,
+      "0x249",
+      17,
+      9
+    ],
+    [
+      1401,
+      "0x545",
+      19,
+      11
+    ],
+    [
+      1805,
+      "0x6d9",
+      19,
+      11
+    ],
+    [
+      1923,
+      "0x74f",
+      19,
+      11
+    ],
+    [
+      1924,
+      "0x750",
+      145,
+      138
+    ]
+  ]
+}
