@@ -7250,7 +7250,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3476e0	36	thumb	7	49635		vehicles		game	pending	
 0x347704	22	thumb	7	71824		vehicles		game	pending	
 0x34771c	44	thumb	7	68444		vehicles		game	pending	
-0x347748	92	thumb	7	57758		vehicles		game	pending	
+0x347748	92	thumb	7	57758		vehicles		game	matched	src/game/vehicles/VehicleSetAnim.cpp
 0x3477a4	176	thumb	7	70915		characters		game	pending	
 0x347854	52	thumb	7	47181		vehicles		game	pending	
 0x347888	100	thumb	7	65245		vehicles		game	pending	
@@ -7262,7 +7262,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x347df4	52	thumb	7	48368		vehicles		game	pending	
 0x347e28	54	thumb	7	67984		vehicles		game	pending	
 0x347e60	54	thumb	7	64687		vehicles		game	pending	
-0x347e98	36	thumb	7	49513		vehicles		game	pending	
+0x347e98	36	thumb	7	49513		vehicles		game	matched	src/game/vehicles/VehiclePostExplosion.cpp
 0x347ebc	10	thumb	7	56813		vehicles		game	pending	
 0x347ec8	44	thumb	7	67047		vehicles		game	pending	
 0x347ef4	48	thumb	7	54648		vehicles		game	pending	

@@ -9756,6 +9756,79 @@
           "kind": "code"
         }
       }
+    },
+    "vehicle-post-explosion": {
+      "source": "src/game/vehicles/VehiclePostExplosion.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN7Vehicle13postExplosionEv": {
+          "kind": "code",
+          "address": "0x347e99"
+        }
+      },
+      "external_functions": {
+        "_ZN7Vehicle10immobilizeEv": {
+          "address": "0x347d5d",
+          "size": 104,
+          "sha256": "a5a5f91eec210f590eec3fb984f4a60e2d79f21cbff6227480eb53b8e3c8d1a4"
+        },
+        "_ZN7Vehicle10hideWheelsEv": {
+          "address": "0x347e61",
+          "size": 54,
+          "sha256": "8e00a5a12418a14838256d72de5706f817025aab57e75c31eda214b6496ca02e"
+        }
+      }
+    },
+    "vehicle-set-anim": {
+      "source": "src/game/vehicles/VehicleSetAnim.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN7Vehicle7setAnimEPKcbf": {
+          "kind": "code",
+          "address": "0x347749"
+        }
+      },
+      "external_functions": {
+        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+          "address": "0x3e94f5",
+          "size": 4,
+          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
+        },
+        "_ZN7Vehicle21setTransitionCallbackEPN6glitch5scene10ISceneNodeE": {
+          "address": "0x34771d",
+          "size": 44,
+          "sha256": "8892eb691e89c6eed87316b70a6af20ed46d6a585e64f8b055b6621d64117afd"
+        },
+        "_ZN7Vehicle20playCurAnimFromStartEv": {
+          "address": "0x347705",
+          "size": 22,
+          "sha256": "be7bc20294d75d0e1cc6dadb141b7fac04d0764ed86127b9dae9b9cc9cabe1fd"
+        }
+      }
     }
   }
 }

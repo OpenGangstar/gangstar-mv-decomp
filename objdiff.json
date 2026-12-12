@@ -967,6 +967,16 @@
       "name": "widgets-arrows-set-page-count",
       "target_path": "build/android-arm/target/widgets-arrows-set-page-count.o",
       "base_path": "build/android-arm/base/widgets-arrows-set-page-count.o"
+    },
+    {
+      "name": "vehicle-post-explosion",
+      "target_path": "build/android-arm/target/vehicle-post-explosion.o",
+      "base_path": "build/android-arm/base/vehicle-post-explosion.elf"
+    },
+    {
+      "name": "vehicle-set-anim",
+      "target_path": "build/android-arm/target/vehicle-set-anim.o",
+      "base_path": "build/android-arm/base/vehicle-set-anim.elf"
     }
   ]
 }
