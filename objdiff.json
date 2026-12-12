@@ -927,6 +927,36 @@
       "name": "custom-skybox-accessors",
       "target_path": "build/android-arm/target/custom-skybox-accessors.o",
       "base_path": "build/android-arm/base/custom-skybox-accessors.o"
+    },
+    {
+      "name": "weapon-destructors",
+      "target_path": "build/android-arm/target/weapon-destructors.o",
+      "base_path": "build/android-arm/base/weapon-destructors.objdiff.elf"
+    },
+    {
+      "name": "mission-condition-protect-car-destructors",
+      "target_path": "build/android-arm/target/mission-condition-protect-car-destructors.o",
+      "base_path": "build/android-arm/base/mission-condition-protect-car-destructors.objdiff.elf"
+    },
+    {
+      "name": "buffer-stream-write-stream",
+      "target_path": "build/android-arm/target/buffer-stream-write-stream.o",
+      "base_path": "build/android-arm/base/buffer-stream-write-stream.elf"
+    },
+    {
+      "name": "achievement-update-stat",
+      "target_path": "build/android-arm/target/achievement-update-stat.o",
+      "base_path": "build/android-arm/base/achievement-update-stat.objdiff.elf"
+    },
+    {
+      "name": "soundfade-clean",
+      "target_path": "build/android-arm/target/soundfade-clean.o",
+      "base_path": "build/android-arm/base/soundfade-clean.objdiff.elf"
+    },
+    {
+      "name": "character-remove-collisions",
+      "target_path": "build/android-arm/target/character-remove-collisions.o",
+      "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
     }
   ]
 }

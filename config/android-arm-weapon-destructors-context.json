@@ -1,0 +1,2228 @@
+{
+  "schema_version": 1,
+  "profile": "miami-weapon-destructors-v1",
+  "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+  "source": {
+    "path": "src/game/combat/WeaponDestructors.cpp",
+    "size": 5549,
+    "sha256": "17f1040b57b5a95e299caaecef3af7fa26a1a53a1636ad2722027d982b5e3071"
+  },
+  "license": {
+    "path": "src/game/world/WCH-LICENSE.txt",
+    "size": 2243,
+    "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+  },
+  "flags": [
+    "-O2",
+    "-fpic",
+    "-fno-rtti",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mthumb",
+    "-march=armv5te",
+    "-mtune=xscale",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "selected": {
+    "_ZN6WeaponD1Ev": {
+      "address": "0x2c76f1",
+      "size": 140,
+      "sha256": "1e698f32c10587446739fd24ee1706aee8abbdcb13db54fb7a845373bad1ee09"
+    },
+    "_ZN6WeaponD2Ev": {
+      "address": "0x2c7791",
+      "size": 140,
+      "sha256": "b3a24c967b48b7b7307403fa72446180f5ff006da57051869ee77527c3965b7e"
+    },
+    "_ZN6WeaponD0Ev": {
+      "address": "0x2c777d",
+      "size": 18,
+      "sha256": "0f86de0056cddde53f578a74c6e322ccb4d4ca277563e54e09703b97a828ca18"
+    }
+  },
+  "allocations": [
+    {
+      "name": "_ZN6WeaponD1Ev",
+      "address": 2914032,
+      "public_symbol": [
+        "_ZN6WeaponD1Ev",
+        "0x2c76f1",
+        140,
+        1,
+        2,
+        0,
+        false
+      ],
+      "input": ".text._ZN6WeaponD1Ev",
+      "output": ".weapon_d1",
+      "align": 4,
+      "symbol_bytes": 140,
+      "allocated_bytes": 140,
+      "file_tail": "",
+      "sha256": "1e698f32c10587446739fd24ee1706aee8abbdcb13db54fb7a845373bad1ee09",
+      "allocated_sha256": "1e698f32c10587446739fd24ee1706aee8abbdcb13db54fb7a845373bad1ee09",
+      "markers": [
+        [
+          "$t",
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "$d",
+          132,
+          0,
+          0,
+          0
+        ]
+      ],
+      "map_display": "Weapon::~Weapon()",
+      "raw_allocation_sha256": "4cdb8ffa4a6ddc39acf04e3f0566b70bd4a91c9bcedefc62134645eb433ff03e",
+      "input_relocations": [
+        [
+          60,
+          10,
+          "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE"
+        ],
+        [
+          122,
+          10,
+          "_ZN11LevelObjectD2Ev"
+        ],
+        [
+          132,
+          25,
+          "_GLOBAL_OFFSET_TABLE_"
+        ],
+        [
+          136,
+          26,
+          "_ZTV6Weapon"
+        ]
+      ]
+    },
+    {
+      "name": "_ZN6WeaponD2Ev",
+      "address": 2914192,
+      "public_symbol": [
+        "_ZN6WeaponD2Ev",
+        "0x2c7791",
+        140,
+        1,
+        2,
+        0,
+        false
+      ],
+      "input": ".text._ZN6WeaponD2Ev",
+      "output": ".weapon_d2",
+      "align": 4,
+      "symbol_bytes": 140,
+      "allocated_bytes": 140,
+      "file_tail": "",
+      "sha256": "b3a24c967b48b7b7307403fa72446180f5ff006da57051869ee77527c3965b7e",
+      "allocated_sha256": "b3a24c967b48b7b7307403fa72446180f5ff006da57051869ee77527c3965b7e",
+      "markers": [
+        [
+          "$t",
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "$d",
+          132,
+          0,
+          0,
+          0
+        ]
+      ],
+      "map_display": "Weapon::~Weapon()",
+      "raw_allocation_sha256": "4cdb8ffa4a6ddc39acf04e3f0566b70bd4a91c9bcedefc62134645eb433ff03e",
+      "input_relocations": [
+        [
+          60,
+          10,
+          "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE"
+        ],
+        [
+          122,
+          10,
+          "_ZN11LevelObjectD2Ev"
+        ],
+        [
+          132,
+          25,
+          "_GLOBAL_OFFSET_TABLE_"
+        ],
+        [
+          136,
+          26,
+          "_ZTV6Weapon"
+        ]
+      ]
+    },
+    {
+      "name": "_ZN6WeaponD0Ev",
+      "address": 2914172,
+      "public_symbol": [
+        "_ZN6WeaponD0Ev",
+        "0x2c777d",
+        18,
+        1,
+        2,
+        0,
+        false
+      ],
+      "input": ".text._ZN6WeaponD0Ev",
+      "output": ".weapon_d0",
+      "align": 4,
+      "symbol_bytes": 18,
+      "allocated_bytes": 20,
+      "file_tail": "c046",
+      "sha256": "0f86de0056cddde53f578a74c6e322ccb4d4ca277563e54e09703b97a828ca18",
+      "allocated_sha256": "0067e0a705bef7f2c4d7f29d5f52a0f9b6b3f45ffea4f1873d0cac1ce37a4aa7",
+      "markers": [
+        [
+          "$t",
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "map_display": "Weapon::~Weapon()",
+      "raw_allocation_sha256": "0e8fbbe564a7d4d1559f84508c03bb190953197ceeac08b9b80032220435b8fd",
+      "input_relocations": [
+        [
+          4,
+          10,
+          "_ZN6WeaponD1Ev"
+        ],
+        [
+          10,
+          10,
+          "_ZdlPv"
+        ]
+      ]
+    },
+    {
+      "name": "_ZTV6Weapon",
+      "address": 6570168,
+      "public_symbol": [
+        "_ZTV6Weapon",
+        "0x6440b8",
+        220,
+        1,
+        1,
+        0,
+        false
+      ],
+      "input": ".data.rel.ro._ZTV6Weapon",
+      "output": ".data.rel.ro",
+      "align": 8,
+      "symbol_bytes": 220,
+      "allocated_bytes": 224,
+      "file_tail": "00000000",
+      "sha256": "18e12e2b2bf158aca3708c1e5b35f32f2009935429ed872908824a0191bb5a30",
+      "allocated_sha256": "94272243e6ff0cdfd95d29cae738c61139f368a42e9737ee7b61dd0edd3c0a49",
+      "markers": [
+        [
+          "$d",
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "map_display": "vtable for Weapon",
+      "raw_allocation_sha256": "6eb69e26de2a26eda48af77d4cec893aa0cf4748a64cbefcfe11a22c1e680ad9",
+      "input_relocations": [
+        [
+          8,
+          2,
+          "_ZN11LevelObject13grabSceneNodeEiPPPv"
+        ],
+        [
+          12,
+          2,
+          "_ZN11LevelObject13dropSceneNodeEv"
+        ],
+        [
+          16,
+          2,
+          "_ZN11LevelObject14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv"
+        ],
+        [
+          20,
+          2,
+          "_ZN6WeaponD1Ev"
+        ],
+        [
+          24,
+          2,
+          "_ZN6WeaponD0Ev"
+        ],
+        [
+          28,
+          2,
+          "_ZN11LevelObject11aiSetSourceEPS_"
+        ],
+        [
+          32,
+          2,
+          "_ZNK11LevelObject11aiGetSourceEv"
+        ],
+        [
+          36,
+          2,
+          "_ZN11LevelObject16aiSetDestinationEPS_"
+        ],
+        [
+          40,
+          2,
+          "_ZNK11LevelObject16aiGetDestinationEv"
+        ],
+        [
+          44,
+          2,
+          "_ZN11LevelObject11aiSetTargetEPS_"
+        ],
+        [
+          48,
+          2,
+          "_ZNK11LevelObject11aiGetTargetEv"
+        ],
+        [
+          52,
+          2,
+          "_ZN11LevelObject12aiSetVehicleEPS_"
+        ],
+        [
+          56,
+          2,
+          "_ZNK11LevelObject12aiGetVehicleEv"
+        ],
+        [
+          60,
+          2,
+          "_ZNK11LevelObject11getPropertyEi"
+        ],
+        [
+          64,
+          2,
+          "_ZN11LevelObject11setPropertyEii"
+        ],
+        [
+          68,
+          2,
+          "_ZNK11LevelObject18getTargetingOffsetEv"
+        ],
+        [
+          72,
+          2,
+          "_ZN11LevelObject6WarmUpEv"
+        ],
+        [
+          76,
+          2,
+          "_ZN11LevelObject7OnSpawnEv"
+        ],
+        [
+          80,
+          2,
+          "_ZN11LevelObject9OnDespawnEv"
+        ],
+        [
+          84,
+          2,
+          "_ZN11LevelObject12setSpawnTypeEi"
+        ],
+        [
+          88,
+          2,
+          "_ZN11LevelObject12getSpawnTypeEv"
+        ],
+        [
+          92,
+          2,
+          "_ZNK11LevelObject8GetMatIDEv"
+        ],
+        [
+          96,
+          2,
+          "_ZNK11LevelObject8GetTriIDEv"
+        ],
+        [
+          100,
+          2,
+          "_ZNK11LevelObject11GetPositionEv"
+        ],
+        [
+          104,
+          2,
+          "_ZNK11LevelObject11GetRotationEv"
+        ],
+        [
+          108,
+          2,
+          "_ZNK11LevelObject8GetRightEv"
+        ],
+        [
+          112,
+          2,
+          "_ZNK6Weapon8GetFrontEv"
+        ],
+        [
+          116,
+          2,
+          "_ZN11LevelObject11SetPositionERKN6glitch4core8vector3dIfEE"
+        ],
+        [
+          120,
+          2,
+          "_ZN11LevelObject11SetRotationERKN6glitch4core8vector3dIfEE"
+        ],
+        [
+          124,
+          2,
+          "_ZN11LevelObject11SetRotationERKN6glitch4core10quaternionE"
+        ],
+        [
+          128,
+          2,
+          "_ZN11LevelObject6moveToEPS_"
+        ],
+        [
+          132,
+          2,
+          "_ZNK11LevelObject7getBodyEv"
+        ],
+        [
+          136,
+          2,
+          "_ZNK11LevelObject12getMaxHealthEv"
+        ],
+        [
+          140,
+          2,
+          "_ZNK11LevelObject9getHealthEv"
+        ],
+        [
+          144,
+          2,
+          "_ZNK11LevelObject6isDeadEv"
+        ],
+        [
+          148,
+          2,
+          "_ZNK11LevelObject8getSpeedEv"
+        ],
+        [
+          152,
+          2,
+          "_ZNK11LevelObject17getLinearVelocityEv"
+        ],
+        [
+          156,
+          2,
+          "_ZNK11LevelObject9getHeightEv"
+        ],
+        [
+          160,
+          2,
+          "_ZN11LevelObject11getSkinMeshEv"
+        ],
+        [
+          164,
+          2,
+          "_ZN11LevelObject14getBoundingBoxEv"
+        ],
+        [
+          168,
+          2,
+          "_ZN11LevelObject6UpdateEi"
+        ],
+        [
+          172,
+          2,
+          "_ZN11LevelObject4StopEv"
+        ],
+        [
+          176,
+          2,
+          "_ZN11LevelObject6enableEv"
+        ],
+        [
+          180,
+          2,
+          "_ZN11LevelObject7disableEv"
+        ],
+        [
+          184,
+          2,
+          "_ZN11LevelObject4initEv"
+        ],
+        [
+          188,
+          2,
+          "_ZN11LevelObject5cleanEv"
+        ],
+        [
+          192,
+          2,
+          "_ZN11LevelObject11applyDamageEiiPS_"
+        ],
+        [
+          196,
+          2,
+          "_ZN11LevelObject12setAnimationEiibib"
+        ],
+        [
+          200,
+          2,
+          "_ZN11LevelObject12setAnimationEifbii"
+        ],
+        [
+          204,
+          2,
+          "_ZN11LevelObject16setNextAnimationEiibib"
+        ],
+        [
+          208,
+          2,
+          "_ZN6Weapon5debugEPN6glitch5video12IVideoDriverE"
+        ],
+        [
+          212,
+          2,
+          "_ZN11LevelObject7playSFXEi"
+        ],
+        [
+          216,
+          2,
+          "_ZN6Weapon9AOEDamageEP11LevelObjectN6glitch4core8vector3dIfEES5_ffi"
+        ]
+      ]
+    }
+  ],
+  "auxiliary_absolute_bindings": [
+    [
+      "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE",
+      "0x30c095",
+      142,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11SetPositionERKN6glitch4core8vector3dIfEE",
+      "0x29f7c9",
+      32,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11SetRotationERKN6glitch4core10quaternionE",
+      "0x29f7e9",
+      18,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11SetRotationERKN6glitch4core8vector3dIfEE",
+      "0x29fab9",
+      88,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11aiSetSourceEPS_",
+      "0x29f459",
+      2,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11aiSetTargetEPS_",
+      "0x29f469",
+      2,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11applyDamageEiiPS_",
+      "0x29f4e1",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11getSkinMeshEv",
+      "0x29f4d1",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject11setPropertyEii",
+      "0x29f541",
+      2,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject12aiSetVehicleEPS_",
+      "0x29f471",
+      2,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject12getSpawnTypeEv",
+      "0x29f481",
+      24,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject12setAnimationEifbii",
+      "0x29f4e9",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject12setAnimationEiibib",
+      "0x29f4e5",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject12setSpawnTypeEi",
+      "0x29f47d",
+      2,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject13dropSceneNodeEv",
+      "0x2a1df5",
+      100,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject13grabSceneNodeEiPPPv",
+      "0x2a1ad9",
+      120,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject14getBoundingBoxEv",
+      "0x29f4d5",
+      12,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv",
+      "0x29f72d",
+      20,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject16aiSetDestinationEPS_",
+      "0x29f461",
+      2,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject16setNextAnimationEiibib",
+      "0x29f4ed",
+      2,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject4StopEv",
+      "0x29f71d",
+      2,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject4initEv",
+      "0x29f85d",
+      2,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject5cleanEv",
+      "0x29f861",
+      2,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject6UpdateEi",
+      "0x29f6d9",
+      68,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject6WarmUpEv",
+      "0x29f665",
+      2,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject6enableEv",
+      "0x2a1c0d",
+      148,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject6moveToEPS_",
+      "0x2a1e59",
+      112,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject7OnSpawnEv",
+      "0x29f669",
+      10,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject7disableEv",
+      "0x2a1b51",
+      188,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject7playSFXEi",
+      "0x29f4f1",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObject9OnDespawnEv",
+      "0x29f675",
+      10,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11LevelObjectD2Ev",
+      "0x2a2325",
+      136,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN6Weapon5debugEPN6glitch5video12IVideoDriverE",
+      "0x2c5f41",
+      260,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN6Weapon9AOEDamageEP11LevelObjectN6glitch4core8vector3dIfEES5_ffi",
+      "0x2c5c41",
+      768,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject11GetPositionEv",
+      "0x29fb11",
+      14,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject11GetRotationEv",
+      "0x29f7fd",
+      14,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject11aiGetSourceEv",
+      "0x29f45d",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject11aiGetTargetEv",
+      "0x29f46d",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject11getPropertyEi",
+      "0x29f4f5",
+      74,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject12aiGetVehicleEv",
+      "0x29f475",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject12getMaxHealthEv",
+      "0x29f49d",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject16aiGetDestinationEv",
+      "0x29f465",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject17getLinearVelocityEv",
+      "0x29f4ad",
+      10,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject18getTargetingOffsetEv",
+      "0x29f479",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject6isDeadEv",
+      "0x29f4a5",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject7getBodyEv",
+      "0x29f499",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject8GetMatIDEv",
+      "0x29f6c1",
+      8,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject8GetRightEv",
+      "0x29f80d",
+      38,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject8GetTriIDEv",
+      "0x29f6c9",
+      8,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject8getSpeedEv",
+      "0x29f4a9",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject9getHealthEv",
+      "0x29f4a1",
+      4,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK11LevelObject9getHeightEv",
+      "0x29f4b9",
+      22,
+      2,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZNK6Weapon8GetFrontEv",
+      "0x2c56e9",
+      42,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZdlPv",
+      "0x281425",
+      10,
+      1,
+      2,
+      0,
+      false
+    ]
+  ],
+  "vt_runtime_relocations": [
+    {
+      "offset": 8,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2a1ad9"
+    },
+    {
+      "offset": 12,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2a1df5"
+    },
+    {
+      "offset": 16,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f72d"
+    },
+    {
+      "offset": 20,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2c76f1"
+    },
+    {
+      "offset": 24,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2c777d"
+    },
+    {
+      "offset": 28,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f459"
+    },
+    {
+      "offset": 32,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f45d"
+    },
+    {
+      "offset": 36,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f461"
+    },
+    {
+      "offset": 40,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f465"
+    },
+    {
+      "offset": 44,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f469"
+    },
+    {
+      "offset": 48,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f46d"
+    },
+    {
+      "offset": 52,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f471"
+    },
+    {
+      "offset": 56,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f475"
+    },
+    {
+      "offset": 60,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4f5"
+    },
+    {
+      "offset": 64,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f541"
+    },
+    {
+      "offset": 68,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f479"
+    },
+    {
+      "offset": 72,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f665"
+    },
+    {
+      "offset": 76,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f669"
+    },
+    {
+      "offset": 80,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f675"
+    },
+    {
+      "offset": 84,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f47d"
+    },
+    {
+      "offset": 88,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f481"
+    },
+    {
+      "offset": 92,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f6c1"
+    },
+    {
+      "offset": 96,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f6c9"
+    },
+    {
+      "offset": 100,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29fb11"
+    },
+    {
+      "offset": 104,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f7fd"
+    },
+    {
+      "offset": 108,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f80d"
+    },
+    {
+      "offset": 112,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2c56e9"
+    },
+    {
+      "offset": 116,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f7c9"
+    },
+    {
+      "offset": 120,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29fab9"
+    },
+    {
+      "offset": 124,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f7e9"
+    },
+    {
+      "offset": 128,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2a1e59"
+    },
+    {
+      "offset": 132,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f499"
+    },
+    {
+      "offset": 136,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f49d"
+    },
+    {
+      "offset": 140,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4a1"
+    },
+    {
+      "offset": 144,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4a5"
+    },
+    {
+      "offset": 148,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4a9"
+    },
+    {
+      "offset": 152,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4ad"
+    },
+    {
+      "offset": 156,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4b9"
+    },
+    {
+      "offset": 160,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4d1"
+    },
+    {
+      "offset": 164,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4d5"
+    },
+    {
+      "offset": 168,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f6d9"
+    },
+    {
+      "offset": 172,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f71d"
+    },
+    {
+      "offset": 176,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2a1c0d"
+    },
+    {
+      "offset": 180,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2a1b51"
+    },
+    {
+      "offset": 184,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f85d"
+    },
+    {
+      "offset": 188,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f861"
+    },
+    {
+      "offset": 192,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4e1"
+    },
+    {
+      "offset": 196,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4e5"
+    },
+    {
+      "offset": 200,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4e9"
+    },
+    {
+      "offset": 204,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4ed"
+    },
+    {
+      "offset": 208,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2c5f41"
+    },
+    {
+      "offset": 212,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x29f4f1"
+    },
+    {
+      "offset": 216,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2c5c41"
+    }
+  ],
+  "got_declarations": {
+    "count": 26626,
+    "sha256": "26b9f91e4e2de4250dededfad55a52428aa5a3ae07e1c891aa1735756cfc6179"
+  },
+  "runtime_direct_helpers": {
+    "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE": {
+      "address": "0x30c095",
+      "size": 142,
+      "sha256": "c6c6d2f7ccd0f9ae38449fca64435b7290bd2fe8d1b59a684f90c99c6cc3131c"
+    },
+    "_ZN11LevelObjectD2Ev": {
+      "address": "0x2a2325",
+      "size": 136,
+      "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
+    },
+    "_ZdlPv": {
+      "address": "0x281425",
+      "size": 10,
+      "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+    }
+  },
+  "got_base": {
+    "path": "config/android-arm-got-context.json",
+    "size": 6859548,
+    "sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
+  },
+  "artifacts": {
+    "global-seed.cpp": {
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import-seed.cpp": {
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early-context.s": {
+      "size": 7237401,
+      "sha256": "be473e10f402e09b34c3301b9f89568b4177f856358ae3a1b5340d4fd677e5a1"
+    },
+    "late-context.s": {
+      "size": 730415,
+      "sha256": "7910eb27ef59947ff675da8dc8f8900de5187f442fd132fd07797cdfb02c2f84"
+    },
+    "global-seed.o": {
+      "size": 253980,
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9"
+    },
+    "import-seed.o": {
+      "size": 12956,
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+    },
+    "early-context.o": {
+      "size": 1868517,
+      "sha256": "23a38546f4c1f736dee0d11140ade9ff24ad14caa6e9c98572ee2c8d5dcea947"
+    },
+    "late-context.o": {
+      "size": 195244,
+      "sha256": "3e03f45bd04e4d4e2a8504568756251ccaa614c008343f4ff9ad712793ff7417"
+    },
+    "context.ld": {
+      "size": 609,
+      "sha256": "d12b1b9111a17a90f18c0e978cda09ec893ee649895939e750f849702dfaede9"
+    }
+  },
+  "observed_original": {
+    "size": 5264,
+    "sha256": "fc5aad9d1fbb0e713d6dc16d4a98babbe3d3abb4fe7cdf96a91f499bab0b3c44"
+  },
+  "observed_linked": {
+    "size": 4420240,
+    "sha256": "bf35271b70b9b29aa505ccbfc8df86eaa101d5d88737caf66e1a8ee093a354b1"
+  },
+  "loader": {
+    "elf_header": "7f454c460101010000000000000000000300280001000000c094b00034000000bc99230002000005340020000800280013001000",
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        5872,
+        2914032,
+        2914032,
+        300,
+        300,
+        5,
+        4096
+      ],
+      [
+        1,
+        8376,
+        6570168,
+        6570168,
+        224,
+        224,
+        6,
+        4096
+      ],
+      [
+        1,
+        10912,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        28672,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        69632,
+        12582912,
+        12582912,
+        2263232,
+        2263232,
+        4,
+        4096
+      ],
+      [
+        2,
+        10912,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "500006b3b94c958bacab80943388113a688253f521a608f65da4066c960f0748",
+      "215ceea9a25f630debe8097520a1208f6f87dc33900e5be43a441d3b7698077f",
+      "94272243e6ff0cdfd95d29cae738c61139f368a42e9737ee7b61dd0edd3c0a49",
+      "c1fa2ac97ab3b2152ee74131eedbe787188b376c4fde0c9caacbf7e9ebeacf0e",
+      "c5657edea1e5969b3194ee150c52114434106ad2dae6fae3689bf0946127375a",
+      "64863e82705667e2cf2db38e5ea9ebb7726bc0eaf87b797efef3b21e51f9133b"
+    ],
+    "load_sections": [
+      [
+        ".plt"
+      ],
+      [
+        ".weapon_d1",
+        ".weapon_d0",
+        ".weapon_d2"
+      ],
+      [
+        ".data.rel.ro"
+      ],
+      [
+        ".dynamic",
+        ".got"
+      ],
+      [
+        ".seeds"
+      ],
+      [
+        ".hash",
+        ".dynsym",
+        ".dynstr",
+        ".rel.dyn",
+        ".rel.plt"
+      ]
+    ],
+    "dynamic_entries": [
+      [
+        1,
+        1492763
+      ],
+      [
+        1,
+        1492771
+      ],
+      [
+        1,
+        1492784
+      ],
+      [
+        1,
+        1492800
+      ],
+      [
+        1,
+        1492813
+      ],
+      [
+        1,
+        1492821
+      ],
+      [
+        1,
+        1492830
+      ],
+      [
+        16,
+        0
+      ],
+      [
+        4,
+        12582912
+      ],
+      [
+        5,
+        13181264
+      ],
+      [
+        6,
+        12755104
+      ],
+      [
+        10,
+        1636477
+      ],
+      [
+        11,
+        16
+      ],
+      [
+        3,
+        6765448
+      ],
+      [
+        2,
+        2424
+      ],
+      [
+        20,
+        17
+      ],
+      [
+        23,
+        14843720
+      ],
+      [
+        17,
+        14817744
+      ],
+      [
+        18,
+        25976
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        1879048186,
+        3240
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "section_trailer": {
+      "section_headers_sha256": "b29f72271aa03313f0b3fba53df40103bb1bc7ba683584d9dd54ba8b538a95c7",
+      "section_headers_offset": 2333116,
+      "section_headers_end": 2333876,
+      "ancillary": {
+        ".ARM.attributes": {
+          "offset": 2332864,
+          "size": 39,
+          "sha256": "b13423ffed860b0f1e9cffda57aa2da05ecf38e018be291c8026dc1ab62efbd4"
+        },
+        ".comment": {
+          "offset": 2332903,
+          "size": 54,
+          "sha256": "5dea64af7ec923f6ab25e72432e606818d4174b0b9e8ee893e7cf30daeea07b0"
+        },
+        ".shstrtab": {
+          "offset": 2332957,
+          "size": 159,
+          "sha256": "6438569459816e4c0538aea11f8690effb1f642bd7bd82a16a9ba5dec0ed0097"
+        },
+        ".symtab": {
+          "offset": 2333876,
+          "size": 441984,
+          "sha256": "84671d1f75dc0e15b77d327e21210e9b5f27b785dea8690488ef9c61e930cd30"
+        },
+        ".strtab": {
+          "offset": 2775860,
+          "size": 1644380,
+          "sha256": "bec3cd8d5bce0b528d57e94e3ce74ebdcac690a9b9f1e2f024b009728fe201c8"
+        }
+      }
+    }
+  },
+  "evidence": {
+    "source_analysis": "77c4072f39e4179e7dcaf672ebc84aeae6dd90e7e5dffae6652ec57d1eb341ab",
+    "original": "5f29d6ba52715b92a8af89c2b99b319bcab85fb4cbafdb5cfc3757a870b7620d",
+    "original_peer": "0593385cb33c9430c314be200afc9af4051bb9da6518195e907c941f3a554656",
+    "normal_peer": "95f4dbbe0987a7d3800d0de3cbca21e83b4f7b2e41f8a47d166393aa55e52f80",
+    "actual": "96235ff4160482f9fe130a894e9c36f6f88dfc3a987fa1adba0beb44a092231b",
+    "actual_peer": "829cf1e547c30b7e5a467855ece998b172e72bfdbd64b0310e76f8fe0699d078",
+    "terminal_sha256": {
+      "early": "233ab24b6b550fab4bc55158673a6e59c4d5d4ff90b0f008fb60159e1d674b8c",
+      "late": "69bd2fdeeb810e1034604486a215999876ed00593808480ddc5d554dcd204fb4",
+      "link": "c95d80150951eacda5a2a02a8eed6aa4dda55019f0f9f7d214d47380b663a7d4",
+      "target": "9050b916a983f6578a38468d5cfc89b2b572620a34f669f93aa009c480031fd3",
+      "strip": "65932a5522147ec83bbc98857a2ca634d84432f80c307ac983e3d62ec13c10c5",
+      "mapping1": "b2cfb1c44782dc781d5e35d99a3bd9f1a805f797b2ca9b87822f08008866e220",
+      "mapping2": "3f38df34b6da524880621c6f0d435bbc74c00ca4bb2ceb016b285f684709c413",
+      "mapping3": "6bce7b54d872a722b0d482176d37754b54c1057ac0fe77167fd76614db81c99f",
+      "view": "7cd536637e5fac8ed2e1d29d0919eeb0e572d707eabc958df60ba9fc4da659c5",
+      "raw_cli": "ea04e1fadd74a843ecdecf8cf45663a050eb8d7f605b106328d645da897d891d",
+      "linked_cli": "e0dd1ea48f6dd7826675691f42c207efe3d56ab68485814c983231bba87b8142"
+    }
+  },
+  "observed_objdiff": {
+    "retail_reference": {
+      "size": 1248,
+      "sha256": "9b9e93fe4ff4820661af7353efba019238f312bd77b41e9cb8fbdc17d778a03e"
+    },
+    "linked_view": {
+      "size": 13044,
+      "sha256": "aafe2e74eab38a1466a0833e59f96f6e22a3be327f2a13c7c71021b58eaba817"
+    },
+    "linked_report": {
+      "size": 64896,
+      "sha256": "b01c5f3b5e8ae7e1d442e82e02d1fb165e882a4faa88a688abc5006cc34f361e"
+    },
+    "raw": {
+      "exitcode": 1,
+      "relocation": 25,
+      "report_emitted": false,
+      "scores": null,
+      "stderr_sha256": "66a01b2c1a85a9f160189568a5b84999ff05fa2d288d0ca1a6fe3d8649f5a41d"
+    },
+    "linked_scores": {
+      "_ZN6WeaponD1Ev": {
+        "left": 100.0,
+        "right": 100.0,
+        "rows_each": 66
+      },
+      "_ZN6WeaponD2Ev": {
+        "left": 100.0,
+        "right": 100.0,
+        "rows_each": 66
+      },
+      "_ZN6WeaponD0Ev": {
+        "left": 100.0,
+        "right": 100.0,
+        "rows_each": 7
+      }
+    }
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}

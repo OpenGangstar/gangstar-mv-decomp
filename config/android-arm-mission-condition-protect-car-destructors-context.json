@@ -1,0 +1,836 @@
+{
+  "schema_version": 1,
+  "profile": "miami-mission-condition-protect-car-destructors-v1",
+  "retail_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+  "source": {
+    "path": "src/game/missions/MissionConditionProtectCarDestructors.cpp",
+    "size": 1045,
+    "sha256": "7116006fc94bd4cd2a592da467b231e865d4cae7629678db480051140f718e19"
+  },
+  "license": {
+    "path": "src/game/missions/WCH-LICENSE.txt",
+    "size": 2243,
+    "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+  },
+  "flags": [
+    "-O2",
+    "-fpic",
+    "-fno-rtti",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mthumb",
+    "-march=armv5te",
+    "-mtune=xscale",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "selected": {
+    "_ZN26MissionConditionProtectCarD1Ev": {
+      "address": "0x2e6319",
+      "size": 56,
+      "sha256": "fd698391c3b62c202898a34eceb32ed5e003014c3f8f10cfe7f21b5a828aadf8"
+    },
+    "_ZN26MissionConditionProtectCarD2Ev": {
+      "address": "0x2e6365",
+      "size": 56,
+      "sha256": "daa1849012dbbc532f86bb76593d81c94dda3e17413891dfd178e77784e85949"
+    },
+    "_ZN26MissionConditionProtectCarD0Ev": {
+      "address": "0x2e6351",
+      "size": 18,
+      "sha256": "80b4eb42d46394fc3932ab9fdbe366b621c4817f55c6a5ab7951952744842fad"
+    }
+  },
+  "allocations": [
+    {
+      "name": "_ZN26MissionConditionProtectCarD1Ev",
+      "input": ".text._ZN26MissionConditionProtectCarD1Ev",
+      "address": 3040024,
+      "output": ".protect_d1",
+      "kind": "selected_code",
+      "symbol_bytes": 56,
+      "allocated_bytes": 56,
+      "sha256": "fd698391c3b62c202898a34eceb32ed5e003014c3f8f10cfe7f21b5a828aadf8",
+      "file_tail": "",
+      "allocated_sha256": "fd698391c3b62c202898a34eceb32ed5e003014c3f8f10cfe7f21b5a828aadf8",
+      "public_symbol": [
+        "_ZN26MissionConditionProtectCarD1Ev",
+        "0x2e6319",
+        56,
+        1,
+        2,
+        0,
+        false
+      ],
+      "map_display": "MissionConditionProtectCar::~MissionConditionProtectCar()",
+      "raw_allocation_sha256": "e23206480853a55bb89709ba12a5ce8db284df053d14d8342aa31b85731f2f49",
+      "align": 4,
+      "markers": [
+        [
+          "$t",
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "$d",
+          40,
+          0,
+          0,
+          0
+        ]
+      ],
+      "input_relocations": [
+        [
+          22,
+          10,
+          "_ZN11CHudManager18useSpyBGInSpyGaugeEv"
+        ],
+        [
+          40,
+          25,
+          "_GLOBAL_OFFSET_TABLE_"
+        ],
+        [
+          44,
+          26,
+          "_ZTV26MissionConditionProtectCar"
+        ],
+        [
+          48,
+          26,
+          "_ZN11CHudManager12s_hudManagerE"
+        ],
+        [
+          52,
+          26,
+          "_ZTV17IMissionCondition"
+        ]
+      ]
+    },
+    {
+      "name": "_ZN26MissionConditionProtectCarD2Ev",
+      "input": ".text._ZN26MissionConditionProtectCarD2Ev",
+      "address": 3040100,
+      "output": ".protect_d2",
+      "kind": "selected_code",
+      "symbol_bytes": 56,
+      "allocated_bytes": 56,
+      "sha256": "daa1849012dbbc532f86bb76593d81c94dda3e17413891dfd178e77784e85949",
+      "file_tail": "",
+      "allocated_sha256": "daa1849012dbbc532f86bb76593d81c94dda3e17413891dfd178e77784e85949",
+      "public_symbol": [
+        "_ZN26MissionConditionProtectCarD2Ev",
+        "0x2e6365",
+        56,
+        1,
+        2,
+        0,
+        false
+      ],
+      "map_display": "MissionConditionProtectCar::~MissionConditionProtectCar()",
+      "raw_allocation_sha256": "e23206480853a55bb89709ba12a5ce8db284df053d14d8342aa31b85731f2f49",
+      "align": 4,
+      "markers": [
+        [
+          "$t",
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "$d",
+          40,
+          0,
+          0,
+          0
+        ]
+      ],
+      "input_relocations": [
+        [
+          22,
+          10,
+          "_ZN11CHudManager18useSpyBGInSpyGaugeEv"
+        ],
+        [
+          40,
+          25,
+          "_GLOBAL_OFFSET_TABLE_"
+        ],
+        [
+          44,
+          26,
+          "_ZTV26MissionConditionProtectCar"
+        ],
+        [
+          48,
+          26,
+          "_ZN11CHudManager12s_hudManagerE"
+        ],
+        [
+          52,
+          26,
+          "_ZTV17IMissionCondition"
+        ]
+      ]
+    },
+    {
+      "name": "_ZN26MissionConditionProtectCarD0Ev",
+      "input": ".text._ZN26MissionConditionProtectCarD0Ev",
+      "address": 3040080,
+      "output": ".protect_d0",
+      "kind": "selected_code",
+      "symbol_bytes": 18,
+      "allocated_bytes": 20,
+      "sha256": "80b4eb42d46394fc3932ab9fdbe366b621c4817f55c6a5ab7951952744842fad",
+      "file_tail": "c046",
+      "allocated_sha256": "52a154f7c635d10f36aa847cd8159f64ed78e0a339d38ae2bcd91a50370b29d2",
+      "public_symbol": [
+        "_ZN26MissionConditionProtectCarD0Ev",
+        "0x2e6351",
+        18,
+        1,
+        2,
+        0,
+        false
+      ],
+      "map_display": "MissionConditionProtectCar::~MissionConditionProtectCar()",
+      "raw_allocation_sha256": "0e8fbbe564a7d4d1559f84508c03bb190953197ceeac08b9b80032220435b8fd",
+      "align": 4,
+      "markers": [
+        [
+          "$t",
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "input_relocations": [
+        [
+          4,
+          10,
+          "_ZN26MissionConditionProtectCarD1Ev"
+        ],
+        [
+          10,
+          10,
+          "_ZdlPv"
+        ]
+      ]
+    },
+    {
+      "name": "_ZTV26MissionConditionProtectCar",
+      "input": ".data.rel.ro._ZTV26MissionConditionProtectCar",
+      "address": 6583448,
+      "output": ".data.rel.ro",
+      "kind": "uncredited_table",
+      "symbol_bytes": 28,
+      "allocated_bytes": 32,
+      "sha256": "3e0000b3c7af170b4abc065b36f891faa0d0f179a070dda2d6de00a62e543d4a",
+      "file_tail": "00000000",
+      "allocated_sha256": "abcebae1b8a1f6c52d677f6c7a385ce78434c34838dd4767e67bbc2de42d4eb0",
+      "public_symbol": [
+        "_ZTV26MissionConditionProtectCar",
+        "0x647498",
+        28,
+        1,
+        1,
+        0,
+        false
+      ],
+      "map_display": "vtable for MissionConditionProtectCar",
+      "raw_allocation_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "align": 8,
+      "markers": [
+        [
+          "$d",
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "input_relocations": [
+        [
+          8,
+          2,
+          "_ZN26MissionConditionProtectCarD1Ev"
+        ],
+        [
+          12,
+          2,
+          "_ZN26MissionConditionProtectCarD0Ev"
+        ],
+        [
+          16,
+          2,
+          "_ZN26MissionConditionProtectCar8evaluateEi"
+        ],
+        [
+          20,
+          2,
+          "_ZN26MissionConditionProtectCar4drawEv"
+        ],
+        [
+          24,
+          2,
+          "_ZNK26MissionConditionProtectCar5causeEv"
+        ]
+      ]
+    }
+  ],
+  "got_declarations": {
+    "count": 26626,
+    "sha256": "be51bb45d0d5e676ff50aa55f1114262293ff547e78901c4549878d0ea12dd71"
+  },
+  "auxiliary_absolute_bindings": [
+    [
+      "_ZN11CHudManager18useSpyBGInSpyGaugeEv",
+      "0x2b5d1d",
+      12,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN11CHudManager12s_hudManagerE",
+      "0xaa4fe4",
+      4,
+      1,
+      1,
+      0,
+      false
+    ],
+    [
+      "_ZNK26MissionConditionProtectCar5causeEv",
+      "0x2e62d1",
+      4,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZTV17IMissionCondition",
+      "0x647418",
+      28,
+      2,
+      1,
+      0,
+      false
+    ],
+    [
+      "_ZN26MissionConditionProtectCar4drawEv",
+      "0x2e62cd",
+      2,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZdlPv",
+      "0x281425",
+      10,
+      1,
+      2,
+      0,
+      false
+    ],
+    [
+      "_ZN26MissionConditionProtectCar8evaluateEi",
+      "0x2e62a1",
+      44,
+      1,
+      2,
+      0,
+      false
+    ]
+  ],
+  "vt_runtime_relocations": [
+    {
+      "offset": 8,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2e6319"
+    },
+    {
+      "offset": 12,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2e6351"
+    },
+    {
+      "offset": 16,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2e62a1"
+    },
+    {
+      "offset": 20,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2e62cd"
+    },
+    {
+      "offset": 24,
+      "type": 23,
+      "width": 4,
+      "addend": null,
+      "section": ".rel.dyn",
+      "symbol_table": ".dynsym",
+      "symbol": "",
+      "symbol_value": "0x0",
+      "symbol_size": 0,
+      "symbol_binding": 0,
+      "symbol_type": 0,
+      "symbol_visibility": 0,
+      "symbol_undefined": true,
+      "raw_value": "0x2e62d1"
+    }
+  ],
+  "hud_nobits": {
+    "name": "_ZN11CHudManager12s_hudManagerE",
+    "address": "0xaa4fe4",
+    "size": 4,
+    "bss_index": 16,
+    "bss_header": {
+      "sh_name": 148,
+      "sh_type": "SHT_NOBITS",
+      "sh_flags": 3,
+      "sh_addr": 6819920,
+      "sh_offset": 6815824,
+      "sh_size": 4593584,
+      "sh_link": 0,
+      "sh_info": 0,
+      "sh_addralign": 8,
+      "sh_entsize": 0
+    },
+    "load_index": 2,
+    "load": {
+      "p_type": "PT_LOAD",
+      "p_offset": 6536156,
+      "p_vaddr": 6540252,
+      "p_paddr": 6540252,
+      "p_filesz": 279668,
+      "p_memsz": 4873252,
+      "p_flags": 6,
+      "p_align": 4096
+    },
+    "role": "Retail NOBITS identity only. Metadata in late-context.s is typed ABS. No placeholder data or runtime pointer asserted."
+  },
+  "runtime_direct_helpers": {
+    "_ZN11CHudManager18useSpyBGInSpyGaugeEv": {
+      "address": "0x2b5d1d",
+      "size": 12,
+      "sha256": "38f0127ebe789681835a65d2fc161eca0e575f9da9328ba227c45e52de166492"
+    },
+    "_ZdlPv": {
+      "address": "0x281425",
+      "size": 10,
+      "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+    }
+  },
+  "got_base": {
+    "path": "config/android-arm-got-context.json",
+    "size": 6859548,
+    "sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
+  },
+  "artifacts": {
+    "global-seed.cpp": {
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import-seed.cpp": {
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early-context.s": {
+      "size": 7237151,
+      "sha256": "7b547c960923efa071f590dd0ef9d4f8373fef07d04f22b9475f06bc25655569"
+    },
+    "late-context.s": {
+      "size": 730332,
+      "sha256": "70ed1cd7f076f2b021621ef65b9e74a9b25a4b54328d736eee93507e289a53d9"
+    },
+    "global-seed.o": {
+      "size": 253980,
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9"
+    },
+    "import-seed.o": {
+      "size": 12956,
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+    },
+    "early-context.o": {
+      "size": 1868454,
+      "sha256": "00b6abaac5c67fefb5d2265449423a186c1ba1437691f3e1b9262d0173da395a"
+    },
+    "late-context.o": {
+      "size": 195223,
+      "sha256": "8624ad52a6532b7308cd345eab348ec0a035ab23fff527128d74a40aaac734df"
+    },
+    "context.ld": {
+      "size": 696,
+      "sha256": "d0e2648ecbd139e0516875e8919d14aa505a389e17c27db408716f19d16e2a19"
+    }
+  },
+  "observed_original": {
+    "size": 2340,
+    "sha256": "66cdf20c0f06b3b747a2c89362b1c908b5e1d4533125e4b18e9aa6394de8670a"
+  },
+  "observed_linked": {
+    "size": 4415784,
+    "sha256": "947591d8ae92dac3e172ea6f54b1cb995bf1fd5fdbca250ece073db46f0a4f4d"
+  },
+  "loader": {
+    "elf_header": "7f454c460101010000000000000000000300280001000000c094b000340000004088230002000005340020000800280013001000",
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        4888,
+        3040024,
+        3040024,
+        132,
+        132,
+        5,
+        4096
+      ],
+      [
+        1,
+        5272,
+        6583448,
+        6583448,
+        32,
+        32,
+        6,
+        4096
+      ],
+      [
+        1,
+        6816,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        24576,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        65536,
+        12582912,
+        12582912,
+        2262848,
+        2262848,
+        4,
+        4096
+      ],
+      [
+        2,
+        6816,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "a576cfcaf7f41968a076f269dd2cc01ebe35eb772c2abace78efe151068a1da5",
+      "7b9cfea441842f1ba60300ee9e38b4463f3f410ebdc4137c6b25c3123608e931",
+      "abcebae1b8a1f6c52d677f6c7a385ce78434c34838dd4767e67bbc2de42d4eb0",
+      "710c4b69471f2752f37ccdb7a4cc125bce485831961e97c1df0dc7c7776fb866",
+      "c5657edea1e5969b3194ee150c52114434106ad2dae6fae3689bf0946127375a",
+      "8272f8ede0e3125b5f9c94252b39fc745649b9fc1b6d1f541861bebaaffc20aa"
+    ],
+    "load_sections": [
+      [
+        ".plt"
+      ],
+      [
+        ".protect_d1",
+        ".protect_d0",
+        ".protect_d2"
+      ],
+      [
+        ".data.rel.ro"
+      ],
+      [
+        ".dynamic",
+        ".got"
+      ],
+      [
+        ".seeds"
+      ],
+      [
+        ".hash",
+        ".dynsym",
+        ".dynstr",
+        ".rel.dyn",
+        ".rel.plt"
+      ]
+    ],
+    "dynamic_entries": [
+      [
+        1,
+        1492700
+      ],
+      [
+        1,
+        1492708
+      ],
+      [
+        1,
+        1492721
+      ],
+      [
+        1,
+        1492737
+      ],
+      [
+        1,
+        1492750
+      ],
+      [
+        1,
+        1492758
+      ],
+      [
+        1,
+        1492767
+      ],
+      [
+        16,
+        0
+      ],
+      [
+        4,
+        12582912
+      ],
+      [
+        5,
+        13181264
+      ],
+      [
+        6,
+        12755104
+      ],
+      [
+        10,
+        1636477
+      ],
+      [
+        11,
+        16
+      ],
+      [
+        3,
+        6765448
+      ],
+      [
+        2,
+        2424
+      ],
+      [
+        20,
+        17
+      ],
+      [
+        23,
+        14843336
+      ],
+      [
+        17,
+        14817744
+      ],
+      [
+        18,
+        25592
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        1879048186,
+        3192
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "section_trailer": {
+      "section_headers_sha256": "26b64d65fffee6eda58152de5f79fd7bf3d483f56b5b8ef18c67b6fdceaafe7d",
+      "section_headers_offset": 2328640,
+      "section_headers_end": 2329400,
+      "ancillary": {
+        ".ARM.attributes": {
+          "offset": 2328384,
+          "size": 39,
+          "sha256": "b13423ffed860b0f1e9cffda57aa2da05ecf38e018be291c8026dc1ab62efbd4"
+        },
+        ".comment": {
+          "offset": 2328423,
+          "size": 54,
+          "sha256": "5dea64af7ec923f6ab25e72432e606818d4174b0b9e8ee893e7cf30daeea07b0"
+        },
+        ".shstrtab": {
+          "offset": 2328477,
+          "size": 162,
+          "sha256": "c8777fb482a537a976127412a66c2bf381c476865cb893218ebe8fb46a406086"
+        },
+        ".symtab": {
+          "offset": 2329400,
+          "size": 441984,
+          "sha256": "e0a71603dbdfabd9d37005df833c8e8499fb95cecb1a797e2f2f9630e70a8dee"
+        },
+        ".strtab": {
+          "offset": 2771384,
+          "size": 1644400,
+          "sha256": "5d72784ac42f17c8bd605a61af8bcc86632d64f083277e01702f373274ef10ee"
+        }
+      }
+    }
+  },
+  "evidence": {
+    "source_analysis": "e2b1bfc2524397f999bdcac11a6c0f16c45667bc75b46228b19c22953abcf92a",
+    "original": "9f37578dbfb2e882acd745aaf533aec7977ed5f655cd3ef7d3bec748f9dc5756",
+    "normal_peer": "0a4e70b5e6fc0a1b51ce326aa5bdacec9045f9193cea37ab85139babfaf04284",
+    "actual": "b8c4f645e6fce803a15e8fe795b42e09886b005e9f750f4c5e71c0a924ea97fa",
+    "terminal_sha256": {
+      "early": "a6b2601e2222c8f22be9350257fd58513377da9ab74568761d4cb67a3bd28058",
+      "late": "e97286088685f8e22111a1b61f38df9fa063b61f4032990f0f6c8a4446d6b3fb",
+      "link": "317c40f929ccea94a2dd57f95b3dc40e8c1b0da6b46708d6c1e0443539cd1ef5",
+      "target": "84667adcc00013f0687ed20a179a3acf1fd10043416972bee1a2419c34c621ec",
+      "strip": "7f45b3a47b71ad7ac0173fa256fa93db1c96a198063cf339cbadee1b6d758b76",
+      "mapping1": "f7bb86b431e1a4100acbe8ebfe216acfb342f81ab6e5295788363df0d0853111",
+      "mapping2": "6c353fe440a1716e392297b4df16b6184334ce93502e496e43cde60aece2ad00",
+      "mapping3": "f513be0e3a1a45822d023f62ac9d732090e1e592812240739c6b8479d6e05dd7",
+      "view": "5b006fa28e6c0908f959b9b33b3818f9677704323524c383d023ad1a5e2583c3",
+      "raw_cli": "e6d778c751a1c5ac5d1dc68bd5f35d11d1d7f09965e3e5f8ba504eec9c784320",
+      "linked_cli": "1f0d8c25523693f7b0ea5cbf8164310c328d7cf6f45d2edef22a8bf87528c834"
+    },
+    "source_before_lf": "6e47532fd385b2136eef7e3e4a69dca9cb85c3c8def36f87a137c333fffa5be4",
+    "actual_peer": "d3303d5ed7d2c17402d9f7a55c9a258e4a45c003ac85773d7c7a51d7917bf27e"
+  },
+  "observed_objdiff": {
+    "retail_reference": {
+      "size": 1207,
+      "sha256": "8eb62317797dda897a0d4228dfe2558c0458e278febe25975debed4150a61586"
+    },
+    "linked_view": {
+      "size": 13087,
+      "sha256": "32267fafab419612e087fb5188362c3893ef5c500afc451c317ed3c129d757e7"
+    },
+    "linked_report": {
+      "size": 28829,
+      "sha256": "17c2844b685d9224d478b1eb286df253a7800c67a610a47cc2c62aff206d2d8f"
+    },
+    "raw": {
+      "exitcode": 1,
+      "relocation": 25,
+      "report_emitted": false,
+      "scores": null,
+      "stderr_sha256": "d295665d4e31f2dcce7ff3ce1a5571391ace189c6387e3d31a081e6554654c51"
+    },
+    "linked_scores": {
+      "_ZN26MissionConditionProtectCarD1Ev": {
+        "left": 100.0,
+        "right": 100.0,
+        "rows_each": 23
+      },
+      "_ZN26MissionConditionProtectCarD2Ev": {
+        "left": 100.0,
+        "right": 100.0,
+        "rows_each": 23
+      },
+      "_ZN26MissionConditionProtectCarD0Ev": {
+        "left": 100.0,
+        "right": 100.0,
+        "rows_each": 7
+      }
+    }
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  }
+}
