@@ -3427,6 +3427,10 @@
                 3580404
               ],
               [
+                3584788,
+                3584824
+              ],
+              [
                 3580608,
                 3580612
               ],
@@ -6252,6 +6256,10 @@
                 3235420
               ],
               [
+                3214220,
+                3214292
+              ],
+              [
                 3211348,
                 3211436
               ],
@@ -8380,8 +8388,16 @@
                 2905542
               ],
               [
+                2914172,
+                2914190
+              ],
+              [
                 2905472,
                 2905480
+              ],
+              [
+                2914032,
+                2914172
               ],
               [
                 2905380,
@@ -8394,6 +8410,10 @@
               [
                 2905568,
                 2905584
+              ],
+              [
+                2914192,
+                2914332
               ],
               [
                 2905692,
@@ -15199,6 +15219,10 @@
                 2937428
               ],
               [
+                2937248,
+                2937336
+              ],
+              [
                 2938064,
                 2938076
               ]
@@ -16399,7 +16423,20 @@
           "total_code": 344,
           "total_data": 268,
           "verification_spans": {
-            "code": [],
+            "code": [
+              [
+                3040080,
+                3040098
+              ],
+              [
+                3040100,
+                3040156
+              ],
+              [
+                3040024,
+                3040080
+              ]
+            ],
             "data": []
           }
         },
@@ -17536,6 +17573,10 @@
               [
                 3577040,
                 3577144
+              ],
+              [
+                3576288,
+                3576380
               ],
               [
                 3576500,
@@ -54902,6 +54943,308 @@
         "section": ".text",
         "size": 4,
         "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
+      }
+    },
+    "weapon-destructors": {
+      "_ZN6WeaponD1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 140,
+        "sha256": "1e698f32c10587446739fd24ee1706aee8abbdcb13db54fb7a845373bad1ee09",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE": {
+            "address": "0x30c095",
+            "size": 142,
+            "sha256": "c6c6d2f7ccd0f9ae38449fca64435b7290bd2fe8d1b59a684f90c99c6cc3131c"
+          },
+          "_ZN11LevelObjectD2Ev": {
+            "address": "0x2a2325",
+            "size": 136,
+            "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "077c2d37d1e8676e705b1fde56fa1a3418733616ea057c7731316ee039247616",
+        "context_profile": "miami-weapon-destructors-v1"
+      },
+      "_ZN6WeaponD2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 140,
+        "sha256": "b3a24c967b48b7b7307403fa72446180f5ff006da57051869ee77527c3965b7e",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE": {
+            "address": "0x30c095",
+            "size": 142,
+            "sha256": "c6c6d2f7ccd0f9ae38449fca64435b7290bd2fe8d1b59a684f90c99c6cc3131c"
+          },
+          "_ZN11LevelObjectD2Ev": {
+            "address": "0x2a2325",
+            "size": 136,
+            "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "077c2d37d1e8676e705b1fde56fa1a3418733616ea057c7731316ee039247616",
+        "context_profile": "miami-weapon-destructors-v1"
+      },
+      "_ZN6WeaponD0Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "0f86de0056cddde53f578a74c6e322ccb4d4ca277563e54e09703b97a828ca18",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE": {
+            "address": "0x30c095",
+            "size": 142,
+            "sha256": "c6c6d2f7ccd0f9ae38449fca64435b7290bd2fe8d1b59a684f90c99c6cc3131c"
+          },
+          "_ZN11LevelObjectD2Ev": {
+            "address": "0x2a2325",
+            "size": 136,
+            "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "077c2d37d1e8676e705b1fde56fa1a3418733616ea057c7731316ee039247616",
+        "context_profile": "miami-weapon-destructors-v1"
+      }
+    },
+    "mission-condition-protect-car-destructors": {
+      "_ZN26MissionConditionProtectCarD1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 56,
+        "sha256": "fd698391c3b62c202898a34eceb32ed5e003014c3f8f10cfe7f21b5a828aadf8",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11CHudManager18useSpyBGInSpyGaugeEv": {
+            "address": "0x2b5d1d",
+            "size": 12,
+            "sha256": "38f0127ebe789681835a65d2fc161eca0e575f9da9328ba227c45e52de166492"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "936f018d25bf4b85f0785531ca85a4f38e974fd1edc8874173f73f3fb8a39d11",
+        "context_profile": "miami-mission-condition-protect-car-destructors-v1"
+      },
+      "_ZN26MissionConditionProtectCarD2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 56,
+        "sha256": "daa1849012dbbc532f86bb76593d81c94dda3e17413891dfd178e77784e85949",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11CHudManager18useSpyBGInSpyGaugeEv": {
+            "address": "0x2b5d1d",
+            "size": 12,
+            "sha256": "38f0127ebe789681835a65d2fc161eca0e575f9da9328ba227c45e52de166492"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "936f018d25bf4b85f0785531ca85a4f38e974fd1edc8874173f73f3fb8a39d11",
+        "context_profile": "miami-mission-condition-protect-car-destructors-v1"
+      },
+      "_ZN26MissionConditionProtectCarD0Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 18,
+        "sha256": "80b4eb42d46394fc3932ab9fdbe366b621c4817f55c6a5ab7951952744842fad",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN11CHudManager18useSpyBGInSpyGaugeEv": {
+            "address": "0x2b5d1d",
+            "size": 12,
+            "sha256": "38f0127ebe789681835a65d2fc161eca0e575f9da9328ba227c45e52de166492"
+          },
+          "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+          }
+        },
+        "external_globals": {},
+        "context_sha256": "936f018d25bf4b85f0785531ca85a4f38e974fd1edc8874173f73f3fb8a39d11",
+        "context_profile": "miami-mission-condition-protect-car-destructors-v1"
+      }
+    },
+    "buffer-stream-write-stream": {
+      "_ZN12BufferStream5WriteER6Streami": {
+        "origin": "game",
+        "section": ".text",
+        "size": 92,
+        "sha256": "25f558cdeaa62b52649edf96647f4df4b9ae10211aa2f71406eba72eadd5597e",
+        "verification": "linked_code",
+        "external_functions": {
+          "_ZN12BufferStream13ReserveBufferEi": {
+            "address": "0x369169",
+            "size": 120,
+            "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+          }
+        }
+      }
+    },
+    "achievement-update-stat": {
+      "_ZN18AchievementManager10updateStatEi": {
+        "origin": "game",
+        "section": ".text",
+        "size": 88,
+        "sha256": "4c8e6f88441d0e784328a7ec4c8687677514ee59080d33f3ba73cdbbfc8239ce",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN18AchievementManager10updateRuleEi": {
+            "address": "0x2cd139",
+            "size": 104,
+            "sha256": "f411b720613153e56feb625f6c5298c00fc3d2b0c20502f676318b992d764f31"
+          }
+        },
+        "external_globals": {
+          "_ZN18AchievementManager7s_statsE": {
+            "address": "0xaa54a4",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_offset": "0x424454",
+              "load_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        },
+        "context_sha256": "8b3eedb6cc068436089b325694faacd1dcc7deb38aa08b2a97bbfea3a80eba66",
+        "context_profile": "miami-achievement-update-stat-v1"
+      }
+    },
+    "soundfade-clean": {
+      "_ZN9SoundFade5CleanEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 36,
+        "sha256": "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZdaPv": {
+            "address": "0x281419",
+            "size": 10,
+            "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+          }
+        },
+        "external_globals": {
+          "_ZN9SoundFade11s_fadeGainsE": {
+            "address": "0xaa944c",
+            "size": 4,
+            "binding": 1,
+            "type": 1,
+            "visibility": 0,
+            "relocations": [],
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "section_index": 16,
+              "section_type": 8,
+              "section_flags": 3,
+              "section_address": "0x681050",
+              "section_size": 4593584,
+              "section_alignment": 8,
+              "symbol_alignment": 4,
+              "symbol_offset": "0x4283fc",
+              "program_header_index": 2,
+              "program_header_words": [
+                1,
+                6536156,
+                6540252,
+                6540252,
+                279668,
+                4873252,
+                6,
+                4096
+              ],
+              "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+            }
+          }
+        },
+        "context_sha256": "911c074e59be730a0b1a3a5fb83b5f8aac7a3db373db7ff90f41b2cbdf35a9e1",
+        "context_profile": "miami-soundfade-clean-v1"
+      }
+    },
+    "character-remove-collisions": {
+      "_ZN9Character16removeCollisionsEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 72,
+        "sha256": "7ec7e2e98745b8e2b2bf7bd27f4573e7964ee776a8ed5d4107b774bcfd0bdaf6",
+        "verification": "got_linked_code",
+        "external_functions": {
+          "_ZN7b2World8RefilterEP7b2Shape": {
+            "address": "0x56c9b5",
+            "size": 24,
+            "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
+          }
+        },
+        "external_globals": {
+          "_ZN16PhysicAttributes7s_worldE": {
+            "address": "0xaa19e0",
+            "size": 4,
+            "got_slot": "0x674e34",
+            "storage": {
+              "kind": "elf_nobits",
+              "section": ".bss",
+              "index": 16,
+              "address": "0x681050",
+              "size": 4593584,
+              "alignment": 8,
+              "load": [
+                1,
+                6536156,
+                6540252,
+                6540252,
+                279668,
+                4873252,
+                6,
+                4096
+              ]
+            },
+            "relocations": []
+          }
+        },
+        "context_sha256": "06103a1afce7c3826d2b81f1d7e86b354e2285618ff2439ed7ef8dcf4e6afee2",
+        "context_profile": "miami-character-remove-collisions-v1"
       }
     }
   }

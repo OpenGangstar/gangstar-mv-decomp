@@ -9,10 +9,12 @@ import subprocess
 from .attribution import attribute_symbols
 from .elf import EM_ARM, ET_EXEC, ET_REL, SHN_ABS, SHT_PROGBITS, ElfFile
 from .achievement_update_rule import MODE as ACHIEVEMENT_UPDATE_RULE_MODE, SELECTED as ACHIEVEMENT_UPDATE_RULE
+from .achievement_update_stat import MODE as ACHIEVEMENT_UPDATE_STAT_MODE, SELECTED as ACHIEVEMENT_UPDATE_STAT
 from .level_object_drop import MODE as LEVEL_OBJECT_DROP_MODE
 from .load_spawn_points import MODE as LOAD_SPAWN_POINTS_MODE, SELECTED as LOAD_SPAWN_POINTS
 from .objective_localization_pins import MODE as OBJECTIVE_LOCALIZATION_MODE
 from .warmup_family import MODE as WARMUP_FAMILY_MODE, SELECTED as WARMUP_FAMILY
+from .soundfade_clean import MODE as SOUNDFADE_CLEAN_MODE, SELECTED as SOUNDFADE_CLEAN
 from .car_sounds_unregister import MODE as CAR_SOUNDS_UNREGISTER_MODE, SELECTED as CAR_SOUNDS_UNREGISTER
 from .character_free_blood import MODE as CHARACTER_FREE_BLOOD_MODE, SELECTED as CHARACTER_FREE_BLOOD
 from .side_mission_next_timer import MODE as SIDE_MISSION_NEXT_TIMER_MODE, SELECTED as SIDE_MISSION_NEXT_TIMER
@@ -28,10 +30,13 @@ from .hud_blink import MODE as HUD_BLINK_MODE, SELECTED as HUD_BLINK
 from .file_stream_exists import MODE as FILE_STREAM_EXISTS_MODE, SELECTED as FILE_STREAM_EXISTS
 from .file_stream_load import MODE as FILE_STREAM_LOAD_MODE, SELECTED as FILE_STREAM_LOAD
 from .file_manager_constructors import MODE as FILE_MANAGER_CTORS_MODE, SELECTED as FILE_MANAGER_CONSTRUCTORS
+from .character_remove_collisions import MODE as REMOVE_COLLISIONS_MODE, REMOVE as REMOVE_COLLISIONS
 from .character_blood_puddle_objects import MODE as CHARACTER_BLOOD_PUDDLE_MODE, SELECTED as CHARACTER_BLOOD_PUDDLE_SYMBOLS
 from .hit_warning_constructors import MODE as HIT_WARNING_CTORS_MODE, SELECTED as HIT_WARNING_CONSTRUCTORS
 from .hit_warning_destructors import MODE as HIT_WARNING_DTORS_MODE, SELECTED as HIT_WARNING_DESTRUCTORS
 from .mission_condition_be_quick_destructors import MODE as BE_QUICK_DTORS_MODE, SELECTED as BE_QUICK_DESTRUCTORS
+from .weapon_destructors import MODE as WEAPON_DTORS_MODE, SELECTED as WEAPON_DESTRUCTORS, VTABLE as WEAPON_DTOR_TABLE
+from .mission_condition_protect_car_destructors import MODE as PROTECT_CAR_DTORS_MODE, SELECTED as PROTECT_CAR_DESTRUCTORS, VTABLE as PROTECT_CAR_DTOR_TABLE
 from .hud_element_destructors import MODE as HUD_ELEMENT_DTORS_MODE, SELECTED as HUD_ELEMENT_DESTRUCTORS
 from .item_setup_scene_node import MODE as ITEM_SETUP_SCENE_NODE_MODE, SELECTED as ITEM_SETUP_SCENE_NODE
 from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
@@ -59,7 +64,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE)
 
 
 def verification_mode(spec):
@@ -71,6 +76,9 @@ def verification_mode(spec):
     owns_achievement = ACHIEVEMENT_UPDATE_RULE in spec.get("symbols", ())
     if owns_achievement != (mode == ACHIEVEMENT_UPDATE_RULE_MODE):
         raise ValueError("Achievement updateRule requires its dedicated verification profile")
+    owns_stat = ACHIEVEMENT_UPDATE_STAT in spec.get("symbols", ())
+    if owns_stat != (mode == ACHIEVEMENT_UPDATE_STAT_MODE):
+        raise ValueError("Achievement updateStat requires its dedicated verification profile")
     if (LOAD_SPAWN_POINTS in spec.get("symbols", ())) != (mode == LOAD_SPAWN_POINTS_MODE):
         raise ValueError("LoadSpawnPoints requires its dedicated verification profile")
     warmup = set(spec.get("symbols", ())) & set(WARMUP_FAMILY)
@@ -81,6 +89,9 @@ def verification_mode(spec):
     if ((owns_file_manager_ctors and mode != FILE_MANAGER_CTORS_MODE)
             or (mode == FILE_MANAGER_CTORS_MODE and selected_symbols != set(FILE_MANAGER_CONSTRUCTORS))):
         raise ValueError("FileManager constructors require their complete dedicated verification profile")
+    if ((REMOVE_COLLISIONS in selected_symbols and mode != REMOVE_COLLISIONS_MODE)
+            or (mode == REMOVE_COLLISIONS_MODE and selected_symbols != {REMOVE_COLLISIONS})):
+        raise ValueError("Character::removeCollisions requires its dedicated single-symbol GOT context")
     owns_character_blood_puddle = selected_symbols & set(CHARACTER_BLOOD_PUDDLE_SYMBOLS)
     if ((owns_character_blood_puddle and mode != CHARACTER_BLOOD_PUDDLE_MODE)
             or (mode == CHARACTER_BLOOD_PUDDLE_MODE and selected_symbols != set(CHARACTER_BLOOD_PUDDLE_SYMBOLS))):
@@ -100,11 +111,22 @@ def verification_mode(spec):
     owns_be_quick = selected_symbols & set(BE_QUICK_DESTRUCTORS)
     if (owns_be_quick and mode != BE_QUICK_DTORS_MODE) or (mode == BE_QUICK_DTORS_MODE and selected_symbols != set(BE_QUICK_DESTRUCTORS)):
         raise ValueError("BeQuick destructors require their complete dedicated verification profile")
+    if WEAPON_DTOR_TABLE in selected_symbols:
+        raise ValueError("Weapon table is uncredited link context")
+    owns_weapon = selected_symbols & set(WEAPON_DESTRUCTORS)
+    if (owns_weapon and mode != WEAPON_DTORS_MODE) or (mode == WEAPON_DTORS_MODE and selected_symbols != set(WEAPON_DESTRUCTORS)):
+        raise ValueError("Weapon destructors require their complete dedicated verification profile")
+    if PROTECT_CAR_DTOR_TABLE in selected_symbols:
+        raise ValueError("ProtectCar table is uncredited link context")
+    owns_protect_car = selected_symbols & set(PROTECT_CAR_DESTRUCTORS)
+    if (owns_protect_car and mode != PROTECT_CAR_DTORS_MODE) or (mode == PROTECT_CAR_DTORS_MODE and selected_symbols != set(PROTECT_CAR_DESTRUCTORS)):
+        raise ValueError("ProtectCar destructors require their complete dedicated verification profile")
     owns_menu_focus = selected_symbols & set(MENU_FOCUS_FAMILY)
     if ((owns_menu_focus and mode != MENU_FOCUS_MODE)
             or (mode == MENU_FOCUS_MODE and selected_symbols != set(MENU_FOCUS_FAMILY))):
         raise ValueError("Menu focus methods require their complete dedicated verification profile")
     for symbol, dedicated_mode, label in (
+            (SOUNDFADE_CLEAN, SOUNDFADE_CLEAN_MODE, "SoundFade Clean"),
             (CAR_SOUNDS_UNREGISTER, CAR_SOUNDS_UNREGISTER_MODE, "CarSounds UnregisterCallbacks"),
             (CHARACTER_FREE_BLOOD, CHARACTER_FREE_BLOOD_MODE, "Character freeBloodObjects"),
             (SIDE_MISSION_NEXT_TIMER, SIDE_MISSION_NEXT_TIMER_MODE, "SideMission next timer"),
@@ -153,6 +175,9 @@ def got_manifest(spec):
     if verification_mode(spec) == FILE_STREAM_EXISTS_MODE:
         from .file_stream_exists import validate_spec
         return validate_spec(spec)
+    if verification_mode(spec) == REMOVE_COLLISIONS_MODE:
+        from .character_remove_collisions import validate_spec
+        return validate_spec(spec)
     if verification_mode(spec) == CHARACTER_BLOOD_PUDDLE_MODE:
         from .character_blood_puddle_objects import validate_spec
         return validate_spec(spec)
@@ -161,6 +186,12 @@ def got_manifest(spec):
         return validate_spec(spec)
     if verification_mode(spec) == BE_QUICK_DTORS_MODE:
         from .mission_condition_be_quick_destructors import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == WEAPON_DTORS_MODE:
+        from .weapon_destructors import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == PROTECT_CAR_DTORS_MODE:
+        from .mission_condition_protect_car_destructors import validate_spec
         return validate_spec(spec)
     if verification_mode(spec) == HIT_WARNING_DTORS_MODE:
         from .hit_warning_destructors import validate_spec
@@ -186,6 +217,9 @@ def got_manifest(spec):
     if verification_mode(spec) == STREAM_WRITE_STREAM_MODE:
         from .stream_write_stream import validate_spec
         return validate_spec(spec)
+    if verification_mode(spec) == SOUNDFADE_CLEAN_MODE:
+        from .soundfade_clean import read_manifest
+        return read_manifest(spec)
     if verification_mode(spec) == CAR_SOUNDS_UNREGISTER_MODE:
         from .car_sounds_unregister import read_manifest
         return read_manifest(spec)
@@ -203,6 +237,9 @@ def got_manifest(spec):
         return validate_spec(spec)
     if verification_mode(spec) == ACHIEVEMENT_UPDATE_RULE_MODE:
         from .achievement_update_rule import validate_spec
+        return validate_spec(spec)
+    if verification_mode(spec) == ACHIEVEMENT_UPDATE_STAT_MODE:
+        from .achievement_update_stat import validate_spec
         return validate_spec(spec)
     if verification_mode(spec) == MENU_MANAGER_CTOR_MODE:
         from .menu_manager_ctor import read_context
@@ -396,6 +433,9 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == FILE_STREAM_EXISTS_MODE:
         from .file_stream_exists import validate_retail
         return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == REMOVE_COLLISIONS_MODE:
+        from .character_remove_collisions import validate_retail
+        return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == CHARACTER_BLOOD_PUDDLE_MODE:
         from .character_blood_puddle_objects import validate_retail
         return validate_retail(retail, spec, manifest)
@@ -404,6 +444,12 @@ def validate_got_retail(retail, spec):
         return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == BE_QUICK_DTORS_MODE:
         from .mission_condition_be_quick_destructors import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == WEAPON_DTORS_MODE:
+        from .weapon_destructors import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == PROTECT_CAR_DTORS_MODE:
+        from .mission_condition_protect_car_destructors import validate_retail
         return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == HIT_WARNING_DTORS_MODE:
         from .hit_warning_destructors import validate_retail
@@ -428,11 +474,17 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == ACHIEVEMENT_UPDATE_RULE_MODE:
         from .achievement_update_rule import validate_retail
         return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == ACHIEVEMENT_UPDATE_STAT_MODE:
+        from .achievement_update_stat import validate_retail
+        return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == LOAD_SPAWN_POINTS_MODE:
         from .load_spawn_points import validate_retail
         return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == WARMUP_FAMILY_MODE:
         from .warmup_family import validate_retail
+        return validate_retail(retail, spec, manifest)
+    if verification_mode(spec) == SOUNDFADE_CLEAN_MODE:
+        from .soundfade_clean import validate_retail
         return validate_retail(retail, spec, manifest)
     if verification_mode(spec) == CAR_SOUNDS_UNREGISTER_MODE:
         from .car_sounds_unregister import validate_retail
@@ -550,6 +602,9 @@ def validate_unit_record(spec, record):
     if mode == FILE_STREAM_EXISTS_MODE:
         from .file_stream_exists import validate_unit_record as validate_file_stream_exists_record
         return validate_file_stream_exists_record(spec, record, manifest)
+    if mode == REMOVE_COLLISIONS_MODE:
+        from .character_remove_collisions import validate_unit_record as validate_remove_collisions_record
+        return validate_remove_collisions_record(spec, record, manifest)
     if mode == CHARACTER_BLOOD_PUDDLE_MODE:
         from .character_blood_puddle_objects import validate_unit_record as validate_character_blood_puddle_record
         return validate_character_blood_puddle_record(spec, record, manifest)
@@ -559,6 +614,12 @@ def validate_unit_record(spec, record):
     if mode == BE_QUICK_DTORS_MODE:
         from .mission_condition_be_quick_destructors import validate_unit_record as validate_be_quick_record
         return validate_be_quick_record(spec, record, manifest)
+    if mode == WEAPON_DTORS_MODE:
+        from .weapon_destructors import validate_unit_record as validate_weapon_record
+        return validate_weapon_record(spec, record, manifest)
+    if mode == PROTECT_CAR_DTORS_MODE:
+        from .mission_condition_protect_car_destructors import validate_unit_record as validate_protect_car_record
+        return validate_protect_car_record(spec, record, manifest)
     if mode == HIT_WARNING_DTORS_MODE:
         from .hit_warning_destructors import validate_unit_record as validate_hit_warning_dtors_record
         return validate_hit_warning_dtors_record(spec, record, manifest)
@@ -574,11 +635,17 @@ def validate_unit_record(spec, record):
     if mode == ACHIEVEMENT_UPDATE_RULE_MODE:
         from .achievement_update_rule import validate_unit_record as validate_achievement_record
         return validate_achievement_record(spec, record, manifest)
+    if mode == ACHIEVEMENT_UPDATE_STAT_MODE:
+        from .achievement_update_stat import validate_unit_record as validate_stat_record
+        return validate_stat_record(spec, record, manifest)
     if mode == LOAD_SPAWN_POINTS_MODE:
         from .load_spawn_points import validate_unit_record as validate_spawn_points_record
         return validate_spawn_points_record(spec, record, manifest)
     if mode == WARMUP_FAMILY_MODE:
         from .warmup_family import check_record
+        return check_record(spec, record, manifest)
+    if mode == SOUNDFADE_CLEAN_MODE:
+        from .soundfade_clean import check_record
         return check_record(spec, record, manifest)
     if mode == CAR_SOUNDS_UNREGISTER_MODE:
         from .car_sounds_unregister import check_record
@@ -805,6 +872,14 @@ def prepare_targets(elf, out=BUILD):
             from .mission_condition_be_quick_destructors import prepare_diagnostic_target
             prepare_diagnostic_target(elf, target, spec, tool=tool, asm_symbol=asm_symbol)
             continue
+        if verification_mode(spec) == WEAPON_DTORS_MODE:
+            from .weapon_destructors import prepare_diagnostic_target
+            prepare_diagnostic_target(elf, target, spec, tool=tool, asm_symbol=asm_symbol)
+            continue
+        if verification_mode(spec) == PROTECT_CAR_DTORS_MODE:
+            from .mission_condition_protect_car_destructors import prepare_diagnostic_target
+            prepare_diagnostic_target(elf, target, spec, tool=tool, asm_symbol=asm_symbol)
+            continue
         if verification_mode(spec) == HIT_WARNING_DTORS_MODE:
             from .hit_warning_destructors import prepare_diagnostic_target
             prepare_diagnostic_target(elf, target, spec, tool=tool, asm_symbol=asm_symbol)
@@ -864,7 +939,7 @@ def verify(records, out=BUILD, *, retail=None):
         mode = verification_mode(spec)
         if mode == LEVEL_OBJECT_DROP_MODE:
             got_manifest(spec)
-        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
+        if mode in (OBJECTIVE_LOCALIZATION_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
@@ -924,6 +999,9 @@ def verify(records, out=BUILD, *, retail=None):
         elif mode == ACHIEVEMENT_UPDATE_RULE_MODE:
             from .achievement_update_rule import build_context as build_achievement_context
             linked = build_achievement_context(obj, out / "base" / f"{unit}.elf", spec, tool=tool, retail=retail)
+        elif mode == ACHIEVEMENT_UPDATE_STAT_MODE:
+            from .achievement_update_stat import build_context as build_stat_context
+            linked = build_stat_context(obj, out / "base" / f"{unit}.elf", spec, tool=tool, retail=retail)
         elif mode == LOAD_SPAWN_POINTS_MODE:
             from .load_spawn_points import build_context as build_spawn_points_context
             linked = build_spawn_points_context(obj, out / "base" / f"{unit}.elf", spec, tool=tool, retail=retail)
@@ -931,6 +1009,10 @@ def verify(records, out=BUILD, *, retail=None):
             from .warmup_family import build_context as build_warmup_context
             linked = build_warmup_context(obj, out / "base" / f"{unit}.elf", placements,
                                           spec, tool=tool, retail=retail)
+        elif mode == SOUNDFADE_CLEAN_MODE:
+            from .soundfade_clean import build_context as build_soundfade_context
+            linked = build_soundfade_context(obj, out / "base" / f"{unit}.elf", placements,
+                                             spec, tool=tool, retail=retail)
         elif mode == CAR_SOUNDS_UNREGISTER_MODE:
             from .car_sounds_unregister import build_context as build_car_sounds_context
             linked = build_car_sounds_context(obj, out / "base" / f"{unit}.elf", placements,
@@ -995,6 +1077,10 @@ def verify(records, out=BUILD, *, retail=None):
             from .file_manager_constructors import build_context as build_file_manager_context
             linked = build_file_manager_context(obj, out / "base" / f"{unit}.elf",
                                                spec, tool=tool, retail=retail)
+        elif mode == REMOVE_COLLISIONS_MODE:
+            from .character_remove_collisions import build_context as build_remove_collisions_context
+            linked = build_remove_collisions_context(obj, out / "base" / f"{unit}.elf",
+                                                          spec, tool=tool, retail=retail)
         elif mode == CHARACTER_BLOOD_PUDDLE_MODE:
             from .character_blood_puddle_objects import build_context as build_character_blood_puddle_context
             linked = build_character_blood_puddle_context(obj, out / "base" / f"{unit}.elf",
@@ -1006,6 +1092,14 @@ def verify(records, out=BUILD, *, retail=None):
         elif mode == BE_QUICK_DTORS_MODE:
             from .mission_condition_be_quick_destructors import build_context as build_be_quick_context
             linked = build_be_quick_context(obj, out / "base" / f"{unit}.elf",
+                                            spec, tool=tool, retail=retail)
+        elif mode == WEAPON_DTORS_MODE:
+            from .weapon_destructors import build_context as build_weapon_context
+            linked = build_weapon_context(obj, out / "base" / f"{unit}.elf",
+                                            spec, tool=tool, retail=retail)
+        elif mode == PROTECT_CAR_DTORS_MODE:
+            from .mission_condition_protect_car_destructors import build_context as build_protect_car_context
+            linked = build_protect_car_context(obj, out / "base" / f"{unit}.elf",
                                             spec, tool=tool, retail=retail)
         elif mode == HIT_WARNING_DTORS_MODE:
             from .hit_warning_destructors import build_context as build_hit_warning_dtors_context
@@ -1077,6 +1171,12 @@ def verify(records, out=BUILD, *, retail=None):
             print(f"OK {name}: {symbol.st_size} bytes at {entry['address']} ({stage})")
         if mode == BE_QUICK_DTORS_MODE:
             from .mission_condition_be_quick_destructors import prepare_diagnostic_view
+            prepare_diagnostic_view(linked, out / "base" / f"{unit}.objdiff.elf", spec, tool=tool)
+        elif mode == WEAPON_DTORS_MODE:
+            from .weapon_destructors import prepare_diagnostic_view
+            prepare_diagnostic_view(linked, out / "base" / f"{unit}.objdiff.elf", spec, tool=tool)
+        elif mode == PROTECT_CAR_DTORS_MODE:
+            from .mission_condition_protect_car_destructors import prepare_diagnostic_view
             prepare_diagnostic_view(linked, out / "base" / f"{unit}.objdiff.elf", spec, tool=tool)
         elif mode == HIT_WARNING_DTORS_MODE:
             from .hit_warning_destructors import prepare_diagnostic_view

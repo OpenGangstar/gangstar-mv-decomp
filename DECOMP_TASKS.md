@@ -2723,10 +2723,10 @@ published through PR #97; they do not change matching progress.
 
 | Owner | Unit | Selected functions | Game-code bytes | Current gate |
 | --- | --- | ---: | ---: | --- |
-| hud_next_63 | walking-hud-visibility | 3 | 152 | Record, tests, rebuild and replay accepted; clone and CI pending |
-| vehicle_next_63 | vehicle-door-queries | 2 | 52 | Record, tests, rebuild and replay accepted; clone and CI pending |
-| audio_next_63 | soundfade-constructors | 2 | 16 | Record, tests, rebuild and replay accepted; clone and CI pending |
-| rendering_next_63 | custom-skybox-accessors | 2 | 12 | Record, tests, rebuild and replay accepted; clone and CI pending |
+| hud_next_63 | walking-hud-visibility | 3 | 152 | COMPLETED: PR #99, main CI and ByteMatch verified |
+| vehicle_next_63 | vehicle-door-queries | 2 | 52 | COMPLETED: PR #99, main CI and ByteMatch verified |
+| audio_next_63 | soundfade-constructors | 2 | 16 | COMPLETED: PR #99, main CI and ByteMatch verified |
+| rendering_next_63 | custom-skybox-accessors | 2 | 12 | COMPLETED: PR #99, main CI and ByteMatch verified |
 
 The nine functions passed fresh GCC compilation, ordinary original-address
 linking, and eight actual raw and linked Objdiff comparisons. The full record
@@ -2766,6 +2766,77 @@ opens. No game code was executed.
 
 The accepted report is SHA-256
 `a85ab197d70459cc6214586b9f2c90e8a92bcbfb4363e4c26b544f1bc708908c`.
-Exact-commit clean-clone verification and hosted CI remain required before
-publication. Public main and ByteMatch remain at the verified cohort 181 result
-until then.
+Exact-commit standalone clone verification and hosted CI subsequently passed.
+PR #99 merged as `bfa6077f375cab5909676acde86dfe9020ce581e`. Main CI and
+ByteMatch independently reproduced this report at 283 matched game functions
+and 28,660 of 918,742 code bytes (3.12%).
+
+### Cohort 191 local production validation
+
+The coordinator owns production integration and serialized native execution.
+The following original owners submitted source handoffs that passed independent
+review. Earlier worker-status tables are historical snapshots, not evidence of
+current running processes.
+
+| Source owner | Unit | Selected functions | Locally verified game-code bytes |
+| --- | --- | ---: | ---: |
+| weapon_bridge_63 | weapon-destructors | 3 | 298 |
+| mission_next_63 | mission-condition-protect-car-destructors | 3 | 130 |
+| persistence_next_63 | buffer-stream-write-stream | 1 | 92 |
+| meta_next_63 | achievement-update-stat | 1 | 88 |
+| audio_next_63 | soundfade-clean | 1 | 36 |
+| character_next_63 | character-remove-collisions | 1 | 72 |
+
+Local verification is COMPLETE. The accepted local retail record
+covers 191 units and 296 selections, preserving all 185 predecessor records.
+It records 293 matched game functions and 29,376 of 918,742 code bytes (3.20%),
+256 matched data bytes, 483 viewer groups and zero complete units. The preceding
+main release contained 283 functions and 28,660 code bytes (3.12%). Regression,
+rebuild and retail-free replay passed; exact-commit clone and hosted CI gate
+publication.
+Fresh focused compilation also reproduced all seven retained products from
+the two existing Achievement consumers of the changed partial header.
+
+Fresh focused comparisons cover all 716 new bytes and 152 existing Achievement
+bytes with reciprocal function scores of 100%. Raw Objdiff rejects implicit ARM
+relocation 25 for five new units and
+produces no score there. BufferStream Write has supported raw scores of 99.88095%
+on both sides. Character removal's wrapper stopped on an omitted right section
+aggregate; its actual function scores and all 33 rows were independently checked.
+The stopped receipts remain unchanged, and no missing aggregate is inferred.
+
+The unselected Character reset body remains a 96-byte compiler nonmatch against
+92 retail bytes. Its discarded section and residual absolute dynamic symbol earn
+zero credit. Helpers, vtables, context data, gaps, diagnostic views and all engine,
+runtime and third-party code also earn zero new game credit. Partial layouts,
+alias ambiguity and unavailable cross-game fingerprints remain documented.
+
+The integration base includes the separately reviewed GOT normalization change,
+source commit `1859fdc96e46580c72f891948e8cf56701d93774`. Its 793-test regression,
+full 185-unit retail rebuild and exact-commit standalone clone passed independently.
+PR #100 merged as `99a6b814f43262b9753424b3bffcb7c552549aef`; main CI passed with
+the unchanged report. ByteMatch independently verified that exact commit and
+all measurements at 2026-12-12 17:14:04 UTC.
+
+The full record completed 1,526 logical requests in 1,533 attempts, including
+seven guarded unchanged-input host retries. All 56 retained complete products,
+296 direct retail extents and 8,045 report identities passed independent review.
+Every one of the 185 predecessor unit records is unchanged. The accepted evidence
+is SHA-256 `5ca8b0ed0ce0def1460c6d1f2bcf4d5ac10a1de8867fecfac32e1c3df279f332`;
+the report is `49dcea966858f3f23130ae4db4183e6108d7ff544f02067a2ae0dfdc0e501bfc`.
+Metadata regeneration changed exactly ten function rows and the README progress
+block; only two measured reporting assertions changed. Files, symbols and area
+rules remain unchanged. All 829 tests passed without skips, errors or failures.
+The full rebuild reproduced 56 complete products and the report with 57 fresh
+output stamps. Installed retail-free replay reproduced 22 runtime products for
+fifteen functions and 868 bytes without regenerating its eight reference targets.
+Its 55 requests completed without retries. The guard covered Python opens and
+recognized explicit native operands, not internal native file opens.
+
+The independently reviewed 344-row database is installed. Its 334-row predecessor
+prefix is preserved byte-for-byte. The ten added pairs cover the same 716 code
+bytes already counted by the record and add no separate progress credit. Six
+destructor relationships remain ambiguous and four other pairs remain symbol-only.
+Four WCH normalized fingerprints are unavailable; upstream build history remains
+unproven. Clone and CI publication evidence are separate from local production
+acceptance.

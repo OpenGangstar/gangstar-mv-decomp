@@ -1939,3 +1939,99 @@ binds the four actual gates, original source provenance, classifications and
 actual linked comparisons. Destructor ambiguity and structural similarities
 remain distinct from exact named matches. Exact-commit clean-clone verification
 and hosted CI gate publication.
+
+## Live Ghidra observation synchronization, 2026-12-13
+
+Ten reviewed entry EOL comments were applied through the Miami MCP interface:
+the nine cohort 185 HUD, door, constructor and skybox functions, plus the private
+BufferStream Write candidate. The notes describe observed field offsets, bit
+operations, dispatch conditions and return values. They do not establish complete
+class layouts or change function signatures, calling conventions or types.
+
+The installed backend was checked to read the exact instruction's EOL comment.
+Each write required a fresh explicit null comment, matching program identity,
+complete pinned-retail bytes and unchanged function metadata. Every write was
+read back, followed by an independent fresh ten-entry read. All 324 bytes and
+metadata remained unchanged. No existing EOL text was replaced. The historical
+MenuFX annotation was excluded; its current absence does not establish why it
+was lost.
+
+The root completion journal has SHA-256
+`e4ad7d403af65230156e42c2226eae6ec1880cbe31014a77b924fe86ce47bc21`.
+Independent live-read proof has SHA-256
+`b5eec23734bbd6c2093b18cb753182c47e2995b2e2f0a45d660b297ddd26d2dd`.
+These are live-session observations. No project-save or restart-persistence
+proof is claimed. Comments add no matching credit. At annotation time, Write
+was a private candidate awaiting fresh production verification.
+
+## Cohort 191 local record and focused comparison
+
+Six new verification units select ten functions and 716 game-code bytes:
+Weapon and ProtectCar destructors, BufferStream Write, Achievement updateStat,
+SoundFade Clean and Character collision removal. Partial layouts and inferred
+types remain documented in their individual notes. Character reset is an
+unselected 96-byte compiler nonmatch against 92 retail bytes and adds no credit.
+
+The fresh focused run covered these ten functions and five existing Achievement
+functions affected by the shared header, for fifteen functions and 868 bytes.
+All thirty complete products matched their retained references. The sixteen
+actual Objdiff invocations produced reciprocal linked function scores of 100%
+across 391 instruction/data rows per side. Raw Buffer Write scored 99.88095%
+on both sides; the four existing recorder functions each scored 99.0%. Six raw
+objects, including the existing updateRule unit, were unsupported because of
+implicit ARM relocation 25 and received no score. No absent section aggregate
+was inferred. The stopped preliminary link, view and CLI receipts were preserved.
+
+The full retail record subsequently passed with 191 units and 296 selections.
+All 185 predecessor records remained unchanged. Independent review checked all
+1,526 logical requests, seven guarded unchanged-input retries, 56 complete
+products and all 296 direct retail extents. The Job ended with zero active or
+terminated processes and a signalled driver. No game code was executed.
+
+Accepted record terminal SHA-256:
+`81e3930fc214acb6e46fcca0f80be8c721df8b8f615106e108c0eded4b7300a3`.
+Independent actual record review:
+`356326ebf9958ca767537da3eb23aec5d9f7309e88e45742d02167f2f570db3e`.
+Accepted evidence:
+`5ca8b0ed0ce0def1460c6d1f2bcf4d5ac10a1de8867fecfac32e1c3df279f332`.
+Accepted report:
+`49dcea966858f3f23130ae4db4183e6108d7ff544f02067a2ae0dfdc0e501bfc`.
+
+The local report records 293 matched game functions, 29,376 of 918,742 code
+bytes (3.20%), 256 matched data bytes, 483 viewer groups and zero complete units.
+It preserves 8,035 prior owners and changes exactly ten. Its 192 source-path
+mappings refer to 190 distinct paths; three groups legitimately share
+WarmUpFamily.cpp. Catalogue and progress regeneration changed exactly ten
+function statuses/source paths and the README progress block. Files, symbols
+and area rules were unchanged. Only two reporting assertions were updated.
+Independent metadata review is
+`deb3dfb4a162017b14b2a1854ed36e5b67202c0bc32b9c7543b8de1609bd3af4`.
+
+All 829 tests passed without skips, errors or failures. Independent regression
+review is `137685889c83514353172f61ce55d99764df4e89eb9cb6698a77c0dfccd1a3d9`.
+The full rebuild completed 1,526 logical requests in 1,535 attempts, including
+nine guarded unchanged-input host retries. All 56 complete products and the
+report were fresh and byte-identical, covering 57 output stamps. Independent
+build review is `24db87baeda1b5669a03e43eedd30bad781991ce840f9c8c4415d9bc041a7867`.
+
+Installed retail-free replay completed 55 requests without retries. It freshly
+reproduced 22 runtime products covering fifteen functions and 868 bytes, and
+regenerated none of its eight stock references. All 56 canonical products and
+the report remained unchanged. Independent replay review is
+`dc5139659cc80776ea2f9f9f3ff944a38716459042d4d934437c8ed60d60c61f`.
+Its guard checked 3,275 Python opens and 55 recognized explicit native operands;
+it did not observe internal native file opens. No game code was executed.
+
+The installed 344-row database preserves its 334-row predecessor prefix
+byte-for-byte. SHA-256 is
+`8cff943a729b3a7d2c7a86b20a414ecd57c79a9e14472bbea09228c0a5fe9f11`.
+Independent final proposal review is
+`fe9e0ed863339f7176367f9e9fa7ab36d0faed3a56e7af130cc40ccd822da8eb`.
+Six destructor relationships remain ambiguous, four other pairs remain symbol-only
+and four WCH normalized hashes are unavailable. Upstream build history is unproven.
+The paired bytes are already included in the retail record; the database adds no
+progress credit. Cross-game classifications do not substitute for Miami byte proof.
+
+At completion of these local gates, main and ByteMatch reflected independently
+verified PR #100 commit `99a6b814f43262b9753424b3bffcb7c552549aef` at 3.12%.
+Exact-commit standalone clone verification and hosted CI gate publication.

@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "license": {
+    "size": 2243,
+    "sha256": "4f57777cc109646744bda82380007a229bd351019fc4e03c046376352bdc669d"
+  },
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "profile": "miami-character-remove-collisions-v1",
+  "source": {
+    "size": 1741,
+    "sha256": "8ec4169fb0a13fe58e7091370c92aaff8e1345bc12cdadc9ee7518e659f643c9"
+  },
+  "declarations": {
+    "count": 26628,
+    "sha256": "9d57eaaf62df6751dbca1ab52d26cd87e7443973ce0ee90cb94bda8a3fc5d02b"
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237371,
+      "sha256": "e22ca44ebd37c1f0cebd0bf5550b40c937fbb69483d1bac701d23fee5436faec"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 513,
+      "sha256": "1c9212ff60649f09017c5d5eac770df374e5efe12fa9de34554c442553a6c4e5"
+    }
+  },
+  "metadata_objects": {
+    "global-seed.o": {
+      "name": "global-seed.o",
+      "size": 253980,
+      "sha256": "2d836b5f9d81692dbb67e2fa7e73005744fed99b58fada15fe23f717546fb7e9"
+    },
+    "import-seed.o": {
+      "name": "import-seed.o",
+      "size": 12956,
+      "sha256": "64972dd5d84b715d9648c5eae0aff950e563304e5693637c9737d35254dbbd52"
+    },
+    "early-context.o": {
+      "name": "early-context.o",
+      "size": 1868511,
+      "sha256": "37eea157fe8c86a936567537d00a5ec73be4b5aa1280ca92f2fe739afeb50540"
+    },
+    "late-context.o": {
+      "name": "late-context.o",
+      "size": 195272,
+      "sha256": "8815ed6a238719b57b774d43499e1cb429cfdbc5affb165b1d1eb4888e4b873d"
+    }
+  },
+  "targets": {
+    "_ZN9Character16removeCollisionsEv": {
+      "size": 72,
+      "roles": [
+        [
+          52,
+          10,
+          "_ZN7b2World8RefilterEP7b2Shape",
+          "fff7feff"
+        ],
+        [
+          64,
+          25,
+          "_GLOBAL_OFFSET_TABLE_",
+          "32000000"
+        ],
+        [
+          68,
+          26,
+          "_ZN16PhysicAttributes7s_worldE",
+          "00000000"
+        ]
+      ],
+      "fixed_sha256": "2743cdf29d3d62be9522886ad103eec4c9910075c3ee2255968d0a87af9ffc04",
+      "display": "Character::removeCollisions()",
+      "sha256": "7ec7e2e98745b8e2b2bf7bd27f4573e7964ee776a8ed5d4107b774bcfd0bdaf6",
+      "virtual_slots": []
+    }
+  },
+  "discarded": {
+    "size": 96,
+    "roles": [
+      [
+        66,
+        10,
+        "_ZN7b2World8RefilterEP7b2Shape",
+        "fff7feff"
+      ],
+      [
+        84,
+        25,
+        "_GLOBAL_OFFSET_TABLE_",
+        "3e000000"
+      ],
+      [
+        92,
+        26,
+        "_ZN16PhysicAttributes7s_worldE",
+        "00000000"
+      ]
+    ],
+    "fixed_sha256": "6c4cc32a101f13ed224c554203868235216a5a02258dbcc3e8ff86bd06b3c6c6",
+    "name": "_ZN9Character15resetCollisionsEv",
+    "credit": {
+      "code_bytes": 0,
+      "data_bytes": 0,
+      "complete_units": 0
+    },
+    "retail_address": "0x310ac5",
+    "retail_size": 92,
+    "discarded_map_size": 0,
+    "dynamic_index": 815
+  },
+  "external_functions": {
+    "_ZN7b2World8RefilterEP7b2Shape": {
+      "address": "0x56c9b5",
+      "size": 24,
+      "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
+    }
+  },
+  "helpers": {
+    "_ZN7b2World8RefilterEP7b2Shape": [
+      "_ZN7b2World8RefilterEP7b2Shape",
+      "0x56c9b5",
+      24,
+      1,
+      2,
+      0,
+      false
+    ]
+  },
+  "external_globals": {
+    "_ZN16PhysicAttributes7s_worldE": {
+      "address": "0xaa19e0",
+      "size": 4,
+      "got_slot": "0x674e34",
+      "storage": {
+        "kind": "elf_nobits",
+        "section": ".bss",
+        "index": 16,
+        "address": "0x681050",
+        "size": 4593584,
+        "alignment": 8,
+        "load": [
+          1,
+          6536156,
+          6540252,
+          6540252,
+          279668,
+          4873252,
+          6,
+          4096
+        ]
+      },
+      "relocations": []
+    }
+  },
+  "linked": {
+    "size": 4419505,
+    "sha256": "bb174a3d37e01f58671555d3f58c15ec470fed2041d668570609f65503fba447",
+    "elf_header": {
+      "ident_hex": "7f454c46010101000000000000000000",
+      "file_type": 3,
+      "machine": 40,
+      "version": 1,
+      "entry": 11572416,
+      "program_header_offset": 52,
+      "section_header_offset": 2332660,
+      "flags": 83886082,
+      "file_header_size": 52,
+      "program_header_entry_size": 32,
+      "program_header_count": 7,
+      "section_header_entry_size": 40,
+      "section_header_count": 16,
+      "section_names_index": 13
+    },
+    "dynamic": {
+      "active_rows": [
+        [
+          1,
+          1492839
+        ],
+        [
+          1,
+          1492847
+        ],
+        [
+          1,
+          1492860
+        ],
+        [
+          1,
+          1492876
+        ],
+        [
+          1,
+          1492889
+        ],
+        [
+          1,
+          1492897
+        ],
+        [
+          1,
+          1492906
+        ],
+        [
+          16,
+          0
+        ],
+        [
+          4,
+          12582912
+        ],
+        [
+          5,
+          13181244
+        ],
+        [
+          6,
+          12755100
+        ],
+        [
+          10,
+          1636477
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          3,
+          6765448
+        ],
+        [
+          2,
+          2424
+        ],
+        [
+          20,
+          17
+        ],
+        [
+          23,
+          14843276
+        ],
+        [
+          17,
+          14817724
+        ],
+        [
+          18,
+          25552
+        ],
+        [
+          19,
+          8
+        ],
+        [
+          1879048186,
+          3187
+        ]
+      ],
+      "zero_rows": 5,
+      "sha256": "c08dcdf5c484a66accdee9bcdd1a97bdbea10c118c9476e6787e0394febbc6cd",
+      "needed": [
+        {
+          "name": "libc.so",
+          "dynstr_offset": 1492839
+        },
+        {
+          "name": "libGLESv2.so",
+          "dynstr_offset": 1492847
+        },
+        {
+          "name": "libGLESv1_CM.so",
+          "dynstr_offset": 1492860
+        },
+        {
+          "name": "libstdc++.so",
+          "dynstr_offset": 1492876
+        },
+        {
+          "name": "libm.so",
+          "dynstr_offset": 1492889
+        },
+        {
+          "name": "libdl.so",
+          "dynstr_offset": 1492897
+        },
+        {
+          "name": "liblog.so",
+          "dynstr_offset": 1492906
+        }
+      ]
+    },
+    "loader": {
+      "program_headers": [
+        [
+          1,
+          0,
+          2613248,
+          2613248,
+          4624,
+          4624,
+          5,
+          4096
+        ],
+        [
+          1,
+          7052,
+          3214220,
+          3214220,
+          72,
+          72,
+          5,
+          4096
+        ],
+        [
+          1,
+          10912,
+          6765216,
+          6765216,
+          14232,
+          14232,
+          6,
+          4096
+        ],
+        [
+          1,
+          28672,
+          11534336,
+          11534336,
+          38080,
+          38080,
+          5,
+          4096
+        ],
+        [
+          1,
+          69632,
+          12582912,
+          12582912,
+          2262788,
+          2262788,
+          4,
+          4096
+        ],
+        [
+          2,
+          10912,
+          6765216,
+          6765216,
+          208,
+          208,
+          6,
+          4
+        ],
+        [
+          1685382481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          4
+        ]
+      ],
+      "load_file_sha256": [
+        "2d27bdc3cc1e5aac95c70cb410ecfc431bdab55bd3dd404fa49bad29c44de29e",
+        "7ec7e2e98745b8e2b2bf7bd27f4573e7964ee776a8ed5d4107b774bcfd0bdaf6",
+        "023080195498962b047e11ded92c2da631706892f09bef5a602cef758043b970",
+        "62209d826fdba8da916498aa200c095eed76cedd9de4f29dabfb36f112ad6ea7",
+        "c8d332f4f22836e4e05e8e89225a46f22e9692607e5bdba1f74b6afa0af2f8c6"
+      ]
+    },
+    "normalized_map_sha256": "4c080dffb6232216136fd4e58a7780cbe21c2d29783f3fb5d8f7ba90dcb03ff2"
+  }
+}

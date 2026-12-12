@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "profile": "miami-soundfade-clean-v1",
+  "anchor": {
+    "path": "config/android-arm-got-context.json",
+    "sha256": "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
+  },
+  "retail": {
+    "name": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "dsos": [
+    {
+      "name": "libc.so",
+      "sha256": "af68d9441cd84216e3866a0787cd1fb0466c4694d2c1b1cc6f5da0974328aaf2",
+      "size": 1139428
+    },
+    {
+      "name": "libGLESv2.so",
+      "sha256": "36a25d3fa8af20a68826f3d199fbf49162b83d469e633be9b6779a1d2787f1fc",
+      "size": 74372
+    },
+    {
+      "name": "libGLESv1_CM.so",
+      "sha256": "e18a20fad171ee207236138564b256db6ba449f3930e487a74b8521328efa99d",
+      "size": 79588
+    },
+    {
+      "name": "libstdc++.so",
+      "sha256": "1d53e27a8737d2e791306478c2d4e871bed3336170254d28a410a415ec5a957a",
+      "size": 15860
+    },
+    {
+      "name": "libm.so",
+      "sha256": "2360ba906c9f51d877f450df1069189ca7574569145d1ece5e26d927ee8fc228",
+      "size": 449756
+    },
+    {
+      "name": "libdl.so",
+      "sha256": "09c34e9de8f4d3be3b76287f7472cc942a94ee575e72fa6e72ce4a3802b80d04",
+      "size": 31532
+    },
+    {
+      "name": "liblog.so",
+      "sha256": "0e795b6699fe42594f6c1e9101f6d5ba5faf10a84953f37f8bc3e764680d8ad0",
+      "size": 42136
+    }
+  ],
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "declarations": {
+    "exclude_selected": "_ZN9SoundFade5CleanEv",
+    "insert_rows_at_final_indexes": [
+      [
+        12197,
+        [
+          "_ZN10AnimObjectC2Ev",
+          "0x36306d",
+          44,
+          1,
+          2,
+          0,
+          false
+        ]
+      ],
+      [
+        17046,
+        [
+          "_ZN10AnimObjectC1Ev",
+          "0x363041",
+          44,
+          1,
+          2,
+          0,
+          false
+        ]
+      ]
+    ],
+    "declarations_sha256": "e8227d267aac5566657cad9e59957718da37ac713df3d0982609359628ac90ac"
+  },
+  "source": {
+    "path": "src/game/audio/SoundFadeClean.cpp",
+    "sha256": "f5c23d2fb7a0aa3e7f3c0361f88ac1a0deb5c5719945d3c38a722cbaaa1e3bbd",
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing"
+    ]
+  },
+  "selected": {
+    "symbol": "_ZN9SoundFade5CleanEv",
+    "address": "0x36b315",
+    "size": 36,
+    "retail_sha256": "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0",
+    "mapping": [
+      [
+        0,
+        "t"
+      ],
+      [
+        28,
+        "d"
+      ]
+    ],
+    "input_section": ".text._ZN9SoundFade5CleanEv",
+    "output_section": ".soundfade_clean"
+  },
+  "original_object": {
+    "size": 1132,
+    "sha256": "12f25045f9e4c980641a2de5e6b808621aeec583b43c17766d6540c6d869b81f",
+    "selected_sha256": "98a03ce6a4fdb06a44dea34d8713c76d508ee057dc6a64de42cb3c665016694b",
+    "relocations": {
+      "16": [
+        10,
+        "_ZdaPv",
+        "fff7feff"
+      ],
+      "28": [
+        25,
+        "_GLOBAL_OFFSET_TABLE_",
+        "12000000"
+      ],
+      "32": [
+        26,
+        "_ZN9SoundFade11s_fadeGainsE",
+        "00000000"
+      ]
+    }
+  },
+  "external_functions": {
+    "_ZdaPv": {
+      "address": "0x281419",
+      "size": 10,
+      "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+    }
+  },
+  "external_globals": {
+    "_ZN9SoundFade11s_fadeGainsE": {
+      "address": "0xaa944c",
+      "size": 4,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "relocations": [],
+      "storage": {
+        "kind": "elf_nobits",
+        "section": ".bss",
+        "section_index": 16,
+        "section_type": 8,
+        "section_flags": 3,
+        "section_address": "0x681050",
+        "section_size": 4593584,
+        "section_alignment": 8,
+        "symbol_alignment": 4,
+        "symbol_offset": "0x4283fc",
+        "program_header_index": 2,
+        "program_header_words": [
+          1,
+          6536156,
+          6540252,
+          6540252,
+          279668,
+          4873252,
+          6,
+          4096
+        ],
+        "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
+      }
+    }
+  },
+  "external_got_slot": {
+    "name": "_ZN9SoundFade11s_fadeGainsE",
+    "slot": "0x675b44",
+    "offset": 8124,
+    "value": "0xaa944c",
+    "symbol": {
+      "name": "_ZN9SoundFade11s_fadeGainsE",
+      "address": "0xaa944c",
+      "size": 4,
+      "binding": 1,
+      "type": 1,
+      "visibility": 0,
+      "undefined": false
+    },
+    "relocation_type": 23
+  },
+  "artifacts": {
+    "global_source": {
+      "name": "global-seed.cpp",
+      "size": 341806,
+      "sha256": "9667d934d6df067dd22c97ce40a5883f7528c97e8fd37316e3c1a87864a3bb12"
+    },
+    "import_source": {
+      "name": "import-seed.cpp",
+      "size": 20110,
+      "sha256": "f909ab2d3cceb467166ece6f739b3772bc8275f8232c876cd4ea596fc0bc2a1d"
+    },
+    "early_metadata": {
+      "name": "early-context.s",
+      "size": 7237607,
+      "sha256": "c973ab7f6ba72caef45d22865bcb546861d36bc1ecd76bb4aaf9e5a2f879c51f"
+    },
+    "late_metadata": {
+      "name": "late-context.s",
+      "size": 730512,
+      "sha256": "e9653f659da10ed712bcb93bf52bc6fe87111a28dc096a1ab1a4b3310c556f47"
+    },
+    "script": {
+      "name": "context.ld",
+      "size": 420,
+      "sha256": "a73e72d430fbd1c53f9141e496f42f863e5248fdeecfa2d43993be856b024717"
+    }
+  },
+  "linked_loader": {
+    "program_headers": [
+      [
+        1,
+        0,
+        2613248,
+        2613248,
+        4624,
+        4624,
+        5,
+        4096
+      ],
+      [
+        1,
+        4884,
+        3584788,
+        3584788,
+        36,
+        36,
+        5,
+        4096
+      ],
+      [
+        1,
+        6816,
+        6765216,
+        6765216,
+        14232,
+        14232,
+        6,
+        4096
+      ],
+      [
+        1,
+        24576,
+        11534336,
+        11534336,
+        38080,
+        38080,
+        5,
+        4096
+      ],
+      [
+        1,
+        65536,
+        12582912,
+        12582912,
+        2262788,
+        2262788,
+        4,
+        4096
+      ],
+      [
+        2,
+        6816,
+        6765216,
+        6765216,
+        208,
+        208,
+        6,
+        4
+      ],
+      [
+        1685382481,
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        4
+      ]
+    ],
+    "load_file_sha256": [
+      "10ce7dec1c6ae55d7946f64dba7aee85d7e62803b7c92307e3707e1376a7e267",
+      "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0",
+      "b01271c5e6ce52790efcaff15772c4b06f37f9337c6f7d125aafdbb76f36f0c2",
+      "8a3863fe583a2ed3932038ed7118d43a50ffb8d52d867d7416a847428331900c",
+      "3ded31ad9af3a50a9c7894faa0fa69f67479e228172caf849bef80a8cdc83f70"
+    ]
+  },
+  "observed_normal_allocations": {
+    ".plt": {
+      "address": "0x27e3c8",
+      "size": 3656,
+      "type": 1,
+      "flags": 6,
+      "alignment": 4,
+      "entsize": 4,
+      "sha256": "ca5d74670217f37bc5cd76485fd6da2d380b3eaeca64ffeb2b98f80798b34604"
+    },
+    ".soundfade_clean": {
+      "address": "0x36b314",
+      "size": 36,
+      "type": 1,
+      "flags": 6,
+      "alignment": 4,
+      "entsize": 0,
+      "sha256": "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0"
+    },
+    ".dynamic": {
+      "address": "0x673aa0",
+      "size": 208,
+      "type": 6,
+      "flags": 3,
+      "alignment": 4,
+      "entsize": 8,
+      "sha256": "99eb56f947f059ab9b9a4abfb2cd93b2e65f69a7a894b605517b0fb306a07ca4"
+    },
+    ".got": {
+      "address": "0x673b88",
+      "size": 14000,
+      "type": 1,
+      "flags": 3,
+      "alignment": 4,
+      "entsize": 4,
+      "sha256": "b68aebebfe3e5dc915cc6a914273606dddb9e6632b8cd465e59077dff27fc44a"
+    },
+    ".seeds": {
+      "address": "0xb00000",
+      "size": 38080,
+      "type": 1,
+      "flags": 6,
+      "alignment": 8,
+      "entsize": 0,
+      "sha256": "8a3863fe583a2ed3932038ed7118d43a50ffb8d52d867d7416a847428331900c"
+    },
+    ".hash": {
+      "address": "0xc00000",
+      "size": 172188,
+      "type": 5,
+      "flags": 2,
+      "alignment": 4,
+      "entsize": 4,
+      "sha256": "2f7d59c524d0d4e3811495973da21cbe81378063299bc6e27eb52211f58d4623"
+    },
+    ".dynsym": {
+      "address": "0xc2a09c",
+      "size": 426144,
+      "type": 11,
+      "flags": 2,
+      "alignment": 4,
+      "entsize": 16,
+      "sha256": "58f60bb1a72882753256f4d722d21f44fe857612a473a547aa91695bdf5071eb"
+    },
+    ".dynstr": {
+      "address": "0xc9213c",
+      "size": 1636477,
+      "type": 3,
+      "flags": 2,
+      "alignment": 1,
+      "entsize": 0,
+      "sha256": "1c534a096e94d375ef956428ccb3e4cf8c56b3d5b6395bbeda3a6f777435a581"
+    },
+    ".rel.dyn": {
+      "address": "0xe219bc",
+      "size": 25552,
+      "type": 9,
+      "flags": 2,
+      "alignment": 4,
+      "entsize": 8,
+      "sha256": "ebee0b9bb11574068bcfbfba27e2cf267365b0efbf7cf2c8f4a3cef14c92b849"
+    },
+    ".rel.plt": {
+      "address": "0xe27d8c",
+      "size": 2424,
+      "type": 9,
+      "flags": 2,
+      "alignment": 4,
+      "entsize": 8,
+      "sha256": "916ad4989006acb9699b789fca311538c326bc135c6c89ade78459cd015cefe1"
+    }
+  }
+}

@@ -25,12 +25,21 @@ class AchievementManager {
 
     typedef char RuleRecordSize[sizeof(AchievementRule) == 28 ? 1 : -1];
 
+    // Only the rule ID vector and stride are needed by updateStat.
+    struct Stat {
+        unsigned int unknown[4];
+        AchievementIds rules;
+    };
+    typedef char StatRecordSize[sizeof(Stat) == 28 ? 1 : -1];
+
+    static Stat* s_stats;
     static AchievementRule* s_rules;
 
     bool evaluateRule(AchievementRule& rule) const;
     void checkAchievement(int achievementId);
 
 public:
+    void updateStat(int id);
     void updateRule(int id);
     void recordJump(int value);
     void recordDrift(int value);

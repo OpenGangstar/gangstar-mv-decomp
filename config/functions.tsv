@@ -2213,9 +2213,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c736c	180	thumb	7	70060		combat		game	pending	
 0x2c7420	156	thumb	7	71698		combat		game	pending	
 0x2c74bc	564	thumb	7	57115		combat		game	pending	
-0x2c76f0	140	thumb	7	52265		combat		game	pending	
-0x2c777c	18	thumb	7	48750		combat		game	pending	
-0x2c7790	140	thumb	7	57050		combat		game	pending	
+0x2c76f0	140	thumb	7	52265		combat		game	matched	src/game/combat/WeaponDestructors.cpp
+0x2c777c	18	thumb	7	48750		combat		game	matched	src/game/combat/WeaponDestructors.cpp
+0x2c7790	140	thumb	7	57050		combat		game	matched	src/game/combat/WeaponDestructors.cpp
 0x2c781c	84	thumb	7	70262		combat		game	pending	
 0x2c7870	84	thumb	7	61856		combat		game	pending	
 0x2c78c4	36	thumb	7	56248		combat		game	pending	
@@ -2459,7 +2459,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2cd068	140	thumb	7	46550		meta		game	pending	
 0x2cd0f4	68	thumb	7	48108		meta		game	pending	
 0x2cd138	104	thumb	7	55179		meta		game	matched	src/game/meta/AchievementUpdateRule.cpp
-0x2cd1a0	88	thumb	7	70149		meta		game	pending	
+0x2cd1a0	88	thumb	7	70149		meta		game	matched	src/game/meta/AchievementUpdateStat.cpp
 0x2cd1f8	68	thumb	7	65247		meta		game	pending	
 0x2cd23c	12	thumb	7	49418		meta		game	matched	src/game/meta/AchievementRecorders.cpp
 0x2cd248	12	thumb	7	65636		meta		game	matched	src/game/meta/AchievementRecorders.cpp
@@ -3205,9 +3205,9 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2e62cc	2	thumb	7	56978		missions		game	pending	
 0x2e62d0	4	thumb	7	62601		missions		game	pending	
 0x2e62d4	68	thumb	7	6353	6346	missions		game	pending	
-0x2e6318	56	thumb	7	72501		missions		game	pending	
-0x2e6350	18	thumb	7	57298		missions		game	pending	
-0x2e6364	56	thumb	7	71347		missions		game	pending	
+0x2e6318	56	thumb	7	72501		missions		game	matched	src/game/missions/MissionConditionProtectCarDestructors.cpp
+0x2e6350	18	thumb	7	57298		missions		game	matched	src/game/missions/MissionConditionProtectCarDestructors.cpp
+0x2e6364	56	thumb	7	71347		missions		game	matched	src/game/missions/MissionConditionProtectCarDestructors.cpp
 0x2e639c	48	thumb	7	51054		missions		game	pending	
 0x2e63cc	48	thumb	7	66674		missions		game	pending	
 0x2e63fc	28	thumb	7	71075		missions		game	pending	
@@ -6224,7 +6224,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x310a2c	152	thumb	7	67496		characters		game	pending	
 0x310ac4	92	thumb	7	46728		characters		game	pending	
 0x310b20	108	thumb	7	47544		characters		game	pending	
-0x310b8c	72	thumb	7	53868		characters		game	pending	
+0x310b8c	72	thumb	7	53868		characters		game	matched	src/game/characters/CharacterCollisions.cpp
 0x310bd4	252	thumb	7	46256		characters		game	pending	
 0x310cd0	116	thumb	7	70913		characters		game	pending	
 0x310d44	264	thumb	7	48102		characters		game	pending	
@@ -8338,7 +8338,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x369110	44	thumb	7	47753		persistence		game	pending	
 0x36913c	44	thumb	7	52657		persistence		game	pending	
 0x369168	120	thumb	7	67887		persistence		game	matched	src/game/persistence/BufferStreamReserveBuffer.cpp
-0x3691e0	92	thumb	7	51952		persistence		game	pending	
+0x3691e0	92	thumb	7	51952		persistence		game	matched	src/game/persistence/BufferStreamWriteStream.cpp
 0x36923c	120	thumb	7	61026		persistence		game	matched	src/game/persistence/BufferStreamSeek.cpp
 0x3692b4	112	thumb	7	54574		persistence		game	matched	src/game/persistence/BufferStreamWrite.cpp
 0x369324	104	thumb	7	63269		persistence		game	matched	src/game/persistence/BufferStreamOpen.cpp
@@ -8465,7 +8465,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36aed0	440	thumb	7	63409		audio		game	matched	src/game/audio/CarSoundsUpdate.cpp
 0x36b088	76	thumb	7	56071		audio		game	pending	
 0x36b0d4	576	thumb	7	49649		audio		game	pending	
-0x36b314	36	thumb	7	51987		audio		game	pending	
+0x36b314	36	thumb	7	51987		audio		game	matched	src/game/audio/SoundFadeClean.cpp
 0x36b338	32	thumb	7	57735		audio		game	pending	
 0x36b358	184	thumb	7	53180		audio		game	pending	
 0x36b410	60	thumb	7	58941		audio		game	pending	
