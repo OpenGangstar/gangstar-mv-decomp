@@ -186,6 +186,7 @@ def normalize_relocations(elf, start, size):
     """Describe every effective overlapping relocation, rejecting partial spans."""
     records = []
     occupied = set()
+    tables = {}
     for site in relocations(elf):
         if not site.type_id or site.overlap_width <= 0:
             continue
@@ -198,7 +199,9 @@ def normalize_relocations(elf, start, size):
         if occupied & extent:
             raise ValueError("overlapping context relocations")
         occupied.update(extent)
-        table = [s for s in elf.symbols if s.table == site.symbol_table]
+        if site.symbol_table not in tables:
+            tables[site.symbol_table] = [s for s in elf.symbols if s.table == site.symbol_table]
+        table = tables[site.symbol_table]
         if site.symbol_index >= len(table):
             raise ValueError("invalid context relocation symbol index")
         if site.type_id == 23 and site.symbol_index != 0:
