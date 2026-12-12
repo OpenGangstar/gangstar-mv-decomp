@@ -62805,6 +62805,1240 @@
       "branch_normalization_note": "Neither fully mapped Thumb body contains a supported direct BL to a named external function. Local branches and indirect BLX register calls produce no eligible edges. Both branch hashes remain unavailable.",
       "branch_normalization_diagnosis_sha256": "aea3a8170e15e201af0f2ffc9909af0a4d6c9bca8de12e6b94f3e90720793ad4",
       "normal_link_note": "Private and canonical ELF entry fields differ at bytes 24 through 26. The selected 112 bytes agree. Replay reproduced the canonical ELF."
+    },
+    {
+      "target_symbol": "_ZN7Vehicle13postExplosionEv",
+      "target_address": "0x347e99",
+      "target_size": 36,
+      "target_sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6",
+      "target_mode": "Thumb",
+      "target_source": "src/game/vehicles/VehiclePostExplosion.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "05296ecab850910346bce9a854e70486fa39308dc1ac9ee0d3b91397fb932a7d",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "05296ecab850910346bce9a854e70486fa39308dc1ac9ee0d3b91397fb932a7d",
+      "target_baseline_commit": "1f94a1cd086723f9fe1c4d6eddbc0dd94b725613",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "similar",
+      "cross_game_evidence": "instruction_shape_and_symbol",
+      "source_candidates": [
+        {
+          "address": "0x30a2ad",
+          "size": 36,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN7Vehicle13postExplosionEv"
+          ],
+          "sha256": "b060f189ae7a1a7e4bea6cbfafaf0b62d21d210899d9cb4e9308f9e1deba06d8",
+          "branch_sha256": "0e9780b5eed8417a823f48da298745228c2e18902b44a9f6880659bc5bdd022c"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "similar",
+            "evidence": "instruction_shape_and_symbol",
+            "query": {
+              "address": "0x347e99",
+              "size": 36,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle13postExplosionEv"
+              ],
+              "sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6",
+              "branch_sha256": "46c38d811cdf8f5a2db7286a3330b18d1986f5838949b3d0e86f9c8778ee6d5e"
+            },
+            "candidates": [
+              {
+                "address": "0x30a2ad",
+                "size": 36,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle13postExplosionEv"
+                ],
+                "sha256": "b060f189ae7a1a7e4bea6cbfafaf0b62d21d210899d9cb4e9308f9e1deba06d8",
+                "branch_sha256": "0e9780b5eed8417a823f48da298745228c2e18902b44a9f6880659bc5bdd022c"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            },
+            "instruction_shape": {
+              "source_instructions": 14,
+              "target_instructions": 14,
+              "source_sha256": "f28efa1d5191e3cde5f990ed7901ab1e277dbaeb97b6ca3e82e03fa01aa070cb",
+              "target_sha256": "09c4fcba27c9a25cee32c4b8230245f9eb68d7d3a0675c20c9ef0b93f73f32bd",
+              "similarity": 0.928571
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x347e99",
+              "size": 36,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle13postExplosionEv"
+              ],
+              "sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6",
+              "branch_sha256": "46c38d811cdf8f5a2db7286a3330b18d1986f5838949b3d0e86f9c8778ee6d5e"
+            },
+            "candidates": [
+              {
+                "address": "0x30a2ad",
+                "size": 36,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle13postExplosionEv"
+                ],
+                "sha256": "b060f189ae7a1a7e4bea6cbfafaf0b62d21d210899d9cb4e9308f9e1deba06d8",
+                "branch_sha256": "0e9780b5eed8417a823f48da298745228c2e18902b44a9f6880659bc5bdd022c"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "similar",
+            "evidence": "instruction_shape_and_symbol",
+            "query": {
+              "address": "0x30a2ad",
+              "size": 36,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle13postExplosionEv"
+              ],
+              "sha256": "b060f189ae7a1a7e4bea6cbfafaf0b62d21d210899d9cb4e9308f9e1deba06d8",
+              "branch_sha256": "0e9780b5eed8417a823f48da298745228c2e18902b44a9f6880659bc5bdd022c"
+            },
+            "candidates": [
+              {
+                "address": "0x347e99",
+                "size": 36,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle13postExplosionEv"
+                ],
+                "sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6",
+                "branch_sha256": "46c38d811cdf8f5a2db7286a3330b18d1986f5838949b3d0e86f9c8778ee6d5e"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            },
+            "instruction_shape": {
+              "source_instructions": 14,
+              "target_instructions": 14,
+              "source_sha256": "09c4fcba27c9a25cee32c4b8230245f9eb68d7d3a0675c20c9ef0b93f73f32bd",
+              "target_sha256": "f28efa1d5191e3cde5f990ed7901ab1e277dbaeb97b6ca3e82e03fa01aa070cb",
+              "similarity": 0.928571
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x30a2ad",
+              "size": 36,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle13postExplosionEv"
+              ],
+              "sha256": "b060f189ae7a1a7e4bea6cbfafaf0b62d21d210899d9cb4e9308f9e1deba06d8",
+              "branch_sha256": "0e9780b5eed8417a823f48da298745228c2e18902b44a9f6880659bc5bdd022c"
+            },
+            "candidates": [
+              {
+                "address": "0x347e99",
+                "size": 36,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle13postExplosionEv"
+                ],
+                "sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6",
+                "branch_sha256": "46c38d811cdf8f5a2db7286a3330b18d1986f5838949b3d0e86f9c8778ee6d5e"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZN7Vehicle13postExplosionEv",
+        "source": {
+          "address": "0x30a2ad",
+          "size": 36,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN7Vehicle13postExplosionEv"
+          ],
+          "sha256": "b060f189ae7a1a7e4bea6cbfafaf0b62d21d210899d9cb4e9308f9e1deba06d8",
+          "branch_sha256": "0e9780b5eed8417a823f48da298745228c2e18902b44a9f6880659bc5bdd022c"
+        },
+        "target": {
+          "address": "0x347e99",
+          "size": 36,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN7Vehicle13postExplosionEv"
+          ],
+          "sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6",
+          "branch_sha256": "46c38d811cdf8f5a2db7286a3330b18d1986f5838949b3d0e86f9c8778ee6d5e"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": false,
+        "branch_normalized_bytes_equal": false,
+        "branch_normalized_status": "available_both"
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 1029,
+      "source_signature": "Vehicle::postExplosion()",
+      "source_file_label": "src/game/vehicles/Vehicle.cpp",
+      "source_git_blob_oid": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+      "source_file_sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+          "size": 217120,
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4",
+          "size": 13590,
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2"
+        },
+        "src/game/core/SceneNode.h": {
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d",
+          "size": 14257,
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a"
+        },
+        "src/game/core/SceneAnimatorList.h": {
+          "git_blob": "1c9eaaabba57c6589cd3e9ec35908077f6628899",
+          "size": 1771,
+          "sha256": "bec8185fd862292ad32d97e903c986f226c1e3c4e75a0cb04c1e42608e889ef3"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01",
+          "size": 35952,
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fstack-protector",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "vehicle-cleanup.o",
+          "size": 180736,
+          "sha256": "4ab12c27d1f16ae6a2890080b4520b0ec87384c7ac74477b4c660f705c366edb"
+        },
+        "linked": {
+          "artifact": "vehicle-cleanup.elf",
+          "size": 1566210,
+          "sha256": "478d00054d158dd53f9882e67364638effba715e3c90d2666905bf7a78a33888"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 36,
+      "wch_original_selected_sha256": "2f6836c1a5b8bccf528ff4cd27847450e4517ba58618e6d87e8a9498097e2983",
+      "wch_source_area": "vehicles",
+      "source_wch_validation": "Pinned source and catalogue. Retained WCH linked span agrees with retail and frozen MCP memory. Historical WCH match state and build provenance remain unverified.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "vehicle-post-explosion",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {
+        "_ZN7Vehicle10immobilizeEv": {
+          "address": "0x347d5d",
+          "size": 104,
+          "sha256": "a5a5f91eec210f590eec3fb984f4a60e2d79f21cbff6227480eb53b8e3c8d1a4"
+        },
+        "_ZN7Vehicle10hideWheelsEv": {
+          "address": "0x347e61",
+          "size": 54,
+          "sha256": "8e00a5a12418a14838256d72de5706f817025aab57e75c31eda214b6496ca02e"
+        }
+      },
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "VehiclePostExplosion.o",
+        "size": 1124,
+        "sha256": "acd5890390726c464e24ea39c0c62cda2f9bf0a744fd94ef78dfba87202c8db3"
+      },
+      "private_original_selected_sha256": "e62a677ce3b35bb29ce4e192dd4a49e217a3328fec0a746b53e3af51fac0fd37",
+      "private_original_selected_size": 36,
+      "private_original_relocation_counts": {
+        "10": 2
+      },
+      "private_original_relocations": [
+        {
+          "offset": 18,
+          "type": 10,
+          "symbol": "_ZN7Vehicle10immobilizeEv"
+        },
+        {
+          "offset": 24,
+          "type": 10,
+          "symbol": "_ZN7Vehicle10hideWheelsEv"
+        }
+      ],
+      "private_normal_link_elf": {
+        "artifact": "post.elf",
+        "size": 4473,
+        "sha256": "c51b9d3f5f9b7c3d8c3b5d2a27865a834b6a3233c2181566eaa73caa9d68effe"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "mv-live.json",
+          "size": 217547,
+          "sha256": "bd870696b004369155494d9020fd220db6cf735371d569e03e58ae5667950373"
+        },
+        "wch": {
+          "artifact": "wch-live.json",
+          "size": 186598,
+          "sha256": "315c9300be7a555e3e0caca75e2a50ecbb376097caf52190471db5f505b629ba"
+        },
+        "context": {
+          "artifact": "vehicle-context-audit.json",
+          "size": 19809,
+          "sha256": "0031da512448cb4685dafd4d00ffdb2bcffc3e45cdf8fc6940128c28a8be7f4d"
+        },
+        "qualifications": {
+          "artifact": "vehicle-evidence.json",
+          "size": 26628,
+          "sha256": "c1d93ac6755199b167d299bca3212bbfb32c2e222c74166c16d53af2eff419c6"
+        },
+        "original_audit": {
+          "artifact": "audit.json",
+          "size": 12864,
+          "sha256": "4dd39ef8c402280a91cfcd748452364cec9f9786cd9074e4f1b8ddfef96ae18a"
+        },
+        "ld_terminal": {
+          "artifact": "terminal.json",
+          "size": 18487,
+          "sha256": "51bd12668cebfc01f901e1ea124cd81b55eb4ff50b3f136e8ec10586ddd9a77b"
+        },
+        "stock_terminal": {
+          "artifact": "terminal.json",
+          "size": 37788,
+          "sha256": "5fdd4a1825dbda744fe3d004bba2958816f619f589fbbbeed2f1b652858b0c8b"
+        },
+        "cli_audit": {
+          "artifact": "review-27.json",
+          "size": 14041,
+          "sha256": "5d9fa0a636de69c1fa900e6aab8110ac2e52e90b2eac60eb0c301fd2d3351498"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "mv-live.json",
+            "size": 217547,
+            "sha256": "bd870696b004369155494d9020fd220db6cf735371d569e03e58ae5667950373"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "elf_rva": "0x347e98",
+        "read_start": "0x357e98",
+        "bytes": 36,
+        "sha256": "844161de59c0181529138ca7206c9e78a50ca7e1aa1f9cb3e852bba028ed86b6"
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 40687,
+          "sha256": "69294c0f4fc18fb5de7f0f279d0f4ad3ef975a02c34fe0e123ed88e6992df145"
+        },
+        "raw_refusal_type": null,
+        "retail_reference": {
+          "artifact": "vehicle-post-explosion.o",
+          "size": 748,
+          "sha256": "07b14c59ceb25627989280e05557bdbed8cf164cf9b3642a881bb761a2821c04"
+        },
+        "comparison_base": "build/android-arm/base/vehicle-post-explosion.elf",
+        "raw_report": {
+          "artifact": "vehicle-post-explosion-raw.json",
+          "size": 9601,
+          "sha256": "478f201ece1a361a7ce6193f1e3d47d4c508ea9d0527412d8254a4dd98a4fa30"
+        },
+        "raw_scores": {
+          "left": 99.333336,
+          "right": 99.333336
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 36,
+            "rows": 15
+          },
+          "right": {
+            "bytes": 36,
+            "rows": 15
+          }
+        },
+        "raw_section_scores": {
+          "left": 99.333336,
+          "right": null
+        },
+        "linked_report": {
+          "artifact": "vehicle-post-explosion-linked.json",
+          "size": 8819,
+          "sha256": "1fc0acb805892fdc418ebc383319c13996790be9bf551062ea8a5c110e75ad6e"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 36,
+            "rows": 15
+          },
+          "right": {
+            "bytes": 36,
+            "rows": 15
+          }
+        },
+        "linked_section_scores": {
+          "left": 100.0,
+          "right": null
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "vehicles",
+      "original_report_owner": "vehicles/Vehicle.cpp (retail)",
+      "report_unit": "vehicles/VehiclePostExplosion.cpp",
+      "research_result": "The explosion callback calls this method in both images. Only Miami shows the direct Vehicle::explode caller. Two inferred boolean fields at +0x384 and +0x385 precede immobilize and hideWheels. The 36-byte span includes different alignment instructions at +30 and the same 0x385 literal at +32. Static references do not resolve all dynamic calls. Class and virtual table layouts remain partial. External dependencies earn no credit.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_credit_bytes": 0
+      },
+      "game_credit_bytes": 36,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/world/WCH-LICENSE.txt",
+      "doc": "matches/Vehicle-explosion-animation.md",
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_195_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 40687,
+          "sha256": "69294c0f4fc18fb5de7f0f279d0f4ad3ef975a02c34fe0e123ed88e6992df145"
+        },
+        "independent_review": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 26830,
+          "sha256": "4a18c09dc444d983f1743ccd7ae44e8adfcff3930a6104200619121ec041b3d1"
+        }
+      },
+      "production_record_terminal_sha256": "b19ef46bb7776bef41cfc4ce072ff4ae9b9ec90ea2b5ab18e6fb43a2efec6944",
+      "production_preservation_sha256": "a0539bc5a87894d3a7ec985ef3bf7f52fb421b9c0a9cbe220efafcede7b968fc",
+      "production_test_proof_sha256": "dc6f6ddd2fab4272d8727e43dccb434f004ca5838a47a524fd80125b4e88e3c6",
+      "production_test_independent_proof_sha256": "075672407539e5a05fa3a9b5109da6ba1f84fa24196225c1253c81b1e57203f6",
+      "production_rebuild_proof_sha256": "b7658b6e92b24376855389b21b58a316022ce953a996fdf064bdb48c3e961c1c",
+      "production_rebuild_independent_proof_sha256": "cb93b28e9df276be29f514bdb9920b5a92e7f4e2ef2b1b25082ad615a263d5b0",
+      "production_retail_free_replay_proof_sha256": "83b6928970d3195ba5a0b9ac85a9c19596304f638c529f05914c96a259336d60",
+      "production_retail_free_replay_independent_proof_sha256": "662329e4e8816c7ac55058e0422f107efbe681cb219c0df8b74ccdc202f96635",
+      "production_report_sha256": "3e80aed4968fe2cecaa91922d9cf563b0fb0e519ac56b243a0781b23cf5f76e9",
+      "production_evidence_sha256": "73136876c0ef42bab1e90443b340123a1d396e4543de931c1e8786029f7c5090",
+      "production_original_object": {
+        "artifact": "vehicle-post-explosion.o",
+        "size": 1124,
+        "sha256": "acd5890390726c464e24ea39c0c62cda2f9bf0a744fd94ef78dfba87202c8db3"
+      },
+      "production_linked_elf": {
+        "artifact": "vehicle-post-explosion.elf",
+        "size": 4473,
+        "sha256": "c51b9d3f5f9b7c3d8c3b5d2a27865a834b6a3233c2181566eaa73caa9d68effe"
+      },
+      "public_replay_object": {
+        "artifact": "vehicle-post-explosion.o",
+        "size": 1124,
+        "sha256": "acd5890390726c464e24ea39c0c62cda2f9bf0a744fd94ef78dfba87202c8db3"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "vehicle-post-explosion.elf",
+        "size": 4473,
+        "sha256": "c51b9d3f5f9b7c3d8c3b5d2a27865a834b6a3233c2181566eaa73caa9d68effe"
+      },
+      "private_actual_objdiff": {
+        "status": "actual_complete",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 20819,
+          "sha256": "4716aed71d3c3a00a7ada94df43dddaf09187031c0801c1dc9b86bc4720d159e"
+        },
+        "raw_refusal_type": null,
+        "retail_reference": {
+          "artifact": "target.o",
+          "size": 748,
+          "sha256": "07b14c59ceb25627989280e05557bdbed8cf164cf9b3642a881bb761a2821c04"
+        },
+        "comparison_base": "build/android-arm/base/vehicle-post-explosion.elf",
+        "raw_report": {
+          "artifact": "raw.objdiff.json",
+          "size": 9601,
+          "sha256": "478f201ece1a361a7ce6193f1e3d47d4c508ea9d0527412d8254a4dd98a4fa30"
+        },
+        "raw_scores": {
+          "left": 99.333336,
+          "right": 99.333336
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 36,
+            "rows": 15
+          },
+          "right": {
+            "bytes": 36,
+            "rows": 15
+          }
+        },
+        "raw_section_scores": {
+          "left": 99.333336,
+          "right": null
+        },
+        "linked_report": {
+          "artifact": "linked.objdiff.json",
+          "size": 8819,
+          "sha256": "1fc0acb805892fdc418ebc383319c13996790be9bf551062ea8a5c110e75ad6e"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 36,
+            "rows": 15
+          },
+          "right": {
+            "bytes": 36,
+            "rows": 15
+          }
+        },
+        "linked_section_scores": {
+          "left": 100.0,
+          "right": null
+        }
+      },
+      "private_compiler_capture": {
+        "status": "private_only_pending_focused_production",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 6059,
+          "sha256": "8a897b6552b622178aff432384182a28fdba71a0932c5addcc801875e8c93531"
+        },
+        "independent_review": {
+          "artifact": "review.json",
+          "size": 14141,
+          "sha256": "26fd8deefd873c91f5d05c9e6850c04b3a6838675e3108911686c4f1ca22b8fa"
+        }
+      },
+      "production_objdiff_proof_sha256": "478f201ece1a361a7ce6193f1e3d47d4c508ea9d0527412d8254a4dd98a4fa30",
+      "production_linked_objdiff_proof_sha256": "1fc0acb805892fdc418ebc383319c13996790be9bf551062ea8a5c110e75ad6e",
+      "replay_objdiff_reports": {
+        "raw": {
+          "artifact": "vehicle-post-explosion-raw.json",
+          "size": 9601,
+          "sha256": "478f201ece1a361a7ce6193f1e3d47d4c508ea9d0527412d8254a4dd98a4fa30"
+        },
+        "linked": {
+          "artifact": "vehicle-post-explosion-linked.json",
+          "size": 8819,
+          "sha256": "1fc0acb805892fdc418ebc383319c13996790be9bf551062ea8a5c110e75ad6e"
+        }
+      },
+      "private_compiler_review_scope": "The historical independent review in the private capture covers CLI diagnostics. The production compiler evidence comes from the independent focused review and the record, rebuild and replay chain.",
+      "comparison_base_scope": "The comparison base names the installed Objdiff route. The private reports and replay reports identify separate invocations."
+    },
+    {
+      "target_symbol": "_ZN7Vehicle7setAnimEPKcbf",
+      "target_address": "0x347749",
+      "target_size": 92,
+      "target_sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05",
+      "target_mode": "Thumb",
+      "target_source": "src/game/vehicles/VehicleSetAnim.cpp",
+      "target_source_status": "installed",
+      "source_sha256": "a874ee9553aff07165f2d5cef253b3f4fe2e40e8b3715736bffa867e70018c80",
+      "source_hash_scope": "raw_bytes",
+      "private_source_sha256": "f224660da7483fd4d8f3daf2e2eb0abeeae690e8d9ec9f1f51e7832a0306de92",
+      "target_baseline_commit": "1f94a1cd086723f9fe1c4d6eddbc0dd94b725613",
+      "target_status": "linked_exact",
+      "transfer_status": "reference_adapted_and_target_verified",
+      "cross_game_classification": "symbol",
+      "cross_game_evidence": "symbol",
+      "source_candidates": [
+        {
+          "address": "0x309891",
+          "size": 92,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN7Vehicle7setAnimEPKcbf"
+          ],
+          "sha256": "5e7dca28f609f5c9762556ecb22999f36c96bb4cd69b4aa7b310610879ecd5de",
+          "branch_sha256": "69053a65ec9fa16461a2fb81150792bec112246113eb7726d694d9f7ddbcf73a"
+        }
+      ],
+      "global_cross_game_scan": {
+        "wch_to_mv": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x347749",
+              "size": 92,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle7setAnimEPKcbf"
+              ],
+              "sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05",
+              "branch_sha256": "82a572709b03a3e41e78ab5a3bd7a029e55da44c0c39b19e00194e64661d02ba"
+            },
+            "candidates": [
+              {
+                "address": "0x309891",
+                "size": 92,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle7setAnimEPKcbf"
+                ],
+                "sha256": "5e7dca28f609f5c9762556ecb22999f36c96bb4cd69b4aa7b310610879ecd5de",
+                "branch_sha256": "69053a65ec9fa16461a2fb81150792bec112246113eb7726d694d9f7ddbcf73a"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-shape.json",
+              "size": 25831264,
+              "sha256": "54dc2294249d860364d6471adcfb24e6cd1ae22ec9643271a23bac3b8cc7eb71"
+            },
+            "instruction_shape": {
+              "source_instructions": 43,
+              "target_instructions": 43,
+              "source_sha256": "6a69ab22b8bbe00ed4b5edc859bbb3773153e1c9335011873ae4d7e37eb8dd2d",
+              "target_sha256": "fce8da43edbc57e307bab4eafa46cc2eb49eccac910656f608a0ea15ef116a8f",
+              "similarity": 0.72093
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x347749",
+              "size": 92,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle7setAnimEPKcbf"
+              ],
+              "sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05",
+              "branch_sha256": "82a572709b03a3e41e78ab5a3bd7a029e55da44c0c39b19e00194e64661d02ba"
+            },
+            "candidates": [
+              {
+                "address": "0x309891",
+                "size": 92,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle7setAnimEPKcbf"
+                ],
+                "sha256": "5e7dca28f609f5c9762556ecb22999f36c96bb4cd69b4aa7b310610879ecd5de",
+                "branch_sha256": "69053a65ec9fa16461a2fb81150792bec112246113eb7726d694d9f7ddbcf73a"
+              }
+            ],
+            "artifact": {
+              "artifact": "wch-to-mv-branches.json",
+              "size": 24414957,
+              "sha256": "563c5af3bd8530962c859d36df9dbd07fb7e9b9be3af5b569d9c8c65f8adab11"
+            }
+          }
+        },
+        "mv_to_wch": {
+          "shape": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x309891",
+              "size": 92,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle7setAnimEPKcbf"
+              ],
+              "sha256": "5e7dca28f609f5c9762556ecb22999f36c96bb4cd69b4aa7b310610879ecd5de",
+              "branch_sha256": "69053a65ec9fa16461a2fb81150792bec112246113eb7726d694d9f7ddbcf73a"
+            },
+            "candidates": [
+              {
+                "address": "0x347749",
+                "size": 92,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle7setAnimEPKcbf"
+                ],
+                "sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05",
+                "branch_sha256": "82a572709b03a3e41e78ab5a3bd7a029e55da44c0c39b19e00194e64661d02ba"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-shape.json",
+              "size": 24665220,
+              "sha256": "63aa9f211ba046e8190ae71833384797a1bf4db3dc67f7e2ad11f832cd898a72"
+            },
+            "instruction_shape": {
+              "source_instructions": 43,
+              "target_instructions": 43,
+              "source_sha256": "fce8da43edbc57e307bab4eafa46cc2eb49eccac910656f608a0ea15ef116a8f",
+              "target_sha256": "6a69ab22b8bbe00ed4b5edc859bbb3773153e1c9335011873ae4d7e37eb8dd2d",
+              "similarity": 0.72093
+            }
+          },
+          "branches": {
+            "classification": "symbol",
+            "evidence": "symbol",
+            "query": {
+              "address": "0x309891",
+              "size": 92,
+              "mode": "Thumb",
+              "symbols": [
+                "_ZN7Vehicle7setAnimEPKcbf"
+              ],
+              "sha256": "5e7dca28f609f5c9762556ecb22999f36c96bb4cd69b4aa7b310610879ecd5de",
+              "branch_sha256": "69053a65ec9fa16461a2fb81150792bec112246113eb7726d694d9f7ddbcf73a"
+            },
+            "candidates": [
+              {
+                "address": "0x347749",
+                "size": 92,
+                "mode": "Thumb",
+                "symbols": [
+                  "_ZN7Vehicle7setAnimEPKcbf"
+                ],
+                "sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05",
+                "branch_sha256": "82a572709b03a3e41e78ab5a3bd7a029e55da44c0c39b19e00194e64661d02ba"
+              }
+            ],
+            "artifact": {
+              "artifact": "mv-to-wch-branches.json",
+              "size": 23411227,
+              "sha256": "fbca76d85dc2b89810953e56725ea723ffd1f19d87a675921b1496b07052cc17"
+            }
+          }
+        }
+      },
+      "named_source_counterpart": {
+        "symbol": "_ZN7Vehicle7setAnimEPKcbf",
+        "source": {
+          "address": "0x309891",
+          "size": 92,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN7Vehicle7setAnimEPKcbf"
+          ],
+          "sha256": "5e7dca28f609f5c9762556ecb22999f36c96bb4cd69b4aa7b310610879ecd5de",
+          "branch_sha256": "69053a65ec9fa16461a2fb81150792bec112246113eb7726d694d9f7ddbcf73a"
+        },
+        "target": {
+          "address": "0x347749",
+          "size": 92,
+          "mode": "Thumb",
+          "symbols": [
+            "_ZN7Vehicle7setAnimEPKcbf"
+          ],
+          "sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05",
+          "branch_sha256": "82a572709b03a3e41e78ab5a3bd7a029e55da44c0c39b19e00194e64661d02ba"
+        },
+        "evidence": "named_symbol_and_pinned_source_and_link",
+        "raw_retail_bytes_equal": false,
+        "branch_normalized_bytes_equal": false,
+        "branch_normalized_status": "available_both"
+      },
+      "source_commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+      "source_catalogue_status": "matched",
+      "source_line": 1362,
+      "source_signature": "Vehicle::setAnim(char const*, bool, float)",
+      "source_file_label": "src/game/vehicles/Vehicle.cpp",
+      "source_git_blob_oid": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+      "source_file_sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431",
+      "source_reference_files": {
+        "src/game/vehicles/Vehicle.cpp": {
+          "git_blob": "c917e890f322ae165c97c99deaf36d3f91abcb63",
+          "size": 217120,
+          "sha256": "cc9b130453f74c3d92b179ae97b345fb0d8460dc8de2c0c819435766d8aa5431"
+        },
+        "src/game/vehicles/Vehicle.h": {
+          "git_blob": "7ca84a122126f4f4d1b596b782f0b893dbbbc2a4",
+          "size": 13590,
+          "sha256": "150c446840f2fcc405624271ae3585f5cd9c483288a8f06e7594dfb45b3113d2"
+        },
+        "src/game/core/SceneNode.h": {
+          "git_blob": "8cb5c5fee53a4c9c31e992b771a6de133b5f860d",
+          "size": 14257,
+          "sha256": "7b411c8e921b4988a9947e0338dcb941ae5b37cc557213a5aa82cf03916bc71a"
+        },
+        "src/game/core/SceneAnimatorList.h": {
+          "git_blob": "1c9eaaabba57c6589cd3e9ec35908077f6628899",
+          "size": 1771,
+          "sha256": "bec8185fd862292ad32d97e903c986f226c1e3c4e75a0cb04c1e42608e889ef3"
+        },
+        "config/matches/vehicle-cleanup.json": {
+          "git_blob": "268a679cd9b6a0b1ab3787701d199f05da906a01",
+          "size": 35952,
+          "sha256": "e41644aa4580e75bd11266260dc41f1b9881f5b33c42e753725f7be1b5c073c0"
+        },
+        "config/functions.tsv": {
+          "git_blob": "914b980d90c56e53668dc27190ba6476e1e9a932",
+          "size": 3262400,
+          "sha256": "47fa40285d96ca8f515d0b718f15ea3c13dcdced48e9f67ce6090adf81e69603"
+        }
+      },
+      "source_wch_compiler_flags": [
+        "-O2",
+        "-fstack-protector",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-finline-limit=70",
+        "-fno-short-enums"
+      ],
+      "source_wch_toolchain": "toolchain/android-ndk-1.6_r1/build/prebuilt/windows/arm-eabi-4.2.1",
+      "source_wch_retained_artifacts": {
+        "original": {
+          "artifact": "vehicle-cleanup.o",
+          "size": 180736,
+          "sha256": "4ab12c27d1f16ae6a2890080b4520b0ec87384c7ac74477b4c660f705c366edb"
+        },
+        "linked": {
+          "artifact": "vehicle-cleanup.elf",
+          "size": 1566210,
+          "sha256": "478d00054d158dd53f9882e67364638effba715e3c90d2666905bf7a78a33888"
+        },
+        "retail": {
+          "artifact": "libsanangeles.so",
+          "size": 6905077,
+          "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+        }
+      },
+      "wch_original_selected_size": 92,
+      "wch_original_selected_sha256": "2c13f064548f2767b64ce47274aec74a99ae2cde291fe495c8dad4a6b400dd40",
+      "wch_source_area": "vehicles",
+      "source_wch_validation": "Pinned source and catalogue. Retained WCH linked span agrees with retail and frozen MCP memory. Historical WCH match state and build provenance remain unverified.",
+      "compiler_version": "4.4.0",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "flags_scope": "installed_config",
+      "verification_unit": "vehicle-set-anim",
+      "verification": "code",
+      "verification_mode": "default",
+      "context_profile": null,
+      "unit_external_functions": {
+        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+          "address": "0x3e94f5",
+          "size": 4,
+          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
+        },
+        "_ZN7Vehicle21setTransitionCallbackEPN6glitch5scene10ISceneNodeE": {
+          "address": "0x34771d",
+          "size": 44,
+          "sha256": "8892eb691e89c6eed87316b70a6af20ed46d6a585e64f8b055b6621d64117afd"
+        },
+        "_ZN7Vehicle20playCurAnimFromStartEv": {
+          "address": "0x347705",
+          "size": 22,
+          "sha256": "be7bc20294d75d0e1cc6dadb141b7fac04d0764ed86127b9dae9b9cc9cabe1fd"
+        }
+      },
+      "unit_external_globals": {},
+      "context_sha256": null,
+      "private_original_object": {
+        "artifact": "VehicleSetAnim.o",
+        "size": 1264,
+        "sha256": "4b6c07f4c7c8a77a734752228cbd845193c88c3ddc7bd4f53a2fa496185834da"
+      },
+      "private_original_selected_sha256": "c43908c0c1b4ae9d19d9b62cf60403136252640082be2f124614c9113d34dd9d",
+      "private_original_selected_size": 92,
+      "private_original_relocation_counts": {
+        "10": 3
+      },
+      "private_original_relocations": [
+        {
+          "offset": 14,
+          "type": 10,
+          "symbol": "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv"
+        },
+        {
+          "offset": 76,
+          "type": 10,
+          "symbol": "_ZN7Vehicle21setTransitionCallbackEPN6glitch5scene10ISceneNodeE"
+        },
+        {
+          "offset": 82,
+          "type": 10,
+          "symbol": "_ZN7Vehicle20playCurAnimFromStartEv"
+        }
+      ],
+      "private_normal_link_elf": {
+        "artifact": "anim.elf",
+        "size": 2735,
+        "sha256": "d2401c7f12a460b14d082901d0fcb1b06b85e6302c0a6ac1c8e2ad5701b66bfe"
+      },
+      "private_evidence": {
+        "primary": {
+          "artifact": "mv-live.json",
+          "size": 217547,
+          "sha256": "bd870696b004369155494d9020fd220db6cf735371d569e03e58ae5667950373"
+        },
+        "wch": {
+          "artifact": "wch-live.json",
+          "size": 186598,
+          "sha256": "315c9300be7a555e3e0caca75e2a50ecbb376097caf52190471db5f505b629ba"
+        },
+        "context": {
+          "artifact": "vehicle-context-audit.json",
+          "size": 19809,
+          "sha256": "0031da512448cb4685dafd4d00ffdb2bcffc3e45cdf8fc6940128c28a8be7f4d"
+        },
+        "qualifications": {
+          "artifact": "vehicle-evidence.json",
+          "size": 26628,
+          "sha256": "c1d93ac6755199b167d299bca3212bbfb32c2e222c74166c16d53af2eff419c6"
+        },
+        "original_audit": {
+          "artifact": "audit.json",
+          "size": 13758,
+          "sha256": "be08a862c4b21f56bbeadfb5fc2cfd55939a7ae61e027395e4d0640595910e10"
+        },
+        "ld_terminal": {
+          "artifact": "terminal.json",
+          "size": 18598,
+          "sha256": "397048a9fd0a38179914e74488faba25c504a9961a0e367ca438d4867e25ef1f"
+        },
+        "stock_terminal": {
+          "artifact": "terminal.json",
+          "size": 26156,
+          "sha256": "34e12af3748bb189eac060918c1e63170b97fa340b204361b65b9448f85a5702"
+        },
+        "cli_audit": {
+          "artifact": "review-33.json",
+          "size": 25253,
+          "sha256": "fb4092dd27e81fed1d89f328eaf2603434775de7530f16b5ad9602784537ec91"
+        }
+      },
+      "private_primary_selected_extent": {
+        "captures": [
+          {
+            "artifact": "mv-live.json",
+            "size": 217547,
+            "sha256": "bd870696b004369155494d9020fd220db6cf735371d569e03e58ae5667950373"
+          }
+        ],
+        "program_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+        "image_base": "0x10000",
+        "elf_rva": "0x347748",
+        "read_start": "0x357748",
+        "bytes": 92,
+        "sha256": "4df3cf587a817cf9cab86645d4f3c227d96b37a08aab4aff40b007bf9c3c4c05"
+      },
+      "actual_objdiff": {
+        "status": "actual_complete",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 40687,
+          "sha256": "69294c0f4fc18fb5de7f0f279d0f4ad3ef975a02c34fe0e123ed88e6992df145"
+        },
+        "raw_refusal_type": null,
+        "retail_reference": {
+          "artifact": "vehicle-set-anim.o",
+          "size": 778,
+          "sha256": "f35ece789ac61f35d51023f804f065d012722315050eb21829d7ebbfed057f73"
+        },
+        "comparison_base": "build/android-arm/base/vehicle-set-anim.elf",
+        "raw_report": {
+          "artifact": "vehicle-set-anim-raw.json",
+          "size": 22327,
+          "sha256": "8d3522276355349cc88ddb21d121ee0d8020c2766d32b44ae984282672f4ee68"
+        },
+        "raw_scores": {
+          "left": 99.65116,
+          "right": 99.65116
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 92,
+            "rows": 43
+          },
+          "right": {
+            "bytes": 92,
+            "rows": 43
+          }
+        },
+        "raw_section_scores": {
+          "left": 99.65117,
+          "right": null
+        },
+        "linked_report": {
+          "artifact": "vehicle-set-anim-linked.json",
+          "size": 21447,
+          "sha256": "47c485f5aa3628d67cc00511d326ea8b3c85fb680edeb0de3bbbcc5194554e09"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 92,
+            "rows": 43
+          },
+          "right": {
+            "bytes": 92,
+            "rows": 43
+          }
+        },
+        "linked_section_scores": {
+          "left": 100.0,
+          "right": null
+        }
+      },
+      "focused_production_gate_verified": true,
+      "production_accepted": true,
+      "production_record_verified": true,
+      "production_rebuild_verified": true,
+      "production_retail_free_replay_verified": true,
+      "production_objdiff_verified": true,
+      "production_publication_status": "local_record_rebuild_replay_and_objdiff_verified",
+      "report_area": "vehicles",
+      "original_report_owner": "vehicles/Vehicle.cpp (retail)",
+      "report_unit": "vehicles/VehicleSetAnim.cpp",
+      "research_result": "The node is at +0x10. The first animator entry uses +8. Miami reads the clip at +0x3d0 and WCH at +0x3c4. Miami uses glitch where WCH uses irr. The unused boolean arrives in r2 and the inferred float moves from r3 through r8. Animator dispatch offsets 56, 68 and 48 and timeline offset 72 agree. Four indirect targets, concrete classes, names and return types remain unproven. Static references do not resolve all dynamic calls. Class and virtual table layouts remain partial. External dependencies earn no credit.",
+      "excluded_context": {
+        "helper_credit_bytes": 0,
+        "vtable_credit_bytes": 0,
+        "alignment_tail_credit_bytes": 0
+      },
+      "game_credit_bytes": 92,
+      "data_credit_bytes": 0,
+      "dependency_credit_bytes": 0,
+      "complete_units_credit": 0,
+      "license_notice": "src/game/world/WCH-LICENSE.txt",
+      "doc": "matches/Vehicle-explosion-animation.md",
+      "ordinary_compiler_capture": {
+        "status": "INDEPENDENT_ACTUAL_FOCUSED_195_APPROVED",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 40687,
+          "sha256": "69294c0f4fc18fb5de7f0f279d0f4ad3ef975a02c34fe0e123ed88e6992df145"
+        },
+        "independent_review": {
+          "artifact": "independent-actual-focused-review.json",
+          "size": 26830,
+          "sha256": "4a18c09dc444d983f1743ccd7ae44e8adfcff3930a6104200619121ec041b3d1"
+        }
+      },
+      "production_record_terminal_sha256": "b19ef46bb7776bef41cfc4ce072ff4ae9b9ec90ea2b5ab18e6fb43a2efec6944",
+      "production_preservation_sha256": "a0539bc5a87894d3a7ec985ef3bf7f52fb421b9c0a9cbe220efafcede7b968fc",
+      "production_test_proof_sha256": "dc6f6ddd2fab4272d8727e43dccb434f004ca5838a47a524fd80125b4e88e3c6",
+      "production_test_independent_proof_sha256": "075672407539e5a05fa3a9b5109da6ba1f84fa24196225c1253c81b1e57203f6",
+      "production_rebuild_proof_sha256": "b7658b6e92b24376855389b21b58a316022ce953a996fdf064bdb48c3e961c1c",
+      "production_rebuild_independent_proof_sha256": "cb93b28e9df276be29f514bdb9920b5a92e7f4e2ef2b1b25082ad615a263d5b0",
+      "production_retail_free_replay_proof_sha256": "83b6928970d3195ba5a0b9ac85a9c19596304f638c529f05914c96a259336d60",
+      "production_retail_free_replay_independent_proof_sha256": "662329e4e8816c7ac55058e0422f107efbe681cb219c0df8b74ccdc202f96635",
+      "production_report_sha256": "3e80aed4968fe2cecaa91922d9cf563b0fb0e519ac56b243a0781b23cf5f76e9",
+      "production_evidence_sha256": "73136876c0ef42bab1e90443b340123a1d396e4543de931c1e8786029f7c5090",
+      "production_original_object": {
+        "artifact": "vehicle-set-anim.o",
+        "size": 1264,
+        "sha256": "4b6c07f4c7c8a77a734752228cbd845193c88c3ddc7bd4f53a2fa496185834da"
+      },
+      "production_linked_elf": {
+        "artifact": "vehicle-set-anim.elf",
+        "size": 2735,
+        "sha256": "d2401c7f12a460b14d082901d0fcb1b06b85e6302c0a6ac1c8e2ad5701b66bfe"
+      },
+      "public_replay_object": {
+        "artifact": "vehicle-set-anim.o",
+        "size": 1264,
+        "sha256": "4b6c07f4c7c8a77a734752228cbd845193c88c3ddc7bd4f53a2fa496185834da"
+      },
+      "public_replay_linked_elf": {
+        "artifact": "vehicle-set-anim.elf",
+        "size": 2735,
+        "sha256": "d2401c7f12a460b14d082901d0fcb1b06b85e6302c0a6ac1c8e2ad5701b66bfe"
+      },
+      "private_actual_objdiff": {
+        "status": "actual_complete",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 20873,
+          "sha256": "53d38054784e2f84cc351575026a797cf3c7dfce547b12490c24671bebeaa15a"
+        },
+        "raw_refusal_type": null,
+        "retail_reference": {
+          "artifact": "target.o",
+          "size": 778,
+          "sha256": "f35ece789ac61f35d51023f804f065d012722315050eb21829d7ebbfed057f73"
+        },
+        "comparison_base": "build/android-arm/base/vehicle-set-anim.elf",
+        "raw_report": {
+          "artifact": "raw.objdiff.json",
+          "size": 22327,
+          "sha256": "8d3522276355349cc88ddb21d121ee0d8020c2766d32b44ae984282672f4ee68"
+        },
+        "raw_scores": {
+          "left": 99.65116,
+          "right": 99.65116
+        },
+        "raw_coverage": {
+          "left": {
+            "bytes": 92,
+            "rows": 43
+          },
+          "right": {
+            "bytes": 92,
+            "rows": 43
+          }
+        },
+        "raw_section_scores": {
+          "left": 99.65117,
+          "right": null
+        },
+        "linked_report": {
+          "artifact": "linked.objdiff.json",
+          "size": 21447,
+          "sha256": "47c485f5aa3628d67cc00511d326ea8b3c85fb680edeb0de3bbbcc5194554e09"
+        },
+        "linked_scores": {
+          "left": 100.0,
+          "right": 100.0
+        },
+        "linked_coverage": {
+          "left": {
+            "bytes": 92,
+            "rows": 43
+          },
+          "right": {
+            "bytes": 92,
+            "rows": 43
+          }
+        },
+        "linked_section_scores": {
+          "left": 100.0,
+          "right": null
+        }
+      },
+      "private_compiler_capture": {
+        "status": "private_only_pending_focused_production",
+        "terminal": {
+          "artifact": "terminal.json",
+          "size": 6331,
+          "sha256": "6ccf7a5d491af10eab519e245c76352462ac40e66d88b0a6355f5d1ddb5f1394"
+        },
+        "independent_review": {
+          "artifact": "review.json",
+          "size": 14141,
+          "sha256": "26fd8deefd873c91f5d05c9e6850c04b3a6838675e3108911686c4f1ca22b8fa"
+        }
+      },
+      "production_objdiff_proof_sha256": "8d3522276355349cc88ddb21d121ee0d8020c2766d32b44ae984282672f4ee68",
+      "production_linked_objdiff_proof_sha256": "47c485f5aa3628d67cc00511d326ea8b3c85fb680edeb0de3bbbcc5194554e09",
+      "replay_objdiff_reports": {
+        "raw": {
+          "artifact": "vehicle-set-anim-raw.json",
+          "size": 22327,
+          "sha256": "8d3522276355349cc88ddb21d121ee0d8020c2766d32b44ae984282672f4ee68"
+        },
+        "linked": {
+          "artifact": "vehicle-set-anim-linked.json",
+          "size": 21447,
+          "sha256": "47c485f5aa3628d67cc00511d326ea8b3c85fb680edeb0de3bbbcc5194554e09"
+        }
+      },
+      "private_compiler_review_scope": "The historical independent review in the private capture covers CLI diagnostics. The production compiler evidence comes from the independent focused review and the record, rebuild and replay chain.",
+      "comparison_base_scope": "The comparison base names the installed Objdiff route. The private reports and replay reports identify separate invocations."
     }
   ]
 }

@@ -2128,3 +2128,92 @@ The Arrows note distinguishes the stored count reloaded after its listener
 callback from the original argument. No type or signature was changed and no
 project-save persistence is claimed. The readback proof is
 `c7042580eac5ca5f33f0e2ea15e35aa0e81518b2e05ad7850eec178e50040793`.
+
+## Vehicle explosion and animation — 2026-12-13
+
+The two isolated C++ units adapt the WCH implementations at commit
+`69988911f45f44aa0abe5305ed57be7161e1d984`. Miami's own symbol extents,
+instructions and five direct dependencies determine the target ABI. See the
+[method notes](matches/Vehicle-explosion-animation.md) for source provenance,
+field accesses, dispatch slots and remaining type uncertainty.
+
+| Function | Miami Thumb entry | Selected bytes | Raw function score, both sides | Linked function score, both sides |
+| --- | --- | ---: | ---: | ---: |
+| `Vehicle::postExplosion` | `0x347e99` | 36 | 99.333336% | 100% |
+| `Vehicle::setAnim` | `0x347749` | 92 | 99.65116% | 100% |
+
+The first body clears the byte at `+0x384`, sets `+0x385`, then calls
+`immobilize` and `hideWheels`. Its selected extent includes the alignment
+instruction and literal at the end. The second uses the scene node at `+0x10`
+and clip index at `+0x3d0`; WCH uses `+0x3c4`. The boolean argument is unused.
+Animator and timeline dispatch names and return types remain inferred from
+WCH. Neither partial declaration establishes a complete class layout.
+
+Fresh production compilation used the committed LF sources and the per-unit
+GCC 4.4.0 flags in `config/android-arm.json`. The focused run reproduced all
+eight complete objects and images, including both binding objects, and four
+actual Objdiff reports. Five Thumb call relocations explain the partial raw
+scores. The normal images reproduce all 128 selected bytes at their original
+addresses. External declarations, dependency addresses and linker padding earn
+no additional code or data credit; these images are comparison artifacts.
+
+The independent focused audit accepted the exact retained recovery case after
+two earlier checker failures. The empty dump and three successful Cygwin fork
+recovery triplets were retained, including the worker's identical stderr echo.
+The earlier checker tracebacks survive as tool-output transcriptions rather
+than separately captured raw checker logs. The revised result was independently
+reviewed against the original run, without repeating native commands.
+
+The canonical retail record then verified all 195 units and 301 selected
+extents. All 193 predecessor records and 8,043 other game ownership rows remain
+unchanged. Seventy complete products agreed with the accepted references.
+The run contained 1,550 requests and 1,554 attempts, including four guarded
+retries. Recovered host fork diagnostics, 132 empty dump captures, 202 known
+empty-segment diagnostics and two enum warnings remain in the local evidence.
+All 2,910 child processes exited. The first actual record auditor invocation
+passed with raw stdout, stderr and process-exit metadata captured separately.
+
+The evidence SHA-256 is
+`73136876c0ef42bab1e90443b340123a1d396e4543de931c1e8786029f7c5090`;
+the report SHA-256 is
+`3e80aed4968fe2cecaa91922d9cf563b0fb0e519ac56b243a0781b23cf5f76e9`.
+Independent actual record review is
+`a0539bc5a87894d3a7ec985ef3bf7f52fb421b9c0a9cbe220efafcede7b968fc`.
+
+Official metadata regeneration and independent review checked all 24,986
+catalogue rows and 8,045 game identities. Only these two functions changed
+status and ownership. The resulting local record contains 298 matched game
+functions and 29,736 of 918,742 code bytes (3.24%). Matched game data remains
+256 bytes, with no complete units. Two existing reporting assertions were
+updated; no new tests or attribution rules were added. Metadata review is
+`1a335bacfdf4d8da2e69b4c2fb948a6c6975861e2cf30d6d77dec52ee04b017e`.
+All 829 regression tests passed with no skips, failures or errors. The full
+rebuild independently reproduced all 70 products and the report with 71 fresh
+file stamps. It retained 1,550 command vectors and 1,562 attempts, including
+12 guarded retries; all 2,931 child processes exited. Actual build review is
+`cb93b28e9df276be29f514bdb9920b5a92e7f4e2ef2b1b25082ad615a263d5b0`.
+
+Installed replay reproduced six runtime products and four complete comparison
+reports in 11 commands without an external retry. Its two existing stock
+references were read without copying or regeneration. All 71 canonical hashes
+and stamps remained unchanged. The guard observed 514 Python file opens and
+the explicit native operands; internal native file opens remain unobserved.
+Actual replay review is
+`662329e4e8816c7ac55058e0422f107efbe681cb219c0df8b74ccdc202f96635`.
+
+The reviewed 349-row database preserves all 347 predecessor rows and adds two
+relationships for these already counted 128 bytes, with no additional credit.
+The raw shape and branch classifications remain distinct, and WCH historical
+match metadata remains unverified. The installed database SHA-256 is
+`26c8dd209b38f61a08a73ab97200595ac9cbb33db4c326e4350df9f2ad43bd43`;
+its independent proposal review is
+`556fb5e895efb9b792679976b29a9db70c4be9ed2316d10f9a2cb09dcb8f0b70`.
+
+Two behavior notes were synchronized to the live Ghidra entry EOL fields.
+Fresh independent readback verified the exact notes, all 128 bytes, unchanged
+function metadata and 54 other explicitly empty EOL fields. No signatures or
+types changed, and no project-save persistence is claimed. The readback proof is
+`3d9c1cf06e5e438af450e4c8467863372cb334d6117f6941cfab1ada8e539456`.
+
+Final staged repository checks, an independent clean clone, hosted CI and exact
+ByteMatch import remain publication requirements for this local result.

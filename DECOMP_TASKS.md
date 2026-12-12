@@ -2911,3 +2911,74 @@ rows, with zero additional progress credit. Three live Ghidra EOL behavior
 notes were independently read back without changing types, signatures or bytes;
 the project-save state is not claimed. The final staged repository/progress
 checks remain required because the earlier check used the parent index.
+
+## Vehicle production batch 195 — 2026-12-13
+
+The predecessor batch is published through PR #103 at main
+`1f94a1cd086723f9fe1c4d6eddbc0dd94b725613`. Its PR and main CI checks passed,
+and ByteMatch imported that exact commit at 3.22% (29,608/918,742 code bytes).
+The primary checkout retains all 102 unrelated assembly files.
+
+| Owner | Selected function | State |
+| --- | --- | --- |
+| `vehicle_next_63`, integration by root | `Vehicle::postExplosion`, Thumb `0x347e99`, 36 bytes | Fresh focused compiler, linked-byte and actual Objdiff checks accepted; canonical record and metadata accepted. Remaining release gates apply. |
+| `vehicle_next_63`, integration by root | `Vehicle::setAnim`, Thumb `0x347749`, 92 bytes | Same production batch; retain the qualified animator and timeline views and the Miami clip offset `+0x3d0`. |
+
+The earlier host-blocked `postExplosion` entry is historical. Its private C1
+evidence was retained, and the current batch freshly rebuilt the committed LF
+source. All 193 existing units and 299 predecessor selections are preserved.
+The new local record has 195 units, 301 selections and 298 matched game
+functions, totaling 29,736/918,742 code bytes. The five dependency bindings earn
+no credit. Full layouts, indirect signatures and runtime behavior remain
+outside the selected-byte claim. See `docs/MATCHES.md` and the method note.
+
+The focused capture's two earlier auditor failures remain documented. A
+separate peer accepted the revised audit only for the exact original terminal,
+empty dump and recovered diagnostic streams. No native rerun supplied that
+acceptance. The full record's first independent auditor passed with raw output
+and an exit receipt. Official metadata independently preserved all 8,043 other
+game ownership rows, every area rule and all previous record products.
+
+All 829 regression tests, the full rebuild and installed replay subsequently
+passed independent review. Seventy canonical products and the report were
+reproduced; replay preserved all 71 canonical hashes and file stamps without
+regenerating either stock reference. The reviewed 349-row database preserves
+all 347 preceding rows and grants no extra credit. Two live Ghidra entry notes
+were independently read back without signature, type or byte changes, with no
+project-save claim. Final staged repository checks, independent clean clone,
+hosted CI and exact ByteMatch import remain publication gates. The earlier
+repository check used the 8,872-file parent index and must be repeated after
+staging. Other private proposals still require explicit rebasing and verification.
+
+### Larger reuse investigations
+
+These distinct targets have complete paired context captures and independent
+context reviews. They remain pending game functions with no progress credit.
+
+| Owner | Target | Miami Thumb entry | Bytes | Next investigation |
+| --- | --- | --- | ---: | --- |
+| `input_next_63` | `PhysicAttributes::GetHeight` | `0x2ad8b9` | 4,474 | One private source hypothesis using Miami's packed representation; preserve the incomplete Ghidra recovery and qualified signature. |
+| `character_next_63` | `PhysicAttributes::GetNextRandomPos` | `0x2b0ab1` | 1,874 | One private hypothesis with the verified hidden result, vector input and packed neighbors. |
+| `hud_next_63` | `MiniMap::_calculateXYOffset` | `0x2bc0ad` | 1,856 | Resolve the local rotation specialization and placement before a bounded compiler experiment. |
+| `rendering_next_63` | `RenderFX::UpdateCursor` | `0x3b403d` | 2,392 | Review the per-path state and event matrix before reconstruction. |
+
+WCH supplies readable algorithmic references, not verified Miami structure
+layouts. Full symbol bytes, mapping-guided decoding and per-instruction MCP
+queries remain distinct from Ghidra's truncated recovered graphs. No flow
+repair or structural-equivalence upgrade is claimed.
+
+Each first C++ hypothesis was then compiled once in a separate research
+directory. These are raw first-object measurements, with relocations still
+present, rather than normalized scores or linked matches:
+
+| Function | C1 bytes | Retail bytes | State |
+| --- | ---: | ---: | --- |
+| `PhysicAttributes::GetHeight` | 4,398 | 4,474 | Unmatched; audit block order, arithmetic and pools. |
+| `PhysicAttributes::GetNextRandomPos` | 1,896 | 1,874 | Unmatched; unsigned extraction is a bounded follow-up hypothesis. |
+| `MiniMap::_calculateXYOffset` | 1,852 | 1,856 | Unmatched; the separate 104-byte helper also differs and receives no credit. |
+| `RenderFX::UpdateCursor` | 2,388 | 2,392 | Unmatched; audit outlined listener gates, stack frame and pools. |
+
+One of six candidate attempts has been consumed per function. No first-object
+result authorizes linking or match credit. Original sources, diagnostics and
+independent review results remain separate from this Vehicle release; later
+source changes require evidence and a fresh bounded compiler plan.
