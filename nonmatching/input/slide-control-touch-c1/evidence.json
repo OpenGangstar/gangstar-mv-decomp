@@ -1,0 +1,141 @@
+{
+  "status": "unmatched",
+  "symbol": "_ZN12SlideControl12processTouchEl",
+  "origin": "game/ui",
+  "attempts_used": 1,
+  "attempt_limit": 6,
+  "identical_unmatched_stop": 3,
+  "source": {
+    "file": "SlideControl.cpp",
+    "compiler_input_sha256": "1490117a63337398217a985c3ab77b948a527c0243be4d8edcde67da5b1c7655",
+    "lf_normalized_sha256": "d7ec5776643ea6a664a3783333235ee952ee6797a640ae506625c53ea958abb2",
+    "compiler_input_bytes": 5035,
+    "crlf_lines_one_based": [
+      80,
+      166
+    ],
+    "published_sha256": "d7ec5776643ea6a664a3783333235ee952ee6797a640ae506625c53ea958abb2",
+    "published_bytes": 5033,
+    "published_line_endings": "LF",
+    "reconstruction_checked_against_original": true
+  },
+  "retail": {
+    "file": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+    "symbol_index": 46888,
+    "thumb_entry": "0x2be241",
+    "span": [
+      "0x2be240",
+      "0x2be4dc"
+    ],
+    "span_end_exclusive": true,
+    "symbol_bytes": 668,
+    "symbol_sha256": "c9e8bb15cd0a0d362b81eb6a9e53040a326a833c19b38fc5d12d54084eeeb589",
+    "thumb_bytes": 648,
+    "pool_bytes": 20,
+    "direct_calls": 35,
+    "virtual_calls": 2
+  },
+  "ghidra_mcp": {
+    "image_bias": "0x10000",
+    "miami_memory_equals_retail": true,
+    "miami_recovered_instruction_bytes": 588,
+    "miami_omitted_retail_half_open": [
+      "0x2be2c4",
+      "0x2be300"
+    ],
+    "omitted_calls": [
+      "__aeabi_fdiv",
+      "__aeabi_f2iz",
+      "__aeabi_i2f",
+      "__aeabi_fmul",
+      "__aeabi_fsub",
+      "__aeabi_fdiv",
+      "__aeabi_f2iz"
+    ]
+  },
+  "wch": {
+    "repository": "OpenGangstar/gangstar-wch-decomp",
+    "revision": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "git_blobs": {
+      "src/game/ui/SlideControl.cpp": "c9a06fca54c6a2ebd5e0a3d82af457cd3e2abd3d",
+      "src/game/ui/SlideControl.h": "b670c04aa97e289b0a7f74d2f02bc4786bb793bd",
+      "config/matches/sdk-startup-slidecontrol.json": "0bb73700d26322f25b7ef1df69c1df4915948e69"
+    },
+    "license": "src/game/rendering/WCH-LICENSE.txt",
+    "retail_sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
+    "thumb_entry": "0x32b665",
+    "symbol_bytes": 668,
+    "symbol_sha256": "1faa9de05b67de0f43fb180868eea40a7500357c831e8cf2627dadc1c8b5ca6e",
+    "mcp_recovered_bytes": 598,
+    "mcp_memory_equals_retail": true,
+    "existing_linked_symbol_equals_retail": true,
+    "rebuilt": false
+  },
+  "compile": {
+    "compiler": "ARM EABI GCC 4.4.0",
+    "argv_with_basenames": [
+      "arm-eabi-gcc",
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing",
+      "-fno-rtti",
+      "-c",
+      "SlideControl.cpp",
+      "-o",
+      "SlideControl.o"
+    ],
+    "returncode": 0,
+    "whole_object_sha256": "d3a0f7ce7d8082f0896aea3fd572f09772e79e6016a5b364d4d8744bdffcb301",
+    "selected_section": ".text._ZN12SlideControl12processTouchEl",
+    "thumb_value": 1,
+    "alignment": 4,
+    "symbol_bytes": 696,
+    "symbol_sha256": "3ccdf7145ac4f93d8a0380164d73185748b25082ea56500f596c308009faabe8",
+    "thumb_mapped_bytes": 676,
+    "pool_bytes": 20,
+    "direct_calls": 38,
+    "virtual_calls": 2
+  },
+  "comparison": {
+    "raw_common_offsets_half_open": [
+      0,
+      668
+    ],
+    "raw": {
+      "equal_bytes": 34,
+      "compared_bytes": 668,
+      "different_bytes": 634
+    },
+    "extra_object_offsets_half_open": [
+      668,
+      696
+    ],
+    "fixed": {
+      "equal_bytes": 31,
+      "compared_bytes": 402,
+      "different_bytes": 371
+    },
+    "fixed_rule": "Exclude the union of verified four-byte object REL and retail direct-call or literal roles within the common span.",
+    "object_role_count": 43,
+    "retail_role_count": 40,
+    "identical_roles_at_same_offset": 1,
+    "excess_direct_calls": {
+      "__aeabi_i2f": 2,
+      "__aeabi_fdiv": 1
+    }
+  },
+  "next_attempt": "C2 pending. Share the unclamped vertical ratio under unchanged flags.",
+  "miami_linked": false,
+  "objdiff_run": false,
+  "objdiff_score": null,
+  "credit": 0
+}

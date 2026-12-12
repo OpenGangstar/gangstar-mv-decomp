@@ -1,0 +1,472 @@
+{
+  "status": "nonmatching research checkpoint",
+  "attempt": 1,
+  "attempt_limit": 6,
+  "credit": {
+    "game_functions": 0,
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "source": {
+    "name": "CharacterCollisions.cpp",
+    "sha256": "8ec4169fb0a13fe58e7091370c92aaff8e1345bc12cdadc9ee7518e659f643c9",
+    "size": 1741
+  },
+  "compiler": {
+    "toolchain": "Android NDK r4b arm-eabi-gcc 4.4.0",
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing"
+    ],
+    "command": [
+      "arm-eabi-gcc",
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing",
+      "-c",
+      "nonmatching/characters/character-collisions-c1/CharacterCollisions.cpp",
+      "-o",
+      "build/CharacterCollisions.o"
+    ],
+    "exit_status": 0,
+    "object": {
+      "name": "CharacterCollisions.o",
+      "size": 1564,
+      "sha256": "7945700d54af8d927734f259c4fc2add9b9c1226ca6be98d1243b226e0e0e901"
+    }
+  },
+  "retail": {
+    "Miami": {
+      "name": "libGangster2.so",
+      "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+    },
+    "WCH": {
+      "name": "libsanangeles.so",
+      "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a"
+    }
+  },
+  "wch_reference": {
+    "project": "OpenGangstar/gangstar-wch-decomp",
+    "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "files": {
+      "src/game/characters/Character.cpp": "c12a847835a5aa680f015caf2ecfc9e83cb31a9a1c9609899a9f56571ae8e95b",
+      "src/game/characters/Character.h": "b1982a887c91829a57f6a3e556853c618ca3a85a4e1b02e465414b75522a60d9",
+      "src/game/core/Physics.h": "dab9ad53a1292d554ddb1f662186542c08e07ceeaacec03ccf39f482dbdfee4a",
+      "src/game/core/PhysicsFilterData.h": "5177521bec964f828ea4eca3c8e7dfb3f0d8f7536e38d99b9df88d9818d442b3",
+      "config/matches/ai-startup-character.json": "a8c1f54f4b520aba4b6a596342760bdf9045419f26c07a02b7e6dc2282e29e71"
+    },
+    "license": "src/game/rendering/WCH-LICENSE.txt",
+    "existing_artifacts": {
+      "ai-startup-character.o": "5a4e74f54ca447380873c8381af2724ae2b2ea0d1aaa1c2374a351120c5e941c",
+      "ai-startup-character.elf": "8abeaf73f4683634492bcbe01db96ffc012424fcd920c94f3d60c2a06c9c9a22"
+    },
+    "rebuilt": false,
+    "classification": "structurally equivalent loops with different machine code"
+  },
+  "ghidra_mcp": {
+    "image_bias": "0x10000",
+    "capture_sha256": {
+      "Miami": "eeb57a02a83ebe6048ef15044b34664a01e5e2135a8624a5a57bfea7385d4436",
+      "WCH": "4c893b6054f81f423e63592ec79d58165c101dc4e63cc49c74ee62b47b2d7063"
+    },
+    "both_complete_symbol_spans_verified_per_game": true,
+    "miami_caller_gap": "Retail 0x31a230 belongs to Character::Update(int) by ELF extent. Ghidra did not associate that call site with a function."
+  },
+  "functions": [
+    {
+      "symbol": "_ZN9Character15resetCollisionsEv",
+      "origin": "game",
+      "miami": {
+        "symbol": "_ZN9Character15resetCollisionsEv",
+        "index": 46728,
+        "address": "0x310ac5",
+        "isa": "thumb",
+        "size": 92,
+        "file_offset": 3214020,
+        "sha256": "83d2e2b3e2b3e4fc1912a234a7d72a9e7d4c241de39aa72ffa01da21471be18e"
+      },
+      "wch": {
+        "entry": "0x2f3091",
+        "size": 68,
+        "sha256": "c36fb9bd480fcba487edb4ee76b6599dae0e03c21893ef4ee3adcf7dec6eb473",
+        "section": ".text",
+        "source_line": 1160,
+        "existing_linked_span_equal": true
+      },
+      "object": {
+        "section": ".text._ZN9Character15resetCollisionsEv",
+        "index": 6,
+        "entry": 1,
+        "mode": "thumb",
+        "extent": [
+          0,
+          96
+        ],
+        "alignment": 4,
+        "maps": [
+          [
+            "$t",
+            0
+          ],
+          [
+            "$d",
+            84
+          ]
+        ],
+        "sha256": "3e2020aecfd941343e4312b10864421cf634361db512b1bb3ee64492de399362"
+      },
+      "capture_summary": {
+        "Miami": {
+          "flow_bytes": 78,
+          "pool_offset": 80,
+          "incoming_direct_calls": 15
+        },
+        "WCH": {
+          "flow_bytes": 58,
+          "pool_offset": 60,
+          "incoming_direct_calls": 9
+        }
+      },
+      "relocations": [
+        {
+          "object_offset": 66,
+          "retail_offset": 62,
+          "type": 10,
+          "role": "R_ARM_THM_CALL",
+          "target": "_ZN7b2World8RefilterEP7b2Shape",
+          "implicit_addend": -4,
+          "width": 4
+        },
+        {
+          "object_offset": 84,
+          "retail_offset": 80,
+          "type": 25,
+          "role": "R_ARM_BASE_PREL",
+          "target": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 62,
+          "width": 4
+        },
+        {
+          "object_offset": 92,
+          "retail_offset": 88,
+          "type": 26,
+          "role": "R_ARM_GOT_BREL",
+          "target": "_ZN16PhysicAttributes7s_worldE",
+          "implicit_addend": 0,
+          "width": 4
+        }
+      ],
+      "raw": {
+        "common_extent": 92,
+        "unequal_offsets": [
+          0,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          56,
+          57,
+          58,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          88,
+          89
+        ],
+        "different_including_unpaired": 85,
+        "object_extra_bytes": 4,
+        "different_in_common_extent": 81
+      },
+      "fixed": {
+        "object_bytes": 84,
+        "retail_bytes": 80,
+        "method": "Compare each span between verified four-byte relocation roles separately, with offsets local to each span. Count unpaired bytes separately.",
+        "spans": [
+          {
+            "object_half_open": [
+              0,
+              66
+            ],
+            "retail_half_open": [
+              0,
+              62
+            ],
+            "equal_bytes": 6,
+            "different_bytes": 56,
+            "unpaired_object_bytes": 4
+          },
+          {
+            "object_half_open": [
+              70,
+              84
+            ],
+            "retail_half_open": [
+              66,
+              80
+            ],
+            "equal_bytes": 8,
+            "different_bytes": 6,
+            "unpaired_object_bytes": 0
+          },
+          {
+            "object_half_open": [
+              88,
+              92
+            ],
+            "retail_half_open": [
+              84,
+              88
+            ],
+            "equal_bytes": 4,
+            "different_bytes": 0,
+            "unpaired_object_bytes": 0
+          }
+        ],
+        "equal_bytes": 18,
+        "different_bytes": 62,
+        "unpaired_object_bytes": 4,
+        "different_including_unpaired": 66
+      }
+    },
+    {
+      "symbol": "_ZN9Character16removeCollisionsEv",
+      "origin": "game",
+      "miami": {
+        "symbol": "_ZN9Character16removeCollisionsEv",
+        "index": 53868,
+        "address": "0x310b8d",
+        "isa": "thumb",
+        "size": 72,
+        "file_offset": 3214220,
+        "sha256": "7ec7e2e98745b8e2b2bf7bd27f4573e7964ee776a8ed5d4107b774bcfd0bdaf6"
+      },
+      "wch": {
+        "entry": "0x2f2b69",
+        "size": 76,
+        "sha256": "d3982b7e2b562acfb9562746bfc624059188588a011e454271372fadec324f95",
+        "section": ".text",
+        "source_line": 1130,
+        "existing_linked_span_equal": true
+      },
+      "object": {
+        "section": ".text._ZN9Character16removeCollisionsEv",
+        "index": 4,
+        "entry": 1,
+        "mode": "thumb",
+        "extent": [
+          0,
+          72
+        ],
+        "alignment": 4,
+        "maps": [
+          [
+            "$t",
+            0
+          ],
+          [
+            "$d",
+            64
+          ]
+        ],
+        "sha256": "43cb37244f250aa332299d768cc71b03bfbb6eeaf2ef1ced42967336a3ab4de1"
+      },
+      "capture_summary": {
+        "Miami": {
+          "flow_bytes": 64,
+          "pool_offset": 64,
+          "incoming_direct_calls": 11
+        },
+        "WCH": {
+          "flow_bytes": 66,
+          "pool_offset": 68,
+          "incoming_direct_calls": 6
+        }
+      },
+      "relocations": [
+        {
+          "object_offset": 52,
+          "retail_offset": 52,
+          "type": 10,
+          "role": "R_ARM_THM_CALL",
+          "target": "_ZN7b2World8RefilterEP7b2Shape",
+          "implicit_addend": -4,
+          "width": 4
+        },
+        {
+          "object_offset": 64,
+          "retail_offset": 64,
+          "type": 25,
+          "role": "R_ARM_BASE_PREL",
+          "target": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 50,
+          "width": 4
+        },
+        {
+          "object_offset": 68,
+          "retail_offset": 68,
+          "type": 26,
+          "role": "R_ARM_GOT_BREL",
+          "target": "_ZN16PhysicAttributes7s_worldE",
+          "implicit_addend": 0,
+          "width": 4
+        }
+      ],
+      "raw": {
+        "common_extent": 72,
+        "unequal_offsets": [
+          52,
+          53,
+          54,
+          55,
+          64,
+          65,
+          66,
+          68,
+          69
+        ],
+        "different_including_unpaired": 9,
+        "object_extra_bytes": 0,
+        "different_in_common_extent": 9
+      },
+      "fixed": {
+        "object_bytes": 60,
+        "retail_bytes": 60,
+        "method": "Compare each span between verified four-byte relocation roles separately, with offsets local to each span. Count unpaired bytes separately.",
+        "spans": [
+          {
+            "object_half_open": [
+              0,
+              52
+            ],
+            "retail_half_open": [
+              0,
+              52
+            ],
+            "equal_bytes": 52,
+            "different_bytes": 0,
+            "unpaired_object_bytes": 0
+          },
+          {
+            "object_half_open": [
+              56,
+              64
+            ],
+            "retail_half_open": [
+              56,
+              64
+            ],
+            "equal_bytes": 8,
+            "different_bytes": 0,
+            "unpaired_object_bytes": 0
+          }
+        ],
+        "equal_bytes": 60,
+        "different_bytes": 0,
+        "unpaired_object_bytes": 0,
+        "different_including_unpaired": 0
+      }
+    }
+  ],
+  "normal_link": {
+    "executed": false,
+    "selected": "_ZN9Character16removeCollisionsEv",
+    "discard": ".text._ZN9Character15resetCollisionsEv",
+    "refilter_thumb": "0x56c9b5",
+    "got_origin": "0x673b88",
+    "world_slot": "0x674e34",
+    "world_storage": "0xaa19e0",
+    "storage_kind": "4-byte NOBITS",
+    "slot_relocation": "R_ARM_RELATIVE"
+  },
+  "objdiff": {
+    "executed": false,
+    "score": null
+  },
+  "next_reset_experiment": "Keep flags unchanged. Take typed pointers to the three saved halfwords before traversal and reload through them inside every iteration."
+}

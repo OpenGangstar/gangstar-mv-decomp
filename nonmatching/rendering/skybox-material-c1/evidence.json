@@ -1,0 +1,311 @@
+{
+  "checkpoint": "CustomSkyBoxSceneNode material query, first compiler attempt",
+  "status": "nonmatching",
+  "credit": {
+    "new_game_code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0
+  },
+  "source": {
+    "file": "CustomSkyBoxSceneNode.cpp",
+    "compiler_input_sha256": "e9dcbf3c6bd15cab9b0afc7b10cd84d247673d423003811f0bc48b38e374b18b",
+    "line_endings": "Published file uses LF throughout. To reconstruct the actual compiler input, replace only the LF terminating line 45 with CRLF. All other bytes are identical.",
+    "published_sha256": "cb74bf2cf7fdbde412be5eae457aff8e484fad96b01078ebbbd65abf7a630ee7",
+    "published_compiled": false,
+    "compiler_input_size": 1281,
+    "published_size": 1280
+  },
+  "compiler": {
+    "driver": "arm-eabi-gcc",
+    "version": "4.4.0",
+    "toolchain": "Android NDK r4b Windows",
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables"
+    ],
+    "reproduction_argv": [
+      "arm-eabi-gcc",
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-c",
+      "build/skybox-material-c1/CustomSkyBoxSceneNode.cpp",
+      "-o",
+      "build/skybox-material-c1/CustomSkyBoxSceneNode.o"
+    ],
+    "original_exit_code": 0
+  },
+  "object": {
+    "filename": "CustomSkyBoxSceneNode.o",
+    "sha256": "8878ffaa977a44b717940728272884678439f0ddd2469390035906bfe304052b",
+    "size_bytes": 1571,
+    "format": "ELF32 little-endian ARM ET_REL",
+    "relocations": 0,
+    "masked_bytes": 0
+  },
+  "linked_verified": false,
+  "objdiff": {
+    "executed": false,
+    "score": null
+  },
+  "symbols": [
+    {
+      "symbol": "_ZNK21CustomSkyBoxSceneNode7getTypeEv",
+      "symbol_index": 47569,
+      "mode": "thumb",
+      "binding": "STB_WEAK",
+      "section": ".text._ZNK21CustomSkyBoxSceneNode7getTypeEv",
+      "alignment": 4,
+      "object_entry": 1,
+      "object_size": 8,
+      "object_sha256": "5d95e6893344d23e7bc63fe3b0d73a82c143c8630c6bbe34777bb0a305343924",
+      "object_mapping": [
+        [
+          "$t",
+          0
+        ],
+        [
+          "$d",
+          4
+        ]
+      ],
+      "retail_entry": "0x2dcf05",
+      "retail_span_half_open": [
+        "0x2dcf04",
+        "0x2dcf0c"
+      ],
+      "retail_size": 8,
+      "retail_sha256": "5d95e6893344d23e7bc63fe3b0d73a82c143c8630c6bbe34777bb0a305343924",
+      "result": "existing_weak_preserved",
+      "comparison": {
+        "raw_equal": true,
+        "fixed_equal": true,
+        "different_offsets_in_common_span": [],
+        "extra_object_offsets": []
+      }
+    },
+    {
+      "symbol": "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv",
+      "symbol_index": 60950,
+      "mode": "thumb",
+      "binding": "STB_GLOBAL",
+      "section": ".text._ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv",
+      "alignment": 4,
+      "object_entry": 1,
+      "object_size": 8,
+      "object_sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a",
+      "object_mapping": [
+        [
+          "$t",
+          0
+        ]
+      ],
+      "retail_entry": "0x2dcf0d",
+      "retail_span_half_open": [
+        "0x2dcf0c",
+        "0x2dcf14"
+      ],
+      "retail_size": 8,
+      "retail_sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a",
+      "result": "object_exact_pending_link",
+      "comparison": {
+        "raw_equal": true,
+        "fixed_equal": true,
+        "different_offsets_in_common_span": [],
+        "extra_object_offsets": []
+      }
+    },
+    {
+      "symbol": "_ZN21CustomSkyBoxSceneNode11getMaterialEj",
+      "symbol_index": 61530,
+      "mode": "thumb",
+      "binding": "STB_GLOBAL",
+      "section": ".text._ZN21CustomSkyBoxSceneNode11getMaterialEj",
+      "alignment": 4,
+      "object_entry": 1,
+      "object_size": 20,
+      "object_sha256": "970fa25391b520ca56f3c0998895948393d1ddb5423f4dfa2f9d85d359d9d4c2",
+      "object_mapping": [
+        [
+          "$t",
+          0
+        ],
+        [
+          "$d",
+          16
+        ]
+      ],
+      "retail_entry": "0x2dcf15",
+      "retail_span_half_open": [
+        "0x2dcf14",
+        "0x2dcf26"
+      ],
+      "retail_size": 18,
+      "retail_sha256": "889601b6073f9588333f2c3749a9a566dd938b05c649b847e1d18a36a0e56360",
+      "result": "nonmatching",
+      "comparison": {
+        "raw_equal": false,
+        "fixed_equal": false,
+        "different_offsets_in_common_span": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "extra_object_offsets": [
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "symbol": "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv",
+      "symbol_index": 63774,
+      "mode": "thumb",
+      "binding": "STB_GLOBAL",
+      "section": ".text._ZNK21CustomSkyBoxSceneNode16getMaterialCountEv",
+      "alignment": 4,
+      "object_entry": 1,
+      "object_size": 4,
+      "object_sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454",
+      "object_mapping": [
+        [
+          "$t",
+          0
+        ]
+      ],
+      "retail_entry": "0x2dcf29",
+      "retail_span_half_open": [
+        "0x2dcf28",
+        "0x2dcf2c"
+      ],
+      "retail_size": 4,
+      "retail_sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454",
+      "result": "object_exact_pending_link",
+      "comparison": {
+        "raw_equal": true,
+        "fixed_equal": true,
+        "different_offsets_in_common_span": [],
+        "extra_object_offsets": []
+      }
+    }
+  ],
+  "retail": {
+    "mv": {
+      "image": "libGangster2.so",
+      "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+      "ghidra_mcp": {
+        "language": "ARM:LE:32:v8",
+        "image_base": "0x10000",
+        "completed_utc": "2026-12-12T12:33:10.590762+00:00",
+        "local_capture_sha256": "e691b55b27d04462bab032f2cb41ffc067264ff53723529b8cc832b663ff9059",
+        "read_only_replies": 230,
+        "vtable_entry_offsets_from_symbol": {
+          "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv": [
+            "0x4c"
+          ],
+          "_ZN21CustomSkyBoxSceneNode11getMaterialEj": [
+            "0x110"
+          ],
+          "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv": [
+            "0xa4"
+          ]
+        }
+      }
+    },
+    "wch": {
+      "image": "libsanangeles.so",
+      "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
+      "ghidra_mcp": {
+        "language": "ARM:LE:32:v5t",
+        "image_base": "0x10000",
+        "completed_utc": "2026-12-12T12:34:30.831058+00:00",
+        "local_capture_sha256": "d10b10ce8b8389ddde307a10f875c0c56d1ea0e8da7dc8af6ba559226e1e38d6",
+        "read_only_replies": 204,
+        "vtable_entry_offsets_from_symbol": {
+          "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv": [
+            "0x4c"
+          ],
+          "_ZN21CustomSkyBoxSceneNode11getMaterialEj": [
+            "0xb0"
+          ],
+          "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv": [
+            "0xb4"
+          ]
+        }
+      }
+    }
+  },
+  "wch_reference": {
+    "repository": "OpenGangstar/gangstar-wch-decomp",
+    "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "source_blob_sha256": {
+      "src/game/rendering/CustomSkyBoxSceneNode.cpp": "d065c5c1f3c27272084e1935e5ecabfed4d2520a6b89803205ca80b3cb0db443",
+      "src/game/rendering/CustomSkyBoxSceneNode.h": "e89fec894234acb0d119361cc71c3c12a09691ac2234cbbb2cc487a480d1e425"
+    },
+    "license": "src/game/rendering/WCH-LICENSE.txt",
+    "existing_object": "sdk-startup-customskyboxscenenode.o",
+    "existing_object_sha256": "428efb1f0e23abdb4dc4926ea87c5730d393dba1d7a10e79c8783448fb85da71",
+    "rebuilt": false,
+    "object_matches_wch_retail": [
+      {
+        "symbol": "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv",
+        "entry": "0x2f8481",
+        "size": 8,
+        "sha256": "f28316b26a91299c7e89836872fb77e44b351f48ad9939a9a3fb2fe00d48c01b"
+      },
+      {
+        "symbol": "_ZN21CustomSkyBoxSceneNode11getMaterialEj",
+        "entry": "0x2f8489",
+        "size": 8,
+        "sha256": "ea1395c940c03b1efcfbe2261bdb0a1caefbb8a99c263edc84631614a29c4a82"
+      },
+      {
+        "symbol": "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv",
+        "entry": "0x2f8491",
+        "size": 4,
+        "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
+      }
+    ]
+  },
+  "attempts": {
+    "completed": 1,
+    "limit": 6,
+    "identical_failure_limit": 3,
+    "next": "Pending C2 changes only getMaterial. Start from the nonzero slot, override for index zero and return the resulting address. Preserve flags and compare all four bodies again."
+  },
+  "material_analysis": {
+    "zero_index_offset": "0x55c",
+    "nonzero_index_offset": "0x558",
+    "retail": "18 instruction bytes. Build 0x558 by shifting 171 left three. BNE bypasses addition of 4.",
+    "candidate": "16 instruction bytes plus a four-byte literal at +16. Load 0x55c. BEQ bypasses subtraction of 4.",
+    "uncertainty": "No slot load. Four-byte spacing does not establish a material type, return type, ownership or complete class layout."
+  }
+}

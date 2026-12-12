@@ -1,0 +1,368 @@
+{
+  "status": "nonmatching_metadata_blocked",
+  "origin": "game/world",
+  "source": "LevelObjectPool.cpp",
+  "source_sha256": "a50098b3eb6baeffa1fb2a0a20eeb4d7afd988ea062d792761b5843fd95d9427",
+  "attempts": {
+    "source_per_method": 1,
+    "first_pass_limit": 6,
+    "stop_after_distinct_forms_with_identical_unmatched_output": 3,
+    "next": "C2 split isolated verification views, unchanged bodies and flags, pending compilation"
+  },
+  "compiler": {
+    "toolchain": "Android NDK r4b, ARM EABI GCC 4.4.0, Windows",
+    "command_with_portable_paths": [
+      "arm-eabi-gcc",
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing",
+      "-c",
+      "LevelObjectPool.cpp",
+      "-o",
+      "LevelObjectPool.o"
+    ],
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing"
+    ],
+    "exit_code": 0,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0
+  },
+  "object": {
+    "format": "ELF32 little-endian ARM ET_REL",
+    "size": 2304,
+    "sha256": "46858eedb2dbda0cddf6742b1e76609a4b6c852ae260564d0f4c4bff9c99acfd"
+  },
+  "miami": {
+    "image": "libGangster2.so",
+    "sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21"
+  },
+  "wch": {
+    "repository": "OpenGangstar/gangstar-wch-decomp",
+    "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "image": "libsanangeles.so",
+    "sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
+    "git_blob_content_sha256": {
+      "src/game/world/LevelObject.cpp": "842e48481b2313ad66c45093e7468af6c798621ca8b92ce1fd6d2ee51a1f875d",
+      "src/game/world/LevelObject.h": "98c4a53d9d9ab19ca5331d68b890fac201fa09fa266f069868e44307e12d0e39",
+      "config/matches/level-object.json": "9bf0fd8f85cb72a2e555174f5fbbbe99e038595ba9588cea080b9fd994b782ef"
+    },
+    "retained_object_sha256": "38913de63696ab825554f8c082484960b7368cef5bb2f7ef8d9e302bd8af7244",
+    "retained_linked_elf_sha256": "da5c8a55948d63c339511cfe97c0a432e4cce994300f6032d15fbc5447b1e8b0",
+    "fresh_build": false,
+    "source_object_lineage_verified": false
+  },
+  "mcp": {
+    "interface": "Ghidra MCP",
+    "image_bias_both": "0x10000",
+    "both_complete_selected_memory_spans_equal_retail": true,
+    "both_recovered_instruction_streams_equal_retail_prefixes": true
+  },
+  "comparison": {
+    "basis": "Unmodified C1 object sections compared with full Miami retail extents. Fixed bytes exclude only the six enumerated four-byte REL fields.",
+    "selected_bytes": 188,
+    "raw_equal_bytes": 171,
+    "fixed_bytes": 164,
+    "fixed_equal_bytes": 164,
+    "selected_rel_count": 6,
+    "incidental_abs32_count": 5,
+    "linked": false,
+    "objdiff_run": false,
+    "objdiff_score": null
+  },
+  "targets": [
+    {
+      "symbol": "_ZN11LevelObject13grabSceneNodeEiPPPv",
+      "object_section": ".text._ZN11LevelObject13grabSceneNodeEiPPPv",
+      "object_thumb_value": 1,
+      "alignment": 4,
+      "mapping": [
+        [
+          "$t",
+          0
+        ],
+        [
+          "$d",
+          112
+        ]
+      ],
+      "retail_thumb": "0x2a1ad9",
+      "retail_end_exclusive": "0x2a1b50",
+      "mode": "thumb",
+      "size": 120,
+      "object_sha256": "f6684a65a445eef90856533a7322f359e11e79afb67ebc28003c1d0f8e2c0b50",
+      "retail_sha256": "e2b28f45fd1c4657e2fc12c9426ef1ccc3079491d86c24365800ab2a053fe7fb",
+      "raw_differences": [
+        46,
+        47,
+        48,
+        60,
+        61,
+        62,
+        63,
+        112,
+        113,
+        114,
+        116,
+        117
+      ],
+      "raw_equal": 108,
+      "fixed_differences": [],
+      "fixed_equal": 104,
+      "pc": "0x2a1ae8",
+      "symbol_index": 50381,
+      "retail_start": "0x2a1ad8",
+      "roles": [
+        {
+          "offset": 46,
+          "type_id": 10,
+          "type": "R_ARM_THM_CALL",
+          "symbol": "_ZN16SceneNodeManager11getInstanceEv",
+          "implicit_addend": -4
+        },
+        {
+          "offset": 60,
+          "type_id": 10,
+          "type": "R_ARM_THM_CALL",
+          "symbol": "_ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv",
+          "implicit_addend": -4
+        },
+        {
+          "offset": 112,
+          "type_id": 25,
+          "type": "R_ARM_BASE_PREL",
+          "symbol": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 96
+        },
+        {
+          "offset": 116,
+          "type_id": 26,
+          "type": "R_ARM_GOT_BREL",
+          "symbol": "_ZN11LevelObject12s_nodePoolIDE",
+          "implicit_addend": 0
+        }
+      ],
+      "wch": {
+        "thumb": "0x316c29",
+        "size": 152,
+        "linked_equals_retail": true,
+        "sha256": "8a065d08f3ddfbb2d7340bbea618bfe3fb22edb275fb2a96e69b2b6efa6f8eb7",
+        "ET_REL_span": "786e1e7b16d1992c05595f0be0939cee2268a99e5a7a3838cda4763ac95d819e",
+        "source_lines": [
+          237,
+          249
+        ]
+      },
+      "reuse": "structural",
+      "miami_mcp": {
+        "entry": "002b1ad8",
+        "calling_convention_label": "__thiscall",
+        "recovered_body_bytes": 110,
+        "instructions": 53,
+        "caller_sites": 3,
+        "callee_sites": 5
+      },
+      "wch_mcp": {
+        "entry": "00326c28",
+        "calling_convention_label": "__thiscall",
+        "recovered_body_bytes": 140,
+        "instructions": 65,
+        "caller_sites": 3,
+        "callee_sites": 8
+      }
+    },
+    {
+      "symbol": "_ZN11LevelObject6UpdateEi",
+      "object_section": ".text._ZN11LevelObject6UpdateEi",
+      "object_thumb_value": 1,
+      "alignment": 4,
+      "mapping": [
+        [
+          "$t",
+          0
+        ],
+        [
+          "$d",
+          60
+        ]
+      ],
+      "retail_thumb": "0x29f6d9",
+      "retail_end_exclusive": "0x29f71c",
+      "mode": "thumb",
+      "size": 68,
+      "object_sha256": "ea42bc9def342a6b298fa3251b0adedeef6d0375a159b403512c0111f00eda78",
+      "retail_sha256": "f65a635b07e04bb4ffdf8f8e4a0bf7fa6073cd8ae57688c217f2c772fa96cc83",
+      "raw_differences": [
+        60,
+        61,
+        62,
+        64,
+        65
+      ],
+      "raw_equal": 63,
+      "fixed_differences": [],
+      "fixed_equal": 60,
+      "pc": "0x29f6e2",
+      "symbol_index": 69015,
+      "retail_start": "0x29f6d8",
+      "roles": [
+        {
+          "offset": 60,
+          "type_id": 25,
+          "type": "R_ARM_BASE_PREL",
+          "symbol": "_GLOBAL_OFFSET_TABLE_",
+          "implicit_addend": 50
+        },
+        {
+          "offset": 64,
+          "type_id": 26,
+          "type": "R_ARM_GOT_BREL",
+          "symbol": "_ZN11LevelObject12s_nodePoolIDE",
+          "implicit_addend": 0
+        }
+      ],
+      "wch": {
+        "thumb": "0x316cc1",
+        "size": 72,
+        "linked_equals_retail": true,
+        "sha256": "461c5f6ebf5bab5f7c1fd8f352763d13cfbae00e53da9908963d01dca239fac4",
+        "ET_REL_span": "76219727633da3d7c710d8b018d0085d8e5960f1cd28148ab46ad1693dc60abe",
+        "source_lines": [
+          251,
+          259
+        ]
+      },
+      "reuse": "structural",
+      "miami_mcp": {
+        "entry": "002af6d8",
+        "calling_convention_label": "__stdcall",
+        "recovered_body_bytes": 60,
+        "instructions": 30,
+        "caller_sites": 3,
+        "callee_sites": 2
+      },
+      "wch_mcp": {
+        "entry": "00326cc0",
+        "calling_convention_label": "__stdcall",
+        "recovered_body_bytes": 64,
+        "instructions": 32,
+        "caller_sites": 2,
+        "callee_sites": 2
+      }
+    }
+  ],
+  "incidental_definitions": [
+    {
+      "symbol": "_ZTI11LevelObject",
+      "binding": "STB_GLOBAL",
+      "section": ".data.rel.ro._ZTI11LevelObject",
+      "size": 8,
+      "section_size": 8,
+      "roles": [
+        {
+          "offset": 0,
+          "type_id": 2,
+          "type": "R_ARM_ABS32",
+          "symbol": "_ZTVN10__cxxabiv117__class_type_infoE",
+          "implicit_addend": 8
+        },
+        {
+          "offset": 4,
+          "type_id": 2,
+          "type": "R_ARM_ABS32",
+          "symbol": "_ZTS11LevelObject",
+          "implicit_addend": 0
+        }
+      ]
+    },
+    {
+      "symbol": "_ZTS11LevelObject",
+      "binding": "STB_GLOBAL",
+      "section": ".rodata._ZTS11LevelObject",
+      "size": 14,
+      "section_size": 16,
+      "roles": []
+    },
+    {
+      "symbol": "_ZTV11LevelObject",
+      "binding": "STB_GLOBAL",
+      "section": ".data.rel.ro._ZTV11LevelObject",
+      "size": 16,
+      "section_size": 16,
+      "roles": [
+        {
+          "offset": 4,
+          "type_id": 2,
+          "type": "R_ARM_ABS32",
+          "symbol": "_ZTI11LevelObject",
+          "implicit_addend": 0
+        },
+        {
+          "offset": 8,
+          "type_id": 2,
+          "type": "R_ARM_ABS32",
+          "symbol": "_ZN11LevelObject13grabSceneNodeEiPPPv",
+          "implicit_addend": 0
+        },
+        {
+          "offset": 12,
+          "type_id": 2,
+          "type": "R_ARM_ABS32",
+          "symbol": "_ZN11LevelObject13dropSceneNodeEv",
+          "implicit_addend": 0
+        }
+      ]
+    }
+  ],
+  "retail_vtable": {
+    "symbol": "_ZTV11LevelObject",
+    "start": "0x642d78",
+    "size": 216,
+    "primary_address_point": "0x642d80"
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "complete_units": 0,
+    "matched_functions": 0
+  },
+  "bindings": {
+    "got": "0x673b88",
+    "pool_slot": "0x6759fc",
+    "pool_symbol": "_ZN11LevelObject12s_nodePoolIDE",
+    "pool_address": "0x6773f8",
+    "pool_size": 256,
+    "direct_calls": {
+      "_ZN16SceneNodeManager11getInstanceEv": {
+        "thumb": "0x2b3929",
+        "size": 84
+      },
+      "_ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv": {
+        "thumb": "0x2b3f61",
+        "size": 456
+      }
+    }
+  },
+  "limits": [
+    "Partial object layout and dispatch views only. No full vtable, signature or class ABI claim.",
+    "Strong partial vtable and RTTI conflict with the ordinary link context. No linked comparison or Objdiff score."
+  ]
+}
