@@ -3431,6 +3431,10 @@
                 3580612
               ],
               [
+                3580576,
+                3580584
+              ],
+              [
                 3580604,
                 3580608
               ],
@@ -3449,6 +3453,10 @@
               [
                 3580552,
                 3580574
+              ],
+              [
+                3580584,
+                3580592
               ],
               [
                 3580600,
@@ -11714,6 +11722,18 @@
               [
                 2849556,
                 2849560
+              ],
+              [
+                2850616,
+                2850676
+              ],
+              [
+                2850584,
+                2850616
+              ],
+              [
+                2850464,
+                2850524
               ],
               [
                 2849704,
@@ -21116,6 +21136,14 @@
               [
                 3002116,
                 3002124
+              ],
+              [
+                3002124,
+                3002132
+              ],
+              [
+                3002152,
+                3002156
               ]
             ],
             "data": []
@@ -42769,12 +42797,20 @@
                 3441332
               ],
               [
+                3433304,
+                3433332
+              ],
+              [
                 3461224,
                 3461428
               ],
               [
                 3455836,
                 3456170
+              ],
+              [
+                3433332,
+                3433356
               ],
               [
                 3443208,
@@ -54804,6 +54840,68 @@
         "section": ".text",
         "size": 16,
         "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
+      }
+    },
+    "walking-hud-visibility": {
+      "_ZN11CWalkingHud12showMinisaveEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "85ebecd1cc6e0ac445da64340a0335e0da84c2806d686bb2bfb7f6c87d41623e"
+      },
+      "_ZN11CWalkingHud8showCashEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 32,
+        "sha256": "1b1ed1d5b4a0bb955d05b689af338bae04adf8339c05ff22f270539005f579ee"
+      },
+      "_ZN11CWalkingHud10showSprintEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 60,
+        "sha256": "77e8e9e4c2487d07e22005c14fd387f575cccd5407ceba342eef456c2b525fc1"
+      }
+    },
+    "vehicle-door-queries": {
+      "_ZNK7Vehicle12isDoorOpenedEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 28,
+        "sha256": "bf20108b93c41e2e4e1dcdde9771e299219eb1c395e814b9db40591b9e022b59"
+      },
+      "_ZNK7Vehicle13isDoorOpeningEb": {
+        "origin": "game",
+        "section": ".text",
+        "size": 24,
+        "sha256": "c5e8b829814e0623c268a7d284326e7456b2f8aca3ce7ef8a1c3de6eb651b4f5"
+      }
+    },
+    "soundfade-constructors": {
+      "_ZN9SoundFadeC2Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+      },
+      "_ZN9SoundFadeC1Ev": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+      }
+    },
+    "custom-skybox-accessors": {
+      "_ZNK21CustomSkyBoxSceneNode14getBoundingBoxEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 8,
+        "sha256": "a73dbd1e933cb678d6a2451514b318cc1b41ae50cb4b8453faf6bb96811d411a"
+      },
+      "_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv": {
+        "origin": "game",
+        "section": ".text",
+        "size": 4,
+        "sha256": "05d3139ac6e259b40e1e6f8f351cdfa813fc1ee75d253c299ce67f07e78d4454"
       }
     }
   }

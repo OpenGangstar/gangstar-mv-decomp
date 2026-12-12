@@ -907,6 +907,26 @@
       "name": "weapon-classification",
       "base_path": "build/android-arm/base/weapon-classification.o",
       "target_path": "build/android-arm/target/weapon-classification.o"
+    },
+    {
+      "name": "walking-hud-visibility",
+      "target_path": "build/android-arm/target/walking-hud-visibility.o",
+      "base_path": "build/android-arm/base/walking-hud-visibility.o"
+    },
+    {
+      "name": "vehicle-door-queries",
+      "target_path": "build/android-arm/target/vehicle-door-queries.o",
+      "base_path": "build/android-arm/base/vehicle-door-queries.o"
+    },
+    {
+      "name": "soundfade-constructors",
+      "target_path": "build/android-arm/target/soundfade-constructors.o",
+      "base_path": "build/android-arm/base/soundfade-constructors.o"
+    },
+    {
+      "name": "custom-skybox-accessors",
+      "target_path": "build/android-arm/target/custom-skybox-accessors.o",
+      "base_path": "build/android-arm/base/custom-skybox-accessors.o"
     }
   ]
 }
