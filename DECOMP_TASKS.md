@@ -2840,3 +2840,30 @@ destructor relationships remain ambiguous and four other pairs remain symbol-onl
 Four WCH normalized fingerprints are unavailable; upstream build history remains
 unproven. Clone and CI publication evidence are separate from local production
 acceptance.
+
+### LevelObject Load first-attempt checkpoint
+
+The completed `world_next_63` handoff is retained under
+`nonmatching/world/level-object-load-c1/`. The coordinator accepted the exact
+source and measured comparison for publication as an uncredited research
+checkpoint. The first compiler attempt emitted 620 bytes against the 624-byte
+Miami function. Of the 620 overlapping positions, 172 differ: 110 within
+relocation fields and 62 outside them. Four retail bytes are missing. All 40
+relocation roles were inspected; their correspondence does not establish a
+linked match. No normal link or Objdiff comparison was attempted for this
+candidate. One of six source attempts has been used.
+
+The next supported experiment changes the five-prefix loop's null-result and
+equality-test order while preserving the flags and surrounding source. That
+second attempt remains unexecuted. Partial layouts and signatures remain
+inferred. The checkpoint preserves the candidate, reproduction command,
+provenance, measured differences and next hypothesis without changing the
+verification registry, recorded evidence or progress.
+
+Separately, cohort 191 completed its exact-commit standalone clone and hosted
+CI gates. PR #101 merged as `c6bb769dbbfe8afc1cf7a1a88b2035c2a106507f`.
+Main CI run 49011046864 passed. At 2026-12-12 18:51:30 UTC, the ByteMatch
+verification confirmed that exact commit and reproduced the accepted report, including
+all function owners and displayed source mappings. Published game progress is
+293 matched functions and 29,376 of 918,742 code bytes (3.20%). This nonmatching
+checkpoint adds no code, data, function or unit credit.

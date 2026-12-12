@@ -1,0 +1,280 @@
+{
+  "status": "nonmatching",
+  "origin": "game/world",
+  "source": "LevelObjectLoad.cpp",
+  "source_sha256": "36f7af318dcd2b99e23935d01cf9542a26d821a93e4dcac0055d8efa0b5a37f3",
+  "source_bytes": 10388,
+  "attempts": {
+    "source_per_method": 1,
+    "first_pass_limit": 6,
+    "stop_after_distinct_forms_with_identical_unmatched_output": 3,
+    "host_failures": 0,
+    "next": "C2 unexecuted. Continue on a null strstr result. Then test scene == match before testing the preceding slash. Keep all other source and flags fixed."
+  },
+  "compiler": {
+    "toolchain": "Android NDK r4b ARM EABI GCC 4.4.0 for Windows",
+    "command_with_portable_paths": ["arm-eabi-gcc", "-O2", "-march=armv5te", "-mthumb", "-fPIC", "-ffunction-sections", "-fdata-sections", "-fno-exceptions", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables", "-mtune=xscale", "-fno-strict-aliasing", "-fsigned-char", "-c", "LevelObjectLoad.cpp", "-o", "LevelObjectLoad.o"],
+    "flags": ["-O2", "-march=armv5te", "-mthumb", "-fPIC", "-ffunction-sections", "-fdata-sections", "-fno-exceptions", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables", "-mtune=xscale", "-fno-strict-aliasing", "-fsigned-char"],
+    "exit_code": 0,
+    "stdout_size": 0,
+    "stderr_size": 0
+  },
+  "object": {
+    "filename": "LevelObjectLoad.o",
+    "size": 3696,
+    "sha256": "a654e318a0132c0fdb5bfebd17065c89254a3141a219588e90b97f8d7251ade2",
+    "type": "ELF32 ARM ET_REL",
+    "section_count": 15,
+    "symbol_count": 40,
+    "symbol_value": 1,
+    "symbol_index": 18,
+    "function_size": 620,
+    "function_sha256": "c953b840702dc527ee3b9b6aac17e2d8171d2287bbac87b9343b5e0fdb3cc682",
+    "mapping": [
+      ["$t", 0],
+      ["$d", 592]
+    ],
+    "allocated_sections": [
+      {
+        "index": 4,
+        "name": ".text._ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE",
+        "sh_size": 620,
+        "sh_flags": 6,
+        "sh_addralign": 4,
+        "sha256": "c953b840702dc527ee3b9b6aac17e2d8171d2287bbac87b9343b5e0fdb3cc682"
+      },
+      {
+        "index": 6,
+        "name": ".rodata.str1.4",
+        "sh_size": 44,
+        "sh_flags": 50,
+        "sh_addralign": 4,
+        "sha256": "5a773c7aada0f9e61ab75ce42233f459ba10b71ebc20fa5535a1d64364aece1d"
+      },
+      {
+        "index": 7,
+        "name": ".data.rel.ro.local._ZZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryEE3C.2",
+        "sh_size": 20,
+        "sh_flags": 3,
+        "sh_addralign": 4,
+        "sha256": "c1324288d8d2218fade34f4117b580ad92e3ae976df299de16a798e2c6d51064"
+      }
+    ]
+  },
+  "miami": {
+    "library_sha256": "ad52892fa12bcf00574e1d0f51df7642802ca648c2bdc2f79372f9aa478c5b21",
+    "symbol_index": 60953,
+    "symbol": "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE",
+    "address": "0x2a1ec9",
+    "size": 624,
+    "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6",
+    "isa": "thumb",
+    "file_offset": 2760392,
+    "binding": 1,
+    "start": "0x2a1ec8",
+    "end_exclusive": "0x2a2138",
+    "mapping": [
+      ["$t", 0],
+      ["$d", 596]
+    ],
+    "instruction_bytes": 594,
+    "alignment_bytes": 2,
+    "literal_bytes": 28
+  },
+  "wch": {
+    "commit": "69988911f45f44aa0abe5305ed57be7161e1d984",
+    "source": "src/game/world/LevelObject.cpp",
+    "source_line": 332,
+    "source_sha256": "842e48481b2313ad66c45093e7468af6c798621ca8b92ce1fd6d2ee51a1f875d",
+    "library_sha256": "b322b642d365a34c48e140234b7ef4efd965d1e81acd2b95d9034e2f4386ea8a",
+    "symbol": "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN3irr7collada15CColladaFactoryE",
+    "entry": "0x316fed",
+    "size": 596,
+    "function_sha256": "6408d5f8b90c54250cd459512dbc421b9c91d821f399618efdb7a172699362d5",
+    "mapping": [
+      ["$t", 0],
+      ["$d", 572]
+    ]
+  },
+  "comparison": {
+    "overlap_bytes": 620,
+    "raw_equal": 448,
+    "raw_differences": 172,
+    "object_rel_field_bytes": 140,
+    "object_fixed_bytes": 480,
+    "fixed_equal": 418,
+    "difference_counts": {
+      "REL": 110,
+      "fixed": 62,
+      "missing": 4
+    },
+    "difference_offsets": {
+      "fixed": [
+        40, 72, 130, 144, 318, 334, 422, 444, 478, 480, 504, 534,
+        535, 536, 537, 538, 539, 540, 541, 546, 547, 548, 549, 550,
+        551, 552, 553, 554, 555, 557, 558, 559, 560, 561, 562, 564,
+        565, 566, 567, 568, 569, 570, 571, 576, 577, 578, 579, 580,
+        581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 608,
+        609, 610
+      ],
+      "REL": [
+        24, 26, 27, 32, 34, 35, 46, 47, 54, 55, 56, 57,
+        62, 64, 65, 122, 123, 124, 125, 140, 141, 142, 143, 156,
+        158, 159, 170, 172, 173, 178, 180, 181, 186, 188, 189, 218,
+        220, 221, 226, 228, 229, 234, 236, 237, 314, 316, 317, 342,
+        344, 345, 350, 352, 353, 380, 382, 383, 384, 386, 387, 406,
+        407, 408, 409, 418, 420, 421, 432, 433, 434, 435, 440, 442,
+        443, 456, 457, 458, 459, 470, 471, 472, 490, 492, 493, 500,
+        502, 503, 542, 543, 544, 545, 572, 573, 574, 575, 592, 593,
+        594, 595, 596, 597, 598, 600, 601, 604, 605, 612, 613, 614,
+        616, 617
+      ],
+      "missing": [620, 621, 622, 623]
+    },
+    "early_fixed_halfword_offsets": [40, 72, 130, 144, 318, 334, 422, 444, 478, 480, 504],
+    "prefix_loop_change_offset": 534,
+    "normal_link": false,
+    "objdiff_run": false,
+    "objdiff_score": null
+  },
+  "relocations": {
+    "total": 40,
+    "field_bytes": 4,
+    "types": {
+      "10": {
+        "name": "R_ARM_THM_CALL",
+        "count": 29
+      },
+      "25": {
+        "name": "R_ARM_BASE_PREL",
+        "count": 1
+      },
+      "26": {
+        "name": "R_ARM_GOT_BREL",
+        "count": 4
+      },
+      "24": {
+        "name": "R_ARM_GOTOFF32",
+        "count": 1
+      },
+      "2": {
+        "name": "R_ARM_ABS32",
+        "count": 5
+      }
+    },
+    "calls": {
+      "section_index": 4,
+      "type_id": 10,
+      "implicit_addend": -4,
+      "columns": ["object_offset", "retail_offset", "symbol", "retail_branch", "retail_destination"],
+      "rows": [
+        [24, 24, "_ZN11LevelObject15setFrameActionsEi", "Thumb BL", "0x29f59c"],
+        [32, 32, "_ZN11LevelObject10setMapIconEi", "Thumb BL", "0x29f544"],
+        [44, 44, "_ZN11LevelObject11GetMetatypeEv", "Thumb BL", "0x2a1ca0"],
+        [54, 54, "_Z18GetFactoryFromNamePKc", "Thumb BL", "0x2da4d0"],
+        [62, 62, "_ZN13CLightFactory11getInstanceEv", "Thumb BL", "0x285820"],
+        [122, 122, "_ZN16SceneNodeManager11getInstanceEv", "Thumb BL", "0x2b3928"],
+        [140, 140, "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE", "Thumb BL", "0x2b4258"],
+        [156, 156, "_ZdaPv", "Thumb BL", "0x281418"],
+        [170, 170, "__aeabi_i2f", "ARM PLT BLX", "0x27ed90"],
+        [178, 178, "__aeabi_i2f", "ARM PLT BLX", "0x27ed90"],
+        [186, 186, "__aeabi_i2f", "ARM PLT BLX", "0x27ed90"],
+        [218, 218, "__aeabi_i2f", "ARM PLT BLX", "0x27ed90"],
+        [226, 226, "__aeabi_i2f", "ARM PLT BLX", "0x27ed90"],
+        [234, 234, "__aeabi_i2f", "ARM PLT BLX", "0x27ed90"],
+        [314, 314, "_ZN11Application11GetInstanceEv", "Thumb BL", "0x282408"],
+        [342, 342, "_ZNK11LevelObject15getFrameActionsEv", "Thumb BL", "0x29f588"],
+        [350, 350, "_ZN17GameObjectManager13getObjectListEi", "Thumb BL", "0x29d918"],
+        [380, 380, "_ZdaPv", "Thumb BL", "0x281418"],
+        [384, 384, "_ZN13CLightFactory11getInstanceEv", "Thumb BL", "0x285820"],
+        [406, 406, "_Z12grabAllInOnePKc", "Thumb BL", "0x314b58"],
+        [418, 418, "_ZN11Application11GetInstanceEv", "Thumb BL", "0x282408"],
+        [432, 432, "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcPNS0_15CColladaFactoryE", "Thumb BL", "0x4759c4"],
+        [440, 440, "_ZN11Application11GetInstanceEv", "Thumb BL", "0x282408"],
+        [456, 456, "_ZN6glitch7collada16CColladaDatabase13constructNodeEPNS_5video12IVideoDriverEPKcS6_PNS0_15CColladaFactoryE", "Thumb BL", "0x47620c"],
+        [470, 470, "_Z11GetMetatypei", "Thumb BL", "0x32beec"],
+        [490, 490, "_ZN13CLightFactory11getInstanceEv", "Thumb BL", "0x285820"],
+        [500, 500, "_ZN13CLightFactory11getInstanceEv", "Thumb BL", "0x285820"],
+        [542, 552, "strstr", "ARM PLT BLX", "0x27f00c"],
+        [572, 574, "_ZN13CLightFactory11getInstanceEv", "Thumb BL", "0x285820"]
+      ]
+    },
+    "literal_pool": [
+      {
+        "location": 592,
+        "type_id": 25,
+        "addend": 530,
+        "target": "_GLOBAL_OFFSET_TABLE_",
+        "retail_required_addend": 534,
+        "got": "0x673b88",
+        "retail_corresponding_offset": 596
+      },
+      {
+        "location": 596,
+        "type_id": 26,
+        "addend": 0,
+        "target": "_ZN11LevelObject6s_typeE",
+        "got_slot": "0x67412c",
+        "retail_value": "0x6772f8",
+        "retail_corresponding_offset": 600
+      },
+      {
+        "location": 600,
+        "type_id": 26,
+        "addend": 0,
+        "target": "_ZN11LevelObject21s_nodePoolMinimumSizeE",
+        "got_slot": "0x676800",
+        "retail_value": "0x9ed85c",
+        "retail_corresponding_offset": 604
+      },
+      {
+        "location": 604,
+        "type_id": 26,
+        "addend": 0,
+        "target": "_ZN11LevelObject12s_nodePoolIDE",
+        "got_slot": "0x6759fc",
+        "retail_value": "0x6773f8",
+        "retail_corresponding_offset": 608
+      },
+      {
+        "location": 612,
+        "type_id": 26,
+        "addend": 0,
+        "target": "_ZN17GameObjectManager5s_gomE",
+        "got_slot": "0x675d34",
+        "retail_value": "0x9ed828",
+        "retail_corresponding_offset": 616
+      },
+      {
+        "location": 616,
+        "type_id": 24,
+        "addend": 0,
+        "target": ".LANCHOR0",
+        "anchor": "0x63d2e8",
+        "retail_corresponding_offset": 620
+      }
+    ],
+    "prefix_table": {
+      "section_index": 7,
+      "type_id": 2,
+      "target_section_index": 6,
+      "retail_address": "0x63d2e8",
+      "retail_symbol": "_ZZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryEE6C.1897",
+      "retail_runtime_type": "R_ARM_RELATIVE",
+      "columns": ["object_offset", "string_addend", "retail_string"],
+      "rows": [
+        [0, 0, "0x5b9428"],
+        [4, 8, "0x5b9430"],
+        [8, 16, "0x5b9438"],
+        [12, 24, "0x5b9440"],
+        [16, 32, "0x5b9448"]
+      ]
+    }
+  },
+  "credit": {
+    "code_bytes": 0,
+    "data_bytes": 0,
+    "functions": 0,
+    "complete_units": 0
+  }
+}
