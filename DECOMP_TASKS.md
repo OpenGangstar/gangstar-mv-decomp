@@ -3000,6 +3000,43 @@ pending, with zero matching credit and unchanged verification registrations.
 The next experiment requires evidence for conversion order and value reuse;
 the candidate stays parked until that evidence exists.
 
+### MiniMap checkpoint and next paired investigations
+
+Root integrated `hud_next_63`'s reviewed MiniMap C2 source and current research
+note under `nonmatching/hud/MiniMap_calculateXYOffset_0x2bc0ad.*` in an isolated
+checkout. Standard publication checks remain pending. C3 produced the same
+object as C2; the function is parked after three of six attempts. The selected
+section has the retail size of 1,856 bytes but still differs at 1,011 raw byte
+offsets and 432 of 1,188 compared bytes outside call fields. Neither the
+function nor its separate 104-byte helper has a verified linked match.
+
+The independently reviewed raw Objdiff diagnostic scored 81.02314% on both
+function symbols. Its zero-based EABI4 retail reference and EABI5 compiler
+object are diagnostic inputs, not a production link. Fresh paired MCP reads
+confirmed all ten equality operands and the equivalent reversed radius
+comparison. Inverting that source comparison remains a low-confidence
+hypothesis, with no fourth attempt authorized. The helper remains unscored.
+This checkpoint changes no verification registrations or matching credit.
+
+The next distinct pending game targets are allocated below. Each owner must
+capture complete paired Ghidra MCP context and obtain independent review
+before reconstructing source. The source leads use WCH commit `69988911` and
+do not establish structural or byte equivalence. Initial research is private;
+no compiler attempts or match credit are authorized by this table.
+
+| Owner | Target | Miami Thumb entry | Miami / WCH bytes | Initial question |
+| --- | --- | --- | ---: | --- |
+| `legacy-a` (Claude) | `TargetMarker::draw` const | `0x2bf211` | 848 / 832 | Sprite paths, transforms, virtual calls and verified initializer fields. |
+| `legacy-a` (Claude) | `MenuManager::setText`, string overload | `0x354e09` | 1,132 / 1,104 | Slot bounds, switch entries, visibility calls and value lifetimes. |
+| `legacy-b` (Claude) | `SideMission::update` | `0x2e3925` | 804 / 636 | Timer state, message IDs, player and vehicle access. |
+| `legacy-b` (Claude) | `SaveGame::SampleAndSave` | `0x2cb725` | 1,744 / 1,388 | All block IDs, repeated writes, Miami-only state and stream cleanup. |
+| `legacy-c` (Claude) | `Vehicle::CreateBody` | `0x34b55d` | 1,216 / 1,044 | Body and shape constructors, wheel fields, floating-point stores and ownership. |
+| `infra-got` (Claude) | `CarSounds::Init` | `0x36b44d` | 1,240 / 1,032 | Settings, channels, destination fields and filter coefficients. |
+
+On 15 December 2026 the Codex worker pool was retired and these targets were
+reassigned to Claude workers with the same exclusive-ownership rule. The
+historical Codex research directories remain their evidence sources.
+
 ## Claude worker pool — 15 December 2026
 
 The coordinator rebuilt the 16-worker pool with Claude Opus 5.5 workers at
@@ -3008,8 +3045,8 @@ claim ledger and works in a private worktree detached at main. Workers
 verify candidates with the repository's own `verify()` restricted to their
 units, so the object check, original-address link and linked-byte check are
 the same as in `python -m tools record`. Native tool runs share a
-four-slot lock with automatic retry of Cygwin fork failures. The coordinator reruns each reported unit before integrating
-it, then runs the full record, catalogue, progress, build and repository
+four-slot lock with automatic retry of Cygwin fork failures. The
+coordinator reruns each reported unit before integrating it, then runs the full record, catalogue, progress, build and repository
 gates.
 
 | Worker | Scope | Status |
