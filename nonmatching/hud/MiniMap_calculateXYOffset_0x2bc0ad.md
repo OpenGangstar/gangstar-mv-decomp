@@ -1,0 +1,178 @@
+# MiniMap::_calculateXYOffset at `0x2bc0ad`
+
+**Parked after three of six attempts.** The archived C2 source reproduces
+the best measured layout. C3 produced the same 5,288-byte object. The
+function, helper and dependencies remain uncredited. These are unlinked
+object comparisons. The later raw diagnostic covers C2 only. Runtime behavior remains unverified.
+
+Miami symbol 60948 is
+`_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb`.
+Its Thumb body spans `[0x2bc0ac, 0x2bc7ec)` in `.text`. The
+[original assembly](../../asm/hud/002bc0ad__ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4re_40f7bd3110b8.s)
+remains the catalogue reference. Both games' full Ghidra memory reads
+agreed with their retail ELF spans. Miami's decompiler stopped after
+198 bytes at a floating-point subtraction. The remainder was decoded
+from the complete symbol using ELF mapping symbols. In particular,
+the listing's `blxmi` annotation at `0x2bc684` is unreliable after a
+literal pool. The mapped ARMv5TE Thumb bytes encode an immediate BLX.
+
+The algorithm comes from WCH `src/game/hud/MiniMap.cpp` lines 207-341 at
+`69988911f45f44aa0abe5305ed57be7161e1d984`. Its linked Thumb relative
+at `0x329901` matches all 2,012 WCH bytes. The [WCH MIT notice](../../src/game/hud/WCH-LICENSE.txt)
+applies to this adaptation. The source retains the altered Irrlicht notice.
+The partial declarations model only the accesses and calling conventions
+needed here. The observed Miami caller passes result storage, self, position
+and clip in r0-r3 and two booleans on the stack. Followed-object dispatch
+uses vptr +92. Miami shifts signed dimensions for the zero-distance center
+and returns the rejected marker pair (-1, -1) without adding frame origin.
+
+## Measurements
+
+| Attempt | Selected bytes | Raw differing offsets in common span | Result |
+| --- | ---: | ---: | --- |
+| C1 | 1,852 | 1,325 | Four bytes short. Both literal pools start four bytes early. |
+| C2 | 1,856 | 1,011 | Separate the height half-extent square before accumulating it, as in WCH lines 250-251. The final radius addition operand order and pool offsets agree. |
+| C3 | 1,856 | 1,011 | Replace only the helper's scalar rotation temporaries with one Vector3 carrying Z followed by whole-object assignment. GCC emitted the identical C2 object. |
+
+C2 had one internal Cygwin fork retry after Win32 error 487. The driver
+succeeded in that same invocation. This consumed one source attempt.
+C2 and C3 each have 134 direct Thumb call relocations and two virtual
+calls. Of 1,188 positions outside immediate call fields in **both**
+images, 432 differ. The raw count includes unresolved REL fields. Neither
+count predicts a linked score.
+
+| Relative range, end excluded | Raw differences | Differences outside both sets of call fields |
+| --- | ---: | ---: |
+| `0x000-0x28c` | 176 | 24 |
+| `0x28c-0x5ac` | 712 | 378 |
+| `0x5ac-0x5d4` | 10 | 10 |
+| `0x5d4-0x728` | 113 | 20 |
+| `0x728-0x740` | 0 | 0 |
+
+The first difference at +0x14 swaps the registers holding self and the
+result pointer. C2 places two angle equality checks before the nonzero
+displacement block, moving the local rotation call from retail +0x384
+to +0x3b2. The first pool has the same words in a different order.
+The final pool agrees byte for byte. C2 compares radius greater than
+distance with `__aeabi_fcmpgt` at +0x454. Retail compares distance less
+than radius with `__aeabi_fcmplt` at +0x428.
+
+The separate 104-byte local rotation specialization at Thumb `0x2bc045`
+has eight call relocations and the expected cosine at +100. All three
+objects omit retail's intermediate Y store at +0x22. The last six calls
+are two bytes early, followed by alignment padding at +0x62. There are
+73 raw differences, including 31 of 60 jointly fixed positions. The
+local label describes a two-pointer specialization. Its caller ignores
+the return register. The generic WCH declaration supplies no body.
+
+## Raw Objdiff diagnostic
+
+Objdiff 3.8.1 compared the zero-address stock reference (left, ARM EABI4)
+with the retained unlinked C2 object (right, ARM EABI5). Each selected
+symbol scored **81.02314%**. The stock section also scored 81.02314%.
+The compiler section had no reported aggregate. The 104-byte local
+rotation helper had no counterpart or score. C3 was byte-identical to C2
+and was not separately scored. This diagnostic consumed no source attempt.
+
+Each side covers 762 Thumb instructions and 16 literal words in 812
+aligned rows including 34 gaps. Stock BLX destinations require the native
+start and aligned Thumb PC. Compiler calls use the original REL records.
+Of 132 paired immediate calls, 131 have the same callee. Matching callee
+names alone can hide different operands.
+
+At zero-based row 467, both sides truncate the square root to an integer
+and convert it back to float. Stock places distance in r0 and the converted
+radius in r1 for `__aeabi_fcmplt` at +0x428. C2 leaves the radius in r0 and
+places distance in r1 for `__aeabi_fcmpgt` at +0x454. Both reject a false
+comparison. Both WCH and C2 already spell the test as `distance < radius`.
+
+All ten float equality tests survive. The two unpaired checks on each
+side reflect placement. The following rows identify each angle operand
+from its actual literal load. The zero-length, zero-angle, negative half-pi
+and negative quarter-pi tests align at rows 145, 275, 635 and 648.
+
+| Angle | Stock row and offset | C2 row and offset |
+| --- | --- | --- |
+| pi/4 | 547 at +0x4c8 | 298 at +0x2b4 |
+| pi/2 | 569 at +0x4f8 | 304 at +0x2c2 |
+| 3pi/4 | 574 at +0x504 | 569 at +0x518 |
+| pi | 598 at +0x536 | 574 at +0x524 |
+| -pi | 603 at +0x542 | 598 at +0x530 |
+| -3pi/4 | 608 at +0x54e | 603 at +0x53c |
+
+Rows 277-278 show where the zero-angle branch first splits. Stock uses
+a nearby conditional branch and a longer jump to the quarter-pi check.
+C2 reaches that check with a single short branch. Its earlier quarter-
+and half-pi checks place their literals ahead of pi and the degree factor.
+
+**Parked after three of six attempts.** The inverse spelling
+`radius > distance` is a low-confidence hypothesis. The current spelling
+already matches WCH. The observed calls have equivalent operand order
+after accounting for their reversed predicates. Both reject unordered
+inputs. GCC may canonicalize the two forms identically. No C4 is planned.
+
+## Reproduction
+
+From the repository root, set `$gcc` to the Android NDK r4b
+`arm-eabi-4.4.0/bin/arm-eabi-gcc.exe` and `$retail` to the local Miami
+`libGangster2.so`. Use the matching toolchain environment and a fresh
+ignored directory. The copied basename preserves the object file symbol.
+
+```powershell
+$work = New-Item -ItemType Directory -Path ("build/minimap-offset-" + [guid]::NewGuid().ToString("N"))
+$source = Join-Path $work.FullName "MiniMapOffset.cpp"
+$object = Join-Path $work.FullName "MiniMapOffset.o"
+Copy-Item -LiteralPath "nonmatching/hud/MiniMap_calculateXYOffset_0x2bc0ad.cpp" -Destination $source
+& $gcc -O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing -c $source -o $object
+if ($LASTEXITCODE -ne 0) { throw "Compilation failed" }
+Get-FileHash -Algorithm SHA256 -LiteralPath $source,$object
+```
+
+| Input or result | SHA-256 |
+| --- | --- |
+| C2 source | `034db16babb183549ae4b548e6ff9a1debab12c62594161c4ff7fa7820aac253` |
+| C2 and C3 objects | `43f874ed81a7f4a54a92322b73b430b7ed2c70408843282eed451563aa5d543d` |
+| C2 selected bytes | `021018bb4dfc372ccbf31e11490e59649c9af1d2d81e92f36d4b365c5336b038` |
+| Retail selected bytes | `3cd8c20f12ffc516804f3dd0bf3fc7598ba511e99044bc7fd4e5822b244ce9fc` |
+
+This optional Python check prints every differing byte offset from the
+selected start and the subset outside both sets of immediate call fields.
+It applies only to the recorded C2 object and the verified retail ELF.
+
+```powershell
+@'
+from pathlib import Path
+from struct import unpack_from
+import sys
+from tools.project import ElfFile, digest, load_retail, relocations, select, symbol_bytes
+
+obj = ElfFile.load(sys.argv[1])
+assert digest(obj.data) == "43f874ed81a7f4a54a92322b73b430b7ed2c70408843282eed451563aa5d543d"
+retail = load_retail(Path(sys.argv[2]))
+name = "_ZNK7MiniMap18_calculateXYOffsetERKN6glitch4core8vector3dIfEERKNS1_4rectIiEEbb"
+sym = select(obj, name, 1, kind="code")
+a = symbol_bytes(obj, sym)
+b = symbol_bytes(retail, select(retail, name, 0x2bc0ad, kind="code"))
+assert len(a) == len(b) == 1856
+sites = [r for r in relocations(obj) if r.target_section == sym.st_shndx]
+assert len(sites) == 134 and all(r.type_id == 10 and r.addend is None for r in sites)
+calls = {r.location for r in sites}
+native = set()
+for start, end in [(0, 0x5ac), (0x5d4, 0x728)]:
+    i = start
+    while i < end:
+        if unpack_from("<H", b, i)[0] >> 11 == 30:
+            assert i + 4 <= end and unpack_from("<H", b, i + 2)[0] >> 11 in (29, 31)
+            native.add(i)
+            i += 4
+        else:
+            i += 2
+assert len(native) == len(calls) == 134
+fields = {i + j for i in calls | native for j in range(4)}
+raw = [i for i in range(len(a)) if a[i] != b[i]]
+fixed = [i for i in raw if i not in fields]
+assert (len(raw), len(a) - len(fields), len(fixed)) == (1011, 1188, 432)
+print(raw)
+print(fixed)
+'@ | python -B - $object $retail
+```
