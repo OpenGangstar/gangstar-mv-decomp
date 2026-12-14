@@ -977,6 +977,31 @@
       "name": "vehicle-set-anim",
       "target_path": "build/android-arm/target/vehicle-set-anim.o",
       "base_path": "build/android-arm/base/vehicle-set-anim.elf"
+    },
+    {
+      "name": "weapon-accessors",
+      "target_path": "build/android-arm/target/weapon-accessors.o",
+      "base_path": "build/android-arm/base/weapon-accessors.o"
+    },
+    {
+      "name": "hud-walking-near",
+      "target_path": "build/android-arm/target/hud-walking-near.o",
+      "base_path": "build/android-arm/base/hud-walking-near.o"
+    },
+    {
+      "name": "hud-driving-show-cash",
+      "target_path": "build/android-arm/target/hud-driving-show-cash.o",
+      "base_path": "build/android-arm/base/hud-driving-show-cash.o"
+    },
+    {
+      "name": "hud-manager-hud-switch",
+      "target_path": "build/android-arm/target/hud-manager-hud-switch.o",
+      "base_path": "build/android-arm/base/hud-manager-hud-switch.elf"
+    },
+    {
+      "name": "transformation",
+      "target_path": "build/android-arm/target/transformation.o",
+      "base_path": "build/android-arm/base/transformation.elf"
     }
   ]
 }

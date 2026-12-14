@@ -1445,7 +1445,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b4c40	312	thumb	7	47761		hud		game	matched	src/game/hud/CDrivingHudHide.cpp
 0x2b4d78	60	thumb	7	65413		hud		game	matched	src/game/hud/CDrivingHudShowSpyGauge.cpp
 0x2b4db4	60	thumb	7	53362		hud		game	pending	
-0x2b4df0	32	thumb	7	64159		hud		game	pending	
+0x2b4df0	32	thumb	7	64159		hud		game	matched	src/game/hud/CDrivingHudShowCash.cpp
 0x2b4e10	196	thumb	7	50787		hud		game	pending	
 0x2b4ed4	68	thumb	7	2837	2817	hud		game	pending	
 0x2b4f18	28	thumb	7	72293		input		game	pending	
@@ -1499,12 +1499,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b5bb0	32	thumb	7	51612		hud		game	pending	
 0x2b5bd0	52	thumb	7	69179		hud		game	pending	
 0x2b5c04	204	thumb	7	53060		hud		game	matched	src/game/hud/CHudManagerBlink.cpp
-0x2b5cd0	30	thumb	7	65704		hud		game	pending	
-0x2b5cf0	42	thumb	7	53661		hud		game	pending	
+0x2b5cd0	30	thumb	7	65704		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
+0x2b5cf0	42	thumb	7	53661		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
 0x2b5d1c	12	thumb	7	71908		hud		game	pending	
 0x2b5d28	12	thumb	7	63636		hud		game	pending	
 0x2b5d34	12	thumb	7	62669		hud		game	pending	
-0x2b5d40	22	thumb	7	61408		hud		game	pending	
+0x2b5d40	22	thumb	7	61408		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
 0x2b5d58	80	thumb	7	51517		hud		game	pending	
 0x2b5da8	118	thumb	7	57986		libraries	stlport	stlport	excluded	
 0x2b5e20	98	thumb	7	52642		libraries	stlport	stlport	excluded	
@@ -1521,16 +1521,16 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b66f4	68	thumb	7	59437		hud		game	pending	
 0x2b6738	22	thumb	7	46007		hud		game	pending	
 0x2b6750	22	thumb	7	47461		hud		game	pending	
-0x2b6768	28	thumb	7	46896		hud		game	pending	
-0x2b6784	24	thumb	7	64907		hud		game	pending	
-0x2b679c	24	thumb	7	55533		hud		game	pending	
+0x2b6768	28	thumb	7	46896		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
+0x2b6784	24	thumb	7	64907		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
+0x2b679c	24	thumb	7	55533		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
 0x2b67b4	24	thumb	7	64972		hud		game	pending	
 0x2b67cc	24	thumb	7	56787		hud		game	pending	
-0x2b67e4	24	thumb	7	65560		hud		game	pending	
-0x2b67fc	24	thumb	7	66711		hud		game	pending	
-0x2b6814	66	thumb	7	47666		hud		game	pending	
+0x2b67e4	24	thumb	7	65560		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
+0x2b67fc	24	thumb	7	66711		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
+0x2b6814	66	thumb	7	47666		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
 0x2b6858	48	thumb	7	51884		hud		game	pending	
-0x2b6888	48	thumb	7	61610		hud		game	pending	
+0x2b6888	48	thumb	7	61610		hud		game	matched	src/game/hud/CHudManagerHudSwitch.cpp
 0x2b68b8	56	thumb	7	58216		hud		game	pending	
 0x2b68f0	18	thumb	7	65921		hud		game	pending	
 0x2b6904	56	thumb	7	53860		hud		game	pending	
@@ -1549,12 +1549,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2b7b90	24	thumb	7	52286		hud		game	pending	
 0x2b7ba8	390	thumb	7	58618		hud		game	matched	src/game/hud/CWalkingHudShow.cpp
 0x2b7d30	200	thumb	7	48045		hud		game	matched	src/game/hud/CWalkingHudHide.cpp
-0x2b7df8	34	thumb	7	47940		hud		game	pending	
-0x2b7e1c	24	thumb	7	61172		hud		game	pending	
+0x2b7df8	34	thumb	7	47940		hud		game	matched	src/game/hud/CWalkingHudNear.cpp
+0x2b7e1c	24	thumb	7	61172		hud		game	matched	src/game/hud/CWalkingHudNear.cpp
 0x2b7e34	28	thumb	7	52323		hud		game	pending	
-0x2b7e50	36	thumb	7	61039		hud		game	pending	
+0x2b7e50	36	thumb	7	61039		hud		game	matched	src/game/hud/CWalkingHudNear.cpp
 0x2b7e74	14	thumb	7	53747		hud		game	pending	
-0x2b7e84	28	thumb	7	54533		hud		game	pending	
+0x2b7e84	28	thumb	7	54533		hud		game	matched	src/game/hud/CWalkingHudNear.cpp
 0x2b7ea0	60	thumb	7	57564		hud		game	matched	src/game/hud/CWalkingHudVisibility.cpp
 0x2b7edc	60	thumb	7	59453		hud		game	matched	src/game/hud/CWalkingHudShowSpyGauge.cpp
 0x2b7f18	32	thumb	7	56960		hud		game	matched	src/game/hud/CWalkingHudVisibility.cpp
@@ -2161,24 +2161,24 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c5234	700	thumb	7	48477		combat		game	pending	
 0x2c54f0	30	thumb	7	65827		combat		game	pending	
 0x2c5510	14	thumb	7	52005		combat		game	pending	
-0x2c5520	2	thumb	7	67789		combat		game	pending	
+0x2c5520	2	thumb	7	67789		combat		game	matched	src/game/combat/WeaponAccessors.cpp
 0x2c5524	4	thumb	7	55366		combat		game	matched	src/game/combat/WeaponClassification.cpp
-0x2c5528	4	thumb	7	58579		combat		game	pending	
-0x2c552c	4	thumb	7	69550		combat		game	pending	
+0x2c5528	4	thumb	7	58579		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c552c	4	thumb	7	69550		combat		game	matched	src/game/combat/WeaponAccessors.cpp
 0x2c5530	4	thumb	7	51195		combat		game	pending	
-0x2c5534	4	thumb	7	47787		combat		game	pending	
-0x2c5538	4	thumb	7	56236		combat		game	pending	
+0x2c5534	4	thumb	7	47787		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c5538	4	thumb	7	56236		combat		game	matched	src/game/combat/WeaponAccessors.cpp
 0x2c553c	8	thumb	7	58850		combat		game	pending	
-0x2c5544	4	thumb	7	46255		combat		game	pending	
-0x2c5548	4	thumb	7	71408		combat		game	pending	
-0x2c554c	4	thumb	7	46464		combat		game	pending	
-0x2c5550	4	thumb	7	56970		combat		game	pending	
-0x2c5554	6	thumb	7	60851		combat		game	pending	
-0x2c555c	4	thumb	7	47898		combat		game	pending	
-0x2c5560	4	thumb	7	67292		combat		game	pending	
+0x2c5544	4	thumb	7	46255		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c5548	4	thumb	7	71408		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c554c	4	thumb	7	46464		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c5550	4	thumb	7	56970		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c5554	6	thumb	7	60851		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c555c	4	thumb	7	47898		combat		game	matched	src/game/combat/WeaponAccessors.cpp
+0x2c5560	4	thumb	7	67292		combat		game	matched	src/game/combat/WeaponAccessors.cpp
 0x2c5564	26	thumb	7	68318		combat		game	pending	
 0x2c5580	8	thumb	7	49687		combat		game	matched	src/game/combat/WeaponClassification.cpp
-0x2c5588	8	thumb	7	58809		combat		game	pending	
+0x2c5588	8	thumb	7	58809		combat		game	matched	src/game/combat/WeaponAccessors.cpp
 0x2c5590	54	thumb	7	47071		combat		game	matched	src/game/combat/WeaponClassification.cpp
 0x2c55c8	22	thumb	7	56785		combat		game	pending	
 0x2c55e0	16	thumb	7	56946		combat		game	matched	src/game/combat/WeaponClassification.cpp
@@ -6831,19 +6831,19 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x32fa40	72	thumb	7	49146		world		game	pending	
 0x32fa88	72	thumb	7	47547		world		game	pending	
 0x32fad0	18	thumb	7	61753		world		game	pending	
-0x32fae4	6	thumb	7	53382		characters		game	pending	
-0x32faec	6	thumb	7	55730		characters		game	pending	
-0x32faf4	14	thumb	7	48346		characters		game	pending	
-0x32fb04	18	thumb	7	70525		characters		game	pending	
-0x32fb18	14	thumb	7	72188		characters		game	pending	
-0x32fb28	4	thumb	7	64336		characters		game	pending	
-0x32fb2c	36	thumb	7	53352		characters		game	pending	
-0x32fb50	36	thumb	7	61553		characters		game	pending	
+0x32fae4	6	thumb	7	53382		characters		game	matched	src/game/characters/Transformation.cpp
+0x32faec	6	thumb	7	55730		characters		game	matched	src/game/characters/Transformation.cpp
+0x32faf4	14	thumb	7	48346		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fb04	18	thumb	7	70525		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fb18	14	thumb	7	72188		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fb28	4	thumb	7	64336		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fb2c	36	thumb	7	53352		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fb50	36	thumb	7	61553		characters		game	matched	src/game/characters/Transformation.cpp
 0x32fb74	28	thumb	7	13317	13304	characters		game	pending	
-0x32fb90	84	thumb	7	58856		characters		game	pending	
-0x32fbe4	26	thumb	7	63984		characters		game	pending	
-0x32fc00	8	thumb	7	71280		characters		game	pending	
-0x32fc08	74	thumb	7	47042		characters		game	pending	
+0x32fb90	84	thumb	7	58856		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fbe4	26	thumb	7	63984		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fc00	8	thumb	7	71280		characters		game	matched	src/game/characters/Transformation.cpp
+0x32fc08	74	thumb	7	47042		characters		game	matched	src/game/characters/Transformation.cpp
 0x32fc54	32	thumb	7	47930		characters		game	pending	
 0x32fc74	18	thumb	7	66479		characters		game	pending	
 0x32fc88	32	thumb	7	69504		characters		game	pending	
