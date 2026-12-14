@@ -2999,3 +2999,31 @@ has a linked comparison or an Objdiff score. The game function remains
 pending, with zero matching credit and unchanged verification registrations.
 The next experiment requires evidence for conversion order and value reuse;
 the candidate stays parked until that evidence exists.
+
+## Claude worker pool — 15 December 2026
+
+The coordinator rebuilt the 16-worker pool with Claude Opus 5.5 workers at
+medium effort. Each worker owns distinct functions through an exclusive
+claim ledger and works in a private worktree detached at main. Workers
+verify candidates with the repository's own `verify()` restricted to their
+units, so the object check, original-address link and linked-byte check are
+the same as in `python -m tools record`. Native tool runs share a
+four-slot lock with automatic retry of Cygwin fork failures. The coordinator reruns each reported unit before integrating
+it, then runs the full record, catalogue, progress, build and repository
+gates.
+
+| Worker | Scope | Status |
+| --- | --- | --- |
+| `infra-got` | Generic GOT/PC-literal verification; `CarSounds::Init` proving target | IN_PROGRESS |
+| `legacy-a` | `TargetMarker::draw`, `MenuManager::setText` string overload | IN_PROGRESS |
+| `legacy-b` | `SideMission::update`, `SaveGame::SampleAndSave` | IN_PROGRESS |
+| `legacy-c` | `Vehicle::CreateBody`, collision-shape candidate | IN_PROGRESS |
+| `ui-1`, `ui-2`, `rendering`, `world`, `audio`, `hud`, `vehicles`, `combat`, `persist-core`, `char-mission`, `misc-1`, `misc-2` | WCH-equivalent pending functions without GOT loads, by area | IN_PROGRESS |
+
+### Cross-game reuse batch 1
+
+Forty functions from `combat`, `hud` and `char-mission` were verified
+independently by the coordinator and integrated; see
+[the batch note](docs/matches/Claude-reuse-batch1.md). `Transformation`'s
+D0 destructor, deleting destructors and `_ZThn` thunks were skipped because
+they still require dedicated verification profiles.
