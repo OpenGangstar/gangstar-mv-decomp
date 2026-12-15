@@ -38,9 +38,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 30604)
+            self.assertEqual(progress["linked_code_bytes"], 95060)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 338)
+            self.assertEqual(report["measures"]["matched_functions"], 2288)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -49,15 +49,15 @@ class ReportingTests(unittest.TestCase):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
-            boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp")
-            self.assertEqual(len(boat["functions"]), 41)
-            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 41)
+            boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
+            self.assertEqual(len(boat["functions"]), 22)
+            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 22)
             self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
             self.assertEqual(pending_owners["_ZN16AnimationManager11getInstanceEv"],
                              "characters/AnimationManager.cpp")
-            self.assertEqual(pending_owners["_ZN7Vehicle12setSpawnTypeEi"],
+            self.assertEqual(pending_owners["_ZN7Vehicle6UpdateEi"],
                              "vehicles/Vehicle.cpp (retail)")
             self.assertEqual(pending_owners["_ZN14TouchScreenGlf6updateEd"],
                              "input/TouchScreenGlf.cpp")
@@ -93,7 +93,7 @@ class ReportingTests(unittest.TestCase):
             retail_world = units["world/World.cpp (retail)"]
             self.assertNotIn("source_path", retail_world["metadata"])
             self.assertEqual(retail_world["measures"]["matched_code"], 0)
-            self.assertEqual(len(retail_world["functions"]), 9)
+            self.assertEqual(len(retail_world["functions"]), 8)
             inventory = evidence["inventory"]["game"]["units"]
             self.assertEqual(
                 Counter((f["metadata"]["virtual_address"], f["size"])
@@ -153,9 +153,9 @@ class ReportingTests(unittest.TestCase):
             self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
 
             manager = units["world/GameObjectManager.cpp"]
-            self.assertEqual(manager["measures"]["total_functions"], 37)
+            self.assertEqual(manager["measures"]["total_functions"], 18)
             self.assertNotIn("source_path", manager["metadata"])
-            self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 10)
+            self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
             self.assertNotIn("characters/GameObjectManager.cpp", units)
             vector = units["core/StructsSVector3.cpp"]
             self.assertEqual(vector["metadata"]["source_path"], "src/game/core/StructsSVector3.cpp")

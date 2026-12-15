@@ -1,0 +1,73 @@
+# SideMission::update(int) — near match, not credited
+
+- Symbol: `_ZN11SideMission6updateEi`, Thumb entry 0x2e3925, 804 bytes
+  (retail extent [0x2e3924, 0x2e3c48)).
+- Source: `SideMissionUpdate.cpp` (prior C2, peer-approved
+  `input_next_63/peer-side-update-c2`; only the license path in the header
+  was changed). Adapted from pinned WCH `src/game/missions/SideMission.cpp`
+  at 69988911f45f44aa0abe5305ed57be7161e1d984. The passenger-tracking
+  prelude, the extra `Player` dispatch, `CHudManager::s_hudManager` and the
+  achievement recorders before the reward test are Miami-only.
+- Flags (GCC 4.4.0, android-ndk-r4b):
+  `-O2 -march=armv5te -mthumb -fpic -ffunction-sections -fdata-sections
+  -fno-rtti -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables
+  -mtune=xscale -fno-strict-aliasing -fstack-protector`
+- External calls: updateTimer 0x2e3901, Character::turnToward 0x30d395,
+  Message::setMessage(int,int,eText) 0x2bb435, Message::setMessage(const char*,int)
+  0x2bb519, Application::GetInstance 0x282409, StringManager::getString 0x366971,
+  ScriptManager::getInstance 0x308d89, unlockFrozenScripts 0x307831,
+  AchievementManager::record{Taxi,Delivery,Ambulance}SideMission
+  0x2cd46d/0x2cd455/0x2cd461, plus PLT sprintf, __aeabi_{fsub,fmul,fadd,f2d,d2f,
+  i2f,fcmplt,fcmpgt}, sqrt, __stack_chk_fail (same entries as configured units).
+- Reproduce: re-add the `sidemission-update` unit (source above, flags above) and run
+  `python <pool>/tools/tryunit.py <worktree> sidemission-update --measure`.
+  The function loads globals via the GOT, so only the diagnostic measure is
+  available (no credit).
+
+## Attempts (this worker, `--measure`, object vs retail, relocation fields excluded)
+
+| # | Form | Size | Non-reloc diff bytes | First |
+|---|------|------|----------------------|-------|
+| prior C1 | explicit `previousReward` local | 800 vs 804 | 243 common-byte diffs | +0xaa |
+| 1 (C2) | `reward += getMoneyReward()` (WCH line 316) | 804 = 804 | 8 | +0xaa |
+| 2 | distance via inline `vector3d::getDistanceFrom` (Irrlicht form) | 804 | 8 | +0xaa |
+| 3 | C2 without `-fno-strict-aliasing` | 804 | 49 | +0x80 |
+| 4 | distance as anonymous expression (no named dx/dy/dz) | 804 | 8 | +0xaa |
+| 5 | `(from - to).getLength()` via inline `operator-` | 804 | 8 | +0xaa |
+| 6 (round 3) | positions read through an inline `Character::getPosition()` wrapper (the inline-accessor SSA hypothesis) | 804 | 8 | +0xaa |
+
+The attempt budget (6) is used up. The checkpoint source is still C2.
+
+C2 confirms the reward hypothesis: the old float at +16 is loaded before the
+`getMoneyReward` dispatch, `i2f` result goes to r1 and the old reward to r0
+before `fadd`, and the size gap closed (804 bytes, literal pool aligned, all
+pool words and 7 switch entries in place).
+
+## Remaining difference (8 bytes, two swapped instruction pairs)
+
+```
+        object                        retail
++0xaa   ldr  r1, [r3, #4]             str  r0, [sp, #12]
++0xac   str  r0, [sp, #12]            ldr  r1, [r3, #4]
++0xb8   ldr  r1, [r3, #8]             str  r0, [sp, #16]
++0xba   str  r0, [sp, #16]            ldr  r1, [r3, #8]
+```
+
+The spill of `dx` (and `dy`) after each `__aeabi_fsub` is scheduled after
+the next `to.Y`/`to.Z` load in our object; retail keeps the spill first.
+All three source forms of the distance (named locals, inline method,
+anonymous expression, operator-) give the same bytes, so the choice is
+made after reload (sched2), not by the tree form.
+
+## Next hypothesis
+
+sched2 may hoist the load above the spill only when alias analysis proves
+the spill slot and `[r3,#4]` independent. Reload attaches the pseudo's
+decl (MEM_EXPR) to a spill slot only for the decl's home pseudo, so the
+retail spill was probably of a non-home pseudo (no MEM_EXPR, conservative
+dependence). Look for a source form where the fsub result is a copy of a
+user variable rather than its home pseudo — for example a position type
+whose operator- returns through a non-inlined path, a `Position` taken
+by value into an inline helper, or `from`/`to` held as references to
+temporaries. A `-fdump-rtl-sched2` diagnostic compile through the harness
+would confirm the dependence directly.

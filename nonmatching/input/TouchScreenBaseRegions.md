@@ -1,0 +1,41 @@
+# TouchScreenBase region queries (nonmatching)
+
+Targets (Miami retail Thumb):
+- `_ZNK15TouchScreenBase15isRegionPressedERKN6glitch4core4rectIfEE` 0x3674a9, 148 bytes
+- `_ZNK15TouchScreenBase27getTouchIDInitiatedInRegionERKN6glitch4core4rectIfEE` 0x36753d, 148 bytes
+- `_ZNK15TouchScreenBase18getTouchIDInRegionERKN6glitch4core4rectIfEE` 0x3675d5, 148 bytes
+
+Source: `TouchScreenBaseRegions.cpp` (adapted from WCH TouchScreenBase.cpp:240).
+Flags: `-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing`. External PLT bindings: `__aeabi_i2f` 0x27ed90,
+`__aeabi_fcmpge` 0x27e97c, `__aeabi_fcmple` 0x27edcc (same entries as
+animobject-isover). Reproduce by restoring the unit config and running the
+pool harness `tryunit.py`.
+
+## Result
+
+All three functions compile to the correct size and instruction sequence.
+The only difference is a permutation of the three hi-register homes:
+
+| Value | Retail | Candidate |
+| --- | --- | --- |
+| region pointer (r1) | r8 | r9 |
+| slotCount (+468) | r9 | sl |
+| hoisted region.UpperLeftCorner.X | sl | r8 |
+
+First differing byte: +0x10 (`mov r8, r1` vs `mov r9, r1`).
+
+## Attempts (identical unmatched bytes in all)
+
+1. WCH form: static inline containsTouchPoint with explicit float compares.
+2. glitch-style `rect::isPointInside(vector2d<float>)`.
+3. Flags without `-mtune=xscale`/`-fno-strict-aliasing`, and without mtune only.
+4. Local `count = slotCount`; inline float compares with `long i`; slot pointer iteration; while loop.
+5. `insideXY(rect, float, float)` helper; result flag with break.
+6. continue-chain form (changes layout, worse).
+
+## Next hypothesis
+
+The allocation order suggests the region pointer pseudo is created before
+the slotCount and left pseudos in the original. Try a form where the rect
+reference is copied into a local pointer/struct before the slotCount read,
+or where the rect test is a member of TouchScreenBase taking (rect, Point2D).
