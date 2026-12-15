@@ -1,0 +1,47 @@
+# Vehicle::CreateBody, checkpoint C5
+
+Unmatched. Six of six source attempts used. No unit registered and no credit. Equal size, 43 non-relocation bytes differ.
+
+| Field | Value |
+| --- | --- |
+| Symbol | `_ZN7Vehicle10CreateBodyEv` |
+| Miami Thumb entry | `0x34b55d`, 1,216 bytes |
+| Source | [VehicleCreateBody.cpp](VehicleCreateBody.cpp) (best attempt, C5) |
+| WCH reference | `src/game/vehicles/Vehicle.cpp:5262-5341` (matched in WCH) |
+
+## Flags
+
+`-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing -fno-rtti -fno-short-enums`
+
+Shape `type` is a full word at +4 (`str`), so `-fno-short-enums` is required.
+
+## Attempts
+
+Measured with the pool harness `tryunit.py --measure`. This is an object-only check. Relocation fields are excluded and nothing is linked, so it earns no credit. This function loads `s_world` and the definition vtables through the GOT.
+
+| # | Change | Object bytes | Non-relocation byte diffs |
+| --- | --- | ---: | ---: |
+| 1 | Approved C1 source, rotation constant made `float` (`-0.0174532924f`, retail `0xbc8efa35` with `__aeabi_fmul`) | 1140 | 790 |
+| 2 | Box2D 2.0.1 constructor bodies (assignments), named `back` so `fadd(halfWidth, back)` keeps operand order, inertia `(float)mass * (D*w*2 + L*L) / 12` with stores after the computation, two separate `new Box2DUserInfo` sites | 1196 | 608 |
+| 3 | Cap `localPosition.x = 0` stored after radius, sensor centre `x` stored before `y` is computed, branch arms assign `collisionBody->userData` | 1208 | 396 |
+| 4 | `field160` as a pointer (cold-block order now matches: mesh-null fallback, then field160==0 block), body loaded inside each branch before `CustomAlloc`, fallback reads bounds floats directly | 1216 | 80 |
+| 5 | WCH-style per-field hull vertices (`vertices[i].x = ...; .y = ...`), rear cap order y, x, radius | 1216 | **43** |
+| 6 | C5 plus rear cap x, y, radius and `span` declared before `diameter` | 1216 | 46 (reverted) |
+
+## Remaining differences (C5)
+
+All remaining differences are scheduling or register choice. Control flow, calls, constants, stack layout and block order already match.
+
+1. Rear cap, `+0x1f4`: retail loads `front` into r7 and `fp` into r3, then stores radius, x, y. C5 swaps the r3 and r7 roles and stores y before x.
+2. Sensor, `+0x22e`: retail does `ldr r0,[sp,#44]` (length) before `str r1,[sp,#60]` (vtable). C5 reverses the two.
+3. Mass block, `+0x2e6`-`+0x352`: retail holds D=2w in r7, L in sl and the mass in r9. It keeps 0x260 in r5 and 0x254 in r7 for the `SetMass` setup. C5 uses r5, r7 and sl, and puts 0x260 in r3.
+
+## Inferences recorded
+
+- Miami has 4 polygon vertex slots and the count is at +0x40. Polygon definitions are 68 bytes and circle definitions 44.
+- `self+0x160` is tested as nonzero. Treating it as a pointer reproduces retail block placement. Its meaning is unresolved.
+- Box2DUserInfo receives sentinel `(void*)-1`. That constant is held at SP+0x20 and also feeds the 0xffff mask halfwords.
+
+## Next hypothesis
+
+Copy WCH's local-alloc priority hints to the mass block. WCH repeats a no-op `restitution = 0.0f` store so a float-zero pseudo outranks another. Try the same trick, or a no-op extra use of D or L, to steer D into r7. For the rear-cap and sensor swaps, try small statement-order changes around `rearCap.density`/`filter` and `sensor.isSensor`.

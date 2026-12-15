@@ -3064,3 +3064,11 @@ independently by the coordinator and integrated; see
 [the batch note](docs/matches/Claude-reuse-batch1.md). `Transformation`'s
 D0 destructor, deleting destructors and `_ZThn` thunks were skipped because
 they still require dedicated verification profiles.
+
+### Pool batch 2
+
+[Claude-pool-batch2.md](docs/matches/Claude-pool-batch2.md) integrates 415
+units (1,950 game functions, 64,456 code bytes) from the worker pool and
+their nonmatching checkpoints. The repository reaches 2,288/8,045 functions
+and 95,060/918,742 code bytes. GOT-using units, the generic GOT mode
+(`miami_got_generic_v1`) and its evidence follow in a separate change.
