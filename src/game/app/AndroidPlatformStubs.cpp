@@ -43,11 +43,6 @@ void openBrowser(const char*)
 {
 }
 
-bool isAcceptingInteractionEvents()
-{
-    return true;
-}
-
 // appTrackBall is defined in Android_app.cpp (its retail TU).
 
 extern "C" {

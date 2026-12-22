@@ -4,7 +4,7 @@
 // MIT notice retained in ../world/WCH-LICENSE.txt. The Android variants and
 // bound getters are reconstructed from Miami retail assembly. The TouchScreenGlf
 // bound getters moved to the TouchScreenBase.cpp TU unit.
-// Miami TouchScreenAndroid stores its bounds as shorts at +472..+478.
+// The TouchScreenAndroid ones are in tu-touch-screen-android.
 
 namespace glitch {
 namespace core {
@@ -19,49 +19,4 @@ public:
     bool isRegionPressed(const glitch::core::rect<float>& region) const;
 };
 
-class TouchScreenAndroid : public TouchScreenBase {
-public:
-    long getTouchIDInRegion(const glitch::core::rect<float>& region) const;
-    bool isRegionPressed(const glitch::core::rect<float>& region) const;
-    short getLeftBound() const;
-    short getRightBound() const;
-    short getTopBound() const;
-    short getBottomBound() const;
-
-private:
-    unsigned char unobserved0[472];
-    short left;    // +472
-    short right;   // +474
-    short top;     // +476
-    short bottom;  // +478
-};
-
-long TouchScreenAndroid::getTouchIDInRegion(const glitch::core::rect<float>& region) const
-{
-    return TouchScreenBase::getTouchIDInRegion(region);
-}
-
-bool TouchScreenAndroid::isRegionPressed(const glitch::core::rect<float>& region) const
-{
-    return TouchScreenBase::isRegionPressed(region);
-}
-
-short TouchScreenAndroid::getLeftBound() const
-{
-    return left;
-}
-
-short TouchScreenAndroid::getRightBound() const
-{
-    return right;
-}
-
-short TouchScreenAndroid::getTopBound() const
-{
-    return top;
-}
-
-short TouchScreenAndroid::getBottomBound() const
-{
-    return bottom;
 }

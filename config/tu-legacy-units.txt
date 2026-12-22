@@ -697,7 +697,6 @@ teleport-destructors
 teleport-load
 teleport-unlock
 touch-screen-structors
-touchscreen-android-touch-events
 touchscreen-platform-forwarders
 trail-accessors
 trail-mgr-constructor

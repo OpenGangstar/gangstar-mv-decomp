@@ -7908,32 +7908,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZNK18TouchScreenAndroid18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
-          "kind": "code",
-          "address": "0x366ee1"
-        },
-        "_ZNK18TouchScreenAndroid15isRegionPressedERKN6glitch4core4rectIfEE": {
-          "kind": "code",
-          "address": "0x366ee9"
-        },
-        "_ZNK18TouchScreenAndroid12getLeftBoundEv": {
-          "kind": "code",
-          "address": "0x366cd1"
-        },
-        "_ZNK18TouchScreenAndroid13getRightBoundEv": {
-          "kind": "code",
-          "address": "0x366cdd"
-        },
-        "_ZNK18TouchScreenAndroid11getTopBoundEv": {
-          "kind": "code",
-          "address": "0x366ce9"
-        },
-        "_ZNK18TouchScreenAndroid14getBottomBoundEv": {
-          "kind": "code",
-          "address": "0x366cf5"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZNK15TouchScreenBase18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
           "address": "0x3675d5",
@@ -16438,10 +16413,6 @@
           "kind": "code",
           "address": "0x2823dd"
         },
-        "_Z28isAcceptingInteractionEventsv": {
-          "kind": "code",
-          "address": "0x366d01"
-        },
         "_Z21GetPreferredLanguagesv": {
           "kind": "code",
           "address": "0x2823f1"
@@ -20581,95 +20552,6 @@
           "got_slot": "0x67582c"
         }
       }
-    },
-    "touchscreen-android-touch-events": {
-      "source": "src/game/input/TouchScreenAndroidTouchEvents.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN18TouchScreenAndroid14touchCancelledEffdiffl": {
-          "kind": "code",
-          "address": "0x366d21"
-        },
-        "_ZN18TouchScreenAndroid10touchEndedEffdiffl": {
-          "kind": "code",
-          "address": "0x366d91"
-        },
-        "_ZN18TouchScreenAndroid10touchMovedEffdiffl": {
-          "kind": "code",
-          "address": "0x366e01"
-        },
-        "_ZN18TouchScreenAndroid10touchBeganEffdiffl": {
-          "kind": "code",
-          "address": "0x366e71"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z28isAcceptingInteractionEventsv": {
-          "address": "0x366d01",
-          "size": 4,
-          "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb"
-        },
-        "_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl": {
-          "address": "0x3672fd",
-          "size": 152,
-          "sha256": "2218e344ecd4af9065a92e5a5472b272c34d608a69949ebd0f96d85c95299c0d"
-        },
-        "_ZN15TouchScreenBase10touchEndedERK7Point2DIsEl": {
-          "address": "0x367435",
-          "size": 44,
-          "sha256": "28d9c9523bcbd38b9a0b34f16269d390583fa04a08b2e00bd2e84583402fd71a"
-        },
-        "_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl": {
-          "address": "0x367395",
-          "size": 160,
-          "sha256": "4af06c625eddf60b28b876562548ff03d99ff3650746946f472c367a70d6f6d2"
-        },
-        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
-          "address": "0x367a79",
-          "size": 172,
-          "sha256": "b9f6187112080a8eb74458d668227109c80d5e9459b68402a9ea28a9df38f990"
-        },
-        "_ZN15TouchScreenBase14touchCancelledERK7Point2DIsEl": {
-          "address": "0x367461",
-          "size": 72,
-          "sha256": "49d52c30708d114aab954019f483cae6112cc07ddfa4b80158c4c362b043cdaf"
-        },
-        "_ZN15TouchScreenBase5getIDEl": {
-          "address": "0x367849",
-          "size": 64,
-          "sha256": "72baa76e32d8a1fd136b926366d9faaa1be62ceae6e87d15fb2ca809ebaa5f29"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        }
-      },
-      "external_globals": {
-        "_ZTV7Point2DIsE": {
-          "got_slot": "0x6754c8"
-        }
-      },
-      "extra_definitions": [
-        "_ZN7Point2DIsED0Ev",
-        "_ZN7Point2DIsED1Ev",
-        "_ZTV7Point2DIsE"
-      ]
     },
     "gs3dstuff-update-visibility": {
       "source": "src/game/rendering/GS3DStuffUpdateVisibility.cpp",
@@ -49134,28 +49016,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN18TouchScreenAndroidC1Effff": {
-          "kind": "code",
-          "address": "0x366f45"
-        },
-        "_ZN18TouchScreenAndroidC2Effff": {
-          "kind": "code",
-          "address": "0x366fad"
-        },
-        "_ZN18TouchScreenAndroidD0Ev": {
-          "kind": "code",
-          "address": "0x366f11"
-        },
-        "_ZN18TouchScreenAndroidD1Ev": {
-          "kind": "code",
-          "address": "0x366ef1"
-        },
-        "_ZN18TouchScreenAndroidD2Ev": {
-          "kind": "code",
-          "address": "0x366f25"
-        }
-      },
+      "symbols": {},
       "verification_mode": "miami_got_generic_v1",
       "external_functions": {
         "_ZN15TouchScreenBaseC2Ev": {
@@ -49183,9 +49044,6 @@
       "external_globals": {
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
-        },
-        "_ZTV18TouchScreenAndroid": {
-          "got_slot": "0x676928"
         }
       },
       "extra_definitions": []
@@ -77165,6 +77023,194 @@
           "size": 20,
           "sha256": "10d1021d548c2f734746173273f4eabfc1a56ff141673f165234e41cc4eea82f",
           "merged_foreign": true
+        }
+      }
+    },
+    "tu-touch-screen-android": {
+      "source": "src/game/input/TouchScreenAndroid.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK18TouchScreenAndroid12getLeftBoundEv": {
+          "kind": "code",
+          "address": "0x366cd1"
+        },
+        "_ZNK18TouchScreenAndroid13getRightBoundEv": {
+          "kind": "code",
+          "address": "0x366cdd"
+        },
+        "_ZNK18TouchScreenAndroid11getTopBoundEv": {
+          "kind": "code",
+          "address": "0x366ce9"
+        },
+        "_ZNK18TouchScreenAndroid14getBottomBoundEv": {
+          "kind": "code",
+          "address": "0x366cf5"
+        },
+        "_Z28isAcceptingInteractionEventsv": {
+          "kind": "code",
+          "address": "0x366d01"
+        },
+        "_ZN18TouchScreenAndroid14touchCancelledEffdiffl": {
+          "kind": "code",
+          "address": "0x366d21"
+        },
+        "_ZN18TouchScreenAndroid10touchEndedEffdiffl": {
+          "kind": "code",
+          "address": "0x366d91"
+        },
+        "_ZN18TouchScreenAndroid10touchMovedEffdiffl": {
+          "kind": "code",
+          "address": "0x366e01"
+        },
+        "_ZN18TouchScreenAndroid10touchBeganEffdiffl": {
+          "kind": "code",
+          "address": "0x366e71"
+        },
+        "_ZNK18TouchScreenAndroid18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
+          "kind": "code",
+          "address": "0x366ee1"
+        },
+        "_ZNK18TouchScreenAndroid15isRegionPressedERKN6glitch4core4rectIfEE": {
+          "kind": "code",
+          "address": "0x366ee9"
+        },
+        "_ZN18TouchScreenAndroidD1Ev": {
+          "kind": "code",
+          "address": "0x366ef1"
+        },
+        "_ZN18TouchScreenAndroidD0Ev": {
+          "kind": "code",
+          "address": "0x366f11"
+        },
+        "_ZN18TouchScreenAndroidD2Ev": {
+          "kind": "code",
+          "address": "0x366f25"
+        },
+        "_ZN18TouchScreenAndroidC1Effff": {
+          "kind": "code",
+          "address": "0x366f45"
+        },
+        "_ZN18TouchScreenAndroidC2Effff": {
+          "kind": "code",
+          "address": "0x366fad"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "TouchScreenAndroid.cpp",
+        "file_symbol_index": 16055
+      },
+      "extra_definitions": [
+        "_ZN7Point2DIsED0Ev",
+        "_ZN7Point2DIsED1Ev",
+        "_ZTV18TouchScreenAndroid",
+        "_ZTV7Point2DIsE"
+      ],
+      "comdat_referrers": {
+        "_ZTV18TouchScreenAndroid": {
+          "relocations_sha256": "b033c37169607126020e2031e204cbc845799733124bc38e1ded8a713e1e40c4",
+          "sha256": "304016dbd8fb0d988e5994b94e6d6b0679c5e985e8eddc2d23c4a389ac802a2f"
+        }
+      },
+      "external_functions": {
+        "_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl": {
+          "address": "0x3672fd",
+          "size": 152,
+          "sha256": "2218e344ecd4af9065a92e5a5472b272c34d608a69949ebd0f96d85c95299c0d"
+        },
+        "_ZN15TouchScreenBase10touchEndedERK7Point2DIsEl": {
+          "address": "0x367435",
+          "size": 44,
+          "sha256": "28d9c9523bcbd38b9a0b34f16269d390583fa04a08b2e00bd2e84583402fd71a"
+        },
+        "_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl": {
+          "address": "0x367395",
+          "size": 160,
+          "sha256": "4af06c625eddf60b28b876562548ff03d99ff3650746946f472c367a70d6f6d2"
+        },
+        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
+          "address": "0x367a79",
+          "size": 172,
+          "sha256": "b9f6187112080a8eb74458d668227109c80d5e9459b68402a9ea28a9df38f990"
+        },
+        "_ZN15TouchScreenBase14touchCancelledERK7Point2DIsEl": {
+          "address": "0x367461",
+          "size": 72,
+          "sha256": "49d52c30708d114aab954019f483cae6112cc07ddfa4b80158c4c362b043cdaf"
+        },
+        "_ZN15TouchScreenBase5getIDEl": {
+          "address": "0x367849",
+          "size": 64,
+          "sha256": "72baa76e32d8a1fd136b926366d9faaa1be62ceae6e87d15fb2ca809ebaa5f29"
+        },
+        "_ZN15TouchScreenBaseC2Ev": {
+          "address": "0x367029",
+          "size": 140,
+          "sha256": "1ae88796765b0bd1d35f8037ab5d18f7e173d80bc0c86b1500b0c511fa53583b"
+        },
+        "_ZN15TouchScreenBaseD2Ev": {
+          "address": "0x3672a1",
+          "size": 76,
+          "sha256": "010897b1ba7a0032d396b95db1e27b528e600a567819bbf55f189c52c1c03660"
+        },
+        "_ZNK15TouchScreenBase15isRegionPressedERKN6glitch4core4rectIfEE": {
+          "address": "0x3674a9",
+          "size": 148,
+          "sha256": "d117d4b8fa45cd64f763ac24f12fef4a7c2ce0e4274319dfad24514138973e60"
+        },
+        "_ZNK15TouchScreenBase18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
+          "address": "0x3675d5",
+          "size": 150,
+          "sha256": "f04d53d73ac0adc415dbc1da182653e49f719d44215a363255d5ceb7cb066d43"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        }
+      },
+      "external_globals": {
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
+        },
+        "_ZTV18TouchScreenAndroid": {
+          "got_slot": "0x676928"
+        },
+        "_ZTV7Point2DIsE": {
+          "got_slot": "0x6754c8"
+        }
+      },
+      "foreign_comdats": {
+        "_ZN7Point2DIsED0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "954d8528e732015b96cea5e63727c92fb3f9d59c250057c8bad1e4b5c15e73e7"
+        },
+        "_ZN7Point2DIsED1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "7fdb43db535047d32d3b6007dbafea04d54fb15f7df7705dfe9888ca5b37ecce"
+        },
+        "_ZTV7Point2DIsE": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "0fe4b36354faf3ef56862550e380865f14f5bac9289afa3e369cf73656234ba6"
         }
       }
     }

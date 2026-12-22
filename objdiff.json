@@ -1699,11 +1699,6 @@
       "base_path": "build/android-arm/base/rendering-misc-globals.objdiff.elf"
     },
     {
-      "name": "touchscreen-android-touch-events",
-      "target_path": "build/android-arm/target/touchscreen-android-touch-events.o",
-      "base_path": "build/android-arm/base/touchscreen-android-touch-events.objdiff.elf"
-    },
-    {
       "name": "gs3dstuff-update-visibility",
       "target_path": "build/android-arm/target/gs3dstuff-update-visibility.o",
       "base_path": "build/android-arm/base/gs3dstuff-update-visibility.objdiff.elf"
@@ -4237,6 +4232,11 @@
       "name": "tu-gs-in-game-menu",
       "target_path": "build/android-arm/target/tu-gs-in-game-menu.o",
       "base_path": "build/android-arm/base/tu-gs-in-game-menu.objdiff.elf"
+    },
+    {
+      "name": "tu-touch-screen-android",
+      "target_path": "build/android-arm/target/tu-touch-screen-android.o",
+      "base_path": "build/android-arm/base/tu-touch-screen-android.objdiff.elf"
     }
   ]
 }

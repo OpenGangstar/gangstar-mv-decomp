@@ -8,6 +8,8 @@
 // Android and Glf variants are reconstructed from Miami retail assembly; the
 // Win32 ones moved to the TouchScreenWin32.cpp TU unit.
 // The TouchScreenIPhone structors moved to the TouchScreenIPhone.cpp TU unit.
+// Miami constructors and destructors of the touch screen classes (the Android
+// ones are in tu-touch-screen-android). The Glf and Win32 variants are reconstructed from Miami retail assembly.
 // update() is declared ahead of each destructor so that the class vtables
 // stay external to this translation unit.
 
@@ -97,31 +99,4 @@ protected:
     int slotCount;
 };
 
-class TouchScreenAndroid : public TouchScreenBase {
-public:
-    TouchScreenAndroid(float left, float top, float right, float bottom);
-    virtual short getLeftBound() const;
-    virtual ~TouchScreenAndroid();
-    virtual short getRightBound() const;
-    virtual short getTopBound() const;
-    virtual short getBottomBound() const;
-    virtual long getTouchIDInRegion(const glitch::core::rect<float>& region) const;
-    virtual bool isRegionPressed(const glitch::core::rect<float>& region) const;
-
-private:
-    short left, right, top, bottom;
-};
-
-TouchScreenAndroid::~TouchScreenAndroid()
-{
-}
-
-TouchScreenAndroid::TouchScreenAndroid(float left, float top, float right, float bottom)
-{
-    this->left = static_cast<short>(left);
-    this->right = static_cast<short>(right);
-    this->top = static_cast<short>(top);
-    this->bottom = static_cast<short>(bottom);
-    s_touchScreenBase = this;
-}
 
