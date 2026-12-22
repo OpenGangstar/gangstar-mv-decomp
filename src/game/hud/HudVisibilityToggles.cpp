@@ -2,6 +2,7 @@
 // src/game/hud/CDrivingHud.cpp and CWalkingHud.cpp. See src/game/world/WCH-LICENSE.txt.
 // CFlyingHud and the minisave/cover toggles are Miami additions,
 // reconstructed from Miami retail assembly using the same pattern.
+// CWalkingHud::notNearCover moved to the CWalkingHud.cpp TU unit.
 
 class HudElement {
 public:
@@ -48,13 +49,6 @@ public:
     void showCash(bool show);
 };
 
-class CWalkingHud : public IHud {
-public:
-    virtual void hide();
-    virtual void show();
-    void notNearCover();
-};
-
 void CDrivingHud::showMinisave(bool show)
 {
     if (show) {
@@ -84,10 +78,4 @@ void CFlyingHud::showCash(bool show)
         visibilityBits |= 0x2000ULL;
     else
         visibilityBits &= ~0x2000ULL;
-}
-
-void CWalkingHud::notNearCover()
-{
-    manager->coverButton->hide();
-    visibilityBits &= ~0x200ULL;
 }

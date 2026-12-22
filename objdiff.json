@@ -34,11 +34,6 @@
       "base_path": "build/android-arm/base/statebase-is-drawable.o"
     },
     {
-      "name": "walking-hud-query",
-      "target_path": "build/android-arm/target/walking-hud-query.o",
-      "base_path": "build/android-arm/base/walking-hud-query.o"
-    },
-    {
       "name": "car-sound-stubs",
       "target_path": "build/android-arm/target/car-sound-stubs.o",
       "base_path": "build/android-arm/base/car-sound-stubs.o"
@@ -294,19 +289,9 @@
       "base_path": "build/android-arm/base/camera-sniper-hud-hide.o"
     },
     {
-      "name": "walking-hud-hide",
-      "target_path": "build/android-arm/target/walking-hud-hide.o",
-      "base_path": "build/android-arm/base/walking-hud-hide.o"
-    },
-    {
       "name": "camera-sniper-hud-show",
       "target_path": "build/android-arm/target/camera-sniper-hud-show.o",
       "base_path": "build/android-arm/base/camera-sniper-hud-show.o"
-    },
-    {
-      "name": "walking-hud-show",
-      "target_path": "build/android-arm/target/walking-hud-show.o",
-      "base_path": "build/android-arm/base/walking-hud-show.o"
     },
     {
       "name": "hit-warning-update",
@@ -482,11 +467,6 @@
       "name": "driving-hud-show-spy-gauge",
       "base_path": "build/android-arm/base/driving-hud-show-spy-gauge.o",
       "target_path": "build/android-arm/target/driving-hud-show-spy-gauge.o"
-    },
-    {
-      "name": "walking-hud-show-spy-gauge",
-      "base_path": "build/android-arm/base/walking-hud-show-spy-gauge.o",
-      "target_path": "build/android-arm/target/walking-hud-show-spy-gauge.o"
     },
     {
       "name": "menufx-get-current-state",
@@ -749,11 +729,6 @@
       "target_path": "build/android-arm/target/weapon-classification.o"
     },
     {
-      "name": "walking-hud-visibility",
-      "target_path": "build/android-arm/target/walking-hud-visibility.o",
-      "base_path": "build/android-arm/base/walking-hud-visibility.o"
-    },
-    {
       "name": "soundfade-constructors",
       "target_path": "build/android-arm/target/soundfade-constructors.o",
       "base_path": "build/android-arm/base/soundfade-constructors.o"
@@ -807,11 +782,6 @@
       "name": "weapon-accessors",
       "target_path": "build/android-arm/target/weapon-accessors.o",
       "base_path": "build/android-arm/base/weapon-accessors.o"
-    },
-    {
-      "name": "hud-walking-near",
-      "target_path": "build/android-arm/target/hud-walking-near.o",
-      "base_path": "build/android-arm/base/hud-walking-near.o"
     },
     {
       "name": "hud-driving-show-cash",
@@ -4354,11 +4324,6 @@
       "base_path": "build/android-arm/base/input-vehicle-radio-attack.objdiff.elf"
     },
     {
-      "name": "hud-walking-near-cover",
-      "target_path": "build/android-arm/target/hud-walking-near-cover.o",
-      "base_path": "build/android-arm/base/hud-walking-near-cover.objdiff.elf"
-    },
-    {
       "name": "input-onfoot-sniper-events",
       "target_path": "build/android-arm/target/input-onfoot-sniper-events.o",
       "base_path": "build/android-arm/base/input-onfoot-sniper-events.objdiff.elf"
@@ -6132,6 +6097,11 @@
       "name": "tu-csound",
       "target_path": "build/android-arm/target/tu-csound.o",
       "base_path": "build/android-arm/base/tu-csound.objdiff.elf"
+    },
+    {
+      "name": "tu-walking-hud",
+      "target_path": "build/android-arm/target/tu-walking-hud.o",
+      "base_path": "build/android-arm/base/tu-walking-hud.objdiff.elf"
     }
   ]
 }

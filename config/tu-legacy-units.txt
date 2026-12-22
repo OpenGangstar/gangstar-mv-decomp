@@ -547,8 +547,6 @@ hud-type-queries
 hud-visibility-helpers
 hud-visibility-queries
 hud-visibility-toggles
-hud-walking-near
-hud-walking-near-cover
 hud-wanted-meter
 hud-wanted-meter-draw2d-thunk
 idrawable-comp
@@ -1125,11 +1123,6 @@ vehicles-moto-setup-scene-node
 virtual-button-touch
 vox-file-wrappers
 vox-seek-wrapper
-walking-hud-hide
-walking-hud-query
-walking-hud-show
-walking-hud-show-spy-gauge
-walking-hud-visibility
 wanted-level-manager
 wanted-level-manager-ctor
 wanted-meter-destructors
