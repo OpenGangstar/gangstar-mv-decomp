@@ -1499,11 +1499,6 @@
       "base_path": "build/android-arm/base/car-sounds-members.elf"
     },
     {
-      "name": "csound-members",
-      "target_path": "build/android-arm/target/csound-members.o",
-      "base_path": "build/android-arm/base/csound-members.elf"
-    },
-    {
       "name": "sound-manager-members",
       "target_path": "build/android-arm/target/sound-manager-members.o",
       "base_path": "build/android-arm/base/sound-manager-members.elf"
@@ -1529,11 +1524,6 @@
       "base_path": "build/android-arm/base/sound-manager-radio-track.elf"
     },
     {
-      "name": "csound-playback",
-      "target_path": "build/android-arm/target/csound-playback.o",
-      "base_path": "build/android-arm/base/csound-playback.elf"
-    },
-    {
       "name": "audio-trivial-members",
       "target_path": "build/android-arm/target/audio-trivial-members.o",
       "base_path": "build/android-arm/base/audio-trivial-members.o"
@@ -1557,11 +1547,6 @@
       "name": "character-sfx-manager-melee-attack",
       "target_path": "build/android-arm/target/character-sfx-manager-melee-attack.o",
       "base_path": "build/android-arm/base/character-sfx-manager-melee-attack.elf"
-    },
-    {
-      "name": "csound-init",
-      "target_path": "build/android-arm/target/csound-init.o",
-      "base_path": "build/android-arm/base/csound-init.elf"
     },
     {
       "name": "character-sfx-manager-destructor",
@@ -3582,11 +3567,6 @@
       "name": "sound-manager-group-volumes",
       "target_path": "build/android-arm/target/sound-manager-group-volumes.o",
       "base_path": "build/android-arm/base/sound-manager-group-volumes.o"
-    },
-    {
-      "name": "csound-lifetime",
-      "target_path": "build/android-arm/target/csound-lifetime.o",
-      "base_path": "build/android-arm/base/csound-lifetime.o"
     },
     {
       "name": "sound-manager-lifetime",
@@ -6147,6 +6127,11 @@
       "name": "tu-vehicle-camera",
       "target_path": "build/android-arm/target/tu-vehicle-camera.o",
       "base_path": "build/android-arm/base/tu-vehicle-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-csound",
+      "target_path": "build/android-arm/target/tu-csound.o",
+      "base_path": "build/android-arm/base/tu-csound.objdiff.elf"
     }
   ]
 }

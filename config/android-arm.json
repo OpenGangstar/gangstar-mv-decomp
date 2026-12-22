@@ -14873,100 +14873,6 @@
         }
       }
     },
-    "csound-members": {
-      "source": "src/game/audio/CSoundMembers.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6CSound8SetPitchEf": {
-          "kind": "code",
-          "address": "0x36d5ad"
-        },
-        "_ZN6CSound9SetVolumeEf": {
-          "kind": "code",
-          "address": "0x36d5c5"
-        },
-        "_ZN6CSound6UpdateEi": {
-          "kind": "code",
-          "address": "0x36d605"
-        },
-        "_ZN6CSound11SetPositionERKN6glitch4core8vector3dIfEE": {
-          "kind": "code",
-          "address": "0x36d669"
-        },
-        "_ZN6CSound6ResumeEv": {
-          "kind": "code",
-          "address": "0x36d69d"
-        },
-        "_ZN6CSound5PauseEv": {
-          "kind": "code",
-          "address": "0x36d6b5"
-        }
-      },
-      "external_functions": {
-        "_ZN3vox9VoxEngine12GetVoxEngineEv": {
-          "address": "0x5493f1",
-          "size": 44,
-          "sha256": "1fc61cc64e7fd5f98d8c55e64704b7ae3ee462fb205036e1f1b914ef5e8553cb"
-        },
-        "_ZN3vox9VoxEngine8SetPitchERNS_13EmitterHandleEff": {
-          "address": "0x548df5",
-          "size": 32,
-          "sha256": "d1e77f3943fad9503572b86ce90b3a387ff0b9c1debb0ee18ee4f33c1eb68c15"
-        },
-        "_ZN3vox9VoxEngine7SetGainERNS_13EmitterHandleEff": {
-          "address": "0x548e59",
-          "size": 32,
-          "sha256": "772a89bf5a0a50f09903f92156b3679bc98061c8a5dfecbe301816294b06682c"
-        },
-        "_ZN3vox9VoxEngine6ResumeERNS_13EmitterHandleEf": {
-          "address": "0x548d51",
-          "size": 32,
-          "sha256": "8066964523f261c606c7f333e03cb2b617c42f8f8f3c9e6937706c72b93d32c9"
-        },
-        "_ZN3vox9VoxEngine5PauseERNS_13EmitterHandleEf": {
-          "address": "0x548d71",
-          "size": 32,
-          "sha256": "6f3e057a5640203cc37944f6d27471dd0dd88f54d16cd4248a7a2f4581404a22"
-        },
-        "_ZN3vox9VoxEngine6IsDoneERNS_13EmitterHandleE": {
-          "address": "0x548b71",
-          "size": 36,
-          "sha256": "a189898b8292bb7444207bc90e331a27cb4e98fcd58fa0347dd3f70f91ad8ade"
-        },
-        "_ZN3vox9VoxEngine9GetStatusERNS_13EmitterHandleE": {
-          "address": "0x548b4d",
-          "size": 36,
-          "sha256": "710faa64f3515d8eef17a2deacda052d985a856f2138243bf0ceac3f5895a9c4"
-        },
-        "_ZN12SoundManager24convertVisual3DToSound3DERKN6glitch4core8vector3dIfEE": {
-          "address": "0x36e349",
-          "size": 14,
-          "sha256": "a35f6a89fa231d9e4aa32e3e36ec244e3b715fa642128ac5a797484338cdb042"
-        },
-        "_ZN3vox9VoxEngine22Set3DEmitterParameteriERNS_13EmitterHandleEii": {
-          "address": "0x548a2d",
-          "size": 32,
-          "sha256": "a1a374bb86b6744b2773ee04ca1c2e3eee67faf187607796df3b2d651d49e4f9"
-        },
-        "_ZN3vox9VoxEngine20Set3DEmitterPositionERNS_13EmitterHandleEfff": {
-          "address": "0x548add",
-          "size": 40,
-          "sha256": "b0ec01ac0589ea1f4f5bf9e4c1cf835b2b5fb4956515bfb5ee69e90a2b25b3d0"
-        }
-      }
-    },
     "sound-manager-members": {
       "source": "src/game/audio/SoundManagerMembers.cpp",
       "flags": [
@@ -15299,78 +15205,6 @@
         }
       }
     },
-    "csound-playback": {
-      "source": "src/game/audio/CSoundPlayback.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6CSound11SetVelocityERKN6glitch4core8vector3dIfEE": {
-          "kind": "code",
-          "address": "0x36d58d"
-        },
-        "_ZN6CSound9GetStatusEv": {
-          "kind": "code",
-          "address": "0x36d5dd"
-        },
-        "_ZN6CSound4StopEf": {
-          "kind": "code",
-          "address": "0x36d6cd"
-        },
-        "_ZN6CSound4PlayEbff": {
-          "kind": "code",
-          "address": "0x36d6fd"
-        }
-      },
-      "external_functions": {
-        "_ZN3vox9VoxEngine12GetVoxEngineEv": {
-          "address": "0x5493f1",
-          "size": 44,
-          "sha256": "1fc61cc64e7fd5f98d8c55e64704b7ae3ee462fb205036e1f1b914ef5e8553cb"
-        },
-        "_ZN3vox9VoxEngine6IsDoneERNS_13EmitterHandleE": {
-          "address": "0x548b71",
-          "size": 36,
-          "sha256": "a189898b8292bb7444207bc90e331a27cb4e98fcd58fa0347dd3f70f91ad8ade"
-        },
-        "_ZN3vox9VoxEngine20Set3DEmitterVelocityERNS_13EmitterHandleEfff": {
-          "address": "0x548ab5",
-          "size": 40,
-          "sha256": "5c4606e1552fc91cf7a1d12285d5a5af539d37c001822008c1a6be6d90a6ea38"
-        },
-        "_ZN3vox9VoxEngine4StopERNS_13EmitterHandleEf": {
-          "address": "0x548d91",
-          "size": 32,
-          "sha256": "09fbfc2031908d5b9432a3fe0359da3c2c087d0f5661ca4d17de5f47f2fb5c8e"
-        },
-        "_ZN3vox9VoxEngine7SetGainERNS_13EmitterHandleEff": {
-          "address": "0x548e59",
-          "size": 32,
-          "sha256": "772a89bf5a0a50f09903f92156b3679bc98061c8a5dfecbe301816294b06682c"
-        },
-        "_ZN3vox9VoxEngine4PlayERNS_13EmitterHandleEbf": {
-          "address": "0x548db1",
-          "size": 32,
-          "sha256": "41c3d2e6eb3a1cdd04116e9fc223ac0b00b5fbab4ef2eb77f61443de0ba1a46e"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        }
-      }
-    },
     "audio-trivial-members": {
       "source": "src/game/audio/AudioTrivialMembers.cpp",
       "flags": [
@@ -15613,70 +15447,6 @@
           "address": "0x36cc99",
           "size": 112,
           "sha256": "67cdc7f7ee0688aebc1271681291bebb664de9562e7bd370127f338560022227"
-        }
-      }
-    },
-    "csound-init": {
-      "source": "src/game/audio/CSoundInit.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6CSound4InitEN3vox10DataHandleEPKc": {
-          "kind": "code",
-          "address": "0x36d975"
-        }
-      },
-      "external_functions": {
-        "_ZN3vox9VoxEngine12GetVoxEngineEv": {
-          "address": "0x5493f1",
-          "size": 44,
-          "sha256": "1fc61cc64e7fd5f98d8c55e64704b7ae3ee462fb205036e1f1b914ef5e8553cb"
-        },
-        "_ZN3vox10DataHandleaSERKS0_": {
-          "address": "0x54de19",
-          "size": 76,
-          "sha256": "c0d74416788e70a35de6cad0a94c1d6800d95c0664ee78f7c0be8c79eddf580a"
-        },
-        "_ZN3vox9VoxEngine13CreateEmitterERNS_10DataHandleEiPv": {
-          "address": "0x548f39",
-          "size": 68,
-          "sha256": "3d3c31a3340ba4f5965d0cbacfbfdce826393e11fb0b824f32dce1249f4ae256"
-        },
-        "_ZN3vox13EmitterHandleaSERKS0_": {
-          "address": "0x54c56d",
-          "size": 76,
-          "sha256": "0e721662c185899069d65850713539cedc729667134e7e9c21fbffff7a684aca"
-        },
-        "_ZN3vox13EmitterHandleD1Ev": {
-          "address": "0x54c5b9",
-          "size": 60,
-          "sha256": "e11467da5146933b8b0e0b42446cb6734d03254deaeefc04edd558d39a4773ff"
-        },
-        "_ZN3vox9VoxEngine22Set3DEmitterParameteriERNS_13EmitterHandleEii": {
-          "address": "0x548a2d",
-          "size": 32,
-          "sha256": "a1a374bb86b6744b2773ee04ca1c2e3eee67faf187607796df3b2d651d49e4f9"
-        },
-        "_ZN3vox9VoxEngine22Set3DEmitterParameterfERNS_13EmitterHandleEif": {
-          "address": "0x548a4d",
-          "size": 32,
-          "sha256": "fc3ee896dd921dcf371d0a1f8e875b000935bd247c1062ad3e16575cc2e0d7fe"
-        },
-        "_ZN3vox9VoxEngine20Set3DEmitterPositionERNS_13EmitterHandleEfff": {
-          "address": "0x548add",
-          "size": 40,
-          "sha256": "b0ec01ac0589ea1f4f5bf9e4c1cf835b2b5fb4956515bfb5ee69e90a2b25b3d0"
         }
       }
     },
@@ -44339,97 +44109,6 @@
       "external_globals": {
         "gUseSounds": {
           "got_slot": "0x674618"
-        }
-      }
-    },
-    "csound-lifetime": {
-      "source": "src/game/audio/CSoundLifetime.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6CSoundC2Ev": {
-          "kind": "code",
-          "address": "0x36d4c1"
-        },
-        "_ZN6CSoundC1Ev": {
-          "kind": "code",
-          "address": "0x36d519"
-        },
-        "_ZN6CSound6UnInitEv": {
-          "kind": "code",
-          "address": "0x36d759"
-        },
-        "_ZN6CSoundD1Ev": {
-          "kind": "code",
-          "address": "0x36d7e9"
-        },
-        "_ZN6CSoundD2Ev": {
-          "kind": "code",
-          "address": "0x36d895"
-        },
-        "_ZN6CSoundD0Ev": {
-          "kind": "code",
-          "address": "0x36d961"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN3vox10DataHandleD1Ev": {
-          "address": "0x54de65",
-          "size": 60,
-          "sha256": "dc363efbbd319ba24ed9cc1ac3d7db18376b6a300a20e6681f16d2cccc9280da"
-        },
-        "_ZN3vox10DataHandleaSERKS0_": {
-          "address": "0x54de19",
-          "size": 76,
-          "sha256": "c0d74416788e70a35de6cad0a94c1d6800d95c0664ee78f7c0be8c79eddf580a"
-        },
-        "_ZN3vox13EmitterHandleD1Ev": {
-          "address": "0x54c5b9",
-          "size": 60,
-          "sha256": "e11467da5146933b8b0e0b42446cb6734d03254deaeefc04edd558d39a4773ff"
-        },
-        "_ZN3vox13EmitterHandleaSERKS0_": {
-          "address": "0x54c56d",
-          "size": 76,
-          "sha256": "0e721662c185899069d65850713539cedc729667134e7e9c21fbffff7a684aca"
-        },
-        "_ZN3vox9VoxEngine12GetVoxEngineEv": {
-          "address": "0x5493f1",
-          "size": 44,
-          "sha256": "1fc61cc64e7fd5f98d8c55e64704b7ae3ee462fb205036e1f1b914ef5e8553cb"
-        },
-        "_ZN3vox9VoxEngine4StopERNS_13EmitterHandleEf": {
-          "address": "0x548d91",
-          "size": 32,
-          "sha256": "09fbfc2031908d5b9432a3fe0359da3c2c087d0f5661ca4d17de5f47f2fb5c8e"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV6CSound": {
-          "got_slot": "0x6749f4"
-        },
-        "_ZTVN3vox10DataHandleE": {
-          "got_slot": "0x674e54"
-        },
-        "_ZTVN3vox13EmitterHandleE": {
-          "got_slot": "0x675d08"
         }
       }
     },
@@ -84003,6 +83682,220 @@
           "sha256": "245502bfc0574563731ce1405ed562248b30e7d3e45d1f9bf5f55b7b073aaceb",
           "relocations_sha256": "a53eb48922c4c60858625f26f28555201e13811740bd38cab2e57fac640c4dcc"
         }
+      }
+    },
+    "tu-csound": {
+      "source": "src/game/audio/CSound.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN6CSoundC2Ev": {
+          "kind": "code",
+          "address": "0x36d4c1"
+        },
+        "_ZN6CSoundC1Ev": {
+          "kind": "code",
+          "address": "0x36d519"
+        },
+        "_ZN6CSound11SetVelocityERKN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x36d58d"
+        },
+        "_ZN6CSound8SetPitchEf": {
+          "kind": "code",
+          "address": "0x36d5ad"
+        },
+        "_ZN6CSound9SetVolumeEf": {
+          "kind": "code",
+          "address": "0x36d5c5"
+        },
+        "_ZN6CSound9GetStatusEv": {
+          "kind": "code",
+          "address": "0x36d5dd"
+        },
+        "_ZN6CSound6UpdateEi": {
+          "kind": "code",
+          "address": "0x36d605"
+        },
+        "_ZN6CSound11SetPositionERKN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x36d669"
+        },
+        "_ZN6CSound6ResumeEv": {
+          "kind": "code",
+          "address": "0x36d69d"
+        },
+        "_ZN6CSound5PauseEv": {
+          "kind": "code",
+          "address": "0x36d6b5"
+        },
+        "_ZN6CSound4StopEf": {
+          "kind": "code",
+          "address": "0x36d6cd"
+        },
+        "_ZN6CSound4PlayEbff": {
+          "kind": "code",
+          "address": "0x36d6fd"
+        },
+        "_ZN6CSound6UnInitEv": {
+          "kind": "code",
+          "address": "0x36d759"
+        },
+        "_ZN6CSoundD1Ev": {
+          "kind": "code",
+          "address": "0x36d7e9"
+        },
+        "_ZN6CSoundD2Ev": {
+          "kind": "code",
+          "address": "0x36d895"
+        },
+        "_ZN6CSoundD0Ev": {
+          "kind": "code",
+          "address": "0x36d961"
+        },
+        "_ZN6CSound4InitEN3vox10DataHandleEPKc": {
+          "kind": "code",
+          "address": "0x36d975"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN12SoundManager24convertVisual3DToSound3DERKN6glitch4core8vector3dIfEE": {
+          "address": "0x36e349",
+          "size": 14,
+          "sha256": "a35f6a89fa231d9e4aa32e3e36ec244e3b715fa642128ac5a797484338cdb042"
+        },
+        "_ZN3vox10DataHandleD1Ev": {
+          "address": "0x54de65",
+          "size": 60,
+          "sha256": "dc363efbbd319ba24ed9cc1ac3d7db18376b6a300a20e6681f16d2cccc9280da"
+        },
+        "_ZN3vox10DataHandleaSERKS0_": {
+          "address": "0x54de19",
+          "size": 76,
+          "sha256": "c0d74416788e70a35de6cad0a94c1d6800d95c0664ee78f7c0be8c79eddf580a"
+        },
+        "_ZN3vox13EmitterHandleD1Ev": {
+          "address": "0x54c5b9",
+          "size": 60,
+          "sha256": "e11467da5146933b8b0e0b42446cb6734d03254deaeefc04edd558d39a4773ff"
+        },
+        "_ZN3vox13EmitterHandleaSERKS0_": {
+          "address": "0x54c56d",
+          "size": 76,
+          "sha256": "0e721662c185899069d65850713539cedc729667134e7e9c21fbffff7a684aca"
+        },
+        "_ZN3vox9VoxEngine12GetVoxEngineEv": {
+          "address": "0x5493f1",
+          "size": 44,
+          "sha256": "1fc61cc64e7fd5f98d8c55e64704b7ae3ee462fb205036e1f1b914ef5e8553cb"
+        },
+        "_ZN3vox9VoxEngine13CreateEmitterERNS_10DataHandleEiPv": {
+          "address": "0x548f39",
+          "size": 68,
+          "sha256": "3d3c31a3340ba4f5965d0cbacfbfdce826393e11fb0b824f32dce1249f4ae256"
+        },
+        "_ZN3vox9VoxEngine20Set3DEmitterPositionERNS_13EmitterHandleEfff": {
+          "address": "0x548add",
+          "size": 40,
+          "sha256": "b0ec01ac0589ea1f4f5bf9e4c1cf835b2b5fb4956515bfb5ee69e90a2b25b3d0"
+        },
+        "_ZN3vox9VoxEngine20Set3DEmitterVelocityERNS_13EmitterHandleEfff": {
+          "address": "0x548ab5",
+          "size": 40,
+          "sha256": "5c4606e1552fc91cf7a1d12285d5a5af539d37c001822008c1a6be6d90a6ea38"
+        },
+        "_ZN3vox9VoxEngine22Set3DEmitterParameterfERNS_13EmitterHandleEif": {
+          "address": "0x548a4d",
+          "size": 32,
+          "sha256": "fc3ee896dd921dcf371d0a1f8e875b000935bd247c1062ad3e16575cc2e0d7fe"
+        },
+        "_ZN3vox9VoxEngine22Set3DEmitterParameteriERNS_13EmitterHandleEii": {
+          "address": "0x548a2d",
+          "size": 32,
+          "sha256": "a1a374bb86b6744b2773ee04ca1c2e3eee67faf187607796df3b2d651d49e4f9"
+        },
+        "_ZN3vox9VoxEngine4PlayERNS_13EmitterHandleEbf": {
+          "address": "0x548db1",
+          "size": 32,
+          "sha256": "41c3d2e6eb3a1cdd04116e9fc223ac0b00b5fbab4ef2eb77f61443de0ba1a46e"
+        },
+        "_ZN3vox9VoxEngine4StopERNS_13EmitterHandleEf": {
+          "address": "0x548d91",
+          "size": 32,
+          "sha256": "09fbfc2031908d5b9432a3fe0359da3c2c087d0f5661ca4d17de5f47f2fb5c8e"
+        },
+        "_ZN3vox9VoxEngine5PauseERNS_13EmitterHandleEf": {
+          "address": "0x548d71",
+          "size": 32,
+          "sha256": "6f3e057a5640203cc37944f6d27471dd0dd88f54d16cd4248a7a2f4581404a22"
+        },
+        "_ZN3vox9VoxEngine6IsDoneERNS_13EmitterHandleE": {
+          "address": "0x548b71",
+          "size": 36,
+          "sha256": "a189898b8292bb7444207bc90e331a27cb4e98fcd58fa0347dd3f70f91ad8ade"
+        },
+        "_ZN3vox9VoxEngine6ResumeERNS_13EmitterHandleEf": {
+          "address": "0x548d51",
+          "size": 32,
+          "sha256": "8066964523f261c606c7f333e03cb2b617c42f8f8f3c9e6937706c72b93d32c9"
+        },
+        "_ZN3vox9VoxEngine7SetGainERNS_13EmitterHandleEff": {
+          "address": "0x548e59",
+          "size": 32,
+          "sha256": "772a89bf5a0a50f09903f92156b3679bc98061c8a5dfecbe301816294b06682c"
+        },
+        "_ZN3vox9VoxEngine8SetPitchERNS_13EmitterHandleEff": {
+          "address": "0x548df5",
+          "size": 32,
+          "sha256": "d1e77f3943fad9503572b86ce90b3a387ff0b9c1debb0ee18ee4f33c1eb68c15"
+        },
+        "_ZN3vox9VoxEngine9GetStatusERNS_13EmitterHandleE": {
+          "address": "0x548b4d",
+          "size": 36,
+          "sha256": "710faa64f3515d8eef17a2deacda052d985a856f2138243bf0ceac3f5895a9c4"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        }
+      },
+      "external_globals": {
+        "_ZTV6CSound": {
+          "got_slot": "0x6749f4"
+        },
+        "_ZTVN3vox10DataHandleE": {
+          "got_slot": "0x674e54"
+        },
+        "_ZTVN3vox13EmitterHandleE": {
+          "got_slot": "0x675d08"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV6CSound"
+      ],
+      "tu": {
+        "name": "CSound.cpp",
+        "file_symbol_index": 16690
       }
     }
   }

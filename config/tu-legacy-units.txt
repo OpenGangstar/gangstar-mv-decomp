@@ -285,10 +285,6 @@ corruption-update-localization
 cover-object-ctor
 cover-object-destructor
 crc-reflect
-csound-init
-csound-lifetime
-csound-members
-csound-playback
 custom-animator-set-ctor
 custom-animator-snapshot-dtor
 custom-batch-mesh-ext-dtor
