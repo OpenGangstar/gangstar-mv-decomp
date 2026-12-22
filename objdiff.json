@@ -1339,26 +1339,6 @@
       "base_path": "build/android-arm/base/audio-stubs.o"
     },
     {
-      "name": "character-sfx-manager-queries",
-      "target_path": "build/android-arm/target/character-sfx-manager-queries.o",
-      "base_path": "build/android-arm/base/character-sfx-manager-queries.elf"
-    },
-    {
-      "name": "character-sfx-manager-play",
-      "target_path": "build/android-arm/target/character-sfx-manager-play.o",
-      "base_path": "build/android-arm/base/character-sfx-manager-play.elf"
-    },
-    {
-      "name": "character-sfx-manager-melee-attack",
-      "target_path": "build/android-arm/target/character-sfx-manager-melee-attack.o",
-      "base_path": "build/android-arm/base/character-sfx-manager-melee-attack.elf"
-    },
-    {
-      "name": "character-sfx-manager-destructor",
-      "target_path": "build/android-arm/target/character-sfx-manager-destructor.o",
-      "base_path": "build/android-arm/base/character-sfx-manager-destructor.elf"
-    },
-    {
       "name": "character-eject-from-vehicle",
       "target_path": "build/android-arm/target/character-eject-from-vehicle.o",
       "base_path": "build/android-arm/base/character-eject-from-vehicle.elf"
@@ -3187,11 +3167,6 @@
       "name": "car-sounds-callbacks",
       "target_path": "build/android-arm/target/car-sounds-callbacks.o",
       "base_path": "build/android-arm/base/car-sounds-callbacks.o"
-    },
-    {
-      "name": "character-sfx-manager-delete-instance",
-      "target_path": "build/android-arm/target/character-sfx-manager-delete-instance.o",
-      "base_path": "build/android-arm/base/character-sfx-manager-delete-instance.o"
     },
     {
       "name": "sound-manager-controls",
@@ -5522,6 +5497,11 @@
       "name": "tu-moto",
       "target_path": "build/android-arm/target/tu-moto.o",
       "base_path": "build/android-arm/base/tu-moto.objdiff.elf"
+    },
+    {
+      "name": "tu-character-sfx-manager",
+      "target_path": "build/android-arm/target/tu-character-sfx-manager.o",
+      "base_path": "build/android-arm/base/tu-character-sfx-manager.objdiff.elf"
     }
   ]
 }

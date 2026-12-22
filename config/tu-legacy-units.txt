@@ -190,12 +190,7 @@ character-remove-collisions
 character-scene-objects-and-ai
 character-set-move-animation
 character-set-on-fire
-character-sfx-manager-delete-instance
-character-sfx-manager-destructor
 character-sfx-manager-get-instance
-character-sfx-manager-melee-attack
-character-sfx-manager-play
-character-sfx-manager-queries
 character-shoot
 character-shout
 character-slow-to-stop
