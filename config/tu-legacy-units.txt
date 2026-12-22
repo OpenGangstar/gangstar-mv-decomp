@@ -89,17 +89,7 @@ car-morphing-mesh-set-weights
 car-morphing-mesh-weights
 car-reset-body-position
 car-setup-scene-node
-car-sound-callback-assignment
-car-sound-callbacks-constructor
-car-sound-stubs
-car-sounds-callbacks
-car-sounds-clutch
-car-sounds-fade-setup
-car-sounds-init
-car-sounds-members
-car-sounds-startup
 car-sounds-unregister
-car-sounds-update
 cash-add-virtual-button-set-frame
 cash-draw2d-thunk
 ccustom-scene-manager-low-res-city
@@ -560,7 +550,6 @@ slide-control-draw2d
 slide-control-draw2d-thunk
 slide-control-process-touch
 slide-control-reset
-sound-fade-init-gains
 sound-manager-begin-cutscene
 sound-manager-controls
 sound-manager-get-data-handle
@@ -580,8 +569,6 @@ sound-manager-source-setters
 sound-manager-update
 sound-manager-volume-setters
 soundfade-clean
-soundfade-constructors
-soundfade-getters
 ssegment-ext-alloc
 ssegment-ext-destructors
 ssegment-ext-hit

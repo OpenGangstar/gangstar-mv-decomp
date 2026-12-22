@@ -24,11 +24,6 @@
       "base_path": "build/android-arm/base/statebase-is-drawable.o"
     },
     {
-      "name": "car-sound-stubs",
-      "target_path": "build/android-arm/target/car-sound-stubs.o",
-      "base_path": "build/android-arm/base/car-sound-stubs.o"
-    },
-    {
       "name": "custom-skybox-type",
       "target_path": "build/android-arm/target/custom-skybox-type.o",
       "base_path": "build/android-arm/base/custom-skybox-type.o"
@@ -39,19 +34,9 @@
       "base_path": "build/android-arm/base/menu-manager-repair-cost.o"
     },
     {
-      "name": "soundfade-getters",
-      "target_path": "build/android-arm/target/soundfade-getters.o",
-      "base_path": "build/android-arm/base/soundfade-getters.o"
-    },
-    {
       "name": "buffer-stream-tell",
       "target_path": "build/android-arm/target/buffer-stream-tell.o",
       "base_path": "build/android-arm/base/buffer-stream-tell.o"
-    },
-    {
-      "name": "car-sound-callback-assignment",
-      "target_path": "build/android-arm/target/car-sound-callback-assignment.o",
-      "base_path": "build/android-arm/base/car-sound-callback-assignment.o"
     },
     {
       "name": "analogstick-state",
@@ -117,11 +102,6 @@
       "name": "follow-camera-update",
       "target_path": "build/android-arm/target/follow-camera-update.o",
       "base_path": "build/android-arm/base/follow-camera-update.objdiff.elf"
-    },
-    {
-      "name": "car-sounds-update",
-      "target_path": "build/android-arm/target/car-sounds-update.o",
-      "base_path": "build/android-arm/base/car-sounds-update.elf"
     },
     {
       "name": "character-turn-toward",
@@ -287,11 +267,6 @@
       "name": "mission-condition-be-quick-destructors",
       "target_path": "build/android-arm/target/mission-condition-be-quick-destructors.o",
       "base_path": "build/android-arm/base/mission-condition-be-quick-destructors.objdiff.elf"
-    },
-    {
-      "name": "soundfade-constructors",
-      "target_path": "build/android-arm/target/soundfade-constructors.o",
-      "base_path": "build/android-arm/base/soundfade-constructors.o"
     },
     {
       "name": "custom-skybox-accessors",
@@ -692,11 +667,6 @@
       "name": "world-misc-accessors",
       "base_path": "build/android-arm/base/world-misc-accessors.o",
       "target_path": "build/android-arm/target/world-misc-accessors.o"
-    },
-    {
-      "name": "car-sounds-members",
-      "target_path": "build/android-arm/target/car-sounds-members.o",
-      "base_path": "build/android-arm/base/car-sounds-members.elf"
     },
     {
       "name": "sound-manager-members",
@@ -1299,11 +1269,6 @@
       "base_path": "build/android-arm/base/memory-front-ends.elf"
     },
     {
-      "name": "car-sounds-init",
-      "target_path": "build/android-arm/target/car-sounds-init.o",
-      "base_path": "build/android-arm/base/car-sounds-init.objdiff.elf"
-    },
-    {
       "name": "hud-element-draw-thunk",
       "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
       "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
@@ -1884,11 +1849,6 @@
       "base_path": "build/android-arm/base/android-get-sound-file-name.o"
     },
     {
-      "name": "car-sounds-callbacks",
-      "target_path": "build/android-arm/target/car-sounds-callbacks.o",
-      "base_path": "build/android-arm/base/car-sounds-callbacks.o"
-    },
-    {
       "name": "sound-manager-controls",
       "target_path": "build/android-arm/target/sound-manager-controls.o",
       "base_path": "build/android-arm/base/sound-manager-controls.o"
@@ -1899,19 +1859,9 @@
       "base_path": "build/android-arm/base/str2lang.o"
     },
     {
-      "name": "car-sounds-fade-setup",
-      "target_path": "build/android-arm/target/car-sounds-fade-setup.o",
-      "base_path": "build/android-arm/base/car-sounds-fade-setup.o"
-    },
-    {
       "name": "sound-manager-source-setters",
       "target_path": "build/android-arm/target/sound-manager-source-setters.o",
       "base_path": "build/android-arm/base/sound-manager-source-setters.o"
-    },
-    {
-      "name": "car-sounds-clutch",
-      "target_path": "build/android-arm/target/car-sounds-clutch.o",
-      "base_path": "build/android-arm/base/car-sounds-clutch.o"
     },
     {
       "name": "sound-manager-group-volumes",
@@ -1927,11 +1877,6 @@
       "name": "sound-manager-playlist",
       "target_path": "build/android-arm/target/sound-manager-playlist.o",
       "base_path": "build/android-arm/base/sound-manager-playlist.o"
-    },
-    {
-      "name": "car-sounds-startup",
-      "target_path": "build/android-arm/target/car-sounds-startup.o",
-      "base_path": "build/android-arm/base/car-sounds-startup.o"
     },
     {
       "name": "ievent-destructor",
@@ -1967,11 +1912,6 @@
       "name": "character-sfx-manager-get-instance",
       "target_path": "build/android-arm/target/character-sfx-manager-get-instance.o",
       "base_path": "build/android-arm/base/character-sfx-manager-get-instance.o"
-    },
-    {
-      "name": "sound-fade-init-gains",
-      "target_path": "build/android-arm/target/sound-fade-init-gains.o",
-      "base_path": "build/android-arm/base/sound-fade-init-gains.o"
     },
     {
       "name": "android-touch-event",
@@ -2292,11 +2232,6 @@
       "name": "sound-manager-play-priority-audio",
       "target_path": "build/android-arm/target/sound-manager-play-priority-audio.o",
       "base_path": "build/android-arm/base/sound-manager-play-priority-audio.objdiff.elf"
-    },
-    {
-      "name": "car-sound-callbacks-constructor",
-      "target_path": "build/android-arm/target/car-sound-callbacks-constructor.o",
-      "base_path": "build/android-arm/base/car-sound-callbacks-constructor.objdiff.elf"
     },
     {
       "name": "helicopter-stop-driving",
@@ -3882,6 +3817,11 @@
       "name": "tu-debug-console",
       "target_path": "build/android-arm/target/tu-debug-console.o",
       "base_path": "build/android-arm/base/tu-debug-console.objdiff.elf"
+    },
+    {
+      "name": "tu-car-sounds",
+      "target_path": "build/android-arm/target/tu-car-sounds.o",
+      "base_path": "build/android-arm/base/tu-car-sounds.objdiff.elf"
     }
   ]
 }

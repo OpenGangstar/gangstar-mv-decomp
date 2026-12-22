@@ -17,6 +17,9 @@ from tools.project import Relocation
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config/android-arm.json").read_bytes())
 UNIT = "car-sounds-init"
+# The former per-function unit, frozen as a fixture after CarSounds::Init moved into tu-car-sounds
+# (its source now points at the TU file that holds Init).
+UNIT_SPEC = json.loads((ROOT / "tests/fixtures/got-generic-car-sounds-init.json").read_bytes())
 SELECTED = "_ZN9CarSounds4InitEP16CarSoundSettings"
 D1 = "_ZN14TransformationD1Ev"
 TRANSFORMATION = "transformation-deleting-destructor"
@@ -90,7 +93,7 @@ TRANSFORMATION_SPEC = {
 def spec(unit=UNIT):
     if unit == TRANSFORMATION:
         return deepcopy(TRANSFORMATION_SPEC)
-    return deepcopy(CONFIG["units"][unit])
+    return deepcopy(UNIT_SPEC if unit == UNIT else CONFIG["units"][unit])
 
 
 def section(index, name, sh_type=1, flags=6, size=16, offset=0, link=0, info=0):

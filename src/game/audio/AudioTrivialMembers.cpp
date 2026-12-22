@@ -22,14 +22,3 @@ private:
     int fadeState;
 };
 
-CarSoundParameters::~CarSoundParameters()
-{
-}
-
-CarSoundCallbacks::~CarSoundCallbacks()
-{
-}
-
-SoundFade::~SoundFade()
-{
-}

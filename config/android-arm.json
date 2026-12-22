@@ -113,30 +113,6 @@
         }
       }
     },
-    "car-sound-stubs": {
-      "source": "src/game/audio/CarSounds.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_Z18IsSoundPlayingStubii": {
-          "address": "0x36a1f1",
-          "kind": "code"
-        },
-        "_Z8PlayStubibff": {
-          "address": "0x36a1f5",
-          "kind": "code"
-        }
-      }
-    },
     "custom-skybox-type": {
       "source": "src/game/rendering/CustomSkyBoxSceneNode.cpp",
       "flags": [
@@ -193,34 +169,6 @@
         }
       }
     },
-    "soundfade-getters": {
-      "source": "src/game/audio/SoundFade.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN9SoundFade19GetNbRemainingFadesEv": {
-          "address": "0x36a2b9",
-          "kind": "code"
-        },
-        "_ZN9SoundFade8GetStateEv": {
-          "address": "0x36a2bd",
-          "kind": "code"
-        },
-        "_ZN9SoundFade9GetVolumeEv": {
-          "address": "0x36a2c1",
-          "kind": "code"
-        }
-      }
-    },
     "buffer-stream-tell": {
       "source": "src/game/persistence/BufferStream.cpp",
       "flags": [
@@ -237,26 +185,6 @@
       "symbols": {
         "_ZNK12BufferStream4TellEv": {
           "address": "0x368fc9",
-          "kind": "code"
-        }
-      }
-    },
-    "car-sound-callback-assignment": {
-      "source": "src/game/audio/CarSoundCallbacks.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN17CarSoundCallbacksaSERKS_": {
-          "address": "0x36a289",
           "kind": "code"
         }
       }
@@ -859,85 +787,6 @@
               "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
             }
           }
-        }
-      }
-    },
-    "car-sounds-update": {
-      "source": "src/game/audio/CarSoundsUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds6UpdateEP18CarSoundParameters": {
-          "kind": "code",
-          "address": "0x36aed1"
-        }
-      },
-      "external_functions": {
-        "_ZN9SoundFade8GetStateEv": {
-          "address": "0x36a2bd",
-          "size": 4,
-          "sha256": "6205c2d0ac2eb5ed791c6daa7b8172e98f8aa6dbe679405d95309ffde6ff60d6"
-        },
-        "_ZN9CarSounds21UpdateOffEngineSoundsEv": {
-          "address": "0x36a651",
-          "size": 608,
-          "sha256": "753ec9bb86c2d1d4a9f67766b84fb1b747bee6d7fa61882dc786271f8d186158"
-        },
-        "_ZN9CarSounds20UpdateOnEngineSoundsEv": {
-          "address": "0x36a8b1",
-          "size": 576,
-          "sha256": "4a26b6e8825cb5aa40ebde4fba2bbb45166db496bf5e046e6d829c82640ce4cc"
-        },
-        "_ZN9CarSounds17UpdateTurboSoundsEv": {
-          "address": "0x36acc5",
-          "size": 524,
-          "sha256": "7fc4b5b15b4d7dbf58740fb353a42a8a5f4b32116070ae31e4fff864d33e9f8e"
-        },
-        "_ZN9CarSounds18UpdateStartupSoundEv": {
-          "address": "0x36abed",
-          "size": 92,
-          "sha256": "52df1916f18003e74e1ce49a300ad8d6d8cbedf40cfb519c9734e8357879a759"
-        },
-        "_ZN9CarSounds15FilterRPMValuesEi": {
-          "address": "0x36a395",
-          "size": 42,
-          "sha256": "b213a9d0225721beea2f7740913e64529aa521c66abd7d696b8d053c67a4ac1a"
-        },
-        "_ZN9CarSounds13StopAllSoundsEv": {
-          "address": "0x36a459",
-          "size": 436,
-          "sha256": "57b8f1e3d33487b8f238e0c687748c87fb0ac3868b4c442d147666295e4154a8"
-        },
-        "_ZN9SoundFade9StartFadeEi": {
-          "address": "0x36a2c5",
-          "size": 80,
-          "sha256": "fde9f6f8b0a19c2cc3bf4c8ebdd9607d40810564475eb061643dba96306dd441"
-        },
-        "_ZN9SoundFade6UpdateEv": {
-          "address": "0x36a315",
-          "size": 72,
-          "sha256": "7b39d225864abe26c6a6fadd7fe760fc39a38336f5553125ab487bdb68d88731"
-        },
-        "_ZN9CarSounds17UpdateClutchSoundEv": {
-          "address": "0x36a60d",
-          "size": 68,
-          "sha256": "db5edf594433ba77887c93bc3c9080fa552a5331d74f5e06c5fac02c2362ea95"
-        },
-        "_ZN9CarSounds17UpdateRumbleSoundEv": {
-          "address": "0x36aaf1",
-          "size": 252,
-          "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456"
         }
       }
     },
@@ -3521,30 +3370,6 @@
         }
       },
       "external_globals": {}
-    },
-    "soundfade-constructors": {
-      "source": "src/game/audio/SoundFadeConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN9SoundFadeC2Ev": {
-          "address": "0x36a2a1",
-          "kind": "code"
-        },
-        "_ZN9SoundFadeC1Ev": {
-          "address": "0x36a2a9",
-          "kind": "code"
-        }
-      }
     },
     "custom-skybox-accessors": {
       "source": "src/game/rendering/CustomSkyBoxSceneNodeAccessors.cpp",
@@ -7095,176 +6920,6 @@
         }
       }
     },
-    "car-sounds-members": {
-      "source": "src/game/audio/CarSoundsMembers.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN18CarSoundParametersC2Ev": {
-          "kind": "code",
-          "address": "0x36a1a9"
-        },
-        "_ZN18CarSoundParametersC1Ev": {
-          "kind": "code",
-          "address": "0x36a1ad"
-        },
-        "_ZN16CarSoundSettingsC2Ev": {
-          "kind": "code",
-          "address": "0x36a1b9"
-        },
-        "_ZN16CarSoundSettingsC1Ev": {
-          "kind": "code",
-          "address": "0x36a1cd"
-        },
-        "_ZN18TurboSoundSettingsC2Ev": {
-          "kind": "code",
-          "address": "0x36a1e1"
-        },
-        "_ZN18TurboSoundSettingsC1Ev": {
-          "kind": "code",
-          "address": "0x36a1e9"
-        },
-        "_ZN9CarSoundsC2Ev": {
-          "kind": "code",
-          "address": "0x36a35d"
-        },
-        "_ZN9CarSoundsC1Ev": {
-          "kind": "code",
-          "address": "0x36a379"
-        },
-        "_ZN9CarSounds15FilterRPMValuesEi": {
-          "kind": "code",
-          "address": "0x36a395"
-        },
-        "_ZN9CarSounds17RemoveTurboSoundsEP18TurboSoundSettings": {
-          "kind": "code",
-          "address": "0x36a409"
-        },
-        "_ZN9CarSounds17InterpolateLinearEiiiff": {
-          "kind": "code",
-          "address": "0x36a415"
-        },
-        "_ZN9CarSounds20InterpolateFlatEndedEiiiff": {
-          "kind": "code",
-          "address": "0x36ac49"
-        },
-        "_ZN9CarSounds24SetRPMFilterCoefficientsEf": {
-          "kind": "code",
-          "address": "0x36b089"
-        },
-        "_ZN16CarSoundSettingsD1Ev": {
-          "kind": "code",
-          "address": "0x36b969"
-        },
-        "_ZN16CarSoundSettingsD2Ev": {
-          "kind": "code",
-          "address": "0x36b995"
-        },
-        "_ZN18TurboSoundSettingsD2Ev": {
-          "kind": "code",
-          "address": "0x36b9c1"
-        },
-        "_ZN18TurboSoundSettingsD1Ev": {
-          "kind": "code",
-          "address": "0x36b9e5"
-        },
-        "_ZN9CarSoundsD1Ev": {
-          "kind": "code",
-          "address": "0x36ba09"
-        },
-        "_ZN9CarSoundsD2Ev": {
-          "kind": "code",
-          "address": "0x36ba95"
-        }
-      },
-      "external_functions": {
-        "_ZN9CarSounds13StopAllSoundsEv": {
-          "address": "0x36a459",
-          "size": 436,
-          "sha256": "57b8f1e3d33487b8f238e0c687748c87fb0ac3868b4c442d147666295e4154a8"
-        },
-        "_ZN9SoundFadeD1Ev": {
-          "address": "0x36a2b5",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        },
-        "__aeabi_fcmpeq": {
-          "address": "0x27e580",
-          "size": 12,
-          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
-          "plt_got": "0x673c20"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "cosf": {
-          "address": "0x27ebf8",
-          "size": 12,
-          "sha256": "b177a72642c0b9f64235e9d98aebab117c8d7c029e9ca18964ab4c2105e4f2ca",
-          "plt_got": "0x673e48"
-        },
-        "sqrtf": {
-          "address": "0x27e6b8",
-          "size": 12,
-          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
-          "plt_got": "0x673c88"
-        }
-      }
-    },
     "sound-manager-members": {
       "source": "src/game/audio/SoundManagerMembers.cpp",
       "flags": [
@@ -7530,32 +7185,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN18CarSoundParametersD2Ev": {
-          "kind": "code",
-          "address": "0x36a1b1"
-        },
-        "_ZN18CarSoundParametersD1Ev": {
-          "kind": "code",
-          "address": "0x36a1b5"
-        },
-        "_ZN17CarSoundCallbacksD2Ev": {
-          "kind": "code",
-          "address": "0x36a281"
-        },
-        "_ZN17CarSoundCallbacksD1Ev": {
-          "kind": "code",
-          "address": "0x36a285"
-        },
-        "_ZN9SoundFadeD2Ev": {
-          "kind": "code",
-          "address": "0x36a2b1"
-        },
-        "_ZN9SoundFadeD1Ev": {
-          "kind": "code",
-          "address": "0x36a2b5"
-        }
-      }
+      "symbols": {}
     },
     "audio-stubs": {
       "source": "src/game/audio/AudioStubs.cpp",
@@ -7573,18 +7203,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_Z8StopStubii": {
-          "kind": "code",
-          "address": "0x36a1fd"
-        },
-        "_Z12SetPitchStubiif": {
-          "kind": "code",
-          "address": "0x36a201"
-        },
-        "_Z13SetVolumeStubiif": {
-          "kind": "code",
-          "address": "0x36a205"
-        },
         "_Z13VoxBeginScopePKc": {
           "kind": "code",
           "address": "0x28363d"
@@ -15675,96 +15293,6 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ]
-    },
-    "car-sounds-init": {
-      "source": "src/game/audio/CarSoundsInit.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds4InitEP16CarSoundSettings": {
-          "kind": "code",
-          "address": "0x36b44d"
-        }
-      },
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN9CarSounds23InitOnOffCrossFadeGainsEi": {
-          "address": "0x36b411",
-          "size": 60,
-          "sha256": "d93fbedfb60b67223f0da2a6ca96a8b356ad3180f2969d66d13c0608a9210634"
-        },
-        "_ZN9CarSounds24SetRPMFilterCoefficientsEf": {
-          "address": "0x36b089",
-          "size": 76,
-          "sha256": "9631a0e8b695e6b271b3f2c0c36d6486b1153a2eea7970369d40b8a132dd6c51"
-        },
-        "_ZN9SoundFadeC1Ev": {
-          "address": "0x36a2a9",
-          "size": 8,
-          "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        }
-      },
-      "external_globals": {
-        "_ZN9CarSounds24s_onOffCrossFadeDurationE": {
-          "got_slot": "0x6767a0"
-        },
-        "_ZN9CarSounds24s_onOffFadingInitializedE": {
-          "got_slot": "0x67649c"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c5040",
-          "size": 60,
-          "sha256": "ddae389b1f245cd1e4246298197019b8978462a4a9a8a3da983f63a55a504bab"
-        }
-      }
     },
     "hud-element-draw-thunk": {
       "source": "src/game/hud/HudElementDrawThunk.cpp",
@@ -26941,58 +26469,6 @@
         }
       }
     },
-    "car-sounds-callbacks": {
-      "source": "src/game/audio/CarSoundsCallbacks.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds17RegisterCallbacksERK17CarSoundCallbacks": {
-          "kind": "code",
-          "address": "0x36a3c1"
-        },
-        "_ZN9CarSounds5CleanEv": {
-          "kind": "code",
-          "address": "0x36b339"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN17CarSoundCallbacksaSERKS_": {
-          "address": "0x36a289",
-          "size": 22,
-          "sha256": "15ae22b0cadbe3fd92b0254b9128134423b7c6be87e152c47b523173b4dc72b8"
-        },
-        "_ZN9CarSounds19UnregisterCallbacksEv": {
-          "address": "0x36a3dd",
-          "size": 44,
-          "sha256": "ff28d5c233d2441de1632db3c3274881c376b9b27d30958d4ff607c7bf0798f6"
-        },
-        "_ZN9SoundFade5CleanEv": {
-          "address": "0x36b315",
-          "size": 36,
-          "sha256": "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0"
-        }
-      },
-      "external_globals": {
-        "_ZN9CarSounds16s_SoundCallbacksE": {
-          "got_slot": "0x6769f0"
-        },
-        "_ZN9CarSounds24s_onOffFadingInitializedE": {
-          "got_slot": "0x67649c"
-        }
-      }
-    },
     "sound-manager-controls": {
       "source": "src/game/audio/SoundManagerControls.cpp",
       "flags": [
@@ -27119,54 +26595,6 @@
         }
       }
     },
-    "car-sounds-fade-setup": {
-      "source": "src/game/audio/CarSoundsFadeSetup.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds23InitOnOffCrossFadeGainsEi": {
-          "kind": "code",
-          "address": "0x36b411"
-        },
-        "_ZN9SoundFade6UpdateEv": {
-          "kind": "code",
-          "address": "0x36a315"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN9SoundFade13InitFadeGainsEi": {
-          "address": "0x36b359",
-          "size": 184,
-          "sha256": "8a94936f880032d232e3a4d353588a635821a26e2f8ade166f5a4b24ee13058d"
-        }
-      },
-      "external_globals": {
-        "_ZN9CarSounds24s_onOffCrossFadeDurationE": {
-          "got_slot": "0x6767a0"
-        },
-        "_ZN9CarSounds24s_onOffFadingInitializedE": {
-          "got_slot": "0x67649c"
-        },
-        "_ZN9SoundFade11s_fadeGainsE": {
-          "got_slot": "0x675b44"
-        },
-        "_ZN9SoundFade14s_nbFadeFramesE": {
-          "got_slot": "0x67469c"
-        }
-      }
-    },
     "sound-manager-source-setters": {
       "source": "src/game/audio/SoundManagerSourceSetters.cpp",
       "flags": [
@@ -27236,52 +26664,6 @@
         },
         "gUseSounds": {
           "got_slot": "0x674618"
-        }
-      }
-    },
-    "car-sounds-clutch": {
-      "source": "src/game/audio/CarSoundsClutch.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds17UpdateClutchSoundEv": {
-          "kind": "code",
-          "address": "0x36a60d"
-        },
-        "_ZN9SoundFade9StartFadeEi": {
-          "kind": "code",
-          "address": "0x36a2c5"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        }
-      },
-      "external_globals": {
-        "_ZN9CarSounds16s_SoundCallbacksE": {
-          "got_slot": "0x6769f0"
-        },
-        "_ZN9SoundFade11s_fadeGainsE": {
-          "got_slot": "0x675b44"
-        },
-        "_ZN9SoundFade14s_nbFadeFramesE": {
-          "got_slot": "0x67469c"
         }
       }
     },
@@ -27572,42 +26954,6 @@
           "address": "0x5c540c",
           "size": 36,
           "sha256": "9aaf1e935598d92e552bf2362796594033ed4308cb50f6a99fc1e897527cc1e5"
-        }
-      }
-    },
-    "car-sounds-startup": {
-      "source": "src/game/audio/CarSoundsStartup.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds18UpdateStartupSoundEv": {
-          "kind": "code",
-          "address": "0x36abed"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        }
-      },
-      "external_globals": {
-        "_ZN9CarSounds16s_SoundCallbacksE": {
-          "got_slot": "0x6769f0"
         }
       }
     },
@@ -28071,81 +27417,6 @@
           "address": "0x5bd360",
           "size": 68,
           "sha256": "a494fd228a1ed0679f4691eeefb3bd055648110e68a85cd43dd841601e07d1ca"
-        }
-      }
-    },
-    "sound-fade-init-gains": {
-      "source": "src/game/audio/SoundFadeInitGains.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9SoundFade13InitFadeGainsEi": {
-          "kind": "code",
-          "address": "0x36b359"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "sinf": {
-          "address": "0x27ef1c",
-          "size": 12,
-          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
-          "plt_got": "0x673f54"
-        }
-      },
-      "external_globals": {
-        "_ZN9SoundFade11s_fadeGainsE": {
-          "got_slot": "0x675b44"
-        },
-        "_ZN9SoundFade14s_nbFadeFramesE": {
-          "got_slot": "0x67469c"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c5040",
-          "size": 60,
-          "sha256": "ddae389b1f245cd1e4246298197019b8978462a4a9a8a3da983f63a55a504bab"
         }
       }
     },
@@ -32701,51 +31972,6 @@
       "external_globals": {
         "_Z16soundEndCallbackv": {
           "got_slot": "0x675ed8"
-        }
-      }
-    },
-    "car-sound-callbacks-constructor": {
-      "source": "src/game/audio/CarSoundCallbacksConstructor.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN17CarSoundCallbacksC2Ev": {
-          "kind": "code",
-          "address": "0x36a209"
-        },
-        "_ZN17CarSoundCallbacksC1Ev": {
-          "kind": "code",
-          "address": "0x36a245"
-        }
-      },
-      "external_globals": {
-        "_Z12SetPitchStubiif": {
-          "got_slot": "0x6756c4"
-        },
-        "_Z13SetVolumeStubiif": {
-          "got_slot": "0x676d30"
-        },
-        "_Z18IsSoundPlayingStubii": {
-          "got_slot": "0x6741c8"
-        },
-        "_Z8PlayStubibff": {
-          "got_slot": "0x6765d0"
-        },
-        "_Z8StopStubii": {
-          "got_slot": "0x675078"
         }
       }
     },
@@ -75995,6 +75221,373 @@
       "extra_definitions": [
         "_ZTV8DP_Melee"
       ]
+    },
+    "tu-car-sounds": {
+      "source": "src/game/audio/CarSounds.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN18CarSoundParametersC2Ev": {
+          "kind": "code",
+          "address": "0x36a1a9"
+        },
+        "_ZN18CarSoundParametersC1Ev": {
+          "kind": "code",
+          "address": "0x36a1ad"
+        },
+        "_ZN18CarSoundParametersD2Ev": {
+          "kind": "code",
+          "address": "0x36a1b1"
+        },
+        "_ZN18CarSoundParametersD1Ev": {
+          "kind": "code",
+          "address": "0x36a1b5"
+        },
+        "_ZN16CarSoundSettingsC2Ev": {
+          "kind": "code",
+          "address": "0x36a1b9"
+        },
+        "_ZN16CarSoundSettingsC1Ev": {
+          "kind": "code",
+          "address": "0x36a1cd"
+        },
+        "_ZN18TurboSoundSettingsC2Ev": {
+          "kind": "code",
+          "address": "0x36a1e1"
+        },
+        "_ZN18TurboSoundSettingsC1Ev": {
+          "kind": "code",
+          "address": "0x36a1e9"
+        },
+        "_Z18IsSoundPlayingStubii": {
+          "address": "0x36a1f1",
+          "kind": "code"
+        },
+        "_Z8PlayStubibff": {
+          "address": "0x36a1f5",
+          "kind": "code"
+        },
+        "_Z8StopStubii": {
+          "kind": "code",
+          "address": "0x36a1fd"
+        },
+        "_Z12SetPitchStubiif": {
+          "kind": "code",
+          "address": "0x36a201"
+        },
+        "_Z13SetVolumeStubiif": {
+          "kind": "code",
+          "address": "0x36a205"
+        },
+        "_ZN17CarSoundCallbacksC2Ev": {
+          "kind": "code",
+          "address": "0x36a209"
+        },
+        "_ZN17CarSoundCallbacksC1Ev": {
+          "kind": "code",
+          "address": "0x36a245"
+        },
+        "_ZN17CarSoundCallbacksD2Ev": {
+          "kind": "code",
+          "address": "0x36a281"
+        },
+        "_ZN17CarSoundCallbacksD1Ev": {
+          "kind": "code",
+          "address": "0x36a285"
+        },
+        "_ZN17CarSoundCallbacksaSERKS_": {
+          "address": "0x36a289",
+          "kind": "code"
+        },
+        "_ZN9SoundFadeC2Ev": {
+          "address": "0x36a2a1",
+          "kind": "code"
+        },
+        "_ZN9SoundFadeC1Ev": {
+          "address": "0x36a2a9",
+          "kind": "code"
+        },
+        "_ZN9SoundFadeD2Ev": {
+          "kind": "code",
+          "address": "0x36a2b1"
+        },
+        "_ZN9SoundFadeD1Ev": {
+          "kind": "code",
+          "address": "0x36a2b5"
+        },
+        "_ZN9SoundFade19GetNbRemainingFadesEv": {
+          "address": "0x36a2b9",
+          "kind": "code"
+        },
+        "_ZN9SoundFade8GetStateEv": {
+          "address": "0x36a2bd",
+          "kind": "code"
+        },
+        "_ZN9SoundFade9GetVolumeEv": {
+          "address": "0x36a2c1",
+          "kind": "code"
+        },
+        "_ZN9SoundFade9StartFadeEi": {
+          "kind": "code",
+          "address": "0x36a2c5"
+        },
+        "_ZN9SoundFade6UpdateEv": {
+          "kind": "code",
+          "address": "0x36a315"
+        },
+        "_ZN9CarSoundsC2Ev": {
+          "kind": "code",
+          "address": "0x36a35d"
+        },
+        "_ZN9CarSoundsC1Ev": {
+          "kind": "code",
+          "address": "0x36a379"
+        },
+        "_ZN9CarSounds15FilterRPMValuesEi": {
+          "kind": "code",
+          "address": "0x36a395"
+        },
+        "_ZN9CarSounds17RegisterCallbacksERK17CarSoundCallbacks": {
+          "kind": "code",
+          "address": "0x36a3c1"
+        },
+        "_ZN9CarSounds17RemoveTurboSoundsEP18TurboSoundSettings": {
+          "kind": "code",
+          "address": "0x36a409"
+        },
+        "_ZN9CarSounds17InterpolateLinearEiiiff": {
+          "kind": "code",
+          "address": "0x36a415"
+        },
+        "_ZN9CarSounds17UpdateClutchSoundEv": {
+          "kind": "code",
+          "address": "0x36a60d"
+        },
+        "_ZN9CarSounds18UpdateStartupSoundEv": {
+          "kind": "code",
+          "address": "0x36abed"
+        },
+        "_ZN9CarSounds20InterpolateFlatEndedEiiiff": {
+          "kind": "code",
+          "address": "0x36ac49"
+        },
+        "_ZN9CarSounds6UpdateEP18CarSoundParameters": {
+          "kind": "code",
+          "address": "0x36aed1"
+        },
+        "_ZN9CarSounds24SetRPMFilterCoefficientsEf": {
+          "kind": "code",
+          "address": "0x36b089"
+        },
+        "_ZN9CarSounds5CleanEv": {
+          "kind": "code",
+          "address": "0x36b339"
+        },
+        "_ZN9SoundFade13InitFadeGainsEi": {
+          "kind": "code",
+          "address": "0x36b359"
+        },
+        "_ZN9CarSounds23InitOnOffCrossFadeGainsEi": {
+          "kind": "code",
+          "address": "0x36b411"
+        },
+        "_ZN9CarSounds4InitEP16CarSoundSettings": {
+          "kind": "code",
+          "address": "0x36b44d"
+        },
+        "_ZN16CarSoundSettingsD1Ev": {
+          "kind": "code",
+          "address": "0x36b969"
+        },
+        "_ZN16CarSoundSettingsD2Ev": {
+          "kind": "code",
+          "address": "0x36b995"
+        },
+        "_ZN18TurboSoundSettingsD2Ev": {
+          "kind": "code",
+          "address": "0x36b9c1"
+        },
+        "_ZN18TurboSoundSettingsD1Ev": {
+          "kind": "code",
+          "address": "0x36b9e5"
+        },
+        "_ZN9CarSoundsD1Ev": {
+          "kind": "code",
+          "address": "0x36ba09"
+        },
+        "_ZN9CarSoundsD2Ev": {
+          "kind": "code",
+          "address": "0x36ba95"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN9CarSounds13StopAllSoundsEv": {
+          "address": "0x36a459",
+          "size": 436,
+          "sha256": "57b8f1e3d33487b8f238e0c687748c87fb0ac3868b4c442d147666295e4154a8"
+        },
+        "_ZN9CarSounds17UpdateRumbleSoundEv": {
+          "address": "0x36aaf1",
+          "size": 252,
+          "sha256": "d712180ec7264d73b930e6b62e06558883c3e854a1547cdb3c5731cf4f429456"
+        },
+        "_ZN9CarSounds17UpdateTurboSoundsEv": {
+          "address": "0x36acc5",
+          "size": 524,
+          "sha256": "7fc4b5b15b4d7dbf58740fb353a42a8a5f4b32116070ae31e4fff864d33e9f8e"
+        },
+        "_ZN9CarSounds19UnregisterCallbacksEv": {
+          "address": "0x36a3dd",
+          "size": 44,
+          "sha256": "ff28d5c233d2441de1632db3c3274881c376b9b27d30958d4ff607c7bf0798f6"
+        },
+        "_ZN9CarSounds20UpdateOnEngineSoundsEv": {
+          "address": "0x36a8b1",
+          "size": 576,
+          "sha256": "4a26b6e8825cb5aa40ebde4fba2bbb45166db496bf5e046e6d829c82640ce4cc"
+        },
+        "_ZN9CarSounds21UpdateOffEngineSoundsEv": {
+          "address": "0x36a651",
+          "size": 608,
+          "sha256": "753ec9bb86c2d1d4a9f67766b84fb1b747bee6d7fa61882dc786271f8d186158"
+        },
+        "_ZN9SoundFade5CleanEv": {
+          "address": "0x36b315",
+          "size": 36,
+          "sha256": "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "cosf": {
+          "address": "0x27ebf8",
+          "size": 12,
+          "sha256": "b177a72642c0b9f64235e9d98aebab117c8d7c029e9ca18964ab4c2105e4f2ca",
+          "plt_got": "0x673e48"
+        },
+        "sinf": {
+          "address": "0x27ef1c",
+          "size": 12,
+          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
+          "plt_got": "0x673f54"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
+        }
+      },
+      "external_globals": {
+        "_Z12SetPitchStubiif": {
+          "got_slot": "0x6756c4"
+        },
+        "_Z13SetVolumeStubiif": {
+          "got_slot": "0x676d30"
+        },
+        "_Z18IsSoundPlayingStubii": {
+          "got_slot": "0x6741c8"
+        },
+        "_Z8PlayStubibff": {
+          "got_slot": "0x6765d0"
+        },
+        "_Z8StopStubii": {
+          "got_slot": "0x675078"
+        },
+        "_ZN9CarSounds16s_SoundCallbacksE": {
+          "got_slot": "0x6769f0"
+        },
+        "_ZN9CarSounds24s_onOffCrossFadeDurationE": {
+          "got_slot": "0x6767a0"
+        },
+        "_ZN9CarSounds24s_onOffFadingInitializedE": {
+          "got_slot": "0x67649c"
+        },
+        "_ZN9SoundFade11s_fadeGainsE": {
+          "got_slot": "0x675b44"
+        },
+        "_ZN9SoundFade14s_nbFadeFramesE": {
+          "got_slot": "0x67469c"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c5040",
+          "size": 60,
+          "sha256": "ddae389b1f245cd1e4246298197019b8978462a4a9a8a3da983f63a55a504bab"
+        }
+      },
+      "tu": {
+        "name": "CarSounds.cpp",
+        "file_symbol_index": 16564
+      }
     }
   }
 }
