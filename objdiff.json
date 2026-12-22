@@ -784,11 +784,6 @@
       "base_path": "build/android-arm/base/hud-visibility-toggles.o"
     },
     {
-      "name": "hud-wanted-meter",
-      "target_path": "build/android-arm/target/hud-wanted-meter.o",
-      "base_path": "build/android-arm/base/hud-wanted-meter.elf"
-    },
-    {
       "name": "hud-manager-hide",
       "target_path": "build/android-arm/target/hud-manager-hide.o",
       "base_path": "build/android-arm/base/hud-manager-hide.o"
@@ -3189,11 +3184,6 @@
       "base_path": "build/android-arm/base/hud-element-constructors.objdiff.elf"
     },
     {
-      "name": "wanted-meter-destructors",
-      "target_path": "build/android-arm/target/wanted-meter-destructors.o",
-      "base_path": "build/android-arm/base/wanted-meter-destructors.objdiff.elf"
-    },
-    {
       "name": "hud-manager-destructors",
       "target_path": "build/android-arm/target/hud-manager-destructors.o",
       "base_path": "build/android-arm/base/hud-manager-destructors.objdiff.elf"
@@ -3947,6 +3937,11 @@
       "name": "tu-character-animator",
       "target_path": "build/android-arm/target/tu-character-animator.o",
       "base_path": "build/android-arm/base/tu-character-animator.objdiff.elf"
+    },
+    {
+      "name": "tu-wanted-meter",
+      "target_path": "build/android-arm/target/tu-wanted-meter.o",
+      "base_path": "build/android-arm/base/tu-wanted-meter.objdiff.elf"
     }
   ]
 }

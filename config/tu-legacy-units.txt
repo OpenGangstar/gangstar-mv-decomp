@@ -334,7 +334,6 @@ hud-type-queries
 hud-visibility-helpers
 hud-visibility-queries
 hud-visibility-toggles
-hud-wanted-meter
 hud-wanted-meter-draw2d-thunk
 idrawable-comp
 ievent-destructor
@@ -655,7 +654,6 @@ vehicles-helicopter-spin-wheels
 vehicles-helicopter-start-driving
 vox-file-wrappers
 vox-seek-wrapper
-wanted-meter-destructors
 warmup-family
 wheel-hud
 world-descriptor-constructors
