@@ -248,7 +248,7 @@ def native_path(text):
     text = text.strip().replace("\\", "/")
     match = re.match(r"/cygdrive/([A-Za-z])/(.*)", text)
     if match:
-        text = f"{match.group(1)}:/{match.group(2)}"
+        text = f"{match.group(1).upper()}:/{match.group(2)}"
     return Path(text).resolve()
 
 
