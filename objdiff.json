@@ -69,11 +69,6 @@
       "base_path": "build/android-arm/base/application-instance.objdiff.elf"
     },
     {
-      "name": "driving-hud-hide",
-      "target_path": "build/android-arm/target/driving-hud-hide.o",
-      "base_path": "build/android-arm/base/driving-hud-hide.o"
-    },
-    {
       "name": "camera-sniper-hud-hide",
       "target_path": "build/android-arm/target/camera-sniper-hud-hide.o",
       "base_path": "build/android-arm/base/camera-sniper-hud-hide.o"
@@ -97,11 +92,6 @@
       "name": "hud-manager-unreg-updatable",
       "target_path": "build/android-arm/target/hud-manager-unreg-updatable.o",
       "base_path": "build/android-arm/base/hud-manager-unreg-updatable.elf"
-    },
-    {
-      "name": "driving-hud-show",
-      "target_path": "build/android-arm/target/driving-hud-show.o",
-      "base_path": "build/android-arm/base/driving-hud-show.objdiff.elf"
     },
     {
       "name": "follow-camera-position",
@@ -172,11 +162,6 @@
       "name": "character-open-vehicle-door",
       "target_path": "build/android-arm/target/character-open-vehicle-door.o",
       "base_path": "build/android-arm/base/character-open-vehicle-door.elf"
-    },
-    {
-      "name": "driving-hud-show-spy-gauge",
-      "base_path": "build/android-arm/base/driving-hud-show-spy-gauge.o",
-      "target_path": "build/android-arm/target/driving-hud-show-spy-gauge.o"
     },
     {
       "name": "sound-manager-playing-count",
@@ -337,11 +322,6 @@
       "name": "character-remove-collisions",
       "target_path": "build/android-arm/target/character-remove-collisions.o",
       "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
-    },
-    {
-      "name": "hud-driving-show-cash",
-      "target_path": "build/android-arm/target/hud-driving-show-cash.o",
-      "base_path": "build/android-arm/base/hud-driving-show-cash.o"
     },
     {
       "name": "hud-manager-hud-switch",
@@ -657,11 +637,6 @@
       "name": "control-handler-enter",
       "target_path": "build/android-arm/target/control-handler-enter.o",
       "base_path": "build/android-arm/base/control-handler-enter.objdiff.elf"
-    },
-    {
-      "name": "activate-accelerometer",
-      "target_path": "build/android-arm/target/activate-accelerometer.o",
-      "base_path": "build/android-arm/base/activate-accelerometer.objdiff.elf"
     },
     {
       "name": "control-handler-minimap",
@@ -3977,6 +3952,11 @@
       "name": "tu-debug-camera",
       "target_path": "build/android-arm/target/tu-debug-camera.o",
       "base_path": "build/android-arm/base/tu-debug-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-cdriving-hud",
+      "target_path": "build/android-arm/target/tu-cdriving-hud.o",
+      "base_path": "build/android-arm/base/tu-cdriving-hud.objdiff.elf"
     }
   ]
 }

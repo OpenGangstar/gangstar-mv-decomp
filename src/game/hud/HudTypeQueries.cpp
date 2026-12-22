@@ -10,17 +10,11 @@ public:
     bool isFlyingHud() const;
 };
 
-class CDrivingHud : public IHud {
-public:
-    bool isDrivingHud() const;
-};
-
 class ThrowBar {
 public:
     void show();
 };
 
-bool __attribute__((weak)) CDrivingHud::isDrivingHud() const
 {
     return true;
 }

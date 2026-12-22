@@ -378,27 +378,6 @@
       "context": "config/android-arm-application-instance-context.json",
       "context_sha256": "9004050facb4adb6b7fce48eb13da8599369d66ca2704d3a84fb0c220951851f"
     },
-    "driving-hud-hide": {
-      "source": "src/game/hud/CDrivingHudHide.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN11CDrivingHud4hideEv": {
-          "address": "0x2b4c41",
-          "kind": "code"
-        }
-      }
-    },
     "camera-sniper-hud-hide": {
       "source": "src/game/hud/CameraSniperHudHide.cpp",
       "flags": [
@@ -531,84 +510,6 @@
           "address": "0x28555d",
           "size": 56,
           "sha256": "fae2f2ed63440a28b1e479c4accca45df83676b2c60d597da7e7be0405ed6f9d"
-        }
-      }
-    },
-    "driving-hud-show": {
-      "source": "src/game/hud/CDrivingHudShow.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN11CDrivingHud4showEv": {
-          "address": "0x2b4f35",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_Z21activateAccelerometerb": {
-          "address": "0x2b4f19",
-          "size": 28,
-          "sha256": "816455d737f8c6c1e7b1f4b723029a7165878b25802a772aa164c9c3e24998b8"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN21DrivingControlHandler19enableAccelerometerEv": {
-          "address": "0x2c16f1",
-          "size": 6,
-          "sha256": "1568047f8c1deb4a2c183798981f38d27dda7c7f9d5153c776482251fc2f12dd"
-        },
-        "_ZN11LevelObject11GetMetatypeEv": {
-          "address": "0x2a1ca1",
-          "size": 48,
-          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
-        }
-      },
-      "verification_mode": "miami_driving_hud_show_v1",
-      "context": "config/android-arm-driving-hud-show-context.json",
-      "context_sha256": "3fe890be018bdb4cf47a308ed9ea613a810f404142edaa61a3a1140e155796b9",
-      "external_globals": {
-        "_ZN6Player8s_playerE": {
-          "address": "0xaa6490",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_offset": "0x425440",
-            "load_segment": {
-              "index": 2,
-              "type": 1,
-              "offset": "0x63bbdc",
-              "address": "0x63cbdc",
-              "physical_address": "0x63cbdc",
-              "file_size": "0x44474",
-              "memory_size": "0x4a5c24",
-              "flags": 6,
-              "alignment": "0x1000",
-              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
         }
       }
     },
@@ -1474,28 +1375,6 @@
           "address": "0x34c4ad",
           "size": 152,
           "sha256": "5227a8f9fd20785c70281f8c566221c8796766910070602e27f789d9200e1044"
-        }
-      }
-    },
-    "driving-hud-show-spy-gauge": {
-      "source": "src/game/hud/CDrivingHudShowSpyGauge.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11CDrivingHud12showSpyGaugeEb": {
-          "kind": "code",
-          "address": "0x2b4d79"
         }
       }
     },
@@ -3954,28 +3833,6 @@
       "verification_mode": "miami_character_remove_collisions_v1",
       "context": "config/android-arm-character-remove-collisions-context.json",
       "context_sha256": "06103a1afce7c3826d2b81f1d7e86b354e2285618ff2439ed7ef8dcf4e6afee2"
-    },
-    "hud-driving-show-cash": {
-      "source": "src/game/hud/CDrivingHudShowCash.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11CDrivingHud8showCashEb": {
-          "kind": "code",
-          "address": "0x2b4df1"
-        }
-      }
     },
     "hud-manager-hud-switch": {
       "source": "src/game/hud/CHudManagerHudSwitch.cpp",
@@ -6897,45 +6754,6 @@
         }
       }
     },
-    "activate-accelerometer": {
-      "source": "src/game/input/ActivateAccelerometer.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z21activateAccelerometerb": {
-          "kind": "code",
-          "address": "0x2b4f19"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN3glf3App11GetInputMgrEv": {
-          "address": "0x51516d",
-          "size": 4,
-          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
-        },
-        "_ZN3glf12InputManager19EnableAccelerometerEbf": {
-          "address": "0x5123c9",
-          "size": 20,
-          "sha256": "50bc89981c1b0bd1e9936af60fd606c46d2bd6cbad0153735e6925bbe9e6335a"
-        }
-      }
-    },
     "control-handler-minimap": {
       "source": "src/game/input/ControlHandlerMiniMap.cpp",
       "flags": [
@@ -8303,10 +8121,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZNK11CDrivingHud12isDrivingHudEv": {
-          "kind": "code",
-          "address": "0x2b4ba9"
-        },
         "_ZN8ThrowBar4showEv": {
           "kind": "code",
           "address": "0x2bf561"
@@ -8384,12 +8198,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN11CDrivingHud12showMinisaveEb": {
-          "kind": "code",
-          "address": "0x2b4db5"
-        }
-      }
+      "symbols": {}
     },
     "hud-wanted-meter": {
       "source": "src/game/hud/WantedMeter.cpp",
@@ -43825,30 +43634,9 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN11CDrivingHudC2EP11CHudManager": {
-          "kind": "code",
-          "address": "0x2b4bb1"
-        },
-        "_ZN11CDrivingHudC1EP11CHudManager": {
-          "kind": "code",
-          "address": "0x2b4be1"
-        },
-        "_ZN11CDrivingHudD2Ev": {
-          "kind": "code",
-          "address": "0x2b4c11"
-        },
-        "_ZN11CDrivingHudD1Ev": {
-          "kind": "code",
-          "address": "0x2b4c29"
-        }
-      },
+      "symbols": {},
       "verification_mode": "miami_got_generic_v1",
-      "external_globals": {
-        "_ZTV11CDrivingHud": {
-          "got_slot": "0x676c44"
-        }
-      },
+      "external_globals": {},
       "extra_definitions": [
         "_ZTV4IHud"
       ]
@@ -75716,6 +75504,118 @@
       },
       "extra_definitions": [
         "_ZTV11DebugCamera"
+      ]
+    },
+    "tu-cdriving-hud": {
+      "source": "src/game/hud/CDrivingHud.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK11CDrivingHud12isDrivingHudEv": {
+          "kind": "code",
+          "address": "0x2b4ba9"
+        },
+        "_ZN11CDrivingHudC2EP11CHudManager": {
+          "kind": "code",
+          "address": "0x2b4bb1"
+        },
+        "_ZN11CDrivingHudC1EP11CHudManager": {
+          "kind": "code",
+          "address": "0x2b4be1"
+        },
+        "_ZN11CDrivingHudD2Ev": {
+          "kind": "code",
+          "address": "0x2b4c11"
+        },
+        "_ZN11CDrivingHudD1Ev": {
+          "kind": "code",
+          "address": "0x2b4c29"
+        },
+        "_ZN11CDrivingHud4hideEv": {
+          "kind": "code",
+          "address": "0x2b4c41"
+        },
+        "_ZN11CDrivingHud12showSpyGaugeEb": {
+          "kind": "code",
+          "address": "0x2b4d79"
+        },
+        "_ZN11CDrivingHud12showMinisaveEb": {
+          "kind": "code",
+          "address": "0x2b4db5"
+        },
+        "_ZN11CDrivingHud8showCashEb": {
+          "kind": "code",
+          "address": "0x2b4df1"
+        },
+        "_Z21activateAccelerometerb": {
+          "kind": "code",
+          "address": "0x2b4f19"
+        },
+        "_ZN11CDrivingHud4showEv": {
+          "kind": "code",
+          "address": "0x2b4f35"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "CDrivingHud.cpp",
+        "file_symbol_index": 2817
+      },
+      "comdat_referrers": {
+        "_ZTV11CDrivingHud": {
+          "sha256": "74aedecee04c1fd9009e0c6836f5a1e856508c32681ec3eb1bf412a68755fc64",
+          "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7"
+        }
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
+        "_ZN21DrivingControlHandler19enableAccelerometerEv": {
+          "address": "0x2c16f1",
+          "size": 6,
+          "sha256": "1568047f8c1deb4a2c183798981f38d27dda7c7f9d5153c776482251fc2f12dd"
+        },
+        "_ZN3glf12InputManager19EnableAccelerometerEbf": {
+          "address": "0x5123c9",
+          "size": 20,
+          "sha256": "50bc89981c1b0bd1e9936af60fd606c46d2bd6cbad0153735e6925bbe9e6335a"
+        },
+        "_ZN3glf3App11GetInputMgrEv": {
+          "address": "0x51516d",
+          "size": 4,
+          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
+        }
+      },
+      "external_globals": {
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZTV11CDrivingHud": {
+          "got_slot": "0x676c44"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV11CDrivingHud"
       ]
     }
   }

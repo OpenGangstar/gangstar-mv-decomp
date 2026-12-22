@@ -4,6 +4,7 @@
 // retail assembly using the same pattern. The CFlyingHud toggles are in
 // CFlyingHud.cpp.
 // CWalkingHud::notNearCover moved to the CWalkingHud.cpp TU unit.
+// CFlyingHud and the cover toggle are Miami additions,
 
 class HudElement {
 public:
@@ -35,22 +36,4 @@ protected:
     ToggleManagerPrefix* manager;      // +16
 };
 
-class CDrivingHud : public IHud {
-public:
-    virtual void hide();
-    virtual void show();
-    void showMinisave(bool show);
-};
-
-void CDrivingHud::showMinisave(bool show)
-{
-    if (show) {
-        if (isVisible())
-            manager->minisave->show();
-        visibilityBits |= 0x100000000ULL;
-    } else {
-        manager->minisave->hide();
-        visibilityBits &= ~0x100000000ULL;
-    }
-}
 

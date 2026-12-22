@@ -1,7 +1,6 @@
 # got-tools-v3.7: units without "tu" (per-function legacy layout). This list may only shrink.
 accelerometer-platform-forwarders
 achievements-localization
-activate-accelerometer
 actor-exit-climb-setup
 ai-controller-decision
 ai-controller-lifecycle
@@ -231,9 +230,6 @@ data-prop-metro-path-finalize
 data-reloader-manager-destructors
 debug-profile-driving
 debug-profile-help
-driving-hud-hide
-driving-hud-show
-driving-hud-show-spy-gauge
 dropz-templates
 event-accessors
 file-manager-constructors
@@ -310,7 +306,6 @@ hit-warning-constructors
 hit-warning-destructors
 hit-warning-update
 hud-bar-updates
-hud-driving-show-cash
 hud-element-constructors
 hud-element-destructors
 hud-element-draw-thunk

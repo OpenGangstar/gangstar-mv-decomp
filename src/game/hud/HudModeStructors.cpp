@@ -22,18 +22,4 @@ protected:
     CHudManager* manager;        // +16
 };
 
-class CDrivingHud : public IHud {
-public:
-    explicit CDrivingHud(CHudManager* manager);
-    ~CDrivingHud();
-    virtual void show();
-    virtual void hide();
-};
-
-CDrivingHud::CDrivingHud(CHudManager* hudManager) : IHud(hudManager)
-{
-    elements = 0x19b03998ULL;
-}
-
-CDrivingHud::~CDrivingHud() {}
 
