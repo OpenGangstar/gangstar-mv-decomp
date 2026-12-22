@@ -1489,11 +1489,6 @@
       "base_path": "build/android-arm/base/behavior-manager-queries.o"
     },
     {
-      "name": "behavior-child-ctor",
-      "target_path": "build/android-arm/target/behavior-child-ctor.o",
-      "base_path": "build/android-arm/base/behavior-child-ctor.o"
-    },
-    {
       "name": "debug-profile-help",
       "target_path": "build/android-arm/target/debug-profile-help.o",
       "base_path": "build/android-arm/base/debug-profile-help.o"
@@ -1509,11 +1504,6 @@
       "base_path": "build/android-arm/base/debug-profile-driving.o"
     },
     {
-      "name": "behavior-child-ops",
-      "target_path": "build/android-arm/target/behavior-child-ops.o",
-      "base_path": "build/android-arm/base/behavior-child-ops.o"
-    },
-    {
       "name": "data-behavior-finalize",
       "target_path": "build/android-arm/target/data-behavior-finalize.o",
       "base_path": "build/android-arm/base/data-behavior-finalize.o"
@@ -1524,11 +1514,6 @@
       "base_path": "build/android-arm/base/ai-decision-ctor.o"
     },
     {
-      "name": "behavior-callbacks",
-      "target_path": "build/android-arm/target/behavior-callbacks.o",
-      "base_path": "build/android-arm/base/behavior-callbacks.o"
-    },
-    {
       "name": "behavior-manager-unload",
       "target_path": "build/android-arm/target/behavior-manager-unload.o",
       "base_path": "build/android-arm/base/behavior-manager-unload.o"
@@ -1537,11 +1522,6 @@
       "name": "ai-controller-lifecycle",
       "target_path": "build/android-arm/target/ai-controller-lifecycle.o",
       "base_path": "build/android-arm/base/ai-controller-lifecycle.o"
-    },
-    {
-      "name": "behavior-resolve",
-      "target_path": "build/android-arm/target/behavior-resolve.o",
-      "base_path": "build/android-arm/base/behavior-resolve.o"
     },
     {
       "name": "ai-controller-reset",
@@ -5267,6 +5247,11 @@
       "name": "tu-ccustom-irr-factory",
       "target_path": "build/android-arm/target/tu-ccustom-irr-factory.o",
       "base_path": "build/android-arm/base/tu-ccustom-irr-factory.objdiff.elf"
+    },
+    {
+      "name": "tu-behavior",
+      "target_path": "build/android-arm/target/tu-behavior.o",
+      "base_path": "build/android-arm/base/tu-behavior.objdiff.elf"
     }
   ]
 }

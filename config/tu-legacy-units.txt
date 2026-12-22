@@ -75,13 +75,9 @@ batchgrid-do-release
 batchgrid-register-sprite-renderer
 batchgrid-view-callback-dtor
 batchgrid-view-callback-subclass-dtors
-behavior-callbacks
-behavior-child-ctor
-behavior-child-ops
 behavior-manager-lifecycle
 behavior-manager-queries
 behavior-manager-unload
-behavior-resolve
 behavior-state-lifecycle
 blood-splash-anim-callback
 box2d-user-info
