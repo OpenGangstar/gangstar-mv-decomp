@@ -3091,3 +3091,12 @@ checkpoints. The repository reaches 5,234/8,045 functions and
 [2026-12-22 audit](docs/AUDIT-2026-12-22.md), new work is organized as one
 unit per retail translation unit, and ownership is assigned per translation
 unit.
+
+### Vehicle.cpp TU pilot
+
+[tu-vehicle-pilot.md](docs/matches/tu-vehicle-pilot.md) merges the 157
+verified Vehicle.cpp functions into one translation-unit source
+(`tu-vehicle`) with got-tools v3.7.5. 34 functions of the TU stay open.
+Totals are unchanged at 5,234/8,045 functions and 335,796/918,742 code
+bytes. Later TU merges follow this recipe, with ownership per translation
+unit.

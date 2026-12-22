@@ -260,38 +260,6 @@ public:
     PassengerList passengers; // +0x410
 };
 
-void Vehicle::removePassenger(Character* passenger)
-{
-    if (passengers.empty())
-        return;
-    for (int i = 0; i < passengers.size(); ++i) {
-        if (passengers[i] == passenger)
-            passengers[i] = 0;
-    }
-}
-
-void Vehicle::setProperty(int property, int value)
-{
-    switch (property) {
-    case 70:
-        if (!value)
-            stateFlags &= ~0x8000000;
-        else
-            stateFlags |= 0x8000000;
-        break;
-    case 144:
-        if (slot77())
-            unknown3fa = value != 0;
-        break;
-    }
-}
-
-void Vehicle::_applyStopCondition()
-{
-    if (!unknown225 && speed <= 0.5f && unknown1a9)
-        Stop();
-}
-
 const glitch::core::aabbox3d<float>& Vehicle::getBoundingBox()
 {
     if (collisionMeshData)
@@ -301,66 +269,9 @@ const glitch::core::aabbox3d<float>& Vehicle::getBoundingBox()
     return skinNode->getBoundingBox();
 }
 
-glitch::core::vector3d<float> Vehicle::getDoorPosition(int door) const
-{
-    if (getDoorDummy(door))
-        return getDoorDummy(door)->getAbsolutePosition();
-    return glitch::core::vector3d<float>(-1.0f, -1.0f, -1.0f);
-}
-
-bool Vehicle::isInWater() const
-{
-    const glitch::core::vector3d<float> position = getPosition();
-    return position.Z < physicAttributes->GetWaterHeight(position);
-}
-
-bool Vehicle::isCompletelyGrounded() const
-{
-    for (int i = 0; i < wheelCount; ++i) {
-        if (!wheels[i].onGround)
-            return false;
-    }
-    return true;
-}
-
-bool Vehicle::isAirborne() const
-{
-    for (int i = 0; i < wheelCount; ++i) {
-        if (wheels[i].onGround)
-            return false;
-    }
-    return true;
-}
-
-bool Vehicle::hasAWheelDown() const
-{
-    for (int i = 0; i < wheelCount; ++i) {
-        if (wheels[i].onGround)
-            return true;
-    }
-    return false;
-}
-
-void Vehicle::setFireSwitch(bool enabled)
-{
-    fireSwitch = enabled;
-    fireStartTime = fireTime = Application::GetInstance()->clock->timer->getTime();
-}
-
-void Vehicle::persistCollision(int flags)
-{
-    collisionFlags |= flags;
-    collisionTime = Application::GetInstance()->clock->timer->getTime();
-}
-
 glitch::core::vector3d<float> Vehicle::getLinearVelocity() const
 {
     return glitch::core::vector3d<float>(getPhysicsBody()->linearVelocityX, getPhysicsBody()->linearVelocityY, 0.0f);
-}
-
-int Vehicle::getOpenedDoors() const
-{
-    return (!leftDoorClosed ? 1 : 0) | (!rightDoorClosed ? 2 : 0);
 }
 
 float Vehicle::getHeight() const
@@ -371,22 +282,4 @@ float Vehicle::getHeight() const
 float Vehicle::getSpeed() const
 {
     return speed / 1000.0f * 3600.0f;
-}
-
-void Vehicle::_processReverse(int)
-{
-    targetSpeed = -maxSpeed * reverseFactor;
-}
-
-void Vehicle::closeAllDoors()
-{
-    closeDoor(true);
-    closeDoor(false);
-}
-
-glitch::core::vector3d<float> Vehicle::getDoorFront(int door) const
-{
-    const glitch::core::matrix4 transform(getDoorDummy(door)->getAbsoluteTransformation());
-    const glitch::core::vector3d<float> front(transform.M[4], transform.M[5], transform.M[6]);
-    return -front;
 }

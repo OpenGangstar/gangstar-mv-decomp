@@ -539,11 +539,6 @@
       "base_path": "build/android-arm/base/character-turn-toward.elf"
     },
     {
-      "name": "vehicle-velocity-direction",
-      "target_path": "build/android-arm/target/vehicle-velocity-direction.o",
-      "base_path": "build/android-arm/base/vehicle-velocity-direction.elf"
-    },
-    {
       "name": "character-turn-target",
       "target_path": "build/android-arm/target/character-turn-target.o",
       "base_path": "build/android-arm/base/character-turn-target.elf"
@@ -554,19 +549,9 @@
       "base_path": "build/android-arm/base/character-start-turn.elf"
     },
     {
-      "name": "vehicle-percent-skid",
-      "target_path": "build/android-arm/target/vehicle-percent-skid.o",
-      "base_path": "build/android-arm/base/vehicle-percent-skid.elf"
-    },
-    {
       "name": "camera-manager-up-vector",
       "target_path": "build/android-arm/target/camera-manager-up-vector.o",
       "base_path": "build/android-arm/base/camera-manager-up-vector.elf"
-    },
-    {
-      "name": "vehicle-adjust-traction",
-      "target_path": "build/android-arm/target/vehicle-adjust-traction.o",
-      "base_path": "build/android-arm/base/vehicle-adjust-traction.elf"
     },
     {
       "name": "camera-manager-go-behind",
@@ -609,11 +594,6 @@
       "base_path": "build/android-arm/base/renderfx-set-color-transform.elf"
     },
     {
-      "name": "vehicle-drop-scene-node",
-      "target_path": "build/android-arm/target/vehicle-drop-scene-node.o",
-      "base_path": "build/android-arm/base/vehicle-drop-scene-node.elf"
-    },
-    {
       "name": "custom-billboard-debug",
       "target_path": "build/android-arm/target/custom-billboard-debug.o",
       "base_path": "build/android-arm/base/custom-billboard-debug.elf"
@@ -622,11 +602,6 @@
       "name": "custom-billboard-animate",
       "target_path": "build/android-arm/target/custom-billboard-animate.o",
       "base_path": "build/android-arm/base/custom-billboard-animate.elf"
-    },
-    {
-      "name": "vehicle-debug",
-      "base_path": "build/android-arm/base/vehicle-debug.elf",
-      "target_path": "build/android-arm/target/vehicle-debug.o"
     },
     {
       "name": "hud-throttle-mode",
@@ -914,11 +889,6 @@
       "base_path": "build/android-arm/base/walking-hud-visibility.o"
     },
     {
-      "name": "vehicle-door-queries",
-      "target_path": "build/android-arm/target/vehicle-door-queries.o",
-      "base_path": "build/android-arm/base/vehicle-door-queries.o"
-    },
-    {
       "name": "soundfade-constructors",
       "target_path": "build/android-arm/target/soundfade-constructors.o",
       "base_path": "build/android-arm/base/soundfade-constructors.o"
@@ -969,16 +939,6 @@
       "base_path": "build/android-arm/base/widgets-arrows-set-page-count.o"
     },
     {
-      "name": "vehicle-post-explosion",
-      "target_path": "build/android-arm/target/vehicle-post-explosion.o",
-      "base_path": "build/android-arm/base/vehicle-post-explosion.elf"
-    },
-    {
-      "name": "vehicle-set-anim",
-      "target_path": "build/android-arm/target/vehicle-set-anim.o",
-      "base_path": "build/android-arm/base/vehicle-set-anim.elf"
-    },
-    {
       "name": "weapon-accessors",
       "target_path": "build/android-arm/target/weapon-accessors.o",
       "base_path": "build/android-arm/base/weapon-accessors.o"
@@ -1002,21 +962,6 @@
       "name": "transformation",
       "target_path": "build/android-arm/target/transformation.o",
       "base_path": "build/android-arm/base/transformation.elf"
-    },
-    {
-      "name": "vehicle-controls",
-      "target_path": "build/android-arm/target/vehicle-controls.o",
-      "base_path": "build/android-arm/base/vehicle-controls.elf"
-    },
-    {
-      "name": "vehicle-animation",
-      "target_path": "build/android-arm/target/vehicle-animation.o",
-      "base_path": "build/android-arm/base/vehicle-animation.elf"
-    },
-    {
-      "name": "vehicle-play-cur-anim",
-      "target_path": "build/android-arm/target/vehicle-play-cur-anim.o",
-      "base_path": "build/android-arm/base/vehicle-play-cur-anim.elf"
     },
     {
       "name": "script-data-read",
@@ -1084,26 +1029,6 @@
       "base_path": "build/android-arm/base/arrows-set-current-page.elf"
     },
     {
-      "name": "vehicle-occupant-visibility",
-      "target_path": "build/android-arm/target/vehicle-occupant-visibility.o",
-      "base_path": "build/android-arm/base/vehicle-occupant-visibility.elf"
-    },
-    {
-      "name": "vehicle-is-stopped",
-      "target_path": "build/android-arm/target/vehicle-is-stopped.o",
-      "base_path": "build/android-arm/base/vehicle-is-stopped.elf"
-    },
-    {
-      "name": "vehicle-accelerate-velocity",
-      "target_path": "build/android-arm/target/vehicle-accelerate-velocity.o",
-      "base_path": "build/android-arm/base/vehicle-accelerate-velocity.elf"
-    },
-    {
-      "name": "vehicle-can-be-entered",
-      "target_path": "build/android-arm/target/vehicle-can-be-entered.o",
-      "base_path": "build/android-arm/base/vehicle-can-be-entered.elf"
-    },
-    {
       "name": "car-drop-scene-node",
       "target_path": "build/android-arm/target/car-drop-scene-node.o",
       "base_path": "build/android-arm/base/car-drop-scene-node.elf"
@@ -1114,24 +1039,9 @@
       "base_path": "build/android-arm/base/boat-drop-scene-node.elf"
     },
     {
-      "name": "vehicle-start-chase",
-      "target_path": "build/android-arm/target/vehicle-start-chase.o",
-      "base_path": "build/android-arm/base/vehicle-start-chase.elf"
-    },
-    {
-      "name": "vehicle-squished-pedestrian",
-      "target_path": "build/android-arm/target/vehicle-squished-pedestrian.o",
-      "base_path": "build/android-arm/base/vehicle-squished-pedestrian.elf"
-    },
-    {
       "name": "boat-init-dynamic-height",
       "target_path": "build/android-arm/target/boat-init-dynamic-height.o",
       "base_path": "build/android-arm/base/boat-init-dynamic-height.elf"
-    },
-    {
-      "name": "vehicle-process-brake",
-      "target_path": "build/android-arm/target/vehicle-process-brake.o",
-      "base_path": "build/android-arm/base/vehicle-process-brake.elf"
     },
     {
       "name": "helicopter-apply-stop-condition",
@@ -1147,11 +1057,6 @@
       "name": "moto-create-wheels",
       "target_path": "build/android-arm/target/moto-create-wheels.o",
       "base_path": "build/android-arm/base/moto-create-wheels.elf"
-    },
-    {
-      "name": "vehicle-is-door-clear",
-      "target_path": "build/android-arm/target/vehicle-is-door-clear.o",
-      "base_path": "build/android-arm/base/vehicle-is-door-clear.elf"
     },
     {
       "name": "asprite-set-ptr",
@@ -1277,11 +1182,6 @@
       "name": "message-set-message-text",
       "target_path": "build/android-arm/target/message-set-message-text.o",
       "base_path": "build/android-arm/base/message-set-message-text.objdiff.elf"
-    },
-    {
-      "name": "vehicle-repair",
-      "target_path": "build/android-arm/target/vehicle-repair.o",
-      "base_path": "build/android-arm/base/vehicle-repair.objdiff.elf"
     },
     {
       "name": "helicopter-point-in-poly",
@@ -2032,51 +1932,6 @@
       "name": "ui-menufx-forwarders",
       "target_path": "build/android-arm/target/ui-menufx-forwarders.o",
       "base_path": "build/android-arm/base/ui-menufx-forwarders.elf"
-    },
-    {
-      "name": "vehicle-basis-rotation",
-      "target_path": "build/android-arm/target/vehicle-basis-rotation.o",
-      "base_path": "build/android-arm/base/vehicle-basis-rotation.elf"
-    },
-    {
-      "name": "vehicle-mobility",
-      "target_path": "build/android-arm/target/vehicle-mobility.o",
-      "base_path": "build/android-arm/base/vehicle-mobility.elf"
-    },
-    {
-      "name": "vehicle-state",
-      "target_path": "build/android-arm/target/vehicle-state.o",
-      "base_path": "build/android-arm/base/vehicle-state.elf"
-    },
-    {
-      "name": "vehicle-events",
-      "target_path": "build/android-arm/target/vehicle-events.o",
-      "base_path": "build/android-arm/base/vehicle-events.elf"
-    },
-    {
-      "name": "vehicle-init",
-      "target_path": "build/android-arm/target/vehicle-init.o",
-      "base_path": "build/android-arm/base/vehicle-init.elf"
-    },
-    {
-      "name": "vehicle-reset-previous-pos",
-      "target_path": "build/android-arm/target/vehicle-reset-previous-pos.o",
-      "base_path": "build/android-arm/base/vehicle-reset-previous-pos.elf"
-    },
-    {
-      "name": "vehicle-nearest-door",
-      "target_path": "build/android-arm/target/vehicle-nearest-door.o",
-      "base_path": "build/android-arm/base/vehicle-nearest-door.elf"
-    },
-    {
-      "name": "vehicle-car-sounds",
-      "target_path": "build/android-arm/target/vehicle-car-sounds.o",
-      "base_path": "build/android-arm/base/vehicle-car-sounds.elf"
-    },
-    {
-      "name": "vehicle-light-node-info",
-      "target_path": "build/android-arm/target/vehicle-light-node-info.o",
-      "base_path": "build/android-arm/base/vehicle-light-node-info.elf"
     },
     {
       "name": "moto-members",
@@ -3149,11 +3004,6 @@
       "base_path": "build/android-arm/base/asprite-destructors.objdiff.elf"
     },
     {
-      "name": "vehicle-destructors",
-      "target_path": "build/android-arm/target/vehicle-destructors.o",
-      "base_path": "build/android-arm/base/vehicle-destructors.objdiff.elf"
-    },
-    {
       "name": "render-object-destructors",
       "target_path": "build/android-arm/target/render-object-destructors.o",
       "base_path": "build/android-arm/base/render-object-destructors.objdiff.elf"
@@ -3837,11 +3687,6 @@
       "name": "vehicle-simple-queries",
       "target_path": "build/android-arm/target/vehicle-simple-queries.o",
       "base_path": "build/android-arm/base/vehicle-simple-queries.o"
-    },
-    {
-      "name": "vehicle-hi-query",
-      "target_path": "build/android-arm/target/vehicle-hi-query.o",
-      "base_path": "build/android-arm/base/vehicle-hi-query.o"
     },
     {
       "name": "car-morphing-mesh-weights",
@@ -4789,11 +4634,6 @@
       "base_path": "build/android-arm/base/boat-setup-scene-node.objdiff.elf"
     },
     {
-      "name": "vehicle-handle-lights",
-      "target_path": "build/android-arm/target/vehicle-handle-lights.o",
-      "base_path": "build/android-arm/base/vehicle-handle-lights.objdiff.elf"
-    },
-    {
       "name": "character-die",
       "target_path": "build/android-arm/target/character-die.o",
       "base_path": "build/android-arm/base/character-die.objdiff.elf"
@@ -4844,29 +4684,9 @@
       "base_path": "build/android-arm/base/vehicle-subclass-impact-sound.objdiff.elf"
     },
     {
-      "name": "vehicle-close-door-explosion",
-      "target_path": "build/android-arm/target/vehicle-close-door-explosion.o",
-      "base_path": "build/android-arm/base/vehicle-close-door-explosion.objdiff.elf"
-    },
-    {
-      "name": "vehicle-wheel-effects",
-      "target_path": "build/android-arm/target/vehicle-wheel-effects.o",
-      "base_path": "build/android-arm/base/vehicle-wheel-effects.objdiff.elf"
-    },
-    {
-      "name": "vehicle-transition-callbacks",
-      "target_path": "build/android-arm/target/vehicle-transition-callbacks.o",
-      "base_path": "build/android-arm/base/vehicle-transition-callbacks.objdiff.elf"
-    },
-    {
       "name": "car-destructors",
       "target_path": "build/android-arm/target/car-destructors.o",
       "base_path": "build/android-arm/base/car-destructors.objdiff.elf"
-    },
-    {
-      "name": "vehicle-door-anim-camera",
-      "target_path": "build/android-arm/target/vehicle-door-anim-camera.o",
-      "base_path": "build/android-arm/base/vehicle-door-anim-camera.objdiff.elf"
     },
     {
       "name": "car-morphing-mesh-ctors",
@@ -4879,59 +4699,14 @@
       "base_path": "build/android-arm/base/wheel-hud.objdiff.elf"
     },
     {
-      "name": "vehicle-clean",
-      "target_path": "build/android-arm/target/vehicle-clean.o",
-      "base_path": "build/android-arm/base/vehicle-clean.objdiff.elf"
-    },
-    {
       "name": "vehicle-quick-fix",
       "target_path": "build/android-arm/target/vehicle-quick-fix.o",
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
     },
     {
-      "name": "vehicle-door-callbacks",
-      "target_path": "build/android-arm/target/vehicle-door-callbacks.o",
-      "base_path": "build/android-arm/base/vehicle-door-callbacks.objdiff.elf"
-    },
-    {
-      "name": "vehicle-open-door",
-      "target_path": "build/android-arm/target/vehicle-open-door.o",
-      "base_path": "build/android-arm/base/vehicle-open-door.objdiff.elf"
-    },
-    {
-      "name": "vehicle-spawn-position",
-      "target_path": "build/android-arm/target/vehicle-spawn-position.o",
-      "base_path": "build/android-arm/base/vehicle-spawn-position.objdiff.elf"
-    },
-    {
-      "name": "vehicle-start-driving",
-      "target_path": "build/android-arm/target/vehicle-start-driving.o",
-      "base_path": "build/android-arm/base/vehicle-start-driving.objdiff.elf"
-    },
-    {
-      "name": "vehicle-stop-driving",
-      "target_path": "build/android-arm/target/vehicle-stop-driving.o",
-      "base_path": "build/android-arm/base/vehicle-stop-driving.objdiff.elf"
-    },
-    {
       "name": "boat-drive-sfx",
       "target_path": "build/android-arm/target/boat-drive-sfx.o",
       "base_path": "build/android-arm/base/boat-drive-sfx.objdiff.elf"
-    },
-    {
-      "name": "vehicle-clean-targets",
-      "target_path": "build/android-arm/target/vehicle-clean-targets.o",
-      "base_path": "build/android-arm/base/vehicle-clean-targets.objdiff.elf"
-    },
-    {
-      "name": "vehicle-light-update-visible",
-      "target_path": "build/android-arm/target/vehicle-light-update-visible.o",
-      "base_path": "build/android-arm/base/vehicle-light-update-visible.objdiff.elf"
-    },
-    {
-      "name": "vehicle-on-despawn",
-      "target_path": "build/android-arm/target/vehicle-on-despawn.o",
-      "base_path": "build/android-arm/base/vehicle-on-despawn.objdiff.elf"
     },
     {
       "name": "moto-load-extra-nodes",
@@ -4957,11 +4732,6 @@
       "name": "helicopter-constructors",
       "target_path": "build/android-arm/target/helicopter-constructors.o",
       "base_path": "build/android-arm/base/helicopter-constructors.objdiff.elf"
-    },
-    {
-      "name": "vehicle-sound-inits",
-      "target_path": "build/android-arm/target/vehicle-sound-inits.o",
-      "base_path": "build/android-arm/base/vehicle-sound-inits.objdiff.elf"
     },
     {
       "name": "helicopter-grab-scene-node",
@@ -5022,11 +4792,6 @@
       "name": "hud-walking-near-cover",
       "target_path": "build/android-arm/target/hud-walking-near-cover.o",
       "base_path": "build/android-arm/base/hud-walking-near-cover.objdiff.elf"
-    },
-    {
-      "name": "vehicle-ev-destroyed-dtors",
-      "target_path": "build/android-arm/target/vehicle-ev-destroyed-dtors.o",
-      "base_path": "build/android-arm/base/vehicle-ev-destroyed-dtors.objdiff.elf"
     },
     {
       "name": "input-onfoot-sniper-events",
@@ -6892,6 +6657,16 @@
       "name": "menufx-log-callback",
       "target_path": "build/android-arm/target/menufx-log-callback.o",
       "base_path": "build/android-arm/base/menufx-log-callback.objdiff.elf"
+    },
+    {
+      "name": "tu-vehicle",
+      "target_path": "build/android-arm/target/tu-vehicle.o",
+      "base_path": "build/android-arm/base/tu-vehicle.objdiff.elf"
+    },
+    {
+      "name": "vehicle-start-driving",
+      "target_path": "build/android-arm/target/vehicle-start-driving.o",
+      "base_path": "build/android-arm/base/vehicle-start-driving.objdiff.elf"
     }
   ]
 }

@@ -125,13 +125,6 @@ private:
     int achievementId;                      // +0x3a0
 };
 
-void Vehicle::loadExtraNodeElements() {}
-void Vehicle::spinWheels(float) {}
-void Vehicle::removeWheelCollisions() {}
-void Vehicle::enableBackfaceCulling(bool) {}
-void Vehicle::AddTurboSounds() {}
-void Vehicle::Init4CylTurboSounds() {}
-void Vehicle::_resetLights() {}
 int Vehicle::getTargetingOffset() const { return 100; }
 bool Vehicle::shouldOverrideCharacterTurn() const { return false; }
 bool Vehicle::shouldOverrideCharacterLean() const { return false; }
@@ -143,18 +136,5 @@ int Vehicle::getMaxSpeed() const { return maxSpeed; }
 void Vehicle::aiSetDestination(LevelObject* object) { destination = object; }
 LevelObject* Vehicle::aiGetDestination() const { return destination; }
 glitch::scene::ISceneNode* Vehicle::getSkinMesh() { return skinMesh; }
-bool Vehicle::isLeftDoor(int door) const { return door == 1; }
-bool Vehicle::isLeftDoor(const glitch::scene::ISceneNode* node) const { return leftDoorNode == node; }
-bool Vehicle::isLowVehicle() const { return lowVehicle; }
-void Vehicle::setDriver(Character* character) { driver = character; }
-bool Vehicle::getHasBeenStolen() { return stolen; }
-void Vehicle::setHasBeenStolen() { stolen = true; }
-int Vehicle::getcarAchievementID() { return achievementId; }
 bool Vehicle::isDead() const { return health <= 0; }
-void Vehicle::stopChase() { clearChase(); }
 float Vehicle::turningRight() const { return turningRightFlag; }
-
-void VehicleExplosionAnimCallback(glitch::scene::ITimelineController*, void* user)
-{
-    static_cast<Vehicle*>(user)->postExplosion();
-}

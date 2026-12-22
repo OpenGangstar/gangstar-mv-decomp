@@ -5,7 +5,9 @@ from tools.project import CONFIG, ROOT
 
 
 class VehicleDoorQueriesTests(unittest.TestCase):
-    unit = "vehicle-door-queries"
+    """The door queries now live in the Vehicle.cpp TU unit."""
+
+    unit = "tu-vehicle"
     expected = {
         "_ZNK7Vehicle12isDoorOpenedEb": (
             "0x346359", 28,
@@ -17,28 +19,29 @@ class VehicleDoorQueriesTests(unittest.TestCase):
         ),
     }
 
-    def test_default_vehicle_accessor_profile(self):
+    def test_vehicle_tu_owns_door_queries(self):
         units = CONFIG["units"]
+        self.assertNotIn("vehicle-door-queries", units)
         spec = units[self.unit]
-        self.assertEqual(spec["source"], "src/game/vehicles/VehicleDoorQueries.cpp")
-        self.assertEqual(spec["flags"], units["vehicle-left-eject-animation"]["flags"])
-        self.assertEqual(spec.get("verification_mode", "default"), "default")
-        self.assertFalse(spec.get("external_functions"))
-        self.assertFalse(spec.get("external_globals"))
-        self.assertEqual(spec["symbols"], {
-            name: {"address": address, "kind": "code"}
-            for name, (address, _, _) in self.expected.items()
-        })
+        self.assertEqual(spec["source"], "src/game/vehicles/Vehicle.cpp")
+        for name, (address, _, _) in self.expected.items():
+            self.assertEqual(spec["symbols"][name], {"address": address, "kind": "code"})
 
     def test_complete_retail_extents(self):
         evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_bytes())
-        self.assertEqual(evidence["symbols"][self.unit], {
-            name: {"origin": "game", "section": ".text", "size": size, "sha256": digest}
-            for name, (_, size, digest) in self.expected.items()
-        })
+        symbols = evidence["symbols"][self.unit]
+        self.assertNotIn("vehicle-door-queries", evidence["symbols"])
+        for name, (_, size, digest) in self.expected.items():
+            row = symbols[name]
+            self.assertEqual(
+                (row["origin"], row["section"], row["size"], row["sha256"]),
+                ("game", ".text", size, digest),
+            )
 
     def test_stock_comparison_paths(self):
         project = json.loads((ROOT / "objdiff.json").read_bytes())
+        names = {item["name"] for item in project["units"]}
+        self.assertNotIn("vehicle-door-queries", names)
         row, = (item for item in project["units"] if item["name"] == self.unit)
-        self.assertEqual(row["target_path"], "build/android-arm/target/vehicle-door-queries.o")
-        self.assertEqual(row["base_path"], "build/android-arm/base/vehicle-door-queries.o")
+        self.assertEqual(row["target_path"], "build/android-arm/target/tu-vehicle.o")
+        self.assertEqual(row["base_path"], "build/android-arm/base/tu-vehicle.objdiff.elf")

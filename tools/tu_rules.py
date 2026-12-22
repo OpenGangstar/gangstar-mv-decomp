@@ -170,6 +170,16 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source):
             else:
                 found, reason = data_tu(ranges, section, value, size)
             expect(found, reason, f"extra {name}", (unit, name) in exceptions)
+        for name in spec.get("comdat_referrers", {}):
+            # got-tools-v3.7.4: a COMDAT referrer's retail span lies in the unit's TU,
+            # unconditionally: the exception list never waives it.
+            matches = symbols.get(name, [])
+            if name not in spec.get("extra_definitions", []) or len(matches) != 1 or matches[0][3] != STT_OBJECT:
+                errors.append(f"{unit}: COMDAT referrer {name} must be one retail data object among the extras")
+                continue
+            section, value, size, _ = matches[0]
+            found, reason = data_tu(ranges, retail_section(section), value, size)
+            expect(found, reason, f"COMDAT referrer {name}")
         for name, entry in spec.get("local_extras", {}).items():
             found, reason = code_tu(rows, int(entry["address"], 16))
             expect(found, reason, f"local extra {name}", (unit, name) in exceptions)

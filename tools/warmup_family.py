@@ -1,4 +1,11 @@
-"""Closed original-address verification for the three Miami WarmUp methods."""
+"""Closed original-address verification for the Miami WarmUp family.
+
+got-tools-v3.7.3: the closed profile accepts exactly the pinned variants in VARIANTS. The original
+variant selects all three WarmUp methods. The Item+NPC variant lets Vehicle::WarmUp leave the family,
+to be verified inside the Vehicle.cpp TU unit as an ordinary miami_tu_v1 function. Each variant pins
+its own canonical source and context SHA-256; every byte, relocation and link check is unchanged and
+runs over the variant's members.
+"""
 
 from collections import Counter
 import json
@@ -27,9 +34,7 @@ MODE = "miami_warmup_family_v1"
 PROFILE = "miami-warmup-family-v1"
 UNIT = "warmup-family"
 SOURCE = "src/game/world/WarmUpFamily.cpp"
-SOURCE_SHA = "c3562887a857d5fba508e490da02a2bd0cfc838684160dfcb88d45faaab6ced3"
 CONTEXT = "config/android-arm-warmup-family-context.json"
-CONTEXT_SHA = "f08bedda8927f507d1768690b71adc0716c7dc32c19970944153c631dd3dfe20"
 BASE = "config/android-arm-got-context.json"
 BASE_SHA = "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
 OBJECT = "../" + UNIT + ".o"
@@ -43,11 +48,14 @@ COMMON = ("got", "plt", "global_references", "plt_imports", "imports")
 FLAGS = ("-O2", "-march=armv5te", "-mthumb", "-fPIC", "-ffunction-sections", "-fdata-sections",
          "-fno-exceptions", "-fno-unwind-tables", "-fno-asynchronous-unwind-tables", "-mtune=xscale",
          "-fno-strict-aliasing")
+# Every method the family profile may verify (also the report-area table of bytematch).
 SELECTED = {
     "_ZN4Item6WarmUpEv": ("Item", 0x3227F5, 2),
     "_ZN3NPC6WarmUpEv": ("NPC", 0x326571, 9),
     "_ZN7Vehicle6WarmUpEv": ("Vehicle", 0x348A09, 17),
 }
+# Methods that may only be verified here. Vehicle::WarmUp may instead be selected by a TU unit.
+REQUIRED = ("_ZN4Item6WarmUpEv", "_ZN3NPC6WarmUpEv")
 REPORT_AREAS = {
     "_ZN4Item6WarmUpEv": "meta",
     "_ZN3NPC6WarmUpEv": "ai",
@@ -61,10 +69,40 @@ ROLES = {
     38: (10, MANAGE, "fff7feff"), 44: (25, "_GLOBAL_OFFSET_TABLE_", "1c000000"),
     48: (26, TABLE, "00000000"),
 }
-COUNTERPARTS = (
-    (12196, ["_ZN10AnimObjectC2Ev", "0x36306d", 44, 1, 2, 0, False]),
-    (17044, ["_ZN10AnimObjectC1Ev", "0x363041", 44, 1, 2, 0, False]),
-)
+ANIM_C2 = ["_ZN10AnimObjectC2Ev", "0x36306d", 44, 1, 2, 0, False]
+ANIM_C1 = ["_ZN10AnimObjectC1Ev", "0x363041", 44, 1, 2, 0, False]
+# Context digest -> members (in order), canonical source digest and the positions at which the
+# omitted AnimObject constructors are restored. Vehicle::WarmUp's retail declaration row precedes
+# both positions, so keeping it as a declaration shifts them by one.
+VARIANTS = {
+    "f08bedda8927f507d1768690b71adc0716c7dc32c19970944153c631dd3dfe20": {
+        "members": ("_ZN4Item6WarmUpEv", "_ZN3NPC6WarmUpEv", "_ZN7Vehicle6WarmUpEv"),
+        "source_sha256": "c3562887a857d5fba508e490da02a2bd0cfc838684160dfcb88d45faaab6ced3",
+        "counterparts": ((12196, ANIM_C2), (17044, ANIM_C1)),
+    },
+    "6b33462dd9712b56457c74d135fbdb9dc31d1f4c11e5ac2b59229239f54ec4d0": {
+        "members": ("_ZN4Item6WarmUpEv", "_ZN3NPC6WarmUpEv"),
+        "source_sha256": "9d51d709aa395088295829e8170fb30df1d1899f87955f755c85e953db3ef73d",
+        "counterparts": ((12197, ANIM_C2), (17045, ANIM_C1)),
+    },
+}
+
+
+def variant(record):
+    """The pinned variant whose members the record selects."""
+    members = tuple(record["selected"])
+    found = [entry for entry in VARIANTS.values() if entry["members"] == members]
+    require(len(found) == 1, "WarmUp family members are not a pinned variant")
+    return found[0]
+
+
+def members(record):
+    return variant(record)["members"]
+
+
+def family_set_allowed(names):
+    """For build.verification_mode: the selected family methods form a pinned variant."""
+    return any(set(entry["members"]) == set(names) for entry in VARIANTS.values())
 
 
 def require(condition, message):
@@ -74,20 +112,23 @@ def require(condition, message):
 
 def read_manifest(spec, root=ROOT):
     raw = (root / CONTEXT).read_bytes()
-    require(digest(raw) == CONTEXT_SHA and b"\r" not in raw, "WarmUp versioned context differs")
+    pinned = VARIANTS.get(digest(raw))
+    require(pinned is not None and b"\r" not in raw, "WarmUp versioned context differs")
     record = json.loads(raw)
-    symbols = {name: {"kind": "code", "address": hex(address)} for name, (_, address, _) in SELECTED.items()}
+    require(tuple(record["selected"]) == pinned["members"], "WarmUp versioned context differs")
+    chosen = pinned["members"]
+    symbols = {name: {"kind": "code", "address": hex(SELECTED[name][1])} for name in chosen}
     expected = {"source": SOURCE, "flags": list(FLAGS), "symbols": symbols,
                 "external_functions": record["external_functions"], "external_globals": record["external_globals"],
-                "verification_mode": MODE, "context": CONTEXT, "context_sha256": CONTEXT_SHA}
-    require(_same_typed(spec, expected) and list(spec["symbols"]) == list(SELECTED)
+                "verification_mode": MODE, "context": CONTEXT, "context_sha256": digest(raw)}
+    require(_same_typed(spec, expected) and list(spec["symbols"]) == list(chosen)
             and _same_typed(record["schema_version"], 1) and record["profile"] == PROFILE
             and record["anchor_sha256"] == BASE_SHA and _same_typed(record["credit"], ZERO)
-            and list(record["selected"]) == list(SELECTED)
+            and list(record["selected"]) == list(chosen)
             and set(record["external_functions"]) == {BASE_WARMUP, INSTANCE, MANAGE}
             and set(record["external_globals"]) == {TABLE}, "WarmUp closed unit specification differs")
     validate_descriptor(TABLE, record["external_globals"][TABLE])
-    require(digest((root / SOURCE).read_bytes()) == SOURCE_SHA, "WarmUp canonical source bytes differ")
+    require(digest((root / SOURCE).read_bytes()) == pinned["source_sha256"], "WarmUp canonical source bytes differ")
     return record
 
 
@@ -108,9 +149,10 @@ def expand(record, root=ROOT):
     base = json.loads(raw)
     require(base["retail"] == record["retail"] and base["dsos"] == record["dsos"]
             and base["context_symbol_fields"] == retail_got.SYMBOL_FIELDS, "WarmUp shared context identity differs")
-    rows = [row for row in base["context_symbols"] if row[0] not in SELECTED]
-    require(len(rows) == len(base["context_symbols"]) - len(SELECTED), "WarmUp declaration exclusions differ")
-    for index, row in COUNTERPARTS:
+    chosen = members(record)
+    rows = [row for row in base["context_symbols"] if row[0] not in chosen]
+    require(len(rows) == len(base["context_symbols"]) - len(chosen), "WarmUp declaration exclusions differ")
+    for index, row in variant(record)["counterparts"]:
         rows.insert(index, row)
     require(canonical_sha(rows) == record["declarations_sha256"], "WarmUp absolute declaration order differs")
     return {**{key: base[key] for key in COMMON}, "schema_version": 1, "profile": PROFILE, "credit": ZERO,
@@ -122,7 +164,7 @@ def placements(record):
              "owner": OBJECT, "address": address & ~1, "size": SIZE, "kind": "code",
              "display": f"{label}::WarmUp()", "category": category,
              "sha256": record["selected"][name]["retail_sha256"]}
-            for name, (label, address, category) in SELECTED.items()]
+            for name, (label, address, category) in ((n, SELECTED[n]) for n in members(record))]
 
 
 def mapping(elf, section, start):
@@ -143,7 +185,8 @@ def validate_object(elf, record):
     allocated = {s.index for s in elf.sections if s.is_alloc and s.sh_size}
     defined = [s for s in symbols if s.st_bind and not s.is_undefined]
     imports = [s for s in symbols if s.st_bind and s.is_undefined]
-    require(Counter(s.name for s in defined) == Counter(SELECTED.keys())
+    chosen = members(record)
+    require(Counter(s.name for s in defined) == Counter(chosen)
             and Counter(s.name for s in imports) == Counter(r[1] for r in ROLES.values())
             and all((s.st_value, s.st_size, s.st_info, s.st_other, s.st_shndx) == (0, 0, 0x10, 0, 0) for s in imports)
             and [s.name for s in symbols if s.st_type == 4] == [Path(SOURCE).name],
@@ -175,7 +218,7 @@ def validate_object(elf, record):
                     "WarmUp canonical original REL role differs")
         require(digest(body) == record["selected"][name]["object_body_sha256"],
                 "WarmUp complete original compiler body differs")
-    require(allocated == sections and len(sections) == 3 and len(all_rels) == 15,
+    require(allocated == sections and len(sections) == len(chosen) and len(all_rels) == 5 * len(chosen),
             "WarmUp allocated extent or total relocation inventory differs")
 
 
@@ -308,8 +351,9 @@ def build_context(obj, output, addresses, spec, *, tool, retail=None):
         inputs.append(retail_path)
     require(not output.exists() or all(not output.samefile(p) for p in inputs), "WarmUp output aliases an input")
     hashes = _hashes(inputs)
-    require(hashes[str(obj)] == digest(original.data) and hashes[str((ROOT / SOURCE).resolve())] == SOURCE_SHA
-            and hashes[str((ROOT / CONTEXT).resolve())] == CONTEXT_SHA
+    require(hashes[str(obj)] == digest(original.data)
+            and hashes[str((ROOT / SOURCE).resolve())] == variant(record)["source_sha256"]
+            and hashes[str((ROOT / CONTEXT).resolve())] == spec["context_sha256"]
             and hashes[str((ROOT / BASE).resolve())] == BASE_SHA, "WarmUp link input changed")
     sources = {}
     for role, (name, text) in render(context, record).items():

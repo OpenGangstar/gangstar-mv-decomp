@@ -6983,7 +6983,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x335c34	8	thumb	7	61166		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
 0x335c3c	14	thumb	7	55093		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
 0x335c4c	20	arm	7	46794		vehicles		game	pending	
-0x335c60	6	thumb	7	51892		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x335c60	6	thumb	7	51892		vehicles		game	matched	src/game/vehicles/VehicleMarkerType.cpp
 0x335c68	32	thumb	7	59436		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
 0x335c88	8	thumb	7	64578		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
 0x335c90	38	thumb	7	71311		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
@@ -7150,198 +7150,198 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x3452dc	320	thumb	7	47342		vehicles		game	matched	src/game/vehicles/MotoConstructors.cpp
 0x34541c	1108	thumb	7	52924		vehicles		game	pending	
 0x345870	328	thumb	7	54806		vehicles		game	matched	src/game/vehicles/MotoResetBodyPosition.cpp
-0x3459b8	2	thumb	7	61565		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3459bc	2	thumb	7	70442		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x3459c0	2	thumb	7	67759		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3459c4	2	thumb	7	66535		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x3459c8	2	thumb	7	69254		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x3459cc	2	thumb	7	61494		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x3459d0	2	thumb	7	56657		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x3459d4	24	thumb	7	67919		vehicles		game	matched	src/game/vehicles/EvVehicleDestroyed.cpp
-0x3459ec	24	thumb	7	49143		vehicles		game	matched	src/game/vehicles/VehicleClean.cpp
-0x345a04	30	thumb	7	69613		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x345a24	30	thumb	7	51542		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x345a44	20	thumb	7	47447		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x345a58	34	thumb	7	49928		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x345a7c	34	thumb	7	65216		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x345aa0	28	thumb	7	60751		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x345abc	2	thumb	7	67451		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x345ac0	4	thumb	7	60325		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
+0x3459b8	2	thumb	7	61565		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459bc	2	thumb	7	70442		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459c0	2	thumb	7	67759		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459c4	2	thumb	7	66535		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459c8	2	thumb	7	69254		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459cc	2	thumb	7	61494		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459d0	2	thumb	7	56657		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459d4	24	thumb	7	67919		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3459ec	24	thumb	7	49143		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345a04	30	thumb	7	69613		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345a24	30	thumb	7	51542		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345a44	20	thumb	7	47447		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345a58	34	thumb	7	49928		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345a7c	34	thumb	7	65216		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345aa0	28	thumb	7	60751		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345abc	2	thumb	7	67451		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345ac0	4	thumb	7	60325		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345ac4	80	thumb	7	70819		vehicles		game	pending	
-0x345b14	84	thumb	7	46786		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
+0x345b14	84	thumb	7	46786		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345b68	596	thumb	7	67297		vehicles		game	pending	
-0x345dc0	24	thumb	7	46453		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x345dd8	24	thumb	7	52462		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x345df0	24	thumb	7	57122		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x345e08	26	thumb	7	70134		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x345e24	136	thumb	7	46425		vehicles		game	matched	src/game/vehicles/VehiclePercentSkid.cpp
-0x345eac	2	thumb	7	72506		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x345eb0	108	thumb	7	53922		vehicles		game	matched	src/game/vehicles/VehicleAdjustTraction.cpp
+0x345dc0	24	thumb	7	46453		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345dd8	24	thumb	7	52462		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345df0	24	thumb	7	57122		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345e08	26	thumb	7	70134		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345e24	136	thumb	7	46425		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345eac	2	thumb	7	72506		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x345eb0	108	thumb	7	53922		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x345f1c	440	thumb	7	72004		vehicles		game	pending	
-0x3460d4	32	thumb	7	57250		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x3460f4	60	thumb	7	70980		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x346130	148	thumb	7	66008		vehicles		game	matched	src/game/vehicles/VehicleIsStopped.cpp
-0x3461c4	20	thumb	7	63480		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x3461d8	2	thumb	7	58319		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3461dc	160	thumb	7	71391		vehicles		game	matched	src/game/vehicles/VehicleOccupantVisibility.cpp
-0x34627c	156	thumb	7	53761		vehicles		game	matched	src/game/vehicles/VehicleOccupantVisibility.cpp
-0x346318	38	thumb	7	51509		vehicles		game	matched	src/game/vehicles/VehicleAnimation.cpp
-0x346340	14	thumb	7	54992		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346350	8	thumb	7	67301		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346358	28	thumb	7	62227		vehicles		game	matched	src/game/vehicles/VehicleDoorQueries.cpp
-0x346374	24	thumb	7	68420		vehicles		game	matched	src/game/vehicles/VehicleDoorQueries.cpp
-0x34638c	24	thumb	7	47791		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x3463a4	100	thumb	7	57931		vehicles		game	matched	src/game/vehicles/VehicleDoorAnimCamera.cpp
-0x346408	52	thumb	7	68514		vehicles		game	matched	src/game/vehicles/VehicleCloseDoorExplosion.cpp
-0x34643c	20	thumb	7	64519		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x346450	52	thumb	7	58056		vehicles		game	matched	src/game/vehicles/VehicleAnimation.cpp
-0x346484	2	thumb	7	46204		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346488	84	thumb	7	53532		vehicles		game	matched	src/game/vehicles/VehicleChaseSounds.cpp
-0x3464dc	20	thumb	7	70453		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x3464f0	8	thumb	7	63047		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3464f8	16	thumb	7	71261		vehicles		game	matched	src/game/vehicles/VehicleHiQuery.cpp
-0x346508	4	thumb	7	57307		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
-0x34650c	4	thumb	7	67388		vehicles		game	matched	src/game/vehicles/VehicleTrivial.cpp
+0x3460d4	32	thumb	7	57250		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3460f4	60	thumb	7	70980		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346130	148	thumb	7	66008		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3461c4	20	thumb	7	63480		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3461d8	2	thumb	7	58319		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3461dc	160	thumb	7	71391		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34627c	156	thumb	7	53761		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346318	38	thumb	7	51509		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346340	14	thumb	7	54992		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346350	8	thumb	7	67301		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346358	28	thumb	7	62227		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346374	24	thumb	7	68420		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34638c	24	thumb	7	47791		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3463a4	100	thumb	7	57931		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346408	52	thumb	7	68514		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34643c	20	thumb	7	64519		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346450	52	thumb	7	58056		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346484	2	thumb	7	46204		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346488	84	thumb	7	53532		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3464dc	20	thumb	7	70453		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3464f0	8	thumb	7	63047		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3464f8	16	thumb	7	71261		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346508	4	thumb	7	57307		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34650c	4	thumb	7	67388		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x346510	4	thumb	7	59682		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x346514	4	thumb	7	50549		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
-0x346518	48	thumb	7	56736		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x346548	50	thumb	7	68903		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x34657c	48	thumb	7	51100		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x3465ac	26	thumb	7	62578		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x3465c8	32	thumb	7	60852		vehicles		game	matched	src/game/vehicles/VehicleWheelEffects.cpp
-0x3465e8	176	thumb	7	61851		vehicles		game	matched	src/game/vehicles/VehicleSquishedPedestrian.cpp
-0x346698	8	thumb	7	72288		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3466a0	26	thumb	7	56709		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x3466bc	2	thumb	7	55106		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3466c0	2	thumb	7	51613		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
+0x346518	48	thumb	7	56736		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346548	50	thumb	7	68903		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34657c	48	thumb	7	51100		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3465ac	26	thumb	7	62578		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3465c8	32	thumb	7	60852		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3465e8	176	thumb	7	61851		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346698	8	thumb	7	72288		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3466a0	26	thumb	7	56709		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3466bc	2	thumb	7	55106		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3466c0	2	thumb	7	51613		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x3466c4	224	thumb	7	69539		vehicles		game	pending	
-0x3467a4	316	thumb	7	59322		vehicles		game	matched	src/game/vehicles/VehicleResetPreviousPos.cpp
+0x3467a4	316	thumb	7	59322		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x3468e0	116	thumb	7	50230		vehicles		game	pending	
-0x346954	10	thumb	7	62410		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346960	8	thumb	7	45940		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346968	30	thumb	7	63500		vehicles		game	matched	src/game/vehicles/VehicleEvents.cpp
-0x346988	16	thumb	7	46545		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x346998	8	thumb	7	47270		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x3469a0	100	thumb	7	58969		vehicles		game	matched	src/game/vehicles/VehicleAccelerateVelocity.cpp
-0x346a04	2	thumb	7	70344		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346a08	84	thumb	7	55737		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x346a5c	36	thumb	7	65772		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x346a80	28	thumb	7	54599		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x346a9c	12	thumb	7	69714		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x346aa8	108	thumb	7	46080		vehicles		game	matched	src/game/vehicles/VehicleCanBeEntered.cpp
-0x346b14	76	thumb	7	65399		vehicles		game	matched	src/game/vehicles/VehicleWheelEffects.cpp
-0x346b60	76	thumb	7	61681		vehicles		game	matched	src/game/vehicles/VehicleWheelEffects.cpp
+0x346954	10	thumb	7	62410		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346960	8	thumb	7	45940		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346968	30	thumb	7	63500		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346988	16	thumb	7	46545		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346998	8	thumb	7	47270		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3469a0	100	thumb	7	58969		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346a04	2	thumb	7	70344		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346a08	84	thumb	7	55737		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346a5c	36	thumb	7	65772		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346a80	28	thumb	7	54599		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346a9c	12	thumb	7	69714		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346aa8	108	thumb	7	46080		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346b14	76	thumb	7	65399		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346b60	76	thumb	7	61681		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x346bac	42	thumb	7	70838		libraries	boost	boost	excluded	
-0x346bd8	32	thumb	7	67070		vehicles		game	matched	src/game/vehicles/VehicleClean.cpp
-0x346bf8	32	thumb	7	56945		vehicles		game	matched	src/game/vehicles/EvVehicleDestroyed.cpp
-0x346c18	56	thumb	7	55827		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
+0x346bd8	32	thumb	7	67070		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346bf8	32	thumb	7	56945		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346c18	56	thumb	7	55827		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x346c50	312	thumb	7	69753		vehicles		game	pending	
-0x346d88	260	thumb	7	46052		vehicles		game	matched	src/game/vehicles/VehicleNearestDoor.cpp
+0x346d88	260	thumb	7	46052		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x346e8c	260	thumb	7	46251		vehicles		game	pending	
-0x346f90	64	thumb	7	59699		vehicles		game	matched	src/game/vehicles/VehicleState.cpp
-0x346fd0	84	thumb	7	66865		vehicles		game	matched	src/game/vehicles/VehicleState.cpp
-0x347024	236	thumb	7	61421		vehicles		game	matched	src/game/vehicles/VehicleCleanTargets.cpp
-0x347110	244	thumb	7	52030		vehicles		game	matched	src/game/vehicles/VehicleClean.cpp
-0x347204	438	thumb	7	52244		vehicles		game	matched	src/game/vehicles/VehicleCarSounds.cpp
-0x3473bc	8	thumb	7	58346		vehicles		game	matched	src/game/vehicles/VehicleChaseSounds.cpp
+0x346f90	64	thumb	7	59699		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x346fd0	84	thumb	7	66865		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347024	236	thumb	7	61421		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347110	244	thumb	7	52030		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347204	438	thumb	7	52244		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3473bc	8	thumb	7	58346		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x3473c4	580	thumb	7	48460		vehicles		game	pending	
-0x347608	176	thumb	7	63810		vehicles		game	matched	src/game/vehicles/VehicleProcessBrake.cpp
-0x3476b8	38	thumb	7	49462		vehicles		game	matched	src/game/vehicles/VehicleAnimation.cpp
-0x3476e0	36	thumb	7	49635		vehicles		game	matched	src/game/vehicles/VehicleAnimation.cpp
-0x347704	22	thumb	7	71824		vehicles		game	matched	src/game/vehicles/VehiclePlayCurAnim.cpp
-0x34771c	44	thumb	7	68444		vehicles		game	matched	src/game/vehicles/VehicleTransitionCallbacks.cpp
-0x347748	92	thumb	7	57758		vehicles		game	matched	src/game/vehicles/VehicleSetAnim.cpp
+0x347608	176	thumb	7	63810		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3476b8	38	thumb	7	49462		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3476e0	36	thumb	7	49635		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347704	22	thumb	7	71824		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34771c	44	thumb	7	68444		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347748	92	thumb	7	57758		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x3477a4	176	thumb	7	70915		characters		game	pending	
-0x347854	52	thumb	7	47181		vehicles		game	matched	src/game/vehicles/VehicleTransitionCallbacks.cpp
-0x347888	100	thumb	7	65245		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x3478ec	104	thumb	7	51526		vehicles		game	matched	src/game/vehicles/VehicleLightNodeInfo.cpp
-0x347954	52	thumb	7	62697		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
+0x347854	52	thumb	7	47181		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347888	100	thumb	7	65245		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3478ec	104	thumb	7	51526		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347954	52	thumb	7	62697		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x347988	980	thumb	7	56095		vehicles		game	pending	
-0x347d5c	104	thumb	7	61016		vehicles		game	matched	src/game/vehicles/VehicleMobility.cpp
-0x347dc4	48	thumb	7	55748		vehicles		game	matched	src/game/vehicles/VehicleMobility.cpp
-0x347df4	52	thumb	7	48368		vehicles		game	matched	src/game/vehicles/VehicleCloseDoorExplosion.cpp
-0x347e28	54	thumb	7	67984		vehicles		game	matched	src/game/vehicles/VehicleMobility.cpp
-0x347e60	54	thumb	7	64687		vehicles		game	matched	src/game/vehicles/VehicleMobility.cpp
-0x347e98	36	thumb	7	49513		vehicles		game	matched	src/game/vehicles/VehiclePostExplosion.cpp
-0x347ebc	10	thumb	7	56813		vehicles		game	matched	src/game/vehicles/VehicleSimpleQueries.cpp
-0x347ec8	44	thumb	7	67047		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x347ef4	48	thumb	7	54648		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
+0x347d5c	104	thumb	7	61016		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347dc4	48	thumb	7	55748		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347df4	52	thumb	7	48368		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347e28	54	thumb	7	67984		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347e60	54	thumb	7	64687		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347e98	36	thumb	7	49513		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347ebc	10	thumb	7	56813		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347ec8	44	thumb	7	67047		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x347ef4	48	thumb	7	54648		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x347f24	692	thumb	7	51606		vehicles		game	pending	
-0x3481d8	220	thumb	7	60617		vehicles		game	matched	src/game/vehicles/VehicleDebug.cpp
-0x3482b4	60	thumb	7	55631		vehicles		game	matched	src/game/vehicles/VehicleEvents.cpp
+0x3481d8	220	thumb	7	60617		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3482b4	60	thumb	7	55631		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x3482f0	160	thumb	7	68190		vehicles		game	pending	
-0x348390	20	thumb	7	50994		vehicles		game	matched	src/game/vehicles/VehicleControls.cpp
-0x3483a4	216	thumb	7	52952		vehicles		game	matched	src/game/vehicles/VehicleIsDoorClear.cpp
-0x34847c	88	thumb	7	66244		vehicles		game	matched	src/game/vehicles/VehicleBasisRotation.cpp
-0x3484d4	108	thumb	7	58036		vehicles		game	matched	src/game/vehicles/VehicleBasisRotation.cpp
+0x348390	20	thumb	7	50994		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3483a4	216	thumb	7	52952		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34847c	88	thumb	7	66244		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3484d4	108	thumb	7	58036		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x348540	184	thumb	7	54753		libraries	glitch	glitch	excluded	
-0x3485f8	88	thumb	7	67587		vehicles		game	matched	src/game/vehicles/VehicleBasisRotation.cpp
-0x348650	104	thumb	7	68599		vehicles		game	matched	src/game/vehicles/VehicleBasisRotation.cpp
-0x3486b8	88	thumb	7	58247		vehicles		game	matched	src/game/vehicles/VehicleBasisRotation.cpp
-0x348710	104	thumb	7	70253		vehicles		game	matched	src/game/vehicles/VehicleBasisRotation.cpp
-0x348778	86	thumb	7	66142		vehicles		game	matched	src/game/vehicles/VehicleState.cpp
+0x3485f8	88	thumb	7	67587		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x348650	104	thumb	7	68599		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3486b8	88	thumb	7	58247		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x348710	104	thumb	7	70253		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x348778	86	thumb	7	66142		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x3487d0	300	thumb	7	54098		vehicles		game	pending	
 0x3488fc	80	thumb	7	62198		libraries	stlport	stlport	excluded	
 0x34894c	24	thumb	7	67367		libraries	stlport	stlport	excluded	
-0x348964	164	thumb	7	60449		vehicles		game	matched	src/game/vehicles/VehicleStartDriving.cpp
-0x348a08	52	thumb	7	70627		vehicles		game	matched	src/game/world/WarmUpFamily.cpp
+0x348964	164	thumb	7	60449		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x348a08	52	thumb	7	70627		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x348a3c	1094	thumb	7	52074		vehicles		game	pending	
 0x348e84	1094	thumb	7	70289		vehicles		game	pending	
 0x3492cc	392	thumb	7	14294	14083	vehicles		game	pending	
 0x349454	46	thumb	7	14298	14083	audio		game	pending	
-0x349484	66	thumb	7	50757		vehicles		game	matched	src/game/vehicles/VehicleQueries.cpp
-0x3494c8	792	thumb	7	60127		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x3497e0	716	thumb	7	58390		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x349aac	876	thumb	7	54342		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x349e18	768	thumb	7	51793		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34a118	612	thumb	7	71195		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34a37c	884	thumb	7	56341		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
+0x349484	66	thumb	7	50757		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3494c8	792	thumb	7	60127		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x3497e0	716	thumb	7	58390		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x349aac	876	thumb	7	54342		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x349e18	768	thumb	7	51793		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34a118	612	thumb	7	71195		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34a37c	884	thumb	7	56341		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34a6f0	424	thumb	7	63010		vehicles		game	pending	
-0x34a898	824	thumb	7	47153		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34abd0	316	thumb	7	47378		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34ad0c	484	thumb	7	61831		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34aef0	404	thumb	7	69568		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34b084	472	thumb	7	57607		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
-0x34b25c	768	thumb	7	51057		vehicles		game	matched	src/game/vehicles/VehicleSoundInits.cpp
+0x34a898	824	thumb	7	47153		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34abd0	316	thumb	7	47378		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34ad0c	484	thumb	7	61831		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34aef0	404	thumb	7	69568		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34b084	472	thumb	7	57607		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34b25c	768	thumb	7	51057		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34b55c	1216	thumb	7	54855		vehicles		game	pending	
 0x34ba1c	320	thumb	7	57130		vehicles		game	pending	
-0x34bb5c	334	thumb	7	65075		vehicles		game	matched	src/game/vehicles/VehicleDropSceneNode.cpp
+0x34bb5c	334	thumb	7	65075		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34bcac	588	thumb	7	55697		vehicles		game	pending	
-0x34bef8	122	thumb	7	65789		vehicles		game	matched	src/game/vehicles/VehicleStartChase.cpp
-0x34bf74	112	thumb	7	62831		vehicles		game	matched	src/game/vehicles/VehicleDoorAnimCamera.cpp
-0x34bfe4	108	thumb	7	60414		vehicles		game	matched	src/game/vehicles/VehicleDoorCallbacks.cpp
-0x34c050	252	thumb	7	51827		vehicles		game	matched	src/game/vehicles/VehicleStopDriving.cpp
-0x34c14c	220	thumb	7	49821		vehicles		game	matched	src/game/vehicles/VehicleStopDriving.cpp
-0x34c228	80	thumb	7	69538		vehicles		game	matched	src/game/vehicles/VehicleChaseSounds.cpp
-0x34c278	72	thumb	7	66606		vehicles		game	matched	src/game/vehicles/VehicleState.cpp
-0x34c2c0	32	thumb	7	65514		vehicles		game	matched	src/game/vehicles/VehicleEvents.cpp
-0x34c2e0	112	thumb	7	69871		vehicles		game	matched	src/game/vehicles/VehicleEvents.cpp
-0x34c350	200	thumb	7	67788		vehicles		game	matched	src/game/vehicles/VehicleDoorCallbacks.cpp
-0x34c418	148	thumb	7	52896		vehicles		game	matched	src/game/vehicles/VehicleOpenDoor.cpp
-0x34c4ac	152	thumb	7	49912		vehicles		game	matched	src/game/vehicles/VehicleOpenDoor.cpp
+0x34bef8	122	thumb	7	65789		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34bf74	112	thumb	7	62831		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34bfe4	108	thumb	7	60414		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c050	252	thumb	7	51827		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c14c	220	thumb	7	49821		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c228	80	thumb	7	69538		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c278	72	thumb	7	66606		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c2c0	32	thumb	7	65514		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c2e0	112	thumb	7	69871		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c350	200	thumb	7	67788		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c418	148	thumb	7	52896		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34c4ac	152	thumb	7	49912		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34c548	1208	thumb	7	46185		vehicles		game	pending	
 0x34ca00	416	thumb	7	55441		vehicles		game	pending	
 0x34cba0	1222	thumb	7	62335		vehicles		game	pending	
-0x34d068	204	thumb	7	63893		vehicles		game	matched	src/game/vehicles/VehicleVelocityDirection.cpp
+0x34d068	204	thumb	7	63893		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34d134	236	thumb	7	55074		vehicles		game	pending	
-0x34d220	664	thumb	7	59378		vehicles		game	matched	src/game/vehicles/VehicleDestructors.cpp
+0x34d220	664	thumb	7	59378		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34d4b8	668	thumb	7	51970		vehicles		game	pending	
-0x34d754	88	thumb	7	46979		vehicles		game	matched	src/game/vehicles/VehicleState.cpp
-0x34d7ac	48	thumb	7	51372		vehicles		game	matched	src/game/vehicles/VehicleAnimation.cpp
+0x34d754	88	thumb	7	46979		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34d7ac	48	thumb	7	51372		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34d7e0	1484	thumb	7	69125		vehicles		game	pending	
-0x34ddb0	664	thumb	7	67881		vehicles		game	matched	src/game/vehicles/VehicleDestructors.cpp
-0x34e048	18	thumb	7	56345		vehicles		game	matched	src/game/vehicles/VehicleDestructors.cpp
+0x34ddb0	664	thumb	7	67881		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34e048	18	thumb	7	56345		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34e05c	156	thumb	7	69240		vehicles		game	pending	
 0x34e0f8	460	thumb	7	59337		vehicles		game	pending	
-0x34e2c4	156	thumb	7	53905		vehicles		game	matched	src/game/vehicles/VehicleSpawnPosition.cpp
-0x34e360	484	thumb	7	56294		vehicles		game	matched	src/game/vehicles/VehicleRepair.cpp
-0x34e544	284	thumb	7	48835		vehicles		game	matched	src/game/vehicles/VehicleOnDespawn.cpp
+0x34e2c4	156	thumb	7	53905		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34e360	484	thumb	7	56294		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34e544	284	thumb	7	48835		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34e660	360	thumb	7	70757		vehicles		game	pending	
-0x34e7c8	92	thumb	7	57697		vehicles		game	matched	src/game/vehicles/VehicleEvents.cpp
-0x34e824	184	thumb	7	66941		vehicles		game	matched	src/game/vehicles/VehicleInit.cpp
+0x34e7c8	92	thumb	7	57697		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34e824	184	thumb	7	66941		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34e8dc	2072	thumb	7	50651		vehicles		game	pending	
-0x34f0f4	244	thumb	7	52172		vehicles		game	matched	src/game/vehicles/VehicleLightUpdateVisible.cpp
-0x34f1e8	564	thumb	7	49634		vehicles		game	matched	src/game/vehicles/VehicleHandleLights.cpp
+0x34f0f4	244	thumb	7	52172		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
+0x34f1e8	564	thumb	7	49634		vehicles		game	matched	src/game/vehicles/Vehicle.cpp
 0x34f420	916	thumb	7	52568		vehicles		game	pending	
 0x34f7b8	1168	thumb	7	60911		vehicles		game	pending	
 0x34fc48	792	thumb	7	68114		vehicles		game	pending	

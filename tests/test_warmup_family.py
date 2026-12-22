@@ -16,16 +16,52 @@ class WarmUpFamilyTests(unittest.TestCase):
     def setUp(self):
         self.spec = json.loads((ROOT / "config/android-arm.json").read_bytes())["units"][warm.UNIT]
 
-    def test_all_three_symbols_require_the_closed_mode(self):
+    def test_family_selection_must_be_a_pinned_variant_in_the_closed_mode(self):
         self.assertEqual(build.verification_mode(self.spec), warm.MODE)
-        for selected in warm.SELECTED:
+        self.assertEqual(list(self.spec["symbols"]), list(warm.REQUIRED))
+        for selected in warm.REQUIRED:
             spec = deepcopy(self.spec)
             del spec["symbols"][selected]
             with self.assertRaisesRegex(ValueError, "complete dedicated verification profile"):
                 build.verification_mode(spec)
-        for mode in ("default", build.GOT_MODE, build.ACHIEVEMENT_UPDATE_RULE_MODE):
+        for mode in ("default", build.GOT_MODE, build.TU_MODE, build.ACHIEVEMENT_UPDATE_RULE_MODE):
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "dedicated verification profile"):
                 build.verification_mode(self.spec | {"verification_mode": mode})
+        # The original three-member variant stays pinned, but only with its own context and source.
+        three = deepcopy(self.spec)
+        three["symbols"]["_ZN7Vehicle6WarmUpEv"] = {"kind": "code", "address": "0x348a09"}
+        self.assertEqual(build.verification_mode(three), warm.MODE)
+        with self.assertRaisesRegex(ValueError, "closed unit specification"):
+            warm.read_manifest(three, ROOT)
+
+    def test_vehicle_warmup_may_leave_only_for_a_tu_unit(self):
+        vehicle = {"_ZN7Vehicle6WarmUpEv": {"kind": "code", "address": "0x348a09"}}
+        units = json.loads((ROOT / "config/android-arm.json").read_bytes())["units"]
+        tu = deepcopy(units["tu-vehicle"])
+        tu["symbols"] |= vehicle
+        for name in ("_ZN11LevelObject6WarmUpEv", "_ZN16SceneNodeManager6manageEiP11LevelObjecti"):
+            tu["external_functions"][name] = self.spec["external_functions"][name]
+        self.assertEqual(build.verification_mode(tu), build.TU_MODE)
+        for mode in ("default", build.GOT_MODE, build.ACHIEVEMENT_UPDATE_RULE_MODE):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "dedicated verification profile"):
+                build.verification_mode({"verification_mode": mode, "symbols": vehicle})
+        for name in warm.REQUIRED:
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "dedicated verification profile"):
+                build.verification_mode(tu | {"symbols": {name: self.spec["symbols"][name]}})
+
+    def test_variants_pin_members_source_and_context(self):
+        self.assertEqual({entry["members"] for entry in warm.VARIANTS.values()},
+                         {tuple(warm.SELECTED), warm.REQUIRED})
+        self.assertEqual(warm.digest((ROOT / warm.CONTEXT).read_bytes()), self.spec["context_sha256"])
+        context = json.loads((ROOT / warm.CONTEXT).read_bytes())
+        self.assertEqual(tuple(warm.variant(context)["members"]), warm.REQUIRED)
+        for members in ((), ("_ZN4Item6WarmUpEv",), ("_ZN3NPC6WarmUpEv", "_ZN4Item6WarmUpEv"),
+                        ("_ZN4Item6WarmUpEv", "_ZN7Vehicle6WarmUpEv")):
+            with self.subTest(members=members), self.assertRaisesRegex(ValueError, "not a pinned variant"):
+                warm.variant({"selected": dict.fromkeys(members)})
+        source = (ROOT / warm.SOURCE).read_bytes()
+        self.assertNotIn(b"Vehicle", source)
+        self.assertEqual(warm.digest(source), warm.variant(context)["source_sha256"])
 
     def test_storage_metadata_and_all_five_generated_inputs_are_pinned(self):
         context = warm.read_manifest(self.spec, ROOT)
@@ -37,8 +73,13 @@ class WarmUpFamilyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "closed unit specification"):
             warm.read_manifest(copy, ROOT)
         expanded = warm.expand(context, ROOT)
-        self.assertEqual(len(expanded["context_symbols"]), 26627)
-        self.assertFalse(set(warm.SELECTED) & {row[0] for row in expanded["context_symbols"]})
+        self.assertEqual(len(expanded["context_symbols"]), 26628)
+        names = [row[0] for row in expanded["context_symbols"]]
+        self.assertFalse(set(warm.REQUIRED) & set(names))
+        # Vehicle::WarmUp is an ordinary declaration of the Item+NPC context.
+        self.assertEqual(names.count("_ZN7Vehicle6WarmUpEv"), 1)
+        for index, row in warm.variant(context)["counterparts"]:
+            self.assertEqual(expanded["context_symbols"][index], row)
         for role, (name, source) in warm.render(expanded, context).items():
             raw = source.encode("ascii")
             self.assertEqual(context["artifacts"][role], {"name": name, "size": len(raw), "sha256": digest(raw)})
@@ -100,7 +141,7 @@ class WarmUpFamilyTests(unittest.TestCase):
                     kind = entry["kind"]
                     start = address & ~1 if kind == "code" else address
                     baseline[kind, start, record["size"]] = (name, spec["source"])
-        selected = {(address & ~1, 52): name for name, (_, address, _) in warm.SELECTED.items()}
+        selected = {(warm.SELECTED[name][1] & ~1, 52): name for name in self.spec["symbols"]}
         new_owners = {("code", start, size): (name, warm.SOURCE) for (start, size), name in selected.items()}
         for start, size in selected:
             def actual_group(inventory):
@@ -140,7 +181,7 @@ class WarmUpFamilyTests(unittest.TestCase):
         for selected in context["selected"].values():
             record = {"origin": "game", "section": ".text", "size": 52, "verification": "got_linked_code",
                       "external_functions": context["external_functions"], "external_globals": context["external_globals"],
-                      "context_sha256": warm.CONTEXT_SHA, "context_profile": warm.PROFILE,
+                      "context_sha256": self.spec["context_sha256"], "context_profile": warm.PROFILE,
                       "sha256": selected["retail_sha256"]}
             self.assertEqual(warm.check_record(self.spec, record, context), context["external_functions"])
             for altered in ({"size": 52.0}, {"sha256": selected["object_body_sha256"]},

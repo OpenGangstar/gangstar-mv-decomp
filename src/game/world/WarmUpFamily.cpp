@@ -1,4 +1,4 @@
-// Adapted from WCH Item.cpp, NPC.cpp and Vehicle.cpp at
+// Adapted from WCH Item.cpp and NPC.cpp at
 // 69988911f45f44aa0abe5305ed57be7161e1d984.
 // Copyright (c) 2026 the Gangstar: West Coast Hustle decompilation contributors.
 // The reference notice is retained in src/game/world/WCH-LICENSE.txt.
@@ -33,11 +33,6 @@ public:
     void WarmUp();
 };
 
-class Vehicle : public LevelObject {
-public:
-    void WarmUp();
-};
-
 void Item::WarmUp()
 {
     LevelObject::WarmUp();
@@ -55,13 +50,3 @@ void NPC::WarmUp()
         manager->manage(s_nodePoolID[objectType], this, 9);
     }
 }
-
-void Vehicle::WarmUp()
-{
-    LevelObject::WarmUp();
-    if (s_nodePoolID[objectType] != 0xff) {
-        SceneNodeManager* manager = SceneNodeManager::getInstance();
-        manager->manage(s_nodePoolID[objectType], this, 17);
-    }
-}
-

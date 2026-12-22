@@ -13,7 +13,8 @@ from .achievement_update_stat import MODE as ACHIEVEMENT_UPDATE_STAT_MODE, SELEC
 from .level_object_drop import MODE as LEVEL_OBJECT_DROP_MODE
 from .load_spawn_points import MODE as LOAD_SPAWN_POINTS_MODE, SELECTED as LOAD_SPAWN_POINTS
 from .objective_localization_pins import MODE as OBJECTIVE_LOCALIZATION_MODE
-from .warmup_family import MODE as WARMUP_FAMILY_MODE, SELECTED as WARMUP_FAMILY
+from .warmup_family import MODE as WARMUP_FAMILY_MODE, SELECTED as WARMUP_FAMILY, REQUIRED as WARMUP_REQUIRED
+from .warmup_family import family_set_allowed as warmup_family_set_allowed
 from .soundfade_clean import MODE as SOUNDFADE_CLEAN_MODE, SELECTED as SOUNDFADE_CLEAN
 from .car_sounds_unregister import MODE as CAR_SOUNDS_UNREGISTER_MODE, SELECTED as CAR_SOUNDS_UNREGISTER
 from .character_free_blood import MODE as CHARACTER_FREE_BLOOD_MODE, SELECTED as CHARACTER_FREE_BLOOD
@@ -82,9 +83,14 @@ def verification_mode(spec):
         raise ValueError("Achievement updateStat requires its dedicated verification profile")
     if (LOAD_SPAWN_POINTS in spec.get("symbols", ())) != (mode == LOAD_SPAWN_POINTS_MODE):
         raise ValueError("LoadSpawnPoints requires its dedicated verification profile")
+    # got-tools-v3.7.3: Item/NPC WarmUp stay in the closed family profile, whose selection must be a
+    # pinned variant. Vehicle::WarmUp may leave it, but only for a per-TU (miami_tu_v1) unit.
     warmup = set(spec.get("symbols", ())) & set(WARMUP_FAMILY)
-    if (warmup and mode != WARMUP_FAMILY_MODE) or (mode == WARMUP_FAMILY_MODE and warmup != set(WARMUP_FAMILY)):
-        raise ValueError("The three WarmUp methods require their complete dedicated verification profile")
+    if ((warmup & set(WARMUP_REQUIRED) and mode != WARMUP_FAMILY_MODE)
+            or (warmup - set(WARMUP_REQUIRED) and mode not in (WARMUP_FAMILY_MODE, TU_MODE))
+            or (mode == WARMUP_FAMILY_MODE and not warmup_family_set_allowed(warmup))):
+        raise ValueError("The WarmUp family methods require their complete dedicated verification profile "
+                         "(Vehicle::WarmUp may instead be selected by a miami_tu_v1 unit)")
     selected_symbols = set(spec.get("symbols", ()))
     owns_file_manager_ctors = selected_symbols & set(FILE_MANAGER_CONSTRUCTORS)
     if ((owns_file_manager_ctors and mode != FILE_MANAGER_CTORS_MODE)
