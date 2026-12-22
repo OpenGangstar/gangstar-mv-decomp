@@ -80588,7 +80588,8 @@
         ".rodata._ZL15confirmMenuName": {
           "address": "0x5b8f44",
           "size": 8,
-          "sha256": "297ab8f4af0eac78870d6cbe0d820394c31bfeb035430af60fca39bff25857db"
+          "sha256": "297ab8f4af0eac78870d6cbe0d820394c31bfeb035430af60fca39bff25857db",
+          "merged_foreign": true
         },
         ".rodata._ZL16mainButtonPrefix": {
           "address": "0x5c3e50",
@@ -80658,7 +80659,8 @@
         ".rodata._ZL9emptyText": {
           "address": "0x5fb19c",
           "size": 4,
-          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true
         },
         ".rodata._ZL18widgetMainMenuName": {
           "address": "0x5c3fe8",
@@ -80753,7 +80755,8 @@
         ".rodata._ZL17widgetConfirmName": {
           "address": "0x5c33b8",
           "size": 16,
-          "sha256": "cf4290a6f49de341e6d00fabe4d7c6d14af631f643e6ee907bda1973c3f6d96c"
+          "sha256": "cf4290a6f49de341e6d00fabe4d7c6d14af631f643e6ee907bda1973c3f6d96c",
+          "merged_foreign": true
         },
         ".rodata._ZL21widgetAchievementName": {
           "address": "0x5c410c",
@@ -80898,7 +80901,8 @@
         ".rodata._ZL15corruptionSlash": {
           "address": "0x5e0d80",
           "size": 4,
-          "sha256": "bce941d196c26696f1f5d701d21a8a9e414e81d6e15a48f3663313e3cd7cc4b9"
+          "sha256": "bce941d196c26696f1f5d701d21a8a9e414e81d6e15a48f3663313e3cd7cc4b9",
+          "merged_foreign": true
         },
         ".rodata._ZL14shopButtonPath": {
           "address": "0x5c44c8",
@@ -80943,7 +80947,8 @@
         ".rodata._ZL10partFormat": {
           "address": "0x5c34b8",
           "size": 8,
-          "sha256": "8bebdd01c4470a20344d577bc2e4926c0843916c589e893ba026b8fd479639d0"
+          "sha256": "8bebdd01c4470a20344d577bc2e4926c0843916c589e893ba026b8fd479639d0",
+          "merged_foreign": true
         },
         ".rodata._ZL16dialogButtonPart": {
           "address": "0x5c45d8",
@@ -81043,7 +81048,8 @@
         ".rodata._ZL16arrowsPageFormat": {
           "address": "0x5bc4b8",
           "size": 8,
-          "sha256": "264373761cbac9d3a4add4cc140db9143dda0d94b7107089c781aad4620045a2"
+          "sha256": "264373761cbac9d3a4add4cc140db9143dda0d94b7107089c781aad4620045a2",
+          "merged_foreign": true
         },
         ".rodata._ZL13buyButtonName": {
           "address": "0x5c4884",
@@ -81063,7 +81069,8 @@
         ".rodata._ZL23serviceMissionsMenuName": {
           "address": "0x5c3934",
           "size": 16,
-          "sha256": "b1c828647eea89d011d4c31844c3f17612e043af9e680475d0e982558f869d26"
+          "sha256": "b1c828647eea89d011d4c31844c3f17612e043af9e680475d0e982558f869d26",
+          "merged_foreign": true
         },
         ".rodata._ZL18abortMissionButton": {
           "address": "0x5c4a28",
@@ -81176,7 +81183,8 @@
         ".rodata._ZL9frameDown": {
           "address": "0x5c1210",
           "size": 8,
-          "sha256": "84c5c4cc730c2a75622023c70312b6c62c3774dc748be8f23eaa64e87d97f760"
+          "sha256": "84c5c4cc730c2a75622023c70312b6c62c3774dc748be8f23eaa64e87d97f760",
+          "merged_foreign": true
         },
         ".rodata._ZL18objectiveArrowPath": {
           "address": "0x5c4a9c",
@@ -81186,7 +81194,8 @@
         ".rodata._ZL7frameUp": {
           "address": "0x5d4988",
           "size": 4,
-          "sha256": "a979e766955e6d6c54916ce6c1144b9c51ee9d099444c00ac13ac028d39549c1"
+          "sha256": "a979e766955e6d6c54916ce6c1144b9c51ee9d099444c00ac13ac028d39549c1",
+          "merged_foreign": true
         },
         ".rodata._ZL24tutoBlockCloseButtonPath": {
           "address": "0x5c4b78",
@@ -81206,7 +81215,8 @@
         ".rodata._ZL22tutorialTextHeightName": {
           "address": "0x5c32c4",
           "size": 12,
-          "sha256": "e8a808376822470e7e6a4cd2b174cfe5ac1cdfa85836a643e5684680bafcd694"
+          "sha256": "e8a808376822470e7e6a4cd2b174cfe5ac1cdfa85836a643e5684680bafcd694",
+          "merged_foreign": true
         },
         ".rodata._ZL18tutorialScrollPart": {
           "address": "0x5c4b98",
@@ -81231,7 +81241,8 @@
         ".rodata._ZL12buttonPrefix": {
           "address": "0x5c3a74",
           "size": 4,
-          "sha256": "ab68adc85311edb646c2f51f9501c41f61bbd35dab9992cf5cc4fa8e17efcb3a"
+          "sha256": "ab68adc85311edb646c2f51f9501c41f61bbd35dab9992cf5cc4fa8e17efcb3a",
+          "merged_foreign": true
         }
       },
       "tu": {
