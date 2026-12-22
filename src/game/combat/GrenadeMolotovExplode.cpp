@@ -1,6 +1,6 @@
 // Reconstructed from Miami retail assembly, following the matched
 // Rocket::explode in RocketExplode.cpp. Grenade uses sound 231 and no
-// damage flag; Molotov uses sound 247 and sets the damage flag. Both clear
+// damage flag (Molotov::explode is in Molotov.cpp). It clears
 // the owner's active-projectile field (+0x6c of the object at +0x30).
 // Grenade::explode moved to the Grenade.cpp TU unit.
 
@@ -77,44 +77,3 @@ struct ProjectileOwnerState {
     int activeProjectile;       // +0x6c
 };
 
-class Molotov : public LevelObject {
-public:
-    void explode(bool drawEffect);
-
-private:
-    unsigned char unknown04[0x2c - 0x04];
-    ProjectileBodyState* body;  // +0x2c
-    ProjectileOwnerState* owner; // +0x30
-    LevelObject* launcher;      // +0x34
-    int damage;                 // +0x38
-    int damageRadius;           // +0x3c
-    unsigned char unknown40[0x48 - 0x40];
-    int explosionSize;          // +0x48
-    unsigned char unknown4c[0x64 - 0x4c];
-    bool exploded;              // +0x64
-};
-
-void Molotov::explode(bool drawEffect)
-{
-    ProjectileBodyState* state = body;
-    state->flags |= 8;
-    state->unknown140 = 0.0f;
-    state->unknown64 = 0.0f;
-    state->unknown68 = 0.0f;
-    state->unknown72 = 0.0f;
-    state->unknown76 = 0.0f;
-    state->unknown80 = 0.0f;
-    state->unknown84 = 0.0f;
-    exploded = true;
-    SoundManager* sound = SoundManager::getInstance();
-    Vector3 position = GetPosition();
-    sound->fireAndForget(247, &position, false, 0);
-    if (drawEffect) {
-        Vector3 effectPosition = GetPosition();
-        float size = static_cast<float>(explosionSize);
-        Explosion::drawExplosion(0, effectPosition, Vector3(size, size, size));
-    }
-    Explosion::applyExplosionDamage(this, launcher, GetPosition(),
-                                    static_cast<float>(damageRadius), damage, true);
-    owner->activeProjectile = 0;
-}

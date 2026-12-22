@@ -764,21 +764,6 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "molotov-accessors",
-      "target_path": "build/android-arm/target/molotov-accessors.o",
-      "base_path": "build/android-arm/base/molotov-accessors.o"
-    },
-    {
-      "name": "molotov-launcher",
-      "target_path": "build/android-arm/target/molotov-launcher.o",
-      "base_path": "build/android-arm/base/molotov-launcher.o"
-    },
-    {
-      "name": "molotov-timer",
-      "target_path": "build/android-arm/target/molotov-timer.o",
-      "base_path": "build/android-arm/base/molotov-timer.o"
-    },
-    {
       "name": "state-base-defaults",
       "target_path": "build/android-arm/target/state-base-defaults.o",
       "base_path": "build/android-arm/base/state-base-defaults.o"
@@ -1237,11 +1222,6 @@
       "name": "character-stop-fire",
       "target_path": "build/android-arm/target/character-stop-fire.o",
       "base_path": "build/android-arm/base/character-stop-fire.objdiff.elf"
-    },
-    {
-      "name": "molotov-destructors",
-      "target_path": "build/android-arm/target/molotov-destructors.o",
-      "base_path": "build/android-arm/base/molotov-destructors.objdiff.elf"
     },
     {
       "name": "animator-tree-selector-lifetime",
@@ -2052,11 +2032,6 @@
       "name": "character-physic-target-car",
       "target_path": "build/android-arm/target/character-physic-target-car.o",
       "base_path": "build/android-arm/base/character-physic-target-car.objdiff.elf"
-    },
-    {
-      "name": "combat-molotov-load",
-      "target_path": "build/android-arm/target/combat-molotov-load.o",
-      "base_path": "build/android-arm/base/combat-molotov-load.objdiff.elf"
     },
     {
       "name": "character-deleting-destructor",
@@ -3737,6 +3712,11 @@
       "name": "tu-buffer-stream",
       "target_path": "build/android-arm/target/tu-buffer-stream.o",
       "base_path": "build/android-arm/base/tu-buffer-stream.objdiff.elf"
+    },
+    {
+      "name": "tu-molotov",
+      "target_path": "build/android-arm/target/tu-molotov.o",
+      "base_path": "build/android-arm/base/tu-molotov.objdiff.elf"
     }
   ]
 }

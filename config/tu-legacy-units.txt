@@ -155,7 +155,6 @@ collision-callback-destroy
 collision-can-go-to-point
 collision-intersect-capsule
 combat-ev-npc-attacked
-combat-molotov-load
 confirm-payment-ctor
 control-handler-buttons
 control-handler-camera
@@ -417,10 +416,6 @@ mission-condition-evaluate
 mission-condition-protect-car-destructors
 mission-forwarders
 mission-trivial
-molotov-accessors
-molotov-destructors
-molotov-launcher
-molotov-timer
 my-billboard-position-hack
 node-constructor
 node-destructor
