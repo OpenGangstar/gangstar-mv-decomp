@@ -974,11 +974,6 @@
       "base_path": "build/android-arm/base/script-manager-checkpoint.elf"
     },
     {
-      "name": "animation-descriptor-read",
-      "target_path": "build/android-arm/target/animation-descriptor-read.o",
-      "base_path": "build/android-arm/base/animation-descriptor-read.elf"
-    },
-    {
       "name": "actor-exit-climb-setup",
       "target_path": "build/android-arm/target/actor-exit-climb-setup.o",
       "base_path": "build/android-arm/base/actor-exit-climb-setup.elf"
@@ -3024,11 +3019,6 @@
       "base_path": "build/android-arm/base/molotov-destructors.objdiff.elf"
     },
     {
-      "name": "animation-manager-accessors",
-      "target_path": "build/android-arm/target/animation-manager-accessors.o",
-      "base_path": "build/android-arm/base/animation-manager-accessors.objdiff.elf"
-    },
-    {
       "name": "animobject-destructors",
       "target_path": "build/android-arm/target/animobject-destructors.o",
       "base_path": "build/android-arm/base/animobject-destructors.objdiff.elf"
@@ -3052,11 +3042,6 @@
       "name": "scene-animation-set",
       "target_path": "build/android-arm/target/scene-animation-set.o",
       "base_path": "build/android-arm/base/scene-animation-set.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-lifetime",
-      "target_path": "build/android-arm/target/animation-manager-lifetime.o",
-      "base_path": "build/android-arm/base/animation-manager-lifetime.objdiff.elf"
     },
     {
       "name": "animation-manager-get-instance",
@@ -3084,19 +3069,9 @@
       "base_path": "build/android-arm/base/character-collisions-splash-kick.objdiff.elf"
     },
     {
-      "name": "animation-manager-anim-lists",
-      "target_path": "build/android-arm/target/animation-manager-anim-lists.o",
-      "base_path": "build/android-arm/base/animation-manager-anim-lists.objdiff.elf"
-    },
-    {
       "name": "physic-attributes-small",
       "target_path": "build/android-arm/target/physic-attributes-small.o",
       "base_path": "build/android-arm/base/physic-attributes-small.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-load",
-      "target_path": "build/android-arm/target/animation-manager-load.o",
-      "base_path": "build/android-arm/base/animation-manager-load.objdiff.elf"
     },
     {
       "name": "character-particles-fx",
@@ -3127,11 +3102,6 @@
       "name": "data-animation-set-assign",
       "target_path": "build/android-arm/target/data-animation-set-assign.o",
       "base_path": "build/android-arm/base/data-animation-set-assign.o"
-    },
-    {
-      "name": "data-animation-set-read",
-      "target_path": "build/android-arm/target/data-animation-set-read.o",
-      "base_path": "build/android-arm/base/data-animation-set-read.o"
     },
     {
       "name": "renderfx-initialize-glyph-texture-cache",
@@ -4159,16 +4129,6 @@
       "base_path": "build/android-arm/base/player-trivial.o"
     },
     {
-      "name": "animation-manager-queries",
-      "target_path": "build/android-arm/target/animation-manager-queries.o",
-      "base_path": "build/android-arm/base/animation-manager-queries.elf"
-    },
-    {
-      "name": "animation-manager-switch",
-      "target_path": "build/android-arm/target/animation-manager-switch.o",
-      "base_path": "build/android-arm/base/animation-manager-switch.elf"
-    },
-    {
       "name": "animator-tree-selector-controls",
       "target_path": "build/android-arm/target/animator-tree-selector-controls.o",
       "base_path": "build/android-arm/base/animator-tree-selector-controls.elf"
@@ -4182,11 +4142,6 @@
       "name": "physic-attributes-trivial",
       "target_path": "build/android-arm/target/physic-attributes-trivial.o",
       "base_path": "build/android-arm/base/physic-attributes-trivial.o"
-    },
-    {
-      "name": "animation-manager-predicates",
-      "target_path": "build/android-arm/target/animation-manager-predicates.o",
-      "base_path": "build/android-arm/base/animation-manager-predicates.elf"
     },
     {
       "name": "wanted-level-manager",
@@ -4209,11 +4164,6 @@
       "base_path": "build/android-arm/base/character-misc.elf"
     },
     {
-      "name": "animation-manager-sync",
-      "target_path": "build/android-arm/target/animation-manager-sync.o",
-      "base_path": "build/android-arm/base/animation-manager-sync.o"
-    },
-    {
       "name": "player-misc",
       "target_path": "build/android-arm/target/player-misc.o",
       "base_path": "build/android-arm/base/player-misc.objdiff.elf"
@@ -4227,11 +4177,6 @@
       "name": "player-state",
       "target_path": "build/android-arm/target/player-state.o",
       "base_path": "build/android-arm/base/player-state.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-switch-all",
-      "target_path": "build/android-arm/target/animation-manager-switch-all.o",
-      "base_path": "build/android-arm/base/animation-manager-switch-all.elf"
     },
     {
       "name": "character-shout",
@@ -4252,11 +4197,6 @@
       "name": "player-vehicle-exit",
       "target_path": "build/android-arm/target/player-vehicle-exit.o",
       "base_path": "build/android-arm/base/player-vehicle-exit.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-filter",
-      "target_path": "build/android-arm/target/animation-manager-filter.o",
-      "base_path": "build/android-arm/base/animation-manager-filter.elf"
     },
     {
       "name": "character-props",
@@ -6667,6 +6607,11 @@
       "name": "vehicle-start-driving",
       "target_path": "build/android-arm/target/vehicle-start-driving.o",
       "base_path": "build/android-arm/base/vehicle-start-driving.objdiff.elf"
+    },
+    {
+      "name": "tu-animation-manager",
+      "target_path": "build/android-arm/target/tu-animation-manager.o",
+      "base_path": "build/android-arm/base/tu-animation-manager.objdiff.elf"
     }
   ]
 }

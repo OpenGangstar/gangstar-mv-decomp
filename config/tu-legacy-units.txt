@@ -36,18 +36,7 @@ animated-button-draw2d
 animated-button-dtor
 animated-button-gray-out
 animated-button-update
-animation-descriptor-read
-animation-manager-accessors
-animation-manager-anim-lists
-animation-manager-filter
 animation-manager-get-instance
-animation-manager-lifetime
-animation-manager-load
-animation-manager-predicates
-animation-manager-queries
-animation-manager-switch
-animation-manager-switch-all
-animation-manager-sync
 animation-trivial-ctors
 animator-blender-apply
 animator-blender-compute
@@ -359,7 +348,6 @@ custom-skybox-get-material
 custom-skybox-night-state
 custom-skybox-type
 data-animation-set-assign
-data-animation-set-read
 data-behavior-finalize
 data-finalize-a
 data-finalize-arrays-a
