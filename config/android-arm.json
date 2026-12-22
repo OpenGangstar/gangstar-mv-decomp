@@ -2493,40 +2493,6 @@
         "-fno-ivopts"
       ]
     },
-    "game-object-list-fill-list": {
-      "source": "src/game/world/GameObjectListFillList.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib": {
-          "kind": "code",
-          "address": "0x29d5a1"
-        }
-      },
-      "external_functions": {
-        "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
-          "address": "0x29d561",
-          "size": 62,
-          "sha256": "dad5dc786e21b7af43379f416af2787fbb2aabde535b1c7111a68ac4bc9b281a"
-        },
-        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
-          "address": "0x29d531",
-          "size": 46,
-          "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
-        }
-      }
-    },
     "menu-fx-pop-all": {
       "source": "src/game/ui/MenuFXPopAll.cpp",
       "flags": [
@@ -10137,157 +10103,6 @@
           "address": "0x29275d",
           "size": 280,
           "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
-        }
-      }
-    },
-    "game-object-list": {
-      "source": "src/game/world/GameObjectList.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14GameObjectList4SizeEv": {
-          "address": "0x29d42d",
-          "kind": "code"
-        },
-        "_ZN14GameObjectList11InsertAfterEP11LevelObjectS1_": {
-          "address": "0x29d441",
-          "kind": "code"
-        },
-        "_ZN14GameObjectList6RemoveEP11LevelObject": {
-          "address": "0x29d475",
-          "kind": "code"
-        },
-        "_ZN14GameObjectList16RemoveAndDestroyEP11LevelObject": {
-          "address": "0x29d4b1",
-          "kind": "code"
-        },
-        "_ZN14GameObjectList5ClearEv": {
-          "address": "0x29d4d1",
-          "kind": "code"
-        },
-        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
-          "address": "0x29d531",
-          "kind": "code"
-        },
-        "_ZNK14GameObjectList7ForEachER15ForEachFunctionb": {
-          "address": "0x29d605",
-          "kind": "code"
-        },
-        "_ZN14GameObjectList17UpdateGameObjectsEib": {
-          "address": "0x29d675",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZNK14GameObjectList8GetFirstEv": {
-          "address": "0x29d4cd",
-          "size": 4,
-          "sha256": "a78fc9996461c9de89dede305a4ebaddf18e69f73df2a59a239610bf4bdef4cd"
-        }
-      }
-    },
-    "game-object-list-get-first": {
-      "source": "src/game/world/GameObjectListGetFirst.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14GameObjectList8GetFirstEv": {
-          "address": "0x29d4cd",
-          "kind": "code"
-        }
-      }
-    },
-    "game-object-list-add": {
-      "source": "src/game/world/GameObjectListAdd.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN14GameObjectList3AddEP11LevelObjectb": {
-          "address": "0x29d45d",
-          "kind": "code"
-        },
-        "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
-          "address": "0x29d561",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN14GameObjectList11InsertAfterEP11LevelObjectS1_": {
-          "address": "0x29d441",
-          "size": 28,
-          "sha256": "1f6f8906c666ce4b9f2e61e27356db2fb4fb5cda7b1b47fdc0b003b7cf1970a6"
-        },
-        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
-          "address": "0x29d531",
-          "size": 46,
-          "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
-        }
-      }
-    },
-    "game-object-list-for-each-if": {
-      "source": "src/game/world/GameObjectListForEachIf.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14GameObjectList9ForEachIfER15ForEachFunctionRK18IterationConditionb": {
-          "address": "0x29d625",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
-          "address": "0x29d561",
-          "size": 62,
-          "sha256": "dad5dc786e21b7af43379f416af2787fbb2aabde535b1c7111a68ac4bc9b281a"
-        },
-        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
-          "address": "0x29d531",
-          "size": 46,
-          "sha256": "c8196e768da28750e52b8e2cdf59fe7d147a454ee1acdd1d144494974d1d01aa"
         }
       }
     },
@@ -38474,10 +38289,6 @@
         "_ZN30MissionConditionSetUsUpTheBomb4drawEv": {
           "address": "0x2e6521",
           "kind": "code"
-        },
-        "_ZNK22IterationConditionName11IsRespectedER11LevelObjecti": {
-          "address": "0x29d6bd",
-          "kind": "code"
         }
       },
       "external_functions": {
@@ -38485,12 +38296,6 @@
           "address": "0x2e5a8d",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "strcmp": {
-          "address": "0x27e85c",
-          "size": 12,
-          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
-          "plt_got": "0x673d14"
         }
       }
     },
@@ -45058,57 +44863,6 @@
           "got_slot": "0x676f1c"
         }
       }
-    },
-    "game-object-list-lifecycle": {
-      "source": "src/game/world/GameObjectListLifecycle.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN14GameObjectListC2Ev": {
-          "kind": "code",
-          "address": "0x29d3f5"
-        },
-        "_ZN14GameObjectListC1Ev": {
-          "kind": "code",
-          "address": "0x29d411"
-        },
-        "_ZN14GameObjectListD1Ev": {
-          "kind": "code",
-          "address": "0x29d4f1"
-        },
-        "_ZN14GameObjectListD2Ev": {
-          "kind": "code",
-          "address": "0x29d511"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN14GameObjectList5ClearEv": {
-          "address": "0x29d4d1",
-          "size": 32,
-          "sha256": "6d9cf5ae9566ae856615a93a22b2bd2d1c6ee5b34a49e24a687a9e1cfc53c010"
-        }
-      },
-      "external_globals": {
-        "_ZTV14GameObjectList": {
-          "got_slot": "0x674320"
-        }
-      },
-      "extra_definitions": [
-        "_ZN14GameObjectListD0Ev"
-      ]
     },
     "metro-manager-constructors": {
       "source": "src/game/world/MetroManagerConstructors.cpp",
@@ -79724,6 +79478,128 @@
       "kept_weak": [
         "_ZN17CCustomFileSystemD0Ev",
         "_ZN17CCustomFileSystemD1Ev"
+      ]
+    },
+    "tu-game-object-list": {
+      "source": "src/game/world/GameObjectList.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "GameObjectList.cpp",
+        "file_symbol_index": 2070
+      },
+      "symbols": {
+        "_ZN14GameObjectListC2Ev": {
+          "kind": "code",
+          "address": "0x29d3f5"
+        },
+        "_ZN14GameObjectListC1Ev": {
+          "kind": "code",
+          "address": "0x29d411"
+        },
+        "_ZNK14GameObjectList4SizeEv": {
+          "address": "0x29d42d",
+          "kind": "code"
+        },
+        "_ZN14GameObjectList11InsertAfterEP11LevelObjectS1_": {
+          "address": "0x29d441",
+          "kind": "code"
+        },
+        "_ZN14GameObjectList3AddEP11LevelObjectb": {
+          "address": "0x29d45d",
+          "kind": "code"
+        },
+        "_ZN14GameObjectList6RemoveEP11LevelObject": {
+          "address": "0x29d475",
+          "kind": "code"
+        },
+        "_ZN14GameObjectList16RemoveAndDestroyEP11LevelObject": {
+          "address": "0x29d4b1",
+          "kind": "code"
+        },
+        "_ZNK14GameObjectList8GetFirstEv": {
+          "address": "0x29d4cd",
+          "kind": "code"
+        },
+        "_ZN14GameObjectList5ClearEv": {
+          "address": "0x29d4d1",
+          "kind": "code"
+        },
+        "_ZN14GameObjectListD1Ev": {
+          "kind": "code",
+          "address": "0x29d4f1"
+        },
+        "_ZN14GameObjectListD2Ev": {
+          "kind": "code",
+          "address": "0x29d511"
+        },
+        "_ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi": {
+          "address": "0x29d531",
+          "kind": "code"
+        },
+        "_ZNK14GameObjectList8GetFirstERK18IterationConditionbPi": {
+          "address": "0x29d561",
+          "kind": "code"
+        },
+        "_ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib": {
+          "kind": "code",
+          "address": "0x29d5a1"
+        },
+        "_ZNK14GameObjectList7ForEachER15ForEachFunctionb": {
+          "address": "0x29d605",
+          "kind": "code"
+        },
+        "_ZNK14GameObjectList9ForEachIfER15ForEachFunctionRK18IterationConditionb": {
+          "address": "0x29d625",
+          "kind": "code"
+        },
+        "_ZN14GameObjectList17UpdateGameObjectsEib": {
+          "address": "0x29d675",
+          "kind": "code"
+        },
+        "_ZNK22IterationConditionName11IsRespectedER11LevelObjecti": {
+          "address": "0x29d6bd",
+          "kind": "code"
+        },
+        "_ZN14GameObjectListD0Ev": {
+          "address": "0x29d761",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        }
+      },
+      "external_globals": {
+        "_ZTV14GameObjectList": {
+          "got_slot": "0x674320"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV14GameObjectList",
+        "_ZTV22IterationConditionName"
       ]
     }
   }

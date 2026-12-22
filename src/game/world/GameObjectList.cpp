@@ -1,8 +1,13 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/world/GameObjectList.cpp:20 and GameObjectList.h:28.
+// src/game/world/GameObjectList.cpp and GameObjectList.h.
 // See src/game/world/WCH-LICENSE.txt.
+// Retail translation unit GameObjectList.cpp (file symbol 2070), merged from
+// the former game-object-list* fragment units and mission-forwarders'
+// IterationConditionName::IsRespected.
 // Partial Miami ABI views only. Miami moves the LevelObject link fields to
 // +8/+12/+32 and LevelObject::Update to primary vtable slot 40 (+160).
+
+extern "C" int strcmp(const char* left, const char* right);
 
 class LevelObject;
 
@@ -16,6 +21,15 @@ public:
 class IterationCondition {
 public:
     virtual bool IsRespected(LevelObject& object, int context) const = 0;
+};
+
+// Retail vtable _ZTV22IterationConditionName: one slot, IsRespected.
+class IterationConditionName : public IterationCondition {
+public:
+    bool IsRespected(LevelObject& object, int context) const;
+
+private:
+    const char* name; // +4
 };
 
 // Miami primary vtable: slots 3/4 are the destructors (Clear and
@@ -67,11 +81,13 @@ public:
     unsigned char unknown4[4];       // +4
     LevelObject* previous;           // +8
     LevelObject* next;               // +12
-    unsigned char unknown16[16];     // +16
+    unsigned char unknown16[12];     // +16
+    const char* name;                // +28
     class GameObjectList* objectList; // +32
 };
 
-// Observed 12-byte list prefix and primary virtual slots (Remove is +12).
+// Observed 12-byte list prefix. Retail vtable _ZTV14GameObjectList:
+// D1, D0, Add, Remove, RemoveAndDestroy.
 class GameObjectList {
 public:
     GameObjectList();
@@ -89,11 +105,19 @@ public:
                          bool flag, int* context = 0) const;
     LevelObject* GetFirst(const IterationCondition& condition, bool flag, int* context = 0) const;
     void ForEachIf(ForEachFunction& function, const IterationCondition& condition, bool flag) const;
+    bool FillList(const IterationCondition& condition, int capacity, LevelObject** objects,
+                  int& count, bool flag) const;
 
 private:
     LevelObject* first; // +4
     LevelObject* last;  // +8
 };
+
+GameObjectList::GameObjectList()
+{
+    first = 0;
+    last = 0;
+}
 
 int GameObjectList::Size() const
 {
@@ -133,11 +157,27 @@ LevelObject* GameObjectList::Remove(LevelObject* object)
     return next;
 }
 
+void GameObjectList::Add(LevelObject* object, bool)
+{
+    if (first)
+        InsertAfter(object, last);
+    else {
+        first = object;
+        last = object;
+        object->objectList = this;
+    }
+}
+
 LevelObject* GameObjectList::RemoveAndDestroy(LevelObject* object)
 {
     LevelObject* next = Remove(object);
     delete object;
     return next;
+}
+
+LevelObject* GameObjectList::GetFirst() const
+{
+    return first;
 }
 
 void GameObjectList::Clear()
@@ -150,6 +190,11 @@ void GameObjectList::Clear()
     }
     first = 0;
     last = 0;
+}
+
+GameObjectList::~GameObjectList()
+{
+    Clear();
 }
 
 void GameObjectList::UpdateGameObjects(int elapsed, bool skip)
@@ -179,4 +224,47 @@ LevelObject* GameObjectList::GetNext(const IterationCondition& condition,
         next = next->next;
     }
     return next;
+}
+
+LevelObject* GameObjectList::GetFirst(const IterationCondition& condition, bool flag,
+                                      int* context) const
+{
+    if (!first)
+        return 0;
+    if (condition.IsRespected(*first, context ? *context : 0))
+        return first;
+    return GetNext(condition, first, flag, context);
+}
+
+bool GameObjectList::FillList(const IterationCondition& condition, int capacity,
+                              LevelObject** objects, int& count, bool flag) const
+{
+    count = 0;
+    // Miami passes the same context word to both iterator calls without a prior store.
+    int context;
+    for (LevelObject* object = GetFirst(condition, flag, &context); object;
+         object = GetNext(condition, object, flag, &context)) {
+        if (count == capacity)
+            return false;
+        if (objects)
+            objects[count] = object;
+        ++count;
+    }
+    return true;
+}
+
+void GameObjectList::ForEachIf(ForEachFunction& function, const IterationCondition& condition,
+                               bool flag) const
+{
+    int context = 0;
+    for (LevelObject* object = GetFirst(condition, flag); object;
+         object = GetNext(condition, object, flag, &context))
+        function.Apply(*object, context);
+}
+
+bool IterationConditionName::IsRespected(LevelObject& object, int) const
+{
+    if (!object.name)
+        return false;
+    return strcmp(name, object.name) == 0;
 }

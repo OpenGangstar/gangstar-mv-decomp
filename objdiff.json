@@ -314,11 +314,6 @@
       "target_path": "build/android-arm/target/menufx-is-state-in-stack.o"
     },
     {
-      "name": "game-object-list-fill-list",
-      "base_path": "build/android-arm/base/game-object-list-fill-list.elf",
-      "target_path": "build/android-arm/target/game-object-list-fill-list.o"
-    },
-    {
       "name": "menu-fx-pop-all",
       "base_path": "build/android-arm/base/menu-fx-pop-all.elf",
       "target_path": "build/android-arm/target/menu-fx-pop-all.o"
@@ -957,26 +952,6 @@
       "name": "gs3dstuff-draw-box",
       "target_path": "build/android-arm/target/gs3dstuff-draw-box.o",
       "base_path": "build/android-arm/base/gs3dstuff-draw-box.o"
-    },
-    {
-      "name": "game-object-list",
-      "base_path": "build/android-arm/base/game-object-list.elf",
-      "target_path": "build/android-arm/target/game-object-list.o"
-    },
-    {
-      "name": "game-object-list-get-first",
-      "base_path": "build/android-arm/base/game-object-list-get-first.o",
-      "target_path": "build/android-arm/target/game-object-list-get-first.o"
-    },
-    {
-      "name": "game-object-list-add",
-      "base_path": "build/android-arm/base/game-object-list-add.elf",
-      "target_path": "build/android-arm/target/game-object-list-add.o"
-    },
-    {
-      "name": "game-object-list-for-each-if",
-      "base_path": "build/android-arm/base/game-object-list-for-each-if.elf",
-      "target_path": "build/android-arm/target/game-object-list-for-each-if.o"
     },
     {
       "name": "game-object-manager-lists",
@@ -3369,11 +3344,6 @@
       "base_path": "build/android-arm/base/level-object-setup-scene-node.objdiff.elf"
     },
     {
-      "name": "game-object-list-lifecycle",
-      "target_path": "build/android-arm/target/game-object-list-lifecycle.o",
-      "base_path": "build/android-arm/base/game-object-list-lifecycle.objdiff.elf"
-    },
-    {
       "name": "metro-manager-constructors",
       "target_path": "build/android-arm/target/metro-manager-constructors.o",
       "base_path": "build/android-arm/base/metro-manager-constructors.objdiff.elf"
@@ -4852,6 +4822,11 @@
       "name": "tu-custom-file-system",
       "target_path": "build/android-arm/target/tu-custom-file-system.o",
       "base_path": "build/android-arm/base/tu-custom-file-system.objdiff.elf"
+    },
+    {
+      "name": "tu-game-object-list",
+      "target_path": "build/android-arm/target/tu-game-object-list.o",
+      "base_path": "build/android-arm/base/tu-game-object-list.objdiff.elf"
     }
   ]
 }
