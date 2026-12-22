@@ -624,12 +624,6 @@ path-debug
 path-destructors
 path-get-waypoint
 path-load
-persistence-block-sizes
-persistence-block-stream
-persistence-blocks
-persistence-derived-blocks
-persistence-destructors
-persistence-seek-block
 physic-attributes-small
 physic-attributes-trivial
 pinch-camera-zoom

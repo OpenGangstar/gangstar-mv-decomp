@@ -64,11 +64,6 @@
       "base_path": "build/android-arm/base/target-marker-init.o"
     },
     {
-      "name": "persistence-block-stream",
-      "target_path": "build/android-arm/target/persistence-block-stream.o",
-      "base_path": "build/android-arm/base/persistence-block-stream.o"
-    },
-    {
       "name": "car-sound-callback-assignment",
       "target_path": "build/android-arm/target/car-sound-callback-assignment.o",
       "base_path": "build/android-arm/base/car-sound-callback-assignment.o"
@@ -1379,16 +1374,6 @@
       "base_path": "build/android-arm/base/grenade-molotov-explode.o"
     },
     {
-      "name": "persistence-blocks",
-      "target_path": "build/android-arm/target/persistence-blocks.o",
-      "base_path": "build/android-arm/base/persistence-blocks.elf"
-    },
-    {
-      "name": "persistence-derived-blocks",
-      "target_path": "build/android-arm/target/persistence-derived-blocks.o",
-      "base_path": "build/android-arm/base/persistence-derived-blocks.elf"
-    },
-    {
       "name": "file-stream-access",
       "target_path": "build/android-arm/target/file-stream-access.o",
       "base_path": "build/android-arm/base/file-stream-access.elf"
@@ -1417,11 +1402,6 @@
       "name": "menu-file-callbacks",
       "target_path": "build/android-arm/target/menu-file-callbacks.o",
       "base_path": "build/android-arm/base/menu-file-callbacks.elf"
-    },
-    {
-      "name": "persistence-block-sizes",
-      "target_path": "build/android-arm/target/persistence-block-sizes.o",
-      "base_path": "build/android-arm/base/persistence-block-sizes.elf"
     },
     {
       "name": "savegame-block-sizes",
@@ -3814,11 +3794,6 @@
       "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
     },
     {
-      "name": "persistence-seek-block",
-      "target_path": "build/android-arm/target/persistence-seek-block.o",
-      "base_path": "build/android-arm/base/persistence-seek-block.objdiff.elf"
-    },
-    {
       "name": "savegame-minisave-save",
       "target_path": "build/android-arm/target/savegame-minisave-save.o",
       "base_path": "build/android-arm/base/savegame-minisave-save.objdiff.elf"
@@ -3892,11 +3867,6 @@
       "name": "lock-constructor",
       "target_path": "build/android-arm/target/lock-constructor.o",
       "base_path": "build/android-arm/base/lock-constructor.objdiff.elf"
-    },
-    {
-      "name": "persistence-destructors",
-      "target_path": "build/android-arm/target/persistence-destructors.o",
-      "base_path": "build/android-arm/base/persistence-destructors.objdiff.elf"
     },
     {
       "name": "menumanager-fs-open-func",
@@ -4942,6 +4912,11 @@
       "name": "tu-data-stream",
       "target_path": "build/android-arm/target/tu-data-stream.o",
       "base_path": "build/android-arm/base/tu-data-stream.objdiff.elf"
+    },
+    {
+      "name": "tu-persistence",
+      "target_path": "build/android-arm/target/tu-persistence.o",
+      "base_path": "build/android-arm/base/tu-persistence.objdiff.elf"
     }
   ]
 }
