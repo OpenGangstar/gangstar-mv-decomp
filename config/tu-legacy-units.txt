@@ -244,12 +244,6 @@ driving-hud-hide
 driving-hud-show
 driving-hud-show-spy-gauge
 dropz-templates
-env-zone-compare-deactivate
-env-zone-constructors
-env-zone-destructors
-env-zone-mgr-destructors
-env-zone-mgr-zones
-env-zone-mix-contains
 event-accessors
 event-manager-destructor
 event-manager-queues

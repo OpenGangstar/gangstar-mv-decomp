@@ -2994,16 +2994,6 @@
       "target_path": "build/android-arm/target/trail-mgr-loops.o"
     },
     {
-      "name": "env-zone-compare-deactivate",
-      "base_path": "build/android-arm/base/env-zone-compare-deactivate.elf",
-      "target_path": "build/android-arm/target/env-zone-compare-deactivate.o"
-    },
-    {
-      "name": "env-zone-mgr-zones",
-      "base_path": "build/android-arm/base/env-zone-mgr-zones.elf",
-      "target_path": "build/android-arm/target/env-zone-mgr-zones.o"
-    },
-    {
       "name": "data-prop-metro-path-finalize",
       "base_path": "build/android-arm/base/data-prop-metro-path-finalize.elf",
       "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
@@ -3027,11 +3017,6 @@
       "name": "all-in-one-mesh-info",
       "base_path": "build/android-arm/base/all-in-one-mesh-info.elf",
       "target_path": "build/android-arm/target/all-in-one-mesh-info.o"
-    },
-    {
-      "name": "env-zone-mix-contains",
-      "base_path": "build/android-arm/base/env-zone-mix-contains.elf",
-      "target_path": "build/android-arm/target/env-zone-mix-contains.o"
     },
     {
       "name": "world-free-stubs",
@@ -3119,24 +3104,9 @@
       "base_path": "build/android-arm/base/level-object-setup-tables.objdiff.elf"
     },
     {
-      "name": "env-zone-destructors",
-      "target_path": "build/android-arm/target/env-zone-destructors.o",
-      "base_path": "build/android-arm/base/env-zone-destructors.objdiff.elf"
-    },
-    {
-      "name": "env-zone-mgr-destructors",
-      "target_path": "build/android-arm/target/env-zone-mgr-destructors.o",
-      "base_path": "build/android-arm/base/env-zone-mgr-destructors.objdiff.elf"
-    },
-    {
       "name": "level-object-get-metatype",
       "target_path": "build/android-arm/target/level-object-get-metatype.o",
       "base_path": "build/android-arm/base/level-object-get-metatype.objdiff.elf"
-    },
-    {
-      "name": "env-zone-constructors",
-      "target_path": "build/android-arm/target/env-zone-constructors.o",
-      "base_path": "build/android-arm/base/env-zone-constructors.objdiff.elf"
     },
     {
       "name": "level-object-constructors",
@@ -4492,6 +4462,11 @@
       "name": "tu-ccontrol-manager",
       "target_path": "build/android-arm/target/tu-ccontrol-manager.o",
       "base_path": "build/android-arm/base/tu-ccontrol-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-env-zone",
+      "target_path": "build/android-arm/target/tu-env-zone.o",
+      "base_path": "build/android-arm/base/tu-env-zone.objdiff.elf"
     }
   ]
 }
