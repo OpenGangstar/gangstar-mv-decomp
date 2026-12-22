@@ -469,9 +469,6 @@ hud-element-draw2d-thunk
 hud-element-flags
 hud-element-reset-alpha
 hud-element-touch
-hud-flying-attack
-hud-flying-hide
-hud-flying-hud-show
 hud-gauge-bars
 hud-gauge-thunks
 hud-hit-warning-draw2d-thunk

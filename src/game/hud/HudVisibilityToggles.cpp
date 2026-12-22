@@ -1,7 +1,8 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/CDrivingHud.cpp and CWalkingHud.cpp. See src/game/world/WCH-LICENSE.txt.
-// CFlyingHud and the minisave/cover toggles are Miami additions,
-// reconstructed from Miami retail assembly using the same pattern.
+// The minisave/cover toggles are Miami additions, reconstructed from Miami
+// retail assembly using the same pattern. The CFlyingHud toggles are in
+// CFlyingHud.cpp.
 // CWalkingHud::notNearCover moved to the CWalkingHud.cpp TU unit.
 
 class HudElement {
@@ -41,14 +42,6 @@ public:
     void showMinisave(bool show);
 };
 
-class CFlyingHud : public IHud {
-public:
-    virtual void hide();
-    virtual void show();
-    void showSpyGauge(bool show);
-    void showCash(bool show);
-};
-
 void CDrivingHud::showMinisave(bool show)
 {
     if (show) {
@@ -61,21 +54,3 @@ void CDrivingHud::showMinisave(bool show)
     }
 }
 
-void CFlyingHud::showSpyGauge(bool show)
-{
-    if (show) {
-        manager->spyGauge->show();
-        visibilityBits |= 0x02000000ULL;
-    } else {
-        manager->spyGauge->hide();
-        visibilityBits &= ~0x02000000ULL;
-    }
-}
-
-void CFlyingHud::showCash(bool show)
-{
-    if (show)
-        visibilityBits |= 0x2000ULL;
-    else
-        visibilityBits &= ~0x2000ULL;
-}

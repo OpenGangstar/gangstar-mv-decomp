@@ -2,6 +2,7 @@
 // src/game/hud/IHud.h, CDrivingHud.h. See src/game/world/WCH-LICENSE.txt.
 // Miami adds the flying HUD. These inline virtuals are weak in retail; the
 // IHud defaults are in CCameraHud.cpp.
+// CFlyingHud::isFlyingHud is in CFlyingHud.cpp.
 
 class IHud {
 public:
@@ -14,22 +15,12 @@ public:
     bool isDrivingHud() const;
 };
 
-class CFlyingHud : public IHud {
-public:
-    bool isFlyingHud() const;
-};
-
 class ThrowBar {
 public:
     void show();
 };
 
 bool __attribute__((weak)) CDrivingHud::isDrivingHud() const
-{
-    return true;
-}
-
-bool __attribute__((weak)) CFlyingHud::isFlyingHud() const
 {
     return true;
 }

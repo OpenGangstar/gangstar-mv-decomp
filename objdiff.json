@@ -1459,11 +1459,6 @@
       "base_path": "build/android-arm/base/hud-wanted-meter.elf"
     },
     {
-      "name": "hud-flying-hide",
-      "target_path": "build/android-arm/target/hud-flying-hide.o",
-      "base_path": "build/android-arm/base/hud-flying-hide.o"
-    },
-    {
       "name": "hud-manager-hide",
       "target_path": "build/android-arm/target/hud-manager-hide.o",
       "base_path": "build/android-arm/base/hud-manager-hide.o"
@@ -1502,11 +1497,6 @@
       "name": "hud-manager-attack",
       "target_path": "build/android-arm/target/hud-manager-attack.o",
       "base_path": "build/android-arm/base/hud-manager-attack.elf"
-    },
-    {
-      "name": "hud-flying-attack",
-      "target_path": "build/android-arm/target/hud-flying-attack.o",
-      "base_path": "build/android-arm/base/hud-flying-attack.o"
     },
     {
       "name": "hud-map-clean",
@@ -4144,11 +4134,6 @@
       "base_path": "build/android-arm/base/hud-screen-touch-release.objdiff.elf"
     },
     {
-      "name": "hud-flying-hud-show",
-      "target_path": "build/android-arm/target/hud-flying-hud-show.o",
-      "base_path": "build/android-arm/base/hud-flying-hud-show.objdiff.elf"
-    },
-    {
       "name": "input-driving-acceleration",
       "target_path": "build/android-arm/target/input-driving-acceleration.o",
       "base_path": "build/android-arm/base/input-driving-acceleration.objdiff.elf"
@@ -5632,6 +5617,11 @@
       "name": "tu-day-time",
       "target_path": "build/android-arm/target/tu-day-time.o",
       "base_path": "build/android-arm/base/tu-day-time.objdiff.elf"
+    },
+    {
+      "name": "tu-c-flying-hud",
+      "target_path": "build/android-arm/target/tu-c-flying-hud.o",
+      "base_path": "build/android-arm/base/tu-c-flying-hud.objdiff.elf"
     }
   ]
 }

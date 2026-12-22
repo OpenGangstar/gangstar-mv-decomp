@@ -5,6 +5,7 @@
 // Miami widens the element mask (+8) to 64 bits and keeps the manager at +16.
 // Each mode's vtable is defined with its key function (show) elsewhere.
 // The CWalkingHud and CSniperHud constructors and destructors moved to their TU units.
+// CFlyingHud's constructors and destructors are in CFlyingHud.cpp.
 
 class CHudManager;
 
@@ -36,17 +37,3 @@ CDrivingHud::CDrivingHud(CHudManager* hudManager) : IHud(hudManager)
 
 CDrivingHud::~CDrivingHud() {}
 
-class CFlyingHud : public IHud {
-public:
-    explicit CFlyingHud(CHudManager* manager);
-    ~CFlyingHud();
-    virtual void show();
-    virtual void hide();
-};
-
-CFlyingHud::CFlyingHud(CHudManager* hudManager) : IHud(hudManager)
-{
-    elements = 0x190f3990ULL;
-}
-
-CFlyingHud::~CFlyingHud() {}
