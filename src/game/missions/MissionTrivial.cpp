@@ -5,55 +5,6 @@
 class IEvent;
 class EventManager;
 
-class Mission {
-public:
-    int failureCause() const;
-    int failureCount() const;
-    void setFailureCount(int count);
-    void* getMissionMasks();
-    void skipFadeOut();
-    void resumeFadeOut();
-
-private:
-    unsigned char unknown0[0x7c];
-    int cause;                 // +124
-    int failures;              // +128
-    unsigned char unknown132;
-    bool fadeOutSkipped;       // +133
-    unsigned char unknown134[0x90 - 0x86];
-    unsigned char missionMasks[4]; // +144
-};
-
-int Mission::failureCause() const
-{
-    return cause;
-}
-
-int Mission::failureCount() const
-{
-    return failures;
-}
-
-void Mission::setFailureCount(int count)
-{
-    failures = count;
-}
-
-void* Mission::getMissionMasks()
-{
-    return missionMasks;
-}
-
-void Mission::skipFadeOut()
-{
-    fadeOutSkipped = true;
-}
-
-void Mission::resumeFadeOut()
-{
-    fadeOutSkipped = false;
-}
-
 class IMissionCondition {
 public:
     // Retail exports this body WEAK: it was an inline (header) body.

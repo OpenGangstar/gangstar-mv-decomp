@@ -365,7 +365,6 @@ game-state-iskindof
 game-state-structors
 game-state-stubs
 gauge-subclass-structors
-get-frame-module-rect
 get-low-res-far-plane
 get-renderer-name
 gl-media-player-bridge
@@ -655,13 +654,7 @@ mission-condition-be-quick-evaluate
 mission-condition-evaluate
 mission-condition-photograph-quickly-evaluate
 mission-condition-protect-car-destructors
-mission-draw
 mission-forwarders
-mission-load
-mission-mask
-mission-members
-mission-message
-mission-message-state
 mission-trivial
 molotov-accessors
 molotov-destructors

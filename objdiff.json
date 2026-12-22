@@ -59,11 +59,6 @@
       "base_path": "build/android-arm/base/buffer-stream-tell.o"
     },
     {
-      "name": "mission-message-state",
-      "target_path": "build/android-arm/target/mission-message-state.o",
-      "base_path": "build/android-arm/base/mission-message-state.o"
-    },
-    {
       "name": "levelobject-base-queries",
       "target_path": "build/android-arm/target/levelobject-base-queries.o",
       "base_path": "build/android-arm/base/levelobject-base-queries.o"
@@ -1824,11 +1819,6 @@
       "base_path": "build/android-arm/base/checkpoint.elf"
     },
     {
-      "name": "mission-members",
-      "target_path": "build/android-arm/target/mission-members.o",
-      "base_path": "build/android-arm/base/mission-members.elf"
-    },
-    {
       "name": "side-mission-members",
       "target_path": "build/android-arm/target/side-mission-members.o",
       "base_path": "build/android-arm/base/side-mission-members.elf"
@@ -1862,11 +1852,6 @@
       "name": "story-manager-mission",
       "target_path": "build/android-arm/target/story-manager-mission.o",
       "base_path": "build/android-arm/base/story-manager-mission.elf"
-    },
-    {
-      "name": "mission-draw",
-      "target_path": "build/android-arm/target/mission-draw.o",
-      "base_path": "build/android-arm/base/mission-draw.elf"
     },
     {
       "name": "character-vehicle",
@@ -3574,11 +3559,6 @@
       "base_path": "build/android-arm/base/combat-explosion-load.objdiff.elf"
     },
     {
-      "name": "mission-message",
-      "target_path": "build/android-arm/target/mission-message.o",
-      "base_path": "build/android-arm/base/mission-message.objdiff.elf"
-    },
-    {
       "name": "side-mission-spawn",
       "target_path": "build/android-arm/target/side-mission-spawn.o",
       "base_path": "build/android-arm/base/side-mission-spawn.objdiff.elf"
@@ -3604,11 +3584,6 @@
       "base_path": "build/android-arm/base/side-mission-stop.objdiff.elf"
     },
     {
-      "name": "mission-load",
-      "target_path": "build/android-arm/target/mission-load.o",
-      "base_path": "build/android-arm/base/mission-load.objdiff.elf"
-    },
-    {
       "name": "wanted-level-manager-ctor",
       "target_path": "build/android-arm/target/wanted-level-manager-ctor.o",
       "base_path": "build/android-arm/base/wanted-level-manager-ctor.objdiff.elf"
@@ -3627,11 +3602,6 @@
       "name": "combat-ev-npc-attacked",
       "target_path": "build/android-arm/target/combat-ev-npc-attacked.o",
       "base_path": "build/android-arm/base/combat-ev-npc-attacked.objdiff.elf"
-    },
-    {
-      "name": "mission-mask",
-      "target_path": "build/android-arm/target/mission-mask.o",
-      "base_path": "build/android-arm/base/mission-mask.objdiff.elf"
     },
     {
       "name": "combat-weapon-draw-muzzle-flash",
@@ -4387,11 +4357,6 @@
       "name": "custom-scene-manager-set-ocean",
       "target_path": "build/android-arm/target/custom-scene-manager-set-ocean.o",
       "base_path": "build/android-arm/base/custom-scene-manager-set-ocean.objdiff.elf"
-    },
-    {
-      "name": "get-frame-module-rect",
-      "target_path": "build/android-arm/target/get-frame-module-rect.o",
-      "base_path": "build/android-arm/base/get-frame-module-rect.objdiff.elf"
     },
     {
       "name": "get-low-res-far-plane",
@@ -5437,6 +5402,11 @@
       "name": "tu-file-manager",
       "target_path": "build/android-arm/target/tu-file-manager.o",
       "base_path": "build/android-arm/base/tu-file-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-mission",
+      "target_path": "build/android-arm/target/tu-mission.o",
+      "base_path": "build/android-arm/base/tu-mission.objdiff.elf"
     }
   ]
 }
