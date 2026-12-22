@@ -34,11 +34,6 @@
       "base_path": "build/android-arm/base/menu-manager-repair-cost.o"
     },
     {
-      "name": "buffer-stream-tell",
-      "target_path": "build/android-arm/target/buffer-stream-tell.o",
-      "base_path": "build/android-arm/base/buffer-stream-tell.o"
-    },
-    {
       "name": "analogstick-state",
       "target_path": "build/android-arm/target/analogstick-state.o",
       "base_path": "build/android-arm/base/analogstick-state.o"
@@ -127,21 +122,6 @@
       "name": "sound-manager-playing-count",
       "base_path": "build/android-arm/base/sound-manager-playing-count.elf",
       "target_path": "build/android-arm/target/sound-manager-playing-count.o"
-    },
-    {
-      "name": "buffer-stream-seek",
-      "base_path": "build/android-arm/base/buffer-stream-seek.elf",
-      "target_path": "build/android-arm/target/buffer-stream-seek.o"
-    },
-    {
-      "name": "buffer-stream-open",
-      "base_path": "build/android-arm/base/buffer-stream-open.elf",
-      "target_path": "build/android-arm/target/buffer-stream-open.o"
-    },
-    {
-      "name": "buffer-stream-write",
-      "base_path": "build/android-arm/base/buffer-stream-write.elf",
-      "target_path": "build/android-arm/target/buffer-stream-write.o"
     },
     {
       "name": "scene-node-manager-constructors",
@@ -257,11 +237,6 @@
       "name": "mission-condition-protect-car-destructors",
       "target_path": "build/android-arm/target/mission-condition-protect-car-destructors.o",
       "base_path": "build/android-arm/base/mission-condition-protect-car-destructors.objdiff.elf"
-    },
-    {
-      "name": "buffer-stream-write-stream",
-      "target_path": "build/android-arm/target/buffer-stream-write-stream.o",
-      "base_path": "build/android-arm/base/buffer-stream-write-stream.elf"
     },
     {
       "name": "soundfade-clean",
@@ -842,11 +817,6 @@
       "name": "grenade-molotov-explode",
       "target_path": "build/android-arm/target/grenade-molotov-explode.o",
       "base_path": "build/android-arm/base/grenade-molotov-explode.o"
-    },
-    {
-      "name": "buffer-stream-access",
-      "target_path": "build/android-arm/target/buffer-stream-access.o",
-      "base_path": "build/android-arm/base/buffer-stream-access.elf"
     },
     {
       "name": "file-manager-names",
@@ -3762,6 +3732,11 @@
       "name": "tu-follow-camera",
       "target_path": "build/android-arm/target/tu-follow-camera.o",
       "base_path": "build/android-arm/base/tu-follow-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-buffer-stream",
+      "target_path": "build/android-arm/target/tu-buffer-stream.o",
+      "base_path": "build/android-arm/base/tu-buffer-stream.objdiff.elf"
     }
   ]
 }

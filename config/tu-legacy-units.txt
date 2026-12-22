@@ -51,15 +51,9 @@ behavior-manager-unload
 behavior-state-lifecycle
 blood-splash-anim-callback
 box2d-user-info
-buffer-stream-access
 buffer-stream-constructors
-buffer-stream-open
 buffer-stream-read-string
 buffer-stream-reserve-buffer
-buffer-stream-seek
-buffer-stream-tell
-buffer-stream-write
-buffer-stream-write-stream
 build-texture-mat-id-map
 camera-enters
 camera-facing

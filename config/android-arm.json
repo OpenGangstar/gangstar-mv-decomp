@@ -169,26 +169,6 @@
         }
       }
     },
-    "buffer-stream-tell": {
-      "source": "src/game/persistence/BufferStream.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZNK12BufferStream4TellEv": {
-          "address": "0x368fc9",
-          "kind": "code"
-        }
-      }
-    },
     "analogstick-state": {
       "source": "src/game/input/AnalogStickState.cpp",
       "flags": [
@@ -991,101 +971,6 @@
           "address": "0x36d5dd",
           "size": 38,
           "sha256": "f7ae13bfa0d2d5a563c5ad89c40ed9545a4dd3458fcd206885278fd84e8bf53e"
-        }
-      }
-    },
-    "buffer-stream-seek": {
-      "source": "src/game/persistence/BufferStreamSeek.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12BufferStream4SeekEii": {
-          "kind": "code",
-          "address": "0x36923d"
-        }
-      },
-      "external_functions": {
-        "_ZN12BufferStream13ReserveBufferEi": {
-          "address": "0x369169",
-          "size": 120,
-          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
-        }
-      }
-    },
-    "buffer-stream-open": {
-      "source": "src/game/persistence/BufferStreamOpen.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12BufferStream4OpenEiiPv": {
-          "kind": "code",
-          "address": "0x369325"
-        }
-      },
-      "external_functions": {
-        "_ZN12BufferStream13ReserveBufferEi": {
-          "address": "0x369169",
-          "size": 120,
-          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
-        }
-      }
-    },
-    "buffer-stream-write": {
-      "source": "src/game/persistence/BufferStreamWrite.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "--param",
-        "max-grow-copy-bb-insns=5"
-      ],
-      "symbols": {
-        "_ZN12BufferStream5WriteEPKvi": {
-          "kind": "code",
-          "address": "0x3692b5"
-        }
-      },
-      "external_functions": {
-        "memcpy": {
-          "address": "0x27ecac",
-          "size": 12,
-          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
-          "plt_got": "0x673e84"
-        },
-        "_ZN12BufferStream13ReserveBufferEi": {
-          "address": "0x369169",
-          "size": 120,
-          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
         }
       }
     },
@@ -3194,35 +3079,6 @@
         }
       },
       "external_globals": {}
-    },
-    "buffer-stream-write-stream": {
-      "source": "src/game/persistence/BufferStreamWriteStream.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12BufferStream5WriteER6Streami": {
-          "kind": "code",
-          "address": "0x3691e1"
-        }
-      },
-      "external_functions": {
-        "_ZN12BufferStream13ReserveBufferEi": {
-          "address": "0x369169",
-          "size": 120,
-          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
-        }
-      }
     },
     "soundfade-clean": {
       "source": "src/game/audio/SoundFadeClean.cpp",
@@ -8543,62 +8399,6 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
-        }
-      }
-    },
-    "buffer-stream-access": {
-      "source": "src/game/persistence/BufferStreamAccess.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK12BufferStream6GetPtrEv": {
-          "address": "0x368fd1",
-          "kind": "code"
-        },
-        "_ZN12BufferStream8GetBytesEi": {
-          "address": "0x368fe5",
-          "kind": "code"
-        },
-        "_ZN12BufferStream4ReadEPvi": {
-          "address": "0x369025",
-          "kind": "code"
-        },
-        "_ZN12BufferStream5CloseEv": {
-          "address": "0x3690c9",
-          "kind": "code"
-        },
-        "_ZN12BufferStream4OpenEiiPvb": {
-          "address": "0x36938d",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        },
-        "_ZN12BufferStream4OpenEiiPv": {
-          "address": "0x369325",
-          "size": 104,
-          "sha256": "c9e322eea27297b2b61cc4b1e39f8e6c6e1e38326bd76dfaefa0ec9c80312353"
-        },
-        "memcpy": {
-          "address": "0x27ecac",
-          "size": 12,
-          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
-          "plt_got": "0x673e84"
         }
       }
     },
@@ -75200,6 +75000,122 @@
       "tu": {
         "name": "FollowCamera.cpp",
         "file_symbol_index": 14604
+      }
+    },
+    "tu-buffer-stream": {
+      "source": "src/game/persistence/BufferStream.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK12BufferStream4TellEv": {
+          "address": "0x368fc9",
+          "kind": "code"
+        },
+        "_ZNK12BufferStream6GetPtrEv": {
+          "address": "0x368fd1",
+          "kind": "code"
+        },
+        "_ZN12BufferStream8GetBytesEi": {
+          "address": "0x368fe5",
+          "kind": "code"
+        },
+        "_ZN12BufferStream4ReadEPvi": {
+          "address": "0x369025",
+          "kind": "code"
+        },
+        "_ZN12BufferStream5CloseEv": {
+          "address": "0x3690c9",
+          "kind": "code"
+        },
+        "_ZN12BufferStreamD1Ev": {
+          "kind": "code",
+          "address": "0x369111"
+        },
+        "_ZN12BufferStreamD2Ev": {
+          "kind": "code",
+          "address": "0x36913d"
+        },
+        "_ZN12BufferStream5WriteER6Streami": {
+          "kind": "code",
+          "address": "0x3691e1"
+        },
+        "_ZN12BufferStream4SeekEii": {
+          "kind": "code",
+          "address": "0x36923d"
+        },
+        "_ZN12BufferStream5WriteEPKvi": {
+          "kind": "code",
+          "address": "0x3692b5"
+        },
+        "_ZN12BufferStream4OpenEiiPv": {
+          "kind": "code",
+          "address": "0x369325"
+        },
+        "_ZN12BufferStream4OpenEiiPvb": {
+          "address": "0x36938d",
+          "kind": "code"
+        },
+        "_ZN12BufferStreamD0Ev": {
+          "kind": "code",
+          "address": "0x3693a5"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN12BufferStream13ReserveBufferEi": {
+          "address": "0x369169",
+          "size": 120,
+          "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        }
+      },
+      "external_globals": {
+        "_ZTV12BufferStream": {
+          "got_slot": "0x674dc4"
+        },
+        "_ZTV6Stream": {
+          "got_slot": "0x675ed0"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV12BufferStream"
+      ],
+      "tu": {
+        "name": "BufferStream.cpp",
+        "file_symbol_index": 16387
+      },
+      "comdat_referrers": {
+        "_ZTV12BufferStream": {
+          "relocations_sha256": "e11bed239193651ca8f962004871ba19bcd709fa7ea07885512dd040f5c40ca8",
+          "sha256": "a411389c9102ceca754deb05eac68c6281d0491e74dc2e25b20a6f0ad2056a2c"
+        }
       }
     }
   }
