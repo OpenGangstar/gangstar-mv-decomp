@@ -75606,10 +75606,7 @@
           "size": 72,
           "sha256": "65b899461d0ba8251559bd45bf0f1fcf8c206a5dfe1c180dd6ebd84f50a0d03d"
         }
-      },
-      "extra_definitions": [
-        "_ZTV11WantedMeter"
-      ]
+      }
     }
   }
 }

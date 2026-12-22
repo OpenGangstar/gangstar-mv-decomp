@@ -10,8 +10,8 @@
 // src/game/hud/HudElement.h, WantedMeter.h and src/game/missions/WantedMeter.cpp:64-95. See
 // src/game/world/WCH-LICENSE.txt. Miami's meter owns five AnimObject stars starting at +88,
 // selects the alternate animation block from the meter byte at +112 and passes the elapsed time to AnimObject::UpdateFrame(float).
-// WantedMeter::update is the key function, so this file emits _ZTV11WantedMeter (an
-// uncredited data extra).
+// draw2d is declared as the key function, so this file emits no vtable; the constructors
+// and destructors reach _ZTV11WantedMeter through the GOT.
 
 class ASprite;
 
@@ -152,9 +152,11 @@ protected:
 class WantedMeter : public HudElement {
 public:
     WantedMeter(ASprite* sprite, int animation);
+    // draw2d, defined outside this unit for now, is declared first so that it is the key
+    // function: this file then emits no vtable that would reference it.
+    virtual void draw2d() const;
     virtual void update(double elapsed);
     virtual ~WantedMeter();
-    virtual void draw2d() const;
 
 private:
     AnimObject* stars[5];  // +88
