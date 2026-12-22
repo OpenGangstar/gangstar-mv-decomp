@@ -2344,11 +2344,6 @@
       "base_path": "build/android-arm/base/get-renderer-name.objdiff.elf"
     },
     {
-      "name": "ccustom-irr-factor-create-scene-manager",
-      "target_path": "build/android-arm/target/ccustom-irr-factor-create-scene-manager.o",
-      "base_path": "build/android-arm/base/ccustom-irr-factor-create-scene-manager.objdiff.elf"
-    },
-    {
       "name": "renderfx-initialize-driver",
       "target_path": "build/android-arm/target/renderfx-initialize-driver.o",
       "base_path": "build/android-arm/base/renderfx-initialize-driver.objdiff.elf"
@@ -2442,11 +2437,6 @@
       "name": "batch-compile-callback-lifetime",
       "target_path": "build/android-arm/target/batch-compile-callback-lifetime.o",
       "base_path": "build/android-arm/base/batch-compile-callback-lifetime.objdiff.elf"
-    },
-    {
-      "name": "custom-res-factory-dtors",
-      "target_path": "build/android-arm/target/custom-res-factory-dtors.o",
-      "base_path": "build/android-arm/base/custom-res-factory-dtors.objdiff.elf"
     },
     {
       "name": "stream-texture-manager-dtor",
@@ -2584,11 +2574,6 @@
       "base_path": "build/android-arm/base/game-billboard-factory-dtors.objdiff.elf"
     },
     {
-      "name": "custom-irr-factor-dtors",
-      "target_path": "build/android-arm/target/custom-irr-factor-dtors.o",
-      "base_path": "build/android-arm/base/custom-irr-factor-dtors.objdiff.elf"
-    },
-    {
       "name": "custom-file-system-dtors",
       "target_path": "build/android-arm/target/custom-file-system-dtors.o",
       "base_path": "build/android-arm/base/custom-file-system-dtors.objdiff.elf"
@@ -2597,11 +2582,6 @@
       "name": "animator-filter-dtors",
       "target_path": "build/android-arm/target/animator-filter-dtors.o",
       "base_path": "build/android-arm/base/animator-filter-dtors.objdiff.elf"
-    },
-    {
-      "name": "custom-irr-factor-create-file-system",
-      "target_path": "build/android-arm/target/custom-irr-factor-create-file-system.o",
-      "base_path": "build/android-arm/base/custom-irr-factor-create-file-system.objdiff.elf"
     },
     {
       "name": "renderfx-depth-search-data-dtor",
@@ -4394,11 +4374,6 @@
       "base_path": "build/android-arm/base/global-tweaks-ctor.objdiff.elf"
     },
     {
-      "name": "custom-res-factory-get-texture",
-      "target_path": "build/android-arm/target/custom-res-factory-get-texture.o",
-      "base_path": "build/android-arm/base/custom-res-factory-get-texture.objdiff.elf"
-    },
-    {
       "name": "collision-body-def-read",
       "target_path": "build/android-arm/target/collision-body-def-read.o",
       "base_path": "build/android-arm/base/collision-body-def-read.objdiff.elf"
@@ -5287,6 +5262,11 @@
       "name": "tu-story-manager",
       "target_path": "build/android-arm/target/tu-story-manager.o",
       "base_path": "build/android-arm/base/tu-story-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-ccustom-irr-factory",
+      "target_path": "build/android-arm/target/tu-ccustom-irr-factory.o",
+      "base_path": "build/android-arm/base/tu-ccustom-irr-factory.objdiff.elf"
     }
   ]
 }

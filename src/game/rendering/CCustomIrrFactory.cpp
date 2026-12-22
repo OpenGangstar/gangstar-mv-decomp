@@ -1,5 +1,10 @@
-// Reconstructed from Miami retail assembly (emitted from
-// CCustomIrrFactory.cpp).
+// CCustomIrrFactory.cpp: one source for the retail translation unit CCustomIrrFactory.cpp
+// (STT_FILE #5336), verified in got-tools per-TU mode (miami_tu_v1). It merges the former
+// per-function units CustomIrrFactorCreateSceneManager.cpp, CustomIrrFactorCreateFileSystem.cpp,
+// CustomIrrFactorDestructor.cpp, CustomResFactoryDestructors.cpp and
+// CustomResFactoryGetTexture.cpp.
+//
+// Reconstructed from Miami retail assembly.
 // CCustomResFactory::getTexture first tries a performance-tier variant of
 // the image file: "<name>_hi<ext>" or "<name>_lo<ext>", picked by
 // gPhonePerf, used when it exists.
@@ -22,6 +27,8 @@ void* memmove(void* destination, const void* source, unsigned int size);
 void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void CustomFree(void* pointer, int hint);
+void operator delete(void*) throw();
+void operator delete[](void*) throw();
 
 #define CCUSTOMIRRFACTORY_FILE \
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CCustomIrrFactory.cpp"
@@ -31,6 +38,9 @@ void CustomFree(void* pointer, int hint);
 static const char kAtlas[] = "atlas";
 static const char kLowSuffix[] = "_lo";
 static const char kHighSuffix[] = "_hi";
+// The CustomAlloc file argument of the CCustomIrrFactory.h inline members.
+static const char customIrrFactoryHeader[] =
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\/CCustomIrrFactory.h";
 
 inline void* operator new(unsigned int size, const char* file, int line, int hint)
 {
@@ -38,6 +48,7 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
 }
 
 namespace glf {
+class Fs;
 namespace fs {
 bool DoesFileExist(const char* path);
 }
@@ -124,6 +135,19 @@ typedef std::basic_string<char, std::char_traits<char>, core::SAllocator<char, m
 
 namespace io {
 class IReadFile;
+
+class IFileSystem : public IReferenceCounted {
+public:
+    virtual ~IFileSystem();
+};
+
+class CGlfFileSystem : public IFileSystem {
+public:
+    CGlfFileSystem(glf::Fs& fs);
+    virtual ~CGlfFileSystem();
+
+    unsigned char unknown8[40];
+};
 }
 
 namespace video {
@@ -159,7 +183,8 @@ struct SImage {
 
 class CResFactory {
 public:
-    boost::intrusive_ptr<video::ITexture> getTexture(CResFile* file, const stringc& name,
+    virtual ~CResFactory();
+    virtual boost::intrusive_ptr<video::ITexture> getTexture(CResFile* file, const stringc& name,
                                                      io::IReadFile* readFile,
                                                      video::CTextureManager* manager,
                                                      SImage* image);
@@ -232,12 +257,76 @@ public:
     StreamTextureVector& getPoolableTextures();
 };
 
+namespace glitch {
+namespace video { class IVideoDriver; }
+namespace gui { class ICursorControl; class IGUIEnvironment; }
+class IOSOperator;
+namespace scene { class IMeshCache; }
+
+class CIrrFactory {
+public:
+    virtual ~CIrrFactory();
+    virtual boost::intrusive_ptr<io::IFileSystem> createFileSystem(glf::Fs& fs);
+    virtual void* createSceneManager(video::IVideoDriver* driver,
+                                     const boost::intrusive_ptr<io::IFileSystem>& fileSystem,
+                                     gui::ICursorControl* cursorControl,
+                                     gui::IGUIEnvironment* guiEnvironment);
+    virtual void* createGUIEnvironment(const boost::intrusive_ptr<io::IFileSystem>& fileSystem,
+                                       video::IVideoDriver* driver, IOSOperator* osOperator);
+};
+}
+
+class CCustomFileSystem : public glitch::io::CGlfFileSystem {
+public:
+    CCustomFileSystem(glf::Fs& fs) : CGlfFileSystem(fs) {}
+    virtual void* createAndOpenFile(const char* name);
+};
+
+class CCustomSceneManager {
+public:
+    CCustomSceneManager(glitch::video::IVideoDriver* driver,
+                        const boost::intrusive_ptr<glitch::io::IFileSystem>& fileSystem,
+                        glitch::gui::ICursorControl* cursorControl,
+                        glitch::scene::IMeshCache* meshCache,
+                        glitch::gui::IGUIEnvironment* guiEnvironment);
+
+private:
+    unsigned char storage[684];
+};
+
+// CCustomIrrFactory.h: every member is inline, so retail keeps the destructor,
+// createFileSystem, createSceneManager and the vtable as WEAK COMDAT copies.
+// `used` makes this translation unit emit the destructor, whose vtable store
+// pulls in the vtable and through it the other inline virtuals.
+class CCustomIrrFactor : public glitch::CIrrFactory {
+public:
+    virtual __attribute__((used)) ~CCustomIrrFactor() {}
+
+    virtual boost::intrusive_ptr<glitch::io::IFileSystem> createFileSystem(glf::Fs& fs)
+    {
+        return new (customIrrFactoryHeader, 23, 1) CCustomFileSystem(fs);
+    }
+
+    virtual void* createSceneManager(glitch::video::IVideoDriver* driver,
+                                     const boost::intrusive_ptr<glitch::io::IFileSystem>& fileSystem,
+                                     glitch::gui::ICursorControl* cursorControl,
+                                     glitch::gui::IGUIEnvironment* guiEnvironment)
+    {
+        return new (customIrrFactoryHeader, 18, 1)
+            CCustomSceneManager(driver, fileSystem, cursorControl, 0, guiEnvironment);
+    }
+};
+
 class CCustomResFactory : public glitch::collada::CResFactory {
 public:
-    boost::intrusive_ptr<glitch::video::ITexture> getTexture(
+    virtual ~CCustomResFactory();
+    virtual boost::intrusive_ptr<glitch::video::ITexture> getTexture(
         glitch::collada::CResFile* file, const glitch::stringc& name,
         glitch::io::IReadFile* readFile, glitch::video::CTextureManager* manager,
         glitch::collada::SImage* image);
+
+    static char* buffer;
+    static char* temp;
 };
 
 boost::intrusive_ptr<glitch::video::ITexture> CCustomResFactory::getTexture(
@@ -273,4 +362,16 @@ boost::intrusive_ptr<glitch::video::ITexture> CCustomResFactory::getTexture(
             texture->setLODBias(g_texLODBias);
     }
     return texture;
+}
+
+CCustomResFactory::~CCustomResFactory()
+{
+    if (buffer) {
+        delete[] buffer;
+        buffer = 0;
+    }
+    if (temp) {
+        delete[] temp;
+        temp = 0;
+    }
 }
