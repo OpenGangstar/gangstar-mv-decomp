@@ -64,16 +64,6 @@
       "base_path": "build/android-arm/base/hit-warning-update.elf"
     },
     {
-      "name": "hud-manager-reg-updatable",
-      "target_path": "build/android-arm/target/hud-manager-reg-updatable.o",
-      "base_path": "build/android-arm/base/hud-manager-reg-updatable.elf"
-    },
-    {
-      "name": "hud-manager-unreg-updatable",
-      "target_path": "build/android-arm/target/hud-manager-unreg-updatable.o",
-      "base_path": "build/android-arm/base/hud-manager-unreg-updatable.elf"
-    },
-    {
       "name": "character-turn-toward",
       "target_path": "build/android-arm/target/character-turn-toward.o",
       "base_path": "build/android-arm/base/character-turn-toward.elf"
@@ -217,11 +207,6 @@
       "name": "character-remove-collisions",
       "target_path": "build/android-arm/target/character-remove-collisions.o",
       "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
-    },
-    {
-      "name": "hud-manager-hud-switch",
-      "target_path": "build/android-arm/target/hud-manager-hud-switch.o",
-      "base_path": "build/android-arm/base/hud-manager-hud-switch.elf"
     },
     {
       "name": "script-data-read",
@@ -634,39 +619,14 @@
       "base_path": "build/android-arm/base/hud-manager-show.elf"
     },
     {
-      "name": "hud-manager-controls",
-      "target_path": "build/android-arm/target/hud-manager-controls.o",
-      "base_path": "build/android-arm/base/hud-manager-controls.elf"
-    },
-    {
       "name": "hud-type-queries",
       "target_path": "build/android-arm/target/hud-type-queries.o",
       "base_path": "build/android-arm/base/hud-type-queries.o"
     },
     {
-      "name": "hud-manager-cash",
-      "target_path": "build/android-arm/target/hud-manager-cash.o",
-      "base_path": "build/android-arm/base/hud-manager-cash.elf"
-    },
-    {
       "name": "hud-visibility-toggles",
       "target_path": "build/android-arm/target/hud-visibility-toggles.o",
       "base_path": "build/android-arm/base/hud-visibility-toggles.o"
-    },
-    {
-      "name": "hud-manager-hide",
-      "target_path": "build/android-arm/target/hud-manager-hide.o",
-      "base_path": "build/android-arm/base/hud-manager-hide.o"
-    },
-    {
-      "name": "hud-manager-drawable",
-      "target_path": "build/android-arm/target/hud-manager-drawable.o",
-      "base_path": "build/android-arm/base/hud-manager-drawable.elf"
-    },
-    {
-      "name": "hud-manager-state",
-      "target_path": "build/android-arm/target/hud-manager-state.o",
-      "base_path": "build/android-arm/base/hud-manager-state.elf"
     },
     {
       "name": "hud-spy-gauge-background",
@@ -684,19 +644,9 @@
       "base_path": "build/android-arm/base/hud-gauge-bars.elf"
     },
     {
-      "name": "hud-manager-attack",
-      "target_path": "build/android-arm/target/hud-manager-attack.o",
-      "base_path": "build/android-arm/base/hud-manager-attack.elf"
-    },
-    {
       "name": "hud-visibility-queries",
       "target_path": "build/android-arm/target/hud-visibility-queries.o",
       "base_path": "build/android-arm/base/hud-visibility-queries.o"
-    },
-    {
-      "name": "hud-manager-free",
-      "target_path": "build/android-arm/target/hud-manager-free.o",
-      "base_path": "build/android-arm/base/hud-manager-free.elf"
     },
     {
       "name": "ui-menu-state-stubs",
@@ -2844,11 +2794,6 @@
       "base_path": "build/android-arm/base/input-structors.objdiff.elf"
     },
     {
-      "name": "hud-manager-destructors",
-      "target_path": "build/android-arm/target/hud-manager-destructors.o",
-      "base_path": "build/android-arm/base/hud-manager-destructors.objdiff.elf"
-    },
-    {
       "name": "game-menu-state-structors",
       "target_path": "build/android-arm/target/game-menu-state-structors.o",
       "base_path": "build/android-arm/base/game-menu-state-structors.objdiff.elf"
@@ -2902,11 +2847,6 @@
       "name": "menu-manager-reset-swipe",
       "target_path": "build/android-arm/target/menu-manager-reset-swipe.o",
       "base_path": "build/android-arm/base/menu-manager-reset-swipe.objdiff.elf"
-    },
-    {
-      "name": "chud-manager-display-on-minimap",
-      "target_path": "build/android-arm/target/chud-manager-display-on-minimap.o",
-      "base_path": "build/android-arm/base/chud-manager-display-on-minimap.objdiff.elf"
     },
     {
       "name": "main-menu-update",
@@ -3702,6 +3642,11 @@
       "name": "tu-mission-condition-sneak-from",
       "target_path": "build/android-arm/target/tu-mission-condition-sneak-from.o",
       "base_path": "build/android-arm/base/tu-mission-condition-sneak-from.objdiff.elf"
+    },
+    {
+      "name": "tu-chud-manager",
+      "target_path": "build/android-arm/target/tu-chud-manager.o",
+      "base_path": "build/android-arm/base/tu-chud-manager.objdiff.elf"
     }
   ]
 }

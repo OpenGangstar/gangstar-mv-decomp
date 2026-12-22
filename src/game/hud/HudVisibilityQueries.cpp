@@ -21,4 +21,3 @@ private:
     HudElement* weaponSelector; // +208
 };
 
-bool CHudManager::isWeaponVisible() const { return weaponSelector->isVisible(); }

@@ -41,15 +41,6 @@ private:
     bool hidden;                     // +233
 };
 
-void CHudManager::show()
-{
-    activeHud->show();
-    gauge160->flashRequested = false;
-    gauge164->flashRequested = false;
-    gauge168->flashRequested = false;
-    hidden = false;
-}
-
 bool CHudManager::isAnyMessageDisplayed()
 {
     return message200->isDisplayed() || message196->isDisplayed() || message204->isDisplayed();

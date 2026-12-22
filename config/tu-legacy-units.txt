@@ -139,7 +139,6 @@ character-vehicle-moves
 character-visibility
 character-world-queries
 checkpoint
-chud-manager-display-on-minimap
 clear-map-tex-mat
 clight-factory-create-morph
 collision-body-def-destructor
@@ -257,19 +256,8 @@ hud-element-touch
 hud-gauge-bars
 hud-gauge-thunks
 hud-hit-warning-draw2d-thunk
-hud-manager-attack
 hud-manager-blink
-hud-manager-cash
-hud-manager-controls
-hud-manager-destructors
-hud-manager-drawable
-hud-manager-free
-hud-manager-hide
-hud-manager-hud-switch
-hud-manager-reg-updatable
 hud-manager-show
-hud-manager-state
-hud-manager-unreg-updatable
 hud-mode-structors
 hud-spy-gauge-background
 hud-spy-gauge-draw2d-thunk

@@ -134,14 +134,3 @@ public:
     unsigned int flags;  // +12
 };
 
-void CHudManager::sniping()
-{
-    bool visible = m_currentHud->isVisible();
-    m_currentHud->hide();
-    if (Player::s_player->getCurrentWeapon()->getWeaponType() == 15)
-        m_currentHud = m_sniperHud;
-    else
-        m_currentHud = m_walkingHud;
-    if (visible)
-        m_currentHud->show();
-}
