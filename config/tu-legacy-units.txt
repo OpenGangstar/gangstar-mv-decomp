@@ -551,10 +551,6 @@ option-game-settings-refresh
 option-language-got-focus
 option-volumes-got-focus
 option-volumes-notify
-path-debug
-path-destructors
-path-get-waypoint
-path-load
 physic-attributes-trivial
 pinch-camera-zoom
 player-cash-and-status

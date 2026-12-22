@@ -314,11 +314,6 @@
       "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
     },
     {
-      "name": "path-load",
-      "target_path": "build/android-arm/target/path-load.o",
-      "base_path": "build/android-arm/base/path-load.elf"
-    },
-    {
       "name": "game-object-manager-load-spawn-points",
       "target_path": "build/android-arm/target/game-object-manager-load-spawn-points.o",
       "base_path": "build/android-arm/base/game-object-manager-load-spawn-points.objdiff.elf"
@@ -857,11 +852,6 @@
       "name": "scene-node-manager-queries",
       "base_path": "build/android-arm/base/scene-node-manager-queries.elf",
       "target_path": "build/android-arm/target/scene-node-manager-queries.o"
-    },
-    {
-      "name": "path-get-waypoint",
-      "base_path": "build/android-arm/base/path-get-waypoint.o",
-      "target_path": "build/android-arm/target/path-get-waypoint.o"
     },
     {
       "name": "level-object-set-rotation-euler",
@@ -2994,11 +2984,6 @@
       "target_path": "build/android-arm/target/scene-node-manager-manage.o"
     },
     {
-      "name": "path-debug",
-      "base_path": "build/android-arm/base/path-debug.elf",
-      "target_path": "build/android-arm/target/path-debug.o"
-    },
-    {
       "name": "level-object-setup-scene-node",
       "target_path": "build/android-arm/target/level-object-setup-scene-node.o",
       "base_path": "build/android-arm/base/level-object-setup-scene-node.objdiff.elf"
@@ -3097,11 +3082,6 @@
       "name": "data-reloader-manager-destructors",
       "target_path": "build/android-arm/target/data-reloader-manager-destructors.o",
       "base_path": "build/android-arm/base/data-reloader-manager-destructors.objdiff.elf"
-    },
-    {
-      "name": "path-destructors",
-      "target_path": "build/android-arm/target/path-destructors.o",
-      "base_path": "build/android-arm/base/path-destructors.objdiff.elf"
     },
     {
       "name": "teleport-load",
@@ -4442,6 +4422,11 @@
       "name": "tu-touch-screen-iphone",
       "target_path": "build/android-arm/target/tu-touch-screen-iphone.o",
       "base_path": "build/android-arm/base/tu-touch-screen-iphone.objdiff.elf"
+    },
+    {
+      "name": "tu-path",
+      "target_path": "build/android-arm/target/tu-path.o",
+      "base_path": "build/android-arm/base/tu-path.objdiff.elf"
     }
   ]
 }
