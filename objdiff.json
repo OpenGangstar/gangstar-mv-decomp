@@ -864,11 +864,6 @@
       "base_path": "build/android-arm/base/script-data-read.elf"
     },
     {
-      "name": "script-manager-checkpoint",
-      "target_path": "build/android-arm/target/script-manager-checkpoint.o",
-      "base_path": "build/android-arm/base/script-manager-checkpoint.elf"
-    },
-    {
       "name": "actor-exit-climb-setup",
       "target_path": "build/android-arm/target/actor-exit-climb-setup.o",
       "base_path": "build/android-arm/base/actor-exit-climb-setup.elf"
@@ -2319,16 +2314,6 @@
       "base_path": "build/android-arm/base/event-manager-queues.elf"
     },
     {
-      "name": "script-manager-skip-button",
-      "target_path": "build/android-arm/target/script-manager-skip-button.o",
-      "base_path": "build/android-arm/base/script-manager-skip-button.elf"
-    },
-    {
-      "name": "script-manager-player-drives",
-      "target_path": "build/android-arm/target/script-manager-player-drives.o",
-      "base_path": "build/android-arm/base/script-manager-player-drives.elf"
-    },
-    {
       "name": "script-peek-command",
       "target_path": "build/android-arm/target/script-peek-command.o",
       "base_path": "build/android-arm/base/script-peek-command.o"
@@ -2384,11 +2369,6 @@
       "base_path": "build/android-arm/base/event-accessors.o"
     },
     {
-      "name": "script-manager-state",
-      "target_path": "build/android-arm/target/script-manager-state.o",
-      "base_path": "build/android-arm/base/script-manager-state.o"
-    },
-    {
       "name": "application-accessors",
       "target_path": "build/android-arm/target/application-accessors.o",
       "base_path": "build/android-arm/base/application-accessors.o"
@@ -2412,11 +2392,6 @@
       "name": "game-state-stubs",
       "target_path": "build/android-arm/target/game-state-stubs.o",
       "base_path": "build/android-arm/base/game-state-stubs.o"
-    },
-    {
-      "name": "script-manager-setters",
-      "target_path": "build/android-arm/target/script-manager-setters.o",
-      "base_path": "build/android-arm/base/script-manager-setters.o"
     },
     {
       "name": "data-finalize-a",
@@ -2562,11 +2537,6 @@
       "name": "application-forwarders",
       "target_path": "build/android-arm/target/application-forwarders.o",
       "base_path": "build/android-arm/base/application-forwarders.elf"
-    },
-    {
-      "name": "script-manager-forwarders",
-      "target_path": "build/android-arm/target/script-manager-forwarders.o",
-      "base_path": "build/android-arm/base/script-manager-forwarders.elf"
     },
     {
       "name": "script-state-forwarders",
@@ -3539,36 +3509,6 @@
       "base_path": "build/android-arm/base/script-data-read-string.o"
     },
     {
-      "name": "script-manager-frozen",
-      "target_path": "build/android-arm/target/script-manager-frozen.o",
-      "base_path": "build/android-arm/base/script-manager-frozen.o"
-    },
-    {
-      "name": "script-manager-find-object",
-      "target_path": "build/android-arm/target/script-manager-find-object.o",
-      "base_path": "build/android-arm/base/script-manager-find-object.o"
-    },
-    {
-      "name": "script-manager-misc",
-      "target_path": "build/android-arm/target/script-manager-misc.o",
-      "base_path": "build/android-arm/base/script-manager-misc.o"
-    },
-    {
-      "name": "script-manager-unload",
-      "target_path": "build/android-arm/target/script-manager-unload.o",
-      "base_path": "build/android-arm/base/script-manager-unload.o"
-    },
-    {
-      "name": "script-manager-setup",
-      "target_path": "build/android-arm/target/script-manager-setup.o",
-      "base_path": "build/android-arm/base/script-manager-setup.o"
-    },
-    {
-      "name": "script-manager-chapter-ids",
-      "target_path": "build/android-arm/target/script-manager-chapter-ids.o",
-      "base_path": "build/android-arm/base/script-manager-chapter-ids.o"
-    },
-    {
       "name": "script-commands-combat-a",
       "target_path": "build/android-arm/target/script-commands-combat-a.o",
       "base_path": "build/android-arm/base/script-commands-combat-a.o"
@@ -3624,11 +3564,6 @@
       "base_path": "build/android-arm/base/script-set-state.o"
     },
     {
-      "name": "script-manager-load-scripts",
-      "target_path": "build/android-arm/target/script-manager-load-scripts.o",
-      "base_path": "build/android-arm/base/script-manager-load-scripts.o"
-    },
-    {
       "name": "script-commands-combat-j",
       "target_path": "build/android-arm/target/script-commands-combat-j.o",
       "base_path": "build/android-arm/base/script-commands-combat-j.o"
@@ -3637,16 +3572,6 @@
       "name": "script-commands-combat-k",
       "target_path": "build/android-arm/target/script-commands-combat-k.o",
       "base_path": "build/android-arm/base/script-commands-combat-k.o"
-    },
-    {
-      "name": "script-manager-wanted",
-      "target_path": "build/android-arm/target/script-manager-wanted.o",
-      "base_path": "build/android-arm/base/script-manager-wanted.o"
-    },
-    {
-      "name": "script-manager-load-props",
-      "target_path": "build/android-arm/target/script-manager-load-props.o",
-      "base_path": "build/android-arm/base/script-manager-load-props.o"
     },
     {
       "name": "script-commands-script-assign",
@@ -4644,11 +4569,6 @@
       "target_path": "build/android-arm/target/collision-mesh-lifecycle.o"
     },
     {
-      "name": "prop-strings",
-      "base_path": "build/android-arm/base/prop-strings.elf",
-      "target_path": "build/android-arm/target/prop-strings.o"
-    },
-    {
       "name": "data-prop-metro-path-finalize",
       "base_path": "build/android-arm/base/data-prop-metro-path-finalize.elf",
       "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
@@ -4924,11 +4844,6 @@
       "base_path": "build/android-arm/base/day-time-set-ambient-light-name.objdiff.elf"
     },
     {
-      "name": "data-prop-destructors",
-      "target_path": "build/android-arm/target/data-prop-destructors.o",
-      "base_path": "build/android-arm/base/data-prop-destructors.objdiff.elf"
-    },
-    {
       "name": "teleport-destructors",
       "target_path": "build/android-arm/target/teleport-destructors.o",
       "base_path": "build/android-arm/base/teleport-destructors.objdiff.elf"
@@ -5127,11 +5042,6 @@
       "name": "filestream-segment-ext-write",
       "target_path": "build/android-arm/target/filestream-segment-ext-write.o",
       "base_path": "build/android-arm/base/filestream-segment-ext-write.objdiff.elf"
-    },
-    {
-      "name": "data-prop-read",
-      "target_path": "build/android-arm/target/data-prop-read.o",
-      "base_path": "build/android-arm/base/data-prop-read.objdiff.elf"
     },
     {
       "name": "debugcamera-update-touch-inputs",
@@ -6307,6 +6217,11 @@
       "name": "tu-mission-condition-protect-npc",
       "target_path": "build/android-arm/target/tu-mission-condition-protect-npc.o",
       "base_path": "build/android-arm/base/tu-mission-condition-protect-npc.objdiff.elf"
+    },
+    {
+      "name": "tu-script-manager",
+      "target_path": "build/android-arm/target/tu-script-manager.o",
+      "base_path": "build/android-arm/base/tu-script-manager.objdiff.elf"
     }
   ]
 }

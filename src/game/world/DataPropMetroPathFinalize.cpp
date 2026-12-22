@@ -1,22 +1,8 @@
 // Reconstructed from Miami retail assembly.
-// Partial Miami ABI views: Data records hold counted arrays released with
-// delete[].
+// Partial Miami ABI view: Data records hold counted arrays released with
+// delete[]. Data::Prop::finalize moved to the ScriptManager.cpp TU unit.
 
 namespace Data {
-class Prop {
-public:
-    virtual ~Prop();
-    void finalize();
-
-private:
-    int nameCount;   // +4
-    char* name;      // +8
-    int meshCount;   // +12
-    char* mesh;      // +16
-    int groupCount;  // +20
-    char* group;     // +24
-};
-
 class MetroPath {
 public:
     virtual ~MetroPath();
@@ -29,25 +15,6 @@ private:
     int pointCount;    // +16
     float* points;     // +20
 };
-
-void Prop::finalize()
-{
-    if (name) {
-        delete[] name;
-        name = 0;
-        nameCount = 0;
-    }
-    if (mesh) {
-        delete[] mesh;
-        mesh = 0;
-        meshCount = 0;
-    }
-    if (group) {
-        delete[] group;
-        group = 0;
-        groupCount = 0;
-    }
-}
 
 void MetroPath::finalize()
 {
