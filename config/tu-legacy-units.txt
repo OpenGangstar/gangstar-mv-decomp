@@ -101,11 +101,7 @@ car-sounds-startup
 car-sounds-unregister
 car-sounds-update
 cash-add-virtual-button-set-frame
-cash-align
-cash-ctor
 cash-draw2d-thunk
-cash-get-color
-cash-set-color
 ccustom-scene-manager-low-res-city
 cgame-billboard-factory-create-scene
 character-accessors

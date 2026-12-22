@@ -549,11 +549,6 @@
       "base_path": "build/android-arm/base/menu-dialog-got-focus.objdiff.elf"
     },
     {
-      "name": "cash-align",
-      "target_path": "build/android-arm/target/cash-align.o",
-      "base_path": "build/android-arm/base/cash-align.objdiff.elf"
-    },
-    {
       "name": "menu-manager-set-menufx-text-by-name",
       "target_path": "build/android-arm/target/menu-manager-set-menufx-text-by-name.o",
       "base_path": "build/android-arm/base/menu-manager-set-menufx-text-by-name.objdiff.elf"
@@ -572,16 +567,6 @@
       "name": "info-achievements-lost-focus",
       "target_path": "build/android-arm/target/info-achievements-lost-focus.o",
       "base_path": "build/android-arm/base/info-achievements-lost-focus.objdiff.elf"
-    },
-    {
-      "name": "cash-get-color",
-      "target_path": "build/android-arm/target/cash-get-color.o",
-      "base_path": "build/android-arm/base/cash-get-color.o"
-    },
-    {
-      "name": "cash-set-color",
-      "target_path": "build/android-arm/target/cash-set-color.o",
-      "base_path": "build/android-arm/base/cash-set-color.o"
     },
     {
       "name": "menu-state-trivial-family",
@@ -2874,11 +2859,6 @@
       "base_path": "build/android-arm/base/menu-manager-push.objdiff.elf"
     },
     {
-      "name": "cash-ctor",
-      "target_path": "build/android-arm/target/cash-ctor.o",
-      "base_path": "build/android-arm/base/cash-ctor.objdiff.elf"
-    },
-    {
       "name": "confirm-payment-ctor",
       "target_path": "build/android-arm/target/confirm-payment-ctor.o",
       "base_path": "build/android-arm/base/confirm-payment-ctor.objdiff.elf"
@@ -3922,6 +3902,11 @@
       "name": "tu-ai-controller",
       "target_path": "build/android-arm/target/tu-ai-controller.o",
       "base_path": "build/android-arm/base/tu-ai-controller.objdiff.elf"
+    },
+    {
+      "name": "tu-cash",
+      "target_path": "build/android-arm/target/tu-cash.o",
+      "base_path": "build/android-arm/base/tu-cash.objdiff.elf"
     }
   ]
 }

@@ -6112,44 +6112,6 @@
         }
       }
     },
-    "cash-align": {
-      "source": "src/game/ui/CashAlign.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN4Cash10AlignRightEv": {
-          "kind": "code",
-          "address": "0x2b9acd"
-        },
-        "_ZN4Cash9AlignLeftEv": {
-          "kind": "code",
-          "address": "0x2b9af1"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZNK11Application19GetScreenDimensionsERiS0_": {
-          "address": "0x2836cd",
-          "size": 28,
-          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
-        }
-      }
-    },
     "menu-manager-set-menufx-text-by-name": {
       "source": "src/game/ui/MenuManagerSetMenuFXTextByName.cpp",
       "flags": [
@@ -6310,50 +6272,6 @@
         }
       }
     },
-    "cash-get-color": {
-      "source": "src/game/ui/CashGetColor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK4Cash8getColorEv": {
-          "kind": "code",
-          "address": "0x2b98c5"
-        }
-      }
-    },
-    "cash-set-color": {
-      "source": "src/game/ui/CashSetColor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN4Cash8setColorEi": {
-          "kind": "code",
-          "address": "0x2b9875"
-        }
-      }
-    },
     "menu-state-trivial-family": {
       "source": "src/game/ui/MenuStateTrivialFamily.cpp",
       "flags": [
@@ -6505,12 +6423,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN4Cash7addCashEi": {
-          "kind": "code",
-          "address": "0x2b9865"
-        }
-      }
+      "symbols": {}
     },
     "menu-callbacks": {
       "source": "src/game/ui/MenuCallbacks.cpp",
@@ -8777,18 +8690,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN4Cash11SetPositionEii": {
-          "kind": "code",
-          "address": "0x2b9855"
-        },
-        "_ZN4Cash7SetCashEi": {
-          "kind": "code",
-          "address": "0x2b985d"
-        },
-        "_ZN4Cash7GetCashEv": {
-          "kind": "code",
-          "address": "0x2b9861"
-        },
         "_ZN7Message7setAnimEi": {
           "kind": "code",
           "address": "0x2bb405"
@@ -40122,46 +40023,6 @@
         }
       }
     },
-    "cash-ctor": {
-      "source": "src/game/ui/CashCtor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN4CashC1EP7ASpriteiiiii": {
-          "kind": "code",
-          "address": "0x2b9ba9"
-        },
-        "_ZN4CashC2EP7ASpriteiiiii": {
-          "kind": "code",
-          "address": "0x2b9c11"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN10HudElementC2EP7ASpriteib": {
-          "address": "0x2ba7ad",
-          "size": 76,
-          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
-        }
-      },
-      "external_globals": {
-        "_ZTV4Cash": {
-          "got_slot": "0x675ac4"
-        }
-      }
-    },
     "confirm-payment-ctor": {
       "source": "src/game/ui/ConfirmPaymentCtor.cpp",
       "flags": [
@@ -43607,18 +43468,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN4CashD0Ev": {
-          "kind": "code",
-          "address": "0x2b9b69"
-        },
-        "_ZN4CashD1Ev": {
-          "kind": "code",
-          "address": "0x2b9b29"
-        },
-        "_ZN4CashD2Ev": {
-          "kind": "code",
-          "address": "0x2b9b7d"
-        },
         "_ZN4ShopC1Ev": {
           "kind": "code",
           "address": "0x32be9d"
@@ -43658,14 +43507,6 @@
         "_ZN7MessageD2Ev": {
           "kind": "code",
           "address": "0x2bb6f5"
-        },
-        "_ZThn4_N4CashD0Ev": {
-          "kind": "code",
-          "address": "0x2b9b54"
-        },
-        "_ZThn4_N4CashD1Ev": {
-          "kind": "code",
-          "address": "0x2b9b14"
         },
         "_ZThn4_N7MessageD0Ev": {
           "kind": "code",
@@ -43732,9 +43573,6 @@
       "external_globals": {
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
-        },
-        "_ZTV4Cash": {
-          "got_slot": "0x675ac4"
         },
         "_ZTV4Shop": {
           "got_slot": "0x6771b4"
@@ -75538,6 +75376,134 @@
           "address": "0x2c9acd",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        }
+      }
+    },
+    "tu-cash": {
+      "source": "src/game/ui/Cash.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN4Cash11SetPositionEii": {
+          "kind": "code",
+          "address": "0x2b9855"
+        },
+        "_ZN4Cash7SetCashEi": {
+          "kind": "code",
+          "address": "0x2b985d"
+        },
+        "_ZN4Cash7GetCashEv": {
+          "kind": "code",
+          "address": "0x2b9861"
+        },
+        "_ZN4Cash7addCashEi": {
+          "kind": "code",
+          "address": "0x2b9865"
+        },
+        "_ZN4Cash8setColorEi": {
+          "kind": "code",
+          "address": "0x2b9875"
+        },
+        "_ZNK4Cash8getColorEv": {
+          "kind": "code",
+          "address": "0x2b98c5"
+        },
+        "_ZN4Cash6updateEd": {
+          "kind": "code",
+          "address": "0x2b9aad"
+        },
+        "_ZN4Cash10AlignRightEv": {
+          "kind": "code",
+          "address": "0x2b9acd"
+        },
+        "_ZN4Cash9AlignLeftEv": {
+          "kind": "code",
+          "address": "0x2b9af1"
+        },
+        "_ZThn4_N4CashD1Ev": {
+          "kind": "code",
+          "address": "0x2b9b14"
+        },
+        "_ZN4CashD1Ev": {
+          "kind": "code",
+          "address": "0x2b9b29"
+        },
+        "_ZThn4_N4CashD0Ev": {
+          "kind": "code",
+          "address": "0x2b9b54"
+        },
+        "_ZN4CashD0Ev": {
+          "kind": "code",
+          "address": "0x2b9b69"
+        },
+        "_ZN4CashD2Ev": {
+          "kind": "code",
+          "address": "0x2b9b7d"
+        },
+        "_ZN4CashC1EP7ASpriteiiiii": {
+          "kind": "code",
+          "address": "0x2b9ba9"
+        },
+        "_ZN4CashC2EP7ASpriteiiiii": {
+          "kind": "code",
+          "address": "0x2b9c11"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Cash.cpp",
+        "file_symbol_index": 3255
+      },
+      "external_functions": {
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        },
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN4Cash13updateCounterEd": {
+          "address": "0x2b98f9",
+          "size": 436,
+          "sha256": "4c31ed3a935634b01adfb43c58b36fc8fd036b6c89acddb85c0625adb4db0218"
+        },
+        "_ZNK11Application19GetScreenDimensionsERiS0_": {
+          "address": "0x2836cd",
+          "size": 28,
+          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZTV4Cash": {
+          "got_slot": "0x675ac4"
         }
       }
     }
