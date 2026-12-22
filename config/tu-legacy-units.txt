@@ -250,10 +250,6 @@ file-system-base-trace
 filestream-segment-ext-write
 filesystemglf-open
 filesystemglf-open-savefile
-flying-camera-go-to-side
-flying-camera-init
-flying-camera-update
-flying-camera-update-angles
 follow-camera-facing-angles
 follow-camera-go-behind
 follow-camera-init-wrapper

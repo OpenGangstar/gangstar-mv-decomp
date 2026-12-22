@@ -3499,11 +3499,6 @@
       "base_path": "build/android-arm/base/node-constructor.objdiff.elf"
     },
     {
-      "name": "flying-camera-update-angles",
-      "target_path": "build/android-arm/target/flying-camera-update-angles.o",
-      "base_path": "build/android-arm/base/flying-camera-update-angles.objdiff.elf"
-    },
-    {
       "name": "pinch-camera-zoom",
       "target_path": "build/android-arm/target/pinch-camera-zoom.o",
       "base_path": "build/android-arm/base/pinch-camera-zoom.objdiff.elf"
@@ -3514,24 +3509,9 @@
       "base_path": "build/android-arm/base/debug-camera-update.objdiff.elf"
     },
     {
-      "name": "flying-camera-go-to-side",
-      "target_path": "build/android-arm/target/flying-camera-go-to-side.o",
-      "base_path": "build/android-arm/base/flying-camera-go-to-side.objdiff.elf"
-    },
-    {
       "name": "debug-camera-enter",
       "target_path": "build/android-arm/target/debug-camera-enter.o",
       "base_path": "build/android-arm/base/debug-camera-enter.objdiff.elf"
-    },
-    {
-      "name": "flying-camera-init",
-      "target_path": "build/android-arm/target/flying-camera-init.o",
-      "base_path": "build/android-arm/base/flying-camera-init.objdiff.elf"
-    },
-    {
-      "name": "flying-camera-update",
-      "target_path": "build/android-arm/target/flying-camera-update.o",
-      "base_path": "build/android-arm/base/flying-camera-update.objdiff.elf"
     },
     {
       "name": "safe-delete-array",
@@ -4272,6 +4252,11 @@
       "name": "tu-game-object-manager",
       "target_path": "build/android-arm/target/tu-game-object-manager.o",
       "base_path": "build/android-arm/base/tu-game-object-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-flying-camera",
+      "target_path": "build/android-arm/target/tu-flying-camera.o",
+      "base_path": "build/android-arm/base/tu-flying-camera.objdiff.elf"
     }
   ]
 }

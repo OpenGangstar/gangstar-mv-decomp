@@ -27,18 +27,3 @@ public:
     virtual vector3df getFacing() const;    // 0x68
 };
 
-class FlyingCamera {
-public:
-    vector3df getFacing() const;
-
-    void* vtable;
-    LevelObject* target;    // +0x04
-};
-
-vector3df FlyingCamera::getFacing() const
-{
-    vector3df facing(0.0f, 0.0f, 0.0f);
-    if (target)
-        facing = target->getFacing();
-    return facing;
-}

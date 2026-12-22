@@ -18129,20 +18129,9 @@
     "camera-enters": {
       "source": "src/game/core/CameraEnters.cpp",
       "symbols": {
-        "_ZN12FlyingCamera5enterEv": {
-          "address": "0x351f1d",
-          "kind": "code"
-        },
         "_ZN12FollowCamera5enterEv": {
           "address": "0x35255d",
           "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7Vehicle13onCameraEnterEv": {
-          "address": "0x34bf75",
-          "size": 112,
-          "sha256": "059172fe8e6ddd7a637d8efc466c851acff66545549732c7c7c4e26367105eba"
         }
       },
       "flags": [
@@ -18205,12 +18194,7 @@
     },
     "camera-facing": {
       "source": "src/game/core/CameraFacing.cpp",
-      "symbols": {
-        "_ZNK12FlyingCamera9getFacingEv": {
-          "address": "0x351ea5",
-          "kind": "code"
-        }
-      },
+      "symbols": {},
       "flags": [
         "-O2",
         "-march=armv5te",
@@ -48222,53 +48206,6 @@
         }
       }
     },
-    "flying-camera-update-angles": {
-      "source": "src/game/core/FlyingCameraUpdateAngles.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12FlyingCamera12updateAnglesEii": {
-          "kind": "code",
-          "address": "0x351f35"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        }
-      }
-    },
     "pinch-camera-zoom": {
       "source": "src/game/core/PinchCameraZoom.cpp",
       "flags": [
@@ -48424,64 +48361,6 @@
         }
       }
     },
-    "flying-camera-go-to-side": {
-      "source": "src/game/core/FlyingCameraGoToSide.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12FlyingCamera8goToSideEb": {
-          "kind": "code",
-          "address": "0x352171"
-        }
-      },
-      "external_functions": {
-        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff79",
-          "size": 14,
-          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
-        },
-        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff89",
-          "size": 14,
-          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        }
-      }
-    },
     "debug-camera-enter": {
       "source": "src/game/core/DebugCameraEnter.cpp",
       "flags": [
@@ -48558,121 +48437,6 @@
           "size": 12,
           "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
           "plt_got": "0x673d3c"
-        }
-      }
-    },
-    "flying-camera-init": {
-      "source": "src/game/core/FlyingCameraInit.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12FlyingCamera4initEP11LevelObjecti": {
-          "kind": "code",
-          "address": "0x3522d5"
-        }
-      },
-      "external_functions": {
-        "_ZN6Camera4initEP11LevelObjecti": {
-          "address": "0x350075",
-          "size": 96,
-          "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"
-        },
-        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff79",
-          "size": 14,
-          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
-        },
-        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff89",
-          "size": 14,
-          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        }
-      }
-    },
-    "flying-camera-update": {
-      "source": "src/game/core/FlyingCameraUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12FlyingCamera6updateEf": {
-          "kind": "code",
-          "address": "0x351fc1"
-        }
-      },
-      "external_functions": {
-        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff79",
-          "size": 14,
-          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
-        },
-        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff89",
-          "size": 14,
-          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fcmpeq": {
-          "address": "0x27e580",
-          "size": 12,
-          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
-          "plt_got": "0x673c20"
         }
       }
     },
@@ -77396,6 +77160,165 @@
         "_ZTV17GameObjectManager": {
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
           "sha256": "be5a4817e6683a572a87b51d3825c1ac9ef1d14a8e26510fbd61319bc4b58015"
+        }
+      }
+    },
+    "tu-flying-camera": {
+      "source": "src/game/camera/FlyingCamera.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12FlyingCamera5debugEPN6glitch5video12IVideoDriverE": {
+          "kind": "code",
+          "address": "0x351ea1"
+        },
+        "_ZNK12FlyingCamera9getFacingEv": {
+          "kind": "code",
+          "address": "0x351ea5"
+        },
+        "_ZN12FlyingCamera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff": {
+          "kind": "code",
+          "address": "0x351ed5"
+        },
+        "_ZN12FlyingCamera5enterEv": {
+          "kind": "code",
+          "address": "0x351f1d"
+        },
+        "_ZN12FlyingCamera12updateAnglesEii": {
+          "kind": "code",
+          "address": "0x351f35"
+        },
+        "_ZN12FlyingCamera6updateEf": {
+          "kind": "code",
+          "address": "0x351fc1"
+        },
+        "_ZN12FlyingCamera8goToSideEb": {
+          "kind": "code",
+          "address": "0x352171"
+        },
+        "_ZN12FlyingCamera4initEP11LevelObjecti": {
+          "kind": "code",
+          "address": "0x3522d5"
+        },
+        "_ZN12FlyingCameraD1Ev": {
+          "kind": "code",
+          "address": "0x352475"
+        },
+        "_ZN12FlyingCameraD2Ev": {
+          "kind": "code",
+          "address": "0x352495"
+        },
+        "_ZN12FlyingCameraC1EP11LevelObject": {
+          "kind": "code",
+          "address": "0x3524b5"
+        },
+        "_ZN12FlyingCameraC2EP11LevelObject": {
+          "kind": "code",
+          "address": "0x352509"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "FlyingCamera.cpp",
+        "file_symbol_index": 14572
+      },
+      "extra_definitions": [
+        "_ZTV12FlyingCamera"
+      ],
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "size": 14,
+          "sha256": "ae0819d1594d90f8efcef1646d4e84fbb4bb385dba5e92b5b18beb6369c13e96"
+        },
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "address": "0x350075",
+          "size": 96,
+          "sha256": "1ac89114c0bc401e8a2f2f0f1bb74ad1e3079172fdc17eded292787e62fa6df1"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "size": 14,
+          "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "_ZN6CameraC2Ev": {
+          "address": "0x3501b9",
+          "size": 100,
+          "sha256": "f928ddb5d318f1636e86d597a30448e549d712df4f281fbc275351fda135046c"
+        },
+        "_ZN6CameraD2Ev": {
+          "address": "0x350115",
+          "size": 64,
+          "sha256": "46fa1732fe659ce8396403ef2dba9c89f6eeeafc97d94835024e7c5ad7aceffe"
+        },
+        "_ZN7Vehicle13onCameraEnterEv": {
+          "address": "0x34bf75",
+          "size": 112,
+          "sha256": "059172fe8e6ddd7a637d8efc466c851acff66545549732c7c7c4e26367105eba"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      },
+      "external_globals": {
+        "_ZTV12FlyingCamera": {
+          "got_slot": "0x6770a4"
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV12FlyingCamera": {
+          "relocations_sha256": "a53eb48922c4c60858625f26f28555201e13811740bd38cab2e57fac640c4dcc",
+          "sha256": "3f7dd36a94d60e1a07a19ac0e8bb937c49cad3657e138d9b47a37abd8acc13fb"
         }
       }
     }
