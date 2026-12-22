@@ -1,7 +1,4 @@
 # got-tools-v3.7: units without "tu" (per-function legacy layout). This list may only shrink.
-accelerometer-base-clear
-accelerometer-base-trace
-accelerometer-glf-moved
 accelerometer-platform-forwarders
 achievements-localization
 activate-accelerometer

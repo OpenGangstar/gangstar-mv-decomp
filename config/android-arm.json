@@ -414,26 +414,6 @@
         }
       }
     },
-    "accelerometer-base-clear": {
-      "source": "src/game/input/AccelerometerBase.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN17AccelerometerBase5clearEv": {
-          "address": "0x368615",
-          "kind": "code"
-        }
-      }
-    },
     "aspritedata-constructors": {
       "source": "src/game/rendering/ASpriteData.cpp",
       "flags": [
@@ -10454,10 +10434,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN17AccelerometerBase6updateEd": {
-          "kind": "code",
-          "address": "0x368629"
-        },
         "_ZN19AccelerometerIPhone5movedEfff": {
           "kind": "code",
           "address": "0x368aa5"
@@ -10468,11 +10444,6 @@
         }
       },
       "external_functions": {
-        "_ZN17AccelerometerBase5clearEv": {
-          "address": "0x368615",
-          "size": 18,
-          "sha256": "21a511df575dc11acc789365926486a97b145bb5fa492810973eee67cbd39264"
-        },
         "_ZN17AccelerometerBase5movedEfff": {
           "address": "0x3687cd",
           "size": 208,
@@ -10737,45 +10708,6 @@
           "address": "0x2b5e85",
           "size": 64,
           "sha256": "3361576b5edd6ec8309105faf695261c2ece6ad10929b79f05521bd8a1692041"
-        }
-      }
-    },
-    "accelerometer-glf-moved": {
-      "source": "src/game/input/AccelerometerGlfMoved.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN16AccelerometerGlf5movedEfff": {
-          "kind": "code",
-          "address": "0x36889d"
-        }
-      },
-      "external_functions": {
-        "_ZNK3glf12InputManager22IsAccelerometerEnabledEv": {
-          "address": "0x5123dd",
-          "size": 12,
-          "sha256": "f9084710a7f041cce928b0630596f36d4b409933aa04292f930a0786b99ecf0e"
-        },
-        "_ZN3glf12InputManager10GetGamepadEj": {
-          "address": "0x5123b9",
-          "size": 16,
-          "sha256": "07660727cbd0cf92849671721047584511248dcd969b0f2db16125674bf49bb6"
-        },
-        "_ZN17AccelerometerBase5movedEfff": {
-          "address": "0x3687cd",
-          "size": 208,
-          "sha256": "f2f0001541e9764c4d709ff8d71c1874495248cb129b5567710748c2ee7183d1"
         }
       }
     },
@@ -27228,44 +27160,6 @@
         "_ZN7Point2DIsED1Ev",
         "_ZTV7Point2DIsE"
       ]
-    },
-    "accelerometer-base-trace": {
-      "source": "src/game/input/AccelerometerBaseTrace.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK17AccelerometerBase6_traceEPKc": {
-          "kind": "code",
-          "address": "0x368a55"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN4Logs5traceEPKcS1_": {
-          "address": "0x28df95",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c4f2c",
-          "size": 20,
-          "sha256": "247b9db604063a24cb55696c06b5fd483d825e34200d139153f6dd6187c5afc5"
-        }
-      }
     },
     "setup-render-layer": {
       "source": "src/game/rendering/SetupRenderLayer.cpp",
@@ -61681,58 +61575,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN17AccelerometerBaseC1Ev": {
-          "kind": "code",
-          "address": "0x3689a5"
-        },
-        "_ZN17AccelerometerBaseC2Ev": {
-          "kind": "code",
-          "address": "0x3689d9"
-        },
-        "_ZN17AccelerometerBaseD1Ev": {
-          "kind": "code",
-          "address": "0x3685fd"
-        },
-        "_ZN17AccelerometerBaseD2Ev": {
-          "kind": "code",
-          "address": "0x3685e5"
-        },
-        "_ZN17AccelerometerBaseD0Ev": {
-          "kind": "code",
-          "address": "0x3686ad"
-        },
-        "_ZN17AccelerometerBase5movedEfff": {
-          "kind": "code",
-          "address": "0x3687cd"
-        },
-        "_ZN14EvAccelerationD1Ev": {
-          "kind": "code",
-          "address": "0x3685cd"
-        },
-        "_ZN14EvAccelerationD0Ev": {
-          "kind": "code",
-          "address": "0x36868d"
-        },
-        "_ZN16AccelerometerGlfC1ERN3glf12InputManagerE": {
-          "kind": "code",
-          "address": "0x368a0d"
-        },
-        "_ZN16AccelerometerGlfC2ERN3glf12InputManagerE": {
-          "kind": "code",
-          "address": "0x368a31"
-        },
-        "_ZN16AccelerometerGlfD0Ev": {
-          "kind": "code",
-          "address": "0x3686c1"
-        },
-        "_ZN16AccelerometerGlfD1Ev": {
-          "kind": "code",
-          "address": "0x368651"
-        },
-        "_ZN16AccelerometerGlfD2Ev": {
-          "kind": "code",
-          "address": "0x368631"
-        },
         "_ZN19AccelerometerIPhoneC1Ev": {
           "kind": "code",
           "address": "0x368b0d"
@@ -61776,83 +61618,40 @@
       },
       "verification_mode": "miami_got_generic_v1",
       "external_functions": {
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
-        },
-        "_ZN17AccelerometerBase11_calcAnglesEv": {
-          "address": "0x3686d5",
-          "size": 248,
-          "sha256": "12e20f57e5d87661cfab04805cf3dc8dba3e32a437dfbcb5b4cb398ef8326ac5"
-        },
-        "_ZN17AccelerometerBase5clearEv": {
-          "address": "0x368615",
-          "size": 18,
-          "sha256": "21a511df575dc11acc789365926486a97b145bb5fa492810973eee67cbd39264"
-        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
+        "_ZN17AccelerometerBaseC2Ev": {
+          "address": "0x3689d9",
+          "size": 52,
+          "sha256": "8f6d9a685b44cf51da9cfb24a3fcbfea3c6a821502d6e296ebc1a2fdd1222a07"
         },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
+        "_ZN17AccelerometerBaseD2Ev": {
+          "address": "0x3685e5",
+          "size": 24,
+          "sha256": "86c81e64cbaf6811b9cb066936e33ec042da5c4b4a0c4617100183328de206ef"
         }
       },
       "external_globals": {
-        "_ZN12EventManager14s_eventManagerE": {
-          "got_slot": "0x67408c"
-        },
-        "_ZTV10IUpdatable": {
-          "got_slot": "0x67588c"
-        },
-        "_ZTV14EvAcceleration": {
-          "got_slot": "0x676510"
-        },
         "_ZTV14IEventReceiver": {
           "got_slot": "0x674474"
-        },
-        "_ZTV16AccelerometerGlf": {
-          "got_slot": "0x67591c"
-        },
-        "_ZTV17AccelerometerBase": {
-          "got_slot": "0x676ed0"
         },
         "_ZTV19AccelerometerIPhone": {
           "got_slot": "0x674d3c"
         },
         "_ZTV20AccelerometerAndroid": {
           "got_slot": "0x676f5c"
-        },
-        "_ZTV6IEvent": {
-          "got_slot": "0x6744b4"
         }
       },
       "extra_definitions": [
-        "_ZN10IUpdatableD0Ev",
-        "_ZN10IUpdatableD1Ev",
         "_ZN14IEventReceiverD0Ev",
         "_ZN14IEventReceiverD1Ev",
         "_ZN15IControlHandlerD0Ev",
         "_ZN15IControlHandlerD1Ev",
-        "_ZN6IEventD0Ev",
-        "_ZN6IEventD1Ev",
-        "_ZNK6IEvent10getEventIDEv",
-        "_ZTV10IUpdatable",
-        "_ZTV14EvAcceleration",
         "_ZTV14IEventReceiver",
-        "_ZTV15IControlHandler",
-        "_ZTV6IEvent"
+        "_ZTV15IControlHandler"
       ]
     },
     "hud-element-constructors": {
@@ -80360,6 +80159,190 @@
       "extra_definitions": [
         "_ZTV8Behavior"
       ]
+    },
+    "tu-accelerometer-base": {
+      "source": "src/game/input/AccelerometerBase.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN14EvAccelerationD1Ev": {
+          "kind": "code",
+          "address": "0x3685cd"
+        },
+        "_ZN17AccelerometerBaseD2Ev": {
+          "kind": "code",
+          "address": "0x3685e5"
+        },
+        "_ZN17AccelerometerBaseD1Ev": {
+          "kind": "code",
+          "address": "0x3685fd"
+        },
+        "_ZN17AccelerometerBase5clearEv": {
+          "address": "0x368615",
+          "kind": "code"
+        },
+        "_ZN17AccelerometerBase6updateEd": {
+          "kind": "code",
+          "address": "0x368629"
+        },
+        "_ZN16AccelerometerGlfD2Ev": {
+          "kind": "code",
+          "address": "0x368631"
+        },
+        "_ZN16AccelerometerGlfD1Ev": {
+          "kind": "code",
+          "address": "0x368651"
+        },
+        "_ZN14EvAccelerationD0Ev": {
+          "kind": "code",
+          "address": "0x36868d"
+        },
+        "_ZN17AccelerometerBaseD0Ev": {
+          "kind": "code",
+          "address": "0x3686ad"
+        },
+        "_ZN16AccelerometerGlfD0Ev": {
+          "kind": "code",
+          "address": "0x3686c1"
+        },
+        "_ZN17AccelerometerBase11_calcAnglesEv": {
+          "address": "0x3686d5",
+          "kind": "code"
+        },
+        "_ZN17AccelerometerBase5movedEfff": {
+          "kind": "code",
+          "address": "0x3687cd"
+        },
+        "_ZN16AccelerometerGlf5movedEfff": {
+          "kind": "code",
+          "address": "0x36889d"
+        },
+        "_ZN17AccelerometerBaseC1Ev": {
+          "kind": "code",
+          "address": "0x3689a5"
+        },
+        "_ZN17AccelerometerBaseC2Ev": {
+          "kind": "code",
+          "address": "0x3689d9"
+        },
+        "_ZN16AccelerometerGlfC1ERN3glf12InputManagerE": {
+          "kind": "code",
+          "address": "0x368a0d"
+        },
+        "_ZN16AccelerometerGlfC2ERN3glf12InputManagerE": {
+          "kind": "code",
+          "address": "0x368a31"
+        },
+        "_ZNK17AccelerometerBase6_traceEPKc": {
+          "kind": "code",
+          "address": "0x368a55"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "AccelerometerBase.cpp",
+        "file_symbol_index": 16252
+      },
+      "external_functions": {
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "address": "0x370ffd",
+          "size": 110,
+          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "_ZN3glf12InputManager10GetGamepadEj": {
+          "address": "0x5123b9",
+          "size": 16,
+          "sha256": "07660727cbd0cf92849671721047584511248dcd969b0f2db16125674bf49bb6"
+        },
+        "_ZN4Logs5traceEPKcS1_": {
+          "address": "0x28df95",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZNK3glf12InputManager22IsAccelerometerEnabledEv": {
+          "address": "0x5123dd",
+          "size": 12,
+          "sha256": "f9084710a7f041cce928b0630596f36d4b409933aa04292f930a0786b99ecf0e"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "atan2f": {
+          "address": "0x27e418",
+          "size": 12,
+          "sha256": "ff90fa46c5c146e96569f10ce6ca3bdcf007afbaef6c8ecaf189b959c12422c9",
+          "plt_got": "0x673ba8"
+        }
+      },
+      "external_globals": {
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
+        },
+        "_ZN5Float7EPSILONE": {
+          "got_slot": "0x675090"
+        },
+        "_ZN5Float7HALF_PIE": {
+          "got_slot": "0x675960"
+        },
+        "_ZTV10IUpdatable": {
+          "got_slot": "0x67588c"
+        },
+        "_ZTV14EvAcceleration": {
+          "got_slot": "0x676510"
+        },
+        "_ZTV16AccelerometerGlf": {
+          "got_slot": "0x67591c"
+        },
+        "_ZTV17AccelerometerBase": {
+          "got_slot": "0x676ed0"
+        },
+        "_ZTV6IEvent": {
+          "got_slot": "0x6744b4"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c4f2c",
+          "size": 20,
+          "sha256": "247b9db604063a24cb55696c06b5fd483d825e34200d139153f6dd6187c5afc5"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV14EvAcceleration",
+        "_ZTV17AccelerometerBase"
+      ],
+      "comdat_referrers": {
+        "_ZTV14EvAcceleration": {
+          "sha256": "72175f102a56918b3cf11e4b3196e2a9ca208f2e7af1f7335501bf461b98db23",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        }
+      }
     }
   }
 }

@@ -2,8 +2,9 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/AccelerometerBase.cpp/.h, IControlHandler.h, the
 // C*ControlHandler/SniperControlHandler files and src/game/core/FrameInterfaces.h.
-// The Android, Glf and IPhone accelerometer structors are reconstructed from
-// Miami retail assembly.
+// The Android and IPhone accelerometer structors are reconstructed from
+// Miami retail assembly. The AccelerometerBase, AccelerometerGlf and
+// EvAcceleration members moved to the AccelerometerBase.cpp TU unit.
 // Reference license retained in ../rendering/WCH-LICENSE.txt.
 
 class IUpdatable {
@@ -41,22 +42,6 @@ private:
     float curZ;
 };
 
-AccelerometerBase::AccelerometerBase()
-{
-    x = y = z = 0.0f;
-    angleX = angleY = angleZ = 0.0f;
-    _calcAngles();
-    clear();
-}
-
-AccelerometerBase::~AccelerometerBase()
-{
-}
-
-namespace glf {
-class InputManager;
-}
-
 // Platform accelerometers. update() is declared ahead of each destructor so
 // the class vtables stay external to this translation unit.
 class AccelerometerAndroid : public AccelerometerBase {
@@ -64,16 +49,6 @@ public:
     AccelerometerAndroid();
     virtual void update(double elapsed);
     virtual ~AccelerometerAndroid();
-};
-
-class AccelerometerGlf : public AccelerometerBase {
-public:
-    AccelerometerGlf(glf::InputManager& inputManager);
-    virtual void update(double elapsed);
-    virtual ~AccelerometerGlf();
-
-private:
-    glf::InputManager& inputManager;
 };
 
 class AccelerometerIPhone : public AccelerometerBase {
@@ -88,14 +63,6 @@ AccelerometerAndroid::~AccelerometerAndroid()
 }
 
 AccelerometerAndroid::AccelerometerAndroid()
-{
-}
-
-AccelerometerGlf::~AccelerometerGlf()
-{
-}
-
-AccelerometerGlf::AccelerometerGlf(glf::InputManager& inputManager) : inputManager(inputManager)
 {
 }
 
@@ -158,45 +125,4 @@ private:
     int unknown32;
 };
 
-}
-
-// Events are header-only: their destructors and getEventID are WEAK and are
-// emitted through the vtable of each function that raises the event.
-class IEvent {
-public:
-    explicit IEvent(int eventId) : id(eventId) {}
-    virtual ~IEvent() {}
-    virtual int getEventID() const { return id; }
-protected:
-    int id;  // +4
-};
-
-class EventManager {
-public:
-    static EventManager* s_eventManager;
-    void raise(const IEvent& event);
-};
-
-class EvAcceleration : public IEvent {
-public:
-    EvAcceleration(float accelX, float accelY, float accelZ)
-        : IEvent(6), x(accelX), y(accelY), z(accelZ) {}
-    float x;
-    float y;
-    float z;
-};
-
-void AccelerometerBase::moved(float sampleX, float sampleY, float sampleZ)
-{
-    x = sampleX;
-    y = sampleY;
-    z = sampleZ;
-    minX = *(sampleX < minX ? &sampleX : &minX);
-    maxX = *(sampleX > maxX ? &sampleX : &maxX);
-    minY = *(sampleY < minY ? &sampleY : &minY);
-    maxY = *(sampleY > maxY ? &sampleY : &maxY);
-    minZ = *(sampleZ < minZ ? &sampleZ : &minZ);
-    maxZ = *(sampleZ > maxZ ? &sampleZ : &maxZ);
-    _calcAngles();
-    EventManager::s_eventManager->raise(EvAcceleration(x, y, z));
 }
