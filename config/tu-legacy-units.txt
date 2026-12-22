@@ -779,8 +779,6 @@ vehicles-helicopter-spin-wheels
 vehicles-helicopter-start-driving
 vox-file-wrappers
 vox-seek-wrapper
-wanted-level-manager
-wanted-level-manager-ctor
 wanted-meter-destructors
 warmup-family
 wheel-hud

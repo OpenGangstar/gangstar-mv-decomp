@@ -2519,11 +2519,6 @@
       "base_path": "build/android-arm/base/physic-attributes-trivial.o"
     },
     {
-      "name": "wanted-level-manager",
-      "target_path": "build/android-arm/target/wanted-level-manager.o",
-      "base_path": "build/android-arm/base/wanted-level-manager.o"
-    },
-    {
       "name": "typed-animator-tree-node",
       "target_path": "build/android-arm/target/typed-animator-tree-node.o",
       "base_path": "build/android-arm/base/typed-animator-tree-node.o"
@@ -2692,11 +2687,6 @@
       "name": "taxi-side-mission-begin",
       "target_path": "build/android-arm/target/taxi-side-mission-begin.o",
       "base_path": "build/android-arm/base/taxi-side-mission-begin.objdiff.elf"
-    },
-    {
-      "name": "wanted-level-manager-ctor",
-      "target_path": "build/android-arm/target/wanted-level-manager-ctor.o",
-      "base_path": "build/android-arm/base/wanted-level-manager-ctor.objdiff.elf"
     },
     {
       "name": "combat-ev-npc-attacked",
@@ -4452,6 +4442,11 @@
       "name": "tu-grenade",
       "target_path": "build/android-arm/target/tu-grenade.o",
       "base_path": "build/android-arm/base/tu-grenade.objdiff.elf"
+    },
+    {
+      "name": "tu-wanted-level-manager",
+      "target_path": "build/android-arm/target/tu-wanted-level-manager.o",
+      "base_path": "build/android-arm/base/tu-wanted-level-manager.objdiff.elf"
     }
   ]
 }
