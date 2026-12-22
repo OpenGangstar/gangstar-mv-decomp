@@ -18,7 +18,8 @@ SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".i
 # Existing declaration labels on extern variables (a rename, no code). Every other inline
 # assembly in src/ must be an asm label on an extern function declaration.
 ALLOWED_VARIABLE_LABELS = {("src/game/meta/ItemSetupSceneNode.cpp", "_ZL18s_billboardFactory")}
-VARIABLE_LABEL = re.compile(r'__asm__\s*\(\s*"([^"\\\n]*)"\s*\)\s*__attribute__\s*\(\([^;{}]*\)\)\s*;')
+VARIABLE_LABEL = re.compile(r'__asm__\s*\(\s*"([^"\\\n]*)"\s*\)\s*'
+                            r'__attribute__\s*\(\(\s*visibility\s*\(\s*"hidden"\s*\)\s*\)\)\s*;')
 
 
 def check_inline_assembly(entry, text):
@@ -78,10 +79,11 @@ def main():
         if path.parts[0] == "asm" and entry not in expected_assembly:
             blocked.append(entry)
             continue
-        if path.parts[0].lower() in FORBIDDEN_DIRS or path.suffix.lower() in FORBIDDEN_SUFFIXES:
+        if (path.parts[0].lower() in FORBIDDEN_DIRS or path.suffix.lower() in FORBIDDEN_SUFFIXES
+                or any(part.lower().endswith(".gch") for part in path.parts)):
             blocked.append(entry)
             continue
-        if magic in (b"\x7fELF", b"PK\x03\x04", b"dex\n"):
+        if magic in (b"\x7fELF", b"PK\x03\x04", b"dex\n", b"gpch"):
             blocked.append(entry)
             continue
         if path.parts[0] == "src" and path.suffix.lower() in SOURCE_SUFFIXES:
