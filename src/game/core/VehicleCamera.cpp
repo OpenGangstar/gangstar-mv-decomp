@@ -1,8 +1,22 @@
-// Research reconstruction of VehicleCamera::updateAngles; WCH game-body reference under
-// src/game/world/WCH-LICENSE.txt. Miami render-target dimensions and input-rate scalars verified separately.
-// Standalone partial interfaces: do not combine with other recovered class views.
+// VehicleCamera.cpp: one source for the retail translation unit VehicleCamera.cpp
+// (STT_FILE #14706), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
+// former per-function units VehicleCamera{Enter,GetFacing,GoToSide,Init,UpdateAngles,
+// UpdatePosition}.cpp and unintegrated exact work from the Claude pool worker misc-2
+// (VehicleCamera::debug, D1/D2 and C1/C2), on one class view. Functions appear in
+// retail address order.
+//
+// Research reconstruction; WCH game-body reference
+// (gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/vehicles/VehicleCamera.cpp) under src/game/world/WCH-LICENSE.txt.
+//
+// Camera's 11-slot vtable has no destructor (Camera's destructor is not virtual, so
+// there is no D0). VehicleCamera declares its overrides in slot order; init, the first,
+// is the key function, so _ZTV13VehicleCamera is emitted here (an uncredited extra).
+// update is the unmatched slot 2 and stays undefined. The retail static initializer
+// (_GLOBAL__I_, anchor only) is not reconstructed.
+//
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
-// Altered excerpt of Irrlicht 1.4.2 vector3d.h: partial three-component value interface only.
+// Altered excerpts of Irrlicht 1.4.2 vector3d.h and quaternion.h: partial interfaces only.
 // This software is provided 'as-is', without any express or implied
 // warranty. In no event will the authors be held liable for any damages
 // arising from the use of this software.
@@ -28,11 +42,33 @@ public:
     vector3d& operator=(const vector3d& other) { X=other.X; Y=other.Y; Z=other.Z; return *this; }
     vector3d operator*(T scalar) const { return vector3d(X*scalar, Y*scalar, Z*scalar); }
     vector3d operator+(const vector3d& other) const { return vector3d(X+other.X, Y+other.Y, Z+other.Z); }
+    vector3d operator-(const vector3d& other) const { return vector3d(X-other.X, Y-other.Y, Z-other.Z); }
+    vector3d& normalize();
+    T dotProduct(const vector3d& other) const { return X*other.X + Y*other.Y + Z*other.Z; }
+    // Modified-fork/native-expression reconstruction retained from pinned WCH.
+    vector3d crossProduct(const vector3d& other) const
+    {
+        return vector3d(-other.Y * Z + other.Z * Y,
+                        -other.Z * X + Z * other.X,
+                        Y * -other.X + other.Y * X);
+    }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
 };
+
+// Altered partial quaternion interface: Miami namespace and consumed methods only.
+class quaternion {
+public:
+    float X, Y, Z, W;
+    quaternion() : X(0), Y(0), Z(0), W(1) {}
+    quaternion& fromAngleAxis(float, const vector3d<float>&);
+    quaternion& normalize();
+    vector3d<float> operator*(const vector3d<float>&) const;
+};
 } }
-namespace glitch { namespace core { class quaternion; } namespace scene { class ISceneNode; } namespace video { class IVideoDriver; } }
+namespace glitch { namespace scene { class ISceneNode; } namespace video { class IVideoDriver; } }
 typedef glitch::core::vector3d<float> CameraVector;
+
+extern "C" float acosf(float);
 
 // Primary virtual prefix through GetFront, proven from the complete Vehicle table.
 // Uncalled return declarations remain provisional; consumed getters return a 12-byte value.
@@ -68,6 +104,11 @@ public:
     glitch::scene::ISceneNode* sceneNode; // 16; getter bodies independently dereference it.
 };
 
+class Vehicle : public LevelObject {
+public:
+    void onCameraEnter();
+};
+
 // Each signed camera parameter is an independently observed scalar address.
 // These accessors avoid asserting a complete Vehicle layout or aggregate subobject.
 static inline int cameraParameter(const LevelObject* object, unsigned int offset)
@@ -77,6 +118,8 @@ static inline int cameraParameter(const LevelObject* object, unsigned int offset
 
 class Camera {
 public:
+    Camera();
+    ~Camera();
     virtual bool isOnWater() const;
     virtual void init(LevelObject*, int) = 0;
     virtual void update(float) = 0;
@@ -97,13 +140,20 @@ protected:
     unsigned char unobserved32[4];
     unsigned int unobserved36, unobserved40;
 };
+
 class VehicleCamera : public Camera {
 public:
-    // Actual undefined update precedes the selected definition only to isolate ownership
-    // of vtable/RTTI in this research TU; original translation-unit order is not claimed.
-    virtual void update(float);
+    VehicleCamera(LevelObject* target);
+    ~VehicleCamera();
     virtual void init(LevelObject*, int);
+    virtual void update(float);
+    virtual void enter();
+    virtual CameraVector getFacing() const;
     virtual void updateAngles(int, int);
+    virtual void updatePosition(float, const CameraVector&, float, CameraVector&, CameraVector&, float, float);
+    // Defined in the class: retail emits it as a WEAK COMDAT referenced by the vtable.
+    virtual void debug(glitch::video::IVideoDriver*) {}
+    virtual void goToSide(bool);
 private:
     float distance;               // 44
     float previousSpeed;          // 48
@@ -135,6 +185,52 @@ static inline int renderTargetHeight(const unsigned char* target)
     return *reinterpret_cast<const int*>(target + 16);
 }
 
+void VehicleCamera::enter()
+{
+    if (!entered) {
+        static_cast<Vehicle*>(target)->onCameraEnter();
+        entered = true;
+    }
+}
+
+void VehicleCamera::updatePosition(float elapsed, const CameraVector& pivot,
+    float distance, CameraVector& yawAxis, CameraVector& pitchAxis,
+    float maximumPitch, float minimumPitch)
+{
+    const float degreesPerRadian = 57.2957763671875f;
+    CameraVector direction = position - pivot;
+    direction.normalize();
+    const float previousPitch = acosf(direction.dotProduct(yawAxis));
+    const float pitchStep = elapsed * pitchRate;
+    const float pitch = pitchStep * degreesPerRadian + previousPitch * degreesPerRadian;
+    if (pitch >= minimumPitch && pitch <= maximumPitch) {
+        glitch::core::quaternion rotation;
+        rotation.fromAngleAxis(pitchStep, pitchAxis);
+        rotation.normalize();
+        pitchRate = 0.0f;
+        position = (rotation * direction) * distance + pivot;
+    }
+    glitch::core::quaternion rotation;
+    rotation.fromAngleAxis(elapsed * yawRate, yawAxis);
+    rotation.normalize();
+    yawRate = 0.0f;
+    direction = position - pivot;
+    direction.normalize();
+    position = (rotation * direction) * distance + pivot;
+}
+
+CameraVector VehicleCamera::getFacing() const
+{
+    CameraVector facing;
+    if (target) {
+        facing = target->GetPosition() - position;
+        const CameraVector up(0.0f, 0.0f, 1.0f);
+        facing = up.crossProduct(facing);
+        facing = facing.normalize();
+    }
+    return facing;
+}
+
 void VehicleCamera::updateAngles(int firstInput, int secondInput)
 {
     const unsigned char* renderTarget = currentRenderTarget(Application::GetInstance());
@@ -143,4 +239,50 @@ void VehicleCamera::updateAngles(int firstInput, int secondInput)
     yawRate = (static_cast<float>(firstInput)
         / static_cast<float>(renderTargetHeight(renderTarget))) * 100.0f * 1000.0f / 1000.0f;
     pitchRate = secondRate * -600.0f / 1000.0f;
+}
+
+void VehicleCamera::goToSide(bool left)
+{
+    if (!target)
+        return;
+    const CameraVector front = target->GetFront();
+    lookOffset = front * static_cast<float>(cameraParameter(target, 960));
+    lookOffset.Z = static_cast<float>(cameraParameter(target, 956));
+    setLookAt(target->GetPosition() + lookOffset);
+    backOffset = (left ? target->GetRight() : -target->GetRight())
+        * static_cast<float>(cameraParameter(target, 948));
+    backOffset.Z = static_cast<float>(-cameraParameter(target, 952));
+    setPosition(target->GetPosition() - backOffset);
+}
+
+void VehicleCamera::init(LevelObject* owner, int)
+{
+    Camera::init(owner, 0);
+    entered = false;
+    if (target && target->sceneNode) {
+        distance = static_cast<float>(cameraParameter(target, 948));
+        previousHeight = target->GetPosition().Z;
+        const CameraVector front = target->GetFront();
+        lookOffset = front * static_cast<float>(cameraParameter(target, 960));
+        lookOffset.Z = static_cast<float>(cameraParameter(target, 956));
+        setLookAt(target->GetPosition() + lookOffset);
+        const CameraVector back = -target->GetFront();
+        backOffset = back * static_cast<float>(cameraParameter(target, 948));
+        backOffset.Z = static_cast<float>(cameraParameter(target, 952));
+        setPosition(target->GetPosition() + backOffset);
+    }
+    previousSpeed = 0.0f;
+}
+
+VehicleCamera::~VehicleCamera()
+{
+}
+
+// lookOffset and backOffset are zeroed by their default constructors.
+VehicleCamera::VehicleCamera(LevelObject* target)
+{
+    yawRate = 0.0f;
+    pitchRate = 0.0f;
+    entered = false;
+    init(target, 0);
 }

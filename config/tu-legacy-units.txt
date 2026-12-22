@@ -1114,12 +1114,6 @@ ui-menu-state-stubs
 ui-menu-widget-accessors
 ui-menufx-forwarders
 ui-widgets-accessors-more
-vehicle-camera-angles
-vehicle-camera-enter
-vehicle-camera-facing
-vehicle-camera-init
-vehicle-camera-position
-vehicle-camera-side
 vehicle-chase-sounds
 vehicle-impact-sounds
 vehicle-quick-fix

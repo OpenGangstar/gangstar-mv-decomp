@@ -344,39 +344,14 @@
       "base_path": "build/android-arm/base/gom-spawn-game-object.elf"
     },
     {
-      "name": "vehicle-camera-init",
-      "target_path": "build/android-arm/target/vehicle-camera-init.o",
-      "base_path": "build/android-arm/base/vehicle-camera-init.elf"
-    },
-    {
-      "name": "vehicle-camera-side",
-      "target_path": "build/android-arm/target/vehicle-camera-side.o",
-      "base_path": "build/android-arm/base/vehicle-camera-side.elf"
-    },
-    {
       "name": "sidemission-money-range",
       "target_path": "build/android-arm/target/sidemission-money-range.o",
       "base_path": "build/android-arm/base/sidemission-money-range.elf"
     },
     {
-      "name": "vehicle-camera-position",
-      "target_path": "build/android-arm/target/vehicle-camera-position.o",
-      "base_path": "build/android-arm/base/vehicle-camera-position.elf"
-    },
-    {
-      "name": "vehicle-camera-facing",
-      "target_path": "build/android-arm/target/vehicle-camera-facing.o",
-      "base_path": "build/android-arm/base/vehicle-camera-facing.elf"
-    },
-    {
       "name": "race-reset",
       "target_path": "build/android-arm/target/race-reset.o",
       "base_path": "build/android-arm/base/race-reset.objdiff.elf"
-    },
-    {
-      "name": "vehicle-camera-angles",
-      "target_path": "build/android-arm/target/vehicle-camera-angles.o",
-      "base_path": "build/android-arm/base/vehicle-camera-angles.elf"
     },
     {
       "name": "follow-camera-position",
@@ -2592,11 +2567,6 @@
       "name": "race-accessors",
       "target_path": "build/android-arm/target/race-accessors.o",
       "base_path": "build/android-arm/base/race-accessors.o"
-    },
-    {
-      "name": "vehicle-camera-enter",
-      "target_path": "build/android-arm/target/vehicle-camera-enter.o",
-      "base_path": "build/android-arm/base/vehicle-camera-enter.elf"
     },
     {
       "name": "string-utils",
@@ -6172,6 +6142,11 @@
       "name": "tu-asprite",
       "target_path": "build/android-arm/target/tu-asprite.o",
       "base_path": "build/android-arm/base/tu-asprite.objdiff.elf"
+    },
+    {
+      "name": "tu-vehicle-camera",
+      "target_path": "build/android-arm/target/tu-vehicle-camera.o",
+      "base_path": "build/android-arm/base/tu-vehicle-camera.objdiff.elf"
     }
   ]
 }
