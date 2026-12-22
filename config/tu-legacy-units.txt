@@ -157,12 +157,6 @@ custom-scene-manager-ctor
 custom-scene-manager-dtor
 custom-scene-manager-set-low-res-city
 custom-scene-manager-set-ocean
-custom-skybox-accessors
-custom-skybox-clone
-custom-skybox-destructor
-custom-skybox-destructor-family
-custom-skybox-get-material
-custom-skybox-night-state
 custom-skybox-type
 data-behavior-finalize
 data-finalize-a

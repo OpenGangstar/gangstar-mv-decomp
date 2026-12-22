@@ -194,11 +194,6 @@
       "base_path": "build/android-arm/base/mission-condition-be-quick-destructors.objdiff.elf"
     },
     {
-      "name": "custom-skybox-accessors",
-      "target_path": "build/android-arm/target/custom-skybox-accessors.o",
-      "base_path": "build/android-arm/base/custom-skybox-accessors.o"
-    },
-    {
       "name": "mission-condition-protect-car-destructors",
       "target_path": "build/android-arm/target/mission-condition-protect-car-destructors.o",
       "base_path": "build/android-arm/base/mission-condition-protect-car-destructors.objdiff.elf"
@@ -252,11 +247,6 @@
       "name": "helicopter-apply-stop-condition",
       "target_path": "build/android-arm/target/helicopter-apply-stop-condition.o",
       "base_path": "build/android-arm/base/helicopter-apply-stop-condition.elf"
-    },
-    {
-      "name": "custom-skybox-get-material",
-      "target_path": "build/android-arm/target/custom-skybox-get-material.o",
-      "base_path": "build/android-arm/base/custom-skybox-get-material.elf"
     },
     {
       "name": "gs3dstuff-events",
@@ -2244,11 +2234,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-load-performance-profile.objdiff.elf"
     },
     {
-      "name": "custom-skybox-clone",
-      "target_path": "build/android-arm/target/custom-skybox-clone.o",
-      "base_path": "build/android-arm/base/custom-skybox-clone.elf"
-    },
-    {
       "name": "gs3dstuff-create-material",
       "target_path": "build/android-arm/target/gs3dstuff-create-material.o",
       "base_path": "build/android-arm/base/gs3dstuff-create-material.elf"
@@ -2264,11 +2249,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-draw-aabb.elf"
     },
     {
-      "name": "custom-skybox-night-state",
-      "target_path": "build/android-arm/target/custom-skybox-night-state.o",
-      "base_path": "build/android-arm/base/custom-skybox-night-state.elf"
-    },
-    {
       "name": "batch-grid-view-rect-sub",
       "target_path": "build/android-arm/target/batch-grid-view-rect-sub.o",
       "base_path": "build/android-arm/base/batch-grid-view-rect-sub.elf"
@@ -2277,11 +2257,6 @@
       "name": "gs3dstuff-add-renderables",
       "target_path": "build/android-arm/target/gs3dstuff-add-renderables.o",
       "base_path": "build/android-arm/base/gs3dstuff-add-renderables.elf"
-    },
-    {
-      "name": "custom-skybox-destructor",
-      "target_path": "build/android-arm/target/custom-skybox-destructor.o",
-      "base_path": "build/android-arm/base/custom-skybox-destructor.elf"
     },
     {
       "name": "custom-animator-set-ctor",
@@ -2382,11 +2357,6 @@
       "name": "preferences-exist",
       "target_path": "build/android-arm/target/preferences-exist.o",
       "base_path": "build/android-arm/base/preferences-exist.objdiff.elf"
-    },
-    {
-      "name": "custom-skybox-destructor-family",
-      "target_path": "build/android-arm/target/custom-skybox-destructor-family.o",
-      "base_path": "build/android-arm/base/custom-skybox-destructor-family.objdiff.elf"
     },
     {
       "name": "stream-texture-manager-get",
@@ -3597,6 +3567,11 @@
       "name": "tu-npc",
       "target_path": "build/android-arm/target/tu-npc.o",
       "base_path": "build/android-arm/base/tu-npc.objdiff.elf"
+    },
+    {
+      "name": "tu-custom-sky-box-scene-node",
+      "target_path": "build/android-arm/target/tu-custom-sky-box-scene-node.o",
+      "base_path": "build/android-arm/base/tu-custom-sky-box-scene-node.objdiff.elf"
     }
   ]
 }

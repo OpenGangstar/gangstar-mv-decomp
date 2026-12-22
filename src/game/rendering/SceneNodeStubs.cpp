@@ -18,13 +18,6 @@ public:
 }
 }
 
-class CustomSkyBoxSceneNode {
-public:
-    void setSunColor(glitch::video::SColor color);
-};
-
-void CustomSkyBoxSceneNode::setSunColor(glitch::video::SColor) {}
-
 class CCustomSceneManager : public glitch::scene::CSceneManager {
 public:
     void update(float time, bool force);
