@@ -548,9 +548,9 @@ class GenericGotExtraDefinitionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the selected set"):
             DestructorObject().analyze(unit)
         oversized = DestructorObject(d1_size=34)
-        analysis = oversized.analyze()
-        with self.assertRaisesRegex(ValueError, "overlaps"):
-            g.check_spans(oversized.elf, destructor_unit(), analysis)
+        # got-tools-v3.5: an extra larger than retail is accepted only behind a selected thunk.
+        with self.assertRaisesRegex(ValueError, "only as the target of a selected thunk"):
+            oversized.analyze()
         shared = DestructorObject(extra_symbols=[Symbol("_ZN5Other3fooEv", 9, 4, 0x12, 0, 2)])
         unit = destructor_unit()
         rows = {**g.retail_definition_rows(), "_ZN5Other3fooEv": ["_ZN5Other3fooEv", "0x9", 4, 1, 2, 0, False]}

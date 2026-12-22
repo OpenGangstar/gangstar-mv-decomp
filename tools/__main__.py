@@ -66,6 +66,8 @@ def main():
                           help="also emit library and unresolved analysis listings")
     listings.add_argument("--asm-root", type=Path, default=DEFAULT_OUTPUT)
     listings.add_argument("--limit", type=int, default=0, help="maximum listings; zero means all")
+    layout = commands.add_parser("tu-layout", help="write the retail TU of every game function")
+    layout.add_argument("--check", action="store_true", help="fail if config/tu.tsv is stale")
     progress_parser = commands.add_parser("progress", help="update or check catalogued game progress")
     progress_parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
@@ -88,6 +90,11 @@ def main():
             output = BUILD / "analysis.json"
             write_json(output, audit(elf))
             print(f"Structural audit written to {output}")
+        elif args.command == "tu-layout":
+            from .tu_layout import run, summary
+            stats = summary(run(elf, ROOT / "config/functions.tsv", ROOT / "config/tu.tsv", args.check,
+                                    ROOT / "config/tu-data.tsv"))
+            print(json.dumps(stats, indent=2))
         elif args.command == "disasm-all":
             generate(elf, args.asm_root, args.limit, args.include_vendored)
         elif args.command == "disasm":
@@ -100,7 +107,11 @@ def main():
             records = retail_records(elf)
             prepare_targets(elf)
             if args.command != "configure":
-                evidence = {"inventory": summary, "symbols": records}
+                from .tu_rules import record_digests, table_digests
+                # got-tools-v3.7: record proves tu.tsv/tu-data.tsv against retail and pins their
+                # digests, which build and check_repository compare without re-deriving them.
+                layout = record_digests(elf, ROOT) if args.command == "record" else table_digests(ROOT)
+                evidence = {"inventory": summary, "symbols": records, "tu_layout": layout}
                 if args.command == "build" and evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
                     raise ValueError("retail evidence differs; review with the record command")
                 verify(records, retail=elf)

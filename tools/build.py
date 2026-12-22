@@ -41,7 +41,7 @@ from .hud_element_destructors import MODE as HUD_ELEMENT_DTORS_MODE, SELECTED as
 from .item_setup_scene_node import MODE as ITEM_SETUP_SCENE_NODE_MODE, SELECTED as ITEM_SETUP_SCENE_NODE
 from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
 from .menu_focus import MODE as MENU_FOCUS_MODE, SELECTED as MENU_FOCUS_FAMILY
-from .got_generic import MODE as GENERIC_GOT_MODE
+from .got_generic import MODE as GENERIC_GOT_MODE, MODES as GENERIC_MODES, TU_MODE
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
                           validate_record, validate_linked_arm_calls)
 from .project import (
@@ -65,7 +65,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE, GENERIC_GOT_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE, GENERIC_GOT_MODE, TU_MODE)
 
 
 def verification_mode(spec):
@@ -148,7 +148,7 @@ def verification_mode(spec):
             raise ValueError(f"{label} requires its dedicated verification profile")
     if mode not in ("default", *CONTEXT_MODES):
         raise ValueError("unknown verification mode")
-    if mode == GENERIC_GOT_MODE:
+    if mode in GENERIC_MODES:
         from .got_generic import validate_spec as validate_generic_spec
         validate_generic_spec(spec)
     if mode == "default" and any(key in spec for key in
@@ -186,7 +186,7 @@ def check_unit_source(spec, tool):
 
 
 def got_manifest(spec):
-    if verification_mode(spec) == GENERIC_GOT_MODE:
+    if verification_mode(spec) in GENERIC_MODES:
         from .got_generic import record_fields
         return record_fields(spec)
     if verification_mode(spec) == MENU_FOCUS_MODE:
@@ -445,7 +445,7 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == BUFFER_STREAM_CTOR_MODE:
         from .buffer_stream_ctor import validate_live
         return validate_live(retail, spec)
-    if verification_mode(spec) == GENERIC_GOT_MODE:
+    if verification_mode(spec) in GENERIC_MODES:
         from .got_generic import validate_retail as validate_generic_retail
         return validate_generic_retail(retail, spec)
     from .retail_got import normalize_relocations, _read
@@ -618,7 +618,7 @@ def validate_unit_record(spec, record):
         return validate_ctor_record(spec, record)
     if mode not in CONTEXT_MODES:
         return validate_record(spec, record)
-    if mode == GENERIC_GOT_MODE:
+    if mode in GENERIC_MODES:
         from .got_generic import check_record as check_generic_record
         return check_generic_record(spec, record)
     manifest = got_manifest(spec)
@@ -882,7 +882,7 @@ def retail_records(elf):
         records[unit] = {}
         mode = verification_mode(spec)
         manifest = validate_got_retail(elf, spec) if mode in CONTEXT_MODES else None
-        if mode == GENERIC_GOT_MODE:
+        if mode in GENERIC_MODES:
             # validate_got_retail has proven every binding (Thumb, PLT and ARM-mode) live.
             from .got_generic import external_bindings
             dependencies = external_bindings(spec)
@@ -902,7 +902,7 @@ def retail_records(elf):
                 "origin": origin,
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
-            if mode == GENERIC_GOT_MODE:
+            if mode in GENERIC_MODES:
                 from .got_generic import record_fields
                 records[unit][name].update(record_fields(spec))
             elif mode in CONTEXT_MODES:
@@ -1008,7 +1008,7 @@ def verify(records, out=BUILD, *, retail=None):
         compiled = checked_elf(obj, ET_REL)
         sites = relocation_sites(compiled)
         placements = {}
-        if mode == GENERIC_GOT_MODE:
+        if mode in GENERIC_MODES:
             from .got_generic import external_bindings
             bindings = external_bindings(spec)
         else:
@@ -1032,13 +1032,13 @@ def verify(records, out=BUILD, *, retail=None):
                 selected.append(symbol)
             else:
                 check(name, entry, compiled, symbol, record, "compiled")
-            if mode == GENERIC_GOT_MODE:
+            if mode in GENERIC_MODES:
                 continue  # placements come from got_generic.selected_layout below
             section = compiled.sections[symbol.st_shndx].name
             if not SYMBOL_NAME.fullmatch(section) or section in placements or address(symbol) != 0:
                 raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
             placements[section] = expected_address - int(symbol.is_thumb)
-        if mode == GENERIC_GOT_MODE:
+        if mode in GENERIC_MODES:
             from .got_generic import selected_layout
             layout = selected_layout(compiled, spec)[0].values()
             if not all(SYMBOL_NAME.fullmatch(row[0]) for row in layout):
@@ -1179,7 +1179,7 @@ def verify(records, out=BUILD, *, retail=None):
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,
                                 spec, tool=tool, retail=retail)
-        elif mode == GENERIC_GOT_MODE:
+        elif mode in GENERIC_MODES:
             from .got_generic import build_context as build_generic_context
             linked = build_generic_context(obj, out / "base" / f"{unit}.elf", placements, spec,
                                            records[unit], tool=tool, retail=retail)
@@ -1257,7 +1257,7 @@ def verify(records, out=BUILD, *, retail=None):
         elif mode in CONTEXT_MODES:
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
-                               spec["symbols"], tool=tool)
+                               spec["symbols"], tool=tool, companions=spec.get("section_companions", ()))
         elif all(entry["kind"] == "data" for entry in spec["symbols"].values()):
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",

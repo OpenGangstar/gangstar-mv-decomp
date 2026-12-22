@@ -74,3 +74,26 @@ markers, add a regression case, and regenerate the local listings.
 The default listing index selects game code only. Use --include-vendored
 for all analysis listings. Previously generated files outside the current
 index can remain locally. The index defines the current selection.
+
+## Retail translation units
+
+`config/tu.tsv` records the retail translation unit (TU) of every game function. Area labels describe subsystems. This table describes where retail emitted the code. `tools/tu_layout.py` generates it with West Coast Hustle's method, which combines two signals:
+
+* **Anchors.** The local symbols that follow an `STT_FILE` symbol belong to that object. Miami keeps the ARM mapping symbols, so 8,042 of 8,045 game functions have an anchor at their own start address. The other three are virtual thunks, which use the nearest anchor below them in the same section.
+* **Scope.** A mangled outer scope that names a manifest `.cpp` stem.
+
+Where both signals apply (4,983 functions), they agree on 4,877, which is 97.9%. Where they disagree, the start anchor wins, and the `status` column records why:
+
+| Status | Count | Reason |
+| --- | ---: | --- |
+| `conflict_comdat` | 81 | A weak COMDAT copy was kept from another object. |
+| `conflict_clone` | 3 | A GCC clone was emitted in its caller's object. |
+| `conflict_scope` | 22 | The class has members in another file: `MenuManager_Map.cpp`, and `TouchScreenGlf` and `AccelerometerGlf` in their `*Base.cpp` files. |
+
+One start address is owned by two objects; the scope selects one (`ambiguous_scope`). No function is left unresolved, but the tool leaves `tu` empty rather than guess:
+
+* when no anchor exists;
+* when the scope does not select among several owners;
+* when the scope contradicts a below-only anchor.
+
+Every TU's game functions form one contiguous address run. Regenerate with `python -m tools tu-layout`; `--check` reports a stale table.

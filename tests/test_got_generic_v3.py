@@ -416,7 +416,7 @@ class LinkedDynsymTests(unittest.TestCase):
         return ElfFile("l.so", b"", 3, 40, 0, 0, [section(i, n) for i, n in enumerate(sections)], symbols)
 
     def test_defined_dynsym_names_equal_the_declaration_set(self):
-        rows = [["seed_globals", "0x1", 4, 1, 2, 0, False], ["a", "0x1", 4, 1, 2, 0, False], ["b", "0x5", 4, 1, 2, 0, False], ["_Zimport", "0x0", 0, 1, 0, 0, True]]
+        rows = [["seed_globals", "0x1", 4, 1, 2, 0, False], ["a", "0x1", 4, 1, 2, 0, False], ["b", "0x1", 4, 1, 2, 0, False], ["_Zimport", "0x0", 0, 1, 0, 0, True]]
         with patch.object(g, "full_rows", lambda base: rows):
             g.validate_linked_dynsym_names(self.image(["a", "b", "seed_globals", "seed_imports"]), {}, {"discarded": []})
             for label, image, analysis in (
@@ -513,15 +513,19 @@ class LocalDataTests(unittest.TestCase):
 
 
 class LocalConstantTests(unittest.TestCase):
-    NAME = "_ZZN10SpawnPoint23CreateAllSpawnInstancesEvE6C"
+    # got-tools-v3.4: a compound literal `_ZZ<f>E<len>C.<n>` keys on "_ZZ<f>E" (the length digit
+    # counts "C.<n>" and differs between builds).
+    FN = "_ZZN10SpawnPoint23CreateAllSpawnInstancesEvE"
+    NAME = FN + "6C"
     ENTRY = {"address": "0x5be1d0", "size": 128, "sha256": "0" * 64,
-             "local_objects": [[112, 12, "_ZZN10SpawnPoint23CreateAllSpawnInstancesEvE6C"]]}
+             "local_objects": [[112, 12, FN, "C.N"]]}
 
     def test_retail_and_compiled_match_by_offset_size_and_prefix(self):
         retail = fake_retail([cswtch(self.NAME + ".1980", 0x5be1d0 + 112, 12)])
         g.validate_retail_span_symbols(retail, ".rodata", self.ENTRY)
         table = [Symbol("", 0, 0, 0, 0, 0), Symbol(self.NAME + ".2001", 112, 12, 1, 0, 5)]
         g.check_compiled_span_symbols(table, 5, ".rodata", self.ENTRY)
+        g.check_compiled_span_symbols([table[0], Symbol(self.FN + "3C.3", 112, 12, 1, 0, 5)], 5, ".rodata", self.ENTRY)
         for label, symbol in {"other function": cswtch("_ZZN3Foo3barEvE6C.1980", 0x5be1d0 + 112, 12),
                               "size": cswtch(self.NAME + ".1980", 0x5be1d0 + 112, 8),
                               "no suffix": cswtch(self.NAME, 0x5be1d0 + 112, 12)}.items():

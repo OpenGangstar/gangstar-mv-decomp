@@ -42,6 +42,10 @@ from .elf import (ElfFile, EM_ARM, ET_DYN, ET_REL, SHN_ABS, SHT_FINI_ARRAY, SHT_
 from .project import ROOT, address, assert_relocation_free, digest, relocations, select, symbol_bytes
 
 MODE = "miami_got_generic_v1"
+# got-tools-v3.7: one unit per retail translation unit. The same verifier, with the TU rules of
+# tools/tu_rules.py and these extra object rules (COMDAT emission, no legacy-only features).
+TU_MODE = "miami_tu_v1"
+MODES = (MODE, TU_MODE)
 PROFILE = "miami-got-generic-v1"
 BASE = "config/android-arm-got-context.json"
 BASE_SHA256 = "baab7b462d46aa05c8fc2a81a9ea1c1a290045db199c8d177d6d806ac5672a80"
@@ -58,7 +62,8 @@ GOT_ORIGIN = 0x673B88
 PLT_ADDRESS = 0x27E3C8
 KEYS = {"source", "flags", "symbols", "verification_mode", "external_functions",
         "external_globals", "local_rodata", "extra_definitions", "discarded_definitions",
-        "local_data", "static_initializer", "jump_tables"}
+        "local_data", "static_initializer", "jump_tables", "local_extras",
+        "oversize_bounds", "section_companions", "tu"}
 # Compiler-generated switch-conversion tables (GCC tree-switch-conversion) are the only named
 # objects a local_rodata span may contain; they are matched by (offset, size), never by name.
 CSWTCH = re.compile(r"CSWTCH\.\d+\Z")
@@ -68,18 +73,46 @@ LOCAL_CONSTANT = re.compile(r"(_ZZ\w+E\w+)\.\d+\Z")
 LOCAL_CONSTANT_PREFIX = re.compile(r"_ZZ\w+E\w+\Z")
 
 
-def local_object_key(symbol, start=0):
-    """[offset, size] for CSWTCH.N, [offset, size, prefix] for _ZZ...E<name>.<n>,
-    [offset, size, name, "exact"] for a suffix-less _ZZ...E<name> (matched by its whole name, so it
-    never pairs with a suffixed object); None otherwise. Callers require STB_LOCAL STT_OBJECT."""
-    if CSWTCH.fullmatch(symbol.name):
-        return (symbol.st_value - start, symbol.st_size)
-    match = LOCAL_CONSTANT.fullmatch(symbol.name)
+# GCC's compound-literal constant `C.<n>` mangled as `_ZZ<function>E<len>C.<n>`: <len> counts
+# "C.<n>" itself, so it carries no source information (retail E6C.2098 vs our E3C.3).
+COMPOUND_CONSTANT = re.compile(r"_ZZ(.+E)(\d+)C\.([1-9]\d*|0)\Z")
+COMPOUND_PREFIX = re.compile(r"_ZZ\w+E\Z")
+
+
+def generated_name_key(name):
+    """The deterministic part of a GCC-generated local object name, or None.
+
+    ("CSWTCH",) for CSWTCH.N; (prefix, "C.N") for _ZZ<f>E<len>C.<n> when <len> == 2 + digits(n)
+    exactly; (prefix,) for any other _ZZ...E<name>.<n>; (name, "exact") for a suffix-less _ZZ name.
+    """
+    if CSWTCH.fullmatch(name):
+        return ("CSWTCH",)
+    compound = COMPOUND_CONSTANT.fullmatch(name)
+    if compound and int(compound.group(2)) == 2 + len(compound.group(3)):
+        return ("_ZZ" + compound.group(1), "C.N")
+    match = LOCAL_CONSTANT.fullmatch(name)
     if match:
-        return (symbol.st_value - start, symbol.st_size, match.group(1))
-    if LOCAL_CONSTANT_PREFIX.fullmatch(symbol.name):
-        return (symbol.st_value - start, symbol.st_size, symbol.name, "exact")
+        return (match.group(1),)
+    if LOCAL_CONSTANT_PREFIX.fullmatch(name):
+        return (name, "exact")
     return None
+
+
+def local_object_key(symbol, start=0):
+    """Row key of a generated local object: [offset, size] for CSWTCH.N, [offset, size, prefix] for
+    _ZZ...E<name>.<n>, [offset, size, "_ZZ<f>E", "C.N"] for a compound literal, [offset, size, name,
+    "exact"] for a suffix-less _ZZ name (never pairs with a suffixed one); None otherwise.
+    Callers require STB_LOCAL STT_OBJECT."""
+    key = generated_name_key(symbol.name)
+    if key is None:
+        return None
+    head = (symbol.st_value - start, symbol.st_size)
+    return head if key == ("CSWTCH",) else head + key
+
+
+def is_generated_name(name):
+    return (generated_name_key(name) is not None or GENERATED_IDENTIFIER.search(name) is not None
+            or name.startswith("_ZZ") or name.startswith("_ZGVZ"))
 # An asm label may only rename an extern function declaration to the name it is bound to.
 ASM_LABEL_NAME = re.compile(r"_Z\w+\.clone\.\d+\Z")
 DISCARDED_DESTRUCTOR = re.compile(r"_Z\w*D2Ev\Z")
@@ -181,6 +214,122 @@ def retail_definition_rows(root=ROOT):
 
 def extras_of(spec):
     return list(spec.get("extra_definitions", []))
+
+
+def local_extras_of(spec):
+    """got-tools-v3.5 local extras: {compiled global name: {"retail_name", "address", "size"}}. An
+    unselected, uncredited function the object defines globally (e.g. an inline base destructor)
+    whose retail counterpart is a LOCAL function (e.g. GCC's `.clone.N`): it is linked at that
+    retail address, made local by the version script and never exported."""
+    return dict(spec.get("local_extras", {}))
+
+
+def validate_retail_local_extras(retail, spec):
+    for name, entry in local_extras_of(spec).items():
+        # The name may repeat (e.g. `__tcf_0` per TU); name, address and size together pick exactly one.
+        found = [s for s in retail.symbols if s.name == entry["retail_name"] and s.table == ".symtab"
+                 and s.st_value == int(entry["address"], 16)]
+        require(len(found) == 1 and found[0].st_bind == 0 and found[0].st_type == 2
+                and found[0].st_size == entry["size"]
+                and not any(s.name == entry["retail_name"] and s.table == ".dynsym" for s in retail.symbols),
+                f"{name}: retail local {entry['retail_name']} is not exactly one LOCAL function at the declared "
+                "address/size")
+
+
+def unit_globals_of(spec):
+    """got-tools-v3.6 unit_global rows: {name: (span section, offset, size)} for every
+    `[offset, size, name, "global"]` row of a bss local_data span: a retail global OBJECT the unit
+    defines inside its anchored block, uncredited."""
+    out = {}
+    for section, entry in spec.get("local_data", {}).items():
+        for row in entry.get("objects", ()) if isinstance(entry, dict) else ():
+            if isinstance(row, list) and len(row) == 4 and row[3] == "global":
+                require(row[2] not in out, f"{row[2]}: unit_global declared twice")
+                out[row[2]] = (section, row[0], row[1])
+    return out
+
+
+def validate_unit_globals(spec, root=ROOT):
+    rows = retail_definition_rows(root)
+    taken = (set(spec["symbols"]) | set(extras_of(spec)) | set(spec.get("discarded_definitions", ()))
+             | set(spec.get("local_extras", {})) | set(spec.get("section_companions", ())))
+    for name, (section, offset, size) in unit_globals_of(spec).items():
+        row = rows.get(name)
+        entry = spec["local_data"][section]
+        require(row is not None and row[4] == 1 and row[5] == 0 and row[3] in (1, 2) and name not in taken
+                and int(row[1], 16) == int(entry["address"], 16) + offset and row[2] == size,
+                f"{name}: unit_global must be a default-visibility retail global OBJECT at exactly the row's "
+                "address and size")
+
+
+def companions_of(spec):
+    """got-tools-v3.6 section_companions: retail global functions placed (uncredited) inside a
+    selected section, such as the WEAK inline body sharing its COMDAT section with a selected
+    non-virtual thunk."""
+    return list(spec.get("section_companions", []))
+
+
+def validate_companions(spec, root=ROOT):
+    names = spec.get("section_companions", [])
+    require(isinstance(names, list) and names == sorted(set(names)) and ("section_companions" not in spec or names),
+            "section_companions must be a sorted unique nonempty list")
+    rows = retail_definition_rows(root)
+    taken = (set(spec["symbols"]) | set(extras_of(spec)) | set(spec.get("discarded_definitions", ()))
+             | set(spec.get("local_extras", {})))
+    for name in names:
+        row = rows.get(name) if isinstance(name, str) else None
+        require(row is not None and row[4] == 2 and row[5] == 0 and name not in taken,
+                f"{name}: a section companion must be an unselected retail global function")
+
+
+def oversize_bounds_of(spec):
+    """got-tools-v3.5.1: {oversize extra: {"next_start", "limit"}} recorded from retail, so replay
+    re-checks the overrun bound: `next_start` is the first retail function start after the body,
+    `limit` the one after that (or the end of retail .text, whichever is lower)."""
+    return dict(spec.get("oversize_bounds", {}))
+
+
+def validate_oversize_bounds(spec):
+    entries = spec.get("oversize_bounds", {})
+    require(isinstance(entries, dict) and ("oversize_bounds" not in spec or entries),
+            "oversize_bounds must be a nonempty mapping")
+    for name, entry in entries.items():
+        require(name in extras_of(spec) and isinstance(entry, dict) and set(entry) == {"next_start", "limit"},
+                f"{name}: oversize_bounds names an extra_definitions entry with next_start/limit")
+        require(_hex(entry["next_start"], f"{name} next_start") < _hex(entry["limit"], f"{name} limit"),
+                f"{name}: oversize bound limit must follow next_start")
+
+
+def retail_oversize_bounds(retail, address):
+    text = retail.section(".text")
+    starts = sorted({s.st_value & ~1 for s in retail.symbols
+                     if s.table == ".symtab" and s.st_type == 2 and s.st_shndx == text.index})
+    end = text.sh_addr + text.sh_size
+    later = [a for a in starts if a > address] + [end, end]
+    require(text.sh_addr <= address < end, f"{address:#x}: oversize extra outside retail .text")
+    return {"next_start": hex(min(later[0], end)), "limit": hex(min(later[1], end))}
+
+
+def validate_local_extras(spec, root=ROOT):
+    entries = spec.get("local_extras", {})
+    require(isinstance(entries, dict) and ("local_extras" not in spec or entries),
+            "local_extras must be a nonempty mapping")
+    defined = retail_definition_rows(root)
+    taken = set(spec["symbols"]) | set(extras_of(spec)) | set(spec.get("discarded_definitions", ()))
+    for name, entry in entries.items():
+        require(isinstance(name, str) and NAME.fullmatch(name) and "$" not in name and name not in defined
+                and name not in taken and isinstance(entry, dict)
+                and {"retail_name", "address", "size"} <= set(entry) <= {"retail_name", "address", "size", "padding"},
+                f"{name}: a local extra is an unselected name that is no retail global, with retail_name/address/size"
+                " (and optional padding)")
+        require("padding" not in entry or (isinstance(entry["padding"], str)
+                                           and re.fullmatch(r"(?:[0-9a-f]{2}){1,3}", entry["padding"])),
+                f"{name}: local extra padding is 1-3 bytes of lowercase hex")
+        require(isinstance(entry["retail_name"], str) and NAME.fullmatch(entry["retail_name"])
+                and entry["retail_name"] not in defined, f"{name}: local extra retail_name must be a retail local")
+        _hex(entry["address"], f"{name} address")
+        require(int(entry["address"], 16) & 1 and isinstance(entry["size"], int) and entry["size"] > 0,
+                f"{name}: local extra must be a Thumb function with a positive retail size")
 
 
 def live_rows(retail, base):
@@ -315,7 +464,7 @@ def dependency_paths(output):
     return [native_path(word.replace("\\ ", " ")) for word in words]
 
 
-def check_compiled_inputs(spec, tool, root=ROOT, local_names=()):
+def check_compiled_inputs(spec, tool, root=ROOT, local_names=(), placeholders=()):
     """Run the unit's own preprocessor: no inline asm after macro expansion, every
     non-toolchain input under src/; every local (non-exported retail) binding is reached
     through an asm label of the preprocessed unit."""
@@ -324,6 +473,7 @@ def check_compiled_inputs(spec, tool, root=ROOT, local_names=()):
     source = root / spec["source"]
     expanded = tool("gcc", *spec["flags"], "-E", "-P", source, capture_output=True, text=True).stdout
     check_generated_identifiers(expanded, f"{spec['source']} (preprocessed)")
+    check_placeholder_sources(expanded, placeholders, spec["source"])
     try:
         labels = asm_labels(expanded)
     except ValueError as error:
@@ -393,6 +543,11 @@ def check_source(spec, root=ROOT):
         require(path.is_file() and src in path.parents, f"{path}: unit source must be a file under src/")
         text = path.read_text(encoding="utf-8", errors="strict")
         check_generated_identifiers(text, str(path.relative_to(root)))
+        if spec.get("verification_mode") == TU_MODE:
+            from .tu_rules import CLONE_SPELLING
+            spelled = CLONE_SPELLING.search(text)
+            require(spelled is None, f"{path.relative_to(root)}: a {TU_MODE} source spells the GCC clone name "
+                                     f"{spelled.group(0) if spelled else ''}")
         try:
             labels.update(name for name, _ in asm_labels(text))
         except ValueError as error:
@@ -466,13 +621,66 @@ def local_objects(section, entry):
     rows = entry["local_objects"]
     require(isinstance(rows, list) and rows and all(
         isinstance(row, list) and len(row) in (2, 3, 4) and all(type(v) is int for v in row[:2])
-        and (len(row) == 2 or (isinstance(row[2], str) and LOCAL_CONSTANT_PREFIX.fullmatch(row[2])))
-        and (len(row) != 4 or row[3] == "exact")
-        and row[0] >= 0 and row[1] > 0 and row[0] + row[1] <= entry["size"] for row in rows)
-        and rows == sorted(rows) and all(a[0] + a[1] <= b[0] for a, b in zip(rows, rows[1:])),
-        f"{section}: local_objects must be sorted, disjoint [offset, size(, _ZZ prefix | _ZZ name, \"exact\")] "
-        "rows inside the span")
+        and row[0] >= 0 and row[1] > 0 and row[0] + row[1] <= entry["size"] and object_row_ok(row)
+        for row in rows)
+        and sorted(rows, key=lambda r: r[0]) == rows and all(a[0] + a[1] <= b[0] for a, b in zip(rows, rows[1:])),
+        f"{section}: local_objects must be sorted, disjoint rows inside the span: [offset, size], "
+        "[offset, size, _ZZ prefix], [offset, size, _ZZ name, \"exact\"], [offset, size, _ZZ<f>E, \"C.N\"], "
+        "[offset, size, name, \"named\"] or [offset, size, retail name, \"foreign\"]")
     return [tuple(row) for row in rows]
+
+
+def object_row_ok(row):
+    """Shape of one local_objects row (see local_objects)."""
+    if len(row) == 2:
+        return True
+    if not isinstance(row[2], str):
+        return False
+    if len(row) == 3:
+        return LOCAL_CONSTANT_PREFIX.fullmatch(row[2]) is not None
+    kind = row[3]
+    if kind == "exact":
+        return LOCAL_CONSTANT_PREFIX.fullmatch(row[2]) is not None
+    if kind == "C.N":
+        return COMPOUND_PREFIX.fullmatch(row[2]) is not None
+    if kind == "named":
+        return NAME.fullmatch(row[2]) is not None and not is_generated_name(row[2]) and ".clone." not in row[2]
+    if kind == "foreign":
+        return NAME.fullmatch(row[2]) is not None
+    return False
+
+
+COMPLETE_DESTRUCTOR = re.compile(r"_Z\w*D1Ev\Z")
+
+
+def discarded_twin(name, selected):
+    """got-tools-v3.4 C2-only units: the selected base-object variant (C2/D2) of a discarded
+    complete-object variant (C1/D1), or None. Retail must lack the C1/D1 (checked by name in both
+    symbol tables) and the two sections must be identical (analyze_object)."""
+    position = structor_position(name)
+    if position is None or name[position:position + 2] not in ("C1", "D1"):
+        return None
+    twin = name[:position + 1] + "2" + name[position + 2:]
+    return twin if twin in selected else None
+
+
+def structor_position(name):
+    """Index of the constructor/destructor marker (C1/C2/D0/D1/D2) of `_ZN<source-names><marker>E...`,
+    found by walking the length-prefixed source names (so `_ZN3C1EC1Ev` finds the second C1), or
+    None for anything else (templates, substitutions, operators)."""
+    if not name.startswith("_ZN"):
+        return None
+    i = 3
+    seen = 0
+    while i < len(name) and name[i].isdigit():
+        j = i
+        while j < len(name) and name[j].isdigit():
+            j += 1
+        i = j + int(name[i:j])
+        seen += 1
+    if seen and i + 2 < len(name) and name[i] in "CD" and name[i + 1] in "012" and name[i + 2] == "E":
+        return i
+    return None
 
 
 def discarded_sibling(name, kept):
@@ -491,11 +699,28 @@ def discarded_of(spec):
     return list(spec.get("discarded_definitions", []))
 
 
+def validate_tu_key(spec):
+    """got-tools-v3.7: "tu" is required exactly in miami_tu_v1, where the legacy-only features
+    (section_companions, oversize_bounds) are refused."""
+    from .tu_rules import LEGACY_ONLY_KEYS, unit_tu
+    tu_mode = spec["verification_mode"] == TU_MODE
+    require(("tu" in spec) == tu_mode, f"\"tu\" is required in {TU_MODE} and allowed only there")
+    if tu_mode:
+        unit_tu(spec)
+        for key in LEGACY_ONLY_KEYS:
+            require(key not in spec, f"{key} is allowed only on legacy units, not in {TU_MODE}")
+
+
+def tu_of(spec):
+    return dict(spec["tu"]) if "tu" in spec else None
+
+
 def validate_spec(spec, root=ROOT):
     """Validate the closed config schema; return (bindings, globals, rodata)."""
     require(isinstance(spec, dict) and set(spec) <= KEYS
             and {"source", "flags", "symbols", "verification_mode"} <= set(spec)
-            and spec["verification_mode"] == MODE, "unit keys differ from the generic schema")
+            and spec["verification_mode"] in MODES, "unit keys differ from the generic schema")
+    validate_tu_key(spec)
     require(isinstance(spec["source"], str) and spec["source"].startswith("src/")
             and isinstance(spec["flags"], list) and all(isinstance(f, str) for f in spec["flags"])
             and ("-fPIC" in spec["flags"] or "-fpic" in spec["flags"]),
@@ -556,7 +781,9 @@ def validate_spec(spec, root=ROOT):
                 and isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]),
                 f"{section}: local_rodata requires address, size and sha256")
         start = _hex(entry["address"], f"{section} address")
-        local_objects(section, entry)
+        require(not any(len(r) == 4 and r[3] in ("named", "foreign") and r[2] in declared
+                        for r in local_objects(section, entry)),
+                f"{section}: a named or foreign local object cannot carry a retail global's name")
         spans.append((start, start + entry["size"]))
     spans.sort()
     require(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "local_rodata spans overlap")
@@ -568,6 +795,13 @@ def validate_spec(spec, root=ROOT):
         row = defined.get(name) if isinstance(name, str) and NAME.fullmatch(name) else None
         require(row is not None and row[4] in (1, 2) and row[5] == 0 and name not in symbols
                 and name not in bindings, f"{name}: extra definition must be an unselected defined retail global")
+    validate_local_extras(spec, root)
+    validate_oversize_bounds(spec)
+    validate_companions(spec, root)
+    validate_unit_globals(spec, root)
+    require(not set(unit_globals_of(spec)) & set(external_bindings(spec)), "a unit_global cannot be a function binding")
+    require(not set(companions_of(spec)) & set(external_bindings(spec)), "a section companion cannot be a binding")
+    require(not set(local_extras_of(spec)) & set(bindings), "a local extra cannot also be a binding")
     discarded = spec.get("discarded_definitions", [])
     require(isinstance(discarded, list) and discarded == sorted(set(discarded))
             and ("discarded_definitions" not in spec or discarded),
@@ -576,7 +810,8 @@ def validate_spec(spec, root=ROOT):
         require(isinstance(name, str) and NAME.fullmatch(name) is not None
                 and name not in symbols and name not in extras and name not in bindings
                 and name not in globals_, f"{name}: a discarded definition cannot be selected, an extra or external")
-        discarded_sibling(name, set(symbols) | set(extras))
+        if discarded_twin(name, set(symbols)) is None:
+            discarded_sibling(name, set(symbols) | set(extras))
         # Recorded replay (CI) proof of absence; validate_retail repeats it on the live image.
         require(name not in declared, f"{name}: discarded definition exists in retail")
     local_data_of(spec)
@@ -871,47 +1106,73 @@ def validate_linked_static_initializer(linked, sinit):
 
 
 LOCAL_STATIC = re.compile(r"_ZG?VZ|_ZZ")
+RELRO_SECTION = re.compile(r"\.data\.rel\.ro\.local(?:\.[A-Za-z0-9_.$]+)?\Z")
 
 
 def local_data_of(spec):
     """Validated local_data: writable compiler-local storage reached only by GOTOFF.
 
-    {"<compiled section>": {"address", "size", "kind": "bss"|"data", "sha256" (data only),
-                            "objects": [[offset, size, name], ...]}}
+    {"<compiled section>": {"address", "size", "kind": "bss"|"data"|"relro", "sha256" (data, relro),
+                            "objects": [[offset, size, name(, "foreign")], ...],
+                            "relocations": [offset, ...] (relro only)}}
     Objects match retail and the object one to one by (offset, size); function-local statics and
-    their guards (_ZZ.../_ZGVZ...) must also match by name.
+    their guards (_ZZ.../_ZGVZ...) must also match by name (generated suffixes normalised). A
+    `foreign` row is a retail object of another owner; the unit reserves it with an unreferenced
+    placeholder. `relro` (got-tools-v3.4) is `.data.rel.ro.local*`: each listed offset holds one
+    R_ARM_ABS32 to a LOCAL target the link places, which retail resolves by one R_ARM_RELATIVE.
     """
     data = spec.get("local_data", {})
     require(isinstance(data, dict) and ("local_data" not in spec or data), "local_data must be a nonempty mapping")
     spans = []
     for section, entry in data.items():
         kind = entry.get("kind") if isinstance(entry, dict) else None
-        keys = {"address", "size", "kind", "objects"} | ({"sha256"} if kind == "data" else set())
-        require(isinstance(section, str) and NAME.fullmatch(section) and kind in ("bss", "data")
-                and section.startswith(".bss" if kind == "bss" else ".data")
-                and not section.startswith(".data.rel") and set(entry) == keys
+        keys = ({"address", "size", "kind", "objects"} | ({"sha256"} if kind in ("data", "relro") else set())
+                | ({"relocations"} if kind == "relro" else set()))
+        prefix_ok = (RELRO_SECTION.fullmatch(section) is not None if kind == "relro"
+                     else section.startswith(".bss" if kind == "bss" else ".data")
+                     and not section.startswith(".data.rel")) if isinstance(section, str) else False
+        require(isinstance(section, str) and NAME.fullmatch(section) and kind in ("bss", "data", "relro")
+                and prefix_ok and set(entry) == keys
                 and type(entry["size"]) is int and entry["size"] > 0
-                and (kind != "data" or (isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]))),
-                f"{section}: local_data requires address, size, kind (bss/data), objects (and data sha256)")
+                and (kind == "bss" or (isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]))),
+                f"{section}: local_data requires address, size, kind (bss/data/relro), objects (and data/relro "
+                "sha256, relro relocations); relro sections are .data.rel.ro.local[.<name>]")
         start = _hex(entry["address"], f"{section} address")
         rows = entry["objects"]
         require(isinstance(rows, list) and rows and all(
-                    isinstance(r, list) and len(r) == 3 and type(r[0]) is int and type(r[1]) is int
+                    isinstance(r, list) and len(r) in (3, 4) and type(r[0]) is int and type(r[1]) is int
                     and r[0] >= 0 and r[1] > 0 and r[0] + r[1] <= entry["size"]
-                    and isinstance(r[2], str) and NAME.fullmatch(r[2]) for r in rows)
-                and rows == sorted(rows) and all(a[0] + a[1] <= b[0] for a, b in zip(rows, rows[1:])),
-                f"{section}: local_data objects must be sorted disjoint [offset, size, name] inside the span")
+                    and isinstance(r[2], str) and NAME.fullmatch(r[2])
+                    and (len(r) == 3 or (r[3] == "foreign" and kind != "relro")
+                         or (r[3] == "global" and kind == "bss")) for r in rows)
+                and sorted(rows, key=lambda r: r[0]) == rows and all(a[0] + a[1] <= b[0] for a, b in zip(rows, rows[1:])),
+                f"{section}: local_data objects must be sorted disjoint [offset, size, name(, \"foreign\")] "
+                "inside the span (no foreign rows in relro)")
+        if kind == "relro":
+            offsets = entry["relocations"]
+            require(isinstance(offsets, list) and offsets and all(type(o) is int and o >= 0 and o % 4 == 0
+                                                                  and o + 4 <= entry["size"] for o in offsets)
+                    and offsets == sorted(set(offsets)) and start % 4 == 0,
+                    f"{section}: relro relocations must be sorted unique 4-aligned word offsets inside the span")
         spans.append((start, start + entry["size"]))
     spans.sort()
     require(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "local_data spans overlap")
     return data
 
 
-def local_objects_match(found, declared):
-    """found/declared: sorted [offset, size, name]; (offset, size) one to one, names too for
-    function-local statics and guards."""
+def data_name_key(name):
+    """Function-local statics and guards compare by name, generated suffixes normalised."""
+    return generated_name_key(name) or (name,)
+
+
+def local_objects_match(found, declared, by_name=False):
+    """found: sorted [offset, size, name]; declared: rows. (offset, size) one to one; names too for
+    function-local statics and guards and for foreign rows (found must then carry the retail
+    name; the compiled side passes the row's retail name for a checked placeholder)."""
     return (len(found) == len(declared)
-            and all(f[:2] == d[:2] and (f[2] == d[2] or not (LOCAL_STATIC.match(f[2]) or LOCAL_STATIC.match(d[2])))
+            and all(f[:2] == d[:2] and (data_name_key(f[2]) == data_name_key(d[2])
+                                        or (len(d) == 3 and not by_name
+                                            and not (LOCAL_STATIC.match(f[2]) or LOCAL_STATIC.match(d[2]))))
                     for f, d in zip(found, declared)))
 
 
@@ -931,12 +1192,20 @@ def record_fields(spec):
         fields["extra_definitions"] = extras_of(spec)
     if discarded_of(spec):
         fields["discarded_definitions"] = discarded_of(spec)
+    if local_extras_of(spec):
+        fields["local_extras"] = local_extras_of(spec)
+    if oversize_bounds_of(spec):
+        fields["oversize_bounds"] = oversize_bounds_of(spec)
+    if companions_of(spec):
+        fields["section_companions"] = companions_of(spec)
     if local_data_of(spec):
         fields["local_data"] = local_data_of(spec)
     if static_initializer_of(spec) is not None:
         fields["static_initializer"] = static_initializer_of(spec)
     if jump_tables_of(spec):
         fields["jump_tables"] = jump_tables_of(spec)
+    if tu_of(spec) is not None:
+        fields["tu"] = tu_of(spec)
     return fields
 
 
@@ -956,12 +1225,21 @@ def validate_retail_span_symbols(retail, section, entry):
     """Named retail symbols overlapping a local_rodata span: only STB_LOCAL STT_OBJECT CSWTCH.N
     tables lying wholly inside it, matching local_objects one to one by (offset, size)."""
     start, size = int(entry["address"], 16), entry["size"]
+    rows = local_objects(section, entry)
+    declared = {(r[0], r[1], r[2]): r[3] for r in rows if len(r) == 4 and r[3] in ("named", "foreign")}
     named = [s for s in retail.symbols if s.name and s.st_shndx and s.st_type in (1, 2)]
     inside = [s for s in named if s.st_value < start + size and start < s.st_value + max(s.st_size, 1)]
-    require(all(s.st_bind == 0 and s.st_type == 1 and local_object_key(s) is not None
+
+    def key(s):
+        generated = local_object_key(s, start)
+        if generated is not None:
+            return generated
+        identity = (s.st_value - start, s.st_size, s.name)
+        return identity + (declared[identity],) if identity in declared else None
+    require(all(s.st_bind == 0 and s.st_type == 1 and s.table == ".symtab" and key(s) is not None
                 and start <= s.st_value and s.st_value + s.st_size <= start + size for s in inside),
             f"{section}: retail span overlaps a named symbol")
-    require(sorted(local_object_key(s, start) for s in inside) == local_objects(section, entry),
+    require(sorted((key(s) for s in inside), key=lambda k: k[0]) == rows,
             f"{section}: retail compiler-local objects differ from local_objects")
 
 
@@ -971,21 +1249,34 @@ def validate_retail_local_data(retail, section, entry):
     STB_LOCAL STT_OBJECT lying wholly inside, matching objects one to one."""
     start, size = int(entry["address"], 16), entry["size"]
     owner = retail.section_for_address(start)
-    want = (SHT_NOBITS, ".bss") if entry["kind"] == "bss" else (SHT_PROGBITS, ".data")
+    want = {"bss": (SHT_NOBITS, ".bss"), "data": (SHT_PROGBITS, ".data"),
+            "relro": (SHT_PROGBITS, ".data.rel.ro")}[entry["kind"]]
     require(owner is not None and (owner.sh_type, owner.name) == want and owner.is_alloc
             and owner.sh_flags & 1 and start + size <= owner.sh_addr + owner.sh_size,
             f"{section}: retail span is not inside writable {want[1]}")
-    require(not any(start <= site.location < start + size for site in relocations(retail)),
-            f"{section}: retail span carries dynamic relocations")
-    if entry["kind"] == "data":
+    sites = sorted((site.location - start, site.type_id, site.symbol_index, site.addend)
+                   for site in relocations(retail)
+                   if site.type_id and start < site.location + site.overlap_width and site.location < start + size)
+    expected = [(o, R_ARM_RELATIVE, 0, None) for o in entry.get("relocations", [])]
+    require(sites == expected, f"{section}: retail span dynamic relocations differ from "
+                               + ("one R_ARM_RELATIVE per declared word" if expected else "none"))
+    if entry["kind"] in ("data", "relro"):
         require(digest(retail.read_at(start, size)) == entry["sha256"], f"{section}: retail bytes differ")
     named = [s for s in retail.symbols if s.table == ".symtab" and s.name and s.st_shndx
              and not MAPPING_SYMBOL.fullmatch(s.name) and s.st_type != 4]
     inside = [s for s in named if s.st_value < start + size and start < s.st_value + max(s.st_size, 1)]
-    require(all(s.st_bind == 0 and s.st_type == 1 and start <= s.st_value
+    globals_ = {r[2]: (start + r[0], r[1]) for r in entry["objects"] if len(r) == 4 and r[3] == "global"}
+    require(all((s.st_bind == 0 or (s.name in globals_ and (s.st_value, s.st_size) == globals_[s.name]))
+                and s.st_type == 1 and start <= s.st_value
                 and s.st_value + s.st_size <= start + size for s in inside),
             f"{section}: retail span overlaps a global, function, untyped or straddling symbol")
-    require(local_objects_match(sorted([s.st_value - start, s.st_size, s.name] for s in inside), entry["objects"]),
+    for name, (value, size_) in globals_.items():
+        dyn = [s for s in retail.symbols if s.table == ".dynsym" and s.name == name]
+        require(len(dyn) == 1 and dyn[0].st_type == 1 and dyn[0].st_bind in (1, 2)
+                and (dyn[0].st_value, dyn[0].st_size) == (value, size_),
+                f"{section}: retail {name} is not a global OBJECT at the row's address and size")
+    require(local_objects_match(sorted([s.st_value - start, s.st_size, s.name] for s in inside), entry["objects"],
+                                by_name=entry["kind"] == "relro"),
             f"{section}: retail local objects differ from objects")
 
 
@@ -1060,6 +1351,7 @@ def validate_retail(retail, spec, root=ROOT):
         symbol = select(retail, name, int(row[1], 16))
         require((symbol.st_size, symbol.st_bind, symbol.st_type) == (row[2], row[3], row[4]),
                 f"{name}: retail extra definition identity differs")
+    validate_retail_local_extras(retail, spec)
     return {"profile": PROFILE, "context_sha256": BASE_SHA256, "credit": ZERO}
 
 
@@ -1077,10 +1369,16 @@ def selected_layout(compiled, spec):
     section address. Returns ({section index: (name, address, size, [symbols])}, {name: start}).
     """
     sections, starts = {}, {}
-    for name, entry in spec["symbols"].items():
+    companions = companions_of(spec)
+    rows = retail_definition_rows() if companions else {}
+    placed = [(name, int(entry["address"], 0)) for name, entry in spec["symbols"].items()]
+    placed += [(name, int(rows[name][1], 16)) for name in companions]
+    for name, retail in placed:
         symbol = select(compiled, name, kind="code")
         section = compiled.sections[symbol.st_shndx]
-        retail = int(entry["address"], 0)
+        if name in companions:
+            require(symbol.st_size == rows[name][2] and symbol.st_bind == rows[name][3] and symbol.st_type == 2,
+                    f"{name}: section companion size/binding differs from retail")
         require(symbol.is_thumb == bool(retail & 1) and symbol.st_size > 0 and section.is_exec,
                 f"{name}: expected a selected function in an executable section")
         start = (retail & ~1) - address(symbol)
@@ -1106,9 +1404,22 @@ def selected_layout(compiled, spec):
                 and selected_padding_ok(compiled, compiled.sections[index], cursor),
                 f"{symbols[0].name}: expected its own function section")
         others = [s for s in _symbol_table(compiled) if s.st_shndx == index and s.st_bind
-                  and s.name not in spec["symbols"]]
+                  and s.name not in spec["symbols"] and s.name not in companions]
         require(not others, f"{name}: section defines unselected globals")
+        if any(s.name in companions for s in symbols):
+            require(any(s.name not in companions for s in symbols),
+                    f"{name}: a section companion needs a selected function in its section")
+            check_companion_group(compiled, index)
     return sections, starts
+
+
+def check_companion_group(compiled, index):
+    """A section with companions is in no section group, or in one holding only it and its REL."""
+    rels = {s.index for s in compiled.sections if s.sh_type in (SHT_REL, SHT_RELA) and s.sh_info == index}
+    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
+        members = set(_group_members(compiled, group))
+        require(index not in members or members <= {index} | rels,
+                f"{group.name}: a companion section's group holds other sections")
 
 
 def _group_members(compiled, section):
@@ -1117,18 +1428,249 @@ def _group_members(compiled, section):
     return list(struct.unpack(f"<{len(raw) // 4}I", raw))[1:]
 
 
-def check_compiled_span_symbols(table, index, name, entry):
+def span_member_keys(members, rows, label, retail_names=frozenset()):
+    """Row keys of the compiled LOCAL OBJECTs of a span: generated objects by their generated key,
+    `named` rows by exact name, `foreign` rows by a placeholder of exactly that offset and size whose
+    name is neither generated nor a retail name. Other objects (v2 file-scope statics) get no key."""
+    named = {(r[0], r[1], r[2]) for r in rows if len(r) == 4 and r[3] == "named"}
+    foreign = {(r[0], r[1]): r[2] for r in rows if len(r) == 4 and r[3] == "foreign"}
+    keys = []
+    for s in members:
+        generated = local_object_key(s)
+        if generated is not None:
+            keys.append(generated)
+        elif (s.st_value, s.st_size, s.name) in named:
+            keys.append((s.st_value, s.st_size, s.name, "named"))
+        elif (s.st_value, s.st_size) in foreign:
+            retail_name = foreign[(s.st_value, s.st_size)]
+            require(s.st_type == 1 and not is_generated_name(s.name) and s.name != retail_name
+                    and s.name not in retail_names and ".clone." not in s.name,
+                    f"{label}: placeholder {s.name} for foreign {retail_name} must be a LOCAL OBJECT whose "
+                    "name is neither generated nor retail")
+            keys.append((s.st_value, s.st_size, retail_name, "foreign"))
+    return sorted(keys, key=lambda k: k[0])
+
+
+def source_identifier(name):
+    """The source identifier of a namespace-scope variable symbol: the name itself when unmangled,
+    else the last length-prefixed source name of `_Z[L]<n><id>` / `_ZN...[L]<n><id>E`; None when the
+    name is not of that shape."""
+    if not name.startswith("_Z"):
+        return name if re.fullmatch(r"[A-Za-z_]\w*", name) else None
+    rest, nested = name[2:], name.startswith("_ZN")
+    rest = rest[1:] if nested else rest
+    last = None
+    while rest and (rest[0].isdigit() or rest[0] == "L"):
+        rest = rest[1:] if rest[0] == "L" else rest
+        digits = re.match(r"\d+", rest)
+        if not digits:
+            return None
+        length = int(digits.group(0))
+        last = rest[digits.end():digits.end() + length]
+        rest = rest[digits.end() + length:]
+        if len(last) != length:
+            return None
+        if not nested:
+            break
+    return last if last and rest == ("E" if nested else "") else None
+
+
+def check_placeholder_sources(expanded, placeholders, label):
+    """Each foreign placeholder's identifier occurs exactly once in the preprocessed unit (strings and
+    comments blanked): its own definition, so no code can reach it, not even through a section
+    anchor plus an instruction immediate."""
+    text = _blank_literals(expanded)
+    for name in placeholders:
+        identifier = source_identifier(name)
+        require(identifier is not None, f"{name}: foreign placeholder name is not a plain variable name")
+        count = len(re.findall(r"(?<![A-Za-z0-9_$])" + re.escape(identifier) + r"(?![A-Za-z0-9_$])", text))
+        require(count == 1, f"{label}: foreign placeholder {identifier} appears {count} times in the "
+                            "preprocessed unit (only its definition is allowed)")
+
+
+def check_foreign_unreferenced(compiled, index, rows, label):
+    """No relocation targets a foreign placeholder by address: every relocation whose symbol lies in
+    the span section (section symbol included) has S + A outside each foreign row, and no
+    relocation patches a word inside a foreign row."""
+    spans = [(r[0], r[0] + r[1], r[2]) for r in rows if len(r) == 4 and r[3] == "foreign"]
+    if not spans:
+        return
+    table = _symbol_table(compiled)
+    for site in relocations(compiled):
+        if not site.type_id:
+            continue
+        if site.target_section == index:
+            require(not any(lo < site.location + site.overlap_width and site.location < hi for lo, hi, _ in spans),
+                    f"{label}+{site.location:#x}: a foreign placeholder carries a relocation")
+        if site.symbol_table != ".symtab":
+            continue
+        target = table[site.symbol_index]
+        if target.st_shndx != index:
+            continue
+        if site.addend is not None:
+            addend = site.addend
+        else:
+            patched = compiled.sections[site.target_section]
+            require(not patched.is_nobits and site.overlap_width == 4,
+                    f"{label}: reference into the span has no readable implicit addend")
+            addend = struct.unpack_from("<i", compiled.data, patched.sh_offset + site.location)[0]
+        offset = target.st_value + addend
+        for lo, hi, name in spans:
+            require(not lo <= offset < hi,
+                    f"{site.section}+{site.location:#x}: references foreign {name} ({label}+{offset:#x})")
+
+
+FORBIDDEN_DATA_SECTION_PREFIXES = (".text", ".init_array", ".fini_array", ".preinit_array", ".ctors", ".dtors",
+                                   ".tdata", ".tbss", ".data.rel.ro", ".got", ".dynamic", ".note", ".ARM.", ".gnu")
+DEFAULT_DATA_SECTION = re.compile(r"\.rodata(?:\.str1\.\d+|\.cst\d+)?\Z|\.data\Z|\.bss\Z|\.data\.rel\.ro\.local\Z")
+
+
+def check_section_names(compiled, spec):
+    """Section attributes (got-tools-v3.4) are allowed on data only. Every executable section is
+    GCC's `.text.<function defined in it>` (or an empty `.text`). A placed data section's name
+    avoids code, init/fini, TLS, relro (except a relro row's own `.data.rel.ro.local[.x]`), GOT,
+    dynamic, note, ARM and GNU names, and is not `.rodata.<selected function>` unless it is that
+    function's declared jump table. Returns the placed data sections GCC would not name by default
+    (a section attribute), for provenance."""
+    table = _symbol_table(compiled)
+    for section in compiled.sections:
+        if section.is_alloc and section.is_exec and (section.sh_size or section.name != ".text"):
+            names = {".text." + s.name for s in table if s.st_shndx == section.index and s.st_type == 2}
+            require(section.name in names, f"{section.name}: executable sections must be GCC's .text.<function>")
+    data = {**validate_spec(spec)[2], **local_data_of(spec)}
+    tables = jump_tables_of(spec)
+    custom = []
+    for name, entry in {**data, **tables}.items():
+        relro = entry.get("kind") == "relro"
+        require((RELRO_SECTION.fullmatch(name) is not None) == relro
+                and (relro or not name.startswith(FORBIDDEN_DATA_SECTION_PREFIXES)),
+                f"{name}: a data section may not use a code, init/fini, TLS, relro, GOT, dynamic, note, ARM or "
+                "GNU name")
+        require(name in tables or name[len(".rodata."):] not in spec["symbols"] or not name.startswith(".rodata."),
+                f"{name}: .rodata.<selected function> is reserved for that function's jump table")
+        matches = [s for s in compiled.sections if s.name == name]
+        if len(matches) != 1 or DEFAULT_DATA_SECTION.fullmatch(name) or name in tables:
+            continue
+        stem = next((p for p in (".data.rel.ro.local.", ".rodata.", ".data.", ".bss.") if name.startswith(p)), None)
+        leaders = {s.name for s in table if s.st_shndx == matches[0].index and s.st_value == 0 and s.name}
+        if stem is None or name[len(stem):] not in leaders:
+            custom.append(name)
+    return sorted(custom)
+
+
+EXTRA_DEFAULT_PREFIXES = (".text.", ".rodata.", ".data.", ".bss.", ".data.rel.ro.", ".data.rel.ro.local.",
+                          ".data.rel.", ".data.rel.local.")
+
+
+THUNK_PREFIXES = ("_ZThn", "_ZTv", "_ZTh")
+
+
+def check_oversize_extra(compiled, name, symbol, section, row, selected):
+    """got-tools-v3.5: an uncredited Thumb function extra whose compiled size exceeds retail is
+    accepted only as the target of a selected thunk. It starts its own section at offset 0; beside
+    it the section holds only mapping symbols, its section symbol and local aliases of its start;
+    it ends at sh_size (padding under 4 bytes); a selected `_ZThn`/`_ZTv` thunk's relocation targets
+    it (or a local alias of its start). Linking the whole section at the retail address keeps the
+    overrun inside fixed_spans; build_context bounds it against retail .text."""
+    table = _symbol_table(compiled)
+    require(symbol.st_type == 2 and symbol.is_thumb and int(row[1], 16) & 1 and address(symbol) == 0,
+            f"{name}: only a Thumb function extra may outgrow its retail size")
+    others = [s for s in table if s.st_shndx == section.index and s is not symbol]
+    require(all(s.st_bind == 0 and (s.st_type == 3 or (s.st_type == 0 and MAPPING_SYMBOL.fullmatch(s.name))
+                                    or (s.st_type == 2 and s.st_value == symbol.st_value)) for s in others),
+            f"{name}: an oversize extra's section holds symbols other than mapping symbols and aliases of its start")
+    require(section.sh_size - symbol.st_size < 4 and selected_padding_ok(compiled, section, symbol.st_size),
+            f"{name}: an oversize extra must end its section (padding under 4 bytes)")
+    aliases = {id(symbol)} | {id(s) for s in others if s.st_type == 2}
+    thunks = {s.st_shndx for row_ in selected.values() for s in row_[3] if s.name.startswith(THUNK_PREFIXES)}
+    targeted = any(r.type_id in (R_ARM_REL32, R_ARM_THM_CALL, 1, 28, 29) and r.target_section in thunks
+                   and r.symbol_table == ".symtab" and id(table[r.symbol_index]) in aliases
+                   for r in relocations(compiled))
+    require(targeted, f"{name}: an extra may outgrow its retail size only as the target of a selected thunk")
+    return {"retail_size": row[2], "compiled_size": symbol.st_size,
+            "compiled_sha256": digest(symbol_bytes(compiled, symbol))}
+
+
+def check_oversize_site(compiled, extra, site, target, bindings, globals_, rodata_sections, selected, extra_sections):
+    """A relocation of an oversize extra goes through the selected-code binding rules (declared
+    callee, declared GOT global, GOT base, placed GOTOFF span, selected/extra/local-alias callee);
+    it is recorded uncredited. New GOT or PLT entries are impossible: the context proof pins both."""
+    kind = None
+    if site.type_id == R_ARM_THM_CALL:
+        if target.is_undefined:
+            require(target.st_bind == 1 and target.name in bindings,
+                    f"{extra['name']}+{site.location:#x}: oversize extra calls undeclared {target.name}")
+            kind = "binding"
+        else:
+            require(target.st_type == 2 and (target.st_shndx in selected or target.st_shndx in extra_sections),
+                    f"{extra['name']}+{site.location:#x}: oversize extra calls an unplaced local")
+            kind = "local"
+    elif site.type_id == R_ARM_GOT_BREL:
+        require(target.name in globals_, f"{extra['name']}+{site.location:#x}: GOT reference to undeclared {target.name}")
+        kind = "got"
+    elif site.type_id == R_ARM_BASE_PREL:
+        require(target.name == "_GLOBAL_OFFSET_TABLE_" and target.is_undefined,
+                f"{extra['name']}: BASE_PREL must reference _GLOBAL_OFFSET_TABLE_")
+        kind = "gotpc"
+    elif site.type_id == R_ARM_GOTOFF32:
+        require(target.st_bind == 0 and target.st_shndx in rodata_sections,
+                f"{extra['name']}+{site.location:#x}: GOTOFF target is not a placed unit span")
+        kind = "gotoff"
+    else:
+        raise ValueError(f"generic GOT: {extra['name']}+{site.location:#x}: relocation type {site.type_id} "
+                         "is not allowed in an oversize extra")
+    return {"extra": extra["name"], "offset": site.location, "type": site.type_id, "symbol": target.name,
+            "kind": kind, "credit": 0}
+
+
+def check_extra_section_name(section, name, custom):
+    """An extra definition's section is GCC's default `<kind prefix>.<name>` (code only in
+    `.text.<name>`); any other name is a section attribute, allowed on data only, under the data
+    section-name rules, and recorded in `custom`."""
+    if section.is_exec:
+        require(section.name == ".text." + name, f"{name}: an extra function must live in .text.{name}")
+        return
+    if any(section.name == prefix + name for prefix in EXTRA_DEFAULT_PREFIXES if prefix != ".text."):
+        return
+    require(not section.name.startswith(FORBIDDEN_DATA_SECTION_PREFIXES),
+            f"{section.name}: an extra definition's section may not use a code, init/fini, TLS, relro, GOT, "
+            "dynamic, note, ARM or GNU name")
+    custom.append(section.name)
+
+
+def check_relro_relocations(compiled, index, entry, placed, label):
+    """Every relocation of a relro section is one REL R_ARM_ABS32 at a declared word offset, to a
+    defined LOCAL symbol (or section symbol) of a section the link places at a proven address, so
+    ld resolves it by R_ARM_RELATIVE; the declared offsets are exactly the relocated words."""
+    table = _symbol_table(compiled)
+    sites = [r for r in relocations(compiled) if r.type_id and r.target_section == index]
+    require(sorted(r.location for r in sites) == entry["relocations"],
+            f"{label}: relocated words differ from the declared relro relocations")
+    for site in sites:
+        target = table[site.symbol_index] if site.symbol_table == ".symtab" else None
+        require(site.type_id == R_ARM_ABS32 and site.addend is None and site.overlap_width == 4
+                and target is not None and not target.is_undefined and target.st_bind == 0
+                and target.st_shndx in placed and target.st_type in (0, 1, 2, 3),
+                f"{label}+{site.location:#x}: a relro word must be one R_ARM_ABS32 to a LOCAL symbol of a "
+                "placed unit section")
+
+
+def check_compiled_span_symbols(table, index, name, entry, retail_names=frozenset()):
     """The compiled local read-only section has no global or function symbols, and its local
     objects are exactly the declared local_objects (CI re-checks this from the config)."""
     members = [s for s in table if s.st_shndx == index and s.st_type in (1, 2)]
     require(all(s.st_bind == 0 and s.st_type == 1 for s in members)
             and not any(s.st_shndx == index and s.st_bind for s in table),
             f"{name}: local read-only section defines global or function symbols")
-    # File-scope named statics (e.g. `static const char text[]`) stay accepted as in v2; the
-    # compiler-generated switch tables must equal local_objects one to one.
-    tables = [s for s in members if local_object_key(s) is not None]
-    require(sorted(local_object_key(s) for s in tables) == local_objects(name, entry),
-            f"{name}: compiled local objects differ from local_objects")
+    # File-scope named statics (e.g. `static const char text[]`) stay accepted as in v2 unless a
+    # `named` or `foreign` row claims them; generated objects must equal local_objects one to one.
+    rows = local_objects(name, entry)
+    keys = span_member_keys(members, rows, name, retail_names)
+    if not rows:
+        # Retail names nothing in the span (no local_objects): suffix-less _ZZ statics stay unkeyed,
+        # as in v3.2; the span hash proves their bytes and they are never credited.
+        keys = [k for k in keys if not (len(k) == 4 and k[3] == "exact")]
+    require(keys == rows, f"{name}: compiled local objects differ from local_objects")
 
 
 def discarded_relocations(compiled, discarded_sections, kept_bindings):
@@ -1152,6 +1694,44 @@ def discarded_relocations(compiled, discarded_sections, kept_bindings):
     require(imports <= allowed, "discarded definitions import symbols outside the kept bindings: "
             + ", ".join(sorted(imports - allowed)))
     return imports
+
+
+def relocation_identity(compiled, index):
+    """Relocations of one section as (offset, type, target): the target is the symbol name for a
+    named symbol, else its section name plus symbol value and implicit addend."""
+    table = _symbol_table(compiled)
+    section = compiled.sections[index]
+    rows = []
+    for site in relocations(compiled):
+        if not site.type_id or site.target_section != index:
+            continue
+        target = table[site.symbol_index]
+        if target.name and target.st_type != 3:
+            identity = ("symbol", target.name)
+        else:
+            implicit = struct.unpack_from("<i", compiled.data, section.sh_offset + site.location)[0]
+            identity = ("section", compiled.sections[target.st_shndx].name, target.st_value, implicit, site.addend)
+        rows.append((site.location, site.type_id, identity))
+    return sorted(rows)
+
+
+def check_discarded_twins(compiled, spec, discarded_sections):
+    """A discarded C1/D1 kept out of a C2-only unit is byte- and relocation-identical to its
+    selected C2/D2: same size, same section bytes, same relocations by (offset, type, target)."""
+    table = _symbol_table(compiled)
+    for index, name in discarded_sections.items():
+        twin = discarded_twin(name, set(spec["symbols"]))
+        if twin is None:
+            continue
+        mine, = [s for s in table if s.name == name and not s.is_undefined]
+        other, = [s for s in table if s.name == twin and not s.is_undefined]
+        a, b = compiled.sections[index], compiled.sections[other.st_shndx]
+        require(a is not b and address(mine) == 0 and address(other) == 0 and mine.st_size == other.st_size
+                and mine.st_type == other.st_type and (mine.st_value & 1) == (other.st_value & 1)
+                and a.sh_size == b.sh_size
+                and compiled.data[a.sh_offset:a.sh_offset + a.sh_size] == compiled.data[b.sh_offset:b.sh_offset + b.sh_size]
+                and relocation_identity(compiled, index) == relocation_identity(compiled, other.st_shndx),
+                f"{name}: a discarded complete-object variant must be identical to its selected {twin}")
 
 
 def discarded_layout(compiled, discarded):
@@ -1279,14 +1859,30 @@ def analyze_object(compiled, spec, root=ROOT):
     all_definitions = [s for s in table if s.st_bind > 0 and not s.is_undefined]
     extras = extras_of(spec)
     discarded = discarded_of(spec)
+    local_extras = local_extras_of(spec)
+    # got-tools-v3.6: a local extra may be a compiled LOCAL function (a file-local static), unique by
+    # name in the object; a compiled global local extra keeps the v3.5 rules (made local at link).
+    local_symbols = {}
+    for name in local_extras:
+        found = [s for s in table if s.name == name and not s.is_undefined and s.st_type == 2]
+        require(len(found) == 1, f"{name}: a local extra must be exactly one defined function in the object")
+        local_symbols[name] = found[0]
+    global_local_extras = [n for n, s in local_symbols.items() if s.st_bind > 0]
     locals_selected = local_selections(spec)
+    require(not set(local_extras) & set(locals_selected), "a local extra cannot also be a selection")
     globals_selected = [name for name in spec["symbols"] if name not in locals_selected]
-    require(sorted(s.name for s in all_definitions) == sorted([*globals_selected, *extras, *discarded]),
+    companions = companions_of(spec)
+    unit_globals = unit_globals_of(spec)
+    require(sorted(s.name for s in all_definitions) == sorted([*globals_selected, *extras, *discarded,
+                                                               *global_local_extras, *companions, *unit_globals]),
             "object defines global symbols outside the selected set, extra_definitions and "
             "discarded_definitions: " + ", ".join(sorted({s.name for s in all_definitions}
-                                                         ^ {*globals_selected, *extras, *discarded})))
-    definitions = [s for s in all_definitions if s.name not in discarded]
+                                                         ^ {*globals_selected, *extras, *discarded,
+                                                            *global_local_extras, *companions,
+                                                            *unit_globals})))
+    definitions = [s for s in all_definitions if s.name not in discarded and s.name not in local_extras]
     discarded_sections = discarded_layout(compiled, discarded)
+    check_discarded_twins(compiled, spec, discarded_sections)
     selected, starts = selected_layout(compiled, spec)
     for name in locals_selected:
         symbol = select(compiled, name, kind="code")
@@ -1299,16 +1895,24 @@ def analyze_object(compiled, spec, root=ROOT):
     if sinit is not None:
         starts = {**starts, STATIC_INIT_KEY: sinit["address"]}
     tables = jump_table_layout(compiled, spec, selected)
+    retail_names = frozenset(row[0] for row in full_rows(load_base(root)))
+    custom_sections = check_section_names(compiled, spec)
+    placeholders = []
     rodata_sections = {index: (row["name"], row["address"]) for index, row in tables.items()}
     for name, entry in rodata.items():
         matches = [s for s in compiled.sections if s.name == name]
         require(len(matches) == 1 and matches[0].is_alloc and not matches[0].is_exec
                 and not matches[0].sh_flags & 1 and matches[0].sh_type == SHT_PROGBITS
-                and matches[0].sh_size == entry["size"],
-                f"{name}: compiled local read-only section differs from its declaration")
-        check_compiled_span_symbols(table, matches[0].index, name, entry)
+                and matches[0].sh_size == entry["size"]
+                and int(entry["address"], 16) % max(matches[0].sh_addralign, 1) == 0,
+                f"{name}: compiled local read-only section differs from its declaration or alignment")
+        check_compiled_span_symbols(table, matches[0].index, name, entry, retail_names)
+        check_foreign_unreferenced(compiled, matches[0].index, local_objects(name, entry), name)
+        foreign_rows = {(r[0], r[1]) for r in local_objects(name, entry) if len(r) == 4 and r[3] == "foreign"}
+        placeholders += [s.name for s in table if s.st_shndx == matches[0].index and s.st_type == 1
+                         and (s.st_value, s.st_size) in foreign_rows and local_object_key(s) is None]
         rodata_sections[matches[0].index] = (name, int(entry["address"], 16))
-    data_sections = {}
+    data_sections, relro_sections = {}, {}
     for name, entry in local_data_of(spec).items():
         matches = [s for s in compiled.sections if s.name == name]
         want = SHT_NOBITS if entry["kind"] == "bss" else SHT_PROGBITS
@@ -1320,22 +1924,53 @@ def analyze_object(compiled, spec, root=ROOT):
         index = matches[0].index
         members = [s for s in table if s.st_shndx == index and s.name and not MAPPING_SYMBOL.fullmatch(s.name)
                    and s.st_type != 3 and not s.name.startswith(".L")]
-        require(all(s.st_bind == 0 and s.st_type == 1 for s in members)
-                and not any(s.st_shndx == index and s.st_bind for s in table),
-                f"{name}: local writable section defines global, function or untyped symbols")
-        require(local_objects_match(sorted([s.st_value, s.st_size, s.name] for s in members), entry["objects"]),
+        declared_globals = {r[2]: (r[0], r[1]) for r in entry["objects"] if len(r) == 4 and r[3] == "global"}
+        rows_ = retail_definition_rows(root) if declared_globals else {}
+        require(all((s.st_bind == 0 and s.st_type == 1)
+                    or (s.name in declared_globals and s.st_type == 1 and s.st_bind == rows_[s.name][3]
+                        and (s.st_other & 3) == 0 and (s.st_value, s.st_size) == declared_globals[s.name]
+                        and matches[0].sh_type == SHT_NOBITS)
+                    for s in members)
+                and not any(s.st_shndx == index and s.st_bind and s.name not in declared_globals for s in table),
+                f"{name}: local writable section defines undeclared global, function or untyped symbols")
+        foreign = {(r[0], r[1]): r[2] for r in entry["objects"] if len(r) == 4 and r[3] == "foreign"}
+        found = []
+        for s in sorted(members, key=lambda s: s.st_value):
+            retail_name = foreign.get((s.st_value, s.st_size))
+            if retail_name is not None:
+                placeholders.append(s.name)
+                require(not is_generated_name(s.name) and s.name != retail_name and s.name not in retail_names
+                        and ".clone." not in s.name,
+                        f"{name}: placeholder {s.name} for foreign {retail_name} must be a LOCAL OBJECT whose "
+                        "name is neither generated nor retail")
+            found.append([s.st_value, s.st_size, retail_name or s.name])
+        require(local_objects_match(found, entry["objects"], by_name=entry["kind"] == "relro"),
                 f"{name}: compiled local objects differ from objects")
+        check_foreign_unreferenced(compiled, index, entry["objects"], name)
+        if entry["kind"] == "relro":
+            relro_sections[index] = entry
         if entry["kind"] == "data":
             require(digest(compiled.data[matches[0].sh_offset:matches[0].sh_offset + entry["size"]])
                     == entry["sha256"], f"{name}: compiled data bytes differ from retail")
         rodata_sections[index] = data_sections[index] = (name, int(entry["address"], 16))
-    defined_rows = retail_definition_rows(root)
-    extra_sections = {}
-    for name in extras:
-        symbol, = [s for s in definitions if s.name == name]
+    defined_rows = dict(retail_definition_rows(root))
+    for name, entry in local_extras.items():
+        # [name, address, size, binding, type, visibility, undefined]: the compiled global is weak or
+        # global; its retail counterpart is LOCAL, so binding is checked against the object only.
+        defined_rows[name] = [entry["retail_name"], entry["address"], entry["size"], local_symbols[name].st_bind, 2,
+                              0, False]
+    extra_sections, oversize = {}, {}
+    for name in [*extras, *local_extras]:
+        symbol = local_symbols[name] if name in local_symbols else [s for s in all_definitions if s.name == name][0]
         section = compiled.sections[symbol.st_shndx]
         row = defined_rows[name]
-        owners = [s for s in definitions if s.st_shndx == section.index]
+        owners = [s for s in all_definitions if s.st_shndx == section.index and s.name not in discarded]
+        if symbol.st_bind == 0:
+            # A compiled LOCAL: no global and no other named function may share its section.
+            others = [s for s in table if s.st_shndx == section.index and s is not symbol and s.st_type == 2
+                      and s.st_value != symbol.st_value]
+            require(not owners and not others, f"{name}: a local extra needs its own section")
+            owners = [symbol]
         if 0 < symbol.st_shndx < len(compiled.sections) and section.sh_type == SHT_NOBITS:
             check_nobits_extra(compiled, name, symbol, section, row)
         else:
@@ -1345,11 +1980,34 @@ def analyze_object(compiled, spec, root=ROOT):
                     and symbol.st_bind == row[3]
                     and (symbol.st_type != 2 or symbol.is_thumb == bool(int(row[1], 16) & 1)),
                     f"{name}: extra definition needs its own allocated section matching the retail type/mode")
+            require(not (name in local_extras and (symbol.st_size > row[2] or not section.is_exec
+                                                   or (section.sh_size > row[2]
+                                                       and not (section.sh_size - symbol.st_size < 4
+                                                                and selected_padding_ok(compiled, section,
+                                                                                        symbol.st_size))))),
+                    f"{name}: a local extra must be code no larger than its retail local")
+            if symbol.st_size > row[2]:
+                oversize[section.index] = check_oversize_extra(compiled, name, symbol, section, row, selected)
         require(section.index not in selected and section.index not in rodata_sections
                 and section.index not in extra_sections, f"{name}: extra definition section is shared")
+        check_extra_section_name(section, name, custom_sections)
         extra_sections[section.index] = {"name": name, "section": section.name, "size": section.sh_size,
                                           "address": int(row[1], 16) & ~1 if row[4] == 2 else int(row[1], 16),
-                                          "retail_size": row[2], "nobits": section.sh_type == SHT_NOBITS}
+                                          "retail_size": row[2], "nobits": section.sh_type == SHT_NOBITS,
+                                          "compiled_size": symbol.st_size}
+        if name in local_extras:
+            extra_sections[section.index]["local"] = local_extras[name]["retail_name"]
+            padding = compiled.data[section.sh_offset + symbol.st_size:section.sh_offset + section.sh_size].hex()
+            # Trailing alignment padding past the retail size is declared in the unit (replay re-checks
+            # it here) and compared with retail live (got-tools-v3.6.1).
+            declared_padding = local_extras[name].get("padding")
+            require((declared_padding == padding) if section.sh_size > row[2] else declared_padding is None,
+                    f"{name}: local extra padding differs from its declared padding")
+            if section.sh_size > row[2]:
+                extra_sections[section.index]["padding"] = padding
+            extra_sections[section.index]["compiled_local"] = symbol.st_bind == 0
+        if section.index in oversize:
+            extra_sections[section.index]["oversize"] = oversize[section.index]
     for section in compiled.sections:
         if section.is_alloc and section.sh_size:
             require(section.index in selected or section.index in rodata_sections or section.index in extra_sections
@@ -1357,6 +2015,7 @@ def analyze_object(compiled, spec, root=ROOT):
                     or (sinit is not None and section.index in (sinit["index"], sinit["array"])),
                     f"object allocates undeclared section {section.name}")
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
+    extra_called, extra_got, oversize_sites = set(), set(), []
     # Uncredited, unverified bodies removed by /DISCARD/: their imports must already be bound and
     # they never count toward the "all declared externals are used" checks below.
     discarded_imports = (discarded_relocations(compiled, discarded_sections, set(bindings) | set(globals_))
@@ -1368,6 +2027,8 @@ def analyze_object(compiled, spec, root=ROOT):
             continue  # proven by static_initializer_layout; the section is discarded at link time
         if site.target_section in tables:
             continue  # proven by jump_table_layout; the linked bytes are compared with retail
+        if site.target_section in relro_sections:
+            continue  # proven by check_relro_relocations; linked bytes and RELATIVE sites match retail
         if site.target_section in extra_sections:
             # Unselected, uncredited code/data: GNU ld resolves it against the same context; its
             # effects are bounded by the complete GOT/import/dynamic-relocation proofs.
@@ -1375,13 +2036,20 @@ def analyze_object(compiled, spec, root=ROOT):
             target = table[site.symbol_index]
             if target.is_undefined and target.st_bind:
                 extra_imports.add(target.name)
+                (extra_got if site.type_id == R_ARM_GOT_BREL else extra_called).add(target.name)
             extra_relocations += 1
+            if "oversize" in extra_sections[site.target_section]:
+                oversize_sites.append(check_oversize_site(compiled, extra_sections[site.target_section], site,
+                                                          target, bindings, globals_, rodata_sections,
+                                                          selected, extra_sections))
             continue
         initializer = sinit is not None and site.target_section == sinit["index"]
         require((site.target_section in selected or initializer) and site.symbol_table == ".symtab"
                 and site.addend is None and site.overlap_width == 4,
                 "relocation outside selected code or not canonical REL")
         owner = sinit["symbol"] if initializer else selected_owner(selected, site.target_section, site.location)
+        companion = owner.name in companions
+        before_functions, before_globals = set(used_functions), set(used_globals)
         function = STATIC_INIT_KEY if initializer else owner.name
         offset = site.location - address(owner)
         require(offset <= owner.st_size - 4, f"{function}: relocation crosses its extent")
@@ -1411,7 +2079,7 @@ def analyze_object(compiled, spec, root=ROOT):
                 row["section"] = compiled.sections[target.st_shndx].name
                 row["target_address"] = local_code[target.st_shndx] + (target.st_value & ~1)
                 row["thumb"] = target.st_value & 1
-            elif target.name in extras and not target.is_undefined:
+            elif (target.name in extras or target.name in local_extras) and not target.is_undefined:
                 row["kind"] = "extra"
             else:
                 require(target.is_undefined and target.st_bind == 1 and target.name in bindings,
@@ -1441,6 +2109,8 @@ def analyze_object(compiled, spec, root=ROOT):
                     f"{function}+{site.location:#x}: GOT reference to undeclared {target.name or '<local>'}")
             row["kind"] = "got"
             used_globals.add(target.name)
+        elif site.type_id == R_ARM_GOTOFF32 and target.st_type == 2:
+            row.update(gotoff_code_row(compiled, function, site, target, word, selected, extra_sections, spec))
         elif site.type_id == R_ARM_GOTOFF32:
             require(target.st_bind == 0 and target.st_shndx in rodata_sections,
                     f"{function}+{site.location:#x}: GOTOFF target is not declared local_rodata/local_data")
@@ -1449,14 +2119,32 @@ def analyze_object(compiled, spec, root=ROOT):
             row["target_offset"] = target.st_value
         else:
             raise ValueError(f"generic GOT: {function}+{site.location:#x}: unsupported relocation type {site.type_id}")
+        if companion:
+            # Uncredited companion code: its bindings are extra-only, never selected coverage.
+            row["companion"] = True
+            extra_called |= used_functions - before_functions
+            extra_got |= used_globals - before_globals
+            used_functions.intersection_update(before_functions)
+            used_globals.intersection_update(before_globals)
         sites.append(row)
     for index in rodata_sections:
-        require(index in tables or not any(s.type_id and s.target_section == index for s in relocations(compiled)),
+        require(index in tables or index in relro_sections
+                or not any(s.type_id and s.target_section == index for s in relocations(compiled)),
                 "local read-only or writable section carries relocations")
-    require(used_functions == set(bindings), "declared external_functions are not all called: "
-            + ", ".join(sorted(set(bindings) - used_functions)))
-    require(used_globals == set(globals_), "declared external_globals are not all GOT-referenced: "
-            + ", ".join(sorted(set(globals_) - used_globals)))
+    for index, entry in relro_sections.items():
+        check_relro_relocations(compiled, index, entry, set(rodata_sections) | set(selected),
+                                rodata_sections[index][0])
+    # got-tools-v3.5: a binding used only by extra or discarded definitions may be declared (live
+    # retail proof as usual); it never counts as selected coverage and is recorded as extra-only.
+    others_functions = (extra_called | discarded_imports) & set(bindings)
+    others_globals = (extra_got | discarded_imports) & set(globals_)
+    require(used_functions | others_functions == set(bindings), "declared external_functions are not all called: "
+            + ", ".join(sorted(set(bindings) - used_functions - others_functions)))
+    require(used_globals | others_globals == set(globals_), "declared external_globals are not all GOT-referenced: "
+            + ", ".join(sorted(set(globals_) - used_globals - others_globals)))
+    extra_only = sorted((set(bindings) - used_functions) | (set(globals_) - used_globals))
+    require(not extra_only or spec["verification_mode"] != TU_MODE,
+            f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(extra_only))
     imports = {s.name for s in table if s.st_bind > 0 and s.is_undefined}
     require(imports <= used_functions | used_globals | extra_imports | discarded_imports | {"_GLOBAL_OFFSET_TABLE_"},
             "object imports unused or undeclared symbols")
@@ -1466,6 +2154,12 @@ def analyze_object(compiled, spec, root=ROOT):
             "extras": sorted(extra_sections.values(), key=lambda e: e["address"]),
             "extra_relocations": extra_relocations, "starts": starts,
             "jump_tables": sorted(row_["name"] for row_ in tables.values()),
+            "custom_data_sections": custom_sections,
+            "foreign_placeholders": sorted(placeholders),
+            "extra_only_bindings": extra_only,
+            "companions": [{"name": name, "address": starts[name], "size": retail_definition_rows(root)[name][2]}
+                           for name in companions],
+            "oversize_relocations": oversize_sites,
             "static_initializer": None if sinit is None else {
                 key: sinit[key] for key in ("section", "address", "size", "sha256")},
             "sections": {row_[0]: row_[1] for row_ in selected.values()},
@@ -1478,7 +2172,7 @@ def context_rows(base, definitions, spec):
     removed = {row[0]: row for row in rows if row[0] in definitions}
     require(set(removed) == set(definitions), "a selected definition is not a retail global")
     for name in definitions:
-        if name in extras_of(spec):
+        if name in extras_of(spec) or name in companions_of(spec) or name in unit_globals_of(spec):
             require(not removed[name][6], f"{name}: extra definition is a retail import")
             continue
         value = int(spec["symbols"][name]["address"], 0)
@@ -1549,6 +2243,14 @@ def validate_linked_dynsym_names(linked, base, analysis):
     require(set(names) == expected and not set(names) & discarded,
             "linked defined .dynsym names differ from the retail declaration set: "
             + ", ".join(sorted(set(names) ^ expected)[:5]))
+    # got-tools-v3.6.1: values too. Context rows link as absolute retail values and every declared
+    # definition (selection, extra, companion, unit_global) at its retail address, so each defined
+    # name carries its retail row's value; only the two seed symbols are the context's own. This
+    # catches ld-provided exports such as _end/__bss_start taking link-time values.
+    values = {row[0]: int(row[1], 16) for row in full_rows(base) if not row[6]}
+    moved = sorted(s.name for s in linked.symbols if s.table == ".dynsym" and not s.is_undefined and s.name
+                   and s.name in values and s.st_value != values[s.name])
+    require(not moved, "linked .dynsym values differ from the retail declaration rows: " + ", ".join(moved[:5]))
 
 
 def discard_version_script(discarded):
@@ -1630,7 +2332,9 @@ def validate_linked_sites(linked, analysis, spec, placements):
                 validate_plt(linked, row["symbol"], bindings[row["symbol"]])
                 expected = ("blx", int(bindings[row["symbol"]]["address"], 0))
             elif row["kind"] == "extra":
-                retail_value = int(retail_definition_rows()[row["symbol"]][1], 16)
+                local_extra = local_extras_of(spec).get(row["symbol"])
+                retail_value = int(local_extra["address"] if local_extra else
+                                   retail_definition_rows()[row["symbol"]][1], 16)
                 expected = ("bl", retail_value & ~1) if retail_value & 1 else ("blx", retail_value)
             elif row["kind"] == "local":
                 expected = ("bl", row["target_address"]) if row["thumb"] else ("blx", row["target_address"])
@@ -1642,6 +2346,9 @@ def validate_linked_sites(linked, analysis, spec, placements):
             # AAELF R_ARM_REL32: ((S + A) | T) - P, S without the Thumb bit.
             require(word == (((row["target_address"] + implicit) | row["thumb"]) - place) & 0xFFFFFFFF,
                     f"{row['function']}+{row['offset']:#x}: PC-relative literal to {row['symbol']} differs")
+        elif row["kind"] == "gotoff_code":
+            require(word == ((row["target_address"] | row["thumb"]) - GOT_ORIGIN) & 0xFFFFFFFF,
+                    f"{row['function']}+{row['offset']:#x}: GOTOFF literal to {row['target']} differs")
         elif row["kind"] == "gotpc":
             require(word == (GOT_ORIGIN + implicit - place) & 0xFFFFFFFF,
                     f"{row['function']}+{row['offset']:#x}: GOT base literal differs")
@@ -1659,7 +2366,7 @@ def validate_linked_sites(linked, analysis, spec, placements):
         require(digest(linked.read_at(start, entry["size"])) == entry["sha256"],
                 f"{name}: linked local read-only bytes differ from retail")
     for name, entry in local_data_of(spec).items():
-        if entry["kind"] == "data":
+        if entry["kind"] in ("data", "relro"):
             require(digest(linked.read_at(int(entry["address"], 16), entry["size"])) == entry["sha256"],
                     f"{name}: linked local data bytes differ from retail")
     for name, entry in jump_tables_of(spec).items():
@@ -1699,7 +2406,8 @@ def validate_linked_extras(linked, extras):
     """Each unselected definition is linked at, and only at, its retail address."""
     rows = retail_definition_rows()
     for extra in extras:
-        row = rows[extra["name"]]
+        row = rows[extra["name"]] if "local" not in extra else [extra["local"], hex(extra["address"] | 1),
+                                                                 extra["retail_size"], 0, 2, 0, False]
         matches = [s for s in linked.defined_symbols(".symtab") if s.name == extra["name"]]
         require(len(matches) == 1 and matches[0].st_value == int(row[1], 16)
                 and matches[0].st_type == row[4] and matches[0].st_shndx != SHN_ABS,
@@ -1713,16 +2421,229 @@ def validate_linked_extras(linked, extras):
                 f"{extra['name']}: NOBITS extra output section is not zero-initialised storage")
 
 
-def validate_dynamic_relocation_sites(linked, extras):
-    """Dynamic relocations only patch the proven GOT or uncredited extra definitions (never selected
-    code, local data or the static initializer)."""
+def validate_linked_extra_dynsym(linked, extras):
+    """Each extra's .dynsym entry is the retail row field for field (value, binding, type,
+    visibility, defined, one entry, no versioned or hidden alias); st_size alone follows the
+    compiled function, so an oversize extra exports its compiled size (recorded in provenance)."""
+    rows = retail_definition_rows()
+    dynsym = [s for s in linked.symbols if s.table == ".dynsym"]
+    for extra in extras:
+        if "local" in extra:
+            # LOCAL in retail: never exported, LOCAL in the linked .symtab.
+            local = [s for s in linked.symbols if s.name == extra["name"]]
+            require(not any(s.table == ".dynsym" for s in local)
+                    and all(s.st_bind == 0 for s in local if s.table == ".symtab"),
+                    f"{extra['name']}: local extra is exported or not LOCAL in the link")
+            continue
+        name, row = extra["name"], rows[extra["name"]]
+        found = [s for s in dynsym if s.name == name]
+        compiled = extra["compiled_size"]
+        require(len(found) == 1 and not found[0].is_undefined and found[0].st_value == int(row[1], 16)
+                and found[0].st_bind == row[3] and found[0].st_type == row[4] and (found[0].st_other & 3) == row[5]
+                and found[0].st_shndx != SHN_ABS
+                and found[0].st_size == compiled and (compiled <= row[2] or "oversize" in extra),
+                f"{name}: extra .dynsym entry differs from retail beyond the compiled st_size")
+
+
+def gotoff_code_row(compiled, function, site, target, word, selected, extra_sections, spec):
+    """got-tools-v3.6 gotoff_code: a GOTOFF32 literal holding a function's address relative to the
+    GOT (GCC's PIC address of a file-local static, e.g. a callback or a `__tcf_N` for atexit). The
+    target is a named FUNC (or a LOCAL alias with its value) in a selected or local-extra section,
+    implicit addend 0; never a section symbol, a discarded, static-initializer, global-extra, data
+    or undefined target. The linked word is ((S | T) - GOT_ORIGIN)."""
+    where = f"{function}+{site.location:#x}"
+    require(not target.is_undefined and target.name and word == 0,
+            f"{where}: GOTOFF to code needs a named defined function and addend 0")
+    local_extras = local_extras_of(spec)
+    index = target.st_shndx
+    if index in selected:
+        start, names = selected[index][1], {s.name: s for s in selected[index][3]}
+    elif index in extra_sections and "local" in extra_sections[index]:
+        start = extra_sections[index]["address"]
+        names = {extra_sections[index]["name"]: None}
+    else:
+        raise ValueError(f"generic GOT: {where}: GOTOFF to code must target a selected or local-extra function")
+    if target.name in names:
+        name = target.name
+    else:
+        # A LOCAL alias (same value) of exactly one named function of that section.
+        same = [s for s in _symbol_table(compiled) if s.st_shndx == index and s.name in names
+                and s.st_value == target.st_value and s.st_type == 2]
+        require(target.st_bind == 0 and len(same) == 1, f"{where}: GOTOFF alias names no single function")
+        name = same[0].name
+    retail_name = local_extras[name]["retail_name"] if name in local_extras else name
+    return {"kind": "gotoff_code", "target": name, "retail_name": retail_name,
+            "target_address": start + (target.st_value & ~1), "thumb": target.st_value & 1,
+            "section": compiled.sections[index].name}
+
+
+def check_retail_gotoff_code(retail, sites, starts, spec, root=ROOT):
+    """Live: each gotoff_code literal in retail resolves to a FUNC carrying the target's retail name
+    and retail binding (LOCAL for a local extra or local selection, else the declared row's)."""
+    rows = retail_definition_rows(root)
+    locals_selected = local_selections(spec)
+    for row in sites:
+        if row.get("kind") != "gotoff_code":
+            continue
+        place = starts[row["function"]] + row["offset"]
+        value = (GOT_ORIGIN + struct.unpack("<I", retail.read_at(place, 4))[0]) & 0xFFFFFFFF
+        binding = (0 if row["target"] in local_extras_of(spec) or row["target"] in locals_selected
+                   else rows[row["target"]][3])
+        found = [s for s in retail.symbols if s.table == ".symtab" and s.st_type == 2 and s.st_value == value
+                 and s.name == row["retail_name"] and s.st_bind == binding]
+        require(len(found) == 1 and value == row["target_address"] | row["thumb"],
+                f"{row['function']}+{row['offset']:#x}: retail GOTOFF literal does not resolve to "
+                f"{row['retail_name']}")
+
+
+def validate_linked_companions(linked, companions, retail=None):
+    """Each companion is linked at its retail address with its .dynsym entry equal to the retail row
+    (st_size included); its linked bytes equal retail when live. Recorded uncredited."""
+    rows = retail_definition_rows()
+    out = []
+    for companion in companions:
+        name, row = companion["name"], rows[companion["name"]]
+        found = [s for s in linked.symbols if s.table == ".dynsym" and s.name == name]
+        require(len(found) == 1 and not found[0].is_undefined and found[0].st_value == int(row[1], 16)
+                and found[0].st_size == row[2] and found[0].st_bind == row[3] and found[0].st_type == row[4]
+                and (found[0].st_other & 3) == row[5] and found[0].st_shndx != SHN_ABS,
+                f"{name}: section companion .dynsym entry differs from retail")
+        data = linked.read_at(companion["address"], companion["size"])
+        if retail is not None:
+            require(data == retail.read_at(companion["address"], companion["size"]),
+                    f"{name}: linked section companion bytes differ from retail")
+        out.append({"name": name, "address": hex(companion["address"]), "size": companion["size"],
+                    "sha256": digest(data), "credit": 0})
+    return out
+
+
+def validate_linked_unit_globals(linked, spec):
+    """Each unit_global's linked .dynsym entry equals its pinned retail row (value, size, binding,
+    type, visibility), defined once, and no dynamic relocation falls inside its span."""
+    rows = retail_definition_rows()
+    for name in unit_globals_of(spec):
+        row = rows[name]
+        found = [s for s in linked.symbols if s.table == ".dynsym" and s.name == name]
+        require(len(found) == 1 and not found[0].is_undefined and found[0].st_value == int(row[1], 16)
+                and found[0].st_size == row[2] and found[0].st_bind == row[3] and found[0].st_type == row[4]
+                and (found[0].st_other & 3) == row[5] and found[0].st_shndx != SHN_ABS,
+                f"{name}: unit_global .dynsym entry differs from retail")
+        start = int(row[1], 16)
+        got = linked.section(".got")
+        require(not any(site.type_id and start <= site.location < start + row[2]
+                        and not got.sh_addr <= site.location < got.sh_addr + got.sh_size
+                        for site in relocations(linked)),
+                f"{name}: a dynamic relocation falls inside the unit_global")
+
+
+def check_oversize_overrun(spec, extras, retail=None):
+    """An oversize extra's whole compiled section stays below its recorded bound: it may reach the
+    next retail function start but never the one after it, nor the end of retail .text. The bound is
+    recorded in `oversize_bounds` (so replay re-checks it) and compared with retail when live."""
+    bounds = oversize_bounds_of(spec)
+    oversize = {e["name"] for e in extras if "oversize" in e}
+    require(set(bounds) == oversize, "oversize_bounds must list exactly the oversize extras: "
+            + ", ".join(sorted(set(bounds) ^ oversize)))
+    for extra in extras:
+        if "oversize" not in extra:
+            continue
+        start, end = extra["address"], extra["address"] + extra["size"]
+        bound = bounds[extra["name"]]
+        if retail is not None:
+            require(retail_oversize_bounds(retail, start) == bound,
+                    f"{extra['name']}: recorded oversize_bounds differ from retail")
+        next_start, limit = int(bound["next_start"], 16), int(bound["limit"], 16)
+        require(start + extra["retail_size"] <= next_start and end <= limit,
+                f"{extra['name']}: oversize extra overrun [{start + extra['retail_size']:#x},{end:#x}) passes "
+                f"its bound {limit:#x} (a second retail function start or the end of .text)")
+
+
+def oversize_provenance(linked, extras, retail):
+    rows = []
+    for extra in extras:
+        if "oversize" not in extra:
+            continue
+        start, info = extra["address"], extra["oversize"]
+        rows.append({"name": extra["name"], "retail_size": info["retail_size"], "compiled_size": info["compiled_size"],
+                     "retail_sha256": digest(retail.read_at(start, info["retail_size"])) if retail is not None else None,
+                     "compiled_sha256": info["compiled_sha256"],
+                     "overrun": [hex(start + info["retail_size"]), hex(start + extra["size"])], "credit": 0})
+    return rows
+
+
+def uncredited_objects(spec):
+    """Every object row of a placed span, with its retail address: none of them earns credit."""
+    rows = []
+    for name, entry in validate_spec(spec)[2].items():
+        for row in local_objects(name, entry):
+            kind = row[3] if len(row) == 4 else "generated"
+            rows.append({"span": name, "address": hex(int(entry["address"], 16) + row[0]), "size": row[1],
+                         "name": row[2] if len(row) > 2 else "CSWTCH", "binding": "local", "kind": kind})
+    for name, entry in local_data_of(spec).items():
+        for row in entry["objects"]:
+            global_ = len(row) == 4 and row[3] == "global"
+            rows.append({"span": name, "address": hex(int(entry["address"], 16) + row[0]), "size": row[1],
+                         "name": row[2], "binding": "global" if global_ else "local",
+                         "kind": row[3] if len(row) == 4 else entry["kind"], "credit": 0})
+    return rows
+
+
+def relro_spans(spec):
+    """{(start, size): [absolute word address, ...]} of the declared relro local_data."""
+    return {(int(e["address"], 16), e["size"]): [int(e["address"], 16) + o for o in e["relocations"]]
+            for e in local_data_of(spec).values() if e["kind"] == "relro"}
+
+
+def validate_dynamic_relocation_sites(linked, extras, relro=None):
+    """Dynamic relocations only patch the proven GOT, uncredited extra definitions, or exactly the
+    declared words of relro spans (one R_ARM_RELATIVE against symbol 0 each, as in retail): never
+    selected code, other local data or the static initializer."""
+    relro = relro or {}
     got = linked.section(".got")
+    allowed = {address for words in relro.values() for address in words}
+    seen = set()
     for site in relocations(linked):
         if not site.type_id or (got.sh_addr <= site.location < got.sh_addr + got.sh_size):
+            continue
+        in_relro = any(start <= site.location < start + size for start, size in relro)
+        if in_relro:
+            require(site.location in allowed and site.location not in seen and site.type_id == R_ARM_RELATIVE
+                    and site.symbol_index == 0 and site.addend is None and site.section == ".rel.dyn",
+                    f"dynamic relocation at {site.location:#x} is not a declared relro R_ARM_RELATIVE")
+            seen.add(site.location)
             continue
         require(any(e["address"] <= site.location and site.location + site.overlap_width
                     <= e["address"] + e["size"] for e in extras if not e.get("nobits")),
                 f"dynamic relocation at {site.location:#x} lies outside the proven GOT and extra definitions")
+    require(seen == allowed, "linked relro spans miss declared R_ARM_RELATIVE relocations: "
+            + ", ".join(hex(a) for a in sorted(allowed - seen)))
+
+
+def validate_linked_rel_dyn(linked, baseline=None, relro_words=0, extra_sites=0):
+    """.rel.dyn holds its R_ARM_RELATIVE entries first and DT_RELCOUNT counts exactly them; DT_RELSZ
+    covers every entry; the (possibly grown) dynamic relocation sections stay above .hash and
+    overlap no other allocated section (.dynamic and .got are pinned below)."""
+    rel_dyn = [site.type_id for site in relocations(linked) if site.section == ".rel.dyn"]
+    relative = rel_dyn.count(R_ARM_RELATIVE)
+    require(rel_dyn[:relative] == [R_ARM_RELATIVE] * relative,
+            ".rel.dyn does not hold its R_ARM_RELATIVE entries first")
+    dynamic = linked.sections_named(".dynamic")[0]
+    values = dict(struct.iter_unpack("<II", linked.data[dynamic.sh_offset:dynamic.sh_offset + dynamic.sh_size]))
+    require(values[DT_RELCOUNT] == relative and values[DT_RELSZ] == 8 * len(rel_dyn),
+            "DT_RELCOUNT/DT_RELSZ differ from the linked .rel.dyn")
+    if baseline is not None:
+        # The context's own .rel.dyn entries (GOT slots), plus extras' sites, plus the declared
+        # relro words: nothing else may grow it.
+        require(len(rel_dyn) == baseline + extra_sites + relro_words,
+                f".rel.dyn holds {len(rel_dyn)} entries, expected the context baseline {baseline} plus "
+                f"{extra_sites} extra-definition and {relro_words} relro sites")
+    for name in (".rel.dyn", ".rel.plt"):
+        section = linked.section(name)
+        require(section.sh_addr >= 0xC00000 and not any(
+                    other is not section and other.is_alloc and other.sh_size
+                    and other.sh_addr < section.sh_addr + section.sh_size and section.sh_addr < other.sh_addr + other.sh_size
+                    for other in linked.sections),
+                f"{name}: grown dynamic relocations overlap another section or left the context region")
 
 
 def toolchain_identity(tool):
@@ -1806,19 +2727,29 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     obj, output = Path(obj).absolute(), Path(output).absolute()
     compiled = ElfFile.load(str(obj))
     locals_ = local_bindings(spec, load_base(root))
-    check_compiled_inputs(spec, tool, root, set(locals_))
     analysis = analyze_object(compiled, spec, root)
+    check_oversize_overrun(spec, analysis["extras"], retail)
+    check_compiled_inputs(spec, tool, root, set(locals_), analysis.get("foreign_placeholders", ()))
     require(placements == analysis["sections"], "linker placements differ from the selected retail addresses")
     if retail is not None:
         validate_retail(retail, spec, root)
+        check_retail_gotoff_code(retail, analysis["sites"], analysis["starts"], spec, root)
         for place, fill in selected_padding(compiled, spec, analysis):
             require(retail.read_at(place, len(fill)) == fill,
                     f"selected-section padding at {place:#x} differs from retail")
         for extra in analysis["extras"]:
             if extra["nobits"]:
                 validate_retail_nobits_extra(retail, extra)
+            if "padding" in extra:
+                fill = bytes.fromhex(extra["padding"])
+                start = extra["address"] + extra["compiled_size"]
+                require(retail.read_at(start, len(fill)) == fill and not any(
+                    s.table == ".symtab" and s.st_type == 2 and extra["address"] < (s.st_value & ~1) < start + len(fill)
+                    for s in retail.symbols),
+                    f"{extra['name']}: local extra padding differs from retail or covers a retail function")
     base = load_base(root)
     rows, removed = context_rows(base, analysis["definitions"], spec)
+    comdat = check_comdat_emission(compiled, spec, removed)
     check_spans(compiled, spec, analysis)
     locals_selected = local_selections(spec)
     for name in spec["symbols"]:
@@ -1870,10 +2801,13 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     require(before == digest(compiled.data), "selected object changed before link")
     linked_path = directory / "linked.elf"
     version = []
-    if analysis["discarded"]:
+    hidden = [*analysis["discarded"], *({"name": e["name"]} for e in analysis["extras"]
+                                        if "local" in e and not e.get("compiled_local"))]
+    if hidden:
         # GNU ld 2.19 keeps a global defined in a /DISCARD/ed section in .dynsym (as an absolute
-        # symbol); an anonymous version script makes exactly those names local so they vanish.
-        (directory / "discard.ver").write_bytes(discard_version_script(analysis["discarded"]).encode("ascii"))
+        # symbol); an anonymous version script makes exactly those names (and the local extras,
+        # LOCAL in retail) local so they vanish from .dynsym.
+        (directory / "discard.ver").write_bytes(discard_version_script(hidden).encode("ascii"))
         version = ["--version-script", "discard.ver"]
     tool("ld", "-shared", "-Bsymbolic", "-L", dsos[0].parent, "-rpath-link", dsos[0].parent,
          "-T", script.name, "-Map", "context.map", *version, "-o", linked_path.name,
@@ -1897,17 +2831,42 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
                  "sha256": digest(symbol_bytes(linked, s))} for s in selected}}
     extras = analysis["extras"]
     got_context._validate_linked_context(linked, context, selected, profile=profile,
-                                         extra_definitions=frozenset(e["name"] for e in extras))
-    validate_dynamic_relocation_sites(linked, extras)
+                                         extra_definitions=frozenset([*(e["name"] for e in extras),
+                                                                      *companions_of(spec),
+                                                                      *unit_globals_of(spec)]))
+    validate_dynamic_relocation_sites(linked, extras, relro_spans(spec))
+    got = linked.section(".got")
+    extra_sites = sum(1 for site in relocations(linked) if site.section == ".rel.dyn" and site.type_id
+                      and not got.sh_addr <= site.location < got.sh_addr + got.sh_size
+                      and any(e["address"] <= site.location < e["address"] + e["size"] for e in extras))
+    validate_linked_rel_dyn(linked, sum(1 for row in context["got"]["relocations"] if row["section"] == ".rel.dyn"),
+                            sum(len(words) for words in relro_spans(spec).values()), extra_sites)
     validate_linked_extras(linked, extras)
+    validate_linked_extra_dynsym(linked, extras)
+    companion_rows = validate_linked_companions(linked, analysis.get("companions", ()), retail)
+    validate_linked_unit_globals(linked, spec)
     evidence = validate_linked_sites(linked, analysis, spec, placements)
     (directory / "provenance.json").write_text(json.dumps({
-        "profile": PROFILE, "base_context_sha256": BASE_SHA256, "object_sha256": before,
+        "profile": PROFILE, "verification_mode": spec["verification_mode"], "tu": tu_of(spec),
+        "comdat_callers": comdat,
+        "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
         "uncredited_discarded": analysis["discarded"],
         "uncredited_local_data": sorted(local_data_of(spec)),
         "uncredited_jump_tables": sorted(jump_tables_of(spec)),
+        "uncredited_objects": uncredited_objects(spec),
+        "relro_relocations": {hex(start): [hex(a) for a in words] for (start, _), words in relro_spans(spec).items()},
+        "custom_data_sections": analysis.get("custom_data_sections", []),
+        "extra_only_bindings": analysis.get("extra_only_bindings", []),
+        "oversize_extra": oversize_provenance(linked, extras, retail),
+        "uncredited_companions": companion_rows,
+        "uncredited_local_extras": [{"name": e["name"], "retail_name": e["local"], "address": hex(e["address"]),
+                                     "retail_size": e["retail_size"], "compiled_size": e["compiled_size"],
+                                     # A local extra's bytes are never compared with retail: always a stand-in.
+                                     "stand_in": True, "credit": 0}
+                                    for e in extras if "local" in e],
+        "oversize_relocations": analysis.get("oversize_relocations", []),
         "local_bindings": sorted(locals_),
         "static_initializer": sinit,
         "retail_mode": "live" if retail is not None else "recorded_replay", "credit": ZERO,
@@ -1916,11 +2875,67 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     return ElfFile.load(str(output))
 
 
+SHF_STRINGS = 0x20
+
+
+def check_comdat_emission(compiled, spec, removed):
+    """got-tools-v3.7, miami_tu_v1: a selection that is WEAK in retail (a COMDAT copy kept from this
+    TU) must be a compiler-emitted COMDAT: its section is in an SHT_GROUP, and a relocation in another
+    selected section of the object references it (a matched caller made GCC emit it). A hand-written
+    duplicate (a plain or __attribute__((weak)) definition) is not in a group and is rejected.
+    Returns {name: [caller sections]}."""
+    if spec["verification_mode"] != TU_MODE:
+        return {}
+    table = _symbol_table(compiled)
+    grouped = set()
+    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
+        grouped.update(_group_members(compiled, group))
+    sections, _ = selected_layout(compiled, spec)
+    selected_sections = {compiled.section(name).index for name in sections if compiled.section(name)}
+    found = {}
+    for name in spec["symbols"]:
+        if name not in removed or removed[name][3] != 2:
+            continue
+        symbol = select(compiled, name, kind="code")
+        require(symbol.st_bind == 2 and symbol.st_shndx in grouped,
+                f"{name}: retail WEAK (COMDAT) selection must be a compiler-emitted COMDAT definition in "
+                "a section group, not a hand-written one")
+        callers = sorted({compiled.sections[site.target_section].name for site in relocations(compiled)
+                          if site.type_id and site.target_section != symbol.st_shndx
+                          and site.target_section in selected_sections
+                          and table[site.symbol_index].name == name})
+        require(callers, f"{name}: retail WEAK (COMDAT) selection is not emitted by a matched caller "
+                         "(no selected section references it)")
+        found[name] = callers
+    return found
+
+
+def merged_string_report(compiled, literal_targets):
+    """got-tools-v3.5.1 diagnostic: a compiled string-literal pool (`.rodata.str*`, SHF_STRINGS)
+    whose literals the retail code reaches at addresses that do not keep their compiled distances
+    was split by the retail linker (strings merged with another TU's copy, or tail-merged). ld places
+    whole input sections only, so the unit must give each such string its own section."""
+    lines = []
+    for index, targets in sorted(literal_targets.items()):
+        section = compiled.sections[index]
+        if not section.sh_flags & SHF_STRINGS or len({a - o for o, a in targets.items()}) < 2:
+            continue
+        lines.append(f"suggest: {section.name} is not contiguous in retail (the retail linker merged its "
+                     "strings); write each string as its own named array, e.g. "
+                     "`static const char kName[] = \"...\";`, so -fdata-sections gives it a section:")
+        raw = compiled.data[section.sh_offset:section.sh_offset + section.sh_size]
+        for offset, address_ in sorted(targets.items()):
+            text = raw[offset:raw.index(b"\0", offset) if b"\0" in raw[offset:] else len(raw)]
+            lines.append(f"  +{offset:#x} {text!r}: retail {address_:#x}")
+    return lines
+
+
 def suggest(spec, compiled, retail, root=ROOT):
     """Derive the config entries for a measured object from retail (no native tools)."""
-    unit = {**spec, "verification_mode": MODE}
+    unit = {**spec, "verification_mode": spec.get("verification_mode") if spec.get("verification_mode") in MODES
+            else MODE}
     for key in ("external_functions", "external_globals", "local_rodata", "extra_definitions", "local_data",
-                "static_initializer"):
+                "static_initializer", "jump_tables", "oversize_bounds"):
         unit.pop(key, None)
     discarded = discarded_of(spec)
     base = load_base(root)
@@ -1928,8 +2943,10 @@ def suggest(spec, compiled, retail, root=ROOT):
     slots = references_by_slot(base)
     table = _symbol_table(compiled)
     functions, globals_, rodata, local_data, jump_tables = {}, {}, {}, {}, {}
+    literal_targets = {}
     extras = sorted(s.name for s in table if s.st_bind > 0 and not s.is_undefined and s.name not in spec["symbols"]
-                    and s.name not in discarded)
+                    and s.name not in discarded and s.name not in local_extras_of(spec)
+                    and s.name not in companions_of(spec))
     sections, _ = selected_layout(compiled, spec)
 
     def scan(index, start):
@@ -1959,17 +2976,26 @@ def suggest(spec, compiled, retail, root=ROOT):
                 require(row is not None and row["name"] == target.name,
                         f"retail GOT slot {slot:#x} is {row and row['name']}, object references {target.name}")
                 globals_[target.name] = {"got_slot": hex(slot)}
+            elif site.type_id == R_ARM_GOTOFF32 and (target.st_type == 2 or (
+                    0 < target.st_shndx < len(compiled.sections) and compiled.sections[target.st_shndx].is_exec)):
+                continue  # gotoff_code (v3.6): a selection or a local extra the unit declares
             elif site.type_id == R_ARM_GOTOFF32:
                 implicit = struct.unpack("<i", raw[site.location:site.location + 4])[0]
                 section = compiled.sections[target.st_shndx]
                 start_rodata = (GOT_ORIGIN + word - target.st_value - implicit) & 0xFFFFFFFF
+                literal_targets.setdefault(section.index, {})[target.st_value + implicit] = \
+                    (GOT_ORIGIN + word) & 0xFFFFFFFF
                 if section.sh_flags & 1:
+                    relro = RELRO_SECTION.fullmatch(section.name) is not None
                     entry = {"address": hex(start_rodata), "size": section.sh_size,
-                             "kind": "bss" if section.is_nobits else "data",
+                             "kind": "relro" if relro else "bss" if section.is_nobits else "data",
                              "objects": sorted([s.st_value, s.st_size, s.name] for s in table
                                                if s.st_shndx == section.index and s.st_type == 1)}
                     if not section.is_nobits:
                         entry["sha256"] = digest(retail.read_at(start_rodata, section.sh_size))
+                    if relro:
+                        entry["relocations"] = sorted(r.location for r in relocations(compiled)
+                                                      if r.type_id and r.target_section == section.index)
                     local_data[section.name] = entry
                     continue
                 data = retail.read_at(start_rodata, section.sh_size)
@@ -1979,15 +3005,108 @@ def suggest(spec, compiled, retail, root=ROOT):
                                                  "sha256": digest(data)}
                     continue
                 rodata[section.name] = {"address": hex(start_rodata), "size": section.sh_size, "sha256": digest(data)}
-                objects = sorted(list(local_object_key(s)) for s in table
-                                 if s.st_shndx == section.index and s.st_type == 1 and s.st_bind == 0
-                                 and local_object_key(s) is not None)
+                objects = [list(local_object_key(s)) for s in table
+                           if s.st_shndx == section.index and s.st_type == 1 and s.st_bind == 0
+                           and local_object_key(s) is not None
+                           # A suffix-less _ZZ row only when retail names that very object.
+                           and (local_object_key(s)[-1] != "exact" or any(
+                               r.name == s.name and r.table == ".symtab" and r.st_bind == 0 and r.st_type == 1
+                               and r.st_value == start_rodata + s.st_value and r.st_size == s.st_size
+                               for r in retail.symbols))]
+                # A named file-scope static that retail also names (same name, offset, size, LOCAL).
+                objects += [[s.st_value, s.st_size, s.name, "named"] for s in table
+                            if s.st_shndx == section.index and s.st_type == 1 and s.st_bind == 0
+                            and local_object_key(s) is None and not is_generated_name(s.name)
+                            and any(r.name == s.name and r.table == ".symtab" and r.st_bind == 0 and r.st_type == 1
+                                    and r.st_value == start_rodata + s.st_value and r.st_size == s.st_size
+                                    for r in retail.symbols)]
+                objects.sort(key=lambda row: row[0])
                 if objects:
                     rodata[section.name]["local_objects"] = objects
 
     code = [(index, start) for index, (_, start, _, _) in sections.items()]
     for index, start in code:
         scan(index, start)
+    # got-tools-v3.5: imports of extra and discarded definitions (bodies that need not match retail
+    # offset for offset) are looked up by name: PLT import, else the unique retail function; GOT
+    # globals by their unique retail slot.
+    others = {s.st_shndx for s in table if not s.is_undefined
+              and (s.name in extras or s.name in discarded or s.name in local_extras_of(spec))}
+    names = plt_by_name(base)
+    by_name = {}
+    for row in base["global_references"]:
+        by_name.setdefault(row["name"], []).append(row)
+    rows_ = retail_definition_rows(root)
+    starts_ = {}
+    for name in [*extras, *local_extras_of(spec)]:
+        address_ = (int(local_extras_of(spec)[name]["address"], 16) if name in local_extras_of(spec)
+                    else int(rows_[name][1], 16)) & ~1
+        for s in table:
+            if s.name == name and not s.is_undefined and s.st_type == 2:
+                starts_[s.st_shndx] = address_ - (s.st_value & ~1)
+    for site in relocations(compiled):
+        if site.target_section not in others or not site.type_id:
+            continue
+        target = table[site.symbol_index]
+        if (site.type_id == R_ARM_GOTOFF32 and site.target_section in starts_ and not target.is_undefined
+                and target.st_type != 2 and not compiled.sections[target.st_shndx].is_exec
+                and not compiled.sections[target.st_shndx].sh_flags & 1):
+            # A read-only span an extra reaches: placed where the retail literal word points. If the
+            # extra's code differs from retail, the linked span's retail sha256 check fails.
+            section = compiled.sections[target.st_shndx]
+            raw = compiled.data[compiled.sections[site.target_section].sh_offset:]
+            implicit = struct.unpack("<i", raw[site.location:site.location + 4])[0]
+            word = struct.unpack("<I", retail.read_at(starts_[site.target_section] + site.location, 4))[0]
+            start_rodata = (GOT_ORIGIN + word - target.st_value - implicit) & 0xFFFFFFFF
+            rodata.setdefault(section.name, {"address": hex(start_rodata), "size": section.sh_size,
+                                             "sha256": digest(retail.read_at(start_rodata, section.sh_size))})
+            continue
+        if not (target.is_undefined and target.st_bind) or target.name in spec["symbols"]:
+            continue
+        if site.type_id == R_ARM_THM_CALL and target.name not in functions:
+            if target.name in names:
+                row = names[target.name]
+                functions[target.name] = {"address": row["address"], "size": 12, "sha256": row["sha256"],
+                                          "plt_got": row["got_address"]}
+            else:
+                callee = select(retail, target.name, kind="code")
+                functions[target.name] = {"address": hex(callee.st_value), "size": callee.st_size,
+                                          "sha256": digest(symbol_bytes(retail, callee))}
+                if not callee.is_thumb:
+                    functions[target.name]["mode"] = "arm"
+        elif site.type_id == R_ARM_GOT_BREL and target.name not in globals_:
+            rows = by_name.get(target.name, [])
+            require(len(rows) == 1, f"{target.name}: no unique retail GOT slot for an extra-definition import")
+            globals_[target.name] = {"got_slot": rows[0]["slot"]}
+    # Read-only sections reached only through relro words: each retail word holds the target's
+    # address, which fixes the target section's start (every word must agree).
+    for name, entry in list(local_data.items()):
+        if entry["kind"] != "relro":
+            continue
+        section_index, = [sec.index for sec in compiled.sections if sec.name == name]
+        relro_start = int(entry["address"], 16)
+        raw_relro = compiled.data[compiled.sections[section_index].sh_offset:]
+        for r in relocations(compiled):
+            if not (r.type_id and r.target_section == section_index):
+                continue
+            target = table[r.symbol_index]
+            section = compiled.sections[target.st_shndx]
+            if section.sh_flags & 1 or section.is_exec or section.index in sections:
+                continue
+            implicit = struct.unpack_from("<i", raw_relro, r.location)[0]
+            value = struct.unpack("<I", retail.read_at(relro_start + r.location, 4))[0]
+            start_rodata = (value - target.st_value - implicit) & 0xFFFFFFFF
+            if section.name in rodata:
+                require(int(rodata[section.name]["address"], 16) == start_rodata,
+                        f"{section.name}: relro words disagree on the section address")
+                continue
+            data = retail.read_at(start_rodata, section.sh_size)
+            rodata[section.name] = {"address": hex(start_rodata), "size": section.sh_size, "sha256": digest(data)}
+            objects = sorted((list(local_object_key(s_)) for s_ in table
+                              if s_.st_shndx == section.index and s_.st_type == 1 and s_.st_bind == 0
+                              and local_object_key(s_) is not None), key=lambda row: row[0])
+            if objects:
+                rodata[section.name]["local_objects"] = objects
     anchors = {name: int(entry["address"], 16) for name, entry in {**rodata, **local_data, **jump_tables}.items()}
     initializer = suggest_static_initializer(compiled, retail, anchors)
     if initializer is not None:
@@ -1997,6 +3116,20 @@ def suggest(spec, compiled, retail, root=ROOT):
         unit["external_functions"] = dict(sorted(functions.items()))
     if globals_:
         unit["external_globals"] = dict(sorted(globals_.items()))
+    if local_extras_of(spec):
+        # got-tools-v3.6.1: record a local extra's trailing padding past its retail size.
+        unit["local_extras"] = {}
+        for name, entry in local_extras_of(spec).items():
+            entry = {k: v for k, v in entry.items() if k != "padding"}
+            found = [s for s in table if s.name == name and not s.is_undefined and s.st_type == 2]
+            if len(found) == 1:
+                section = compiled.sections[found[0].st_shndx]
+                if section.sh_size > entry["size"]:
+                    entry["padding"] = compiled.data[section.sh_offset + found[0].st_size:
+                                                     section.sh_offset + section.sh_size].hex()
+            unit["local_extras"][name] = entry
+    for line in merged_string_report(compiled, literal_targets):
+        print(line, file=sys.stderr)
     if rodata:
         unit["local_rodata"] = rodata
     if local_data:
@@ -2005,6 +3138,12 @@ def suggest(spec, compiled, retail, root=ROOT):
         unit["jump_tables"] = dict(sorted(jump_tables.items()))
     if extras:
         unit["extra_definitions"] = extras
+        rows = retail_definition_rows(root)
+        bounds = {name: retail_oversize_bounds(retail, int(rows[name][1], 16) & ~1) for name in extras
+                  for s in table if s.name == name and not s.is_undefined and s.st_type == 2
+                  and s.st_size > rows[name][2]}
+        if bounds:
+            unit["oversize_bounds"] = bounds
     return unit
 
 

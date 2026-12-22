@@ -74,7 +74,7 @@ def zero_section_addresses(path, names):
     path.write_bytes(bytes(data))
 
 
-def linked_symbol_view(image, output, names, *, tool, kind="code"):
+def linked_symbol_view(image, output, names, *, tool, kind="code", companions=()):
     if type(kind) is not str or kind not in ("code", "data"):
         raise ValueError("objdiff view requires code or data symbols")
     source, output = Path(image.path).resolve(), Path(output).resolve()
@@ -117,6 +117,17 @@ def linked_symbol_view(image, output, names, *, tool, kind="code"):
     if (view.e_machine, view.e_type, view.e_flags) != (image.e_machine, image.e_type, image.e_flags):
         raise ValueError("objdiff view changed the linked ABI header")
     selected_sections = {}
+    # got-tools-v3.6 section companions: uncredited retail functions sharing a selected section.
+    # Their bytes stay in the view section (they tile it), but their symbols are stripped, so the
+    # view never attributes them.
+    for name in companions:
+        original = select(image, name, kind="code")
+        leader = leaders.get(image.sections[original.st_shndx].name)
+        if leader is None:
+            raise ValueError("objdiff view companion lies outside every selected section")
+        index = [s.st_shndx for s in view.symbols if s.name == leader.name][0]
+        offset = address(original) - address(leader)
+        selected_sections.setdefault(index, []).append((offset, offset + original.st_size, original.is_thumb))
     for original in symbols:
         leader = leaders[image.sections[original.st_shndx].name]
         offset = address(original) - address(leader)

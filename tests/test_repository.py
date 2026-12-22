@@ -20,7 +20,10 @@ class RepositoryChecks(unittest.TestCase):
             manifest.write_text("path\tarea\tcomponent\nworld/test.s\tworld\t\n")
             listing.write_text("/* Annotated listing */\n")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
-            with patch.object(check_repository, "ROOT", root), contextlib.redirect_stdout(io.StringIO()):
+            # The got-tools-v3.7 TU rules have their own tests (tests/test_tu_rules.py).
+            with patch.object(check_repository, "ROOT", root), \
+                    patch.object(check_repository, "check_tu_rules", return_value=([], [])), \
+                    contextlib.redirect_stdout(io.StringIO()):
                 check_repository.main()
                 listing.write_bytes(b"\x7fELFsynthetic test contents")
                 subprocess.run(["git", "-C", str(root), "add", "."], check=True)
@@ -29,6 +32,14 @@ class RepositoryChecks(unittest.TestCase):
                 subprocess.run(["git", "-C", str(root), "rm", "--cached", "-q", "asm/world/test.s"], check=True)
                 with self.assertRaisesRegex(SystemExit, "Indexed game listings missing"):
                     check_repository.main()
+
+    def test_tu_rule_errors_stop_the_check(self):
+        with patch.object(check_repository, "check_tu_rules", return_value=(["tu-a: rule"], ["NOTICE: x"])), \
+                patch.object(check_repository, "duplicate_selections", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            with self.assertRaisesRegex(SystemExit, "Translation-unit rules failed:\ntu-a: rule"):
+                check_repository.main()
+        self.assertEqual(output.getvalue(), "NOTICE: x\n")
 
 
 if __name__ == "__main__":

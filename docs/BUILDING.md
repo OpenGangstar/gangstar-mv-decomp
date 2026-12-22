@@ -532,6 +532,207 @@ linked at its retail address (output section `.jt<i>`), so the GOTOFF literal
 resolves through the placed-span path, and the linked bytes must equal
 retail. Jump tables are uncredited data.
 
+Span objects (got-tools-v3.4). Objects inside a placed span are never
+credited. Each one is proven by retail address, size, binding, name and bytes
+(the span hash, or zeros for NOBITS), and none of them may hide credited bytes or
+relocations. `provenance.json` lists them under `uncredited_objects`.
+`local_rodata` `local_objects` rows may be:
+- `[offset, size]`: `CSWTCH.N`.
+- `[offset, size, "_ZZ<f>E<name>"]`: `_ZZ<f>E<name>.<n>`.
+- `[offset, size, "<name>", "exact"]`: a suffix-less `_ZZ` name that retail
+  names too. When the span has no `local_objects` (retail names nothing in
+  it), suffix-less `_ZZ` objects stay unkeyed, as in v3.2: the span hash
+  proves their bytes (got-tools-v3.5).
+- `[offset, size, "_ZZ<f>E", "C.N"]`: a GCC compound literal
+  `_ZZ<f>E<len>C.<n>`, parsed with `_ZZ(.+E)(\d+)C\.([1-9]\d*|0)\Z` and only
+  when `<len>` equals 2 plus the digits of `<n>` (otherwise the `.N` rule
+  applies). Retail `E6C.2098` and our `E3C.3` then match.
+- `[offset, size, "<name>", "named"]`: a file-scope static with a source name,
+  such as `_ZN7WidgetsL13s_languageIdsE`. It must be STB_LOCAL STT_OBJECT with
+  exactly that name, offset and size on both sides, absent from `.dynsym`. The
+  name must not be generated (`CSWTCH`, `_ZZ`, `_ZGVZ`, `__tcf_N`, `_GLOBAL__`,
+  `.clone.N`) or a retail global's name. suggest proposes it when retail names
+  the same object.
+- `[offset, size, "<retail name>", "foreign"]`: another owner's object inside
+  the anchored block. The unit reserves it with a placeholder (also usable in
+  `local_data` rows as a fourth element `"foreign"`): a LOCAL OBJECT of exactly
+  that offset and size, never FUNC. The placeholder name is neither generated nor
+  a retail name (write it `static ... __attribute__((used))`). Its identifier
+  appears exactly once in the preprocessed unit (comments and literals
+  blanked): its own definition (got-tools-v3.5). This scan sees names only:
+  it cannot see indirect reach through a neighbour or a section anchor (such as
+  `(&neighbour)[1]`). Such code is not caught here, but the placeholder's bytes
+  stay pinned to retail by the span hash, and the relocation rule below still
+  applies. No relocation may
+  patch it, and no relocation whose symbol lies in the span section (section
+  symbols and anchors included) may have S + A inside it. Retail must hold the
+  named LOCAL OBJECT there, and every named retail symbol in the span must be a
+  row.
+
+In `local_data`, function-local static names compare with generated suffixes
+normalised the same way (C.N, `.N`).
+
+Relro local data (got-tools-v3.4): `"kind": "relro"` declares a
+`.data.rel.ro.local[.<name>]` section of constant LOCAL objects holding
+pointers, such as `_ZZN7Vehicle13grabSceneNodeEiPPPvE3C.5`. It carries
+`sha256` (retail bytes) and `relocations` (sorted word offsets).
+- In the object, each listed word has exactly one REL `R_ARM_ABS32` to a
+  defined LOCAL symbol (or section symbol) of a section the link places (unit
+  spans, selected code). No other word is relocated, and foreign rows are not
+  allowed.
+- In retail, the span lies in `.data.rel.ro`, and its dynamic relocations are
+  exactly one `R_ARM_RELATIVE` (symbol 0) per listed word.
+- When linked, the bytes equal retail. Inside the span, the dynamic relocations
+  are exactly the declared `R_ARM_RELATIVE` sites. `.rel.dyn` holds its RELATIVE
+  entries first, `DT_RELCOUNT` counts them and `DT_RELSZ` covers every entry.
+  The grown `.rel.dyn` and `.rel.plt` stay above `.hash` and overlap no other
+  section. Its entry count equals the context's `.rel.dyn` rows plus the
+  extras' sites plus the declared relro words (got-tools-v3.5). Relro
+  `objects` rows compare by name (suffixes normalised). No proof indexes `.rel.dyn` by position: GOT relocations are matched
+  by slot.
+
+suggest finds read-only sections reached only through relro words (string
+tables) from the retail words. Symbolic relocations in relro (GLOB_DAT, ABS32
+against a preemptible symbol) are not supported yet.
+
+Data section names (got-tools-v3.4): a section attribute is allowed on data
+only. Executable sections must be GCC's `.text.<function defined in it>`. A
+placed data section must not start with `.text`, `.init_array`, `.fini_array`,
+`.preinit_array`, `.ctors`, `.dtors`, `.tdata`, `.tbss`, `.data.rel.ro` (except a
+relro row's own name), `.got`, `.dynamic`, `.note`, `.ARM.` or `.gnu`. It must not
+be `.rodata.<selected function>` unless it is that function's jump table, and no
+section may belong to two rows. Flags must match the kind (read-only PROGBITS,
+writable PROGBITS, NOBITS, writable PROGBITS for relro). Names that GCC would not
+choose by default are listed in `custom_data_sections`.
+
+C2-only units (got-tools-v3.4): `discarded_definitions` may hold a C1 or D1
+whose C2 or D2 is selected, when retail has no symbol of that name (in either
+table, so no alias either). The two sections must be identical: same size and
+bytes, and the same relocations by (offset, type, target), where the target is
+the symbol name, or the section name plus value and implicit addend for section
+symbols. The twin replaces only the constructor or destructor marker after the
+length-prefixed names (`_ZN3C1EC1Ev` becomes `_ZN3C1EC2Ev`). D0 is out of scope. A WEAK inline constructor written out of line
+needs `__attribute__((weak))` on its definition.
+
+Extra-only bindings (got-tools-v3.5): `external_functions` and
+`external_globals` may list a binding used only by an extra or discarded
+definition. It has the same live retail proof as any binding, adds no GOT or PLT
+entry (the context pins both), never counts as selected coverage and is
+listed in `extra_only_bindings`. A declaration nothing uses is still rejected.
+suggest finds these imports by name: the PLT import, else the unique retail
+function; GOT globals by their unique retail slot.
+
+Oversize extras (got-tools-v3.5): an extra larger than its retail symbol is
+accepted only as the uncredited target of a selected ARM thunk, such as
+`_ZThn8_N12SlideControl19processTouchReleaseEv` (0x2be184) before its body
+(retail 148 bytes, ours 156).
+- The body is a Thumb function at offset 0 of its own `.text.<name>`. Only
+  mapping symbols, the section symbol and local aliases of its start
+  (`.LTHUNKn`) sit beside it. It ends the section (padding under 4 bytes).
+- A relocation in a selected `_ZThn`/`_ZTv` thunk section targets the body or
+  an alias. The linked thunk's literal is checked against the body's retail
+  address, so the gap between thunk and body equals retail.
+- The whole compiled section is a fixed span, so it overlaps nothing the unit
+  places. It stays inside retail `.text` and its overrun reaches at most the
+  next retail function start, never a second. The bound is recorded in the unit
+  as `oversize_bounds: {"<body>": {"next_start", "limit"}}` (`limit` is the
+  second retail function start after the body, or the end of retail `.text`).
+  suggest emits it, the live check compares it with retail, and CI replay
+  re-checks the linked section against it (got-tools-v3.5.1).
+- Every body relocation passes the selected-code rules (declared callee,
+  declared GOT global, GOT base, placed GOTOFF span, placed local code) and is
+  listed uncredited in `oversize_relocations`.
+- `.dynsym`: each extra's entry equals the retail row (value, binding, type,
+  visibility, one defined entry). Only `st_size` follows the compiled
+  function, and it may exceed retail only for an oversize extra.
+- `provenance.json` `oversize_extra` lists name, retail and compiled sizes,
+  both sha256s and the overrun range.
+- If a combined whole-image link is ever added, this exception must be
+  revisited.
+
+Local extras (got-tools-v3.5): `local_extras` maps a compiled global that
+retail has as a LOCAL function to `{"retail_name", "address", "size"}`, such as
+an inline base destructor that retail keeps as
+`_ZN6glitch5scene19CBillboardSceneNodeD2Ev.clone.4` (0x2de749, 144 bytes). The
+live check requires exactly one LOCAL FUNC of that name at that address, with
+that size, in retail `.symtab`, and no `.dynsym` entry of the name. The name
+alone may repeat (such as `__tcf_0`, got-tools-v3.5.1). The compiled body is code no larger than retail, alone at offset 0
+of `.text.<name>`, linked at the retail address and made local by the version
+script, so it never reaches `.dynsym`. A selected call to it is checked
+against the retail address. It is uncredited. Where GCC emits the real
+`.clone.N`, select it under the v3.3 clone rule instead.
+
+GOTOFF to static code (got-tools-v3.6): GCC takes a file-local function's
+address in PIC code as a GOTOFF literal (`RenderFX::Initialize` registers four
+static callbacks this way; a static initializer registers `__tcf_N`).
+- The target is a named FUNC, or a LOCAL alias with the same value, in a
+  selected or local-extra section. The implicit addend must be 0. A section
+  symbol plus an addend, discarded, static-initializer, global-extra, data and
+  undefined targets are rejected.
+- The linked word is `((S | T) - GOT_ORIGIN)`, with T from the target symbol. It
+  is recorded in the relocation evidence (`gotoff_code`, target, retail name,
+  retail address), so replay re-checks it.
+- Live, the retail word must resolve to a FUNC with the target's retail name and
+  retail binding (LOCAL for a local extra or a local selection).
+- It has no coverage, GOT or PLT effect. A `__tcf_N` local selection may be
+  registered through it.
+
+Local extras may be compiled LOCAL functions (got-tools-v3.6): a file-local
+static is listed in `local_extras` under its own name. It must be the only
+function of that name in the object and in its own section, and never also a
+selection. It needs no version script, but the link must keep it out of
+`.dynsym` and LOCAL in `.symtab`. Trailing section padding under 4 bytes past
+the retail size is allowed when retail holds the same bytes there and no retail
+function starts inside it. The padding is recorded in the unit as
+`"padding": "<hex>"` (suggest fills it in), so replay re-checks it
+(got-tools-v3.6.1). A local extra's bytes are never compared with retail:
+provenance lists every one in `uncredited_local_extras` with `stand_in: true`. suggest places read-only spans a local extra (or an
+extra) reaches where the retail literal word points; the linked span is still
+compared with the retail sha256.
+
+Section companions (got-tools-v3.6): `section_companions` lists retail global
+functions placed, uncredited, inside a selected section, such as the WEAK inline
+body that shares its COMDAT section with a selected `_ZThn` thunk
+(ui-1's `HudElement::processTouch`).
+- Each companion is an unselected retail global FUNC. It is not an extra,
+  discarded entry, local extra or binding, and its address, size, binding, type
+  and Thumb bit are pinned.
+- Companions tile the section with the selections from offset 0, in retail
+  order, at their retail delta and size. Padding between symbols and at the end
+  is compared with retail. The section needs at least one selection, and its
+  COMDAT group may hold only it and its REL section.
+- Relocations are attributed by symbol extent. A selection's count toward
+  coverage; a companion's are extra-only. Relocations in padding are rejected.
+- The linked `.dynsym` entry equals the retail row, st_size included, and the
+  context row is removed as for extras. Every linked defined `.dynsym` name
+  except the two seed symbols must carry its retail row's value
+  (got-tools-v3.6.1). This catches ld-provided exports such as `_end` or
+  `__bss_start` taking link-time values. Linked companion bytes must equal
+  retail. They are listed in `uncredited_companions`.
+- The objdiff view keeps companion bytes in the section but strips their
+  symbols.
+
+Unit globals (got-tools-v3.6): a bss `local_data` row
+`[offset, size, name, "global"]` declares a retail global OBJECT that the unit
+defines inside its anchored block.
+- The compiled symbol is GLOBAL (or WEAK when retail is WEAK) with default
+  visibility, alone at exactly that offset and size in the NOBITS span. Global
+  rows are never foreign, never relro and never in data spans.
+- Retail must hold the global OBJECT in `.dynsym` and `.symtab` at exactly the
+  row's address and size. The pinned retail declaration rows record binding,
+  size and address, so replay re-checks them.
+- The linked `.dynsym` entry equals the retail row, and the context row is
+  replaced through the extras path. No dynamic relocation may fall in the span
+  outside the GOT.
+- A GOT_BREL reference must go through a declared `external_globals` slot whose
+  context relocation it must equal. `.rel.dyn` keeps the baseline count.
+- It is uncredited, with `uncredited_objects` kind `"global"`.
+
+Extra section names (got-tools-v3.5): an extra's section is
+`.text.<name>` for code. For data it is GCC's default `<kind prefix>.<name>`, or
+a custom name under the data section-name rules (listed in
+`custom_data_sections`).
+
 NOBITS extras (got-tools-v3.3): an `extra_definitions` OBJECT (a WEAK
 function-local static of an inline function, or its `_ZGVZ` guard) may live in a
 NOBITS section. It must be alone at offset 0 of its own writable NOBITS section
@@ -543,6 +744,21 @@ of any other named symbol. The linked output section must be NOBITS (or
 all-zero PROGBITS) at the address with exactly that size, and no dynamic
 relocation may fall inside it. Its span takes part in the overlap checks, so it
 cannot overlap `local_data`. NOBITS extras are uncredited data.
+
+Merged string literals (got-tools-v3.5.1). The retail linker merges identical
+literals across TUs and folds a literal into the tail of a longer one. ld places
+whole input sections only, so a unit's literal pool (`.rodata.str1.N`) cannot
+follow its strings to separate retail addresses, and the tool never splits an
+object. suggest reports a pool whose literals the retail code reaches at
+addresses that do not keep their compiled distances, with each string's retail
+address read from the retail literal word. The fix is a named array per string
+(below). Each one is then its own `local_rodata` row, proven by retail address,
+size and sha256 and never credited (SoundManager::init is EXACT this way). A
+`local_rodata` retail address must be a multiple of the compiled section's
+alignment, as for `local_data`. A string folded into the tail of another (such as
+NPCDebugs' "Animation" inside "debugNPCAnimation") is not supported: GNU ld
+2.19 warns that a NOLOAD section placed inside another "overlaps previous
+sections", so nested spans were dropped.
 
 Several non-adjacent strings: write them as file-scope named arrays
 (`static const char widgetArrowsText[] = "widgetArrows.text";`) instead of
@@ -908,3 +1124,62 @@ record. The helper bodies, GOT and PLT, synthetic seeds, and external
 storage receive zero additional credit. The selected Objdiff views
 preserve the original function bytes and mapping symbols and supplement
 the original-address link proof. See the [world reuse checkpoint](MATCHES.md#world-reuse-production-checkpoint).
+
+## Per-translation-unit units (got-tools-v3.7, `miami_tu_v1`)
+
+A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one source file named after the TU, and that file holds only the TU's matched functions. The verifier is the generic GOT verifier (`miami_got_generic_v1`). Each `.text.<symbol>` section is placed at its retail address, and credit stays per selected symbol.
+
+```json
+"tu-scene-camera": {
+  "source": "src/game/core/SceneCamera.cpp",
+  "tu": {"name": "SceneCamera.cpp", "file_symbol_index": 14671},
+  "verification_mode": "miami_tu_v1",
+  "flags": ["-O2", "-march=armv5te", "-mthumb", "-fPIC", "..."],
+  "symbols": {"_ZN11SceneCamera6updateEf": {"kind": "code", "address": "0x353a55"}}
+}
+```
+
+**Where the TU comes from.** `config/tu.tsv` gives the retail TU of every game function, and `config/tu-data.tsv` gives the data anchor runs (see `docs/ATTRIBUTION.md`). A TU is keyed by `(name, file_symbol_index)`, never by the basename alone. `python -m tools record` checks both tables against retail (`tu-layout --check`) and pins their SHA-256 values in `config/android-arm-evidence.json` under `tu_layout`. `build` and `check_repository` compare those values without the retail binary. `check_repository` also requires the `tu.tsv` address set to equal the game rows of `config/functions.tsv`.
+
+**Coordinator-recorded files.** Only the coordinator changes `config/tu.tsv`, `config/tu-data.tsv` and `tu_layout` in `config/android-arm-evidence.json`, and only by running `tu-layout` and `record` against the retail binary. CI has no retail binary, so it cannot detect a pull request that changes a table and its digest together. `check_repository` therefore prints a notice that lists these files whenever they differ from `TU_BASE_REF`, so that reviewers see the change. The notice does not fail the check.
+
+**Repository rules** (`tools/tu_rules.py`, run by `check_repository`):
+
+- Every selected address has a resolved `tu.tsv` row of the unit's TU. This includes COMDAT and clone conflict rows, whose TU is the anchor TU.
+- At most one unit exists per TU, and the source basename equals the TU name.
+- A unit without `"tu"` must be listed in `config/tu-legacy-units.txt`. No legacy unit may select an address in a TU that already has a TU unit.
+- Both lists may only shrink against the lists at `TU_BASE_REF` (default `origin/main`):
+  - A `TU_BASE_REF` that does not resolve to a commit is an error.
+  - A base that resolves but lacks a list is an error.
+  - The one exception is `TU_BOOTSTRAP=1`, which is accepted only while the base has none of the lists, that is, for the commit that first creates them. Once a list exists on the base, `TU_BOOTSTRAP=1` is refused.
+  - CI checks out the full history (`fetch-depth: 0`). `TU_BASE_REF` is the pull request's base commit, or on a push the previous main commit (`github.event.before`). For `workflow_dispatch` it is `git merge-base origin/main HEAD`.
+
+**Bootstrap procedure.** `ci.yml` normally sets no `TU_BOOTSTRAP`.
+
+1. The coordinator's bootstrap pull request, the one that first adds `config/tu-legacy-units.txt` and `config/tu-extra-exceptions.txt`, adds a literal `TU_BOOTSTRAP: "1"` line to the check step's `env` in `ci.yml`.
+2. A reviewer confirms two things before it merges:
+   - the seeded legacy list equals the set of units without `"tu"` in `config/android-arm.json`;
+   - the exception list is empty.
+3. The next pull request removes the `TU_BOOTSTRAP` line. With the lists on the base, `TU_BOOTSTRAP=1` is refused, so the line cannot be left in place unnoticed.
+- Every placed definition that is not a selection must be in the unit's TU:
+  - code and data `extra_definitions`;
+  - `local_extras`;
+  - the selected twin of each `discarded_definitions` entry;
+  - the `local_rodata`, `local_data` and `jump_tables` spans.
+
+  SHF_MERGE sections, named exactly `.rodata.str<N>.<M>` or `.rodata.cst<N>` (for example `.rodata.str1.4` and `.rodata.cst8`), are exempt; a name such as `.rodata.str2table` is not. ld keeps one copy of a merged string or constant, often from another TU's object, so these spans are never TU-owned. They stay byte- and SHA-verified. A merged string that a unit writes as a named array, the v3.5.1 workaround, compiles to `.rodata.<name>`. That section is not exempt, so a cross-TU copy of it needs a reviewed exception entry.
+
+  Exceptions are listed in `config/tu-extra-exceptions.txt` as `unit<TAB>name`, and that list may only shrink.
+- `section_companions`, `oversize_bounds` and extra-only bindings are allowed only on legacy units. `got_generic` refuses them in `miami_tu_v1`.
+- A TU source must never spell a GCC clone name (`.clone.N`, `.constprop.N`, `.isra.N`, `.part.N`). The check matches anywhere in the text, so it also rejects a clone name in a string literal (an asm label included) or in a comment. A clone can be selected only under the name GCC itself generates.
+
+**COMDAT selections.** Some selections are WEAK in retail: a COMDAT copy that the linker kept from this TU. Each one must be compiler-emitted:
+
+- its section is in a section group;
+- a relocation in another selected section references it.
+
+A hand-written duplicate is rejected, whether it is a plain definition or `__attribute__((weak))`. Provenance records the callers (`comdat_callers`).
+
+**Records.** The credit record and `provenance.json` carry `"tu": {"name", "file_symbol_index"}`. Provenance also records `verification_mode`.
+
+**Merging fragments.** To merge a TU's fragment units, write one class view that every merged function compiles with. Use one flag set, including `-fno-rtti`, because retail has no game typeinfo. Defining a class's key function emits its vtable in the TU; `suggest` lists the vtable as an uncredited `extra_definitions` entry, which the same-TU rule checks against `tu-data.tsv`. Then remove the fragment units from the legacy list.
