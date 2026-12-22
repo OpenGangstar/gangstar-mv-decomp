@@ -103,29 +103,3 @@ void Vehicle::clearChase()
         currentSpeed = speed;
     stateFlags &= ~0x5000u;
 }
-
-void Vehicle::menuCleanup()
-{
-    SoundManager::getInstance()->stop(299, -1, 0.0f);
-    SoundManager::getInstance()->stop(282, -1, 0.0f);
-    unknown1f8 = 0.0f;
-    unknown264 = 0.0f;
-    stateFlags &= ~3u;
-    resetForMenu();
-}
-
-int Vehicle::getImpactSound(float force, int material, Vehicle*)
-{
-    if (material == 8 || material == 11)
-        return getLightImpactSound();
-    if (force > 60.0f)
-        return getHeavyImpactSound();
-    if (force > 30.0f)
-        return getMediumImpactSound();
-    return getLightImpactSound();
-}
-
-void Vehicle::UnRegisterCarSoundsCallbacks()
-{
-    CarSounds::UnregisterCallbacks();
-}

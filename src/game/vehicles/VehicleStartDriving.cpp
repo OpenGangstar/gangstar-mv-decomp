@@ -99,27 +99,6 @@ public:
     void startDriving();
 };
 
-void Vehicle::startDriving()
-{
-    Character* driver = m_driver;
-    if (Player::s_player == driver)
-    {
-        m_flags4 &= ~4;
-        m_x1e4 = 1;
-        m_x1e0 = m_x1d8;
-        m_x1e8 = true;
-    }
-    if (m_flags180 & 0x10000)
-    {
-        showHighlight(-1);
-        CHudManager::displayOnMinimap(this, false, true);
-    }
-    m_flags180 |= 0x10;
-    m_x225 = false;
-    m_x264 = 0.0f;
-    GS3DStuff::GetTrailMgr()->SetSegmentWidth((float)m_trailWidth);
-}
-
 void Moto::startDriving()
 {
     Vehicle::startDriving();
