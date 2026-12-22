@@ -3,6 +3,8 @@
 // The driving handler attaches events 9, 11, 14, 13 and 6, selects the HUD
 // from the target's level-object type and sets the player's driving flag.
 // The flying handler's activation is in FlyingControlHandler.cpp.
+// mode. CControlManager::exitSniping and resetToPlayer moved to the CControlManager.cpp
+// TU unit.
 
 class IEventReceiver {
 public:
@@ -94,51 +96,5 @@ public:
     int m_input[6];         // +12
 };
 
-class CControlManager {
-public:
-    void exitSniping(bool enabled, bool immediate);
-    void resetToPlayer();
-    void enter(int handler);
-
-private:
-    IControlHandler* m_activeHandler;   // +0
-    IControlHandler* m_onFoot;          // +4
-    IControlHandler* m_driving;         // +8
-    IControlHandler* m_flying;          // +12
-    IControlHandler* m_sniper;          // +16
-    unsigned char unknown20[6];
-    bool m_enabled;                     // +26
-    unsigned char unknown27[5];
-    int m_value32;                      // +32
-};
-
     Player::s_player->stateFlags |= 0x1000;
-}
-
-void CControlManager::exitSniping(bool enabled, bool immediate)
-{
-    m_enabled = enabled;
-    if (immediate) {
-        m_activeHandler->exit();
-        m_activeHandler->deactivateHandler();
-        m_activeHandler = m_onFoot;
-        m_activeHandler->enter(0.3f);
-        m_activeHandler->activateHandler();
-        m_value32 = 0;
-        Player::s_player->resetControls(0);
-    } else {
-        enter(0);
-    }
-}
-
-void CControlManager::resetToPlayer()
-{
-    if (m_onFoot)
-        m_onFoot->setTarget(Player::s_player);
-    if (m_driving)
-        m_driving->setTarget(Player::s_player->getVehicle());
-    if (m_flying)
-        m_flying->setTarget(Player::s_player->getVehicle());
-    if (m_sniper)
-        m_sniper->setTarget(Player::s_player);
 }

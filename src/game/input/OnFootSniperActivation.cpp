@@ -1,6 +1,7 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/input/COnFootControlHandler.cpp:93. See src/game/world/WCH-LICENSE.txt.
 // Miami attaches only events 7, 8 and 13 and passes the event manager
 // singleton directly. Player has its LevelObject base at +4.
+// CControlManager::init and exitVehicle moved to the CControlManager.cpp TU unit.
 
 class IEventReceiver {
 public:
@@ -96,39 +97,5 @@ public:
 class SniperControlHandler : public IControlHandler {
 };
 
-class CControlManager {
-public:
-    void init();
-    void exitVehicle(bool enabled);
-    void enter(int handler);
-
-private:
-    IControlHandler* m_activeHandler;   // +0
-    OnFootControlHandler* m_onFoot;     // +4
-    IControlHandler* m_driving;         // +8
-    IControlHandler* m_flying;          // +12
-    SniperControlHandler* m_sniper;     // +16
-    unsigned char unknown20[6];
-    bool m_enabled;                     // +26
-};
-
     updateOnFootEvents<&EventManager::attach>();
-}
-
-void CControlManager::init()
-{
-    m_onFoot->setTarget(Player::s_player);
-    m_sniper->setTarget(Player::s_player);
-    m_activeHandler = m_onFoot;
-}
-
-void CControlManager::exitVehicle(bool enabled)
-{
-    m_enabled = enabled;
-    CHudManager* hud = CHudManager::s_hudManager;
-    LevelObject* player = Player::s_player;
-    HudTargetElement* element = hud->targetElement;
-    if (element)
-        element->target = player;
-    enter(0);
 }

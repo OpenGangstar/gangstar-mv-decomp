@@ -115,13 +115,6 @@ cash-ctor
 cash-draw2d-thunk
 cash-get-color
 cash-set-color
-ccontrol-manager-ctor
-ccontrol-manager-destructor
-ccontrol-manager-enter-sniping
-ccontrol-manager-is-locked
-ccontrol-manager-lock
-ccontrol-manager-mode
-ccontrol-manager-state
 ccustom-scene-manager-low-res-city
 cgame-billboard-factory-create-scene
 character-accessors
@@ -412,7 +405,6 @@ info-achievements-lost-focus
 info-achievements-on-fs-command
 info-statistics-on-fs-command
 input-analog-stick-update
-input-control-manager-enter-vehicle
 input-onfoot-sniper-activation
 input-onfoot-sniper-events
 input-structors

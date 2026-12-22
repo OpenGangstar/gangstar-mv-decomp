@@ -789,11 +789,6 @@
       "base_path": "build/android-arm/base/accelerometer-platform-forwarders.objdiff.elf"
     },
     {
-      "name": "ccontrol-manager-enter-sniping",
-      "target_path": "build/android-arm/target/ccontrol-manager-enter-sniping.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-enter-sniping.objdiff.elf"
-    },
-    {
       "name": "control-handler-buttons",
       "target_path": "build/android-arm/target/control-handler-buttons.o",
       "base_path": "build/android-arm/base/control-handler-buttons.objdiff.elf"
@@ -812,11 +807,6 @@
       "name": "control-handler-minimap",
       "target_path": "build/android-arm/target/control-handler-minimap.o",
       "base_path": "build/android-arm/base/control-handler-minimap.objdiff.elf"
-    },
-    {
-      "name": "ccontrol-manager-mode",
-      "target_path": "build/android-arm/target/ccontrol-manager-mode.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-mode.objdiff.elf"
     },
     {
       "name": "control-handler-stick-move",
@@ -1374,19 +1364,9 @@
       "base_path": "build/android-arm/base/script-peek-command.o"
     },
     {
-      "name": "ccontrol-manager-is-locked",
-      "target_path": "build/android-arm/target/ccontrol-manager-is-locked.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-is-locked.o"
-    },
-    {
       "name": "script-destructor",
       "target_path": "build/android-arm/target/script-destructor.o",
       "base_path": "build/android-arm/base/script-destructor.elf"
-    },
-    {
-      "name": "ccontrol-manager-destructor",
-      "target_path": "build/android-arm/target/ccontrol-manager-destructor.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-destructor.o"
     },
     {
       "name": "gsfade-draw2d",
@@ -1397,11 +1377,6 @@
       "name": "touch-screen-iphone-bounds",
       "target_path": "build/android-arm/target/touch-screen-iphone-bounds.o",
       "base_path": "build/android-arm/base/touch-screen-iphone-bounds.o"
-    },
-    {
-      "name": "ccontrol-manager-lock",
-      "target_path": "build/android-arm/target/ccontrol-manager-lock.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-lock.o"
     },
     {
       "name": "script-accessors",
@@ -1472,11 +1447,6 @@
       "name": "game-state-iskindof",
       "target_path": "build/android-arm/target/game-state-iskindof.o",
       "base_path": "build/android-arm/base/game-state-iskindof.o"
-    },
-    {
-      "name": "ccontrol-manager-state",
-      "target_path": "build/android-arm/target/ccontrol-manager-state.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-state.o"
     },
     {
       "name": "script-reset",
@@ -1882,11 +1852,6 @@
       "name": "batchgrid-do-release",
       "target_path": "build/android-arm/target/batchgrid-do-release.o",
       "base_path": "build/android-arm/base/batchgrid-do-release.objdiff.elf"
-    },
-    {
-      "name": "ccontrol-manager-ctor",
-      "target_path": "build/android-arm/target/ccontrol-manager-ctor.o",
-      "base_path": "build/android-arm/base/ccontrol-manager-ctor.objdiff.elf"
     },
     {
       "name": "gs3dstuff-small-members",
@@ -3007,11 +2972,6 @@
       "name": "input-onfoot-sniper-events",
       "target_path": "build/android-arm/target/input-onfoot-sniper-events.o",
       "base_path": "build/android-arm/base/input-onfoot-sniper-events.objdiff.elf"
-    },
-    {
-      "name": "input-control-manager-enter-vehicle",
-      "target_path": "build/android-arm/target/input-control-manager-enter-vehicle.o",
-      "base_path": "build/android-arm/base/input-control-manager-enter-vehicle.objdiff.elf"
     },
     {
       "name": "hud-bar-updates",
@@ -4527,6 +4487,11 @@
       "name": "tu-metro",
       "target_path": "build/android-arm/target/tu-metro.o",
       "base_path": "build/android-arm/base/tu-metro.objdiff.elf"
+    },
+    {
+      "name": "tu-ccontrol-manager",
+      "target_path": "build/android-arm/target/tu-ccontrol-manager.o",
+      "base_path": "build/android-arm/base/tu-ccontrol-manager.objdiff.elf"
     }
   ]
 }
