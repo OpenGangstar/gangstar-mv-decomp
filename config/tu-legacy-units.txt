@@ -21,14 +21,10 @@ all-in-one-mesh-info
 ambulance-side-mission-begin
 analog-stick-draw2d
 analogstick-state
-android-accelerometer
 android-accelerometer-bridge
-android-app-forwarders
 android-get-sound-file-name
 android-jni-forwarders
-android-main
 android-platform-stubs
-android-set-orientation
 android-touch-event
 animatable-vector-update
 animated-button-draw2d
@@ -782,7 +778,6 @@ path-debug
 path-destructors
 path-get-waypoint
 path-load
-pause-due-int
 persistence-block-sizes
 persistence-block-stream
 persistence-blocks

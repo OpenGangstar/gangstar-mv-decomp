@@ -30576,35 +30576,6 @@
         }
       }
     },
-    "android-set-orientation": {
-      "source": "src/game/app/AndroidSetOrientation.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z14SetOrientationN3glf11OrientationE": {
-          "kind": "code",
-          "address": "0x5150b1"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_globals": {
-        "androidApp": {
-          "got_slot": "0x674558"
-        }
-      }
-    },
     "application-set-orientation": {
       "source": "src/game/app/ApplicationSetOrientation.cpp",
       "flags": [
@@ -43069,50 +43040,6 @@
         }
       }
     },
-    "android-app-forwarders": {
-      "source": "src/game/app/AndroidAppForwarders.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z14AndroidDestroyv": {
-          "kind": "code",
-          "address": "0x51501d"
-        },
-        "_Z13AndroidUpdatev": {
-          "kind": "code",
-          "address": "0x515039"
-        },
-        "_Z14DeviceKeyPressi": {
-          "kind": "code",
-          "address": "0x515055"
-        },
-        "_Z13ResumeFromIntv": {
-          "kind": "code",
-          "address": "0x515075"
-        },
-        "_Z19OnInternalInterruptb": {
-          "kind": "code",
-          "address": "0x515091"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_globals": {
-        "androidApp": {
-          "got_slot": "0x674558"
-        }
-      }
-    },
     "jni-native-stubs": {
       "source": "src/game/app/JniNativeStubs.cpp",
       "flags": [
@@ -43595,58 +43522,6 @@
         },
         "gUseSounds": {
           "got_slot": "0x674618"
-        }
-      }
-    },
-    "pause-due-int": {
-      "source": "src/game/app/PauseDueInt.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z11PauseDueIntv": {
-          "kind": "code",
-          "address": "0x51525d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "appDebugLog": {
-          "address": "0x373821",
-          "size": 16,
-          "sha256": "3f8912d5a780bd63fd91db328937dc04e077d78899a1e44d65937b9d47c654ad"
-        }
-      },
-      "external_globals": {
-        "androidApp": {
-          "got_slot": "0x674558"
-        }
-      },
-      "local_rodata": {
-        ".rodata._ZL6logTag": {
-          "address": "0x5b75ec",
-          "size": 12,
-          "sha256": "649889a15bc78d86055138a44b2ed454bed591a7211d4b7c3c01b14b2b9bf513"
-        },
-        ".rodata._ZL17pauseStartMessage": {
-          "address": "0x5e0e30",
-          "size": 56,
-          "sha256": "435f728597be32ba9c74f5555d102f72196aecfef7c5e3185d120dcf3a72310d"
-        },
-        ".rodata._ZL15pauseEndMessage": {
-          "address": "0x5e0e68",
-          "size": 56,
-          "sha256": "255bdc7a0bca04896e9dfeccbbb230ab1460a31aa9979b5082219029bcba1657"
         }
       }
     },
@@ -44136,54 +44011,6 @@
           "address": "0x5c5b98",
           "size": 12,
           "sha256": "6341d3d1ee510e112c52d0a02cef48bc5e2e38c34dfd88032b69cf9a1a7b9b8f"
-        }
-      }
-    },
-    "android-accelerometer": {
-      "source": "src/game/app/AndroidAccelerometer.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z18AndroidAddAccEventfff": {
-          "kind": "code",
-          "address": "0x515729"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN3glf10GetGlobalsEv": {
-          "address": "0x515009",
-          "size": 20,
-          "sha256": "2e3071d624e44e1105a5f0e930f4042c9009c86abf2cff4c792f32a7b5f597b3"
-        },
-        "_ZN3glf15SpecificGlobalsC2Ev": {
-          "address": "0x5156bd",
-          "size": 108,
-          "sha256": "dd5eabd6da97a0719079b00bb7bdacc5765497a48cad8da75fba499d0307fed1"
-        },
-        "_Znwj": {
-          "address": "0x281725",
-          "size": 8,
-          "sha256": "cbfac4641de27060aabc35cca10f3c00f2a3f576339601ec556a602e9f37a6d4"
-        }
-      },
-      "external_globals": {
-        "_ZN3glf8gGlobalsE": {
-          "got_slot": "0x674838"
-        },
-        "_ZTVN3glf7GlobalsE": {
-          "got_slot": "0x6761f0"
         }
       }
     },
@@ -45860,84 +45687,6 @@
         },
         "mAccelerometerZ": {
           "got_slot": "0x6741a0"
-        }
-      }
-    },
-    "android-main": {
-      "source": "src/game/app/AndroidMain.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z11Androidmainv": {
-          "kind": "code",
-          "address": "0x51578d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z6NewAppiPPc": {
-          "address": "0x287431",
-          "size": 540,
-          "sha256": "2033545969752d73ecc58fcf56927f41aa6e56660f358f95c501a8bf4498db47"
-        },
-        "_ZN3glf15SpecificGlobalsC2Ev": {
-          "address": "0x5156bd",
-          "size": 108,
-          "sha256": "dd5eabd6da97a0719079b00bb7bdacc5765497a48cad8da75fba499d0307fed1"
-        },
-        "_ZN3glf3App6MyInitEv": {
-          "address": "0x5150d1",
-          "size": 20,
-          "sha256": "102d8ab029c649cf7cec96afe04fab1740881a966795ea108d8631c19378b59c"
-        },
-        "_Znwj": {
-          "address": "0x281725",
-          "size": 8,
-          "sha256": "cbfac4641de27060aabc35cca10f3c00f2a3f576339601ec556a602e9f37a6d4"
-        },
-        "appDebugLog": {
-          "address": "0x373821",
-          "size": 16,
-          "sha256": "3f8912d5a780bd63fd91db328937dc04e077d78899a1e44d65937b9d47c654ad"
-        }
-      },
-      "external_globals": {
-        "_ZN3glf8gGlobalsE": {
-          "got_slot": "0x674838"
-        },
-        "_ZTVN3glf7GlobalsE": {
-          "got_slot": "0x6761f0"
-        },
-        "androidApp": {
-          "got_slot": "0x674558"
-        }
-      },
-      "local_rodata": {
-        ".rodata._ZL13emptyArgument": {
-          "address": "0x5fb19c",
-          "size": 4,
-          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-        },
-        ".rodata._ZL9statusTag": {
-          "address": "0x5e0e1c",
-          "size": 8,
-          "sha256": "99e675f6f66232fe8ad6e4a50ac0513e03f8660d3b035aa4aa6e8bd532ec815b"
-        },
-        ".rodata.str1.4": {
-          "address": "0x5e0eec",
-          "size": 40,
-          "sha256": "65258431854b552f8151eaeb7af2bdf8e0ab5175eede30be646e3cb9ee8a1dba"
         }
       }
     },
@@ -83813,6 +83562,147 @@
       "tu": {
         "name": "SniperHud.cpp",
         "file_symbol_index": 3035
+      }
+    },
+    "tu-app": {
+      "source": "src/game/app/app.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_Z14AndroidDestroyv": {
+          "kind": "code",
+          "address": "0x51501d"
+        },
+        "_Z13AndroidUpdatev": {
+          "kind": "code",
+          "address": "0x515039"
+        },
+        "_Z14DeviceKeyPressi": {
+          "kind": "code",
+          "address": "0x515055"
+        },
+        "_Z13ResumeFromIntv": {
+          "kind": "code",
+          "address": "0x515075"
+        },
+        "_Z19OnInternalInterruptb": {
+          "kind": "code",
+          "address": "0x515091"
+        },
+        "_Z14SetOrientationN3glf11OrientationE": {
+          "kind": "code",
+          "address": "0x5150b1"
+        },
+        "_Z11PauseDueIntv": {
+          "kind": "code",
+          "address": "0x51525d"
+        },
+        "_Z18AndroidAddAccEventfff": {
+          "kind": "code",
+          "address": "0x515729"
+        },
+        "_Z11Androidmainv": {
+          "kind": "code",
+          "address": "0x51578d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_Z6NewAppiPPc": {
+          "address": "0x287431",
+          "size": 540,
+          "sha256": "2033545969752d73ecc58fcf56927f41aa6e56660f358f95c501a8bf4498db47"
+        },
+        "_ZN3glf10GetGlobalsEv": {
+          "address": "0x515009",
+          "size": 20,
+          "sha256": "2e3071d624e44e1105a5f0e930f4042c9009c86abf2cff4c792f32a7b5f597b3"
+        },
+        "_ZN3glf15SpecificGlobalsC2Ev": {
+          "address": "0x5156bd",
+          "size": 108,
+          "sha256": "dd5eabd6da97a0719079b00bb7bdacc5765497a48cad8da75fba499d0307fed1"
+        },
+        "_ZN3glf3App6MyInitEv": {
+          "address": "0x5150d1",
+          "size": 20,
+          "sha256": "102d8ab029c649cf7cec96afe04fab1740881a966795ea108d8631c19378b59c"
+        },
+        "_Znwj": {
+          "address": "0x281725",
+          "size": 8,
+          "sha256": "cbfac4641de27060aabc35cca10f3c00f2a3f576339601ec556a602e9f37a6d4"
+        },
+        "appDebugLog": {
+          "address": "0x373821",
+          "size": 16,
+          "sha256": "3f8912d5a780bd63fd91db328937dc04e077d78899a1e44d65937b9d47c654ad"
+        }
+      },
+      "external_globals": {
+        "_ZN3glf8gGlobalsE": {
+          "got_slot": "0x674838"
+        },
+        "_ZTVN3glf7GlobalsE": {
+          "got_slot": "0x6761f0"
+        },
+        "androidApp": {
+          "got_slot": "0x674558"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL6logTag": {
+          "address": "0x5b75ec",
+          "size": 12,
+          "sha256": "649889a15bc78d86055138a44b2ed454bed591a7211d4b7c3c01b14b2b9bf513",
+          "merged_foreign": true
+        },
+        ".rodata._ZL17pauseStartMessage": {
+          "address": "0x5e0e30",
+          "size": 56,
+          "sha256": "435f728597be32ba9c74f5555d102f72196aecfef7c5e3185d120dcf3a72310d",
+          "merged_foreign": true
+        },
+        ".rodata._ZL15pauseEndMessage": {
+          "address": "0x5e0e68",
+          "size": 56,
+          "sha256": "255bdc7a0bca04896e9dfeccbbb230ab1460a31aa9979b5082219029bcba1657",
+          "merged_foreign": true
+        },
+        ".rodata._ZL13emptyArgument": {
+          "address": "0x5fb19c",
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true,
+          "suffix": true
+        },
+        ".rodata._ZL9statusTag": {
+          "address": "0x5e0e1c",
+          "size": 8,
+          "sha256": "99e675f6f66232fe8ad6e4a50ac0513e03f8660d3b035aa4aa6e8bd532ec815b",
+          "merged_foreign": true
+        },
+        ".rodata.str1.4": {
+          "address": "0x5e0eec",
+          "size": 40,
+          "sha256": "65258431854b552f8151eaeb7af2bdf8e0ab5175eede30be646e3cb9ee8a1dba"
+        }
+      },
+      "tu": {
+        "name": "app.cpp",
+        "file_symbol_index": 38790
       }
     }
   }

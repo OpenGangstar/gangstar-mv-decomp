@@ -2759,11 +2759,6 @@
       "base_path": "build/android-arm/base/character-particles-fx.objdiff.elf"
     },
     {
-      "name": "android-set-orientation",
-      "target_path": "build/android-arm/target/android-set-orientation.o",
-      "base_path": "build/android-arm/base/android-set-orientation.objdiff.elf"
-    },
-    {
       "name": "application-set-orientation",
       "target_path": "build/android-arm/target/application-set-orientation.o",
       "base_path": "build/android-arm/base/application-set-orientation.objdiff.elf"
@@ -3459,11 +3454,6 @@
       "base_path": "build/android-arm/base/app-callback-flags.o"
     },
     {
-      "name": "android-app-forwarders",
-      "target_path": "build/android-arm/target/android-app-forwarders.o",
-      "base_path": "build/android-arm/base/android-app-forwarders.o"
-    },
-    {
       "name": "jni-native-stubs",
       "target_path": "build/android-arm/target/jni-native-stubs.o",
       "base_path": "build/android-arm/base/jni-native-stubs.o"
@@ -3509,11 +3499,6 @@
       "base_path": "build/android-arm/base/sound-manager-source-setters.o"
     },
     {
-      "name": "pause-due-int",
-      "target_path": "build/android-arm/target/pause-due-int.o",
-      "base_path": "build/android-arm/base/pause-due-int.o"
-    },
-    {
       "name": "app-key-pressed",
       "target_path": "build/android-arm/target/app-key-pressed.o",
       "base_path": "build/android-arm/base/app-key-pressed.o"
@@ -3547,11 +3532,6 @@
       "name": "app-update",
       "target_path": "build/android-arm/target/app-update.o",
       "base_path": "build/android-arm/base/app-update.o"
-    },
-    {
-      "name": "android-accelerometer",
-      "target_path": "build/android-arm/target/android-accelerometer.o",
-      "base_path": "build/android-arm/base/android-accelerometer.o"
     },
     {
       "name": "isleepable-destructor",
@@ -3642,11 +3622,6 @@
       "name": "android-accelerometer-bridge",
       "target_path": "build/android-arm/target/android-accelerometer-bridge.o",
       "base_path": "build/android-arm/base/android-accelerometer-bridge.o"
-    },
-    {
-      "name": "android-main",
-      "target_path": "build/android-arm/target/android-main.o",
-      "base_path": "build/android-arm/base/android-main.o"
     },
     {
       "name": "gl-surface-view-touch",
@@ -6097,6 +6072,11 @@
       "name": "tu-sniper-hud",
       "target_path": "build/android-arm/target/tu-sniper-hud.o",
       "base_path": "build/android-arm/base/tu-sniper-hud.objdiff.elf"
+    },
+    {
+      "name": "tu-app",
+      "target_path": "build/android-arm/target/tu-app.o",
+      "base_path": "build/android-arm/base/tu-app.objdiff.elf"
     }
   ]
 }
