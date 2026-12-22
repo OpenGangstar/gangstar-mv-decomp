@@ -1,8 +1,10 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/audio/Radio.cpp:14. See src/game/world/WCH-LICENSE.txt.
-// Partial non-polymorphic Miami view: the bodies call SwipeButton members
-// directly, so no vtable or adjustment thunk is needed here. Miami field
-// offsets are 28 bytes past WCH's (SwipeButton grew).
+// Partial Miami view: the bodies call SwipeButton members directly. The HUD
+// element has three polymorphic bases (+0, +4 draw2d, +8 processTouch), so
+// overriding draw2d and processTouch also emits their adjustment thunks. The
+// key function (~Radio) lives elsewhere, so no vtable is emitted here. Miami
+// field offsets are 28 bytes past WCH's (SwipeButton grew).
 
 class ASprite {
 public:
@@ -26,13 +28,27 @@ public:
     unsigned int flags; // 560: 32 custom playlist
 };
 
-class SwipeButton {
+class HudDrawable {
+public:
+    virtual ~HudDrawable();
+};
+
+class HudTouchable {
+public:
+    virtual void draw2d() const; // reached through the +4 base
+};
+
+class HudUpdatable {
+public:
+    virtual void processTouch(long touch); // reached through the +8 base
+};
+
+class SwipeButton : public HudDrawable, public HudTouchable, public HudUpdatable {
 public:
     void draw2d() const;
     void processTouch(long touch);
 
 protected:
-    unsigned char unobserved0[12];
     unsigned int flags; // 12: 1 visible
     unsigned char unobserved16[28];
     ASprite* sprite; // 44
@@ -42,9 +58,10 @@ protected:
 
 class Radio : public SwipeButton {
 public:
+    virtual ~Radio();
     void show();
-    void draw2d() const;
-    void processTouch(long touch);
+    virtual void draw2d() const;
+    virtual void processTouch(long touch);
 
 private:
     AnimObject* animation; // 92

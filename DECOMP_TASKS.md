@@ -3081,3 +3081,13 @@ functions, 9,470 code bytes) from the infra-got worker, plus the ARM-thunk
 assembly-state fix in `tools/build.py`. The repository reaches
 2,406/8,045 functions and 104,530/918,742 code bytes. Batch 3 brings the
 remaining workers' GOT units under the same mode.
+
+### Pool batch 3
+
+[Claude-pool-batch3.md](docs/matches/Claude-pool-batch3.md) integrates 725
+new and 8 updated units from the worker pool, plus their nonmatching
+checkpoints. The repository reaches 5,234/8,045 functions and
+335,796/918,742 code bytes. It is the last per-function batch: after the
+[2026-12-22 audit](docs/AUDIT-2026-12-22.md), new work is organized as one
+unit per retail translation unit, and ownership is assigned per translation
+unit.

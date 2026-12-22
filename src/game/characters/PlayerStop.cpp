@@ -28,23 +28,22 @@ public:
     const LevelObjectDispatch* dispatch;
 };
 
-class Player;
-struct PlayerDispatch {
-    void* unknown0[34];
-    bool (*isDead)(Player*); // +136
-};
-
+// Both bases are really polymorphic so GCC emits the ARM this-adjusting
+// thunk; each class declares a bodiless virtual first, so this TU emits no
+// vtables.
 class PlayerPrimary {
-protected:
-    const PlayerDispatch* dispatch;
+public:
+    virtual void primaryKey();
+    virtual void primarySlot1(); virtual void primarySlot2(); virtual void primarySlot3(); virtual void primarySlot4(); virtual void primarySlot5(); virtual void primarySlot6(); virtual void primarySlot7(); virtual void primarySlot8(); virtual void primarySlot9(); virtual void primarySlot10(); virtual void primarySlot11(); virtual void primarySlot12(); virtual void primarySlot13(); virtual void primarySlot14(); virtual void primarySlot15(); virtual void primarySlot16(); virtual void primarySlot17(); virtual void primarySlot18(); virtual void primarySlot19(); virtual void primarySlot20(); virtual void primarySlot21(); virtual void primarySlot22(); virtual void primarySlot23(); virtual void primarySlot24(); virtual void primarySlot25(); virtual void primarySlot26(); virtual void primarySlot27(); virtual void primarySlot28(); virtual void primarySlot29(); virtual void primarySlot30(); virtual void primarySlot31(); virtual void primarySlot32(); virtual void primarySlot33();
+    virtual bool isDead(); // +136
 };
 
 class Character {
 public:
-    void Stop();
+    virtual void characterKey();
+    virtual void Stop();
 
 protected:
-    const void* characterDispatch;
     unsigned char unknown4[0x455 - 0x4];
     bool unknown1109;          // Player+0x459
     bool unknown1110;          // Player+0x45a
@@ -61,7 +60,8 @@ protected:
 
 class Player : public PlayerPrimary, public Character {
 public:
-    void Stop();
+    virtual void primaryKey();
+    virtual void Stop();
 };
 
 void Player::Stop()
@@ -72,7 +72,7 @@ void Player::Stop()
     unknown1113 = false;
     unknown1110 = false;
     unknown1109 = false;
-    if (!dispatch->isDead(this))
+    if (!isDead())
         Character::Stop();
     if (vehicle)
         vehicle->dispatch->Stop(vehicle);

@@ -1,0 +1,32 @@
+# CCustomBatchGridSceneNode::doStream (0x2d58fd, 264 B)
+
+Source: `BatchGridDoStream.cpp`. Externals:
+- CreateCollisionCallback(int, void*, void*)
+- vector<SSegment*, GameAllocator>::_M_insert_overflow (true_type)
+
+Status: nonmatching after 5 attempts. The kept attempt (3) compiles about
+8 bytes smaller than retail.
+
+Matches:
+- the descriptor lookup (records +8, stride +0x70, pointer +0x2c)
+- the type-2 grid insert, with width, x and y preloaded and the inline
+  push_back
+- the unfolded type chain 8, 7, 6, 9, 10, 3, 5, 4
+- the type-1 empty-shape-list callback
+- the return of the segment byte at +0x20
+
+Source-shape findings:
+- An inline `getType()` accessor stops GCC from folding the chain into a
+  range test. Retail does not fold it.
+- GCC reverses the order of the `x != 0xffff && y != 0xffff` pair.
+
+Remaining differences, register allocation only:
+- Retail moves `this` to r5 before loading the mesh into r0.
+- Retail keeps a copy of the segment pointer in r2 on every path and reads
+  the +0x20 return byte through it. That adds three `adds r2, r1, #0`.
+- Retail re-sign-extends the type into r0, not r3, for the 6..4 and ==1
+  tests.
+
+Tried: plain field compares (range-folded), the accessor, the x/y order
+swap, an early return for a null descriptor, and splitting the 8/7 test
+into its own if.

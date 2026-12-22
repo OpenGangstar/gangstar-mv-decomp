@@ -1,0 +1,100 @@
+// HitWarning::draw2d non-virtual thunk (+4). Source copied from the
+// legacy-b worker's verified unit hit-warning-draw2d with the interface bases
+// added; only the thunk is credited to this unit.
+// Adapted from pinned WCH HitWarning.cpp at
+// 69988911f45f44aa0abe5305ed57be7161e1d984; MIT notice in ../rendering/WCH-LICENSE.txt.
+// Miami keeps the four tint colours in the object (+0x44) instead of a
+// stack array; timers are at +0x58 and frames at +0x68. Partial observed
+// storage: no complete HudElement inheritance/extent claim.
+namespace irr {
+namespace video {
+class SColor {
+public:
+    SColor() {}
+    SColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
+    {
+        this->a = a; this->r = r; this->g = g; this->b = b;
+    }
+    unsigned char b, g, r, a;
+};
+}
+}
+
+class ASprite {
+public:
+    static irr::video::SColor* s_global_color;
+    void PaintFrame(int frame, int x, int y, int flags) const;
+};
+
+// Interface bases of the Miami HUD elements: primary at +0, drawable at +4,
+// touchable at +8.
+class HudThunkPrimary {
+public:
+    virtual ~HudThunkPrimary();
+};
+
+class HudThunkDrawable {
+public:
+    virtual ~HudThunkDrawable();
+    virtual void draw() const = 0;
+    virtual void draw2d() const = 0;
+    virtual int getDrawingLayer() const = 0;
+};
+
+class HudThunkTouchable {
+public:
+    virtual void processTouch(long) = 0;
+    virtual void processTouchRelease() = 0;
+    virtual bool isUsed() const = 0;
+};
+
+class HitWarning : public HudThunkPrimary, public HudThunkDrawable, public HudThunkTouchable {
+public:
+    virtual ~HitWarning();
+    virtual void draw2d() const;
+private:
+    unsigned char unobserved12[0x2c - 12];
+    ASprite* sprite;                       // +0x2c
+    unsigned char unobserved30[0x44 - 0x30];
+    mutable irr::video::SColor colors[4];  // +0x44
+    unsigned char unobserved54[4];
+    int timers[4];                         // +0x58
+    int frames[4];                         // +0x68
+};
+
+void HitWarning::draw2d() const
+{
+    if (timers[0] > 0) {
+        colors[0].a = timers[0]; colors[0].b = 255; colors[0].g = 255; colors[0].r = 255;
+        colors[1].a = timers[0]; colors[1].b = 255; colors[1].g = 255; colors[1].r = 255;
+        colors[2].a = timers[0]; colors[2].b = 255; colors[2].g = 255; colors[2].r = 255;
+        colors[3].a = timers[0]; colors[3].b = 255; colors[3].g = 255; colors[3].r = 255;
+        ASprite::s_global_color = colors;
+        sprite->PaintFrame(frames[0], 0, 0, 0);
+    }
+    if (timers[1] > 0) {
+        colors[0].a = timers[1]; colors[0].b = 255; colors[0].g = 255; colors[0].r = 255;
+        colors[1].a = timers[1]; colors[1].b = 255; colors[1].g = 255; colors[1].r = 255;
+        colors[2].a = timers[1]; colors[2].b = 255; colors[2].g = 255; colors[2].r = 255;
+        colors[3].a = timers[1]; colors[3].b = 255; colors[3].g = 255; colors[3].r = 255;
+        ASprite::s_global_color = colors;
+        sprite->PaintFrame(frames[1], 0, 0, 0);
+    }
+    if (timers[2] > 0) {
+        colors[0].a = timers[2]; colors[0].b = 255; colors[0].g = 255; colors[0].r = 255;
+        colors[1].a = timers[2]; colors[1].b = 255; colors[1].g = 255; colors[1].r = 255;
+        colors[2].a = timers[2]; colors[2].b = 255; colors[2].g = 255; colors[2].r = 255;
+        colors[3].a = timers[2]; colors[3].b = 255; colors[3].g = 255; colors[3].r = 255;
+        ASprite::s_global_color = colors;
+        sprite->PaintFrame(frames[2], 0, 0, 0);
+    }
+    if (timers[3] > 0) {
+        colors[0].a = timers[3]; colors[0].b = 255; colors[0].g = 255; colors[0].r = 255;
+        colors[1].a = timers[3]; colors[1].b = 255; colors[1].g = 255; colors[1].r = 255;
+        colors[2].a = timers[3]; colors[2].b = 255; colors[2].g = 255; colors[2].r = 255;
+        colors[3].a = timers[3]; colors[3].b = 255; colors[3].g = 255; colors[3].r = 255;
+        ASprite::s_global_color = colors;
+        sprite->PaintFrame(frames[3], 0, 0, 0);
+    }
+    ASprite::s_global_color = 0;
+}

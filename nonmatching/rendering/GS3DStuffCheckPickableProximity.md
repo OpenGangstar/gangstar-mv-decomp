@@ -1,0 +1,29 @@
+# GS3DStuff::checkPickableProximity (_ZN9GS3DStuff22checkPickableProximityEv, 0x2901fc, 320 B), nonmatching
+
+Source: `GS3DStuffCheckPickableProximity.cpp`. This would be a GOT unit
+(`GameObjectManager::s_gom`, `LevelObject::s_type`, `Player::s_player`, with
+soft-float calls through the PLT).
+
+The harness was not run. The best local opcode diff is 131 against 131
+instructions. Apart from bl/blx (PLT) differences, it differs in three
+places:
+1. The final compare. Retail calls `__aeabi_fcmplt(distanceSq, radiusSq)`;
+   GCC canonicalises ours to `__aeabi_fcmpgt(radiusSq, distanceSq)`. The
+   operand loads are swapped (3 lines).
+2. The `dy` result. Retail stores it to `[sp, #8]` one instruction earlier
+   (before loading the height offset).
+3. The literal pool. Retail orders the cold-block literals 75 then 10000;
+   ours has 10000 then 75.
+
+Already matched: the loop, the class-24 test, the height offset (as a
+ternary), the radius selection (vehicle 300^2, flag 0x200 100^2,
+otherwise 200^2), both getPosition calls and the distance arithmetic.
+
+Compare forms tried, none of which changed the operand order:
+- `d < r` and `r > d`;
+- a named `distanceSq` local;
+- a named delta vector;
+- an irrlicht-style `getDistanceFromSQ`;
+- an inline `IsCloser(d, r)` helper.
+
+A default-initialised radius flips a branch, which is worse.

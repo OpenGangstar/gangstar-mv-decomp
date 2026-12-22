@@ -58,9 +58,21 @@ class WarmUpFamilyTests(unittest.TestCase):
                          [(f"{area}/WarmUpFamily.cpp", area) for area in ("ai", "meta", "vehicles")])
         self.assertTrue(all(row["source_path"] == warm.SOURCE and row["matched_code"] == 52
                             and row["matched_data"] == 0 for row in reports))
-        unexpected = {key: (name, "src/game/world/Other.cpp") for key, (name, _) in verified.items()}
+        # One retail translation unit may hold several areas: each share is
+        # reported under its own area.
+        shared = {key: (name, "src/game/world/Other.cpp") for key, (name, _) in verified.items()}
+        self.assertEqual(sorted(row["name"] for row in source_units(groups, shared)),
+                         ["ai/Other.cpp", "meta/Other.cpp", "vehicles/Other.cpp"])
+        # Two different sources must never share one report entry.
+        # Here a multi-area world/Other.cpp's "ai" share would collide with a
+        # different source, ai/Other.cpp.
+        keys = list(shared)
+        clash = {keys[0]: (shared[keys[0]][0], "src/game/ai/Other.cpp"),
+                 keys[1]: shared[keys[1]], keys[2]: shared[keys[2]]}
+        groups_clash = [dict(groups[0], area="ai"), dict(groups[1], area="ai"),
+                        dict(groups[2], area="meta")]
         with self.assertRaisesRegex(ValueError, "conflicting report categories"):
-            source_units(groups, unexpected)
+            source_units(groups_clash, clash)
 
         groups[0]["area"] = "world"
         with self.assertRaisesRegex(ValueError, "invalid shared report identity"):

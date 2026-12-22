@@ -28,3 +28,20 @@ Attempts: 2. The first was a hand-inlined get_ptr. The second was the gameswf-st
 Untried:
 - An out-of-line `weak_ptr::get_ptr` that GCC inlines late.
 - A `character::get_*()` accessor that returns the weak_ptr by value.
+
+## Attempts 3-4 (Round 9)
+
+Hypothesis: retail inlines the dead-proxy release late. `gameswf::smart_ptr_proxy::operator=(weak_proxy*)`
+exists out of line at 0x377ae4, and MenuFX::Update calls it. Its body is set_ref with
+drop_ref and add_ref inlined. If it were still a call when branch prediction runs, the
+dead path would be laid out cold.
+
+What was tried:
+3. A flat inline `smart_ptr_proxy::operator=` holding that whole body. This added a
+   reload of `m_proxy` and otherwise kept the same layout.
+4. The same operator=, but calling inline `weak_proxy::drop_ref()`/`add_ref()` members.
+   Same bytes as attempt 2.
+
+Conclusion: the inline depth of the release code does not change the layout. The
+FSCommand call block is still placed out of line, so the remaining cause is probably
+in how the alive and dead branches are predicted. Budget: 4 of 6 used.

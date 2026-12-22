@@ -1,0 +1,20 @@
+# PhysicAttributes::UpdateDynamicCollisions (`_ZN16PhysicAttributes23UpdateDynamicCollisionsEv`, 0x2b0910, 416 B)
+
+Status: nonmatching after 6 attempts (round 6, worker audio). Unit `physic-attributes-update-dynamic-collisions`, GOT generic mode (got-tools-v2).
+
+Best result: sizes equal at 416 B, 76 non-reloc diffs.
+
+Steps that closed the gap:
+- `int i` against the unsigned `size()` (412 -> 416 B; this reproduces the extra index copy in the first loop).
+- `unsigned int neighbor`: `lsrs` instead of `asrs`.
+- The search loop written with `int k` that is used after the loop (`if (k != 3) Add(other[k])`). This keeps the retail counter and the pointer induction variable.
+
+Remaining differences:
+1. **First loop compare.** Retail emits `cmp i, size; blo`. We emit `cmp size, i; bhi`. Per the BRIEF tip, read the size directly
+   instead of through the inline `size()` helper. This is untried because the attempt budget ran out.
+2. **Register choice.** The GOT base and the 0x90 constant are swapped between r8 and sl, and the neighbour value sits in r1 rather
+   than r0. This may follow from item 1.
+
+Data: +32 vector<b2Body*> of dynamic bodies, whose userData (+144) is a Box2DUserInfo freed with Free.
++48 HeightmapLocation* {ushort region, ushort index}. s_neighbors[region][side][index/3] stores the region in its
+top 3 bits and the triangle in its low 13 bits; 0x1fff means none.

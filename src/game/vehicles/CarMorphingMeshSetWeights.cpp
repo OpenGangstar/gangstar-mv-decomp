@@ -1,0 +1,33 @@
+// Reconstructed from Miami retail assembly. Setting a morph weight clamps
+// it to 1.0, and only on change stores it and marks the mesh dirty
+// (+0x3c = -1, +0x40 = true). Layout matches CarMorphingMeshWeights.cpp.
+
+struct MorphTarget {
+    void* target;               // +0x00
+    float weight;               // +0x04
+};
+
+class CCarMorphingMesh {
+public:
+    void setFrontWeight(float weight);
+
+private:
+    unsigned char unknown00[0x24];
+    MorphTarget* targetsBegin;  // +0x24
+    MorphTarget* targetsEnd;    // +0x28
+    unsigned char unknown2c[0x3c - 0x2c];
+    int dirtyFrame;             // +0x3c
+    bool dirty;                 // +0x40
+};
+
+void CCarMorphingMesh::setFrontWeight(float weight)
+{
+    weight = weight > 1.0f ? 1.0f : weight;
+    MorphTarget* target = &targetsBegin[1];
+    if (weight != target->weight) {
+        target->weight = weight;
+        dirtyFrame = -1;
+        dirty = true;
+    }
+}
+

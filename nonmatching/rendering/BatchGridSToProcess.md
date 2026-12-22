@@ -18,3 +18,18 @@ Tried: if/else in both orders, single-armed `if (n < 0)`, unsigned
 `-fno-reorder-blocks` produces the retail fixup layout for that block but
 still misses on size alone in its own unit, and breaks SToDelete; not kept.
 Likely a branch-probability difference in retail's inline source.
+
+## Round 13
+
+`__builtin_expect(n < 0, 1)` on the `_M_advance` fixup reproduces
+retail's fall-through fixup layout. The source now has this. The local
+diff went down to 6 lines out of 74.
+
+The remaining difference is one register: retail reloads `visited` into
+r3 for the `begin() + index` copy; ours uses r0.
+
+Variants tried, all still 6 lines:
+- an explicit `_Bit_iterator` local;
+- `_M_start + index`;
+- the expect with STLport's if/else `_M_advance`: 6 with expect 1, 42
+  with expect 0 or no expect.

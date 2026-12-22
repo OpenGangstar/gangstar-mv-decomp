@@ -1,0 +1,22 @@
+# RenderFX::Event::GetCharacterPath (0x35bfc1, 202 B)
+
+Source: `RenderFXEventCharacterPath.cpp` (flags: base + `-fsigned-char`;
+externals: gameswf::free_internal, strcat and strlen via PLT 0x27f198 /
+0x27e490).
+
+Status: nonmatching (best attempt, 2 of 3; compiled size differs).
+
+Matches: the cached-path early return, the ancestor walk (tu_string buffer
+selection with an unsigned 0xFF test, then a signed -1 test for c_str), the
+weak_ptr expiry (proxy refcount drop, clear proxy and pointer), and the
+count-down strcat loop with the inlined `strcat(path, ".")`
+(strlen + '.' + NUL).
+
+Remaining differences:
+- Retail keeps the weak_proxy `free_internal(proxy, 0)` call inline
+  (`bne` skips it); ours moves it out of line (`beq` to a tail block).
+- Register allocation: retail holds `path` (this+0x25) in r5 from entry and
+  the count in r6; ours uses r0/r6 and r5.
+
+Tried: `delete this` with a class operator delete plus a smart_ptr proxy
+(`set_ref(NULL)`). That moved the alive test out of line and was worse.
