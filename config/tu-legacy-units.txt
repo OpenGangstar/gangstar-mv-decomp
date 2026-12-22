@@ -137,17 +137,6 @@ behavior-manager-unload
 behavior-resolve
 behavior-state-lifecycle
 blood-splash-anim-callback
-boat-constructors
-boat-create-wheels
-boat-destructors
-boat-drive-sfx
-boat-drop-scene-node
-boat-grab-scene-node
-boat-init-dynamic-height
-boat-members
-boat-reset-body-position
-boat-setup-scene-node
-boat-spin-wheels
 box2d-user-info
 buffer-stream-access
 buffer-stream-constructors
@@ -1233,8 +1222,6 @@ vehicle-camera-position
 vehicle-camera-side
 vehicle-chase-sounds
 vehicle-impact-sounds
-vehicle-left-eject-animation
-vehicle-queries
 vehicle-quick-fix
 vehicle-simple-queries
 vehicle-start-driving
@@ -1242,8 +1229,6 @@ vehicle-subclass-collision
 vehicle-subclass-impact-sound
 vehicle-subclass-load-explosion
 vehicle-subclass-warmup
-vehicle-trivial-accessors
-vehicles-boat-handle-destruction
 vehicles-helicopter-spin-wheels
 vehicles-helicopter-start-driving
 vehicles-moto-setup-scene-node

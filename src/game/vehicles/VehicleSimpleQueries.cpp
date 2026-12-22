@@ -125,16 +125,5 @@ private:
     int achievementId;                      // +0x3a0
 };
 
-int Vehicle::getTargetingOffset() const { return 100; }
-bool Vehicle::shouldOverrideCharacterTurn() const { return false; }
-bool Vehicle::shouldOverrideCharacterLean() const { return false; }
 bool Vehicle::hasWheels() const { return true; }
-b2Body* Vehicle::getBody() const { return body; }
-void Vehicle::motionPitch(float value) { pitch = value; }
-float Vehicle::getTurnIntensity() const { return turnIntensity; }
-int Vehicle::getMaxSpeed() const { return maxSpeed; }
-void Vehicle::aiSetDestination(LevelObject* object) { destination = object; }
-LevelObject* Vehicle::aiGetDestination() const { return destination; }
 glitch::scene::ISceneNode* Vehicle::getSkinMesh() { return skinMesh; }
-bool Vehicle::isDead() const { return health <= 0; }
-float Vehicle::turningRight() const { return turningRightFlag; }
