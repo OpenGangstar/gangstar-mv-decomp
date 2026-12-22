@@ -1409,11 +1409,6 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "weapon-manager-lifecycle",
-      "target_path": "build/android-arm/target/weapon-manager-lifecycle.o",
-      "base_path": "build/android-arm/base/weapon-manager-lifecycle.o"
-    },
-    {
       "name": "explosion-anim-callback",
       "target_path": "build/android-arm/target/explosion-anim-callback.o",
       "base_path": "build/android-arm/base/explosion-anim-callback.o"
@@ -1432,11 +1427,6 @@
       "name": "molotov-accessors",
       "target_path": "build/android-arm/target/molotov-accessors.o",
       "base_path": "build/android-arm/base/molotov-accessors.o"
-    },
-    {
-      "name": "weapon-manager-infos",
-      "target_path": "build/android-arm/target/weapon-manager-infos.o",
-      "base_path": "build/android-arm/base/weapon-manager-infos.o"
     },
     {
       "name": "rocket-launcher",
@@ -1462,11 +1452,6 @@
       "name": "rocket-update",
       "target_path": "build/android-arm/target/rocket-update.o",
       "base_path": "build/android-arm/base/rocket-update.o"
-    },
-    {
-      "name": "weapon-manager-selection",
-      "target_path": "build/android-arm/target/weapon-manager-selection.o",
-      "base_path": "build/android-arm/base/weapon-manager-selection.o"
     },
     {
       "name": "grenade-timer",
@@ -1567,16 +1552,6 @@
       "name": "npc-update",
       "target_path": "build/android-arm/target/npc-update.o",
       "base_path": "build/android-arm/base/npc-update.o"
-    },
-    {
-      "name": "weapon-manager-unlocks",
-      "target_path": "build/android-arm/target/weapon-manager-unlocks.o",
-      "base_path": "build/android-arm/base/weapon-manager-unlocks.o"
-    },
-    {
-      "name": "weapon-manager-inventory",
-      "target_path": "build/android-arm/target/weapon-manager-inventory.o",
-      "base_path": "build/android-arm/base/weapon-manager-inventory.o"
     },
     {
       "name": "grenade-molotov-explode",
@@ -3449,11 +3424,6 @@
       "base_path": "build/android-arm/base/character-physic-target-car.objdiff.elf"
     },
     {
-      "name": "combat-weapon-basics",
-      "target_path": "build/android-arm/target/combat-weapon-basics.o",
-      "base_path": "build/android-arm/base/combat-weapon-basics.objdiff.elf"
-    },
-    {
       "name": "combat-rocket",
       "target_path": "build/android-arm/target/combat-rocket.o",
       "base_path": "build/android-arm/base/combat-rocket.objdiff.elf"
@@ -3502,16 +3472,6 @@
       "name": "wanted-level-manager-ctor",
       "target_path": "build/android-arm/target/wanted-level-manager-ctor.o",
       "base_path": "build/android-arm/base/wanted-level-manager-ctor.objdiff.elf"
-    },
-    {
-      "name": "combat-weapon-manager-setup",
-      "target_path": "build/android-arm/target/combat-weapon-manager-setup.o",
-      "base_path": "build/android-arm/base/combat-weapon-manager-setup.objdiff.elf"
-    },
-    {
-      "name": "combat-weapon-manager-is-melee",
-      "target_path": "build/android-arm/target/combat-weapon-manager-is-melee.o",
-      "base_path": "build/android-arm/base/combat-weapon-manager-is-melee.objdiff.elf"
     },
     {
       "name": "combat-ev-npc-attacked",
@@ -5332,6 +5292,11 @@
       "name": "tu-driving-control-handler",
       "target_path": "build/android-arm/target/tu-driving-control-handler.o",
       "base_path": "build/android-arm/base/tu-driving-control-handler.objdiff.elf"
+    },
+    {
+      "name": "tu-weapon-manager",
+      "target_path": "build/android-arm/target/tu-weapon-manager.o",
+      "base_path": "build/android-arm/base/tu-weapon-manager.objdiff.elf"
     }
   ]
 }

@@ -14505,56 +14505,6 @@
         }
       }
     },
-    "weapon-manager-lifecycle": {
-      "source": "src/game/combat/WeaponManagerLifecycle.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManagerC2Ev": {
-          "kind": "code",
-          "address": "0x2c78e9"
-        },
-        "_ZN13WeaponManagerC1Ev": {
-          "kind": "code",
-          "address": "0x2c78f1"
-        },
-        "_ZN13WeaponManager4initEv": {
-          "kind": "code",
-          "address": "0x2c78f9"
-        },
-        "_ZN13WeaponManagerD2Ev": {
-          "kind": "code",
-          "address": "0x2c7955"
-        },
-        "_ZN13WeaponManagerD1Ev": {
-          "kind": "code",
-          "address": "0x2c7959"
-        },
-        "_ZN13WeaponManager5cleanEv": {
-          "kind": "code",
-          "address": "0x2c795d"
-        },
-        "_ZN13WeaponManager15getLHWeaponNodeEv": {
-          "kind": "code",
-          "address": "0x2c7971"
-        },
-        "_ZN13WeaponManager15getRHWeaponNodeEv": {
-          "kind": "code",
-          "address": "0x2c7975"
-        }
-      }
-    },
     "explosion-anim-callback": {
       "source": "src/game/combat/ExplosionAnimCallback.cpp",
       "flags": [
@@ -14652,56 +14602,6 @@
         "_ZN7Molotov5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x2c44b1"
-        }
-      }
-    },
-    "weapon-manager-infos": {
-      "source": "src/game/combat/WeaponManagerInfos.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager18showWeaponSelectorER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c78fd"
-        },
-        "_ZN13WeaponManager13unlimitedAmmoER11WeaponInfosb": {
-          "kind": "code",
-          "address": "0x2c7905"
-        },
-        "_ZNK13WeaponManager16areAmmoUnlimitedER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c790d"
-        },
-        "_ZN13WeaponManager7getAmmoEiR11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7915"
-        },
-        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c792d"
-        },
-        "_ZN13WeaponManager15getWeaponInListEiR11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7961"
-        },
-        "_ZNK13WeaponManager16getCurrentWeaponER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7969"
-        },
-        "_ZN13WeaponManager12isBetterThanEii": {
-          "kind": "code",
-          "address": "0x2c7979"
         }
       }
     },
@@ -14918,57 +14818,6 @@
           "address": "0x2c4e75",
           "size": 156,
           "sha256": "98e94fbf1a34bee3481f8bedc0e05863c19ffe812c4726c69ab2d86537db6997"
-        }
-      }
-    },
-    "weapon-manager-selection": {
-      "source": "src/game/combat/WeaponManagerSelection.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager26getBestUnlockedMeleeWeaponER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c79d9"
-        },
-        "_ZN13WeaponManager11setLHWeaponER9CharacterP6Weapon": {
-          "kind": "code",
-          "address": "0x2c7d95"
-        },
-        "_ZN13WeaponManager11setRHWeaponER9CharacterP6Weapon": {
-          "kind": "code",
-          "address": "0x2c7da5"
-        },
-        "_ZN13WeaponManager10swapWeaponER9CharacteriR11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7e4d"
-        }
-      },
-      "external_functions": {
-        "_ZNK6Weapon8isLockedEv": {
-          "address": "0x2c5555",
-          "size": 6,
-          "sha256": "63cf6e14ddc8ecfe4654dd570897d4eb11beee80052c7ffa73746935bb69c548"
-        },
-        "_ZN13WeaponManager9setWeaponER9CharacterP6Weaponb": {
-          "address": "0x2c7d01",
-          "size": 148,
-          "sha256": "2f0d46a6cfe33375b54d7335b0a4f5ef87a144c874bf0af4f2edb0085b580bae"
-        },
-        "_ZN13WeaponManager10swapWeaponER9CharacterR11WeaponInfos": {
-          "address": "0x2c7db5",
-          "size": 152,
-          "sha256": "1b170c10baeb6260ca103752bd0e400c6a8d83d4d32a9e2f61e9f08ea16926c7"
         }
       }
     },
@@ -15789,147 +15638,6 @@
           "address": "0x36e525",
           "size": 72,
           "sha256": "6b70b31736dd85a8646845ba3aceb769b5beb5dad48e5e0695e56bc9a401bcd2"
-        }
-      }
-    },
-    "weapon-manager-unlocks": {
-      "source": "src/game/combat/WeaponManagerUnlocks.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager21getBestUnlockedWeaponER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c79e9"
-        },
-        "_ZN13WeaponManager14hasUnlockedGunER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7b25"
-        },
-        "_ZNK13WeaponManager18releaseWeaponInfosEP11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7b51"
-        },
-        "_ZN13WeaponManager14isWeaponUsableER9CharacterP6Weapon": {
-          "kind": "code",
-          "address": "0x2c7be9"
-        },
-        "_ZN13WeaponManager11initWeaponsER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7e9d"
-        },
-        "_ZN13WeaponManager16unlockAllWeaponsER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7f09"
-        },
-        "_ZN13WeaponManager10lockWeaponEiR11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c802d"
-        },
-        "_ZN13WeaponManager14lockAllWeaponsER11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c8069"
-        }
-      },
-      "external_functions": {
-        "_ZNK9Character12isInAVehicleEv": {
-          "address": "0x28e751",
-          "size": 64,
-          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
-        },
-        "_ZNK6Weapon13getWeaponTypeEv": {
-          "address": "0x2c5525",
-          "size": 4,
-          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
-        },
-        "_ZNK6Weapon8isLockedEv": {
-          "address": "0x2c5555",
-          "size": 6,
-          "sha256": "63cf6e14ddc8ecfe4654dd570897d4eb11beee80052c7ffa73746935bb69c548"
-        },
-        "_ZNK6Weapon5isGunEv": {
-          "address": "0x2c5591",
-          "size": 54,
-          "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
-        },
-        "_ZN6Weapon4lockEv": {
-          "address": "0x2c57cd",
-          "size": 44,
-          "sha256": "da862326e3190a2af7c01d78d30288721cbd44b582270a14eb0e53ef0748ea0c"
-        },
-        "_ZN6Weapon6unlockEv": {
-          "address": "0x2c57a1",
-          "size": 44,
-          "sha256": "386764821210c3d1fddf6b8ab11a60d87d9701c0ab18f3538cccd83129d4fda0"
-        },
-        "_ZN13WeaponManager12createWeaponEi": {
-          "address": "0x2c7c6d",
-          "size": 148,
-          "sha256": "9c1612a7d76e6386bbd5ea443e4b460be26f6b8b189ef0f783b91c0813c2b1c9"
-        },
-        "_ZN13WeaponManager12isBetterThanEii": {
-          "address": "0x2c7979",
-          "size": 24,
-          "sha256": "5baadf59fb730e2c19949f16355468cd03c3860c83ece7b366d9c386c16dcfee"
-        },
-        "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
-          "address": "0x2c7b79",
-          "size": 112,
-          "sha256": "b9a14de1faae084a198b51c59e2ec9b248cff248ec2cb4779b1877fa88e55e8c"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      }
-    },
-    "weapon-manager-inventory": {
-      "source": "src/game/combat/WeaponManagerInventory.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager9addWeaponEP6WeaponR11WeaponInfos": {
-          "kind": "code",
-          "address": "0x2c7e59"
-        }
-      },
-      "external_functions": {
-        "_ZNK6Weapon13getWeaponTypeEv": {
-          "address": "0x2c5525",
-          "size": 4,
-          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
-        },
-        "_ZNK6Weapon11getClipSizeEv": {
-          "address": "0x2c552d",
-          "size": 4,
-          "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
-        },
-        "_ZN6Weapon11setClipSizeEi": {
-          "address": "0x2c555d",
-          "size": 4,
-          "sha256": "c9dd07655b48363420a746a6abadd3033933cfd55ede85a449b6b4c11a80664e"
         }
       }
     },
@@ -44852,93 +44560,6 @@
         }
       }
     },
-    "combat-weapon-basics": {
-      "source": "src/game/combat/CombatWeaponBasics.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager14getWeaponInfosEv": {
-          "kind": "code",
-          "address": "0x2c7ed1"
-        },
-        "_ZN13WeaponManager12isBareHandedEv": {
-          "kind": "code",
-          "address": "0x2c7991"
-        },
-        "_ZN13WeaponManager9setWeaponER9CharacterP6Weaponb": {
-          "kind": "code",
-          "address": "0x2c7d01"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN13WeaponManager11initWeaponsER11WeaponInfos": {
-          "address": "0x2c7e9d",
-          "size": 52,
-          "sha256": "337fbe6d5ef276585c81badda0282cedfb777c22e1645e28c487a21984256500"
-        },
-        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
-          "address": "0x3ea6f5",
-          "size": 72,
-          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
-        },
-        "_ZNK6Weapon13getWeaponTypeEv": {
-          "address": "0x2c5525",
-          "size": 4,
-          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
-        },
-        "_ZNK6Weapon8isDoubleEv": {
-          "address": "0x2c5581",
-          "size": 8,
-          "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
-        },
-        "_ZNK6Weapon8isLockedEv": {
-          "address": "0x2c5555",
-          "size": 6,
-          "sha256": "63cf6e14ddc8ecfe4654dd570897d4eb11beee80052c7ffa73746935bb69c548"
-        },
-        "memset": {
-          "address": "0x27e958",
-          "size": 12,
-          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
-          "plt_got": "0x673d68"
-        }
-      },
-      "external_globals": {
-        "_ZN6Player8s_playerE": {
-          "got_slot": "0x6763cc"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5ba764",
-          "size": 100,
-          "sha256": "88d887c779ace691ed6bf060a915ea74bc1ef6ee7144f06cb0e96b71650489b9"
-        }
-      }
-    },
     "combat-rocket": {
       "source": "src/game/combat/CombatRocket.cpp",
       "flags": [
@@ -45703,152 +45324,6 @@
           "address": "0x5baa70",
           "size": 84,
           "sha256": "7044b97a2e7f01245848e1ed90a1e9bd7c490d99037cb852f5c833ac827bda38"
-        }
-      }
-    },
-    "combat-weapon-manager-setup": {
-      "source": "src/game/combat/WeaponManagerSetup.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fno-data-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager5setupEv": {
-          "kind": "code",
-          "address": "0x2c809d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN13WeaponManagerC1Ev": {
-          "address": "0x2c78f1",
-          "size": 8,
-          "sha256": "faa6ee918cbbc1f368dbb1f17a13ab96ddd0c6db781e1ab1f664addb50e5c5c6"
-        },
-        "__aeabi_atexit": {
-          "address": "0x27e844",
-          "size": 12,
-          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
-          "plt_got": "0x673d0c"
-        },
-        "__cxa_guard_acquire": {
-          "address": "0x27ec10",
-          "size": 12,
-          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
-          "plt_got": "0x673e50"
-        },
-        "__cxa_guard_release": {
-          "address": "0x27ee50",
-          "size": 12,
-          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
-          "plt_got": "0x673f10"
-        }
-      },
-      "external_globals": {
-        "_ZN13WeaponManagerD1Ev": {
-          "got_slot": "0x67516c"
-        },
-        "__dso_handle": {
-          "got_slot": "0x674da8"
-        }
-      },
-      "local_data": {
-        ".bss": {
-          "address": "0xaa52b8",
-          "size": 12,
-          "kind": "bss",
-          "objects": [
-            [
-              0,
-              4,
-              "_ZGVZN13WeaponManager5setupEvE13weaponManager"
-            ],
-            [
-              4,
-              8,
-              "_ZZN13WeaponManager5setupEvE13weaponManager"
-            ]
-          ]
-        }
-      }
-    },
-    "combat-weapon-manager-is-melee": {
-      "source": "src/game/combat/WeaponManagerIsMeleeWeapon.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fno-data-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13WeaponManager13isMeleeWeaponEi": {
-          "kind": "code",
-          "address": "0x2c78c5"
-        },
-        "_ZN13WeaponManager12createWeaponEi": {
-          "kind": "code",
-          "address": "0x2c7c6d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
-          "address": "0x29d8a9",
-          "size": 20,
-          "sha256": "7a12f444a165a28d2240d83662954f7d3e75a97498e3ff1016549a6a6289dd67"
-        },
-        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
-          "address": "0x29edb1",
-          "size": 160,
-          "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
-        },
-        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
-          "address": "0x3e94f5",
-          "size": 4,
-          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
-        }
-      },
-      "external_globals": {
-        "_ZN11LevelObject6s_typeE": {
-          "got_slot": "0x67412c"
-        },
-        "_ZN17GameObjectManager5s_gomE": {
-          "got_slot": "0x675d34"
-        }
-      },
-      "local_rodata": {
-        ".rodata": {
-          "address": "0x5ba634",
-          "size": 64,
-          "sha256": "f5ea8a6db8e75ad2053415de9c73cc47f5ebae79553558e23ac29256fa8772f2",
-          "local_objects": [
-            [
-              0,
-              2
-            ],
-            [
-              4,
-              60
-            ]
-          ]
         }
       }
     },
@@ -80658,6 +80133,344 @@
         "_ZTV15IControlHandler": {
           "sha256": "7cdb0bf19fc00b470c926148005fabb24165720a6c647ffbcecb2c798faa9b9c",
           "relocations_sha256": "ee441047fdebb489de5c25550afadae4f6c868a8846737621d709114db21b43b"
+        }
+      }
+    },
+    "tu-weapon-manager": {
+      "source": "src/game/combat/WeaponManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-data-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN13WeaponManager13isMeleeWeaponEi": {
+          "kind": "code",
+          "address": "0x2c78c5"
+        },
+        "_ZN13WeaponManagerC2Ev": {
+          "kind": "code",
+          "address": "0x2c78e9"
+        },
+        "_ZN13WeaponManagerC1Ev": {
+          "kind": "code",
+          "address": "0x2c78f1"
+        },
+        "_ZN13WeaponManager4initEv": {
+          "kind": "code",
+          "address": "0x2c78f9"
+        },
+        "_ZN13WeaponManager18showWeaponSelectorER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c78fd"
+        },
+        "_ZN13WeaponManager13unlimitedAmmoER11WeaponInfosb": {
+          "kind": "code",
+          "address": "0x2c7905"
+        },
+        "_ZNK13WeaponManager16areAmmoUnlimitedER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c790d"
+        },
+        "_ZN13WeaponManager7getAmmoEiR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7915"
+        },
+        "_ZN13WeaponManager7setAmmoEiiR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c792d"
+        },
+        "_ZN13WeaponManagerD2Ev": {
+          "kind": "code",
+          "address": "0x2c7955"
+        },
+        "_ZN13WeaponManagerD1Ev": {
+          "kind": "code",
+          "address": "0x2c7959"
+        },
+        "_ZN13WeaponManager5cleanEv": {
+          "kind": "code",
+          "address": "0x2c795d"
+        },
+        "_ZN13WeaponManager15getWeaponInListEiR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7961"
+        },
+        "_ZNK13WeaponManager16getCurrentWeaponER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7969"
+        },
+        "_ZN13WeaponManager15getLHWeaponNodeEv": {
+          "kind": "code",
+          "address": "0x2c7971"
+        },
+        "_ZN13WeaponManager15getRHWeaponNodeEv": {
+          "kind": "code",
+          "address": "0x2c7975"
+        },
+        "_ZN13WeaponManager12isBetterThanEii": {
+          "kind": "code",
+          "address": "0x2c7979"
+        },
+        "_ZN13WeaponManager12isBareHandedEv": {
+          "kind": "code",
+          "address": "0x2c7991"
+        },
+        "_ZN13WeaponManager26getBestUnlockedMeleeWeaponER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c79d9"
+        },
+        "_ZN13WeaponManager21getBestUnlockedWeaponER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c79e9"
+        },
+        "_ZN13WeaponManager14hasUnlockedGunER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7b25"
+        },
+        "_ZNK13WeaponManager18releaseWeaponInfosEP11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7b51"
+        },
+        "_ZN13WeaponManager14isWeaponUsableER9CharacterP6Weapon": {
+          "kind": "code",
+          "address": "0x2c7be9"
+        },
+        "_ZN13WeaponManager12createWeaponEi": {
+          "kind": "code",
+          "address": "0x2c7c6d"
+        },
+        "_ZN13WeaponManager9setWeaponER9CharacterP6Weaponb": {
+          "kind": "code",
+          "address": "0x2c7d01"
+        },
+        "_ZN13WeaponManager11setLHWeaponER9CharacterP6Weapon": {
+          "kind": "code",
+          "address": "0x2c7d95"
+        },
+        "_ZN13WeaponManager11setRHWeaponER9CharacterP6Weapon": {
+          "kind": "code",
+          "address": "0x2c7da5"
+        },
+        "_ZN13WeaponManager10swapWeaponER9CharacteriR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7e4d"
+        },
+        "_ZN13WeaponManager9addWeaponEP6WeaponR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7e59"
+        },
+        "_ZN13WeaponManager11initWeaponsER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7e9d"
+        },
+        "_ZN13WeaponManager14getWeaponInfosEv": {
+          "kind": "code",
+          "address": "0x2c7ed1"
+        },
+        "_ZN13WeaponManager16unlockAllWeaponsER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7f09"
+        },
+        "_ZN13WeaponManager10lockWeaponEiR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c802d"
+        },
+        "_ZN13WeaponManager14lockAllWeaponsER11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c8069"
+        },
+        "_ZN13WeaponManager5setupEv": {
+          "kind": "code",
+          "address": "0x2c809d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "WeaponManager.cpp",
+        "file_symbol_index": 4451
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN13WeaponManager10swapWeaponER9CharacterR11WeaponInfos": {
+          "address": "0x2c7db5",
+          "size": 152,
+          "sha256": "1b170c10baeb6260ca103752bd0e400c6a8d83d4d32a9e2f61e9f08ea16926c7"
+        },
+        "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
+          "address": "0x2c7b79",
+          "size": 112,
+          "sha256": "b9a14de1faae084a198b51c59e2ec9b248cff248ec2cb4779b1877fa88e55e8c"
+        },
+        "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
+          "address": "0x29d8a9",
+          "size": 20,
+          "sha256": "7a12f444a165a28d2240d83662954f7d3e75a97498e3ff1016549a6a6289dd67"
+        },
+        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
+          "address": "0x29edb1",
+          "size": 160,
+          "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
+        },
+        "_ZN6Weapon11setClipSizeEi": {
+          "address": "0x2c555d",
+          "size": 4,
+          "sha256": "c9dd07655b48363420a746a6abadd3033933cfd55ede85a449b6b4c11a80664e"
+        },
+        "_ZN6Weapon4lockEv": {
+          "address": "0x2c57cd",
+          "size": 44,
+          "sha256": "da862326e3190a2af7c01d78d30288721cbd44b582270a14eb0e53ef0748ea0c"
+        },
+        "_ZN6Weapon6unlockEv": {
+          "address": "0x2c57a1",
+          "size": 44,
+          "sha256": "386764821210c3d1fddf6b8ab11a60d87d9701c0ab18f3538cccd83129d4fda0"
+        },
+        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+          "address": "0x3ea6f5",
+          "size": 72,
+          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+        },
+        "_ZNK6Weapon11getClipSizeEv": {
+          "address": "0x2c552d",
+          "size": 4,
+          "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
+        },
+        "_ZNK6Weapon13getWeaponTypeEv": {
+          "address": "0x2c5525",
+          "size": 4,
+          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+        },
+        "_ZNK6Weapon5isGunEv": {
+          "address": "0x2c5591",
+          "size": 54,
+          "sha256": "98204f8a3725059aa5b2be07787336dc016eab2afe9d23a97e9ba96bb13b8cb8"
+        },
+        "_ZNK6Weapon8isDoubleEv": {
+          "address": "0x2c5581",
+          "size": 8,
+          "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
+        },
+        "_ZNK6Weapon8isLockedEv": {
+          "address": "0x2c5555",
+          "size": 6,
+          "sha256": "63cf6e14ddc8ecfe4654dd570897d4eb11beee80052c7ffa73746935bb69c548"
+        },
+        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+          "address": "0x3e94f5",
+          "size": 4,
+          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
+        },
+        "_ZNK9Character12isInAVehicleEv": {
+          "address": "0x28e751",
+          "size": 64,
+          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        }
+      },
+      "external_globals": {
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
+        },
+        "_ZN13WeaponManagerD1Ev": {
+          "got_slot": "0x67516c"
+        },
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
+        },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        }
+      },
+      "local_rodata": {
+        ".rodata": {
+          "address": "0x5ba634",
+          "size": 64,
+          "sha256": "f5ea8a6db8e75ad2053415de9c73cc47f5ebae79553558e23ac29256fa8772f2",
+          "local_objects": [
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              60
+            ]
+          ]
+        },
+        ".rodata.str1.4": {
+          "address": "0x5ba764",
+          "size": 100,
+          "sha256": "88d887c779ace691ed6bf060a915ea74bc1ef6ee7144f06cb0e96b71650489b9"
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa52b8",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "_ZGVZN13WeaponManager5setupEvE13weaponManager"
+            ],
+            [
+              4,
+              8,
+              "_ZZN13WeaponManager5setupEvE13weaponManager"
+            ]
+          ]
         }
       }
     }

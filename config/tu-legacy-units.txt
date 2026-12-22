@@ -227,9 +227,6 @@ combat-explosion-load
 combat-grenade-load
 combat-molotov-load
 combat-rocket
-combat-weapon-basics
-combat-weapon-manager-is-melee
-combat-weapon-manager-setup
 confirm-payment-ctor
 control-handler-buttons
 control-handler-camera
@@ -995,11 +992,6 @@ wanted-level-manager-ctor
 wanted-meter-destructors
 warmup-family
 weapon-destructors
-weapon-manager-infos
-weapon-manager-inventory
-weapon-manager-lifecycle
-weapon-manager-selection
-weapon-manager-unlocks
 wheel-hud
 world-add-from-descriptor
 world-constructors
