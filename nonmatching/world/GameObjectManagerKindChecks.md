@@ -39,3 +39,23 @@ got-tools-v1 rejects for `local_rodata`.
 
 The tool needs to accept `local_rodata` spans whose only named symbols are
 compiler-local `CSWTCH.*` objects. The code is ready as is.
+
+## 2026-12-23: in tu-game-object-manager
+
+got-tools v3.3 and later accept CSWTCH objects in `local_rodata`, so the switch form above
+verifies in a standalone `-fno-data-sections` unit. In the TU unit `isVehicle` is selected
+and verifies (its table starts at offset 0, so it needs no folded offset). `isCharacter` and
+`isProjectile` stay open, for two reasons:
+
+- The TU unit needs `-fdata-sections`. Without it, `_ZTV17GameObjectManager` (an extra,
+  because the destructor is the key function) lands in plain `.data.rel.ro`, which got-tools
+  v3.7.5 refuses as an extra's section.
+- With `-fdata-sections` each CSWTCH table gets its own section and anchor. GCC then emits
+  `subs r2, #1` / `subs r2, #18` and `ldrb r0, [r2, #0]` instead of
+  `ldrb r0, [r2, #7]` / `[r2, #18]`.
+
+Hand-written `bool` tables in one custom section with `(table - start)[type]` produce the
+same instructions as retail. The verifier rejects them because retail's CSWTCH objects must
+correspond to compiler CSWTCH objects (`compiled local objects differ from local_objects`).
+That makes three materially different forms, so the attempt is stopped. Next: a verifier
+rule for a TU-owned vtable in plain `.data.rel.ro`.

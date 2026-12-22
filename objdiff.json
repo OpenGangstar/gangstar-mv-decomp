@@ -64,51 +64,6 @@
       "base_path": "build/android-arm/base/analogstick-state.o"
     },
     {
-      "name": "structs-basic-read",
-      "target_path": "build/android-arm/target/structs-basic-read.o",
-      "base_path": "build/android-arm/base/structs-basic-read.elf"
-    },
-    {
-      "name": "structs-vector",
-      "target_path": "build/android-arm/target/structs-vector.o",
-      "base_path": "build/android-arm/base/structs-vector.elf"
-    },
-    {
-      "name": "structs-marker",
-      "target_path": "build/android-arm/target/structs-marker.o",
-      "base_path": "build/android-arm/base/structs-marker.elf"
-    },
-    {
-      "name": "structs-item",
-      "target_path": "build/android-arm/target/structs-item.o",
-      "base_path": "build/android-arm/base/structs-item.elf"
-    },
-    {
-      "name": "structs-rocket",
-      "target_path": "build/android-arm/target/structs-rocket.o",
-      "base_path": "build/android-arm/base/structs-rocket.elf"
-    },
-    {
-      "name": "structs-checkpoint",
-      "target_path": "build/android-arm/target/structs-checkpoint.o",
-      "base_path": "build/android-arm/base/structs-checkpoint.elf"
-    },
-    {
-      "name": "structs-scene-camera",
-      "target_path": "build/android-arm/target/structs-scene-camera.o",
-      "base_path": "build/android-arm/base/structs-scene-camera.elf"
-    },
-    {
-      "name": "structs-weapon",
-      "target_path": "build/android-arm/target/structs-weapon.o",
-      "base_path": "build/android-arm/base/structs-weapon.elf"
-    },
-    {
-      "name": "structs-npc",
-      "target_path": "build/android-arm/target/structs-npc.o",
-      "base_path": "build/android-arm/base/structs-npc.elf"
-    },
-    {
       "name": "structs-spawnpoint-read",
       "target_path": "build/android-arm/target/structs-spawnpoint-read.o",
       "base_path": "build/android-arm/base/structs-spawnpoint-read.objdiff.elf"
@@ -159,19 +114,9 @@
       "base_path": "build/android-arm/base/hud-manager-unreg-updatable.elf"
     },
     {
-      "name": "gom-spawn-npc",
-      "target_path": "build/android-arm/target/gom-spawn-npc.o",
-      "base_path": "build/android-arm/base/gom-spawn-npc.elf"
-    },
-    {
       "name": "driving-hud-show",
       "target_path": "build/android-arm/target/driving-hud-show.o",
       "base_path": "build/android-arm/base/driving-hud-show.objdiff.elf"
-    },
-    {
-      "name": "gom-spawn-game-object",
-      "target_path": "build/android-arm/target/gom-spawn-game-object.o",
-      "base_path": "build/android-arm/base/gom-spawn-game-object.elf"
     },
     {
       "name": "follow-camera-position",
@@ -797,26 +742,6 @@
       "name": "gs3dstuff-draw-box",
       "target_path": "build/android-arm/target/gs3dstuff-draw-box.o",
       "base_path": "build/android-arm/base/gs3dstuff-draw-box.o"
-    },
-    {
-      "name": "game-object-manager-lists",
-      "base_path": "build/android-arm/base/game-object-manager-lists.elf",
-      "target_path": "build/android-arm/target/game-object-manager-lists.o"
-    },
-    {
-      "name": "game-object-manager-metatype-kinds",
-      "base_path": "build/android-arm/base/game-object-manager-metatype-kinds.o",
-      "target_path": "build/android-arm/target/game-object-manager-metatype-kinds.o"
-    },
-    {
-      "name": "game-object-manager-object-kinds",
-      "base_path": "build/android-arm/base/game-object-manager-object-kinds.elf",
-      "target_path": "build/android-arm/target/game-object-manager-object-kinds.o"
-    },
-    {
-      "name": "game-object-manager-is-car",
-      "base_path": "build/android-arm/base/game-object-manager-is-car.elf",
-      "target_path": "build/android-arm/target/game-object-manager-is-car.o"
     },
     {
       "name": "level-object-accessors",
@@ -1544,21 +1469,6 @@
       "base_path": "build/android-arm/base/structs-car-rental-read.elf"
     },
     {
-      "name": "structs-scolor-read",
-      "target_path": "build/android-arm/target/structs-scolor-read.o",
-      "base_path": "build/android-arm/base/structs-scolor-read.elf"
-    },
-    {
-      "name": "structs-record-reads",
-      "target_path": "build/android-arm/target/structs-record-reads.o",
-      "base_path": "build/android-arm/base/structs-record-reads.elf"
-    },
-    {
-      "name": "structs-player-read",
-      "target_path": "build/android-arm/target/structs-player-read.o",
-      "base_path": "build/android-arm/base/structs-player-read.elf"
-    },
-    {
       "name": "lock-animate",
       "target_path": "build/android-arm/target/lock-animate.o",
       "base_path": "build/android-arm/base/lock-animate.elf"
@@ -1652,11 +1562,6 @@
       "name": "scene-animation-set",
       "target_path": "build/android-arm/target/scene-animation-set.o",
       "base_path": "build/android-arm/base/scene-animation-set.objdiff.elf"
-    },
-    {
-      "name": "animation-manager-get-instance",
-      "target_path": "build/android-arm/target/animation-manager-get-instance.o",
-      "base_path": "build/android-arm/base/animation-manager-get-instance.objdiff.elf"
     },
     {
       "name": "player-weapons-and-disable",
@@ -2944,11 +2849,6 @@
       "base_path": "build/android-arm/base/cover-object-ctor.objdiff.elf"
     },
     {
-      "name": "game-object-manager-setup",
-      "target_path": "build/android-arm/target/game-object-manager-setup.o",
-      "base_path": "build/android-arm/base/game-object-manager-setup.objdiff.elf"
-    },
-    {
       "name": "collision-callback-destroy",
       "target_path": "build/android-arm/target/collision-callback-destroy.o",
       "base_path": "build/android-arm/base/collision-callback-destroy.objdiff.elf"
@@ -2957,11 +2857,6 @@
       "name": "trail-mgr-destructor",
       "target_path": "build/android-arm/target/trail-mgr-destructor.o",
       "base_path": "build/android-arm/base/trail-mgr-destructor.objdiff.elf"
-    },
-    {
-      "name": "game-object-manager-remove-and-destroy",
-      "target_path": "build/android-arm/target/game-object-manager-remove-and-destroy.o",
-      "base_path": "build/android-arm/base/game-object-manager-remove-and-destroy.objdiff.elf"
     },
     {
       "name": "cover-object-destructor",
@@ -3004,11 +2899,6 @@
       "base_path": "build/android-arm/base/level-object-constructors.objdiff.elf"
     },
     {
-      "name": "game-object-manager-clear",
-      "target_path": "build/android-arm/target/game-object-manager-clear.o",
-      "base_path": "build/android-arm/base/game-object-manager-clear.objdiff.elf"
-    },
-    {
       "name": "ssegment-ext-hit",
       "target_path": "build/android-arm/target/ssegment-ext-hit.o",
       "base_path": "build/android-arm/base/ssegment-ext-hit.objdiff.elf"
@@ -3044,19 +2934,9 @@
       "base_path": "build/android-arm/base/level-object-destructors.objdiff.elf"
     },
     {
-      "name": "game-object-manager-destructors",
-      "target_path": "build/android-arm/target/game-object-manager-destructors.o",
-      "base_path": "build/android-arm/base/game-object-manager-destructors.objdiff.elf"
-    },
-    {
       "name": "level-object-grab-scene-node",
       "target_path": "build/android-arm/target/level-object-grab-scene-node.o",
       "base_path": "build/android-arm/base/level-object-grab-scene-node.objdiff.elf"
-    },
-    {
-      "name": "game-object-manager-spawn-npc-in-vehicle",
-      "target_path": "build/android-arm/target/game-object-manager-spawn-npc-in-vehicle.o",
-      "base_path": "build/android-arm/base/game-object-manager-spawn-npc-in-vehicle.objdiff.elf"
     },
     {
       "name": "teleport-unlock",
@@ -4387,6 +4267,11 @@
       "name": "tu-android",
       "target_path": "build/android-arm/target/tu-android.o",
       "base_path": "build/android-arm/base/tu-android.objdiff.elf"
+    },
+    {
+      "name": "tu-game-object-manager",
+      "target_path": "build/android-arm/target/tu-game-object-manager.o",
+      "base_path": "build/android-arm/base/tu-game-object-manager.objdiff.elf"
     }
   ]
 }
