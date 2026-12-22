@@ -1409,11 +1409,6 @@
       "base_path": "build/android-arm/base/character-free-fire-objects.objdiff.elf"
     },
     {
-      "name": "scene-animation-set",
-      "target_path": "build/android-arm/target/scene-animation-set.o",
-      "base_path": "build/android-arm/base/scene-animation-set.objdiff.elf"
-    },
-    {
       "name": "character-scene-objects-and-ai",
       "target_path": "build/android-arm/target/character-scene-objects-and-ai.o",
       "base_path": "build/android-arm/base/character-scene-objects-and-ai.objdiff.elf"
@@ -2227,11 +2222,6 @@
       "name": "character-cutoff-maneuver",
       "target_path": "build/android-arm/target/character-cutoff-maneuver.o",
       "base_path": "build/android-arm/base/character-cutoff-maneuver.elf"
-    },
-    {
-      "name": "scene-animation-set-buffers",
-      "target_path": "build/android-arm/target/scene-animation-set-buffers.o",
-      "base_path": "build/android-arm/base/scene-animation-set-buffers.elf"
     },
     {
       "name": "animator-tree-selector-update",
@@ -3942,6 +3932,11 @@
       "name": "tu-wanted-meter",
       "target_path": "build/android-arm/target/tu-wanted-meter.o",
       "base_path": "build/android-arm/base/tu-wanted-meter.objdiff.elf"
+    },
+    {
+      "name": "tu-scene-animation-set",
+      "target_path": "build/android-arm/target/tu-scene-animation-set.o",
+      "base_path": "build/android-arm/base/tu-scene-animation-set.objdiff.elf"
     }
   ]
 }

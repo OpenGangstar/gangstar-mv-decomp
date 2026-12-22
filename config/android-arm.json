@@ -16734,128 +16734,6 @@
         }
       }
     },
-    "scene-animation-set": {
-      "source": "src/game/characters/SceneAnimationSet.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN17SceneAnimationSetD1Ev": {
-          "kind": "code",
-          "address": "0x335679"
-        },
-        "_ZN17SceneAnimationSetD2Ev": {
-          "kind": "code",
-          "address": "0x3356b5"
-        },
-        "_ZN17SceneAnimationSetC1Ei": {
-          "kind": "code",
-          "address": "0x33584d"
-        },
-        "_ZN17SceneAnimationSetC2Ei": {
-          "kind": "code",
-          "address": "0x3358f1"
-        },
-        "_ZN17SceneAnimationSet31createSceneNodeAnimatorSnapShotEv": {
-          "kind": "code",
-          "address": "0x335821"
-        },
-        "_ZN17SceneAnimationSet26createSceneNodeAnimatorSetEv": {
-          "kind": "code",
-          "address": "0x335a05"
-        },
-        "_ZN17SceneAnimationSetD0Ev": {
-          "kind": "code",
-          "address": "0x335a31"
-        },
-        "_ZN17SceneAnimationSet18getColladaDatabaseEiPKc": {
-          "kind": "code",
-          "address": "0x335a45"
-        },
-        "_ZN17SceneAnimationSet22destroyColladaDatabaseEv": {
-          "kind": "code",
-          "address": "0x335ba5"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z10GlitchFreePv": {
-          "address": "0x281455",
-          "size": 10,
-          "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
-        },
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN26CustomSceneNodeAnimatorSetC1EPN6glitch7collada13CAnimationSetE": {
-          "address": "0x335995",
-          "size": 112,
-          "sha256": "90c58a785c1eab17f1aded6143a5b8f42c685df61cec29681fc10539eef7d75a"
-        },
-        "_ZN31CustomSceneNodeAnimatorSnapShotC1EPN6glitch7collada13CAnimationSetE": {
-          "address": "0x2dc7ed",
-          "size": 80,
-          "sha256": "544e0f6d92f8b82a2b820b06743792fa082e6314711274b44a12c56c9f648ce0"
-        },
-        "_ZN6glitch7collada16CColladaDatabaseC1EPKcPNS0_15CColladaFactoryE": {
-          "address": "0x46cd0d",
-          "size": 52,
-          "sha256": "cc116142c513fad0e5049feafe71cb64bcf0cf52a03982d2c7bc56477b69b53f"
-        },
-        "_ZN6glitch7collada16CColladaDatabaseD1Ev": {
-          "address": "0x4740a9",
-          "size": 104,
-          "sha256": "a278e3f5b50f73a43a59508d2622ab5410cb3f1366a0003af449347c14d8cc75"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZN17SceneAnimationSet17s_colladaDatabaseE": {
-          "got_slot": "0x676200"
-        },
-        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
-          "got_slot": "0x676e98"
-        },
-        "_ZTV17SceneAnimationSet": {
-          "got_slot": "0x6750f8"
-        },
-        "_ZTVN6glitch7collada13CAnimationSetE": {
-          "got_slot": "0x67679c"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c18e0",
-          "size": 72,
-          "sha256": "98f214cd5c3f589522b5bbfd97e8da8127e55480c8b56f853440a9b535cf661b"
-        }
-      },
-      "extra_definitions": [
-        "_ZTV17SceneAnimationSet"
-      ]
-    },
     "character-scene-objects-and-ai": {
       "source": "src/game/characters/CharacterSceneObjectsAndAI.cpp",
       "flags": [
@@ -31530,40 +31408,6 @@
         }
       }
     },
-    "scene-animation-set-buffers": {
-      "source": "src/game/characters/SceneAnimationSetBuffers.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN17SceneAnimationSet17getBlendingBufferEiPN6glitch7collada25CSceneNodeAnimatorBlenderE": {
-          "address": "0x335b59",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZNSt6vectorIhN6glitch4core10SAllocatorIhLNS0_6memory13E_MEMORY_HINTE0EEEE7reserveEj": {
-          "address": "0x335711",
-          "size": 70,
-          "sha256": "113dc79197eba378d1b02743f99db307657759207a7672ff36ba4fcf79943ec0"
-        },
-        "_ZNSt6vectorIhN6glitch4core10SAllocatorIhLNS0_6memory13E_MEMORY_HINTE0EEEE6resizeEjRKh": {
-          "address": "0x335b35",
-          "size": 34,
-          "sha256": "36759d9d8d08bc726349f39d4e9787a002860b0ee70e68da7814deffc9b5f63b"
-        }
-      }
-    },
     "animator-tree-selector-update": {
       "source": "src/game/characters/AnimatorTreeSelectorUpdate.cpp",
       "flags": [
@@ -37005,10 +36849,6 @@
         "_ZN26CustomSceneNodeAnimatorSetC2EPN6glitch7collada13CAnimationSetE": {
           "kind": "code",
           "address": "0x2dc781"
-        },
-        "_ZN26CustomSceneNodeAnimatorSetC1EPN6glitch7collada13CAnimationSetE": {
-          "kind": "code",
-          "address": "0x335995"
         }
       },
       "verification_mode": "miami_got_generic_v1",
@@ -37037,7 +36877,10 @@
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZN26CustomSceneNodeAnimatorSetC1EPN6glitch7collada13CAnimationSetE"
+      ]
     },
     "custom-animator-snapshot-dtor": {
       "source": "src/game/rendering/AnimatorSnapShotDestructor.cpp",
@@ -75607,6 +75450,160 @@
           "sha256": "65b899461d0ba8251559bd45bf0f1fcf8c206a5dfe1c180dd6ebd84f50a0d03d"
         }
       }
+    },
+    "tu-scene-animation-set": {
+      "source": "src/game/characters/SceneAnimationSet.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
+      ],
+      "symbols": {
+        "_ZN17SceneAnimationSetD1Ev": {
+          "kind": "code",
+          "address": "0x335679"
+        },
+        "_ZN17SceneAnimationSetD2Ev": {
+          "kind": "code",
+          "address": "0x3356b5"
+        },
+        "_ZN17SceneAnimationSet31createSceneNodeAnimatorSnapShotEv": {
+          "kind": "code",
+          "address": "0x335821"
+        },
+        "_ZN17SceneAnimationSetC1Ei": {
+          "kind": "code",
+          "address": "0x33584d"
+        },
+        "_ZN17SceneAnimationSetC2Ei": {
+          "kind": "code",
+          "address": "0x3358f1"
+        },
+        "_ZN26CustomSceneNodeAnimatorSetC1EPN6glitch7collada13CAnimationSetE": {
+          "kind": "code",
+          "address": "0x335995"
+        },
+        "_ZN17SceneAnimationSet26createSceneNodeAnimatorSetEv": {
+          "kind": "code",
+          "address": "0x335a05"
+        },
+        "_ZN17SceneAnimationSetD0Ev": {
+          "kind": "code",
+          "address": "0x335a31"
+        },
+        "_ZN17SceneAnimationSet18getColladaDatabaseEiPKc": {
+          "kind": "code",
+          "address": "0x335a45"
+        },
+        "_ZN17SceneAnimationSet17getBlendingBufferEiPN6glitch7collada25CSceneNodeAnimatorBlenderE": {
+          "kind": "code",
+          "address": "0x335b59"
+        },
+        "_ZN17SceneAnimationSet22destroyColladaDatabaseEv": {
+          "kind": "code",
+          "address": "0x335ba5"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "SceneAnimationSet.cpp",
+        "file_symbol_index": 13553
+      },
+      "external_functions": {
+        "_Z10GlitchFreePv": {
+          "address": "0x281455",
+          "size": 10,
+          "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN31CustomSceneNodeAnimatorSnapShotC1EPN6glitch7collada13CAnimationSetE": {
+          "address": "0x2dc7ed",
+          "size": 80,
+          "sha256": "544e0f6d92f8b82a2b820b06743792fa082e6314711274b44a12c56c9f648ce0"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseC1EPKcPNS0_15CColladaFactoryE": {
+          "address": "0x46cd0d",
+          "size": 52,
+          "sha256": "cc116142c513fad0e5049feafe71cb64bcf0cf52a03982d2c7bc56477b69b53f"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseD1Ev": {
+          "address": "0x4740a9",
+          "size": 104,
+          "sha256": "a278e3f5b50f73a43a59508d2622ab5410cb3f1366a0003af449347c14d8cc75"
+        },
+        "_ZN6glitch7collada21CSceneNodeAnimatorSetC2ERKN5boost13intrusive_ptrINS0_13CAnimationSetEEE": {
+          "address": "0x499fb9",
+          "size": 96,
+          "sha256": "e8951c2252c597bdc86b66e8808d1d07ffe1a42296e871796ae1fd8caf0dc2f4"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNSt6vectorIhN6glitch4core10SAllocatorIhLNS0_6memory13E_MEMORY_HINTE0EEEE6resizeEjRKh": {
+          "address": "0x335b35",
+          "size": 34,
+          "sha256": "36759d9d8d08bc726349f39d4e9787a002860b0ee70e68da7814deffc9b5f63b"
+        },
+        "_ZNSt6vectorIhN6glitch4core10SAllocatorIhLNS0_6memory13E_MEMORY_HINTE0EEEE7reserveEj": {
+          "address": "0x335711",
+          "size": 70,
+          "sha256": "113dc79197eba378d1b02743f99db307657759207a7672ff36ba4fcf79943ec0"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN17SceneAnimationSet17s_colladaDatabaseE": {
+          "got_slot": "0x676200"
+        },
+        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
+          "got_slot": "0x676e98"
+        },
+        "_ZTT26CustomSceneNodeAnimatorSet": {
+          "got_slot": "0x676518"
+        },
+        "_ZTV17SceneAnimationSet": {
+          "got_slot": "0x6750f8"
+        },
+        "_ZTV26CustomSceneNodeAnimatorSet": {
+          "got_slot": "0x67639c"
+        },
+        "_ZTVN6glitch17IReferenceCountedE": {
+          "got_slot": "0x675ab4"
+        },
+        "_ZTVN6glitch7collada13CAnimationSetE": {
+          "got_slot": "0x67679c"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c18e0",
+          "size": 72,
+          "sha256": "98f214cd5c3f589522b5bbfd97e8da8127e55480c8b56f853440a9b535cf661b"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV17SceneAnimationSet"
+      ]
     }
   }
 }

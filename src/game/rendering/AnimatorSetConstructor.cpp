@@ -1,5 +1,7 @@
 // Reconstructed from Miami retail assembly.
-// CustomSceneNodeAnimatorSet constructors (C1 and C2). The class derives
+// CustomSceneNodeAnimatorSet constructors (C1 and C2). Only C2 is selected here; C1, a
+// COMDAT copy in retail SceneAnimationSet.cpp, belongs to tu-scene-animation-set and is an
+// uncredited extra in this unit. The class derives
 // from glitch::collada::CSceneNodeAnimatorSet (+0) and
 // CustomSceneNodeAnimatorFilter (+0x58). It reaches glitch::IReferenceCounted
 // (+0x68 in the complete object) virtually. The VTT and vtable group
