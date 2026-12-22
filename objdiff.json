@@ -3077,6 +3077,196 @@
       "name": "swf-operator-new",
       "target_path": "build/android-arm/target/swf-operator-new.o",
       "base_path": "build/android-arm/base/swf-operator-new.elf"
+    },
+    {
+      "name": "car-sounds-init",
+      "target_path": "build/android-arm/target/car-sounds-init.o",
+      "base_path": "build/android-arm/base/car-sounds-init.objdiff.elf"
+    },
+    {
+      "name": "transformation-deleting-destructor",
+      "target_path": "build/android-arm/target/transformation-deleting-destructor.o",
+      "base_path": "build/android-arm/base/transformation-deleting-destructor.objdiff.elf"
+    },
+    {
+      "name": "rocket-deleting-destructor",
+      "target_path": "build/android-arm/target/rocket-deleting-destructor.o",
+      "base_path": "build/android-arm/base/rocket-deleting-destructor.objdiff.elf"
+    },
+    {
+      "name": "widgets-arrows-update-localization",
+      "target_path": "build/android-arm/target/widgets-arrows-update-localization.o",
+      "base_path": "build/android-arm/base/widgets-arrows-update-localization.objdiff.elf"
+    },
+    {
+      "name": "hud-element-draw-thunk",
+      "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
+      "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
+    },
+    {
+      "name": "bullet-trace-manager-destructors",
+      "target_path": "build/android-arm/target/bullet-trace-manager-destructors.o",
+      "base_path": "build/android-arm/base/bullet-trace-manager-destructors.objdiff.elf"
+    },
+    {
+      "name": "rocket-launch",
+      "target_path": "build/android-arm/target/rocket-launch.o",
+      "base_path": "build/android-arm/base/rocket-launch.objdiff.elf"
+    },
+    {
+      "name": "state-machine-thunks",
+      "target_path": "build/android-arm/target/state-machine-thunks.o",
+      "base_path": "build/android-arm/base/state-machine-thunks.objdiff.elf"
+    },
+    {
+      "name": "hud-element-draw2d-thunk",
+      "target_path": "build/android-arm/target/hud-element-draw2d-thunk.o",
+      "base_path": "build/android-arm/base/hud-element-draw2d-thunk.objdiff.elf"
+    },
+    {
+      "name": "boat-destructors",
+      "target_path": "build/android-arm/target/boat-destructors.o",
+      "base_path": "build/android-arm/base/boat-destructors.objdiff.elf"
+    },
+    {
+      "name": "helicopter-destructors",
+      "target_path": "build/android-arm/target/helicopter-destructors.o",
+      "base_path": "build/android-arm/base/helicopter-destructors.objdiff.elf"
+    },
+    {
+      "name": "moto-destructors",
+      "target_path": "build/android-arm/target/moto-destructors.o",
+      "base_path": "build/android-arm/base/moto-destructors.objdiff.elf"
+    },
+    {
+      "name": "grenade-destructors",
+      "target_path": "build/android-arm/target/grenade-destructors.o",
+      "base_path": "build/android-arm/base/grenade-destructors.objdiff.elf"
+    },
+    {
+      "name": "asprite-destructors",
+      "target_path": "build/android-arm/target/asprite-destructors.o",
+      "base_path": "build/android-arm/base/asprite-destructors.objdiff.elf"
+    },
+    {
+      "name": "vehicle-destructors",
+      "target_path": "build/android-arm/target/vehicle-destructors.o",
+      "base_path": "build/android-arm/base/vehicle-destructors.objdiff.elf"
+    },
+    {
+      "name": "render-object-destructors",
+      "target_path": "build/android-arm/target/render-object-destructors.o",
+      "base_path": "build/android-arm/base/render-object-destructors.objdiff.elf"
+    },
+    {
+      "name": "character-type-queries",
+      "target_path": "build/android-arm/target/character-type-queries.o",
+      "base_path": "build/android-arm/base/character-type-queries.objdiff.elf"
+    },
+    {
+      "name": "character-stop-fire",
+      "target_path": "build/android-arm/target/character-stop-fire.o",
+      "base_path": "build/android-arm/base/character-stop-fire.objdiff.elf"
+    },
+    {
+      "name": "molotov-destructors",
+      "target_path": "build/android-arm/target/molotov-destructors.o",
+      "base_path": "build/android-arm/base/molotov-destructors.objdiff.elf"
+    },
+    {
+      "name": "animation-manager-accessors",
+      "target_path": "build/android-arm/target/animation-manager-accessors.o",
+      "base_path": "build/android-arm/base/animation-manager-accessors.objdiff.elf"
+    },
+    {
+      "name": "animobject-destructors",
+      "target_path": "build/android-arm/target/animobject-destructors.o",
+      "base_path": "build/android-arm/base/animobject-destructors.objdiff.elf"
+    },
+    {
+      "name": "animator-tree-selector-lifetime",
+      "target_path": "build/android-arm/target/animator-tree-selector-lifetime.o",
+      "base_path": "build/android-arm/base/animator-tree-selector-lifetime.objdiff.elf"
+    },
+    {
+      "name": "player-cash-and-status",
+      "target_path": "build/android-arm/target/player-cash-and-status.o",
+      "base_path": "build/android-arm/base/player-cash-and-status.objdiff.elf"
+    },
+    {
+      "name": "character-free-fire-objects",
+      "target_path": "build/android-arm/target/character-free-fire-objects.o",
+      "base_path": "build/android-arm/base/character-free-fire-objects.objdiff.elf"
+    },
+    {
+      "name": "scene-animation-set",
+      "target_path": "build/android-arm/target/scene-animation-set.o",
+      "base_path": "build/android-arm/base/scene-animation-set.objdiff.elf"
+    },
+    {
+      "name": "animation-manager-lifetime",
+      "target_path": "build/android-arm/target/animation-manager-lifetime.o",
+      "base_path": "build/android-arm/base/animation-manager-lifetime.objdiff.elf"
+    },
+    {
+      "name": "animation-manager-get-instance",
+      "target_path": "build/android-arm/target/animation-manager-get-instance.o",
+      "base_path": "build/android-arm/base/animation-manager-get-instance.objdiff.elf"
+    },
+    {
+      "name": "player-weapons-and-disable",
+      "target_path": "build/android-arm/target/player-weapons-and-disable.o",
+      "base_path": "build/android-arm/base/player-weapons-and-disable.objdiff.elf"
+    },
+    {
+      "name": "character-scene-objects-and-ai",
+      "target_path": "build/android-arm/target/character-scene-objects-and-ai.o",
+      "base_path": "build/android-arm/base/character-scene-objects-and-ai.objdiff.elf"
+    },
+    {
+      "name": "player-show-weapon-selector",
+      "target_path": "build/android-arm/target/player-show-weapon-selector.o",
+      "base_path": "build/android-arm/base/player-show-weapon-selector.objdiff.elf"
+    },
+    {
+      "name": "character-collisions-splash-kick",
+      "target_path": "build/android-arm/target/character-collisions-splash-kick.o",
+      "base_path": "build/android-arm/base/character-collisions-splash-kick.objdiff.elf"
+    },
+    {
+      "name": "animation-manager-anim-lists",
+      "target_path": "build/android-arm/target/animation-manager-anim-lists.o",
+      "base_path": "build/android-arm/base/animation-manager-anim-lists.objdiff.elf"
+    },
+    {
+      "name": "physic-attributes-small",
+      "target_path": "build/android-arm/target/physic-attributes-small.o",
+      "base_path": "build/android-arm/base/physic-attributes-small.objdiff.elf"
+    },
+    {
+      "name": "animation-manager-load",
+      "target_path": "build/android-arm/target/animation-manager-load.o",
+      "base_path": "build/android-arm/base/animation-manager-load.objdiff.elf"
+    },
+    {
+      "name": "character-particles-fx",
+      "target_path": "build/android-arm/target/character-particles-fx.o",
+      "base_path": "build/android-arm/base/character-particles-fx.objdiff.elf"
+    },
+    {
+      "name": "android-set-orientation",
+      "target_path": "build/android-arm/target/android-set-orientation.o",
+      "base_path": "build/android-arm/base/android-set-orientation.objdiff.elf"
+    },
+    {
+      "name": "application-set-orientation",
+      "target_path": "build/android-arm/target/application-set-orientation.o",
+      "base_path": "build/android-arm/base/application-set-orientation.objdiff.elf"
+    },
+    {
+      "name": "player-character-thunks",
+      "target_path": "build/android-arm/target/player-character-thunks.o",
+      "base_path": "build/android-arm/base/player-character-thunks.objdiff.elf"
     }
   ]
 }

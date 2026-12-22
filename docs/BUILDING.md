@@ -236,8 +236,15 @@ tool versions and immutable input hashes.
 Objdiff 3.8.1 cannot parse the raw GOTPC object or complete linked context.
 After original-image verification succeeds, a separate `*.objdiff.elf`
 diagnostic retains only selected symbols/sections and uses zero-based
-object-style section metadata. All instruction/literal bytes are unchanged
-and checked against the original. This view never supplies verification
+object-style section metadata. objcopy copies the selected sections at their
+linked addresses; `zero_section_addresses` then sets those sections' `sh_addr`
+to 0, makes their symbols section-relative and drops the program header table.
+objcopy itself cannot move a section that shares the first PT_LOAD with the
+file headers ("Not enough room for program headers"). Every unit's view goes
+through this step, including the context-mode units (`miami_got_v1` and the other
+closed profiles) and data units, not only generic GOT units. It edits only the ELF
+header, section headers and symbol values of the diagnostic copy. All
+instruction/literal bytes are unchanged and checked against the original. This view never supplies verification
 evidence or progress credit. See the
 [constructor proof](matches/AnimObject-constructors.md) for limitations.
 
@@ -264,6 +271,220 @@ default. Use --include-vendored for the complete analysis listing set.
 Game-only listings and asm/functions.tsv are committed together. The
 repository check rejects excluded components, unexpected assembly paths,
 and index entries without a corresponding tracked listing.
+
+## Generic GOT verification (`miami_got_generic_v1`)
+
+New GOT-using functions should use this config-only profile
+(`tools/got_generic.py`) instead of a dedicated verification module. The
+unchanged compiler object is linked by GNU ld 2.19 into the same complete
+pinned context as `miami_got_v1` (base record
+`config/android-arm-got-context.json`, real Android-8 DSOs, ordinary seed
+harnesses, zero-allocation absolute declarations of every other retail
+global, `-shared -Bsymbolic`). The selected definitions are removed from the
+declarations; everything else is the retail symbol order. No relocation is
+patched, masked or rewritten.
+
+The linker script places each unit input section through the pattern
+`[s]elected.o(...)`, never the plain name `selected.o`. GNU ld loads a file
+named plainly in a SECTIONS statement while it reads the `-T` script, before
+every command-line input. That puts the unit's symbols into the linker hash
+table ahead of the metadata and seed objects. ld assigns GOT slots by walking
+that table, and bfd rehashes it as it grows, so two GOT symbols in one hash
+chain can swap slots (`_ZTV7Molotov`/`_ZTV10HitWarning` at 0x675e1c, and
+`s_animationSet`/`_ZTVN7gameswf16as_netconnectionE` at 0x676bc8). The pattern
+leaves the object at its command-line position, after the seeds. After the
+link, each `.selN`/`.lroN`/`.extN` output section must exist exactly once at
+its declared address, with its input section's size.
+
+Acceptance requires, in this order:
+
+1. Object shape: the object defines exactly the selected global functions
+   plus any declared `extra_definitions`, each in its own section; allocated
+   payload is limited to those sections and the declared `local_rodata`
+   sections. Only REL
+   `R_ARM_THM_CALL` (to `external_functions`, an extra definition or another
+   selected function),
+   `R_ARM_BASE_PREL` (`_GLOBAL_OFFSET_TABLE_`), `R_ARM_GOT_BREL` (to
+   `external_globals`, zero addend) and `R_ARM_GOTOFF32` (to a declared
+   `local_rodata` section) are accepted. Every declared entry must be used.
+2. Live retail (when available): the complete GOT/PLT/import inventory equals
+   the pinned base record, the complete declaration order equals retail,
+   every external function's bytes/PLT identity is pinned, each declared GOT
+   slot's retail `.rel.dyn` identity matches the symbol (an `R_ARM_GLOB_DAT`
+   naming it, or an anonymous `R_ARM_RELATIVE` whose retail slot value is the
+   symbol's unique `st_value`; almost every Miami global slot is RELATIVE), and
+   each `local_rodata` span is relocation-free read-only `.rodata` with the
+   pinned hash whose only named symbols are its declared `local_objects`.
+3. Linked context: the complete 14,000-byte GOT, 3,656-byte PLT, all 3,497 GOT
+   relocations, all 310 imports and all 3,194 named global slots equal retail;
+   no other dynamic relocation exists.
+4. Per relocation: each BL/BLX decodes to the declared Thumb function or PLT
+   entry (whose linked JUMP_SLOT names the import), each GOT literal equals
+   the declared slot offset, each GOTPC/GOTOFF literal equals the value GNU ld
+   must produce for the retail GOT origin and declared rodata address, and the
+   linked rodata bytes equal retail.
+5. `build.verify` compares every selected function at its original address
+   with the recorded retail bytes, reporting the first differing byte.
+
+Recipe for a new function:
+
+```text
+# 1. add the unit with only source/flags/symbols and the generic mode
+"my-unit": {"source": "src/game/<area>/<File>.cpp", "verification_mode": "miami_got_generic_v1",
+            "flags": [...usual Thumb flags incl. -fPIC...],
+            "symbols": {"<mangled>": {"kind": "code", "address": "0x<thumb address>"}}}
+# 2. compile only (no credit) and derive the context entries from retail
+python <pool>/tools/tryunit.py <worktree> my-unit --measure
+python -m tools.got_generic suggest my-unit build/tryunit/my-unit/my-unit.o <retail .so>
+# 3. paste the printed external_functions / external_globals / local_rodata
+#    into the unit, add the objdiff.json entry, then verify
+python <pool>/tools/tryunit.py <worktree> my-unit
+```
+
+`suggest` reads retail literal/branch targets and fails if a retail GOT slot
+names a different symbol than the object references; review its output
+rather than editing it to fit. `external_globals` entries are
+`{"got_slot": "0x..."}`; `local_rodata` entries are
+`{"address", "size", "sha256"}` (plus optional `local_objects`) for a whole
+compiled input section (for example `.rodata.str1.4`).
+
+Unit hygiene: flags are allowlisted (`-O*`, `-m*`, `-f*` except `-fplugin*`,
+`-W*` except `-Wa`/`-Wl`/`-Wp`, `-DNAME[=value]`, `-Isrc/...`); `-x`, `-B`,
+`-specs`, `-include` and anything else are rejected, as is a `-D` that names
+`asm`, `__asm` or `__asm__`. The unit source and the quoted includes it
+reaches under `src/` must not contain those keywords, except in the asm label
+form described below. Before linking,
+`build_context` also runs the unit's own `gcc <flags> -E -P` and rejects the
+keywords (other than asm labels) anywhere in the preprocessed output outside
+string and character literals (this catches macro and token-pasting forms), and runs
+`gcc <flags> -M` to require every input to be under `src/` or the toolchain
+prefix (this catches `<...>` includes, includes outside `src/` and computed
+`#include`). Evidence records must have exactly the four retail evidence keys
+plus the generic record fields.
+
+Extra definitions (`"extra_definitions": [sorted mangled names]`): when the
+translation unit must also define globals that are not selected, such as the
+D1/D2 destructors a deleting destructor (D0) calls, or a vtable emitted
+because the class's key function is in this file, list them. Each must be a
+defined retail global of the same type, binding and size, in its own
+allocated section. The linker places each at its retail address as an
+uncredited output section. Acceptance additionally requires that extra,
+selected, rodata, GOT, PLT and `.dynamic` spans never overlap; each extra
+links exactly once at its retail `st_value`; a BL/BLX from selected code to an
+extra decodes to the retail address; GOT-referenced extras (e.g. a vtable)
+equal retail through the complete GOT/global-binding proof; and dynamic
+relocations outside `.got` occur only inside extra spans. Extras are never
+compared and never credited (`provenance.json` lists them as
+`uncredited_extra_definitions`). Miami has no RTTI: use `-fno-rtti` or the
+object emits `_ZTI`/`_ZTS`, which are not retail globals and are rejected.
+Prefer declaring a different override first in the class (making it the key
+function) when the vtable is not needed. A selected function section may
+end in less than one word of alignment padding (an 18-byte Thumb function
+padded with one `nop`); the padding stays inside the selected span and is
+not credited.
+
+Switch lookup tables (`CSWTCH.N`): GCC turns some switches into byte tables
+that are file-local `STT_OBJECT` symbols in `.rodata`. Declare the compiled
+section as `local_rodata` with `"local_objects": [[offset, size], ...]`
+(sorted, disjoint, inside the span; `suggest` fills it). Retail must show only
+`STB_LOCAL STT_OBJECT` symbols matching `CSWTCH.N` lying wholly inside the span
+whose (offset, size) pairs equal the list one to one; the compiled section must
+hold exactly those local objects and no global or function symbol. Other
+file-scope named statics in the section (for example
+`static const char text[] = "...";`) are matched by (offset, size) only, through
+the span size and hash, never by name. The list is
+part of the evidence record, so the compiled side is re-checked by replay. When
+GCC emits each table in its own section, declare one entry per section.
+Function-local constants GCC names `_ZZ<function>E<name>.<n>` follow the same
+rule. Their rows are `[offset, size, "_ZZ<function>E<name>"]`: they match by
+(offset, size) and by that deterministic prefix, never by the numeric suffix.
+
+Local writable data (`"local_data"`): GOTOFF references into writable storage
+local to the translation unit, typically a function-local static and its guard
+in the unit's `.bss` block (use `-fno-data-sections`, since GCC addresses the
+block through a section anchor). Entries are
+`{"<section>": {"address", "size", "kind": "bss"|"data", "objects": [[offset, size, name], ...]}}`,
+plus `sha256` for `data`. `suggest` fills them in. The compiled section must be
+NOBITS for `bss` and PROGBITS for `data`, writable, of the declared size, and the
+retail address must meet its alignment. It may hold only local objects, it may
+not be the target of any relocation, and for `data` its bytes must equal the hash.
+The retail span must lie in writable `.bss` (NOBITS) or `.data` (PROGBITS), carry
+no dynamic relocation, and contain only local objects lying wholly inside. Retail
+and compiled objects match one to one by (offset, size), and also by name for
+`_ZZ`/`_ZGVZ` symbols; a global, a function or any other named symbol in the
+span is rejected. Each span links as its own `.lda<i>` output section, which
+check_spans and the linked-section check cover. GOTOFF literals are checked as
+for `local_rodata`, and `data` bytes are compared after the link. Local data is
+never credited (`provenance.json`: `uncredited_local_data`) and is recorded in
+the evidence record.
+
+Per-string placement of merged strings is not supported. When GCC's string
+order differs from retail, write separate named arrays, one section and one
+`local_rodata` entry each.
+
+Discarded definitions (`"discarded_definitions": [sorted mangled names]`):
+when retail has a WEAK D1/C1 but no D2/C2 (GCC aliases them, the toolchain
+here emits both), list the D2/C2. Each must end in `D2Ev` or contain `C2E`,
+have its D1/C1 sibling selected or an extra, be absent from retail `.symtab`
+and `.dynsym` (local and global) and from the declaration rows, and not be
+selected, an extra or an external. Its section must hold only that function
+plus local mapping symbols, its section symbol and local aliases, and must not
+share a section group with a kept section. No relocation in a kept section may
+target a symbol in a discarded section; the discarded body's undefined targets
+must already be kept bindings, and they never count toward the "every declared
+entry is used" check. The script removes the section with
+`/DISCARD/ : { [s]elected.o(<section>) }`, an anonymous version script makes
+the name local, and the linked image must contain no output section from it,
+no symbol of that name in `.symtab`/`.dynsym` and no dynamic relocation naming
+it. The complete GOT/PLT/import equality still applies, and the linked
+defined `.dynsym` names must equal the retail declaration set (plus the two seed
+symbols); no `.gnu.version*` section may be created. **A discarded
+body is unverified source**: it is never linked, compared or credited, and
+`provenance.json` lists it under `uncredited_discarded`.
+
+Asm labels: the only accepted asm form is a label on an extern function
+declaration without a body at namespace or `extern "C"` scope,
+`void f(int) __asm__("_Z1fi.clone.3");`, used to call a GCC IPA clone. The
+name must match `_Z\w+\.clone\.\d+` (or be a retail symbol name) and be
+bound in `external_functions`. Asm statements, labels on definitions, on
+variables, on members, on function pointers, or combined with `static`,
+`inline`, `typedef` or attributes remain rejected, in the source, its includes
+and the preprocessed output.
+
+Several non-adjacent strings: write them as file-scope named arrays
+(`static const char widgetArrowsText[] = "widgetArrows.text";`) instead of
+literals. With `-fdata-sections` each becomes its own
+`.rodata.<mangled>` section that `suggest` places at its own retail address.
+Literals that GCC merges into one `.rodata.str1.4` must be contiguous and in
+retail order, because ld cannot split one input section.
+
+Thunks and COMDAT sections: GCC emits an ARM non-virtual thunk
+(`_ZThn<N>_...`, 20 bytes) together with the function definition. Its
+literal is an `R_ARM_REL32` to the local Thumb alias `.LTHUNKn`, and it is
+accepted only when the alias lies in a selected or extra function. The linked
+word must equal the AAELF value `((S + A) | T) - P` at the retail addresses.
+Select both the thunk and its target. When the target is an inline virtual,
+the original was WEAK and GCC puts the thunk and the body in one COMDAT
+section (`.text.<body>`). Several selected symbols may share one section if
+they tile it from offset 0 in retail order and agree on one retail section
+address. Thumb virtual thunks (`_ZTv0_n<N>_...`) call the destructor through
+a local alias; a `R_ARM_THM_CALL` to a local function in a selected or extra
+section is proved by decoding the BL/BLX to its retail address.
+
+A GOT-referenced global that the object also defines (e.g. a weak
+`_ZTV11b2CircleDef` emitted for an inline virtual destructor) is listed in
+both `external_globals` and `extra_definitions`; `suggest` produces both.
+Box2D-style enums in Miami are word-sized: use `-fno-short-enums` when a
+retail store is `str` where the object has `strb`.
+
+Unsupported today: defined ARM callees (`arm_code`), writable local data
+(`.data`/`.bss`), TLS and ABS32 relocations or REL32 relocations other than
+thunk literals in selected code.
+Context, seeds, GOT, PLT, rodata and extras earn zero credit; only selected
+function bytes count. Repeat runs reuse seed and metadata objects from
+`base/.got-generic-cache`, keyed by content, arguments and toolchain
+identity (`gcc -dumpversion`, first `as --version` line) and written with an
+atomic replace; cached objects are revalidated against the same pins.
 
 ## Catalogue and progress workflow
 
