@@ -99,11 +99,6 @@
       "base_path": "build/android-arm/base/datastream-short.elf"
     },
     {
-      "name": "touchscreen-clear",
-      "target_path": "build/android-arm/target/touchscreen-clear.o",
-      "base_path": "build/android-arm/base/touchscreen-clear.o"
-    },
-    {
       "name": "datastream-position",
       "target_path": "build/android-arm/target/datastream-position.o",
       "base_path": "build/android-arm/base/datastream-position.o"
@@ -397,16 +392,6 @@
       "name": "menufx-is-state-in-stack",
       "base_path": "build/android-arm/base/menufx-is-state-in-stack.o",
       "target_path": "build/android-arm/target/menufx-is-state-in-stack.o"
-    },
-    {
-      "name": "touch-screen-base-update",
-      "base_path": "build/android-arm/base/touch-screen-base-update.elf",
-      "target_path": "build/android-arm/target/touch-screen-base-update.o"
-    },
-    {
-      "name": "touch-screen-get-dimension",
-      "base_path": "build/android-arm/base/touch-screen-get-dimension.o",
-      "target_path": "build/android-arm/target/touch-screen-get-dimension.o"
     },
     {
       "name": "string-manager-unload-pack-sheet",
@@ -1027,11 +1012,6 @@
       "name": "ccontrol-manager-mode",
       "target_path": "build/android-arm/target/ccontrol-manager-mode.o",
       "base_path": "build/android-arm/base/ccontrol-manager-mode.objdiff.elf"
-    },
-    {
-      "name": "touchscreen-touch-id-array",
-      "target_path": "build/android-arm/target/touchscreen-touch-id-array.o",
-      "base_path": "build/android-arm/base/touchscreen-touch-id-array.objdiff.elf"
     },
     {
       "name": "control-handler-stick-move",
@@ -1714,11 +1694,6 @@
       "base_path": "build/android-arm/base/character-hurdle.elf"
     },
     {
-      "name": "touch-screen-base-accessors",
-      "target_path": "build/android-arm/target/touch-screen-base-accessors.o",
-      "base_path": "build/android-arm/base/touch-screen-base-accessors.o"
-    },
-    {
       "name": "application-registration",
       "target_path": "build/android-arm/target/application-registration.o",
       "base_path": "build/android-arm/base/application-registration.elf"
@@ -1757,11 +1732,6 @@
       "name": "gsmovieplayer-dtor",
       "target_path": "build/android-arm/target/gsmovieplayer-dtor.o",
       "base_path": "build/android-arm/base/gsmovieplayer-dtor.elf"
-    },
-    {
-      "name": "touch-screen-base-state",
-      "target_path": "build/android-arm/target/touch-screen-base-state.o",
-      "base_path": "build/android-arm/base/touch-screen-base-state.o"
     },
     {
       "name": "touch-screen-iphone-bounds",
@@ -2349,11 +2319,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-debug-draw.objdiff.elf"
     },
     {
-      "name": "touchscreen-base-touch-handlers",
-      "target_path": "build/android-arm/target/touchscreen-base-touch-handlers.o",
-      "base_path": "build/android-arm/base/touchscreen-base-touch-handlers.objdiff.elf"
-    },
-    {
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
@@ -2407,11 +2372,6 @@
       "name": "gs3dstuff-update-visibility",
       "target_path": "build/android-arm/target/gs3dstuff-update-visibility.o",
       "base_path": "build/android-arm/base/gs3dstuff-update-visibility.objdiff.elf"
-    },
-    {
-      "name": "touchscreen-base-displacement",
-      "target_path": "build/android-arm/target/touchscreen-base-displacement.o",
-      "base_path": "build/android-arm/base/touchscreen-base-displacement.objdiff.elf"
     },
     {
       "name": "animator-filter-is-filtered",
@@ -3594,11 +3554,6 @@
       "base_path": "build/android-arm/base/input-can-handle-mouse-event.objdiff.elf"
     },
     {
-      "name": "input-touchscreen-glf-update",
-      "target_path": "build/android-arm/target/input-touchscreen-glf-update.o",
-      "base_path": "build/android-arm/base/input-touchscreen-glf-update.objdiff.elf"
-    },
-    {
       "name": "vehicles-helicopter-spin-wheels",
       "target_path": "build/android-arm/target/vehicles-helicopter-spin-wheels.o",
       "base_path": "build/android-arm/base/vehicles-helicopter-spin-wheels.objdiff.elf"
@@ -4509,11 +4464,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-draw-box-default.elf"
     },
     {
-      "name": "touchscreen-touch-id-list",
-      "target_path": "build/android-arm/target/touchscreen-touch-id-list.o",
-      "base_path": "build/android-arm/base/touchscreen-touch-id-list.objdiff.elf"
-    },
-    {
       "name": "core-trivial-family",
       "target_path": "build/android-arm/target/core-trivial-family.o",
       "base_path": "build/android-arm/base/core-trivial-family.o"
@@ -5132,6 +5082,11 @@
       "name": "tu-physic-attributes",
       "target_path": "build/android-arm/target/tu-physic-attributes.o",
       "base_path": "build/android-arm/base/tu-physic-attributes.objdiff.elf"
+    },
+    {
+      "name": "tu-touch-screen-base",
+      "target_path": "build/android-arm/target/tu-touch-screen-base.o",
+      "base_path": "build/android-arm/base/tu-touch-screen-base.objdiff.elf"
     }
   ]
 }

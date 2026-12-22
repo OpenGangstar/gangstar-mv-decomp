@@ -2,7 +2,10 @@
 // src/game/input/TouchScreenBase.{h,cpp}, TouchScreenIPhone.{h,cpp},
 // TouchScreenWin32.h and src/game/core/Point2D.h.
 // MIT notice retained in ../rendering/WCH-LICENSE.txt.
-// Miami constructors and destructors of the touch screen classes. The
+// Miami constructors and destructors of the touch screen platform classes.
+// The Android and Win32 variants are reconstructed from Miami retail assembly.
+// The TouchScreenBase and TouchScreenGlf structors moved to the
+// TouchScreenBase.cpp TU unit.
 // Android and Glf variants are reconstructed from Miami retail assembly; the
 // Win32 ones moved to the TouchScreenWin32.cpp TU unit.
 // update() is declared ahead of each destructor so that the class vtables
@@ -22,10 +25,6 @@ public:
     virtual bool OnEvent(const SEvent& event) = 0;
 };
 }  // namespace glitch
-
-namespace glf {
-class InputManager;
-}
 
 template <class T>
 struct Rct;
@@ -113,20 +112,6 @@ private:
     short left, right, top, bottom;
 };
 
-class TouchScreenGlf : public TouchScreenBase {
-public:
-    TouchScreenGlf(glf::InputManager& inputManager);
-    virtual void update(double elapsed);
-    virtual ~TouchScreenGlf();
-    virtual short getLeftBound() const;
-    virtual short getRightBound() const;
-    virtual short getTopBound() const;
-    virtual short getBottomBound() const;
-
-private:
-    glf::InputManager& inputManager;
-};
-
 class TouchScreenIPhone : public TouchScreenBase {
 public:
     TouchScreenIPhone(float left, float top, float right, float bottom);
@@ -153,28 +138,6 @@ TouchScreenAndroid::TouchScreenAndroid(float left, float top, float right, float
     this->top = static_cast<short>(top);
     this->bottom = static_cast<short>(bottom);
     s_touchScreenBase = this;
-}
-
-TouchScreenBase::TouchScreenBase()
-{
-    enabled = true;
-    slotCount = 0;
-    currentTime = 0.0;
-}
-
-TouchScreenBase::~TouchScreenBase()
-{
-    clear();
-}
-
-TouchScreenGlf::TouchScreenGlf(glf::InputManager& inputManager) : inputManager(inputManager)
-{
-    s_touchScreenBase = this;
-    slotCount = 0;
-}
-
-TouchScreenGlf::~TouchScreenGlf()
-{
 }
 
 TouchScreenIPhone::~TouchScreenIPhone()
