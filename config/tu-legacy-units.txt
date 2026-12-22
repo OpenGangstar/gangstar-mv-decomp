@@ -10,15 +10,6 @@ android-jni-forwarders
 android-platform-stubs
 android-touch-event
 animation-trivial-ctors
-animator-blender-apply
-animator-blender-compute
-animator-blender-destructors
-animator-filter-dtors
-animator-filter-is-filtered
-animator-set-compute-values
-animator-set-destructors
-animator-snapshot-ctor
-animator-snapshot-prepare-for-capture
 animator-tiny-accessors
 animator-tree-node-blender-destructors
 animator-tree-node-set-destructors
@@ -183,7 +174,6 @@ cover-object-ctor
 cover-object-destructor
 crc-reflect
 custom-animator-set-ctor
-custom-animator-snapshot-dtor
 custom-batch-mesh-ext-dtor
 custom-scene-manager-ctor
 custom-scene-manager-dtor

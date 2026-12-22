@@ -74,13 +74,6 @@ public:
     bool m_enabled;                     // +12
 };
 
-void CustomSceneNodeAnimatorFilter::setFilter(int first, int second, bool enabled)
-{
-    m_first = first;
-    m_second = second;
-    m_enabled = enabled;
-}
-
 class CustomSceneNodeAnimatorSnapShot {
 public:
     void GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other);
@@ -89,15 +82,6 @@ public:
     char pad0[104];
     void* m_buffer;                     // +104
 };
-
-void CustomSceneNodeAnimatorSnapShot::GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other)
-{
-    void* mine = m_buffer;
-    m_buffer = other->m_buffer;
-    other->m_buffer = mine;
-}
-
-void CustomSceneNodeAnimatorSnapShot::applyAnimationValues(unsigned int) {}
 
 class CCustomBatchGridSceneNode {
 public:

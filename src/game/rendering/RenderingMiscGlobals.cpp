@@ -22,9 +22,3 @@ public:
     static void destroyFilters();
     static SFilterLists s_filter;
 };
-
-void CustomSceneNodeAnimatorFilter::destroyFilters()
-{
-    s_filter.first.clear();
-    s_filter.second.clear();
-}
