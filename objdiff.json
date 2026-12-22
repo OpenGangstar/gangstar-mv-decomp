@@ -319,11 +319,6 @@
       "base_path": "build/android-arm/base/walking-hud-show.o"
     },
     {
-      "name": "trail-modify-life",
-      "target_path": "build/android-arm/target/trail-modify-life.o",
-      "base_path": "build/android-arm/base/trail-modify-life.elf"
-    },
-    {
       "name": "hit-warning-update",
       "target_path": "build/android-arm/target/hit-warning-update.o",
       "base_path": "build/android-arm/base/hit-warning-update.elf"
@@ -4719,11 +4714,6 @@
       "target_path": "build/android-arm/target/managed-broad-phase-pair-ctor.o"
     },
     {
-      "name": "trail-clean-up",
-      "base_path": "build/android-arm/base/trail-clean-up.elf",
-      "target_path": "build/android-arm/target/trail-clean-up.o"
-    },
-    {
       "name": "scene-node-manager-manage",
       "base_path": "build/android-arm/base/scene-node-manager-manage.elf",
       "target_path": "build/android-arm/target/scene-node-manager-manage.o"
@@ -4814,11 +4804,6 @@
       "base_path": "build/android-arm/base/world-add-from-descriptor.objdiff.elf"
     },
     {
-      "name": "trail-destructor",
-      "target_path": "build/android-arm/target/trail-destructor.o",
-      "base_path": "build/android-arm/base/trail-destructor.objdiff.elf"
-    },
-    {
       "name": "trail-mgr-constructor",
       "target_path": "build/android-arm/target/trail-mgr-constructor.o",
       "base_path": "build/android-arm/base/trail-mgr-constructor.objdiff.elf"
@@ -4894,11 +4879,6 @@
       "base_path": "build/android-arm/base/ssegment-ext-restore.objdiff.elf"
     },
     {
-      "name": "trail-constructors",
-      "target_path": "build/android-arm/target/trail-constructors.o",
-      "base_path": "build/android-arm/base/trail-constructors.objdiff.elf"
-    },
-    {
       "name": "metro-manager-destructors",
       "target_path": "build/android-arm/target/metro-manager-destructors.o",
       "base_path": "build/android-arm/base/metro-manager-destructors.objdiff.elf"
@@ -4932,11 +4912,6 @@
       "name": "game-object-manager-destructors",
       "target_path": "build/android-arm/target/game-object-manager-destructors.o",
       "base_path": "build/android-arm/base/game-object-manager-destructors.objdiff.elf"
-    },
-    {
-      "name": "trail-init",
-      "target_path": "build/android-arm/target/trail-init.o",
-      "base_path": "build/android-arm/base/trail-init.objdiff.elf"
     },
     {
       "name": "level-object-grab-scene-node",
@@ -6327,6 +6302,11 @@
       "name": "tu-ccamera-hud",
       "target_path": "build/android-arm/target/tu-ccamera-hud.o",
       "base_path": "build/android-arm/base/tu-ccamera-hud.objdiff.elf"
+    },
+    {
+      "name": "tu-trail",
+      "target_path": "build/android-arm/target/tu-trail.o",
+      "base_path": "build/android-arm/base/tu-trail.objdiff.elf"
     }
   ]
 }

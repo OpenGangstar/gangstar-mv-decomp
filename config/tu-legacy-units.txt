@@ -1134,14 +1134,9 @@ touchscreen-touch-id-array
 touchscreen-touch-id-list
 touchscreen-win32-bounds
 trail-accessors
-trail-clean-up
-trail-constructors
-trail-destructor
-trail-init
 trail-mgr-constructor
 trail-mgr-destructor
 trail-mgr-loops
-trail-modify-life
 trailmgr-init
 transformation
 transformation-deleting-destructor
