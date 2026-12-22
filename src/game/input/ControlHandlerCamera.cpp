@@ -11,8 +11,3 @@ public:
 class DrivingControlHandler { public: void exit(); };
 class OnFootControlHandler { public: bool entering(); };
 
-void DrivingControlHandler::exit()
-{
-    CameraManager::getInstance()->updateUpVector(0.0f);
-}
-

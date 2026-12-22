@@ -10524,16 +10524,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN21DrivingControlHandler20handleMiniSaveButtonEPK15EvVirtualButton": {
-          "kind": "code",
-          "address": "0x2c17fd"
-        },
-        "_ZN21DrivingControlHandler20disableAccelerometerEv": {
-          "kind": "code",
-          "address": "0x2c18a1"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN12StateMachine11getInstanceEv": {
           "address": "0x284fd9",
@@ -10572,12 +10563,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN21DrivingControlHandler5enterEf": {
-          "kind": "code",
-          "address": "0x2c1fb9"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN11Application11GetInstanceEv": {
           "address": "0x282409",
@@ -10650,12 +10636,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN21DrivingControlHandler19handleMiniMapButtonEPK15EvVirtualButton": {
-          "kind": "code",
-          "address": "0x2c1881"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
@@ -18772,40 +18753,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN15IControlHandler5enterEf": {
-          "kind": "code",
-          "address": "0x2c1679"
-        },
-        "_ZN15IControlHandler4exitEv": {
-          "kind": "code",
-          "address": "0x2c167d"
-        },
-        "_ZN15IControlHandler8enteringEv": {
-          "kind": "code",
-          "address": "0x2c1681"
-        },
-        "_ZN15IControlHandler7exitingEv": {
-          "kind": "code",
-          "address": "0x2c1685"
-        },
-        "_ZN15IControlHandler9setTargetEP11LevelObject": {
-          "kind": "code",
-          "address": "0x2c1689"
-        },
-        "_ZN21DrivingControlHandler9setTargetEP11LevelObject": {
-          "kind": "code",
-          "address": "0x2c16ed"
-        },
-        "_ZN21DrivingControlHandler19enableAccelerometerEv": {
-          "kind": "code",
-          "address": "0x2c16f1"
-        },
-        "_ZN21DrivingControlHandler17handleRadioButtonEPK15EvVirtualButton": {
-          "kind": "code",
-          "address": "0x2c1785"
-        }
-      }
+      "symbols": {}
     },
     "game-state-stubs": {
       "source": "src/game/app/GameStateStubs.cpp",
@@ -19582,12 +19530,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN21DrivingControlHandler4exitEv": {
-          "kind": "code",
-          "address": "0x2c18c1"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN13CameraManager11getInstanceEv": {
           "address": "0x350e6d",
@@ -19598,11 +19541,6 @@
           "address": "0x350315",
           "size": 8,
           "sha256": "4dd4a66ed864ea30801379b367b5cbe12b936b6a3573d88faeb73fb24b9f6d3e"
-        },
-        "_ZN13CameraManager14updateUpVectorEf": {
-          "address": "0x350bb5",
-          "size": 152,
-          "sha256": "8b39f0faa108066fe26cc1cce5cc8ee2861fa161d971da65a48a3a168078d02b"
         }
       }
     },
@@ -49440,24 +49378,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN21DrivingControlHandler24handleSwitchWeaponButtonEPK15EvVirtualButtoni": {
-          "kind": "code",
-          "address": "0x2c199d"
-        },
-        "_ZN21DrivingControlHandler24handleLeftRightStickMoveEPK20EvLeftRightStickMove": {
-          "kind": "code",
-          "address": "0x2c16f9"
-        },
-        "_ZN21DrivingControlHandler15handleWheelTurnEPK11EvWheelTurn": {
-          "kind": "code",
-          "address": "0x2c175d"
-        },
-        "_ZN21DrivingControlHandler21handleUpDownStickMoveEPK17EvUpDownStickMove": {
-          "kind": "code",
-          "address": "0x2c1721"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN6Player12switchWeaponEib": {
           "address": "0x328581",
@@ -49750,14 +49671,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN21DrivingControlHandler10deactivateEv": {
-          "kind": "code",
-          "address": "0x2c1e5d"
-        },
-        "_ZN21DrivingControlHandler8activateEv": {
-          "kind": "code",
-          "address": "0x2c1f11"
-        },
         "_ZN15CControlManager11exitSnipingEbb": {
           "kind": "code",
           "address": "0x2c1275"
@@ -49835,16 +49748,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN21DrivingControlHandler23handleRadioToggleButtonEPK15EvVirtualButton": {
-          "kind": "code",
-          "address": "0x2c1811"
-        },
-        "_ZN21DrivingControlHandler18handleAttackButtonEPK15EvVirtualButton": {
-          "kind": "code",
-          "address": "0x2c19c1"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
@@ -50141,97 +50045,6 @@
       "external_globals": {
         "_ZTV7Point2DIsE": {
           "got_slot": "0x6754c8"
-        }
-      }
-    },
-    "input-driving-acceleration": {
-      "source": "src/game/input/DrivingAcceleration.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration": {
-          "kind": "code",
-          "address": "0x2c1af1"
-        }
-      },
-      "external_functions": {
-        "_ZN13CameraManager11getInstanceEv": {
-          "address": "0x350e6d",
-          "size": 84,
-          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
-        },
-        "_ZN13CameraManager14updateUpVectorEf": {
-          "address": "0x350bb5",
-          "size": 152,
-          "sha256": "8b39f0faa108066fe26cc1cce5cc8ee2861fa161d971da65a48a3a168078d02b"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fcmpeq": {
-          "address": "0x27e580",
-          "size": 12,
-          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
-          "plt_got": "0x673c20"
-        },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "atan2f": {
-          "address": "0x27e418",
-          "size": 12,
-          "sha256": "ff90fa46c5c146e96569f10ce6ca3bdcf007afbaef6c8ecaf189b959c12422c9",
-          "plt_got": "0x673ba8"
-        },
-        "sqrtf": {
-          "address": "0x27e6b8",
-          "size": 12,
-          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
-          "plt_got": "0x673c88"
-        }
-      },
-      "external_globals": {
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        },
-        "_ZN9GS3DStuff13s_orientationE": {
-          "got_slot": "0x67450c"
         }
       }
     },
@@ -63355,34 +63168,6 @@
           "kind": "code",
           "address": "0x3686ad"
         },
-        "_ZN21DrivingControlHandlerC1Ev": {
-          "kind": "code",
-          "address": "0x2c16c9"
-        },
-        "_ZN21DrivingControlHandlerC2Ev": {
-          "kind": "code",
-          "address": "0x2c16a5"
-        },
-        "_ZN21DrivingControlHandlerD0Ev": {
-          "kind": "code",
-          "address": "0x2c1fe9"
-        },
-        "_ZN21DrivingControlHandlerD1Ev": {
-          "kind": "code",
-          "address": "0x2c1eb1"
-        },
-        "_ZN21DrivingControlHandlerD2Ev": {
-          "kind": "code",
-          "address": "0x2c1ee1"
-        },
-        "_ZN15IControlHandlerD1Ev": {
-          "kind": "code",
-          "address": "0x2c168d"
-        },
-        "_ZN15IControlHandlerD0Ev": {
-          "kind": "code",
-          "address": "0x2c1ffd"
-        },
         "_ZN17AccelerometerBase5movedEfff": {
           "kind": "code",
           "address": "0x3687cd"
@@ -63473,11 +63258,6 @@
           "size": 18,
           "sha256": "21a511df575dc11acc789365926486a97b145bb5fa492810973eee67cbd39264"
         },
-        "_ZN21DrivingControlHandler10deactivateEv": {
-          "address": "0x2c1e5d",
-          "size": 84,
-          "sha256": "a7c93363702c44f0b6fe3377629676870ffd4d5f01ab0e6e29da84d466b59354"
-        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
@@ -63521,9 +63301,6 @@
         "_ZTV20AccelerometerAndroid": {
           "got_slot": "0x676f5c"
         },
-        "_ZTV21DrivingControlHandler": {
-          "got_slot": "0x6768ac"
-        },
         "_ZTV6IEvent": {
           "got_slot": "0x6744b4"
         }
@@ -63533,6 +63310,8 @@
         "_ZN10IUpdatableD1Ev",
         "_ZN14IEventReceiverD0Ev",
         "_ZN14IEventReceiverD1Ev",
+        "_ZN15IControlHandlerD0Ev",
+        "_ZN15IControlHandlerD1Ev",
         "_ZN6IEventD0Ev",
         "_ZN6IEventD1Ev",
         "_ZNK6IEvent10getEventIDEv",
@@ -80526,6 +80305,359 @@
           "address": "0x5ba474",
           "size": 48,
           "sha256": "3306047c8b4daf23209dc8437e9e9c9342c640b50b001fdbaa8b9791df47bfca"
+        }
+      }
+    },
+    "tu-driving-control-handler": {
+      "source": "src/game/input/DrivingControlHandler.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN15IControlHandler5enterEf": {
+          "kind": "code",
+          "address": "0x2c1679"
+        },
+        "_ZN15IControlHandler4exitEv": {
+          "kind": "code",
+          "address": "0x2c167d"
+        },
+        "_ZN15IControlHandler8enteringEv": {
+          "kind": "code",
+          "address": "0x2c1681"
+        },
+        "_ZN15IControlHandler7exitingEv": {
+          "kind": "code",
+          "address": "0x2c1685"
+        },
+        "_ZN15IControlHandler9setTargetEP11LevelObject": {
+          "kind": "code",
+          "address": "0x2c1689"
+        },
+        "_ZN15IControlHandlerD1Ev": {
+          "kind": "code",
+          "address": "0x2c168d"
+        },
+        "_ZN21DrivingControlHandlerC2Ev": {
+          "kind": "code",
+          "address": "0x2c16a5"
+        },
+        "_ZN21DrivingControlHandlerC1Ev": {
+          "kind": "code",
+          "address": "0x2c16c9"
+        },
+        "_ZN21DrivingControlHandler9setTargetEP11LevelObject": {
+          "kind": "code",
+          "address": "0x2c16ed"
+        },
+        "_ZN21DrivingControlHandler19enableAccelerometerEv": {
+          "kind": "code",
+          "address": "0x2c16f1"
+        },
+        "_ZN21DrivingControlHandler24handleLeftRightStickMoveEPK20EvLeftRightStickMove": {
+          "kind": "code",
+          "address": "0x2c16f9"
+        },
+        "_ZN21DrivingControlHandler21handleUpDownStickMoveEPK17EvUpDownStickMove": {
+          "kind": "code",
+          "address": "0x2c1721"
+        },
+        "_ZN21DrivingControlHandler15handleWheelTurnEPK11EvWheelTurn": {
+          "kind": "code",
+          "address": "0x2c175d"
+        },
+        "_ZN21DrivingControlHandler17handleRadioButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c1785"
+        },
+        "_ZN21DrivingControlHandler20handleMiniSaveButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c17fd"
+        },
+        "_ZN21DrivingControlHandler23handleRadioToggleButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c1811"
+        },
+        "_ZN21DrivingControlHandler19handleMiniMapButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c1881"
+        },
+        "_ZN21DrivingControlHandler20disableAccelerometerEv": {
+          "kind": "code",
+          "address": "0x2c18a1"
+        },
+        "_ZN21DrivingControlHandler4exitEv": {
+          "kind": "code",
+          "address": "0x2c18c1"
+        },
+        "_ZN21DrivingControlHandler24handleSwitchWeaponButtonEPK15EvVirtualButtoni": {
+          "kind": "code",
+          "address": "0x2c199d"
+        },
+        "_ZN21DrivingControlHandler18handleAttackButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c19c1"
+        },
+        "_ZN21DrivingControlHandler18handleAccelerationEPK14EvAcceleration": {
+          "kind": "code",
+          "address": "0x2c1af1"
+        },
+        "_ZN21DrivingControlHandler10deactivateEv": {
+          "kind": "code",
+          "address": "0x2c1e5d"
+        },
+        "_ZN21DrivingControlHandlerD1Ev": {
+          "kind": "code",
+          "address": "0x2c1eb1"
+        },
+        "_ZN21DrivingControlHandlerD2Ev": {
+          "kind": "code",
+          "address": "0x2c1ee1"
+        },
+        "_ZN21DrivingControlHandler8activateEv": {
+          "kind": "code",
+          "address": "0x2c1f11"
+        },
+        "_ZN21DrivingControlHandler5enterEf": {
+          "kind": "code",
+          "address": "0x2c1fb9"
+        },
+        "_ZN21DrivingControlHandlerD0Ev": {
+          "kind": "code",
+          "address": "0x2c1fe9"
+        },
+        "_ZN15IControlHandlerD0Ev": {
+          "kind": "code",
+          "address": "0x2c1ffd"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "DrivingControlHandler.cpp",
+        "file_symbol_index": 4013
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11CHudManager6flyingEv": {
+          "address": "0x2b6859",
+          "size": 48,
+          "sha256": "722d61007960d084e98d160b9822629ce8d00ffa2707f8fd4b64400d9883ff77"
+        },
+        "_ZN11CHudManager7drivingEv": {
+          "address": "0x2b6889",
+          "size": 48,
+          "sha256": "65987e2397eb602e2e864fbc672ea8dfc91e5362466012ed6ccedf08c2ea53e8"
+        },
+        "_ZN12DebugConsole11getInstanceEv": {
+          "address": "0x372b6d",
+          "size": 44,
+          "sha256": "696f0bfed6295098c99cfdcee23e28d8e82c9d879b844a64afaf087fb6f9667a"
+        },
+        "_ZN12DebugConsole15activateProfileEi": {
+          "address": "0x371579",
+          "size": 80,
+          "sha256": "a98568149032b704570ec0003adcc7d756f36f3db150d169b86d84246796e96d"
+        },
+        "_ZN12EventManager6attachEiP14IEventReceiver": {
+          "address": "0x370971",
+          "size": 40,
+          "sha256": "e2fe42d627f5d6131d431087320a8c28777b921e98ab6c26597b952e6a089886"
+        },
+        "_ZN12EventManager6detachEiP14IEventReceiver": {
+          "address": "0x370949",
+          "size": 40,
+          "sha256": "035b02399188a91288a5abddf60b208d82c955ea78cbc6174b970724bea9608d"
+        },
+        "_ZN12GSInGameMenu12switchFadeinEb": {
+          "address": "0x29a551",
+          "size": 20,
+          "sha256": "11d7933714db39cf7fa2d5c743f0dc69780faf6cc290c6b0e7a85ebc17c0c76a"
+        },
+        "_ZN12SoundManager11getInstanceEv": {
+          "address": "0x284f9d",
+          "size": 60,
+          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
+        },
+        "_ZN12SoundManager14pauseAllSoundsEv": {
+          "address": "0x36f77d",
+          "size": 92,
+          "sha256": "aa82d4fb62f9bcf38fa72b99dc5d2aa42b953059152dedcf3ccfba387d0e84b9"
+        },
+        "_ZN12SoundManager9playRadioEi": {
+          "address": "0x36efed",
+          "size": 184,
+          "sha256": "d6690000208370bf5b28e0b52b3825c6052192bc2a145a12ac795bf091e84fbe"
+        },
+        "_ZN12SoundManager9stopRadioEv": {
+          "address": "0x36e9e5",
+          "size": 144,
+          "sha256": "c013b43303d9df48a427817884fcd03d6b5052808cb758f77a688ec277696d70"
+        },
+        "_ZN12StateMachine11getInstanceEv": {
+          "address": "0x284fd9",
+          "size": 84,
+          "sha256": "f96d0c15d0fc21de88237f84ad89a41bf699cf8537d8c75f9adfa5311cdbf2dc"
+        },
+        "_ZN12StateMachine9pushStateI10GSMinisaveEEPT_v": {
+          "address": "0x2c17cd",
+          "size": 48,
+          "sha256": "16fa66364c51a1c15d9d3999df1de87cd3b8669906069b4c101a043ad0b12918"
+        },
+        "_ZN12StateMachine9pushStateI12GSInGameMenuEEPT_v": {
+          "address": "0x286b51",
+          "size": 48,
+          "sha256": "449d2fd1b02609d059e825c48099d708d54c83315990e014ed27c132c9594a57"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
+        "_ZN13CameraManager14updateUpVectorEf": {
+          "address": "0x350bb5",
+          "size": 152,
+          "sha256": "8b39f0faa108066fe26cc1cce5cc8ee2861fa161d971da65a48a3a168078d02b"
+        },
+        "_ZN13CameraManager9enterModeEiP11LevelObjectfi": {
+          "address": "0x3509a9",
+          "size": 524,
+          "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
+        },
+        "_ZN6Player12switchWeaponEib": {
+          "address": "0x328581",
+          "size": 212,
+          "sha256": "f6a278569aa44a6b728f955fd165c37f0f02c06f618cd0962950555018cff106"
+        },
+        "_ZN6Weapon12playDrySoundEP9Character": {
+          "address": "0x2c6d81",
+          "size": 150,
+          "sha256": "d55773482c804638957974158ff8070fc7c7ba34eb3f70fcb154712d58e001dd"
+        },
+        "_ZN9Character9useWeaponEb": {
+          "address": "0x317fe1",
+          "size": 2384,
+          "sha256": "0ff9a7ad655517083402a3cc5646779d93983286e6de8aab5d8712e294cb4991"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
+        "_ZNK6Weapon7hasAmmoEP11WeaponInfos": {
+          "address": "0x2c5a45",
+          "size": 68,
+          "sha256": "4e8a24564125ed979c3689ed86e14c5317a82aee2234618eebcabf9a629e4915"
+        },
+        "_ZNK6Weapon7isMeleeEv": {
+          "address": "0x2c55f1",
+          "size": 16,
+          "sha256": "b17bd29e30d607e1c1be24cd6b348762902d4ab8e4834fbc3e2bf78f6091e900"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "atan2f": {
+          "address": "0x27e418",
+          "size": 12,
+          "sha256": "ff90fa46c5c146e96569f10ce6ca3bdcf007afbaef6c8ecaf189b959c12422c9",
+          "plt_got": "0x673ba8"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
+        }
+      },
+      "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
+        },
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
+        },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZN7Vehicle9s_radioOnE": {
+          "got_slot": "0x674064"
+        },
+        "_ZN9GS3DStuff13s_orientationE": {
+          "got_slot": "0x67450c"
+        },
+        "_ZTV14IEventReceiver": {
+          "got_slot": "0x674474"
+        },
+        "_ZTV21DrivingControlHandler": {
+          "got_slot": "0x6768ac"
+        }
+      },
+      "extra_definitions": [
+        "_ZN14IEventReceiverD0Ev",
+        "_ZN14IEventReceiverD1Ev",
+        "_ZTV14IEventReceiver",
+        "_ZTV15IControlHandler"
+      ],
+      "comdat_referrers": {
+        "_ZTV15IControlHandler": {
+          "sha256": "7cdb0bf19fc00b470c926148005fabb24165720a6c647ffbcecb2c798faa9b9c",
+          "relocations_sha256": "ee441047fdebb489de5c25550afadae4f6c868a8846737621d709114db21b43b"
         }
       }
     }

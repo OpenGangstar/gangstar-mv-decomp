@@ -139,29 +139,10 @@ public:
     void handleSwitchWeaponButton(const EvVirtualButton* button, int direction);
 };
 
-void DrivingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
 {
     switch (button->state) {
     case 2:
         Player::s_player->switchWeapon(direction, true);
         break;
     }
-}
-
-void DrivingControlHandler::handleLeftRightStickMove(const EvLeftRightStickMove* event)
-{
-    Player::s_player->steer(event->released, event->value);
-}
-
-void DrivingControlHandler::handleWheelTurn(const EvWheelTurn* event)
-{
-    Player::s_player->steer(event->released, event->value);
-}
-
-void DrivingControlHandler::handleUpDownStickMove(const EvUpDownStickMove* event)
-{
-    if (event->down)
-        Player::s_player->accelerate(event->value);
-    else
-        Player::s_player->brake(event->value);
 }

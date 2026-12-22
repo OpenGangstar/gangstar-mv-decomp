@@ -221,17 +221,3 @@ public:
     Character* character;  // +4
 };
 
-void DrivingControlHandler::handleMiniSaveButton(const EvVirtualButton* event)
-{
-    if (event->type == 2)
-        StateMachine::getInstance()->pushState<GSMinisave>();
-}
-
-void DrivingControlHandler::disableAccelerometer()
-{
-    accelerometer = false;
-    if (vehicle)
-        vehicle->tilt = 0.0f;
-    CameraManager::getInstance()->updateUpVector(0.0f);
-}
-

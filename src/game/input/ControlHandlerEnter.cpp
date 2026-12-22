@@ -191,9 +191,3 @@ public:
     Character* character;  // +4
 };
 
-void DrivingControlHandler::enter(float blend)
-{
-    if (Application::GetInstance()->controlManager->changeCamera)
-        CameraManager::getInstance()->enterMode(1, vehicle, blend, 0);
-}
-

@@ -104,41 +104,5 @@ public:
     void handleAttackButton(const EvVirtualButton* button);
 };
 
-void DrivingControlHandler::handleRadioToggleButton(const EvVirtualButton* button)
-{
-    switch (button->state) {
-    case 1:
-    case 2:
-    case 3:
-        break;
-    default:
-        if (CHudManager::s_hudManager->radioToggle->toggled) {
-            SoundManager::getInstance()->stopRadio();
-            Player::s_player->getVehicle()->s_radioOn = false;
-        } else {
-            SoundManager::getInstance()->playRadio(-1);
-            Player::s_player->getVehicle()->s_radioOn = true;
-        }
-        break;
     }
-}
-
-void DrivingControlHandler::handleAttackButton(const EvVirtualButton* button)
-{
-    switch (button->state) {
-    case 1:
-        break;
-    case 2:
-    case 3:
-        return;
-    default:
-        if (!Player::s_player->getCurrentWeapon()->isMelee()
-            && Player::s_player->getCurrentWeapon()->getClip() <= 0
-            && !Player::s_player->getCurrentWeapon()->hasAmmo(Player::s_player->getWeaponInfos()))
-            Player::s_player->getCurrentWeapon()->playDrySound(Player::s_player);
-        else
-            Player::s_player->getCurrentWeapon()->triggerHeld = true;
-        break;
-    }
-    Player::s_player->useWeapon(false);
 }

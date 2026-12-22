@@ -158,15 +158,6 @@ private:
     int unknown32;
 };
 
-DrivingControlHandler::DrivingControlHandler()
-    : unknown12(0), unknown16(0), unknown20(0), unknown24(0), unknown28(0), unknown32(0)
-{
-}
-
-DrivingControlHandler::~DrivingControlHandler()
-{
-    active = 0;
-    DrivingControlHandler::deactivate();
 }
 
 // Events are header-only: their destructors and getEventID are WEAK and are

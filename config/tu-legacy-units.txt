@@ -478,7 +478,6 @@ info-statistics-on-fs-command
 input-analog-stick-update
 input-can-handle-mouse-event
 input-control-manager-enter-vehicle
-input-driving-acceleration
 input-onfoot-sniper-activation
 input-onfoot-sniper-events
 input-structors

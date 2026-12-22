@@ -15,28 +15,6 @@ public:
     void setTarget(LevelObject* target);
 };
 
-void IControlHandler::enter(float)
-{
-}
-
-void IControlHandler::exit()
-{
-}
-
-bool IControlHandler::entering()
-{
-    return true;
-}
-
-bool IControlHandler::exiting()
-{
-    return true;
-}
-
-void IControlHandler::setTarget(LevelObject*)
-{
-}
-
 class DrivingControlHandler {
 public:
     void setTarget(LevelObject* target);
@@ -48,20 +26,6 @@ private:
     LevelObject* target;          // +4
     bool accelerometerEnabled;    // +8
 };
-
-void DrivingControlHandler::setTarget(LevelObject* value)
-{
-    target = value;
-}
-
-void DrivingControlHandler::enableAccelerometer()
-{
-    accelerometerEnabled = true;
-}
-
-void DrivingControlHandler::handleRadioButton(const EvVirtualButton*)
-{
-}
 
 struct OnFootTarget {
     unsigned char unknown0[1776];

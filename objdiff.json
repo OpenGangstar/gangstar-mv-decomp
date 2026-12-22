@@ -3819,11 +3819,6 @@
       "base_path": "build/android-arm/base/input-touchscreen-glf-update.objdiff.elf"
     },
     {
-      "name": "input-driving-acceleration",
-      "target_path": "build/android-arm/target/input-driving-acceleration.o",
-      "base_path": "build/android-arm/base/input-driving-acceleration.objdiff.elf"
-    },
-    {
       "name": "vehicles-helicopter-spin-wheels",
       "target_path": "build/android-arm/target/vehicles-helicopter-spin-wheels.o",
       "base_path": "build/android-arm/base/vehicles-helicopter-spin-wheels.objdiff.elf"
@@ -5332,6 +5327,11 @@
       "name": "tu-weapon",
       "target_path": "build/android-arm/target/tu-weapon.o",
       "base_path": "build/android-arm/base/tu-weapon.objdiff.elf"
+    },
+    {
+      "name": "tu-driving-control-handler",
+      "target_path": "build/android-arm/target/tu-driving-control-handler.o",
+      "base_path": "build/android-arm/base/tu-driving-control-handler.objdiff.elf"
     }
   ]
 }

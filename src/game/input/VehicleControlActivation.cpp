@@ -112,32 +112,6 @@ private:
     int m_value32;                      // +32
 };
 
-void DrivingControlHandler::deactivate()
-{
-    EventManager* events = EventManager::s_eventManager;
-    events->detach(9, this);
-    events->detach(11, this);
-    events->detach(14, this);
-    events->detach(13, this);
-    events->detach(6, this);
-    DebugConsole::getInstance()->activateProfile(3);
-}
-
-void DrivingControlHandler::activate()
-{
-    for (int i = 0; i < 6; i++)
-        m_input[i] = 0;
-    if (LevelObject::s_type[m_target->typeId] == 6)
-        CHudManager::s_hudManager->flying();
-    else
-        CHudManager::s_hudManager->driving();
-    EventManager* events = EventManager::s_eventManager;
-    events->attach(9, this);
-    events->attach(11, this);
-    events->attach(14, this);
-    events->attach(13, this);
-    events->attach(6, this);
-    DebugConsole::getInstance()->activateProfile(3);
     Player::s_player->stateFlags |= 0x1000;
 }
 
