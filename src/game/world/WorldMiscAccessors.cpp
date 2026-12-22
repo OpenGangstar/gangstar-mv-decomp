@@ -9,10 +9,6 @@ template <class T> struct vector3d {
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     T X, Y, Z;
 };
-template <class T> struct aabbox3d {
-    vector3d<T> MinEdge;
-    vector3d<T> MaxEdge;
-};
 } // namespace core
 namespace scene {
 class CBatchMesh {
@@ -34,15 +30,6 @@ class DataReloaderManager {
 public:
     void _trace(const char* text) const;
     void monitorFiles(const char* path, const char* pattern, IDataReloader* reloader);
-};
-
-class CollisionMesh {
-public:
-    const glitch::core::aabbox3d<float>& getAABB() const;
-
-private:
-    unsigned char unknown0[36];
-    glitch::core::aabbox3d<float> aabb; // +36
 };
 
 class Metro {
@@ -68,11 +55,6 @@ void SceneNodeManager::setup() {}
 void DataReloaderManager::_trace(const char*) const {}
 
 void DataReloaderManager::monitorFiles(const char*, const char*, IDataReloader*) {}
-
-const glitch::core::aabbox3d<float>& CollisionMesh::getAABB() const
-{
-    return aabb;
-}
 
 b2Body* Metro::getBody() const
 {

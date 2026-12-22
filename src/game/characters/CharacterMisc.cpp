@@ -153,34 +153,6 @@ void Character::lean(int animation, float first, float second)
         AnimationManager::getInstance()->getAnimationDescriptor(id)->blender, first, second);
 }
 
-struct PlaneGround {
-    unsigned char unknown0[0xa4];
-    float normalX;  // +164
-    float normalY;  // +168
-    float normalZ;  // +172
-    unsigned char unknown176[0xd0 - 0xb0];
-};
-
-class PhysicAttributes {
-public:
-    void ClearBroadPhasePairs();
-
-private:
-    unsigned char unknown0[0x30];
-    PlaneGround* planes;   // +48
-    int planeCount;        // +52
-};
-
-void PhysicAttributes::ClearBroadPhasePairs()
-{
-    for (int i = 0; i < planeCount; ++i) {
-        PlaneGround& plane = planes[i];
-        plane.normalX = 0.0f;
-        plane.normalY = 0.0f;
-        plane.normalZ = 0.0f;
-    }
-}
-
 struct ControlDispatch {
     void* unknown0[4];
     void (*apply)(void*, glitch::scene::ISceneNode*, int); // +16

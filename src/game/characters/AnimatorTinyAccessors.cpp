@@ -51,17 +51,3 @@ bool CharacterAnimator::isSubAnimationEnded() const
     return subAnimationEnded;
 }
 
-class PhysicAttributes {
-public:
-    void Update(int elapsed);
-
-private:
-    unsigned char unknown0[0x38];
-    int timer; // +56
-};
-
-void PhysicAttributes::Update(int elapsed)
-{
-    if (timer > 0)
-        timer -= elapsed;
-}

@@ -93,8 +93,6 @@ camera-facing
 camera-sniper-hud-hide
 camera-sniper-hud-show
 camera-zoom
-capping-collision-is-good-pair
-capping-collision-pair-edits
 car-constructors
 car-create-wheels
 car-destructors
@@ -213,7 +211,6 @@ collision-callback-create
 collision-callback-destroy
 collision-can-go-to-point
 collision-intersect-capsule
-collision-mesh-lifecycle
 combat-ev-npc-attacked
 combat-explosion-load
 combat-grenade-load
@@ -276,9 +273,6 @@ debug-profile-driving
 debug-profile-help
 debugcamera-scroll
 debugcamera-update-touch-inputs
-destructible-info
-destructible-info-destructors
-destructible-info-hit
 driving-hud-hide
 driving-hud-show
 driving-hud-show-spy-gauge
@@ -505,7 +499,6 @@ lowres-city-destructors
 lowres-city-scene-manager-ctor
 main-menu-update
 make-material-solid
-managed-broad-phase-pair-ctor
 map-destructors
 memmgr-destructor
 memmgr-free
@@ -629,7 +622,6 @@ molotov-accessors
 molotov-destructors
 molotov-launcher
 molotov-timer
-mv-broadphase-collision-normal
 mv-metro-turn-toward
 mv-metro-turn-toward-speed
 my-billboard-position-hack
@@ -654,16 +646,8 @@ persistence-blocks
 persistence-derived-blocks
 persistence-destructors
 persistence-seek-block
-physic-attributes-clean
-physic-attributes-get-random-destination
-physic-attributes-init
-physic-attributes-init-world
-physic-attributes-reset-plane-grounds
-physic-attributes-segments-intersect
-physic-attributes-set-is-on-ground
 physic-attributes-small
 physic-attributes-trivial
-physic-info-constructor
 pinch-camera-zoom
 player-cash-and-status
 player-character-thunks

@@ -374,11 +374,6 @@
       "base_path": "build/android-arm/base/character-open-vehicle-door.elf"
     },
     {
-      "name": "physic-attributes-segments-intersect",
-      "target_path": "build/android-arm/target/physic-attributes-segments-intersect.o",
-      "base_path": "build/android-arm/base/physic-attributes-segments-intersect.elf"
-    },
-    {
       "name": "renderfx-set-color-transform",
       "target_path": "build/android-arm/target/renderfx-set-color-transform.o",
       "base_path": "build/android-arm/base/renderfx-set-color-transform.elf"
@@ -1149,11 +1144,6 @@
       "target_path": "build/android-arm/target/collision-body-def-destructor.o"
     },
     {
-      "name": "physic-info-constructor",
-      "base_path": "build/android-arm/base/physic-info-constructor.elf",
-      "target_path": "build/android-arm/target/physic-info-constructor.o"
-    },
-    {
       "name": "level-object-defaults",
       "base_path": "build/android-arm/base/level-object-defaults.o",
       "target_path": "build/android-arm/target/level-object-defaults.o"
@@ -1187,16 +1177,6 @@
       "name": "box2d-user-info",
       "base_path": "build/android-arm/base/box2d-user-info.o",
       "target_path": "build/android-arm/target/box2d-user-info.o"
-    },
-    {
-      "name": "destructible-info",
-      "base_path": "build/android-arm/base/destructible-info.o",
-      "target_path": "build/android-arm/target/destructible-info.o"
-    },
-    {
-      "name": "destructible-info-destructors",
-      "base_path": "build/android-arm/base/destructible-info-destructors.elf",
-      "target_path": "build/android-arm/target/destructible-info-destructors.o"
     },
     {
       "name": "world-physics-stubs",
@@ -1689,19 +1669,9 @@
       "base_path": "build/android-arm/base/character-members.elf"
     },
     {
-      "name": "physic-attributes-set-is-on-ground",
-      "target_path": "build/android-arm/target/physic-attributes-set-is-on-ground.o",
-      "base_path": "build/android-arm/base/physic-attributes-set-is-on-ground.o"
-    },
-    {
       "name": "character-vehicle",
       "target_path": "build/android-arm/target/character-vehicle.o",
       "base_path": "build/android-arm/base/character-vehicle.elf"
-    },
-    {
-      "name": "physic-attributes-reset-plane-grounds",
-      "target_path": "build/android-arm/target/physic-attributes-reset-plane-grounds.o",
-      "base_path": "build/android-arm/base/physic-attributes-reset-plane-grounds.o"
     },
     {
       "name": "character-get-up",
@@ -3399,24 +3369,9 @@
       "base_path": "build/android-arm/base/animator-tree-selector-set-blend9-weights.elf"
     },
     {
-      "name": "physic-attributes-init-world",
-      "target_path": "build/android-arm/target/physic-attributes-init-world.o",
-      "base_path": "build/android-arm/base/physic-attributes-init-world.objdiff.elf"
-    },
-    {
       "name": "character-init-physic",
       "target_path": "build/android-arm/target/character-init-physic.o",
       "base_path": "build/android-arm/base/character-init-physic.objdiff.elf"
-    },
-    {
-      "name": "physic-attributes-init",
-      "target_path": "build/android-arm/target/physic-attributes-init.o",
-      "base_path": "build/android-arm/base/physic-attributes-init.objdiff.elf"
-    },
-    {
-      "name": "physic-attributes-clean",
-      "target_path": "build/android-arm/target/physic-attributes-clean.o",
-      "base_path": "build/android-arm/base/physic-attributes-clean.objdiff.elf"
     },
     {
       "name": "character-debug",
@@ -3467,11 +3422,6 @@
       "name": "car-setup-scene-node",
       "target_path": "build/android-arm/target/car-setup-scene-node.o",
       "base_path": "build/android-arm/base/car-setup-scene-node.objdiff.elf"
-    },
-    {
-      "name": "physic-attributes-get-random-destination",
-      "target_path": "build/android-arm/target/physic-attributes-get-random-destination.o",
-      "base_path": "build/android-arm/base/physic-attributes-get-random-destination.objdiff.elf"
     },
     {
       "name": "animator-tree-node-set-destructors",
@@ -3674,21 +3624,6 @@
       "target_path": "build/android-arm/target/env-zone-mgr-zones.o"
     },
     {
-      "name": "capping-collision-pair-edits",
-      "base_path": "build/android-arm/base/capping-collision-pair-edits.elf",
-      "target_path": "build/android-arm/target/capping-collision-pair-edits.o"
-    },
-    {
-      "name": "capping-collision-is-good-pair",
-      "base_path": "build/android-arm/base/capping-collision-is-good-pair.elf",
-      "target_path": "build/android-arm/target/capping-collision-is-good-pair.o"
-    },
-    {
-      "name": "collision-mesh-lifecycle",
-      "base_path": "build/android-arm/base/collision-mesh-lifecycle.elf",
-      "target_path": "build/android-arm/target/collision-mesh-lifecycle.o"
-    },
-    {
       "name": "data-prop-metro-path-finalize",
       "base_path": "build/android-arm/base/data-prop-metro-path-finalize.elf",
       "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
@@ -3732,11 +3667,6 @@
       "name": "level-object-move-to-can-see",
       "base_path": "build/android-arm/base/level-object-move-to-can-see.elf",
       "target_path": "build/android-arm/target/level-object-move-to-can-see.o"
-    },
-    {
-      "name": "managed-broad-phase-pair-ctor",
-      "base_path": "build/android-arm/base/managed-broad-phase-pair-ctor.o",
-      "target_path": "build/android-arm/target/managed-broad-phase-pair-ctor.o"
     },
     {
       "name": "scene-node-manager-manage",
@@ -3787,11 +3717,6 @@
       "name": "collision-callback-destroy",
       "target_path": "build/android-arm/target/collision-callback-destroy.o",
       "base_path": "build/android-arm/base/collision-callback-destroy.objdiff.elf"
-    },
-    {
-      "name": "destructible-info-hit",
-      "target_path": "build/android-arm/target/destructible-info-hit.o",
-      "base_path": "build/android-arm/base/destructible-info-hit.objdiff.elf"
     },
     {
       "name": "trail-mgr-destructor",
@@ -4277,11 +4202,6 @@
       "name": "collision-body-def-write",
       "target_path": "build/android-arm/target/collision-body-def-write.o",
       "base_path": "build/android-arm/base/collision-body-def-write.objdiff.elf"
-    },
-    {
-      "name": "mv-broadphase-collision-normal",
-      "target_path": "build/android-arm/target/mv-broadphase-collision-normal.o",
-      "base_path": "build/android-arm/base/mv-broadphase-collision-normal.objdiff.elf"
     },
     {
       "name": "mv-metro-turn-toward",
@@ -5207,6 +5127,11 @@
       "name": "tu-logs",
       "target_path": "build/android-arm/target/tu-logs.o",
       "base_path": "build/android-arm/base/tu-logs.objdiff.elf"
+    },
+    {
+      "name": "tu-physic-attributes",
+      "target_path": "build/android-arm/target/tu-physic-attributes.o",
+      "base_path": "build/android-arm/base/tu-physic-attributes.objdiff.elf"
     }
   ]
 }
