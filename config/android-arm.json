@@ -76725,7 +76725,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -76757,6 +76757,14 @@
         "_ZN17GameObjectManager12isHelicopterEi": {
           "address": "0x29d82d",
           "kind": "code"
+        },
+        "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
+          "kind": "code",
+          "address": "0x29d841"
+        },
+        "_ZN17GameObjectManager12isProjectileEPK11LevelObject": {
+          "kind": "code",
+          "address": "0x29d875"
         },
         "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
           "address": "0x29d8a9",
@@ -77346,14 +77354,22 @@
         }
       },
       "local_rodata": {
-        ".rodata.CSWTCH.53": {
+        ".rodata": {
           "address": "0x5b90b4",
-          "size": 8,
-          "sha256": "c7fb710baec0c5f2d119354c8d4d0c8b732eb85d63649bfa97be0f3b728d826b",
+          "size": 40,
+          "sha256": "4b9db26651de0a619d6ad907978d4a4e87a69f99e84e53f0b24338dcd534e8f5",
           "local_objects": [
             [
               0,
               5
+            ],
+            [
+              8,
+              25
+            ],
+            [
+              36,
+              3
             ]
           ]
         },
@@ -77375,7 +77391,13 @@
       },
       "extra_definitions": [
         "_ZTV17GameObjectManager"
-      ]
+      ],
+      "comdat_referrers": {
+        "_ZTV17GameObjectManager": {
+          "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
+          "sha256": "be5a4817e6683a572a87b51d3825c1ac9ef1d14a8e26510fbd61319bc4b58015"
+        }
+      }
     }
   }
 }

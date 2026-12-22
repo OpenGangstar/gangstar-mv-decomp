@@ -6,7 +6,7 @@ retail file symbol index 2104). Retail GameObjectManager.cpp has 65 functions in
 
 ## Selected
 
-54 functions, 4,902 bytes:
+56 functions, 5,006 bytes:
 
 - 48 functions (3,026 bytes) from 24 per-function units that were absorbed whole
   (game-object-manager-lists, -metatype-kinds, -object-kinds, -is-car, -clear, -setup,
@@ -14,12 +14,16 @@ retail file symbol index 2104). Retail GameObjectManager.cpp has 65 functions in
   gom-spawn-npc, animation-manager-get-instance and the twelve structs-* reader units) and
   two trimmed units (memory-front-ends: `operator new(unsigned, const char*, int)`;
   world-free-stubs: `ConnectTeleportNodes`).
-- 5 functions (516 bytes) of unintegrated pool work: `isVehicle` (world worker),
+- 7 functions (620 bytes) of unintegrated pool work: `isVehicle`, `isCharacter`,
+  `isProjectile` (world worker),
   `Structs::Path::Read`, the C1/C2 constructors and `despawn` (misc-2 worker).
 - `LoadGameObject` (1,360 bytes), newly matched here: an if/else chain over the record type
   with retail allocation lines 490-530. It is the only caller of most `Structs` readers.
 
-Flags are the Vehicle.cpp TU set (`-fdata-sections`, `-fno-rtti`, `-fno-strict-aliasing`).
+Flags: the Vehicle.cpp TU set with `-fno-data-sections` instead of `-fdata-sections`. Retail built
+this TU without data sections: the three kind-check CSWTCH tables share one anchor, and
+`_ZTV17GameObjectManager` sits in plain `.data.rel.ro` (declared in `comdat_referrers`, got-tools
+v3.7.6 item C).
 
 ## Not selected
 
@@ -27,8 +31,6 @@ Flags are the Vehicle.cpp TU set (`-fdata-sections`, `-fno-rtti`, `-fno-strict-a
   CreateGameObjectFromMetatype, spawnNPC at a position, LoadSpawnPoints,
   `Structs::SpawnPoint::Read`, `Structs::Vehicle::Read`); tu_rules reports them until
   got-tools v3.7.6 adds `config/tu-profile-units.txt`.
-- `isCharacter`, `isProjectile`: see the 2026-12-23 section of
-  `nonmatching/world/GameObjectManagerKindChecks.md`.
 - `GetMetatypeFromName`, `Load(char*)`: open. `_GLOBAL__I_`: not selectable.
 
 ## Source notes
@@ -40,15 +42,14 @@ Flags are the Vehicle.cpp TU set (`-fdata-sections`, `-fno-rtti`, `-fno-strict-a
 - Retail keeps this TU's read-only data in one .rodata block. The three source-path strings
   used here are named arrays with their own sections so each can be placed at its retail
   address inside that block.
-- `_ZTV17GameObjectManager` is an uncredited extra (the destructor is the key function).
+- `_ZTV17GameObjectManager` is an uncredited extra and COMDAT referrer (the destructor is the key
+  function).
 
 ## Verification status
 
-Blocked by a got-tools v3.7.5 defect. In `check_comdat_emission` (`tools/got_generic.py`),
-`selected_layout` returns a dict keyed by section index, but `emitted` is built with
-`compiled.section(name)`, a lookup by name, so it is always empty. A retail-WEAK selection
-can then only be justified through `comdat_referrers`, and the 20 WEAK selections here
-(1,434 bytes), all called from selected functions, fail with "not emitted by a matched
-caller". With that line changed to `emitted = set(sections)` in a scratch copy of the tools
-(not committed), `tryunit` prints EXACT for all 54 selections. The trimmed units
-memory-front-ends and world-free-stubs verify EXACT with the committed tools.
+Waiting for got-tools v3.7.6. v3.7.5 fails twice. First, `check_comdat_emission` builds
+`emitted` by section name from a dict keyed by section index, so the 20 retail-WEAK
+selections called from selected functions (1,434 bytes) are rejected. Second, it refuses
+the plain `.data.rel.ro` vtable (item C). With the unreleased v3.7.6 tools in a scratch
+tree, `tryunit tu-game-object-manager memory-front-ends world-free-stubs` prints EXACT for
+all 71 symbols, rc=0. The trimmed units also verify EXACT with v3.7.5.

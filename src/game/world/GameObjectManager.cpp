@@ -7,11 +7,11 @@
 //
 // Not defined here: the functions still owned by closed bespoke profiles
 // (LoadMetatypes, CreateGameObjectFromMetatype, spawnNPC at a position, LoadSpawnPoints,
-// Structs::SpawnPoint::Read and Structs::Vehicle::Read), the open GetMetatypeFromName
-// and Load, and isCharacter/isProjectile: their switch tables share one section anchor
-// with isVehicle's in retail (the TU was built without -fdata-sections), which this unit
-// cannot reproduce while it emits _ZTV17GameObjectManager under -fdata-sections. They are
-// declared and called as external functions where used.
+// Structs::SpawnPoint::Read and Structs::Vehicle::Read) and the open GetMetatypeFromName
+// and Load. They are declared and called as external functions where used.
+//
+// Retail built this TU without -fdata-sections: the three kind-check switch tables share
+// one section anchor, and _ZTV17GameObjectManager sits in plain .data.rel.ro.
 //
 // Reconstructed from Miami retail assembly. Where an operation matches, names and shapes
 // follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -1003,6 +1003,35 @@ bool GameObjectManager::isHelicopter(int metatype)
     switch (metatype) {
     case 62:
     case 129:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool GameObjectManager::isCharacter(const LevelObject* object)
+{
+    if (!object)
+        return false;
+    switch (static_cast<ObjectType>(LevelObject::s_type[object->objectType])) {
+    case 1:
+    case 8:
+    case 11:
+    case 25:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool GameObjectManager::isProjectile(const LevelObject* object)
+{
+    if (!object)
+        return false;
+    switch (static_cast<ObjectType>(LevelObject::s_type[object->objectType])) {
+    case 18:
+    case 19:
+    case 20:
         return true;
     default:
         return false;
