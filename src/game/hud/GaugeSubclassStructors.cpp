@@ -1,5 +1,6 @@
 // Constructors and destructors of the Miami Gauge subclasses, plus the
 // HudScreen destructors. The Gauge destructors moved to the Gauge.cpp TU unit.
+// Gauge destructor.
 // Adapted from gangstar-wch-decomp 69988911, src/game/hud/ArmorBar.cpp:43 and
 // the Gauge/HudElement headers. See src/game/world/WCH-LICENSE.txt.
 // HudElement derives from IUpdatable, IDrawable and ITouchable; its primary
@@ -66,16 +67,6 @@ protected:
     unsigned char unobserved60[84];
 };
 
-// HudScreen shares HudElement's vtable layout; its own members are not
-// touched by the destructor.
-class HudScreen : public HudElement {
-public:
-    virtual void update(double elapsed);
-    HudScreen();
-    virtual ~HudScreen();
-};
-
-HudScreen::~HudScreen() {}
 
 class ArmorBar : public Gauge {
 public:

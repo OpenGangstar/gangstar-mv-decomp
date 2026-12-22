@@ -471,15 +471,6 @@ hud-manager-unreg-updatable
 hud-map-clean
 hud-map-instance
 hud-mode-structors
-hud-screen
-hud-screen-constructors
-hud-screen-is-used-thunk
-hud-screen-targeting
-hud-screen-touch
-hud-screen-touch-release
-hud-screen-touch-release-thunk
-hud-screen-touch-thunk
-hud-screen-zones
 hud-spy-gauge-background
 hud-spy-gauge-draw2d-thunk
 hud-target-marker-lifetime

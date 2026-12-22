@@ -1364,11 +1364,6 @@
       "base_path": "build/android-arm/base/hud-type-queries.o"
     },
     {
-      "name": "hud-screen",
-      "target_path": "build/android-arm/target/hud-screen.o",
-      "base_path": "build/android-arm/base/hud-screen.elf"
-    },
-    {
       "name": "hud-manager-cash",
       "target_path": "build/android-arm/target/hud-manager-cash.o",
       "base_path": "build/android-arm/base/hud-manager-cash.elf"
@@ -1432,11 +1427,6 @@
       "name": "hud-visibility-queries",
       "target_path": "build/android-arm/target/hud-visibility-queries.o",
       "base_path": "build/android-arm/base/hud-visibility-queries.o"
-    },
-    {
-      "name": "hud-screen-targeting",
-      "target_path": "build/android-arm/target/hud-screen-targeting.o",
-      "base_path": "build/android-arm/base/hud-screen-targeting.elf"
     },
     {
       "name": "hud-manager-free",
@@ -3969,16 +3959,6 @@
       "base_path": "build/android-arm/base/hud-bar-updates.objdiff.elf"
     },
     {
-      "name": "hud-screen-zones",
-      "target_path": "build/android-arm/target/hud-screen-zones.o",
-      "base_path": "build/android-arm/base/hud-screen-zones.objdiff.elf"
-    },
-    {
-      "name": "hud-screen-touch",
-      "target_path": "build/android-arm/target/hud-screen-touch.o",
-      "base_path": "build/android-arm/base/hud-screen-touch.objdiff.elf"
-    },
-    {
       "name": "input-can-handle-mouse-event",
       "target_path": "build/android-arm/target/input-can-handle-mouse-event.o",
       "base_path": "build/android-arm/base/input-can-handle-mouse-event.objdiff.elf"
@@ -3987,11 +3967,6 @@
       "name": "input-touchscreen-glf-update",
       "target_path": "build/android-arm/target/input-touchscreen-glf-update.o",
       "base_path": "build/android-arm/base/input-touchscreen-glf-update.objdiff.elf"
-    },
-    {
-      "name": "hud-screen-touch-release",
-      "target_path": "build/android-arm/target/hud-screen-touch-release.o",
-      "base_path": "build/android-arm/base/hud-screen-touch-release.objdiff.elf"
     },
     {
       "name": "input-driving-acceleration",
@@ -4939,21 +4914,6 @@
       "base_path": "build/android-arm/base/hud-gauge-thunks.objdiff.elf"
     },
     {
-      "name": "hud-screen-is-used-thunk",
-      "target_path": "build/android-arm/target/hud-screen-is-used-thunk.o",
-      "base_path": "build/android-arm/base/hud-screen-is-used-thunk.objdiff.elf"
-    },
-    {
-      "name": "hud-screen-touch-thunk",
-      "target_path": "build/android-arm/target/hud-screen-touch-thunk.o",
-      "base_path": "build/android-arm/base/hud-screen-touch-thunk.objdiff.elf"
-    },
-    {
-      "name": "hud-screen-touch-release-thunk",
-      "target_path": "build/android-arm/target/hud-screen-touch-release-thunk.o",
-      "base_path": "build/android-arm/base/hud-screen-touch-release-thunk.objdiff.elf"
-    },
-    {
       "name": "swipe-button-touch-release-thunk",
       "target_path": "build/android-arm/target/swipe-button-touch-release-thunk.o",
       "base_path": "build/android-arm/base/swipe-button-touch-release-thunk.objdiff.elf"
@@ -5122,11 +5082,6 @@
       "name": "hud-manager-destructors",
       "target_path": "build/android-arm/target/hud-manager-destructors.o",
       "base_path": "build/android-arm/base/hud-manager-destructors.objdiff.elf"
-    },
-    {
-      "name": "hud-screen-constructors",
-      "target_path": "build/android-arm/target/hud-screen-constructors.o",
-      "base_path": "build/android-arm/base/hud-screen-constructors.objdiff.elf"
     },
     {
       "name": "game-menu-state-structors",
@@ -5502,6 +5457,11 @@
       "name": "tu-character-sfx-manager",
       "target_path": "build/android-arm/target/tu-character-sfx-manager.o",
       "base_path": "build/android-arm/base/tu-character-sfx-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-screen",
+      "target_path": "build/android-arm/target/tu-screen.o",
+      "base_path": "build/android-arm/base/tu-screen.objdiff.elf"
     }
   ]
 }
