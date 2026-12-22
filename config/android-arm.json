@@ -83576,6 +83576,12 @@
         }
       },
       "verification_mode": "miami_tu_v1",
+      "comdat_referrers": {
+        "_ZTV11CWalkingHud": {
+          "sha256": "c405cac501ad669806a94a2bfdee1a5ad7dbe4ead38dd7a6820ae946e3dcede8",
+          "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7"
+        }
+      },
       "external_functions": {
         "_ZN13VirtualButton8setFrameEi": {
           "address": "0x2bf949",
@@ -83592,44 +83598,11 @@
         }
       },
       "extra_definitions": [
-        "_ZNK4IHud11isFlyingHudEv",
-        "_ZNK4IHud12isDrivingHudEv",
-        "_ZNK4IHud12isWalkingHudEv",
-        "_ZNK4IHud9isVisibleEv",
-        "_ZTV11CWalkingHud",
-        "_ZTV4IHud"
+        "_ZTV11CWalkingHud"
       ],
       "tu": {
         "name": "CWalkingHud.cpp",
         "file_symbol_index": 3000
-      },
-      "comdat_referrers": {
-        "_ZTV11CWalkingHud": {
-          "sha256": "c405cac501ad669806a94a2bfdee1a5ad7dbe4ead38dd7a6820ae946e3dcede8",
-          "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7"
-        }
-      },
-      "foreign_comdats": {
-        "_ZNK4IHud11isFlyingHudEv": {
-          "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZNK4IHud12isDrivingHudEv": {
-          "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZNK4IHud12isWalkingHudEv": {
-          "sha256": "a7ddd513d149ea16fdd4db3f82267f83087aeaddd06b5dde5468adb704205fc4",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZNK4IHud9isVisibleEv": {
-          "sha256": "2f92a3960fab705c1af39c38aa340ba4d17c401ce4a049ac7ee33c21d26c1b34",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZTV4IHud": {
-          "sha256": "4f32baa75172ae1e19519f943689647955dbb3fe4e74d242cc5f006d8dffb2c7",
-          "relocations_sha256": "976a30106e0efa70cc58403089e8eb4da0181e479fb6e0c1edf3ce51d25544f5"
-        }
       }
     },
     "tu-gauge": {

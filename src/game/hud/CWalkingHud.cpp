@@ -10,9 +10,10 @@
 // reconstructed from retail assembly. MIT notice retained in
 // src/game/world/WCH-LICENSE.txt.
 //
-// IHud's virtuals other than show/hide are inline (retail WEAK), so IHud has no key
-// function and _ZTV4IHud is a COMDAT whose retail copy lives in another translation
-// unit. CWalkingHud's key function is show, so _ZTV11CWalkingHud is emitted here (an
+// IHud's query virtuals are WEAK in retail, with their copies and _ZTV4IHud in
+// CCameraHud.cpp. They are declared out of line here (as in CFlyingHud.cpp), so IHud
+// gets a key function that is not defined in this unit and neither _ZTV4IHud nor the
+// query copies are emitted. CWalkingHud's key function is show, so _ZTV11CWalkingHud is emitted here (an
 // uncredited extra); its slots, read from retail, are show, hide, IHud::isVisible,
 // CWalkingHud::isWalkingHud, IHud::isDrivingHud and IHud::isFlyingHud. Miami widens
 // the element mask (+8) to 64 bits and keeps the manager at +16. The retail static
@@ -114,10 +115,10 @@ class IHud {
 public:
     virtual void show() = 0;
     virtual void hide() = 0;
-    virtual bool isVisible() const { return visible; }
-    virtual bool isWalkingHud() const { return false; }
-    virtual bool isDrivingHud() const { return false; }
-    virtual bool isFlyingHud() const { return false; }
+    virtual bool isVisible() const;
+    virtual bool isWalkingHud() const;
+    virtual bool isDrivingHud() const;
+    virtual bool isFlyingHud() const;
 
 protected:
     explicit IHud(CHudManager* hudManager) : visible(false), manager(hudManager) {}
