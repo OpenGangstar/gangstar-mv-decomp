@@ -269,11 +269,6 @@
       "base_path": "build/android-arm/base/aspritedata-record-swaps.o"
     },
     {
-      "name": "asprite-const-getters",
-      "target_path": "build/android-arm/target/asprite-const-getters.o",
-      "base_path": "build/android-arm/base/asprite-const-getters.o"
-    },
-    {
       "name": "achievement-recorders",
       "target_path": "build/android-arm/target/achievement-recorders.o",
       "base_path": "build/android-arm/base/achievement-recorders.elf"
@@ -934,11 +929,6 @@
       "base_path": "build/android-arm/base/moto-create-wheels.elf"
     },
     {
-      "name": "asprite-set-ptr",
-      "target_path": "build/android-arm/target/asprite-set-ptr.o",
-      "base_path": "build/android-arm/base/asprite-set-ptr.elf"
-    },
-    {
       "name": "custom-skybox-get-material",
       "target_path": "build/android-arm/target/custom-skybox-get-material.o",
       "base_path": "build/android-arm/base/custom-skybox-get-material.elf"
@@ -1359,21 +1349,6 @@
       "base_path": "build/android-arm/base/analog-stick-draw2d.objdiff.elf"
     },
     {
-      "name": "asprite-record-queries",
-      "target_path": "build/android-arm/target/asprite-record-queries.o",
-      "base_path": "build/android-arm/base/asprite-record-queries.o"
-    },
-    {
-      "name": "asprite-anim-frame-bounding-rect",
-      "target_path": "build/android-arm/target/asprite-anim-frame-bounding-rect.o",
-      "base_path": "build/android-arm/base/asprite-anim-frame-bounding-rect.o"
-    },
-    {
-      "name": "asprite-aframe-records",
-      "target_path": "build/android-arm/target/asprite-aframe-records.o",
-      "base_path": "build/android-arm/base/asprite-aframe-records.o"
-    },
-    {
       "name": "renderfx-name-wrappers",
       "target_path": "build/android-arm/target/renderfx-name-wrappers.o",
       "base_path": "build/android-arm/base/renderfx-name-wrappers.o"
@@ -1382,11 +1357,6 @@
       "name": "renderfx-character-ops",
       "target_path": "build/android-arm/target/renderfx-character-ops.o",
       "base_path": "build/android-arm/base/renderfx-character-ops.o"
-    },
-    {
-      "name": "asprite-frame-markers",
-      "target_path": "build/android-arm/target/asprite-frame-markers.o",
-      "base_path": "build/android-arm/base/asprite-frame-markers.o"
     },
     {
       "name": "renderfx-accessors",
@@ -1402,11 +1372,6 @@
       "name": "asprite-data-swap",
       "target_path": "build/android-arm/target/asprite-data-swap.o",
       "base_path": "build/android-arm/base/asprite-data-swap.o"
-    },
-    {
-      "name": "asprite-renderer-append-quad",
-      "target_path": "build/android-arm/target/asprite-renderer-append-quad.o",
-      "base_path": "build/android-arm/base/asprite-renderer-append-quad.o"
     },
     {
       "name": "gs3dstuff-draw-box",
@@ -2804,11 +2769,6 @@
       "base_path": "build/android-arm/base/grenade-destructors.objdiff.elf"
     },
     {
-      "name": "asprite-destructors",
-      "target_path": "build/android-arm/target/asprite-destructors.o",
-      "base_path": "build/android-arm/base/asprite-destructors.objdiff.elf"
-    },
-    {
       "name": "render-object-destructors",
       "target_path": "build/android-arm/target/render-object-destructors.o",
       "base_path": "build/android-arm/base/render-object-destructors.objdiff.elf"
@@ -3029,11 +2989,6 @@
       "base_path": "build/android-arm/base/batch-compile-callback-lifetime.objdiff.elf"
     },
     {
-      "name": "asprite-renderer-dtors",
-      "target_path": "build/android-arm/target/asprite-renderer-dtors.o",
-      "base_path": "build/android-arm/base/asprite-renderer-dtors.objdiff.elf"
-    },
-    {
       "name": "custom-res-factory-dtors",
       "target_path": "build/android-arm/target/custom-res-factory-dtors.o",
       "base_path": "build/android-arm/base/custom-res-factory-dtors.objdiff.elf"
@@ -3092,11 +3047,6 @@
       "name": "rendering-misc-globals",
       "target_path": "build/android-arm/target/rendering-misc-globals.o",
       "base_path": "build/android-arm/base/rendering-misc-globals.objdiff.elf"
-    },
-    {
-      "name": "asprite-default-ctor",
-      "target_path": "build/android-arm/target/asprite-default-ctor.o",
-      "base_path": "build/android-arm/base/asprite-default-ctor.objdiff.elf"
     },
     {
       "name": "touchscreen-iphone-touch-events",
@@ -4974,11 +4924,6 @@
       "base_path": "build/android-arm/base/renderfx-ctor.objdiff.elf"
     },
     {
-      "name": "asprite-stream-ctor",
-      "target_path": "build/android-arm/target/asprite-stream-ctor.o",
-      "base_path": "build/android-arm/base/asprite-stream-ctor.objdiff.elf"
-    },
-    {
       "name": "gs3dstuff-streaming-draw2d",
       "target_path": "build/android-arm/target/gs3dstuff-streaming-draw2d.o",
       "base_path": "build/android-arm/base/gs3dstuff-streaming-draw2d.objdiff.elf"
@@ -6222,6 +6167,11 @@
       "name": "tu-script-manager",
       "target_path": "build/android-arm/target/tu-script-manager.o",
       "base_path": "build/android-arm/base/tu-script-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-asprite",
+      "target_path": "build/android-arm/target/tu-asprite.o",
+      "base_path": "build/android-arm/base/tu-asprite.objdiff.elf"
     }
   ]
 }

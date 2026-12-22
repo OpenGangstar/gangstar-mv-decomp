@@ -118,25 +118,3 @@ int RetroEffect::getDrawingLayer() const
 {
     return 0;
 }
-
-namespace ASprite {
-class Renderer {
-public:
-    virtual ~Renderer();
-    void Begin();
-    void Clear();
-
-    char pad4[20];
-    int m_count;                        // +24
-};
-
-void Renderer::Begin()
-{
-    m_count = 0;
-}
-
-void Renderer::Clear()
-{
-    delete this;
-}
-}

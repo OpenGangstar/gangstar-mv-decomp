@@ -1,4 +1,5 @@
 // Reconstructed from Miami retail assembly.
+// ASprite::DestroyRenderer moved to the ASprite.cpp TU unit.
 
 namespace glitch {
 namespace scene {
@@ -26,20 +27,4 @@ void CCustomBatchGridSceneNode::onRegisterSceneNode()
         updateBillboards();
     glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode,
                                            glitch::scene::CBatchMesh>::onRegisterSceneNode();
-}
-
-namespace ASprite {
-class Renderer {
-public:
-    virtual ~Renderer();
-};
-
-extern Renderer* s_renderer;
-
-void DestroyRenderer()
-{
-    if (s_renderer)
-        delete s_renderer;
-    s_renderer = 0;
-}
 }
