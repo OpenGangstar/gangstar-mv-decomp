@@ -78981,9 +78981,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN14IEventReceiverD0Ev",
-        "_ZN14IEventReceiverD1Ev",
-        "_ZTV14IEventReceiver",
         "_ZTV15IControlHandler"
       ],
       "comdat_referrers": {

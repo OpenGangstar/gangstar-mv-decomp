@@ -246,15 +246,20 @@ public:
     unsigned int stateFlags;                // +0x588; 0x1000 = driving controls
 };
 
+// onEvent is pure in the WCH header. It is declared non-pure here so that IEventReceiver has a
+// key function outside this file: GCC 4.4 would otherwise emit IEventReceiver's weak vtable and
+// destructors, whose retail copies are attributed to GS3DStuff.cpp.
 class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
-    virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
 };
 
+// onEvent stays pure in IControlHandler, as in retail's vtable (__cxa_pure_virtual).
 class IControlHandler : public IEventReceiver {
 public:
     virtual ~IControlHandler() {}
+    virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
     virtual void enter(float) {}
     virtual void exit() {}
     virtual bool entering() { return true; }
