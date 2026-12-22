@@ -10231,45 +10231,6 @@
         }
       }
     },
-    "hud-map-clean": {
-      "source": "src/game/hud/MapClean.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Map5cleanEv": {
-          "kind": "code",
-          "address": "0x2bad0d"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN6glitch5video15CTextureManager13removeTextureERN5boost13intrusive_ptrINS0_8ITextureEEE": {
-          "address": "0x2baced",
-          "size": 32,
-          "sha256": "52c8ea30f9818f607ff03ad34357fbe080360e2bf7f0350797ef1ccfda3f2e0e"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        }
-      }
-    },
     "hud-visibility-queries": {
       "source": "src/game/hud/HudVisibilityQueries.cpp",
       "flags": [
@@ -38560,71 +38521,6 @@
         }
       }
     },
-    "hud-map-instance": {
-      "source": "src/game/hud/MapInstance.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Map15getGMapInstanceEv": {
-          "kind": "code",
-          "address": "0x2babb9"
-        },
-        "_ZN3Map12FreeInstanceEv": {
-          "kind": "code",
-          "address": "0x2baead"
-        },
-        "_ZN3Map11getInstanceEv": {
-          "kind": "code",
-          "address": "0x2bb031"
-        }
-      },
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN3MapC1Ev": {
-          "address": "0x2baed9",
-          "size": 172,
-          "sha256": "7bca89ab331fd00541aa766c2519d4dcee96d1473dde492d3975759d21a3bd61"
-        },
-        "_ZN3MapD1Ev": {
-          "address": "0x2bae45",
-          "size": 52,
-          "sha256": "be6ad524147434b0dd772efd93180959cdee633eb379c2e4fb7aa540da0c4243"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "gMap": {
-          "got_slot": "0x6745d4"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5b9a48",
-          "size": 64,
-          "sha256": "b08b8ccec6e9f590dea2015db4fab35f7b4662ce792a8ba8d0ca8d0c90a5558b"
-        }
-      }
-    },
     "hud-element-reset-alpha": {
       "source": "src/game/hud/HudElementResetAlpha.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -48744,79 +48640,6 @@
           "address": "0x5b9cfc",
           "size": 72,
           "sha256": "65b899461d0ba8251559bd45bf0f1fcf8c206a5dfe1c180dd6ebd84f50a0d03d"
-        }
-      }
-    },
-    "map-destructors": {
-      "source": "src/game/hud/MapDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3MapD1Ev": {
-          "kind": "code",
-          "address": "0x2bae45"
-        },
-        "_ZN3MapD2Ev": {
-          "kind": "code",
-          "address": "0x2bae79"
-        },
-        "_ZN3MapC1Ev": {
-          "kind": "code",
-          "address": "0x2baed9"
-        },
-        "_ZN3MapC2Ev": {
-          "kind": "code",
-          "address": "0x2baf85"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN3Map5cleanEv": {
-          "address": "0x2bad0d",
-          "size": 72,
-          "sha256": "9a9bcbdbbf054473da6dc8b1986c2f28cf918fd2f0eb72ee9e23c1ba6c2ae049"
-        },
-        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
-          "address": "0x283bc5",
-          "size": 36,
-          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
-        },
-        "_ZN6glitch5video24CMaterialRendererManager22createMaterialInstanceENS0_15E_MATERIAL_TYPEE": {
-          "address": "0x4401c9",
-          "size": 140,
-          "sha256": "79558d88b5ec061b4513e4ada79524ff429609781100eeb0540fbe82217bff32"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
-          "address": "0x439319",
-          "size": 52,
-          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
-        }
-      },
-      "external_globals": {
-        "gMap": {
-          "got_slot": "0x6745d4"
         }
       }
     },
@@ -77211,6 +77034,117 @@
         "_ZTV7Point2DIsE": {
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
           "sha256": "0fe4b36354faf3ef56862550e380865f14f5bac9289afa3e369cf73656234ba6"
+        }
+      }
+    },
+    "tu-map": {
+      "source": "src/game/hud/Map.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN3Map15getGMapInstanceEv": {
+          "kind": "code",
+          "address": "0x2babb9"
+        },
+        "_ZN3Map5cleanEv": {
+          "kind": "code",
+          "address": "0x2bad0d"
+        },
+        "_ZN3MapD1Ev": {
+          "kind": "code",
+          "address": "0x2bae45"
+        },
+        "_ZN3MapD2Ev": {
+          "kind": "code",
+          "address": "0x2bae79"
+        },
+        "_ZN3Map12FreeInstanceEv": {
+          "kind": "code",
+          "address": "0x2baead"
+        },
+        "_ZN3MapC1Ev": {
+          "kind": "code",
+          "address": "0x2baed9"
+        },
+        "_ZN3MapC2Ev": {
+          "kind": "code",
+          "address": "0x2baf85"
+        },
+        "_ZN3Map11getInstanceEv": {
+          "kind": "code",
+          "address": "0x2bb031"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Map.cpp",
+        "file_symbol_index": 3416
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
+          "address": "0x283bc5",
+          "size": 36,
+          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
+        },
+        "_ZN6glitch5video15CTextureManager13removeTextureERN5boost13intrusive_ptrINS0_8ITextureEEE": {
+          "address": "0x2baced",
+          "size": 32,
+          "sha256": "52c8ea30f9818f607ff03ad34357fbe080360e2bf7f0350797ef1ccfda3f2e0e"
+        },
+        "_ZN6glitch5video24CMaterialRendererManager22createMaterialInstanceENS0_15E_MATERIAL_TYPEE": {
+          "address": "0x4401c9",
+          "size": 140,
+          "sha256": "79558d88b5ec061b4513e4ada79524ff429609781100eeb0540fbe82217bff32"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
+          "address": "0x439319",
+          "size": 52,
+          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "gMap": {
+          "got_slot": "0x6745d4"
+        }
+      },
+      "local_rodata": {
+        ".rodata.kMapFile": {
+          "address": "0x5b9a48",
+          "size": 64,
+          "sha256": "b08b8ccec6e9f590dea2015db4fab35f7b4662ce792a8ba8d0ca8d0c90a5558b",
+          "merged_foreign": true
         }
       }
     }

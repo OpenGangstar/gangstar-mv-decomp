@@ -924,11 +924,6 @@
       "base_path": "build/android-arm/base/hud-manager-attack.elf"
     },
     {
-      "name": "hud-map-clean",
-      "target_path": "build/android-arm/target/hud-map-clean.o",
-      "base_path": "build/android-arm/base/hud-map-clean.elf"
-    },
-    {
       "name": "hud-visibility-queries",
       "target_path": "build/android-arm/target/hud-visibility-queries.o",
       "base_path": "build/android-arm/base/hud-visibility-queries.o"
@@ -2739,11 +2734,6 @@
       "base_path": "build/android-arm/base/input-onfoot-sniper-activation.objdiff.elf"
     },
     {
-      "name": "hud-map-instance",
-      "target_path": "build/android-arm/target/hud-map-instance.o",
-      "base_path": "build/android-arm/base/hud-map-instance.objdiff.elf"
-    },
-    {
       "name": "hud-element-reset-alpha",
       "target_path": "build/android-arm/target/hud-element-reset-alpha.o",
       "base_path": "build/android-arm/base/hud-element-reset-alpha.objdiff.elf"
@@ -3534,11 +3524,6 @@
       "base_path": "build/android-arm/base/wanted-meter-destructors.objdiff.elf"
     },
     {
-      "name": "map-destructors",
-      "target_path": "build/android-arm/target/map-destructors.o",
-      "base_path": "build/android-arm/base/map-destructors.objdiff.elf"
-    },
-    {
       "name": "hud-manager-destructors",
       "target_path": "build/android-arm/target/hud-manager-destructors.o",
       "base_path": "build/android-arm/base/hud-manager-destructors.objdiff.elf"
@@ -4237,6 +4222,11 @@
       "name": "tu-touch-screen-android",
       "target_path": "build/android-arm/target/tu-touch-screen-android.o",
       "base_path": "build/android-arm/base/tu-touch-screen-android.objdiff.elf"
+    },
+    {
+      "name": "tu-map",
+      "target_path": "build/android-arm/target/tu-map.o",
+      "base_path": "build/android-arm/base/tu-map.objdiff.elf"
     }
   ]
 }

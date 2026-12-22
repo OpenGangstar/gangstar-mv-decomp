@@ -344,8 +344,6 @@ hud-manager-reg-updatable
 hud-manager-show
 hud-manager-state
 hud-manager-unreg-updatable
-hud-map-clean
-hud-map-instance
 hud-mode-structors
 hud-spy-gauge-background
 hud-spy-gauge-draw2d-thunk
@@ -409,7 +407,6 @@ lowres-city-destructors
 lowres-city-scene-manager-ctor
 main-menu-update
 make-material-solid
-map-destructors
 memory-front-ends
 menu-callbacks
 menu-dialog-got-focus
