@@ -271,11 +271,6 @@ get-renderer-name
 global-tweaks-ctor
 grenade-molotov-explode
 gs-car-rental-menu-ctor
-gs-in-game-menu-ctor
-gs-in-game-menu-draw2d
-gs-in-game-menu-dtor
-gs-in-game-menu-switch-fadein
-gs-in-game-menu-update
 gs-main-menu-ctor
 gs-main-menu-update
 gs-menu-depth-updates

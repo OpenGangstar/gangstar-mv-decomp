@@ -7,10 +7,6 @@ class StateMachine;
 class GSCarRentalMenu {
 public:
     void update(StateMachine* machine);
-    void draw(const StateMachine* machine);
-};
-
-class GSInGameMenu {
 public:
     void draw(const StateMachine* machine);
 };
@@ -23,6 +19,5 @@ public:
 
 void GSCarRentalMenu::update(StateMachine*) {}
 void GSCarRentalMenu::draw(const StateMachine*) {}
-void GSInGameMenu::draw(const StateMachine*) {}
 void GSMainMenu::draw(const StateMachine*) {}
 void GSMainMenu::draw2d(const StateMachine*) {}

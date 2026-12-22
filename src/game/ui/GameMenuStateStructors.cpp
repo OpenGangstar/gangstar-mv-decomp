@@ -27,23 +27,6 @@ GSCarRentalMenu::GSCarRentalMenu() {}
 
 GSCarRentalMenu::~GSCarRentalMenu() {}
 
-class GSInGameMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSInGameMenu();
-    virtual ~GSInGameMenu();
-
-private:
-    int unknown4;
-    int unknown8;
-    int unknown12;
-    int unknown16;
-};
-
-GSInGameMenu::GSInGameMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
-
-GSInGameMenu::~GSInGameMenu() {}
-
 class GSMainMenu : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

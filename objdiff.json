@@ -429,11 +429,6 @@
       "base_path": "build/android-arm/base/menu-state-update-localization.elf"
     },
     {
-      "name": "gs-in-game-menu-draw2d",
-      "target_path": "build/android-arm/target/gs-in-game-menu-draw2d.o",
-      "base_path": "build/android-arm/base/gs-in-game-menu-draw2d.elf"
-    },
-    {
       "name": "menus-confirm-notify",
       "target_path": "build/android-arm/target/menus-confirm-notify.o",
       "base_path": "build/android-arm/base/menus-confirm-notify.elf"
@@ -3224,24 +3219,9 @@
       "base_path": "build/android-arm/base/gs-main-menu-update.objdiff.elf"
     },
     {
-      "name": "gs-in-game-menu-dtor",
-      "target_path": "build/android-arm/target/gs-in-game-menu-dtor.o",
-      "base_path": "build/android-arm/base/gs-in-game-menu-dtor.objdiff.elf"
-    },
-    {
-      "name": "gs-in-game-menu-ctor",
-      "target_path": "build/android-arm/target/gs-in-game-menu-ctor.o",
-      "base_path": "build/android-arm/base/gs-in-game-menu-ctor.objdiff.elf"
-    },
-    {
       "name": "gs-main-menu-ctor",
       "target_path": "build/android-arm/target/gs-main-menu-ctor.o",
       "base_path": "build/android-arm/base/gs-main-menu-ctor.objdiff.elf"
-    },
-    {
-      "name": "gs-in-game-menu-update",
-      "target_path": "build/android-arm/target/gs-in-game-menu-update.o",
-      "base_path": "build/android-arm/base/gs-in-game-menu-update.objdiff.elf"
     },
     {
       "name": "shop-unlock",
@@ -3417,11 +3397,6 @@
       "name": "menus-main-menu-got-focus",
       "target_path": "build/android-arm/target/menus-main-menu-got-focus.o",
       "base_path": "build/android-arm/base/menus-main-menu-got-focus.objdiff.elf"
-    },
-    {
-      "name": "gs-in-game-menu-switch-fadein",
-      "target_path": "build/android-arm/target/gs-in-game-menu-switch-fadein.o",
-      "base_path": "build/android-arm/base/gs-in-game-menu-switch-fadein.objdiff.elf"
     },
     {
       "name": "menus-info-about-got-focus",
@@ -4257,6 +4232,11 @@
       "name": "tu-flying-camera",
       "target_path": "build/android-arm/target/tu-flying-camera.o",
       "base_path": "build/android-arm/base/tu-flying-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-in-game-menu",
+      "target_path": "build/android-arm/target/tu-gs-in-game-menu.o",
+      "base_path": "build/android-arm/base/tu-gs-in-game-menu.objdiff.elf"
     }
   ]
 }
