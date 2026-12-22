@@ -516,10 +516,6 @@ teleport-unlock
 touch-screen-structors
 touchscreen-platform-forwarders
 trail-accessors
-trail-mgr-constructor
-trail-mgr-destructor
-trail-mgr-loops
-trailmgr-init
 typed-animator-tree-node
 ui-gs-menu-stubs
 ui-hud-element-structors

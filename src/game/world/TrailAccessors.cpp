@@ -2,9 +2,3 @@
 // src/game/world/TrailMgr.cpp. See src/game/world/WCH-LICENSE.txt.
 // The Trail accessors are in Trail.cpp.
 
-class TrailMgr {
-public:
-    void CleanUp();
-};
-
-void TrailMgr::CleanUp() {}

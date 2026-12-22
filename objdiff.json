@@ -2079,11 +2079,6 @@
       "base_path": "build/android-arm/base/vehicles-helicopter-start-driving.objdiff.elf"
     },
     {
-      "name": "trail-mgr-loops",
-      "base_path": "build/android-arm/base/trail-mgr-loops.elf",
-      "target_path": "build/android-arm/target/trail-mgr-loops.o"
-    },
-    {
       "name": "data-prop-metro-path-finalize",
       "base_path": "build/android-arm/base/data-prop-metro-path-finalize.elf",
       "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
@@ -2119,19 +2114,9 @@
       "base_path": "build/android-arm/base/collision-callback-destroy.objdiff.elf"
     },
     {
-      "name": "trail-mgr-destructor",
-      "target_path": "build/android-arm/target/trail-mgr-destructor.o",
-      "base_path": "build/android-arm/base/trail-mgr-destructor.objdiff.elf"
-    },
-    {
       "name": "cover-object-destructor",
       "target_path": "build/android-arm/target/cover-object-destructor.o",
       "base_path": "build/android-arm/base/cover-object-destructor.objdiff.elf"
-    },
-    {
-      "name": "trail-mgr-constructor",
-      "target_path": "build/android-arm/target/trail-mgr-constructor.o",
-      "base_path": "build/android-arm/base/trail-mgr-constructor.objdiff.elf"
     },
     {
       "name": "collision-callback-create",
@@ -2247,11 +2232,6 @@
       "name": "get-low-res-far-plane",
       "target_path": "build/android-arm/target/get-low-res-far-plane.o",
       "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
-    },
-    {
-      "name": "trailmgr-init",
-      "target_path": "build/android-arm/target/trailmgr-init.o",
-      "base_path": "build/android-arm/base/trailmgr-init.objdiff.elf"
     },
     {
       "name": "collision-intersect-capsule",
@@ -3517,6 +3497,11 @@
       "name": "tu-gs-main-menu",
       "target_path": "build/android-arm/target/tu-gs-main-menu.o",
       "base_path": "build/android-arm/base/tu-gs-main-menu.objdiff.elf"
+    },
+    {
+      "name": "tu-trail-mgr",
+      "target_path": "build/android-arm/target/tu-trail-mgr.o",
+      "base_path": "build/android-arm/base/tu-trail-mgr.objdiff.elf"
     }
   ]
 }
