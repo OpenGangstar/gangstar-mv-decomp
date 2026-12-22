@@ -577,7 +577,6 @@ hud-screen-zones
 hud-spy-gauge-background
 hud-spy-gauge-draw2d-thunk
 hud-target-marker-lifetime
-hud-throttle-mode
 hud-type-queries
 hud-visibility-helpers
 hud-visibility-queries
@@ -606,7 +605,6 @@ input-analog-stick-update
 input-can-handle-mouse-event
 input-control-manager-enter-vehicle
 input-driving-acceleration
-input-flying-acceleration
 input-onfoot-sniper-activation
 input-onfoot-sniper-events
 input-structors

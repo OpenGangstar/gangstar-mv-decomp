@@ -1,9 +1,8 @@
 // Reconstructed from Miami retail assembly.
 // Vehicle control handler activation and CControlManager handler resets.
-// Driving and flying handlers attach events 9, 11, 14, 13 and 6 (flying
-// also 7), select the HUD from the target's level-object type and set the
-// player's driving flag; flying also saves and restores the HUD steering
-// mode.
+// The driving handler attaches events 9, 11, 14, 13 and 6, selects the HUD
+// from the target's level-object type and sets the player's driving flag.
+// The flying handler's activation is in FlyingControlHandler.cpp.
 
 class IEventReceiver {
 public:
@@ -95,17 +94,6 @@ public:
     int m_input[6];         // +12
 };
 
-class FlyingControlHandler : public IControlHandler {
-public:
-    void deactivate();
-    void activate();
-
-    LevelObject* m_target;  // +4
-    unsigned char unobserved8[4];
-    int m_input[6];         // +12
-    CHudManager::SteeringMode m_savedSteeringMode;  // +36
-};
-
 class CControlManager {
 public:
     void exitSniping(bool enabled, bool immediate);
@@ -135,20 +123,6 @@ void DrivingControlHandler::deactivate()
     DebugConsole::getInstance()->activateProfile(3);
 }
 
-void FlyingControlHandler::deactivate()
-{
-    EventManager* events = EventManager::s_eventManager;
-    events->detach(7, this);
-    events->detach(9, this);
-    events->detach(11, this);
-    events->detach(14, this);
-    events->detach(13, this);
-    events->detach(6, this);
-    DebugConsole::getInstance()->activateProfile(3);
-    if (m_savedSteeringMode != CHudManager::SteeringModeFlying)
-        CHudManager::s_hudManager->setSteeringMode(m_savedSteeringMode);
-}
-
 void DrivingControlHandler::activate()
 {
     for (int i = 0; i < 6; i++)
@@ -164,32 +138,6 @@ void DrivingControlHandler::activate()
     events->attach(13, this);
     events->attach(6, this);
     DebugConsole::getInstance()->activateProfile(3);
-    Player::s_player->stateFlags |= 0x1000;
-}
-
-void FlyingControlHandler::activate()
-{
-    for (int i = 0; i < 6; i++)
-        m_input[i] = 0;
-    CHudManager* hud;
-    if (LevelObject::s_type[m_target->typeId] == 6) {
-        hud = CHudManager::s_hudManager;
-        hud->flying();
-    } else {
-        hud = CHudManager::s_hudManager;
-        hud->driving();
-    }
-    EventManager* events = EventManager::s_eventManager;
-    events->attach(7, this);
-    events->attach(9, this);
-    events->attach(11, this);
-    events->attach(14, this);
-    events->attach(13, this);
-    events->attach(6, this);
-    DebugConsole::getInstance()->activateProfile(3);
-    m_savedSteeringMode = hud->m_steeringMode;
-    if (m_savedSteeringMode != CHudManager::SteeringModeFlying)
-        CHudManager::s_hudManager->setSteeringMode(CHudManager::SteeringModeFlying);
     Player::s_player->stateFlags |= 0x1000;
 }
 

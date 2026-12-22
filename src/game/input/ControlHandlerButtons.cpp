@@ -210,16 +210,6 @@ public:
     bool accelerometer;   // +8
 };
 
-class FlyingControlHandler {
-public:
-    void handleMiniMapButton(const EvVirtualButton* event);
-    void disableAccelerometer();
-
-    void* vtable;
-    Vehicle* vehicle;     // +4
-    bool accelerometer;   // +8
-};
-
 class OnFootControlHandler {
 public:
     void handleMiniSaveButton(const EvVirtualButton* event);
@@ -247,14 +237,6 @@ void DrivingControlHandler::handleMiniSaveButton(const EvVirtualButton* event)
 }
 
 void DrivingControlHandler::disableAccelerometer()
-{
-    accelerometer = false;
-    if (vehicle)
-        vehicle->tilt = 0.0f;
-    CameraManager::getInstance()->updateUpVector(0.0f);
-}
-
-void FlyingControlHandler::disableAccelerometer()
 {
     accelerometer = false;
     if (vehicle)

@@ -1,7 +1,8 @@
 // Reconstructed from Miami retail assembly.
-// Driving and flying control handlers forward stick, wheel and weapon
+// Driving and on-foot control handlers forward stick, wheel and weapon
 // events to Player::s_player. Player has a secondary polymorphic base at
-// +4 whose virtual slots 56-58 take the vehicle steering input.
+// +4 whose virtual slots 56-58 take the vehicle steering input. The flying
+// handler's copies are in FlyingControlHandler.cpp.
 
 struct EvVirtualButton {
     unsigned char unobserved0[8];
@@ -32,17 +33,7 @@ struct EvStickMove {
     float strength;  // +12
 };
 
-class LevelObject {
-public:
-    static signed char s_type[];
-    unsigned char unobserved0[36];
-    unsigned char typeId;  // +36
-};
-
-class Helicopter : public LevelObject {
-public:
-    void tipRotorBlades(float angle, float strength);
-};
+class LevelObject;
 
 class PlayerPrimary {
 public:
@@ -143,30 +134,12 @@ public:
     void handleUpDownStickMove(const EvUpDownStickMove* event);
 };
 
-class FlyingControlHandler {
-public:
-    void handleSwitchWeaponButton(const EvVirtualButton* button, int direction);
-    void handleLeftRightStickMove(const EvLeftRightStickMove* event);
-    void handleWheelTurn(const EvWheelTurn* event);
-    void handleUpDownStickMove(const EvUpDownStickMove* event);
-    void handleStickMove(const EvStickMove* event);
-};
-
 class OnFootControlHandler {
 public:
     void handleSwitchWeaponButton(const EvVirtualButton* button, int direction);
 };
 
 void DrivingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
-{
-    switch (button->state) {
-    case 2:
-        Player::s_player->switchWeapon(direction, true);
-        break;
-    }
-}
-
-void FlyingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
 {
     switch (button->state) {
     case 2:
@@ -200,29 +173,4 @@ void DrivingControlHandler::handleUpDownStickMove(const EvUpDownStickMove* event
         Player::s_player->accelerate(event->value);
     else
         Player::s_player->brake(event->value);
-}
-
-void FlyingControlHandler::handleLeftRightStickMove(const EvLeftRightStickMove* event)
-{
-    Player::s_player->steer(event->released, event->value);
-}
-
-void FlyingControlHandler::handleWheelTurn(const EvWheelTurn* event)
-{
-    Player::s_player->steer(event->released, event->value);
-}
-
-void FlyingControlHandler::handleUpDownStickMove(const EvUpDownStickMove* event)
-{
-    if (event->down)
-        Player::s_player->accelerate(event->value);
-    else
-        Player::s_player->brake(event->value);
-}
-
-void FlyingControlHandler::handleStickMove(const EvStickMove* event)
-{
-    LevelObject* vehicle = Player::s_player->getVehicle();
-    if (LevelObject::s_type[vehicle->typeId] == 6)
-        static_cast<Helicopter*>(vehicle)->tipRotorBlades(event->angle, event->strength);
 }

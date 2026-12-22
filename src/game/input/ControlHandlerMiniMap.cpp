@@ -203,23 +203,7 @@ public:
     void handleMiniMapButton(const EvVirtualButton* event);
 };
 
-class FlyingControlHandler {
-public:
-    void handleMiniMapButton(const EvVirtualButton* event);
-};
-
 void DrivingControlHandler::handleMiniMapButton(const EvVirtualButton* event)
-{
-    switch (event->type) {
-    case 2:
-        SoundManager::getInstance()->pauseAllSounds();
-        GSInGameMenu::switchFadein(false);
-        StateMachine::getInstance()->pushState<GSInGameMenu>();
-        break;
-    }
-}
-
-void FlyingControlHandler::handleMiniMapButton(const EvVirtualButton* event)
 {
     switch (event->type) {
     case 2:

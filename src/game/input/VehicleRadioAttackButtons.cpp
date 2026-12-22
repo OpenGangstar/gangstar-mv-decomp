@@ -104,12 +104,6 @@ public:
     void handleAttackButton(const EvVirtualButton* button);
 };
 
-class FlyingControlHandler {
-public:
-    void handleRadioToggleButton(const EvVirtualButton* button);
-    void handleAttackButton(const EvVirtualButton* button);
-};
-
 void DrivingControlHandler::handleRadioToggleButton(const EvVirtualButton* button)
 {
     switch (button->state) {
@@ -129,41 +123,7 @@ void DrivingControlHandler::handleRadioToggleButton(const EvVirtualButton* butto
     }
 }
 
-void FlyingControlHandler::handleRadioToggleButton(const EvVirtualButton* button)
-{
-    if (button->state == 2) {
-        bool toggled = CHudManager::s_hudManager->radioToggle->toggled;
-        if (toggled) {
-            SoundManager::getInstance()->playRadio(-1);
-            Player::s_player->getVehicle()->s_radioOn = true;
-        } else {
-            SoundManager::getInstance()->stopRadio();
-            Player::s_player->getVehicle()->s_radioOn = toggled;
-        }
-    }
-}
-
 void DrivingControlHandler::handleAttackButton(const EvVirtualButton* button)
-{
-    switch (button->state) {
-    case 1:
-        break;
-    case 2:
-    case 3:
-        return;
-    default:
-        if (!Player::s_player->getCurrentWeapon()->isMelee()
-            && Player::s_player->getCurrentWeapon()->getClip() <= 0
-            && !Player::s_player->getCurrentWeapon()->hasAmmo(Player::s_player->getWeaponInfos()))
-            Player::s_player->getCurrentWeapon()->playDrySound(Player::s_player);
-        else
-            Player::s_player->getCurrentWeapon()->triggerHeld = true;
-        break;
-    }
-    Player::s_player->useWeapon(false);
-}
-
-void FlyingControlHandler::handleAttackButton(const EvVirtualButton* button)
 {
     switch (button->state) {
     case 1:

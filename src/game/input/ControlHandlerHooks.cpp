@@ -63,37 +63,6 @@ void DrivingControlHandler::handleRadioButton(const EvVirtualButton*)
 {
 }
 
-class FlyingControlHandler {
-public:
-    void exit();
-    void setTarget(LevelObject* target);
-    void enableAccelerometer();
-    void handleRadioButton(const EvVirtualButton* button);
-
-private:
-    const void* vtable;           // +0
-    LevelObject* target;          // +4
-    bool accelerometerEnabled;    // +8
-};
-
-void FlyingControlHandler::exit()
-{
-}
-
-void FlyingControlHandler::setTarget(LevelObject* value)
-{
-    target = value;
-}
-
-void FlyingControlHandler::enableAccelerometer()
-{
-    accelerometerEnabled = true;
-}
-
-void FlyingControlHandler::handleRadioButton(const EvVirtualButton*)
-{
-}
-
 struct OnFootTarget {
     unsigned char unknown0[1776];
     bool flag1776; // +1776, role not established

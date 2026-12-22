@@ -179,35 +179,6 @@ DrivingControlHandler::~DrivingControlHandler()
     DrivingControlHandler::deactivate();
 }
 
-class FlyingControlHandler : public IControlHandler {
-public:
-    FlyingControlHandler();
-    virtual void onEvent(const IEvent* event, const EventManager* manager);
-    virtual ~FlyingControlHandler();
-    virtual void activate();
-    virtual void deactivate();
-    virtual void releaseKeyboardKeys();
-private:
-    int unknown8;
-    int unknown12;
-    int unknown16;
-    int unknown20;
-    int unknown24;
-    int unknown28;
-    int unknown32;
-};
-
-FlyingControlHandler::FlyingControlHandler()
-    : unknown12(0), unknown16(0), unknown20(0), unknown24(0), unknown28(0), unknown32(0)
-{
-}
-
-FlyingControlHandler::~FlyingControlHandler()
-{
-    active = 0;
-    FlyingControlHandler::deactivate();
-}
-
 class SniperControlHandler : public IControlHandler {
 public:
     SniperControlHandler();

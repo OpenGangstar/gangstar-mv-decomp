@@ -183,14 +183,6 @@ public:
     LevelObject* vehicle;  // +4
 };
 
-class FlyingControlHandler {
-public:
-    void enter(float blend);
-
-    void* vtable;
-    LevelObject* vehicle;  // +4
-};
-
 class OnFootControlHandler {
 public:
     void handleStickReleased();
@@ -229,12 +221,6 @@ void DrivingControlHandler::enter(float blend)
 {
     if (Application::GetInstance()->controlManager->changeCamera)
         CameraManager::getInstance()->enterMode(1, vehicle, blend, 0);
-}
-
-void FlyingControlHandler::enter(float blend)
-{
-    if (Application::GetInstance()->controlManager->changeCamera)
-        CameraManager::getInstance()->enterMode(2, vehicle, blend, 0);
 }
 
 void SniperControlHandler::enter(float blend)

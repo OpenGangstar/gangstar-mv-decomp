@@ -584,11 +584,6 @@
       "base_path": "build/android-arm/base/custom-billboard-animate.elf"
     },
     {
-      "name": "hud-throttle-mode",
-      "base_path": "build/android-arm/base/hud-throttle-mode.o",
-      "target_path": "build/android-arm/target/hud-throttle-mode.o"
-    },
-    {
       "name": "driving-hud-show-spy-gauge",
       "base_path": "build/android-arm/base/driving-hud-show-spy-gauge.o",
       "target_path": "build/android-arm/target/driving-hud-show-spy-gauge.o"
@@ -4699,11 +4694,6 @@
       "base_path": "build/android-arm/base/hud-flying-hud-show.objdiff.elf"
     },
     {
-      "name": "input-flying-acceleration",
-      "target_path": "build/android-arm/target/input-flying-acceleration.o",
-      "base_path": "build/android-arm/base/input-flying-acceleration.objdiff.elf"
-    },
-    {
       "name": "input-driving-acceleration",
       "target_path": "build/android-arm/target/input-driving-acceleration.o",
       "base_path": "build/android-arm/base/input-driving-acceleration.objdiff.elf"
@@ -6437,6 +6427,11 @@
       "name": "tu-fps-camera",
       "target_path": "build/android-arm/target/tu-fps-camera.o",
       "base_path": "build/android-arm/base/tu-fps-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-flying-control-handler",
+      "target_path": "build/android-arm/target/tu-flying-control-handler.o",
+      "base_path": "build/android-arm/base/tu-flying-control-handler.objdiff.elf"
     }
   ]
 }
