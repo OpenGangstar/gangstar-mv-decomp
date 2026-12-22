@@ -79991,9 +79991,6 @@
           "relocations_sha256": "3afbb187de30ebc8bed31013873861bbbc97ac2503b65975715001f7e33a555a"
         }
       },
-      "discarded_definitions": [
-        "_ZN16CCustomIrrFactorD2Ev"
-      ],
       "external_functions": {
         "_Z10CustomFreePvi": {
           "address": "0x2813b9",
@@ -80040,6 +80037,11 @@
           "size": 24,
           "sha256": "cc411e86f427498e3ecb843cb010d3ae1410002a396a805d270e4194e24cc5e1"
         },
+        "_ZN6glitch11CIrrFactoryC2Ev": {
+          "address": "0x3d9a89",
+          "size": 32,
+          "sha256": "94ccb0ddab6330343a732318d2c16f41341baccf06f12df958e9d9ef21e776e1"
+        },
         "_ZN6glitch11CIrrFactoryD2Ev": {
           "address": "0x3d9ac9",
           "size": 24,
@@ -80079,6 +80081,12 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
         },
         "__aeabi_fcmpeq": {
           "address": "0x27e580",
@@ -80124,6 +80132,9 @@
         }
       },
       "external_globals": {
+        "_ZN16CCustomIrrFactorD1Ev": {
+          "got_slot": "0x6762f8"
+        },
         "_ZN17CCustomResFactory4tempE": {
           "got_slot": "0x6765f4"
         },
@@ -80139,8 +80150,14 @@
         "_ZTV17CCustomResFactory": {
           "got_slot": "0x6743ac"
         },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "customFactory": {
+          "got_slot": "0x674734"
         },
         "gPhonePerf": {
           "got_slot": "0x674edc"
@@ -80178,8 +80195,28 @@
       },
       "extra_definitions": [
         "_ZTV16CCustomIrrFactor",
-        "_ZTV17CCustomResFactory"
-      ]
+        "_ZTV17CCustomResFactory",
+        "customFactory"
+      ],
+      "static_initializer": {
+        "address": "0x2d6885",
+        "size": 80,
+        "sha256": "07daa99040a65d53904474cbc929dc16687b71957ae1b194dc80e90e1488c37f"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5674",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      }
     },
     "tu-behavior": {
       "source": "src/game/ai/Behavior.cpp",

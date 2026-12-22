@@ -258,6 +258,25 @@ public:
 };
 
 namespace glitch {
+namespace core {
+template <class T>
+class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+
+    T X;
+    T Y;
+    T Z;
+};
+typedef vector3d<float> vector3df;
+}
+
+// A header constant of the glitch particle system: every including file gets its
+// own copy, initialised at startup.
+namespace ps {
+static const core::vector3df vHalf(0.5f, 0.5f, 0.5f);
+}
+
 namespace video { class IVideoDriver; }
 namespace gui { class ICursorControl; class IGUIEnvironment; }
 class IOSOperator;
@@ -265,6 +284,7 @@ namespace scene { class IMeshCache; }
 
 class CIrrFactory {
 public:
+    CIrrFactory();
     virtual ~CIrrFactory();
     virtual boost::intrusive_ptr<io::IFileSystem> createFileSystem(glf::Fs& fs);
     virtual void* createSceneManager(video::IVideoDriver* driver,
@@ -295,12 +315,11 @@ private:
 };
 
 // CCustomIrrFactory.h: every member is inline, so retail keeps the destructor,
-// createFileSystem, createSceneManager and the vtable as WEAK COMDAT copies.
-// `used` makes this translation unit emit the destructor, whose vtable store
-// pulls in the vtable and through it the other inline virtuals.
+// createFileSystem, createSceneManager and the vtable as WEAK COMDAT copies. The
+// global customFactory's construction and atexit registration pull them in.
 class CCustomIrrFactor : public glitch::CIrrFactory {
 public:
-    virtual __attribute__((used)) ~CCustomIrrFactor() {}
+    virtual ~CCustomIrrFactor() {}
 
     virtual boost::intrusive_ptr<glitch::io::IFileSystem> createFileSystem(glf::Fs& fs)
     {
@@ -316,6 +335,8 @@ public:
             CCustomSceneManager(driver, fileSystem, cursorControl, 0, guiEnvironment);
     }
 };
+
+CCustomIrrFactor customFactory;
 
 class CCustomResFactory : public glitch::collada::CResFactory {
 public:
