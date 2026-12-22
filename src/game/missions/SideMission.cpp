@@ -1,0 +1,509 @@
+// SideMission.cpp: one source for the retail translation unit SideMission.cpp
+// (STT_FILE #6062), verified in miami_tu_v1. It merges the bodies of the former
+// per-function units (SideMissionMembers.cpp, SideMissionStop.cpp,
+// SideMissionSpawn.cpp, SideMissionMoneyRange.cpp, SideMissionCalculateTime.cpp and
+// the SideMission parts of MissionTrivial.cpp and MissionForwarders.cpp) and pool
+// work from SideMissionLifecycle.cpp, SideMissionEnableCheckpoints.cpp and
+// StateMachineTransitions.cpp on one class view. Functions appear in retail address
+// order. Not defined here yet: SideMission::update and SideMission::getCheckpoints.
+// No SideMission virtual is defined here, so its vtable stays external, as in retail.
+//
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/missions/SideMission.cpp and src/StateMachine/StateMachine.h. MIT notice
+// retained in src/game/world/WCH-LICENSE.txt. Miami differences are reconstructed
+// from Miami retail assembly: checkpoints are held in a std::vector, init() clears a
+// byte at +28, and isInCheckpointsRange has no WCH counterpart. LevelObject slot
+// order follows the retail _ZTV6Rocket; unobserved Character slots are placeholders.
+// Field names are provisional.
+
+extern "C" double sqrt(double);
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+namespace glitch {
+namespace core {
+template<class T> class vector3d {
+public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getDistanceFromSQ(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
+
+    T X, Y, Z;
+};
+class quaternion;
+}  // namespace core
+namespace scene { class ISceneNode; }
+namespace video { class IVideoDriver; }
+}  // namespace glitch
+
+typedef glitch::core::vector3d<float> Vector3;
+
+namespace std {
+
+template<class T> class allocator {};
+
+template<class T, class Alloc> class vector {
+public:
+    unsigned int size() const { return static_cast<unsigned int>(_M_finish - _M_start); }
+    T& operator[](unsigned int index) { return _M_start[index]; }
+
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
+
+}  // namespace std
+
+class LevelObject {
+public:
+    virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vector3 getTargetingOffset() const;
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vector3 GetPosition() const;                     // +92
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vector3 GetRight() const;
+    virtual Vector3 GetFront() const;
+    virtual void SetPosition(const Vector3&);                // +108
+    virtual void SetRotation(const Vector3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void enable();                                   // +168
+    virtual void disable();                                  // +172
+    virtual void init();
+    virtual void clean();
+    virtual void applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);
+    virtual void playSFX(int);
+
+    unsigned short flags;           // +4
+};
+
+class Checkpoint : public LevelObject {
+public:
+    int getRadius() const { return radius; }
+
+private:
+    unsigned char unobserved6[76 - 6];
+    int radius;                     // +76
+};
+
+class CharacterAnimator {
+public:
+    bool isCurrentAnimation(int animation, bool exact) const;
+};
+
+#define UNOBSERVED_SLOT(n) virtual void unobservedSlot##n();
+
+class Character : public LevelObject {
+public:
+    UNOBSERVED_SLOT(52) UNOBSERVED_SLOT(53) UNOBSERVED_SLOT(54) UNOBSERVED_SLOT(55)
+    UNOBSERVED_SLOT(56) UNOBSERVED_SLOT(57) UNOBSERVED_SLOT(58) UNOBSERVED_SLOT(59)
+    UNOBSERVED_SLOT(60)
+    virtual void stopAnimation(int layer, int blend);           // +244
+    UNOBSERVED_SLOT(62) UNOBSERVED_SLOT(63) UNOBSERVED_SLOT(64) UNOBSERVED_SLOT(65)
+    UNOBSERVED_SLOT(66) UNOBSERVED_SLOT(67) UNOBSERVED_SLOT(68) UNOBSERVED_SLOT(69)
+    UNOBSERVED_SLOT(70) UNOBSERVED_SLOT(71) UNOBSERVED_SLOT(72) UNOBSERVED_SLOT(73)
+    UNOBSERVED_SLOT(74) UNOBSERVED_SLOT(75) UNOBSERVED_SLOT(76) UNOBSERVED_SLOT(77)
+    UNOBSERVED_SLOT(78) UNOBSERVED_SLOT(79) UNOBSERVED_SLOT(80) UNOBSERVED_SLOT(81)
+    UNOBSERVED_SLOT(82) UNOBSERVED_SLOT(83) UNOBSERVED_SLOT(84) UNOBSERVED_SLOT(85)
+    UNOBSERVED_SLOT(86) UNOBSERVED_SLOT(87) UNOBSERVED_SLOT(88) UNOBSERVED_SLOT(89)
+    UNOBSERVED_SLOT(90) UNOBSERVED_SLOT(91) UNOBSERVED_SLOT(92) UNOBSERVED_SLOT(93)
+    UNOBSERVED_SLOT(94) UNOBSERVED_SLOT(95) UNOBSERVED_SLOT(96)
+    virtual void playAnimation(int animation, float speed, int start, int blend,
+        int priority, int flags);                               // +388
+
+    void goToIdle();
+
+    unsigned char unknown6[0x2c - 0x6];
+    CharacterAnimator animator;     // +44
+};
+
+#undef UNOBSERVED_SLOT
+
+class NPC : public Character {
+};
+
+class GameObjectManager {
+public:
+    virtual void unobservedSlot0();
+    virtual void unobservedSlot1();
+    virtual void Remove(LevelObject* object);                   // +8
+    virtual void RemoveAndDestroy(LevelObject* object);         // +12
+
+    void Add(LevelObject* object, int layer);
+    LevelObject* CreateGameObjectFromMetatype(int metatype);
+    NPC* spawnNPC(int type, int model, Vector3 position, unsigned short zone,
+        unsigned short node);
+    static GameObjectManager* s_gom;
+};
+
+class PhysicAttributes {
+public:
+    static Vector3 GetRandomDestination(unsigned short zone, unsigned short& node,
+        const Vector3& origin, float minDistance, float maxDistance);
+};
+
+class MenuManager {
+public:
+    enum eText {};
+    static MenuManager* getInstance();
+    void setText(eText text, const char* string, int* values);
+};
+
+class Message {
+public:
+    void setMessage(int text, int duration, MenuManager::eText type);
+};
+
+class CHudManager {
+public:
+    static void displayOnMinimap(LevelObject* object, bool shown, bool blink);
+
+    unsigned char unknown0[0xc4];
+    Message* missionMessage;        // +196
+    static CHudManager* s_hudManager;
+};
+
+class Script;
+
+namespace Player { enum eContext { AnyContext = -1 }; }
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    void freezeRunningScripts(const Script* except, Player::eContext context, int id);
+    void unlockFrozenScripts();
+};
+
+class AchievementManager {
+public:
+    void clearTaxiSideMission();
+    void clearDeliverySideMission();
+    void clearAmbulanceSideMission();
+    static AchievementManager* s_achievementManager;
+};
+
+#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+
+class StateBase {
+};
+
+class StateMachine {
+public:
+    static StateMachine* getInstance();
+    template<class T> T* pushState();
+    void _pushState(StateBase* state);
+};
+
+template<class T> T* StateMachine::pushState()
+{
+    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+class GSFade : public StateBase {
+public:
+    GSFade();
+
+private:
+    unsigned char storage[20];
+};
+
+typedef std::vector<Checkpoint*, std::allocator<Checkpoint*> > CheckpointVector;
+
+class SideMission;
+
+class SideMissionManager {
+public:
+    static SideMission* s_taxiSideMission;
+    static SideMission* s_deliverySideMission;
+    static SideMission* s_ambulanceSideMission;
+};
+
+class SideMission {
+public:
+    virtual void unobservedSlot0();
+    virtual void unobservedSlot1();
+    virtual void unobservedSlot2();
+    virtual void unobservedSlot3();
+    virtual void reset();                                       // +16
+
+    static void getRange(float& minimum, float& maximum, int level,
+                         int baseMin, int baseMax, int finalMin, int finalMax);
+    void removeNPC();
+    void init();
+    bool inProgress();
+    int getTimer();
+    bool finished();
+    int getReward();
+    void fadeInFadeOut();
+    void stop(bool failed);
+    void updateTimer(int elapsed);
+    void start();
+    void addNPC(int type, int model, Vector3 position, unsigned short zone,
+        unsigned short node);
+    static void disableCheckpoints(CheckpointVector& checkpoints);
+    static Checkpoint* enableCheckpoints(CheckpointVector& checkpoints, Vector3 position);
+    static void removeCheckpoint(Checkpoint*& checkpoint);
+    static LevelObject* addCheckpoint(int metatype, Vector3 origin, float minDistance,
+        float maxDistance, unsigned short zone, unsigned short& node);
+    static bool isInCheckpointRange(Vector3 position, Checkpoint* checkpoint);
+    static bool isInCheckpointsRange(Vector3 position, CheckpointVector& checkpoints);
+    static float calculateMoney(Vector3 from, Vector3 to, int baseRate, int multiplier);
+    static int calculateTime(Vector3 from, Vector3 to, int timePerKilometer, int level);
+
+protected:
+    int activeState;                // +4
+    int difficulty;                 // +8
+    int timer;                      // +12
+    float reward;                   // +16
+    int stopReason;                 // +20
+    Character* npc;                 // +24
+    bool unknown28;                 // +28
+};
+
+void SideMission::getRange(float& minimum, float& maximum, int level,
+                           int baseMin, int baseMax, int finalMin, int finalMax)
+{
+    minimum = (baseMin + level * ((finalMin - baseMin) / 10)) * 100;
+    maximum = (baseMax + level * ((finalMax - baseMax) / 10)) * 100;
+}
+
+void SideMission::removeNPC()
+{
+    GameObjectManager::s_gom->RemoveAndDestroy(npc);
+    npc = 0;
+}
+
+void SideMission::init()
+{
+    activeState = 0;
+    difficulty = 1;
+    timer = -9999;
+    reward = 0.0f;
+    stopReason = 0;
+    npc = 0;
+    unknown28 = false;
+}
+
+bool SideMission::inProgress()
+{
+    return activeState != 0;
+}
+
+int SideMission::getTimer()
+{
+    return timer;
+}
+
+bool SideMission::finished()
+{
+    return stopReason == 1 || stopReason == 2;
+}
+
+int SideMission::getReward()
+{
+    return static_cast<int>(reward);
+}
+
+void SideMission::fadeInFadeOut()
+{
+    StateMachine::getInstance()->pushState<GSFade>();
+}
+
+void SideMission::stop(bool failed)
+{
+    if (!inProgress())
+        return;
+    if (failed)
+        CHudManager::s_hudManager->missionMessage->setMessage(0x3058, 3000,
+            (MenuManager::eText)9);
+    ScriptManager::getInstance()->unlockFrozenScripts();
+    if (npc) {
+        npc->flags |= 0x80;
+        GameObjectManager::s_gom->Remove(npc);
+        GameObjectManager::s_gom->Add(npc, 0);
+        if (npc->animator.isCurrentAnimation(217, true)) {
+            npc->playAnimation(-1, 1.0f, 0, 6, 125, 0);
+            npc->stopAnimation(0, 1);
+        } else {
+            npc->goToIdle();
+        }
+    }
+    reward = 0;
+    timer = -9999;
+    activeState = 0;
+    reset();
+    if (this == SideMissionManager::s_taxiSideMission)
+        AchievementManager::s_achievementManager->clearTaxiSideMission();
+    else if (this == SideMissionManager::s_deliverySideMission)
+        AchievementManager::s_achievementManager->clearDeliverySideMission();
+    else if (this == SideMissionManager::s_ambulanceSideMission)
+        AchievementManager::s_achievementManager->clearAmbulanceSideMission();
+    MenuManager::getInstance()->setText((MenuManager::eText)16, 0, 0);
+}
+
+void SideMission::updateTimer(int elapsed)
+{
+    if (timer != -9999) {
+        timer -= elapsed;
+        if (timer <= 0) {
+            stopReason = 2;
+            stop(true);
+        }
+    }
+}
+
+void SideMission::start()
+{
+    stopReason = 0;
+    activeState = 1;
+    ScriptManager::getInstance()->freezeRunningScripts(0, Player::AnyContext, -1);
+}
+
+void SideMission::addNPC(int type, int model, Vector3 position, unsigned short zone,
+    unsigned short node)
+{
+    npc = GameObjectManager::s_gom->spawnNPC(type, model, position, zone, node);
+    npc->flags &= ~0x80;
+}
+
+void SideMission::disableCheckpoints(CheckpointVector& checkpoints)
+{
+    for (int i = 0; static_cast<unsigned int>(i) < checkpoints.size(); ++i) {
+        if (checkpoints[i]) {
+            CHudManager::displayOnMinimap(checkpoints[i], false, true);
+            checkpoints[i]->disable();
+        }
+    }
+}
+
+Checkpoint* SideMission::enableCheckpoints(CheckpointVector& checkpoints, Vector3 position)
+{
+    int i;
+    int nearest = 0;
+    float nearestDistance = position.getDistanceFromSQ(checkpoints[0]->GetPosition());
+    checkpoints[0]->enable();
+    CHudManager::displayOnMinimap(checkpoints[0], true, true);
+    for (i = 0; i < checkpoints.size(); ++i) {
+        checkpoints[i]->enable();
+        CHudManager::displayOnMinimap(checkpoints[i], true, true);
+        float distance = (position - checkpoints[i]->GetPosition()).getLengthSQ();
+        if (nearestDistance > distance) {
+            nearestDistance = distance;
+            nearest = i;
+        }
+    }
+    return checkpoints[nearest];
+}
+
+void SideMission::removeCheckpoint(Checkpoint*& checkpoint)
+{
+    if (checkpoint) {
+        CHudManager::displayOnMinimap(checkpoint, false, true);
+        checkpoint->disable();
+        GameObjectManager::s_gom->RemoveAndDestroy(checkpoint);
+    }
+    checkpoint = 0;
+}
+
+LevelObject* SideMission::addCheckpoint(int metatype, Vector3 origin, float minDistance,
+    float maxDistance, unsigned short zone, unsigned short& node)
+{
+    Vector3 position = PhysicAttributes::GetRandomDestination(zone, node, origin,
+        minDistance, maxDistance);
+    LevelObject* checkpoint = GameObjectManager::s_gom->CreateGameObjectFromMetatype(metatype);
+    checkpoint->SetPosition(position);
+    checkpoint->enable();
+    CHudManager::displayOnMinimap(checkpoint, true, true);
+    return checkpoint;
+}
+
+bool SideMission::isInCheckpointRange(Vector3 position, Checkpoint* checkpoint)
+{
+    const Vector3 center = checkpoint->GetPosition();
+    const float dx = position.X - center.X;
+    const float dy = position.Y - center.Y;
+    const float dz = position.Z - center.Z;
+    const float distance = static_cast<float>(sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
+    return static_cast<float>(checkpoint->getRadius()) >= distance;
+}
+
+bool SideMission::isInCheckpointsRange(Vector3 position, CheckpointVector& checkpoints)
+{
+    for (int i = 0; static_cast<unsigned int>(i) < checkpoints.size(); ++i) {
+        if (isInCheckpointRange(position, checkpoints[i]))
+            return true;
+    }
+    return false;
+}
+
+float SideMission::calculateMoney(Vector3 from, Vector3 to, int baseRate, int multiplier)
+{
+    const float dx = from.X - to.X;
+    const float dy = from.Y - to.Y;
+    const float dz = from.Z - to.Z;
+    const float distance = static_cast<float>(sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
+    return baseRate * (distance / 100000.0f) * multiplier;
+}
+
+int SideMission::calculateTime(Vector3 from, Vector3 to, int timePerKilometer, int level)
+{
+    const float dx = from.X - to.X;
+    const float dy = from.Y - to.Y;
+    const float dz = from.Z - to.Z;
+    const float distance = static_cast<float>(sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz))) / 100000.0f;
+    const float time = timePerKilometer * distance;
+    const float levelFactor = (level * -2.5f + 100.0f) * 0.01f;
+    const int seconds = static_cast<int>(time * levelFactor);
+    return seconds >= 30 ? seconds * 1000 : 30000;
+}

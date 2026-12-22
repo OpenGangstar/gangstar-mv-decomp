@@ -269,19 +269,9 @@
       "base_path": "build/android-arm/base/driving-hud-show.objdiff.elf"
     },
     {
-      "name": "sidemission-calculate-time",
-      "target_path": "build/android-arm/target/sidemission-calculate-time.o",
-      "base_path": "build/android-arm/base/sidemission-calculate-time.elf"
-    },
-    {
       "name": "gom-spawn-game-object",
       "target_path": "build/android-arm/target/gom-spawn-game-object.o",
       "base_path": "build/android-arm/base/gom-spawn-game-object.elf"
-    },
-    {
-      "name": "sidemission-money-range",
-      "target_path": "build/android-arm/target/sidemission-money-range.o",
-      "base_path": "build/android-arm/base/sidemission-money-range.elf"
     },
     {
       "name": "race-reset",
@@ -1607,11 +1597,6 @@
       "name": "checkpoint",
       "target_path": "build/android-arm/target/checkpoint.o",
       "base_path": "build/android-arm/base/checkpoint.elf"
-    },
-    {
-      "name": "side-mission-members",
-      "target_path": "build/android-arm/target/side-mission-members.o",
-      "base_path": "build/android-arm/base/side-mission-members.elf"
     },
     {
       "name": "side-mission-cleanup",
@@ -3219,11 +3204,6 @@
       "base_path": "build/android-arm/base/combat-explosion-load.objdiff.elf"
     },
     {
-      "name": "side-mission-spawn",
-      "target_path": "build/android-arm/target/side-mission-spawn.o",
-      "base_path": "build/android-arm/base/side-mission-spawn.objdiff.elf"
-    },
-    {
       "name": "character-deleting-destructor",
       "target_path": "build/android-arm/target/character-deleting-destructor.o",
       "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
@@ -3237,11 +3217,6 @@
       "name": "taxi-side-mission-begin",
       "target_path": "build/android-arm/target/taxi-side-mission-begin.o",
       "base_path": "build/android-arm/base/taxi-side-mission-begin.objdiff.elf"
-    },
-    {
-      "name": "side-mission-stop",
-      "target_path": "build/android-arm/target/side-mission-stop.o",
-      "base_path": "build/android-arm/base/side-mission-stop.objdiff.elf"
     },
     {
       "name": "wanted-level-manager-ctor",
@@ -5057,6 +5032,11 @@
       "name": "tu-rocket",
       "target_path": "build/android-arm/target/tu-rocket.o",
       "base_path": "build/android-arm/base/tu-rocket.objdiff.elf"
+    },
+    {
+      "name": "tu-side-mission",
+      "target_path": "build/android-arm/target/tu-side-mission.o",
+      "base_path": "build/android-arm/base/tu-side-mission.objdiff.elf"
     }
   ]
 }

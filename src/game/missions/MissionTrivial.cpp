@@ -60,28 +60,6 @@ int MissionConditionSneakFrom::cause() const
     return 0x305e;
 }
 
-class SideMission {
-public:
-    int getTimer();
-    bool inProgress();
-
-private:
-    const void* vtable;
-    int state;   // +4
-    int unknown8;
-    int timer;   // +12
-};
-
-int SideMission::getTimer()
-{
-    return timer;
-}
-
-bool SideMission::inProgress()
-{
-    return state != 0;
-}
-
 }
 
 class TaxiSideMission {

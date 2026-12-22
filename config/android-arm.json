@@ -1693,84 +1693,6 @@
         }
       }
     },
-    "sidemission-calculate-time": {
-      "source": "src/game/missions/SideMissionCalculateTime.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11SideMission13calculateTimeEN6glitch4core8vector3dIfEES3_ii": {
-          "address": "0x2e41a5",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_f2d": {
-          "address": "0x27ecdc",
-          "size": 12,
-          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
-          "plt_got": "0x673e94"
-        },
-        "sqrt": {
-          "address": "0x27e730",
-          "size": 12,
-          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
-          "plt_got": "0x673cb0"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_d2f": {
-          "address": "0x27eba4",
-          "size": 12,
-          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
-          "plt_got": "0x673e2c"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        }
-      }
-    },
     "gom-spawn-game-object": {
       "source": "src/game/world/GameObjectManagerSpawnGameObject.cpp",
       "flags": [
@@ -1811,88 +1733,6 @@
           "address": "0x281419",
           "size": 10,
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
-    "sidemission-money-range": {
-      "source": "src/game/missions/SideMissionMoneyRange.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11SideMission14calculateMoneyEN6glitch4core8vector3dIfEES3_ii": {
-          "address": "0x2e4105",
-          "kind": "code"
-        },
-        "_ZN11SideMission19isInCheckpointRangeEN6glitch4core8vector3dIfEEP10Checkpoint": {
-          "address": "0x2e401d",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_f2d": {
-          "address": "0x27ecdc",
-          "size": 12,
-          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
-          "plt_got": "0x673e94"
-        },
-        "sqrt": {
-          "address": "0x27e730",
-          "size": 12,
-          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
-          "plt_got": "0x673cb0"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_d2f": {
-          "address": "0x27eba4",
-          "size": 12,
-          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
-          "plt_got": "0x673e2c"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
         }
       }
     },
@@ -16076,91 +15916,6 @@
           "address": "0x32fbe5",
           "size": 26,
           "sha256": "0c1b2c1980a9854193568c30176784105ea561949f0e7e99b60570ee6ff7e23d"
-        }
-      }
-    },
-    "side-mission-members": {
-      "source": "src/game/missions/SideMissionMembers.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11SideMission8getRangeERfS0_iiiii": {
-          "address": "0x2e368d",
-          "kind": "code"
-        },
-        "_ZN11SideMission8finishedEv": {
-          "address": "0x2e3721",
-          "kind": "code"
-        },
-        "_ZN11SideMission11updateTimerEi": {
-          "address": "0x2e3901",
-          "kind": "code"
-        },
-        "_ZN11SideMission5startEv": {
-          "address": "0x2e3c49",
-          "kind": "code"
-        },
-        "_ZN11SideMission18disableCheckpointsERSt6vectorIP10CheckpointSaIS2_EE": {
-          "address": "0x2e3cb1",
-          "kind": "code"
-        },
-        "_ZN11SideMission20isInCheckpointsRangeEN6glitch4core8vector3dIfEERSt6vectorIP10CheckpointSaIS6_EE": {
-          "address": "0x2e40b5",
-          "kind": "code"
-        },
-        "_ZN11SideMission4initEv": {
-          "address": "0x2e36f9",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN11SideMission4stopEb": {
-          "address": "0x2e37bd",
-          "size": 324,
-          "sha256": "55ec73c23123d489a136e2ea7965d987baf723c4880d999c655696bd9dbb5087"
-        },
-        "_ZN13ScriptManager11getInstanceEv": {
-          "address": "0x308d89",
-          "size": 84,
-          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
-        },
-        "_ZN13ScriptManager20freezeRunningScriptsEPK6ScriptN6Player8eContextEi": {
-          "address": "0x307af9",
-          "size": 144,
-          "sha256": "d11825d6ffe3d86c6bccbb0334c6d96c75f27147a71dad5a6b66cf81a44f8ebb"
-        },
-        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
-          "address": "0x2b693d",
-          "size": 84,
-          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
-        },
-        "_ZN11SideMission19isInCheckpointRangeEN6glitch4core8vector3dIfEEP10Checkpoint": {
-          "address": "0x2e401d",
-          "size": 152,
-          "sha256": "5ddbd2d1ad82f10133a89afd7a58c6d6cdf23cde7b3548076deae72182622c4f"
-        },
-        "__aeabi_idiv": {
-          "address": "0x27e7fc",
-          "size": 12,
-          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
-          "plt_got": "0x673cf4"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
         }
       }
     },
@@ -40298,20 +40053,12 @@
           "address": "0x2e65e5",
           "kind": "code"
         },
-        "_ZN11SideMission8getTimerEv": {
-          "address": "0x2e371d",
-          "kind": "code"
-        },
         "_ZNK26MissionConditionProtectCar5causeEv": {
           "address": "0x2e62d1",
           "kind": "code"
         },
         "_ZNK17IMissionCondition5causeEv": {
           "address": "0x2e5a55",
-          "kind": "code"
-        },
-        "_ZN11SideMission10inProgressEv": {
-          "address": "0x2e3715",
           "kind": "code"
         },
         "_ZN15TaxiSideMission14getMoneyRewardEv": {
@@ -40463,14 +40210,6 @@
           "address": "0x2e6521",
           "kind": "code"
         },
-        "_ZN11SideMission9getRewardEv": {
-          "address": "0x2e3731",
-          "kind": "code"
-        },
-        "_ZN11SideMission13fadeInFadeOutEv": {
-          "address": "0x2e37b1",
-          "kind": "code"
-        },
         "_ZNK22IterationConditionName11IsRespectedER11LevelObjecti": {
           "address": "0x29d6bd",
           "kind": "code"
@@ -40481,22 +40220,6 @@
           "address": "0x2e5a8d",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZN12StateMachine11getInstanceEv": {
-          "address": "0x284fd9",
-          "size": 84,
-          "sha256": "f96d0c15d0fc21de88237f84ad89a41bf699cf8537d8c75f9adfa5311cdbf2dc"
-        },
-        "_ZN12StateMachine9pushStateI6GSFadeEEPT_v": {
-          "address": "0x2e3781",
-          "size": 48,
-          "sha256": "7e78f0de9fc9b521bafd7368f45cc436673f8d535f7aeb0d72799a79df18418b"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
         },
         "strcmp": {
           "address": "0x27e85c",
@@ -42541,61 +42264,6 @@
         }
       }
     },
-    "side-mission-spawn": {
-      "source": "src/game/missions/SideMissionSpawn.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11SideMission6addNPCEiiN6glitch4core8vector3dIfEEtt": {
-          "kind": "code",
-          "address": "0x2e3c65"
-        },
-        "_ZN11SideMission13addCheckpointEiN6glitch4core8vector3dIfEEfftRt": {
-          "kind": "code",
-          "address": "0x2e3ee1"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
-          "address": "0x2b693d",
-          "size": 84,
-          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
-        },
-        "_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN6glitch4core8vector3dIfEEff": {
-          "address": "0x2af845",
-          "size": 736,
-          "sha256": "20e23553b0dc6b918559accd3e6445c05bf4550358fa4d4168ccc1d82ce64416"
-        },
-        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
-          "address": "0x29edb1",
-          "size": 160,
-          "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
-        },
-        "_ZN17GameObjectManager8spawnNPCEiiN6glitch4core8vector3dIfEEtt": {
-          "address": "0x29ef9d",
-          "size": 140,
-          "sha256": "1169fc2ba43bfcd5d82610a9bdc1e34cc29fbcb87d4bcedcb27192188f8c6abd"
-        }
-      },
-      "external_globals": {
-        "_ZN17GameObjectManager5s_gomE": {
-          "got_slot": "0x675d34"
-        }
-      }
-    },
     "character-deleting-destructor": {
       "source": "src/game/characters/CharacterDeletingDestructor.cpp",
       "flags": [
@@ -42739,112 +42407,6 @@
       "external_globals": {
         "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE": {
           "got_slot": "0x6756b4"
-        }
-      }
-    },
-    "side-mission-stop": {
-      "source": "src/game/missions/SideMissionStop.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11SideMission4stopEb": {
-          "kind": "code",
-          "address": "0x2e37bd"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11MenuManager11getInstanceEv": {
-          "address": "0x355edd",
-          "size": 84,
-          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
-        },
-        "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
-          "address": "0x354e09",
-          "size": 1132,
-          "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
-        },
-        "_ZN11SideMission10inProgressEv": {
-          "address": "0x2e3715",
-          "size": 8,
-          "sha256": "16cbfdd9a69f8c742ea650445b04e0783d2671bb58f8294de912fb2455c3d502"
-        },
-        "_ZN13ScriptManager11getInstanceEv": {
-          "address": "0x308d89",
-          "size": 84,
-          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
-        },
-        "_ZN13ScriptManager19unlockFrozenScriptsEv": {
-          "address": "0x307831",
-          "size": 120,
-          "sha256": "2d8c84e7db0bf9593c59f3debb4030af0c195ad29f067f73859445e6205f34e7"
-        },
-        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
-          "address": "0x29da91",
-          "size": 56,
-          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
-        },
-        "_ZN18AchievementManager20clearTaxiSideMissionEv": {
-          "address": "0x2cd40d",
-          "size": 10,
-          "sha256": "a4d109a84f80bb23ee4db4b4df308d269d0875fa9e6a626a8aeb5cfd0c050aaa"
-        },
-        "_ZN18AchievementManager24clearDeliverySideMissionEv": {
-          "address": "0x2cd3f5",
-          "size": 10,
-          "sha256": "d79614a8bad5606f8dc194a05f3c967bc77d8a1c6388197835e66236bddb51a8"
-        },
-        "_ZN18AchievementManager25clearAmbulanceSideMissionEv": {
-          "address": "0x2cd401",
-          "size": 10,
-          "sha256": "a853754c6ce9fbe2d8f8baf1e0985a9eb80b68d62ba01b081d87451ea75089f6"
-        },
-        "_ZN7Message10setMessageEiiN11MenuManager5eTextE": {
-          "address": "0x2bb435",
-          "size": 108,
-          "sha256": "8945fb4f0afb094e6ea78ad0e8cbf606c919c2100bef219528ba66e50e2be7fd"
-        },
-        "_ZN9Character8goToIdleEv": {
-          "address": "0x316631",
-          "size": 64,
-          "sha256": "2ef8ed719dc07672c49086e7262be6670de4de928e143f714f844f715822904a"
-        },
-        "_ZNK17CharacterAnimator18isCurrentAnimationEib": {
-          "address": "0x335649",
-          "size": 18,
-          "sha256": "1361d26b4d926ddc4abf534ebd9928ef0b8b7c06d29df0714aae49bb47368e72"
-        }
-      },
-      "external_globals": {
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        },
-        "_ZN17GameObjectManager5s_gomE": {
-          "got_slot": "0x675d34"
-        },
-        "_ZN18AchievementManager20s_achievementManagerE": {
-          "got_slot": "0x6744d8"
-        },
-        "_ZN18SideMissionManager17s_taxiSideMissionE": {
-          "got_slot": "0x6741cc"
-        },
-        "_ZN18SideMissionManager21s_deliverySideMissionE": {
-          "got_slot": "0x676028"
-        },
-        "_ZN18SideMissionManager22s_ambulanceSideMissionE": {
-          "got_slot": "0x676728"
         }
       }
     },
@@ -80090,6 +79652,316 @@
         "_ZTV11b2CircleDef": {
           "sha256": "9a6a232836785cf2300ec648df5568a713d6bb9e0fafa0969fa7f7265fa9ab0b",
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
+      }
+    },
+    "tu-side-mission": {
+      "source": "src/game/missions/SideMission.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
+      ],
+      "symbols": {
+        "_ZN11SideMission8getRangeERfS0_iiiii": {
+          "kind": "code",
+          "address": "0x2e368d"
+        },
+        "_ZN11SideMission9removeNPCEv": {
+          "kind": "code",
+          "address": "0x2e36d5"
+        },
+        "_ZN11SideMission4initEv": {
+          "kind": "code",
+          "address": "0x2e36f9"
+        },
+        "_ZN11SideMission10inProgressEv": {
+          "kind": "code",
+          "address": "0x2e3715"
+        },
+        "_ZN11SideMission8getTimerEv": {
+          "kind": "code",
+          "address": "0x2e371d"
+        },
+        "_ZN11SideMission8finishedEv": {
+          "kind": "code",
+          "address": "0x2e3721"
+        },
+        "_ZN11SideMission9getRewardEv": {
+          "kind": "code",
+          "address": "0x2e3731"
+        },
+        "_ZN12StateMachine9pushStateI6GSFadeEEPT_v": {
+          "kind": "code",
+          "address": "0x2e3781"
+        },
+        "_ZN11SideMission13fadeInFadeOutEv": {
+          "kind": "code",
+          "address": "0x2e37b1"
+        },
+        "_ZN11SideMission4stopEb": {
+          "kind": "code",
+          "address": "0x2e37bd"
+        },
+        "_ZN11SideMission11updateTimerEi": {
+          "kind": "code",
+          "address": "0x2e3901"
+        },
+        "_ZN11SideMission5startEv": {
+          "kind": "code",
+          "address": "0x2e3c49"
+        },
+        "_ZN11SideMission6addNPCEiiN6glitch4core8vector3dIfEEtt": {
+          "kind": "code",
+          "address": "0x2e3c65"
+        },
+        "_ZN11SideMission18disableCheckpointsERSt6vectorIP10CheckpointSaIS2_EE": {
+          "kind": "code",
+          "address": "0x2e3cb1"
+        },
+        "_ZN11SideMission17enableCheckpointsERSt6vectorIP10CheckpointSaIS2_EEN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x2e3cf5"
+        },
+        "_ZN11SideMission16removeCheckpointERP10Checkpoint": {
+          "kind": "code",
+          "address": "0x2e3e55"
+        },
+        "_ZN11SideMission13addCheckpointEiN6glitch4core8vector3dIfEEfftRt": {
+          "kind": "code",
+          "address": "0x2e3ee1"
+        },
+        "_ZN11SideMission19isInCheckpointRangeEN6glitch4core8vector3dIfEEP10Checkpoint": {
+          "kind": "code",
+          "address": "0x2e401d"
+        },
+        "_ZN11SideMission20isInCheckpointsRangeEN6glitch4core8vector3dIfEERSt6vectorIP10CheckpointSaIS6_EE": {
+          "kind": "code",
+          "address": "0x2e40b5"
+        },
+        "_ZN11SideMission14calculateMoneyEN6glitch4core8vector3dIfEES3_ii": {
+          "kind": "code",
+          "address": "0x2e4105"
+        },
+        "_ZN11SideMission13calculateTimeEN6glitch4core8vector3dIfEES3_ii": {
+          "kind": "code",
+          "address": "0x2e41a5"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "SideMission.cpp",
+        "file_symbol_index": 6062
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
+          "address": "0x2b693d",
+          "size": 84,
+          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+        },
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+          "address": "0x354e09",
+          "size": 1132,
+          "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+        },
+        "_ZN12StateMachine10_pushStateEP9StateBase": {
+          "address": "0x28e451",
+          "size": 142,
+          "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
+        },
+        "_ZN12StateMachine11getInstanceEv": {
+          "address": "0x284fd9",
+          "size": 84,
+          "sha256": "f96d0c15d0fc21de88237f84ad89a41bf699cf8537d8c75f9adfa5311cdbf2dc"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN13ScriptManager19unlockFrozenScriptsEv": {
+          "address": "0x307831",
+          "size": 120,
+          "sha256": "2d8c84e7db0bf9593c59f3debb4030af0c195ad29f067f73859445e6205f34e7"
+        },
+        "_ZN13ScriptManager20freezeRunningScriptsEPK6ScriptN6Player8eContextEi": {
+          "address": "0x307af9",
+          "size": 144,
+          "sha256": "d11825d6ffe3d86c6bccbb0334c6d96c75f27147a71dad5a6b66cf81a44f8ebb"
+        },
+        "_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN6glitch4core8vector3dIfEEff": {
+          "address": "0x2af845",
+          "size": 736,
+          "sha256": "20e23553b0dc6b918559accd3e6445c05bf4550358fa4d4168ccc1d82ce64416"
+        },
+        "_ZN17GameObjectManager28CreateGameObjectFromMetatypeEi": {
+          "address": "0x29edb1",
+          "size": 160,
+          "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
+        },
+        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+          "address": "0x29da91",
+          "size": 56,
+          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+        },
+        "_ZN17GameObjectManager8spawnNPCEiiN6glitch4core8vector3dIfEEtt": {
+          "address": "0x29ef9d",
+          "size": 140,
+          "sha256": "1169fc2ba43bfcd5d82610a9bdc1e34cc29fbcb87d4bcedcb27192188f8c6abd"
+        },
+        "_ZN18AchievementManager20clearTaxiSideMissionEv": {
+          "address": "0x2cd40d",
+          "size": 10,
+          "sha256": "a4d109a84f80bb23ee4db4b4df308d269d0875fa9e6a626a8aeb5cfd0c050aaa"
+        },
+        "_ZN18AchievementManager24clearDeliverySideMissionEv": {
+          "address": "0x2cd3f5",
+          "size": 10,
+          "sha256": "d79614a8bad5606f8dc194a05f3c967bc77d8a1c6388197835e66236bddb51a8"
+        },
+        "_ZN18AchievementManager25clearAmbulanceSideMissionEv": {
+          "address": "0x2cd401",
+          "size": 10,
+          "sha256": "a853754c6ce9fbe2d8f8baf1e0985a9eb80b68d62ba01b081d87451ea75089f6"
+        },
+        "_ZN6GSFadeC1Ev": {
+          "address": "0x2996f9",
+          "size": 28,
+          "sha256": "0911005b17476489ecfa1db3601e73943f0ecf3ddb33f5c63db7777236d6a67b"
+        },
+        "_ZN7Message10setMessageEiiN11MenuManager5eTextE": {
+          "address": "0x2bb435",
+          "size": 108,
+          "sha256": "8945fb4f0afb094e6ea78ad0e8cbf606c919c2100bef219528ba66e50e2be7fd"
+        },
+        "_ZN9Character8goToIdleEv": {
+          "address": "0x316631",
+          "size": 64,
+          "sha256": "2ef8ed719dc07672c49086e7262be6670de4de928e143f714f844f715822904a"
+        },
+        "_ZNK17CharacterAnimator18isCurrentAnimationEib": {
+          "address": "0x335649",
+          "size": 18,
+          "sha256": "1361d26b4d926ddc4abf534ebd9928ef0b8b7c06d29df0714aae49bb47368e72"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
+        }
+      },
+      "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
+        },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
+        },
+        "_ZN18SideMissionManager17s_taxiSideMissionE": {
+          "got_slot": "0x6741cc"
+        },
+        "_ZN18SideMissionManager21s_deliverySideMissionE": {
+          "got_slot": "0x676028"
+        },
+        "_ZN18SideMissionManager22s_ambulanceSideMissionE": {
+          "got_slot": "0x676728"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5b76dc",
+          "size": 64,
+          "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b"
         }
       }
     }

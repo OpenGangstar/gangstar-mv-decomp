@@ -815,11 +815,6 @@ setup-render-layer
 shop-load
 shop-unlock
 side-mission-cleanup
-side-mission-members
-side-mission-spawn
-side-mission-stop
-sidemission-calculate-time
-sidemission-money-range
 slide-control-draw2d
 slide-control-draw2d-thunk
 slide-control-process-touch

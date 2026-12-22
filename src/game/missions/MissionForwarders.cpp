@@ -18,34 +18,6 @@ void MissionConditionSetUsUpTheBomb::draw()
     MissionConditionBeQuick::draw();
 }
 
-class GSFade;
-
-class StateMachine {
-public:
-    static StateMachine* getInstance();
-    template<class T> T* pushState();
-};
-
-class SideMission {
-public:
-    int getReward();
-    void fadeInFadeOut();
-
-private:
-    unsigned char unknown0[0x10];
-    float reward; // +16
-};
-
-int SideMission::getReward()
-{
-    return static_cast<int>(reward);
-}
-
-void SideMission::fadeInFadeOut()
-{
-    StateMachine::getInstance()->pushState<GSFade>();
-}
-
 class LevelObject {
 public:
     unsigned char unknown0[0x1c];
