@@ -16,11 +16,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          # got-tools-v3.7.1: the shrink-only TU lists are checked against the base commit.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Test tooling and check tracked files
+        env:
+          # The PR base, or the previous main commit on a push. An unresolvable ref fails the check.
+          TU_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # Bootstrap only: this commit first creates the TU lists. The next
+          # pull request must remove this line (it is refused once the lists exist).
+          TU_BOOTSTRAP: "1"
         run: |
+          # workflow_dispatch has neither: use the merge base with main.
+          if [ -z "$TU_BASE_REF" ]; then export TU_BASE_REF="$(git merge-base origin/main HEAD)"; fi
           python -m unittest discover -s tests -v
           python -m tools.check_repository
       - name: Check generated game progress

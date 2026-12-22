@@ -2,12 +2,14 @@
 """Reject retail inputs and generated objects in Git's tracked files."""
 
 import csv
+import os
 import re
 import io
 import subprocess
 from pathlib import Path
 
 from .project import CONFIG, ROOT
+from .tu_rules import check_repository as check_tu_rules
 
 FORBIDDEN_DIRS = {"baselib", "build", "toolchain"}
 FORBIDDEN_SUFFIXES = {".so", ".elf", ".o", ".bin", ".apk", ".ipa", ".obb", ".dex",
@@ -49,6 +51,13 @@ def main():
     if duplicates:
         raise SystemExit("Retail span selected by two units:\n" + "\n".join(
             f"{address:#x} {kind}: {', '.join(units)}" for address, kind, units in duplicates))
+    # got-tools-v3.7 per-TU rules; the previous legacy/exception lists come from TU_BASE_REF.
+    errors, notices = check_tu_rules(ROOT, CONFIG, os.environ.get("TU_BASE_REF", "origin/main"),
+                                     os.environ.get("TU_BOOTSTRAP") == "1")
+    for notice in notices:
+        print(notice)
+    if errors:
+        raise SystemExit("Translation-unit rules failed:\n" + "\n".join(errors[:50]))
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     blocked = []
     entries = set(tracked.decode("utf-8").split("\0")) - {""}
