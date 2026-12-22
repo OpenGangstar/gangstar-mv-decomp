@@ -1579,11 +1579,6 @@
       "target_path": "build/android-arm/target/path-get-waypoint.o"
     },
     {
-      "name": "spawn-point-reset-spawn-time",
-      "base_path": "build/android-arm/base/spawn-point-reset-spawn-time.elf",
-      "target_path": "build/android-arm/target/spawn-point-reset-spawn-time.o"
-    },
-    {
       "name": "level-object-set-rotation-euler",
       "base_path": "build/android-arm/base/level-object-set-rotation-euler.elf",
       "target_path": "build/android-arm/target/level-object-set-rotation-euler.o"
@@ -4829,11 +4824,6 @@
       "target_path": "build/android-arm/target/metro-update-post-physics.o"
     },
     {
-      "name": "spawn-zone-front-links",
-      "base_path": "build/android-arm/base/spawn-zone-front-links.elf",
-      "target_path": "build/android-arm/target/spawn-zone-front-links.o"
-    },
-    {
       "name": "world-free-stubs",
       "base_path": "build/android-arm/base/world-free-stubs.elf",
       "target_path": "build/android-arm/target/world-free-stubs.o"
@@ -4869,11 +4859,6 @@
       "base_path": "build/android-arm/base/level-object-setup-scene-node.objdiff.elf"
     },
     {
-      "name": "spawn-zone-globals",
-      "target_path": "build/android-arm/target/spawn-zone-globals.o",
-      "base_path": "build/android-arm/base/spawn-zone-globals.objdiff.elf"
-    },
-    {
       "name": "game-object-list-lifecycle",
       "target_path": "build/android-arm/target/game-object-list-lifecycle.o",
       "base_path": "build/android-arm/base/game-object-list-lifecycle.objdiff.elf"
@@ -4897,16 +4882,6 @@
       "name": "ssegment-ext-pool",
       "target_path": "build/android-arm/target/ssegment-ext-pool.o",
       "base_path": "build/android-arm/base/ssegment-ext-pool.objdiff.elf"
-    },
-    {
-      "name": "spawn-point-bool-ctor",
-      "target_path": "build/android-arm/target/spawn-point-bool-ctor.o",
-      "base_path": "build/android-arm/base/spawn-point-bool-ctor.objdiff.elf"
-    },
-    {
-      "name": "spawn-zone-is-visible",
-      "target_path": "build/android-arm/target/spawn-zone-is-visible.o",
-      "base_path": "build/android-arm/base/spawn-zone-is-visible.objdiff.elf"
     },
     {
       "name": "cover-object-ctor",
@@ -4949,16 +4924,6 @@
       "base_path": "build/android-arm/base/cover-object-destructor.objdiff.elf"
     },
     {
-      "name": "spawn-point-outter-center",
-      "target_path": "build/android-arm/target/spawn-point-outter-center.o",
-      "base_path": "build/android-arm/base/spawn-point-outter-center.objdiff.elf"
-    },
-    {
-      "name": "spawn-zone-peek-metatype",
-      "target_path": "build/android-arm/target/spawn-zone-peek-metatype.o",
-      "base_path": "build/android-arm/base/spawn-zone-peek-metatype.objdiff.elf"
-    },
-    {
       "name": "level-object-free-highlights",
       "target_path": "build/android-arm/target/level-object-free-highlights.o",
       "base_path": "build/android-arm/base/level-object-free-highlights.objdiff.elf"
@@ -4977,11 +4942,6 @@
       "name": "trail-mgr-constructor",
       "target_path": "build/android-arm/target/trail-mgr-constructor.o",
       "base_path": "build/android-arm/base/trail-mgr-constructor.objdiff.elf"
-    },
-    {
-      "name": "spawn-point-inner-center",
-      "target_path": "build/android-arm/target/spawn-point-inner-center.o",
-      "base_path": "build/android-arm/base/spawn-point-inner-center.objdiff.elf"
     },
     {
       "name": "collision-callback-create",
@@ -5064,19 +5024,9 @@
       "base_path": "build/android-arm/base/metro-manager-destructors.objdiff.elf"
     },
     {
-      "name": "spawn-point-constructors",
-      "target_path": "build/android-arm/target/spawn-point-constructors.o",
-      "base_path": "build/android-arm/base/spawn-point-constructors.objdiff.elf"
-    },
-    {
       "name": "data-reloader-manager-destructors",
       "target_path": "build/android-arm/target/data-reloader-manager-destructors.o",
       "base_path": "build/android-arm/base/data-reloader-manager-destructors.objdiff.elf"
-    },
-    {
-      "name": "spawn-point-release-spawn-object",
-      "target_path": "build/android-arm/target/spawn-point-release-spawn-object.o",
-      "base_path": "build/android-arm/base/spawn-point-release-spawn-object.objdiff.elf"
     },
     {
       "name": "path-destructors",
@@ -5092,11 +5042,6 @@
       "name": "ssegment-ext-destructors",
       "target_path": "build/android-arm/target/ssegment-ext-destructors.o",
       "base_path": "build/android-arm/base/ssegment-ext-destructors.objdiff.elf"
-    },
-    {
-      "name": "spawn-zone-destructors",
-      "target_path": "build/android-arm/target/spawn-zone-destructors.o",
-      "base_path": "build/android-arm/base/spawn-zone-destructors.objdiff.elf"
     },
     {
       "name": "level-object-destructors",
@@ -5117,11 +5062,6 @@
       "name": "level-object-grab-scene-node",
       "target_path": "build/android-arm/target/level-object-grab-scene-node.o",
       "base_path": "build/android-arm/base/level-object-grab-scene-node.objdiff.elf"
-    },
-    {
-      "name": "spawn-zone-post-load-all",
-      "target_path": "build/android-arm/target/spawn-zone-post-load-all.o",
-      "base_path": "build/android-arm/base/spawn-zone-post-load-all.objdiff.elf"
     },
     {
       "name": "game-object-manager-spawn-npc-in-vehicle",
@@ -5154,11 +5094,6 @@
       "base_path": "build/android-arm/base/teleport-destructors.objdiff.elf"
     },
     {
-      "name": "spawn-zone-constructors",
-      "target_path": "build/android-arm/target/spawn-zone-constructors.o",
-      "base_path": "build/android-arm/base/spawn-zone-constructors.objdiff.elf"
-    },
-    {
       "name": "gs3dstuff-tear-down",
       "target_path": "build/android-arm/target/gs3dstuff-tear-down.o",
       "base_path": "build/android-arm/base/gs3dstuff-tear-down.objdiff.elf"
@@ -5167,11 +5102,6 @@
       "name": "gs3dstuff-load-performance-profile",
       "target_path": "build/android-arm/target/gs3dstuff-load-performance-profile.o",
       "base_path": "build/android-arm/base/gs3dstuff-load-performance-profile.objdiff.elf"
-    },
-    {
-      "name": "spawn-point-init-road-block",
-      "target_path": "build/android-arm/target/spawn-point-init-road-block.o",
-      "base_path": "build/android-arm/base/spawn-point-init-road-block.objdiff.elf"
     },
     {
       "name": "custom-skybox-clone",
@@ -5379,11 +5309,6 @@
       "base_path": "build/android-arm/base/data-prop-read.objdiff.elf"
     },
     {
-      "name": "spawnzone-init-roadblock",
-      "target_path": "build/android-arm/target/spawnzone-init-roadblock.o",
-      "base_path": "build/android-arm/base/spawnzone-init-roadblock.objdiff.elf"
-    },
-    {
       "name": "fpscamera-update-touch-inputs",
       "target_path": "build/android-arm/target/fpscamera-update-touch-inputs.o",
       "base_path": "build/android-arm/base/fpscamera-update-touch-inputs.objdiff.elf"
@@ -5562,11 +5487,6 @@
       "name": "collision-body-def-write",
       "target_path": "build/android-arm/target/collision-body-def-write.o",
       "base_path": "build/android-arm/base/collision-body-def-write.objdiff.elf"
-    },
-    {
-      "name": "mv-point-inside-triangle",
-      "target_path": "build/android-arm/target/mv-point-inside-triangle.o",
-      "base_path": "build/android-arm/base/mv-point-inside-triangle.objdiff.elf"
     },
     {
       "name": "mv-broadphase-collision-normal",
@@ -6542,6 +6462,11 @@
       "name": "tu-boat",
       "target_path": "build/android-arm/target/tu-boat.o",
       "base_path": "build/android-arm/base/tu-boat.objdiff.elf"
+    },
+    {
+      "name": "tu-spawn-point",
+      "target_path": "build/android-arm/target/tu-spawn-point.o",
+      "base_path": "build/android-arm/base/tu-spawn-point.objdiff.elf"
     }
   ]
 }

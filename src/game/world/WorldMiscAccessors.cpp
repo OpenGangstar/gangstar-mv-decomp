@@ -1,5 +1,7 @@
 // Reconstructed from Miami retail assembly.
 // Small world accessors and empty debug hooks. Partial Miami ABI views only.
+// SpawnZone::GetMovingCarPos and PrintSpawnInfo moved to the SpawnPoint.cpp
+// translation unit.
 
 namespace glitch {
 namespace core {
@@ -52,16 +54,6 @@ private:
     b2Body* body; // +44
 };
 
-struct SpawnPointInfo {
-    unsigned char unknown0[8];
-    glitch::core::vector3d<float> position; // +8
-};
-
-class SpawnZone {
-public:
-    glitch::core::vector3d<float> GetMovingCarPos(const SpawnPointInfo& info, float time, int lane);
-};
-
 class SSegmentExt {
 public:
     void AddTarget(glitch::scene::CBatchMesh::SSegment* segment);
@@ -70,8 +62,6 @@ private:
     unsigned char unknown0[20];
     glitch::scene::CBatchMesh::SSegment* target; // +20
 };
-
-void PrintSpawnInfo();
 
 void SceneNodeManager::setup() {}
 
@@ -89,14 +79,7 @@ b2Body* Metro::getBody() const
     return body;
 }
 
-glitch::core::vector3d<float> SpawnZone::GetMovingCarPos(const SpawnPointInfo& info, float, int)
-{
-    return info.position;
-}
-
 void SSegmentExt::AddTarget(glitch::scene::CBatchMesh::SSegment* segment)
 {
     target = segment;
 }
-
-void PrintSpawnInfo() {}
