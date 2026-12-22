@@ -270,8 +270,6 @@ light-factory-create-material
 light-factory-dtors
 light-factory-lifetime
 lock-animate
-lock-constructor
-lock-set-target
 lowres-city-destructors
 lowres-city-scene-manager-ctor
 main-menu-update

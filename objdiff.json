@@ -994,11 +994,6 @@
       "base_path": "build/android-arm/base/camera-facing.elf"
     },
     {
-      "name": "lock-set-target",
-      "target_path": "build/android-arm/target/lock-set-target.o",
-      "base_path": "build/android-arm/base/lock-set-target.elf"
-    },
-    {
       "name": "memory-front-ends",
       "target_path": "build/android-arm/target/memory-front-ends.o",
       "base_path": "build/android-arm/base/memory-front-ends.elf"
@@ -2207,11 +2202,6 @@
       "name": "filesystemglf-open",
       "target_path": "build/android-arm/target/filesystemglf-open.o",
       "base_path": "build/android-arm/base/filesystemglf-open.objdiff.elf"
-    },
-    {
-      "name": "lock-constructor",
-      "target_path": "build/android-arm/target/lock-constructor.o",
-      "base_path": "build/android-arm/base/lock-constructor.objdiff.elf"
     },
     {
       "name": "menumanager-fs-open-func",
@@ -3462,6 +3452,11 @@
       "name": "tu-checkpoint",
       "target_path": "build/android-arm/target/tu-checkpoint.o",
       "base_path": "build/android-arm/base/tu-checkpoint.objdiff.elf"
+    },
+    {
+      "name": "tu-lock",
+      "target_path": "build/android-arm/target/tu-lock.o",
+      "base_path": "build/android-arm/base/tu-lock.objdiff.elf"
     }
   ]
 }
