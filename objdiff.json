@@ -524,11 +524,6 @@
       "base_path": "build/android-arm/base/sound-manager-members.elf"
     },
     {
-      "name": "radio-station-controller-members",
-      "target_path": "build/android-arm/target/radio-station-controller-members.o",
-      "base_path": "build/android-arm/base/radio-station-controller-members.elf"
-    },
-    {
       "name": "sound-manager-is-restricted-sfx",
       "target_path": "build/android-arm/target/sound-manager-is-restricted-sfx.o",
       "base_path": "build/android-arm/base/sound-manager-is-restricted-sfx.o"
@@ -3522,6 +3517,11 @@
       "name": "tu-message",
       "target_path": "build/android-arm/target/tu-message.o",
       "base_path": "build/android-arm/base/tu-message.objdiff.elf"
+    },
+    {
+      "name": "tu-radio-station-controller",
+      "target_path": "build/android-arm/target/tu-radio-station-controller.o",
+      "base_path": "build/android-arm/base/tu-radio-station-controller.objdiff.elf"
     }
   ]
 }
