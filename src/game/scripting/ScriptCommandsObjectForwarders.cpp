@@ -14,11 +14,20 @@ struct AnimationSet {
 };
 }
 
+class CharacterAnimator {
+public:
+    bool isMainAnimationEnded() const;
+    bool isCurrentMainAnimation(int animation) const;
+
+    unsigned char unknown[4];
+};
+
 namespace glitch {
 namespace core {
 template<class T> class vector3d {
 public:
     vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     T X, Y, Z;
 };
@@ -67,15 +76,15 @@ public:
     virtual void slot32(); // +128
     virtual void slot33(); // +132
     virtual void slot34(); // +136
-    virtual void slot35(); // +140
+    virtual float getSpeed() const; // +140
     virtual void slot36(); // +144
     virtual void slot37(); // +148
     virtual void slot38(); // +152
     virtual void slot39(); // +156
     virtual void slot40(); // +160
     virtual void Stop(); // +164
-    virtual void slot42(); // +168
-    virtual void slot43(); // +172
+    virtual void enable(); // +168
+    virtual void disable(); // +172
     virtual void slot44(); // +176
     virtual void slot45(); // +180
     virtual void slot46(); // +184
@@ -93,7 +102,7 @@ public:
     virtual void slot58(); // +232
     virtual void slot59(); // +236
     virtual void slot60(); // +240
-    virtual void slot61(); // +244
+    virtual void die(bool silent, bool instant); // +244
     virtual void setWeapon(int weapon); // +248
     virtual void slot63(); // +252
     virtual void slot64(); // +256
@@ -115,7 +124,7 @@ public:
     virtual WeaponInfos* getWeaponInfos() const; // +320
     virtual void slot81(); // +324
     virtual void slot82(); // +328
-    virtual void slot83(); // +332
+    virtual void moveOutOfVehicle(bool immediate); // +332
     virtual void slot84(); // +336
     virtual void slot85(); // +340
     virtual void slot86(); // +344
@@ -127,7 +136,7 @@ public:
     virtual void slot92(); // +368
     virtual void slot93(); // +372
     virtual void slot94(); // +376
-    virtual void slot95(); // +380
+    virtual void move(float angle, float speed); // +380
     virtual void slot96(); // +384
     virtual void slot97(); // +388
     virtual void setAnimation2(int animation, float speed, bool loop, int blend, int priority,
@@ -154,22 +163,40 @@ public:
     void drive(const Vector3& destination);
     void setDestination(const Vector3& destination, int radius);
     bool isInAVehicle() const;
+    void aim(bool aiming);
+    void turnToward(const Vector3& position, bool immediate);
+    void slowToStop();
+    void sail();
+    bool isCurrentPlayer() const;
+    void getUp();
 
     unsigned char unknown8[44 - 8];
-    Data::AnimationSet animationSet; // +44
+    CharacterAnimator animator;      // +44
     unsigned char unknown48[0x450 - 48];
     bool chasing;                    // +0x450, name provisional
-    unsigned char unknown451[0x514 - 0x451];
+    unsigned char unknown451[4];
+    bool hurdling;                   // +0x455, name provisional
+    unsigned char unknown456[2];
+    unsigned char climbLow;          // +0x458, name provisional
+    bool climbHigh;                  // +0x459, name provisional
+    unsigned char unknown45a[0x514 - 0x45a];
     Vector3 driveDestination;        // +0x514
     unsigned char unknown520[0x584 - 0x520];
     unsigned int stateFlags;         // +0x584
-    unsigned char unknown588[0x5b0 - 0x588];
+    unsigned char unknown588[0x5a8 - 0x588];
+    bool knockedDown;                // +0x5a8, name provisional
+    unsigned char unknown5a9[3];
+    unsigned int knockDownTime;      // +0x5ac
     unsigned int stunTime;           // +0x5b0
-    unsigned char unknown5b4[1516 - 0x5b4];
+    unsigned char unknown5b4[0x5e0 - 0x5b4];
+    int sailPath;                    // +0x5e0, name provisional
+    unsigned char unknown5e4[1516 - 0x5e4];
     int followPathIndex;             // +1516
     unsigned char unknown5f0[0x64c - 1520];
     LevelObject* target;             // +0x64c
-    unsigned char unknown650[0x6b4 - 0x650];
+    unsigned char unknown650[0x670 - 0x650];
+    int exitMode;                    // +0x670, name provisional
+    unsigned char unknown674[0x6b4 - 0x674];
     int weaponIndex;                 // +0x6b4
 };
 
@@ -182,6 +209,7 @@ class Player : public PlayerPrimaryBase, public Character {
 public:
     static void switchPlayer(Player* player);
     void equipBestWeapon();
+    void equipBestMeleeWeapon();
 };
 
 class GameObjectManager {
@@ -192,11 +220,14 @@ public:
 class SpawnZone {
 public:
     static void SetChasedVehicle(Vehicle* vehicle);
+    static Vehicle* GetChasedVehicle();
 };
 
 class StoryManager {
 public:
     static StoryManager* getInstance();
+
+    unsigned int flags;
     void addProtectTarget(LevelObject* object, int unknown);
     void removeProtectTarget(LevelObject* object);
     void removeEscapeTarget(const LevelObject* object);
@@ -219,6 +250,53 @@ public:
     unsigned char unknown284[0x29c - 0x284];
     float targetSpeed;       // +0x29c
 };
+
+class Explosion {
+public:
+    static void drawExplosion(int type, const Vector3& position, Vector3 scale);
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+    void playEx(int sound, const Vector3* position, bool loop, float volume, int flags, bool music,
+                float pitch, void (*callback)());
+
+    unsigned char unknown0[0x27c];
+    bool scriptPlayback;     // +0x27c, name provisional
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+
+    int unknown0;
+    int level;               // +4
+};
+
+class GSBlockingTutorial;
+
+class StateMachine {
+public:
+    static StateMachine* getInstance();
+    template<class T> T* pushState();
+};
+
+template<> GSBlockingTutorial* StateMachine::pushState<GSBlockingTutorial>();
+
+class MenuManager {
+public:
+    static MenuManager* getInstance();
+    void setTutorialIds(int first, int second);
+};
+
+class WeaponManager {
+public:
+    static bool isMeleeWeapon(int weapon);
+};
+
+extern "C" long lrand48();
 
 class Weapon {
 public:
@@ -572,7 +650,7 @@ void ActorSetMood::setup()
 {
     Character* actor = static_cast<Character*>(script->findObject(objectName));
     AnimationManager* manager = AnimationManager::getInstance();
-    manager->switchAnimations(actor->animationSet, manager->getAnimationSet(animationSet));
+    manager->switchAnimations(reinterpret_cast<Data::AnimationSet&>(actor->animator), manager->getAnimationSet(animationSet));
 }
 
 void ItemPlace::setup()
@@ -746,6 +824,331 @@ void VehicleSetSpeed::setup()
     const float metresPerSecond = static_cast<float>(speed) * 1000.0f / 3600.0f;
     vehicle->vehicleFlags |= 0x20000000;
     vehicle->targetSpeed = metresPerSecond;
+}
+
+
+#define NAMED_OBJECT_COMMAND(Name, Methods) \
+    class Name : public Command {           \
+    public:                                 \
+        Methods                             \
+                                            \
+    private:                                \
+        int unknown16;                      \
+        const char* objectName; /* +20 */   \
+    };
+
+NAMED_OBJECT_COMMAND(CineExplosion, void setup();)
+NAMED_OBJECT_COMMAND(ActorReposition, void setup();)
+NAMED_OBJECT_COMMAND(ActorApproachIntersection, void setup();)
+NAMED_OBJECT_COMMAND(ActorUpdateHurdle, void setup();)
+NAMED_OBJECT_COMMAND(ActorEquipMeleeWeapon, void setup();)
+NAMED_OBJECT_COMMAND(ActorSail, void setup();)
+NAMED_OBJECT_COMMAND(ActorStartClimb, void setup();)
+NAMED_OBJECT_COMMAND(ActorDown, void setup();)
+
+#undef NAMED_OBJECT_COMMAND
+
+#define FLAG_OBJECT_COMMAND(Name, Method, Flag) \
+    class Name : public Command {               \
+    public:                                     \
+        void Method();                          \
+                                                \
+    private:                                    \
+        bool Flag;            /* +16 */         \
+        unsigned char unknown17[7];             \
+        const char* objectName; /* +24 */       \
+    };
+
+FLAG_OBJECT_COMMAND(ActorGetOut, skip, immediate)
+FLAG_OBJECT_COMMAND(ActorFaceTarget, setup, aimOnly)
+FLAG_OBJECT_COMMAND(ActorRun, setup, fast)
+FLAG_OBJECT_COMMAND(ActorWalk, setup, slow)
+
+#undef FLAG_OBJECT_COMMAND
+
+void ActorGetOut::skip()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (actor->getVehicle()) {
+        if (immediate)
+            actor->exitMode = 1;
+        else
+            actor->exitMode = 2;
+        actor->moveOutOfVehicle(true);
+    }
+}
+
+void CineExplosion::setup()
+{
+    LevelObject* object = script->findObject(objectName);
+    Vector3 position = object->GetPosition();
+    Vector3 scale(1.0f, 1.0f, 1.0f);
+    Explosion::drawExplosion(1, position, scale);
+    SoundManager::getInstance()->fireAndForget(286, 0, false, 0);
+}
+
+void ActorFaceTarget::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    LevelObject* target = actor->target;
+    if (target) {
+        actor->aim(false);
+        if (!aimOnly) {
+            Vector3 position = target->GetPosition();
+            actor->turnToward(position, false);
+        }
+    }
+}
+
+void ActorReposition::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    float angle;
+    switch (lrand48() % 2) {
+    case 0:
+        angle = -1.5707964f;
+        break;
+    case 1:
+        angle = 1.5707964f;
+        break;
+    }
+    actor->move(angle, 1.0f);
+}
+
+void ActorApproachIntersection::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (actor->getVehicle()->getSpeed() > 0.0f)
+        actor->slowToStop();
+    else if (!SpawnZone::GetChasedVehicle())
+        actor->setProperty(85, 0);
+}
+
+void ActorUpdateHurdle::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (actor->animator.isMainAnimationEnded()) {
+        actor->resetCollisions();
+        actor->hurdling = false;
+        actor->setAnimation2(83, 1.0f, false, 6, 125, 0);
+    }
+}
+
+void ActorEquipMeleeWeapon::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (actor->isPlayer())
+        static_cast<Player*>(actor)->equipBestMeleeWeapon();
+    else if (WeaponManager::isMeleeWeapon(actor->weaponIndex))
+        actor->changeWeapon(actor->weaponIndex);
+    else
+        actor->changeWeapon(1);
+}
+
+void ActorSail::setup()
+{
+    Character* actor = static_cast<Character*>(script->currentObject);
+    if ((actor->stateFlags & 4) || actor->sailPath) {
+        Vector3 destination(actor->driveDestination);
+        actor->drive(destination);
+    } else {
+        actor->sail();
+    }
+}
+
+void ActorStartClimb::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    actor->removeCollisions();
+    actor->setAnimation2(actor->climbHigh ? 36 : 34 + (actor->climbLow != 0), 1.0f, false, 6, 125, 0);
+}
+
+void ActorRun::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (fast)
+        actor->setAnimation2(123, 1.0f, false, 6, 125, 0);
+    else
+        actor->setAnimation2(3, 1.0f, false, 6, 125, 0);
+}
+
+void ActorWalk::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (slow)
+        actor->setAnimation2(164, 1.0f, false, 6, 125, 0);
+    else
+        actor->setAnimation2(5, 1.0f, false, 6, 125, 0);
+}
+
+void ActorDown::setup()
+{
+    Character* actor = static_cast<Character*>(script->currentObject);
+    if (actor->knockedDown)
+        return;
+    unsigned int downTime = actor->knockDownTime;
+    unsigned int now = Application::GetInstance()->device->timer->getRealTime();
+    if ((actor->isCurrentPlayer() && now >= downTime + 500) || now >= downTime + 2000)
+        actor->getUp();
+}
+
+
+class StoryWait : public Command {
+public:
+    bool update(int elapsed);
+
+private:
+    int duration;            // +16
+    int remaining;           // +20
+};
+
+bool StoryWait::update(int elapsed)
+{
+    if (remaining == -1)
+        remaining = duration;
+    else
+        remaining -= elapsed;
+    if (remaining < 0) {
+        remaining = -1;
+        return true;
+    }
+    return false;
+}
+
+class TutorialPop : public Command {
+public:
+    void setup();
+
+private:
+    int second;              // +16
+    int first;               // +20
+};
+
+void TutorialPop::setup()
+{
+    if (StoryManager::getInstance()->flags & 1) {
+        MenuManager::getInstance()->setTutorialIds(first, second);
+        StateMachine::getInstance()->pushState<GSBlockingTutorial>();
+    }
+}
+
+class SystemRandom : public Command {
+public:
+    void setup();
+
+private:
+    int maximum;             // +16
+    int minimum;             // +20
+    int property;            // +24
+};
+
+void SystemRandom::setup()
+{
+    int value = lrand48();
+    LevelObject* object = script->currentObject;
+    object->setProperty(property, value % (maximum - minimum) + minimum);
+}
+
+class ObjectDisable : public Command {
+public:
+    void setup();
+    void revert();
+
+private:
+    int unknown16;
+    const char* objectName;  // +20
+};
+
+void ObjectDisable::revert()
+{
+    script->findObject(objectName)->enable();
+}
+
+void ObjectDisable::setup()
+{
+    script->currentObject = script->findObject(objectName);
+    script->currentObject->disable();
+}
+
+class SystemPlaySfx : public Command {
+public:
+    bool update(int elapsed);
+
+private:
+    int sound;               // +16
+};
+
+bool SystemPlaySfx::update(int)
+{
+    SoundManager* manager = SoundManager::getInstance();
+    const int id = sound;
+    manager->scriptPlayback = true;
+    manager->playEx(id, 0, false, 1.0f, 0, true, 1.0f, 0);
+    manager->scriptPlayback = false;
+    return true;
+}
+
+class SystemPlayMusic : public Command {
+public:
+    bool update(int elapsed);
+
+private:
+    int loop;                // +16
+    int music;               // +20
+};
+
+bool SystemPlayMusic::update(int)
+{
+    SoundManager* manager = SoundManager::getInstance();
+    const bool looping = loop == 1;
+    const int id = music;
+    manager->scriptPlayback = true;
+    manager->playEx(id, 0, looping, 1.0f, 0, true, 1.0f, 0);
+    manager->scriptPlayback = false;
+    return true;
+}
+
+class StoryWaitWantedLevel : public Command {
+public:
+    bool update(int elapsed);
+
+private:
+    bool atLeast;             // +16
+    unsigned char unknown17[3];
+    int level;               // +20
+};
+
+bool StoryWaitWantedLevel::update(int)
+{
+    if (atLeast) {
+        const int current = WantedLevelManager::getInstance()->level;
+        return current >= level;
+    }
+    const int current = WantedLevelManager::getInstance()->level;
+    return level >= current;
+}
+
+class SystemRepeatRandom : public Command {
+public:
+    bool update(int elapsed);
+
+private:
+    int interval;            // +16
+    int maximum;             // +20
+    int minimum;             // +24
+    int timer;               // +28
+};
+
+bool SystemRepeatRandom::update(int elapsed)
+{
+    timer -= elapsed * 10;
+    if (timer <= 0) {
+        int value = lrand48();
+        LevelObject* object = script->currentObject;
+        object->setProperty(12, value % (maximum - minimum) + minimum);
+        timer = interval;
+    }
+    return true;
 }
 
 }
