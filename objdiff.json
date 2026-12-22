@@ -6092,6 +6092,11 @@
       "name": "tu-gauge",
       "target_path": "build/android-arm/target/tu-gauge.o",
       "base_path": "build/android-arm/base/tu-gauge.objdiff.elf"
+    },
+    {
+      "name": "tu-sniper-hud",
+      "target_path": "build/android-arm/target/tu-sniper-hud.o",
+      "base_path": "build/android-arm/base/tu-sniper-hud.objdiff.elf"
     }
   ]
 }

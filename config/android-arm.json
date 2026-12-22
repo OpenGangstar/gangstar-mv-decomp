@@ -1729,12 +1729,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10CSniperHud4hideEv": {
-          "address": "0x2b81ed",
-          "kind": "code"
-        }
-      }
+      "symbols": {}
     },
     "camera-sniper-hud-show": {
       "source": "src/game/hud/CameraSniperHudShow.cpp",
@@ -1751,12 +1746,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10CSniperHud4showEv": {
-          "address": "0x2b8081",
-          "kind": "code"
-        }
-      }
+      "symbols": {}
     },
     "hit-warning-update": {
       "source": "src/game/combat/HitWarningUpdate.cpp",
@@ -72073,31 +72063,12 @@
         "_ZN10CFlyingHudD1Ev": {
           "kind": "code",
           "address": "0x2b5249"
-        },
-        "_ZN10CSniperHudC2EP11CHudManager": {
-          "kind": "code",
-          "address": "0x2b7ff1"
-        },
-        "_ZN10CSniperHudC1EP11CHudManager": {
-          "kind": "code",
-          "address": "0x2b8021"
-        },
-        "_ZN10CSniperHudD2Ev": {
-          "kind": "code",
-          "address": "0x2b8051"
-        },
-        "_ZN10CSniperHudD1Ev": {
-          "kind": "code",
-          "address": "0x2b8069"
         }
       },
       "verification_mode": "miami_got_generic_v1",
       "external_globals": {
         "_ZTV10CFlyingHud": {
           "got_slot": "0x6764fc"
-        },
-        "_ZTV10CSniperHud": {
-          "got_slot": "0x67619c"
         },
         "_ZTV11CDrivingHud": {
           "got_slot": "0x676c44"
@@ -83786,6 +83757,62 @@
       "tu": {
         "name": "Gauge.cpp",
         "file_symbol_index": 3294
+      }
+    },
+    "tu-sniper-hud": {
+      "source": "src/game/hud/SniperHud.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10CSniperHudC2EP11CHudManager": {
+          "kind": "code",
+          "address": "0x2b7ff1"
+        },
+        "_ZN10CSniperHudC1EP11CHudManager": {
+          "kind": "code",
+          "address": "0x2b8021"
+        },
+        "_ZN10CSniperHudD2Ev": {
+          "kind": "code",
+          "address": "0x2b8051"
+        },
+        "_ZN10CSniperHudD1Ev": {
+          "kind": "code",
+          "address": "0x2b8069"
+        },
+        "_ZN10CSniperHud4showEv": {
+          "kind": "code",
+          "address": "0x2b8081"
+        },
+        "_ZN10CSniperHud4hideEv": {
+          "kind": "code",
+          "address": "0x2b81ed"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_globals": {
+        "_ZTV10CSniperHud": {
+          "got_slot": "0x67619c"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV10CSniperHud"
+      ],
+      "tu": {
+        "name": "SniperHud.cpp",
+        "file_symbol_index": 3035
       }
     }
   }
