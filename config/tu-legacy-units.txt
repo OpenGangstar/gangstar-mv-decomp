@@ -316,12 +316,7 @@ event-accessors
 event-manager-destructor
 event-manager-queues
 explosion-anim-callback
-file-manager-accessors
 file-manager-constructors
-file-manager-destructors
-file-manager-loaded-count
-file-manager-lookup
-file-manager-name-wrappers
 file-manager-names
 file-stream-access
 file-stream-composite-operators
@@ -332,7 +327,6 @@ file-stream-load
 file-stream-operators
 file-stream-unload
 file-system-base-trace
-filemanager-index-queries
 filestream-segment-ext-write
 filesystemglf-open
 filesystemglf-open-savefile

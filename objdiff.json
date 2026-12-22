@@ -59,11 +59,6 @@
       "base_path": "build/android-arm/base/buffer-stream-tell.o"
     },
     {
-      "name": "filemanager-index-queries",
-      "target_path": "build/android-arm/target/filemanager-index-queries.o",
-      "base_path": "build/android-arm/base/filemanager-index-queries.o"
-    },
-    {
       "name": "mission-message-state",
       "target_path": "build/android-arm/target/mission-message-state.o",
       "base_path": "build/android-arm/base/mission-message-state.o"
@@ -602,11 +597,6 @@
       "name": "file-manager-constructors",
       "target_path": "build/android-arm/target/file-manager-constructors.o",
       "base_path": "build/android-arm/base/file-manager-constructors.objdiff.elf"
-    },
-    {
-      "name": "file-manager-destructors",
-      "base_path": "build/android-arm/base/file-manager-destructors.elf",
-      "target_path": "build/android-arm/target/file-manager-destructors.o"
     },
     {
       "name": "item-setup-scene-node",
@@ -1699,16 +1689,6 @@
       "base_path": "build/android-arm/base/file-manager-names.o"
     },
     {
-      "name": "file-manager-name-wrappers",
-      "target_path": "build/android-arm/target/file-manager-name-wrappers.o",
-      "base_path": "build/android-arm/base/file-manager-name-wrappers.elf"
-    },
-    {
-      "name": "file-manager-lookup",
-      "target_path": "build/android-arm/target/file-manager-lookup.o",
-      "base_path": "build/android-arm/base/file-manager-lookup.elf"
-    },
-    {
       "name": "datastream-strings",
       "target_path": "build/android-arm/target/datastream-strings.o",
       "base_path": "build/android-arm/base/datastream-strings.elf"
@@ -1734,11 +1714,6 @@
       "base_path": "build/android-arm/base/menu-file-callbacks.elf"
     },
     {
-      "name": "file-manager-loaded-count",
-      "target_path": "build/android-arm/target/file-manager-loaded-count.o",
-      "base_path": "build/android-arm/base/file-manager-loaded-count.o"
-    },
-    {
       "name": "persistence-block-sizes",
       "target_path": "build/android-arm/target/persistence-block-sizes.o",
       "base_path": "build/android-arm/base/persistence-block-sizes.elf"
@@ -1757,11 +1732,6 @@
       "name": "string-manager-is-asian",
       "target_path": "build/android-arm/target/string-manager-is-asian.o",
       "base_path": "build/android-arm/base/string-manager-is-asian.elf"
-    },
-    {
-      "name": "file-manager-accessors",
-      "target_path": "build/android-arm/target/file-manager-accessors.o",
-      "base_path": "build/android-arm/base/file-manager-accessors.o"
     },
     {
       "name": "datastream-forwarding",
@@ -5462,6 +5432,11 @@
       "name": "tu-screen",
       "target_path": "build/android-arm/target/tu-screen.o",
       "base_path": "build/android-arm/base/tu-screen.objdiff.elf"
+    },
+    {
+      "name": "tu-file-manager",
+      "target_path": "build/android-arm/target/tu-file-manager.o",
+      "base_path": "build/android-arm/base/tu-file-manager.objdiff.elf"
     }
   ]
 }

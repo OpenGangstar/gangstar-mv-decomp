@@ -301,34 +301,6 @@
         }
       }
     },
-    "filemanager-index-queries": {
-      "source": "src/game/persistence/FileManager.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN11FileManager15_GetNumMappingsEv": {
-          "address": "0x2818e5",
-          "kind": "code"
-        },
-        "_ZN11FileManager11_GetDvdNameEi": {
-          "address": "0x281905",
-          "kind": "code"
-        },
-        "_ZN11FileManager22_Debug_GetMaxFileCountEv": {
-          "address": "0x2819f5",
-          "kind": "code"
-        }
-      }
-    },
     "mission-message-state": {
       "source": "src/game/missions/Mission.cpp",
       "flags": [
@@ -6272,44 +6244,6 @@
       "verification_mode": "miami_file_manager_ctors_v1",
       "context": "config/android-arm-file-manager-constructors-context.json",
       "context_sha256": "677b054c3fdb8dbe35eaf1ef0dd93a0c2a638ae3c31a6077720b6b7e5cbd2e7e"
-    },
-    "file-manager-destructors": {
-      "source": "src/game/persistence/FileManagerDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11FileManagerD1Ev": {
-          "address": "0x28201d",
-          "kind": "code"
-        },
-        "_ZN11FileManagerD2Ev": {
-          "address": "0x281fad",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      }
     },
     "item-setup-scene-node": {
       "source": "src/game/meta/ItemSetupSceneNode.cpp",
@@ -17146,156 +17080,6 @@
         }
       }
     },
-    "file-manager-name-wrappers": {
-      "source": "src/game/persistence/FileManagerNameWrappers.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11FileManager16StringToBaseNameEPc": {
-          "address": "0x281a19",
-          "kind": "code"
-        },
-        "_ZN11FileManager17StringToShortNameEPc": {
-          "address": "0x281a2d",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN11FileManager16StringToBaseNameEPci": {
-          "address": "0x281955",
-          "size": 34,
-          "sha256": "a8b7ef4d4b7fa955e6404a557bf8f3166ed50108c7e6ece3ec78eae0ff1b1b13"
-        },
-        "_ZN11FileManager17StringToShortNameEPci": {
-          "address": "0x28191d",
-          "size": 56,
-          "sha256": "22ca499ec0b5bb077ce8b9d47df3f5a724ef11be0cc4f9b7d5ba18e58d98c6d3"
-        },
-        "strlen": {
-          "address": "0x27e490",
-          "size": 12,
-          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
-          "plt_got": "0x673bd0"
-        }
-      }
-    },
-    "file-manager-lookup": {
-      "source": "src/game/persistence/FileManagerLookup.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fsigned-char",
-        "-fno-ivopts"
-      ],
-      "symbols": {
-        "_ZN11FileManager17_GetIdFromDvdNameEPKc": {
-          "address": "0x281a41",
-          "kind": "code"
-        },
-        "_ZN11FileManager23_GetResIdsFromDvdFolderEPKcPii": {
-          "address": "0x281a75",
-          "kind": "code"
-        },
-        "_ZN11FileManager19_GetNamesFromPrefixEPKcPA256_c": {
-          "address": "0x281afd",
-          "kind": "code"
-        },
-        "_ZN11FileManager5_LoadEiPi": {
-          "address": "0x281b71",
-          "kind": "code"
-        },
-        "_ZN11FileManager7_UnloadEPv": {
-          "address": "0x281bb5",
-          "kind": "code"
-        },
-        "_ZN11FileManager7_UnloadEi": {
-          "address": "0x281bf9",
-          "kind": "code"
-        },
-        "_ZN11FileManager21_GetFirstIdFromPrefixEPKc": {
-          "address": "0x281c15",
-          "kind": "code"
-        },
-        "_ZN11FileManager6_GetIdEPKc": {
-          "address": "0x281c71",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10FileStream4LoadEPKcPi": {
-          "address": "0x369cd1",
-          "size": 148,
-          "sha256": "3d12b09a8ce1557ba4885b0d36e90635abda10bb8d57803092df2de4b4bb75ec"
-        },
-        "_ZN10FileStream6UnloadEPv": {
-          "address": "0x3699f1",
-          "size": 10,
-          "sha256": "f267210ba4d696aca5381c517615e906e55e46ca25697a3def58ae7d00eef151"
-        },
-        "strlen": {
-          "address": "0x27e490",
-          "size": 12,
-          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
-          "plt_got": "0x673bd0"
-        },
-        "strcmp": {
-          "address": "0x27e85c",
-          "size": 12,
-          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
-          "plt_got": "0x673d14"
-        },
-        "strcasecmp": {
-          "address": "0x27ebd4",
-          "size": 12,
-          "sha256": "de27877a423788ef3c0ea270e198809b98bcdba8df18fd2cb411cd51e803a933",
-          "plt_got": "0x673e3c"
-        },
-        "strncasecmp": {
-          "address": "0x27e424",
-          "size": 12,
-          "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
-          "plt_got": "0x673bac"
-        },
-        "strchr": {
-          "address": "0x27f030",
-          "size": 12,
-          "sha256": "10719269be3a9e5d0ae355ec7e3b4d16a2e08953445e4c21e99caf8c765ac04a",
-          "plt_got": "0x673fb0"
-        },
-        "strcpy": {
-          "address": "0x27ea00",
-          "size": 12,
-          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
-          "plt_got": "0x673da0"
-        },
-        "strncmp": {
-          "address": "0x27f09c",
-          "size": 12,
-          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
-          "plt_got": "0x673fd4"
-        }
-      }
-    },
     "datastream-strings": {
       "source": "src/game/persistence/DataStreamStrings.cpp",
       "flags": [
@@ -17493,30 +17277,6 @@
         }
       }
     },
-    "file-manager-loaded-count": {
-      "source": "src/game/persistence/FileManagerLoadedCount.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fsigned-char",
-        "-fno-ivopts"
-      ],
-      "symbols": {
-        "_ZN11FileManager26_Debug_GetLoadedRessourcesEPi": {
-          "address": "0x2819c5",
-          "kind": "code"
-        }
-      }
-    },
     "persistence-block-sizes": {
       "source": "src/game/persistence/PersistenceBlockSizes.cpp",
       "flags": [
@@ -17647,36 +17407,6 @@
           "address": "0x365e15",
           "size": 14,
           "sha256": "6fbf59fd706ad29f0022692dc35bda2dbd52ab580c9af6781e106ae5ba3d5238"
-        }
-      }
-    },
-    "file-manager-accessors": {
-      "source": "src/game/persistence/FileManagerAccessors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11FileManager11_GetMappingEi": {
-          "address": "0x2818ed",
-          "kind": "code"
-        },
-        "_ZN11FileManager12_GetFileSizeEi": {
-          "address": "0x2818f9",
-          "kind": "code"
-        },
-        "_ZN11FileManager8_GetNameEi": {
-          "address": "0x281911",
-          "kind": "code"
         }
       }
     },
@@ -80796,6 +80526,216 @@
       "extra_definitions": [
         "_ZTV9HudScreen"
       ]
+    },
+    "tu-file-manager": {
+      "source": "src/game/persistence/FileManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fsigned-char",
+        "-fno-ivopts"
+      ],
+      "symbols": {
+        "_ZN11FileManager15_GetNumMappingsEv": {
+          "kind": "code",
+          "address": "0x2818e5"
+        },
+        "_ZN11FileManager11_GetMappingEi": {
+          "kind": "code",
+          "address": "0x2818ed"
+        },
+        "_ZN11FileManager12_GetFileSizeEi": {
+          "kind": "code",
+          "address": "0x2818f9"
+        },
+        "_ZN11FileManager11_GetDvdNameEi": {
+          "kind": "code",
+          "address": "0x281905"
+        },
+        "_ZN11FileManager8_GetNameEi": {
+          "kind": "code",
+          "address": "0x281911"
+        },
+        "_ZN11FileManager26_Debug_GetLoadedRessourcesEPi": {
+          "kind": "code",
+          "address": "0x2819c5"
+        },
+        "_ZN11FileManager22_Debug_GetMaxFileCountEv": {
+          "kind": "code",
+          "address": "0x2819f5"
+        },
+        "_ZN11FileManager16StringToBaseNameEPc": {
+          "kind": "code",
+          "address": "0x281a19"
+        },
+        "_ZN11FileManager17StringToShortNameEPc": {
+          "kind": "code",
+          "address": "0x281a2d"
+        },
+        "_ZN11FileManager17_GetIdFromDvdNameEPKc": {
+          "kind": "code",
+          "address": "0x281a41"
+        },
+        "_ZN11FileManager23_GetResIdsFromDvdFolderEPKcPii": {
+          "kind": "code",
+          "address": "0x281a75"
+        },
+        "_ZN11FileManager19_GetNamesFromPrefixEPKcPA256_c": {
+          "kind": "code",
+          "address": "0x281afd"
+        },
+        "_ZN11FileManager5_LoadEiPi": {
+          "kind": "code",
+          "address": "0x281b71"
+        },
+        "_ZN11FileManager7_UnloadEPv": {
+          "kind": "code",
+          "address": "0x281bb5"
+        },
+        "_ZN11FileManager7_UnloadEi": {
+          "kind": "code",
+          "address": "0x281bf9"
+        },
+        "_ZN11FileManager21_GetFirstIdFromPrefixEPKc": {
+          "kind": "code",
+          "address": "0x281c15"
+        },
+        "_ZN11FileManager6_GetIdEPKc": {
+          "kind": "code",
+          "address": "0x281c71"
+        },
+        "_ZN11FileManager14InitArgMappingEv": {
+          "kind": "code",
+          "address": "0x281e05"
+        },
+        "_ZN11FileManager4InitEv": {
+          "kind": "code",
+          "address": "0x281e35"
+        },
+        "_ZN11FileManagerD2Ev": {
+          "kind": "code",
+          "address": "0x281fad"
+        },
+        "_ZN11FileManagerD1Ev": {
+          "kind": "code",
+          "address": "0x28201d"
+        },
+        "_ZN11FileManager7DestroyEv": {
+          "kind": "code",
+          "address": "0x28208d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "FileManager.cpp",
+        "file_symbol_index": 207
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN10FileStream4LoadEPKcPi": {
+          "address": "0x369cd1",
+          "size": 148,
+          "sha256": "3d12b09a8ce1557ba4885b0d36e90635abda10bb8d57803092df2de4b4bb75ec"
+        },
+        "_ZN10FileStream6UnloadEPv": {
+          "address": "0x3699f1",
+          "size": 10,
+          "sha256": "f267210ba4d696aca5381c517615e906e55e46ca25697a3def58ae7d00eef151"
+        },
+        "_ZN11FileManager16StringToBaseNameEPci": {
+          "address": "0x281955",
+          "size": 34,
+          "sha256": "a8b7ef4d4b7fa955e6404a557bf8f3166ed50108c7e6ece3ec78eae0ff1b1b13"
+        },
+        "_ZN11FileManager17StringToShortNameEPci": {
+          "address": "0x28191d",
+          "size": 56,
+          "sha256": "22ca499ec0b5bb077ce8b9d47df3f5a724ef11be0cc4f9b7d5ba18e58d98c6d3"
+        },
+        "_ZN11FileManagerC1Eb": {
+          "address": "0x281cbd",
+          "size": 328,
+          "sha256": "081798ac598b1a8a31742b35441daebf09ea3754ff3e203d7f7d1ce44c55cc9d"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "strcasecmp": {
+          "address": "0x27ebd4",
+          "size": 12,
+          "sha256": "de27877a423788ef3c0ea270e198809b98bcdba8df18fd2cb411cd51e803a933",
+          "plt_got": "0x673e3c"
+        },
+        "strchr": {
+          "address": "0x27f030",
+          "size": 12,
+          "sha256": "10719269be3a9e5d0ae355ec7e3b4d16a2e08953445e4c21e99caf8c765ac04a",
+          "plt_got": "0x673fb0"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        },
+        "strncasecmp": {
+          "address": "0x27e424",
+          "size": 12,
+          "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
+          "plt_got": "0x673bac"
+        },
+        "strncmp": {
+          "address": "0x27f09c",
+          "size": 12,
+          "sha256": "4c80b842918d4de5175db8acede435fe51d80225abdc6bcf463f7a159bb5c29a",
+          "plt_got": "0x673fd4"
+        }
+      },
+      "external_globals": {
+        "_ZN11FileManager5s_mgrE": {
+          "got_slot": "0x676488"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5b7318",
+          "size": 64,
+          "sha256": "b9900f504ed3fcecfe444a38514457a691ca59b8c95b6ba68d9d4ddc9cc19831"
+        }
+      }
     }
   }
 }
