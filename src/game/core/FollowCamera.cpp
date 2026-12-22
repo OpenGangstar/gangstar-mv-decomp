@@ -1,6 +1,9 @@
-// Research reconstruction of FollowCamera::updatePosition; WCH game-body reference under
-// src/game/world/WCH-LICENSE.txt. Miami layout and conditional pitch path and owner byte verified separately.
-// Standalone partial interfaces: do not combine with other recovered class views.
+// FollowCamera.cpp translation unit (retail sources/Game/Camera/FollowCamera.cpp).
+// Merged from the per-function research units; algorithm reference: MIT-licensed WCH
+// FollowCamera.cpp at 69988911f45f44aa0abe5305ed57be7161e1d984, see
+// src/game/world/WCH-LICENSE.txt. Miami fields, virtual slots and hidden-result ABI were
+// observed independently. Partial declarations only; no complete object size is claimed.
+// FollowCamera::debug folded in from misc-2 (DebugStubs.cpp).
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpt of Irrlicht 1.4.2 vector3d.h: partial three-component value interface only.
 // This software is provided 'as-is', without any express or implied
@@ -31,10 +34,16 @@ public:
     vector3d operator-(const vector3d& other) const { return vector3d(X-other.X, Y-other.Y, Z-other.Z); }
     vector3d& normalize();
     T dotProduct(const vector3d& other) const { return X*other.X + Y*other.Y + Z*other.Z; }
+    // Modified-fork/native-expression reconstruction retained from pinned WCH.
+    vector3d crossProduct(const vector3d& other) const
+    {
+        return vector3d(-other.Y * Z + other.Z * Y,
+                        -other.Z * X + Z * other.X,
+                        Y * -other.X + other.Y * X);
+    }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
 };
 } }
-namespace glitch { namespace core { class quaternion; } namespace scene { class ISceneNode; } namespace video { class IVideoDriver; } }
 typedef glitch::core::vector3d<float> CameraVector;
 
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
@@ -63,6 +72,7 @@ public:
     vector3d<float> operator*(const vector3d<float>&) const;
 };
 } }
+namespace glitch { namespace scene { class ISceneNode; } namespace video { class IVideoDriver; } }
 extern "C" float acosf(float);
 
 // Primary virtual prefix through GetFront, proven from the complete Vehicle table.
@@ -99,13 +109,6 @@ public:
     glitch::scene::ISceneNode* sceneNode; // 16; getter bodies independently dereference it.
 };
 
-// Each signed camera parameter is an independently observed scalar address.
-// These accessors avoid asserting a complete Vehicle layout or aggregate subobject.
-static inline int cameraParameter(const LevelObject* object, unsigned int offset)
-{
-    return *reinterpret_cast<const int*>(reinterpret_cast<const unsigned char*>(object) + offset);
-}
-
 class Camera {
 public:
     virtual bool isOnWater() const;
@@ -125,21 +128,40 @@ protected:
     LevelObject* target;          // 4, stored by native Camera::init.
     CameraVector position;        // 8
     CameraVector lookAt;          // 20
-    unsigned char unobserved32[4];
+    bool entered;                 // 32, set by enter and cleared by init.
+    unsigned char unobserved33[3];
     unsigned int unobserved36, unobserved40;
 };
+
 class FollowCamera : public Camera {
 public:
-    // Actual undefined update precedes the selected definition only to isolate ownership
-    // of vtable/RTTI in this research TU; original translation-unit order is not claimed.
+    // update is declared first and defined by follow-camera-update (its own profile);
+    // as the key function it keeps the vtable out of this unit.
     virtual void update(float);
     virtual void init(LevelObject*, int);
+    virtual void enter();
+    virtual CameraVector getFacing() const;
+    virtual void updateAngles(int, int);
     virtual void updatePosition(float, const CameraVector&, float, CameraVector&, CameraVector&, float, float);
+    virtual void debug(glitch::video::IVideoDriver*);
+    void goBehind(LevelObject* object);
+    void _init(LevelObject*, int);
 private:
-    unsigned int unobserved44, unobserved48;
-    float yawRate, pitchRate;     // 52,56, confirmed by constructor and updateAngles.
-
+    bool state44;                 // 44, cleared by init.
+    unsigned char unobserved45[3];
+    float previousHeight;         // 48
+    float yawRate, pitchRate;     // 52,56, confirmed by constructors and the native methods.
 };
+
+void FollowCamera::enter()
+{
+    // Follow target flag byte at +0x3d7 of the target object.
+    if (target)
+        reinterpret_cast<unsigned char*>(target)[0x3d7] = true;
+    entered = true;
+}
+
+void FollowCamera::debug(glitch::video::IVideoDriver*) {}
 
 void FollowCamera::updatePosition(float elapsed, const CameraVector& pivot,
     float distance, CameraVector& yawAxis, CameraVector& pitchAxis,
@@ -171,4 +193,68 @@ void FollowCamera::updatePosition(float elapsed, const CameraVector& pivot,
     direction = position - pivot;
     direction.normalize();
     position = (rotation * direction) * distance + pivot;
+}
+
+CameraVector FollowCamera::getFacing() const
+{
+    CameraVector facing;
+    if (target) {
+        facing = target->GetPosition() - position;
+        const CameraVector up(0.0f, 0.0f, 1.0f);
+        facing = up.crossProduct(facing);
+        facing = facing.normalize();
+    }
+    return facing;
+}
+
+class Application { public: static Application* GetInstance(); };
+
+// Observed current render-target stack access. The enclosing engine/device types
+// are intentionally opaque; no complete Application or driver layout is claimed.
+static inline const unsigned char* currentRenderTarget(const Application* app)
+{
+    const unsigned char* engine = *reinterpret_cast<const unsigned char* const*>(
+        reinterpret_cast<const unsigned char*>(app) + 0x179bc);
+    const unsigned char* driver = *reinterpret_cast<const unsigned char* const*>(engine + 16);
+    const unsigned char* const* end = *reinterpret_cast<const unsigned char* const* const*>(driver + 204);
+    return end[-1];
+}
+static inline int renderTargetWidth(const unsigned char* target)
+{
+    return *reinterpret_cast<const int*>(target + 12);
+}
+static inline int renderTargetHeight(const unsigned char* target)
+{
+    return *reinterpret_cast<const int*>(target + 16);
+}
+
+void FollowCamera::updateAngles(int firstInput, int secondInput)
+{
+    const unsigned char* renderTarget = currentRenderTarget(Application::GetInstance());
+    const float secondRate = (static_cast<float>(secondInput)
+        / static_cast<float>(renderTargetWidth(renderTarget))) * 100.0f;
+    yawRate = (static_cast<float>(firstInput)
+        / static_cast<float>(renderTargetHeight(renderTarget))) * 100.0f * 1000.0f / 1000.0f;
+    pitchRate = secondRate * -600.0f / 1000.0f;
+}
+
+void FollowCamera::goBehind(LevelObject* object)
+{
+    if (!object)
+        return;
+
+    setLookAt(target->GetPosition());
+    lookAt.Z = target->GetPosition().Z + 180.0f;
+
+    CameraVector direction = object->GetPosition() - target->GetPosition();
+    direction.normalize();
+    setPosition(target->GetPosition() - direction * 450.0f);
+    position.Z = target->GetPosition().Z + 250.0f;
+}
+
+void FollowCamera::init(LevelObject* owner, int mode)
+{
+    _init(owner, mode);
+    state44 = false;
+    entered = false;
 }

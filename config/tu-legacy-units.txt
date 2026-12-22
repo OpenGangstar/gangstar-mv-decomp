@@ -208,10 +208,6 @@ file-system-base-trace
 filestream-segment-ext-write
 filesystemglf-open
 filesystemglf-open-savefile
-follow-camera-facing-angles
-follow-camera-go-behind
-follow-camera-init-wrapper
-follow-camera-position
 follow-camera-update
 game-billboard-factory-dtors
 game-factory-dtors

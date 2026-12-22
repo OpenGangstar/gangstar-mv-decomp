@@ -79,26 +79,6 @@
       "base_path": "build/android-arm/base/hud-manager-unreg-updatable.elf"
     },
     {
-      "name": "follow-camera-position",
-      "target_path": "build/android-arm/target/follow-camera-position.o",
-      "base_path": "build/android-arm/base/follow-camera-position.elf"
-    },
-    {
-      "name": "follow-camera-facing-angles",
-      "target_path": "build/android-arm/target/follow-camera-facing-angles.o",
-      "base_path": "build/android-arm/base/follow-camera-facing-angles.elf"
-    },
-    {
-      "name": "follow-camera-go-behind",
-      "target_path": "build/android-arm/target/follow-camera-go-behind.o",
-      "base_path": "build/android-arm/base/follow-camera-go-behind.elf"
-    },
-    {
-      "name": "follow-camera-init-wrapper",
-      "target_path": "build/android-arm/target/follow-camera-init-wrapper.o",
-      "base_path": "build/android-arm/base/follow-camera-init-wrapper.elf"
-    },
-    {
       "name": "follow-camera-update",
       "target_path": "build/android-arm/target/follow-camera-update.o",
       "base_path": "build/android-arm/base/follow-camera-update.objdiff.elf"
@@ -3777,6 +3757,11 @@
       "name": "tu-custom-scene-node-animator",
       "target_path": "build/android-arm/target/tu-custom-scene-node-animator.o",
       "base_path": "build/android-arm/base/tu-custom-scene-node-animator.objdiff.elf"
+    },
+    {
+      "name": "tu-follow-camera",
+      "target_path": "build/android-arm/target/tu-follow-camera.o",
+      "base_path": "build/android-arm/base/tu-follow-camera.objdiff.elf"
     }
   ]
 }
