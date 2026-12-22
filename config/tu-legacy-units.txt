@@ -140,7 +140,6 @@ collision-callback-create
 collision-callback-destroy
 collision-can-go-to-point
 collision-intersect-capsule
-combat-ev-npc-attacked
 confirm-payment-ctor
 control-handler-buttons
 control-handler-camera
@@ -165,7 +164,6 @@ custom-skybox-destructor-family
 custom-skybox-get-material
 custom-skybox-night-state
 custom-skybox-type
-data-animation-set-assign
 data-behavior-finalize
 data-finalize-a
 data-finalize-arrays-a
@@ -392,8 +390,6 @@ mission-trivial
 my-billboard-position-hack
 node-constructor
 node-destructor
-npc-scene-and-state
-npc-update
 objective-update-localization
 option-game-settings-got-focus
 option-game-settings-lost-focus

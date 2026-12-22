@@ -694,11 +694,6 @@
       "base_path": "build/android-arm/base/behavior-manager-unload.o"
     },
     {
-      "name": "npc-update",
-      "target_path": "build/android-arm/target/npc-update.o",
-      "base_path": "build/android-arm/base/npc-update.o"
-    },
-    {
       "name": "grenade-molotov-explode",
       "target_path": "build/android-arm/target/grenade-molotov-explode.o",
       "base_path": "build/android-arm/base/grenade-molotov-explode.o"
@@ -1049,11 +1044,6 @@
       "base_path": "build/android-arm/base/script-commands-object-forwarders.elf"
     },
     {
-      "name": "npc-scene-and-state",
-      "target_path": "build/android-arm/target/npc-scene-and-state.o",
-      "base_path": "build/android-arm/base/npc-scene-and-state.elf"
-    },
-    {
       "name": "item-unlocked",
       "target_path": "build/android-arm/target/item-unlocked.o",
       "base_path": "build/android-arm/base/item-unlocked.o"
@@ -1157,11 +1147,6 @@
       "name": "gs3dstuff-test-segment",
       "target_path": "build/android-arm/target/gs3dstuff-test-segment.o",
       "base_path": "build/android-arm/base/gs3dstuff-test-segment.o"
-    },
-    {
-      "name": "data-animation-set-assign",
-      "target_path": "build/android-arm/target/data-animation-set-assign.o",
-      "base_path": "build/android-arm/base/data-animation-set-assign.o"
     },
     {
       "name": "cgame-billboard-factory-create-scene",
@@ -1942,11 +1927,6 @@
       "name": "taxi-side-mission-begin",
       "target_path": "build/android-arm/target/taxi-side-mission-begin.o",
       "base_path": "build/android-arm/base/taxi-side-mission-begin.objdiff.elf"
-    },
-    {
-      "name": "combat-ev-npc-attacked",
-      "target_path": "build/android-arm/target/combat-ev-npc-attacked.o",
-      "base_path": "build/android-arm/base/combat-ev-npc-attacked.objdiff.elf"
     },
     {
       "name": "mission-condition-be-quick-evaluate",
@@ -3612,6 +3592,11 @@
       "name": "tu-car",
       "target_path": "build/android-arm/target/tu-car.o",
       "base_path": "build/android-arm/base/tu-car.objdiff.elf"
+    },
+    {
+      "name": "tu-npc",
+      "target_path": "build/android-arm/target/tu-npc.o",
+      "base_path": "build/android-arm/base/tu-npc.objdiff.elf"
     }
   ]
 }
