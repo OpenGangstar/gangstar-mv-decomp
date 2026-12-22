@@ -1059,11 +1059,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-get-property.elf"
     },
     {
-      "name": "stream-texture-small",
-      "target_path": "build/android-arm/target/stream-texture-small.o",
-      "base_path": "build/android-arm/base/stream-texture-small.elf"
-    },
-    {
       "name": "application-render-getters",
       "target_path": "build/android-arm/target/application-render-getters.o",
       "base_path": "build/android-arm/base/application-render-getters.elf"
@@ -3204,11 +3199,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-small-members.objdiff.elf"
     },
     {
-      "name": "texture-streaming-globals",
-      "target_path": "build/android-arm/target/texture-streaming-globals.o",
-      "base_path": "build/android-arm/base/texture-streaming-globals.objdiff.elf"
-    },
-    {
       "name": "renderfx-render-handler-wrappers",
       "target_path": "build/android-arm/target/renderfx-render-handler-wrappers.o",
       "base_path": "build/android-arm/base/renderfx-render-handler-wrappers.objdiff.elf"
@@ -5179,11 +5169,6 @@
       "base_path": "build/android-arm/base/custom-billboard-scene-node-ctor.objdiff.elf"
     },
     {
-      "name": "stream-texture-dtor",
-      "target_path": "build/android-arm/target/stream-texture-dtor.o",
-      "base_path": "build/android-arm/base/stream-texture-dtor.objdiff.elf"
-    },
-    {
       "name": "renderfx-dtor",
       "target_path": "build/android-arm/target/renderfx-dtor.o",
       "base_path": "build/android-arm/base/renderfx-dtor.objdiff.elf"
@@ -5209,11 +5194,6 @@
       "base_path": "build/android-arm/base/custom-scene-manager-set-ocean.objdiff.elf"
     },
     {
-      "name": "stream-texture-reset-stream",
-      "target_path": "build/android-arm/target/stream-texture-reset-stream.o",
-      "base_path": "build/android-arm/base/stream-texture-reset-stream.objdiff.elf"
-    },
-    {
       "name": "retro-effect-ctor",
       "target_path": "build/android-arm/target/retro-effect-ctor.o",
       "base_path": "build/android-arm/base/retro-effect-ctor.objdiff.elf"
@@ -5222,11 +5202,6 @@
       "name": "get-frame-module-rect",
       "target_path": "build/android-arm/target/get-frame-module-rect.o",
       "base_path": "build/android-arm/base/get-frame-module-rect.objdiff.elf"
-    },
-    {
-      "name": "report-streamed-textures",
-      "target_path": "build/android-arm/target/report-streamed-textures.o",
-      "base_path": "build/android-arm/base/report-streamed-textures.objdiff.elf"
     },
     {
       "name": "get-low-res-far-plane",
@@ -5392,11 +5367,6 @@
       "name": "gs3dstuff-draw-b2aabb",
       "target_path": "build/android-arm/target/gs3dstuff-draw-b2aabb.o",
       "base_path": "build/android-arm/base/gs3dstuff-draw-b2aabb.objdiff.elf"
-    },
-    {
-      "name": "stream-texture-start",
-      "target_path": "build/android-arm/target/stream-texture-start.o",
-      "base_path": "build/android-arm/base/stream-texture-start.objdiff.elf"
     },
     {
       "name": "gs3dstuff-change-material-type",
@@ -6432,6 +6402,11 @@
       "name": "tu-flying-control-handler",
       "target_path": "build/android-arm/target/tu-flying-control-handler.o",
       "base_path": "build/android-arm/base/tu-flying-control-handler.objdiff.elf"
+    },
+    {
+      "name": "tu-cstream-texture",
+      "target_path": "build/android-arm/target/tu-cstream-texture.o",
+      "base_path": "build/android-arm/base/tu-cstream-texture.objdiff.elf"
     }
   ]
 }

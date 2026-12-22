@@ -911,7 +911,6 @@ renderfx-unload
 renderfx-unload-textures
 renderfx-update
 rendering-misc-globals
-report-streamed-textures
 resume-state-from-interrupt
 retro-effect-ctor
 retro-effect-dtors
@@ -1093,14 +1092,10 @@ stream-peek-read
 stream-reader-read-as
 stream-reader-strings
 stream-texture-accessors
-stream-texture-dtor
 stream-texture-manager-ctor
 stream-texture-manager-dtor
 stream-texture-manager-get
 stream-texture-mat-lookup
-stream-texture-reset-stream
-stream-texture-small
-stream-texture-start
 stream-write-char
 stream-write-stream
 string-manager-is-asian
@@ -1137,7 +1132,6 @@ teleport-accessors
 teleport-destructors
 teleport-load
 teleport-unlock
-texture-streaming-globals
 toggle-button-ctor
 toggle-button-process-touch-release
 toggle-button-touch-draw
