@@ -83750,65 +83750,6 @@
         "_ZTV20FlyingControlHandler": {
           "got_slot": "0x674e70"
         }
-      },
-      "extra_definitions": [
-        "_ZN14IEventReceiverD0Ev",
-        "_ZN14IEventReceiverD1Ev",
-        "_ZN15IControlHandler4exitEv",
-        "_ZN15IControlHandler5enterEf",
-        "_ZN15IControlHandler7exitingEv",
-        "_ZN15IControlHandler8enteringEv",
-        "_ZN15IControlHandler9setTargetEP11LevelObject",
-        "_ZN15IControlHandlerD0Ev",
-        "_ZN15IControlHandlerD1Ev",
-        "_ZTV14IEventReceiver",
-        "_ZTV15IControlHandler"
-      ],
-      "foreign_comdats": {
-        "_ZN14IEventReceiverD0Ev": {
-          "sha256": "6a9c64fc372f533de6c9b2d2275bce263f47071f4f7ec78b505787f45db159b4",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN14IEventReceiverD1Ev": {
-          "sha256": "97f292280b8d4f4275421e4e47dd32fd9cfe0f4e06eb691be2c0ade1a69f3476",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandler4exitEv": {
-          "sha256": "e287dff864f37f3c71cdb140d7eebe15385d894bc81c583e5b5194ce85aee76b",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandler5enterEf": {
-          "sha256": "e287dff864f37f3c71cdb140d7eebe15385d894bc81c583e5b5194ce85aee76b",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandler7exitingEv": {
-          "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandler8enteringEv": {
-          "sha256": "64d23481cb6a254816fb9c4c9b22031f78ed0a6ece5a6b0f6849a3ee7f77a2bb",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandler9setTargetEP11LevelObject": {
-          "sha256": "e287dff864f37f3c71cdb140d7eebe15385d894bc81c583e5b5194ce85aee76b",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandlerD0Ev": {
-          "sha256": "18c7fa3f6625a4a7309276f5f5b4326a19ca0a06158bd47ab3958ddf23a9e6f2",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN15IControlHandlerD1Ev": {
-          "sha256": "c8be9c07a081b4765158007c701691216d45bef48bdeece08a8290b77ae29334",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZTV14IEventReceiver": {
-          "sha256": "8e3477b37bc1f5fdaf561e1439d6bf1a174cf491e11c59d58d3b9e8560545803",
-          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
-        },
-        "_ZTV15IControlHandler": {
-          "sha256": "7cdb0bf19fc00b470c926148005fabb24165720a6c647ffbcecb2c798faa9b9c",
-          "relocations_sha256": "ee441047fdebb489de5c25550afadae4f6c868a8846737621d709114db21b43b"
-        }
       }
     },
     "tu-cstream-texture": {

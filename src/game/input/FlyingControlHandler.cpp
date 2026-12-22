@@ -384,22 +384,26 @@ public:
     RadioToggle* radioToggle;  // +116
 };
 
+// onEvent and the IControlHandler hooks are declared out of line, so their
+// key functions lie outside this file: GCC 4.4 would otherwise emit the
+// unreferenced weak base vtables and destructors, whose retail copies are
+// attributed to GS3DStuff.cpp and DrivingControlHandler.cpp.
 class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
-    virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
 };
 
 class IControlHandler : public IEventReceiver {
 public:
     virtual ~IControlHandler() {}
-    virtual void enter(float) {}
-    virtual void exit() {}
-    virtual bool entering() { return true; }
-    virtual bool exiting() { return true; }
+    virtual void enter(float blend);
+    virtual void exit();
+    virtual bool entering();
+    virtual bool exiting();
     virtual void activate() = 0;
     virtual void deactivate() = 0;
-    virtual void setTarget(LevelObject*) {}
+    virtual void setTarget(LevelObject* target);
 };
 
 class FlyingControlHandler : public IControlHandler {
