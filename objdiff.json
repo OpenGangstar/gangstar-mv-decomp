@@ -1344,11 +1344,6 @@
       "base_path": "build/android-arm/base/explosion-anim-callback.o"
     },
     {
-      "name": "rocket-accessors",
-      "target_path": "build/android-arm/target/rocket-accessors.o",
-      "base_path": "build/android-arm/base/rocket-accessors.o"
-    },
-    {
       "name": "grenade-accessors",
       "target_path": "build/android-arm/target/grenade-accessors.o",
       "base_path": "build/android-arm/base/grenade-accessors.o"
@@ -1359,11 +1354,6 @@
       "base_path": "build/android-arm/base/molotov-accessors.o"
     },
     {
-      "name": "rocket-launcher",
-      "target_path": "build/android-arm/target/rocket-launcher.o",
-      "base_path": "build/android-arm/base/rocket-launcher.o"
-    },
-    {
       "name": "grenade-launcher",
       "target_path": "build/android-arm/target/grenade-launcher.o",
       "base_path": "build/android-arm/base/grenade-launcher.o"
@@ -1372,16 +1362,6 @@
       "name": "molotov-launcher",
       "target_path": "build/android-arm/target/molotov-launcher.o",
       "base_path": "build/android-arm/base/molotov-launcher.o"
-    },
-    {
-      "name": "rocket-explode",
-      "target_path": "build/android-arm/target/rocket-explode.o",
-      "base_path": "build/android-arm/base/rocket-explode.o"
-    },
-    {
-      "name": "rocket-update",
-      "target_path": "build/android-arm/target/rocket-update.o",
-      "base_path": "build/android-arm/base/rocket-update.o"
     },
     {
       "name": "grenade-timer",
@@ -2074,19 +2054,9 @@
       "base_path": "build/android-arm/base/transformation-deleting-destructor.objdiff.elf"
     },
     {
-      "name": "rocket-deleting-destructor",
-      "target_path": "build/android-arm/target/rocket-deleting-destructor.o",
-      "base_path": "build/android-arm/base/rocket-deleting-destructor.objdiff.elf"
-    },
-    {
       "name": "hud-element-draw-thunk",
       "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
       "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
-    },
-    {
-      "name": "rocket-launch",
-      "target_path": "build/android-arm/target/rocket-launch.o",
-      "base_path": "build/android-arm/base/rocket-launch.objdiff.elf"
     },
     {
       "name": "hud-element-draw2d-thunk",
@@ -3232,11 +3202,6 @@
       "name": "character-physic-target-car",
       "target_path": "build/android-arm/target/character-physic-target-car.o",
       "base_path": "build/android-arm/base/character-physic-target-car.objdiff.elf"
-    },
-    {
-      "name": "combat-rocket",
-      "target_path": "build/android-arm/target/combat-rocket.o",
-      "base_path": "build/android-arm/base/combat-rocket.objdiff.elf"
     },
     {
       "name": "combat-grenade-load",
@@ -5087,6 +5052,11 @@
       "name": "tu-touch-screen-base",
       "target_path": "build/android-arm/target/tu-touch-screen-base.o",
       "base_path": "build/android-arm/base/tu-touch-screen-base.objdiff.elf"
+    },
+    {
+      "name": "tu-rocket",
+      "target_path": "build/android-arm/target/tu-rocket.o",
+      "base_path": "build/android-arm/base/tu-rocket.objdiff.elf"
     }
   ]
 }

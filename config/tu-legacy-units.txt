@@ -215,7 +215,6 @@ combat-ev-npc-attacked
 combat-explosion-load
 combat-grenade-load
 combat-molotov-load
-combat-rocket
 confirm-payment-ctor
 control-handler-buttons
 control-handler-camera
@@ -715,12 +714,6 @@ renderfx-unload-textures
 renderfx-update
 rendering-misc-globals
 resume-state-from-interrupt
-rocket-accessors
-rocket-deleting-destructor
-rocket-explode
-rocket-launch
-rocket-launcher
-rocket-update
 safe-delete-array
 savegame-block-sizes
 savegame-block-weapon

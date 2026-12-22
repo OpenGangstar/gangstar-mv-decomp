@@ -1,9 +1,21 @@
-// Rocket::launch. Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/combat/Rocket.cpp:221. See src/game/world/WCH-LICENSE.txt.
-// Miami differences: SetPhysicInfo takes two integer arguments, the circle shape is not a
-// sensor, its user data is a Box2DUserInfo, and the launch time is recorded at the end.
-// LevelObject slot order follows RocketDestructors.cpp; ISceneNode slot order follows the
-// retail _ZTV18BulletTraceManager primary vtable.
+// Rocket.cpp: one source for the retail translation unit Rocket.cpp (STT_FILE #4323),
+// verified in miami_tu_v1. It merges the bodies of the former per-function units
+// (RocketAccessors.cpp, RocketExplode.cpp, RocketLauncher.cpp, RocketUpdate.cpp,
+// CombatRocket.cpp, RocketDestructors.cpp and RocketLaunch.cpp) on one class view.
+// Functions appear in retail address order. ~Rocket is the key function, so the
+// Rocket vtable is emitted here, as in retail.
+//
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/combat/Rocket.cpp and Rocket.h. MIT notice retained in
+// src/game/world/WCH-LICENSE.txt. Miami differences are reconstructed from Miami
+// retail assembly: the explosion sound is SoundManager::fireAndForget(249), the
+// effect and damage sizes are integer fields converted to float, GetHeight takes an
+// extra 10.0f argument, a rocket that stays above ground explodes silently after its
+// template lifetime, SetPhysicInfo takes two integer arguments, the circle shape is
+// not a sensor, its user data is a Box2DUserInfo and the launch time is recorded at
+// the end of launch. LevelObject slot order follows the retail _ZTV6Rocket; ISceneNode
+// slot order follows the retail _ZTV18BulletTraceManager primary vtable. Field names
+// are provisional.
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 
@@ -19,7 +31,7 @@ namespace core {
 template<class T> class vector3d {
 public:
     T X, Y, Z;
-    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     vector3d& operator=(const vector3d& other)
@@ -51,6 +63,7 @@ public:
 };
 }  // namespace core
 
+namespace collada { class CColladaFactory; }
 namespace video { class IVideoDriver; }
 
 namespace scene {
@@ -128,6 +141,21 @@ public:
 }  // namespace glitch
 
 typedef glitch::core::vector3d<float> Vector3;
+
+namespace Structs {
+struct GameObjectBasic {
+    unsigned char unknown0[0x40];
+};
+struct Rocket : GameObjectBasic {
+    int value64;    // +64
+    float value68;  // +68
+    int value72;    // +72
+    int value76;    // +76
+    int value80;    // +80
+    int value84;    // +84
+    int value88;    // +88
+};
+}  // namespace Structs
 
 struct b2Vec2 {
     b2Vec2() {}
@@ -217,6 +245,7 @@ class b2Body {
 public:
     void* CreateShape(b2ShapeDef* def);
     void SetMassFromShapes();
+    void* GetUserData() { return userData; }
     void SetUserData(void* data) { userData = data; }
     void SetLinearVelocity(const b2Vec2& v) { linearVelocity = v; }
     void WakeUp()
@@ -225,10 +254,15 @@ public:
         sleepTime = 0.0f;
     }
 
-    unsigned short flags;
-    unsigned char unobserved2[64 - 2];
+    unsigned short flags;                                    // +0
+    float x;                                                 // +4
+    float y;                                                 // +8
+    unsigned char unobserved12[64 - 12];
     b2Vec2 linearVelocity;                                   // +64
-    unsigned char unobserved72[140 - 72];
+    float angularVelocity;                                   // +72
+    b2Vec2 force;                                            // +76
+    float torque;                                            // +84
+    unsigned char unobserved88[140 - 88];
     float sleepTime;                                         // +140
     void* userData;                                          // +144
 };
@@ -236,19 +270,26 @@ public:
 class b2World {
 public:
     b2Body* CreateBody(const b2BodyDef* def);
+    void DestroyBody(b2Body* body);
 };
 
 class PhysicAttributes {
 public:
-    void SetPhysicInfo(const PhysicAttributes& other, int, int);
+    PhysicAttributes(int type, b2Body* body, bool dynamic);
+    ~PhysicAttributes();
+    void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
     void SetIsOnGround(int, bool);
+    float GetHeight(const Vector3& position, float range, int flags, bool exact);
+    void ResetPlaneGrounds();
     static b2World* s_world;
 
     int index;
+    unsigned char unknown4[88 - 4];
 };
 
 class LevelObject {
 public:
+    LevelObject();
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
     virtual void dropSceneNode();
     virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
@@ -271,11 +312,11 @@ public:
     virtual int getSpawnType();
     virtual unsigned short GetMatID() const;
     virtual unsigned short GetTriID() const;
-    virtual Vector3 GetPosition() const;
+    virtual Vector3 GetPosition() const;                     // +92
     virtual const glitch::core::quaternion& GetRotation() const;
     virtual Vector3 GetRight() const;
     virtual Vector3 GetFront() const;
-    virtual void SetPosition(const Vector3&);
+    virtual void SetPosition(const Vector3&);                // +108
     virtual void SetRotation(const Vector3&);
     virtual void SetRotation(const glitch::core::quaternion&);
     virtual void moveTo(LevelObject*);
@@ -301,17 +342,27 @@ public:
     virtual void debug(glitch::video::IVideoDriver*);
     virtual void playSFX(int);
 
+    void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
 
     unsigned short flags;                                    // +4
     unsigned char unknown06[16 - 6];
     glitch::scene::ISceneNode* sceneNode;                    // +16
-    unsigned char unknown14[24 - 20];
+    unsigned char unknown20[24 - 20];
     PhysicAttributes* physics;                               // +24
+    char* name;                                              // +28
+    unsigned char unknown32[44 - 32];
+};
+
+class Character : public LevelObject {
+public:
+    void onRocketLaunched();
 };
 
 class Box2DUserInfo {
 public:
     Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
+    ~Box2DUserInfo();
+    static void Free(void* storage);
     unsigned char storage[36];
 };
 
@@ -321,7 +372,18 @@ public:
     static GameObjectManager* s_gom;
 };
 
-class Character : public LevelObject {
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    int fireAndForget(int sound, const Vector3* position, bool loop, int flags);
+};
+
+class Explosion {
+public:
+    static void loadExplosion(int type);
+    static void drawExplosion(int type, const Vector3& position, Vector3 scale);
+    static void applyExplosionDamage(LevelObject* source, LevelObject* attacker,
+                                     Vector3 position, float radius, int damage, bool flag);
 };
 
 class ITimer {
@@ -352,19 +414,35 @@ public:
     Device* device;                                          // +0x179bc
 };
 
+struct RocketTemplate {
+    unsigned char unknown00[0x70];
+    unsigned int lifetime;                                   // +0x70
+};
+
 class Rocket : public LevelObject {
 public:
+    Rocket();
+    virtual ~Rocket();
+    // Header inline (retail WEAK), emitted through the Rocket vtable.
+    virtual const void* getBody() const { return body; }
+    virtual void Update(int elapsed);
+    virtual void debug(glitch::video::IVideoDriver* driver);
+
+    void explode(bool drawEffect);
+    void setLauncher(Character* character);
+    void Load(const Structs::Rocket& data);
     void launch(Vector3 direction);
 
 private:
-    unsigned char unknown28[44 - 28];
     b2Body* body;                                            // +44
-    void* rocketTemplate;                                    // +48
+    RocketTemplate* rocketTemplate;                          // +48
     Character* launcher;                                     // +52
-    unsigned char unknown38[64 - 56];
+    int damage;                                              // +56
+    int damageRadius;                                        // +60
     int speed;                                               // +64
     int radius;                                              // +68
-    unsigned char unknown48[80 - 72];
+    int explosionSize;                                       // +72
+    int launchDelay;                                         // +76
     int launchTimer;                                         // +80
     unsigned int launchTime;                                 // +84
     bool exploded;                                           // +88
@@ -372,6 +450,124 @@ private:
     Vector3 direction;                                       // +92
     Vector3 origin;                                          // +104
 };
+
+void Rocket::debug(glitch::video::IVideoDriver*)
+{
+}
+
+void Rocket::explode(bool drawEffect)
+{
+    b2Body* state = body;
+    state->flags |= 8;
+    state->sleepTime = 0.0f;
+    state->linearVelocity.x = 0.0f;
+    state->linearVelocity.y = 0.0f;
+    state->angularVelocity = 0.0f;
+    state->force.x = 0.0f;
+    state->force.y = 0.0f;
+    state->torque = 0.0f;
+    exploded = true;
+    SoundManager* sound = SoundManager::getInstance();
+    Vector3 position = GetPosition();
+    sound->fireAndForget(249, &position, false, 0);
+    if (drawEffect) {
+        Vector3 effectPosition = GetPosition();
+        float size = static_cast<float>(explosionSize);
+        Explosion::drawExplosion(0, effectPosition, Vector3(size, size, size));
+    }
+    Explosion::applyExplosionDamage(this, launcher, GetPosition(),
+                                    static_cast<float>(damageRadius), damage, false);
+}
+
+void Rocket::setLauncher(Character* character)
+{
+    launcher = character;
+    physics->SetPhysicInfo(*character->physics, 0, 0);
+}
+
+void Rocket::Update(int elapsed)
+{
+    if (body) {
+        float y = body->y * 100.0f;
+        float z = (y - origin.Y) / direction.Y * direction.Z + origin.Z;
+        SetPosition(Vector3(body->x * 100.0f, y, z));
+    }
+    if (launched) {
+        launchTimer += elapsed;
+        if (launchTimer >= launchDelay) {
+            launcher->onRocketLaunched();
+            launchTimer = 0;
+            launched = false;
+        }
+    }
+    if (GetPosition().Z <= physics->GetHeight(GetPosition(), 10.0f, 0, false)) {
+        explode(true);
+    } else if (Application::GetInstance()->device->timer->getRealTime() - launchTime >
+               rocketTemplate->lifetime) {
+        explode(false);
+    }
+    if (exploded) {
+        flags |= 16;
+        exploded = false;
+    }
+    physics->ResetPlaneGrounds();
+}
+
+void Rocket::Load(const Structs::Rocket& data)
+{
+    LevelObject::Load(data, 0);
+    delete[] name;
+    name = 0;
+    damage = data.value72;
+    damageRadius = data.value76;
+    speed = data.value88;
+    radius = data.value80;
+    explosionSize = data.value64;
+    launchDelay = data.value84;
+    physics = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\Weapon\\Rocket.cpp", 72, 1)
+        PhysicAttributes(1, 0, true);
+}
+
+Rocket::~Rocket()
+{
+    if (body) {
+        Box2DUserInfo* info = static_cast<Box2DUserInfo*>(body->GetUserData());
+        if (info) {
+            info->~Box2DUserInfo();
+            Box2DUserInfo::Free(info);
+            body->SetUserData(0);
+        }
+        PhysicAttributes::s_world->DestroyBody(body);
+        body = 0;
+    }
+    if (physics) {
+        delete physics;
+        physics = 0;
+    }
+    if (launched) {
+        launcher->onRocketLaunched();
+        launchTimer = 0;
+        launched = false;
+    }
+}
+
+Rocket::Rocket()
+{
+    exploded = false;
+    body = 0;
+    rocketTemplate = 0;
+    launcher = 0;
+    launchTimer = 0;
+    launchTime = 0;
+    launched = false;
+    direction.X = 0;
+    direction.Y = 0;
+    direction.Z = 0;
+    origin.X = 0;
+    origin.Y = 0;
+    origin.Z = 0;
+    Explosion::loadExplosion(0);
+}
 
 void Rocket::launch(Vector3 direction)
 {
