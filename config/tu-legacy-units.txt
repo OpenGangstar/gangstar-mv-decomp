@@ -150,7 +150,6 @@ control-handler-stick-move
 core-trivial-family
 cover-object-ctor
 cover-object-destructor
-crc-reflect
 custom-animator-set-ctor
 custom-batch-mesh-ext-dtor
 custom-scene-manager-ctor
@@ -401,11 +400,7 @@ radio-station-controller-members
 rendering-misc-globals
 resume-state-from-interrupt
 safe-delete-array
-scene-node-manager-constructors
-scene-node-manager-destructors
 scene-node-manager-get-pool-id
-scene-node-manager-manage
-scene-node-manager-queries
 scene-node-stubs
 script-command-gettype-a
 script-command-gettype-b

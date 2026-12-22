@@ -109,11 +109,6 @@
       "target_path": "build/android-arm/target/sound-manager-playing-count.o"
     },
     {
-      "name": "scene-node-manager-constructors",
-      "target_path": "build/android-arm/target/scene-node-manager-constructors.o",
-      "base_path": "build/android-arm/base/scene-node-manager-constructors.elf"
-    },
-    {
       "name": "menu-manager-constructors",
       "target_path": "build/android-arm/target/menu-manager-constructors.o",
       "base_path": "build/android-arm/base/menu-manager-constructors.objdiff.elf"
@@ -504,16 +499,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-draw-box.o"
     },
     {
-      "name": "scene-node-manager-queries",
-      "base_path": "build/android-arm/base/scene-node-manager-queries.elf",
-      "target_path": "build/android-arm/target/scene-node-manager-queries.o"
-    },
-    {
-      "name": "scene-node-manager-destructors",
-      "base_path": "build/android-arm/base/scene-node-manager-destructors.elf",
-      "target_path": "build/android-arm/target/scene-node-manager-destructors.o"
-    },
-    {
       "name": "collision-body-def-destructor",
       "base_path": "build/android-arm/base/collision-body-def-destructor.elf",
       "target_path": "build/android-arm/target/collision-body-def-destructor.o"
@@ -692,11 +677,6 @@
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
-    },
-    {
-      "name": "crc-reflect",
-      "target_path": "build/android-arm/target/crc-reflect.o",
-      "base_path": "build/android-arm/base/crc-reflect.o"
     },
     {
       "name": "menu-file-callbacks",
@@ -2149,11 +2129,6 @@
       "target_path": "build/android-arm/target/world-free-stubs.o"
     },
     {
-      "name": "scene-node-manager-manage",
-      "base_path": "build/android-arm/base/scene-node-manager-manage.elf",
-      "target_path": "build/android-arm/target/scene-node-manager-manage.o"
-    },
-    {
       "name": "ssegment-ext-pool",
       "target_path": "build/android-arm/target/ssegment-ext-pool.o",
       "base_path": "build/android-arm/base/ssegment-ext-pool.objdiff.elf"
@@ -3572,6 +3547,11 @@
       "name": "tu-custom-sky-box-scene-node",
       "target_path": "build/android-arm/target/tu-custom-sky-box-scene-node.o",
       "base_path": "build/android-arm/base/tu-custom-sky-box-scene-node.objdiff.elf"
+    },
+    {
+      "name": "tu-scene-node-manager",
+      "target_path": "build/android-arm/target/tu-scene-node-manager.o",
+      "base_path": "build/android-arm/base/tu-scene-node-manager.objdiff.elf"
     }
   ]
 }

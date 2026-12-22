@@ -20,11 +20,6 @@ public:
 
 struct b2Body;
 
-class SceneNodeManager {
-public:
-    void setup();
-};
-
 };
 
 class SSegmentExt {
@@ -35,8 +30,6 @@ private:
     unsigned char unknown0[20];
     glitch::scene::CBatchMesh::SSegment* target; // +20
 };
-
-void SceneNodeManager::setup() {}
 
 }
 

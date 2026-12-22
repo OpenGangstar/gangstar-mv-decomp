@@ -789,39 +789,6 @@
         }
       }
     },
-    "scene-node-manager-constructors": {
-      "source": "src/game/world/SceneNodeManagerConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-fpic",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mthumb",
-        "-march=armv5te",
-        "-mtune=xscale",
-        "-ffunction-sections",
-        "-fdata-sections"
-      ],
-      "symbols": {
-        "_ZN16SceneNodeManagerC2Ev": {
-          "kind": "code",
-          "address": "0x2b32e5"
-        },
-        "_ZN16SceneNodeManagerC1Ev": {
-          "kind": "code",
-          "address": "0x2b335d"
-        }
-      },
-      "external_functions": {
-        "_Z10crcReflectjc": {
-          "address": "0x2b32bd",
-          "size": 38,
-          "sha256": "3d560592fd9048410e4808a1091c526b5c2e054e2190a25c0ff8d92e6473b940"
-        }
-      }
-    },
     "menu-manager-constructors": {
       "source": "src/game/ui/MenuManagerConstructors.cpp",
       "flags": [
@@ -5197,91 +5164,6 @@
         }
       }
     },
-    "scene-node-manager-queries": {
-      "source": "src/game/world/SceneNodeManagerQueries.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK16SceneNodeManager9getPoolIDEi": {
-          "address": "0x2b33d9",
-          "kind": "code"
-        },
-        "_ZNK16SceneNodeManager6reportEv": {
-          "address": "0x2b3439",
-          "kind": "code"
-        },
-        "_ZN16SceneNodeManager6updateEi": {
-          "address": "0x2b36ad",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN16SceneNodeManager14reclaimGarbageEb": {
-          "address": "0x2b35bd",
-          "size": 240,
-          "sha256": "29eb7ed324c852fe64931dd953aa6f7f9d3ff7af1eba98a040b1c77818dabd34"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        }
-      }
-    },
-    "scene-node-manager-destructors": {
-      "source": "src/game/world/SceneNodeManagerDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN16SceneNodeManagerD1Ev": {
-          "address": "0x2b3d95",
-          "kind": "code"
-        },
-        "_ZN16SceneNodeManagerD2Ev": {
-          "address": "0x2b3dc5",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN16SceneNodeManager8tearDownEv": {
-          "address": "0x2b3d4d",
-          "size": 72,
-          "sha256": "b0c3e92642edab8942e9882e1a1fe1bbefdab69397a238afbe60d506b9bfd579"
-        },
-        "_Z10CustomFreePvi": {
-          "address": "0x2813b9",
-          "size": 96,
-          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiiENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE8_M_eraseEPNS_18_Rb_tree_node_baseE": {
-          "address": "0x2b3cdd",
-          "size": 32,
-          "sha256": "52c1d610409c88dc997836e2eb6b6e2fbd5e264b0f0568d228e87a02aba2fae2"
-        }
-      }
-    },
     "collision-body-def-destructor": {
       "source": "src/game/world/CollisionBodyDefDestructor.cpp",
       "flags": [
@@ -5520,10 +5402,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN16SceneNodeManager5setupEv": {
-          "address": "0x2b33d5",
-          "kind": "code"
-        },
         "_ZN11SSegmentExt9AddTargetEPN6glitch5scene10CBatchMesh8SSegmentE": {
           "address": "0x28ebbd",
           "kind": "code"
@@ -6733,29 +6611,6 @@
         },
         "_ZN11FileManager28_Debug_ClearLoadedRessourcesEv": {
           "address": "0x281979",
-          "kind": "code"
-        }
-      }
-    },
-    "crc-reflect": {
-      "source": "src/game/world/SceneNodeManagerCrc.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fsigned-char"
-      ],
-      "symbols": {
-        "_Z10crcReflectjc": {
-          "address": "0x2b32bd",
           "kind": "code"
         }
       }
@@ -30784,35 +30639,6 @@
         "_Z15isSegmentLoadedP25CCustomBatchGridSceneNodePv": {
           "address": "0x2cea95",
           "kind": "code"
-        }
-      }
-    },
-    "scene-node-manager-manage": {
-      "source": "src/game/world/SceneNodeManagerManage.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
-          "address": "0x2b3781",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN4Node14setupUnmanagedEi": {
-          "address": "0x2b3749",
-          "size": 56,
-          "sha256": "8e28a2228a44bd7b223147b14a1ae0805c3380389ca36777a2789257e81bffda"
         }
       }
     },
@@ -74620,6 +74446,103 @@
         "_ZTVN6glitch17IReferenceCountedE": {
           "sha256": "01c0bfcbed302d7dde7361400b45c005c1ec64512c49475006e09f7788d38e0c",
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        }
+      }
+    },
+    "tu-scene-node-manager": {
+      "source": "src/game/world/SceneNodeManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fdata-sections",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_Z10crcReflectjc": {
+          "address": "0x2b32bd",
+          "kind": "code"
+        },
+        "_ZN16SceneNodeManagerC2Ev": {
+          "kind": "code",
+          "address": "0x2b32e5"
+        },
+        "_ZN16SceneNodeManagerC1Ev": {
+          "kind": "code",
+          "address": "0x2b335d"
+        },
+        "_ZN16SceneNodeManager5setupEv": {
+          "address": "0x2b33d5",
+          "kind": "code"
+        },
+        "_ZNK16SceneNodeManager9getPoolIDEi": {
+          "address": "0x2b33d9",
+          "kind": "code"
+        },
+        "_ZNK16SceneNodeManager6reportEv": {
+          "address": "0x2b3439",
+          "kind": "code"
+        },
+        "_ZN16SceneNodeManager6updateEi": {
+          "address": "0x2b36ad",
+          "kind": "code"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "kind": "code"
+        },
+        "_ZN16SceneNodeManagerD1Ev": {
+          "address": "0x2b3d95",
+          "kind": "code"
+        },
+        "_ZN16SceneNodeManagerD2Ev": {
+          "address": "0x2b3dc5",
+          "kind": "code"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "SceneNodeManager.cpp",
+        "file_symbol_index": 2690
+      },
+      "external_functions": {
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN16SceneNodeManager14reclaimGarbageEb": {
+          "address": "0x2b35bd",
+          "size": 240,
+          "sha256": "29eb7ed324c852fe64931dd953aa6f7f9d3ff7af1eba98a040b1c77818dabd34"
+        },
+        "_ZN16SceneNodeManager8tearDownEv": {
+          "address": "0x2b3d4d",
+          "size": 72,
+          "sha256": "b0c3e92642edab8942e9882e1a1fe1bbefdab69397a238afbe60d506b9bfd579"
+        },
+        "_ZN4Node14setupUnmanagedEi": {
+          "address": "0x2b3749",
+          "size": 56,
+          "sha256": "8e28a2228a44bd7b223147b14a1ae0805c3380389ca36777a2789257e81bffda"
+        },
+        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiiENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE8_M_eraseEPNS_18_Rb_tree_node_baseE": {
+          "address": "0x2b3cdd",
+          "size": 32,
+          "sha256": "52c1d610409c88dc997836e2eb6b6e2fbd5e264b0f0568d228e87a02aba2fae2"
         }
       }
     }
