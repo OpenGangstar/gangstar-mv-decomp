@@ -370,10 +370,6 @@ menus-services-got-focus
 menus-services-notify
 menus-small-members
 menus-splash-ctor
-message-display-family
-message-set-message-id
-message-set-message-text
-message-small-family
 mission-condition-be-quick-destructors
 mission-condition-be-quick-evaluate
 mission-condition-evaluate

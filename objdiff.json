@@ -314,16 +314,6 @@
       "base_path": "build/android-arm/base/service-missions-got-focus.objdiff.elf"
     },
     {
-      "name": "message-set-message-id",
-      "target_path": "build/android-arm/target/message-set-message-id.o",
-      "base_path": "build/android-arm/base/message-set-message-id.objdiff.elf"
-    },
-    {
-      "name": "message-set-message-text",
-      "target_path": "build/android-arm/target/message-set-message-text.o",
-      "base_path": "build/android-arm/base/message-set-message-text.objdiff.elf"
-    },
-    {
       "name": "helicopter-point-in-poly",
       "target_path": "build/android-arm/target/helicopter-point-in-poly.o",
       "base_path": "build/android-arm/base/helicopter-point-in-poly.objdiff.elf"
@@ -354,11 +344,6 @@
       "base_path": "build/android-arm/base/slide-control-reset.o"
     },
     {
-      "name": "message-small-family",
-      "target_path": "build/android-arm/target/message-small-family.o",
-      "base_path": "build/android-arm/base/message-small-family.objdiff.elf"
-    },
-    {
       "name": "menu-manager-small-family",
       "target_path": "build/android-arm/target/menu-manager-small-family.o",
       "base_path": "build/android-arm/base/menu-manager-small-family.objdiff.elf"
@@ -382,11 +367,6 @@
       "name": "menu-state-show-sounds",
       "target_path": "build/android-arm/target/menu-state-show-sounds.o",
       "base_path": "build/android-arm/base/menu-state-show-sounds.objdiff.elf"
-    },
-    {
-      "name": "message-display-family",
-      "target_path": "build/android-arm/target/message-display-family.o",
-      "base_path": "build/android-arm/base/message-display-family.objdiff.elf"
     },
     {
       "name": "gs-menu-depth-updates",
@@ -3537,6 +3517,11 @@
       "name": "tu-preferences",
       "target_path": "build/android-arm/target/tu-preferences.o",
       "base_path": "build/android-arm/base/tu-preferences.objdiff.elf"
+    },
+    {
+      "name": "tu-message",
+      "target_path": "build/android-arm/target/tu-message.o",
+      "base_path": "build/android-arm/base/tu-message.objdiff.elf"
     }
   ]
 }

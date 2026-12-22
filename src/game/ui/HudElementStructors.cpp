@@ -2,8 +2,9 @@
 // Cash (destructors only), Message and Shop. The Background structors moved to the
 // Background.cpp TU unit.
 // Background, Message and Shop.
+// Background, Cash (destructors only) and Shop.
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/hud/HudElement.h, src/game/ui/Background.h, Message.h and Shop.h.
+// src/game/hud/HudElement.h, src/game/ui/Background.h and Shop.h.
 // See src/game/world/WCH-LICENSE.txt. update() is declared ahead of each
 // destructor so the class vtables stay external to this translation unit.
 
@@ -26,8 +27,6 @@ inline void* operator new(unsigned int size, const char* file, int line, int fla
 {
     return CustomAlloc(size, file, line, flags);
 }
-
-#define MESSAGE_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\Message.cpp"
 
 class IUpdatable {
 public:
@@ -113,50 +112,6 @@ protected:
     unsigned char unobserved68[20];
 
 };
-
-namespace MenuManager {
-enum eText {
-};
-}
-
-class Message : public HudElement {
-public:
-    Message(ASprite* sprite, MenuManager::eText text, int x, int defaultAnimation);
-    virtual void update(double elapsed);
-    virtual ~Message();
-
-private:
-    AnimObject* anim;      // +88
-    int x;                 // +92
-    int defaultAnimation;  // +96
-    int text;              // +100, MenuManager::eText stored as a word
-    int timer;             // +104
-    int animationId;       // +108
-    int unknown112;
-    unsigned char unobserved116[32];
-    bool timedDisplay;     // +148
-    bool untimed;          // +149
-    bool unknown150;
-};
-
-Message::~Message()
-{
-    delete anim;
-    anim = 0;
-}
-
-Message::Message(ASprite* sprite, MenuManager::eText text, int x, int defaultAnimation)
-    : HudElement(sprite, -1, true), x(x), defaultAnimation(defaultAnimation), text(text), timer(-1)
-{
-    timedDisplay = false;
-    untimed = false;
-    unknown150 = false;
-    animationId = -1;
-    unknown112 = -1;
-    anim = new (MESSAGE_SOURCE, 22, 1) AnimObject();
-    anim->sprite = sprite;
-    anim->SetAnim(animationId, 0);
-}
 
 class LevelObject {
 public:
