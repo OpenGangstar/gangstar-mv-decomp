@@ -2119,16 +2119,6 @@
       "base_path": "build/android-arm/base/character-helpers.elf"
     },
     {
-      "name": "character-animator-queries",
-      "target_path": "build/android-arm/target/character-animator-queries.o",
-      "base_path": "build/android-arm/base/character-animator-queries.elf"
-    },
-    {
-      "name": "character-animator-sub-animation",
-      "target_path": "build/android-arm/target/character-animator-sub-animation.o",
-      "base_path": "build/android-arm/base/character-animator-sub-animation.elf"
-    },
-    {
       "name": "character-movement-helpers",
       "target_path": "build/android-arm/target/character-movement-helpers.o",
       "base_path": "build/android-arm/base/character-movement-helpers.elf"
@@ -2342,11 +2332,6 @@
       "name": "character-debug",
       "target_path": "build/android-arm/target/character-debug.o",
       "base_path": "build/android-arm/base/character-debug.objdiff.elf"
-    },
-    {
-      "name": "character-animator-constructor",
-      "target_path": "build/android-arm/target/character-animator-constructor.o",
-      "base_path": "build/android-arm/base/character-animator-constructor.objdiff.elf"
     },
     {
       "name": "character-update-camera-offset",
@@ -3957,6 +3942,11 @@
       "name": "tu-cdriving-hud",
       "target_path": "build/android-arm/target/tu-cdriving-hud.o",
       "base_path": "build/android-arm/base/tu-cdriving-hud.objdiff.elf"
+    },
+    {
+      "name": "tu-character-animator",
+      "target_path": "build/android-arm/target/tu-character-animator.o",
+      "base_path": "build/android-arm/base/tu-character-animator.objdiff.elf"
     }
   ]
 }

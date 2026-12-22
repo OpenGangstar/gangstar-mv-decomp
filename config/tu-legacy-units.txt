@@ -114,9 +114,6 @@ ccustom-scene-manager-low-res-city
 cgame-billboard-factory-create-scene
 character-accessors
 character-aim
-character-animator-constructor
-character-animator-queries
-character-animator-sub-animation
 character-blood-puddle-objects
 character-body
 character-bump-maneuver
