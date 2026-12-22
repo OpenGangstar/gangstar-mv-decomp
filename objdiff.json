@@ -394,16 +394,6 @@
       "base_path": "build/android-arm/base/renderfx-set-color-transform.elf"
     },
     {
-      "name": "custom-billboard-debug",
-      "target_path": "build/android-arm/target/custom-billboard-debug.o",
-      "base_path": "build/android-arm/base/custom-billboard-debug.elf"
-    },
-    {
-      "name": "custom-billboard-animate",
-      "target_path": "build/android-arm/target/custom-billboard-animate.o",
-      "base_path": "build/android-arm/base/custom-billboard-animate.elf"
-    },
-    {
       "name": "driving-hud-show-spy-gauge",
       "base_path": "build/android-arm/base/driving-hud-show-spy-gauge.o",
       "target_path": "build/android-arm/target/driving-hud-show-spy-gauge.o"
@@ -782,11 +772,6 @@
       "name": "renderfx-set-member-values",
       "target_path": "build/android-arm/target/renderfx-set-member-values.o",
       "base_path": "build/android-arm/base/renderfx-set-member-values.elf"
-    },
-    {
-      "name": "custom-billboard-set-parent",
-      "target_path": "build/android-arm/target/custom-billboard-set-parent.o",
-      "base_path": "build/android-arm/base/custom-billboard-set-parent.elf"
     },
     {
       "name": "blood-splash-anim-callback",
@@ -4319,11 +4304,6 @@
       "base_path": "build/android-arm/base/lowres-city-scene-manager-ctor.objdiff.elf"
     },
     {
-      "name": "custom-billboard-scene-node-ctor",
-      "target_path": "build/android-arm/target/custom-billboard-scene-node-ctor.o",
-      "base_path": "build/android-arm/base/custom-billboard-scene-node-ctor.objdiff.elf"
-    },
-    {
       "name": "renderfx-dtor",
       "target_path": "build/android-arm/target/renderfx-dtor.o",
       "base_path": "build/android-arm/base/renderfx-dtor.objdiff.elf"
@@ -5402,6 +5382,11 @@
       "name": "tu-mission-condition-stay-within",
       "target_path": "build/android-arm/target/tu-mission-condition-stay-within.o",
       "base_path": "build/android-arm/base/tu-mission-condition-stay-within.objdiff.elf"
+    },
+    {
+      "name": "tu-custom-billboard",
+      "target_path": "build/android-arm/target/tu-custom-billboard.o",
+      "base_path": "build/android-arm/base/tu-custom-billboard.objdiff.elf"
     }
   ]
 }

@@ -247,11 +247,7 @@ crc-reflect
 custom-animator-set-ctor
 custom-animator-snapshot-dtor
 custom-batch-mesh-ext-dtor
-custom-billboard-animate
-custom-billboard-debug
 custom-billboard-destructors
-custom-billboard-scene-node-ctor
-custom-billboard-set-parent
 custom-file-system-dtors
 custom-irr-factor-create-file-system
 custom-irr-factor-dtors
