@@ -442,172 +442,6 @@
         }
       }
     },
-    "datastream-unsignedshort": {
-      "source": "src/game/persistence/DataStreamUnsignedShort.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN10DataStream17ReadUnsignedShortEv": {
-          "address": "0x369625",
-          "kind": "code"
-        }
-      }
-    },
-    "datastream-short": {
-      "source": "src/game/persistence/DataStreamShort.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10DataStream9ReadShortEv": {
-          "address": "0x369659",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10DataStream17ReadUnsignedShortEv": {
-          "address": "0x369625",
-          "size": 50,
-          "sha256": "4fefbb86f2c521725969f98e0709e26a1e725db88c67fc1a131e939680f0ea1e"
-        }
-      }
-    },
-    "datastream-position": {
-      "source": "src/game/persistence/DataStreamPosition.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10DataStream4SeekEii": {
-          "address": "0x369601",
-          "kind": "code"
-        },
-        "_ZNK10DataStream4TellEv": {
-          "address": "0x36960d",
-          "kind": "code"
-        }
-      }
-    },
-    "datastream-int-float": {
-      "source": "src/game/persistence/DataStreamIntFloat.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-tree-reassoc"
-      ],
-      "symbols": {
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "kind": "code"
-        },
-        "_ZN10DataStream9ReadFloatEv": {
-          "address": "0x3696a5",
-          "kind": "code"
-        }
-      }
-    },
-    "datastream-bytes": {
-      "source": "src/game/persistence/DataStreamBytes.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10DataStream16ReadUnsignedByteEv": {
-          "address": "0x36991d",
-          "kind": "code"
-        },
-        "_ZN10DataStream8ReadByteEv": {
-          "address": "0x36992d",
-          "kind": "code"
-        },
-        "_ZN10DataStream11ReadBooleanEv": {
-          "address": "0x36993d",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN6Stream4ReadEv": {
-          "address": "0x36a069",
-          "size": 28,
-          "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
-        }
-      }
-    },
-    "datastream-write-byte": {
-      "source": "src/game/persistence/DataStreamWriteByte.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-fsigned-char",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN10DataStream9WriteByteEi": {
-          "address": "0x3698b5",
-          "kind": "code"
-        },
-        "_ZN10DataStream12WriteBooleanEb": {
-          "address": "0x3698c5",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN6Stream5WriteEc": {
-          "address": "0x36a085",
-          "size": 24,
-          "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
-        }
-      }
-    },
     "structs-basic-read": {
       "source": "src/game/core/StructsGameObjectBasic.cpp",
       "flags": [
@@ -773,32 +607,6 @@
         }
       }
     },
-    "datastream-write-int-float": {
-      "source": "src/game/persistence/DataStreamWriteIntFloat.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-tree-reassoc"
-      ],
-      "symbols": {
-        "_ZN10DataStream8WriteIntEi": {
-          "address": "0x369755",
-          "kind": "code"
-        },
-        "_ZN10DataStream10WriteFloatEf": {
-          "address": "0x369791",
-          "kind": "code"
-        }
-      }
-    },
     "structs-checkpoint": {
       "source": "src/game/core/StructsCheckpoint.cpp",
       "flags": [
@@ -877,32 +685,6 @@
           "address": "0x29db0d",
           "size": 32,
           "sha256": "f3542598151bf916f4375e7bc1ff395f19217496933b9590097fde522a94d76c"
-        }
-      }
-    },
-    "datastream-peek": {
-      "source": "src/game/persistence/DataStreamPeek.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-tree-reassoc"
-      ],
-      "symbols": {
-        "_ZN10DataStream5Peek2Ev": {
-          "address": "0x3697e9",
-          "kind": "code"
-        },
-        "_ZN10DataStream5Peek4Ev": {
-          "address": "0x369819",
-          "kind": "code"
         }
       }
     },
@@ -989,61 +771,6 @@
           "address": "0x3698d5",
           "size": 72,
           "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
-        }
-      }
-    },
-    "datastream-write-short": {
-      "source": "src/game/persistence/DataStreamWriteShort.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN10DataStream10WriteShortEi": {
-          "address": "0x369725",
-          "kind": "code"
-        }
-      }
-    },
-    "datastream-write-utf": {
-      "source": "src/game/persistence/DataStreamWriteUTF.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN10DataStream8WriteUTFEPKc": {
-          "address": "0x369891",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "strlen": {
-          "address": "0x27e490",
-          "size": 12,
-          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
-          "plt_got": "0x673bd0"
-        },
-        "_ZN10DataStream10WriteShortEi": {
-          "address": "0x369725",
-          "size": 46,
-          "sha256": "a38b3679bdf72675e82aaa99a25ce70a22d167d68473cf8aa0919a60c46a101a"
         }
       }
     },
@@ -14867,48 +14594,6 @@
         }
       }
     },
-    "datastream-strings": {
-      "source": "src/game/persistence/DataStreamStrings.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10DataStream7ReadUTFEPci": {
-          "address": "0x3696e1",
-          "kind": "code"
-        },
-        "_ZN10DataStream10ReadStringEPci": {
-          "address": "0x369705",
-          "kind": "code"
-        },
-        "_ZN10DataStream5Peek1Ev": {
-          "address": "0x3697cd",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10DataStream9ReadShortEv": {
-          "address": "0x369659",
-          "size": 12,
-          "sha256": "dfeb1272eeb186121989d1295574315bc2b26338e83ae4074a48e6dfec0059c1"
-        },
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "size": 62,
-          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
-        }
-      }
-    },
     "crc-reflect": {
       "source": "src/game/world/SceneNodeManagerCrc.cpp",
       "flags": [
@@ -15052,36 +14737,6 @@
           "address": "0x2ca661",
           "size": 4,
           "sha256": "e041120c54224faa884b8ef02c5fe748b62ca6b9e3a1e37f899356dd98b73021"
-        }
-      }
-    },
-    "datastream-forwarding": {
-      "source": "src/game/persistence/DataStreamForwarding.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10DataStream4ReadEPvi": {
-          "address": "0x3695e9",
-          "kind": "code"
-        },
-        "_ZN10DataStream5WriteEPKvi": {
-          "address": "0x3695f5",
-          "kind": "code"
-        },
-        "_ZN10DataStream4SkipEi": {
-          "address": "0x369619",
-          "kind": "code"
         }
       }
     },
@@ -51414,94 +51069,6 @@
         "_ZTVN11Persistence11BlockStringE"
       ]
     },
-    "datastream-constructor": {
-      "source": "src/game/persistence/DataStreamConstructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
-          "kind": "code",
-          "address": "0x36994d"
-        },
-        "_ZN10DataStreamC2ER6StreamNS_6endianE": {
-          "kind": "code",
-          "address": "0x369991"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN6StreamC2Ev": {
-          "address": "0x36a029",
-          "size": 28,
-          "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
-        }
-      },
-      "external_globals": {
-        "_ZTV10DataStream": {
-          "got_slot": "0x6759a0"
-        }
-      }
-    },
-    "datastream-read-and-allocate-string": {
-      "source": "src/game/persistence/DataStreamReadAndAllocateString.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10DataStream21ReadAndAllocateStringEv": {
-          "kind": "code",
-          "address": "0x3698d5"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "size": 62,
-          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
-        }
-      },
-      "external_globals": {
-        "gEmptyChar": {
-          "got_slot": "0x674338"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c4fc8",
-          "size": 24,
-          "sha256": "7e0cf1cab35918614192582f409878e75483115205a9819468d560b2b6fd00a3"
-        }
-      }
-    },
     "menumanager-fs-open-func": {
       "source": "src/game/persistence/MenuManagerFsOpenFunc.cpp",
       "flags": [
@@ -79908,6 +79475,204 @@
         "_ZTV13StringManager": {
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
           "sha256": "a6c8305e70c0bda5724fcc2cf090b4169997e2217313411a7be0c5ff12498667"
+        }
+      }
+    },
+    "tu-data-stream": {
+      "source": "src/game/persistence/DataStream.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-tree-reassoc",
+        "-fsigned-char"
+      ],
+      "symbols": {
+        "_ZN10DataStreamD1Ev": {
+          "kind": "code",
+          "address": "0x3695d1"
+        },
+        "_ZN10DataStream4ReadEPvi": {
+          "kind": "code",
+          "address": "0x3695e9"
+        },
+        "_ZN10DataStream5WriteEPKvi": {
+          "kind": "code",
+          "address": "0x3695f5"
+        },
+        "_ZN10DataStream4SeekEii": {
+          "kind": "code",
+          "address": "0x369601"
+        },
+        "_ZNK10DataStream4TellEv": {
+          "kind": "code",
+          "address": "0x36960d"
+        },
+        "_ZN10DataStream4SkipEi": {
+          "kind": "code",
+          "address": "0x369619"
+        },
+        "_ZN10DataStream17ReadUnsignedShortEv": {
+          "kind": "code",
+          "address": "0x369625"
+        },
+        "_ZN10DataStream9ReadShortEv": {
+          "kind": "code",
+          "address": "0x369659"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "kind": "code",
+          "address": "0x369665"
+        },
+        "_ZN10DataStream9ReadFloatEv": {
+          "kind": "code",
+          "address": "0x3696a5"
+        },
+        "_ZN10DataStream7ReadUTFEPci": {
+          "kind": "code",
+          "address": "0x3696e1"
+        },
+        "_ZN10DataStream10ReadStringEPci": {
+          "kind": "code",
+          "address": "0x369705"
+        },
+        "_ZN10DataStream10WriteShortEi": {
+          "kind": "code",
+          "address": "0x369725"
+        },
+        "_ZN10DataStream8WriteIntEi": {
+          "kind": "code",
+          "address": "0x369755"
+        },
+        "_ZN10DataStream10WriteFloatEf": {
+          "kind": "code",
+          "address": "0x369791"
+        },
+        "_ZN10DataStream5Peek1Ev": {
+          "kind": "code",
+          "address": "0x3697cd"
+        },
+        "_ZN10DataStream5Peek2Ev": {
+          "kind": "code",
+          "address": "0x3697e9"
+        },
+        "_ZN10DataStream5Peek4Ev": {
+          "kind": "code",
+          "address": "0x369819"
+        },
+        "_ZN10DataStreamD0Ev": {
+          "kind": "code",
+          "address": "0x369871"
+        },
+        "_ZN10DataStream8WriteUTFEPKc": {
+          "kind": "code",
+          "address": "0x369891"
+        },
+        "_ZN10DataStream9WriteByteEi": {
+          "kind": "code",
+          "address": "0x3698b5"
+        },
+        "_ZN10DataStream12WriteBooleanEb": {
+          "kind": "code",
+          "address": "0x3698c5"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "kind": "code",
+          "address": "0x3698d5"
+        },
+        "_ZN10DataStream16ReadUnsignedByteEv": {
+          "kind": "code",
+          "address": "0x36991d"
+        },
+        "_ZN10DataStream8ReadByteEv": {
+          "kind": "code",
+          "address": "0x36992d"
+        },
+        "_ZN10DataStream11ReadBooleanEv": {
+          "kind": "code",
+          "address": "0x36993d"
+        },
+        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+          "kind": "code",
+          "address": "0x36994d"
+        },
+        "_ZN10DataStreamC2ER6StreamNS_6endianE": {
+          "kind": "code",
+          "address": "0x369991"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "DataStream.cpp",
+        "file_symbol_index": 16436
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN6Stream4ReadEv": {
+          "address": "0x36a069",
+          "size": 28,
+          "sha256": "7f02200282bb37aefe2d216e841c614097e0f657a48184ce42343c80e95371c9"
+        },
+        "_ZN6Stream5WriteEc": {
+          "address": "0x36a085",
+          "size": 24,
+          "sha256": "11f9d283db7e043e6ac4ebd43f0e7ad21af504274d9441a709e14b8bf7c4196d"
+        },
+        "_ZN6StreamC2Ev": {
+          "address": "0x36a029",
+          "size": 28,
+          "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        }
+      },
+      "external_globals": {
+        "_ZTV10DataStream": {
+          "got_slot": "0x6759a0"
+        },
+        "_ZTV6Stream": {
+          "got_slot": "0x675ed0"
+        },
+        "gEmptyChar": {
+          "got_slot": "0x674338"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c4fc8",
+          "size": 24,
+          "sha256": "7e0cf1cab35918614192582f409878e75483115205a9819468d560b2b6fd00a3"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV10DataStream"
+      ],
+      "comdat_referrers": {
+        "_ZTV10DataStream": {
+          "relocations_sha256": "e11bed239193651ca8f962004871ba19bcd709fa7ea07885512dd040f5c40ca8",
+          "sha256": "69e638901225f3dc7c608a78c6465ff63c72607c59fc81f53bc36963dcc257f7"
         }
       }
     }

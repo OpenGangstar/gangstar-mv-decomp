@@ -89,36 +89,6 @@
       "base_path": "build/android-arm/base/analogstick-state.o"
     },
     {
-      "name": "datastream-unsignedshort",
-      "target_path": "build/android-arm/target/datastream-unsignedshort.o",
-      "base_path": "build/android-arm/base/datastream-unsignedshort.o"
-    },
-    {
-      "name": "datastream-short",
-      "target_path": "build/android-arm/target/datastream-short.o",
-      "base_path": "build/android-arm/base/datastream-short.elf"
-    },
-    {
-      "name": "datastream-position",
-      "target_path": "build/android-arm/target/datastream-position.o",
-      "base_path": "build/android-arm/base/datastream-position.o"
-    },
-    {
-      "name": "datastream-int-float",
-      "target_path": "build/android-arm/target/datastream-int-float.o",
-      "base_path": "build/android-arm/base/datastream-int-float.o"
-    },
-    {
-      "name": "datastream-bytes",
-      "target_path": "build/android-arm/target/datastream-bytes.o",
-      "base_path": "build/android-arm/base/datastream-bytes.o"
-    },
-    {
-      "name": "datastream-write-byte",
-      "target_path": "build/android-arm/target/datastream-write-byte.o",
-      "base_path": "build/android-arm/base/datastream-write-byte.o"
-    },
-    {
       "name": "structs-basic-read",
       "target_path": "build/android-arm/target/structs-basic-read.o",
       "base_path": "build/android-arm/base/structs-basic-read.elf"
@@ -144,11 +114,6 @@
       "base_path": "build/android-arm/base/structs-rocket.elf"
     },
     {
-      "name": "datastream-write-int-float",
-      "target_path": "build/android-arm/target/datastream-write-int-float.o",
-      "base_path": "build/android-arm/base/datastream-write-int-float.o"
-    },
-    {
       "name": "structs-checkpoint",
       "target_path": "build/android-arm/target/structs-checkpoint.o",
       "base_path": "build/android-arm/base/structs-checkpoint.elf"
@@ -159,11 +124,6 @@
       "base_path": "build/android-arm/base/structs-scene-camera.elf"
     },
     {
-      "name": "datastream-peek",
-      "target_path": "build/android-arm/target/datastream-peek.o",
-      "base_path": "build/android-arm/base/datastream-peek.o"
-    },
-    {
       "name": "structs-weapon",
       "target_path": "build/android-arm/target/structs-weapon.o",
       "base_path": "build/android-arm/base/structs-weapon.elf"
@@ -172,16 +132,6 @@
       "name": "structs-npc",
       "target_path": "build/android-arm/target/structs-npc.o",
       "base_path": "build/android-arm/base/structs-npc.elf"
-    },
-    {
-      "name": "datastream-write-short",
-      "target_path": "build/android-arm/target/datastream-write-short.o",
-      "base_path": "build/android-arm/base/datastream-write-short.o"
-    },
-    {
-      "name": "datastream-write-utf",
-      "target_path": "build/android-arm/target/datastream-write-utf.o",
-      "base_path": "build/android-arm/base/datastream-write-utf.elf"
     },
     {
       "name": "structs-spawnpoint-read",
@@ -1459,11 +1409,6 @@
       "base_path": "build/android-arm/base/file-manager-names.o"
     },
     {
-      "name": "datastream-strings",
-      "target_path": "build/android-arm/target/datastream-strings.o",
-      "base_path": "build/android-arm/base/datastream-strings.elf"
-    },
-    {
       "name": "crc-reflect",
       "target_path": "build/android-arm/target/crc-reflect.o",
       "base_path": "build/android-arm/base/crc-reflect.o"
@@ -1482,11 +1427,6 @@
       "name": "savegame-block-sizes",
       "target_path": "build/android-arm/target/savegame-block-sizes.o",
       "base_path": "build/android-arm/base/savegame-block-sizes.elf"
-    },
-    {
-      "name": "datastream-forwarding",
-      "target_path": "build/android-arm/target/datastream-forwarding.o",
-      "base_path": "build/android-arm/base/datastream-forwarding.o"
     },
     {
       "name": "menu-file-callback-stubs",
@@ -3959,16 +3899,6 @@
       "base_path": "build/android-arm/base/persistence-destructors.objdiff.elf"
     },
     {
-      "name": "datastream-constructor",
-      "target_path": "build/android-arm/target/datastream-constructor.o",
-      "base_path": "build/android-arm/base/datastream-constructor.objdiff.elf"
-    },
-    {
-      "name": "datastream-read-and-allocate-string",
-      "target_path": "build/android-arm/target/datastream-read-and-allocate-string.o",
-      "base_path": "build/android-arm/base/datastream-read-and-allocate-string.objdiff.elf"
-    },
-    {
       "name": "menumanager-fs-open-func",
       "target_path": "build/android-arm/target/menumanager-fs-open-func.o",
       "base_path": "build/android-arm/base/menumanager-fs-open-func.objdiff.elf"
@@ -5007,6 +4937,11 @@
       "name": "tu-string-manager",
       "target_path": "build/android-arm/target/tu-string-manager.o",
       "base_path": "build/android-arm/base/tu-string-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-data-stream",
+      "target_path": "build/android-arm/target/tu-data-stream.o",
+      "base_path": "build/android-arm/base/tu-data-stream.objdiff.elf"
     }
   ]
 }
