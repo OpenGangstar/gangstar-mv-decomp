@@ -309,12 +309,6 @@ datastream-write-byte
 datastream-write-int-float
 datastream-write-short
 datastream-write-utf
-day-time-set-ambient-light-name
-daytime-calendar
-daytime-clock
-daytime-lerp-byte-color
-daytime-lerp-color
-daytime-state-duration
 debug-camera-enter
 debug-camera-update
 debug-profile-driving
@@ -367,7 +361,6 @@ follow-camera-go-behind
 follow-camera-init-wrapper
 follow-camera-position
 follow-camera-update
-from-hexa
 game-billboard-factory-dtors
 game-factory-dtors
 game-menu-state-structors

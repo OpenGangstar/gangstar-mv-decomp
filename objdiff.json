@@ -1939,16 +1939,6 @@
       "base_path": "build/android-arm/base/renderfx-depth-search-init.elf"
     },
     {
-      "name": "daytime-lerp-color",
-      "target_path": "build/android-arm/target/daytime-lerp-color.o",
-      "base_path": "build/android-arm/base/daytime-lerp-color.elf"
-    },
-    {
-      "name": "daytime-lerp-byte-color",
-      "target_path": "build/android-arm/target/daytime-lerp-byte-color.o",
-      "base_path": "build/android-arm/base/daytime-lerp-byte-color.elf"
-    },
-    {
       "name": "gs3dstuff-draw-point",
       "target_path": "build/android-arm/target/gs3dstuff-draw-point.o",
       "base_path": "build/android-arm/base/gs3dstuff-draw-point.elf"
@@ -2432,11 +2422,6 @@
       "name": "camera-facing",
       "target_path": "build/android-arm/target/camera-facing.o",
       "base_path": "build/android-arm/base/camera-facing.elf"
-    },
-    {
-      "name": "from-hexa",
-      "target_path": "build/android-arm/target/from-hexa.o",
-      "base_path": "build/android-arm/base/from-hexa.o"
     },
     {
       "name": "scene-camera-update",
@@ -4199,16 +4184,6 @@
       "target_path": "build/android-arm/target/env-zone-mgr-zones.o"
     },
     {
-      "name": "daytime-clock",
-      "base_path": "build/android-arm/base/daytime-clock.elf",
-      "target_path": "build/android-arm/target/daytime-clock.o"
-    },
-    {
-      "name": "daytime-calendar",
-      "base_path": "build/android-arm/base/daytime-calendar.elf",
-      "target_path": "build/android-arm/target/daytime-calendar.o"
-    },
-    {
       "name": "capping-collision-pair-edits",
       "base_path": "build/android-arm/base/capping-collision-pair-edits.elf",
       "target_path": "build/android-arm/target/capping-collision-pair-edits.o"
@@ -4297,11 +4272,6 @@
       "name": "world-constructors",
       "target_path": "build/android-arm/target/world-constructors.o",
       "base_path": "build/android-arm/base/world-constructors.objdiff.elf"
-    },
-    {
-      "name": "daytime-state-duration",
-      "target_path": "build/android-arm/target/daytime-state-duration.o",
-      "base_path": "build/android-arm/base/daytime-state-duration.objdiff.elf"
     },
     {
       "name": "metro-manager-constructors",
@@ -4492,11 +4462,6 @@
       "name": "level-object-show-highlight",
       "target_path": "build/android-arm/target/level-object-show-highlight.o",
       "base_path": "build/android-arm/base/level-object-show-highlight.objdiff.elf"
-    },
-    {
-      "name": "day-time-set-ambient-light-name",
-      "target_path": "build/android-arm/target/day-time-set-ambient-light-name.o",
-      "base_path": "build/android-arm/base/day-time-set-ambient-light-name.objdiff.elf"
     },
     {
       "name": "teleport-destructors",
@@ -5662,6 +5627,11 @@
       "name": "tu-camera-manager",
       "target_path": "build/android-arm/target/tu-camera-manager.o",
       "base_path": "build/android-arm/base/tu-camera-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-day-time",
+      "target_path": "build/android-arm/target/tu-day-time.o",
+      "base_path": "build/android-arm/base/tu-day-time.objdiff.elf"
     }
   ]
 }

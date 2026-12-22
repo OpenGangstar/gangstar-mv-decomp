@@ -1,15 +1,5 @@
 // Reconstructed from Miami retail assembly.
 
-extern signed char* gPattern;
-extern int gPatternLength;
-
-bool IsNeonVisible(int& index)
-{
-    int visible = gPattern[index % gPatternLength];
-    ++index;
-    return visible != 0;
-}
-
 template <class T> struct FilterList {
     void clear()
     {
