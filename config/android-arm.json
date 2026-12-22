@@ -6577,10 +6577,6 @@
         "_ZN3NPC6WarmUpEv": {
           "kind": "code",
           "address": "0x326571"
-        },
-        "_ZN7Vehicle6WarmUpEv": {
-          "kind": "code",
-          "address": "0x348a09"
         }
       },
       "external_functions": {
@@ -6639,7 +6635,7 @@
       },
       "verification_mode": "miami_warmup_family_v1",
       "context": "config/android-arm-warmup-family-context.json",
-      "context_sha256": "f08bedda8927f507d1768690b71adc0716c7dc32c19970944153c631dd3dfe20"
+      "context_sha256": "6b33462dd9712b56457c74d135fbdb9dc31d1f4c11e5ac2b59229239f54ec4d0"
     },
     "renderfx-controller-destructor": {
       "source": "src/game/rendering/RenderFXControllerDestructor.cpp",
@@ -84815,6 +84811,42 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZN7Vehicle21loadExtraNodeElementsEv": {
+          "kind": "code",
+          "address": "0x3459b9"
+        },
+        "_ZN7Vehicle12playDriveSfxEj": {
+          "kind": "code",
+          "address": "0x3459bd"
+        },
+        "_ZN7Vehicle10spinWheelsEf": {
+          "kind": "code",
+          "address": "0x3459c1"
+        },
+        "_ZN7Vehicle4stepEv": {
+          "kind": "code",
+          "address": "0x3459c5"
+        },
+        "_ZN7Vehicle10stepPhysicEv": {
+          "kind": "code",
+          "address": "0x3459c9"
+        },
+        "_ZN7Vehicle12CreateWheelsEP13Box2DUserInfo": {
+          "kind": "code",
+          "address": "0x3459cd"
+        },
+        "_ZN7Vehicle17ResetBodyPositionEv": {
+          "kind": "code",
+          "address": "0x3459d1"
+        },
+        "_ZN18EvVehicleDestroyedD1Ev": {
+          "kind": "code",
+          "address": "0x3459d5"
+        },
+        "_ZN20EvVehicleDeactivatedD1Ev": {
+          "kind": "code",
+          "address": "0x3459ed"
+        },
         "_ZN7Vehicle13LightNodeInfoC2Ev": {
           "kind": "code",
           "address": "0x345a05"
@@ -85083,6 +85115,14 @@
           "kind": "code",
           "address": "0x346b61"
         },
+        "_ZN20EvVehicleDeactivatedD0Ev": {
+          "kind": "code",
+          "address": "0x346bd9"
+        },
+        "_ZN18EvVehicleDestroyedD0Ev": {
+          "kind": "code",
+          "address": "0x346bf9"
+        },
         "_ZNK7Vehicle15getDoorPositionEi": {
           "kind": "code",
           "address": "0x346c19"
@@ -85238,6 +85278,10 @@
         "_ZN7Vehicle12startDrivingEv": {
           "kind": "code",
           "address": "0x348965"
+        },
+        "_ZN7Vehicle6WarmUpEv": {
+          "kind": "code",
+          "address": "0x348a09"
         },
         "_ZNK7Vehicle12getDoorFrontEi": {
           "kind": "code",
@@ -85448,6 +85492,11 @@
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
         },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
         "_ZN11LevelObject6enableEv": {
           "address": "0x2a1c0d",
           "size": 148,
@@ -85597,6 +85646,11 @@
           "address": "0x2b3451",
           "size": 228,
           "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
         },
         "_ZN17CarSoundCallbacksC1Ev": {
           "address": "0x36a245",
@@ -86045,12 +86099,10 @@
         }
       },
       "extra_definitions": [
-        "_ZN18EvVehicleDestroyedD0Ev",
-        "_ZN18EvVehicleDestroyedD1Ev",
-        "_ZN20EvVehicleDeactivatedD0Ev",
-        "_ZN20EvVehicleDeactivatedD1Ev",
+        "_ZN7Vehicle13grabSceneNodeEiPPPv",
         "_ZTV18EvVehicleDestroyed",
-        "_ZTV20EvVehicleDeactivated"
+        "_ZTV20EvVehicleDeactivated",
+        "_ZTV7Vehicle"
       ],
       "local_rodata": {
         ".rodata._ZL14s_carCloseDoor": {
@@ -86082,6 +86134,20 @@
       "tu": {
         "name": "Vehicle.cpp",
         "file_symbol_index": 14083
+      },
+      "comdat_referrers": {
+        "_ZTV18EvVehicleDestroyed": {
+          "sha256": "31eadde1c6a04f093ce6560c3bc18e6f9aa79bf5975e63edc51100e3c716b2a5",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
+        "_ZTV20EvVehicleDeactivated": {
+          "sha256": "81e9778962efec96315a3f5f009d075fdbbecf2819fda91da7297e7d7f81d963",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
+        "_ZTV7Vehicle": {
+          "sha256": "7a96a18c6abfd562d6d51af93d5ddce470185a87bf73fc353c145563bdba7172",
+          "relocations_sha256": "10df7f50728d324fb688059a127006e3d3f4557cfaa85eab91e10e794206faf7"
+        }
       }
     }
   }

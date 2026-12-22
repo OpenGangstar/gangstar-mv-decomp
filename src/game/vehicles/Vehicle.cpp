@@ -1040,12 +1040,35 @@ struct VehicleWheel {
 
 class Vehicle : public LevelObject, public MarkerInterface {
 public:
-    // Declared first: the key function, defined in another unit, so this file does
-    // not emit _ZTV7Vehicle (retail keeps it at 0x64fe30).
+    // Declared first: the key function. Its uncredited stand-in below makes this file
+    // emit _ZTV7Vehicle (retail keeps it at 0x64fe30).
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
     virtual void dropSceneNode();
     virtual ~Vehicle();
     virtual void setProperty(int, int);
+    // LevelObject overrides that retail _ZTV7Vehicle holds. Several are retail-WEAK
+    // copies kept from other translation units; they are declared out of line here so
+    // this file does not emit them.
+    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual int getProperty(int) const;
+    virtual Vector3 getTargetingOffset() const;
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual void SetPosition(const Vector3&);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);
+    virtual void disable();
+    virtual void applyDamage(int, int, LevelObject*);
     virtual void WarmUp();
     virtual void OnSpawn();
     virtual void OnDespawn();
@@ -2429,6 +2452,15 @@ void Vehicle::startDriving()
     GS3DStuff::GetTrailMgr()->SetSegmentWidth((float)trailWidth);
 }
 
+void Vehicle::WarmUp()
+{
+    LevelObject::WarmUp();
+    if (s_nodePoolID[objectType] != 0xff) {
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        manager->manage(s_nodePoolID[objectType], this, 17);
+    }
+}
+
 Vector3 Vehicle::getDoorFront(int door) const
 {
     const glitch::core::matrix4 transform(getDoorDummy(door)->getAbsoluteTransformation());
@@ -3370,6 +3402,13 @@ enum {
     VEHICLE_FLAG_CHASING = 0x400000,
     VEHICLE_FLAG_KEEP_SPEED = 0x20000000
 };
+
+// Uncredited key-function stand-in (extra_definitions): its definition makes GCC emit
+// _ZTV7Vehicle here, as retail does. The retail body is not reproduced.
+glitch::scene::ISceneNode* Vehicle::grabSceneNode(int, void***)
+{
+    return 0;
+}
 
 void Vehicle::startChase(LevelObject* target)
 {

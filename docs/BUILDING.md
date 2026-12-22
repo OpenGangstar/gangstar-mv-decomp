@@ -1176,9 +1176,30 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 **COMDAT selections.** Some selections are WEAK in retail: a COMDAT copy that the linker kept from this TU. Each one must be compiler-emitted:
 
 - its section is in a section group;
-- a relocation in another selected section references it.
+- a relocation in another section that the unit itself emits references it. That section is either another selected section, or (got-tools v3.7.4) the section of a declared COMDAT referrer: a data `extra_definitions` entry listed in `comdat_referrers`, such as the vtable that holds a retail-WEAK inline virtual or event destructor.
 
-A hand-written duplicate is rejected, whether it is a plain definition or `__attribute__((weak))`. Provenance records the callers (`comdat_callers`).
+A COMDAT referrer justifies a selection only if all of these hold:
+
+- (a) its compiled `st_size` equals the retail size. The section may add under 8 bytes of alignment padding (got-tools v3.7.5). The compiled padding must be all zero, carry no relocation, and no symbol of any binding (LOCAL included) may start in it. The retail bytes after the object up to the section size must be zero too, with no dynamic relocation and no retail symbol other than `$d` starting there. A justifying slot must lie inside the retail size.
+- (b) its linked bytes equal retail. Words without a dynamic relocation are byte-equal. Relocated words resolve to the same address as the retail `R_ARM_RELATIVE` or `R_ARM_ABS32` word, with the same relocation type and symbol. Every slot that references the selection resolves to the selection's retail address. The linked bytes and the canonical relocation list (`[offset, type, symbol]`) are pinned as `sha256` and `relocations_sha256` in `comdat_referrers`. Record fields copy them into evidence. A live build checks them against retail. A replay build (CI) checks the linked section against the recorded digests.
+- (c) it uses GCC's default section name: `.data.rel.ro.<name>`, `.rodata.<name>` or `.data.<name>`.
+- (d) its retail span lies in the unit's TU per `config/tu-data.tsv`. `config/tu-extra-exceptions.txt` never waives this.
+
+A declared referrer that fails a condition is an error. These never count as a reference:
+
+- any other extra: undeclared data, an executable stand-in such as a key-function stub, or a local extra;
+- an external object;
+- the selection's own section.
+
+A GCC clone name is never accepted as a COMDAT selection. A hand-written duplicate is rejected, whether it is a plain definition or `__attribute__((weak))`. Provenance records the referencing sections (`comdat_callers`) and the referrer digests (`comdat_referrers`).
+
+```json
+"comdat_referrers": {"_ZTV7Vehicle": {"sha256": "<64 hex>", "relocations_sha256": "<64 hex>"}}
+```
+
+A live build that fails (b) prints the differing words and the actual digests. The bytes of an extra, a referrer included, are never credited. Selected destructors (for example `D0`/`D1`) stay selections, and only their vtable is an extra.
+
+**WarmUp family.** The closed `miami_warmup_family_v1` profile accepts only the pinned variants in `tools/warmup_family.py` (`VARIANTS`). Each variant pins its members, canonical source SHA-256 and context SHA-256. The Item+NPC variant lets `Vehicle::WarmUp` leave the family. A `miami_tu_v1` unit may then select it as an ordinary function. Item and NPC WarmUp may only be selected by the family profile.
 
 **Records.** The credit record and `provenance.json` carry `"tu": {"name", "file_symbol_index"}`. Provenance also records `verification_mode`.
 
