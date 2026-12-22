@@ -30,3 +30,16 @@ All four produced identical bytes.
 The retail branch prediction treats the hit as likely. Try different pointer
 types for the user data (`void*` plus a cast), or a helper that returns the
 owner.
+
+## 2026-12-23: Weapon.cpp TU merge (misc-2)
+
+In the merged `src/game/combat/Weapon.cpp` view the body matches except the
+tail: retail falls through into the hit path (`shape->body->userData->owner`)
+and branches out to `movs r0, #0`, while GCC 4.4 puts the miss path first
+(17-line diff). The ray uses `static_cast<float>(getRange()) * direction`
+with a free `operator*(T, const vector3d&)` (retail passes the scalar first
+to `__aeabi_fmul`); TestRay gets `(start, ray, false, true, false, &hitPoint,
+&hitNormal, &shape, 0)`. Six return forms gave the same 17 lines: the `&&`
+early return, `!shape || !userData` return 0, nested ifs with a userData
+local, a ternary, and a result variable initialised before and after the
+ray. Stopped by the six-attempt rule.

@@ -1,4 +1,4 @@
-// Weapon lock/unlock/hasAmmo and WeaponManager helpers.
+// WeaponManager helpers (the Weapon members moved to the tu-weapon unit).
 // Reconstructed from Miami retail assembly.
 // Partial Miami ABI views only; field names are provisional. Player's
 // virtuals are modelled as a dispatch struct, so no vtable is emitted.
@@ -42,12 +42,6 @@ public:
 
 struct WeaponInfos {
     Weapon* weapons[16];
-};
-
-class AchievementManager {
-public:
-    void recordWeapon(int weapon, bool locked);
-    static AchievementManager* s_achievementManager;
 };
 
 class Player;
@@ -95,11 +89,7 @@ public:
 
 class Weapon {
 public:
-    void unlock();
-    void lock();
-    bool hasAmmo(WeaponInfos* infos) const;
     int getWeaponType() const;
-    int getAmmoType() const;
     bool isLocked() const;
     bool isDouble() const;
 
@@ -111,18 +101,6 @@ public:
     bool locked;                    // +161
 };
 
-void Weapon::unlock()
-{
-    AchievementManager::s_achievementManager->recordWeapon(getWeaponType(), false);
-    locked = false;
-}
-
-void Weapon::lock()
-{
-    AchievementManager::s_achievementManager->recordWeapon(getWeaponType(), true);
-    locked = true;
-}
-
 WeaponInfos* WeaponManager::getWeaponInfos()
 {
     WeaponInfos* infos = (WeaponInfos*)CustomAlloc(116,
@@ -130,16 +108,6 @@ WeaponInfos* WeaponManager::getWeaponInfos()
     memset(infos, 0, 114);
     initWeapons(*infos);
     return infos;
-}
-
-bool Weapon::hasAmmo(WeaponInfos* infos) const
-{
-    if (!infos)
-        return true;
-    WeaponManager* manager = WeaponManager::s_weaponManager;
-    if (manager->areAmmoUnlimited(*infos))
-        return true;
-    return manager->getAmmo(getAmmoType(), *infos) > 0;
 }
 
 bool WeaponManager::isBareHanded()

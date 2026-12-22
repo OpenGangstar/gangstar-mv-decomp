@@ -614,11 +614,6 @@
       "base_path": "build/android-arm/base/hud-element-destructors.objdiff.elf"
     },
     {
-      "name": "weapon-visibility",
-      "target_path": "build/android-arm/target/weapon-visibility.o",
-      "base_path": "build/android-arm/base/weapon-visibility.elf"
-    },
-    {
       "name": "character-blood-puddle-objects",
       "target_path": "build/android-arm/target/character-blood-puddle-objects.o",
       "base_path": "build/android-arm/base/character-blood-puddle-objects.objdiff.elf"
@@ -627,11 +622,6 @@
       "name": "mission-condition-be-quick-destructors",
       "target_path": "build/android-arm/target/mission-condition-be-quick-destructors.o",
       "base_path": "build/android-arm/base/mission-condition-be-quick-destructors.objdiff.elf"
-    },
-    {
-      "name": "weapon-classification",
-      "base_path": "build/android-arm/base/weapon-classification.o",
-      "target_path": "build/android-arm/target/weapon-classification.o"
     },
     {
       "name": "soundfade-constructors",
@@ -672,11 +662,6 @@
       "name": "renderfx-frame-queries",
       "target_path": "build/android-arm/target/renderfx-frame-queries.o",
       "base_path": "build/android-arm/base/renderfx-frame-queries.o"
-    },
-    {
-      "name": "weapon-accessors",
-      "target_path": "build/android-arm/target/weapon-accessors.o",
-      "base_path": "build/android-arm/base/weapon-accessors.o"
     },
     {
       "name": "hud-driving-show-cash",
@@ -1429,11 +1414,6 @@
       "base_path": "build/android-arm/base/weapon-manager-lifecycle.o"
     },
     {
-      "name": "weapon-anim-callback",
-      "target_path": "build/android-arm/target/weapon-anim-callback.o",
-      "base_path": "build/android-arm/base/weapon-anim-callback.o"
-    },
-    {
       "name": "explosion-anim-callback",
       "target_path": "build/android-arm/target/explosion-anim-callback.o",
       "base_path": "build/android-arm/base/explosion-anim-callback.o"
@@ -1452,11 +1432,6 @@
       "name": "molotov-accessors",
       "target_path": "build/android-arm/target/molotov-accessors.o",
       "base_path": "build/android-arm/base/molotov-accessors.o"
-    },
-    {
-      "name": "weapon-queries",
-      "target_path": "build/android-arm/target/weapon-queries.o",
-      "base_path": "build/android-arm/base/weapon-queries.o"
     },
     {
       "name": "weapon-manager-infos",
@@ -1492,11 +1467,6 @@
       "name": "weapon-manager-selection",
       "target_path": "build/android-arm/target/weapon-manager-selection.o",
       "base_path": "build/android-arm/base/weapon-manager-selection.o"
-    },
-    {
-      "name": "weapon-node-queries",
-      "target_path": "build/android-arm/target/weapon-node-queries.o",
-      "base_path": "build/android-arm/base/weapon-node-queries.o"
     },
     {
       "name": "grenade-timer",
@@ -1604,11 +1574,6 @@
       "base_path": "build/android-arm/base/weapon-manager-unlocks.o"
     },
     {
-      "name": "weapon-shoot-sounds",
-      "target_path": "build/android-arm/target/weapon-shoot-sounds.o",
-      "base_path": "build/android-arm/base/weapon-shoot-sounds.o"
-    },
-    {
       "name": "weapon-manager-inventory",
       "target_path": "build/android-arm/target/weapon-manager-inventory.o",
       "base_path": "build/android-arm/base/weapon-manager-inventory.o"
@@ -1617,11 +1582,6 @@
       "name": "grenade-molotov-explode",
       "target_path": "build/android-arm/target/grenade-molotov-explode.o",
       "base_path": "build/android-arm/base/grenade-molotov-explode.o"
-    },
-    {
-      "name": "weapon-readiness",
-      "target_path": "build/android-arm/target/weapon-readiness.o",
-      "base_path": "build/android-arm/base/weapon-readiness.o"
     },
     {
       "name": "persistence-blocks",
@@ -2924,11 +2884,6 @@
       "base_path": "build/android-arm/base/script-commands-ctors-i.objdiff.elf"
     },
     {
-      "name": "weapon-targeting-debug",
-      "target_path": "build/android-arm/target/weapon-targeting-debug.o",
-      "base_path": "build/android-arm/base/weapon-targeting-debug.o"
-    },
-    {
       "name": "vehicle-simple-queries",
       "target_path": "build/android-arm/target/vehicle-simple-queries.o",
       "base_path": "build/android-arm/base/vehicle-simple-queries.o"
@@ -3514,16 +3469,6 @@
       "base_path": "build/android-arm/base/combat-molotov-load.objdiff.elf"
     },
     {
-      "name": "combat-weapon-ctor",
-      "target_path": "build/android-arm/target/combat-weapon-ctor.o",
-      "base_path": "build/android-arm/base/combat-weapon-ctor.objdiff.elf"
-    },
-    {
-      "name": "combat-weapon-reload",
-      "target_path": "build/android-arm/target/combat-weapon-reload.o",
-      "base_path": "build/android-arm/base/combat-weapon-reload.objdiff.elf"
-    },
-    {
       "name": "combat-explosion-load",
       "target_path": "build/android-arm/target/combat-explosion-load.o",
       "base_path": "build/android-arm/base/combat-explosion-load.objdiff.elf"
@@ -3572,11 +3517,6 @@
       "name": "combat-ev-npc-attacked",
       "target_path": "build/android-arm/target/combat-ev-npc-attacked.o",
       "base_path": "build/android-arm/base/combat-ev-npc-attacked.objdiff.elf"
-    },
-    {
-      "name": "combat-weapon-draw-muzzle-flash",
-      "target_path": "build/android-arm/target/combat-weapon-draw-muzzle-flash.o",
-      "base_path": "build/android-arm/base/combat-weapon-draw-muzzle-flash.objdiff.elf"
     },
     {
       "name": "mission-condition-be-quick-evaluate",
@@ -5387,6 +5327,11 @@
       "name": "tu-adpcm-state",
       "target_path": "build/android-arm/target/tu-adpcm-state.o",
       "base_path": "build/android-arm/base/tu-adpcm-state.objdiff.elf"
+    },
+    {
+      "name": "tu-weapon",
+      "target_path": "build/android-arm/target/tu-weapon.o",
+      "base_path": "build/android-arm/base/tu-weapon.objdiff.elf"
     }
   ]
 }
