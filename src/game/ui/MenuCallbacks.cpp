@@ -22,12 +22,6 @@ public:
     int chapterIntroState;  // +516
 };
 
-// Retail registers this no-op FSCommand handler by address; `used` keeps the
-// otherwise unreferenced file-local definition in this isolated unit.
-static void __attribute__((used)) fs_callback(gameswf::character*, const char*, const char*)
-{
-}
-
 void FlushTextCallback(gameswf::render_state&, void* user)
 {
     static_cast<gameswf::root*>(user)->flush_buffered_text();

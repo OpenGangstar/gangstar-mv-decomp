@@ -279,34 +279,9 @@
       "base_path": "build/android-arm/base/character-open-vehicle-door.elf"
     },
     {
-      "name": "renderfx-set-color-transform",
-      "target_path": "build/android-arm/target/renderfx-set-color-transform.o",
-      "base_path": "build/android-arm/base/renderfx-set-color-transform.elf"
-    },
-    {
       "name": "driving-hud-show-spy-gauge",
       "base_path": "build/android-arm/base/driving-hud-show-spy-gauge.o",
       "target_path": "build/android-arm/target/driving-hud-show-spy-gauge.o"
-    },
-    {
-      "name": "menufx-get-current-state",
-      "base_path": "build/android-arm/base/menufx-get-current-state.o",
-      "target_path": "build/android-arm/target/menufx-get-current-state.o"
-    },
-    {
-      "name": "menufx-get-state",
-      "base_path": "build/android-arm/base/menufx-get-state.elf",
-      "target_path": "build/android-arm/target/menufx-get-state.o"
-    },
-    {
-      "name": "menufx-is-state-in-stack",
-      "base_path": "build/android-arm/base/menufx-is-state-in-stack.o",
-      "target_path": "build/android-arm/target/menufx-is-state-in-stack.o"
-    },
-    {
-      "name": "menu-fx-pop-all",
-      "base_path": "build/android-arm/base/menu-fx-pop-all.elf",
-      "target_path": "build/android-arm/target/menu-fx-pop-all.o"
     },
     {
       "name": "sound-manager-playing-count",
@@ -372,11 +347,6 @@
       "name": "warmup-family",
       "target_path": "build/android-arm/target/warmup-family.o",
       "base_path": "build/android-arm/base/warmup-family.objdiff.elf"
-    },
-    {
-      "name": "renderfx-controller-destructor",
-      "base_path": "build/android-arm/base/renderfx-controller-destructor.elf",
-      "target_path": "build/android-arm/target/renderfx-controller-destructor.o"
     },
     {
       "name": "car-sounds-unregister",
@@ -509,11 +479,6 @@
       "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
     },
     {
-      "name": "renderfx-frame-queries",
-      "target_path": "build/android-arm/target/renderfx-frame-queries.o",
-      "base_path": "build/android-arm/base/renderfx-frame-queries.o"
-    },
-    {
       "name": "hud-driving-show-cash",
       "target_path": "build/android-arm/target/hud-driving-show-cash.o",
       "base_path": "build/android-arm/base/hud-driving-show-cash.o"
@@ -599,16 +564,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-events.elf"
     },
     {
-      "name": "renderfx-controller-reset",
-      "target_path": "build/android-arm/target/renderfx-controller-reset.o",
-      "base_path": "build/android-arm/base/renderfx-controller-reset.elf"
-    },
-    {
-      "name": "renderfx-set-member-values",
-      "target_path": "build/android-arm/target/renderfx-set-member-values.o",
-      "base_path": "build/android-arm/base/renderfx-set-member-values.elf"
-    },
-    {
       "name": "blood-splash-anim-callback",
       "target_path": "build/android-arm/target/blood-splash-anim-callback.o",
       "base_path": "build/android-arm/base/blood-splash-anim-callback.elf"
@@ -634,24 +589,9 @@
       "base_path": "build/android-arm/base/idrawable-comp.elf"
     },
     {
-      "name": "renderfx-invoke-callback-by-name",
-      "target_path": "build/android-arm/target/renderfx-invoke-callback-by-name.o",
-      "base_path": "build/android-arm/base/renderfx-invoke-callback-by-name.elf"
-    },
-    {
       "name": "item-drop-animation-callback",
       "target_path": "build/android-arm/target/item-drop-animation-callback.o",
       "base_path": "build/android-arm/base/item-drop-animation-callback.elf"
-    },
-    {
-      "name": "menufx-unload",
-      "target_path": "build/android-arm/target/menufx-unload.o",
-      "base_path": "build/android-arm/base/menufx-unload.objdiff.elf"
-    },
-    {
-      "name": "menufx-register-state",
-      "target_path": "build/android-arm/target/menufx-register-state.o",
-      "base_path": "build/android-arm/base/menufx-register-state.objdiff.elf"
     },
     {
       "name": "option-volumes-notify",
@@ -772,11 +712,6 @@
       "name": "message-display-family",
       "target_path": "build/android-arm/target/message-display-family.o",
       "base_path": "build/android-arm/base/message-display-family.objdiff.elf"
-    },
-    {
-      "name": "menufx-event-dispatch",
-      "target_path": "build/android-arm/target/menufx-event-dispatch.o",
-      "base_path": "build/android-arm/base/menufx-event-dispatch.objdiff.elf"
     },
     {
       "name": "gs-menu-depth-updates",
@@ -912,21 +847,6 @@
       "name": "analog-stick-draw2d",
       "target_path": "build/android-arm/target/analog-stick-draw2d.o",
       "base_path": "build/android-arm/base/analog-stick-draw2d.objdiff.elf"
-    },
-    {
-      "name": "renderfx-name-wrappers",
-      "target_path": "build/android-arm/target/renderfx-name-wrappers.o",
-      "base_path": "build/android-arm/base/renderfx-name-wrappers.o"
-    },
-    {
-      "name": "renderfx-character-ops",
-      "target_path": "build/android-arm/target/renderfx-character-ops.o",
-      "base_path": "build/android-arm/base/renderfx-character-ops.o"
-    },
-    {
-      "name": "renderfx-accessors",
-      "target_path": "build/android-arm/target/renderfx-accessors.o",
-      "base_path": "build/android-arm/base/renderfx-accessors.o"
     },
     {
       "name": "asprite-stubs",
@@ -1387,11 +1307,6 @@
       "name": "stream-texture-mat-lookup",
       "target_path": "build/android-arm/target/stream-texture-mat-lookup.o",
       "base_path": "build/android-arm/base/stream-texture-mat-lookup.elf"
-    },
-    {
-      "name": "renderfx-depth-search-init",
-      "target_path": "build/android-arm/target/renderfx-depth-search-init.o",
-      "base_path": "build/android-arm/base/renderfx-depth-search-init.elf"
     },
     {
       "name": "gs3dstuff-draw-point",
@@ -1914,11 +1829,6 @@
       "base_path": "build/android-arm/base/data-animation-set-assign.o"
     },
     {
-      "name": "renderfx-initialize-glyph-texture-cache",
-      "target_path": "build/android-arm/target/renderfx-initialize-glyph-texture-cache.o",
-      "base_path": "build/android-arm/base/renderfx-initialize-glyph-texture-cache.objdiff.elf"
-    },
-    {
       "name": "cgame-billboard-factory-create-scene",
       "target_path": "build/android-arm/target/cgame-billboard-factory-create-scene.o",
       "base_path": "build/android-arm/base/cgame-billboard-factory-create-scene.objdiff.elf"
@@ -1927,11 +1837,6 @@
       "name": "get-renderer-name",
       "target_path": "build/android-arm/target/get-renderer-name.o",
       "base_path": "build/android-arm/base/get-renderer-name.objdiff.elf"
-    },
-    {
-      "name": "renderfx-initialize-driver",
-      "target_path": "build/android-arm/target/renderfx-initialize-driver.o",
-      "base_path": "build/android-arm/base/renderfx-initialize-driver.objdiff.elf"
     },
     {
       "name": "clight-factory-create-morph",
@@ -1944,49 +1849,14 @@
       "base_path": "build/android-arm/base/ccustom-scene-manager-low-res-city.objdiff.elf"
     },
     {
-      "name": "renderfx-set-enabled-character",
-      "target_path": "build/android-arm/target/renderfx-set-enabled-character.o",
-      "base_path": "build/android-arm/base/renderfx-set-enabled-character.objdiff.elf"
-    },
-    {
       "name": "animator-snapshot-prepare-for-capture",
       "target_path": "build/android-arm/target/animator-snapshot-prepare-for-capture.o",
       "base_path": "build/android-arm/base/animator-snapshot-prepare-for-capture.objdiff.elf"
     },
     {
-      "name": "renderfx-set-text-character",
-      "target_path": "build/android-arm/target/renderfx-set-text-character.o",
-      "base_path": "build/android-arm/base/renderfx-set-text-character.objdiff.elf"
-    },
-    {
-      "name": "renderfx-dbg-trace-context",
-      "target_path": "build/android-arm/target/renderfx-dbg-trace-context.o",
-      "base_path": "build/android-arm/base/renderfx-dbg-trace-context.objdiff.elf"
-    },
-    {
-      "name": "renderfx-set-local-variable",
-      "target_path": "build/android-arm/target/renderfx-set-local-variable.o",
-      "base_path": "build/android-arm/base/renderfx-set-local-variable.objdiff.elf"
-    },
-    {
-      "name": "renderfx-set-member-value",
-      "target_path": "build/android-arm/target/renderfx-set-member-value.o",
-      "base_path": "build/android-arm/base/renderfx-set-member-value.objdiff.elf"
-    },
-    {
-      "name": "renderfx-replace-texture",
-      "target_path": "build/android-arm/target/renderfx-replace-texture.o",
-      "base_path": "build/android-arm/base/renderfx-replace-texture.objdiff.elf"
-    },
-    {
       "name": "sun-moon-setup",
       "target_path": "build/android-arm/target/sun-moon-setup.o",
       "base_path": "build/android-arm/base/sun-moon-setup.objdiff.elf"
-    },
-    {
-      "name": "renderfx-update",
-      "target_path": "build/android-arm/target/renderfx-update.o",
-      "base_path": "build/android-arm/base/renderfx-update.objdiff.elf"
     },
     {
       "name": "gs3dstuff-stubs",
@@ -1997,11 +1867,6 @@
       "name": "stream-texture-accessors",
       "target_path": "build/android-arm/target/stream-texture-accessors.o",
       "base_path": "build/android-arm/base/stream-texture-accessors.objdiff.elf"
-    },
-    {
-      "name": "renderfx-small-accessors",
-      "target_path": "build/android-arm/target/renderfx-small-accessors.o",
-      "base_path": "build/android-arm/base/renderfx-small-accessors.objdiff.elf"
     },
     {
       "name": "scene-node-stubs",
@@ -2054,11 +1919,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-small-members.objdiff.elf"
     },
     {
-      "name": "renderfx-render-handler-wrappers",
-      "target_path": "build/android-arm/target/renderfx-render-handler-wrappers.o",
-      "base_path": "build/android-arm/base/renderfx-render-handler-wrappers.objdiff.elf"
-    },
-    {
       "name": "batchgrid-register-sprite-renderer",
       "target_path": "build/android-arm/target/batchgrid-register-sprite-renderer.o",
       "base_path": "build/android-arm/base/batchgrid-register-sprite-renderer.objdiff.elf"
@@ -2079,11 +1939,6 @@
       "base_path": "build/android-arm/base/touchscreen-android-touch-events.objdiff.elf"
     },
     {
-      "name": "renderfx-clear-glyph-caches",
-      "target_path": "build/android-arm/target/renderfx-clear-glyph-caches.o",
-      "base_path": "build/android-arm/base/renderfx-clear-glyph-caches.objdiff.elf"
-    },
-    {
       "name": "gs3dstuff-update-visibility",
       "target_path": "build/android-arm/target/gs3dstuff-update-visibility.o",
       "base_path": "build/android-arm/base/gs3dstuff-update-visibility.objdiff.elf"
@@ -2092,16 +1947,6 @@
       "name": "animator-filter-is-filtered",
       "target_path": "build/android-arm/target/animator-filter-is-filtered.o",
       "base_path": "build/android-arm/base/animator-filter-is-filtered.objdiff.elf"
-    },
-    {
-      "name": "renderfx-set-alpha",
-      "target_path": "build/android-arm/target/renderfx-set-alpha.o",
-      "base_path": "build/android-arm/base/renderfx-set-alpha.objdiff.elf"
-    },
-    {
-      "name": "renderfx-set-bounds",
-      "target_path": "build/android-arm/target/renderfx-set-bounds.o",
-      "base_path": "build/android-arm/base/renderfx-set-bounds.objdiff.elf"
     },
     {
       "name": "gs3dstuff-debug",
@@ -2147,11 +1992,6 @@
       "name": "animator-filter-dtors",
       "target_path": "build/android-arm/target/animator-filter-dtors.o",
       "base_path": "build/android-arm/base/animator-filter-dtors.objdiff.elf"
-    },
-    {
-      "name": "renderfx-depth-search-data-dtor",
-      "target_path": "build/android-arm/target/renderfx-depth-search-data-dtor.o",
-      "base_path": "build/android-arm/base/renderfx-depth-search-data-dtor.objdiff.elf"
     },
     {
       "name": "set-param-if-present-color",
@@ -2267,11 +2107,6 @@
       "name": "script-commands-dtors-l",
       "target_path": "build/android-arm/target/script-commands-dtors-l.o",
       "base_path": "build/android-arm/base/script-commands-dtors-l.objdiff.elf"
-    },
-    {
-      "name": "renderfx-format-text",
-      "target_path": "build/android-arm/target/renderfx-format-text.o",
-      "base_path": "build/android-arm/base/renderfx-format-text.objdiff.elf"
     },
     {
       "name": "script-commands-dtors-m",
@@ -3214,11 +3049,6 @@
       "base_path": "build/android-arm/base/hud-bar-updates.objdiff.elf"
     },
     {
-      "name": "input-can-handle-mouse-event",
-      "target_path": "build/android-arm/target/input-can-handle-mouse-event.o",
-      "base_path": "build/android-arm/base/input-can-handle-mouse-event.objdiff.elf"
-    },
-    {
       "name": "vehicles-helicopter-spin-wheels",
       "target_path": "build/android-arm/target/vehicles-helicopter-spin-wheels.o",
       "base_path": "build/android-arm/base/vehicles-helicopter-spin-wheels.objdiff.elf"
@@ -3504,11 +3334,6 @@
       "base_path": "build/android-arm/base/custom-skybox-clone.elf"
     },
     {
-      "name": "renderfx-preload-glyphs-text",
-      "target_path": "build/android-arm/target/renderfx-preload-glyphs-text.o",
-      "base_path": "build/android-arm/base/renderfx-preload-glyphs-text.elf"
-    },
-    {
       "name": "gs3dstuff-create-material",
       "target_path": "build/android-arm/target/gs3dstuff-create-material.o",
       "base_path": "build/android-arm/base/gs3dstuff-create-material.elf"
@@ -3529,11 +3354,6 @@
       "base_path": "build/android-arm/base/custom-skybox-night-state.elf"
     },
     {
-      "name": "renderfx-set-texture",
-      "target_path": "build/android-arm/target/renderfx-set-texture.o",
-      "base_path": "build/android-arm/base/renderfx-set-texture.elf"
-    },
-    {
       "name": "batch-grid-view-rect-sub",
       "target_path": "build/android-arm/target/batch-grid-view-rect-sub.o",
       "base_path": "build/android-arm/base/batch-grid-view-rect-sub.elf"
@@ -3547,16 +3367,6 @@
       "name": "custom-skybox-destructor",
       "target_path": "build/android-arm/target/custom-skybox-destructor.o",
       "base_path": "build/android-arm/base/custom-skybox-destructor.elf"
-    },
-    {
-      "name": "renderfx-unload",
-      "target_path": "build/android-arm/target/renderfx-unload.o",
-      "base_path": "build/android-arm/base/renderfx-unload.objdiff.elf"
-    },
-    {
-      "name": "renderfx-unload-textures",
-      "target_path": "build/android-arm/target/renderfx-unload-textures.o",
-      "base_path": "build/android-arm/base/renderfx-unload-textures.objdiff.elf"
     },
     {
       "name": "custom-animator-set-ctor",
@@ -3597,16 +3407,6 @@
       "name": "lowres-city-scene-manager-ctor",
       "target_path": "build/android-arm/target/lowres-city-scene-manager-ctor.o",
       "base_path": "build/android-arm/base/lowres-city-scene-manager-ctor.objdiff.elf"
-    },
-    {
-      "name": "renderfx-dtor",
-      "target_path": "build/android-arm/target/renderfx-dtor.o",
-      "base_path": "build/android-arm/base/renderfx-dtor.objdiff.elf"
-    },
-    {
-      "name": "renderfx-ctor",
-      "target_path": "build/android-arm/target/renderfx-ctor.o",
-      "base_path": "build/android-arm/base/renderfx-ctor.objdiff.elf"
     },
     {
       "name": "gs3dstuff-streaming-draw2d",
@@ -3949,11 +3749,6 @@
       "base_path": "build/android-arm/base/menus-arrow-fix.objdiff.elf"
     },
     {
-      "name": "menu-fx-set-focus-default",
-      "target_path": "build/android-arm/target/menu-fx-set-focus-default.o",
-      "base_path": "build/android-arm/base/menu-fx-set-focus-default.objdiff.elf"
-    },
-    {
       "name": "menus-in-game-menu-got-focus",
       "target_path": "build/android-arm/target/menus-in-game-menu-got-focus.o",
       "base_path": "build/android-arm/base/menus-in-game-menu-got-focus.objdiff.elf"
@@ -4224,11 +4019,6 @@
       "base_path": "build/android-arm/base/menu-manager-dialog-arrow.objdiff.elf"
     },
     {
-      "name": "menufx-destructors",
-      "target_path": "build/android-arm/target/menufx-destructors.o",
-      "base_path": "build/android-arm/base/menufx-destructors.objdiff.elf"
-    },
-    {
       "name": "info-statistics-on-fs-command",
       "target_path": "build/android-arm/target/info-statistics-on-fs-command.o",
       "base_path": "build/android-arm/base/info-statistics-on-fs-command.objdiff.elf"
@@ -4299,11 +4089,6 @@
       "base_path": "build/android-arm/base/menu-manager-force-close-tutorial.objdiff.elf"
     },
     {
-      "name": "menufx-constructors",
-      "target_path": "build/android-arm/target/menufx-constructors.o",
-      "base_path": "build/android-arm/base/menufx-constructors.objdiff.elf"
-    },
-    {
       "name": "menu-manager-switch-to",
       "target_path": "build/android-arm/target/menu-manager-switch-to.o",
       "base_path": "build/android-arm/base/menu-manager-switch-to.objdiff.elf"
@@ -4327,16 +4112,6 @@
       "name": "menu-manager-show-chapter-intro",
       "target_path": "build/android-arm/target/menu-manager-show-chapter-intro.o",
       "base_path": "build/android-arm/base/menu-manager-show-chapter-intro.objdiff.elf"
-    },
-    {
-      "name": "menufx-file-opener",
-      "target_path": "build/android-arm/target/menufx-file-opener.o",
-      "base_path": "build/android-arm/base/menufx-file-opener.objdiff.elf"
-    },
-    {
-      "name": "menufx-log-callback",
-      "target_path": "build/android-arm/target/menufx-log-callback.o",
-      "base_path": "build/android-arm/base/menufx-log-callback.objdiff.elf"
     },
     {
       "name": "tu-vehicle",
@@ -4802,6 +4577,11 @@
       "name": "tu-menu-manager-map",
       "target_path": "build/android-arm/target/tu-menu-manager-map.o",
       "base_path": "build/android-arm/base/tu-menu-manager-map.objdiff.elf"
+    },
+    {
+      "name": "tu-menufx",
+      "target_path": "build/android-arm/target/tu-menufx.o",
+      "base_path": "build/android-arm/base/tu-menufx.objdiff.elf"
     }
   ]
 }
