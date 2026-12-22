@@ -8,11 +8,3 @@ public:
     void draw(const StateMachine* machine);
 };
 
-class GSMainMenu {
-public:
-    void draw(const StateMachine* machine);
-    void draw2d(const StateMachine* machine);
-};
-
-void GSMainMenu::draw(const StateMachine*) {}
-void GSMainMenu::draw2d(const StateMachine*) {}

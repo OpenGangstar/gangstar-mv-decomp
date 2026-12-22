@@ -190,8 +190,6 @@ get-low-res-far-plane
 get-renderer-name
 global-tweaks-ctor
 grenade-molotov-explode
-gs-main-menu-ctor
-gs-main-menu-update
 gs-menu-depth-updates
 gs-menu-is-kind-of
 gs3dstuff-add-renderables

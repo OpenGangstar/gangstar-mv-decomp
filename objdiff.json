@@ -2354,16 +2354,6 @@
       "base_path": "build/android-arm/base/menu-manager-draw.objdiff.elf"
     },
     {
-      "name": "gs-main-menu-update",
-      "target_path": "build/android-arm/target/gs-main-menu-update.o",
-      "base_path": "build/android-arm/base/gs-main-menu-update.objdiff.elf"
-    },
-    {
-      "name": "gs-main-menu-ctor",
-      "target_path": "build/android-arm/target/gs-main-menu-ctor.o",
-      "base_path": "build/android-arm/base/gs-main-menu-ctor.objdiff.elf"
-    },
-    {
       "name": "shop-unlock",
       "target_path": "build/android-arm/target/shop-unlock.o",
       "base_path": "build/android-arm/base/shop-unlock.objdiff.elf"
@@ -3522,6 +3512,11 @@
       "name": "tu-radio-station-controller",
       "target_path": "build/android-arm/target/tu-radio-station-controller.o",
       "base_path": "build/android-arm/base/tu-radio-station-controller.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-main-menu",
+      "target_path": "build/android-arm/target/tu-gs-main-menu.o",
+      "base_path": "build/android-arm/base/tu-gs-main-menu.objdiff.elf"
     }
   ]
 }

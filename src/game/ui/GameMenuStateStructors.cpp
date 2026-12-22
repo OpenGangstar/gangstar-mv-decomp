@@ -16,21 +16,4 @@ public:
     virtual void ctor(const StateMachine*);
 };
 
-class GSMainMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSMainMenu();
-    virtual ~GSMainMenu();
-
-private:
-    int unknown4;
-    int unknown8;
-    int unknown12;
-    int unknown16;
-};
-
-GSMainMenu::GSMainMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
-
-GSMainMenu::~GSMainMenu() {}
-
 // GSUpsell's constructors and destructors are defined in GSUpsell.cpp (its retail TU).
