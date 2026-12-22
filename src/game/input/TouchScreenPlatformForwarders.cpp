@@ -1,5 +1,6 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/input/TouchScreenIPhone.cpp (getTouchIDInRegion/isRegionPressed).
+// src/game/input/TouchScreenIPhone.cpp (getTouchIDInRegion/isRegionPressed; the
+// TouchScreenIPhone pair moved to the TouchScreenIPhone.cpp TU unit).
 // MIT notice retained in ../world/WCH-LICENSE.txt. The Android variants and
 // bound getters are reconstructed from Miami retail assembly. The TouchScreenGlf
 // bound getters moved to the TouchScreenBase.cpp TU unit.
@@ -13,12 +14,6 @@ class rect;
 }  // namespace glitch
 
 class TouchScreenBase {
-public:
-    long getTouchIDInRegion(const glitch::core::rect<float>& region) const;
-    bool isRegionPressed(const glitch::core::rect<float>& region) const;
-};
-
-class TouchScreenIPhone : public TouchScreenBase {
 public:
     long getTouchIDInRegion(const glitch::core::rect<float>& region) const;
     bool isRegionPressed(const glitch::core::rect<float>& region) const;
@@ -40,16 +35,6 @@ private:
     short top;     // +476
     short bottom;  // +478
 };
-
-long TouchScreenIPhone::getTouchIDInRegion(const glitch::core::rect<float>& region) const
-{
-    return TouchScreenBase::getTouchIDInRegion(region);
-}
-
-bool TouchScreenIPhone::isRegionPressed(const glitch::core::rect<float>& region) const
-{
-    return TouchScreenBase::isRegionPressed(region);
-}
 
 long TouchScreenAndroid::getTouchIDInRegion(const glitch::core::rect<float>& region) const
 {

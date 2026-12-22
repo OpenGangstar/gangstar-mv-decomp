@@ -747,10 +747,8 @@ teleport-accessors
 teleport-destructors
 teleport-load
 teleport-unlock
-touch-screen-iphone-bounds
 touch-screen-structors
 touchscreen-android-touch-events
-touchscreen-iphone-touch-events
 touchscreen-platform-forwarders
 trail-accessors
 trail-mgr-constructor

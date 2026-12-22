@@ -1,6 +1,5 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/input/TouchScreenBase.{h,cpp}, TouchScreenIPhone.{h,cpp},
-// TouchScreenWin32.h and src/game/core/Point2D.h.
+// src/game/input/TouchScreenBase.{h,cpp}, TouchScreenWin32.h and src/game/core/Point2D.h.
 // MIT notice retained in ../rendering/WCH-LICENSE.txt.
 // Miami constructors and destructors of the touch screen platform classes.
 // The Android and Win32 variants are reconstructed from Miami retail assembly.
@@ -8,6 +7,7 @@
 // TouchScreenBase.cpp TU unit.
 // Android and Glf variants are reconstructed from Miami retail assembly; the
 // Win32 ones moved to the TouchScreenWin32.cpp TU unit.
+// The TouchScreenIPhone structors moved to the TouchScreenIPhone.cpp TU unit.
 // update() is declared ahead of each destructor so that the class vtables
 // stay external to this translation unit.
 
@@ -112,21 +112,6 @@ private:
     short left, right, top, bottom;
 };
 
-class TouchScreenIPhone : public TouchScreenBase {
-public:
-    TouchScreenIPhone(float left, float top, float right, float bottom);
-    virtual short getLeftBound() const;
-    virtual ~TouchScreenIPhone();
-    virtual short getRightBound() const;
-    virtual short getTopBound() const;
-    virtual short getBottomBound() const;
-    virtual long getTouchIDInRegion(const glitch::core::rect<float>& region) const;
-    virtual bool isRegionPressed(const glitch::core::rect<float>& region) const;
-
-private:
-    short left, right, top, bottom;
-};
-
 TouchScreenAndroid::~TouchScreenAndroid()
 {
 }
@@ -140,15 +125,3 @@ TouchScreenAndroid::TouchScreenAndroid(float left, float top, float right, float
     s_touchScreenBase = this;
 }
 
-TouchScreenIPhone::~TouchScreenIPhone()
-{
-}
-
-TouchScreenIPhone::TouchScreenIPhone(float left, float top, float right, float bottom)
-{
-    this->left = static_cast<short>(left);
-    this->right = static_cast<short>(right);
-    this->top = static_cast<short>(top);
-    this->bottom = static_cast<short>(bottom);
-    s_touchScreenBase = this;
-}

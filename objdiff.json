@@ -1364,11 +1364,6 @@
       "base_path": "build/android-arm/base/gsfade-draw2d.elf"
     },
     {
-      "name": "touch-screen-iphone-bounds",
-      "target_path": "build/android-arm/target/touch-screen-iphone-bounds.o",
-      "base_path": "build/android-arm/base/touch-screen-iphone-bounds.o"
-    },
-    {
       "name": "script-accessors",
       "target_path": "build/android-arm/target/script-accessors.o",
       "base_path": "build/android-arm/base/script-accessors.o"
@@ -1852,11 +1847,6 @@
       "name": "rendering-misc-globals",
       "target_path": "build/android-arm/target/rendering-misc-globals.o",
       "base_path": "build/android-arm/base/rendering-misc-globals.objdiff.elf"
-    },
-    {
-      "name": "touchscreen-iphone-touch-events",
-      "target_path": "build/android-arm/target/touchscreen-iphone-touch-events.o",
-      "base_path": "build/android-arm/base/touchscreen-iphone-touch-events.objdiff.elf"
     },
     {
       "name": "touchscreen-android-touch-events",
@@ -4447,6 +4437,11 @@
       "name": "tu-wanted-level-manager",
       "target_path": "build/android-arm/target/tu-wanted-level-manager.o",
       "base_path": "build/android-arm/base/tu-wanted-level-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-touch-screen-iphone",
+      "target_path": "build/android-arm/target/tu-touch-screen-iphone.o",
+      "base_path": "build/android-arm/base/tu-touch-screen-iphone.objdiff.elf"
     }
   ]
 }

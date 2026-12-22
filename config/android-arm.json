@@ -8589,14 +8589,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZNK17TouchScreenIPhone18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
-          "kind": "code",
-          "address": "0x3681a5"
-        },
-        "_ZNK17TouchScreenIPhone15isRegionPressedERKN6glitch4core4rectIfEE": {
-          "kind": "code",
-          "address": "0x3681ad"
-        },
         "_ZNK18TouchScreenAndroid18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
           "kind": "code",
           "address": "0x366ee1"
@@ -13903,40 +13895,6 @@
           "address": "0x2836cd",
           "size": 28,
           "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
-        }
-      }
-    },
-    "touch-screen-iphone-bounds": {
-      "source": "src/game/input/TouchScreenIPhoneBounds.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK17TouchScreenIPhone12getLeftBoundEv": {
-          "kind": "code",
-          "address": "0x367ff9"
-        },
-        "_ZNK17TouchScreenIPhone13getRightBoundEv": {
-          "kind": "code",
-          "address": "0x368005"
-        },
-        "_ZNK17TouchScreenIPhone11getTopBoundEv": {
-          "kind": "code",
-          "address": "0x368011"
-        },
-        "_ZNK17TouchScreenIPhone14getBottomBoundEv": {
-          "kind": "code",
-          "address": "0x36801d"
         }
       }
     },
@@ -21909,90 +21867,6 @@
           "got_slot": "0x67582c"
         }
       }
-    },
-    "touchscreen-iphone-touch-events": {
-      "source": "src/game/input/TouchScreenIPhoneTouchEvents.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN17TouchScreenIPhone14touchCancelledEffdiffl": {
-          "kind": "code",
-          "address": "0x368045"
-        },
-        "_ZN17TouchScreenIPhone10touchEndedEffdiffl": {
-          "kind": "code",
-          "address": "0x36809d"
-        },
-        "_ZN17TouchScreenIPhone10touchMovedEffdiffl": {
-          "kind": "code",
-          "address": "0x3680f5"
-        },
-        "_ZN17TouchScreenIPhone10touchBeganEffdiffl": {
-          "kind": "code",
-          "address": "0x36814d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl": {
-          "address": "0x3672fd",
-          "size": 152,
-          "sha256": "2218e344ecd4af9065a92e5a5472b272c34d608a69949ebd0f96d85c95299c0d"
-        },
-        "_ZN15TouchScreenBase10touchEndedERK7Point2DIsEl": {
-          "address": "0x367435",
-          "size": 44,
-          "sha256": "28d9c9523bcbd38b9a0b34f16269d390583fa04a08b2e00bd2e84583402fd71a"
-        },
-        "_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl": {
-          "address": "0x367395",
-          "size": 160,
-          "sha256": "4af06c625eddf60b28b876562548ff03d99ff3650746946f472c367a70d6f6d2"
-        },
-        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
-          "address": "0x367a79",
-          "size": 172,
-          "sha256": "b9f6187112080a8eb74458d668227109c80d5e9459b68402a9ea28a9df38f990"
-        },
-        "_ZN15TouchScreenBase14touchCancelledERK7Point2DIsEl": {
-          "address": "0x367461",
-          "size": 72,
-          "sha256": "49d52c30708d114aab954019f483cae6112cc07ddfa4b80158c4c362b043cdaf"
-        },
-        "_ZN15TouchScreenBase5getIDEl": {
-          "address": "0x367849",
-          "size": 64,
-          "sha256": "72baa76e32d8a1fd136b926366d9faaa1be62ceae6e87d15fb2ca809ebaa5f29"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        }
-      },
-      "external_globals": {
-        "_ZTV7Point2DIsE": {
-          "got_slot": "0x6754c8"
-        }
-      },
-      "extra_definitions": [
-        "_ZN7Point2DIsED0Ev",
-        "_ZN7Point2DIsED1Ev",
-        "_ZTV7Point2DIsE"
-      ]
     },
     "touchscreen-android-touch-events": {
       "source": "src/game/input/TouchScreenAndroidTouchEvents.cpp",
@@ -51924,26 +51798,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN17TouchScreenIPhoneC1Effff": {
-          "kind": "code",
-          "address": "0x368209"
-        },
-        "_ZN17TouchScreenIPhoneC2Effff": {
-          "kind": "code",
-          "address": "0x368271"
-        },
-        "_ZN17TouchScreenIPhoneD0Ev": {
-          "kind": "code",
-          "address": "0x3681d5"
-        },
-        "_ZN17TouchScreenIPhoneD1Ev": {
-          "kind": "code",
-          "address": "0x3681b5"
-        },
-        "_ZN17TouchScreenIPhoneD2Ev": {
-          "kind": "code",
-          "address": "0x3681e9"
-        },
         "_ZN18TouchScreenAndroidC1Effff": {
           "kind": "code",
           "address": "0x366f45"
@@ -51992,9 +51846,6 @@
       "external_globals": {
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
-        },
-        "_ZTV17TouchScreenIPhone": {
-          "got_slot": "0x67509c"
         },
         "_ZTV18TouchScreenAndroid": {
           "got_slot": "0x676928"
@@ -77789,6 +77640,176 @@
       "tu": {
         "name": "WantedLevelManager.cpp",
         "file_symbol_index": 4649
+      }
+    },
+    "tu-touch-screen-iphone": {
+      "source": "src/game/input/TouchScreenIPhone.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK17TouchScreenIPhone12getLeftBoundEv": {
+          "kind": "code",
+          "address": "0x367ff9"
+        },
+        "_ZNK17TouchScreenIPhone13getRightBoundEv": {
+          "kind": "code",
+          "address": "0x368005"
+        },
+        "_ZNK17TouchScreenIPhone11getTopBoundEv": {
+          "kind": "code",
+          "address": "0x368011"
+        },
+        "_ZNK17TouchScreenIPhone14getBottomBoundEv": {
+          "kind": "code",
+          "address": "0x36801d"
+        },
+        "_ZN17TouchScreenIPhone14touchCancelledEffdiffl": {
+          "kind": "code",
+          "address": "0x368045"
+        },
+        "_ZN17TouchScreenIPhone10touchEndedEffdiffl": {
+          "kind": "code",
+          "address": "0x36809d"
+        },
+        "_ZN17TouchScreenIPhone10touchMovedEffdiffl": {
+          "kind": "code",
+          "address": "0x3680f5"
+        },
+        "_ZN17TouchScreenIPhone10touchBeganEffdiffl": {
+          "kind": "code",
+          "address": "0x36814d"
+        },
+        "_ZNK17TouchScreenIPhone18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
+          "kind": "code",
+          "address": "0x3681a5"
+        },
+        "_ZNK17TouchScreenIPhone15isRegionPressedERKN6glitch4core4rectIfEE": {
+          "kind": "code",
+          "address": "0x3681ad"
+        },
+        "_ZN17TouchScreenIPhoneD1Ev": {
+          "kind": "code",
+          "address": "0x3681b5"
+        },
+        "_ZN17TouchScreenIPhoneD0Ev": {
+          "kind": "code",
+          "address": "0x3681d5"
+        },
+        "_ZN17TouchScreenIPhoneD2Ev": {
+          "kind": "code",
+          "address": "0x3681e9"
+        },
+        "_ZN17TouchScreenIPhoneC1Effff": {
+          "kind": "code",
+          "address": "0x368209"
+        },
+        "_ZN17TouchScreenIPhoneC2Effff": {
+          "kind": "code",
+          "address": "0x368271"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl": {
+          "address": "0x3672fd",
+          "size": 152,
+          "sha256": "2218e344ecd4af9065a92e5a5472b272c34d608a69949ebd0f96d85c95299c0d"
+        },
+        "_ZN15TouchScreenBase10touchEndedERK7Point2DIsEl": {
+          "address": "0x367435",
+          "size": 44,
+          "sha256": "28d9c9523bcbd38b9a0b34f16269d390583fa04a08b2e00bd2e84583402fd71a"
+        },
+        "_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl": {
+          "address": "0x367395",
+          "size": 160,
+          "sha256": "4af06c625eddf60b28b876562548ff03d99ff3650746946f472c367a70d6f6d2"
+        },
+        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
+          "address": "0x367a79",
+          "size": 172,
+          "sha256": "b9f6187112080a8eb74458d668227109c80d5e9459b68402a9ea28a9df38f990"
+        },
+        "_ZN15TouchScreenBase14touchCancelledERK7Point2DIsEl": {
+          "address": "0x367461",
+          "size": 72,
+          "sha256": "49d52c30708d114aab954019f483cae6112cc07ddfa4b80158c4c362b043cdaf"
+        },
+        "_ZN15TouchScreenBase5getIDEl": {
+          "address": "0x367849",
+          "size": 64,
+          "sha256": "72baa76e32d8a1fd136b926366d9faaa1be62ceae6e87d15fb2ca809ebaa5f29"
+        },
+        "_ZN15TouchScreenBaseC2Ev": {
+          "address": "0x367029",
+          "size": 140,
+          "sha256": "1ae88796765b0bd1d35f8037ab5d18f7e173d80bc0c86b1500b0c511fa53583b"
+        },
+        "_ZN15TouchScreenBaseD2Ev": {
+          "address": "0x3672a1",
+          "size": 76,
+          "sha256": "010897b1ba7a0032d396b95db1e27b528e600a567819bbf55f189c52c1c03660"
+        },
+        "_ZNK15TouchScreenBase15isRegionPressedERKN6glitch4core4rectIfEE": {
+          "address": "0x3674a9",
+          "size": 148,
+          "sha256": "d117d4b8fa45cd64f763ac24f12fef4a7c2ce0e4274319dfad24514138973e60"
+        },
+        "_ZNK15TouchScreenBase18getTouchIDInRegionERKN6glitch4core4rectIfEE": {
+          "address": "0x3675d5",
+          "size": 150,
+          "sha256": "f04d53d73ac0adc415dbc1da182653e49f719d44215a363255d5ceb7cb066d43"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        }
+      },
+      "external_globals": {
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
+        },
+        "_ZTV17TouchScreenIPhone": {
+          "got_slot": "0x67509c"
+        },
+        "_ZTV7Point2DIsE": {
+          "got_slot": "0x6754c8"
+        }
+      },
+      "extra_definitions": [
+        "_ZN7Point2DIsED0Ev",
+        "_ZN7Point2DIsED1Ev",
+        "_ZTV17TouchScreenIPhone",
+        "_ZTV7Point2DIsE"
+      ],
+      "tu": {
+        "name": "TouchScreenIPhone.cpp",
+        "file_symbol_index": 16173
+      },
+      "comdat_referrers": {
+        "_ZTV17TouchScreenIPhone": {
+          "sha256": "660265fec5729d078c55ed6edce3a8f165f239e0ac169e5ff1ca1890082d03f3",
+          "relocations_sha256": "b033c37169607126020e2031e204cbc845799733124bc38e1ded8a713e1e40c4"
+        }
       }
     }
   }
