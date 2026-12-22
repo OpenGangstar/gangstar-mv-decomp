@@ -79459,7 +79459,7 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-finline-limit=64"
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN23CappingCollisionManager13shouldCollideEP7b2ShapeS1_": {

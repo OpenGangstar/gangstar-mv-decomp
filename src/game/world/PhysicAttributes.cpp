@@ -608,7 +608,7 @@ struct HeightmapVertex {
 class PhysicInfo {
 public:
     // Header inline; retail keeps the WEAK out-of-line copy at 0x2a51a0 that the
-    // PhysicAttributes constructor's array new calls (-finline-limit=64 keeps it
+    // PhysicAttributes constructor's array new calls (-finline-limit=72 keeps it
     // out of line, as in retail).
     PhysicInfo()
     {
