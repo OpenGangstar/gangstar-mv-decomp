@@ -30,15 +30,6 @@ public:
 };
 
 
-void Car::WarmUp()
-{
-    LevelObject::WarmUp();
-    if (s_nodePoolID[objectType] != 0xff) {
-        SceneNodeManager* manager = SceneNodeManager::getInstance();
-        manager->manage(s_nodePoolID[objectType], this, 26);
-    }
-}
-
 void Helicopter::WarmUp()
 {
     LevelObject::WarmUp();

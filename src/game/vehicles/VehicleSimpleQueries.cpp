@@ -125,5 +125,3 @@ private:
     int achievementId;                      // +0x3a0
 };
 
-bool Vehicle::hasWheels() const { return true; }
-glitch::scene::ISceneNode* Vehicle::getSkinMesh() { return skinMesh; }

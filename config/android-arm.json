@@ -2991,45 +2991,6 @@
         }
       }
     },
-    "car-drop-scene-node": {
-      "source": "src/game/vehicles/CarDropSceneNode.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Car13dropSceneNodeEv": {
-          "kind": "code",
-          "address": "0x33a3fd"
-        }
-      },
-      "external_functions": {
-        "_ZN7Vehicle13dropSceneNodeEv": {
-          "address": "0x34bb5d",
-          "size": 334,
-          "sha256": "8c727e0e463bf5e4a66fe0c463269ae47adc37b9ab5c6fd0fef657af640e2f45"
-        },
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
-          "address": "0x2b3451",
-          "size": 228,
-          "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
-        }
-      }
-    },
     "helicopter-apply-stop-condition": {
       "source": "src/game/vehicles/HelicopterApplyStopCondition.cpp",
       "flags": [
@@ -3913,116 +3874,6 @@
           "size": 316,
           "sha256": "6e274bad16d869c10b03d3b5f9915537da112984de8c38bb4a72787f1191211b"
         },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "plt_got": "0x673f94",
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        }
-      }
-    },
-    "car-reset-body-position": {
-      "source": "src/game/vehicles/CarResetBodyPosition.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Car17ResetBodyPositionEv": {
-          "kind": "code",
-          "address": "0x33a275"
-        }
-      },
-      "external_functions": {
-        "_ZNK11LevelObject9isEnabledEv": {
-          "address": "0x29f721",
-          "size": 8,
-          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
-        },
-        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
-          "address": "0x2a5af1",
-          "size": 82,
-          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
-        },
-        "_ZN6b2Body8SetXFormERK6b2Vec2f": {
-          "address": "0x567565",
-          "size": 300,
-          "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
-        },
-        "_ZN7Vehicle16resetPreviousPosEv": {
-          "address": "0x3467a5",
-          "size": 316,
-          "sha256": "6e274bad16d869c10b03d3b5f9915537da112984de8c38bb4a72787f1191211b"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "plt_got": "0x673f94",
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
-        }
-      }
-    },
-    "car-create-wheels": {
-      "source": "src/game/vehicles/CarCreateWheels.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Car12CreateWheelsEP13Box2DUserInfo": {
-          "kind": "code",
-          "address": "0x33d0a9"
-        }
-      },
-      "external_functions": {
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
           "size": 12,
@@ -21588,14 +21439,6 @@
         "_ZN5Wheel7setHandEb": {
           "kind": "code",
           "address": "0x2c0881"
-        },
-        "_ZNK7Vehicle9hasWheelsEv": {
-          "kind": "code",
-          "address": "0x339a7d"
-        },
-        "_ZN7Vehicle11getSkinMeshEv": {
-          "kind": "code",
-          "address": "0x339a75"
         }
       }
     },
@@ -29312,137 +29155,6 @@
         }
       }
     },
-    "car-setup-scene-node": {
-      "source": "src/game/vehicles/CarSetupSceneNode.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Car14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
-          "kind": "code",
-          "address": "0x33a57d"
-        }
-      },
-      "external_functions": {
-        "_Z16setupRenderLayerPN6glitch5scene10ISceneNodeEi": {
-          "address": "0x339a81",
-          "size": 48,
-          "sha256": "9b56b2be7e664484279a795df94c4c2a35d6b2e11068a368371057794c418c3d"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
-          "address": "0x2b4259",
-          "size": 576,
-          "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
-        },
-        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
-          "address": "0x3ea6f5",
-          "size": 72,
-          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
-        },
-        "_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
-          "address": "0x34d4b9",
-          "size": 668,
-          "sha256": "3e820e1d392343efb5c79475e081a5208684a937dc05bd982e0596678def129e"
-        }
-      },
-      "external_globals": {
-        "gNumPooledFire": {
-          "got_slot": "0x676130"
-        },
-        "gNumPooledSmoke": {
-          "got_slot": "0x676498"
-        }
-      },
-      "local_rodata": {
-        ".rodata._ZL19kWheelFrontLeftNode": {
-          "address": "0x5c1e54",
-          "size": 24,
-          "sha256": "81c6ace89942c4bd9ec76b11e4c4c327025b62795f07588d79be12c459f7473b"
-        },
-        ".rodata._ZL20kWheelFrontRightNode": {
-          "address": "0x5c1e6c",
-          "size": 24,
-          "sha256": "251faff30b6b22cb4aa3968224b66d0f03777b8aa0fc89986ba518834ba62254"
-        },
-        ".rodata._ZL18kWheelBackLeftNode": {
-          "address": "0x5c1e84",
-          "size": 24,
-          "sha256": "60d503493d3f64cfb4558261919c5d2fc57fea0619659185e573a53957aa0805"
-        },
-        ".rodata._ZL19kWheelBackRightNode": {
-          "address": "0x5c1e9c",
-          "size": 24,
-          "sha256": "86215d67b12ba44ee52368e977a9d8513de225bea0a9eb9fd3436054c255e155"
-        },
-        ".rodata._ZL13kInteriorNode": {
-          "address": "0x5c1eb4",
-          "size": 16,
-          "sha256": "2c64823472aebdf5c43367f9294c995c63d1b65239c11afdb479a6db4ee69766"
-        },
-        ".rodata._ZL9kRootNode": {
-          "address": "0x5bd4e4",
-          "size": 12,
-          "sha256": "9e1d16b014d007d2833f5b99ae9e36d87b92d5f0be33ae1a9f400595cb518673"
-        },
-        ".rodata._ZL16kBodyMorpherNode": {
-          "address": "0x5c1ec4",
-          "size": 28,
-          "sha256": "83b2d06f02e547db46dddbeb15d43fb1e3b9579c1fa6f020406f1c0ef6b86d18"
-        },
-        ".rodata._ZL18kCollisionMeshNode": {
-          "address": "0x5c1ee0",
-          "size": 16,
-          "sha256": "9e1fcaafe228f0c4b266ed1f9bc39c02c9999c9765da99eedbec05e9ee307349"
-        },
-        ".rodata._ZL10kSmokeFile": {
-          "address": "0x5c1f64",
-          "size": 20,
-          "sha256": "20317feef45ad173b0ab07765c5a1c7daa823b62cd515e3ed502bdd40789c448"
-        },
-        ".rodata._ZL16kLightSuvCopFile": {
-          "address": "0x5c1ef0",
-          "size": 28,
-          "sha256": "acbeaa8bf8704b617505d3c75226214282ee946da4c0ee65c5d1ffd765ac0469"
-        },
-        ".rodata._ZL20kLightPoliceRichFile": {
-          "address": "0x5c1f0c",
-          "size": 32,
-          "sha256": "194503c5bf64756fb6780b57263843682e72fd8b55cb74e11aedb1b56d993edd"
-        },
-        ".rodata._ZL16kLightSuvFbiFile": {
-          "address": "0x5c1f2c",
-          "size": 28,
-          "sha256": "9a74337e420e7b4c5d180eda897e8b769c61aad41cf9d98782e817a3bca51d2d"
-        },
-        ".rodata._ZL17kLightBearcatFile": {
-          "address": "0x5c1f48",
-          "size": 28,
-          "sha256": "6b76ae53df9be935b33c40f6268479190bb9f1ec478ada0c5cdaf34a9bd2302a"
-        }
-      }
-    },
     "animator-tree-node-set-destructors": {
       "source": "src/game/characters/AnimatorTreeNodeSetDestructors.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -29906,80 +29618,6 @@
         }
       }
     },
-    "car-members": {
-      "source": "src/game/vehicles/Car.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK3Car8hasDoorsEv": {
-          "kind": "code",
-          "address": "0x339ab1"
-        },
-        "_ZNK3Car21getLeftEnterAnimationEv": {
-          "kind": "code",
-          "address": "0x339ab5"
-        },
-        "_ZNK3Car22getRightEnterAnimationEv": {
-          "kind": "code",
-          "address": "0x339ab9"
-        },
-        "_ZNK3Car20getLeftExitAnimationEv": {
-          "kind": "code",
-          "address": "0x339abd"
-        },
-        "_ZNK3Car21getRightExitAnimationEv": {
-          "kind": "code",
-          "address": "0x339ac1"
-        },
-        "_ZN3Car18respondToCollisionERKN6glitch4core8vector3dIfEEf": {
-          "kind": "code",
-          "address": "0x33acd9"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "plt_got": "0x673f94",
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        }
-      }
-    },
     "vehicle-subclass-collision": {
       "source": "src/game/vehicles/VehicleSubclassCollision.cpp",
       "flags": [
@@ -30028,91 +29666,6 @@
         }
       }
     },
-    "car-grab-scene-node": {
-      "source": "src/game/vehicles/CarGrabSceneNode.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3Car13grabSceneNodeEiPPPv": {
-          "kind": "code",
-          "address": "0x33a739"
-        }
-      },
-      "external_functions": {
-        "__aeabi_ui2f": {
-          "address": "0x27e820",
-          "size": 12,
-          "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
-          "plt_got": "0x673d00"
-        },
-        "_ZN7Vehicle13grabSceneNodeEiPPPv": {
-          "address": "0x34bcad",
-          "size": 588,
-          "sha256": "beb3b03b242795778aceb1f87f57300e6a79575aafd0ae9cca5da6adecc40d99"
-        },
-        "_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE": {
-          "address": "0x2a5b6d",
-          "size": 704,
-          "sha256": "994c328eb01a942aba9a8e1ce21a7d2045bc7c2db9512ae31a8d4c76eb9ea2aa"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZN16SceneNodeManager11getInstanceEv": {
-          "address": "0x2b3929",
-          "size": 84,
-          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
-        },
-        "_ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv": {
-          "address": "0x2b3f61",
-          "size": 456,
-          "sha256": "09128c3491bd1dc8d80fa2c7024c4b4fbe389ab59fc0ee750e0f0d08c4bdbfed"
-        },
-        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
-          "address": "0x3e94f5",
-          "size": 4,
-          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
-        },
-        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
-          "address": "0x3e95a1",
-          "size": 14,
-          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
-        },
-        "_ZN7Vehicle14enableSkinningEb": {
-          "address": "0x348391",
-          "size": 20,
-          "sha256": "9021da821604279797bcb41ae83e163eb1aec995e9ae8f5c18fb3dfd198008d1"
-        },
-        "_ZN7Vehicle21enableBackfaceCullingEb": {
-          "address": "0x346485",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZN7Vehicle14toggleInteriorEb": {
-          "address": "0x3461c5",
-          "size": 20,
-          "sha256": "0f178750cff5a9249a3ef8db407fe5c822f0a537e5cd5c1490aa55a500e8c767"
-        },
-        "_ZN7Vehicle10CreateBodyEv": {
-          "address": "0x34b55d",
-          "size": 1216,
-          "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
-        }
-      }
-    },
     "vehicle-subclass-load-explosion": {
       "source": "src/game/vehicles/VehicleSubclassLoadExplosion.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -30130,10 +29683,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN3Car13loadExplosionEv": {
-          "kind": "code",
-          "address": "0x339ac5"
-        },
         "_ZN10Helicopter13loadExplosionEv": {
           "kind": "code",
           "address": "0x33e5d9"
@@ -30147,11 +29696,6 @@
         }
       },
       "local_rodata": {
-        ".rodata._ZL21carExplosionAnimation": {
-          "address": "0x5c1e3c",
-          "size": 24,
-          "sha256": "506dd4efc2fd99208522fd18e7e4311fcb50df4d54ce654f5c49caaffa1511d9"
-        },
         ".rodata._ZL28helicopterExplosionAnimation": {
           "address": "0x5c21a8",
           "size": 28,
@@ -30175,20 +29719,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN7Vehicle18getHardImpactSoundEv": {
-          "kind": "code",
-          "address": "0x339add"
-        },
-        "_ZN7Vehicle20getMediumImpactSoundEv": {
-          "kind": "code",
-          "address": "0x339b01"
-        },
-        "_ZN7Vehicle19getSmallImpactSoundEv": {
-          "kind": "code",
-          "address": "0x339b25"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "__aeabi_idivmod": {
           "address": "0x27ed30",
@@ -30203,17 +29734,7 @@
           "plt_got": "0x674038"
         }
       },
-      "external_globals": {
-        "_ZN7Vehicle18s_hardImpactSoundsE": {
-          "got_slot": "0x676438"
-        },
-        "_ZN7Vehicle19s_smallImpactSoundsE": {
-          "got_slot": "0x676a08"
-        },
-        "_ZN7Vehicle20s_mediumImpactSoundsE": {
-          "got_slot": "0x675e9c"
-        }
-      }
+      "external_globals": {}
     },
     "vehicle-subclass-warmup": {
       "source": "src/game/vehicles/VehicleSubclassWarmUp.cpp",
@@ -30232,10 +29753,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN3Car6WarmUpEv": {
-          "kind": "code",
-          "address": "0x33a901"
-        },
         "_ZN10Helicopter6WarmUpEv": {
           "kind": "code",
           "address": "0x340935"
@@ -30306,54 +29823,6 @@
         },
         "_ZN10Helicopter18s_heliImpactSoundsE": {
           "got_slot": "0x67563c"
-        }
-      }
-    },
-    "car-destructors": {
-      "source": "src/game/vehicles/CarDestructors.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3CarD1Ev": {
-          "kind": "code",
-          "address": "0x33a935"
-        },
-        "_ZN3CarD2Ev": {
-          "kind": "code",
-          "address": "0x33a971"
-        },
-        "_ZN3CarD0Ev": {
-          "kind": "code",
-          "address": "0x33a95d"
-        }
-      },
-      "external_functions": {
-        "_ZN7VehicleD2Ev": {
-          "address": "0x34d221",
-          "size": 664,
-          "sha256": "4ca38503f78aa248072a2887b980fef4458c95e28c7eeca7f6bdc3f2b266cb6d"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV3Car": {
-          "got_slot": "0x675218"
         }
       }
     },
@@ -30575,57 +30044,6 @@
       "external_globals": {
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
-        }
-      }
-    },
-    "car-constructors": {
-      "source": "src/game/vehicles/CarConstructors.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN3CarC2Ev": {
-          "kind": "code",
-          "address": "0x33aaf9"
-        },
-        "_ZN3CarC1Ev": {
-          "kind": "code",
-          "address": "0x33abe9"
-        }
-      },
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN7VehicleC2Ev": {
-          "address": "0x348e85",
-          "size": 1094,
-          "sha256": "d663c8aa376aefa21fb1516e057c716208bf651f23c94e23679872d5366e37d8"
-        }
-      },
-      "external_globals": {
-        "_ZTV3Car": {
-          "got_slot": "0x675218"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c1f78",
-          "size": 68,
-          "sha256": "49ce755cec681878efe10b0ef2fffe26d38a5d84aeda39d0954bc073d56bef38"
         }
       }
     },
@@ -74709,6 +74127,437 @@
               "_ZZN11CHudManager5setupEvE6hudman"
             ]
           ]
+        }
+      }
+    },
+    "tu-car": {
+      "source": "src/game/vehicles/Car.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZN7Vehicle11getSkinMeshEv": {
+          "kind": "code",
+          "address": "0x339a75"
+        },
+        "_ZNK7Vehicle9hasWheelsEv": {
+          "kind": "code",
+          "address": "0x339a7d"
+        },
+        "_ZNK3Car8hasDoorsEv": {
+          "kind": "code",
+          "address": "0x339ab1"
+        },
+        "_ZNK3Car21getLeftEnterAnimationEv": {
+          "kind": "code",
+          "address": "0x339ab5"
+        },
+        "_ZNK3Car22getRightEnterAnimationEv": {
+          "kind": "code",
+          "address": "0x339ab9"
+        },
+        "_ZNK3Car20getLeftExitAnimationEv": {
+          "kind": "code",
+          "address": "0x339abd"
+        },
+        "_ZNK3Car21getRightExitAnimationEv": {
+          "kind": "code",
+          "address": "0x339ac1"
+        },
+        "_ZN3Car13loadExplosionEv": {
+          "kind": "code",
+          "address": "0x339ac5"
+        },
+        "_ZN7Vehicle18getHardImpactSoundEv": {
+          "kind": "code",
+          "address": "0x339add"
+        },
+        "_ZN7Vehicle20getMediumImpactSoundEv": {
+          "kind": "code",
+          "address": "0x339b01"
+        },
+        "_ZN7Vehicle19getSmallImpactSoundEv": {
+          "kind": "code",
+          "address": "0x339b25"
+        },
+        "_ZN3Car17ResetBodyPositionEv": {
+          "kind": "code",
+          "address": "0x33a275"
+        },
+        "_ZN3Car13dropSceneNodeEv": {
+          "kind": "code",
+          "address": "0x33a3fd"
+        },
+        "_ZN3Car21loadExtraNodeElementsEv": {
+          "kind": "code",
+          "address": "0x33a469"
+        },
+        "_ZN3Car14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+          "kind": "code",
+          "address": "0x33a57d"
+        },
+        "_ZN3Car13grabSceneNodeEiPPPv": {
+          "kind": "code",
+          "address": "0x33a739"
+        },
+        "_ZN3Car6WarmUpEv": {
+          "kind": "code",
+          "address": "0x33a901"
+        },
+        "_ZN3CarD1Ev": {
+          "kind": "code",
+          "address": "0x33a935"
+        },
+        "_ZN3CarD0Ev": {
+          "kind": "code",
+          "address": "0x33a95d"
+        },
+        "_ZN3CarD2Ev": {
+          "kind": "code",
+          "address": "0x33a971"
+        },
+        "_ZN3CarC2Ev": {
+          "kind": "code",
+          "address": "0x33aaf9"
+        },
+        "_ZN3CarC1Ev": {
+          "kind": "code",
+          "address": "0x33abe9"
+        },
+        "_ZN3Car18respondToCollisionERKN6glitch4core8vector3dIfEEf": {
+          "kind": "code",
+          "address": "0x33acd9"
+        },
+        "_ZN3Car12CreateWheelsEP13Box2DUserInfo": {
+          "kind": "code",
+          "address": "0x33d0a9"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Car.cpp",
+        "file_symbol_index": 13732
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_Z16setupRenderLayerPN6glitch5scene10ISceneNodeEi": {
+          "address": "0x339a81",
+          "size": 48,
+          "sha256": "9b56b2be7e664484279a795df94c4c2a35d6b2e11068a368371057794c418c3d"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE": {
+          "address": "0x2a5b6d",
+          "size": 704,
+          "sha256": "994c328eb01a942aba9a8e1ce21a7d2045bc7c2db9512ae31a8d4c76eb9ea2aa"
+        },
+        "_ZN16SceneNodeManager11getInstanceEv": {
+          "address": "0x2b3929",
+          "size": 84,
+          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+        },
+        "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2b4259",
+          "size": 576,
+          "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
+        },
+        "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
+          "address": "0x2b3451",
+          "size": 228,
+          "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
+        },
+        "_ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv": {
+          "address": "0x2b3f61",
+          "size": 456,
+          "sha256": "09128c3491bd1dc8d80fa2c7024c4b4fbe389ab59fc0ee750e0f0d08c4bdbfed"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
+        },
+        "_ZN6b2Body8SetXFormERK6b2Vec2f": {
+          "address": "0x567565",
+          "size": 300,
+          "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
+        },
+        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+          "address": "0x3ea6f5",
+          "size": 72,
+          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+        },
+        "_ZN7Vehicle10CreateBodyEv": {
+          "address": "0x34b55d",
+          "size": 1216,
+          "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
+        },
+        "_ZN7Vehicle13dropSceneNodeEv": {
+          "address": "0x34bb5d",
+          "size": 334,
+          "sha256": "8c727e0e463bf5e4a66fe0c463269ae47adc37b9ab5c6fd0fef657af640e2f45"
+        },
+        "_ZN7Vehicle13grabSceneNodeEiPPPv": {
+          "address": "0x34bcad",
+          "size": 588,
+          "sha256": "beb3b03b242795778aceb1f87f57300e6a79575aafd0ae9cca5da6adecc40d99"
+        },
+        "_ZN7Vehicle13loadExplosionEPKc": {
+          "address": "0x347df5",
+          "size": 52,
+          "sha256": "90523e69be4ff25f13af1b700d4e42af653969431d39981028013311312a913d"
+        },
+        "_ZN7Vehicle14enableSkinningEb": {
+          "address": "0x348391",
+          "size": 20,
+          "sha256": "9021da821604279797bcb41ae83e163eb1aec995e9ae8f5c18fb3dfd198008d1"
+        },
+        "_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+          "address": "0x34d4b9",
+          "size": 668,
+          "sha256": "3e820e1d392343efb5c79475e081a5208684a937dc05bd982e0596678def129e"
+        },
+        "_ZN7Vehicle14toggleInteriorEb": {
+          "address": "0x3461c5",
+          "size": 20,
+          "sha256": "0f178750cff5a9249a3ef8db407fe5c822f0a537e5cd5c1490aa55a500e8c767"
+        },
+        "_ZN7Vehicle16resetPreviousPosEv": {
+          "address": "0x3467a5",
+          "size": 316,
+          "sha256": "6e274bad16d869c10b03d3b5f9915537da112984de8c38bb4a72787f1191211b"
+        },
+        "_ZN7Vehicle21enableBackfaceCullingEb": {
+          "address": "0x346485",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN7VehicleC2Ev": {
+          "address": "0x348e85",
+          "size": 1094,
+          "sha256": "d663c8aa376aefa21fb1516e057c716208bf651f23c94e23679872d5366e37d8"
+        },
+        "_ZN7VehicleD2Ev": {
+          "address": "0x34d221",
+          "size": 664,
+          "sha256": "4ca38503f78aa248072a2887b980fef4458c95e28c7eeca7f6bdc3f2b266cb6d"
+        },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
+          "address": "0x2a5af1",
+          "size": 82,
+          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
+        },
+        "_ZNK6glitch5scene10ISceneNode12getAnimatorsEv": {
+          "address": "0x3e94f5",
+          "size": 4,
+          "sha256": "6ae7b82571760bb6b01641e9ba1fa7e8de92fb6e04bf08da3e0eaa1bad68e841"
+        },
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "__aeabi_ui2f": {
+          "address": "0x27e820",
+          "size": 12,
+          "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
+          "plt_got": "0x673d00"
+        },
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
+        }
+      },
+      "external_globals": {
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "got_slot": "0x6759fc"
+        },
+        "_ZN7Vehicle18s_hardImpactSoundsE": {
+          "got_slot": "0x676438"
+        },
+        "_ZN7Vehicle19s_smallImpactSoundsE": {
+          "got_slot": "0x676a08"
+        },
+        "_ZN7Vehicle20s_mediumImpactSoundsE": {
+          "got_slot": "0x675e9c"
+        },
+        "_ZTV3Car": {
+          "got_slot": "0x675218"
+        },
+        "gNumPooledFire": {
+          "got_slot": "0x676130"
+        },
+        "gNumPooledSmoke": {
+          "got_slot": "0x676498"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL22kCarExplosionAnimation": {
+          "address": "0x5c1e3c",
+          "size": 24,
+          "sha256": "506dd4efc2fd99208522fd18e7e4311fcb50df4d54ce654f5c49caaffa1511d9"
+        },
+        ".rodata._ZL19kWheelFrontLeftNode": {
+          "address": "0x5c1e54",
+          "size": 24,
+          "sha256": "81c6ace89942c4bd9ec76b11e4c4c327025b62795f07588d79be12c459f7473b"
+        },
+        ".rodata._ZL20kWheelFrontRightNode": {
+          "address": "0x5c1e6c",
+          "size": 24,
+          "sha256": "251faff30b6b22cb4aa3968224b66d0f03777b8aa0fc89986ba518834ba62254"
+        },
+        ".rodata._ZL18kWheelBackLeftNode": {
+          "address": "0x5c1e84",
+          "size": 24,
+          "sha256": "60d503493d3f64cfb4558261919c5d2fc57fea0619659185e573a53957aa0805"
+        },
+        ".rodata._ZL19kWheelBackRightNode": {
+          "address": "0x5c1e9c",
+          "size": 24,
+          "sha256": "86215d67b12ba44ee52368e977a9d8513de225bea0a9eb9fd3436054c255e155"
+        },
+        ".rodata._ZL13kInteriorNode": {
+          "address": "0x5c1eb4",
+          "size": 16,
+          "sha256": "2c64823472aebdf5c43367f9294c995c63d1b65239c11afdb479a6db4ee69766"
+        },
+        ".rodata._ZL9kRootNode": {
+          "address": "0x5bd4e4",
+          "size": 12,
+          "sha256": "9e1d16b014d007d2833f5b99ae9e36d87b92d5f0be33ae1a9f400595cb518673",
+          "merged_foreign": true
+        },
+        ".rodata._ZL16kBodyMorpherNode": {
+          "address": "0x5c1ec4",
+          "size": 28,
+          "sha256": "83b2d06f02e547db46dddbeb15d43fb1e3b9579c1fa6f020406f1c0ef6b86d18"
+        },
+        ".rodata._ZL18kCollisionMeshNode": {
+          "address": "0x5c1ee0",
+          "size": 16,
+          "sha256": "9e1fcaafe228f0c4b266ed1f9bc39c02c9999c9765da99eedbec05e9ee307349"
+        },
+        ".rodata._ZL10kSmokeFile": {
+          "address": "0x5c1f64",
+          "size": 20,
+          "sha256": "20317feef45ad173b0ab07765c5a1c7daa823b62cd515e3ed502bdd40789c448"
+        },
+        ".rodata._ZL16kLightSuvCopFile": {
+          "address": "0x5c1ef0",
+          "size": 28,
+          "sha256": "acbeaa8bf8704b617505d3c75226214282ee946da4c0ee65c5d1ffd765ac0469"
+        },
+        ".rodata._ZL20kLightPoliceRichFile": {
+          "address": "0x5c1f0c",
+          "size": 32,
+          "sha256": "194503c5bf64756fb6780b57263843682e72fd8b55cb74e11aedb1b56d993edd"
+        },
+        ".rodata._ZL16kLightSuvFbiFile": {
+          "address": "0x5c1f2c",
+          "size": 28,
+          "sha256": "9a74337e420e7b4c5d180eda897e8b769c61aad41cf9d98782e817a3bca51d2d"
+        },
+        ".rodata._ZL17kLightBearcatFile": {
+          "address": "0x5c1f48",
+          "size": 28,
+          "sha256": "6b76ae53df9be935b33c40f6268479190bb9f1ec478ada0c5cdaf34a9bd2302a"
+        },
+        ".rodata.str1.4": {
+          "address": "0x5c1f78",
+          "size": 68,
+          "sha256": "49ce755cec681878efe10b0ef2fffe26d38a5d84aeda39d0954bc073d56bef38"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV3Car"
+      ],
+      "comdat_referrers": {
+        "_ZTV3Car": {
+          "sha256": "04253f7800fda6a8bf0e2a6eefc0223f14751aa0a97c116c8e70f3f123d11271",
+          "relocations_sha256": "dbcc7f7a97c66e067996324ebd8a10d0d8ee0d1c31bf4b43c4b435d0e362f5db"
         }
       }
     }

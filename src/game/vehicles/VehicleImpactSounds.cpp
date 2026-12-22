@@ -21,17 +21,3 @@ public:
     static const int s_hardImpactSounds[3];
 };
 
-__attribute__((weak)) int Vehicle::getHardImpactSound()
-{
-    return s_hardImpactSounds[rand() % 3];
-}
-
-__attribute__((weak)) int Vehicle::getMediumImpactSound()
-{
-    return s_mediumImpactSounds[rand() % 3];
-}
-
-__attribute__((weak)) int Vehicle::getSmallImpactSound()
-{
-    return s_smallImpactSounds[rand() % 3];
-}

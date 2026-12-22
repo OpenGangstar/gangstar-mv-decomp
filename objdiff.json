@@ -249,11 +249,6 @@
       "base_path": "build/android-arm/base/slide-control-draw2d.elf"
     },
     {
-      "name": "car-drop-scene-node",
-      "target_path": "build/android-arm/target/car-drop-scene-node.o",
-      "base_path": "build/android-arm/base/car-drop-scene-node.elf"
-    },
-    {
       "name": "helicopter-apply-stop-condition",
       "target_path": "build/android-arm/target/helicopter-apply-stop-condition.o",
       "base_path": "build/android-arm/base/helicopter-apply-stop-condition.elf"
@@ -352,16 +347,6 @@
       "name": "helicopter-reset-body-position",
       "target_path": "build/android-arm/target/helicopter-reset-body-position.o",
       "base_path": "build/android-arm/base/helicopter-reset-body-position.objdiff.elf"
-    },
-    {
-      "name": "car-reset-body-position",
-      "target_path": "build/android-arm/target/car-reset-body-position.o",
-      "base_path": "build/android-arm/base/car-reset-body-position.objdiff.elf"
-    },
-    {
-      "name": "car-create-wheels",
-      "target_path": "build/android-arm/target/car-create-wheels.o",
-      "base_path": "build/android-arm/base/car-create-wheels.objdiff.elf"
     },
     {
       "name": "helicopter-create-wheels",
@@ -2034,11 +2019,6 @@
       "base_path": "build/android-arm/base/character-change-weapon.objdiff.elf"
     },
     {
-      "name": "car-setup-scene-node",
-      "target_path": "build/android-arm/target/car-setup-scene-node.o",
-      "base_path": "build/android-arm/base/car-setup-scene-node.objdiff.elf"
-    },
-    {
       "name": "animator-tree-node-set-destructors",
       "target_path": "build/android-arm/target/animator-tree-node-set-destructors.o",
       "base_path": "build/android-arm/base/animator-tree-node-set-destructors.objdiff.elf"
@@ -2069,19 +2049,9 @@
       "base_path": "build/android-arm/base/character-die.objdiff.elf"
     },
     {
-      "name": "car-members",
-      "target_path": "build/android-arm/target/car-members.o",
-      "base_path": "build/android-arm/base/car-members.elf"
-    },
-    {
       "name": "vehicle-subclass-collision",
       "target_path": "build/android-arm/target/vehicle-subclass-collision.o",
       "base_path": "build/android-arm/base/vehicle-subclass-collision.elf"
-    },
-    {
-      "name": "car-grab-scene-node",
-      "target_path": "build/android-arm/target/car-grab-scene-node.o",
-      "base_path": "build/android-arm/base/car-grab-scene-node.elf"
     },
     {
       "name": "vehicle-subclass-load-explosion",
@@ -2104,11 +2074,6 @@
       "base_path": "build/android-arm/base/vehicle-subclass-impact-sound.objdiff.elf"
     },
     {
-      "name": "car-destructors",
-      "target_path": "build/android-arm/target/car-destructors.o",
-      "base_path": "build/android-arm/base/car-destructors.objdiff.elf"
-    },
-    {
       "name": "car-morphing-mesh-ctors",
       "target_path": "build/android-arm/target/car-morphing-mesh-ctors.o",
       "base_path": "build/android-arm/base/car-morphing-mesh-ctors.objdiff.elf"
@@ -2122,11 +2087,6 @@
       "name": "vehicle-quick-fix",
       "target_path": "build/android-arm/target/vehicle-quick-fix.o",
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
-    },
-    {
-      "name": "car-constructors",
-      "target_path": "build/android-arm/target/car-constructors.o",
-      "base_path": "build/android-arm/base/car-constructors.objdiff.elf"
     },
     {
       "name": "helicopter-constructors",
@@ -3647,6 +3607,11 @@
       "name": "tu-chud-manager",
       "target_path": "build/android-arm/target/tu-chud-manager.o",
       "base_path": "build/android-arm/base/tu-chud-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-car",
+      "target_path": "build/android-arm/target/tu-car.o",
+      "base_path": "build/android-arm/base/tu-car.objdiff.elf"
     }
   ]
 }
