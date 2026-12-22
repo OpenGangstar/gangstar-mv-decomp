@@ -1699,11 +1699,6 @@
       "base_path": "build/android-arm/base/explosion-anim-callback.o"
     },
     {
-      "name": "bullet-trace-impacts",
-      "target_path": "build/android-arm/target/bullet-trace-impacts.o",
-      "base_path": "build/android-arm/base/bullet-trace-impacts.o"
-    },
-    {
       "name": "rocket-accessors",
       "target_path": "build/android-arm/target/rocket-accessors.o",
       "base_path": "build/android-arm/base/rocket-accessors.o"
@@ -1887,11 +1882,6 @@
       "name": "weapon-readiness",
       "target_path": "build/android-arm/target/weapon-readiness.o",
       "base_path": "build/android-arm/base/weapon-readiness.o"
-    },
-    {
-      "name": "bullet-trace-register",
-      "target_path": "build/android-arm/target/bullet-trace-register.o",
-      "base_path": "build/android-arm/base/bullet-trace-register.o"
     },
     {
       "name": "persistence-blocks",
@@ -2647,11 +2637,6 @@
       "name": "hud-element-draw-thunk",
       "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
       "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
-    },
-    {
-      "name": "bullet-trace-manager-destructors",
-      "target_path": "build/android-arm/target/bullet-trace-manager-destructors.o",
-      "base_path": "build/android-arm/base/bullet-trace-manager-destructors.objdiff.elf"
     },
     {
       "name": "rocket-launch",
@@ -3982,11 +3967,6 @@
       "name": "combat-ev-npc-attacked",
       "target_path": "build/android-arm/target/combat-ev-npc-attacked.o",
       "base_path": "build/android-arm/base/combat-ev-npc-attacked.objdiff.elf"
-    },
-    {
-      "name": "combat-bullet-trace-bounding-box",
-      "target_path": "build/android-arm/target/combat-bullet-trace-bounding-box.o",
-      "base_path": "build/android-arm/base/combat-bullet-trace-bounding-box.objdiff.elf"
     },
     {
       "name": "mission-mask",
@@ -6077,6 +6057,11 @@
       "name": "tu-app",
       "target_path": "build/android-arm/target/tu-app.o",
       "base_path": "build/android-arm/base/tu-app.objdiff.elf"
+    },
+    {
+      "name": "tu-bullet-trace-manager",
+      "target_path": "build/android-arm/target/tu-bullet-trace-manager.o",
+      "base_path": "build/android-arm/base/tu-bullet-trace-manager.objdiff.elf"
     }
   ]
 }

@@ -110,9 +110,6 @@ buffer-stream-tell
 buffer-stream-write
 buffer-stream-write-stream
 build-texture-mat-id-map
-bullet-trace-impacts
-bullet-trace-manager-destructors
-bullet-trace-register
 camera-accessors
 camera-enters
 camera-facing
@@ -256,7 +253,6 @@ collision-callback-destroy
 collision-can-go-to-point
 collision-intersect-capsule
 collision-mesh-lifecycle
-combat-bullet-trace-bounding-box
 combat-ev-npc-attacked
 combat-explosion-load
 combat-grenade-load

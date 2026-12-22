@@ -17291,28 +17291,6 @@
         }
       }
     },
-    "bullet-trace-impacts": {
-      "source": "src/game/combat/BulletTraceManagerImpacts.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN18BulletTraceManager10getImpactsEv": {
-          "kind": "code",
-          "address": "0x30abe9"
-        }
-      }
-    },
     "rocket-accessors": {
       "source": "src/game/combat/RocketAccessors.cpp",
       "flags": [
@@ -18984,35 +18962,6 @@
           "size": 12,
           "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
           "plt_got": "0x673d74"
-        }
-      }
-    },
-    "bullet-trace-register": {
-      "source": "src/game/combat/BulletTraceRegister.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN18BulletTraceManager19onRegisterSceneNodeEv": {
-          "kind": "code",
-          "address": "0x30ac0d"
-        }
-      },
-      "external_functions": {
-        "_ZN6glitch5scene10ISceneNode19setAutomaticCullingENS0_14E_CULLING_TYPEE": {
-          "address": "0x3e95b1",
-          "size": 8,
-          "sha256": "24539f128c5260d6f6b667936b3938e697d0fe67ff8a9b98394f72213005b2bc"
         }
       }
     },
@@ -29085,97 +29034,6 @@
         }
       },
       "verification_mode": "miami_got_generic_v1"
-    },
-    "bullet-trace-manager-destructors": {
-      "source": "src/game/combat/BulletTraceManagerDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN18BulletTraceManagerD1Ev": {
-          "kind": "code",
-          "address": "0x30b4c5"
-        },
-        "_ZN18BulletTraceManagerD0Ev": {
-          "kind": "code",
-          "address": "0x30b595"
-        },
-        "_ZN18BulletTraceManagerD2Ev": {
-          "kind": "code",
-          "address": "0x30b5a9"
-        },
-        "_ZTv0_n24_N18BulletTraceManagerD0Ev": {
-          "kind": "code",
-          "address": "0x30bde1"
-        },
-        "_ZTv0_n12_N18BulletTraceManagerD0Ev": {
-          "kind": "code",
-          "address": "0x30bdf1"
-        },
-        "_ZTv0_n24_N18BulletTraceManagerD1Ev": {
-          "kind": "code",
-          "address": "0x30be01"
-        },
-        "_ZTv0_n12_N18BulletTraceManagerD1Ev": {
-          "kind": "code",
-          "address": "0x30be11"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
-          "address": "0x283bc5",
-          "size": 36,
-          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
-        },
-        "_ZN6glitch5scene10ISceneNodeD2Ev": {
-          "address": "0x3eaa39",
-          "size": 194,
-          "sha256": "14f0b03e6daf2387c9524d61b556e70fa0f215d4f68dfd29110eb1317cb52578"
-        },
-        "_ZN6glitch5video14CVertexStreamsD1Ev": {
-          "address": "0x42aaed",
-          "size": 34,
-          "sha256": "59e055b42044a151ec5034978d731b2c2a9ed546e6a3c9696b7a86e115c11b68"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTT18BulletTraceManager": {
-          "got_slot": "0x6769a0"
-        },
-        "_ZTV18BulletTraceManager": {
-          "got_slot": "0x676d2c"
-        },
-        "_ZTVN6glitch17IReferenceCountedE": {
-          "got_slot": "0x675ab4"
-        }
-      }
     },
     "rocket-launch": {
       "source": "src/game/combat/RocketLaunch.cpp",
@@ -50809,73 +50667,6 @@
         "_ZTV13EvNPCAttacked",
         "_ZTV6IEvent"
       ]
-    },
-    "combat-bullet-trace-bounding-box": {
-      "source": "src/game/combat/BulletTraceManagerBoundingBox.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fno-data-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK18BulletTraceManager14getBoundingBoxEv": {
-          "kind": "code",
-          "address": "0x30ac5d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "static_initializer": {
-        "address": "0x30abf1",
-        "size": 28,
-        "sha256": "09a8a59d0514751651647dab9089690f02d9f999488254fca2b48eac76cde14a"
-      },
-      "external_functions": {
-        "__cxa_guard_acquire": {
-          "address": "0x27ec10",
-          "size": 12,
-          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
-          "plt_got": "0x673e50"
-        },
-        "__cxa_guard_release": {
-          "address": "0x27ee50",
-          "size": 12,
-          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
-          "plt_got": "0x673f10"
-        }
-      },
-      "local_data": {
-        ".bss": {
-          "address": "0xaa5ec0",
-          "size": 40,
-          "kind": "bss",
-          "objects": [
-            [
-              0,
-              12,
-              "_ZN6glitch2psL5vHalfE"
-            ],
-            [
-              12,
-              4,
-              "_ZGVZNK18BulletTraceManager14getBoundingBoxEvE8EmptyBox"
-            ],
-            [
-              16,
-              24,
-              "_ZZNK18BulletTraceManager14getBoundingBoxEvE8EmptyBox"
-            ]
-          ]
-        }
-      }
     },
     "mission-mask": {
       "source": "src/game/missions/MissionMask.cpp",
@@ -83703,6 +83494,159 @@
       "tu": {
         "name": "app.cpp",
         "file_symbol_index": 38790
+      }
+    },
+    "tu-bullet-trace-manager": {
+      "source": "src/game/combat/BulletTraceManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-data-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN18BulletTraceManager10getImpactsEv": {
+          "kind": "code",
+          "address": "0x30abe9"
+        },
+        "_ZN18BulletTraceManager19onRegisterSceneNodeEv": {
+          "kind": "code",
+          "address": "0x30ac0d"
+        },
+        "_ZNK18BulletTraceManager14getBoundingBoxEv": {
+          "kind": "code",
+          "address": "0x30ac5d"
+        },
+        "_ZN18BulletTraceManagerD1Ev": {
+          "kind": "code",
+          "address": "0x30b4c5"
+        },
+        "_ZN18BulletTraceManagerD0Ev": {
+          "kind": "code",
+          "address": "0x30b595"
+        },
+        "_ZN18BulletTraceManagerD2Ev": {
+          "kind": "code",
+          "address": "0x30b5a9"
+        },
+        "_ZTv0_n24_N18BulletTraceManagerD0Ev": {
+          "kind": "code",
+          "address": "0x30bde1"
+        },
+        "_ZTv0_n12_N18BulletTraceManagerD0Ev": {
+          "kind": "code",
+          "address": "0x30bdf1"
+        },
+        "_ZTv0_n24_N18BulletTraceManagerD1Ev": {
+          "kind": "code",
+          "address": "0x30be01"
+        },
+        "_ZTv0_n12_N18BulletTraceManagerD1Ev": {
+          "kind": "code",
+          "address": "0x30be11"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
+          "address": "0x283bc5",
+          "size": 36,
+          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
+        },
+        "_ZN6glitch5scene10ISceneNode19setAutomaticCullingENS0_14E_CULLING_TYPEE": {
+          "address": "0x3e95b1",
+          "size": 8,
+          "sha256": "24539f128c5260d6f6b667936b3938e697d0fe67ff8a9b98394f72213005b2bc"
+        },
+        "_ZN6glitch5scene10ISceneNodeD2Ev": {
+          "address": "0x3eaa39",
+          "size": 194,
+          "sha256": "14f0b03e6daf2387c9524d61b556e70fa0f215d4f68dfd29110eb1317cb52578"
+        },
+        "_ZN6glitch5video14CVertexStreamsD1Ev": {
+          "address": "0x42aaed",
+          "size": 34,
+          "sha256": "59e055b42044a151ec5034978d731b2c2a9ed546e6a3c9696b7a86e115c11b68"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
+        }
+      },
+      "external_globals": {
+        "_ZTT18BulletTraceManager": {
+          "got_slot": "0x6769a0"
+        },
+        "_ZTV18BulletTraceManager": {
+          "got_slot": "0x676d2c"
+        },
+        "_ZTVN6glitch17IReferenceCountedE": {
+          "got_slot": "0x675ab4"
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa5ec0",
+          "size": 40,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              4,
+              "_ZGVZNK18BulletTraceManager14getBoundingBoxEvE8EmptyBox"
+            ],
+            [
+              16,
+              24,
+              "_ZZNK18BulletTraceManager14getBoundingBoxEvE8EmptyBox"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x30abf1",
+        "size": 28,
+        "sha256": "09a8a59d0514751651647dab9089690f02d9f999488254fca2b48eac76cde14a"
+      },
+      "tu": {
+        "name": "BulletTraceManager.cpp",
+        "file_symbol_index": 11620
       }
     }
   }
