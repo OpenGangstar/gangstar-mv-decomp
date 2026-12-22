@@ -2299,11 +2299,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-streaming-update.objdiff.elf"
     },
     {
-      "name": "preferences-default-filename",
-      "target_path": "build/android-arm/target/preferences-default-filename.o",
-      "base_path": "build/android-arm/base/preferences-default-filename.objdiff.elf"
-    },
-    {
       "name": "filesystemglf-open",
       "target_path": "build/android-arm/target/filesystemglf-open.o",
       "base_path": "build/android-arm/base/filesystemglf-open.objdiff.elf"
@@ -2329,11 +2324,6 @@
       "base_path": "build/android-arm/base/lowres-city-destructors.objdiff.elf"
     },
     {
-      "name": "preferences-exist",
-      "target_path": "build/android-arm/target/preferences-exist.o",
-      "base_path": "build/android-arm/base/preferences-exist.objdiff.elf"
-    },
-    {
       "name": "stream-texture-manager-get",
       "target_path": "build/android-arm/target/stream-texture-manager-get.o",
       "base_path": "build/android-arm/base/stream-texture-manager-get.objdiff.elf"
@@ -2349,11 +2339,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-change-material-type.objdiff.elf"
     },
     {
-      "name": "preferences-get-orientation",
-      "target_path": "build/android-arm/target/preferences-get-orientation.o",
-      "base_path": "build/android-arm/base/preferences-get-orientation.objdiff.elf"
-    },
-    {
       "name": "gs3dstuff-load-city-desc",
       "target_path": "build/android-arm/target/gs3dstuff-load-city-desc.o",
       "base_path": "build/android-arm/base/gs3dstuff-load-city-desc.objdiff.elf"
@@ -2367,11 +2352,6 @@
       "name": "light-factory-create-material",
       "target_path": "build/android-arm/target/light-factory-create-material.o",
       "base_path": "build/android-arm/base/light-factory-create-material.objdiff.elf"
-    },
-    {
-      "name": "preferences-sample-and-save",
-      "target_path": "build/android-arm/target/preferences-sample-and-save.o",
-      "base_path": "build/android-arm/base/preferences-sample-and-save.objdiff.elf"
     },
     {
       "name": "global-tweaks-ctor",
@@ -3552,6 +3532,11 @@
       "name": "tu-scene-node-manager",
       "target_path": "build/android-arm/target/tu-scene-node-manager.o",
       "base_path": "build/android-arm/base/tu-scene-node-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-preferences",
+      "target_path": "build/android-arm/target/tu-preferences.o",
+      "base_path": "build/android-arm/base/tu-preferences.objdiff.elf"
     }
   ]
 }

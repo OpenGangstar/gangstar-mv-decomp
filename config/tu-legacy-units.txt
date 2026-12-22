@@ -392,10 +392,6 @@ option-volumes-got-focus
 option-volumes-notify
 physic-attributes-trivial
 pinch-camera-zoom
-preferences-default-filename
-preferences-exist
-preferences-get-orientation
-preferences-sample-and-save
 radio-station-controller-members
 rendering-misc-globals
 resume-state-from-interrupt
