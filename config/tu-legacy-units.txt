@@ -585,8 +585,6 @@ hud-walking-near
 hud-walking-near-cover
 hud-wanted-meter
 hud-wanted-meter-draw2d-thunk
-hud-weapon-selector-touch
-hud-weapon-selector-touch-thunks
 idrawable-comp
 ievent-destructor
 ievent-receiver-destructor
@@ -1213,8 +1211,6 @@ weapon-manager-unlocks
 weapon-node-queries
 weapon-queries
 weapon-readiness
-weapon-selector-destructors
-weapon-selector-draw2d
 weapon-shoot-sounds
 weapon-targeting-debug
 weapon-visibility

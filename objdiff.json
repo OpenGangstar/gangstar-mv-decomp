@@ -4639,11 +4639,6 @@
       "base_path": "build/android-arm/base/input-control-manager-enter-vehicle.objdiff.elf"
     },
     {
-      "name": "hud-weapon-selector-touch",
-      "target_path": "build/android-arm/target/hud-weapon-selector-touch.o",
-      "base_path": "build/android-arm/base/hud-weapon-selector-touch.objdiff.elf"
-    },
-    {
       "name": "hud-bar-updates",
       "target_path": "build/android-arm/target/hud-bar-updates.o",
       "base_path": "build/android-arm/base/hud-bar-updates.objdiff.elf"
@@ -5864,11 +5859,6 @@
       "base_path": "build/android-arm/base/swipe-button-touch-release-thunk.objdiff.elf"
     },
     {
-      "name": "hud-weapon-selector-touch-thunks",
-      "target_path": "build/android-arm/target/hud-weapon-selector-touch-thunks.o",
-      "base_path": "build/android-arm/base/hud-weapon-selector-touch-thunks.objdiff.elf"
-    },
-    {
       "name": "hud-car-bar-draw2d-thunk",
       "target_path": "build/android-arm/target/hud-car-bar-draw2d-thunk.o",
       "base_path": "build/android-arm/base/hud-car-bar-draw2d-thunk.objdiff.elf"
@@ -6049,11 +6039,6 @@
       "base_path": "build/android-arm/base/hud-manager-destructors.objdiff.elf"
     },
     {
-      "name": "weapon-selector-destructors",
-      "target_path": "build/android-arm/target/weapon-selector-destructors.o",
-      "base_path": "build/android-arm/base/weapon-selector-destructors.objdiff.elf"
-    },
-    {
       "name": "hud-screen-constructors",
       "target_path": "build/android-arm/target/hud-screen-constructors.o",
       "base_path": "build/android-arm/base/hud-screen-constructors.objdiff.elf"
@@ -6207,11 +6192,6 @@
       "name": "info-about-update",
       "target_path": "build/android-arm/target/info-about-update.o",
       "base_path": "build/android-arm/base/info-about-update.objdiff.elf"
-    },
-    {
-      "name": "weapon-selector-draw2d",
-      "target_path": "build/android-arm/target/weapon-selector-draw2d.o",
-      "base_path": "build/android-arm/base/weapon-selector-draw2d.objdiff.elf"
     },
     {
       "name": "health-bar-update",
@@ -6407,6 +6387,11 @@
       "name": "tu-cstream-texture",
       "target_path": "build/android-arm/target/tu-cstream-texture.o",
       "base_path": "build/android-arm/base/tu-cstream-texture.objdiff.elf"
+    },
+    {
+      "name": "tu-weapon-selector",
+      "target_path": "build/android-arm/target/tu-weapon-selector.o",
+      "base_path": "build/android-arm/base/tu-weapon-selector.objdiff.elf"
     }
   ]
 }

@@ -8,12 +8,6 @@ public:
     int getWeaponType() const;
 };
 
-class ScriptManager {
-public:
-    static ScriptManager* getInstance();
-    bool isInCinematic() const;
-};
-
 class LevelObject {
 public:
     virtual void unknownLevelObjectSlot0();
@@ -112,7 +106,6 @@ public:
 class Player : public PlayerPrimary, public LevelObject {
 public:
     static Player* s_player;
-    bool showWeaponSelector();
     unsigned char unobserved8[0x588 - 8];
     unsigned int stateFlags;  // +0x588
 };
@@ -151,20 +144,6 @@ class CarBar : public Gauge {
 public:
     void draw2d() const;
 };
-
-class WeaponSelector : public HudElement {
-public:
-    bool isVisible() const;
-};
-
-bool WeaponSelector::isVisible() const
-{
-    if (!(flags & 1))
-        return false;
-    if (!Player::s_player->showWeaponSelector())
-        return false;
-    return !ScriptManager::getInstance()->isInCinematic();
-}
 
 void CarBar::draw2d() const
 {
