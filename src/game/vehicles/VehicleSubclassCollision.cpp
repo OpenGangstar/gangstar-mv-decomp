@@ -1,5 +1,5 @@
-// Reconstructed from Miami retail assembly (Boat, Helicopter and Moto
-// collision responses). No WCH counterpart exists for these bodies.
+// Reconstructed from Miami retail assembly (Helicopter and Moto collision
+// responses; Boat's moved to the tu-boat unit). No WCH counterpart exists for these bodies.
 // Partial Miami ABI view; offsets follow the retail loads and stores.
 
 namespace glitch { namespace core {
@@ -83,13 +83,6 @@ public:
     VehicleWheel* wheels;            // +0x88
 };
 
-class Boat : public Vehicle {
-public:
-    // Declared first so this file does not own Boat's vtable.
-    virtual ~Boat();
-    void respondToCollision(const glitch::core::vector3d<float>& normal, float force);
-};
-
 class Helicopter : public Vehicle {
 public:
     // Declared first so this file does not own Helicopter's vtable.
@@ -103,38 +96,6 @@ public:
     virtual ~Moto();
     void respondToCollision(const glitch::core::vector3d<float>& normal, float force);
 };
-
-void Boat::respondToCollision(const glitch::core::vector3d<float>& normal, float force)
-{
-    const glitch::core::vector3d<float> forwardVector = getForwardVector();
-    const float forward = (normal / force).dotProduct(forwardVector);
-    const glitch::core::vector3d<float> sideVector = getSideVector();
-    const float side = (normal / force).dotProduct(sideVector);
-    {
-        VehicleWheel& wheel = wheels[0];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp((side - forward) * force * 15.0f, 0.0f, 700.0f);
-    }
-    {
-        VehicleWheel& wheel = wheels[1];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp((-forward - side) * force * 15.0f, 0.0f, 700.0f);
-    }
-    {
-        VehicleWheel& wheel = wheels[2];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp((forward + side) * force * 15.0f, 0.0f, 700.0f);
-    }
-    {
-        VehicleWheel& wheel = wheels[3];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp((forward - side) * force * 15.0f, 0.0f, 700.0f);
-    }
-    wheels[0].unknown34 = false;
-    wheels[1].unknown34 = false;
-    wheels[2].unknown34 = false;
-    wheels[3].unknown34 = false;
-}
 
 void Helicopter::respondToCollision(const glitch::core::vector3d<float>& normal, float force)
 {
