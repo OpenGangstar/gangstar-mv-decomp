@@ -884,11 +884,6 @@
       "base_path": "build/android-arm/base/state-base-defaults.o"
     },
     {
-      "name": "ai-controller-decision",
-      "target_path": "build/android-arm/target/ai-controller-decision.o",
-      "base_path": "build/android-arm/base/ai-controller-decision.o"
-    },
-    {
       "name": "behavior-state-lifecycle",
       "target_path": "build/android-arm/target/behavior-state-lifecycle.o",
       "base_path": "build/android-arm/base/behavior-state-lifecycle.o"
@@ -919,24 +914,9 @@
       "base_path": "build/android-arm/base/data-behavior-finalize.o"
     },
     {
-      "name": "ai-decision-ctor",
-      "target_path": "build/android-arm/target/ai-decision-ctor.o",
-      "base_path": "build/android-arm/base/ai-decision-ctor.o"
-    },
-    {
       "name": "behavior-manager-unload",
       "target_path": "build/android-arm/target/behavior-manager-unload.o",
       "base_path": "build/android-arm/base/behavior-manager-unload.o"
-    },
-    {
-      "name": "ai-controller-lifecycle",
-      "target_path": "build/android-arm/target/ai-controller-lifecycle.o",
-      "base_path": "build/android-arm/base/ai-controller-lifecycle.o"
-    },
-    {
-      "name": "ai-controller-reset",
-      "target_path": "build/android-arm/target/ai-controller-reset.o",
-      "base_path": "build/android-arm/base/ai-controller-reset.o"
     },
     {
       "name": "npc-update",
@@ -3937,6 +3917,11 @@
       "name": "tu-scene-animation-set",
       "target_path": "build/android-arm/target/tu-scene-animation-set.o",
       "base_path": "build/android-arm/base/tu-scene-animation-set.objdiff.elf"
+    },
+    {
+      "name": "tu-ai-controller",
+      "target_path": "build/android-arm/target/tu-ai-controller.o",
+      "base_path": "build/android-arm/base/tu-ai-controller.objdiff.elf"
     }
   ]
 }

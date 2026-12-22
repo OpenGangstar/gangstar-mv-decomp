@@ -9129,59 +9129,6 @@
         }
       }
     },
-    "ai-controller-decision": {
-      "source": "src/game/ai/AIControllerDecision.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK12AIController8Decision3topEv": {
-          "kind": "code",
-          "address": "0x2c8145"
-        },
-        "_ZN12AIController8Decision3topEv": {
-          "kind": "code",
-          "address": "0x2c8159"
-        },
-        "_ZN12AIController11setBehaviorEPK8Behavior": {
-          "kind": "code",
-          "address": "0x2c816d"
-        },
-        "_ZNK12AIController11getBehaviorEv": {
-          "kind": "code",
-          "address": "0x2c8171"
-        },
-        "_ZN12AIController11hasBehaviorEv": {
-          "kind": "code",
-          "address": "0x2c8175"
-        },
-        "_ZN12AIController8Decision4pushEPK8Behavior": {
-          "kind": "code",
-          "address": "0x2c8199"
-        },
-        "_ZN12AIController8Decision3popEv": {
-          "kind": "code",
-          "address": "0x2c81b5"
-        }
-      },
-      "external_functions": {
-        "_ZN13BehaviorState5resetEPK8Behavior": {
-          "address": "0x2c9ad1",
-          "size": 8,
-          "sha256": "5665bae5e8d364e08c87ce13e29ce6e7b275ee041d8fff8785bfa0e1d572ed9a"
-        }
-      }
-    },
     "behavior-state-lifecycle": {
       "source": "src/game/ai/BehaviorStateLifecycle.cpp",
       "flags": [
@@ -9418,39 +9365,6 @@
         }
       }
     },
-    "ai-decision-ctor": {
-      "source": "src/game/ai/AIControllerDecisionCtor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12AIController8DecisionC1Ev": {
-          "kind": "code",
-          "address": "0x2c8551"
-        },
-        "_ZN12AIController8DecisionC2Ev": {
-          "kind": "code",
-          "address": "0x2c8605"
-        }
-      },
-      "external_functions": {
-        "_ZN13BehaviorStateC1Ev": {
-          "address": "0x2c9ac1",
-          "size": 8,
-          "sha256": "faa6ee918cbbc1f368dbb1f17a13ab96ddd0c6db781e1ab1f664addb50e5c5c6"
-        }
-      }
-    },
     "behavior-manager-unload": {
       "source": "src/game/ai/BehaviorManagerUnload.cpp",
       "flags": [
@@ -9486,81 +9400,6 @@
           "address": "0x281419",
           "size": 10,
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
-    "ai-controller-lifecycle": {
-      "source": "src/game/ai/AIControllerLifecycle.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12AIControllerC1EP11LevelObject": {
-          "kind": "code",
-          "address": "0x2c856d"
-        },
-        "_ZN12AIControllerC2EP11LevelObject": {
-          "kind": "code",
-          "address": "0x2c85b9"
-        },
-        "_ZN12AIControllerD2Ev": {
-          "kind": "code",
-          "address": "0x2c8669"
-        },
-        "_ZN12AIControllerD1Ev": {
-          "kind": "code",
-          "address": "0x2c86d5"
-        }
-      },
-      "external_functions": {
-        "_ZN12AIController8DecisionC1Ev": {
-          "address": "0x2c8551",
-          "size": 26,
-          "sha256": "a0c3d524267c6c7b966922f3eb780e59be15b5412489909c418821171cf993c4"
-        },
-        "_ZN13BehaviorStateD1Ev": {
-          "address": "0x2c9acd",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        }
-      }
-    },
-    "ai-controller-reset": {
-      "source": "src/game/ai/AIControllerReset.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12AIController5resetEv": {
-          "kind": "code",
-          "address": "0x2c81d9"
-        }
-      },
-      "external_functions": {
-        "_ZN12AIController8Decision3popEv": {
-          "address": "0x2c81b5",
-          "size": 34,
-          "sha256": "e00c68bb652a3796c7696af2dbfb9d0ea78b700f5b7ad75a4f0a5c12b85e26a5"
         }
       }
     },
@@ -75604,6 +75443,103 @@
       "extra_definitions": [
         "_ZTV17SceneAnimationSet"
       ]
+    },
+    "tu-ai-controller": {
+      "source": "src/game/ai/AIController.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK12AIController8Decision3topEv": {
+          "kind": "code",
+          "address": "0x2c8145"
+        },
+        "_ZN12AIController8Decision3topEv": {
+          "kind": "code",
+          "address": "0x2c8159"
+        },
+        "_ZN12AIController11setBehaviorEPK8Behavior": {
+          "kind": "code",
+          "address": "0x2c816d"
+        },
+        "_ZNK12AIController11getBehaviorEv": {
+          "kind": "code",
+          "address": "0x2c8171"
+        },
+        "_ZN12AIController11hasBehaviorEv": {
+          "kind": "code",
+          "address": "0x2c8175"
+        },
+        "_ZN12AIController8Decision4pushEPK8Behavior": {
+          "kind": "code",
+          "address": "0x2c8199"
+        },
+        "_ZN12AIController8Decision3popEv": {
+          "kind": "code",
+          "address": "0x2c81b5"
+        },
+        "_ZN12AIController5resetEv": {
+          "kind": "code",
+          "address": "0x2c81d9"
+        },
+        "_ZN12AIController8DecisionC1Ev": {
+          "kind": "code",
+          "address": "0x2c8551"
+        },
+        "_ZN12AIControllerC1EP11LevelObject": {
+          "kind": "code",
+          "address": "0x2c856d"
+        },
+        "_ZN12AIControllerC2EP11LevelObject": {
+          "kind": "code",
+          "address": "0x2c85b9"
+        },
+        "_ZN12AIController8DecisionC2Ev": {
+          "kind": "code",
+          "address": "0x2c8605"
+        },
+        "_ZN12AIControllerD2Ev": {
+          "kind": "code",
+          "address": "0x2c8669"
+        },
+        "_ZN12AIControllerD1Ev": {
+          "kind": "code",
+          "address": "0x2c86d5"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "AIController.cpp",
+        "file_symbol_index": 4518
+      },
+      "external_functions": {
+        "_ZN13BehaviorState5resetEPK8Behavior": {
+          "address": "0x2c9ad1",
+          "size": 8,
+          "sha256": "5665bae5e8d364e08c87ce13e29ce6e7b275ee041d8fff8785bfa0e1d572ed9a"
+        },
+        "_ZN13BehaviorStateC1Ev": {
+          "address": "0x2c9ac1",
+          "size": 8,
+          "sha256": "faa6ee918cbbc1f368dbb1f17a13ab96ddd0c6db781e1ab1f664addb50e5c5c6"
+        },
+        "_ZN13BehaviorStateD1Ev": {
+          "address": "0x2c9acd",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        }
+      }
     }
   }
 }

@@ -2,10 +2,6 @@
 accelerometer-platform-forwarders
 achievements-localization
 actor-exit-climb-setup
-ai-controller-decision
-ai-controller-lifecycle
-ai-controller-reset
-ai-decision-ctor
 all-in-one-mesh-info
 analog-stick-draw2d
 analogstick-state
