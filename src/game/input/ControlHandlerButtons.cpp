@@ -221,15 +221,6 @@ public:
     Character* character;  // +4
 };
 
-class SniperControlHandler {
-public:
-    void handleTakeCoverButton(const EvVirtualButton* event);
-    void handleExitSight(const EvVirtualButton* event);
-
-    void* vtable;
-    Character* character;  // +4
-};
-
 void DrivingControlHandler::handleMiniSaveButton(const EvVirtualButton* event)
 {
     if (event->type == 2)
@@ -269,19 +260,4 @@ void OnFootControlHandler::handleEnterCarButton(const EvVirtualButton* event)
     if (event->type == 1 || event->type == 2 || event->type == 3)
         return;
     static_cast<Player*>(character)->initDriving(true);
-}
-
-void SniperControlHandler::handleTakeCoverButton(const EvVirtualButton* event)
-{
-    if (event->type == 2)
-        static_cast<Player*>(character)->takeCover();
-}
-
-void SniperControlHandler::handleExitSight(const EvVirtualButton* event)
-{
-    switch (event->type) {
-    case 2:
-        Application::GetInstance()->controlManager->exitSniping(true, false);
-        break;
-    }
 }

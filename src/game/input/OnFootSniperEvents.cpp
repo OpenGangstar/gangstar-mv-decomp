@@ -115,37 +115,7 @@ public:
     float m_lastZ;           // +12
 };
 
-class SniperControlHandler {
-public:
-    void onEvent(const IEvent* event, const EventManager* manager);
-    void handleStickMove(const EvStickMove* event);
-    void handleStickReleased();
-    void handleVirtualButton(const EvVirtualButton* button);
-
-    void* vtable;
-    Character* m_character;  // +4
-};
-
 void OnFootControlHandler::onEvent(const IEvent* event, const EventManager*)
-{
-    if (!m_character)
-        return;
-    if (Application::GetInstance()->m_controlManager->isLocked())
-        return;
-    if (ScriptManager::getInstance()->isInCinematic())
-        return;
-    if (StateMachine::s_isInMainMenu)
-        return;
-    int type = event->getType();
-    if (type == 8)
-        handleStickReleased();
-    else if (type == 13)
-        handleVirtualButton(reinterpret_cast<const EvVirtualButton*>(event));
-    else if (type == 7)
-        handleStickMove(reinterpret_cast<const EvStickMove*>(event));
-}
-
-void SniperControlHandler::onEvent(const IEvent* event, const EventManager*)
 {
     if (!m_character)
         return;

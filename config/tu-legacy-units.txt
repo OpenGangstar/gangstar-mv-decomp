@@ -929,7 +929,6 @@ slide-control-draw2d
 slide-control-draw2d-thunk
 slide-control-process-touch
 slide-control-reset
-sniper-attack-button
 sound-fade-init-gains
 sound-manager-begin-cutscene
 sound-manager-controls

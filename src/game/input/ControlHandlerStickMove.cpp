@@ -115,22 +115,7 @@ public:
     Character* character;  // +4
 };
 
-class SniperControlHandler {
-public:
-    void handleStickMove(const EvStickMove* event);
-
-    void* vtable;
-    Character* character;  // +4
-};
-
 void OnFootControlHandler::handleStickMove(const EvStickMove* event)
-{
-    float strength = event->strength;
-    if (strength > 0.0f)
-        character->setStick(event->angle, strength);
-}
-
-void SniperControlHandler::handleStickMove(const EvStickMove* event)
 {
     float strength = event->strength;
     if (strength > 0.0f)

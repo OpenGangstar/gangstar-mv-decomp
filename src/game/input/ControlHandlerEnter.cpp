@@ -191,30 +191,9 @@ public:
     Character* character;  // +4
 };
 
-class SniperControlHandler {
-public:
-    void handleStickReleased();
-    void exit();
-    void enter(float blend);
-
-    void* vtable;
-    Character* character;  // +4
-};
-
 void OnFootControlHandler::handleStickReleased()
 {
     character->setStick(0.0f, 0.0f);
-}
-
-void SniperControlHandler::handleStickReleased()
-{
-    character->setStick(0.0f, 0.0f);
-}
-
-void SniperControlHandler::exit()
-{
-    if (character->isLocked())
-        character->aim(0.0f, 0.0f);
 }
 
 void DrivingControlHandler::enter(float blend)
@@ -223,9 +202,3 @@ void DrivingControlHandler::enter(float blend)
         CameraManager::getInstance()->enterMode(1, vehicle, blend, 0);
 }
 
-void SniperControlHandler::enter(float blend)
-{
-    character->setStick(0.0f, 0.0f);
-    if (Application::GetInstance()->controlManager->changeCamera)
-        CameraManager::getInstance()->enterMode(4, reinterpret_cast<LevelObject*>(character), blend, 0);
-}

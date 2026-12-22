@@ -93,28 +93,3 @@ void OnFootControlHandler::setTarget(LevelObject* value)
 {
     target = reinterpret_cast<OnFootTarget*>(value);
 }
-
-class SniperControlHandler {
-public:
-    bool exiting();
-    void setTarget(LevelObject* target);
-    void handleSwitchWeaponButton(const EvVirtualButton* button, int direction);
-
-private:
-    const void* vtable;     // +0
-    LevelObject* target;    // +4
-};
-
-bool SniperControlHandler::exiting()
-{
-    return true;
-}
-
-void SniperControlHandler::setTarget(LevelObject* value)
-{
-    target = value;
-}
-
-void SniperControlHandler::handleSwitchWeaponButton(const EvVirtualButton*, int)
-{
-}

@@ -94,9 +94,6 @@ public:
 };
 
 class SniperControlHandler : public IControlHandler {
-public:
-    void deactivate();
-    void activate();
 };
 
 class CControlManager {
@@ -122,17 +119,6 @@ void OnFootControlHandler::deactivate()
 
 void OnFootControlHandler::activate()
 {
-    updateOnFootEvents<&EventManager::attach>();
-}
-
-void SniperControlHandler::deactivate()
-{
-    updateOnFootEvents<&EventManager::detach>();
-}
-
-void SniperControlHandler::activate()
-{
-    CHudManager::s_hudManager->sniping();
     updateOnFootEvents<&EventManager::attach>();
 }
 

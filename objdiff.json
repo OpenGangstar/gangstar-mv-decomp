@@ -5154,11 +5154,6 @@
       "base_path": "build/android-arm/base/virtual-button-touch.objdiff.elf"
     },
     {
-      "name": "sniper-attack-button",
-      "target_path": "build/android-arm/target/sniper-attack-button.o",
-      "base_path": "build/android-arm/base/sniper-attack-button.objdiff.elf"
-    },
-    {
       "name": "touchscreen-touch-id-list",
       "target_path": "build/android-arm/target/touchscreen-touch-id-list.o",
       "base_path": "build/android-arm/base/touchscreen-touch-id-list.objdiff.elf"
@@ -5622,6 +5617,11 @@
       "name": "tu-c-flying-hud",
       "target_path": "build/android-arm/target/tu-c-flying-hud.o",
       "base_path": "build/android-arm/base/tu-c-flying-hud.objdiff.elf"
+    },
+    {
+      "name": "tu-sniper-control-handler",
+      "target_path": "build/android-arm/target/tu-sniper-control-handler.o",
+      "base_path": "build/android-arm/base/tu-sniper-control-handler.objdiff.elf"
     }
   ]
 }

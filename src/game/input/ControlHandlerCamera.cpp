@@ -10,7 +10,6 @@ public:
 
 class DrivingControlHandler { public: void exit(); };
 class OnFootControlHandler { public: bool entering(); };
-class SniperControlHandler { public: bool entering(); };
 
 void DrivingControlHandler::exit()
 {
@@ -18,11 +17,6 @@ void DrivingControlHandler::exit()
 }
 
 bool OnFootControlHandler::entering()
-{
-    return CameraManager::getInstance()->hasEntered();
-}
-
-bool SniperControlHandler::entering()
 {
     return CameraManager::getInstance()->hasEntered();
 }

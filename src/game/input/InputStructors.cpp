@@ -179,26 +179,6 @@ DrivingControlHandler::~DrivingControlHandler()
     DrivingControlHandler::deactivate();
 }
 
-class SniperControlHandler : public IControlHandler {
-public:
-    SniperControlHandler();
-    virtual void onEvent(const IEvent* event, const EventManager* manager);
-    virtual ~SniperControlHandler();
-    virtual void activate();
-    virtual void deactivate();
-    virtual void releaseKeyboardKeys();
-};
-
-SniperControlHandler::SniperControlHandler()
-{
-}
-
-SniperControlHandler::~SniperControlHandler()
-{
-    active = 0;
-    SniperControlHandler::deactivate();
-}
-
 // Events are header-only: their destructors and getEventID are WEAK and are
 // emitted through the vtable of each function that raises the event.
 class IEvent {
