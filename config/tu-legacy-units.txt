@@ -939,7 +939,6 @@ structs-car-rental-read
 structs-checkpoint
 structs-item
 structs-marker
-structs-mission
 structs-npc
 structs-player-read
 structs-record-reads

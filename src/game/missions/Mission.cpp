@@ -212,8 +212,22 @@ struct Mission {
           unknown24(0), unknown28(0), unknown32(0), unknown36(0), unknown40(0)
     {
     }
-    // Defined in the legacy unit structs-mission (retail WEAK, see the TU notes).
-    void Read(DataStream& stream);
+    // Generated reader (readstrct_*.h): a header-inline body that retail
+    // keeps out of line as a WEAK COMDAT copy called from load.
+    __attribute__((noinline)) void Read(DataStream& stream)
+    {
+        unknown0 = stream.ReadInt();
+        unknown4 = stream.ReadInt();
+        unknown8 = stream.ReadInt();
+        unknown12 = stream.ReadAndAllocateString();
+        unknown16 = stream.ReadInt();
+        unknown20 = stream.ReadInt();
+        unknown24 = stream.ReadInt();
+        unknown28 = stream.ReadInt();
+        unknown32 = stream.ReadInt();
+        unknown36 = stream.ReadInt();
+        unknown40 = stream.ReadInt();
+    }
 
     int unknown0, unknown4, unknown8;
     char* unknown12;

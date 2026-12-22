@@ -1232,39 +1232,6 @@
         }
       }
     },
-    "structs-mission": {
-      "source": "src/game/core/StructsMission.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN7Structs7Mission4ReadER10DataStream": {
-          "address": "0x2e55cd",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "size": 62,
-          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
-        },
-        "_ZN10DataStream21ReadAndAllocateStringEv": {
-          "address": "0x3698d5",
-          "size": 72,
-          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
-        }
-      }
-    },
     "structs-world-descriptor": {
       "source": "src/game/core/StructsWorldDescriptor.cpp",
       "flags": [
@@ -80435,6 +80402,10 @@
           "kind": "code",
           "address": "0x2e53f5"
         },
+        "_ZN7Structs7Mission4ReadER10DataStream": {
+          "kind": "code",
+          "address": "0x2e55cd"
+        },
         "_ZN7Mission4loadEPKc": {
           "kind": "code",
           "address": "0x2e562d"
@@ -80546,11 +80517,6 @@
           "address": "0x4682c9",
           "size": 144,
           "sha256": "49cd32d7cd036fbe231e52e36cc9abb7f9f2c5344c058c5dcec2636c90d1631a"
-        },
-        "_ZN7Structs7Mission4ReadER10DataStream": {
-          "address": "0x2e55cd",
-          "size": 96,
-          "sha256": "ae15016ba3ff2938b93967e9b91796cd8c844a0f20ce5b3612396ae4b46225d5"
         },
         "_ZN9ResStreamC1EPKci": {
           "address": "0x369ef5",

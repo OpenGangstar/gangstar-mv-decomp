@@ -214,11 +214,6 @@
       "base_path": "build/android-arm/base/aspritedata-image-swap.o"
     },
     {
-      "name": "structs-mission",
-      "target_path": "build/android-arm/target/structs-mission.o",
-      "base_path": "build/android-arm/base/structs-mission.elf"
-    },
-    {
       "name": "structs-world-descriptor",
       "target_path": "build/android-arm/target/structs-world-descriptor.o",
       "base_path": "build/android-arm/base/structs-world-descriptor.elf"
