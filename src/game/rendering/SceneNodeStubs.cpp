@@ -109,13 +109,6 @@ void CCustomBatchGridSceneNode::SToProcess::out(int, int, int, int) {}
 
 void CCustomBatchGridSceneNode::SToDelete::out(int, int, int, int) {}
 
-namespace Data {
-class AnimationDescriptor { public: void finalize(); };
-class AnimationSet { public: void finalize(); };
-void AnimationDescriptor::finalize() {}
-void AnimationSet::finalize() {}
-}
-
 class RetroEffect {
 public:
     int getDrawingLayer() const;

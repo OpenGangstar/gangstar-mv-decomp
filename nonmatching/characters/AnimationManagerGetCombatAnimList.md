@@ -18,3 +18,14 @@ The logic matches retail, but the register allocation differs.
 
 Retail tail-merges the two stance cases into one multiply-and-call, and keeps
 the weapon in sl, the target in r8 and 692 in r5.
+
+## TU retry (tu-animation-manager, char-mission)
+
+Compiled inside the merged AnimationManager.cpp TU, with `switchAnimations` defined in the
+same file (it stays a call) and Character given 68 placeholder virtuals before the slot at 0x110.
+- Hoisted `target` with a ternary index (the form above): 168 B, non_reloc_diff 103.
+- A `Data::AnimationSet*&` reference to `s_animationSet` per branch: identical bytes.
+- Inline `*getAnimationSet(i)`: not inlined, so 124 B with calls.
+Ours keeps the character in r5 and the GOT base in r4, and reloads the GOT slot before each
+call. Retail keeps the slot address in r6 (r4 on the alternate path) and 692 in r5.
+
