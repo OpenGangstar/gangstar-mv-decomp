@@ -195,6 +195,7 @@ public:
     glitch::scene::ISceneNode* grab(int pool, LevelObject* owner, int flags, void*** userData);
     void drop(int pool, glitch::scene::ISceneNode* node);
     bool manage(int poolID, LevelObject* owner, int category);
+    int findOrCreatePool(const char* asset, int count, glitch::collada::CColladaFactory* factory);
 };
 
 class StoryManager {
@@ -218,6 +219,8 @@ public:
     void popAll(bool animate);
     void showTutorial();
 };
+
+extern int gNumPooledSmoke;
 
 class Character {
 public:
@@ -499,6 +502,8 @@ public:
 static const char k_wheel_front_node[] = "wheel_front-node";
 static const char k_wheel_back_node[] = "wheel_back-node";
 static const char k_car_body_mesh_morpher[] = "car_body-mesh-morpher";
+static const char k_car_body_mesh_morpher_skin[] = "car_body-mesh-morpher-skin";
+static const char k_p_smoke_01[] = "./p_smoke_01.bdae";
 static const char k_car_body_node[] = "car_body-node";
 static const char motoExplosionAnimation[] = "./anim_bike_explode.bdae";
 
@@ -569,6 +574,17 @@ public:
 };
 
 void operator delete(void*) throw();
+
+// Stand-in for retail's IPA clone of the file-local recursive
+// setupRenderLayer(node, layer) with the layer folded to 151 (every retail call
+// passes 151). Mapped to the retail clone in local_extras; its bytes are not
+// compared with retail (retail rotates the loop entry differently).
+static void setupRenderLayer151(glitch::scene::ISceneNode* node)
+{
+    node->setRenderingLayer(151);
+    for (glitch::scene::ChildIterator it = node->childrenBegin(); it != node->childrenEnd(); ++it)
+        setupRenderLayer151(*it);
+}
 
 void Moto::CreateWheels(Box2DUserInfo*)
 {
@@ -785,6 +801,23 @@ Moto::~Moto()
 {
 }
 
+
+int Moto::setupSceneNode(int type, glitch::scene::ISceneNode* node, int pool, void** data)
+{
+    const int result = Vehicle::setupSceneNode(type, node, pool, data);
+    Application::GetInstance();
+    data[17] = node->getSceneNodeFromUID(k_wheel_front_node);
+    data[18] = node->getSceneNodeFromUID(k_wheel_back_node);
+    data[11] = node->getSceneNodeFromUID(k_car_body_mesh_morpher);
+    setupRenderLayer151(node->getSceneNodeFromUID(k_wheel_front_node));
+    setupRenderLayer151(node->getSceneNodeFromUID(k_wheel_back_node));
+    if (node->getSceneNodeFromUID(k_car_body_mesh_morpher_skin))
+        node->getSceneNodeFromUID(k_car_body_mesh_morpher_skin)->setRenderingLayer(151);
+    data[19] = node->getSceneNodeFromUID(k_car_body_node);
+    setupRenderLayer151(node->getSceneNodeFromUID(k_car_body_node));
+    data[20] = (void*)SceneNodeManager::getInstance()->findOrCreatePool(k_p_smoke_01, gNumPooledSmoke, 0);
+    return result;
+}
 
 Moto::Moto()
 {

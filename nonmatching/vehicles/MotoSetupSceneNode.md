@@ -33,3 +33,14 @@
      called once with 151. The helper was inlined, and no clone took the .0 slot.
 - Retail's removed .0 and .2 clones probably come from the open Moto.cpp functions
   (UpdatePhysic, step, stepPhysic, spinWheels), next to `vector3d::rotateXYBy.clone.3`.
+
+## TU merge: setupSceneNode moved into tu-moto
+
+- `Moto::setupSceneNode` is EXACT in `tu-moto`, and `vehicles-moto-setup-scene-node`
+  is removed.
+- It calls a stand-in, `static void setupRenderLayer151(ISceneNode*)`, which is
+  listed in `local_extras` under retail's `setupRenderLayer...clone.1` name and
+  address (0x344099, 46 bytes, padding `c046`). Because GCC never clones it, no
+  `.clone.0` appears.
+- The stand-in is uncredited. The clone itself stays open: its numbering and its
+  rotated loop entry still differ from retail.

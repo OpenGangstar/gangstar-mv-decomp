@@ -4034,11 +4034,6 @@
       "base_path": "build/android-arm/base/vehicles-helicopter-start-driving.objdiff.elf"
     },
     {
-      "name": "vehicles-moto-setup-scene-node",
-      "target_path": "build/android-arm/target/vehicles-moto-setup-scene-node.o",
-      "base_path": "build/android-arm/base/vehicles-moto-setup-scene-node.objdiff.elf"
-    },
-    {
       "name": "trail-mgr-loops",
       "base_path": "build/android-arm/base/trail-mgr-loops.elf",
       "target_path": "build/android-arm/target/trail-mgr-loops.o"
