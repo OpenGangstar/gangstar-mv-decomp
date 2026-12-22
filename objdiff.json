@@ -149,11 +149,6 @@
       "base_path": "build/android-arm/base/structs-world-descriptor.elf"
     },
     {
-      "name": "savegame-block-weapon",
-      "target_path": "build/android-arm/target/savegame-block-weapon.o",
-      "base_path": "build/android-arm/base/savegame-block-weapon.elf"
-    },
-    {
       "name": "asprite-data-frame-swap",
       "target_path": "build/android-arm/target/asprite-data-frame-swap.o",
       "base_path": "build/android-arm/base/asprite-data-frame-swap.o"
@@ -162,11 +157,6 @@
       "name": "aspritedata-record-swaps",
       "target_path": "build/android-arm/target/aspritedata-record-swaps.o",
       "base_path": "build/android-arm/base/aspritedata-record-swaps.o"
-    },
-    {
-      "name": "savegame-vector-ammo",
-      "target_path": "build/android-arm/target/savegame-vector-ammo.o",
-      "base_path": "build/android-arm/base/savegame-vector-ammo.elf"
     },
     {
       "name": "application-instance",
@@ -1402,11 +1392,6 @@
       "name": "menu-file-callbacks",
       "target_path": "build/android-arm/target/menu-file-callbacks.o",
       "base_path": "build/android-arm/base/menu-file-callbacks.elf"
-    },
-    {
-      "name": "savegame-block-sizes",
-      "target_path": "build/android-arm/target/savegame-block-sizes.o",
-      "base_path": "build/android-arm/base/savegame-block-sizes.elf"
     },
     {
       "name": "menu-file-callback-stubs",
@@ -3794,16 +3779,6 @@
       "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
     },
     {
-      "name": "savegame-minisave-save",
-      "target_path": "build/android-arm/target/savegame-minisave-save.o",
-      "base_path": "build/android-arm/base/savegame-minisave-save.objdiff.elf"
-    },
-    {
-      "name": "savegame-reset-collectibles",
-      "target_path": "build/android-arm/target/savegame-reset-collectibles.o",
-      "base_path": "build/android-arm/base/savegame-reset-collectibles.objdiff.elf"
-    },
-    {
       "name": "trailmgr-init",
       "target_path": "build/android-arm/target/trailmgr-init.o",
       "base_path": "build/android-arm/base/trailmgr-init.objdiff.elf"
@@ -3849,11 +3824,6 @@
       "base_path": "build/android-arm/base/preferences-default-filename.objdiff.elf"
     },
     {
-      "name": "savegame-default-filename",
-      "target_path": "build/android-arm/target/savegame-default-filename.o",
-      "base_path": "build/android-arm/base/savegame-default-filename.objdiff.elf"
-    },
-    {
       "name": "debugcamera-scroll",
       "target_path": "build/android-arm/target/debugcamera-scroll.o",
       "base_path": "build/android-arm/base/debugcamera-scroll.objdiff.elf"
@@ -3892,11 +3862,6 @@
       "name": "preferences-exist",
       "target_path": "build/android-arm/target/preferences-exist.o",
       "base_path": "build/android-arm/base/preferences-exist.objdiff.elf"
-    },
-    {
-      "name": "savegame-exists",
-      "target_path": "build/android-arm/target/savegame-exists.o",
-      "base_path": "build/android-arm/base/savegame-exists.objdiff.elf"
     },
     {
       "name": "custom-skybox-destructor-family",
@@ -4917,6 +4882,11 @@
       "name": "tu-persistence",
       "target_path": "build/android-arm/target/tu-persistence.o",
       "base_path": "build/android-arm/base/tu-persistence.objdiff.elf"
+    },
+    {
+      "name": "tu-save-game",
+      "target_path": "build/android-arm/target/tu-save-game.o",
+      "base_path": "build/android-arm/base/tu-save-game.objdiff.elf"
     }
   ]
 }

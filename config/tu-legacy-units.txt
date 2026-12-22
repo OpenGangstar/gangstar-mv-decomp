@@ -694,13 +694,6 @@ renderfx-update
 rendering-misc-globals
 resume-state-from-interrupt
 safe-delete-array
-savegame-block-sizes
-savegame-block-weapon
-savegame-default-filename
-savegame-exists
-savegame-minisave-save
-savegame-reset-collectibles
-savegame-vector-ammo
 scene-animation-set
 scene-animation-set-buffers
 scene-camera-init
