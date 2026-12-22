@@ -15891,138 +15891,6 @@
         }
       }
     },
-    "hud-gauge": {
-      "source": "src/game/hud/Gauge.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5Gauge13setPercentageEf": {
-          "kind": "code",
-          "address": "0x2b9ed5"
-        },
-        "_ZN5Gauge12triggerFlashEii": {
-          "kind": "code",
-          "address": "0x2b9f8d"
-        },
-        "_ZN5Gauge6updateEd": {
-          "kind": "code",
-          "address": "0x2b9fb9"
-        },
-        "_ZNK5Gauge6draw2dEv": {
-          "kind": "code",
-          "address": "0x2ba01d"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN5Gauge5flashEd": {
-          "address": "0x2b9ef9",
-          "size": 120,
-          "sha256": "3218f797184455b4534fb969c02c0da6bc7573403514e1c03178262cac46dbc8"
-        },
-        "_ZNK10HudElement6draw2dEv": {
-          "address": "0x2bab69",
-          "size": 40,
-          "sha256": "da5d8c7cfb44febc2ea06bf4449c5eefcd57e0bc411ccd68f2acb7681ba6aaff"
-        },
-        "_ZNK10HudElement8setAlphaEv": {
-          "address": "0x2ba98d",
-          "size": 456,
-          "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
-        },
-        "_ZNK10HudElement10resetAlphaEv": {
-          "address": "0x2ba909",
-          "size": 24,
-          "sha256": "92614d037fd86ff8cb0e34acc3d771bb4fce4ad00588a7bb75f8c7090044e83d"
-        },
-        "_ZNK7ASprite10PaintFrameEiiii": {
-          "address": "0x3647c5",
-          "size": 94,
-          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        }
-      }
-    },
-    "hud-gauge-flash": {
-      "source": "src/game/hud/GaugeFlash.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5Gauge5flashEd": {
-          "kind": "code",
-          "address": "0x2b9ef9"
-        }
-      },
-      "external_functions": {
-        "__aeabi_dadd": {
-          "address": "0x27ef64",
-          "size": 12,
-          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
-          "plt_got": "0x673f6c"
-        },
-        "__aeabi_i2d": {
-          "address": "0x27f150",
-          "size": 12,
-          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
-          "plt_got": "0x674010"
-        },
-        "__aeabi_dcmpge": {
-          "address": "0x27e8c8",
-          "size": 12,
-          "sha256": "9d0c79e3f98efc1a0861be60eda7f19abc58e92b2113f25bc60a621d7bc7ee22",
-          "plt_got": "0x673d38"
-        }
-      }
-    },
     "hud-flying-hide": {
       "source": "src/game/hud/CFlyingHudHide.cpp",
       "flags": [
@@ -70576,10 +70444,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZThn4_NK5Gauge6draw2dEv": {
-          "kind": "code",
-          "address": "0x2ba008"
-        },
         "_ZThn4_NK8ArmorBar6draw2dEv": {
           "kind": "code",
           "address": "0x2b9288"
@@ -70594,11 +70458,17 @@
         }
       },
       "extra_definitions": [
-        "_ZNK5Gauge6draw2dEv",
         "_ZNK8ArmorBar6draw2dEv",
         "_ZNK8ThrowBar6draw2dEv",
         "_ZNK9HealthBar6draw2dEv"
-      ]
+      ],
+      "external_functions": {
+        "_ZNK5Gauge6draw2dEv": {
+          "address": "0x2ba01d",
+          "size": 112,
+          "sha256": "35b8c7fdf91dd458a908e91fe0d2f9a1143dc095d62a3d851fe59127abd9412f"
+        }
+      }
     },
     "hud-screen-is-used-thunk": {
       "source": "src/game/hud/HudScreenIsUsedThunk.cpp",
@@ -72366,26 +72236,6 @@
           "kind": "code",
           "address": "0x2bf6a0"
         },
-        "_ZN5GaugeD1Ev": {
-          "kind": "code",
-          "address": "0x2ba0a1"
-        },
-        "_ZN5GaugeD2Ev": {
-          "kind": "code",
-          "address": "0x2ba0f5"
-        },
-        "_ZN5GaugeD0Ev": {
-          "kind": "code",
-          "address": "0x2ba0e1"
-        },
-        "_ZThn4_N5GaugeD1Ev": {
-          "kind": "code",
-          "address": "0x2ba08c"
-        },
-        "_ZThn4_N5GaugeD0Ev": {
-          "kind": "code",
-          "address": "0x2ba0cc"
-        },
         "_ZN9HudScreenD1Ev": {
           "kind": "code",
           "address": "0x2bdead"
@@ -72419,6 +72269,11 @@
           "size": 196,
           "sha256": "91e583f589d1efbe369f03a2360e83749051fb0c1746d8931681f8c67d23f7ae"
         },
+        "_ZN5GaugeD2Ev": {
+          "address": "0x2ba0f5",
+          "size": 44,
+          "sha256": "33a935d49f2f10b91b489b98b3c1d75e5e53c142c0ecc2b2d4297eb0c23c5354"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
@@ -72426,9 +72281,6 @@
         }
       },
       "external_globals": {
-        "_ZTV5Gauge": {
-          "got_slot": "0x6744bc"
-        },
         "_ZTV8ArmorBar": {
           "got_slot": "0x6752e4"
         },
@@ -75004,61 +74856,6 @@
       "external_globals": {
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
-        }
-      }
-    },
-    "gauge-constructors": {
-      "source": "src/game/hud/GaugeConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5GaugeC1EP7ASpriteiii": {
-          "kind": "code",
-          "address": "0x2ba121"
-        },
-        "_ZN5GaugeC2EP7ASpriteiii": {
-          "kind": "code",
-          "address": "0x2ba1e9"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN10HudElementC2EP7ASpriteib": {
-          "address": "0x2ba7ad",
-          "size": 76,
-          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
-        },
-        "_ZNK7ASprite10GetFModuleEi": {
-          "address": "0x3634a9",
-          "size": 12,
-          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
-        },
-        "_ZNK7ASprite8GetFrameEi": {
-          "address": "0x363499",
-          "size": 16,
-          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
-        },
-        "_ZNK7ASprite9GetModuleEi": {
-          "address": "0x3634b5",
-          "size": 16,
-          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
-        }
-      },
-      "external_globals": {
-        "_ZTV5Gauge": {
-          "got_slot": "0x6744bc"
         }
       }
     },
@@ -83833,6 +83630,189 @@
           "sha256": "4f32baa75172ae1e19519f943689647955dbb3fe4e74d242cc5f006d8dffb2c7",
           "relocations_sha256": "976a30106e0efa70cc58403089e8eb4da0181e479fb6e0c1edf3ce51d25544f5"
         }
+      }
+    },
+    "tu-gauge": {
+      "source": "src/game/hud/Gauge.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN5Gauge13setPercentageEf": {
+          "kind": "code",
+          "address": "0x2b9ed5"
+        },
+        "_ZN5Gauge5flashEd": {
+          "kind": "code",
+          "address": "0x2b9ef9"
+        },
+        "_ZN5Gauge12triggerFlashEii": {
+          "kind": "code",
+          "address": "0x2b9f8d"
+        },
+        "_ZN5Gauge6updateEd": {
+          "kind": "code",
+          "address": "0x2b9fb9"
+        },
+        "_ZThn4_NK5Gauge6draw2dEv": {
+          "kind": "code",
+          "address": "0x2ba008"
+        },
+        "_ZNK5Gauge6draw2dEv": {
+          "kind": "code",
+          "address": "0x2ba01d"
+        },
+        "_ZThn4_N5GaugeD1Ev": {
+          "kind": "code",
+          "address": "0x2ba08c"
+        },
+        "_ZN5GaugeD1Ev": {
+          "kind": "code",
+          "address": "0x2ba0a1"
+        },
+        "_ZThn4_N5GaugeD0Ev": {
+          "kind": "code",
+          "address": "0x2ba0cc"
+        },
+        "_ZN5GaugeD0Ev": {
+          "kind": "code",
+          "address": "0x2ba0e1"
+        },
+        "_ZN5GaugeD2Ev": {
+          "kind": "code",
+          "address": "0x2ba0f5"
+        },
+        "_ZN5GaugeC1EP7ASpriteiii": {
+          "kind": "code",
+          "address": "0x2ba121"
+        },
+        "_ZN5GaugeC2EP7ASpriteiii": {
+          "kind": "code",
+          "address": "0x2ba1e9"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        },
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZNK10HudElement10resetAlphaEv": {
+          "address": "0x2ba909",
+          "size": 24,
+          "sha256": "92614d037fd86ff8cb0e34acc3d771bb4fce4ad00588a7bb75f8c7090044e83d"
+        },
+        "_ZNK10HudElement6draw2dEv": {
+          "address": "0x2bab69",
+          "size": 40,
+          "sha256": "da5d8c7cfb44febc2ea06bf4449c5eefcd57e0bc411ccd68f2acb7681ba6aaff"
+        },
+        "_ZNK10HudElement8setAlphaEv": {
+          "address": "0x2ba98d",
+          "size": 456,
+          "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
+        },
+        "_ZNK7ASprite10GetFModuleEi": {
+          "address": "0x3634a9",
+          "size": 12,
+          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZNK7ASprite8GetFrameEi": {
+          "address": "0x363499",
+          "size": 16,
+          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
+        },
+        "_ZNK7ASprite9GetModuleEi": {
+          "address": "0x3634b5",
+          "size": 16,
+          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "__aeabi_dcmpge": {
+          "address": "0x27e8c8",
+          "size": 12,
+          "sha256": "9d0c79e3f98efc1a0861be60eda7f19abc58e92b2113f25bc60a621d7bc7ee22",
+          "plt_got": "0x673d38"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2d": {
+          "address": "0x27f150",
+          "size": 12,
+          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+          "plt_got": "0x674010"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      },
+      "external_globals": {
+        "_ZTV5Gauge": {
+          "got_slot": "0x6744bc"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV5Gauge"
+      ],
+      "tu": {
+        "name": "Gauge.cpp",
+        "file_symbol_index": 3294
       }
     }
   }

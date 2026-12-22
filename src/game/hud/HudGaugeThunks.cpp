@@ -1,7 +1,7 @@
-// Non-virtual draw2d thunks (+4, IDrawable base) of Gauge and the gauge
-// bars. The layout comes from the hud worker's GaugeLayout.h and the bodies
-// from its verified units hud-gauge and hud-gauge-bars; only the thunks are
-// credited to this unit. See src/game/world/WCH-LICENSE.txt.
+// Non-virtual draw2d thunks (+4, IDrawable base) of the gauge bars. The
+// layout comes from the hud worker's Gauge layout and the bodies from its
+// verified unit hud-gauge-bars; only the thunks are credited to this unit.
+// Gauge::draw2d and its thunk moved to the Gauge.cpp TU unit. See src/game/world/WCH-LICENSE.txt.
 
 // Clip rectangle fields observed at ASprite+36..+48.
 class ASprite {
@@ -108,20 +108,6 @@ public:
     virtual ~ThrowBar();
     virtual void draw2d() const;
 };
-
-void Gauge::draw2d() const
-{
-    HudElement::draw2d();
-    setAlpha();
-    if (!flashOn) {
-        sprite->setClip(fillLeft, fillTop, fillRight, fillBottom);
-        sprite->PaintFrame(fillFrame, 0, 0, 0);
-        sprite->setClip(0, 0, -1, -1);
-    }
-    if (overlayFrame >= 0)
-        sprite->PaintFrame(overlayFrame, 0, 0, 0);
-    resetAlpha();
-}
 
 void ArmorBar::draw2d() const
 {

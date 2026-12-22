@@ -1569,16 +1569,6 @@
       "base_path": "build/android-arm/base/hud-wanted-meter.elf"
     },
     {
-      "name": "hud-gauge",
-      "target_path": "build/android-arm/target/hud-gauge.o",
-      "base_path": "build/android-arm/base/hud-gauge.elf"
-    },
-    {
-      "name": "hud-gauge-flash",
-      "target_path": "build/android-arm/target/hud-gauge-flash.o",
-      "base_path": "build/android-arm/base/hud-gauge-flash.elf"
-    },
-    {
       "name": "hud-flying-hide",
       "target_path": "build/android-arm/target/hud-flying-hide.o",
       "base_path": "build/android-arm/base/hud-flying-hide.o"
@@ -5839,11 +5829,6 @@
       "base_path": "build/android-arm/base/health-bar-update.objdiff.elf"
     },
     {
-      "name": "gauge-constructors",
-      "target_path": "build/android-arm/target/gauge-constructors.o",
-      "base_path": "build/android-arm/base/gauge-constructors.objdiff.elf"
-    },
-    {
       "name": "menu-state-constructors",
       "target_path": "build/android-arm/target/menu-state-constructors.o",
       "base_path": "build/android-arm/base/menu-state-constructors.objdiff.elf"
@@ -6102,6 +6087,11 @@
       "name": "tu-walking-hud",
       "target_path": "build/android-arm/target/tu-walking-hud.o",
       "base_path": "build/android-arm/base/tu-walking-hud.objdiff.elf"
+    },
+    {
+      "name": "tu-gauge",
+      "target_path": "build/android-arm/target/tu-gauge.o",
+      "base_path": "build/android-arm/base/tu-gauge.objdiff.elf"
     }
   ]
 }

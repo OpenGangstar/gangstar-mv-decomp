@@ -420,7 +420,6 @@ game-state-iskindof
 game-state-structors
 game-state-stubs
 gameloft-logo-cleanup
-gauge-constructors
 gauge-subclass-structors
 get-frame-module-rect
 get-low-res-far-plane
@@ -510,9 +509,7 @@ hud-element-touch
 hud-flying-attack
 hud-flying-hide
 hud-flying-hud-show
-hud-gauge
 hud-gauge-bars
-hud-gauge-flash
 hud-gauge-thunks
 hud-hit-warning-draw2d-thunk
 hud-manager-attack
