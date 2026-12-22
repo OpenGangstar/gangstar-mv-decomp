@@ -69,11 +69,6 @@
       "base_path": "build/android-arm/base/stream-write-char.o"
     },
     {
-      "name": "aspritedata-constructors",
-      "target_path": "build/android-arm/target/aspritedata-constructors.o",
-      "base_path": "build/android-arm/base/aspritedata-constructors.o"
-    },
-    {
       "name": "analogstick-state",
       "target_path": "build/android-arm/target/analogstick-state.o",
       "base_path": "build/android-arm/base/analogstick-state.o"
@@ -134,24 +129,9 @@
       "base_path": "build/android-arm/base/structs-vehicle-read.objdiff.elf"
     },
     {
-      "name": "aspritedata-image-swap",
-      "target_path": "build/android-arm/target/aspritedata-image-swap.o",
-      "base_path": "build/android-arm/base/aspritedata-image-swap.o"
-    },
-    {
       "name": "structs-world-descriptor",
       "target_path": "build/android-arm/target/structs-world-descriptor.o",
       "base_path": "build/android-arm/base/structs-world-descriptor.elf"
-    },
-    {
-      "name": "asprite-data-frame-swap",
-      "target_path": "build/android-arm/target/asprite-data-frame-swap.o",
-      "base_path": "build/android-arm/base/asprite-data-frame-swap.o"
-    },
-    {
-      "name": "aspritedata-record-swaps",
-      "target_path": "build/android-arm/target/aspritedata-record-swaps.o",
-      "base_path": "build/android-arm/base/aspritedata-record-swaps.o"
     },
     {
       "name": "application-instance",
@@ -852,11 +832,6 @@
       "name": "asprite-stubs",
       "target_path": "build/android-arm/target/asprite-stubs.o",
       "base_path": "build/android-arm/base/asprite-stubs.o"
-    },
-    {
-      "name": "asprite-data-swap",
-      "target_path": "build/android-arm/target/asprite-data-swap.o",
-      "base_path": "build/android-arm/base/asprite-data-swap.o"
     },
     {
       "name": "gs3dstuff-draw-box",
@@ -4582,6 +4557,11 @@
       "name": "tu-menufx",
       "target_path": "build/android-arm/target/tu-menufx.o",
       "base_path": "build/android-arm/base/tu-menufx.objdiff.elf"
+    },
+    {
+      "name": "tu-asprite-data",
+      "target_path": "build/android-arm/target/tu-asprite-data.o",
+      "base_path": "build/android-arm/base/tu-asprite-data.objdiff.elf"
     }
   ]
 }

@@ -20,7 +20,7 @@ class SoundFadeConstructorTests(unittest.TestCase):
         self.assertEqual(verification_mode(spec), "default")
         self.assertEqual(spec, {
             "source": "src/game/audio/SoundFadeConstructors.cpp",
-            "flags": units["aspritedata-constructors"]["flags"],
+            "flags": units["soundfade-getters"]["flags"],
             "symbols": SYMBOLS,
         })
         self.assertEqual(spec["flags"], units["soundfade-getters"]["flags"])

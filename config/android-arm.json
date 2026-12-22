@@ -346,30 +346,6 @@
         }
       }
     },
-    "aspritedata-constructors": {
-      "source": "src/game/rendering/ASpriteData.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN11ASpriteDataC2Ev": {
-          "address": "0x365431",
-          "kind": "code"
-        },
-        "_ZN11ASpriteDataC1Ev": {
-          "address": "0x365445",
-          "kind": "code"
-        }
-      }
-    },
     "analogstick-state": {
       "source": "src/game/input/AnalogStickState.cpp",
       "flags": [
@@ -825,28 +801,6 @@
       "context": "config/android-arm-vehicle-local-string-context.json",
       "context_sha256": "a6a08d812ad88231fa55ef970d95da326ff8f0de74d86a9d8ef5099e3ba96fcf"
     },
-    "aspritedata-image-swap": {
-      "source": "src/game/rendering/ASpriteDataImageSwap.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11ASpriteData5Image4SwapEv": {
-          "address": "0x3656a1",
-          "kind": "code"
-        }
-      }
-    },
     "structs-world-descriptor": {
       "source": "src/game/core/StructsWorldDescriptor.cpp",
       "flags": [
@@ -877,58 +831,6 @@
           "address": "0x3698d5",
           "size": 72,
           "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
-        }
-      }
-    },
-    "asprite-data-frame-swap": {
-      "source": "src/game/rendering/ASpriteDataFrameSwap.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11ASpriteData5Frame4SwapEv": {
-          "address": "0x36580d",
-          "kind": "code"
-        }
-      }
-    },
-    "aspritedata-record-swaps": {
-      "source": "src/game/rendering/ASpriteDataRecordSwaps.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11ASpriteData7FModule4SwapEv": {
-          "address": "0x36545d",
-          "kind": "code"
-        },
-        "_ZN11ASpriteData4Anim4SwapEv": {
-          "address": "0x365759",
-          "kind": "code"
-        },
-        "_ZN11ASpriteData6AFrame4SwapEv": {
-          "address": "0x3654e5",
-          "kind": "code"
         }
       }
     },
@@ -9078,66 +8980,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN11ASpriteData5DebugEv": {
-          "address": "0x365459",
-          "kind": "code"
-        }
-      }
-    },
-    "asprite-data-swap": {
-      "source": "src/game/rendering/ASpriteDataSwap.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11ASpriteData4SwapEv": {
-          "address": "0x3659a9",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN11ASpriteData5Image4SwapEv": {
-          "address": "0x3656a1",
-          "size": 184,
-          "sha256": "764c73ac00d4df0529c7f34acac310cad9081b083f32fa838448f343f6321e4a"
-        },
-        "_ZN11ASpriteData6Module4SwapEv": {
-          "address": "0x365599",
-          "size": 234,
-          "sha256": "1b4f2240b6289e0e487389922fba19e36e489d918d6d62600b4d993efb7c2d42"
-        },
-        "_ZN11ASpriteData5Frame4SwapEv": {
-          "address": "0x36580d",
-          "size": 410,
-          "sha256": "ecc296f289a4024919694dd441a48fbe6a6729d3ab679909539ea0ca15fe49b3"
-        },
-        "_ZN11ASpriteData7FModule4SwapEv": {
-          "address": "0x36545d",
-          "size": 136,
-          "sha256": "be9b5dd71e7705553f2e7f4c4354a126dc9e469e7600d99c2e276801af772066"
-        },
-        "_ZN11ASpriteData4Anim4SwapEv": {
-          "address": "0x365759",
-          "size": 180,
-          "sha256": "62c253200f1cfb2499a01c0026a54444a7032fdf910630bf8dfc300b43d0362c"
-        },
-        "_ZN11ASpriteData6AFrame4SwapEv": {
-          "address": "0x3654e5",
-          "size": 178,
-          "sha256": "5ea2c5be1341e44ffa7a8a557287ace876b2a37d3b8ce62c736fe573ba921d24"
-        }
-      }
+      "symbols": {}
     },
     "gs3dstuff-draw-box": {
       "source": "src/game/rendering/GS3DStuffDrawBox.cpp",
@@ -78371,6 +78214,73 @@
           "sha256": "767b16600ee178e479f30df6fda94dc2f520faaf32afb130c875ddecdadd74f2",
           "relocations_sha256": "eda7d5d2b3949f0db5b0fd9f8abaf9983cd2385ec9e3b55349704eefa511a475"
         }
+      }
+    },
+    "tu-asprite-data": {
+      "source": "src/game/rendering/ASpriteData.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11ASpriteDataC2Ev": {
+          "address": "0x365431",
+          "kind": "code"
+        },
+        "_ZN11ASpriteDataC1Ev": {
+          "address": "0x365445",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData5DebugEv": {
+          "address": "0x365459",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData7FModule4SwapEv": {
+          "address": "0x36545d",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData6AFrame4SwapEv": {
+          "address": "0x3654e5",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData5Image4SwapEv": {
+          "address": "0x3656a1",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData4Anim4SwapEv": {
+          "address": "0x365759",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData5Frame4SwapEv": {
+          "address": "0x36580d",
+          "kind": "code"
+        },
+        "_ZN11ASpriteData4SwapEv": {
+          "address": "0x3659a9",
+          "kind": "code"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN11ASpriteData6Module4SwapEv": {
+          "address": "0x365599",
+          "size": 234,
+          "sha256": "1b4f2240b6289e0e487389922fba19e36e489d918d6d62600b4d993efb7c2d42"
+        }
+      },
+      "tu": {
+        "name": "ASpriteData.cpp",
+        "file_symbol_index": 15924
       }
     }
   }

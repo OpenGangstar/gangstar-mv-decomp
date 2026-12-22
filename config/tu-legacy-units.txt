@@ -47,12 +47,7 @@ application-set-orientation
 application-suspend
 application-update-init
 application-update-tick
-asprite-data-frame-swap
-asprite-data-swap
 asprite-stubs
-aspritedata-constructors
-aspritedata-image-swap
-aspritedata-record-swaps
 audio-stubs
 audio-trivial-members
 background-draw2d
