@@ -49,11 +49,6 @@
       "base_path": "build/android-arm/base/buffer-stream-tell.o"
     },
     {
-      "name": "levelobject-base-queries",
-      "target_path": "build/android-arm/target/levelobject-base-queries.o",
-      "base_path": "build/android-arm/base/levelobject-base-queries.o"
-    },
-    {
       "name": "car-sound-callback-assignment",
       "target_path": "build/android-arm/target/car-sound-callback-assignment.o",
       "base_path": "build/android-arm/base/car-sound-callback-assignment.o"
@@ -139,11 +134,6 @@
       "base_path": "build/android-arm/base/car-sounds-update.elf"
     },
     {
-      "name": "level-object-within-range",
-      "target_path": "build/android-arm/target/level-object-within-range.o",
-      "base_path": "build/android-arm/base/level-object-within-range.elf"
-    },
-    {
       "name": "character-turn-toward",
       "target_path": "build/android-arm/target/character-turn-toward.o",
       "base_path": "build/android-arm/base/character-turn-toward.elf"
@@ -217,11 +207,6 @@
       "name": "menu-manager-constructors",
       "target_path": "build/android-arm/target/menu-manager-constructors.o",
       "base_path": "build/android-arm/base/menu-manager-constructors.objdiff.elf"
-    },
-    {
-      "name": "level-object-drop-scene-node",
-      "target_path": "build/android-arm/target/level-object-drop-scene-node.o",
-      "base_path": "build/android-arm/base/level-object-drop-scene-node.objdiff.elf"
     },
     {
       "name": "statistics-constructors",
@@ -704,19 +689,9 @@
       "base_path": "build/android-arm/base/gs3dstuff-draw-box.o"
     },
     {
-      "name": "level-object-accessors",
-      "base_path": "build/android-arm/base/level-object-accessors.elf",
-      "target_path": "build/android-arm/target/level-object-accessors.o"
-    },
-    {
       "name": "scene-node-manager-queries",
       "base_path": "build/android-arm/base/scene-node-manager-queries.elf",
       "target_path": "build/android-arm/target/scene-node-manager-queries.o"
-    },
-    {
-      "name": "level-object-set-rotation-euler",
-      "base_path": "build/android-arm/base/level-object-set-rotation-euler.elf",
-      "target_path": "build/android-arm/target/level-object-set-rotation-euler.o"
     },
     {
       "name": "scene-node-manager-destructors",
@@ -727,16 +702,6 @@
       "name": "collision-body-def-destructor",
       "base_path": "build/android-arm/base/collision-body-def-destructor.elf",
       "target_path": "build/android-arm/target/collision-body-def-destructor.o"
-    },
-    {
-      "name": "level-object-defaults",
-      "base_path": "build/android-arm/base/level-object-defaults.o",
-      "target_path": "build/android-arm/target/level-object-defaults.o"
-    },
-    {
-      "name": "level-object-properties",
-      "base_path": "build/android-arm/base/level-object-properties.o",
-      "target_path": "build/android-arm/target/level-object-properties.o"
     },
     {
       "name": "world-descriptor-constructors",
@@ -2624,19 +2589,9 @@
       "target_path": "build/android-arm/target/world-free-stubs.o"
     },
     {
-      "name": "level-object-move-to-can-see",
-      "base_path": "build/android-arm/base/level-object-move-to-can-see.elf",
-      "target_path": "build/android-arm/target/level-object-move-to-can-see.o"
-    },
-    {
       "name": "scene-node-manager-manage",
       "base_path": "build/android-arm/base/scene-node-manager-manage.elf",
       "target_path": "build/android-arm/target/scene-node-manager-manage.o"
-    },
-    {
-      "name": "level-object-setup-scene-node",
-      "target_path": "build/android-arm/target/level-object-setup-scene-node.o",
-      "base_path": "build/android-arm/base/level-object-setup-scene-node.objdiff.elf"
     },
     {
       "name": "ssegment-ext-pool",
@@ -2664,11 +2619,6 @@
       "base_path": "build/android-arm/base/cover-object-destructor.objdiff.elf"
     },
     {
-      "name": "level-object-free-highlights",
-      "target_path": "build/android-arm/target/level-object-free-highlights.o",
-      "base_path": "build/android-arm/base/level-object-free-highlights.objdiff.elf"
-    },
-    {
       "name": "trail-mgr-constructor",
       "target_path": "build/android-arm/target/trail-mgr-constructor.o",
       "base_path": "build/android-arm/base/trail-mgr-constructor.objdiff.elf"
@@ -2677,26 +2627,6 @@
       "name": "collision-callback-create",
       "target_path": "build/android-arm/target/collision-callback-create.o",
       "base_path": "build/android-arm/base/collision-callback-create.objdiff.elf"
-    },
-    {
-      "name": "level-object-update",
-      "target_path": "build/android-arm/target/level-object-update.o",
-      "base_path": "build/android-arm/base/level-object-update.objdiff.elf"
-    },
-    {
-      "name": "level-object-setup-tables",
-      "target_path": "build/android-arm/target/level-object-setup-tables.o",
-      "base_path": "build/android-arm/base/level-object-setup-tables.objdiff.elf"
-    },
-    {
-      "name": "level-object-get-metatype",
-      "target_path": "build/android-arm/target/level-object-get-metatype.o",
-      "base_path": "build/android-arm/base/level-object-get-metatype.objdiff.elf"
-    },
-    {
-      "name": "level-object-constructors",
-      "target_path": "build/android-arm/target/level-object-constructors.o",
-      "base_path": "build/android-arm/base/level-object-constructors.objdiff.elf"
     },
     {
       "name": "ssegment-ext-hit",
@@ -2729,24 +2659,9 @@
       "base_path": "build/android-arm/base/ssegment-ext-destructors.objdiff.elf"
     },
     {
-      "name": "level-object-destructors",
-      "target_path": "build/android-arm/target/level-object-destructors.o",
-      "base_path": "build/android-arm/base/level-object-destructors.objdiff.elf"
-    },
-    {
-      "name": "level-object-grab-scene-node",
-      "target_path": "build/android-arm/target/level-object-grab-scene-node.o",
-      "base_path": "build/android-arm/base/level-object-grab-scene-node.objdiff.elf"
-    },
-    {
       "name": "teleport-unlock",
       "target_path": "build/android-arm/target/teleport-unlock.o",
       "base_path": "build/android-arm/base/teleport-unlock.objdiff.elf"
-    },
-    {
-      "name": "level-object-show-highlight",
-      "target_path": "build/android-arm/target/level-object-show-highlight.o",
-      "base_path": "build/android-arm/base/level-object-show-highlight.objdiff.elf"
     },
     {
       "name": "teleport-destructors",
@@ -4072,6 +3987,11 @@
       "name": "tu-player",
       "target_path": "build/android-arm/target/tu-player.o",
       "base_path": "build/android-arm/base/tu-player.objdiff.elf"
+    },
+    {
+      "name": "tu-level-object",
+      "target_path": "build/android-arm/target/tu-level-object.o",
+      "base_path": "build/android-arm/base/tu-level-object.objdiff.elf"
     }
   ]
 }
