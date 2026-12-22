@@ -271,7 +271,7 @@ def _got_relocations(elf, sites, got, data, *, profile=None):
     return rows
 
 
-def _global_bindings(elf, expected, got, data, rows, selected_names, *, profile=None):
+def _global_bindings(elf, expected, got, data, rows, selected_names, *, profile=None, extra_definitions=frozenset()):
     profile = PROFILE if profile is None else profile
     references = expected["global_references"]
     _require(len(references) == profile["global_references"], "global reference count differs")
@@ -303,14 +303,15 @@ def _global_bindings(elf, expected, got, data, rows, selected_names, *, profile=
         else:
             _require(row["type"] == 23 and symbol.st_value == int(reference["value"], 0)
                      and symbol.st_bind in (1, 2), f"{name}: defined global binding role differs")
-            if name not in selected_names:
+            if name not in selected_names and name not in extra_definitions:
                 _require(symbol.st_shndx == SHN_ABS,
                          f"{name}: context definition must be an unallocated absolute symbol")
     _require(slots == set(range(got.sh_addr + profile["got"]["global_offset"],
                                got.sh_addr + got.sh_size, 4)), "global binding coverage differs")
 
 
-def _validate_linked_context(linked, expected_manifest, selected_symbols, *, profile=None):
+def _validate_linked_context(linked, expected_manifest, selected_symbols, *, profile=None,
+                             extra_definitions=frozenset()):
     """Prove the complete fixed context and selected constructor extents.
 
     Raise ValueError on mismatch. A return value of None grants no game/data
@@ -361,7 +362,8 @@ def _validate_linked_context(linked, expected_manifest, selected_symbols, *, pro
              and len({item["name"] for item in imported}) == len(imported)
              and _multiset(imported) == _multiset(expected["imports"]),
              "complete dynamic import identities differ")
-    _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile)
+    _global_bindings(linked, expected, got, got_data, rows, selected_names, profile=profile,
+                     extra_definitions=extra_definitions)
     if profile["name"] == "miami-character-onspawn-v1":
         _character_onspawn_context(linked, expected, selected_names)
     if profile["name"] == "miami-application-instance-v1":

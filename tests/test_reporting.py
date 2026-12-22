@@ -38,9 +38,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 95060)
+            self.assertEqual(progress["linked_code_bytes"], 104530)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 2288)
+            self.assertEqual(report["measures"]["matched_functions"], 2406)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -50,12 +50,12 @@ class ReportingTests(unittest.TestCase):
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
-            self.assertEqual(len(boat["functions"]), 22)
-            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 22)
+            self.assertEqual(len(boat["functions"]), 19)
+            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 19)
             self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
-            self.assertEqual(pending_owners["_ZN16AnimationManager11getInstanceEv"],
+            self.assertEqual(pending_owners["_ZN16AnimationManager16isSynchronizableEii"],
                              "characters/AnimationManager.cpp")
             self.assertEqual(pending_owners["_ZN7Vehicle6UpdateEi"],
                              "vehicles/Vehicle.cpp (retail)")

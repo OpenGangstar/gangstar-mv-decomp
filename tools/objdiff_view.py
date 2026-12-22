@@ -2,7 +2,8 @@
 
 Objdiff 3.8.1 cannot parse the complete GOT context image or its relocatable
 GOTPC input. This view removes unrelated sections/symbols from a separate
-copy. View section names/addresses are normalized for object comparison;
+copy. View section names (objcopy) and addresses (ELF metadata only, see
+zero_section_addresses) are normalized for object comparison;
 instruction and literal bytes are never relocated or rewritten.
 Verification and game credit always use the original compiler/linker
 images; this diagnostic is never an input to matching verification.
@@ -10,9 +11,67 @@ images; this diagnostic is never an input to matching verification.
 
 import json
 from pathlib import Path
+import struct
 
 from .elf import ElfFile
 from .project import address, digest, select, symbol_bytes
+
+
+SHF_ALLOC = 0x2
+SHT_SYMTAB = 2
+
+
+def zero_section_addresses(path, names):
+    """Zero the named sections' addresses in an objcopy view and drop its program headers.
+
+    objcopy cannot move a section to address 0 when the section shares the first
+    PT_LOAD with the file and program headers (for example a function just above
+    the PLT): it reports "Not enough room for program headers". The view is
+    therefore copied at its linked addresses and normalized here. Only ELF
+    metadata changes: each named section's sh_addr becomes 0, symbols defined in
+    it become section-relative, and the stale program header table is dropped.
+    Section contents are not touched.
+    """
+    path = Path(path)
+    data = bytearray(path.read_bytes())
+    if data[:6] != b"\x7fELF\x01\x01":
+        raise ValueError("objdiff view is not a little-endian ELF32 image")
+    shoff, = struct.unpack_from("<I", data, 32)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 46)
+    if shentsize != 40 or not shnum or shstrndx >= shnum:
+        raise ValueError("objdiff view has an unexpected section header table")
+    headers = [list(struct.unpack_from("<10I", data, shoff + 40 * index)) for index in range(shnum)]
+    strings = headers[shstrndx][4]
+
+    def name(header):
+        start = strings + header[0]
+        return bytes(data[start:data.index(0, start)]).decode("ascii")
+
+    bases = {}
+    for index, header in enumerate(headers):
+        if name(header) in names:
+            if not header[2] & SHF_ALLOC or index in bases:
+                raise ValueError("objdiff view section is not a single allocated section")
+            bases[index] = header[3]
+            header[3] = 0
+            struct.pack_into("<10I", data, shoff + 40 * index, *header)
+    if len(bases) != len(set(names)):
+        raise ValueError("objdiff view is missing a selected section")
+    for header in headers:
+        if header[1] != SHT_SYMTAB:
+            continue
+        if header[9] != 16 or header[5] % 16:
+            raise ValueError("objdiff view has an unexpected symbol table")
+        for offset in range(header[4], header[4] + header[5], 16):
+            value, = struct.unpack_from("<I", data, offset + 4)
+            shndx, = struct.unpack_from("<H", data, offset + 14)
+            if shndx in bases:
+                if value < bases[shndx]:
+                    raise ValueError("objdiff view symbol lies before its section")
+                struct.pack_into("<I", data, offset + 4, value - bases[shndx])
+    struct.pack_into("<I", data, 28, 0)    # e_phoff
+    struct.pack_into("<H", data, 44, 0)    # e_phnum
+    path.write_bytes(bytes(data))
 
 
 def linked_symbol_view(image, output, names, *, tool, kind="code"):
@@ -29,20 +88,29 @@ def linked_symbol_view(image, output, names, *, tool, kind="code"):
         raise ValueError("objdiff view requires distinct selected symbols")
     symbols = [select(image, name, kind=kind) for name in names]
     prefix = ".text." if kind == "code" else ".data."
+    # One view section per input section, named after the symbol at its start. A COMDAT
+    # section may hold several selected functions (inline virtual plus its ARM thunk).
+    leaders = {}
+    for symbol in symbols:
+        section = image.sections[symbol.st_shndx]
+        if address(symbol) == section.sh_addr:
+            if section.name in leaders:
+                raise ValueError("objdiff view requires one selected function per section")
+            leaders[section.name] = symbol
     sections = {image.sections[symbol.st_shndx].name for symbol in symbols}
-    if len(sections) != len(symbols):
+    if set(leaders) != sections:
         raise ValueError("objdiff view requires one selected function per section")
     original_hash = digest(source.read_bytes())
     if original_hash != digest(image.data):
         raise ValueError("linked image changed before preparing objdiff view")
     arguments = [*[f"--only-section={name}" for name in sorted(sections)], "--strip-all",
-                 *[f"--rename-section={image.sections[symbol.st_shndx].name}={prefix}{symbol.name}"
-                   for symbol in symbols],
-                 *[f"--change-section-address={name}=0" for name in sorted(sections)],
+                 *[f"--rename-section={name}={prefix}{symbol.name}"
+                   for name, symbol in sorted(leaders.items())],
                  *[f"--keep-symbol={name}" for name in names],
                  *[f"--keep-symbol={marker}" for marker in
                    (("$t", "$d") if kind == "code" else ("$d",))], source, output]
     tool("objcopy", *arguments)
+    zero_section_addresses(output, {prefix + symbol.name for symbol in leaders.values()})
     if digest(source.read_bytes()) != original_hash:
         raise ValueError("objdiff preparation changed the original linked image")
     view = ElfFile.load(str(output))
@@ -50,12 +118,14 @@ def linked_symbol_view(image, output, names, *, tool, kind="code"):
         raise ValueError("objdiff view changed the linked ABI header")
     selected_sections = {}
     for original in symbols:
-        copied = select(view, original.name, int(original.is_thumb), kind=kind)
-        if (view.sections[copied.st_shndx].name != prefix + original.name
+        leader = leaders[image.sections[original.st_shndx].name]
+        offset = address(original) - address(leader)
+        copied = select(view, original.name, offset + int(original.is_thumb), kind=kind)
+        if (view.sections[copied.st_shndx].name != prefix + leader.name
                 or view.sections[copied.st_shndx].sh_addr != 0):
             raise ValueError("objdiff view section does not name its selected function")
         selected_sections.setdefault(copied.st_shndx, []).append(
-            (address(copied), address(copied) + copied.st_size))
+            (address(copied), address(copied) + copied.st_size, copied.is_thumb))
         if (copied.st_size != original.st_size or copied.is_thumb != original.is_thumb
                 or symbol_bytes(view, copied) != symbol_bytes(image, original)):
             raise ValueError(f"objdiff view changed selected linked {kind}")
@@ -65,10 +135,26 @@ def linked_symbol_view(image, output, names, *, tool, kind="code"):
     for index, spans in selected_sections.items():
         section = view.sections[index]
         cursor = section.sh_addr
-        for start, end in sorted(spans):
-            if start != cursor:
+        thumb = False
+        for start, end, thumb in sorted(spans):
+            gap = start - cursor
+            fill = view.data[section.sh_offset + cursor - section.sh_addr:section.sh_offset + start - section.sh_addr]
+            # Alignment padding between two selected symbols of one COMDAT section (for example a
+            # weak D0 and its virtual thunk): under 4 bytes of zero or Thumb nop fill, uncredited.
+            if start != cursor and not (cursor > section.sh_addr and 0 < gap < 4 and gap % 2 == 0
+                                        and (start - section.sh_addr) % 4 == 0
+                                        and (not any(fill) or fill == b"\xc0\x46" * (gap // 2))):
                 raise ValueError("objdiff selected section contains a gap or overlap")
             cursor = end
+        # GCC pads a Thumb function to its section alignment with Thumb NOPs (0x46c0): one for an
+        # 18-byte function in a 4-aligned section, or up to sh_addralign - 2 bytes when the
+        # literal pool holds a double (8-aligned). The tail is shown but never part of a symbol.
+        tail = section.sh_addr + section.sh_size - cursor
+        tail_offset = cursor - section.sh_addr
+        fill = view.data[section.sh_offset + tail_offset:section.sh_offset + tail_offset + tail]
+        if (thumb and tail > 0 and tail % 2 == 0 and (tail == 2 or tail < section.sh_addralign)
+                and fill == b"\xc0\x46" * (tail // 2)):
+            cursor += tail
         if cursor != section.sh_addr + section.sh_size:
             raise ValueError("objdiff selected section contains unrelated bytes")
     provenance = {"purpose": "diagnostic_only_no_credit", "source": source.name,

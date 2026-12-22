@@ -41,6 +41,7 @@ from .hud_element_destructors import MODE as HUD_ELEMENT_DTORS_MODE, SELECTED as
 from .item_setup_scene_node import MODE as ITEM_SETUP_SCENE_NODE_MODE, SELECTED as ITEM_SETUP_SCENE_NODE
 from .achievements_localization import MODE as ACHIEVEMENTS_LOCALIZATION_MODE, SELECTED as ACHIEVEMENTS_LOCALIZATION
 from .menu_focus import MODE as MENU_FOCUS_MODE, SELECTED as MENU_FOCUS_FAMILY
+from .got_generic import MODE as GENERIC_GOT_MODE
 from .thumb_calls import (binding_assembly, binding_specs, retail_bindings, validate_object,
                           validate_record, validate_linked_arm_calls)
 from .project import (
@@ -64,7 +65,7 @@ MENU_MANAGER_CTOR_MODE = "miami_menu_manager_ctor_v1"
 STATISTICS_CONSTRUCTORS_MODE = "miami_statistics_constructors_v1"
 BUFFER_STREAM_CTOR_MODE = "miami_buffer_stream_ctors_v1"
 LOCAL_STRING_MODES = (LOCAL_STRING_MODE, VEHICLE_LOCAL_STRING_MODE)
-CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE)
+CONTEXT_MODES = (GOT_MODE, *LOCAL_STRING_MODES, APPLICATION_INSTANCE_MODE, DRIVING_HUD_SHOW_MODE, RACE_RESET_MODE, FOLLOW_CAMERA_UPDATE_MODE, CAMERA_INIT_MODE, CAMERA_MANAGER_UPDATE_MODE, CHARACTER_ONSPAWN_MODE, MENU_MANAGER_CTOR_MODE, LEVEL_OBJECT_DROP_MODE, OBJECTIVE_LOCALIZATION_MODE, STATISTICS_CONSTRUCTORS_MODE, BUFFER_STREAM_CTOR_MODE, ACHIEVEMENT_UPDATE_RULE_MODE, ACHIEVEMENT_UPDATE_STAT_MODE, LOAD_SPAWN_POINTS_MODE, WARMUP_FAMILY_MODE, CAR_SOUNDS_UNREGISTER_MODE, SOUNDFADE_CLEAN_MODE, CHARACTER_FREE_BLOOD_MODE, SIDE_MISSION_NEXT_TIMER_MODE, METATYPE_FACTORY_MODE, STREAM_WRITE_STREAM_MODE, LOAD_METATYPES_MODE, SPAWN_NPC_POSITION_MODE, SCENE_NODE_POOL_NAME_MODE, *BUFFER_STREAM_OPERATION_SYMBOLS, HUD_BLINK_MODE, FILE_STREAM_LOAD_MODE, FILE_STREAM_EXISTS_MODE, FILE_MANAGER_CTORS_MODE, CHARACTER_BLOOD_PUDDLE_MODE, REMOVE_COLLISIONS_MODE, HIT_WARNING_CTORS_MODE, HIT_WARNING_DTORS_MODE, BE_QUICK_DTORS_MODE, WEAPON_DTORS_MODE, PROTECT_CAR_DTORS_MODE, HUD_ELEMENT_DTORS_MODE, ITEM_SETUP_SCENE_NODE_MODE, ACHIEVEMENTS_LOCALIZATION_MODE, MENU_FOCUS_MODE, GENERIC_GOT_MODE)
 
 
 def verification_mode(spec):
@@ -147,6 +148,9 @@ def verification_mode(spec):
             raise ValueError(f"{label} requires its dedicated verification profile")
     if mode not in ("default", *CONTEXT_MODES):
         raise ValueError("unknown verification mode")
+    if mode == GENERIC_GOT_MODE:
+        from .got_generic import validate_spec as validate_generic_spec
+        validate_generic_spec(spec)
     if mode == "default" and any(key in spec for key in
             ("context", "context_sha256", "external_globals", "local_strings")):
         raise ValueError("GOT context requires its explicit verification mode")
@@ -154,6 +158,9 @@ def verification_mode(spec):
 
 
 def got_manifest(spec):
+    if verification_mode(spec) == GENERIC_GOT_MODE:
+        from .got_generic import record_fields
+        return record_fields(spec)
     if verification_mode(spec) == MENU_FOCUS_MODE:
         from .menu_focus import validate_spec
         return validate_spec(spec)
@@ -410,6 +417,9 @@ def validate_got_retail(retail, spec):
     if verification_mode(spec) == BUFFER_STREAM_CTOR_MODE:
         from .buffer_stream_ctor import validate_live
         return validate_live(retail, spec)
+    if verification_mode(spec) == GENERIC_GOT_MODE:
+        from .got_generic import validate_retail as validate_generic_retail
+        return validate_generic_retail(retail, spec)
     from .retail_got import normalize_relocations, _read
     manifest = got_manifest(spec)
     if verification_mode(spec) == MENU_FOCUS_MODE:
@@ -580,6 +590,9 @@ def validate_unit_record(spec, record):
         return validate_ctor_record(spec, record)
     if mode not in CONTEXT_MODES:
         return validate_record(spec, record)
+    if mode == GENERIC_GOT_MODE:
+        from .got_generic import check_record as check_generic_record
+        return check_generic_record(spec, record)
     manifest = got_manifest(spec)
     if mode == MENU_FOCUS_MODE:
         from .menu_focus import validate_unit_record as validate_menu_focus_record
@@ -767,6 +780,10 @@ def asm_symbol(elf, symbol):
     ]
     if symbol.is_thumb:
         lines.extend((".thumb", ".thumb_func"))
+    elif symbol.is_func:
+        # Slices are concatenated into one source; reset the state a previous Thumb slice set,
+        # or GNU as marks this ARM function (e.g. a _ZThn ARM thunk) as Thumb.
+        lines.append(".arm")
     lines.append(f"{name}:")
     edges = sorted(mappings) + [len(data)]
     for begin, end in zip(edges, edges[1:]):
@@ -837,7 +854,12 @@ def retail_records(elf):
         records[unit] = {}
         mode = verification_mode(spec)
         manifest = validate_got_retail(elf, spec) if mode in CONTEXT_MODES else None
-        dependencies = retail_bindings(elf, spec)
+        if mode == GENERIC_GOT_MODE:
+            # validate_got_retail has proven every binding (Thumb, PLT and ARM-mode) live.
+            from .got_generic import external_bindings
+            dependencies = external_bindings(spec)
+        else:
+            dependencies = retail_bindings(elf, spec)
         for name, entry in spec["symbols"].items():
             symbol = select(elf, name, int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(elf, symbol, sites)
@@ -852,7 +874,10 @@ def retail_records(elf):
                 "origin": origin,
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
-            if mode in CONTEXT_MODES:
+            if mode == GENERIC_GOT_MODE:
+                from .got_generic import record_fields
+                records[unit][name].update(record_fields(spec))
+            elif mode in CONTEXT_MODES:
                 records[unit][name].update(
                     verification=("local_string_got_linked_code" if mode in LOCAL_STRING_MODES else "got_linked_code"), external_functions=dependencies,
                     external_globals=spec["external_globals"], context_sha256=spec["context_sha256"],
@@ -954,7 +979,11 @@ def verify(records, out=BUILD, *, retail=None):
         compiled = checked_elf(obj, ET_REL)
         sites = relocation_sites(compiled)
         placements = {}
-        bindings = binding_specs(spec)
+        if mode == GENERIC_GOT_MODE:
+            from .got_generic import external_bindings
+            bindings = external_bindings(spec)
+        else:
+            bindings = binding_specs(spec)
         arm_code = any("arm_code" in entry for entry in bindings.values())
         if arm_code and mode != "default":
             raise ValueError("defined ARM callees require a separately registered GOT caller profile")
@@ -974,10 +1003,18 @@ def verify(records, out=BUILD, *, retail=None):
                 selected.append(symbol)
             else:
                 check(name, entry, compiled, symbol, record, "compiled")
+            if mode == GENERIC_GOT_MODE:
+                continue  # placements come from got_generic.selected_layout below
             section = compiled.sections[symbol.st_shndx].name
             if not SYMBOL_NAME.fullmatch(section) or section in placements or address(symbol) != 0:
                 raise ValueError(f"{name}: expected a distinct input section starting at its symbol")
             placements[section] = expected_address - int(symbol.is_thumb)
+        if mode == GENERIC_GOT_MODE:
+            from .got_generic import selected_layout
+            layout = selected_layout(compiled, spec)[0].values()
+            if not all(SYMBOL_NAME.fullmatch(row[0]) for row in layout):
+                raise ValueError("generic GOT: unsupported selected section name")
+            placements = {row[0]: row[1] for row in layout}
 
         if mode == MENU_MANAGER_CTOR_MODE:
             from .menu_manager_ctor import build_link as build_menu_manager_ctors
@@ -1113,6 +1150,10 @@ def verify(records, out=BUILD, *, retail=None):
             from .buffer_stream_ctor import build_link
             linked = build_link(obj, out / "base" / f"{unit}.elf", placements,
                                 spec, tool=tool, retail=retail)
+        elif mode == GENERIC_GOT_MODE:
+            from .got_generic import build_context as build_generic_context
+            linked = build_generic_context(obj, out / "base" / f"{unit}.elf", placements, spec,
+                                           records[unit], tool=tool, retail=retail)
         elif mode in CONTEXT_MODES:
             from .got_calls import validate_object as validate_got_object
             from .got_build import build_context

@@ -3072,3 +3072,12 @@ units (1,950 game functions, 64,456 code bytes) from the worker pool and
 their nonmatching checkpoints. The repository reaches 2,288/8,045 functions
 and 95,060/918,742 code bytes. GOT-using units, the generic GOT mode
 (`miami_got_generic_v1`) and its evidence follow in a separate change.
+
+### Generic GOT mode (got-tools v3)
+
+[Generic-GOT-v3.md](docs/matches/Generic-GOT-v3.md) adds the reviewed
+`miami_got_generic_v1` verification mode and its first 38 units (118 game
+functions, 9,470 code bytes) from the infra-got worker, plus the ARM-thunk
+assembly-state fix in `tools/build.py`. The repository reaches
+2,406/8,045 functions and 104,530/918,742 code bytes. Batch 3 brings the
+remaining workers' GOT units under the same mode.
