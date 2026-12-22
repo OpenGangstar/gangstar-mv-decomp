@@ -30,7 +30,6 @@ android-main
 android-platform-stubs
 android-set-orientation
 android-touch-event
-anim-object-bounding-rect
 animatable-vector-update
 animated-button-draw2d
 animated-button-dtor
@@ -57,16 +56,6 @@ animator-tree-selector-select
 animator-tree-selector-set-blend9-weights
 animator-tree-selector-update
 animobject-constructors
-animobject-destructors
-animobject-draw
-animobject-field-setters
-animobject-isover
-animobject-load
-animobject-reset
-animobject-setanim
-animobject-setanim-limit
-animobject-update
-animobject-update-frame
 app-callback-flags
 app-key-pressed
 app-update
@@ -423,7 +412,6 @@ follow-camera-init-wrapper
 follow-camera-position
 follow-camera-update
 from-hexa
-fselect
 game-billboard-factory-dtors
 game-factory-dtors
 game-menu-state-structors
@@ -840,8 +828,6 @@ physic-attributes-small
 physic-attributes-trivial
 physic-info-constructor
 pinch-camera-zoom
-play-policy-loop
-play-policy-onetime
 player-cash-and-status
 player-character-thunks
 player-deleting-destructor

@@ -148,7 +148,7 @@ class ReportingTests(unittest.TestCase):
                         actual_code[f["name"], f["metadata"]["virtual_address"], f["size"]] = (path, area)
             self.assertEqual(actual_code, expected_code)
             self.assertEqual(actual_data, expected_data)
-            self.assertEqual(units["characters/PlayPolicyLoop.cpp"]["metadata"]["progress_categories"], ["audio"])
+            self.assertEqual(units["audio/AnimObject.cpp"]["metadata"]["progress_categories"], ["audio"])
             self.assertEqual(units["combat/HitWarningUpdate.cpp"]["metadata"]["progress_categories"], ["hud"])
 
             self.assertEqual(units["world/LevelObjectNodePoolIDs.cpp"]["measures"]["total_data"], 256)

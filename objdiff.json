@@ -64,11 +64,6 @@
       "base_path": "build/android-arm/base/soundfade-getters.o"
     },
     {
-      "name": "animobject-field-setters",
-      "target_path": "build/android-arm/target/animobject-field-setters.o",
-      "base_path": "build/android-arm/base/animobject-field-setters.o"
-    },
-    {
       "name": "stream-close",
       "target_path": "build/android-arm/target/stream-close.o",
       "base_path": "build/android-arm/base/stream-close.o"
@@ -132,61 +127,6 @@
       "name": "aspritedata-constructors",
       "target_path": "build/android-arm/target/aspritedata-constructors.o",
       "base_path": "build/android-arm/base/aspritedata-constructors.o"
-    },
-    {
-      "name": "animobject-load",
-      "target_path": "build/android-arm/target/animobject-load.o",
-      "base_path": "build/android-arm/base/animobject-load.elf"
-    },
-    {
-      "name": "animobject-setanim",
-      "target_path": "build/android-arm/target/animobject-setanim.o",
-      "base_path": "build/android-arm/base/animobject-setanim.elf"
-    },
-    {
-      "name": "animobject-setanim-limit",
-      "target_path": "build/android-arm/target/animobject-setanim-limit.o",
-      "base_path": "build/android-arm/base/animobject-setanim-limit.elf"
-    },
-    {
-      "name": "animobject-reset",
-      "target_path": "build/android-arm/target/animobject-reset.o",
-      "base_path": "build/android-arm/base/animobject-reset.o"
-    },
-    {
-      "name": "animobject-draw",
-      "target_path": "build/android-arm/target/animobject-draw.o",
-      "base_path": "build/android-arm/base/animobject-draw.elf"
-    },
-    {
-      "name": "animobject-isover",
-      "target_path": "build/android-arm/target/animobject-isover.o",
-      "base_path": "build/android-arm/base/animobject-isover.elf"
-    },
-    {
-      "name": "animobject-update-frame",
-      "target_path": "build/android-arm/target/animobject-update-frame.o",
-      "base_path": "build/android-arm/base/animobject-update-frame.elf"
-    },
-    {
-      "name": "fselect",
-      "target_path": "build/android-arm/target/fselect.o",
-      "base_path": "build/android-arm/base/fselect.elf"
-    },
-    {
-      "name": "play-policy-onetime",
-      "target_path": "build/android-arm/target/play-policy-onetime.o",
-      "base_path": "build/android-arm/base/play-policy-onetime.o"
-    },
-    {
-      "name": "play-policy-loop",
-      "target_path": "build/android-arm/target/play-policy-loop.o",
-      "base_path": "build/android-arm/base/play-policy-loop.elf"
-    },
-    {
-      "name": "animobject-update",
-      "target_path": "build/android-arm/target/animobject-update.o",
-      "base_path": "build/android-arm/base/animobject-update.elf"
     },
     {
       "name": "analogstick-state",
@@ -2339,11 +2279,6 @@
       "base_path": "build/android-arm/base/character-vehicle.elf"
     },
     {
-      "name": "anim-object-bounding-rect",
-      "target_path": "build/android-arm/target/anim-object-bounding-rect.o",
-      "base_path": "build/android-arm/base/anim-object-bounding-rect.elf"
-    },
-    {
       "name": "physic-attributes-reset-plane-grounds",
       "target_path": "build/android-arm/target/physic-attributes-reset-plane-grounds.o",
       "base_path": "build/android-arm/base/physic-attributes-reset-plane-grounds.o"
@@ -2942,11 +2877,6 @@
       "name": "molotov-destructors",
       "target_path": "build/android-arm/target/molotov-destructors.o",
       "base_path": "build/android-arm/base/molotov-destructors.objdiff.elf"
-    },
-    {
-      "name": "animobject-destructors",
-      "target_path": "build/android-arm/target/animobject-destructors.o",
-      "base_path": "build/android-arm/base/animobject-destructors.objdiff.elf"
     },
     {
       "name": "animator-tree-selector-lifetime",
@@ -6392,6 +6322,11 @@
       "name": "tu-weapon-selector",
       "target_path": "build/android-arm/target/tu-weapon-selector.o",
       "base_path": "build/android-arm/base/tu-weapon-selector.objdiff.elf"
+    },
+    {
+      "name": "tu-anim-object",
+      "target_path": "build/android-arm/target/tu-anim-object.o",
+      "base_path": "build/android-arm/base/tu-anim-object.objdiff.elf"
     }
   ]
 }

@@ -341,34 +341,6 @@
         }
       }
     },
-    "animobject-field-setters": {
-      "source": "src/game/characters/AnimObject.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10AnimObject6UnloadEv": {
-          "address": "0x363011",
-          "kind": "code"
-        },
-        "_ZN10AnimObject11SetPositionEfff": {
-          "address": "0x3630d9",
-          "kind": "code"
-        },
-        "_ZN10AnimObject10ChangeAnimEi": {
-          "address": "0x3630e1",
-          "kind": "code"
-        }
-      }
-    },
     "stream-close": {
       "source": "src/game/persistence/Stream.cpp",
       "flags": [
@@ -659,456 +631,6 @@
         "_ZN11ASpriteDataC1Ev": {
           "address": "0x365445",
           "kind": "code"
-        }
-      }
-    },
-    "animobject-load": {
-      "source": "src/game/characters/AnimObjectLoad.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10AnimObject4LoadEv": {
-          "address": "0x363019",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10AnimObject6UnloadEv": {
-          "address": "0x363011",
-          "size": 6,
-          "sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9"
-        }
-      }
-    },
-    "animobject-setanim": {
-      "source": "src/game/characters/AnimObjectSetAnim.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-fno-toplevel-reorder",
-        "-fno-strict-aliasing",
-        "-mthumb-interwork",
-        "-mtune=xscale",
-        "-mfloat-abi=softfp",
-        "-finline-limit=70",
-        "-fno-short-enums"
-      ],
-      "symbols": {
-        "_ZN10AnimObject7SetAnimEi": {
-          "address": "0x3630ed",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10AnimObject10ChangeAnimEi": {
-          "address": "0x3630e1",
-          "size": 4,
-          "sha256": "f8c6e29e3acfe603450f5c6ed8b77f724f0b225a01d209f10a3360b2f7cfb852"
-        },
-        "_ZN10AnimObject7RestartEv": {
-          "address": "0x3630e5",
-          "size": 6,
-          "sha256": "9f2059381aad8cd4023e418cf6dc10f255adb636d6e00921c6d0fda3e7443f3d"
-        }
-      }
-    },
-    "animobject-setanim-limit": {
-      "source": "src/game/characters/AnimObjectSetAnimLimit.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-fno-toplevel-reorder",
-        "-fno-strict-aliasing",
-        "-mthumb-interwork",
-        "-mtune=xscale",
-        "-mfloat-abi=softfp",
-        "-finline-limit=70",
-        "-fno-short-enums"
-      ],
-      "symbols": {
-        "_ZN10AnimObject7SetAnimEii": {
-          "address": "0x363115",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10AnimObject7SetAnimEi": {
-          "address": "0x3630ed",
-          "size": 40,
-          "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
-        }
-      }
-    },
-    "animobject-reset": {
-      "source": "src/game/characters/AnimObjectReset.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10AnimObject5ResetEv": {
-          "address": "0x363021",
-          "kind": "code"
-        },
-        "_ZN10AnimObject7RestartEv": {
-          "address": "0x3630e5",
-          "kind": "code"
-        }
-      }
-    },
-    "animobject-draw": {
-      "source": "src/game/characters/AnimObjectDraw.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN10AnimObject4DrawEv": {
-          "address": "0x363201",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7ASprite9GetAFrameEii": {
-          "address": "0x36392d",
-          "size": 114,
-          "sha256": "68bb719d3672cef7849ae56fdb08bd8064cd75d07680eed7aafce92624531d13"
-        },
-        "_ZNK7ASprite11PaintAFrameEiiiii": {
-          "address": "0x364825",
-          "size": 76,
-          "sha256": "83f2e4d6c07bb777db17fc459ded806469624a4b14750bcad768770bf585130b"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        }
-      }
-    },
-    "animobject-isover": {
-      "source": "src/game/characters/AnimObjectIsOver.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10AnimObject10IsAnimOverEf": {
-          "address": "0x363141",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7ASprite15GetAnimDurationEi": {
-          "address": "0x3638d5",
-          "size": 88,
-          "sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fcmple": {
-          "address": "0x27edcc",
-          "size": 12,
-          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
-          "plt_got": "0x673ee4"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
-        }
-      }
-    },
-    "animobject-update-frame": {
-      "source": "src/game/characters/AnimObjectUpdateFrame.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN10AnimObject11UpdateFrameEf": {
-          "address": "0x36329d",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7ASprite15GetAnimDurationEi": {
-          "address": "0x3638d5",
-          "size": 88,
-          "sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9"
-        },
-        "_Z18PlayPolicy_Onetimefff": {
-          "address": "0x36300d",
-          "size": 4,
-          "sha256": "6747de38058f554b980a7b8eea15f8af35c426591c3061e236cb257e32c409cb"
-        },
-        "_Z15PlayPolicy_Loopfff": {
-          "address": "0x363255",
-          "size": 72,
-          "sha256": "942b142095582d35edb7f1796f09aff866421b6af82fbe63db80eca3144d9c90"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        }
-      }
-    },
-    "fselect": {
-      "source": "src/game/core/FSelect.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_Z7FSelectfff": {
-          "address": "0x362ff5",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
-        }
-      }
-    },
-    "play-policy-onetime": {
-      "source": "src/game/audio/PlayPolicyOnetime.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_Z18PlayPolicy_Onetimefff": {
-          "address": "0x36300d",
-          "kind": "code"
-        }
-      }
-    },
-    "play-policy-loop": {
-      "source": "src/game/characters/PlayPolicyLoop.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_Z15PlayPolicy_Loopfff": {
-          "address": "0x363255",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "fmodf": {
-          "address": "0x27ec64",
-          "size": 12,
-          "sha256": "7b724040f2ff2e5d025ab8ff756c1bafb58164e212f4ade952f2da6983369f0e",
-          "plt_got": "0x673e6c"
-        },
-        "_Z7FSelectfff": {
-          "address": "0x362ff5",
-          "size": 22,
-          "sha256": "f06cc472eff3968dd8cf8047a4339211b1810f168b50b51fee833e5ac9477769"
-        }
-      }
-    },
-    "animobject-update": {
-      "source": "src/game/characters/AnimObjectUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN10AnimObject6UpdateEi": {
-          "address": "0x363329",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10AnimObject11UpdateFrameEf": {
-          "address": "0x36329d",
-          "size": 140,
-          "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
         }
       }
     },
@@ -23170,52 +22692,6 @@
         }
       }
     },
-    "anim-object-bounding-rect": {
-      "source": "src/game/characters/AnimObjectBoundingRect.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10AnimObject22GetCurrentBoundingRectEv": {
-          "address": "0x3631c1",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7ASprite9GetAFrameEii": {
-          "address": "0x36392d",
-          "size": 114,
-          "sha256": "68bb719d3672cef7849ae56fdb08bd8064cd75d07680eed7aafce92624531d13"
-        },
-        "_ZNK7ASprite24GetAnimFrameBoundingRectEii": {
-          "address": "0x363671",
-          "size": 18,
-          "sha256": "14d45ba8e1ab218eacd4c90c1b29768d41f78602cf11ae374e71965a0ff435c4"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        },
-        "memmove": {
-          "address": "0x27e538",
-          "size": 12,
-          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
-          "plt_got": "0x673c08"
-        }
-      }
-    },
     "physic-attributes-reset-plane-grounds": {
       "source": "src/game/characters/PhysicAttributesResetPlaneGrounds.cpp",
       "flags": [
@@ -32030,46 +31506,6 @@
         },
         "_ZTV7Molotov": {
           "got_slot": "0x675e1c"
-        }
-      }
-    },
-    "animobject-destructors": {
-      "source": "src/game/characters/AnimObjectDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10AnimObjectD2Ev": {
-          "kind": "code",
-          "address": "0x363099"
-        },
-        "_ZN10AnimObjectD1Ev": {
-          "kind": "code",
-          "address": "0x3630b9"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN10AnimObject6UnloadEv": {
-          "address": "0x363011",
-          "size": 6,
-          "sha256": "4838ad01aae399d5341eaa9746a79908c386f075bddc1666d6b8efae1b5e90a9"
-        }
-      },
-      "external_globals": {
-        "_ZTV10AnimObject": {
-          "got_slot": "0x676e68"
         }
       }
     },
@@ -85121,6 +84557,204 @@
           "sha256": "8f13607b7204b40ae135172ea9af8dd000c299d76e4839a88f0b6fb369026479"
         }
       }
+    },
+    "tu-anim-object": {
+      "source": "src/game/characters/AnimObject.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_Z7FSelectfff": {
+          "kind": "code",
+          "address": "0x362ff5"
+        },
+        "_Z18PlayPolicy_Onetimefff": {
+          "kind": "code",
+          "address": "0x36300d"
+        },
+        "_ZN10AnimObject6UnloadEv": {
+          "kind": "code",
+          "address": "0x363011"
+        },
+        "_ZN10AnimObject4LoadEv": {
+          "kind": "code",
+          "address": "0x363019"
+        },
+        "_ZN10AnimObject5ResetEv": {
+          "kind": "code",
+          "address": "0x363021"
+        },
+        "_ZN10AnimObjectD2Ev": {
+          "kind": "code",
+          "address": "0x363099"
+        },
+        "_ZN10AnimObjectD1Ev": {
+          "kind": "code",
+          "address": "0x3630b9"
+        },
+        "_ZN10AnimObject11SetPositionEfff": {
+          "kind": "code",
+          "address": "0x3630d9"
+        },
+        "_ZN10AnimObject10ChangeAnimEi": {
+          "kind": "code",
+          "address": "0x3630e1"
+        },
+        "_ZN10AnimObject7RestartEv": {
+          "kind": "code",
+          "address": "0x3630e5"
+        },
+        "_ZN10AnimObject7SetAnimEi": {
+          "kind": "code",
+          "address": "0x3630ed"
+        },
+        "_ZN10AnimObject7SetAnimEii": {
+          "kind": "code",
+          "address": "0x363115"
+        },
+        "_ZN10AnimObject10IsAnimOverEf": {
+          "kind": "code",
+          "address": "0x363141"
+        },
+        "_ZN10AnimObject22GetCurrentBoundingRectEv": {
+          "kind": "code",
+          "address": "0x3631c1"
+        },
+        "_ZN10AnimObject4DrawEv": {
+          "kind": "code",
+          "address": "0x363201"
+        },
+        "_Z15PlayPolicy_Loopfff": {
+          "kind": "code",
+          "address": "0x363255"
+        },
+        "_ZN10AnimObject11UpdateFrameEf": {
+          "kind": "code",
+          "address": "0x36329d"
+        },
+        "_ZN10AnimObject6UpdateEi": {
+          "kind": "code",
+          "address": "0x363329"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "AnimObject.cpp",
+        "file_symbol_index": 15798
+      },
+      "external_functions": {
+        "_ZN7ASprite15GetAnimDurationEi": {
+          "address": "0x3638d5",
+          "size": 88,
+          "sha256": "c967ce6ca9acfce10b6e3aaca28c2b59a22c0af736485f2f4d2a1e804eadaab9"
+        },
+        "_ZN7ASprite9GetAFrameEii": {
+          "address": "0x36392d",
+          "size": 114,
+          "sha256": "68bb719d3672cef7849ae56fdb08bd8064cd75d07680eed7aafce92624531d13"
+        },
+        "_ZNK7ASprite11PaintAFrameEiiiii": {
+          "address": "0x364825",
+          "size": 76,
+          "sha256": "83f2e4d6c07bb777db17fc459ded806469624a4b14750bcad768770bf585130b"
+        },
+        "_ZNK7ASprite24GetAnimFrameBoundingRectEii": {
+          "address": "0x363671",
+          "size": 18,
+          "sha256": "14d45ba8e1ab218eacd4c90c1b29768d41f78602cf11ae374e71965a0ff435c4"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "fmodf": {
+          "address": "0x27ec64",
+          "size": 12,
+          "sha256": "7b724040f2ff2e5d025ab8ff756c1bafb58164e212f4ade952f2da6983369f0e",
+          "plt_got": "0x673e6c"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        }
+      },
+      "external_globals": {
+        "_ZTV10AnimObject": {
+          "got_slot": "0x676e68"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV10AnimObject"
+      ]
     }
   }
 }
