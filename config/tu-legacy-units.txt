@@ -687,14 +687,6 @@ molotov-accessors
 molotov-destructors
 molotov-launcher
 molotov-timer
-moto-constructors
-moto-create-wheels
-moto-destructors
-moto-grab-scene-node
-moto-load-extra-nodes
-moto-members
-moto-process-brake
-moto-reset-body-position
 mv-broadphase-collision-normal
 mv-metro-turn-toward
 mv-metro-turn-toward-speed
@@ -1030,7 +1022,6 @@ vehicle-chase-sounds
 vehicle-impact-sounds
 vehicle-quick-fix
 vehicle-simple-queries
-vehicle-start-driving
 vehicle-subclass-collision
 vehicle-subclass-impact-sound
 vehicle-subclass-load-explosion

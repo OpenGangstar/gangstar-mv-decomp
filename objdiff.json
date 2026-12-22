@@ -784,16 +784,6 @@
       "base_path": "build/android-arm/base/helicopter-apply-stop-condition.elf"
     },
     {
-      "name": "moto-process-brake",
-      "target_path": "build/android-arm/target/moto-process-brake.o",
-      "base_path": "build/android-arm/base/moto-process-brake.elf"
-    },
-    {
-      "name": "moto-create-wheels",
-      "target_path": "build/android-arm/target/moto-create-wheels.o",
-      "base_path": "build/android-arm/base/moto-create-wheels.elf"
-    },
-    {
       "name": "custom-skybox-get-material",
       "target_path": "build/android-arm/target/custom-skybox-get-material.o",
       "base_path": "build/android-arm/base/custom-skybox-get-material.elf"
@@ -912,11 +902,6 @@
       "name": "helicopter-point-in-poly",
       "target_path": "build/android-arm/target/helicopter-point-in-poly.o",
       "base_path": "build/android-arm/base/helicopter-point-in-poly.objdiff.elf"
-    },
-    {
-      "name": "moto-reset-body-position",
-      "target_path": "build/android-arm/target/moto-reset-body-position.o",
-      "base_path": "build/android-arm/base/moto-reset-body-position.objdiff.elf"
     },
     {
       "name": "helicopter-reset-body-position",
@@ -1507,11 +1492,6 @@
       "name": "ui-menufx-forwarders",
       "target_path": "build/android-arm/target/ui-menufx-forwarders.o",
       "base_path": "build/android-arm/base/ui-menufx-forwarders.elf"
-    },
-    {
-      "name": "moto-members",
-      "target_path": "build/android-arm/target/moto-members.o",
-      "base_path": "build/android-arm/base/moto-members.elf"
     },
     {
       "name": "helicopter-members",
@@ -2427,11 +2407,6 @@
       "name": "helicopter-destructors",
       "target_path": "build/android-arm/target/helicopter-destructors.o",
       "base_path": "build/android-arm/base/helicopter-destructors.objdiff.elf"
-    },
-    {
-      "name": "moto-destructors",
-      "target_path": "build/android-arm/target/moto-destructors.o",
-      "base_path": "build/android-arm/base/moto-destructors.objdiff.elf"
     },
     {
       "name": "grenade-destructors",
@@ -3904,11 +3879,6 @@
       "base_path": "build/android-arm/base/car-grab-scene-node.elf"
     },
     {
-      "name": "moto-grab-scene-node",
-      "target_path": "build/android-arm/target/moto-grab-scene-node.o",
-      "base_path": "build/android-arm/base/moto-grab-scene-node.elf"
-    },
-    {
       "name": "vehicle-subclass-load-explosion",
       "target_path": "build/android-arm/target/vehicle-subclass-load-explosion.o",
       "base_path": "build/android-arm/base/vehicle-subclass-load-explosion.objdiff.elf"
@@ -3949,19 +3919,9 @@
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
     },
     {
-      "name": "moto-load-extra-nodes",
-      "target_path": "build/android-arm/target/moto-load-extra-nodes.o",
-      "base_path": "build/android-arm/base/moto-load-extra-nodes.objdiff.elf"
-    },
-    {
       "name": "car-constructors",
       "target_path": "build/android-arm/target/car-constructors.o",
       "base_path": "build/android-arm/base/car-constructors.objdiff.elf"
-    },
-    {
-      "name": "moto-constructors",
-      "target_path": "build/android-arm/target/moto-constructors.o",
-      "base_path": "build/android-arm/base/moto-constructors.objdiff.elf"
     },
     {
       "name": "helicopter-constructors",
@@ -5359,11 +5319,6 @@
       "base_path": "build/android-arm/base/tu-vehicle.objdiff.elf"
     },
     {
-      "name": "vehicle-start-driving",
-      "target_path": "build/android-arm/target/vehicle-start-driving.o",
-      "base_path": "build/android-arm/base/vehicle-start-driving.objdiff.elf"
-    },
-    {
       "name": "tu-animation-manager",
       "target_path": "build/android-arm/target/tu-animation-manager.o",
       "base_path": "build/android-arm/base/tu-animation-manager.objdiff.elf"
@@ -5567,6 +5522,11 @@
       "name": "tu-mission-condition-stay-between",
       "target_path": "build/android-arm/target/tu-mission-condition-stay-between.o",
       "base_path": "build/android-arm/base/tu-mission-condition-stay-between.objdiff.elf"
+    },
+    {
+      "name": "tu-moto",
+      "target_path": "build/android-arm/target/tu-moto.o",
+      "base_path": "build/android-arm/base/tu-moto.objdiff.elf"
     }
   ]
 }

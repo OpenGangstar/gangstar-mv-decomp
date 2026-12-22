@@ -16,3 +16,20 @@
 
 - It calls the clone through an asm-label declaration (`decl __asm__("...clone.1")`), which got-tools v3.1 and later support.
 - The clone itself, `setupRenderLayer.clone.1` at 0x344098, is still nonmatching. The reasons are its clone numbering and its rotated loop entry, described above.
+
+## TU merge (Moto.cpp#13956, tu-moto)
+
+- `tu-moto` absorbs the other 31 verified Moto.cpp functions. `Moto::setupSceneNode`
+  stays in `vehicles-moto-setup-scene-node` for now, because a TU source may not spell
+  the clone name and GCC still names the static `setupRenderLayer` clone `.clone.0`.
+- `check_repository` rejects that split: "legacy selection
+  _ZN4Moto14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv lies in Moto.cpp, which
+  has TU unit tu-moto".
+- TU attempts at the clone name, all `.clone.0`:
+  1. A static recursive `setupRenderLayer(node, layer)` with every call passing 151.
+  2. The same, plus a static `setupOptionalRenderLayer(root, uid, layer)` helper defined
+     after it. The helper was inlined.
+  3. The whole body moved into a static `setupMotoNodes(node, data, layer)` helper
+     called once with 151. The helper was inlined, and no clone took the .0 slot.
+- Retail's removed .0 and .2 clones probably come from the open Moto.cpp functions
+  (UpdatePhysic, step, stepPhysic, spinWheels), next to `vector3d::rotateXYBy.clone.3`.
