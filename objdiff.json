@@ -9,19 +9,9 @@
       "base_path": "build/android-arm/base/libpng-probe.o"
     },
     {
-      "name": "gs3dstuff-optimize-hierarchy",
-      "target_path": "build/android-arm/target/gs3dstuff-optimize-hierarchy.o",
-      "base_path": "build/android-arm/base/gs3dstuff-optimize-hierarchy.o"
-    },
-    {
       "name": "hud-element-flags",
       "target_path": "build/android-arm/target/hud-element-flags.o",
       "base_path": "build/android-arm/base/hud-element-flags.o"
-    },
-    {
-      "name": "statebase-is-drawable",
-      "target_path": "build/android-arm/target/statebase-is-drawable.o",
-      "base_path": "build/android-arm/base/statebase-is-drawable.o"
     },
     {
       "name": "menu-manager-repair-cost",
@@ -219,19 +209,9 @@
       "base_path": "build/android-arm/base/helicopter-apply-stop-condition.elf"
     },
     {
-      "name": "gs3dstuff-events",
-      "target_path": "build/android-arm/target/gs3dstuff-events.o",
-      "base_path": "build/android-arm/base/gs3dstuff-events.elf"
-    },
-    {
       "name": "blood-splash-anim-callback",
       "target_path": "build/android-arm/target/blood-splash-anim-callback.o",
       "base_path": "build/android-arm/base/blood-splash-anim-callback.elf"
-    },
-    {
-      "name": "gs3dstuff-get-property",
-      "target_path": "build/android-arm/target/gs3dstuff-get-property.o",
-      "base_path": "build/android-arm/base/gs3dstuff-get-property.elf"
     },
     {
       "name": "application-render-getters",
@@ -449,16 +429,6 @@
       "base_path": "build/android-arm/base/asprite-stubs.o"
     },
     {
-      "name": "gs3dstuff-draw-box",
-      "target_path": "build/android-arm/target/gs3dstuff-draw-box.o",
-      "base_path": "build/android-arm/base/gs3dstuff-draw-box.o"
-    },
-    {
-      "name": "collision-body-def-destructor",
-      "base_path": "build/android-arm/base/collision-body-def-destructor.elf",
-      "target_path": "build/android-arm/target/collision-body-def-destructor.o"
-    },
-    {
       "name": "world-descriptor-constructors",
       "base_path": "build/android-arm/base/world-descriptor-constructors.o",
       "target_path": "build/android-arm/target/world-descriptor-constructors.o"
@@ -477,11 +447,6 @@
       "name": "teleport-accessors",
       "base_path": "build/android-arm/base/teleport-accessors.o",
       "target_path": "build/android-arm/target/teleport-accessors.o"
-    },
-    {
-      "name": "box2d-user-info",
-      "base_path": "build/android-arm/base/box2d-user-info.o",
-      "target_path": "build/android-arm/target/box2d-user-info.o"
     },
     {
       "name": "world-physics-stubs",
@@ -594,11 +559,6 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "state-base-defaults",
-      "target_path": "build/android-arm/target/state-base-defaults.o",
-      "base_path": "build/android-arm/base/state-base-defaults.o"
-    },
-    {
       "name": "behavior-manager-queries",
       "target_path": "build/android-arm/target/behavior-manager-queries.o",
       "base_path": "build/android-arm/base/behavior-manager-queries.o"
@@ -644,16 +604,6 @@
       "base_path": "build/android-arm/base/file-system-base-trace.o"
     },
     {
-      "name": "file-stream-operators",
-      "target_path": "build/android-arm/target/file-stream-operators.o",
-      "base_path": "build/android-arm/base/file-stream-operators.o"
-    },
-    {
-      "name": "file-stream-composite-operators",
-      "target_path": "build/android-arm/target/file-stream-composite-operators.o",
-      "base_path": "build/android-arm/base/file-stream-composite-operators.elf"
-    },
-    {
       "name": "vox-file-wrappers",
       "target_path": "build/android-arm/target/vox-file-wrappers.o",
       "base_path": "build/android-arm/base/vox-file-wrappers.elf"
@@ -692,11 +642,6 @@
       "name": "stream-texture-mat-lookup",
       "target_path": "build/android-arm/target/stream-texture-mat-lookup.o",
       "base_path": "build/android-arm/base/stream-texture-mat-lookup.elf"
-    },
-    {
-      "name": "gs3dstuff-draw-point",
-      "target_path": "build/android-arm/target/gs3dstuff-draw-point.o",
-      "base_path": "build/android-arm/base/gs3dstuff-draw-point.elf"
     },
     {
       "name": "side-mission-cleanup",
@@ -1049,11 +994,6 @@
       "base_path": "build/android-arm/base/application-set-orientation.objdiff.elf"
     },
     {
-      "name": "gs3dstuff-test-segment",
-      "target_path": "build/android-arm/target/gs3dstuff-test-segment.o",
-      "base_path": "build/android-arm/base/gs3dstuff-test-segment.o"
-    },
-    {
       "name": "cgame-billboard-factory-create-scene",
       "target_path": "build/android-arm/target/cgame-billboard-factory-create-scene.o",
       "base_path": "build/android-arm/base/cgame-billboard-factory-create-scene.objdiff.elf"
@@ -1074,16 +1014,6 @@
       "base_path": "build/android-arm/base/ccustom-scene-manager-low-res-city.objdiff.elf"
     },
     {
-      "name": "sun-moon-setup",
-      "target_path": "build/android-arm/target/sun-moon-setup.o",
-      "base_path": "build/android-arm/base/sun-moon-setup.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-stubs",
-      "target_path": "build/android-arm/target/gs3dstuff-stubs.o",
-      "base_path": "build/android-arm/base/gs3dstuff-stubs.objdiff.elf"
-    },
-    {
       "name": "stream-texture-accessors",
       "target_path": "build/android-arm/target/stream-texture-accessors.o",
       "base_path": "build/android-arm/base/stream-texture-accessors.objdiff.elf"
@@ -1094,29 +1024,14 @@
       "base_path": "build/android-arm/base/scene-node-stubs.objdiff.elf"
     },
     {
-      "name": "gs3dstuff-dtors",
-      "target_path": "build/android-arm/target/gs3dstuff-dtors.o",
-      "base_path": "build/android-arm/base/gs3dstuff-dtors.objdiff.elf"
-    },
-    {
       "name": "light-factory-lifetime",
       "target_path": "build/android-arm/target/light-factory-lifetime.o",
       "base_path": "build/android-arm/base/light-factory-lifetime.objdiff.elf"
     },
     {
-      "name": "batch-compile-callback-lifetime",
-      "target_path": "build/android-arm/target/batch-compile-callback-lifetime.o",
-      "base_path": "build/android-arm/base/batch-compile-callback-lifetime.objdiff.elf"
-    },
-    {
       "name": "stream-texture-manager-dtor",
       "target_path": "build/android-arm/target/stream-texture-manager-dtor.o",
       "base_path": "build/android-arm/base/stream-texture-manager-dtor.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-debug-draw",
-      "target_path": "build/android-arm/target/gs3dstuff-debug-draw.o",
-      "base_path": "build/android-arm/base/gs3dstuff-debug-draw.objdiff.elf"
     },
     {
       "name": "setup-render-layer",
@@ -1129,11 +1044,6 @@
       "base_path": "build/android-arm/base/batchgrid-do-release.objdiff.elf"
     },
     {
-      "name": "gs3dstuff-small-members",
-      "target_path": "build/android-arm/target/gs3dstuff-small-members.o",
-      "base_path": "build/android-arm/base/gs3dstuff-small-members.objdiff.elf"
-    },
-    {
       "name": "batchgrid-register-sprite-renderer",
       "target_path": "build/android-arm/target/batchgrid-register-sprite-renderer.o",
       "base_path": "build/android-arm/base/batchgrid-register-sprite-renderer.objdiff.elf"
@@ -1144,24 +1054,9 @@
       "base_path": "build/android-arm/base/rendering-misc-globals.objdiff.elf"
     },
     {
-      "name": "gs3dstuff-update-visibility",
-      "target_path": "build/android-arm/target/gs3dstuff-update-visibility.o",
-      "base_path": "build/android-arm/base/gs3dstuff-update-visibility.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-debug",
-      "target_path": "build/android-arm/target/gs3dstuff-debug.o",
-      "base_path": "build/android-arm/base/gs3dstuff-debug.objdiff.elf"
-    },
-    {
       "name": "clear-map-tex-mat",
       "target_path": "build/android-arm/target/clear-map-tex-mat.o",
       "base_path": "build/android-arm/base/clear-map-tex-mat.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-state-callbacks",
-      "target_path": "build/android-arm/target/gs3dstuff-state-callbacks.o",
-      "base_path": "build/android-arm/base/gs3dstuff-state-callbacks.objdiff.elf"
     },
     {
       "name": "stream-texture-manager-ctor",
@@ -1197,16 +1092,6 @@
       "name": "build-texture-mat-id-map",
       "target_path": "build/android-arm/target/build-texture-mat-id-map.o",
       "base_path": "build/android-arm/base/build-texture-mat-id-map.objdiff.elf"
-    },
-    {
-      "name": "make-material-solid",
-      "target_path": "build/android-arm/target/make-material-solid.o",
-      "base_path": "build/android-arm/base/make-material-solid.objdiff.elf"
-    },
-    {
-      "name": "batch-compile-callback-dtors",
-      "target_path": "build/android-arm/target/batch-compile-callback-dtors.o",
-      "base_path": "build/android-arm/base/batch-compile-callback-dtors.objdiff.elf"
     },
     {
       "name": "light-factory-dtors",
@@ -1587,11 +1472,6 @@
       "name": "ievent-destructor",
       "target_path": "build/android-arm/target/ievent-destructor.o",
       "base_path": "build/android-arm/base/ievent-destructor.o"
-    },
-    {
-      "name": "ievent-receiver-destructor",
-      "target_path": "build/android-arm/target/ievent-receiver-destructor.o",
-      "base_path": "build/android-arm/base/ievent-receiver-destructor.o"
     },
     {
       "name": "sound-manager-volume-setters",
@@ -2039,11 +1919,6 @@
       "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
     },
     {
-      "name": "dropz-templates",
-      "base_path": "build/android-arm/base/dropz-templates.elf",
-      "target_path": "build/android-arm/target/dropz-templates.o"
-    },
-    {
       "name": "all-in-one-mesh-info",
       "base_path": "build/android-arm/base/all-in-one-mesh-info.elf",
       "target_path": "build/android-arm/target/all-in-one-mesh-info.o"
@@ -2052,11 +1927,6 @@
       "name": "world-free-stubs",
       "base_path": "build/android-arm/base/world-free-stubs.elf",
       "target_path": "build/android-arm/target/world-free-stubs.o"
-    },
-    {
-      "name": "ssegment-ext-pool",
-      "target_path": "build/android-arm/target/ssegment-ext-pool.o",
-      "base_path": "build/android-arm/base/ssegment-ext-pool.objdiff.elf"
     },
     {
       "name": "collision-callback-destroy",
@@ -2069,29 +1939,9 @@
       "base_path": "build/android-arm/base/collision-callback-create.objdiff.elf"
     },
     {
-      "name": "ssegment-ext-hit",
-      "target_path": "build/android-arm/target/ssegment-ext-hit.o",
-      "base_path": "build/android-arm/base/ssegment-ext-hit.objdiff.elf"
-    },
-    {
-      "name": "ssegment-ext-alloc",
-      "target_path": "build/android-arm/target/ssegment-ext-alloc.o",
-      "base_path": "build/android-arm/base/ssegment-ext-alloc.objdiff.elf"
-    },
-    {
-      "name": "ssegment-ext-restore",
-      "target_path": "build/android-arm/target/ssegment-ext-restore.o",
-      "base_path": "build/android-arm/base/ssegment-ext-restore.objdiff.elf"
-    },
-    {
       "name": "teleport-load",
       "target_path": "build/android-arm/target/teleport-load.o",
       "base_path": "build/android-arm/base/teleport-load.objdiff.elf"
-    },
-    {
-      "name": "ssegment-ext-destructors",
-      "target_path": "build/android-arm/target/ssegment-ext-destructors.o",
-      "base_path": "build/android-arm/base/ssegment-ext-destructors.objdiff.elf"
     },
     {
       "name": "teleport-unlock",
@@ -2104,49 +1954,14 @@
       "base_path": "build/android-arm/base/teleport-destructors.objdiff.elf"
     },
     {
-      "name": "gs3dstuff-tear-down",
-      "target_path": "build/android-arm/target/gs3dstuff-tear-down.o",
-      "base_path": "build/android-arm/base/gs3dstuff-tear-down.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-load-performance-profile",
-      "target_path": "build/android-arm/target/gs3dstuff-load-performance-profile.o",
-      "base_path": "build/android-arm/base/gs3dstuff-load-performance-profile.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-create-material",
-      "target_path": "build/android-arm/target/gs3dstuff-create-material.o",
-      "base_path": "build/android-arm/base/gs3dstuff-create-material.elf"
-    },
-    {
-      "name": "gs3dstuff-draw-box-buffered",
-      "target_path": "build/android-arm/target/gs3dstuff-draw-box-buffered.o",
-      "base_path": "build/android-arm/base/gs3dstuff-draw-box-buffered.elf"
-    },
-    {
-      "name": "gs3dstuff-draw-aabb",
-      "target_path": "build/android-arm/target/gs3dstuff-draw-aabb.o",
-      "base_path": "build/android-arm/base/gs3dstuff-draw-aabb.elf"
-    },
-    {
       "name": "batch-grid-view-rect-sub",
       "target_path": "build/android-arm/target/batch-grid-view-rect-sub.o",
       "base_path": "build/android-arm/base/batch-grid-view-rect-sub.elf"
     },
     {
-      "name": "gs3dstuff-add-renderables",
-      "target_path": "build/android-arm/target/gs3dstuff-add-renderables.o",
-      "base_path": "build/android-arm/base/gs3dstuff-add-renderables.elf"
-    },
-    {
       "name": "custom-animator-set-ctor",
       "target_path": "build/android-arm/target/custom-animator-set-ctor.o",
       "base_path": "build/android-arm/base/custom-animator-set-ctor.objdiff.elf"
-    },
-    {
-      "name": "custom-batch-mesh-ext-dtor",
-      "target_path": "build/android-arm/target/custom-batch-mesh-ext-dtor.o",
-      "base_path": "build/android-arm/base/custom-batch-mesh-ext-dtor.objdiff.elf"
     },
     {
       "name": "custom-scene-manager-dtor",
@@ -2162,11 +1977,6 @@
       "name": "lowres-city-scene-manager-ctor",
       "target_path": "build/android-arm/target/lowres-city-scene-manager-ctor.o",
       "base_path": "build/android-arm/base/lowres-city-scene-manager-ctor.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-streaming-draw2d",
-      "target_path": "build/android-arm/target/gs3dstuff-streaming-draw2d.o",
-      "base_path": "build/android-arm/base/gs3dstuff-streaming-draw2d.objdiff.elf"
     },
     {
       "name": "custom-scene-manager-set-ocean",
@@ -2187,16 +1997,6 @@
       "name": "collision-can-go-to-point",
       "target_path": "build/android-arm/target/collision-can-go-to-point.o",
       "base_path": "build/android-arm/base/collision-can-go-to-point.objdiff.elf"
-    },
-    {
-      "name": "filestream-segment-ext-write",
-      "target_path": "build/android-arm/target/filestream-segment-ext-write.o",
-      "base_path": "build/android-arm/base/filestream-segment-ext-write.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-streaming-update",
-      "target_path": "build/android-arm/target/gs3dstuff-streaming-update.o",
-      "base_path": "build/android-arm/base/gs3dstuff-streaming-update.objdiff.elf"
     },
     {
       "name": "filesystemglf-open",
@@ -2224,21 +2024,6 @@
       "base_path": "build/android-arm/base/stream-texture-manager-get.objdiff.elf"
     },
     {
-      "name": "gs3dstuff-draw-b2aabb",
-      "target_path": "build/android-arm/target/gs3dstuff-draw-b2aabb.o",
-      "base_path": "build/android-arm/base/gs3dstuff-draw-b2aabb.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-change-material-type",
-      "target_path": "build/android-arm/target/gs3dstuff-change-material-type.o",
-      "base_path": "build/android-arm/base/gs3dstuff-change-material-type.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-load-city-desc",
-      "target_path": "build/android-arm/target/gs3dstuff-load-city-desc.o",
-      "base_path": "build/android-arm/base/gs3dstuff-load-city-desc.objdiff.elf"
-    },
-    {
       "name": "custom-scene-manager-set-low-res-city",
       "target_path": "build/android-arm/target/custom-scene-manager-set-low-res-city.o",
       "base_path": "build/android-arm/base/custom-scene-manager-set-low-res-city.objdiff.elf"
@@ -2252,16 +2037,6 @@
       "name": "global-tweaks-ctor",
       "target_path": "build/android-arm/target/global-tweaks-ctor.o",
       "base_path": "build/android-arm/base/global-tweaks-ctor.objdiff.elf"
-    },
-    {
-      "name": "collision-body-def-read",
-      "target_path": "build/android-arm/target/collision-body-def-read.o",
-      "base_path": "build/android-arm/base/collision-body-def-read.objdiff.elf"
-    },
-    {
-      "name": "collision-body-def-write",
-      "target_path": "build/android-arm/target/collision-body-def-write.o",
-      "base_path": "build/android-arm/base/collision-body-def-write.objdiff.elf"
     },
     {
       "name": "info-about-notify",
@@ -2477,11 +2252,6 @@
       "name": "cash-draw2d-thunk",
       "target_path": "build/android-arm/target/cash-draw2d-thunk.o",
       "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
-    },
-    {
-      "name": "gs3dstuff-draw-box-default",
-      "target_path": "build/android-arm/target/gs3dstuff-draw-box-default.o",
-      "base_path": "build/android-arm/base/gs3dstuff-draw-box-default.elf"
     },
     {
       "name": "core-trivial-family",
@@ -3457,6 +3227,11 @@
       "name": "tu-lock",
       "target_path": "build/android-arm/target/tu-lock.o",
       "base_path": "build/android-arm/base/tu-lock.objdiff.elf"
+    },
+    {
+      "name": "tu-gs3dstuff",
+      "target_path": "build/android-arm/target/tu-gs3dstuff.o",
+      "base_path": "build/android-arm/base/tu-gs3dstuff.objdiff.elf"
     }
   ]
 }
