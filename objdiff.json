@@ -1749,16 +1749,6 @@
       "base_path": "build/android-arm/base/physic-attributes-set-is-on-ground.o"
     },
     {
-      "name": "story-manager-lists",
-      "target_path": "build/android-arm/target/story-manager-lists.o",
-      "base_path": "build/android-arm/base/story-manager-lists.elf"
-    },
-    {
-      "name": "story-manager-mission",
-      "target_path": "build/android-arm/target/story-manager-mission.o",
-      "base_path": "build/android-arm/base/story-manager-mission.elf"
-    },
-    {
       "name": "character-vehicle",
       "target_path": "build/android-arm/target/character-vehicle.o",
       "base_path": "build/android-arm/base/character-vehicle.elf"
@@ -3487,11 +3477,6 @@
       "name": "mission-condition-photograph-quickly-evaluate",
       "target_path": "build/android-arm/target/mission-condition-photograph-quickly-evaluate.o",
       "base_path": "build/android-arm/base/mission-condition-photograph-quickly-evaluate.objdiff.elf"
-    },
-    {
-      "name": "story-manager-game-reset",
-      "target_path": "build/android-arm/target/story-manager-game-reset.o",
-      "base_path": "build/android-arm/base/story-manager-game-reset.objdiff.elf"
     },
     {
       "name": "character-melee-attack",
@@ -5297,6 +5282,11 @@
       "name": "tu-weapon-manager",
       "target_path": "build/android-arm/target/tu-weapon-manager.o",
       "base_path": "build/android-arm/base/tu-weapon-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-story-manager",
+      "target_path": "build/android-arm/target/tu-story-manager.o",
+      "base_path": "build/android-arm/base/tu-story-manager.objdiff.elf"
     }
   ]
 }

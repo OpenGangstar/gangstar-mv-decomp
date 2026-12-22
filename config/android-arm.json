@@ -17291,238 +17291,6 @@
         }
       }
     },
-    "story-manager-lists": {
-      "source": "src/game/missions/StoryManagerLists.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK12StoryManager13getEscapeListEv": {
-          "address": "0x2cdd6d",
-          "kind": "code"
-        },
-        "_ZNK12StoryManager16getNumHitTargetsEv": {
-          "address": "0x2cdd71",
-          "kind": "code"
-        },
-        "_ZN12StoryManager11isProtectedEP11LevelObject": {
-          "address": "0x2cdd7d",
-          "kind": "code"
-        },
-        "_ZN12StoryManager11setDetectedEb": {
-          "address": "0x2cdd9d",
-          "kind": "code"
-        },
-        "_ZNK12StoryManager10isDetectedEv": {
-          "address": "0x2cdda5",
-          "kind": "code"
-        },
-        "_ZN12StoryManager18setFailureStringIDEi": {
-          "address": "0x2cddad",
-          "kind": "code"
-        },
-        "_ZNK12StoryManager18getFailureStringIDEv": {
-          "address": "0x2cddb1",
-          "kind": "code"
-        },
-        "_ZN12StoryManagerD1Ev": {
-          "address": "0x2cdee9",
-          "kind": "code"
-        },
-        "_ZN12StoryManagerD2Ev": {
-          "address": "0x2cdf2d",
-          "kind": "code"
-        },
-        "_ZN12StoryManager16clearProtectListEv": {
-          "address": "0x2ce4c1",
-          "kind": "code"
-        },
-        "_ZN12StoryManager15clearEscapeListEv": {
-          "address": "0x2ce4fd",
-          "kind": "code"
-        },
-        "_ZN12StoryManager19removeProtectTargetEP11LevelObject": {
-          "address": "0x2ce509",
-          "kind": "code"
-        },
-        "_ZN12StoryManager18removeEscapeTargetEPK11LevelObject": {
-          "address": "0x2ce541",
-          "kind": "code"
-        },
-        "_ZN12StoryManager15removeHitTargetEP11LevelObject": {
-          "address": "0x2ce579",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_Z10CustomFreePvi": {
-          "address": "0x2813b9",
-          "size": 96,
-          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "memmove": {
-          "address": "0x27e538",
-          "size": 12,
-          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
-          "plt_got": "0x673c08"
-        }
-      }
-    },
-    "story-manager-mission": {
-      "source": "src/game/missions/StoryManagerMission.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12StoryManager4drawEv": {
-          "address": "0x2cddf9",
-          "kind": "code"
-        },
-        "_ZN12StoryManager20missionResumeFadeOutEv": {
-          "address": "0x2cdf71",
-          "kind": "code"
-        },
-        "_ZN12StoryManager18missionSkipFadeOutEv": {
-          "address": "0x2cdf81",
-          "kind": "code"
-        },
-        "_ZN12StoryManager16missionObjectiveEib": {
-          "address": "0x2cdf91",
-          "kind": "code"
-        },
-        "_ZN12StoryManager11missionFailEv": {
-          "address": "0x2cdfe1",
-          "kind": "code"
-        },
-        "_ZN12StoryManager12missionStartEiib": {
-          "address": "0x2cdff1",
-          "kind": "code"
-        },
-        "_ZN12StoryManager8gameSaveEv": {
-          "address": "0x2ce009",
-          "kind": "code"
-        },
-        "_ZN12StoryManager8gameLoadEb": {
-          "address": "0x2ce1d1",
-          "kind": "code"
-        },
-        "_ZN12StoryManager19clearFailConditionsEv": {
-          "address": "0x2ce4cd",
-          "kind": "code"
-        },
-        "_ZN12StoryManager11missionStopEv": {
-          "address": "0x2ce4e5",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7Mission4drawEv": {
-          "address": "0x2e4db1",
-          "size": 240,
-          "sha256": "8e7e2cf294b5ef38a4a4b9f2356d91d6eeced8d6efe28116b7e76cee0132a836"
-        },
-        "_ZN7Mission13resumeFadeOutEv": {
-          "address": "0x2e4d69",
-          "size": 8,
-          "sha256": "700bf1eb9197ff952030189872c4ec6ea142974af3b6e9df5f99a1dbe3cffc30"
-        },
-        "_ZN7Mission11skipFadeOutEv": {
-          "address": "0x2e4d61",
-          "size": 8,
-          "sha256": "df530167a5c56518103175c47117fc6e3e7a4c00ba4ad538cb266eca3caf713a"
-        },
-        "_ZN7Mission9objectiveEib": {
-          "address": "0x2e5245",
-          "size": 16,
-          "sha256": "7f8f40cea30af15415d313ab6fe87134e19f564895f1676f1a460f43337482dc"
-        },
-        "_ZN7Mission4failEv": {
-          "address": "0x2e4f05",
-          "size": 84,
-          "sha256": "6b5c465aa09ecb84ebe2caaa56701575b7b11a311a1d7bd8165408ab5badcc26"
-        },
-        "_ZN7Mission5startEiib": {
-          "address": "0x2e544d",
-          "size": 384,
-          "sha256": "eb6cca1948fe45c2edeb7c74ea85dec03ac47b2d2d5f67ed737e288dc375ae42"
-        },
-        "_ZN7Mission3endEv": {
-          "address": "0x2e530d",
-          "size": 232,
-          "sha256": "5d354ab9ef77205bd8ec668148c180e296fc7d68e88eb2e6340801e29c146931"
-        },
-        "_ZN7Mission15clearConditionsEv": {
-          "address": "0x2e4d21",
-          "size": 46,
-          "sha256": "d64ccca5fa389807529d91019629eca9e973e018d7e1b70b69cc78c4ad7fb73a"
-        },
-        "_ZN8SaveGameC1Ev": {
-          "address": "0x2cbe49",
-          "size": 32,
-          "sha256": "7b5c170f76c5ae23f4099dcc7687ed45929d90b701f14fba75f350c52b8690c3"
-        },
-        "_ZN8SaveGameD1Ev": {
-          "address": "0x2cbdf5",
-          "size": 32,
-          "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
-        },
-        "_ZN8SaveGame18GetDefaultFilenameEv": {
-          "address": "0x2cb1fd",
-          "size": 20,
-          "sha256": "1a476454c4c02f93e6ef1aee86ad37d09aea2bc1a66492ba083b3e798022be69"
-        },
-        "_ZN8SaveGame13SampleAndSaveEPKc": {
-          "address": "0x2cb725",
-          "size": 1744,
-          "sha256": "3549c68a2438571ab0203c625473d6d9bb09fed4545e8656536493d72f433a64"
-        },
-        "_ZN8SaveGame12LoadAndApplyEPKc": {
-          "address": "0x2cc199",
-          "size": 2652,
-          "sha256": "935d19979284fece6fd6c1eb0368f88130f023ee233bd2dffe36dc05cbf2d6e5"
-        },
-        "_ZN12StoryManager11getInstanceEv": {
-          "address": "0x2cdd59",
-          "size": 20,
-          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
-        },
-        "_ZN12StoryManager9gameResetEbi": {
-          "address": "0x2ce029",
-          "size": 424,
-          "sha256": "096901be00eeef54e4048bc0c1a503f23676a87d77072f524ebd563f0d54c45f"
-        },
-        "_ZN12StoryManager16clearProtectListEv": {
-          "address": "0x2ce4c1",
-          "size": 12,
-          "sha256": "48bb2863c6da52cf03d5f34140ba688c48db9278d40c2208ac3fa3e094c12899"
-        },
-        "_ZN12StoryManager11setDetectedEb": {
-          "address": "0x2cdd9d",
-          "size": 6,
-          "sha256": "d4074244cebcb9820a73bdac66a106157d43f1fef2d06ee64fece3610a324f75"
-        }
-      }
-    },
     "character-vehicle": {
       "source": "src/game/characters/CharacterVehicle.cpp",
       "flags": [
@@ -45552,175 +45320,6 @@
           "address": "0x5bba6c",
           "size": 16,
           "sha256": "da4458870e6c8d08f4185b39d4f8177dda6302220871322fbdc6f3b1ae249886"
-        }
-      }
-    },
-    "story-manager-game-reset": {
-      "source": "src/game/missions/StoryManagerGameReset.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12StoryManager9gameResetEbi": {
-          "kind": "code",
-          "address": "0x2ce029"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11CHudManager12hideMinisaveEv": {
-          "address": "0x2b6739",
-          "size": 22,
-          "sha256": "c9692e02845b7507436a168db6887babc100b58f0d3459cd332b323756c54c59"
-        },
-        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
-          "address": "0x2b693d",
-          "size": 84,
-          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
-        },
-        "_ZN12StoryManager11getInstanceEv": {
-          "address": "0x2cdd59",
-          "size": 20,
-          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
-        },
-        "_ZN13ScriptManager11getInstanceEv": {
-          "address": "0x308d89",
-          "size": 84,
-          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
-        },
-        "_ZN13ScriptManager17resetStoryScriptsEbi": {
-          "address": "0x309751",
-          "size": 108,
-          "sha256": "95609b32be6c45118d851e1b5b04a6775a3cc5e0054e2f2b92e4686876cba91e"
-        },
-        "_ZN13WeaponManager14lockAllWeaponsER11WeaponInfos": {
-          "address": "0x2c8069",
-          "size": 52,
-          "sha256": "18ad33a9f470267d5c6dec723990254b1e82fa5f17598adecedd7e31f1946165"
-        },
-        "_ZN17GameObjectManager8GetFirstEi": {
-          "address": "0x29da61",
-          "size": 48,
-          "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
-        },
-        "_ZN18AchievementManager19resetNumMissionStatEv": {
-          "address": "0x2cce31",
-          "size": 40,
-          "sha256": "ee31329540904279742632e4740d5d132c92bc04d133426acdb0dc23a9a9554c"
-        },
-        "_ZN18WantedLevelManager11getInstanceEv": {
-          "address": "0x28861d",
-          "size": 56,
-          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
-        },
-        "_ZN18WantedLevelManager16forceWantedLevelEi": {
-          "address": "0x2c9e9d",
-          "size": 10,
-          "sha256": "b97b742296dbf6d8797305a30ab1f6a426cdc5fc52c140d1f4857e93d3ad681b"
-        },
-        "_ZN4Shop4lockEv": {
-          "address": "0x32bd85",
-          "size": 48,
-          "sha256": "383f3e147673767ebfe67bf1248ad2f5e32e0019048c08a28817029185ebd071"
-        },
-        "_ZN6Player7setCashEi": {
-          "address": "0x327681",
-          "size": 28,
-          "sha256": "75a6248814597378199005087eb76e84f698117cf6d374b2dd5c21ab3c19de8d"
-        },
-        "_ZN6Player8addArmorEi": {
-          "address": "0x32828d",
-          "size": 52,
-          "sha256": "a9efc409fbbb62ca7cfb425b6b0596c6b3d5c65d3659ee3513d980f9eb934e07"
-        },
-        "_ZN7Mission15getMissionMasksEv": {
-          "address": "0x2e4d79",
-          "size": 4,
-          "sha256": "385e157dd9e61075bdd3d233e0c490f509d34bc2c5ee4fe3391839f3f492a6e8"
-        },
-        "_ZN7Mission4idleEv": {
-          "address": "0x2e4ea1",
-          "size": 100,
-          "sha256": "c30d29f46f77418a31fedae06acc963f05547ed0bce4605bdb2f727020312cdc"
-        },
-        "_ZN8SaveGame13MiniSaveEraseEv": {
-          "address": "0x2cb341",
-          "size": 24,
-          "sha256": "1c071405d7edf4747a0593ff87d2743926e90d22c7859edd257d91634d4a48d5"
-        },
-        "_ZN8SaveGameC1Ev": {
-          "address": "0x2cbe49",
-          "size": 32,
-          "sha256": "7b5c170f76c5ae23f4099dcc7687ed45929d90b701f14fba75f350c52b8690c3"
-        },
-        "_ZN8SaveGameD1Ev": {
-          "address": "0x2cbdf5",
-          "size": 32,
-          "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
-        },
-        "memset": {
-          "address": "0x27e958",
-          "size": 12,
-          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
-          "plt_got": "0x673d68"
-        }
-      },
-      "external_globals": {
-        "_ZN11CHudManager12s_hudManagerE": {
-          "got_slot": "0x67702c"
-        },
-        "_ZN11LevelObject6s_typeE": {
-          "got_slot": "0x67412c"
-        },
-        "_ZN12StoryManager12s_bribeTimerE": {
-          "got_slot": "0x6758c8"
-        },
-        "_ZN13ScriptManager18s_bTutoCallContactE": {
-          "got_slot": "0x676890"
-        },
-        "_ZN13WeaponManager15s_weaponManagerE": {
-          "got_slot": "0x674dac"
-        },
-        "_ZN15CControlManager16s_cameraTutorialE": {
-          "got_slot": "0x674334"
-        },
-        "_ZN15CControlManager16s_sniperTutorialE": {
-          "got_slot": "0x6753ac"
-        },
-        "_ZN17GameObjectManager5s_gomE": {
-          "got_slot": "0x675d34"
-        },
-        "_ZN18AchievementManager20s_achievementManagerE": {
-          "got_slot": "0x6744d8"
-        },
-        "_ZN18WantedLevelManager18s_bTutoWantedLevelE": {
-          "got_slot": "0x675b48"
-        },
-        "_ZN4Moto14s_motoTutorialE": {
-          "got_slot": "0x6750e8"
-        },
-        "_ZN6Player8s_playerE": {
-          "got_slot": "0x6763cc"
-        },
-        "_ZN9GSFailure14s_bCutsceneDieE": {
-          "got_slot": "0x677114"
-        },
-        "_ZN9GSFailure17s_bCutsceneBustedE": {
-          "got_slot": "0x6771d8"
-        },
-        "_ZN9GSFailure24s_bCutsceneMissionFailedE": {
-          "got_slot": "0x676bec"
         }
       }
     },
@@ -80471,6 +80070,403 @@
               "_ZZN13WeaponManager5setupEvE13weaponManager"
             ]
           ]
+        }
+      }
+    },
+    "tu-story-manager": {
+      "source": "src/game/missions/StoryManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12StoryManager11getInstanceEv": {
+          "address": "0x2cdd59",
+          "kind": "code"
+        },
+        "_ZNK12StoryManager13getEscapeListEv": {
+          "address": "0x2cdd6d",
+          "kind": "code"
+        },
+        "_ZNK12StoryManager16getNumHitTargetsEv": {
+          "address": "0x2cdd71",
+          "kind": "code"
+        },
+        "_ZN12StoryManager11isProtectedEP11LevelObject": {
+          "address": "0x2cdd7d",
+          "kind": "code"
+        },
+        "_ZN12StoryManager11setDetectedEb": {
+          "address": "0x2cdd9d",
+          "kind": "code"
+        },
+        "_ZNK12StoryManager10isDetectedEv": {
+          "address": "0x2cdda5",
+          "kind": "code"
+        },
+        "_ZN12StoryManager18setFailureStringIDEi": {
+          "address": "0x2cddad",
+          "kind": "code"
+        },
+        "_ZNK12StoryManager18getFailureStringIDEv": {
+          "address": "0x2cddb1",
+          "kind": "code"
+        },
+        "_ZN12StoryManager4drawEv": {
+          "address": "0x2cddf9",
+          "kind": "code"
+        },
+        "_ZN12StoryManagerD1Ev": {
+          "address": "0x2cdee9",
+          "kind": "code"
+        },
+        "_ZN12StoryManagerD2Ev": {
+          "address": "0x2cdf2d",
+          "kind": "code"
+        },
+        "_ZN12StoryManager20missionResumeFadeOutEv": {
+          "address": "0x2cdf71",
+          "kind": "code"
+        },
+        "_ZN12StoryManager18missionSkipFadeOutEv": {
+          "address": "0x2cdf81",
+          "kind": "code"
+        },
+        "_ZN12StoryManager16missionObjectiveEib": {
+          "address": "0x2cdf91",
+          "kind": "code"
+        },
+        "_ZN12StoryManager12missionAbortEv": {
+          "address": "0x2cdfa1",
+          "kind": "code"
+        },
+        "_ZN12StoryManager11missionFailEv": {
+          "address": "0x2cdfe1",
+          "kind": "code"
+        },
+        "_ZN12StoryManager12missionStartEiib": {
+          "address": "0x2cdff1",
+          "kind": "code"
+        },
+        "_ZN12StoryManager8gameSaveEv": {
+          "address": "0x2ce009",
+          "kind": "code"
+        },
+        "_ZN12StoryManager9gameResetEbi": {
+          "kind": "code",
+          "address": "0x2ce029"
+        },
+        "_ZN12StoryManager8gameLoadEb": {
+          "address": "0x2ce1d1",
+          "kind": "code"
+        },
+        "_ZN12StoryManager8tearDownEv": {
+          "address": "0x2ce20d",
+          "kind": "code"
+        },
+        "_ZN12StoryManagerC1Ev": {
+          "address": "0x2ce239",
+          "kind": "code"
+        },
+        "_ZN12StoryManager5setupEv": {
+          "address": "0x2ce29d",
+          "kind": "code"
+        },
+        "_ZN12StoryManagerC2Ev": {
+          "address": "0x2ce2d5",
+          "kind": "code"
+        },
+        "_ZN12StoryManager16clearProtectListEv": {
+          "address": "0x2ce4c1",
+          "kind": "code"
+        },
+        "_ZN12StoryManager19clearFailConditionsEv": {
+          "address": "0x2ce4cd",
+          "kind": "code"
+        },
+        "_ZN12StoryManager11missionStopEv": {
+          "address": "0x2ce4e5",
+          "kind": "code"
+        },
+        "_ZN12StoryManager15clearEscapeListEv": {
+          "address": "0x2ce4fd",
+          "kind": "code"
+        },
+        "_ZN12StoryManager19removeProtectTargetEP11LevelObject": {
+          "address": "0x2ce509",
+          "kind": "code"
+        },
+        "_ZN12StoryManager18removeEscapeTargetEPK11LevelObject": {
+          "address": "0x2ce541",
+          "kind": "code"
+        },
+        "_ZN12StoryManager15removeHitTargetEP11LevelObject": {
+          "address": "0x2ce579",
+          "kind": "code"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "StoryManager.cpp",
+        "file_symbol_index": 4997
+      },
+      "external_functions": {
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11CHudManager12hideMinisaveEv": {
+          "address": "0x2b6739",
+          "size": 22,
+          "sha256": "c9692e02845b7507436a168db6887babc100b58f0d3459cd332b323756c54c59"
+        },
+        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
+          "address": "0x2b693d",
+          "size": 84,
+          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN13ScriptManager17resetStoryScriptsEbi": {
+          "address": "0x309751",
+          "size": 108,
+          "sha256": "95609b32be6c45118d851e1b5b04a6775a3cc5e0054e2f2b92e4686876cba91e"
+        },
+        "_ZN13ScriptManager20rewindRunningScriptsEi": {
+          "address": "0x3078f5",
+          "size": 440,
+          "sha256": "8c41859cd25be527aa4b46049c510d76c344448643c0ecd3f01016ba2eb45f5b"
+        },
+        "_ZN13WeaponManager14lockAllWeaponsER11WeaponInfos": {
+          "address": "0x2c8069",
+          "size": 52,
+          "sha256": "18ad33a9f470267d5c6dec723990254b1e82fa5f17598adecedd7e31f1946165"
+        },
+        "_ZN17GameObjectManager8GetFirstEi": {
+          "address": "0x29da61",
+          "size": 48,
+          "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
+        },
+        "_ZN18AchievementManager19resetNumMissionStatEv": {
+          "address": "0x2cce31",
+          "size": 40,
+          "sha256": "ee31329540904279742632e4740d5d132c92bc04d133426acdb0dc23a9a9554c"
+        },
+        "_ZN18WantedLevelManager11getInstanceEv": {
+          "address": "0x28861d",
+          "size": 56,
+          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
+        },
+        "_ZN18WantedLevelManager16forceWantedLevelEi": {
+          "address": "0x2c9e9d",
+          "size": 10,
+          "sha256": "b97b742296dbf6d8797305a30ab1f6a426cdc5fc52c140d1f4857e93d3ad681b"
+        },
+        "_ZN4RaceC1Ev": {
+          "address": "0x2e7a1d",
+          "size": 40,
+          "sha256": "74963efadf123aa1a060056477cd77edb2ec94e9a542aa90e074b123d16ae949"
+        },
+        "_ZN4Shop4lockEv": {
+          "address": "0x32bd85",
+          "size": 48,
+          "sha256": "383f3e147673767ebfe67bf1248ad2f5e32e0019048c08a28817029185ebd071"
+        },
+        "_ZN6Player12switchPlayerEPS_": {
+          "address": "0x328c05",
+          "size": 584,
+          "sha256": "a9fb3a45ed0f86434e4153465c1a0946dee7626acbf35e7a9485ee9b1b5aef99"
+        },
+        "_ZN6Player7setCashEi": {
+          "address": "0x327681",
+          "size": 28,
+          "sha256": "75a6248814597378199005087eb76e84f698117cf6d374b2dd5c21ab3c19de8d"
+        },
+        "_ZN6Player8addArmorEi": {
+          "address": "0x32828d",
+          "size": 52,
+          "sha256": "a9efc409fbbb62ca7cfb425b6b0596c6b3d5c65d3659ee3513d980f9eb934e07"
+        },
+        "_ZN7Mission11skipFadeOutEv": {
+          "address": "0x2e4d61",
+          "size": 8,
+          "sha256": "df530167a5c56518103175c47117fc6e3e7a4c00ba4ad538cb266eca3caf713a"
+        },
+        "_ZN7Mission13resumeFadeOutEv": {
+          "address": "0x2e4d69",
+          "size": 8,
+          "sha256": "700bf1eb9197ff952030189872c4ec6ea142974af3b6e9df5f99a1dbe3cffc30"
+        },
+        "_ZN7Mission15clearConditionsEv": {
+          "address": "0x2e4d21",
+          "size": 46,
+          "sha256": "d64ccca5fa389807529d91019629eca9e973e018d7e1b70b69cc78c4ad7fb73a"
+        },
+        "_ZN7Mission15getMissionMasksEv": {
+          "address": "0x2e4d79",
+          "size": 4,
+          "sha256": "385e157dd9e61075bdd3d233e0c490f509d34bc2c5ee4fe3391839f3f492a6e8"
+        },
+        "_ZN7Mission3endEv": {
+          "address": "0x2e530d",
+          "size": 232,
+          "sha256": "5d354ab9ef77205bd8ec668148c180e296fc7d68e88eb2e6340801e29c146931"
+        },
+        "_ZN7Mission4drawEv": {
+          "address": "0x2e4db1",
+          "size": 240,
+          "sha256": "8e7e2cf294b5ef38a4a4b9f2356d91d6eeced8d6efe28116b7e76cee0132a836"
+        },
+        "_ZN7Mission4failEv": {
+          "address": "0x2e4f05",
+          "size": 84,
+          "sha256": "6b5c465aa09ecb84ebe2caaa56701575b7b11a311a1d7bd8165408ab5badcc26"
+        },
+        "_ZN7Mission4idleEv": {
+          "address": "0x2e4ea1",
+          "size": 100,
+          "sha256": "c30d29f46f77418a31fedae06acc963f05547ed0bce4605bdb2f727020312cdc"
+        },
+        "_ZN7Mission5startEiib": {
+          "address": "0x2e544d",
+          "size": 384,
+          "sha256": "eb6cca1948fe45c2edeb7c74ea85dec03ac47b2d2d5f67ed737e288dc375ae42"
+        },
+        "_ZN7Mission9objectiveEib": {
+          "address": "0x2e5245",
+          "size": 16,
+          "sha256": "7f8f40cea30af15415d313ab6fe87134e19f564895f1676f1a460f43337482dc"
+        },
+        "_ZN7MissionC1Ev": {
+          "address": "0x2e5849",
+          "size": 128,
+          "sha256": "f0d28b7bb842c6e53dab0885d8e41bc79cdc3dcc2a97b0c7611c4ea964654e22"
+        },
+        "_ZN8SaveGame12LoadAndApplyEPKc": {
+          "address": "0x2cc199",
+          "size": 2652,
+          "sha256": "935d19979284fece6fd6c1eb0368f88130f023ee233bd2dffe36dc05cbf2d6e5"
+        },
+        "_ZN8SaveGame13MiniSaveEraseEv": {
+          "address": "0x2cb341",
+          "size": 24,
+          "sha256": "1c071405d7edf4747a0593ff87d2743926e90d22c7859edd257d91634d4a48d5"
+        },
+        "_ZN8SaveGame13SampleAndSaveEPKc": {
+          "address": "0x2cb725",
+          "size": 1744,
+          "sha256": "3549c68a2438571ab0203c625473d6d9bb09fed4545e8656536493d72f433a64"
+        },
+        "_ZN8SaveGame18GetDefaultFilenameEv": {
+          "address": "0x2cb1fd",
+          "size": 20,
+          "sha256": "1a476454c4c02f93e6ef1aee86ad37d09aea2bc1a66492ba083b3e798022be69"
+        },
+        "_ZN8SaveGameC1Ev": {
+          "address": "0x2cbe49",
+          "size": 32,
+          "sha256": "7b5c170f76c5ae23f4099dcc7687ed45929d90b701f14fba75f350c52b8690c3"
+        },
+        "_ZN8SaveGameD1Ev": {
+          "address": "0x2cbdf5",
+          "size": 32,
+          "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        }
+      },
+      "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
+        },
+        "_ZN12StoryManager10s_instanceE": {
+          "got_slot": "0x676490"
+        },
+        "_ZN12StoryManager12s_bribeTimerE": {
+          "got_slot": "0x6758c8"
+        },
+        "_ZN13ScriptManager18s_bTutoCallContactE": {
+          "got_slot": "0x676890"
+        },
+        "_ZN13WeaponManager15s_weaponManagerE": {
+          "got_slot": "0x674dac"
+        },
+        "_ZN15CControlManager16s_cameraTutorialE": {
+          "got_slot": "0x674334"
+        },
+        "_ZN15CControlManager16s_sniperTutorialE": {
+          "got_slot": "0x6753ac"
+        },
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
+        },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
+        },
+        "_ZN18WantedLevelManager18s_bTutoWantedLevelE": {
+          "got_slot": "0x675b48"
+        },
+        "_ZN4Moto14s_motoTutorialE": {
+          "got_slot": "0x6750e8"
+        },
+        "_ZN6Player15s_defaultPlayerE": {
+          "got_slot": "0x676e54"
+        },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZN9GSFailure14s_bCutsceneDieE": {
+          "got_slot": "0x677114"
+        },
+        "_ZN9GSFailure17s_bCutsceneBustedE": {
+          "got_slot": "0x6771d8"
+        },
+        "_ZN9GSFailure24s_bCutsceneMissionFailedE": {
+          "got_slot": "0x676bec"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5baf10",
+          "size": 64,
+          "sha256": "f9ea33b2d86cbea20452598141aca16bf5c56307dda9b1bbb55474202029087f"
         }
       }
     }

@@ -901,9 +901,6 @@ state-machine-queries
 state-machine-thunks
 statebase-is-drawable
 statistics-constructors
-story-manager-game-reset
-story-manager-lists
-story-manager-mission
 str2lang
 stream-close
 stream-peek-read
