@@ -29623,9 +29623,54 @@
         "_ZN14ScriptCommands10PropAttach5setupEv": {
           "kind": "code",
           "address": "0x2f2c19"
+        },
+        "_ZN14ScriptCommands14ObjectToEscape6revertEv": {
+          "kind": "code",
+          "address": "0x2f2fb9"
+        },
+        "_ZN14ScriptCommands10ActorDrive5setupEv": {
+          "kind": "code",
+          "address": "0x2f4531"
+        },
+        "_ZN14ScriptCommands20ActorSearchForWanted5setupEv": {
+          "kind": "code",
+          "address": "0x2f2bd1"
+        },
+        "_ZN14ScriptCommands12ActorStunned5setupEv": {
+          "kind": "code",
+          "address": "0x2f23e1"
+        },
+        "_ZN14ScriptCommands16ActorEquipWeapon5setupEv": {
+          "kind": "code",
+          "address": "0x2f3ecd"
+        },
+        "_ZN14ScriptCommands16ActorStartHurdle5setupEv": {
+          "kind": "code",
+          "address": "0x2f2e75"
+        },
+        "_ZN14ScriptCommands9ActorStop5setupEv": {
+          "kind": "code",
+          "address": "0x2f9fbd"
+        },
+        "_ZN14ScriptCommands13ActorShutdown5setupEv": {
+          "kind": "code",
+          "address": "0x2f9dcd"
+        },
+        "_ZN14ScriptCommands17ActorReloadWeapon5setupEv": {
+          "kind": "code",
+          "address": "0x2f3f05"
+        },
+        "_ZN14ScriptCommands15VehicleSetSpeed5setupEv": {
+          "kind": "code",
+          "address": "0x2f1c3d"
         }
       },
       "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
         "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
           "address": "0x2b693d",
           "size": 84,
@@ -29645,6 +29690,11 @@
           "address": "0x2ce495",
           "size": 42,
           "sha256": "1302b083cf3e0c09955d414dd8ddb941805da9df0efd8febfcf18c21fd1ca7c6"
+        },
+        "_ZN12StoryManager18removeEscapeTargetEPK11LevelObject": {
+          "address": "0x2ce541",
+          "size": 56,
+          "sha256": "8e0f131f6c1642aaf02502515b5f50134d01d43f6f92151879bae1bb9c21de4e"
         },
         "_ZN12StoryManager19removeProtectTargetEP11LevelObject": {
           "address": "0x2ce509",
@@ -29681,6 +29731,21 @@
           "size": 584,
           "sha256": "a9fb3a45ed0f86434e4153465c1a0946dee7626acbf35e7a9485ee9b1b5aef99"
         },
+        "_ZN6Player15equipBestWeaponEv": {
+          "address": "0x327a09",
+          "size": 48,
+          "sha256": "78e7405b53a4665022b01cfa654518757e588fbadd30402a9597c31d5d4bbcaf"
+        },
+        "_ZN6Weapon6reloadEP11WeaponInfos": {
+          "address": "0x2c5a89",
+          "size": 180,
+          "sha256": "a551ce0834ae06233c6e227c07ea62d6f5375188ea5f02f3b6812ef6a034fa72"
+        },
+        "_ZN7Vehicle5brakeEf": {
+          "address": "0x345dd9",
+          "size": 24,
+          "sha256": "9ddf4cbc475fb577aa9eb0c3a8d8a8474b081ccbb2b8f43fd980f5f3ecd415fe"
+        },
         "_ZN7Vehicle9stopChaseEv": {
           "address": "0x346a9d",
           "size": 12,
@@ -29711,6 +29776,11 @@
           "size": 640,
           "sha256": "a4623f2e322443042d40e35b8ba332c5b1683db2e6666e548d13d02c2a2c9cd1"
         },
+        "_ZN9Character14setDestinationERKN6glitch4core8vector3dIfEEi": {
+          "address": "0x30c671",
+          "size": 60,
+          "sha256": "2d2b15db6542a267392eb05647573a238068961b15368118f39b52449ec96d47"
+        },
         "_ZN9Character15resetCollisionsEv": {
           "address": "0x310ac5",
           "size": 92,
@@ -29730,6 +29800,11 @@
           "address": "0x30f955",
           "size": 96,
           "sha256": "e585343e9c2d444463543952e7cd0ee2cd06d4b824d0a4e71534902a13fb7fff"
+        },
+        "_ZN9Character5driveERKN6glitch4core8vector3dIfEE": {
+          "address": "0x315601",
+          "size": 688,
+          "sha256": "ad342f76d8314b6b8a6c8f191be2977c83fb4620e23060ea33db8a374277c78b"
         },
         "_ZN9Character5shoutEi": {
           "address": "0x30d5b1",
@@ -29766,10 +29841,33 @@
           "size": 508,
           "sha256": "4cf8e8b911219c3bdd610aa2ed9ca1a155c35598c06f460acbc093d889f65129"
         },
+        "_ZNK9Character12isInAVehicleEv": {
+          "address": "0x28e751",
+          "size": 64,
+          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
         "_ZNK9Character8isPlayerEv": {
           "address": "0x30c451",
           "size": 32,
           "sha256": "507b009743a1235cc21a4b637f294cff30e9da0a2140cb6f10fe0499b76d463f"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       }
     },

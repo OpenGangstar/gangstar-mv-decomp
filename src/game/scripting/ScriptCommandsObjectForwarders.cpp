@@ -5,6 +5,8 @@
 class Vehicle;
 class Prop;
 class Character;
+class Weapon;
+class WeaponInfos;
 
 namespace Data {
 struct AnimationSet {
@@ -97,7 +99,7 @@ public:
     virtual void slot64(); // +256
     virtual void slot65(); // +260
     virtual void slot66(); // +264
-    virtual void slot67(); // +268
+    virtual Vehicle* getVehicle() const; // +268
     virtual void slot68(); // +272
     virtual void slot69(); // +276
     virtual void takeCover(); // +280
@@ -107,6 +109,29 @@ public:
     virtual void slot74(); // +296
     virtual void slot75(); // +300
     virtual void leaveCombat(); // +304
+    virtual void slot77(); // +308
+    virtual void slot78(); // +312
+    virtual Weapon* getWeapon() const; // +316
+    virtual WeaponInfos* getWeaponInfos() const; // +320
+    virtual void slot81(); // +324
+    virtual void slot82(); // +328
+    virtual void slot83(); // +332
+    virtual void slot84(); // +336
+    virtual void slot85(); // +340
+    virtual void slot86(); // +344
+    virtual void slot87(); // +348
+    virtual void slot88(); // +352
+    virtual void slot89(); // +356
+    virtual void slot90(); // +360
+    virtual void slot91(); // +364
+    virtual void slot92(); // +368
+    virtual void slot93(); // +372
+    virtual void slot94(); // +376
+    virtual void slot95(); // +380
+    virtual void slot96(); // +384
+    virtual void slot97(); // +388
+    virtual void setAnimation2(int animation, float speed, bool loop, int blend, int priority,
+                               bool (*callback)(Character*, int)); // +392
 
     unsigned short flags;     // +4
     unsigned short unknown6;
@@ -126,15 +151,26 @@ public:
     Character* detectIntruder();
     void attachProp(const Prop* prop);
     void detachProp();
+    void drive(const Vector3& destination);
+    void setDestination(const Vector3& destination, int radius);
+    bool isInAVehicle() const;
 
     unsigned char unknown8[44 - 8];
     Data::AnimationSet animationSet; // +44
     unsigned char unknown48[0x450 - 48];
     bool chasing;                    // +0x450, name provisional
-    unsigned char unknown451[1516 - 0x451];
+    unsigned char unknown451[0x514 - 0x451];
+    Vector3 driveDestination;        // +0x514
+    unsigned char unknown520[0x584 - 0x520];
+    unsigned int stateFlags;         // +0x584
+    unsigned char unknown588[0x5b0 - 0x588];
+    unsigned int stunTime;           // +0x5b0
+    unsigned char unknown5b4[1516 - 0x5b4];
     int followPathIndex;             // +1516
     unsigned char unknown5f0[0x64c - 1520];
     LevelObject* target;             // +0x64c
+    unsigned char unknown650[0x6b4 - 0x650];
+    int weaponIndex;                 // +0x6b4
 };
 
 // Player's LevelObject base sits after a four-byte primary base.
@@ -142,9 +178,10 @@ struct PlayerPrimaryBase {
     virtual void savePosition();
 };
 
-class Player : public PlayerPrimaryBase, public LevelObject {
+class Player : public PlayerPrimaryBase, public Character {
 public:
     static void switchPlayer(Player* player);
+    void equipBestWeapon();
 };
 
 class GameObjectManager {
@@ -162,6 +199,7 @@ public:
     static StoryManager* getInstance();
     void addProtectTarget(LevelObject* object, int unknown);
     void removeProtectTarget(LevelObject* object);
+    void removeEscapeTarget(const LevelObject* object);
 };
 
 class CHudManager {
@@ -172,9 +210,41 @@ public:
 class Vehicle : public LevelObject {
 public:
     void stopChase();
+    void brake(float amount);
 
-    unsigned char unknown8[0x280 - 8];
+    unsigned char unknown8[0x180 - 8];
+    unsigned int vehicleFlags; // +0x180
+    unsigned char unknown184[0x280 - 0x184];
     Character* driver;       // +0x280
+    unsigned char unknown284[0x29c - 0x284];
+    float targetSpeed;       // +0x29c
+};
+
+class Weapon {
+public:
+    void reload(WeaponInfos* infos);
+};
+
+class ITimer {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual unsigned int getRealTime(); // +16
+};
+
+struct Device {
+    unsigned char unknown0[32];
+    ITimer* timer;           // +32
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unknown0[0x179bc];
+    Device* device;          // +0x179bc
 };
 
 class Item {
@@ -556,6 +626,126 @@ void PropAttach::setup()
         actor->attachProp(attached);
     else
         actor->detachProp();
+}
+
+
+#define NAMED_OBJECT_COMMAND(Name, Methods) \
+    class Name : public Command {           \
+    public:                                 \
+        Methods                             \
+                                            \
+    private:                                \
+        int unknown16;                      \
+        const char* objectName; /* +20 */   \
+    };
+
+NAMED_OBJECT_COMMAND(ActorDrive, void setup();)
+NAMED_OBJECT_COMMAND(ActorSearchForWanted, void setup();)
+NAMED_OBJECT_COMMAND(ActorStunned, void setup();)
+NAMED_OBJECT_COMMAND(ActorEquipWeapon, void setup();)
+NAMED_OBJECT_COMMAND(ActorStartHurdle, void setup();)
+NAMED_OBJECT_COMMAND(ActorStop, void setup();)
+NAMED_OBJECT_COMMAND(ActorShutdown, void setup();)
+NAMED_OBJECT_COMMAND(ActorReloadWeapon, void setup();)
+
+#undef NAMED_OBJECT_COMMAND
+
+class ObjectToEscape : public Command {
+public:
+    void revert();
+
+private:
+    bool highlighted;        // +16
+    unsigned char unknown17[11];
+    const char* objectName;  // +28
+};
+
+class VehicleSetSpeed : public Command {
+public:
+    void setup();
+
+private:
+    int speed;               // +16, km/h
+    int unknown20;
+    const char* vehicleName; // +24
+};
+
+void ObjectToEscape::revert()
+{
+    LevelObject* object = script->findObject(objectName);
+    if (highlighted) {
+        object->showHighlight(-1);
+        CHudManager::displayOnMinimap(object, false, true);
+    }
+    StoryManager::getInstance()->removeEscapeTarget(object);
+}
+
+void ActorDrive::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    Vector3 destination(actor->driveDestination);
+    actor->drive(destination);
+}
+
+void ActorSearchForWanted::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (LevelObject* target = actor->target) {
+        Vector3 position = target->GetPosition();
+        actor->setDestination(position, 100);
+    }
+}
+
+void ActorStunned::setup()
+{
+    unsigned int stunTime = static_cast<Character*>(script->currentObject)->stunTime;
+    if (Application::GetInstance()->device->timer->getRealTime() >= stunTime + 2000)
+        static_cast<Character*>(script->currentObject)->stunTime = 0;
+}
+
+void ActorEquipWeapon::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (actor->isPlayer())
+        static_cast<Player*>(actor)->equipBestWeapon();
+    else
+        actor->changeWeapon(actor->weaponIndex);
+}
+
+void ActorStartHurdle::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    actor->removeCollisions();
+    actor->setAnimation2(82, 1.0f, false, 6, 125, 0);
+}
+
+void ActorStop::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (!actor->isInAVehicle())
+        actor->setAnimation2(83, 1.0f, false, 6, 125, 0);
+}
+
+void ActorShutdown::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if ((actor->stateFlags & 0x400) && actor->getVehicle())
+        actor->getVehicle()->brake(1.0f);
+}
+
+void ActorReloadWeapon::setup()
+{
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    if (actor->getWeapon())
+        actor->getWeapon()->reload(actor->getWeaponInfos());
+}
+
+void VehicleSetSpeed::setup()
+{
+    Vehicle* vehicle = static_cast<Vehicle*>(script->findObject(vehicleName));
+    const float metresPerSecond = static_cast<float>(speed) * 1000.0f / 3600.0f;
+    vehicle->vehicleFlags |= 0x20000000;
+    vehicle->targetSpeed = metresPerSecond;
 }
 
 }
