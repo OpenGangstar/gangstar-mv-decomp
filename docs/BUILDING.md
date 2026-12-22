@@ -398,6 +398,10 @@ GCC emits each table in its own section, declare one entry per section.
 Function-local constants GCC names `_ZZ<function>E<name>.<n>` follow the same
 rule. Their rows are `[offset, size, "_ZZ<function>E<name>"]`: they match by
 (offset, size) and by that deterministic prefix, never by the numeric suffix.
+A suffix-less `_ZZ<function>E<name>` (a static of a file-local function, such as
+PVRT `GetModulationValue`'s `RepVals0`/`RepVals1`; got-tools-v3.3) has the row
+`[offset, size, "<whole name>", "exact"]`. It matches by its whole name, never
+pairs with a suffixed object, and must be `STB_LOCAL STT_OBJECT` on both sides.
 
 Local writable data (`"local_data"`): GOTOFF references into writable storage
 local to the translation unit, typically a function-local static and its guard
@@ -446,10 +450,99 @@ Asm labels: the only accepted asm form is a label on an extern function
 declaration without a body at namespace or `extern "C"` scope,
 `void f(int) __asm__("_Z1fi.clone.3");`, used to call a GCC IPA clone. The
 name must match `_Z\w+\.clone\.\d+` (or be a retail symbol name) and be
-bound in `external_functions`. Asm statements, labels on definitions, on
+bound in `external_functions`. When the bound function is local in retail (a
+GCC IPA clone has no `.dynsym` entry and no context row), the live check requires
+an `STB_LOCAL` retail function at that address, and the link adds a small
+assembled object that defines the name as a hidden absolute `STT_FUNC` at its
+retail address (`.thumb_set` for Thumb). The BL then resolves directly, with no
+PLT or JUMP_SLOT import. The name must appear in an asm label of the preprocessed
+unit; after the link it must be a local `.symtab` function at its retail address
+and absent from `.dynsym`. `provenance.json` lists these names as `local_bindings`. Any `STB_LOCAL`
+retail function reached through an asm label is bound this way, not only
+`.clone.N`. A local binding must not carry `plt_got`; `validate_spec` rejects it. Asm statements, labels on definitions, on
 variables, on members, on function pointers, or combined with `static`,
 `inline`, `typedef` or attributes remain rejected, in the source, its includes
 and the preprocessed output.
+
+Static initializer (got-tools-v3.2): a unit may declare
+`static_initializer: {address, size, sha256}` for the translation unit's GCC
+initializer `_GLOBAL__I_<input path>` (needed when header statics with dynamic
+initialisation lead the anchored `.bss` block). The object must contain exactly
+one such LOCAL FUNC, alone with its mapping symbols in a section named
+`.text.<symbol>` of the declared size and mode, in no section group, and exactly
+one init-like section: a 4-byte `.init_array` holding addend 0 with one
+`R_ARM_TARGET1` or `R_ARM_ABS32` relocation to that function. No other relocation
+may refer to the function. Its relocations go through the selected-code
+allowlist (GOTPC; GOTOFF only into declared `local_rodata`/`local_data`;
+GOT_BREL only to `external_globals`; THM_CALL only to declared
+`external_functions`; no REL32) and count toward the "all declared externals are
+used" checks. The live check requires, by address, an `STB_LOCAL` `.symtab` FUNC
+in retail `.text` of that size and SHA-256 that is not exported, named exactly
+once by the retail `.init_array` (whose entries are all `R_ARM_RELATIVE` words),
+with no other entry pointing into it. The link places it in its own output
+section `.sinit` (part of the span checks), sends `.init_array` to `/DISCARD/` by
+exact name, compares the placed bytes with the declared SHA-256 with no
+relocation masking, and requires that the image has no init/fini array section
+and that `.dynamic` has the pinned tag sequence and unit-independent values (no
+`DT_INIT_ARRAY`/`DT_INIT_ARRAYSZ`), with DT_NEEDED in the pinned DSO order and its
+address entries naming the linked dynamic sections. The GCC name never enters
+`extra_definitions` or `discarded_definitions`; relocation proofs refer to it as
+`<static_initializer>`. It grants no credit, and `provenance.json` lists it as
+`static_initializer`. The `.dynamic` check applies to every generic link.
+
+Local selections (got-tools-v3.3): a `symbols` entry may carry
+`"binding": "local"` to select a retail `STB_LOCAL` function (a file-static
+helper such as `_ZL11message_logPKc`, or a GCC `__tcf_N` atexit cleanup). It is
+credited by address like any selected function. The name must not be a retail
+global's name. In the object it must be a LOCAL FUNC in its own `.text.<name>`
+section; it follows every selected-code rule. The live check requires, by
+address, exactly one `.symtab` FUNC there, `STB_LOCAL`, in `.text`, with exactly
+the configured name, and no `.dynsym` symbol at that address (retail has six
+`__tcf_0`; the address picks one). The linked symbol is LOCAL at its retail
+address and absent from `.dynsym`. Compiler-generated identifiers (`__tcf_N`,
+`_GLOBAL__*`, `CSWTCH*`, `.clone.N`) must not be spelled in the source, its
+includes or the preprocessed unit (strings and comments are ignored), so a
+selected `__tcf_N` is always GCC's own; one other section of the same object
+must both reference it and call `__aeabi_atexit` or `__cxa_atexit`. Local
+selections named `_GLOBAL__*` or `CSWTCH.N` are rejected. A `.clone.N` local
+selection must be `_Z<mangled>.clone.<N>`, which GCC alone can emit (the scan
+forbids spelling it, and an asm label renames only an extern declaration); a
+THM_CALL from another selected function's section of the same object must call
+it. Retail spans selected by two units are rejected by `check_repository`, which
+keys them by address and kind, not by name.
+
+Jump tables (got-tools-v3.3): GCC places a `switch` table in `.rodata.<fn>`,
+reached by one GOTOFF32 literal of `<fn>`, each word an `R_ARM_REL32` against the
+section symbol of `.text.<fn>`. Declare it as
+`"jump_tables": {".rodata.<fn>": {"address", "size", "sha256"}}` (suggest
+proposes any relocated read-only GOTOFF section here, and analyze proves the
+shape). `<fn>` must be a selected function. The section is read-only PROGBITS
+of exactly the declared size and holds only `$d`, `.L` labels and its section
+symbol. Every word carries exactly one REL `R_ARM_REL32` against a LOCAL symbol
+or the section symbol of `.text.<fn>`, never ABS32, global or undefined. Each
+case target (symbol + implicit addend - 4i) must be a halfword inside `<fn>`'s
+own extent. The only references to the table are GOTOFF32 literals inside `<fn>`
+to `.L` labels, and the table start must be one of them. A section group holding
+the table may hold only `.text.<fn>`, the table and their REL sections. A
+section name may appear in only one of `local_rodata`, `local_data` and
+`jump_tables`. The live check requires the retail span inside a non-writable,
+non-executable PROGBITS section, with the declared bytes, no dynamic
+relocations, only `$d` symbols, and no overlap with `<fn>`. The table is
+linked at its retail address (output section `.jt<i>`), so the GOTOFF literal
+resolves through the placed-span path, and the linked bytes must equal
+retail. Jump tables are uncredited data.
+
+NOBITS extras (got-tools-v3.3): an `extra_definitions` OBJECT (a WEAK
+function-local static of an inline function, or its `_ZGVZ` guard) may live in a
+NOBITS section. It must be alone at offset 0 of its own writable NOBITS section
+whose size equals the symbol size and the retail size, aligned at its retail
+address, with the retail binding and type, and in no section group other than
+one holding only that section. Code extras stay PROGBITS. The live check
+requires the retail span inside NOBITS `.bss`, free of dynamic relocations and
+of any other named symbol. The linked output section must be NOBITS (or
+all-zero PROGBITS) at the address with exactly that size, and no dynamic
+relocation may fall inside it. Its span takes part in the overlap checks, so it
+cannot overlap `local_data`. NOBITS extras are uncredited data.
 
 Several non-adjacent strings: write them as file-scope named arrays
 (`static const char widgetArrowsText[] = "widgetArrows.text";`) instead of

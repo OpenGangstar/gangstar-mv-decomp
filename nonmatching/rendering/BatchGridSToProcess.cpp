@@ -64,7 +64,7 @@ struct _Bit_iterator {
         int n = distance + _M_offset;
         _M_p += n / 32;
         n = n % 32;
-        if (n < 0) {
+        if (__builtin_expect(n < 0, 1)) {
             n += 32;
             --_M_p;
         }

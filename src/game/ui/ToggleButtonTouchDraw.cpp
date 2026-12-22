@@ -8,12 +8,36 @@ public:
     void PaintFrame(int frame, int x, int y, int flags) const;
 };
 
-class HudElement {
+// HudElement's three interface bases (gangstar-wch-decomp src/game/hud/HudElement.h):
+// IUpdatable at +0, IDrawable at +4, ITouchable at +8. Overriding their
+// members makes GCC emit the retail non-virtual thunks (_ZThn4_ / _ZThn8_).
+class IUpdatable {
 public:
-    void draw2d() const;
+    virtual ~IUpdatable();
+    virtual void update(double elapsed) = 0;
+};
+
+class IDrawable {
+public:
+    virtual ~IDrawable();
+    virtual void draw() const = 0;
+    virtual void draw2d() const = 0;
+    virtual int getDrawingLayer() const = 0;
+};
+
+class ITouchable {
+public:
+    virtual void processTouch(long touch) = 0;
+    virtual void processTouchRelease() = 0;
+    virtual bool isUsed() const = 0;
+};
+
+class HudElement : public IUpdatable, public IDrawable, public ITouchable {
+public:
+    virtual ~HudElement();
+    virtual void draw2d() const;
 
 protected:
-    unsigned char unobserved0[12];
     unsigned int flags;  // +12
     unsigned char unobserved16[28];
     ASprite* sprite;     // +44
@@ -21,13 +45,15 @@ protected:
 
 class VirtualButton : public HudElement {
 public:
-    void processTouch(long touch);
+    virtual ~VirtualButton();
+    virtual void processTouch(long touch);
 };
 
 class ToggleButton : public VirtualButton {
 public:
-    void processTouch(long touch);
-    void draw2d() const;
+    virtual ~ToggleButton();
+    virtual void processTouch(long touch);
+    virtual void draw2d() const;
 
 private:
     unsigned char unobserved48[44];

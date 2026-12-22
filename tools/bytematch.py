@@ -47,6 +47,17 @@ def source_units(groups, verified):
             "matched_code": 0, "matched_data": 0,
         })
 
+    # A source whose verified extents span several gameplay areas (one retail
+    # translation unit can hold more than one) reports each area's share
+    # separately. Single-area sources keep their directory-based name.
+    source_areas = {}
+    for group in groups:
+        for kind in ("code", "data"):
+            for start, end in group["verification_spans"][kind]:
+                found = verified.get((kind, start, end - start))
+                if found:
+                    source_areas.setdefault(found[1], set()).add(group["area"])
+
     for group in groups:
         area = group["area"]
         source = group["source_file"]
@@ -75,11 +86,14 @@ def source_units(groups, verified):
                             or kind != "code" or (start, size) != (entry[1] & ~1, WARMUP_SIZE)):
                         raise ValueError(f"{source_path}: invalid shared report identity for {symbol}")
                     display_path = PurePosixPath(area, display_path.name)
-                owner = owners.setdefault(display_path.as_posix(), {
+                elif len(source_areas.get(source_path, ())) > 1 and display_path.parts[0] != area:
+                    display_path = PurePosixPath(area, display_path.name)
+                owner_key = display_path.as_posix()
+                owner = owners.setdefault(owner_key, {
                     "area": area, "source_path": source_path, "functions": [],
                     "total_code": 0, "total_data": 0, "matched_code": 0, "matched_data": 0,
                 })
-                if owner["area"] != area:
+                if owner["area"] != area or owner["source_path"] != source_path:
                     raise ValueError(f"{source_path}: conflicting report categories")
                 pending[f"total_{kind}"] -= size
                 owner[f"total_{kind}"] += size

@@ -1,0 +1,30 @@
+# Vehicle::_processAccel (nonmatching)
+
+- Symbol: `_ZN7Vehicle13_processAccelEi`, 0x345f1c, 440 B.
+- Census kinds: GOTOFF-bss (gear_profiles::profiles) and PLT.
+- Source: `VehicleProcessAccel.cpp`. It needs `-fno-data-sections` so the header statics form the
+  retail .bss block 0xaa7d18..0xaa7e8c (profiles[7], vHalf, the three ai kinds, car0..bike2).
+- These results come from the standalone probe only. No unit was created, so the .bss layout was not checked by `tryunit` either.
+
+What the function does:
+- In state 3, targetRpm (0x1ac) = idleRpm (0x94) * rpmScale (0x18c).
+- Otherwise it lerps between engineScale (0x8c) * gearRatios[gear-1] and engineScale * gearRatios[gear].
+- The lerp factor is the progress through the gear: speed (0x3d4) / 1000 * 3600 / maximumSpeed (0x1fc)
+  against shiftSpeeds, clamped to 0..1. Profiles with one gear use low 0, factor 1.
+- Then throttle (0x1b0) += accel / -100, floored at 0.
+- Finally engineSound (0x250) clears flag 8 and zeroes +140.
+- The profile entry adds `gearRatios` at +20, which audio's `_adjustEnginePitch` view lists as unobserved.
+
+Instructions, registers and libcalls all match. The remaining difference is block order:
+- Retail emits the out-of-line blocks as state-3, gear==1 (with its own duplicated `t < 0` test), then `t < 1`.
+- GCC puts the `t < 1` block before the gear==1 block. The `beq.n` to that block then goes out of range,
+  which turns it into `bne.n` plus `b.n` (+2 bytes).
+- There are also two scheduling differences: `movs r5, #216` and `movs r7, #0`.
+
+Six forms were tried and none moved the block:
+1. `irr::core::clamp` by reference (worse: it spills to the stack)
+2. if / else-if
+3. a ternary
+4. two separate ifs
+5. swapping the gear test
+6. a clamp inside each gear branch

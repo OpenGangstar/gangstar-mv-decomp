@@ -1,0 +1,34 @@
+# CollisionMesh::intersectRayTriangle research
+
+Inactive source for `_ZNK13CollisionMesh20intersectRayTriangleERKN6glitch4core8vector3dIfEES5_jRfRS3_`
+(0x2a9a59, 1056 bytes; the third parameter is an `unsigned int` triangle index). No credit.
+Flags: default Miami set. Externals: PLT `__aeabi_fsub/fmul/fadd/fdiv/fcmpgt/fcmplt`.
+
+Note: the ledger entry was claimed with a wrong symbol spelling (`...RKNS0_8TriangleERfRS3_`). The address 0x2a9a58 is correct.
+
+## Layout and behaviour
+
+- CollisionMesh +0x0c: vertex array (vector3df*).
+- CollisionMesh +0x18: triangle array of three u32 indices.
+- The function is the two-sided, division-deferred Moller-Trumbore test (EPSILON 1e-6). Its body is the same as the free `intersectRayTriangle` at 0x2a8dc8, which is owned by the rendering worker.
+- Retail copies the triangle and all three vertices by value. The `Triangle tri = triangles[i]` and `vector3df vN = ...` copies are required for the prologue to match.
+
+## Attempts (6)
+
+1. Const references to the vertices: much larger.
+2. Vertex copies: prologue closer.
+3. **Kept source:** triangle copy as well. Same size (1056 bytes), and every instruction up to +0x13c matches.
+4. Negative branch first in source (`if (!(det > EPSILON))`): worse.
+5. Separate `if` per return condition: same as attempt 3.
+6. Block-scoped tvec: same as attempt 3.
+
+## Remaining difference
+
+Only the basic-block order differs:
+- Retail places the shared `return false` block straight after the positive branch's u-checks.
+- Next comes the negative branch, then the shared tail. The positive branch's qvec/v continuation is out of line at the end.
+- Ours keeps the positive continuation inline, and the false block is at the end.
+
+## Next hypothesis
+
+The cause is likely the branch-probability tie-break in bb-reorder. Compare with the rendering worker's free-function result at 0x2a8dc8, which shares the body.

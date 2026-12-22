@@ -1,0 +1,37 @@
+# SunMoonBillboardSetup (0x2dd2fc, 300 B), nonmatching
+
+Symbol: `_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc`.
+Source: `SunMoonBillboardSetup.cpp`.
+
+The MyBillboard constructor is inline and expanded here:
+- the CustomAlloc placement new uses the CustomSkyBoxSceneNode.cpp path
+  at line 48;
+- it builds the virtual IReferenceCounted base at +0x1fc;
+- it calls the CBillboardSceneNode C2 with two opaque white SColor
+  temporaries;
+- it sets the MyBillboard vtable through the VTT;
+- it initialises the members at +0x1e8 to +0x1f8.
+
+After the constructor the function:
+- applies GS3DStuff::CreateMaterial(texture, 8) with setMaterial;
+- calls slot 14 with false and slot 49 with 100;
+- calls the scene root's slot 19 (addChild).
+
+The harness was not run. Local opcode diff: 144 against 144
+instructions, 12 lines. Two differences remain:
+1. The two SColor temporaries get swapped stack slots: retail puts the
+   top colour at sp+48 and the bottom at sp+44; ours does the reverse.
+2. One `str r7, [sp, #24]` (position.X = 0) is scheduled differently.
+
+Things that mattered:
+- the colours are built inside the inline MyBillboard constructor, not
+  as call arguments (that fixed 32 lines down to 12);
+- the vtable slots are 14/49/19;
+- a named material local is destroyed at the end.
+
+Tried with no gain:
+- SColor assignments in the constructor body;
+- an array SColor;
+- reversed SColor member order;
+- default colour arguments on the CBillboardSceneNode or MyBillboard
+  constructor.

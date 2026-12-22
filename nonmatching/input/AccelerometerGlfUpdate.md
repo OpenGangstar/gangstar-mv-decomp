@@ -1,0 +1,31 @@
+# AccelerometerGlf::update (nonmatching)
+
+| Symbol | Address | Size | Source |
+| --- | --- | --- | --- |
+| `_ZN16AccelerometerGlf6updateEd` | 0x3688d1 | 212 | [AccelerometerGlfUpdate.cpp](AccelerometerGlfUpdate.cpp) |
+
+Flags: `-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing`. Zero match credit. The size matches; the bytes differ from +0x32.
+
+PLT externals, all from hud_plt.json: __aeabi_i2f 0x27ed90, __aeabi_fdiv 0x27f0b4,
+__aeabi_f2iz 0x27e994.
+
+Semantics (confirmed from the retail assembly):
+- The screen scale factors are fetched after `Application::GetInstance()`.
+- Keyboard 0 byte +434:
+  - bit 0: the mouse x/y at +130/+132 is divided by the scale factors, truncated to
+    short, offset by 240/160 and divided by 240/160. The result goes to
+    `AccelerometerBase::moved(x, y, 0)`.
+  - bit 1: `AccelerometerBase::moved(0, 0, 0)`.
+  - neither: the virtual `moved` (+12) is called with zeros.
+- Afterwards it calls `AccelerometerBase::update(elapsed)`.
+
+Difference: block placement only. Retail falls through into the mouse branch (`bpl` to
+the bit-1 test). GCC falls through into the virtual call and branches (`bmi`) to the
+mouse code.
+
+Attempts: 4.
+1. Scale factors initialised before GetInstance. Prologue order differed.
+2. Application local first. Only the layout differs.
+3. Bitfield flags. Size changed.
+4. Inverted if/else nesting. Same bytes as 2.
+The source in this folder is form 2.

@@ -7,7 +7,7 @@ import io
 import subprocess
 from pathlib import Path
 
-from .project import ROOT
+from .project import CONFIG, ROOT
 
 FORBIDDEN_DIRS = {"baselib", "build", "toolchain"}
 FORBIDDEN_SUFFIXES = {".so", ".elf", ".o", ".bin", ".apk", ".ipa", ".obb", ".dex",
@@ -34,7 +34,21 @@ def check_inline_assembly(entry, text):
         raise SystemExit(f"{entry}: {error}")
 
 
+def duplicate_selections(config):
+    """(address, kind, units) for every retail span selected by two or more units. Names are not
+    unique in retail (six local `__tcf_0`), so the key is the retail address and kind."""
+    owners = {}
+    for unit, spec in config["units"].items():
+        for name, entry in spec["symbols"].items():
+            owners.setdefault((int(entry["address"], 0) & ~1, entry["kind"]), []).append(f"{unit}:{name}")
+    return [(address, kind, units) for (address, kind), units in sorted(owners.items()) if len(units) > 1]
+
+
 def main():
+    duplicates = duplicate_selections(CONFIG)
+    if duplicates:
+        raise SystemExit("Retail span selected by two units:\n" + "\n".join(
+            f"{address:#x} {kind}: {', '.join(units)}" for address, kind, units in duplicates))
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     blocked = []
     entries = set(tracked.decode("utf-8").split("\0")) - {""}

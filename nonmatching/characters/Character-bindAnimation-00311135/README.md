@@ -1,0 +1,28 @@
+# Character::bindAnimation(AnimationInfo&, ISceneNode*, bool): nonmatching (GOT row)
+
+- Target: `_ZN9Character13bindAnimationERN17CharacterAnimator13AnimationInfoEPN6glitch5scene10ISceneNodeEb`, Miami Thumb 0x311135, 328 bytes.
+- Mode: `miami_got_generic_v1`. The GOT global is `gNumAnim`.
+- Source: `CharacterBindAnimation.cpp`, adapted from WCH `Character.cpp:1972`.
+- Strings: "Bip01-node", "shadow-node" and "Bip01_Head-node", plus the Character.cpp path for the tagged `new` calls.
+- Flags: Miami Thumb set plus `-fno-rtti`.
+
+## Status
+
+| Flags | `--measure` result |
+| --- | --- |
+| Standard | `obj_size=332` against `retail_size=328`. GCC copies the header of the child-list loop, adding a `cmp`/`beq` guard. |
+| Diagnostic `-fno-tree-ch` | `obj_size=328`, `non_reloc_diff=1`. The only remaining byte is the operand order of the loop exit `cmp`: retail `cmp r8, r4` (end, hook), compiled `cmp r4, r8`. |
+
+`-fno-tree-ch` is not the calibrated recipe and was used only as a diagnostic. The unit was not run in full and no credit is claimed.
+
+## Attempts (pool round 2026-12-15, worker audio)
+
+1. Inline `for` loop with `break`.
+2. Child search moved into an inline helper that returns the child.
+3. `while ((hook = hook->next) != &children)`. This gave 324 B.
+4. Iterator class with `operator*`/`operator++`/`operator!=`. Worse.
+5. `&node->children != hook` operand order, combined with the diagnostic `-fno-tree-ch`.
+
+## Next hypothesis
+
+Find a loop shape where `do_while_loop_p` holds: an empty latch and a header with more than the exit condition. A boost::intrusive-style iterator that carries a second member may do this, and the same shape may fix the `cmp` operand order.

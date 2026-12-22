@@ -1,0 +1,23 @@
+# Wheel constructor near miss
+
+- Symbols:
+  - `_ZN5WheelC2EP7ASpritei`: retail 0x2c0c68, 344 bytes.
+  - `_ZN5WheelC1EP7ASpritei`: retail 0x2c0b10, 344 bytes, with an identical body.
+- Source: `WheelConstructors.cpp`, adapted from WCH Wheel.cpp:73. Miami differences:
+  - Packed sprite records, read as byte pairs.
+  - A margin of 50 instead of 30.
+  - `m_range` is unsigned, so centerX uses `__aeabi_ui2f`.
+- Everything else matches: the field layout, constants, vtable stores and libcall sequence.
+- Remaining difference: retail does all four `__aeabi_i2f` conversions (left, top, right, bottom) before both `__aeabi_fadd` calls (w = left + right, h = top + bottom), then stores the rect.
+  - Every form tried converts `right` and adds it straight away.
+  - The result is 4 bytes smaller (340 vs 344), with a different register assignment for the left/top temporaries.
+  - The best form (the struct-local rect, kept here) differs by 22 normalized lines.
+- Forms tried:
+  - Named locals.
+  - `right = left + right` reuse.
+  - The WCH-style interleaved order.
+  - Direct member stores.
+  - A float[2] array.
+  - An aggregate initializer.
+  - `+=` on members.
+  - Stores before the adds.

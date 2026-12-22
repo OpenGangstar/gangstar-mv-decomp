@@ -1,0 +1,24 @@
+# SoundManager::_getReadySound (0x36f2cc, 276 B)
+
+Symbol: `_ZN12SoundManager14_getReadySoundEi`. Status: nonmatching after 6 attempts (got-tools-v3.1, GCC 4.4.0, standard Miami GOT flags).
+
+Miami rewrites this function; WCH `SoundManager.cpp:717` is only a loose reference. The semantics are verified from retail:
+- Up to 4 attempts rotate `soundEntries[id].channel` (entry stride 56, +4) through 0..3.
+- A missing slot is filled from the free stack (`+36` count, `+40` array) or by `new CSound` (128 B, `SoundManager.cpp`:8675). It is initialised from `_getDataHandle(id, false)` and `FileManager::_GetDvdName(id)`.
+- A slot whose byte +89 is set gets `Stop(0)` (vtable +12).
+
+Best result: `SoundManagerGetReadySound.cpp`, 272/276 B with 193 non-relocation byte differences.
+
+What made a difference: writing the increment as a separate statement, not `++x > 3`. That reproduces retail's reload of `soundEntries` after each store.
+
+Remaining differences:
+- Register assignment of the loop invariants. Retail keeps 592 in r1, the entry offset in r2 and the counter in ip; GCC uses ip, r1 and r2.
+- Retail puts the Stop/return path inline and the `-1` exit out of line.
+- Retail materialises the handle address in r2 before copying it to r0/r9.
+
+These produced byte-identical output to each other:
+- A `for` loop.
+- A `do`/`while` loop.
+- WCH's goto structure.
+- An if/else on the slot.
+- An in-loop `-1` return.

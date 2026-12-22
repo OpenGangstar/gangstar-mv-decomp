@@ -38,9 +38,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 104530)
+            self.assertEqual(progress["linked_code_bytes"], 335796)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 2406)
+            self.assertEqual(report["measures"]["matched_functions"], 5234)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -50,20 +50,20 @@ class ReportingTests(unittest.TestCase):
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
-            self.assertEqual(len(boat["functions"]), 19)
-            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 19)
+            self.assertEqual(len(boat["functions"]), 6)
+            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 6)
             self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
-            self.assertEqual(pending_owners["_ZN16AnimationManager16isSynchronizableEii"],
+            self.assertEqual(pending_owners["_ZNK16AnimationManager17getCombatAnimListER9CharacterRK6Weapon"],
                              "characters/AnimationManager.cpp")
             self.assertEqual(pending_owners["_ZN7Vehicle6UpdateEi"],
                              "vehicles/Vehicle.cpp (retail)")
-            self.assertEqual(pending_owners["_ZN14TouchScreenGlf6updateEd"],
+            self.assertEqual(pending_owners["_GLOBAL__I_.._sources_IO_TouchScreen_TouchScreenGlf.cpp"],
                              "input/TouchScreenGlf.cpp")
-            self.assertEqual(pending_owners["_ZTv0_n24_N23CLowResCitySceneManagerD0Ev"],
+            self.assertEqual(pending_owners["_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE"],
                              "rendering/CCustomSceneManager.cpp")
-            self.assertEqual(pending_owners["_ZTv0_n12_N30CustomSceneNodeAnimatorBlenderD0Ev"],
+            self.assertEqual(pending_owners["_ZN31CustomSceneNodeAnimatorSnapShot12CaptureFrameEv"],
                              "rendering/CustomSceneNodeAnimator.cpp")
             self.assertNotIn("rendering/<unresolved-source>", pending_owners.values())
             for unit in report["units"]:
@@ -93,7 +93,7 @@ class ReportingTests(unittest.TestCase):
             retail_world = units["world/World.cpp (retail)"]
             self.assertNotIn("source_path", retail_world["metadata"])
             self.assertEqual(retail_world["measures"]["matched_code"], 0)
-            self.assertEqual(len(retail_world["functions"]), 8)
+            self.assertEqual(len(retail_world["functions"]), 5)
             inventory = evidence["inventory"]["game"]["units"]
             self.assertEqual(
                 Counter((f["metadata"]["virtual_address"], f["size"])
@@ -122,6 +122,10 @@ class ReportingTests(unittest.TestCase):
                         expected_data[path, area] += size
             actual_code = {}
             actual_data = {}
+            path_areas = defaultdict(set)
+            for unit in units.values():
+                if unit["metadata"].get("source_path"):
+                    path_areas[unit["metadata"]["source_path"]].update(unit["metadata"]["progress_categories"])
             for unit in units.values():
                 path = unit["metadata"].get("source_path")
                 area, = unit["metadata"]["progress_categories"]
@@ -132,6 +136,9 @@ class ReportingTests(unittest.TestCase):
                         expected_name = {"meta": "meta/WarmUpFamily.cpp",
                                          "ai": "ai/WarmUpFamily.cpp",
                                          "vehicles": "vehicles/WarmUpFamily.cpp"}[area]
+                    elif len(path_areas[path]) > 1 and expected_name.split("/")[0] != area:
+                        # A multi-area translation unit reports each share under its area.
+                        expected_name = f"{area}/{Path(path).name}"
                     self.assertEqual(unit["name"], expected_name)
                 if unit["measures"]["matched_data"]:
                     actual_data[path, area] = unit["measures"]["matched_data"]
@@ -153,7 +160,7 @@ class ReportingTests(unittest.TestCase):
             self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
 
             manager = units["world/GameObjectManager.cpp"]
-            self.assertEqual(manager["measures"]["total_functions"], 18)
+            self.assertEqual(manager["measures"]["total_functions"], 10)
             self.assertNotIn("source_path", manager["metadata"])
             self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
             self.assertNotIn("characters/GameObjectManager.cpp", units)

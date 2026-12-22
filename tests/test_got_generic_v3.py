@@ -534,5 +534,94 @@ class LocalConstantTests(unittest.TestCase):
             g.local_objects(".rodata", {**self.ENTRY, "local_objects": [[112, 12, "notmangled"]]})
 
 
+# ------------------------------------------------------- local asm-label bindings
+
+CLONE = "_ZNSt6vectorIP18ISceneNodeAnimatorE18_M_insert_overflowEPS1_.clone.5"
+
+
+class LocalBindingTests(unittest.TestCase):
+    def unit(self, **entry):
+        unit = spec()
+        unit["external_functions"][CLONE] = {"address": "0x333a61", "size": 120, "sha256": "0" * 64, **entry}
+        return unit
+
+    def rows(self, unit):
+        with patch.object(g, "check_source"), patch.object(g, "full_rows", lambda base: [[n] for n in spec()["external_functions"]]):
+            return g.local_bindings(unit, {})
+
+    def test_only_non_declared_bindings_are_local(self):
+        self.assertEqual(list(self.rows(self.unit())), [CLONE])
+        with self.assertRaises(ValueError):
+            self.rows(self.unit(plt_got="0x673d2c"))
+        with self.assertRaises(ValueError):
+            self.rows(self.unit(address="0x333a60"))
+
+    def test_validate_spec_rejects_plt_got_on_a_local_binding(self):
+        unit = self.unit(plt_got="0x673d2c")
+        with patch.object(g, "check_source"), \
+                patch.object(g, "full_rows", lambda base: [[n] for n in spec()["external_functions"]]):
+            with self.assertRaisesRegex(ValueError, "local binding .* cannot carry plt_got"):
+                g.validate_spec(unit)
+
+    def test_assembly_defines_hidden_thumb_functions(self):
+        text = g.local_binding_assembly({CLONE: {"address": "0x333a61", "size": 120}})
+        self.assertIn(f".global {CLONE}\n.hidden {CLONE}\n.type {CLONE}, %function\n"
+                      f".thumb_set {CLONE}, 0x333a60\n.size {CLONE}, 120", text)
+        arm = g.local_binding_assembly({"_Z1fv.clone.1": {"address": "0x5792d0", "size": 8, "mode": "arm"}})
+        self.assertIn(".set _Z1fv.clone.1, 0x5792d0", arm)
+        with self.assertRaises(ValueError):
+            g.local_binding_assembly({".LTHUNK0": {"address": "0x1", "size": 2}})
+
+    def object(self, *symbols):
+        return ElfFile("b.o", b"", 1, 40, 0, 0x05000000, [section(0, "", 0, 0, 0)],
+                       [Symbol("", 0, 0, 0, 0, 0), *symbols])
+
+    def test_assembled_object_must_hold_exactly_the_hidden_absolute_functions(self):
+        rows = {CLONE: {"address": "0x333a61", "size": 120}}
+        good = Symbol(CLONE, 0x333a61, 120, 0x12, 2, 0xfff1)
+        g.validate_local_binding_object(self.object(good), rows)
+        for label, symbol in {"default visibility": Symbol(CLONE, 0x333a61, 120, 0x12, 0, 0xfff1),
+                              "not absolute": Symbol(CLONE, 0x333a61, 120, 0x12, 2, 1),
+                              "arm bit": Symbol(CLONE, 0x333a60, 120, 0x12, 2, 0xfff1),
+                              "object": Symbol(CLONE, 0x333a61, 120, 0x11, 2, 0xfff1)}.items():
+            with self.subTest(label), self.assertRaises(ValueError):
+                g.validate_local_binding_object(self.object(symbol), rows)
+        with self.assertRaises(ValueError):
+            g.validate_local_binding_object(self.object(good, Symbol("x", 1, 2, 0x12, 2, 0xfff1)), rows)
+
+    def test_linked_binding_is_local_symtab_only(self):
+        rows = {CLONE: {"address": "0x333a61", "size": 120}}
+        g.validate_linked_local_bindings(self.object(Symbol(CLONE, 0x333a61, 120, 0x02, 0, 0xfff1)), rows)
+        for label, symbols in {"dynamic": [Symbol(CLONE, 0x333a61, 120, 0x02, 0, 0xfff1),
+                                            Symbol(CLONE, 0x333a61, 120, 0x12, 0, 0xfff1, ".dynsym")],
+                               "global": [Symbol(CLONE, 0x333a61, 120, 0x12, 0, 0xfff1)],
+                               "undefined import": [Symbol(CLONE, 0, 0, 0x12, 0, 0)],
+                               "missing": []}.items():
+            with self.subTest(label), self.assertRaises(ValueError):
+                g.validate_linked_local_bindings(self.object(*symbols), rows)
+
+    def test_local_binding_must_come_from_an_asm_label(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "src/u.cpp").write_text("void f() {}\n")
+            unit = {"source": "src/u.cpp", "flags": ["-O2"], "symbols": {}, "external_functions": {}}
+
+            def tool(*args, **kwargs):
+                class R:
+                    stdout = ""
+                if "-E" in args:
+                    R.stdout = "void f() {}\n"
+                elif "-print-search-dirs" in args:
+                    R.stdout = f"install: {tmp}/tc/lib/gcc/arm-eabi/4.4.0/\n"
+                elif "-M" in args:
+                    R.stdout = f"u.o: {root / 'src/u.cpp'}\n"
+                return R
+            with patch.object(g, "dependency_paths", lambda text: {(root / "src/u.cpp").resolve()}):
+                g.check_compiled_inputs(unit, tool, root)
+                with self.assertRaisesRegex(ValueError, "asm label"):
+                    g.check_compiled_inputs(unit, tool, root, {CLONE})
+
+
 if __name__ == "__main__":
     unittest.main()
