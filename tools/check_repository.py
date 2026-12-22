@@ -2,6 +2,7 @@
 """Reject retail inputs and generated objects in Git's tracked files."""
 
 import csv
+import re
 import io
 import subprocess
 from pathlib import Path
@@ -10,7 +11,26 @@ from .project import ROOT
 
 FORBIDDEN_DIRS = {"baselib", "build", "toolchain"}
 FORBIDDEN_SUFFIXES = {".so", ".elf", ".o", ".bin", ".apk", ".ipa", ".obb", ".dex",
-                      ".zip", ".tar", ".gz", ".xz", ".7z", ".rar", ".stackdump"}
+                      ".zip", ".tar", ".gz", ".xz", ".7z", ".rar", ".stackdump", ".gch"}
+
+
+SOURCE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".inc", ".inl"}
+# Existing declaration labels on extern variables (a rename, no code). Every other inline
+# assembly in src/ must be an asm label on an extern function declaration.
+ALLOWED_VARIABLE_LABELS = {("src/game/meta/ItemSetupSceneNode.cpp", "_ZL18s_billboardFactory")}
+VARIABLE_LABEL = re.compile(r'__asm__\s*\(\s*"([^"\\\n]*)"\s*\)\s*__attribute__\s*\(\([^;{}]*\)\)\s*;')
+
+
+def check_inline_assembly(entry, text):
+    """Reject inline assembly in sources for every verification mode, not only generic GOT."""
+    from .got_generic import asm_labels
+    for match in VARIABLE_LABEL.finditer(text):
+        if (entry, match.group(1)) in ALLOWED_VARIABLE_LABELS:
+            text = text[:match.start()] + " " * (match.end() - match.start() - 1) + ";" + text[match.end():]
+    try:
+        asm_labels(text)
+    except ValueError as error:
+        raise SystemExit(f"{entry}: {error}")
 
 
 def main():
@@ -63,6 +83,9 @@ def main():
             continue
         if magic in (b"\x7fELF", b"PK\x03\x04", b"dex\n"):
             blocked.append(entry)
+            continue
+        if path.parts[0] == "src" and path.suffix.lower() in SOURCE_SUFFIXES:
+            check_inline_assembly(entry, contents[start:start + int(size)].decode("utf-8", "replace"))
     if blocked:
         raise SystemExit("Tracked retail input or generated binary:\n" + "\n".join(blocked))
     print("Tracked-file check passed")

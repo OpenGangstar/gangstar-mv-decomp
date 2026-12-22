@@ -596,7 +596,7 @@ class GenericGotHardeningTests(unittest.TestCase):
             g.check_source(unit, root)
             for text in ("int f() { asm(\"nop\"); }", "void f() { __asm__ volatile(\"\"); }", "__asm { }"):
                 (root / "src/unit.cpp").write_text(text)
-                with self.subTest(text=text), self.assertRaisesRegex(ValueError, "inline assembly"):
+                with self.subTest(text=text), self.assertRaisesRegex(ValueError, "inline assembly|asm label"):
                     g.check_source(unit, root)
             (root / "src/unit.cpp").write_text('#include "dirty.h"\n')
             (root / "src/inc/dirty.h").write_text('#define NOP __asm__("nop")\n')
@@ -693,6 +693,34 @@ class GenericGotPreprocessorTests(unittest.TestCase):
             with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "inline assembly"):
                 g.check_flags([flag])
         g.check_flags(["-DX=plasma", "-DASM_OFF=1"])
+
+    def test_comment_markers_inside_literals_do_not_hide_asm(self):
+        # A "/*" or "//" inside a string must not open a comment that blanks real code.
+        for text in ('typedef char t1[sizeof("/*")];\nvoid f(){ __asm__("bx lr"); }\n'
+                     'typedef char t2[sizeof("*/")];\n',
+                     'typedef char t1[sizeof("//")]; void f(){ __asm__("bx lr"); }\n',
+                     "char c = '\"'; void f(){ __asm__(\"bx lr\"); } char d = '\"';\n"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "inline assembly|asm label"):
+                g.asm_labels(text)
+        tool = self.fake_tool('typedef char t[sizeof("/*")]; void f() { asm("nop"); } char u[] = "*/";', [])
+        with self.assertRaisesRegex(ValueError, "inline assembly"):
+            g.check_compiled_inputs(self.unit(), tool)
+
+    def test_precompiled_headers_are_rejected(self):
+        root = g.ROOT.resolve()
+        for dep in (root / "src/game/inc/foo.h.gch", root / "src/game/inc/foo.h.gch/a.gch"):
+            tool = self.fake_tool("int f();", [dep])
+            with self.subTest(dep=dep), self.assertRaisesRegex(ValueError, "precompiled"):
+                g.check_compiled_inputs(self.unit(), tool)
+        for flag in ("-fpch-preprocess", "-fpch-deps"):
+            with self.subTest(flag=flag), self.assertRaises(ValueError):
+                g.check_flags([flag])
+
+    def test_preprocessor_evasion_flags_are_rejected(self):
+        for flag in ("-fdirectives-only", "-fpreprocessed", "-finput-charset=UTF-16LE",
+                     "-fextended-identifiers", "-fexec-charset=UTF-8"):
+            with self.subTest(flag=flag), self.assertRaises(ValueError):
+                g.check_flags([flag])
 
     def test_token_pasted_asm_is_rejected_after_preprocessing(self):
         # e.g. #define P(a,b) a##b  P(as,m)("nop");
