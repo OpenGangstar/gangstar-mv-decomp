@@ -176,7 +176,8 @@ def plt_by_name(base):
 
 SAFE_FLAG = re.compile(r"-O[0-3s]?|-m[A-Za-z0-9][A-Za-z0-9=,._+-]*|-f[A-Za-z0-9][A-Za-z0-9=,._+-]*"
                        r"|-W[A-Za-z0-9=_+-]*|-D[A-Za-z_][A-Za-z0-9_]*(=[A-Za-z0-9_.+-]*)?")
-UNSAFE_FLAG = re.compile(r"-fplugin.*|-W[apl],.*|-Wa|-Wp|-Wl")
+UNSAFE_FLAG = re.compile(r"-fplugin.*|-W[apl],.*|-Wa|-Wp|-Wl|-fdirectives-only|-fpreprocessed"
+                         r"|-finput-charset.*|-fextended-identifiers|-fexec-charset.*|-fwide-exec-charset.*|-fpch-.*")
 INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"', re.M)
 INLINE_ASM = re.compile(r"\b(?:asm|__asm|__asm__)\b")
 
@@ -198,11 +199,23 @@ ASM_LABEL = re.compile(r'__asm__[ \t\r\n]*\([ \t\r\n]*"([^"\\\n]*)"[ \t\r\n]*\)[
 NAMESPACE_OPEN = re.compile(r'(?:\bnamespace(?:\s+[A-Za-z_]\w*)?|\bextern\s*"\x00+")\s*\Z')
 
 
+LEXEME = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|//[^\n]*|/\*.*?\*/', re.S)
+
+
 def _blank_literals(text):
-    """Comments become spaces and string/char literals become NUL-filled, keeping offsets."""
-    text = COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
-    return STRING_OR_CHAR.sub(lambda m: m.group(0)[0] + "\x00" * (len(m.group(0)) - 2) + m.group(0)[-1]
-                              if m.group(0)[0] == '"' else " " * len(m.group(0)), text)
+    """Comments become spaces and string/char literals become NUL-filled, keeping offsets.
+
+    One left-to-right pass, so a comment marker inside a literal (or a quote inside a
+    comment) cannot hide code from the scans.
+    """
+    def blank(match):
+        token = match.group(0)
+        if token[0] == '"':
+            return '"' + "\x00" * (len(token) - 2) + '"'
+        if token[0] == "'":
+            return " " * len(token)
+        return re.sub(r"[^\n]", " ", token)
+    return LEXEME.sub(blank, text)
 
 
 def asm_labels(text):
@@ -289,6 +302,9 @@ def check_compiled_inputs(spec, tool, root=ROOT):
     for dep in deps:
         require(src in dep.parents or toolchain in dep.parents,
                 f"{dep}: unit input outside src/ and the toolchain")
+        require(".gch" not in "".join(dep.suffixes).lower()
+                and not any(part.lower().endswith(".gch") for part in dep.parts),
+                f"{dep}: precompiled headers are not allowed as unit inputs")
     return deps
 
 

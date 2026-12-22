@@ -157,6 +157,34 @@ def verification_mode(spec):
     return mode
 
 
+PARAM_VALUE = re.compile(r"[a-z][a-z0-9-]*=[0-9]+")
+
+
+def check_unit_source(spec, tool):
+    """Every mode: compiler flags pass the generic profile, and the unit's own preprocessed
+    source holds no inline assembly and no precompiled-header input."""
+    from .check_repository import check_inline_assembly
+    from .got_generic import check_flags
+    flags, plain, index = spec["flags"], [], 0
+    while index < len(flags):
+        flag = flags[index]
+        if flag == "--param" and index + 1 < len(flags) and PARAM_VALUE.fullmatch(flags[index + 1]):
+            index += 2
+            continue
+        if flag == "-x" and index + 1 < len(flags) and flags[index + 1] in ("c", "c++"):
+            index += 2
+            continue
+        plain.append(flag)
+        index += 1
+    check_flags(plain)
+    source = ROOT / spec["source"]
+    expanded = tool("gcc", *flags, "-E", "-P", source, capture_output=True, text=True).stdout
+    check_inline_assembly(spec["source"], expanded)
+    deps = tool("gcc", *flags, "-M", source, capture_output=True, text=True).stdout
+    if ".gch" in deps.lower():
+        raise ValueError(f"{spec['source']}: precompiled headers are not allowed as unit inputs")
+
+
 def got_manifest(spec):
     if verification_mode(spec) == GENERIC_GOT_MODE:
         from .got_generic import record_fields
@@ -968,6 +996,7 @@ def verify(records, out=BUILD, *, retail=None):
             got_manifest(spec)
         obj = out / "base" / f"{unit}.o"
         obj.parent.mkdir(parents=True, exist_ok=True)
+        check_unit_source(spec, tool)
         if mode == STATISTICS_CONSTRUCTORS_MODE:
             from .statistics_constructor_context import compile_original
             compile_original(obj, spec, tool=tool)
