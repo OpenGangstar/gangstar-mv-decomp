@@ -351,12 +351,12 @@ public:
 class CustomSceneNodeAnimatorSet : public glitch::collada::CSceneNodeAnimatorSet,
                                    public CustomSceneNodeAnimatorFilter {
 public:
-    // Header-inline in retail (weak C2 in this TU, called by the SnapShot constructors).
-    // Declared only for now: got-tools v3.7.5 does not yet accept a selected caller as
-    // the COMDAT referrer of a weak selection, and its callees cannot be extra-only
-    // bindings in TU mode. The inline body is:
-    //   : CSceneNodeAnimatorSet(boost::intrusive_ptr<CAnimationSet>(animationSet)) {}
-    CustomSceneNodeAnimatorSet(glitch::collada::CAnimationSet* animationSet);
+    // Header-inline: retail keeps the weak C2 in this TU, called by the SnapShot
+    // constructors.
+    CustomSceneNodeAnimatorSet(glitch::collada::CAnimationSet* animationSet)
+        : glitch::collada::CSceneNodeAnimatorSet(boost::intrusive_ptr<glitch::collada::CAnimationSet>(animationSet))
+    {
+    }
     virtual ~CustomSceneNodeAnimatorSet() {}
     virtual void computeAnimationValues(unsigned int time);
     virtual void applyAnimationValues(unsigned int time);

@@ -75071,6 +75071,10 @@
           "kind": "code",
           "address": "0x2dc705"
         },
+        "_ZN26CustomSceneNodeAnimatorSetC2EPN6glitch7collada13CAnimationSetE": {
+          "kind": "code",
+          "address": "0x2dc781"
+        },
         "_ZN31CustomSceneNodeAnimatorSnapShotC1EPN6glitch7collada13CAnimationSetE": {
           "kind": "code",
           "address": "0x2dc7ed"
@@ -75138,11 +75142,6 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
-        "_ZN26CustomSceneNodeAnimatorSetC2EPN6glitch7collada13CAnimationSetE": {
-          "address": "0x2dc781",
-          "size": 108,
-          "sha256": "a14aa6333d5bd75fec3e3f988132d5a6558361d1903fdf9478d399b5bf6e8fb0"
-        },
         "_ZN6glitch7collada13CAnimationSet11getDatabaseEi": {
           "address": "0x498b6d",
           "size": 8,
@@ -75162,6 +75161,11 @@
           "address": "0x49908d",
           "size": 306,
           "sha256": "47d87cf362564516111b78b7ffe02e4c8f972c40588b5a7204d489e3577225a0"
+        },
+        "_ZN6glitch7collada21CSceneNodeAnimatorSetC2ERKN5boost13intrusive_ptrINS0_13CAnimationSetEEE": {
+          "address": "0x499fb9",
+          "size": 96,
+          "sha256": "e8951c2252c597bdc86b66e8808d1d07ffe1a42296e871796ae1fd8caf0dc2f4"
         },
         "_ZN6glitch7collada21CSceneNodeAnimatorSetD2Ev": {
           "address": "0x499429",
@@ -75187,6 +75191,11 @@
           "address": "0x498665",
           "size": 156,
           "sha256": "458921d4f702467ca8ad555dfc4717057b5d1d08938f317c24b3895ccfd97ff1"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
         "_ZNK6glitch7collada13CAnimationSet10getBindingEi": {
           "address": "0x498b75",
