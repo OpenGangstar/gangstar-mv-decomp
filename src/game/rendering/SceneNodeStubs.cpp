@@ -109,12 +109,3 @@ void CCustomBatchGridSceneNode::SToProcess::out(int, int, int, int) {}
 
 void CCustomBatchGridSceneNode::SToDelete::out(int, int, int, int) {}
 
-class RetroEffect {
-public:
-    int getDrawingLayer() const;
-};
-
-int RetroEffect::getDrawingLayer() const
-{
-    return 0;
-}

@@ -2699,11 +2699,6 @@
       "base_path": "build/android-arm/base/scene-node-stubs.objdiff.elf"
     },
     {
-      "name": "retro-effect-dtors",
-      "target_path": "build/android-arm/target/retro-effect-dtors.o",
-      "base_path": "build/android-arm/base/retro-effect-dtors.objdiff.elf"
-    },
-    {
       "name": "gs3dstuff-dtors",
       "target_path": "build/android-arm/target/gs3dstuff-dtors.o",
       "base_path": "build/android-arm/base/gs3dstuff-dtors.objdiff.elf"
@@ -4589,11 +4584,6 @@
       "base_path": "build/android-arm/base/custom-scene-manager-set-ocean.objdiff.elf"
     },
     {
-      "name": "retro-effect-ctor",
-      "target_path": "build/android-arm/target/retro-effect-ctor.o",
-      "base_path": "build/android-arm/base/retro-effect-ctor.objdiff.elf"
-    },
-    {
       "name": "get-frame-module-rect",
       "target_path": "build/android-arm/target/get-frame-module-rect.o",
       "base_path": "build/android-arm/base/get-frame-module-rect.objdiff.elf"
@@ -5622,6 +5612,11 @@
       "name": "tu-sniper-control-handler",
       "target_path": "build/android-arm/target/tu-sniper-control-handler.o",
       "base_path": "build/android-arm/base/tu-sniper-control-handler.objdiff.elf"
+    },
+    {
+      "name": "tu-retro-effect",
+      "target_path": "build/android-arm/target/tu-retro-effect.o",
+      "base_path": "build/android-arm/base/tu-retro-effect.objdiff.elf"
     }
   ]
 }

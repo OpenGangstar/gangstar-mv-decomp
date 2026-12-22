@@ -1,16 +1,26 @@
-// Adapted from WCH src/game/rendering/RetroEffect.cpp RetroEffect::RetroEffect,
-// RetroEffect.h, hud/HudElement.h and core/FrameInterfaces.h.
-// RetroEffect constructors (C1, C2). Miami builds the effect material from
-// glitch data instead of an SMaterial:
-// - the "Multiply" effect of ./AlphaTest.bdae, loaded through a temporary
-//   CColladaDatabase with the default factory;
+// RetroEffect.cpp: one source for the retail translation unit RetroEffect.cpp (STT_FILE #3567,
+// retail path Game/HUD/Elements/RetroEffect.cpp), verified in got-tools-v3.7 per-TU mode
+// (miami_tu_v1). It merges RetroEffectDestructors.cpp, RetroEffectConstructor.cpp and
+// RetroEffect::getDrawingLayer from SceneNodeStubs.cpp. Functions appear in retail address order;
+// the compiler emits the this-adjusting thunks of the IDrawable subobject next to their targets.
+// draw2d and the static initializer are not matched yet.
+//
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/rendering/RetroEffect.cpp, RetroEffect.h, hud/HudElement.h and core/FrameInterfaces.h
+// (the WCH MIT notice is retained at src/game/world/WCH-LICENSE.txt), and reconstructed from Miami
+// retail assembly. Miami builds the effect material from glitch data instead of an SMaterial:
+// - the "Multiply" effect of ./AlphaTest.bdae, loaded through a temporary CColladaDatabase with
+//   the default factory;
 // - CMaterial::allocate on that renderer;
-// - the gRetroEffectTexName texture, bound to texture parameter 0
-//   (E_SHADER_PARAMETER_TYPE 2).
-// The texture is not kept. The constructor then sets the effect alpha
-// (+0x5c) to 1, clears the hidden and blinking flag bits, and clears the
-// touch-region flag. The bases follow the WCH HudElement layout, which
-// matches the retail vtable (17 + 5 + 3 slots).
+// - the gRetroEffectTexName texture, bound to texture parameter 0 (E_SHADER_PARAMETER_TYPE 2).
+// The texture is not kept. The constructor then sets the effect alpha (+0x5c) to 1, clears the
+// hidden and blinking flag bits, and clears the touch-region flag.
+//
+// The destructor is RetroEffect's key function, so this file emits _ZTV11RetroEffect. The bases
+// follow the WCH HudElement layout, which matches the retail vtable (17 + 5 + 3 slots); their
+// virtuals are only declared here, as their retail definitions are in other translation units.
+
+void operator delete(void*) throw();
 
 namespace boost {
 template <bool B, class T = void>
@@ -150,17 +160,21 @@ glitch::video::IVideoDriver* GetVideoDriver();
 
 extern const char* gRetroEffectTexName;
 
+glitch::video::IVideoDriver* GetVideoDriver();
+
+extern const char* gRetroEffectTexName;
+
 class ASprite;
 
 class IUpdatable {
 public:
-    virtual ~IUpdatable() {}
+    virtual ~IUpdatable();
     virtual void update(double) = 0;
 };
 
 class IDrawable {
 public:
-    virtual ~IDrawable() {}
+    virtual ~IDrawable();
     virtual void draw() const = 0;
     virtual void draw2d() const = 0;
     virtual int getDrawingLayer() const = 0;
@@ -184,7 +198,7 @@ public:
     virtual void show();
     virtual bool isVisible() const;
     virtual bool isBlinking() const;
-    virtual void getTouchRegion();
+    virtual HudTouchRegion getTouchRegion();
     virtual void reset();
     virtual void setHand(bool);
     virtual void processTouch(long);
@@ -194,15 +208,16 @@ public:
     virtual void draw() const;
     virtual void draw2d() const;
     virtual int getDrawingLayer() const;
+
 protected:
-    unsigned int flags;
-    HudTouchRegion touchRegion;
+    unsigned int flags;              // +12
+    HudTouchRegion touchRegion;      // +16
     float unknown32, unknown36;
-    bool wasInRegionLastFrame;
+    bool wasInRegionLastFrame;       // +40
     unsigned char unknown41[3];
-    ASprite* sprite;
-    int frame;
-    int unknown52;
+    ASprite* sprite;                 // +44
+    int frame;                       // +48
+    int unknown52;                   // +52
 };
 
 class RetroEffect : public HudElement {
@@ -217,6 +232,15 @@ private:
     boost::intrusive_ptr<glitch::video::CMaterial> material;   // +0x58
     float alpha;                                               // +0x5c
 };
+
+int RetroEffect::getDrawingLayer() const
+{
+    return 0;
+}
+
+RetroEffect::~RetroEffect()
+{
+}
 
 RetroEffect::RetroEffect()
     : HudElement(0, 0, true)

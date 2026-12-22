@@ -30260,10 +30260,6 @@
         "_ZN25CCustomBatchGridSceneNode9SToDelete3outEiiii": {
           "address": "0x2ce9f1",
           "kind": "code"
-        },
-        "_ZNK11RetroEffect15getDrawingLayerEv": {
-          "address": "0x2bcfb1",
-          "kind": "code"
         }
       },
       "external_functions": {
@@ -30278,64 +30274,6 @@
           "sha256": "ae24bac41ccb11a63cbad931f92b9a14742b1297e02070787a662ecef8301bd7"
         }
       }
-    },
-    "retro-effect-dtors": {
-      "source": "src/game/rendering/RetroEffectDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11RetroEffectD1Ev": {
-          "kind": "code",
-          "address": "0x2bcfe5"
-        },
-        "_ZN11RetroEffectD2Ev": {
-          "kind": "code",
-          "address": "0x2bd041"
-        },
-        "_ZN11RetroEffectD0Ev": {
-          "kind": "code",
-          "address": "0x2bd02d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN10HudElementD2Ev": {
-          "address": "0x2ba845",
-          "size": 48,
-          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
-        },
-        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
-          "address": "0x283bc5",
-          "size": 36,
-          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV11RetroEffect": {
-          "got_slot": "0x674d60"
-        }
-      },
-      "extra_definitions": [
-        "_ZThn4_N11RetroEffectD0Ev",
-        "_ZThn4_N11RetroEffectD1Ev"
-      ]
     },
     "gs3dstuff-dtors": {
       "source": "src/game/rendering/GS3DStuffDestructors.cpp",
@@ -58839,114 +58777,6 @@
         }
       }
     },
-    "retro-effect-ctor": {
-      "source": "src/game/rendering/RetroEffectConstructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11RetroEffectC1Ev": {
-          "kind": "code",
-          "address": "0x2bd075"
-        },
-        "_ZN11RetroEffectC2Ev": {
-          "kind": "code",
-          "address": "0x2bd185"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z14GetVideoDriverv": {
-          "address": "0x28241d",
-          "size": 20,
-          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
-        },
-        "_ZN10HudElementC2EP7ASpriteib": {
-          "address": "0x2ba7ad",
-          "size": 76,
-          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
-        },
-        "_ZN5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEED1Ev": {
-          "address": "0x283ac1",
-          "size": 36,
-          "sha256": "c199ce03999f94f6afeedde1e2cdeb462e9465e05c9ba9d98a21424bd0f106b6"
-        },
-        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
-          "address": "0x283bc5",
-          "size": 36,
-          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
-        },
-        "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
-          "address": "0x448bdd",
-          "size": 264,
-          "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
-        },
-        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
-          "address": "0x437e5d",
-          "size": 130,
-          "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
-        },
-        "_ZN6glitch5video9CMaterial8allocateERKN5boost13intrusive_ptrINS0_17CMaterialRendererEEEPKch": {
-          "address": "0x437301",
-          "size": 42,
-          "sha256": "a3ae702d74c74104e5d3c8006f7e973261f625f9f49132a6d92f90898468f768"
-        },
-        "_ZN6glitch7collada16CColladaDatabaseC1EPKcPNS0_15CColladaFactoryE": {
-          "address": "0x46cd0d",
-          "size": 52,
-          "sha256": "cc116142c513fad0e5049feafe71cb64bcf0cf52a03982d2c7bc56477b69b53f"
-        },
-        "_ZN6glitch7collada16CColladaDatabaseD1Ev": {
-          "address": "0x4740a9",
-          "size": 104,
-          "sha256": "a278e3f5b50f73a43a59508d2622ab5410cb3f1366a0003af449347c14d8cc75"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
-          "address": "0x439319",
-          "size": 52,
-          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
-        },
-        "_ZNK6glitch7collada16CColladaDatabase15constructEffectEPNS_5video12IVideoDriverEPKcPNS0_14CRootSceneNodeE": {
-          "address": "0x47536d",
-          "size": 40,
-          "sha256": "db89015ba6f5eb19f8bf350c714b8e28691212003a8d93e8a344799440f3e7a1"
-        }
-      },
-      "external_globals": {
-        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
-          "got_slot": "0x676e98"
-        },
-        "_ZTV11RetroEffect": {
-          "got_slot": "0x674d60"
-        },
-        "gRetroEffectTexName": {
-          "got_slot": "0x6742f4"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5b9b78",
-          "size": 32,
-          "sha256": "6f5e1a5625959e27c02a9d9de4f04068d910fda298df9e7769066c44d5392e10"
-        }
-      }
-    },
     "get-frame-module-rect": {
       "source": "src/game/rendering/GetFrameModuleRect.cpp",
       "flags": [
@@ -81167,6 +80997,159 @@
       "tu": {
         "name": "SniperControlHandler.cpp",
         "file_symbol_index": 4196
+      }
+    },
+    "tu-retro-effect": {
+      "source": "src/game/rendering/RetroEffect.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZThn4_NK11RetroEffect15getDrawingLayerEv": {
+          "kind": "code",
+          "address": "0x2bcf9c"
+        },
+        "_ZNK11RetroEffect15getDrawingLayerEv": {
+          "address": "0x2bcfb1",
+          "kind": "code"
+        },
+        "_ZThn4_N11RetroEffectD1Ev": {
+          "kind": "code",
+          "address": "0x2bcfd0"
+        },
+        "_ZN11RetroEffectD1Ev": {
+          "kind": "code",
+          "address": "0x2bcfe5"
+        },
+        "_ZThn4_N11RetroEffectD0Ev": {
+          "kind": "code",
+          "address": "0x2bd018"
+        },
+        "_ZN11RetroEffectD0Ev": {
+          "kind": "code",
+          "address": "0x2bd02d"
+        },
+        "_ZN11RetroEffectD2Ev": {
+          "kind": "code",
+          "address": "0x2bd041"
+        },
+        "_ZN11RetroEffectC1Ev": {
+          "kind": "code",
+          "address": "0x2bd075"
+        },
+        "_ZN11RetroEffectC2Ev": {
+          "kind": "code",
+          "address": "0x2bd185"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_Z14GetVideoDriverv": {
+          "address": "0x28241d",
+          "size": 20,
+          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        },
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEED1Ev": {
+          "address": "0x283ac1",
+          "size": 36,
+          "sha256": "c199ce03999f94f6afeedde1e2cdeb462e9465e05c9ba9d98a21424bd0f106b6"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
+          "address": "0x283bc5",
+          "size": 36,
+          "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
+        },
+        "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
+          "address": "0x448bdd",
+          "size": 264,
+          "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+          "address": "0x437e5d",
+          "size": 130,
+          "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
+        },
+        "_ZN6glitch5video9CMaterial8allocateERKN5boost13intrusive_ptrINS0_17CMaterialRendererEEEPKch": {
+          "address": "0x437301",
+          "size": 42,
+          "sha256": "a3ae702d74c74104e5d3c8006f7e973261f625f9f49132a6d92f90898468f768"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseC1EPKcPNS0_15CColladaFactoryE": {
+          "address": "0x46cd0d",
+          "size": 52,
+          "sha256": "cc116142c513fad0e5049feafe71cb64bcf0cf52a03982d2c7bc56477b69b53f"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseD1Ev": {
+          "address": "0x4740a9",
+          "size": 104,
+          "sha256": "a278e3f5b50f73a43a59508d2622ab5410cb3f1366a0003af449347c14d8cc75"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
+          "address": "0x439319",
+          "size": 52,
+          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
+        },
+        "_ZNK6glitch7collada16CColladaDatabase15constructEffectEPNS_5video12IVideoDriverEPKcPNS0_14CRootSceneNodeE": {
+          "address": "0x47536d",
+          "size": 40,
+          "sha256": "db89015ba6f5eb19f8bf350c714b8e28691212003a8d93e8a344799440f3e7a1"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
+          "got_slot": "0x676e98"
+        },
+        "_ZTV11RetroEffect": {
+          "got_slot": "0x674d60"
+        },
+        "gRetroEffectTexName": {
+          "got_slot": "0x6742f4"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV11RetroEffect"
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5b9b78",
+          "size": 32,
+          "sha256": "6f5e1a5625959e27c02a9d9de4f04068d910fda298df9e7769066c44d5392e10"
+        }
+      },
+      "tu": {
+        "name": "RetroEffect.cpp",
+        "file_symbol_index": 3567
       }
     }
   }

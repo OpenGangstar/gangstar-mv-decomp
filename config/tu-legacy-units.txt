@@ -810,8 +810,6 @@ renderfx-unload-textures
 renderfx-update
 rendering-misc-globals
 resume-state-from-interrupt
-retro-effect-ctor
-retro-effect-dtors
 rocket-accessors
 rocket-deleting-destructor
 rocket-explode
