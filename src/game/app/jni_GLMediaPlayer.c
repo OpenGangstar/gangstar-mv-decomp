@@ -1,4 +1,15 @@
-// Reconstructed from Miami retail assembly.
+// jni_GLMediaPlayer.c: one source for the retail translation unit jni_GLMediaPlayer.c
+// (STT_FILE #17160), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
+// former GLMediaPlayerBridge.cpp unit and the three GLMediaPlayer JNI stubs from
+// AndroidPlatformStubs.cpp. Reconstructed from Miami retail assembly. The JNI nativeInit
+// entry point (0x3738d4), which caches the class and method IDs below, is not matched yet
+// and is left out.
+//
+// Functions appear in retail address order except the four sound-loaded/unload helpers,
+// which come first. GCC places the anchored .bss objects in order of first use, and retail
+// lays them out in declaration order (nativeInit's order); with nativeInit absent, using
+// isSoundLoadedID, isSoundLoadedBigID, unloadSoundID and unloadSoundBigID first restores it.
+//
 // GLMediaPlayer JNI bridge: native sound, movie and device queries that call
 // static Java methods through the cached class and method IDs.
 
@@ -9,7 +20,7 @@ typedef void* jmethodID;
 typedef int jint;
 
 struct JNINativeInterface;
-typedef const JNINativeInterface* JNIEnv;
+typedef const struct JNINativeInterface* JNIEnv;
 
 struct JNINativeInterface {
     void* reserved0[23];
@@ -61,7 +72,19 @@ static jmethodID setVfxGain __attribute__((used));
 static jmethodID detectPhoneLangID __attribute__((used));
 static jmethodID GetDeviceTypeID __attribute__((used));
 
-extern "C" {
+int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSounds(JNIEnv* env, jobject thiz)
+{
+    return 1736;
+}
+
+int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoundsOfSameInstance(JNIEnv* env, jobject thiz)
+{
+    return 1;
+}
+
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeSetStopOnMusic(JNIEnv* env, jobject thiz)
+{
+}
 
 int nativeIsSoundLoaded(int sound, int pool)
 {
@@ -103,7 +126,7 @@ void nativePlaySoundBig(int sound, float volume, int loop)
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, playSoundBigID, sound, (double)volume, loop);
 }
 
-int nativegetDeviceWidth()
+int nativegetDeviceWidth(void)
 {
     return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, getDeviceWidthID);
 }
@@ -158,17 +181,17 @@ void nativeSetPitch(int sound, int channel, float pitch)
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, setPitchID, sound, channel, (double)pitch);
 }
 
-void nativeStopAllSounds()
+void nativeStopAllSounds(void)
 {
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, stopAllID);
 }
 
-void nativePauseAllSounds()
+void nativePauseAllSounds(void)
 {
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, pauseAllID);
 }
 
-void nativeResumeAllSounds()
+void nativeResumeAllSounds(void)
 {
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, resumeAllID);
 }
@@ -183,12 +206,12 @@ void nativeStopAllBigSound(int pool)
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, stopAllBigID, pool);
 }
 
-void nativeDestroySoundPool()
+void nativeDestroySoundPool(void)
 {
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, destroySoundPoolID);
 }
 
-void nativeInitSoundPoolArray()
+void nativeInitSoundPoolArray(void)
 {
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, initSoundPoolArrayID);
 }
@@ -206,7 +229,7 @@ int nativeIsMediaPlaying(int sound)
     return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, isMediaPlaying, sound);
 }
 
-int nativeGetDeviceSoundType()
+int nativeGetDeviceSoundType(void)
 {
     return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, GetDeviceSoundType);
 }
@@ -226,13 +249,12 @@ int nativeSetVfxGain(float gain)
     return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, setVfxGain, (double)gain);
 }
 
-int nativeDetectPhoneLang()
+int nativeDetectPhoneLang(void)
 {
     return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, detectPhoneLangID);
 }
 
-int nativeGetDeviceType()
+int nativeGetDeviceType(void)
 {
     return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, GetDeviceTypeID);
-}
 }

@@ -17764,10 +17764,6 @@
           "kind": "code",
           "address": "0x358b01"
         },
-        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeSetStopOnMusic": {
-          "kind": "code",
-          "address": "0x373cf5"
-        },
         "_Z10isinGLLivev": {
           "kind": "code",
           "address": "0x2823dd"
@@ -17776,17 +17772,9 @@
           "kind": "code",
           "address": "0x366d01"
         },
-        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoundsOfSameInstance": {
-          "kind": "code",
-          "address": "0x373cf1"
-        },
         "_Z11ExecCommandPKc": {
           "kind": "code",
           "address": "0x362f99"
-        },
-        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSounds": {
-          "kind": "code",
-          "address": "0x373ce9"
         },
         "_Z21GetPreferredLanguagesv": {
           "kind": "code",
@@ -32907,359 +32895,6 @@
           "address": "0x5b9b38",
           "size": 64,
           "sha256": "1898b4f59e41692fea56519927955aa5fa485b3b9537ce1b7a01f0605922d102"
-        }
-      }
-    },
-    "gl-media-player-bridge": {
-      "source": "src/game/app/GLMediaPlayerBridge.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fno-data-sections"
-      ],
-      "symbols": {
-        "nativegetDeviceWidth": {
-          "kind": "code",
-          "address": "0x373e31"
-        },
-        "nativeStopAllSounds": {
-          "kind": "code",
-          "address": "0x374191"
-        },
-        "nativePauseAllSounds": {
-          "kind": "code",
-          "address": "0x3741bd"
-        },
-        "nativeResumeAllSounds": {
-          "kind": "code",
-          "address": "0x3741e9"
-        },
-        "nativeDestroySoundPool": {
-          "kind": "code",
-          "address": "0x374275"
-        },
-        "nativeInitSoundPoolArray": {
-          "kind": "code",
-          "address": "0x3742a1"
-        },
-        "nativeGetDeviceSoundType": {
-          "kind": "code",
-          "address": "0x374349"
-        },
-        "nativeLoadSoundBig": {
-          "kind": "code",
-          "address": "0x373d39"
-        },
-        "nativePauseSoundBig": {
-          "kind": "code",
-          "address": "0x373e95"
-        },
-        "nativeResumeSoundBig": {
-          "kind": "code",
-          "address": "0x373efd"
-        },
-        "nativeStopSoundBig": {
-          "kind": "code",
-          "address": "0x373f65"
-        },
-        "nativeUnloadSoundBig": {
-          "kind": "code",
-          "address": "0x373fcd"
-        },
-        "nativeIsSoundLoadedBig": {
-          "kind": "code",
-          "address": "0x374035"
-        },
-        "nativeResetSound": {
-          "kind": "code",
-          "address": "0x37410d"
-        },
-        "nativeStopAllSoundPool": {
-          "kind": "code",
-          "address": "0x374215"
-        },
-        "nativeStopAllBigSound": {
-          "kind": "code",
-          "address": "0x374245"
-        },
-        "nativeIsMediaPlaying": {
-          "kind": "code",
-          "address": "0x374319"
-        },
-        "nativeDetectPhoneLang": {
-          "kind": "code",
-          "address": "0x374451"
-        },
-        "nativeGetDeviceType": {
-          "kind": "code",
-          "address": "0x374485"
-        },
-        "nativeLoadSound": {
-          "kind": "code",
-          "address": "0x373d01"
-        },
-        "nativePauseSound": {
-          "kind": "code",
-          "address": "0x373e5d"
-        },
-        "nativeResumeSound": {
-          "kind": "code",
-          "address": "0x373ec5"
-        },
-        "nativeStopSound": {
-          "kind": "code",
-          "address": "0x373f2d"
-        },
-        "nativeUnloadSound": {
-          "kind": "code",
-          "address": "0x373f95"
-        },
-        "nativeIsSoundLoaded": {
-          "kind": "code",
-          "address": "0x373ffd"
-        },
-        "nativeSetMusicGain": {
-          "kind": "code",
-          "address": "0x374375"
-        },
-        "nativeSetSfxGain": {
-          "kind": "code",
-          "address": "0x3743bd"
-        },
-        "nativeLoadMovie": {
-          "kind": "code",
-          "address": "0x3742cd"
-        },
-        "nativeSetVfxGain": {
-          "kind": "code",
-          "address": "0x374405"
-        },
-        "nativeSetVolume": {
-          "kind": "code",
-          "address": "0x374065"
-        },
-        "nativeSetVolumeBig": {
-          "kind": "code",
-          "address": "0x3740b9"
-        },
-        "nativeSetPitch": {
-          "kind": "code",
-          "address": "0x37413d"
-        },
-        "nativePlaySoundBig": {
-          "kind": "code",
-          "address": "0x373dd5"
-        },
-        "nativePlaySound": {
-          "kind": "code",
-          "address": "0x373d69"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "__aeabi_f2d": {
-          "address": "0x27ecdc",
-          "size": 12,
-          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
-          "plt_got": "0x673e94"
-        }
-      },
-      "external_globals": {
-        "mEnv": {
-          "got_slot": "0x677104"
-        }
-      },
-      "local_data": {
-        ".bss": {
-          "address": "0xaaba44",
-          "size": 140,
-          "kind": "bss",
-          "objects": [
-            [
-              0,
-              4,
-              "_ZL19mClassGLMediaPlayer"
-            ],
-            [
-              4,
-              4,
-              "_ZL15isSoundLoadedID"
-            ],
-            [
-              8,
-              4,
-              "_ZL18isSoundLoadedBigID"
-            ],
-            [
-              12,
-              4,
-              "_ZL13unloadSoundID"
-            ],
-            [
-              16,
-              4,
-              "_ZL16unloadSoundBigID"
-            ],
-            [
-              20,
-              4,
-              "_ZL11loadSoundID"
-            ],
-            [
-              24,
-              4,
-              "_ZL14loadSoundBigID"
-            ],
-            [
-              28,
-              4,
-              "_ZL11playSoundID"
-            ],
-            [
-              32,
-              4,
-              "_ZL14playSoundBigID"
-            ],
-            [
-              36,
-              4,
-              "_ZL16getDeviceWidthID"
-            ],
-            [
-              40,
-              4,
-              "_ZL12pauseSoundID"
-            ],
-            [
-              44,
-              4,
-              "_ZL15pauseSoundBigID"
-            ],
-            [
-              48,
-              4,
-              "_ZL13resumeSoundID"
-            ],
-            [
-              52,
-              4,
-              "_ZL16resumeSoundBigID"
-            ],
-            [
-              56,
-              4,
-              "_ZL11stopSoundID"
-            ],
-            [
-              60,
-              4,
-              "_ZL14stopSoundBigID"
-            ],
-            [
-              64,
-              4,
-              "_ZL8setVolID"
-            ],
-            [
-              68,
-              4,
-              "_ZL14setVolumeBigID"
-            ],
-            [
-              72,
-              4,
-              "_ZL12resetSoundID"
-            ],
-            [
-              76,
-              4,
-              "_ZL10setPitchID"
-            ],
-            [
-              80,
-              4,
-              "_ZL9stopAllID"
-            ],
-            [
-              84,
-              4,
-              "_ZL10pauseAllID"
-            ],
-            [
-              88,
-              4,
-              "_ZL11resumeAllID"
-            ],
-            [
-              92,
-              4,
-              "_ZL13stopAllPoolID"
-            ],
-            [
-              96,
-              4,
-              "_ZL12stopAllBigID"
-            ],
-            [
-              100,
-              4,
-              "_ZL18destroySoundPoolID"
-            ],
-            [
-              104,
-              4,
-              "_ZL20initSoundPoolArrayID"
-            ],
-            [
-              108,
-              4,
-              "_ZL9loadMovie"
-            ],
-            [
-              112,
-              4,
-              "_ZL14isMediaPlaying"
-            ],
-            [
-              116,
-              4,
-              "_ZL18GetDeviceSoundType"
-            ],
-            [
-              120,
-              4,
-              "_ZL12setMusicGain"
-            ],
-            [
-              124,
-              4,
-              "_ZL10setSfxGain"
-            ],
-            [
-              128,
-              4,
-              "_ZL10setVfxGain"
-            ],
-            [
-              132,
-              4,
-              "_ZL17detectPhoneLangID"
-            ],
-            [
-              136,
-              4,
-              "_ZL15GetDeviceTypeID"
-            ]
-          ]
         }
       }
     },
@@ -78281,6 +77916,375 @@
       "tu": {
         "name": "ASpriteData.cpp",
         "file_symbol_index": 15924
+      }
+    },
+    "tu-jni-glmediaplayer": {
+      "source": "src/game/app/jni_GLMediaPlayer.c",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
+      ],
+      "symbols": {
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSounds": {
+          "kind": "code",
+          "address": "0x373ce9"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoundsOfSameInstance": {
+          "kind": "code",
+          "address": "0x373cf1"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeSetStopOnMusic": {
+          "kind": "code",
+          "address": "0x373cf5"
+        },
+        "nativeLoadSound": {
+          "kind": "code",
+          "address": "0x373d01"
+        },
+        "nativeLoadSoundBig": {
+          "kind": "code",
+          "address": "0x373d39"
+        },
+        "nativePlaySound": {
+          "kind": "code",
+          "address": "0x373d69"
+        },
+        "nativePlaySoundBig": {
+          "kind": "code",
+          "address": "0x373dd5"
+        },
+        "nativegetDeviceWidth": {
+          "kind": "code",
+          "address": "0x373e31"
+        },
+        "nativePauseSound": {
+          "kind": "code",
+          "address": "0x373e5d"
+        },
+        "nativePauseSoundBig": {
+          "kind": "code",
+          "address": "0x373e95"
+        },
+        "nativeResumeSound": {
+          "kind": "code",
+          "address": "0x373ec5"
+        },
+        "nativeResumeSoundBig": {
+          "kind": "code",
+          "address": "0x373efd"
+        },
+        "nativeStopSound": {
+          "kind": "code",
+          "address": "0x373f2d"
+        },
+        "nativeStopSoundBig": {
+          "kind": "code",
+          "address": "0x373f65"
+        },
+        "nativeUnloadSound": {
+          "kind": "code",
+          "address": "0x373f95"
+        },
+        "nativeUnloadSoundBig": {
+          "kind": "code",
+          "address": "0x373fcd"
+        },
+        "nativeIsSoundLoaded": {
+          "kind": "code",
+          "address": "0x373ffd"
+        },
+        "nativeIsSoundLoadedBig": {
+          "kind": "code",
+          "address": "0x374035"
+        },
+        "nativeSetVolume": {
+          "kind": "code",
+          "address": "0x374065"
+        },
+        "nativeSetVolumeBig": {
+          "kind": "code",
+          "address": "0x3740b9"
+        },
+        "nativeResetSound": {
+          "kind": "code",
+          "address": "0x37410d"
+        },
+        "nativeSetPitch": {
+          "kind": "code",
+          "address": "0x37413d"
+        },
+        "nativeStopAllSounds": {
+          "kind": "code",
+          "address": "0x374191"
+        },
+        "nativePauseAllSounds": {
+          "kind": "code",
+          "address": "0x3741bd"
+        },
+        "nativeResumeAllSounds": {
+          "kind": "code",
+          "address": "0x3741e9"
+        },
+        "nativeStopAllSoundPool": {
+          "kind": "code",
+          "address": "0x374215"
+        },
+        "nativeStopAllBigSound": {
+          "kind": "code",
+          "address": "0x374245"
+        },
+        "nativeDestroySoundPool": {
+          "kind": "code",
+          "address": "0x374275"
+        },
+        "nativeInitSoundPoolArray": {
+          "kind": "code",
+          "address": "0x3742a1"
+        },
+        "nativeLoadMovie": {
+          "kind": "code",
+          "address": "0x3742cd"
+        },
+        "nativeIsMediaPlaying": {
+          "kind": "code",
+          "address": "0x374319"
+        },
+        "nativeGetDeviceSoundType": {
+          "kind": "code",
+          "address": "0x374349"
+        },
+        "nativeSetMusicGain": {
+          "kind": "code",
+          "address": "0x374375"
+        },
+        "nativeSetSfxGain": {
+          "kind": "code",
+          "address": "0x3743bd"
+        },
+        "nativeSetVfxGain": {
+          "kind": "code",
+          "address": "0x374405"
+        },
+        "nativeDetectPhoneLang": {
+          "kind": "code",
+          "address": "0x374451"
+        },
+        "nativeGetDeviceType": {
+          "kind": "code",
+          "address": "0x374485"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        }
+      },
+      "external_globals": {
+        "mEnv": {
+          "got_slot": "0x677104"
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaaba44",
+          "size": 140,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "mClassGLMediaPlayer"
+            ],
+            [
+              4,
+              4,
+              "isSoundLoadedID"
+            ],
+            [
+              8,
+              4,
+              "isSoundLoadedBigID"
+            ],
+            [
+              12,
+              4,
+              "unloadSoundID"
+            ],
+            [
+              16,
+              4,
+              "unloadSoundBigID"
+            ],
+            [
+              20,
+              4,
+              "loadSoundID"
+            ],
+            [
+              24,
+              4,
+              "loadSoundBigID"
+            ],
+            [
+              28,
+              4,
+              "playSoundID"
+            ],
+            [
+              32,
+              4,
+              "playSoundBigID"
+            ],
+            [
+              36,
+              4,
+              "getDeviceWidthID"
+            ],
+            [
+              40,
+              4,
+              "pauseSoundID"
+            ],
+            [
+              44,
+              4,
+              "pauseSoundBigID"
+            ],
+            [
+              48,
+              4,
+              "resumeSoundID"
+            ],
+            [
+              52,
+              4,
+              "resumeSoundBigID"
+            ],
+            [
+              56,
+              4,
+              "stopSoundID"
+            ],
+            [
+              60,
+              4,
+              "stopSoundBigID"
+            ],
+            [
+              64,
+              4,
+              "setVolID"
+            ],
+            [
+              68,
+              4,
+              "setVolumeBigID"
+            ],
+            [
+              72,
+              4,
+              "resetSoundID"
+            ],
+            [
+              76,
+              4,
+              "setPitchID"
+            ],
+            [
+              80,
+              4,
+              "stopAllID"
+            ],
+            [
+              84,
+              4,
+              "pauseAllID"
+            ],
+            [
+              88,
+              4,
+              "resumeAllID"
+            ],
+            [
+              92,
+              4,
+              "stopAllPoolID"
+            ],
+            [
+              96,
+              4,
+              "stopAllBigID"
+            ],
+            [
+              100,
+              4,
+              "destroySoundPoolID"
+            ],
+            [
+              104,
+              4,
+              "initSoundPoolArrayID"
+            ],
+            [
+              108,
+              4,
+              "loadMovie"
+            ],
+            [
+              112,
+              4,
+              "isMediaPlaying"
+            ],
+            [
+              116,
+              4,
+              "GetDeviceSoundType"
+            ],
+            [
+              120,
+              4,
+              "setMusicGain"
+            ],
+            [
+              124,
+              4,
+              "setSfxGain"
+            ],
+            [
+              128,
+              4,
+              "setVfxGain"
+            ],
+            [
+              132,
+              4,
+              "detectPhoneLangID"
+            ],
+            [
+              136,
+              4,
+              "GetDeviceTypeID"
+            ]
+          ]
+        }
+      },
+      "tu": {
+        "name": "jni_GLMediaPlayer.c",
+        "file_symbol_index": 17160
       }
     }
   }

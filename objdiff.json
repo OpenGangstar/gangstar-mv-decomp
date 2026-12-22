@@ -2409,11 +2409,6 @@
       "base_path": "build/android-arm/base/radio-lifetime.o"
     },
     {
-      "name": "gl-media-player-bridge",
-      "target_path": "build/android-arm/target/gl-media-player-bridge.o",
-      "base_path": "build/android-arm/base/gl-media-player-bridge.o"
-    },
-    {
       "name": "sound-manager-volume-setters",
       "target_path": "build/android-arm/target/sound-manager-volume-setters.o",
       "base_path": "build/android-arm/base/sound-manager-volume-setters.o"
@@ -4562,6 +4557,11 @@
       "name": "tu-asprite-data",
       "target_path": "build/android-arm/target/tu-asprite-data.o",
       "base_path": "build/android-arm/base/tu-asprite-data.objdiff.elf"
+    },
+    {
+      "name": "tu-jni-glmediaplayer",
+      "target_path": "build/android-arm/target/tu-jni-glmediaplayer.o",
+      "base_path": "build/android-arm/base/tu-jni-glmediaplayer.objdiff.elf"
     }
   ]
 }
