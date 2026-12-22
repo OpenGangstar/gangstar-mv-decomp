@@ -824,11 +824,6 @@
       "base_path": "build/android-arm/base/radio-station-controller-members.elf"
     },
     {
-      "name": "radio-members",
-      "target_path": "build/android-arm/target/radio-members.o",
-      "base_path": "build/android-arm/base/radio-members.objdiff.elf"
-    },
-    {
       "name": "sound-manager-is-restricted-sfx",
       "target_path": "build/android-arm/target/sound-manager-is-restricted-sfx.o",
       "base_path": "build/android-arm/base/sound-manager-is-restricted-sfx.o"
@@ -2177,11 +2172,6 @@
       "name": "ievent-receiver-destructor",
       "target_path": "build/android-arm/target/ievent-receiver-destructor.o",
       "base_path": "build/android-arm/base/ievent-receiver-destructor.o"
-    },
-    {
-      "name": "radio-lifetime",
-      "target_path": "build/android-arm/target/radio-lifetime.o",
-      "base_path": "build/android-arm/base/radio-lifetime.o"
     },
     {
       "name": "sound-manager-volume-setters",
@@ -4227,6 +4217,11 @@
       "name": "tu-map",
       "target_path": "build/android-arm/target/tu-map.o",
       "base_path": "build/android-arm/base/tu-map.objdiff.elf"
+    },
+    {
+      "name": "tu-radio",
+      "target_path": "build/android-arm/target/tu-radio.o",
+      "base_path": "build/android-arm/base/tu-radio.objdiff.elf"
     }
   ]
 }

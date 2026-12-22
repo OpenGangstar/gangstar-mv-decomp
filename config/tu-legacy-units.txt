@@ -544,8 +544,6 @@ preferences-default-filename
 preferences-exist
 preferences-get-orientation
 preferences-sample-and-save
-radio-lifetime
-radio-members
 radio-station-controller-members
 render-object-destructors
 rendering-misc-globals
