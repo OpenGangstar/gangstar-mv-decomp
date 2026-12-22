@@ -1,6 +1,7 @@
 // Constructors and destructors of the Miami HUD modes.
 // Adapted from gangstar-wch-decomp 69988911, src/game/hud/IHud.h and the
-// CCameraHud/CDrivingHud/CWalkingHud/SniperHud files. See src/game/world/WCH-LICENSE.txt.
+// CDrivingHud/CWalkingHud/SniperHud files. See src/game/world/WCH-LICENSE.txt.
+// The CCameraHud constructors and destructors are in CCameraHud.cpp.
 // Miami widens the element mask (+8) to 64 bits and keeps the manager at +16.
 // Each mode's vtable is defined with its key function (show) elsewhere.
 
@@ -18,21 +19,6 @@ protected:
     unsigned long long elements; // +8
     CHudManager* manager;        // +16
 };
-
-class CCameraHud : public IHud {
-public:
-    explicit CCameraHud(CHudManager* manager);
-    ~CCameraHud();
-    virtual void show();
-    virtual void hide();
-};
-
-CCameraHud::CCameraHud(CHudManager* hudManager) : IHud(hudManager)
-{
-    elements = 0xa0001500ULL;
-}
-
-CCameraHud::~CCameraHud() {}
 
 class CDrivingHud : public IHud {
 public:

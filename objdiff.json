@@ -34,11 +34,6 @@
       "base_path": "build/android-arm/base/statebase-is-drawable.o"
     },
     {
-      "name": "ihud-queries",
-      "target_path": "build/android-arm/target/ihud-queries.o",
-      "base_path": "build/android-arm/base/ihud-queries.o"
-    },
-    {
       "name": "walking-hud-query",
       "target_path": "build/android-arm/target/walking-hud-query.o",
       "base_path": "build/android-arm/base/walking-hud-query.o"
@@ -6327,6 +6322,11 @@
       "name": "tu-anim-object",
       "target_path": "build/android-arm/target/tu-anim-object.o",
       "base_path": "build/android-arm/base/tu-anim-object.objdiff.elf"
+    },
+    {
+      "name": "tu-ccamera-hud",
+      "target_path": "build/android-arm/target/tu-ccamera-hud.o",
+      "base_path": "build/android-arm/base/tu-ccamera-hud.objdiff.elf"
     }
   ]
 }

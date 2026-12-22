@@ -185,30 +185,6 @@
         }
       }
     },
-    "ihud-queries": {
-      "source": "src/game/hud/CCameraHud.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZNK4IHud9isVisibleEv": {
-          "address": "0x2b48a5",
-          "kind": "code"
-        },
-        "_ZNK4IHud12isWalkingHudEv": {
-          "address": "0x2b48a9",
-          "kind": "code"
-        }
-      }
-    },
     "walking-hud-query": {
       "source": "src/game/hud/CWalkingHud.cpp",
       "flags": [
@@ -1876,10 +1852,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN10CCameraHud4hideEv": {
-          "address": "0x2b4ab5",
-          "kind": "code"
-        },
         "_ZN10CSniperHud4hideEv": {
           "address": "0x2b81ed",
           "kind": "code"
@@ -1923,10 +1895,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN10CCameraHud4showEv": {
-          "address": "0x2b4949",
-          "kind": "code"
-        },
         "_ZN10CSniperHud4showEv": {
           "address": "0x2b8081",
           "kind": "code"
@@ -16892,14 +16860,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZNK4IHud12isDrivingHudEv": {
-          "kind": "code",
-          "address": "0x2b48ad"
-        },
-        "_ZNK4IHud11isFlyingHudEv": {
-          "kind": "code",
-          "address": "0x2b48b1"
-        },
         "_ZNK11CDrivingHud12isDrivingHudEv": {
           "kind": "code",
           "address": "0x2b4ba9"
@@ -75443,22 +75403,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN10CCameraHudC2EP11CHudManager": {
-          "kind": "code",
-          "address": "0x2b48b9"
-        },
-        "_ZN10CCameraHudC1EP11CHudManager": {
-          "kind": "code",
-          "address": "0x2b48e9"
-        },
-        "_ZN10CCameraHudD2Ev": {
-          "kind": "code",
-          "address": "0x2b4919"
-        },
-        "_ZN10CCameraHudD1Ev": {
-          "kind": "code",
-          "address": "0x2b4931"
-        },
         "_ZN11CDrivingHudC2EP11CHudManager": {
           "kind": "code",
           "address": "0x2b4bb1"
@@ -75526,9 +75470,6 @@
       },
       "verification_mode": "miami_got_generic_v1",
       "external_globals": {
-        "_ZTV10CCameraHud": {
-          "got_slot": "0x67710c"
-        },
         "_ZTV10CFlyingHud": {
           "got_slot": "0x6764fc"
         },
@@ -84755,6 +84696,89 @@
       "extra_definitions": [
         "_ZTV10AnimObject"
       ]
+    },
+    "tu-ccamera-hud": {
+      "source": "src/game/hud/CCameraHud.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK4IHud9isVisibleEv": {
+          "kind": "code",
+          "address": "0x2b48a5"
+        },
+        "_ZNK4IHud12isWalkingHudEv": {
+          "kind": "code",
+          "address": "0x2b48a9"
+        },
+        "_ZNK4IHud12isDrivingHudEv": {
+          "kind": "code",
+          "address": "0x2b48ad"
+        },
+        "_ZNK4IHud11isFlyingHudEv": {
+          "kind": "code",
+          "address": "0x2b48b1"
+        },
+        "_ZN10CCameraHudC2EP11CHudManager": {
+          "kind": "code",
+          "address": "0x2b48b9"
+        },
+        "_ZN10CCameraHudC1EP11CHudManager": {
+          "kind": "code",
+          "address": "0x2b48e9"
+        },
+        "_ZN10CCameraHudD2Ev": {
+          "kind": "code",
+          "address": "0x2b4919"
+        },
+        "_ZN10CCameraHudD1Ev": {
+          "kind": "code",
+          "address": "0x2b4931"
+        },
+        "_ZN10CCameraHud4showEv": {
+          "kind": "code",
+          "address": "0x2b4949"
+        },
+        "_ZN10CCameraHud4hideEv": {
+          "kind": "code",
+          "address": "0x2b4ab5"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "CCameraHud.cpp",
+        "file_symbol_index": 2794
+      },
+      "external_globals": {
+        "_ZTV10CCameraHud": {
+          "got_slot": "0x67710c"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV10CCameraHud",
+        "_ZTV4IHud"
+      ],
+      "comdat_referrers": {
+        "_ZTV10CCameraHud": {
+          "sha256": "e544aee6e4ba6fa03eeab8e30290dbd6c65dd4f68fd5c60ddf0c43ebec3924f1",
+          "relocations_sha256": "0f048b1d4c505208fc8869f64ce220d06c95cd6dce1d3b1c7e04b845c8e9bfb7"
+        },
+        "_ZTV4IHud": {
+          "sha256": "4f32baa75172ae1e19519f943689647955dbb3fe4e74d242cc5f006d8dffb2c7",
+          "relocations_sha256": "976a30106e0efa70cc58403089e8eb4da0181e479fb6e0c1edf3ce51d25544f5"
+        }
+      }
     }
   }
 }

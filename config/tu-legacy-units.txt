@@ -578,7 +578,6 @@ ievent-destructor
 ievent-receiver-destructor
 igmenu-buttons-visibility
 igmenu-on-event
-ihud-queries
 info-about-lost-focus
 info-about-notify
 info-about-on-fs-command
