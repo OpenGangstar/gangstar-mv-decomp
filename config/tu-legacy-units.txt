@@ -545,14 +545,8 @@ message-display-family
 message-set-message-id
 message-set-message-text
 message-small-family
-metro-clean
-metro-constructors
-metro-destructor
 metro-level-object
-metro-manager-constructors
-metro-manager-destructors
 metro-path-lifecycle
-metro-update-post-physics
 mission-condition-be-quick-destructors
 mission-condition-be-quick-evaluate
 mission-condition-evaluate
@@ -563,8 +557,6 @@ molotov-accessors
 molotov-destructors
 molotov-launcher
 molotov-timer
-mv-metro-turn-toward
-mv-metro-turn-toward-speed
 my-billboard-position-hack
 node-constructor
 node-destructor

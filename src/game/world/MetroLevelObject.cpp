@@ -1,6 +1,8 @@
 // Reconstructed from Miami retail assembly.
 // Partial Miami ABI view: Metro derives from LevelObject; physics body +44,
 // path endpoints +84/+96. Unnamed virtual slots are placeholders.
+// Metro::Load and Metro::SetPosition moved to the Metro.cpp TU unit; setPathPos is
+// retail WEAK with no matched caller there yet, so it stays here.
 
 namespace glitch {
 namespace core {
@@ -57,8 +59,6 @@ class Metro : public LevelObject {
 public:
     void setPathPos(const glitch::core::vector3d<float>& start,
                     const glitch::core::vector3d<float>& end);
-    void Load(const Structs::Metro& data);
-    void SetPosition(const glitch::core::vector3d<float>& position);
 
 private:
     unsigned char unknown4[40];
@@ -73,20 +73,4 @@ void Metro::setPathPos(const glitch::core::vector3d<float>& start,
 {
     pathStart = start;
     pathEnd = end;
-}
-
-void Metro::Load(const Structs::Metro& data)
-{
-    LevelObject::Load(data, 0);
-    grabSceneNode(0, 0);
-}
-
-void Metro::SetPosition(const glitch::core::vector3d<float>& position)
-{
-    LevelObject::SetPosition(position);
-    if (body) {
-        float x = GetPosition().X / 100.0f;
-        float y = GetPosition().Y / 100.0f;
-        body->SetXForm(b2Vec2(x, y), body->angle);
-    }
 }

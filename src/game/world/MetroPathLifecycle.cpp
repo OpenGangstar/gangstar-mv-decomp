@@ -2,6 +2,8 @@
 // Partial Miami ABI view: MetroManager::MetroPath is 64 bytes: four words,
 // a GameAllocator string (+16), a GameAllocator int vector (+40) and three
 // words (+52..+60). MetroManager starts with a vector of paths.
+// MetroManager::updatePostPhysics moved to the Metro.cpp TU unit; the retail WEAK
+// copy constructor and destructor have no matched caller there yet, so they stay here.
 
 void CustomFree(void* pointer, int hint);
 
@@ -64,7 +66,6 @@ public:
     public:
         MetroPath(const MetroPath& other);
         ~MetroPath();
-        void updatePostPhysics();
 
     private:
         int unknown0;
@@ -78,7 +79,6 @@ public:
         int unknown60;
     };
 
-    void updatePostPhysics();
 
 private:
     std::vector<MetroPath, GameAllocator<MetroPath> > paths; // +0
@@ -92,9 +92,3 @@ MetroManager::MetroPath::MetroPath(const MetroPath& other)
 }
 
 MetroManager::MetroPath::~MetroPath() {}
-
-void MetroManager::updatePostPhysics()
-{
-    for (unsigned int i = 0; i < paths.size(); ++i)
-        paths[i].updatePostPhysics();
-}

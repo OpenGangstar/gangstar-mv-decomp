@@ -3074,11 +3074,6 @@
       "target_path": "build/android-arm/target/env-zone-mix-contains.o"
     },
     {
-      "name": "metro-update-post-physics",
-      "base_path": "build/android-arm/base/metro-update-post-physics.elf",
-      "target_path": "build/android-arm/target/metro-update-post-physics.o"
-    },
-    {
       "name": "world-free-stubs",
       "base_path": "build/android-arm/base/world-free-stubs.elf",
       "target_path": "build/android-arm/target/world-free-stubs.o"
@@ -3104,11 +3099,6 @@
       "base_path": "build/android-arm/base/level-object-setup-scene-node.objdiff.elf"
     },
     {
-      "name": "metro-manager-constructors",
-      "target_path": "build/android-arm/target/metro-manager-constructors.o",
-      "base_path": "build/android-arm/base/metro-manager-constructors.objdiff.elf"
-    },
-    {
       "name": "ssegment-ext-pool",
       "target_path": "build/android-arm/target/ssegment-ext-pool.o",
       "base_path": "build/android-arm/base/ssegment-ext-pool.objdiff.elf"
@@ -3117,11 +3107,6 @@
       "name": "cover-object-ctor",
       "target_path": "build/android-arm/target/cover-object-ctor.o",
       "base_path": "build/android-arm/base/cover-object-ctor.objdiff.elf"
-    },
-    {
-      "name": "metro-destructor",
-      "target_path": "build/android-arm/target/metro-destructor.o",
-      "base_path": "build/android-arm/base/metro-destructor.objdiff.elf"
     },
     {
       "name": "game-object-manager-setup",
@@ -3164,11 +3149,6 @@
       "base_path": "build/android-arm/base/collision-callback-create.objdiff.elf"
     },
     {
-      "name": "metro-constructors",
-      "target_path": "build/android-arm/target/metro-constructors.o",
-      "base_path": "build/android-arm/base/metro-constructors.objdiff.elf"
-    },
-    {
       "name": "level-object-update",
       "target_path": "build/android-arm/target/level-object-update.o",
       "base_path": "build/android-arm/base/level-object-update.objdiff.elf"
@@ -3187,11 +3167,6 @@
       "name": "env-zone-mgr-destructors",
       "target_path": "build/android-arm/target/env-zone-mgr-destructors.o",
       "base_path": "build/android-arm/base/env-zone-mgr-destructors.objdiff.elf"
-    },
-    {
-      "name": "metro-clean",
-      "target_path": "build/android-arm/target/metro-clean.o",
-      "base_path": "build/android-arm/base/metro-clean.objdiff.elf"
     },
     {
       "name": "level-object-get-metatype",
@@ -3227,11 +3202,6 @@
       "name": "ssegment-ext-restore",
       "target_path": "build/android-arm/target/ssegment-ext-restore.o",
       "base_path": "build/android-arm/base/ssegment-ext-restore.objdiff.elf"
-    },
-    {
-      "name": "metro-manager-destructors",
-      "target_path": "build/android-arm/target/metro-manager-destructors.o",
-      "base_path": "build/android-arm/base/metro-manager-destructors.objdiff.elf"
     },
     {
       "name": "data-reloader-manager-destructors",
@@ -3542,16 +3512,6 @@
       "name": "collision-body-def-write",
       "target_path": "build/android-arm/target/collision-body-def-write.o",
       "base_path": "build/android-arm/base/collision-body-def-write.objdiff.elf"
-    },
-    {
-      "name": "mv-metro-turn-toward",
-      "target_path": "build/android-arm/target/mv-metro-turn-toward.o",
-      "base_path": "build/android-arm/base/mv-metro-turn-toward.objdiff.elf"
-    },
-    {
-      "name": "mv-metro-turn-toward-speed",
-      "target_path": "build/android-arm/target/mv-metro-turn-toward-speed.o",
-      "base_path": "build/android-arm/base/mv-metro-turn-toward-speed.objdiff.elf"
     },
     {
       "name": "info-about-notify",
@@ -4562,6 +4522,11 @@
       "name": "tu-jni-glmediaplayer",
       "target_path": "build/android-arm/target/tu-jni-glmediaplayer.o",
       "base_path": "build/android-arm/base/tu-jni-glmediaplayer.objdiff.elf"
+    },
+    {
+      "name": "tu-metro",
+      "target_path": "build/android-arm/target/tu-metro.o",
+      "base_path": "build/android-arm/base/tu-metro.objdiff.elf"
     }
   ]
 }
