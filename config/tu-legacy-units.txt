@@ -678,7 +678,6 @@ race-reset
 radio-lifetime
 radio-members
 radio-station-controller-members
-remove-accent
 render-object-destructors
 renderfx-accessors
 renderfx-character-ops
@@ -861,12 +860,6 @@ stream-texture-manager-get
 stream-texture-mat-lookup
 stream-write-char
 stream-write-stream
-string-manager-is-asian
-string-manager-pack-queries
-string-manager-packs
-string-manager-sheet-loaded
-string-manager-unload-pack-sheet
-string-utils
 structs-basic-read
 structs-car-rental-read
 structs-checkpoint

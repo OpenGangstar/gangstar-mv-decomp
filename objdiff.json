@@ -384,11 +384,6 @@
       "target_path": "build/android-arm/target/menufx-is-state-in-stack.o"
     },
     {
-      "name": "string-manager-unload-pack-sheet",
-      "base_path": "build/android-arm/base/string-manager-unload-pack-sheet.elf",
-      "target_path": "build/android-arm/target/string-manager-unload-pack-sheet.o"
-    },
-    {
       "name": "game-object-list-fill-list",
       "base_path": "build/android-arm/base/game-object-list-fill-list.elf",
       "target_path": "build/android-arm/target/game-object-list-fill-list.o"
@@ -1474,16 +1469,6 @@
       "base_path": "build/android-arm/base/crc-reflect.o"
     },
     {
-      "name": "string-manager-sheet-loaded",
-      "target_path": "build/android-arm/target/string-manager-sheet-loaded.o",
-      "base_path": "build/android-arm/base/string-manager-sheet-loaded.o"
-    },
-    {
-      "name": "string-manager-packs",
-      "target_path": "build/android-arm/target/string-manager-packs.o",
-      "base_path": "build/android-arm/base/string-manager-packs.elf"
-    },
-    {
       "name": "menu-file-callbacks",
       "target_path": "build/android-arm/target/menu-file-callbacks.o",
       "base_path": "build/android-arm/base/menu-file-callbacks.elf"
@@ -1497,16 +1482,6 @@
       "name": "savegame-block-sizes",
       "target_path": "build/android-arm/target/savegame-block-sizes.o",
       "base_path": "build/android-arm/base/savegame-block-sizes.elf"
-    },
-    {
-      "name": "string-manager-pack-queries",
-      "target_path": "build/android-arm/target/string-manager-pack-queries.o",
-      "base_path": "build/android-arm/base/string-manager-pack-queries.o"
-    },
-    {
-      "name": "string-manager-is-asian",
-      "target_path": "build/android-arm/target/string-manager-is-asian.o",
-      "base_path": "build/android-arm/base/string-manager-is-asian.elf"
     },
     {
       "name": "datastream-forwarding",
@@ -1942,11 +1917,6 @@
       "name": "race-accessors",
       "target_path": "build/android-arm/target/race-accessors.o",
       "base_path": "build/android-arm/base/race-accessors.o"
-    },
-    {
-      "name": "string-utils",
-      "target_path": "build/android-arm/target/string-utils.o",
-      "base_path": "build/android-arm/base/string-utils.elf"
     },
     {
       "name": "structs-car-rental-read",
@@ -4459,11 +4429,6 @@
       "base_path": "build/android-arm/base/flying-camera-update.objdiff.elf"
     },
     {
-      "name": "remove-accent",
-      "target_path": "build/android-arm/target/remove-accent.o",
-      "base_path": "build/android-arm/base/remove-accent.objdiff.elf"
-    },
-    {
       "name": "safe-delete-array",
       "target_path": "build/android-arm/target/safe-delete-array.o",
       "base_path": "build/android-arm/base/safe-delete-array.objdiff.elf"
@@ -5037,6 +5002,11 @@
       "name": "tu-side-mission",
       "target_path": "build/android-arm/target/tu-side-mission.o",
       "base_path": "build/android-arm/base/tu-side-mission.objdiff.elf"
+    },
+    {
+      "name": "tu-string-manager",
+      "target_path": "build/android-arm/target/tu-string-manager.o",
+      "base_path": "build/android-arm/base/tu-string-manager.objdiff.elf"
     }
   ]
 }

@@ -2947,40 +2947,6 @@
         "-fno-ivopts"
       ]
     },
-    "string-manager-unload-pack-sheet": {
-      "source": "src/game/persistence/StringManagerUnloadPackSheet.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13StringManager15unloadPackSheetEjj": {
-          "kind": "code",
-          "address": "0x366499"
-        }
-      },
-      "external_functions": {
-        "_ZNK13StringManager17isPackSheetLoadedEjj": {
-          "address": "0x365e41",
-          "size": 22,
-          "sha256": "ff8a95678cf35c567cf3cadfdc3295fae4e22fcc3c0eb9b7386e811105e5c42c"
-        },
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
     "game-object-list-fill-list": {
       "source": "src/game/world/GameObjectListFillList.cpp",
       "flags": [
@@ -14966,93 +14932,6 @@
         }
       }
     },
-    "string-manager-sheet-loaded": {
-      "source": "src/game/persistence/StringManagerSheetLoaded.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK13StringManager17isPackSheetLoadedEjj": {
-          "address": "0x365e41",
-          "kind": "code"
-        }
-      }
-    },
-    "string-manager-packs": {
-      "source": "src/game/persistence/StringManagerPacks.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK13StringManager21getNumberOfLoadedPackEv": {
-          "address": "0x365e59",
-          "kind": "code"
-        },
-        "_ZN13StringManager10switchPackEj": {
-          "address": "0x365e75",
-          "kind": "code"
-        },
-        "_ZN13StringManager10unloadPackEj": {
-          "address": "0x366519",
-          "kind": "code"
-        },
-        "_ZNK13StringManager9getStringEi": {
-          "address": "0x366971",
-          "kind": "code"
-        },
-        "_ZN13StringManager8loadPackEj": {
-          "address": "0x3669c5",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZNK13StringManager12isPackLoadedEj": {
-          "address": "0x365e31",
-          "size": 14,
-          "sha256": "aed2f4437bf8c3e9b4faeee91317bf8bd52799439b080b4ceac430a943837c35"
-        },
-        "_ZNK13StringManager17isPackSheetLoadedEjj": {
-          "address": "0x365e41",
-          "size": 22,
-          "sha256": "ff8a95678cf35c567cf3cadfdc3295fae4e22fcc3c0eb9b7386e811105e5c42c"
-        },
-        "_ZN13StringManager13loadPackSheetEjj": {
-          "address": "0x366595",
-          "size": 986,
-          "sha256": "c0437eac636626d336d3b40c28d9100aff8310147f0c758e6a10994da6abf396"
-        },
-        "_ZN13StringManager15unloadPackSheetEjj": {
-          "address": "0x366499",
-          "size": 128,
-          "sha256": "c22b9ea299b38e16c994aa3b8ad0b4a32963e38b8ce995cab30e8b0bec66d0f0"
-        },
-        "_Z12removeAccentPc": {
-          "address": "0x36619d",
-          "size": 570,
-          "sha256": "877ec0e6768d3ef4c71e2104d3f4e55eaeb9ffffacac5ecdf9a9097fdbef9008"
-        }
-      }
-    },
     "menu-file-callbacks": {
       "source": "src/game/ui/MenuManagerFileCallbacks.cpp",
       "flags": [
@@ -15173,61 +15052,6 @@
           "address": "0x2ca661",
           "size": 4,
           "sha256": "e041120c54224faa884b8ef02c5fe748b62ca6b9e3a1e37f899356dd98b73021"
-        }
-      }
-    },
-    "string-manager-pack-queries": {
-      "source": "src/game/persistence/StringManagerPackQueries.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13StringManager7isAsianEi": {
-          "address": "0x365e15",
-          "kind": "code"
-        },
-        "_ZNK13StringManager12isPackLoadedEj": {
-          "address": "0x365e31",
-          "kind": "code"
-        }
-      }
-    },
-    "string-manager-is-asian": {
-      "source": "src/game/persistence/StringManagerIsAsian.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK13StringManager7isAsianEv": {
-          "address": "0x365e25",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN13StringManager7isAsianEi": {
-          "address": "0x365e15",
-          "size": 14,
-          "sha256": "6fbf59fd706ad29f0022692dc35bda2dbd52ab580c9af6781e106ae5ba3d5238"
         }
       }
     },
@@ -22008,36 +21832,6 @@
         "_ZNK4Race13getCheckpointEv": {
           "address": "0x2e7109",
           "kind": "code"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
-    "string-utils": {
-      "source": "src/game/core/StringUtils.cpp",
-      "symbols": {
-        "_Z6strRevPc": {
-          "address": "0x365f05",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "strlen": {
-          "address": "0x27e490",
-          "size": 12,
-          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
-          "plt_got": "0x673bd0"
         }
       },
       "flags": [
@@ -57830,36 +57624,6 @@
         }
       }
     },
-    "remove-accent": {
-      "source": "src/game/core/RemoveAccent.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z12removeAccentPc": {
-          "kind": "code",
-          "address": "0x36619d"
-        }
-      },
-      "external_functions": {
-        "strcpy": {
-          "address": "0x27ea00",
-          "size": 12,
-          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
-          "plt_got": "0x673da0"
-        }
-      }
-    },
     "safe-delete-array": {
       "source": "src/game/core/SafeDeleteArray.cpp",
       "flags": [
@@ -79962,6 +79726,188 @@
           "address": "0x5b76dc",
           "size": 64,
           "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b"
+        }
+      }
+    },
+    "tu-string-manager": {
+      "source": "src/game/persistence/StringManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK13StringManager11getFontNameEv": {
+          "kind": "code",
+          "address": "0x365dd5"
+        },
+        "_ZN13StringManager7isAsianEi": {
+          "kind": "code",
+          "address": "0x365e15"
+        },
+        "_ZNK13StringManager7isAsianEv": {
+          "kind": "code",
+          "address": "0x365e25"
+        },
+        "_ZNK13StringManager12isPackLoadedEj": {
+          "kind": "code",
+          "address": "0x365e31"
+        },
+        "_ZNK13StringManager17isPackSheetLoadedEjj": {
+          "kind": "code",
+          "address": "0x365e41"
+        },
+        "_ZNK13StringManager21getNumberOfLoadedPackEv": {
+          "kind": "code",
+          "address": "0x365e59"
+        },
+        "_ZN13StringManager10switchPackEj": {
+          "kind": "code",
+          "address": "0x365e75"
+        },
+        "_ZN13StringManager5isURLEPKc": {
+          "kind": "code",
+          "address": "0x365ee9"
+        },
+        "_Z6strRevPc": {
+          "kind": "code",
+          "address": "0x365f05"
+        },
+        "_ZN13StringManagerC1Ev": {
+          "kind": "code",
+          "address": "0x36613d"
+        },
+        "_ZN13StringManagerC2Ev": {
+          "kind": "code",
+          "address": "0x36616d"
+        },
+        "_Z12removeAccentPc": {
+          "kind": "code",
+          "address": "0x36619d"
+        },
+        "_ZN13StringManager15unloadPackSheetEjj": {
+          "kind": "code",
+          "address": "0x366499"
+        },
+        "_ZN13StringManager10unloadPackEj": {
+          "kind": "code",
+          "address": "0x366519"
+        },
+        "_ZN13StringManagerD1Ev": {
+          "kind": "code",
+          "address": "0x36653d"
+        },
+        "_ZN13StringManagerD2Ev": {
+          "kind": "code",
+          "address": "0x366569"
+        },
+        "_ZNK13StringManager9getStringEi": {
+          "kind": "code",
+          "address": "0x366971"
+        },
+        "_ZN13StringManager8loadPackEj": {
+          "kind": "code",
+          "address": "0x3669c5"
+        },
+        "_ZN13StringManagerD0Ev": {
+          "kind": "code",
+          "address": "0x3669e1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "StringManager.cpp",
+        "file_symbol_index": 15944
+      },
+      "external_functions": {
+        "_ZN13StringManager13loadPackSheetEjj": {
+          "address": "0x366595",
+          "size": 986,
+          "sha256": "c0437eac636626d336d3b40c28d9100aff8310147f0c758e6a10994da6abf396"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
+        }
+      },
+      "external_globals": {
+        "_ZTV13StringManager": {
+          "got_slot": "0x6743ec"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL10kFontLatin": {
+          "address": "0x5c4cd4",
+          "size": 16,
+          "sha256": "e57eaa3f67293ae8286b131c2ce0738e3f7617a7efd258d43ac0f5fabbfb3590"
+        },
+        ".rodata._ZL13kFontJapanese": {
+          "address": "0x5c4cb0",
+          "size": 20,
+          "sha256": "6d6bc1ec262d044f567eda4b42169235dd6a13a50a259469d0dac0078c64f4ac"
+        },
+        ".rodata._ZL11kFontKorean": {
+          "address": "0x5c4cc4",
+          "size": 16,
+          "sha256": "ae0d422f04c55ecea87af23561ef9043cce3d04f628541bd4fda10cc761d5db9"
+        },
+        ".rodata._ZL12kFontChinese": {
+          "address": "0x5c4ce4",
+          "size": 20,
+          "sha256": "3affdf65152f5d53d0d746949709f0c3198b80cc37e30ea17b3af8e3c7af491e"
+        },
+        ".rodata._ZL5kHttp": {
+          "address": "0x5c4d10",
+          "size": 8,
+          "sha256": "6709a82409d4c9e2ec04e1e71ab12303402a116b0f923db8114f69cb05f1e926"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV13StringManager"
+      ],
+      "comdat_referrers": {
+        "_ZTV13StringManager": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "a6c8305e70c0bda5724fcc2cf090b4169997e2217313411a7be0c5ff12498667"
         }
       }
     }
