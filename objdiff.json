@@ -1099,19 +1099,9 @@
       "base_path": "build/android-arm/base/molotov-accessors.o"
     },
     {
-      "name": "grenade-launcher",
-      "target_path": "build/android-arm/target/grenade-launcher.o",
-      "base_path": "build/android-arm/base/grenade-launcher.o"
-    },
-    {
       "name": "molotov-launcher",
       "target_path": "build/android-arm/target/molotov-launcher.o",
       "base_path": "build/android-arm/base/molotov-launcher.o"
-    },
-    {
-      "name": "grenade-timer",
-      "target_path": "build/android-arm/target/grenade-timer.o",
-      "base_path": "build/android-arm/base/grenade-timer.o"
     },
     {
       "name": "molotov-timer",
@@ -1677,11 +1667,6 @@
       "name": "helicopter-destructors",
       "target_path": "build/android-arm/target/helicopter-destructors.o",
       "base_path": "build/android-arm/base/helicopter-destructors.objdiff.elf"
-    },
-    {
-      "name": "grenade-destructors",
-      "target_path": "build/android-arm/target/grenade-destructors.o",
-      "base_path": "build/android-arm/base/grenade-destructors.objdiff.elf"
     },
     {
       "name": "render-object-destructors",
@@ -2687,11 +2672,6 @@
       "name": "character-physic-target-car",
       "target_path": "build/android-arm/target/character-physic-target-car.o",
       "base_path": "build/android-arm/base/character-physic-target-car.objdiff.elf"
-    },
-    {
-      "name": "combat-grenade-load",
-      "target_path": "build/android-arm/target/combat-grenade-load.o",
-      "base_path": "build/android-arm/base/combat-grenade-load.objdiff.elf"
     },
     {
       "name": "combat-molotov-load",
@@ -4467,6 +4447,11 @@
       "name": "tu-env-zone",
       "target_path": "build/android-arm/target/tu-env-zone.o",
       "base_path": "build/android-arm/base/tu-env-zone.objdiff.elf"
+    },
+    {
+      "name": "tu-grenade",
+      "target_path": "build/android-arm/target/tu-grenade.o",
+      "base_path": "build/android-arm/base/tu-grenade.objdiff.elf"
     }
   ]
 }
