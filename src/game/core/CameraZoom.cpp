@@ -8,21 +8,3 @@ public:
     void setFOV(float degrees);
 };
 
-class DebugCamera {
-public:
-    void zoom(float fov);
-    void incVerticalAngle(float delta);
-
-    unsigned char unknown0[0x2c];
-    float verticalAngle;        // +0x2c
-};
-
-void DebugCamera::incVerticalAngle(float delta)
-{
-    verticalAngle += delta;
-}
-
-void DebugCamera::zoom(float fov)
-{
-    CameraManager::getInstance()->setFOV(fov);
-}

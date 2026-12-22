@@ -2794,11 +2794,6 @@
       "base_path": "build/android-arm/base/filestream-segment-ext-write.objdiff.elf"
     },
     {
-      "name": "debugcamera-update-touch-inputs",
-      "target_path": "build/android-arm/target/debugcamera-update-touch-inputs.o",
-      "base_path": "build/android-arm/base/debugcamera-update-touch-inputs.objdiff.elf"
-    },
-    {
       "name": "animator-blender-destructors",
       "target_path": "build/android-arm/target/animator-blender-destructors.o",
       "base_path": "build/android-arm/base/animator-blender-destructors.objdiff.elf"
@@ -2812,11 +2807,6 @@
       "name": "preferences-default-filename",
       "target_path": "build/android-arm/target/preferences-default-filename.o",
       "base_path": "build/android-arm/base/preferences-default-filename.objdiff.elf"
-    },
-    {
-      "name": "debugcamera-scroll",
-      "target_path": "build/android-arm/target/debugcamera-scroll.o",
-      "base_path": "build/android-arm/base/debugcamera-scroll.objdiff.elf"
     },
     {
       "name": "filesystemglf-open",
@@ -3192,16 +3182,6 @@
       "name": "pinch-camera-zoom",
       "target_path": "build/android-arm/target/pinch-camera-zoom.o",
       "base_path": "build/android-arm/base/pinch-camera-zoom.objdiff.elf"
-    },
-    {
-      "name": "debug-camera-update",
-      "target_path": "build/android-arm/target/debug-camera-update.o",
-      "base_path": "build/android-arm/base/debug-camera-update.objdiff.elf"
-    },
-    {
-      "name": "debug-camera-enter",
-      "target_path": "build/android-arm/target/debug-camera-enter.o",
-      "base_path": "build/android-arm/base/debug-camera-enter.objdiff.elf"
     },
     {
       "name": "safe-delete-array",
@@ -3992,6 +3972,11 @@
       "name": "tu-level-object",
       "target_path": "build/android-arm/target/tu-level-object.o",
       "base_path": "build/android-arm/base/tu-level-object.objdiff.elf"
+    },
+    {
+      "name": "tu-debug-camera",
+      "target_path": "build/android-arm/target/tu-debug-camera.o",
+      "base_path": "build/android-arm/base/tu-debug-camera.objdiff.elf"
     }
   ]
 }

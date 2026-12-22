@@ -229,12 +229,8 @@ data-finalize-arrays-e
 data-finalize-b
 data-prop-metro-path-finalize
 data-reloader-manager-destructors
-debug-camera-enter
-debug-camera-update
 debug-profile-driving
 debug-profile-help
-debugcamera-scroll
-debugcamera-update-touch-inputs
 driving-hud-hide
 driving-hud-show
 driving-hud-show-spy-gauge
