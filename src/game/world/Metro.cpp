@@ -19,8 +19,7 @@
 //
 // Partial Miami ABI views. Metro derives from the 44-byte LevelObject (scene node +16,
 // physics attributes +24); Metro holds the Box2D body +44, path endpoints +84/+96 and the
-// path index +108. Unnamed virtual slots are placeholders, and the position of the virtual
-// destructor in LevelObject's table is provisional. Metro::slot0 is an undefined key
+// path index +108. Unnamed virtual slots are placeholders. Metro::slot29 is an undefined key
 // function so Metro's vtable stays external.
 
 extern "C" float atan2f(float, float);
@@ -482,8 +481,8 @@ class LevelObject {
 public:
     LevelObject();
     virtual void* grabSceneNode(int id, void*** parameters); // +0
-    virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void release();                                  // +16
+    virtual void slot1(); virtual void slot2();
+    virtual ~LevelObject();                                  // +12, +16
     virtual void slot5(); virtual void slot6(); virtual void slot7();
     virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
@@ -493,10 +492,10 @@ public:
     virtual const glitch::core::quaternion& GetRotation() const; // +96
     virtual glitch::core::vector3df getDirection() const;     // +100
     virtual glitch::core::vector3df getForward() const;       // +104
-    virtual ~LevelObject();
+    virtual void SetPosition(const glitch::core::vector3d<float>& position); // +108
+    virtual void slot28();
 
     void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
-    void SetPosition(const glitch::core::vector3d<float>& position);
     void Update(int elapsed);
 
 protected:
@@ -510,24 +509,27 @@ protected:
 class Metro : public LevelObject {
 public:
     Metro();
-    virtual void slot0();
+    virtual void slot29();
     virtual ~Metro();
 
-    b2Body* getBody() const;
-    void setPathPos(const glitch::core::vector3d<float>& start,
-                    const glitch::core::vector3d<float>& end);
-    void updatePostPhysics();
-    void updateSoundPos();
-    bool turnToward(glitch::core::vector3df target);
     void Load(const Structs::Metro& data);
-    void clean();
-    virtual void slot30(); virtual void slot31(); virtual void slot32(); virtual void slot33();
+    virtual void SetPosition(const glitch::core::vector3d<float>& position);
+    virtual void slot30();
+    virtual b2Body* getBody() const; // +124
+    virtual void slot32(); virtual void slot33();
     virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37();
     virtual void slot38(); virtual void slot39(); virtual void slot40(); virtual void slot41();
     virtual void slot42(); virtual void slot43();
     virtual void init(); // +176
-    void SetPosition(const glitch::core::vector3d<float>& position);
-    bool turnToward(glitch::core::vector3df target, float speed);
+    virtual void clean();
+    virtual void slot46(); virtual void slot47(); virtual void slot48(); virtual void slot49();
+    virtual void slot50(); virtual void slot51();
+    virtual bool turnToward(glitch::core::vector3df target, float speed); // +208
+    virtual bool turnToward(glitch::core::vector3df target);
+    virtual void updatePostPhysics();
+    virtual void setPathPos(const glitch::core::vector3d<float>& start,
+                            const glitch::core::vector3d<float>& end);
+    virtual void updateSoundPos();
 
 private:
     // The constructor's float zero for +64..+104 stays apart from the pointer zero of
@@ -739,7 +741,7 @@ MetroManager::~MetroManager()
     for (int i = 0; i < paths.size(); ++i) {
         MetroPath& path = paths[i];
         if (path.metro)
-            path.metro->release();
+            delete path.metro;
         path.metro = 0;
     }
     m_instance = 0;
