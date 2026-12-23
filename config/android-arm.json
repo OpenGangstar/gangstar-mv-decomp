@@ -1893,6 +1893,10 @@
           "kind": "code",
           "address": "0x347955"
         },
+        "_ZN7Vehicle8setSpeedEv": {
+          "kind": "code",
+          "address": "0x347989"
+        },
         "_ZN7Vehicle10immobilizeEv": {
           "kind": "code",
           "address": "0x347d5d"
@@ -2590,11 +2594,6 @@
           "size": 460,
           "sha256": "7aa75fb3b2406ffe8fa1efea9ed68011355462afa013fef3de2c147480e9fe1e"
         },
-        "_ZN7Vehicle8setSpeedEv": {
-          "address": "0x347989",
-          "size": 980,
-          "sha256": "a1f4643d7ed92bd3379d7d5895ea584b9bd492768171ad1a974255b794b8c6bb"
-        },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
           "size": 204,
@@ -2857,6 +2856,12 @@
           "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
           "plt_got": "0x673d00"
         },
+        "__aeabi_uidiv": {
+          "address": "0x27f060",
+          "size": 12,
+          "sha256": "112a45851f2e6c90016c774d8f074535a0208056f36791ebccd69ff032779977",
+          "plt_got": "0x673fc0"
+        },
         "lrand48": {
           "address": "0x27f1c8",
           "size": 12,
@@ -2913,8 +2918,17 @@
         "_ZN12SoundManager22isSoundPlayingCallbackEii": {
           "got_slot": "0x674c2c"
         },
+        "_ZN16PhysicAttributes16s_heightmapIndexE": {
+          "got_slot": "0x67604c"
+        },
         "_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE": {
           "got_slot": "0x676f2c"
+        },
+        "_ZN16PhysicAttributes19s_heightmapPositionE": {
+          "got_slot": "0x676094"
+        },
+        "_ZN16PhysicAttributes19s_neighborsWrongWayE": {
+          "got_slot": "0x675b10"
         },
         "_ZN16PhysicAttributes7s_worldE": {
           "got_slot": "0x674e34"
@@ -3097,7 +3111,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.128": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.138": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3105,7 +3119,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.128"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.138"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

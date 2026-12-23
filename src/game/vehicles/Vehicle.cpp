@@ -523,6 +523,8 @@ private:
 // Box2D (partial).
 
 struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x_, float y_) : x(x_), y(y_) {}
     float x;
     float y;
 };
@@ -664,7 +666,16 @@ struct Vehicle : public GameObjectBasic {
 
 struct PhysicMaterial {
     unsigned short type;
-    unsigned char unobserved2[208 - 2];
+    unsigned short triangle;                    // +0x02
+    unsigned char unobserved4[0x56 - 4];
+    unsigned short lane;                        // +0x56
+    unsigned char unobserved58[208 - 0x58];
+};
+
+struct HeightmapVertex {
+    short x;
+    short y;
+    short z;
 };
 
 class PhysicAttributes {
@@ -675,6 +686,9 @@ public:
 
     static b2World* s_world;
     static int MATERIAL_TYPE_WATER;
+    static unsigned char** s_neighborsWrongWay;
+    static unsigned short** s_heightmapIndex;
+    static HeightmapVertex* s_heightmapPosition;
 
     unsigned char unknown0[0x30];
     PhysicMaterial* material; // +0x30
@@ -1782,6 +1796,80 @@ Vehicle::LightNodeInfo::LightNodeInfo()
     secondDummy = 0;
     firstDummy = 0;
     pool = -1;
+}
+
+template<class T> static inline const T& smaller(const T& a, const T& b) { return a < b ? a : b; }
+
+static inline Vector3 heightmapVertex(int region, int index)
+{
+    const HeightmapVertex& vertex = PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]];
+    return Vector3((float)(vertex.x * 4), (float)(vertex.y * 4), (float)vertex.z);
+}
+
+// Gives a spawned vehicle its speed along its front and finds the lane of the road it is on.
+void Vehicle::setSpeed()
+{
+    if (immobilized)
+        return;
+    const PhysicMaterial* current = physics->material;
+    int lanes = static_cast<unsigned int>(
+        PhysicAttributes::s_neighborsWrongWay[current->type][static_cast<unsigned short>(current->triangle / 3)]) >> 6;
+    if (lanes != 0) {
+        // Keep the number from the road data. The order of the two arms decides the block layout.
+    } else {
+        lanes = 1;
+    }
+    const Vector3 front = GetFront();
+    if (controlType == 6) {
+        speed = 0.0f;
+    } else {
+        const float spawnSpeed = getSpawnInitialSpeed(0);
+        if (!(flags & 0x20000000))
+            targetSpeed29c = spawnSpeed;
+        speed = targetSpeed29c;
+    }
+    const b2Vec2 startVelocity(speed * front.X, speed * front.Y);
+    body->linearVelocity = startVelocity;
+    const b2Vec2 bodyVelocity(body->linearVelocity.x, body->linearVelocity.y);
+    velocity.X = bodyVelocity.x;
+    velocity.Y = bodyVelocity.y;
+    if (!physics)
+        return;
+
+    const PhysicMaterial* road = physics->material;
+    const unsigned short region = road->type;
+    const unsigned char neighbors =
+        PhysicAttributes::s_neighborsWrongWay[region][static_cast<unsigned short>(road->triangle / 3)];
+    const unsigned short triangle = road->triangle;
+    const int wrongWay = (neighbors >> 4) & 3;
+    int edge;
+    if (wrongWay) {
+        edge = wrongWay % 3;
+    } else {
+        edge = ((neighbors & 3) + 1) % 3;
+        if (edge < 0)
+            return;
+    }
+    Vector3 direction(0.0f, 0.0f, 0.0f);
+    Vector3 offset;
+    if (wrongWay) {
+        const Vector3 first = heightmapVertex(region, triangle + edge);
+        edge = (edge + 1) % 3;
+        const Vector3 second = heightmapVertex(region, triangle + edge);
+        direction = first - second;
+        offset = GetPosition() - heightmapVertex(region, triangle + edge);
+    } else {
+        const Vector3 first = heightmapVertex(region, triangle + (edge + 1) % 3);
+        const Vector3 second = heightmapVertex(region, triangle + edge);
+        direction = first - second;
+        offset = GetPosition() - heightmapVertex(region, triangle + edge);
+    }
+    direction.normalize();
+    physics->material->lane = static_cast<unsigned short>(offset.dotProduct(direction) / 500.0f + 1.0f);
+    int lane = physics->material->lane;
+    if (lane == 0)
+        lane = 1;
+    physics->material->lane = smaller(lanes, lane);
 }
 
 bool Vehicle::LightNodeInfo::HasDummies()
