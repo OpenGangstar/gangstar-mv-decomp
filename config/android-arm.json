@@ -56332,7 +56332,7 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-finline-limit=72"
+        "-finline-limit=100"
       ],
       "symbols": {
         "_ZN16AnimatorTreeNodeD1Ev": {
@@ -56447,6 +56447,10 @@
         "_ZN20AnimatorTreeSelectorD0Ev": {
           "kind": "code",
           "address": "0x333945"
+        },
+        "_ZN30CustomSceneNodeAnimatorBlenderC1Ev": {
+          "kind": "code",
+          "address": "0x3339b1"
         },
         "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED0Ev": {
           "kind": "code",
@@ -56644,15 +56648,15 @@
           "size": 8,
           "sha256": "db6ecdc54af9ca56cc17acdedac126aa0476ef68b97d0b5e5290e12994539c2c"
         },
-        "_ZN30CustomSceneNodeAnimatorBlenderC1Ev": {
-          "address": "0x3339b1",
-          "size": 176,
-          "sha256": "e369f96fe5d997b2fc4eb8b4a4c703a7bacdc8e3404462ff2188a7c226f0f760"
-        },
         "_ZN31CustomSceneNodeAnimatorSnapShot13GetBufferFromEPS_": {
           "address": "0x2dc071",
           "size": 10,
           "sha256": "20b5c91fbf61ffb0c59e0c0576f3ea07ad20d61654de0353df4c471c88bcda7b"
+        },
+        "_ZN6glitch7collada18ISceneNodeAnimatorC2Ev": {
+          "address": "0x49d09d",
+          "size": 120,
+          "sha256": "2473221fea73151477374542e907c2fd4ee8682e11ea0d4bdcd6c39cd00d73da"
         },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
@@ -56712,14 +56716,29 @@
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
         },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
         "memmove": {
           "address": "0x27e538",
           "size": 12,
           "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
           "plt_got": "0x673c08"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
         }
       },
       "external_globals": {
+        "_ZTT30CustomSceneNodeAnimatorBlender": {
+          "got_slot": "0x676e7c"
+        },
         "_ZTV16AnimatorTreeNode": {
           "got_slot": "0x676be4"
         },
@@ -56755,6 +56774,12 @@
         },
         "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE": {
           "got_slot": "0x6766b8"
+        },
+        "_ZTV30CustomSceneNodeAnimatorBlender": {
+          "got_slot": "0x674f98"
+        },
+        "_ZTVN6glitch17IReferenceCountedE": {
+          "got_slot": "0x675ab4"
         }
       },
       "extra_definitions": [
