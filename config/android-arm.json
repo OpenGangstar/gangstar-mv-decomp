@@ -20832,6 +20832,10 @@
           "kind": "code",
           "address": "0x2c56a5",
           "binding": "local"
+        },
+        "_ZN6Weapon4LoadERKN7Structs6WeaponE": {
+          "address": "0x2c74bd",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -20840,6 +20844,11 @@
         "file_symbol_index": 4351
       },
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
         "_Z12dropAllInOnePN6glitch5scene10ISceneNodeE": {
           "address": "0x30c095",
           "size": 142,
@@ -20859,6 +20868,11 @@
           "address": "0x29fb21",
           "size": 54,
           "sha256": "08b009a4c61e883873e8f11e82d75a8bc1850c29c41edf0ecf61e6dee526d9b4"
+        },
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2a1ec9",
+          "size": 624,
+          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
         },
         "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES5_bbbPS3_S6_PP7b2ShapeS6_": {
           "address": "0x29fbf5",
@@ -20889,6 +20903,11 @@
           "address": "0x36f651",
           "size": 216,
           "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
+        "_ZN13CLightFactory11getInstanceEv": {
+          "address": "0x285821",
+          "size": 88,
+          "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
         },
         "_ZN13CameraManager11getInstanceEv": {
           "address": "0x350e6d",
@@ -20954,6 +20973,11 @@
           "address": "0x3ea6f5",
           "size": 72,
           "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+        },
+        "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcPNS0_15CColladaFactoryE": {
+          "address": "0x4759c5",
+          "size": 136,
+          "sha256": "c676a5b3ec59e79d19e2293463d23ded6eb4c1e3588ee28926de110d221fc8de"
         },
         "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcbPNS0_15CColladaFactoryE": {
           "address": "0x475a4d",
@@ -21050,6 +21074,11 @@
           "size": 36,
           "sha256": "e57996644e390aec972c6a869797a715d793be32fa6a37c5779f28c536cd0e93"
         },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
@@ -21109,6 +21138,12 @@
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
         },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
         "__aeabi_idivmod": {
           "address": "0x27ed30",
           "size": 12,
@@ -21133,11 +21168,29 @@
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
         },
+        "sinf": {
+          "address": "0x27ef1c",
+          "size": 12,
+          "sha256": "ad226e2446a1b9d26f13a5d3819cae80b8e5121e59c40ae18c8c78b10b1a7584",
+          "plt_got": "0x673f54"
+        },
         "sqrt": {
           "address": "0x27e730",
           "size": 12,
           "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
           "plt_got": "0x673cb0"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "external_globals": {
@@ -21182,6 +21235,11 @@
           "address": "0x5ba5e0",
           "size": 24,
           "sha256": "a1e2f153b1b9480056ceeabb414c2b8b374325e8a9dfc1573dc541da071a9472"
+        },
+        ".rodata._ZL11kWeaponFile": {
+          "address": "0x5ba5f8",
+          "size": 60,
+          "sha256": "c5ab1e9b379c47e2562fdab7aee614efb776c1ff83b3932e14fa1874943d2f79"
         }
       },
       "jump_tables": {
