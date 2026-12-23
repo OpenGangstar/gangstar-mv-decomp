@@ -6706,7 +6706,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x32ab44	20	arm	7	67968		characters		game	matched	src/game/characters/Player.cpp
 0x32ab58	16	thumb	7	65079		characters		game	matched	src/game/characters/Player.cpp
 0x32ab68	348	thumb	7	59360		characters		game	pending	
-0x32acc4	20	arm	7	56517		characters		game	pending	
+0x32acc4	20	arm	7	56517		characters		game	matched	src/game/characters/Player.cpp
 0x32acd8	1740	thumb	7	56719		characters		game	pending	
 0x32b3a4	20	arm	7	53290		characters		game	matched	src/game/characters/Player.cpp
 0x32b3b8	284	thumb	7	60898		characters		game	matched	src/game/characters/Player.cpp
@@ -8549,7 +8549,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x36e524	72	thumb	7	46372		audio		game	matched	src/game/audio/SoundManager.cpp
 0x36e56c	372	thumb	7	59646		audio		game	matched	src/game/audio/SoundManager.cpp
 0x36e6e0	192	thumb	7	56134		audio		game	matched	src/game/audio/SoundManager.cpp
-0x36e7a0	304	thumb	7	71367		audio		game	pending	
+0x36e7a0	304	thumb	7	71367		audio		game	matched	src/game/audio/SoundManager.cpp
 0x36e8d0	28	thumb	7	16791	16751	audio		game	matched	src/game/audio/SoundManager.cpp
 0x36e8ec	32	thumb	7	67173		audio		game	matched	src/game/audio/SoundManager.cpp
 0x36e90c	32	thumb	7	71271		audio		game	matched	src/game/audio/SoundManager.cpp
