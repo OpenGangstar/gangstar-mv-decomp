@@ -12161,6 +12161,14 @@
         "_ZN7Widgets5About6EnableEv": {
           "kind": "code",
           "address": "0x362c09"
+        },
+        "_ZN7Widgets12Achievements11SetCategoryEi": {
+          "kind": "code",
+          "address": "0x360309"
+        },
+        "_ZN7Widgets10Statistics4ShowEv": {
+          "kind": "code",
+          "address": "0x36229d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -12522,6 +12530,11 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
+        },
+        "_ZNK18AchievementManager20getAchievementFromIDEi": {
+          "address": "0x2ccbfd",
+          "size": 28,
+          "sha256": "82f2ec7454ba155c3e030cb42e17b298c52f59f276e920c87dd0069b96a5d5df"
         }
       },
       "external_globals": {
@@ -12638,12 +12651,19 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "_ZN18AchievementManager11s_statCountE": {
+          "got_slot": "0x677088"
+        },
+        "_ZN18AchievementManager18s_achievementCountE": {
+          "got_slot": "0x67566c"
         }
       },
       "extra_definitions": [
         "_ZTV10MenuWidget",
         "_ZTVN7Widgets10ContentBoxE",
         "_ZTVN7Widgets10CorruptionE",
+        "_ZTVN7Widgets10StatisticsE",
         "_ZTVN7Widgets11AchievementE",
         "_ZTVN7Widgets11BlackTopBarE",
         "_ZTVN7Widgets11GameSettingE",

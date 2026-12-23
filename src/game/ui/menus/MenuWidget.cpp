@@ -298,8 +298,17 @@ public:
         int value;
         int nameId;  // +8
     };
+    struct Achievement {
+        int category;
+    };
     const Stat* getStatFromID(int id) const;
-    static AchievementManager* s_achievementManager;
+    const Achievement* getAchievementFromID(int id) const;
+    static int getStatCount() { return s_statCount; }
+    static int getAchievementCount() { return s_achievementCount; }
+    // Retail loads this pointer once before the loops of SetCategory and Statistics::Show.
+    static AchievementManager* const s_achievementManager;
+    static int s_statCount;
+    static int s_achievementCount;
 };
 
 class SaveGame {
@@ -686,9 +695,9 @@ private:
     int unknown24;                  // +24
     int unknown28;                  // +28
     int frame;                      // +32
-    int unknown36;                  // +36
+    int category;                   // +36
     gameswf::character* animation;  // +40
-    unsigned char unknown44[96];
+    int achievementIds[24];         // +44
     int count;                      // +140
 };
 
@@ -1686,7 +1695,7 @@ Widgets::BackgroundInGame::BackgroundInGame() : MenuWidget(widgetBGName)
 
 Widgets::Achievements::Achievements()
     : MenuWidget(widgetAchievementsName), page(0), unknown24(-1),
-      unknown28(0), frame(0), unknown36(-1), animation(0), count(0)
+      unknown28(0), frame(0), category(-1), animation(0), count(0)
 {
     animation = renderFX->Find(widgetAchievementsAnimation);
     renderFX->GotoFrame(animation, 0, false);
@@ -1702,6 +1711,18 @@ Widgets::About::About()
         textValues[index] = 0;
     }
     selectedValue = 0;
+}
+
+void Widgets::Achievements::SetCategory(int category)
+{
+    const int achievementCount = AchievementManager::getAchievementCount();
+    this->category = category;
+    count = 0;
+    for (int id = 0; id < achievementCount; ++id) {
+        if (this->category == AchievementManager::s_achievementManager->getAchievementFromID(id)->category)
+            achievementIds[count++] = id;
+    }
+    page = count;
 }
 
 void Widgets::Help::SetIcon(const char* icon)
@@ -2165,6 +2186,22 @@ void MenuWidget::Show()
     visible = true;
     character->m_visible = true;
     renderFX->PlayAnim(character, showAnimation, 0);
+}
+
+void Widgets::Statistics::Show()
+{
+    MenuWidget::Show();
+    firstRow = 0;
+    const int statCount = AchievementManager::getStatCount();
+    statisticCount = 0;
+    for (int id = 0; id < statCount; ++id) {
+        if (AchievementManager::s_achievementManager->getStatFromID(id)->flags & 1)
+            statisticIds[statisticCount++] = id;
+    }
+    firstRow = statisticCount;
+    UpdateLocalization();
+    firstRow = statisticCount ? (firstRow + 1) % (statisticCount + 4) : 0;
+    renderFX->GotoFrame(animation, 0, true);
 }
 
 void Widgets::Achievements::Show()
