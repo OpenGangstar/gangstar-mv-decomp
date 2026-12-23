@@ -30428,6 +30428,10 @@
         "_ZN17CCustomFileSystemD0Ev": {
           "kind": "code",
           "address": "0x2d67bd"
+        },
+        "_ZNK17CCustomFileSystem15getAbsolutePathERKSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS2_6memory13E_MEMORY_HINTE0EEEE": {
+          "address": "0x2d6799",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -30439,6 +30443,11 @@
           "address": "0x400159",
           "size": 76,
           "sha256": "425268e2cd1d4ed860bff6fa1c0d0023d9107dc4c199d578312203b4b0784133"
+        },
+        "_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEEC1EPKcRKS6_": {
+          "address": "0x288ab9",
+          "size": 34,
+          "sha256": "208a8adffc535d082e22ca28485487937fb39f57f99b48bbf1fd6c4370941d16"
         },
         "_ZdlPv": {
           "address": "0x281425",
