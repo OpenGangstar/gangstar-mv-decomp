@@ -2,9 +2,8 @@
 // (STT_FILE #16478), verified in miami_tu_v1. It merges the bodies of the former
 // per-function units (FileStreamAccess.cpp, FileStreamUnload.cpp, FileStreamLoad.cpp
 // and FileStreamExists.cpp) and pool work (the FileStream constructors and
-// destructors) on one class view. Functions appear in retail address order. Not
-// defined here yet: Delete, Seek (nonmatching/persistence/FileStreamSeek.cpp) and
-// Open (nonmatching/persistence/FileStreamOpen-369b3d). ~FileStream is the key
+// destructors) on one class view. Functions appear in retail address
+// order, except Delete (see there). ~FileStream is the key
 // function, so the FileStream vtable is emitted here, as in retail; the Stream
 // destructor is inline. Load and Exist hold the 0x574-byte object on the stack, so
 // -fstack-protector (retail's flag for this file) guards their frames.
@@ -15,12 +14,33 @@
 // embedded glf::FileStream (+8) and an optional glitch read-file override (+0x570),
 // and frees through CustomFree(void*, int) instead of operator delete.
 
+extern "C" {
+int sprintf(char* buffer, const char* format, ...);
+int remove(const char* path);
+char* strstr(const char* haystack, const char* needle);
+}
+
 void* CustomAlloc(unsigned int size, const char* name, int line, int category);
 void CustomFree(void* memory, int pool);
+
+inline void* operator new(unsigned int size, const char* name, int line, int category)
+{
+    return CustomAlloc(size, name, line, category);
+}
 
 namespace glf {
 namespace ios {
 enum seek { beg, cur, end };
+enum openflag {
+    in = 0x01,
+    out = 0x02,
+    app = 0x04,
+    ate = 0x08,
+    update = 0x10,
+    pathSave = 0x400,
+    pathDefault = 0x800,
+    openflagBits = 0x7fffffff
+};
 }
 
 class Stream {
@@ -33,9 +53,10 @@ class FileStream : public Stream {
 public:
     FileStream();
     ~FileStream();
+    bool Open(const char* name, ios::openflag flags);
     int GetSize() const;
     int Tell() const;
-    void Seek(int offset, ios::seek origin);
+    bool Seek(int offset, ios::seek origin);
     int Write(const void* source, unsigned int size);
     int Read(void* destination, unsigned int size);
     void Close();
@@ -76,6 +97,15 @@ public:
     virtual void slot34();
     virtual void slot38();
     virtual bool isOpen() const; // +60
+};
+
+// Read-file over glf, 44 bytes; only the constructor is called here.
+class CGlfReadFile : public IReadFile {
+public:
+    CGlfReadFile(const char* name);
+
+private:
+    char unknown4[40];
 };
 }
 }
@@ -146,6 +176,17 @@ int FileStream::Tell() const
     return file.Tell();
 }
 
+void FileStream::Seek(int offset, int origin)
+{
+    glf::ios::seek mode;
+    if (origin == 0) mode = glf::ios::beg;
+    else if (origin == 1) mode = glf::ios::cur;
+    else if (origin == 2) mode = glf::ios::end;
+    else mode = glf::ios::beg;
+    if (alternateFile) alternateFile->seek(offset, false);
+    else file.Seek(offset, mode);
+}
+
 int FileStream::Write(const void* source, int size)
 {
     if (alternateFile) return 0;
@@ -168,6 +209,35 @@ void FileStream::Close()
     }
     file.Close();
     isOpen = false;
+}
+
+static inline bool hasFlag(int flags, int mask)
+{
+    return (flags & mask) == mask;
+}
+
+// Save data opens through glf in the writable directory; every other file opens
+// through a glitch read file.
+bool FileStream::Open(const char* name, int flags)
+{
+    unsigned int mode = flags & 1;
+    if (hasFlag(flags, 2)) mode |= glf::ios::pathSave | glf::ios::out;
+    if (hasFlag(flags, 8)) mode |= glf::ios::app;
+    if (hasFlag(flags, 16)) mode |= glf::ios::ate;
+    if (hasFlag(flags, 32)) mode = glf::ios::update | glf::ios::out;
+    if (hasFlag(flags, 128)) mode |= glf::ios::pathSave;
+    else mode |= glf::ios::pathDefault;
+
+    if (strstr(name, ".sav") || strstr(name, ".preferences")) {
+        file.Open(name, static_cast<glf::ios::openflag>(mode));
+        isOpen = file.IsOpened();
+        alternateFile = 0;
+    } else {
+        alternateFile = new ("..\\..\\..\\project_vs2008/..\\sources\\IO\\DataStream\\FileStream.cpp", 94, 1)
+            glitch::io::CGlfReadFile(name);
+        isOpen = alternateFile->isOpen();
+    }
+    return isOpen;
 }
 
 bool FileStream::Create(const char* name)
@@ -211,4 +281,13 @@ bool FileStream::Exist(const char* name)
         return false;
     file.FileStream::Close();
     return true;
+}
+
+// Deletes a file below the working directory. Defined last because GCC then expands it
+// before Open, which gives the string literals their retail order.
+bool FileStream::Delete(const char* name)
+{
+    char path[260];
+    sprintf(path, "./%s", name);
+    return remove(path) == 0;
 }

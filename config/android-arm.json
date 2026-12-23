@@ -22423,6 +22423,10 @@
           "kind": "code",
           "address": "0x3699fd"
         },
+        "_ZN10FileStream6DeleteEPKc": {
+          "kind": "code",
+          "address": "0x369a1d"
+        },
         "_ZNK10FileStream7IsValidEv": {
           "kind": "code",
           "address": "0x369a61"
@@ -22430,6 +22434,10 @@
         "_ZNK10FileStream4TellEv": {
           "kind": "code",
           "address": "0x369a81"
+        },
+        "_ZN10FileStream4SeekEii": {
+          "kind": "code",
+          "address": "0x369aa1"
         },
         "_ZN10FileStream5WriteEPKvi": {
           "kind": "code",
@@ -22442,6 +22450,10 @@
         "_ZN10FileStream5CloseEv": {
           "kind": "code",
           "address": "0x369b11"
+        },
+        "_ZN10FileStream4OpenEPKci": {
+          "kind": "code",
+          "address": "0x369b3d"
         },
         "_ZN10FileStream6CreateEPKc": {
           "kind": "code",
@@ -22500,15 +22512,20 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
-        "_ZN10FileStream4OpenEPKci": {
-          "address": "0x369b3d",
-          "size": 192,
-          "sha256": "05502e4fd5685ad7086a8ac69ec1db775c1ed2dc84c65f7e572ebffd057ca9c3"
+        "_ZN3glf10FileStream4OpenEPKcNS_3ios8openflagE": {
+          "address": "0x512e95",
+          "size": 240,
+          "sha256": "94048b7948ef52df2bb607f5c8342e90dc1775726492bb89790046913eb98380"
         },
         "_ZN3glf10FileStream4ReadEPvj": {
           "address": "0x512e01",
           "size": 56,
           "sha256": "498030ce216155c1a9cd5927ff4169904c00fae6bb4eff743955a02fd517924a"
+        },
+        "_ZN3glf10FileStream4SeekEiNS_3ios4seekE": {
+          "address": "0x512e61",
+          "size": 52,
+          "sha256": "e0c891ee8286dc421315dfee1480badedfaf4780a485da4066e18c32e168cf24"
         },
         "_ZN3glf10FileStream5CloseEv": {
           "address": "0x513411",
@@ -22534,6 +22551,11 @@
           "address": "0x36a029",
           "size": 28,
           "sha256": "57560655f32ba7e023f6380eb26482085f52a634968e95c15e4c4c42d621ceda"
+        },
+        "_ZN6glitch2io12CGlfReadFileC1EPKc": {
+          "address": "0x400d11",
+          "size": 60,
+          "sha256": "80bd7f0ca047985d60c6096892d3fecb9ca5f8360b1ce1fd1de10afc752d0620"
         },
         "_ZNK3glf10FileStream4TellEv": {
           "address": "0x512be9",
@@ -22565,6 +22587,24 @@
           "size": 12,
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
+        },
+        "remove": {
+          "address": "0x27e700",
+          "size": 12,
+          "sha256": "c7755bcac7cb4d7a64b77ccdcbe0c148157b6181e5fd6d182e07d00bc83b658f",
+          "plt_got": "0x673ca0"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
         }
       },
       "external_globals": {
@@ -22580,7 +22620,14 @@
       },
       "extra_definitions": [
         "_ZTV10FileStream"
-      ]
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c4fe0",
+          "size": 96,
+          "sha256": "9f28d8d6a92c2f44970748eefa89533307c79dae4871af1e4c64b80c0dc9256f"
+        }
+      }
     },
     "tu-scene-camera": {
       "source": "src/game/core/SceneCamera.cpp",
