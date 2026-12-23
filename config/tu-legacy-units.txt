@@ -434,8 +434,6 @@ gs-main-menu-ctor
 gs-main-menu-update
 gs-menu-depth-updates
 gs-menu-is-kind-of
-gs-side-mission-menu-ctor
-gs-side-mission-menu-update
 gs-weapon-shop-menu-ctor
 gs3dstuff-add-renderables
 gs3dstuff-change-material-type

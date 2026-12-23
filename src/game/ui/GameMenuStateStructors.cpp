@@ -73,24 +73,6 @@ GSMainMenu::GSMainMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) 
 
 GSMainMenu::~GSMainMenu() {}
 
-class GSSideMissionMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSSideMissionMenu();
-    virtual ~GSSideMissionMenu();
-
-private:
-    int unknown4;
-    int unknown8;
-    int unknown12;
-    int unknown16;
-    int unknown20;
-};
-
-GSSideMissionMenu::GSSideMissionMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0), unknown20(0) {}
-
-GSSideMissionMenu::~GSSideMissionMenu() {}
-
 class GSUpsell : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

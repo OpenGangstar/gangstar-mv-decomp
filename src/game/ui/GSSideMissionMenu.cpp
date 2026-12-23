@@ -1,14 +1,55 @@
+// GSSideMissionMenu.cpp: the side-mission confirmation game state.
 // Adapted from WCH commit 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/ui/GSSideMissionMenu.cpp (GSSideMissionMenu::ctor). Its MIT notice is retained in
-// WCH-LICENSE.txt. Miami reaches the touch screen, HUD
-// and player through their static instances.
+// src/game/ui/GSSideMissionMenu.cpp. Its MIT notice is retained in
+// WCH-LICENSE.txt. Miami reaches the touch screen, HUD and player through
+// their static instances, and plays sounds 96/93 through
+// SoundManager::fireAndForget. update pops the state before confirming the
+// side mission, or stops it (with a reset) before popping.
+//
+// StateBase's virtuals are declared here but defined in StateBase's own TU,
+// so its vtable and inline helpers are not emitted in this file. The
+// _GLOBAL__I_ static initializer (the shared vHalf .bss statics) is not
+// reproduced.
 
-class StateMachine;
+namespace glitch {
+namespace core {
+template<class T> class vector3d;
+}
+}
+
+class StateMachine {
+public:
+    static StateMachine* getInstance();
+    void popState();
+};
+
+class StateBase {
+public:
+    virtual ~StateBase() {}
+    virtual void ctor(const StateMachine*);
+    virtual void dtor(const StateMachine*);
+    virtual void pause(const StateMachine*);
+    virtual void resume(const StateMachine*);
+    virtual void update(StateMachine*);
+    virtual void draw(const StateMachine*);
+    virtual void draw2d(const StateMachine*);
+    virtual void sleep(const StateMachine*);
+    virtual void wakeup(const StateMachine*);
+    virtual bool IsKindOf(int);
+    virtual bool isDrawable();
+};
 
 class ScriptManager {
 public:
     static ScriptManager* getInstance();
     void pause();
+    void resume();
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void fireAndForget(int sound, const glitch::core::vector3d<float>* position, bool loop, int flags);
 };
 
 class MenuState;
@@ -18,9 +59,9 @@ public:
     static MenuManager* getInstance();
     int getDepth() const;
     void hideTexts();
+    void showTexts();
     MenuState* getState(const char* name) const;
     void push(const char* name, bool keep);
-    int getRepairCost() const;
 };
 
 namespace Menus {
@@ -29,9 +70,9 @@ public:
     void SetMessage(int id);
 };
 
-class ConfirmPayment : public Dialog {
+class Confirm {
 public:
-    void SetPrice(int price);
+    bool Confirmed() const;
 };
 }
 
@@ -45,6 +86,7 @@ class CHudManager {
 public:
     static CHudManager* s_hudManager;
     void hide();
+    void show();
 };
 
 class Vehicle {
@@ -132,12 +174,19 @@ public:
 class SideMissionManager {
 public:
     static SideMission* s_currentMission;
+    static void confirm();
+    static void stop(bool reset);
 };
 
-class GSSideMissionMenu {
+class GSSideMissionMenu : public StateBase {
 public:
+    GSSideMissionMenu();
     virtual ~GSSideMissionMenu();
-    void ctor(const StateMachine* machine);
+    virtual void ctor(const StateMachine* machine);
+    virtual void dtor(const StateMachine* machine);
+    virtual void update(StateMachine* machine);
+    virtual void draw(const StateMachine* machine);
+    virtual void draw2d(const StateMachine* machine);
 
 private:
     int state;
@@ -148,6 +197,37 @@ private:
 };
 
 static const char sideMissionConfirmName[] = "Confirm";
+
+GSSideMissionMenu::GSSideMissionMenu() : state(0), fadeDuration(0), timer(0), menuDepth(0), stoppedVehicle(0) {}
+
+GSSideMissionMenu::~GSSideMissionMenu() {}
+
+void GSSideMissionMenu::draw(const StateMachine*) {}
+
+void GSSideMissionMenu::draw2d(const StateMachine*) {}
+
+void GSSideMissionMenu::update(StateMachine*)
+{
+    if (menuDepth < MenuManager::getInstance()->getDepth())
+        return;
+    bool confirmed = reinterpret_cast<Menus::Confirm*>(MenuManager::getInstance()->getState(sideMissionConfirmName))->Confirmed();
+    if (!confirmed) {
+        SoundManager::getInstance()->fireAndForget(93, 0, false, 0);
+        SideMissionManager::stop(true);
+        StateMachine::getInstance()->popState();
+    } else {
+        SoundManager::getInstance()->fireAndForget(96, 0, false, 0);
+        StateMachine::getInstance()->popState();
+        SideMissionManager::confirm();
+    }
+}
+
+void GSSideMissionMenu::dtor(const StateMachine*)
+{
+    MenuManager::getInstance()->showTexts();
+    CHudManager::s_hudManager->show();
+    ScriptManager::getInstance()->resume();
+}
 
 void GSSideMissionMenu::ctor(const StateMachine*)
 {
