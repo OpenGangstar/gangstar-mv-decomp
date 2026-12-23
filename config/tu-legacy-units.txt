@@ -258,9 +258,6 @@ follow-camera-update
 game-billboard-factory-dtors
 game-factory-dtors
 game-menu-state-structors
-game-object-manager-create-from-metatype
-game-object-manager-load-metatypes
-game-object-manager-load-spawn-points
 game-state-hooks
 game-state-iskindof
 game-state-structors
@@ -658,7 +655,6 @@ sound-manager-volume-setters
 soundfade-clean
 soundfade-constructors
 soundfade-getters
-spawn-npc
 ssegment-ext-alloc
 ssegment-ext-destructors
 ssegment-ext-hit
@@ -675,8 +671,6 @@ stream-texture-manager-dtor
 stream-texture-manager-get
 stream-texture-mat-lookup
 structs-car-rental-read
-structs-spawnpoint-read
-structs-vehicle-read
 structs-world-descriptor
 sun-moon-setup
 taxi-side-mission-begin

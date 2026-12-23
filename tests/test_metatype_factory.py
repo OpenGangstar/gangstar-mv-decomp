@@ -21,23 +21,6 @@ class MetatypeFactoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'dedicated verification profile'):
             build.verification_mode({**spec, 'verification_mode': factory.MODE})
 
-    def test_closed_source_flags_and_dependency_metadata(self):
-        spec = build.CONFIG['units'][factory.UNIT]
-        record = factory.validate_spec(spec)
-        self.assertEqual(factory.expand(record)['profile'], factory.PROFILE)
-        for key in ('flags', 'external_functions', 'external_globals', 'context_sha256'):
-            changed = copy.deepcopy(spec)
-            if key == 'flags':
-                changed[key].remove('-fstack-protector')
-            elif key == 'external_functions':
-                changed[key][factory.FAILURE]['plt_got'] = '0x673d14'
-            elif key == 'external_globals':
-                changed[key][factory.VTABLE]['address'] = '0x651618'
-            else:
-                changed[key] = '0' * 64
-            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'closed verification specification'):
-                factory.validate_spec(changed)
-
     def test_exact_guard_vtable_and_literal_operands(self):
         body = bytearray(factory.SIZE)
         for offset, halfword in ((10, 0x4b1f), (16, 0x4c1f), (22, 0x447c), (86, 0x4b10),
@@ -91,18 +74,6 @@ class MetatypeFactoryTests(unittest.TestCase):
                     archive.writestr('unrelated.txt', b'changed')
                 with self.assertRaisesRegex(ValueError, 'changed'):
                     factory.validate_live_input(elf, apk, expected)
-
-    def test_manifest_cannot_credit_context(self):
-        spec = build.CONFIG['units'][factory.UNIT]
-        record = factory.validate_spec(spec)
-        valid = {'origin': 'game', 'section': '.text', 'size': factory.SIZE, 'sha256': factory.RETAIL_BODY_SHA,
-                 'verification': 'got_linked_code', 'external_functions': record['external_functions'],
-                 'external_globals': record['external_globals'], 'context_profile': factory.PROFILE,
-                 'context_sha256': factory.CONTEXT_SHA}
-        self.assertEqual(factory.validate_unit_record(spec, valid, record), record['external_functions'])
-        with self.assertRaisesRegex(ValueError, 'verification record'):
-            factory.validate_unit_record(spec, {**valid, 'size': factory.SIZE + 44}, record)
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -64,16 +64,6 @@
       "base_path": "build/android-arm/base/analogstick-state.o"
     },
     {
-      "name": "structs-spawnpoint-read",
-      "target_path": "build/android-arm/target/structs-spawnpoint-read.o",
-      "base_path": "build/android-arm/base/structs-spawnpoint-read.objdiff.elf"
-    },
-    {
-      "name": "structs-vehicle-read",
-      "target_path": "build/android-arm/target/structs-vehicle-read.o",
-      "base_path": "build/android-arm/base/structs-vehicle-read.objdiff.elf"
-    },
-    {
       "name": "structs-world-descriptor",
       "target_path": "build/android-arm/target/structs-world-descriptor.o",
       "base_path": "build/android-arm/base/structs-world-descriptor.elf"
@@ -249,11 +239,6 @@
       "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
     },
     {
-      "name": "game-object-manager-load-spawn-points",
-      "target_path": "build/android-arm/target/game-object-manager-load-spawn-points.o",
-      "base_path": "build/android-arm/base/game-object-manager-load-spawn-points.objdiff.elf"
-    },
-    {
       "name": "warmup-family",
       "target_path": "build/android-arm/target/warmup-family.o",
       "base_path": "build/android-arm/base/warmup-family.objdiff.elf"
@@ -269,24 +254,9 @@
       "base_path": "build/android-arm/base/character-free-blood-objects.objdiff.elf"
     },
     {
-      "name": "game-object-manager-create-from-metatype",
-      "target_path": "build/android-arm/target/game-object-manager-create-from-metatype.o",
-      "base_path": "build/android-arm/base/game-object-manager-create-from-metatype.objdiff.elf"
-    },
-    {
       "name": "item-grab-scene-node",
       "target_path": "build/android-arm/target/item-grab-scene-node.o",
       "base_path": "build/android-arm/base/item-grab-scene-node.elf"
-    },
-    {
-      "name": "game-object-manager-load-metatypes",
-      "target_path": "build/android-arm/target/game-object-manager-load-metatypes.o",
-      "base_path": "build/android-arm/base/game-object-manager-load-metatypes.objdiff.elf"
-    },
-    {
-      "name": "spawn-npc",
-      "target_path": "build/android-arm/target/spawn-npc.o",
-      "base_path": "build/android-arm/base/spawn-npc.objdiff.elf"
     },
     {
       "name": "scene-node-manager-get-pool-id",

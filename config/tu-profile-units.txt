@@ -18,9 +18,6 @@ driving-hud-show	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
 follow-camera-update	profile	profile
-game-object-manager-create-from-metatype	profile	profile
-game-object-manager-load-metatypes	profile	profile
-game-object-manager-load-spawn-points	profile	profile
 hit-warning-constructors	profile	profile
 hit-warning-destructors	profile	profile
 hud-element-destructors	profile	profile
@@ -36,8 +33,5 @@ objective-update-localization	profile	profile
 scene-node-manager-get-pool-id	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
 soundfade-clean	profile	profile
-spawn-npc	profile	profile
 statistics-constructors	profile	profile
-structs-spawnpoint-read	profile	profile
-structs-vehicle-read	profile	profile
 warmup-family	profile	profile

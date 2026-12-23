@@ -5,10 +5,10 @@
 // docs/matches/tu-game-object-manager.md) on one class view. Functions appear in retail
 // address order.
 //
-// Not defined here: the functions still owned by closed bespoke profiles
-// (LoadMetatypes, CreateGameObjectFromMetatype, spawnNPC at a position, LoadSpawnPoints,
-// Structs::SpawnPoint::Read and Structs::Vehicle::Read) and the open GetMetatypeFromName
-// and Load. They are declared and called as external functions where used.
+// It also absorbs the former bespoke-profile units (got-tools v3.7.7): LoadMetatypes,
+// CreateGameObjectFromMetatype, spawnNPC at a position, LoadSpawnPoints,
+// Structs::SpawnPoint::Read and Structs::Vehicle::Read. Not defined here: the open
+// GetMetatypeFromName and Load, declared and called as external functions where used.
 //
 // Retail built this TU without -fdata-sections: the three kind-check switch tables share
 // one section anchor, and _ZTV17GameObjectManager sits in plain .data.rel.ro.
@@ -79,6 +79,10 @@ namespace core {
 template<class T> class vector3d {
 public:
     T X, Y, Z;
+
+    // User-provided, as in the verified spawnNPC-at-position unit: retail passes the
+    // by-value vector3d argument by invisible reference.
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
 };
 } // namespace core
 namespace collada {
@@ -96,14 +100,75 @@ public:
 // ---------------------------------------------------------------------------
 // Data streams and the generated readers.
 
-class DataStream {
+class Stream {
 public:
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* destination, int size) = 0;
+    virtual int Write(const void* source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* destination, int size);
+
+protected:
+    bool isOpen;
+};
+
+class BufferStream : public Stream {
+public:
+    BufferStream(int mode, int size, void* buffer);
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream& source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char* data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char* filename, int mode);
+    virtual ~ResStream();
+
+private:
+    bool unknown1053;
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     int ReadInt();
     float ReadFloat();
     bool ReadBoolean();
     char* ReadAndAllocateString();
     int Peek4();
+
+private:
+    Stream* stream;
+    bool swapBytes;
 };
+
+typedef char BufferStreamStackSize[sizeof(BufferStream) == 1056 ? 1 : -1];
+typedef char ResStreamStackSize[sizeof(ResStream) == 1056 ? 1 : -1];
+typedef char DataStreamStackSize[sizeof(DataStream) == 16 ? 1 : -1];
 
 #define GOM_READER __attribute__((noinline))
 
@@ -277,10 +342,24 @@ struct Player : Character {
     }
 };
 
-// The SpawnPoint reader is owned by a bespoke profile unit; it is called here.
 struct SpawnPoint : GameObjectBasic {
-    unsigned char unknown64[0x14];
-    void Read(DataStream& stream);
+    int unknown64;
+    int count;
+    int* values;
+    int unknown76;
+    int unknown80;
+    GOM_READER void Read(DataStream& stream)
+    {
+        GameObjectBasic::Read(stream);
+        unknown64 = stream.ReadInt();
+        count = stream.ReadInt();
+        values = static_cast<int*>(
+            CustomAlloc(static_cast<unsigned int>(count) * sizeof(int), kGeneratedPrimitivesFile, 310, 2));
+        for (int i = 0; i < count; ++i)
+            values[i] = stream.ReadInt();
+        unknown76 = stream.ReadInt();
+        unknown80 = stream.ReadInt();
+    }
 };
 
 struct SpawnZone : SpawnPoint {
@@ -367,10 +446,77 @@ struct EnvZone : GameObjectBasic {
     }
 };
 
-// The Vehicle reader is owned by a bespoke profile unit; it is called here.
+// From the generated header readstrct_Vehicles.h.
 struct Vehicle : GameObjectBasic {
-    unsigned char unknown64[0xec - 0x40];
-    void Read(DataStream& stream);
+    int unknown64, unknown68, unknown72;
+    float unknown76;
+    int unknown80, unknown84, unknown88, unknown92, unknown96;
+    int count100;
+    int* values104;
+    int unknown108, unknown112;
+    float unknown116, unknown120;
+    int unknown124;
+    float unknown128;
+    int unknown132, unknown136;
+    char* unknown140;
+    int unknown144, unknown148;
+    bool unknown152;
+    unsigned char unobserved153[3];
+    int unknown156, unknown160, unknown164, unknown168, unknown172, unknown176, unknown180;
+    char* unknown184;
+    int unknown188;
+    float unknown192, unknown196, unknown200, unknown204, unknown208, unknown212, unknown216, unknown220;
+    int unknown224, unknown228, unknown232;
+    GOM_READER void Read(DataStream& stream)
+    {
+        GameObjectBasic::Read(stream);
+        unknown64 = stream.ReadInt();
+        unknown68 = stream.ReadInt();
+        unknown72 = stream.ReadInt();
+        unknown76 = stream.ReadFloat();
+        unknown80 = stream.ReadInt();
+        unknown84 = stream.ReadInt();
+        unknown88 = stream.ReadInt();
+        unknown92 = stream.ReadInt();
+        unknown96 = stream.ReadInt();
+        count100 = stream.ReadInt();
+        values104 = static_cast<int*>(CustomAlloc(static_cast<unsigned int>(count100) * sizeof(int),
+            "..\\..\\..\\project_vs2008/..\\sources/Generated/readstrct_Vehicles.h", 194, 2));
+        for (int i = 0; i < count100; ++i)
+            values104[i] = stream.ReadInt();
+        unknown108 = stream.ReadInt();
+        unknown112 = stream.ReadInt();
+        unknown116 = stream.ReadFloat();
+        unknown120 = stream.ReadFloat();
+        unknown124 = stream.ReadInt();
+        unknown128 = stream.ReadFloat();
+        unknown132 = stream.ReadInt();
+        unknown136 = stream.ReadInt();
+        unknown140 = stream.ReadAndAllocateString();
+        unknown144 = stream.ReadInt();
+        unknown148 = stream.ReadInt();
+        unknown152 = stream.ReadBoolean();
+        unknown156 = stream.ReadInt();
+        unknown160 = stream.ReadInt();
+        unknown164 = stream.ReadInt();
+        unknown168 = stream.ReadInt();
+        unknown172 = stream.ReadInt();
+        unknown176 = stream.ReadInt();
+        unknown180 = stream.ReadInt();
+        unknown184 = stream.ReadAndAllocateString();
+        unknown188 = stream.ReadInt();
+        unknown192 = stream.ReadFloat();
+        unknown196 = stream.ReadFloat();
+        unknown200 = stream.ReadFloat();
+        unknown204 = stream.ReadFloat();
+        unknown208 = stream.ReadFloat();
+        unknown212 = stream.ReadFloat();
+        unknown216 = stream.ReadFloat();
+        unknown220 = stream.ReadFloat();
+        unknown224 = stream.ReadInt();
+        unknown228 = stream.ReadInt();
+        unknown232 = stream.ReadInt();
+    }
 };
 
 // Moto adds one integer; its reader is small enough that retail inlines it.
@@ -479,6 +625,11 @@ struct Metro : GameObjectBasic {
 
 class GameObjectList;
 
+class PhysicAttributes {
+public:
+    void Init(unsigned short region, unsigned short surface, const Vector3& position);
+};
+
 class LevelObject {
 public:
     LevelObject();
@@ -537,7 +688,8 @@ public:
     unsigned short flags;           // +0x04
     unsigned char unobserved6[0x0c - 0x06];
     LevelObject* next;              // +0x0c
-    unsigned char unobserved10[0x1c - 0x10];
+    unsigned char unobserved10[0x18 - 0x10];
+    PhysicAttributes* physicAttributes; // +0x18
     char* pendingData;              // +0x1c
     GameObjectList* objectList;     // +0x20
     unsigned char objectType;       // +0x24, index into s_type
@@ -909,6 +1061,9 @@ public:
     LevelObject* CreateGameObjectFromMetatype(int metatype);
     LevelObject* SpawnGameObject(int metatype);
     NPC* spawnNPC(int metatype, int variant, int chance);
+    NPC* spawnNPC(int metatype, int variant, Vector3 position, unsigned short region,
+                  unsigned short surface);
+    void LoadSpawnPoints(const char* filename);
     void Load(char* filename);
     Character* spawnNPCInVehicle(Vehicle* vehicle, int metatype);
 
@@ -916,9 +1071,9 @@ public:
 
 private:
     unsigned char unobserved4[0x408 - 4];
-    int nameCount;              // +0x408
-    char** names;               // +0x40c
-    char* metatypeData;         // +0x410
+    int metatypeCount;          // +0x408
+    unsigned char** metatypeData; // +0x40c
+    int* metatypeSizes;         // +0x410
     int* typeCounts;            // +0x414
     GameObjectList list0;       // +0x418
     GameObjectList list2;       // +0x424
@@ -1136,6 +1291,23 @@ LevelObject* GameObjectManager::GetGameObjectByName(const char* name, bool respa
     return list1.GetGameObjectByName(name, true, respawnDead);
 }
 
+void GameObjectManager::LoadMetatypes()
+{
+    ResStream buffer("./metatypes.gmap", 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    metatypeCount = stream.ReadInt();
+    metatypeData = static_cast<unsigned char**>(
+        CustomAlloc(static_cast<unsigned int>(metatypeCount) * sizeof(*metatypeData), GOM_FILE, 419, 2));
+    metatypeSizes = static_cast<int*>(
+        CustomAlloc(static_cast<unsigned int>(metatypeCount) * sizeof(*metatypeSizes), GOM_FILE, 420, 2));
+    for (int i = 0; i < metatypeCount; ++i) {
+        metatypeSizes[i] = stream.ReadInt();
+        metatypeData[i] = static_cast<unsigned char*>(
+            CustomAlloc(static_cast<unsigned int>(metatypeSizes[i]), GOM_FILE, 424, 2));
+        stream.Read(metatypeData[i], metatypeSizes[i]);
+    }
+}
+
 void GameObjectManager::ConnectTeleportNodes()
 {
     Teleport::PairUpTeleports();
@@ -1181,7 +1353,7 @@ bool GameObjectManager::isCop(const Character* character)
 // Sets up the three object lists, loads metatypes and allocates the zeroed 30-entry
 // type-count table.
 GameObjectManager::GameObjectManager()
-    : nameCount(0), names(0)
+    : metatypeCount(0), metatypeData(0)
 {
     LoadMetatypes();
     typeCounts = static_cast<int*>(CustomAlloc(30 * sizeof(int), GOM_FILE, 73, 2));
@@ -1194,18 +1366,18 @@ void GameObjectManager::Setup()
     s_gom = new (GOM_FILE, 105, 1) GameObjectManager;
 }
 
-// Frees the metatype name table and the two lookup buffers, then destroys the lists.
+// Frees the metatype records and the two lookup buffers, then destroys the lists.
 GameObjectManager::~GameObjectManager()
 {
-    for (int i = 0; i < nameCount; i++) {
-        char*& name = names[i];
-        delete[] name;
-        name = 0;
+    for (int i = 0; i < metatypeCount; i++) {
+        unsigned char*& data = metatypeData[i];
+        delete[] data;
+        data = 0;
     }
-    delete[] names;
-    names = 0;
     delete[] metatypeData;
     metatypeData = 0;
+    delete[] metatypeSizes;
+    metatypeSizes = 0;
     delete[] typeCounts;
     typeCounts = 0;
 }
@@ -1362,6 +1534,15 @@ LevelObject* GameObjectManager::LoadGameObject(DataStream& stream)
     return object;
 }
 
+LevelObject* GameObjectManager::CreateGameObjectFromMetatype(int metatype)
+{
+    BufferStream buffer(1, metatypeSizes[metatype], metatypeData[metatype]);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    LevelObject* object = LoadGameObject(stream);
+    object->objectType = static_cast<unsigned char>(metatype);
+    return object;
+}
+
 LevelObject* GameObjectManager::SpawnGameObject(int metatype)
 {
     LevelObject* object = CreateGameObjectFromMetatype(metatype);
@@ -1411,6 +1592,38 @@ NPC* GameObjectManager::spawnNPC(int metatype, int variant, int chance)
     }
     // The observed return is SpawnGameObject's unadjusted pointer.
     return reinterpret_cast<NPC*>(SpawnGameObject(metatype));
+}
+
+NPC* GameObjectManager::spawnNPC(int metatype, int variant, Vector3 position,
+                                 unsigned short region, unsigned short surface)
+{
+    NPC* npc = spawnNPC(metatype, variant, -1);
+    npc->OnSpawn();
+    npc->SetPosition(position);
+    npc->physicAttributes->Init(region, surface, npc->GetPosition());
+    npc->SetPosition(position);
+    AddGameObjectOfType(LevelObject::s_type[npc->objectType]);
+    return npc;
+}
+
+namespace {
+enum SpawnRecordType { SpawnPointRecord = 12, SpawnZoneRecord = 13 };
+}
+
+void GameObjectManager::LoadSpawnPoints(const char* filename)
+{
+    ResStream buffer(filename, 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    int count = stream.ReadInt();
+    for (int i = 0; i < count; ++i) {
+        int size = stream.ReadInt();
+        int end = stream.Tell() + size;
+        int type = stream.Peek4();
+        if (type == SpawnPointRecord || type == SpawnZoneRecord)
+            LoadGameObject(stream);
+        if (stream.Tell() != end)
+            stream.Seek(end, 0);
+    }
 }
 
 // Spawns an NPC (a random metatype from the vehicle's list when none is given), seats it
