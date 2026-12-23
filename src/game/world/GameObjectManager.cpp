@@ -58,13 +58,15 @@ inline __attribute__((noinline)) void* operator new(size_t size, const char* fil
 // unreferenced gameloft::ai arrays from a shared header, then the source-path strings, with
 // strings of the bespoke-profile functions in between. The three strings used here are
 // named arrays, each in its own section, so that each can be placed at its retail address
-// inside that block.
-#define GOM_STRING(name) static const char name[] __attribute__((section(".rodata." #name)))
-GOM_STRING(kGeneratedPrimitivesFile) =
+// inside that block. The sections use GCC's default name for each object
+// (.rodata._ZL<length><name>), as -fdata-sections would.
+#define GOM_STRING(name, length) \
+    static const char name[] __attribute__((section(".rodata._ZL" #length #name)))
+GOM_STRING(kGeneratedPrimitivesFile, 24) =
     "..\\..\\..\\project_vs2008/..\\sources/Generated/readstrct_GameplayPrimitives.h";
-GOM_STRING(kGameObjectManagerFile) =
+GOM_STRING(kGameObjectManagerFile, 22) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\World\\GameObjectManager.cpp";
-GOM_STRING(kAnimationManagerFile) =
+GOM_STRING(kAnimationManagerFile, 21) =
     "..\\..\\..\\project_vs2008/..\\sources/Game/Gangstar/AnimationManager.h";
 
 #define GOM_FILE kGameObjectManagerFile

@@ -75609,17 +75609,17 @@
             ]
           ]
         },
-        ".rodata.kGeneratedPrimitivesFile": {
+        ".rodata._ZL24kGeneratedPrimitivesFile": {
           "address": "0x5b91cc",
           "size": 76,
           "sha256": "c8b53f739d89228141b9959554b31443e9b516f2437b609df48c0fd9af06fa48"
         },
-        ".rodata.kGameObjectManagerFile": {
+        ".rodata._ZL22kGameObjectManagerFile": {
           "address": "0x5b9270",
           "size": 68,
           "sha256": "1dae718ba000a464cf58c1fd20e1ae0cc357820d5c475947cfa8c019c00af5d5"
         },
-        ".rodata.kAnimationManagerFile": {
+        ".rodata._ZL21kAnimationManagerFile": {
           "address": "0x5b92b4",
           "size": 68,
           "sha256": "aabf51b947b03175a74d8918656d6e2454208f6c29bbc86cbac11b8140059c01"

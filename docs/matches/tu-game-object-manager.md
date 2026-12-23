@@ -47,9 +47,8 @@ v3.7.6 item C).
 
 ## Verification status
 
-Waiting for got-tools v3.7.6. v3.7.5 fails twice. First, `check_comdat_emission` builds
-`emitted` by section name from a dict keyed by section index, so the 20 retail-WEAK
-selections called from selected functions (1,434 bytes) are rejected. Second, it refuses
-the plain `.data.rel.ro` vtable (item C). With the unreleased v3.7.6 tools in a scratch
-tree, `tryunit tu-game-object-manager memory-front-ends world-free-stubs` prints EXACT for
-all 71 symbols, rc=0. The trimmed units also verify EXACT with v3.7.5.
+With got-tools v3.7.7, `tryunit tu-game-object-manager memory-front-ends world-free-stubs`
+prints EXACT for all 71 symbols, rc=0, and check_repository passes. v3.7.7 requires a section
+attribute to use GCC's default name for its object, so the three named path strings live in
+`.rodata._ZL<length><name>` sections. The six bespoke-profile units stay; they are listed in
+`config/tu-profile-units.txt`.
