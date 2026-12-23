@@ -219,11 +219,6 @@
       "base_path": "build/android-arm/base/application-render-getters.elf"
     },
     {
-      "name": "batch-grid-all-done-loading",
-      "target_path": "build/android-arm/target/batch-grid-all-done-loading.o",
-      "base_path": "build/android-arm/base/batch-grid-all-done-loading.elf"
-    },
-    {
       "name": "idrawable-comp",
       "target_path": "build/android-arm/target/idrawable-comp.o",
       "base_path": "build/android-arm/base/idrawable-comp.elf"
@@ -617,11 +612,6 @@
       "name": "batch-grid-visit-sets",
       "target_path": "build/android-arm/target/batch-grid-visit-sets.o",
       "base_path": "build/android-arm/base/batch-grid-visit-sets.elf"
-    },
-    {
-      "name": "batch-grid-set-released",
-      "target_path": "build/android-arm/target/batch-grid-set-released.o",
-      "base_path": "build/android-arm/base/batch-grid-set-released.elf"
     },
     {
       "name": "stream-texture-mat-lookup",
@@ -1022,11 +1012,6 @@
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
-    },
-    {
-      "name": "batchgrid-do-release",
-      "target_path": "build/android-arm/target/batchgrid-do-release.o",
-      "base_path": "build/android-arm/base/batchgrid-do-release.objdiff.elf"
     },
     {
       "name": "batchgrid-register-sprite-renderer",
@@ -1907,16 +1892,6 @@
       "name": "world-free-stubs",
       "base_path": "build/android-arm/base/world-free-stubs.elf",
       "target_path": "build/android-arm/target/world-free-stubs.o"
-    },
-    {
-      "name": "collision-callback-destroy",
-      "target_path": "build/android-arm/target/collision-callback-destroy.o",
-      "base_path": "build/android-arm/base/collision-callback-destroy.objdiff.elf"
-    },
-    {
-      "name": "collision-callback-create",
-      "target_path": "build/android-arm/target/collision-callback-create.o",
-      "base_path": "build/android-arm/base/collision-callback-create.objdiff.elf"
     },
     {
       "name": "teleport-load",
@@ -3207,6 +3182,11 @@
       "name": "tu-file-system-base",
       "target_path": "build/android-arm/target/tu-file-system-base.o",
       "base_path": "build/android-arm/base/tu-file-system-base.objdiff.elf"
+    },
+    {
+      "name": "tu-batch-grid",
+      "target_path": "build/android-arm/target/tu-batch-grid.o",
+      "base_path": "build/android-arm/base/tu-batch-grid.objdiff.elf"
     }
   ]
 }

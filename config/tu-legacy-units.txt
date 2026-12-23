@@ -35,11 +35,8 @@ application-update-tick
 asprite-stubs
 audio-stubs
 audio-trivial-members
-batch-grid-all-done-loading
-batch-grid-set-released
 batch-grid-view-rect-sub
 batch-grid-visit-sets
-batchgrid-do-release
 batchgrid-register-sprite-renderer
 batchgrid-view-callback-dtor
 batchgrid-view-callback-subclass-dtors
@@ -129,8 +126,6 @@ character-visibility
 character-world-queries
 clear-map-tex-mat
 clight-factory-create-morph
-collision-callback-create
-collision-callback-destroy
 confirm-payment-ctor
 control-handler-buttons
 control-handler-camera
