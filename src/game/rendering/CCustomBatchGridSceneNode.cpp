@@ -1095,7 +1095,7 @@ CCustomBatchGridSceneNode::CCustomBatchGridSceneNode(
 
 bool isCollisionSegment(CCustomBatchGridSceneNode* node, void* segment);
 
-// NONMATCHING, uncredited (open extra; 82 bytes differ, same size). See
+// NONMATCHING, uncredited (open extra; 100 linked bytes differ, same size). See
 // nonmatching/rendering/BatchGridCollisions.md.
 // Builds the bodies of the queued segments that lie inside box. Segments that are not
 // loaded yet go back to the end of the queue; limited caps the segments per call.
