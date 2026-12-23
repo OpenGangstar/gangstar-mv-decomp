@@ -75,6 +75,7 @@ public:
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator*(const T v) const { return vector3d<T>(X * v, Y * v, Z * v); }
     vector3d<T> operator/(const T v) const
     {
         T i = (T)1.0 / v;
@@ -130,9 +131,18 @@ template<class T> inline const T clamp(const T& value, const T& low, const T& hi
     return min_(max_(value, low), high);
 }
 
+const float PI = 3.14159265359f;
+const float RADTODEG = 180.0f / PI;
+const float DEGTORAD = PI / 180.0f;
+
 class quaternion {
 public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion(const vector3df& vec) { set(vec.X, vec.Y, vec.Z); }
+    quaternion operator*(const quaternion& other) const;
+    quaternion& set(float x, float y, float z);
+    quaternion& rotationFromTo(const vector3df& from, const vector3df& to);
     void toEulerDegree(vector3d<float>& euler) const;
     quaternion& fromAngleAxis(float angle, const vector3df& axis);
 
@@ -295,7 +305,7 @@ public:
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
-    virtual void slot4();
+    virtual void slot4(int, int);                              // +0x10
     virtual void slot5();
     virtual void slot6();
     virtual void slot7();
@@ -563,6 +573,8 @@ struct Boat {
 
 struct PhysicMaterial {
     unsigned short type;
+    unsigned char unobserved2[0x28 - 2];
+    Vector3 normal;       // +0x28, ground normal
 };
 
 class PhysicAttributes {
@@ -1395,7 +1407,7 @@ public:
     bool engineLoadFlag;                            // +0xe4
     unsigned char unobservedE5[0xf8 - 0xe5];
     unsigned int trailWidth;                        // +0xf8
-    unsigned char unobservedFC[0x100 - 0xfc];
+    unsigned int wheelSpacing;                      // +0xfc
     int fireStartTime;                              // +0x100
     int fireTime;                                   // +0x104
     unsigned char unobserved108[0x114 - 0x108];
@@ -1405,7 +1417,8 @@ public:
     bool boatFlag;                                  // +0x124
     bool field125;                                  // +0x125
     bool lowVehicle;                                // +0x126
-    unsigned char unobserved127[0x134 - 0x127];
+    unsigned char unobserved127[0x128 - 0x127];
+    Vector3 previousVelocity;                       // +0x128
     Vector3 velocity;                               // +0x134
     unsigned char unobserved140[0x14c - 0x140];
     float doorAnimSpeed;                            // +0x14c
@@ -1758,6 +1771,84 @@ void Boat::respondToCollision(const Vector3& normal, float force)
     wheels[1].onGround = false;
     wheels[2].onGround = false;
     wheels[3].onGround = false;
+}
+
+// One physics step: keeps the last velocity, drives the two wake effects from the speed over water,
+// tilts the hull and wheel nodes, and lays the enabled-node (shadow) on the ground normal.
+void Boat::step()
+{
+    if (!isEnabled())
+        return;
+    if (driver && driver->isCurrentPlayer())
+        UpdateCarTireTrails(1, 192);
+    flags &= ~15u;
+    turnLeft = false;
+    turnAmount = 0.0f;
+    previousVelocity = velocity;
+    velocity = Vector3(body->linearVelocity.x, body->linearVelocity.y, velocity.Z);
+
+    const Vector3 position = GetPosition();
+    const float wakeSpeed = maxSpeed2a0 * 0.2;
+    const float excess = speed - wakeSpeed;
+    const float ratio = excess / (maxSpeed2a0 - wakeSpeed);
+    const bool onWater = physics->material->type == PhysicAttributes::MATERIAL_TYPE_WATER;
+    if (wakeParents[0]) {
+        wakeNodes[0]->setVisible(true);
+        glitch::scene::ITimelineController* timeline = wakeNodes[0]->getAnimators().front()->getTimelineCtrl();
+        if (timeline) {
+            if (position.Z < 0.0f && excess > 0.0f && onWater) {
+                timeline->setCurrentTime((int)((float)(timeline->startTime + timeline->endTime) * 0.5f * ratio));
+            } else {
+                timeline->setCurrentTime(timeline->startTime);
+                wakeNodes[0]->getAnimators().front()->slot4(0, 0);
+            }
+        }
+    }
+    if (wakeParents[1]) {
+        wakeNodes[1]->setVisible(true);
+        glitch::scene::ITimelineController* timeline = wakeNodes[1]->getAnimators().front()->getTimelineCtrl();
+        if (timeline) {
+            if (position.Z < 0.0f && excess > 0.0f && onWater)
+                timeline->setCurrentTime((int)((float)(timeline->startTime + timeline->endTime) * 0.5f * ratio));
+            else
+                timeline->setCurrentTime(timeline->startTime);
+        }
+    }
+    _updateWaterSound();
+    rotationZ = body->m_angle * -glitch::core::RADTODEG;
+    _setYaw(rotationZ * glitch::core::DEGTORAD);
+
+    if (!field43c) {
+        if (!isDead()) {
+            hullNode->setPosition(Vector3(0.0f, 0.0f,
+                (wheels[0].field3c + wheels[1].field3c + wheels[2].field3c + wheels[3].field3c) / 4.0f));
+            hullNode->setRotation(glitch::core::quaternion(Vector3(0.0f, rotationY, 0.0f)));
+        } else {
+            hullNode->setPosition(Vector3(0.0f, 0.0f, 0.0f));
+            hullNode->setRotation(glitch::core::quaternion(0.0f, 0.0f, 0.0f));
+        }
+    }
+    for (int i = 0; i < wheelCount; i += 2) {
+        const Vector3 left = wheels[i].offset + Vector3(0.0f, 0.0f, wheelSpacing + wheels[i].field28);
+        const Vector3 right = wheels[i + 1].offset + Vector3(0.0f, 0.0f, wheelSpacing + wheels[i + 1].field28);
+        wheels[i].node->setPosition((left + right) * 0.5f);
+    }
+    if (enabledSceneNode) {
+        Vector3 ground = GetPosition();
+        ground.Z = groundOffset + 3.0f;
+        enabledSceneNode->setPosition(ground);
+        const Vector3 normal = physics->material->normal;
+        glitch::core::quaternion yaw;
+        glitch::core::quaternion tilt;
+        if (normal.dotProduct(Vector3(0.0f, 0.0f, 1.0f)) <= -1.0f)
+            tilt.fromAngleAxis(glitch::core::PI, Vector3(0.0f, 0.0f, 1.0f));
+        else
+            tilt.rotationFromTo(physics->material->normal, Vector3(0.0f, 0.0f, 1.0f));
+        yaw.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, Vector3(0.0f, 0.0f, 1.0f));
+        enabledSceneNode->setRotation(tilt * yaw);
+    }
+    for (int i = 0; i < wheelCount; ++i)
+        wheels[i].squishHeight = 0.0f;
 }
 
 Boat::Boat()
