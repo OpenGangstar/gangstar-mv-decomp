@@ -11,7 +11,6 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
-| ActorUpdateVehicleInteraction::setup | 0x2fd910 | 916/916 | 0 | exact in an object comparison; the unit cannot be verified with it, see below |
 | ActorFollowPath::skip | 0x2f46c4 | 104/104 | 0 | matched in the first version of the patch; see below |
 | Data::StoryWaitCheckpointVehicle::read | 0x306474 | 484/484 | 8 | two registers swapped; the unit source holds this body, uncredited |
 | ActorFollowTarget::setup | 0x2f9e08 | 372/372 | 79 | block order |
@@ -64,9 +63,8 @@ buffers, and ActorSetWeapon::setWeapon are in this folder.
 
 ## Flag tests and block order
 
-StoryWaitPhoto::update and ActorWaitGetIn::update have since been matched, and
-ActorUpdateVehicleInteraction::setup is exact at object level. The first and
-the last differed only in the order of the out-of-line blocks. The cause was the form of a flag test: `(flags & mask) == mask` compiles to the same instructions as `flags & mask`, but GCC 4.4 gives
+StoryWaitPhoto::update, ActorWaitGetIn::update and ActorUpdateVehicleInteraction::setup have since been
+matched. The first and the last differed only in the order of the out-of-line blocks. The cause was the form of a flag test: `(flags & mask) == mask` compiles to the same instructions as `flags & mask`, but GCC 4.4 gives
 the branch another probability, and the block order follows from the probabilities. A bool helper such as
 
     bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
@@ -82,12 +80,9 @@ ActorWaitGetIn::update needed the found vehicle and its driver to come from inli
 that an inlined helper returns gets a later SSA version, and GCC orders the operands of a compare by
 version.
 
-## ActorUpdateVehicleInteraction::setup: what blocks the selection
+## ActorUpdateVehicleInteraction::setup
 
-The switch table of this function (0x5bc680, 48 bytes) is directly before the three vehicle transition
-tables (0x5bc6b0, 240 bytes) in retail, and GCC puts all four in one plain `.rodata` in the same order.
-The `.rodata` entry of `jump_tables` accepts parts that are switch tables or `CSWTCH.N` objects, not
-named constants, so the verifier refuses the section. Giving each transition table a section of its own
-makes the static initializer (0x2eb520, 68 bytes) differ, because it reaches all three through one
-section anchor. The verifier needs named local objects as parts of the shared section. The function
-then also needs external entries for the 15 Character and Vehicle methods that it calls and that the unit lacks. It has had six forms.
+The function is now selected and exact after linking, with the saved sixth form unchanged. Its switch
+table (0x5bc680, 48 bytes) is directly before the three vehicle transition tables (0x5bc6b0, 240 bytes),
+and all four are in one plain `.rodata`. The verifier accepts that section since got-tools v3.7.15, which
+allows named objects as parts of a shared `.rodata`.

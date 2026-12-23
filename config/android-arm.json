@@ -79251,6 +79251,10 @@
         "_ZN13ScriptCommandIN4Data11SystemDebugEE8readDataEP11IStreamBase": {
           "kind": "code",
           "address": "0x306c41"
+        },
+        "_ZN14ScriptCommands29ActorUpdateVehicleInteraction5setupEv": {
+          "kind": "code",
+          "address": "0x2fd911"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -79884,10 +79888,20 @@
           "size": 84,
           "sha256": "d80c23dbe05686155556791914a106215a67f5df3f078cea2f2e292decb05fa0"
         },
+        "_ZN7Vehicle12addPassengerEP9Character": {
+          "address": "0x34e05d",
+          "size": 156,
+          "sha256": "d7bc0204516a957e7c3ec96c9d00b462e6eaa095e0e95f4d1632ab4436678ce7"
+        },
         "_ZN7Vehicle13closeAllDoorsEv": {
           "address": "0x34643d",
           "size": 20,
           "sha256": "8e121e713852e0ff1091079c4592167c6438077ab9d27b6126f8d17951b918ec"
+        },
+        "_ZN7Vehicle15removePassengerEP9Character": {
+          "address": "0x345b15",
+          "size": 84,
+          "sha256": "f456c6a7cd36929e4e3531a93c71de495b7a29ac6367b4dd3bd7ead69df12597"
         },
         "_ZN7Vehicle5brakeEf": {
           "address": "0x345dd9",
@@ -79914,10 +79928,20 @@
           "size": 48,
           "sha256": "93223259a10d39cc5f29af9e54e4b4db5cc270f579168b541a23083748ff9b9e"
         },
+        "_ZN7Vehicle8openDoorEb": {
+          "address": "0x34c4ad",
+          "size": 152,
+          "sha256": "5227a8f9fd20785c70281f8c566221c8796766910070602e27f789d9200e1044"
+        },
         "_ZN7Vehicle8setSpeedEv": {
           "address": "0x347989",
           "size": 980,
           "sha256": "a1f4643d7ed92bd3379d7d5895ea584b9bd492768171ad1a974255b794b8c6bb"
+        },
+        "_ZN7Vehicle9closeDoorEb": {
+          "address": "0x346409",
+          "size": 52,
+          "sha256": "6b6b13772dc6e45ad3fe938d49f6ca9fe83c364a51902b75d5811462dfcef273"
         },
         "_ZN7Vehicle9stopChaseEv": {
           "address": "0x346a9d",
@@ -80039,6 +80063,11 @@
           "size": 820,
           "sha256": "d20ad56f7b2faca58bd22f68b9ed35cf8a0ec4abaa539e029a08700f4e0a5976"
         },
+        "_ZN9Character12enterVehicleEbbb": {
+          "address": "0x3176fd",
+          "size": 164,
+          "sha256": "37c0f4db55693b0fed444eac74b9cd343250720df84812da462c93fb7a5d9009"
+        },
         "_ZN9Character12nextWaypointERN6glitch4core8vector3dIfEE": {
           "address": "0x3122c5",
           "size": 112,
@@ -80099,6 +80128,11 @@
           "size": 60,
           "sha256": "2d2b15db6542a267392eb05647573a238068961b15368118f39b52449ec96d47"
         },
+        "_ZN9Character14throwOutDriverEb": {
+          "address": "0x31084d",
+          "size": 436,
+          "sha256": "3760649d353caa26a8122006145ed5cdccc0a9df1d9f47f59e154b11d19eb247"
+        },
         "_ZN9Character15clearFollowPathEv": {
           "address": "0x30c1c5",
           "size": 14,
@@ -80114,6 +80148,21 @@
           "size": 100,
           "sha256": "b9de17c288468e5849f0b76c94f1ef5c1bb940cad39cda01a89662d7d3f07e6a"
         },
+        "_ZN9Character15getOutOfVehicleEbb": {
+          "address": "0x3159f1",
+          "size": 504,
+          "sha256": "dd106c68cfdc520afd4636e074dd06890f7702f03ff3973ebf6ba6ec69f67781"
+        },
+        "_ZN9Character15initAsPassengerEv": {
+          "address": "0x315e5d",
+          "size": 192,
+          "sha256": "9a6ad75a0cf8c12e8e910d1e72fbed38abda60d2984412a49b09e96ece4cde69"
+        },
+        "_ZN9Character15openVehicleDoorEb": {
+          "address": "0x317645",
+          "size": 184,
+          "sha256": "0c48194dd6f2972b0881c59a6b34a31fd4d08780b6ee1fe8bb244739544a3890"
+        },
         "_ZN9Character15reparentToWorldEv": {
           "address": "0x315225",
           "size": 236,
@@ -80123,6 +80172,11 @@
           "address": "0x310ac5",
           "size": 92,
           "sha256": "83d2e2b3e2b3e4fc1912a234a7d72a9e7d4c241de39aa72ffa01da21471be18e"
+        },
+        "_ZN9Character16ejectFromVehicleEb": {
+          "address": "0x315459",
+          "size": 384,
+          "sha256": "99fd87fb8570fe8e97ee8eda4c72b9d6837de3bc56104e4a97216393cc9e1a79"
         },
         "_ZN9Character16removeCollisionsEv": {
           "address": "0x310b8d",
@@ -80159,6 +80213,11 @@
           "size": 96,
           "sha256": "e585343e9c2d444463543952e7cd0ee2cd06d4b824d0a4e71534902a13fb7fff"
         },
+        "_ZN9Character18thrownOutOfVehicleEb": {
+          "address": "0x315be9",
+          "size": 468,
+          "sha256": "61f87dc1abe2c8a9d6df7d33429f333cb90900966ed0474b329e76a295e765ca"
+        },
         "_ZN9Character18updateSubAnimationEv": {
           "address": "0x30edc5",
           "size": 172,
@@ -80178,6 +80237,11 @@
           "address": "0x30fa01",
           "size": 264,
           "sha256": "5430580d6ad5cdfa8ee7a5222ed0cb5e3f83cee3e18101e1e78caf58825948ab"
+        },
+        "_ZN9Character26closeVehicleDoorFromInsideEb": {
+          "address": "0x315dbd",
+          "size": 160,
+          "sha256": "4cc707970a9a2b3897468525cadb4e518c9585f3a1d9a4606604dc48ee643e98"
         },
         "_ZN9Character3aimEb": {
           "address": "0x31783d",
@@ -80399,6 +80463,16 @@
           "size": 4,
           "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
         },
+        "_ZNK7Vehicle10isLeftDoorEi": {
+          "address": "0x346351",
+          "size": 8,
+          "sha256": "87cfae860c84acdc67cbfbf58ee297a484220297bb21245c2943626a4a80fd15"
+        },
+        "_ZNK7Vehicle14getOpenedDoorsEv": {
+          "address": "0x346a5d",
+          "size": 36,
+          "sha256": "4706eb20d8e28afc97ef142cd254bf1bc97d4ec38f7ec7c578b87b5705a8916c"
+        },
         "_ZNK8SaveGame14MiniSaveExistsEv": {
           "address": "0x2cb2a1",
           "size": 24,
@@ -80413,6 +80487,11 @@
           "address": "0x28e751",
           "size": 64,
           "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
+        "_ZNK9Character14canFightPlayerEv": {
+          "address": "0x30c445",
+          "size": 12,
+          "sha256": "fbd014d20868a8e632f20d5bd62e90f7d897832b9f2d93b70b9602f47bceaaaa"
         },
         "_ZNK9Character15isCurrentPlayerEv": {
           "address": "0x30c471",
@@ -81930,31 +82009,6 @@
           "address": "0x5bc7f4",
           "size": 88,
           "sha256": "7672415486a3f64ebfd200f76657dba653845f707fdc035b1bda699b6697ab1f"
-        },
-        ".rodata": {
-          "address": "0x5bc6b0",
-          "size": 240,
-          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
-          "local_objects": [
-            [
-              0,
-              36,
-              "_ZN8gameloft2aiL17civ_vehicle_transE",
-              "named"
-            ],
-            [
-              36,
-              132,
-              "_ZN8gameloft2aiL17cop_vehicle_transE",
-              "named"
-            ],
-            [
-              168,
-              72,
-              "_ZN8gameloft2aiL22scripted_vehicle_transE",
-              "named"
-            ]
-          ]
         }
       },
       "local_data": {
@@ -82000,7 +82054,6 @@
         "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_",
         "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_",
         "_ZN14ScriptCommands17ActorFollowTarget5setupEv",
-        "_ZN14ScriptCommands29ActorUpdateVehicleInteraction5setupEv",
         "_ZN14ScriptCommands9ActorGoTo5setupEv",
         "_ZN4Data26StoryWaitCheckpointVehicle4readEP11IStreamBase",
         "_ZTV13ScriptCommandIN4Data10ActorDriveEE",
@@ -84495,6 +84548,38 @@
             "sha256": "e57b8458161e937e930d302bc8c2a236cffe26d1fcdd59e65e31e3a87977b578",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
+        }
+      },
+      "jump_tables": {
+        ".rodata": {
+          "address": "0x5bc680",
+          "size": 288,
+          "sha256": "4f2384f95a3fcb9ccfe1a984a3e4ab55d236e5b025c8d097f912170762b591b5",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 48,
+              "function": "_ZN14ScriptCommands29ActorUpdateVehicleInteraction5setupEv"
+            },
+            {
+              "offset": 48,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 84,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 216,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
         }
       }
     },

@@ -398,7 +398,16 @@ public:
     int getNameStrID() const;
     void bumpManeuver();
     void changeWeapon(int weapon);
+    bool canFightPlayer() const;
     void clearFollowPath();
+    void closeVehicleDoorFromInside(bool left);
+    void ejectFromVehicle(bool left);
+    void enterVehicle(bool left, bool animate, bool instant);
+    void getOutOfVehicle(bool left, bool animate);
+    void initAsPassenger();
+    void openVehicleDoor(bool left);
+    void throwOutDriver(bool left);
+    void thrownOutOfVehicle(bool left);
     void copStop();
     void correctCrash();
     void cutoffManeuver();
@@ -413,6 +422,8 @@ public:
     void initDriving(Vehicle* vehicle);
     void initInVehicle(Vehicle* vehicle);
     bool isCurrentPlayer() const;
+    bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
+    bool isEnteringVehicle() const { return hasState(0x2000000) && getVehicle(); }
     bool isInAVehicle() const;
     bool isDying() const { return stateFlags >> 13 & 1; }
     bool isMarkedDead() const { return stateFlags >> 14 & 1; }
@@ -497,7 +508,9 @@ public:
     LevelObject* target;                    // +0x64c
     unsigned char unknown650[0x664 - 0x650];
     bool turning;                           // +0x664, name provisional
-    unsigned char unknown665[0x670 - 0x665];
+    unsigned char unknown665;
+    bool running;                           // +0x666, name provisional
+    unsigned char unknown667[0x670 - 0x667];
     int vehicleExitMode;                    // +0x670, name provisional
     unsigned char unknown674[0x6b4 - 0x674];
     int weaponIndex;                        // +0x6b4
@@ -578,7 +591,9 @@ public:
     void stopDriving(bool instant);
     void storePosition();
 
-    unsigned char unknown70c[0x749 - 0x70c];
+    unsigned char unknown70c[0x724 - 0x70c];
+    int previousWeapon;                     // +0x724, name provisional
+    unsigned char unknown728[0x749 - 0x728];
     bool targetLocked;                      // +0x749
     unsigned char unknown74a[0x750 - 0x74a];
     bool arresting;                         // +0x750
@@ -591,7 +606,7 @@ struct VehicleWheel {
 
 class Vehicle : public LevelObject {
 public:
-    // Slots 52-76 are not observed here.
+    // Slots 52-59 and 61-76 are not observed here.
     virtual void slot52();
     virtual void slot53();
     virtual void slot54();
@@ -600,7 +615,7 @@ public:
     virtual void slot57();
     virtual void slot58();
     virtual void slot59();
-    virtual void slot60();
+    virtual void startDriving();
     virtual void slot61();
     virtual void slot62();
     virtual void slot63();
@@ -620,7 +635,13 @@ public:
     virtual bool canShowHighlight() const;  // +308, name provisional
 
     void brake(float amount);
+    void addPassenger(Character* passenger);
     void closeAllDoors();
+    void closeDoor(bool left);
+    int getOpenedDoors() const;
+    bool isLeftDoor(int door) const;
+    void openDoor(bool left);
+    void removePassenger(Character* passenger);
     void explode(bool damage, bool sound);
     VehicleWheel* getWheel(int index);
     int getWheelCount() const { return wheelCount; }
@@ -7227,10 +7248,104 @@ ActorUpdateVehicleInteraction::ActorUpdateVehicleInteraction(Script* owner) : Sc
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ActorUpdateVehicleInteraction::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(actorName));
+    Vehicle* vehicle = static_cast<Vehicle*>(script->findObject(vehicleName));
+    actor->aiSetVehicle(vehicle);
+    actor->running = false;
+    actor->setVehicle(vehicle);
+    switch (interaction) {
+    case 0:
+        if (actor->isCurrentPlayer() && actor->getWeapon()) {
+            actor->lowerWeapon(true);
+            Player::s_player->previousWeapon = actor->getWeapon()->getWeaponType();
+        }
+        actor->openVehicleDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
+        break;
+    case 1:
+        actor->throwOutDriver(vehicle->isLeftDoor(actor->vehicleExitMode));
+        if (actor->isCurrentPlayer() && vehicle->driver->canFightPlayer())
+            vehicle->driver->setCanFight(true);
+        break;
+    case 2:
+        if (actor->isCurrentPlayer()) {
+            if (actor->getWeapon()->getWeaponType() != 1) {
+                actor->lowerWeapon(true);
+                Player::s_player->previousWeapon = actor->getWeapon()->getWeaponType();
+            }
+            Application::GetInstance()->controlManager->lock();
+        }
+        if (actor->isPlayer())
+            actor->setWeapon(1);
+        else
+            actor->changeWeapon(1);
+        actor->enterVehicle(vehicle->isLeftDoor(actor->vehicleExitMode), true, false);
+        break;
+    case 3:
+        actor->closeVehicleDoorFromInside(vehicle->isLeftDoor(actor->vehicleExitMode));
+        break;
+    case 4: {
+        int door = vehicle->getOpenedDoors();
+        if (door)
+            actor->closeVehicleDoorFromInside(vehicle->isLeftDoor(door));
+        if (actor->isCurrentPlayer())
+            vehicle->setProperty(144, 1);
+        break;
+    }
+    case 5:
+        if (actor->isCurrentPlayer())
+            Application::GetInstance()->controlManager->unlock();
+        actor->vehicleExitMode = 0;
+        if (actor->isCurrentPlayer()) {
+            if (vehicle->driver) {
+                vehicle->addPassenger(vehicle->driver);
+                vehicle->driver->initAsPassenger();
+            }
+        } else if (vehicle->driver) {
+            actor->initAsPassenger();
+            vehicle->addPassenger(actor);
+            break;
+        }
+        actor->drive();
+        vehicle->startDriving();
+        break;
+    case 6:
+        actor->thrownOutOfVehicle(vehicle->isLeftDoor(actor->vehicleExitMode));
+        if (actor->isEnteringVehicle())
+            vehicle->removePassenger(actor);
+        break;
+    case 7:
+        if (actor->isPlayer())
+            actor->setWeapon(1);
+        else
+            actor->changeWeapon(1);
+        vehicle->openDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
+        break;
+    case 8:
+        if (actor->isCurrentPlayer())
+            Application::GetInstance()->controlManager->lock();
+        actor->ejectFromVehicle(vehicle->isLeftDoor(actor->vehicleExitMode));
+        if (actor->isEnteringVehicle())
+            vehicle->removePassenger(actor);
+        break;
+    case 9:
+        actor->getOutOfVehicle(vehicle->isLeftDoor(actor->vehicleExitMode), true);
+        actor->show(false);
+        break;
+    case 10:
+        vehicle->closeDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
+        if (vehicle->isLeftDoor(actor->vehicleExitMode))
+            actor->setAnimation2(24, 1.0f, false, 6, 125, 0);
+        else
+            actor->setAnimation2(25, 1.0f, false, 6, 125, 0);
+        break;
+    case 11:
+        actor->finishedStopDriving();
+        vehicle->setProperty(144, 0);
+        actor->vehicleExitMode = 0;
+        break;
+    }
 }
 
 IScriptCommand* ActorUpdateVehicleInteraction::create(Script* owner)
