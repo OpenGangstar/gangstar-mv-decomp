@@ -1059,11 +1059,6 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "grenade-accessors",
-      "target_path": "build/android-arm/target/grenade-accessors.o",
-      "base_path": "build/android-arm/base/grenade-accessors.o"
-    },
-    {
       "name": "molotov-accessors",
       "target_path": "build/android-arm/target/molotov-accessors.o",
       "base_path": "build/android-arm/base/molotov-accessors.o"

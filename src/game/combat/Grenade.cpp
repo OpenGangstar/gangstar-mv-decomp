@@ -12,9 +12,11 @@
 // follow src/game/combat/WeaponDestructors.cpp; uncalled return types are provisional. The
 // rest is reconstructed from Miami retail assembly.
 //
-// Grenade::getBody is a retail WEAK inline virtual reached only through Grenade's vtable;
-// it stays in its legacy unit for now. Here it is declared before the destructor, so it is
-// the key function and the vtable stays external (retail reaches it through the GOT).
+// Grenade::getBody is a retail WEAK inline virtual reached only through Grenade's vtable.
+// Until Grenade::Update is matched it is emitted through __attribute__((used)) and listed
+// in kept_weak (got-tools v3.7.6, item E). Update, defined elsewhere for now, is declared
+// first, so it is the key function and the vtable stays external (retail reaches it through
+// the GOT).
 //
 // Partial Miami ABI views; field names are provisional. Grenade holds the Box2D body +44,
 // the launching weapon +48, the launcher +52, damage and radius +56/+60, explosion size
@@ -217,10 +219,10 @@ struct Weapon {
 class Grenade : public LevelObject {
 public:
     Grenade();
+    virtual void Update(int elapsed);
     virtual const void* getBody() const;
     virtual ~Grenade();
     virtual void debug(glitch::video::IVideoDriver* driver);
-    virtual void Update(int elapsed);
 
     void startTimer();
     void explode(bool drawEffect);
@@ -269,6 +271,11 @@ private:
     float value184;           // +184
     float value188;           // +188
 };
+
+inline __attribute__((used)) const void* Grenade::getBody() const
+{
+    return body;
+}
 
 void Grenade::debug(glitch::video::IVideoDriver*)
 {

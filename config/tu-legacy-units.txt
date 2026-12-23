@@ -285,7 +285,6 @@ get-renderer-name
 global-tweaks-ctor
 gom-spawn-game-object
 gom-spawn-npc
-grenade-accessors
 grenade-molotov-explode
 gs-car-rental-menu-ctor
 gs-in-game-menu-ctor

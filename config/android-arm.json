@@ -11523,28 +11523,6 @@
         }
       }
     },
-    "grenade-accessors": {
-      "source": "src/game/combat/GrenadeAccessors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK7Grenade7getBodyEv": {
-          "kind": "code",
-          "address": "0x2c3c19"
-        }
-      }
-    },
     "molotov-accessors": {
       "source": "src/game/combat/MolotovAccessors.cpp",
       "flags": [
@@ -76582,6 +76560,10 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZNK7Grenade7getBodyEv": {
+          "kind": "code",
+          "address": "0x2c3c19"
+        },
         "_ZN7Grenade5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x2c3c1d"
@@ -76735,6 +76717,9 @@
           "got_slot": "0x676f04"
         }
       },
+      "kept_weak": [
+        "_ZNK7Grenade7getBodyEv"
+      ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5ba38c",
