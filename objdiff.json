@@ -1204,24 +1204,9 @@
       "base_path": "build/android-arm/base/application-registration.elf"
     },
     {
-      "name": "script-peek-command",
-      "target_path": "build/android-arm/target/script-peek-command.o",
-      "base_path": "build/android-arm/base/script-peek-command.o"
-    },
-    {
-      "name": "script-destructor",
-      "target_path": "build/android-arm/target/script-destructor.o",
-      "base_path": "build/android-arm/base/script-destructor.elf"
-    },
-    {
       "name": "gsfade-draw2d",
       "target_path": "build/android-arm/target/gsfade-draw2d.o",
       "base_path": "build/android-arm/base/gsfade-draw2d.elf"
-    },
-    {
-      "name": "script-accessors",
-      "target_path": "build/android-arm/target/script-accessors.o",
-      "base_path": "build/android-arm/base/script-accessors.o"
     },
     {
       "name": "event-accessors",
@@ -1287,11 +1272,6 @@
       "name": "game-state-iskindof",
       "target_path": "build/android-arm/target/game-state-iskindof.o",
       "base_path": "build/android-arm/base/game-state-iskindof.o"
-    },
-    {
-      "name": "script-reset",
-      "target_path": "build/android-arm/target/script-reset.o",
-      "base_path": "build/android-arm/base/script-reset.o"
     },
     {
       "name": "control-handler-camera",
@@ -2062,11 +2042,6 @@
       "name": "script-commands-combat-i",
       "target_path": "build/android-arm/target/script-commands-combat-i.o",
       "base_path": "build/android-arm/base/script-commands-combat-i.o"
-    },
-    {
-      "name": "script-set-state",
-      "target_path": "build/android-arm/target/script-set-state.o",
-      "base_path": "build/android-arm/base/script-set-state.o"
     },
     {
       "name": "script-commands-combat-j",
@@ -4217,6 +4192,11 @@
       "name": "tu-health-bar",
       "target_path": "build/android-arm/target/tu-health-bar.o",
       "base_path": "build/android-arm/base/tu-health-bar.objdiff.elf"
+    },
+    {
+      "name": "tu-script",
+      "target_path": "build/android-arm/target/tu-script.o",
+      "base_path": "build/android-arm/base/tu-script.objdiff.elf"
     }
   ]
 }

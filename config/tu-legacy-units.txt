@@ -556,7 +556,6 @@ scene-node-manager-get-pool-id
 scene-node-manager-manage
 scene-node-manager-queries
 scene-node-stubs
-script-accessors
 script-command-gettype-a
 script-command-gettype-b
 script-command-gettype-c
@@ -627,10 +626,6 @@ script-commands-system-forwarders
 script-commands-target-setup
 script-data-read
 script-data-read-string
-script-destructor
-script-peek-command
-script-reset
-script-set-state
 script-state-forwarders
 service-missions-got-focus
 set-param-if-present-color

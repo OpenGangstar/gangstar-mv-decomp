@@ -1,0 +1,333 @@
+// The Script.cpp translation unit (file symbol 6563, Game/Scripts/Script.cpp),
+// reconstructed from Miami retail assembly. Adapted from gangstar-wch-decomp
+// 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/scripting/Script.cpp; see
+// src/game/world/WCH-LICENSE.txt.
+//
+// Merged from script-accessors, script-destructor, script-peek-command,
+// script-reset, script-set-state and the Script parts of
+// script-state-forwarders. nextCommand, suspend, resume, rewind, rewindTo,
+// playScript, setUpCheats, getMissionID and finalize come from the misc-1 pool
+// worker, and the constructors from the legacy-a pool worker. update and
+// findObject are open; _GLOBAL__I_ is not selectable.
+//
+// The ARM EABI toolchain uses short enums, so each enum is forced to word size.
+
+extern "C" void* memset(void* destination, int value, unsigned int size);
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+#define SCRIPT_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\Script.cpp"
+
+class LevelObject;
+
+class IScriptCommand {
+public:
+    virtual bool setup();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void revert();
+    virtual void suspend();
+    virtual void resume();
+    virtual int getType() const;
+};
+
+namespace ScriptCommands {
+class VarWait : public IScriptCommand {
+public:
+    void setVariableId();
+};
+
+class MissionStart : public IScriptCommand {
+public:
+    int getMissionID();
+};
+
+class MissionStoreID : public IScriptCommand {
+public:
+    int getMissionID();
+};
+}  // namespace ScriptCommands
+
+class Player {
+public:
+    enum eContext {
+        CONTEXT_ANY = -1,
+        CONTEXT_FORCE_32BIT = 0x7fffffff
+    };
+
+    static Player* s_player;
+
+    unsigned char unknown000[0x754];
+    int context;  // +0x754
+};
+
+class SaveGame {
+public:
+    SaveGame();
+    ~SaveGame();
+    static const char* GetDefaultFilename();
+    void SampleAndSave(const char* filename);
+
+private:
+    int unknown0;
+    int unknown4;
+};
+
+class Script {
+public:
+    enum eType {
+        TYPE_MISSION = 0,
+        TYPE_FORCE_32BIT = 0x7fffffff
+    };
+    enum eState {
+        STATE_LOCKED = 0,
+        STATE_FROZEN = 1,
+        STATE_RUNNING = 2,
+        STATE_WAITING = 3,
+        STATE_SUSPENDED = 4,
+        STATE_FORCE_32BIT = 0x7fffffff
+    };
+    enum {
+        COMMAND_MISSION_START = 99,
+        COMMAND_MISSION_STORE_ID = 103,
+        COMMAND_VAR_WAIT = 167
+    };
+
+    Script(int capacity, eType type);
+    ~Script();
+
+    void addCommand(IScriptCommand* command);
+    bool nextCommand();
+    bool ended() const;
+    void reset(eState state);
+    void rewind(int commandType);
+    void setState(eState state, Player::eContext context);
+    void suspend();
+    eState getState() const;
+    void resume();
+    IScriptCommand* peekCommand(int offset) const;
+    void lock();
+    void freeze(int position);
+    void run();
+    void setParent(Script* script);
+    Script* getParent() const;
+    void rewindTo(int commandType);
+    void setUpCheats();
+    int getMissionID() const;
+    void playScript(int id);
+    void finalize();
+
+private:
+    int capacity;               // +0
+    int count;                  // +4
+    int current;                // +8
+    eType type;                 // +12
+    IScriptCommand** commands;  // +16
+    LevelObject* target;        // +20
+    eState state;               // +24
+    Script* parent;             // +28
+    int context;                // +32
+    bool unknown24;             // +36
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    Script* getScript(int id, Script::eType type) const;
+    const Script* getSaveOnScriptEnd() const;
+    void setSaveOnScriptEnd(const Script* script);
+};
+
+void Script::addCommand(IScriptCommand* command)
+{
+    if (count < capacity) {
+        commands[count++] = command;
+    }
+}
+
+bool Script::nextCommand()
+{
+    if (++current < count) {
+        commands[current]->setup();
+        return true;
+    }
+    return false;
+}
+
+bool Script::ended() const
+{
+    return current == count;
+}
+
+void Script::reset(eState newState)
+{
+    current = -1;
+    state = newState;
+}
+
+// Reverts commands back to (and including) the last command of the requested
+// type, resetting the script when none is left.
+void Script::rewind(int commandType)
+{
+    if (!ended()) {
+        while (current >= 0) {
+            int index = current--;
+            commands[index]->revert();
+            if (commands[index]->getType() == commandType) {
+                return;
+            }
+        }
+    }
+    reset(STATE_LOCKED);
+}
+
+void Script::setState(eState newState, Player::eContext newContext)
+{
+    state = newState;
+    if (newState == STATE_RUNNING) {
+        if (newContext == Player::CONTEXT_ANY)
+            newContext = static_cast<Player::eContext>(Player::s_player->context);
+        else if (newContext != Player::s_player->context)
+            state = STATE_FROZEN;
+        context = newContext;
+    }
+}
+
+void Script::suspend()
+{
+    commands[current]->suspend();
+    setState(STATE_SUSPENDED, Player::CONTEXT_ANY);
+}
+
+Script::eState Script::getState() const
+{
+    return state;
+}
+
+void Script::resume()
+{
+    if (getState() == STATE_SUSPENDED) {
+        commands[current]->resume();
+        setState(STATE_RUNNING, Player::CONTEXT_ANY);
+    }
+}
+
+// Miami clamps a negative index to the first command instead of rejecting it.
+IScriptCommand* Script::peekCommand(int offset) const
+{
+    int index = current + offset;
+    if (index < 0)
+        index = 0;
+    if (index < count)
+        return commands[index];
+    return 0;
+}
+
+void Script::lock()
+{
+    rewind(-1);
+    setState(STATE_LOCKED, Player::CONTEXT_ANY);
+}
+
+void Script::freeze(int position)
+{
+    rewind(position);
+    setState(STATE_FROZEN, Player::CONTEXT_ANY);
+}
+
+void Script::run()
+{
+    setState(STATE_RUNNING, Player::CONTEXT_ANY);
+}
+
+void Script::setParent(Script* script)
+{
+    parent = script;
+}
+
+Script* Script::getParent() const
+{
+    return parent;
+}
+
+void Script::rewindTo(int commandType)
+{
+    if (!ended()) {
+        while (current >= 0 && commands[current]->getType() != commandType) {
+            commands[current--]->revert();
+        }
+    }
+}
+
+void Script::setUpCheats()
+{
+    for (int i = 0; i < count; ++i) {
+        if (commands[i]->getType() == COMMAND_VAR_WAIT) {
+            static_cast<ScriptCommands::VarWait*>(commands[i])->setVariableId();
+        }
+    }
+}
+
+int Script::getMissionID() const
+{
+    for (int i = 0; i < count; ++i) {
+        if (commands[i]->getType() == COMMAND_MISSION_START) {
+            return static_cast<ScriptCommands::MissionStart*>(commands[i])->getMissionID();
+        }
+    }
+    for (int i = 0; i < count; ++i) {
+        if (commands[i]->getType() == COMMAND_MISSION_STORE_ID) {
+            return static_cast<ScriptCommands::MissionStoreID*>(commands[i])->getMissionID();
+        }
+    }
+    return -1;
+}
+
+void Script::playScript(int id)
+{
+    Script* child = ScriptManager::getInstance()->getScript(id, type);
+    child->setParent(this);
+    child->setState(STATE_RUNNING, Player::CONTEXT_ANY);
+    setState(STATE_WAITING, Player::CONTEXT_ANY);
+}
+
+void Script::finalize()
+{
+    rewind(-1);
+    setState(STATE_LOCKED, Player::CONTEXT_ANY);
+    Script* parent = getParent();
+    if (parent) {
+        parent->setState(STATE_RUNNING, Player::CONTEXT_ANY);
+    }
+    if (this == ScriptManager::getInstance()->getSaveOnScriptEnd()) {
+        ScriptManager::getInstance()->setSaveOnScriptEnd(0);
+        SaveGame save;
+        save.SampleAndSave(SaveGame::GetDefaultFilename());
+    }
+}
+
+// Miami deletes each command directly (no ScriptManager::cleanCommand call) and
+// clears the command array pointer.
+Script::~Script()
+{
+    if (commands) {
+        for (int i = 0; i < count; ++i)
+            delete commands[i];
+        delete[] commands;
+        commands = 0;
+    }
+}
+
+// The command array is allocated through the tagged allocator and cleared.
+Script::Script(int capacity, eType type)
+    : capacity(capacity), count(0), current(-1), type(type), commands(0), target(0),
+      state(STATE_LOCKED), parent(0), context(-1), unknown24(false)
+{
+    if (capacity > 0) {
+        commands = static_cast<IScriptCommand**>(CustomAlloc(capacity * sizeof(int), SCRIPT_FILE, 64, 2));
+        memset(commands, 0, this->capacity * sizeof(int));
+    } else {
+        this->capacity = 0;
+    }
+}
