@@ -84647,11 +84647,10 @@
         }
       },
       "local_rodata": {
-        ".rodata._ZL24blockingTutorialMenuName": {
+        ".rodata.str1.4": {
           "address": "0x5b8754",
           "size": 20,
-          "sha256": "10d1021d548c2f734746173273f4eabfc1a56ff141673f165234e41cc4eea82f",
-          "merged_foreign": true
+          "sha256": "10d1021d548c2f734746173273f4eabfc1a56ff141673f165234e41cc4eea82f"
         }
       },
       "extra_definitions": [

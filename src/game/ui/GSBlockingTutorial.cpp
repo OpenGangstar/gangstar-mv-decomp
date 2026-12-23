@@ -81,8 +81,6 @@ private:
     int menuDepth;   // +4
 };
 
-static const char blockingTutorialMenuName[] = "BlockingTutorial";
-
 GSBlockingTutorial::GSBlockingTutorial() : menuDepth(0) {}
 
 GSBlockingTutorial::~GSBlockingTutorial() {}
@@ -112,5 +110,5 @@ void GSBlockingTutorial::ctor(const StateMachine*)
     MenuManager::getInstance()->popAll(false);
     menuDepth = MenuManager::getInstance()->getDepth();
     MenuManager::getInstance()->hideTexts();
-    MenuManager::getInstance()->push(blockingTutorialMenuName, false);
+    MenuManager::getInstance()->push("BlockingTutorial", false);
 }
