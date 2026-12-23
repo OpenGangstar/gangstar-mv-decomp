@@ -35948,6 +35948,10 @@
         "_ZN6PlayerD2Ev": {
           "kind": "code",
           "address": "0x32b6d5"
+        },
+        "_ZN6Player15ResetPlayerTestEb": {
+          "kind": "code",
+          "address": "0x328975"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -36295,11 +36299,6 @@
           "address": "0x3289c1",
           "size": 580,
           "sha256": "ecd85c99d4ca7c102fba9b93ea36ff805e9658f1d48736e2c2daa5c22657fc12"
-        },
-        "_ZN6Player15ResetPlayerTestEb": {
-          "address": "0x328975",
-          "size": 74,
-          "sha256": "2b9849089d696bbe5d26306d2b67379617f5bec86acffa0ffbb5dcf2188efc8d"
         },
         "_ZN6Weapon24getTargetPointedByWeaponEP9Character": {
           "address": "0x2c5b4d",

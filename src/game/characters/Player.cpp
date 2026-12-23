@@ -764,7 +764,7 @@ public:
     virtual void move(float, float);                                      // 95
     virtual void setNextAnimation(int, int, bool, int);
     virtual void setAnimation(int, float, bool, int, int, AnimationEndCallback);   // 97 (+0x184)
-    virtual void setAnimation2(int, float, bool, int, int, AnimationEndCallback);  // 98 (+0x188)
+    virtual bool setAnimation2(int, float, bool, int, int, AnimationEndCallback);  // 98 (+0x188)
     virtual bool isTargetable();
     virtual bool canDetect(Character*);                                   // 100
     virtual float getThreatFactor(Character*);                            // 101
@@ -1573,6 +1573,13 @@ void Player::setProperty(int property, int value)
 int Player::getProperty(int property) const
 {
     return Character::getProperty(property);
+}
+
+void Player::ResetPlayerTest(bool)
+{
+    setCameraOffset(Vector3(0.0f, 1.0f, 0.0f));
+    setAnimation2(83, 1.0f, false, 6, 125, 0);
+    resetCollisions();
 }
 
 Player::~Player()
