@@ -16558,6 +16558,14 @@
         "_ZN15IControlHandlerD0Ev": {
           "kind": "code",
           "address": "0x2c1ffd"
+        },
+        "_ZN21DrivingControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c1a5d"
+        },
+        "_ZN21DrivingControlHandler7onEventEPK6IEventPK12EventManager": {
+          "kind": "code",
+          "address": "0x2c1db9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -16666,6 +16674,21 @@
           "size": 524,
           "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
         },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN18SideMissionManager5startEv": {
+          "address": "0x2e466d",
+          "size": 88,
+          "sha256": "b75fc51c05b9ef15be2d742d75f26e1a6a7c1001ae80bb553d6c7b8b65efb6d8"
+        },
+        "_ZN21DrivingControlHandler20handleEnterCarButtonEPK15EvVirtualButton": {
+          "address": "0x2c18d1",
+          "size": 204,
+          "sha256": "22106b0d11586a5f2baf58294fefab96f979726e5dd4afc7fbf2365566786c3a"
+        },
         "_ZN6Player12switchWeaponEib": {
           "address": "0x328581",
           "size": 212,
@@ -16680,6 +16703,16 @@
           "address": "0x317fe1",
           "size": 2384,
           "sha256": "0ff9a7ad655517083402a3cc5646779d93983286e6de8aab5d8712e294cb4991"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "_ZNK15CControlManager8isLockedEv": {
+          "address": "0x2c1131",
+          "size": 22,
+          "sha256": "17f7b2de3d1569cc410b659edf64c8466942772324c47509fed06802105af051"
         },
         "_ZNK6Weapon7getClipEv": {
           "address": "0x2c5535",
@@ -16760,6 +16793,9 @@
         "_ZN12EventManager14s_eventManagerE": {
           "got_slot": "0x67408c"
         },
+        "_ZN12StateMachine14s_isInMainMenuE": {
+          "got_slot": "0x676ecc"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
         },
@@ -16777,7 +16813,8 @@
         }
       },
       "extra_definitions": [
-        "_ZTV15IControlHandler"
+        "_ZTV15IControlHandler",
+        "_ZTV21DrivingControlHandler"
       ],
       "comdat_referrers": {
         "_ZTV15IControlHandler": {
@@ -16790,6 +16827,18 @@
           "address": "0x5b76dc",
           "size": 64,
           "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b"
+        }
+      },
+      "jump_tables": {
+        ".rodata._ZN21DrivingControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "address": "0x5b9f24",
+          "size": 68,
+          "sha256": "3f4e592a04f75c1b2d0033fc8c5175757026fdae075ddca7272149d63e5c6951"
+        },
+        ".rodata._ZN21DrivingControlHandler7onEventEPK6IEventPK12EventManager": {
+          "address": "0x5b9f68",
+          "size": 36,
+          "sha256": "b35ce155d504986a9cba1cb998bca8236a3a6676d96ecfae39762c5c2eb9b6fb"
         }
       }
     },
