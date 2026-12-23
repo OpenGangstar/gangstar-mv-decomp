@@ -16502,6 +16502,10 @@
           "kind": "code",
           "address": "0x353029"
         },
+        "_ZN9FPSCamera5debugEPN6glitch5video12IVideoDriverE": {
+          "kind": "code",
+          "address": "0x353085"
+        },
         "_ZN9FPSCamera4zoomERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
           "kind": "code",
           "address": "0x3530a5"
@@ -16521,6 +16525,22 @@
         "_ZN9FPSCamera4initEP11LevelObjecti": {
           "kind": "code",
           "address": "0x3533a1"
+        },
+        "_ZN9FPSCameraD1Ev": {
+          "kind": "code",
+          "address": "0x35348d"
+        },
+        "_ZN9FPSCameraD2Ev": {
+          "kind": "code",
+          "address": "0x3534ad"
+        },
+        "_ZN9FPSCameraC1Ev": {
+          "kind": "code",
+          "address": "0x3534cd"
+        },
+        "_ZN9FPSCameraC2Ev": {
+          "kind": "code",
+          "address": "0x353519"
         },
         "_ZN9FPSCamera6scrollERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
           "kind": "code",
@@ -16585,6 +16605,16 @@
           "address": "0x34ff89",
           "size": 14,
           "sha256": "c42f5a05e2f01e6c59115d6aef053c95b7f014d07f6d5e9bd0eadfb6f628276c"
+        },
+        "_ZN6CameraC2Ev": {
+          "address": "0x3501b9",
+          "size": 100,
+          "sha256": "f928ddb5d318f1636e86d597a30448e549d712df4f281fbc275351fda135046c"
+        },
+        "_ZN6CameraD2Ev": {
+          "address": "0x350115",
+          "size": 64,
+          "sha256": "46fa1732fe659ce8396403ef2dba9c89f6eeeafc97d94835024e7c5ad7aceffe"
         },
         "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
           "address": "0x2a5085",
@@ -16763,8 +16793,14 @@
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
+        },
+        "_ZTV9FPSCamera": {
+          "got_slot": "0x676a00"
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZTV9FPSCamera"
+      ]
     },
     "tu-flying-control-handler": {
       "source": "src/game/input/FlyingControlHandler.cpp",
@@ -31797,6 +31833,30 @@
           "kind": "code",
           "address": "0x2a3a45"
         },
+        "_ZN15ContactListenerD1Ev": {
+          "kind": "code",
+          "address": "0x2a44ad"
+        },
+        "_ZN13ContactFilterD1Ev": {
+          "kind": "code",
+          "address": "0x2a44c5"
+        },
+        "_ZN19DestructionListenerD1Ev": {
+          "kind": "code",
+          "address": "0x2a44dd"
+        },
+        "_ZN15ContactListenerD0Ev": {
+          "kind": "code",
+          "address": "0x2a4c4d"
+        },
+        "_ZN13ContactFilterD0Ev": {
+          "kind": "code",
+          "address": "0x2a4c8d"
+        },
+        "_ZN19DestructionListenerD0Ev": {
+          "kind": "code",
+          "address": "0x2a4cad"
+        },
         "_ZN10PhysicInfoC1Ev": {
           "kind": "code",
           "address": "0x2a51a1"
@@ -32002,6 +32062,11 @@
           "size": 10,
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
         "__aeabi_f2uiz": {
           "address": "0x376e2c",
           "size": 84,
@@ -32187,8 +32252,17 @@
         "_ZTV15ContactListener": {
           "got_slot": "0x675930"
         },
+        "_ZTV15b2ContactFilter": {
+          "got_slot": "0x675360"
+        },
+        "_ZTV17b2ContactListener": {
+          "got_slot": "0x676158"
+        },
         "_ZTV19DestructionListener": {
           "got_slot": "0x675688"
+        },
+        "_ZTV21b2DestructionListener": {
+          "got_slot": "0x6743a4"
         }
       },
       "local_rodata": {
@@ -32199,7 +32273,18 @@
         }
       },
       "kept_weak": [
-        "_ZN16PhysicAttributes20GetHeightmapPositionEii"
+        "_ZN13ContactFilterD0Ev",
+        "_ZN13ContactFilterD1Ev",
+        "_ZN15ContactListenerD0Ev",
+        "_ZN15ContactListenerD1Ev",
+        "_ZN16PhysicAttributes20GetHeightmapPositionEii",
+        "_ZN19DestructionListenerD0Ev",
+        "_ZN19DestructionListenerD1Ev"
+      ],
+      "discarded_definitions": [
+        "_ZN13ContactFilterD2Ev",
+        "_ZN15ContactListenerD2Ev",
+        "_ZN19DestructionListenerD2Ev"
       ]
     },
     "tu-touch-screen-base": {
@@ -50160,6 +50245,10 @@
           "kind": "code",
           "address": "0x36db11"
         },
+        "_ZN7Structs12RadioStation4ReadER10DataStream": {
+          "kind": "code",
+          "address": "0x36db91"
+        },
         "_ZN22RadioStationControllerD2Ev": {
           "kind": "code",
           "address": "0x36e0d1"
@@ -50175,6 +50264,16 @@
         "file_symbol_index": 16732
       },
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
         "_ZN6glitch2os10Randomizer4randEv": {
           "address": "0x4a2f3d",
           "size": 80,
@@ -50195,6 +50294,16 @@
           "size": 12,
           "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
           "plt_got": "0x673eb0"
+        }
+      },
+      "kept_weak": [
+        "_ZN7Structs12RadioStation4ReadER10DataStream"
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c51bc",
+          "size": 72,
+          "sha256": "6566b0709280ef5929f33613cf848e8dd9588c8b7ed70cafc7461c201e4176b6"
         }
       }
     },

@@ -1,8 +1,9 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ai/RadioStationController.cpp:16. See src/game/world/WCH-LICENSE.txt.
 // Translation unit IO/Audio/RadioStationController.cpp
-// (RadioStationController.cpp#16732). The constructors and the retail-WEAK
-// Structs::RadioStation::Read they call are not matched here yet.
+// (RadioStationController.cpp#16732). The constructors are not matched here yet;
+// they are the callers of the generated, retail-WEAK Structs::RadioStation::Read
+// (readstrct_RadioStation.h), which `used` emits (kept_weak).
 // Miami keeps the WCH field layout. Its destructor clears each released
 // array pointer through a reference helper, and GCC 4.4 needs the refill
 // loops in guarded do-while form to reproduce the retail compare order.
@@ -14,8 +15,31 @@ public:
 };
 } }
 
+class DataStream {
+public:
+    int ReadInt();
+};
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+
 namespace Structs {
 struct RadioStation {
+    // Two counted int arrays followed by one int.
+    __attribute__((used)) void Read(DataStream& stream)
+    {
+        jingleCount = stream.ReadInt();
+        jingles = static_cast<int*>(CustomAlloc(static_cast<unsigned int>(jingleCount) * sizeof(int),
+            "..\\..\\..\\project_vs2008/..\\sources/Generated/readstrct_RadioStation.h", 11, 2));
+        for (int i = 0; i < jingleCount; ++i)
+            jingles[i] = stream.ReadInt();
+        songCount = stream.ReadInt();
+        songs = static_cast<int*>(CustomAlloc(static_cast<unsigned int>(songCount) * sizeof(int),
+            "..\\..\\..\\project_vs2008/..\\sources/Generated/readstrct_RadioStation.h", 17, 2));
+        for (int i = 0; i < songCount; ++i)
+            songs[i] = stream.ReadInt();
+        unknown16 = stream.ReadInt();
+    }
+
     int jingleCount; // 0
     int* jingles; // 4
     int songCount; // 8

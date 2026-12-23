@@ -4,8 +4,8 @@
 // src/game/core/FPSCamera.cpp (FPSCamera::exit and incVerticalAngle are
 // adapted from it); game MIT notice retained in src/game/world/WCH-LICENSE.txt.
 // The class views are partial: only the fields and virtual slots that the
-// matched functions use. FPSCamera declares its undefined debug override
-// first, as key function, so the vtable stays external.
+// matched functions use. Every virtual FPSCamera overrides is defined here,
+// so this file also emits its vtable. Camera's destructor is not virtual.
 //
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpt of Irrlicht 1.4.2 vector3d.h and quaternion.h: partial
@@ -569,6 +569,8 @@ public:
 
 class Camera {
 public:
+    Camera();
+    ~Camera();
     virtual bool isOnWater() const;
     virtual void init(LevelObject*, int) = 0;
     virtual void update(float) = 0;
@@ -596,6 +598,8 @@ protected:
 
 class FPSCamera : public Camera {
 public:
+    FPSCamera();
+    ~FPSCamera();
     virtual void debug(glitch::video::IVideoDriver*);
     virtual void init(LevelObject*, int);
     virtual void update(float);
@@ -623,6 +627,9 @@ void FPSCamera::incVerticalAngle(float delta)
     if ((delta > 0.0f && verticalAngle < 30.0f) || (delta < 0.0f && verticalAngle > -55.0f))
         verticalAngle = delta + verticalAngle;
 }
+
+// Empty in the retail build.
+void FPSCamera::debug(glitch::video::IVideoDriver*) {}
 
 // Pinch zoom: the distance between the first and last touch point changes
 // the field of view by the step, clamped to [6, 50] degrees, and the camera
@@ -717,6 +724,23 @@ void FPSCamera::init(LevelObject* object, int)
         setPosition(origin);
         setLookAt(aim);
     }
+    state32 = false;
+}
+
+FPSCamera::~FPSCamera()
+{
+}
+
+FPSCamera::FPSCamera()
+{
+    pointCount = 0;
+    pointDistance = 0;
+    previousX = 0;
+    previousY = 0;
+    fov = 50.0f;
+    zoomStep = 0.1f;
+    init(0, 0);
+    verticalAngle = 0.0f;
     state32 = false;
 }
 
