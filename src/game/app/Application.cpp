@@ -49,6 +49,7 @@ void nativeSendAppBackground();
 void* memset(void* destination, int value, unsigned int size);
 void* memcpy(void* destination, const void* source, unsigned int size);
 void exit(int status) __attribute__((noreturn));
+float powf(float base, float exponent);
 }
 
 typedef struct JNIEnv JNIEnv;
@@ -230,6 +231,10 @@ static const char kRenderTargetHeight[] STRING_SECTION(_ZL19kRenderTargetHeight)
 static const char kRange256To768[] STRING_SECTION(_ZL14kRange256To768) = "[256,768]";
 static const char kUseDraw2dOptim[] STRING_SECTION(_ZL15kUseDraw2dOptim) = "gUseDraw2dOptim";
 static const char kOptimsPage[] STRING_SECTION(_ZL11kOptimsPage) = "optims";
+static const char kInputDeviceMessage[] STRING_SECTION(_ZL19kInputDeviceMessage) = "%s(%d): %s - %s";
+static const char kInputDeviceHeader[] STRING_SECTION(_ZL18kInputDeviceHeader) =
+    "..\\..\\..\\project_vs2008/..\\lib\\glf\\include/glf/input/inputDevice.h";
+static const char kInputDeviceCheck[] STRING_SECTION(_ZL17kInputDeviceCheck) = "idx >= mNum";
 static const char kProfile[] STRING_SECTION(_ZL8kProfile) = "profile";
 static const char kWantedLevelManagerHeader[] STRING_SECTION(_ZL25kWantedLevelManagerHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/Game/AI/WantedLevelManager.h";
@@ -387,6 +392,65 @@ enum E_MEMORY_HINT { EMH_DEFAULT };
 namespace core {
 template <class T, memory::E_MEMORY_HINT H> class SAllocator;
 typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory::EMH_DEFAULT> > stringc;
+}
+
+namespace core {
+// Powers of ten for the digits after the decimal point.
+static const float fast_atof_table[16] = {
+    0.0f, 1.0e-1f, 1.0e-2f, 1.0e-3f, 1.0e-4f, 1.0e-5f, 1.0e-6f, 1.0e-7f,
+    1.0e-8f, 1.0e-9f, 1.0e-10f, 1.0e-11f, 1.0e-12f, 1.0e-13f, 1.0e-14f, 1.0e-15f};
+
+inline unsigned int strtol10(const char* in, const char** out)
+{
+    unsigned int value = 0;
+    while (true) {
+        char c = *in;
+        if (c < '0' || c > '9')
+            break;
+        value = value * 10 + (c - '0');
+        ++in;
+    }
+    if (out)
+        *out = in;
+    return value;
+}
+
+// Parses a decimal number with an optional fraction and exponent, and returns the first character
+// after it. A header inline that retail keeps as a WEAK copy in this file; its caller is not matched
+// yet, so `used` emits it.
+inline __attribute__((used)) const char* fast_atof_move(const char* c, float& out)
+{
+    bool negative = false;
+    if (*c == '-') {
+        ++c;
+        negative = true;
+    }
+
+    float value = (float)strtol10(c, &c);
+    if (*c == '.') {
+        ++c;
+        const char* afterDecimal = c;
+        float decimal = (float)strtol10(c, &afterDecimal);
+        decimal *= fast_atof_table[afterDecimal - c];
+        value += decimal;
+        c = afterDecimal;
+        if (*c == 'e') {
+            ++c;
+            bool negativeExponent = *c == '-';
+            if (negativeExponent)
+                ++c;
+            float exponent = (float)strtol10(c, &c);
+            if (negativeExponent)
+                exponent *= -1.0f;
+            value *= powf(10.0f, exponent);
+        }
+    }
+
+    if (negative)
+        value *= -1.0f;
+    out = value;
+    return c;
+}
 }
 
 namespace debugger {
@@ -627,7 +691,7 @@ public:
     virtual void slot10();
     virtual void slot11();
     virtual void slot12();
-    virtual void slot13();
+    virtual void closeDevice();             // +0x34
     virtual void setResizable(bool resizable); // +0x38
 
     void setEventReceiver(IEventReceiver* receiver);
@@ -706,8 +770,11 @@ class WantedLevelManager {
 public:
     virtual ~WantedLevelManager();
 
+    void setWantedLevel(int level);
+    void forceWantedLevel(int level);
+
     // A header inline (WEAK in retail; the allocation names WantedLevelManager.h line 111).
-    static __attribute__((used)) WantedLevelManager* getInstance()
+    static WantedLevelManager* getInstance()
     {
         if (!sWlm)
             sWlm = new (kWantedLevelManagerHeader, 111, 1) WantedLevelManager();
@@ -716,10 +783,12 @@ public:
 
     static WantedLevelManager* sWlm;
 
+    int level;                              // +4
+
 private:
     WantedLevelManager();
 
-    unsigned char unknown04[0x68 - 4];      // sizeof(WantedLevelManager) == 0x68
+    unsigned char unknown08[0x68 - 8];      // sizeof(WantedLevelManager) == 0x68
 };
 
 namespace glf {
@@ -745,9 +814,88 @@ enum GamepadType {};
 enum Orientation { OrientationUnknown };
 enum Event { EVENT_NONE };
 
+class Console {
+public:
+    static void Println(const char* format, ...);
+};
+
+struct Cursor {
+    unsigned char unknown0[6];
+    short x;                                // +6
+    short y;                                // +8
+};
+
+// A key or button with its current and previous state.
+struct ButtonState {
+    unsigned short unknown0;
+    unsigned char down : 1;                 // +2
+    unsigned char previous : 1;
+    unsigned char unknown3;
+
+    bool IsDown() const { return down; }
+    bool WasDown() const { return previous; }
+    bool IsPressed() const { return IsDown() && !WasDown(); }
+};
+
+class InputDevice {
+public:
+    template <class T>
+    class InputPrimitiveArray {
+    public:
+        // Reports the first out-of-range index, then clamps it.
+        T& operator[](unsigned int index)
+        {
+            static bool sCheck = false;
+            if (index >= count && !sCheck) {
+                Console::Println(kInputDeviceMessage, kInputDeviceHeader, 258, __FUNCTION__,
+                                 kInputDeviceCheck);
+                sCheck = true;
+            }
+            if (index > count)
+                index = count;
+            return data[index];
+        }
+
+    private:
+        unsigned int count;                 // +0
+        T* data;                            // +4
+    };
+};
+
+class Mouse {
+public:
+    unsigned char unknown00[0x14];
+    InputDevice::InputPrimitiveArray<Cursor> cursors; // +0x14
+    unsigned char unknown1c[0x60 - 0x1c];
+    ButtonState buttons[3];                 // +0x60
+};
+
+// Key numbers count from the first key that this file reads.
+enum Key {
+    KEY_CLOSE_DEVICE = 0,
+    KEY_REPORT_ONLY = 5,
+    KEY_NOTHING = 12,
+    KEY_REPORT_SCENE = 13,
+    KEY_PAUSE = 20,
+    KEY_REACH_COMMAND = 28,
+    KEY_REWIND_SCRIPTS = 29,
+    KEY_RESUME = 30,
+    KEY_GO_TO_CHECKPOINT = 31,
+    KEY_BACK = 32,
+    KEY_MENU = 33
+};
+
+class Keyboard {
+public:
+    unsigned char unknown000[0x128];
+    ButtonState keys[34];                   // +0x128
+};
+
 class InputManager {
 public:
     void EmulateGamepadWin32(GamepadType type);
+    Keyboard* GetKeyboard(unsigned int index);
+    Mouse* GetMouse(unsigned int index);
 };
 
 class App {
@@ -834,6 +982,7 @@ public:
 class EventManager {
 public:
     void raise(const IEvent& event);
+    void updateEvents(glf::InputManager& input);
 
     static EventManager* s_eventManager;
 };
@@ -1049,10 +1198,29 @@ public:
     bool unknown0e9;                        // +233
 };
 
+class LevelObject;
+class Vehicle;
+
+class SceneNodeManager {
+public:
+    static SceneNodeManager* getInstance();
+    void setup();
+    void report() const;
+};
+
+class Race {
+public:
+    LevelObject* getCheckpoint() const;
+};
+
 class ScriptManager {
 public:
     static ScriptManager* getInstance();
     bool isSkipButtonVisible() const;
+    LevelObject* getFirstAvailableCheckpoint() const;
+    Vehicle* getVehicleToSteal() const;
+    void reachRunningCommand(int command);
+    void rewindRunningScripts(int count);
 };
 
 class AchievementManager {
@@ -1081,11 +1249,13 @@ public:
 
     int unknown00;
     Mission* mission;                       // +4
+    Race* race;                             // +8
 };
 
 class GS3DStuff {
 public:
     static void tearDown();
+    static void streamingInit();
     static void setPerformanceType(const char* renderer);
     static void loadPerformanceProfile(const char* path);
 
@@ -1104,7 +1274,43 @@ private:
     int unknown00[2];
 };
 
-class Vehicle {
+// The object that Vehicle (first base) and Player (second base) share.
+class LevelObject {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void aiSetDestination(LevelObject* destination); // +0x1c
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void moveTo(LevelObject* destination); // +0x78
+};
+
+class Vehicle : public LevelObject {
 public:
     static void RegisterCarSoundsCallbacks();
     static void UnRegisterCarSoundsCallbacks();
@@ -1179,8 +1385,8 @@ public:
 
 extern ResumeManager CResumeManager;
 
-// Only the members Application reads; Character is the second base (+4).
-class Player {
+// Only the members Application reads. Character is the second base (+4).
+class PlayerBase {
 public:
     virtual void slot00();
     virtual void slot01();
@@ -1191,10 +1397,32 @@ public:
     virtual void slot06();
     virtual void slot07();
     virtual void Stop();                    // +0x20
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual Vehicle* getVehicle() const;    // +0x44
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void moveTo(LevelObject* destination); // +0x64
+};
+
+class Player : public PlayerBase, public LevelObject {
+public:
+    using PlayerBase::moveTo;
 
     static Player* s_player;
 
-    unsigned char unknown004[0x588 - 4];
+    unsigned char unknown008[0x588 - 8];
     unsigned int flags588;                  // +0x588
 
     bool hasFlag588(unsigned int flag) const { return (flags588 & flag) == flag; }
@@ -1404,6 +1632,7 @@ public:
     void InitIPhone(glitch::IDevice* device, float unknown0, float unknown1, float unknown2, float unknown3);
     void InitIPhoneFileSystem();
     void PostInit();
+    bool UpdateKeys();
     void PostPostInit(glitch::IDevice* device);
     void UpdateAfterMovie();
     void _Update(int dt);
@@ -2424,12 +2653,6 @@ struct SCustomBatchCompileCallback : public glitch::scene::ISegmentCompileCallba
     glitch::scene::CSceneManager* manager;
 };
 
-class SceneNodeManager {
-public:
-    static SceneNodeManager* getInstance();
-    void setup();
-};
-
 class CStreamTextureManager {
 public:
     static CStreamTextureManager* Get();
@@ -2709,6 +2932,103 @@ inline GlobalTweaks::GlobalTweaks()
     registerVariable(kDebugSpawn, gDebugSpawn);
     registerVariable(kPrintPlayingSounds, gPrintPlayingSounds);
     registerVariable(kDisplaySpriteFps, gDebugSpriteFps);
+}
+
+// Polls the mouse and the debug keys. Raises the mouse wheel and button events, then handles at most
+// one key: pause, resume, back, menu, closing the device, the scene node report, the wanted level, a
+// jump to the next checkpoint, and running scripts. Returns whether a key was handled.
+bool Application::UpdateKeys()
+{
+    glf::InputManager* input = GetInputMgr();
+    glf::Keyboard* keyboard = input->GetKeyboard(0);
+    glf::Mouse* mouse = input->GetMouse(0);
+    EventManager* events = EventManager::s_eventManager;
+
+    if (mouse->buttons[2].IsPressed())
+        events->raise(EvMouseWheel(1));
+    else if (mouse->buttons[1].IsPressed())
+        events->raise(EvMouseWheel(-1));
+
+    short x = mouse->cursors[0].x;
+    short y = mouse->cursors[0].y;
+    if (mouse->buttons[0].IsPressed())
+        events->raise(EvMouseButton(1, true, x, y));
+    events->updateEvents(*input);
+
+    if (keyboard->keys[glf::KEY_PAUSE].IsPressed()) {
+        IntterruptPause();
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_RESUME].IsPressed()) {
+        ResumeFromInterrupt();
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_BACK].IsPressed()) {
+        DeviceKeyPress(4);
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_MENU].IsPressed()) {
+        DeviceKeyPress(0x52);
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_CLOSE_DEVICE].IsPressed()) {
+        Application::GetInstance()->device->closeDevice();
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_REPORT_SCENE].IsPressed()) {
+        SceneNodeManager::getInstance()->report();
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_NOTHING].IsPressed())
+        return true;
+    if (keyboard->keys[glf::KEY_BACK].IsPressed()) {
+        int level = WantedLevelManager::getInstance()->level + 1;
+        if (level <= 5)
+            WantedLevelManager::getInstance()->setWantedLevel(level);
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_MENU].IsPressed()) {
+        int level = WantedLevelManager::getInstance()->level - 1;
+        if (level >= 0)
+            WantedLevelManager::getInstance()->forceWantedLevel(level);
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_GO_TO_CHECKPOINT].IsPressed()) {
+        LevelObject* checkpoint = ScriptManager::getInstance()->getFirstAvailableCheckpoint();
+        Vehicle* vehicle = ScriptManager::getInstance()->getVehicleToSteal();
+        Player* player = Player::s_player;
+        if (checkpoint && player) {
+            if (player->getVehicle()) {
+                player->getVehicle()->moveTo(checkpoint);
+                player->getVehicle()->aiSetDestination(0);
+                GS3DStuff::streamingInit();
+            } else {
+                player->moveTo(checkpoint);
+                player->aiSetDestination(0);
+                GS3DStuff::streamingInit();
+            }
+        } else if (vehicle && player) {
+            player->moveTo(vehicle);
+            player->aiSetDestination(0);
+            GS3DStuff::streamingInit();
+        } else if (player->getVehicle()) {
+            if (StoryManager::getInstance()->race && StoryManager::getInstance()->race->getCheckpoint()) {
+                player->getVehicle()->moveTo(StoryManager::getInstance()->race->getCheckpoint());
+                player->getVehicle()->aiSetDestination(0);
+                GS3DStuff::streamingInit();
+            }
+        }
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_REACH_COMMAND].IsPressed()) {
+        ScriptManager::getInstance()->reachRunningCommand(0x83);
+        return true;
+    }
+    if (keyboard->keys[glf::KEY_REWIND_SCRIPTS].IsPressed()) {
+        ScriptManager::getInstance()->rewindRunningScripts(-1);
+        return true;
+    }
+    return keyboard->keys[glf::KEY_REPORT_ONLY].IsPressed();
 }
 
 // Creates the glf file system, accelerometer and touch screen and registers the latter

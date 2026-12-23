@@ -17,6 +17,50 @@
 // requested mode (+36). The allocation file/line pairs are the retail CustomAlloc
 // arguments. Partial ABI views; unnamed virtual slots are placeholders.
 
+// Header statics. Retail builds this file with -fno-data-sections, so the transition tables share its
+// .rodata with the jump tables. Their initialisers make up the static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
 struct timeval {
     long tv_sec;
     long tv_usec;
@@ -40,7 +84,8 @@ inline void* operator new(unsigned int size, const char* file, int line)
     return CustomAlloc(size, file, line, 1);
 }
 
-static const char kControlManagerFile[] =
+static const char kControlManagerFile[]
+    __attribute__((section(".rodata._ZL19kControlManagerFile"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\ControlHandlers\\CControlManager.cpp";
 
 class LevelObject {

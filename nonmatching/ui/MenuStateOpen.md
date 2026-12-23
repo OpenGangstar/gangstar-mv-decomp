@@ -6,28 +6,31 @@ object-only diffs with relocation fields ignored.
 
 | Function | Address | Size | Result |
 |---|---|---|---|
-| `Menus::InfoHelp::GotFocus` | 0x35a928 | 112 | no difference; tool limit |
-| `Menus::InfoHelp` C1/C2 | 0x35d344, 0x35d3b8 | 116 each | no difference; tool limit |
-| `Menus::ServiceCarRental` C1/C2 | 0x35da24, 0x35da74 | 80 each | no difference; tool limit |
-| `Menus::ServiceWeaponShop` C1/C2 | 0x35db7c, 0x35dbd4 | 88 each | no difference; tool limit |
+| `Menus::ServiceCarRental` C1/C2 | 0x35da24, 0x35da74 | 80 each | no difference; `.rodata` block order |
+| `Menus::ServiceWeaponShop` C1/C2 | 0x35db7c, 0x35dbd4 | 88 each | no difference; `.rodata` block order |
 | `MenuState::~MenuState` D1/D2 | 0x35cc7c, 0x35c190 | 124 each | 2 bytes differ; open |
 
-The InfoHelp and Service functions come from worker ui-1 (see `MenuStateInfoHelp.md`).
-SetAchievement (0x35a3a4) is in the unit since got-tools v3.7.13.
+The Service functions come from worker ui-1 (see `MenuStateInfoHelp.md`). SetAchievement (0x35a3a4)
+is in the unit since got-tools v3.7.13. `InfoHelp::GotFocus`, `InfoHelp` C1/C2 and the 68-byte static
+initializer are in it since v3.7.15, and `MenuStateOpen.cpp` no longer holds them. It was not compiled
+again after that cut.
 
-## Tool limit
+## The Service constructors
 
-The functions need the shared plain `.rodata`:
+They copy their id arrays (`C.2098` at 0x5c38dc, `C.2061` at 0x5c38ec) through the section anchor of
+`s_helpCategories` (0x5c387c), at +96 and +112. Retail therefore has the three objects in one anchor
+block and the AI transition tables (0x5c378c, 240 bytes) in an earlier one. The tools now accept named
+and `C.N` parts in the shared `.rodata`, so the block order is the only obstacle:
 
-- Retail puts the AI transition tables (0x5c378c, 240 bytes) before `s_helpCategories` and
-  the constructor arrays (0x5c387c, 132 bytes). GCC emits the two blocks in the opposite
-  order for every source form tried, so the section cannot be placed at one address.
-  `InfoHelp::GotFocus` depends on it only through `s_helpPageCount`: that `.bss` word
-  follows the tables' static objects, whose initializer reads the tables.
-- A shared `.rodata` `jump_tables` entry accepts only jump tables and switch tables, so
-  `Infos::Notify` (selected, jump table at 0x5c3778) could not share a unit with named
-  tables. A tool rule for named tables alone would not help, because the block order
-  differs as well.
+- All tables plain: one block, so the anchor and the offsets differ (diff 32).
+- The transition tables in `section(".rodata")`: two blocks, but GCC emits them after the plain one.
+- `s_helpCategories` in its own default-named section, as in the unit now: the id arrays stay in the
+  block of the transition tables.
+- The transition tables in `.rodata.ai_transitions`: exact code, but that name is a stand-in and the
+  section cannot share one address range with the rest of `.rodata`.
+
+The constructors have used up their attempts. A new idea has to give two anchor blocks in retail's
+order without a section attribute.
 
 ## MenuState::~MenuState
 
