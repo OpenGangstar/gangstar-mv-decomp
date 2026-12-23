@@ -55335,7 +55335,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN16AnimatorTreeNodeD1Ev": {
@@ -55513,6 +55514,18 @@
         "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED0Ev": {
           "kind": "code",
           "address": "0x333ed1"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
+          "kind": "code",
+          "address": "0x333ee5"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_EC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
+          "kind": "code",
+          "address": "0x334051"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EEC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
+          "kind": "code",
+          "address": "0x3341bd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -55521,14 +55534,16 @@
         "file_symbol_index": 13408
       },
       "kept_weak": [
-        "_ZN19AnimatorTreeNodeSetC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti"
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EEC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti"
       ],
       "discarded_definitions": [
-        "_ZN19AnimatorTreeNodeSetC2EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti",
         "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_EC2EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti",
         "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EEC2EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti",
         "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED2Ev",
         "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_EC2EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti",
         "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED2Ev",
         "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED2Ev"
       ],
@@ -55583,10 +55598,40 @@
         }
       },
       "external_functions": {
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z10GlitchFreePv": {
+          "address": "0x281455",
+          "size": 10,
+          "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_Z11GlitchAllocjN6glitch6memory13E_MEMORY_HINTE": {
+          "address": "0x281661",
+          "size": 28,
+          "sha256": "3c0b8c79350883b5c242596b9d94cf423c7f124b7eac330ee408049a8f7f6d7e"
+        },
         "_ZN16AnimationManager16isSynchronizableEii": {
           "address": "0x32fd21",
           "size": 54,
           "sha256": "bf4e012ae80fbf85a6b09d79bf483c223981517d998ea4fea36dfd9c664ee29b"
+        },
+        "_ZN17SceneAnimationSet17getBlendingBufferEiPN6glitch7collada25CSceneNodeAnimatorBlenderE": {
+          "address": "0x335b59",
+          "size": 76,
+          "sha256": "7c491f1ad3b47a0b55185c15e2c12477006e88b7fb848620428e49da16b2d050"
         },
         "_ZN17SceneAnimationSet26createSceneNodeAnimatorSetEv": {
           "address": "0x335a05",
@@ -55597,6 +55642,11 @@
           "address": "0x2dbfad",
           "size": 8,
           "sha256": "db6ecdc54af9ca56cc17acdedac126aa0476ef68b97d0b5e5290e12994539c2c"
+        },
+        "_ZN30CustomSceneNodeAnimatorBlenderC1Ev": {
+          "address": "0x3339b1",
+          "size": 176,
+          "sha256": "e369f96fe5d997b2fc4eb8b4a4c703a7bacdc8e3404462ff2188a7c226f0f760"
         },
         "_ZN31CustomSceneNodeAnimatorSnapShot13GetBufferFromEPS_": {
           "address": "0x2dc071",
@@ -55660,6 +55710,12 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         }
       },
       "external_globals": {
@@ -55714,7 +55770,34 @@
         "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E",
         "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE",
         "_ZTV24AnimatorTreeNodeSnapShot"
-      ]
+      ],
+      "local_extras": {
+        "_ZL22insertAnimatorOverflowP13PointerVectorIPN6glitch7collada18ISceneNodeAnimatorEEPS3_RKS3_jb.clone.1": {
+          "retail_name": "_ZNSt6vectorIPN6glitch7collada18ISceneNodeAnimatorENS0_4core10SAllocatorIS3_LNS0_6memory13E_MEMORY_HINTE0EEEE18_M_insert_overflowEPS3_RKS3_RKSt11__true_typejb.clone.5",
+          "address": "0x333a61",
+          "size": 88,
+          "verified": {
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "sha256": "16d820a40438860c2f6703ecd9ab53a10e66b2b33b805b015d5626b2a7f14eec"
+          }
+        },
+        "_ZL20insertFilterOverflowP13PointerVectorIP29CustomSceneNodeAnimatorFilterEPS1_RKS1_jb.clone.0": {
+          "retail_name": "_ZNSt6vectorIP29CustomSceneNodeAnimatorFilter13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.0",
+          "address": "0x333959",
+          "size": 88,
+          "verified": {
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "sha256": "6fe9d08b11f887c9546e60f6eee37dd54f48ccd6a3b9029ec5c04dd5aead1f11"
+          }
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5be51c",
+          "size": 68,
+          "sha256": "59b8f98031e087017ce81ec3d6418e7115bcc94749dffa810d000b4f113c04ec"
+        }
+      }
     },
     "tu-helicopter": {
       "source": "src/game/vehicles/Helicopter.cpp",

@@ -9,23 +9,59 @@
 
 extern "C" float fabsf(float value);
 
+void* CustomAlloc(unsigned int size);
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+void CustomFree(void* pointer, int hint);
+void GlitchFree(void* pointer);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+
+inline void* operator new(unsigned int size, const char* file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
 void operator delete(void* pointer) throw();
 
 namespace glitch {
-// Non-polymorphic view: the node destructors reach it through the animator's
-// virtual-base offset at vptr[-3].
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+
+// Non-polymorphic view of the shared virtual base: the node destructors and
+// addAnimator reach it through the animator's virtual-base offset at vptr[-3].
 class IReferenceCounted {
 public:
+    void grab() const { ++referenceCount; }
     void drop() const;
 
 private:
-    int referenceCount;
+    int unknown0;
+    mutable int referenceCount; // +4
 };
 
 namespace scene {
 class ISceneNode;
 }
+
+namespace collada {
+class ISceneNodeAnimator : public virtual IReferenceCounted {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9();
+    virtual void setTarget(scene::ISceneNode* node); // slot 10 (+40)
+
+private:
+    unsigned char unknown4[32];
+};
+
+class CSceneNodeAnimatorSet : public ISceneNodeAnimator {
+private:
+    unsigned char unknown36[52];
+};
+} // namespace collada
 } // namespace glitch
+
+void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
 
 class AnimationManager {
 public:
@@ -34,40 +70,104 @@ public:
 
 class CustomSceneNodeAnimatorFilter {
 public:
+    virtual void filterSlot0();
     void setFilter(int start, int end, bool enabled);
+
+    int start;    // +4
+    int end;      // +8
+    bool enabled; // +12
 };
 
-// Only slot 10 (+40) is used here: it binds the animator set to its scene node.
-class CustomSceneNodeAnimatorSet : public virtual glitch::IReferenceCounted {
-public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void bindSceneNode(glitch::scene::ISceneNode* node); // slot 10 (+40)
+class CustomSceneNodeAnimatorSet : public glitch::collada::CSceneNodeAnimatorSet,
+                                   public CustomSceneNodeAnimatorFilter {
 };
 
-class CustomSceneNodeAnimatorSnapShot : public virtual glitch::IReferenceCounted {
+class CustomSceneNodeAnimatorSnapShot : public glitch::collada::ISceneNodeAnimator {
 public:
-    virtual void animateNode();
-
     void GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other);
 };
 
-class CustomSceneNodeAnimatorBlender : public virtual glitch::IReferenceCounted {
+// STLport vector storage. push_back takes the overflow path through
+// _M_insert_overflow, which GCC specialised into a local IPA clone per element
+// type in retail (see insertAnimatorOverflow and insertFilterOverflow).
+template<class T> struct PointerVector {
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+typedef glitch::collada::ISceneNodeAnimator* AnimatorPointer;
+typedef CustomSceneNodeAnimatorFilter* FilterPointer;
+
+static void insertAnimatorOverflow(PointerVector<AnimatorPointer>* vector,
+    AnimatorPointer* position, const AnimatorPointer& value, unsigned int fillLength, bool atEnd);
+static void insertFilterOverflow(PointerVector<FilterPointer>* vector,
+    FilterPointer* position, const FilterPointer& value, unsigned int fillLength, bool atEnd);
+
+inline void pushBack(PointerVector<AnimatorPointer>& vector, const AnimatorPointer& value)
+{
+    if (vector.finish != vector.endOfStorage) {
+        *vector.finish = value;
+        ++vector.finish;
+    } else {
+        insertAnimatorOverflow(&vector, vector.finish, value, 1, true);
+    }
+}
+
+inline void pushBack(PointerVector<FilterPointer>& vector, const FilterPointer& value)
+{
+    if (vector.finish != vector.endOfStorage) {
+        *vector.finish = value;
+        ++vector.finish;
+    } else {
+        insertFilterOverflow(&vector, vector.finish, value, 1, true);
+    }
+}
+
+namespace glitch {
+namespace collada {
+class CSceneNodeAnimatorBlender : public ISceneNodeAnimator {
 public:
-    virtual void animateNode();
+    virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14();
+    virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
+    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
+    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot31(); virtual void slot32(); virtual void slot33();
+    virtual void setBlendingBuffer(void* buffer); // +136
+
+protected:
+    bool dirty;                                      // +36
+    PointerVector< ::AnimatorPointer> animators;     // +40
+    float* weights;                                  // +52
+    unsigned char unknown56[56];
+};
+} // namespace collada
+} // namespace glitch
+
+class CustomSceneNodeAnimatorBlender : public glitch::collada::CSceneNodeAnimatorBlender,
+                                       public CustomSceneNodeAnimatorFilter {
+public:
+    CustomSceneNodeAnimatorBlender();
+    virtual void filterSlot0();
+
+    void addAnimator(glitch::collada::ISceneNodeAnimator* animator)
+    {
+        dirty = true;
+        animator->grab();
+        pushBack(animators, animator);
+    }
+    void addFilter(CustomSceneNodeAnimatorFilter* filter) { pushBack(filters, filter); }
+    float* getWeights() { return weights; }
+
+private:
+    PointerVector<FilterPointer> filters; // +128
 };
 
 class SceneAnimationSet {
 public:
     CustomSceneNodeAnimatorSet* createSceneNodeAnimatorSet();
+    void* getBlendingBuffer(int depth, glitch::collada::CSceneNodeAnimatorBlender* blender);
 };
 
 // Clip control of an animator.
@@ -120,10 +220,6 @@ public:
 
     unsigned char unknown04[88 - 4];
     CustomSceneNodeAnimatorFilter filter;       // +88
-    unsigned char unknown59[92 - 89];
-    int filterStart;                            // +92
-    int filterEnd;                              // +96
-    bool filterEnabled;                         // +100
 };
 
 class Blender {
@@ -132,23 +228,19 @@ public:
     float* weights;                             // +52
     unsigned char unknown38[112 - 56];
     CustomSceneNodeAnimatorFilter filter;       // +112
-    unsigned char unknown71[116 - 113];
-    int filterStart;                            // +116
-    int filterEnd;                              // +120
-    bool filterEnabled;                         // +124
 };
 
 class AnimatorTreeNode {
 public:
     virtual ~AnimatorTreeNode() {}
-    virtual void* getAnimator() = 0;
+    virtual glitch::collada::ISceneNodeAnimator* getAnimator() = 0;
 };
 
 template<class T> class TypedAnimatorTreeNode : public AnimatorTreeNode {
 public:
     TypedAnimatorTreeNode() {}
     virtual ~TypedAnimatorTreeNode() { animator->drop(); }
-    virtual void* getAnimator() { return animator; }
+    virtual T* getAnimator() { return animator; }
 
 protected:
     T* animator; // +4, owning reference
@@ -156,13 +248,11 @@ protected:
 
 class AnimatorTreeNodeSet : public TypedAnimatorTreeNode<CustomSceneNodeAnimatorSet> {
 public:
-    // Retail keeps this inline constructor as a WEAK copy here. Its callers
-    // (createTrees and the blender constructors) are not matched, so `used`
-    // emits it and the unit lists it in kept_weak.
-    __attribute__((used)) AnimatorTreeNodeSet(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int)
+    // Retail calls this inline constructor out of line (WEAK copy here).
+    __attribute__((noinline)) AnimatorTreeNodeSet(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int)
     {
         animator = set->createSceneNodeAnimatorSet();
-        animator->bindSceneNode(node);
+        animator->setTarget(node);
     }
     virtual ~AnimatorTreeNodeSet() {}
 };
@@ -177,8 +267,24 @@ public:
 // destroys the second child, then the first, then the base node. Set and
 // snapshot children inline; nested blender children call their own D1 (the
 // blender destructor is never inlined).
+// The constructor's allocation site is AnimatorTree.h, line 78.
+#define ANIMATOR_TREE_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\/AnimatorTree.h"
+
 template<class A, class B> class AnimatorTreeNodeBlender : public TypedAnimatorTreeNode<CustomSceneNodeAnimatorBlender> {
 public:
+    __attribute__((noinline)) AnimatorTreeNodeBlender(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int depth)
+        : first(node, set, depth + 1), second(node, set, depth + 1)
+    {
+        animator = new (ANIMATOR_TREE_FILE, 78, 1) CustomSceneNodeAnimatorBlender();
+        animator->addAnimator(first.getAnimator());
+        animator->addAnimator(second.getAnimator());
+        animator->addFilter(first.getAnimator());
+        animator->addFilter(second.getAnimator());
+        animator->setBlendingBuffer(set->getBlendingBuffer(depth, animator));
+        animator->getWeights()[0] = 0.5f;
+        animator->getWeights()[1] = 0.5f;
+        animator->setTarget(node);
+    }
     virtual ~AnimatorTreeNodeBlender() __attribute__((noinline)) {}
 
 private:
@@ -190,14 +296,16 @@ typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet> Blende
 typedef AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSet> BlenderSetSetSet;
 typedef AnimatorTreeNodeBlender<AnimatorTreeNodeSet, BlenderSetSetSet> BlenderSetNested;
 
-// The blender constructors are not matched yet; these explicit instantiations
-// emit the blender destructors and vtables.
+// createTrees, the only caller of the outer constructors, is not matched yet;
+// these explicit instantiations emit the blender classes. Retail inlines the
+// constructors of the snapshot blenders, so only their destructors (and through
+// them the vtables) are instantiated.
 template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSet>;
-template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSnapShot>;
-template class AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSnapShot>;
 template class AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSet>;
 template class AnimatorTreeNodeBlender<AnimatorTreeNodeSet, BlenderSetSetSet>;
-template class AnimatorTreeNodeBlender<BlenderSetNested, AnimatorTreeNodeSnapShot>;
+template AnimatorTreeNodeBlender<AnimatorTreeNodeSet, AnimatorTreeNodeSnapShot>::~AnimatorTreeNodeBlender();
+template AnimatorTreeNodeBlender<BlenderSetSet, AnimatorTreeNodeSnapShot>::~AnimatorTreeNodeBlender();
+template AnimatorTreeNodeBlender<BlenderSetNested, AnimatorTreeNodeSnapShot>::~AnimatorTreeNodeBlender();
 
 // selectTree's view of a tree: (id, animator) pairs laid over the nested nodes.
 struct TreeNode {
@@ -473,7 +581,7 @@ void AnimatorTreeSelector::selectTree(bool sub, bool keepState)
             animators[i]->getControl()->setFrame(old->getControl()->frame);
             animators[i]->getControl()->setLoop(old->getControl()->getLoop());
             animators[i]->getControl()->setScale(old->getControl()->getScale());
-            animators[i]->filter.setFilter(old->filterStart, old->filterEnd, old->filterEnabled);
+            animators[i]->filter.setFilter(old->filter.start, old->filter.end, old->filter.enabled);
         }
     }
     for (int i = 0; i < 4; i++) {
@@ -481,7 +589,7 @@ void AnimatorTreeSelector::selectTree(bool sub, bool keepState)
         if (old && blenders[i]) {
             blenders[i]->weights[0] = old->weights[0];
             blenders[i]->weights[1] = old->weights[1];
-            blenders[i]->filter.setFilter(old->filterStart, old->filterEnd, old->filterEnabled);
+            blenders[i]->filter.setFilter(old->filter.start, old->filter.end, old->filter.enabled);
         }
     }
     if (oldMixer && mixer) {
@@ -518,4 +626,55 @@ bool AnimatorTreeSelector::update(int elapsed, int animation, int other)
     node->weights[0] = 1.0f - weight;
     mixer->weights[1] = weight;
     return true;
+}
+
+// STLport vector<T*>::_M_insert_overflow for trivially copyable elements. Every
+// caller appends one element at the end, so GCC specialises each into a local IPA
+// clone, as retail does. The animator vector uses glitch's SAllocator, the filter
+// vector the game's GameAllocator.
+inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    if (__builtin_expect(bytes != 0, 0))
+        return static_cast<char*>(memmove(result, first, bytes)) + bytes;
+    return result;
+}
+
+template<class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+static void insertAnimatorOverflow(PointerVector<AnimatorPointer>* vector, AnimatorPointer* position,
+    const AnimatorPointer& value, unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = vector->finish - vector->start;
+    const unsigned int length = oldSize + maxOf(oldSize, fillLength);
+    AnimatorPointer* newStart = static_cast<AnimatorPointer*>(GlitchAlloc(length * sizeof(AnimatorPointer), glitch::memory::EMH_DEFAULT));
+    AnimatorPointer* newFinish = static_cast<AnimatorPointer*>(copyTrivial(vector->start, position, newStart));
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<AnimatorPointer*>(copyTrivial(position, vector->finish, newFinish));
+    GlitchFree(vector->start);
+    vector->start = newStart;
+    vector->finish = newFinish;
+    vector->endOfStorage = newStart + length;
+}
+
+static void insertFilterOverflow(PointerVector<FilterPointer>* vector, FilterPointer* position,
+    const FilterPointer& value, unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = vector->finish - vector->start;
+    const unsigned int length = oldSize + maxOf(oldSize, fillLength);
+    FilterPointer* newStart = static_cast<FilterPointer*>(CustomAlloc(length * sizeof(FilterPointer)));
+    FilterPointer* newFinish = static_cast<FilterPointer*>(copyTrivial(vector->start, position, newStart));
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<FilterPointer*>(copyTrivial(position, vector->finish, newFinish));
+    CustomFree(vector->start, 0);
+    vector->start = newStart;
+    vector->finish = newFinish;
+    vector->endOfStorage = newStart + length;
 }
