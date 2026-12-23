@@ -1,0 +1,33 @@
+# StoryManager::addEscapeTarget (0x2ce468, 42 B) and addProtectTarget (0x2ce494, 42 B)
+
+Both bodies are exact (matched by the legacy-a pool worker, whose unit bound the callee
+through an assembler label). They are not in `tu-story-manager` because of that callee.
+
+The callee is the local GCC IPA clone of `vector<pair<LevelObject*, int>, GameAllocator>`'s
+`_M_insert_overflow` (`.clone.1`, 0x2ce408, 94 B). It is the only code of the unit that needs
+`CustomAlloc(unsigned int)`, so `miami_tu_v1` refuses an unverified stand-in ("extra-only
+bindings are allowed only on legacy units"): the clone has to match byte for byte.
+
+| Form of the growth function | Result |
+|---|---|
+| member template, usual flags | inlined into both callers (124 to 126 B) |
+| the same with `-finline-limit=72` (used by eight other units) | GCC makes the clone, callers exact, clone 104 B |
+| that with `__builtin_expect` on the memmove test | 102 B, block layout as in retail |
+| noinline function with one element at the end folded in | 104 B |
+| that with the hint | 102 B |
+| that with the hint and `T* const element = newFinish++` (kept) | 92 B, same instructions, other registers |
+
+Loops, `fill_n`, a one-element branch, assignment instead of copy construction, `int`
+instead of `unsigned int` byte counts and a separate `length +=` gave no better clone.
+
+## Remaining diff (kept form)
+
+Retail keeps `position` and the byte count in r8 and the new length in r7; the kept form has
+them the other way round, and it moves the copy of the new finish up by two instructions.
+
+## Next hypothesis
+
+`addHitTarget` (see StoryManagerTargets.md) inlines the same STLport function and shows the
+same two differences, so one correct form of `_M_insert_overflow` should settle all three.
+If `addHitTarget` matches first, `CustomAlloc(unsigned int)` is bound by a selected function
+and an unverified stand-in becomes acceptable.

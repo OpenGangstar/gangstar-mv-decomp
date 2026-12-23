@@ -8,7 +8,10 @@
 // at +0, IDrawable at +4 and ITouchable at +8; overriding their members
 // makes GCC emit the retail non-virtual thunks (_ZThn4_). Message::update
 // is declared ahead of the destructor and not defined here (not matched
-// yet), so _ZTV7Message stays external. MissionObjective is not matched yet.
+// yet), so _ZTV7Message stays external. MissionObjective's constructors
+// (legacy-a) and inline destructor (char-mission) are folded in from the pool;
+// its setMessage, the key function, is not matched yet, so _ZTV16MissionObjective
+// stays external too and the destructor is emitted through `used`.
 
 extern "C" char* strcpy(char* destination, const char* source);
 
@@ -84,7 +87,7 @@ public:
     virtual void show();
     virtual bool isVisible() const;
     virtual bool isBlinking() const;
-    virtual HudTouchRegion getTouchRegion() const;
+    virtual HudTouchRegion getTouchRegion();
     virtual void reset();
     virtual void setHand(bool hand);
     virtual void processTouch(long touch);
@@ -136,6 +139,13 @@ private:
     bool timedDisplay;             // +148
     bool untimed;                  // +149
     bool pendingMessage;           // +150
+};
+
+class MissionObjective : public Message {
+public:
+    MissionObjective(ASprite* sprite, MenuManager::eText slot, int messageAnimation, int defaultAnimation);
+    __attribute__((used)) virtual ~MissionObjective() {}
+    virtual void setMessage(int textId, int duration, MenuManager::eText slot);
 };
 
 bool Message::isDisplayed()
@@ -224,4 +234,10 @@ Message::Message(ASprite* sprite, MenuManager::eText slot, int messageAnimation,
     anim = new (MESSAGE_SOURCE, 22, 1) AnimObject();
     anim->sprite = sprite;
     anim->SetAnim(animationId, 0);
+}
+
+MissionObjective::MissionObjective(ASprite* sprite, MenuManager::eText slot, int messageAnimation,
+                                   int defaultAnimation)
+    : Message(sprite, slot, messageAnimation, defaultAnimation)
+{
 }

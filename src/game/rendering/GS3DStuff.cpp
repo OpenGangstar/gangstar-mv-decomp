@@ -9,8 +9,8 @@
 // .bss anchor.
 // Character::isInAVehicle and CHudManager::isAnyMessageDisplayed are retail-WEAK
 // copies whose only callers in this TU are unmatched: kept_weak, emitted with
-// __attribute__((used)). Not selected: pushState<GSBustedMenu> (called only from
-// the open GS3DStuff::update).
+// __attribute__((used)). pushState<GSBustedMenu> (called only from the open
+// GS3DStuff::update) is instantiated explicitly and also kept_weak.
 //
 // Reconstructed from Miami retail assembly. Several fragments were adapted from
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 (see
@@ -631,7 +631,11 @@ public:
     virtual bool isDrawable() { return true; }
 };
 
-#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+// Retail keeps the StateMachine.h string at 0x5b76dc, in the string run of the first
+// translation unit that includes the header, so it is a named array in its own section
+// rather than a literal of this file's string run.
+static const char stateMachineHeader[] __attribute__((section(".rodata._ZL18stateMachineHeader"))) =
+    "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
 
 class StateMachine {
 public:
@@ -642,7 +646,7 @@ public:
 
 template <class T> __attribute__((noinline)) T* StateMachine::pushState()
 {
-    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    T* state = new (stateMachineHeader, 93, 1) T();
     _pushState(state);
     return state;
 }
@@ -654,9 +658,14 @@ private:
     unsigned char storage[16];  // 20 bytes with the vtable pointer
 };
 
-// Retail keeps this copy's StateMachine.h string at 0x5b76dc, in another
-// translation unit's string run, so it is not instantiated here.
-extern template GSMainMenu* StateMachine::pushState<GSMainMenu>();
+class GSBustedMenu : public StateBase {
+public:
+    GSBustedMenu();
+private:
+    unsigned char storage[8];   // 12 bytes with the vtable pointer
+};
+
+template GSBustedMenu* StateMachine::pushState<GSBustedMenu>();
 
 // Retail places these two strings at 0x5b8378 and 0x5b838c, ahead of strings
 // of the open FindAMesh and setPerformanceType, so they are named arrays, each

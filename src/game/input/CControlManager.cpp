@@ -4,8 +4,8 @@
 // CControlManagerEnterSniping.cpp, CControlManagerIsLocked.cpp, CControlManagerLock.cpp,
 // CControlManagerMode.cpp, CControlManagerState.cpp, ControlManagerEnterVehicle.cpp, and the
 // CControlManager functions of OnFootSniperActivation.cpp and VehicleControlActivation.cpp).
-// Functions appear in retail address order; CControlManager::update is not matched yet and
-// is only declared.
+// Functions appear in retail address order; CControlManager::update is folded in from the
+// vehicles pool worker.
 //
 // Adapted in part from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/CControlManager.cpp:93,161. See src/game/world/WCH-LICENSE.txt.
@@ -16,6 +16,22 @@
 // enterVehicle), and defers mode switches through a pending flag (+25), state (+28) and
 // requested mode (+36). The allocation file/line pairs are the retail CustomAlloc
 // arguments. Partial ABI views; unnamed virtual slots are placeholders.
+
+struct timeval {
+    long tv_sec;
+    long tv_usec;
+};
+struct timezone;
+extern "C" int gettimeofday(struct timeval* tv, struct timezone* tz);
+
+static inline timeval currentTime()
+{
+    timeval tv;
+    gettimeofday(&tv, 0);
+    return tv;
+}
+
+extern int bFreezeTime;
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 
@@ -197,8 +213,8 @@ public:
     virtual void unknownHandlerSlot2();
     virtual void enter(float duration);           // slot 3 (+12)
     virtual void deactivate();                    // slot 4 (+16)
-    virtual void unknownHandlerSlot5();
-    virtual void unknownHandlerSlot6();
+    virtual bool isReady();                       // slot 5 (+20)
+    virtual bool hasLeft();                       // slot 6 (+24)
     virtual void activate();                      // slot 7 (+28)
     virtual void exit();                          // slot 8 (+32)
     virtual void setTarget(LevelObject* target);  // slot 9 (+36)
@@ -275,7 +291,7 @@ private:
     bool m_enabled;                     // +26, the camera change flag of enterSniping
     bool m_entering;                    // +27, set by enterSniping and enterVehicle
     int m_state;                        // +28
-    int m_value32;                      // +32
+    int m_value32;                      // +32, the current mode
     int m_requestedMode;                // +36
 };
 
@@ -432,6 +448,85 @@ void CControlManager::enterVehicle(Character* character, Vehicle* vehicle, bool 
     } else {
         m_driving->setTarget(vehicle);
         enter(1);
+    }
+}
+
+// Runs the control-handler transition state machine (skipped during cinematics):
+//   0 select the next handler and enter it (fade 0.3 or immediate -1)
+//   1 wait until the handler is ready, or 8 s after the transition started
+//   2 activate the handler
+//   3 idle
+//   4 leave the active handler
+//   5 wait until the active handler has finished leaving
+//   6 latch the requested mode and restart at 0
+// The transition start time (ms) is the global retail exports as bFreezeTime.
+void CControlManager::update()
+{
+    if (ScriptManager::getInstance()->isInCinematic())
+        return;
+
+    switch (m_state) {
+    case 0:
+        m_pending = true;
+        switch (m_value32) {
+        case 0:
+            m_activeHandler = m_onFoot;
+            break;
+        case 1:
+            m_activeHandler = m_driving;
+            break;
+        case 2:
+            m_activeHandler = m_flying;
+            break;
+        case 3:
+            m_activeHandler = m_sniper;
+            break;
+        }
+        if (m_entering) {
+            m_activeHandler->enter(0.3f);
+        } else {
+            m_enabled = true;
+            m_activeHandler->enter(-1.0f);
+        }
+        m_state = 1;
+        bFreezeTime = 0;
+        break;
+    case 1: {
+        if (!bFreezeTime) {
+            timeval start = currentTime();
+            bFreezeTime = (start.tv_sec * 1000000 + start.tv_usec) / 1000;
+        }
+        const timeval now = currentTime();
+        const long seconds = now.tv_sec;
+        const long microseconds = now.tv_usec;
+        if (m_activeHandler->isReady() || (seconds * 1000000 + microseconds) / 1000 > bFreezeTime + 8000)
+            m_state = 2;
+        break;
+    }
+    case 2:
+        bFreezeTime = 0;
+        m_activeHandler->activate();
+        m_pending = false;
+        m_state = 3;
+        break;
+    case 3:
+        break;
+    case 4:
+        m_pending = true;
+        if (m_activeHandler) {
+            m_activeHandler->exit();
+            m_activeHandler->deactivate();
+        }
+        m_state = 5;
+        break;
+    case 5:
+        if (!m_activeHandler || m_activeHandler->hasLeft())
+            m_state = 6;
+        break;
+    case 6:
+        m_value32 = m_requestedMode;
+        m_state = 0;
+        break;
     }
 }
 

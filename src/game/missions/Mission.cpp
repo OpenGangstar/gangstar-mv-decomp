@@ -324,6 +324,7 @@ public:
     const SpriteModule* GetModule(int index) const;
 };
 
+// The Rct<int> destructors and vtable are WEAK copies that retail keeps here.
 template <class T>
 struct Rct {
     Rct(T left, T top, T right, T bottom) : left(left), top(top), right(right), bottom(bottom) {}
@@ -333,8 +334,6 @@ struct Rct {
     T right;
     T bottom;
 };
-
-extern template struct Rct<int>;
 
 int Mission::setTextToPrint(int id)
 {

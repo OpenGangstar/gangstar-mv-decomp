@@ -13,9 +13,10 @@
 // layout differs from WCH: the fades are owned objects and the turbo arrays live past
 // offset 550. Other bodies follow the Miami listing alone.
 //
-// CarSounds::UnregisterCallbacks and SoundFade::Clean were retired into this unit
+// StopAllSounds, UpdateTurboSounds and AddTurboSounds are folded in from the legacy-b
+// pool worker. CarSounds::UnregisterCallbacks and SoundFade::Clean were retired into this unit
 // from their closed profiles (car-sounds-unregister, soundfade-clean). Not defined
-// here: the open CarSounds update and turbo methods, and the static storage, whose
+// here: the open CarSounds update methods, and the static storage, whose
 // constructor (_GLOBAL__I_) remains open.
 //
 // Offsets are those of the retail loads and stores; gaps are unobserved padding.
@@ -163,9 +164,26 @@ struct TurboSoundSettings {
     TurboSoundSettings();
     ~TurboSoundSettings();
 
-    unsigned char unobserved0[60];
+    bool customPrimaryRpm;
+    unsigned char unknown1[3];
+    int primaryRpm;
+    bool customSecondaryRpm;
+    unsigned char unknown9[3];
+    int secondaryRpm;
+    int primarySoundId;
+    float blend;
+    int primaryRpm236;
+    float primaryGain;
+    int primaryRpm244;
+    int primaryRpm248;
+    int secondarySoundId;
+    float secondaryGain;
+    int primaryRpm264;
+    int primaryRpm268;
+    int auxiliaryCount;
     int* auxiliaryTurboIds;         // +60
     int* auxiliaryTurboThresholds;  // +64
+    float auxiliaryTurboGain;
 };
 
 // --- SoundFade ----------------------------------------------------------------------
@@ -199,6 +217,7 @@ public:
     int FilterRPMValues(int value);
     static void RegisterCallbacks(const CarSoundCallbacks& callbacks);
     static void UnregisterCallbacks();
+    void AddTurboSounds(TurboSoundSettings* settings);
     void RemoveTurboSounds(TurboSoundSettings* settings);
     float InterpolateLinear(int minimum, int maximum, int value, float lowerGain, float upperGain);
     void StopAllSounds();
@@ -471,6 +490,52 @@ float CarSounds::InterpolateLinear(int minimum, int maximum, int value, float lo
         ((upperGain - lowerGain) / static_cast<float>(maximum - minimum)) + lowerGain;
 }
 
+void CarSounds::StopAllSounds()
+{
+    if (engineSoundsEnabled) {
+        for (int i = 0; i < onEngineCount; ++i) {
+            if (onEngineChannels[i] >= 0) {
+                s_SoundCallbacks.stop(onEngineIds[i], onEngineChannels[i]);
+                onEngineChannels[i] = -1;
+            }
+        }
+        for (int i = 0; i < offEngineCount; ++i) {
+            if (offEngineChannels[i] >= 0) {
+                s_SoundCallbacks.stop(offEngineIds[i], offEngineChannels[i]);
+                offEngineChannels[i] = -1;
+            }
+        }
+    }
+    if (startupEnabled && startupChannel >= 0) {
+        s_SoundCallbacks.stop(startupSound, startupChannel);
+        startupChannel = -1;
+    }
+    if (rumbleEnabled && rumbleChannel >= 0) {
+        s_SoundCallbacks.stop(rumbleSoundId, rumbleChannel);
+        rumbleChannel = -1;
+    }
+    if (clutchEnabled && clutchChannel >= 0) {
+        s_SoundCallbacks.stop(clutchSoundId, clutchChannel);
+        clutchChannel = -1;
+    }
+    if (turboEnabled) {
+        if (turboChannel >= 0) {
+            s_SoundCallbacks.stop(turboSoundId, turboChannel);
+            turboChannel = -1;
+        }
+        if (secondaryTurboChannel >= 0) {
+            s_SoundCallbacks.stop(secondaryTurboSoundId, secondaryTurboChannel);
+            secondaryTurboChannel = -1;
+        }
+        for (int i = 0; i < auxiliaryTurboCount; ++i) {
+            if (auxiliaryTurboChannels[i] >= 0) {
+                s_SoundCallbacks.stop(auxiliaryTurboIds[i], auxiliaryTurboChannels[i]);
+                auxiliaryTurboChannels[i] = -1;
+            }
+        }
+    }
+}
+
 void CarSounds::UpdateClutchSound()
 {
     if (clutchTriggered)
@@ -492,6 +557,56 @@ float CarSounds::InterpolateFlatEnded(int begin, int end, int value, float from,
         from += (to - from) * ((1.0f - c) * 0.5f);
     }
     return from;
+}
+
+void CarSounds::UpdateTurboSounds()
+{
+    const float primaryGain = masterVolume * turboGain;
+    float volume;
+    if (turboRpm > turboMaximumRpm)
+        volume = primaryGain;
+    else if (turboRpm > turboMinimumRpm)
+        volume = InterpolateFlatEnded(turboMinimumRpm, turboMaximumRpm, turboRpm, 0.0f, primaryGain);
+    else
+        volume = 0.0f;
+    const float ratio = static_cast<float>(turboRpm) / static_cast<float>(turboReferenceRpm);
+    const float pitchOffset = (1.0f - ratio) * turboPitchMix;
+    const float pitch = ratio + pitchOffset;
+    if (!s_SoundCallbacks.isSoundPlaying(turboSoundId, turboChannel)) {
+        turboChannel = s_SoundCallbacks.play(turboSoundId, true, volume, pitch);
+    } else {
+        s_SoundCallbacks.setVolume(turboSoundId, turboChannel, volume);
+        s_SoundCallbacks.setPitch(turboSoundId, turboChannel, pitch);
+    }
+
+    const float secondaryGain = masterVolume * secondaryTurboGain;
+    if (turboRpm > secondaryTurboMaximumRpm)
+        volume = secondaryGain;
+    else if (turboRpm > secondaryTurboMinimumRpm)
+        volume = InterpolateFlatEnded(secondaryTurboMinimumRpm, secondaryTurboMaximumRpm, turboRpm, 0.0f, secondaryGain);
+    else
+        volume = 0.0f;
+    if (!s_SoundCallbacks.isSoundPlaying(secondaryTurboSoundId, secondaryTurboChannel))
+        secondaryTurboChannel = s_SoundCallbacks.play(secondaryTurboSoundId, true, volume, 1.0f);
+    else
+        s_SoundCallbacks.setVolume(secondaryTurboSoundId, secondaryTurboChannel, volume);
+
+    if (clutchTriggered || (load == 0 && previousLoad != 0)) {
+        int index = 1;
+        int threshold = auxiliaryTurboThresholds[index];
+        while (threshold < secondaryTurboRpm && index <= auxiliaryTurboCount) {
+            ++index;
+            threshold = auxiliaryTurboThresholds[index];
+        }
+        if (secondaryTurboRpm > auxiliaryTurboThresholds[0]
+            && secondaryTurboRpm < auxiliaryTurboThresholds[auxiliaryTurboCount]) {
+            const int id = auxiliaryTurboIds[index - 1];
+            const float volumeScale = masterVolume;
+            const float gain = auxiliaryTurboGain;
+            if (!s_SoundCallbacks.isSoundPlaying(id, auxiliaryTurboChannels[index - 1]))
+                auxiliaryTurboChannels[index - 1] = s_SoundCallbacks.play(id, false, volumeScale * gain, 1.0f);
+        }
+    }
 }
 
 void CarSounds::Update(CarSoundParameters* parameters)
@@ -563,6 +678,65 @@ void CarSounds::SetRPMFilterCoefficients(float frequency)
     rpmFeedbackCoefficient = sqrtf(factor * factor - 1.0f) - factor;
     rpmInputCoefficient = rpmFeedbackCoefficient + 1.0f;
     filteredRpm = 0.0f;
+}
+
+void CarSounds::AddTurboSounds(TurboSoundSettings* settings)
+{
+    const char* const source =
+        "..\\..\\..\\project_vs2008/..\\sources\\IO\\Audio\\CarSounds.cpp";
+
+    if (!engineSoundsEnabled)
+        return;
+
+    turboEnabled = true;
+    useRpmCopyB = settings->customPrimaryRpm;
+    if (useRpmCopyB) {
+        turboRpm = settings->primaryRpm;
+        turboMaximumRpm = settings->primaryRpm244;
+        turboMinimumRpm = settings->primaryRpm248;
+        turboReferenceRpm = settings->primaryRpm236;
+        secondaryTurboMaximumRpm = settings->primaryRpm264;
+        secondaryTurboMinimumRpm = settings->primaryRpm268;
+    } else {
+        turboRpm = rpm;
+        turboReferenceRpm = static_cast<int>(static_cast<float>(maximumRpm) * 0.3f);
+        turboMaximumRpm = static_cast<int>(static_cast<float>(maximumRpm) * 0.6f);
+        turboMinimumRpm = static_cast<int>(static_cast<float>(maximumRpm) * 0.08f);
+        secondaryTurboMaximumRpm = maximumRpm;
+        secondaryTurboMinimumRpm = 0;
+    }
+    turboSoundId = settings->primarySoundId;
+    turboChannel = -1;
+    turboPitchMix = 1.0f - settings->blend;
+    turboGain = settings->primaryGain;
+    secondaryTurboSoundId = settings->secondarySoundId;
+    secondaryTurboChannel = -1;
+    secondaryTurboGain = settings->secondaryGain;
+
+    auxiliaryTurboCount = settings->auxiliaryCount;
+    auxiliaryTurboIds = new (source, 436, 2) int[auxiliaryTurboCount];
+    auxiliaryTurboChannels = new (source, 437, 2) int[auxiliaryTurboCount];
+    for (int i = 0; i < auxiliaryTurboCount; ++i) {
+        auxiliaryTurboIds[i] = settings->auxiliaryTurboIds[i];
+        auxiliaryTurboChannels[i] = -1;
+    }
+
+    const int rpmCount = auxiliaryTurboCount + 1;
+    auxiliaryTurboThresholds = new (source, 445, 2) int[rpmCount];
+    useRpmCopyA = settings->customSecondaryRpm;
+    if (useRpmCopyA) {
+        secondaryTurboRpm = settings->secondaryRpm;
+        for (int i = 0; i < rpmCount; ++i)
+            auxiliaryTurboThresholds[i] = settings->auxiliaryTurboThresholds[i];
+    } else {
+        secondaryTurboRpm = rpm;
+        auxiliaryTurboThresholds[0] = 0;
+        auxiliaryTurboThresholds[auxiliaryTurboCount] = maximumRpm;
+        const int step = static_cast<int>(static_cast<float>(maximumRpm) / static_cast<float>(auxiliaryTurboCount));
+        for (int i = auxiliaryTurboCount - 1; i != 0; --i)
+            auxiliaryTurboThresholds[i] = auxiliaryTurboThresholds[i + 1] - step;
+    }
+    auxiliaryTurboGain = settings->auxiliaryTurboGain;
 }
 
 void SoundFade::Clean()

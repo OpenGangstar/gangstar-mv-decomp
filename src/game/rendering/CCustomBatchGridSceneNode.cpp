@@ -3,6 +3,7 @@
 // sources/Game/GLitchExtensions/CCustomBatchGridSceneNode.cpp), verified in per-TU
 // mode (miami_tu_v1). It merges the former units
 // CCustomBatchGridSceneNodeIsAllDoneLoading, BatchGridSetReleased,
+// CCustomBatchGridSceneNodeSetLoaded,
 // CustomBatchGridDoRelease, CollisionCallbackCreate and CollisionCallbackDestroy, and
 // this file's functions from BatchGridRegisterAndSpriteRenderer and WorldFreeStubs,
 // on one class view. Functions appear in retail address order.
@@ -293,6 +294,7 @@ public:
     bool IsAllDoneLoading();
     void onRegisterSceneNode();
     void updateBillboards();
+    void setLoaded(int x, int y);
     void setReleased(int x, int y);
     bool doRelease(void* segment) const;
 
@@ -302,7 +304,10 @@ public:
     int gridWidth;                                                  // +0x15c
     unsigned char unknown160[0x1d8 - 0x160];
     SegmentList* cellSegments;                                      // +0x1d8
-    unsigned char unknown1dc[0x204 - 0x1dc];
+    unsigned char unknown1dc[0x1f0 - 0x1dc];
+    int lastLoadedX;                                                // +0x1f0
+    int lastLoadedY;                                                // +0x1f4
+    std::vector<glitch::core::position2d<int> > loaded;            // +0x1f8
     std::vector<glitch::core::position2d<int> > released;          // +0x204
 };
 
@@ -336,6 +341,14 @@ void CCustomBatchGridSceneNode::onRegisterSceneNode()
         updateBillboards();
     glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode,
                                            glitch::scene::CBatchMesh>::onRegisterSceneNode();
+}
+
+// Queues the loaded cell and remembers it as the last one.
+void CCustomBatchGridSceneNode::setLoaded(int x, int y)
+{
+    loaded.push_back(glitch::core::position2d<int>(x, y));
+    lastLoadedX = x;
+    lastLoadedY = y;
 }
 
 // Queues the released cell and clears its segment list.

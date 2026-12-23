@@ -4,7 +4,8 @@
 // constructors, from MissionConditionConstructors.cpp, and the destructors, from
 // MissionConditionDriveWellDestructors.cpp) on one class view. Functions appear in
 // retail address order. Not defined here yet: evaluate, the key function, so the
-// vtable stays external for now.
+// vtable stays external for now (see
+// nonmatching/missions/MissionConditionDriveWellEvaluate.md).
 //
 // Reconstructed from Miami retail assembly; class shapes follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 src/game/missions/IMissionCondition.h and

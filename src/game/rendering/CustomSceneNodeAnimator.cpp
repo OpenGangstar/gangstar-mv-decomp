@@ -23,9 +23,10 @@
 // and functions (another TU) are not emitted here.
 //
 // Field offsets are those of the retail loads and stores; gaps are unobserved padding.
-// Not defined here: SnapShot::CaptureFrame and computeAnimationValues,
-// Set::applyAnimationValues, Filter::createFilter, and the filter storage, whose
-// constructor and destructor (_GLOBAL__I_, __tcf_0) remain open.
+// SnapShot::CaptureFrame is folded in from the legacy-c pool worker.
+// Not defined here: SnapShot::computeAnimationValues,
+// Set::applyAnimationValues and Filter::createFilter. The filter storage and its exit-time
+// destructor (__tcf_0) are folded in from the rendering pool worker.
 
 void* memcpy(void* destination, const void* source, unsigned int size);
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
@@ -61,6 +62,13 @@ struct GameVector : VectorView<T> {
 // STLport vector storage of the filter tables.
 template <class T>
 struct FilterList {
+    FilterList() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~FilterList()
+    {
+        if (_M_start)
+            CustomFree(_M_start, 0);
+    }
+
     unsigned int size() const { return _M_finish - _M_start; }
     void clear()
     {
@@ -99,7 +107,24 @@ public:
 };
 
 namespace memory { enum E_MEMORY_HINT { EMH_DEFAULT }; }
-namespace core { template <class T, memory::E_MEMORY_HINT Hint> class SAllocator; }
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+
+template <typename T>
+class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+
+    T X;
+    T Y;
+    T Z;
+};
+}
+
+// From the particle headers; the static initializer sets it ahead of s_filter.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
 
 namespace io {
 class IAttributes;
@@ -151,6 +176,14 @@ public:
     virtual void slot5();
     virtual void apply(void* applicator, float* weights, int weightCount, void* target,
                        void* cache);   // slot 6
+    virtual void slot7(); virtual void slot8(); virtual void slot9(); virtual void slot10();
+    virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14();
+    virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
+    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
+    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
+    virtual void captureValue(void* target, unsigned char* buffer);   // slot 35
 };
 
 class ISceneNodeAnimator : public scene::ISceneNodeAnimator {
@@ -378,10 +411,12 @@ public:
     union {
         float* startValues;     // +0x68
         void* capture;
+        unsigned char* captureBytes;
     };
     union {
         float* endValues;       // +0x6c
         int* capturedValues;
+        void** capturedTargets;
     };
 };
 
@@ -400,6 +435,21 @@ bool CustomSceneNodeAnimatorFilter::isFiltered(int index) const
     if (!inverted && (s_filter[set]._M_start[index] & mask) == mask)
         return true;
     return inverted && (s_filter[set]._M_start[index] & mask) != mask;
+}
+
+// Copies the current value of every bound target into the capture buffer.
+void CustomSceneNodeAnimatorSnapShot::CaptureFrame()
+{
+    const int count = getTargetCount();
+    unsigned char* buffer = captureBytes;
+    for (int i = 0; i < count; ++i) {
+        void* target = capturedTargets[i];
+        if (target) {
+            const int size = getTargetSize(i);
+            getAnimationTrackEx(i)->captureValue(target, buffer);
+            buffer += size;
+        }
+    }
 }
 
 void CustomSceneNodeAnimatorSnapShot::GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other)
@@ -490,6 +540,8 @@ void CustomSceneNodeAnimatorBlender::applyAnimationValues(unsigned int time)
     weights[0] = firstWeight;
     weights[1] = secondWeight;
 }
+
+FilterList<int> CustomSceneNodeAnimatorFilter::s_filter[2];
 
 // Allocates the capture buffer and a copy of the animator's current value table
 // (tagged allocator, category 2), then captures the node (onBind ... onUnbind).

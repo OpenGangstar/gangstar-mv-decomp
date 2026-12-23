@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict
 import contextlib
+import csv
 import io
 import json
 import tempfile
@@ -39,9 +40,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 395106)
+            self.assertEqual(progress["linked_code_bytes"], 469634)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 5900)
+            self.assertEqual(report["measures"]["matched_functions"], 7095)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -56,16 +57,17 @@ class ReportingTests(unittest.TestCase):
             self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
-            self.assertEqual(pending_owners["_ZNK16AnimationManager17getCombatAnimListER9CharacterRK6Weapon"],
-                             "characters/AnimationManager.cpp (retail)")
-            self.assertEqual(pending_owners["_ZN7Vehicle6UpdateEi"],
-                             "vehicles/Vehicle.cpp (retail)")
-            self.assertEqual(pending_owners["_GLOBAL__I_.._sources_IO_TouchScreen_TouchScreenGlf.cpp"],
-                             "input/TouchScreenGlf.cpp")
-            self.assertEqual(pending_owners["_ZN23CLowResCitySceneManager12drawAllWaterEPN6glitch5scene13CSceneManagerEi"],
-                             "rendering/CCustomSceneManager.cpp (retail)")
-            self.assertEqual(pending_owners["_ZN31CustomSceneNodeAnimatorSnapShot12CaptureFrameEv"],
-                             "rendering/CustomSceneNodeAnimator.cpp (retail)")
+            # Every open function is reported under its retail translation unit (config/tu.tsv). Rows whose
+            # name and position disagree (inlined copies and clones) are reported by name instead.
+            with (ROOT / "config/tu.tsv").open(encoding="utf-8", newline="") as handle:
+                retail_tu = {int(row["address"], 16): row["tu"] for row in csv.DictReader(handle, delimiter="\t")
+                             if row["tu"] and not row["status"].startswith("conflict_")}
+            misplaced = [(f["name"], unit["name"]) for unit in report["units"] for f in unit["functions"]
+                         if f["fuzzy_match_percent"] == 0
+                         and int(f["metadata"]["virtual_address"]) & ~1 in retail_tu
+                         and Path(unit["name"].removesuffix(" (retail)")).name
+                         != retail_tu[int(f["metadata"]["virtual_address"]) & ~1]]
+            self.assertEqual(misplaced, [])
             self.assertNotIn("rendering/<unresolved-source>", pending_owners.values())
             for unit in report["units"]:
                 self.assertEqual(len(unit["functions"]), unit["measures"]["total_functions"])

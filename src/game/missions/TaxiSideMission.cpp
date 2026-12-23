@@ -10,7 +10,7 @@
 // deleting destructor for TaxiSideMission. Its first declared virtual is
 // out of line and not defined here, so this unit does not emit
 // _ZTV15TaxiSideMission, and its virtual members are called directly as
-// plain members. pickUp and dropOff are not matched yet.
+// plain members. pickUp is not matched yet.
 
 namespace glitch {
 namespace core {
@@ -36,6 +36,17 @@ public:
     virtual void slot18(); virtual void slot19(); virtual void slot20();
     virtual void slot21(); virtual void slot22();
     virtual vector3d<float> getPosition() const;                // +92
+
+    unsigned short flags;                                       // +4
+};
+
+class Vehicle {
+public:
+    void mobilize();
+    void immobilize();
+
+    unsigned char unknown0[0x3fb];
+    bool passengerAboard;                                       // +1019
 };
 
 #define UNOBSERVED_SLOT(n) virtual void unobservedSlot##n();
@@ -65,14 +76,17 @@ public:
     virtual void slot57(); virtual void slot58(); virtual void slot59();
     virtual void slot60(); virtual void slot61(); virtual void slot62();
     virtual void slot63(); virtual void slot64(); virtual void slot65();
-    virtual void slot66(); virtual void slot67(); virtual void slot68();
+    virtual void slot66();
+    virtual bool isBusy();                                      // +268
+    virtual void slot68();
     virtual void slot69(); virtual void slot70(); virtual void slot71();
     virtual void slot72(); virtual void slot73(); virtual void slot74();
     virtual void slot75(); virtual void slot76(); virtual void slot77();
     virtual void slot78(); virtual void slot79(); virtual void slot80();
     virtual void slot81(); virtual void slot82(); virtual void slot83();
     virtual void slot84(); virtual void slot85(); virtual void slot86();
-    virtual void slot87(); virtual void slot88(); virtual void slot89();
+    virtual void setDriving(bool driving);                      // +348
+    virtual void slot88(); virtual void slot89();
     virtual void slot90(); virtual void slot91(); virtual void slot92();
     virtual void slot93(); virtual void slot94(); virtual void slot95();
     virtual void slot96(); virtual void slot97();
@@ -80,10 +94,35 @@ public:
         int priority, int flags);                               // +392
 
     void shutDown(bool shut);
+    void stopDriving();
+    bool hasStateFlags(unsigned int mask) const { return (stateFlags & mask) == mask; }
+
+    unsigned char unknown6[0x4a0 - 0x6];
+    bool driving;                                               // +1184
+    unsigned char unknown4a1[0x584 - 0x4a1];
+    unsigned int stateFlags;                                    // +1412
+    unsigned char unknown588[0x670 - 0x588];
+    int aiState;                                                // +1648
 };
 
 class NPC : public Character {
 };
+
+class Player : public LevelObject {
+public:
+    static Player* s_player;
+};
+
+struct PlayerDispatch {
+    void* unknown0[17];
+    Vehicle* (*getVehicle)(Player*);                            // +68
+};
+
+inline Vehicle* playerVehicle()
+{
+    Player* player = Player::s_player;
+    return (*reinterpret_cast<const PlayerDispatch* const*>(player))->getVehicle(player);
+}
 
 class PhysicAttributes {
 public:
@@ -105,6 +144,7 @@ public:
         unsigned short node);
     static Checkpoint* addCheckpoint(int metatype, vector3d<float> origin, float minDistance,
         float maxDistance, unsigned short zone, unsigned short& node);
+    static bool isInCheckpointRange(vector3d<float> position, Checkpoint* checkpoint);
     static void removeCheckpoint(Checkpoint*& checkpoint);
     static int calculateTime(vector3d<float> from, vector3d<float> to, int speed, int level);
     static float calculateMoney(vector3d<float> from, vector3d<float> to, int rate, int level);
@@ -128,6 +168,7 @@ public:
     void begin(vector3d<float> origin, int newLevel, int& time, float& money);
     void end();
     void clean();
+    bool dropOff(vector3d<float> position, int elapsed);
     int getMoneyReward();
     int getGoalMessage();
     int getStartMessage();
@@ -183,6 +224,32 @@ void TaxiSideMission::clean()
 {
     removeCheckpoint(checkpoint);
     unknown24 = 0;
+}
+
+bool TaxiSideMission::dropOff(vector3d<float> position, int)
+{
+    if ((checkpoint && isInCheckpointRange(position, checkpoint)) || unknown24 > 0) {
+        if (!playerVehicle()->passengerAboard) {
+            playerVehicle()->immobilize();
+            removeCheckpoint(checkpoint);
+            unknown24 = 1;
+            return false;
+        }
+        if (npc->driving) {
+            npc->shutDown(false);
+            npc->aiState = 2;
+            npc->setDriving(false);
+            npc->stopDriving();
+            npc->flags |= 0x80;
+            return false;
+        }
+        if (!npc->hasStateFlags(0x2000000) || !npc->isBusy()) {
+            playerVehicle()->mobilize();
+            unknown24 = 0;
+            return true;
+        }
+    }
+    return false;
 }
 
 void TaxiSideMission::begin(vector3d<float> origin, int newLevel, int& time, float& money)

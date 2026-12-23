@@ -30,3 +30,18 @@ Remaining difference:
 
 Next hypothesis: the original keeps the raise in a separate non-trivial helper that GCC
 predicts as cold.
+
+## Folding into tu-slide-control (r3-foldb)
+
+The class view of `src/game/ui/SlideControl.cpp` gives the same difference (156 B):
+
+| Form | Result |
+| --- | --- |
+| placement-new events, or `raise(EvLeftRightStickReleased(...))` temporaries with inline destructors | 156 B, same bytes |
+| reset block first with its own return, raises after it | 176 B |
+| both events built, one `raise` through a conditional reference | 140 B, one call instead of two |
+
+The thunk has the retail bytes in each case, but it cannot be selected on its own in
+`miami_tu_v1`: a body larger than retail needs `oversize_bounds`, and a smaller one is
+refused with `extra-only bindings are allowed only on legacy units`. It stays out until
+the body matches.

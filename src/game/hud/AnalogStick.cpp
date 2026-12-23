@@ -10,8 +10,9 @@
 // copies; _ZTV11AnalogStick is their only referrer here.
 //
 // Not defined here: processTouch and processTouchRelease (open, with their thunks), the
-// constructors (open), the six stick-event destructors and Point2D<short>'s destructors
-// (reached only from the open functions), and the static initializer.
+// constructors (open), the six stick-event destructors (reached only from the open functions),
+// and the static initializer. Point2D<short>, whose destructors are also reached only from the
+// open functions, is instantiated explicitly (folded in from the misc-2 pool worker).
 //
 // Class views are partial: offsets are those of the retail loads and stores; gaps are
 // unobserved padding. HudElement's layout follows the verified HudElement.cpp unit.
@@ -21,6 +22,16 @@ public:
     static Application* GetInstance();
     void GetScreenScaleFactors(float& x, float& y) const;
 };
+
+template <class T>
+struct Point2D {
+    virtual ~Point2D() {}
+
+    T x;
+    T y;
+};
+
+template struct Point2D<short>;
 
 struct TouchRegion {
     float left;

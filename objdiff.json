@@ -69,419 +69,14 @@
       "base_path": "build/android-arm/base/character-remove-collisions.objdiff.elf"
     },
     {
-      "name": "script-data-read",
-      "target_path": "build/android-arm/target/script-data-read.o",
-      "base_path": "build/android-arm/base/script-data-read.elf"
-    },
-    {
-      "name": "actor-exit-climb-setup",
-      "target_path": "build/android-arm/target/actor-exit-climb-setup.o",
-      "base_path": "build/android-arm/base/actor-exit-climb-setup.elf"
-    },
-    {
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
     },
     {
-      "name": "stream-reader-read-as",
-      "target_path": "build/android-arm/target/stream-reader-read-as.o",
-      "base_path": "build/android-arm/base/stream-reader-read-as.o"
-    },
-    {
-      "name": "iscriptcommand-hooks",
-      "target_path": "build/android-arm/target/iscriptcommand-hooks.o",
-      "base_path": "build/android-arm/base/iscriptcommand-hooks.o"
-    },
-    {
-      "name": "data-finalize-a",
-      "target_path": "build/android-arm/target/data-finalize-a.o",
-      "base_path": "build/android-arm/base/data-finalize-a.o"
-    },
-    {
-      "name": "data-finalize-b",
-      "target_path": "build/android-arm/target/data-finalize-b.o",
-      "base_path": "build/android-arm/base/data-finalize-b.o"
-    },
-    {
-      "name": "script-command-gettype-a",
-      "target_path": "build/android-arm/target/script-command-gettype-a.o",
-      "base_path": "build/android-arm/base/script-command-gettype-a.o"
-    },
-    {
-      "name": "script-command-gettype-b",
-      "target_path": "build/android-arm/target/script-command-gettype-b.o",
-      "base_path": "build/android-arm/base/script-command-gettype-b.o"
-    },
-    {
-      "name": "script-command-gettype-c",
-      "target_path": "build/android-arm/target/script-command-gettype-c.o",
-      "base_path": "build/android-arm/base/script-command-gettype-c.o"
-    },
-    {
-      "name": "script-commands-stubs",
-      "target_path": "build/android-arm/target/script-commands-stubs.o",
-      "base_path": "build/android-arm/base/script-commands-stubs.o"
-    },
-    {
-      "name": "script-command-gettype-d",
-      "target_path": "build/android-arm/target/script-command-gettype-d.o",
-      "base_path": "build/android-arm/base/script-command-gettype-d.o"
-    },
-    {
-      "name": "script-command-gettype-e",
-      "target_path": "build/android-arm/target/script-command-gettype-e.o",
-      "base_path": "build/android-arm/base/script-command-gettype-e.o"
-    },
-    {
-      "name": "script-command-gettype-f",
-      "target_path": "build/android-arm/target/script-command-gettype-f.o",
-      "base_path": "build/android-arm/base/script-command-gettype-f.o"
-    },
-    {
-      "name": "script-command-gettype-g",
-      "target_path": "build/android-arm/target/script-command-gettype-g.o",
-      "base_path": "build/android-arm/base/script-command-gettype-g.o"
-    },
-    {
-      "name": "data-finalize-arrays-a",
-      "target_path": "build/android-arm/target/data-finalize-arrays-a.o",
-      "base_path": "build/android-arm/base/data-finalize-arrays-a.elf"
-    },
-    {
-      "name": "data-finalize-arrays-b",
-      "target_path": "build/android-arm/target/data-finalize-arrays-b.o",
-      "base_path": "build/android-arm/base/data-finalize-arrays-b.elf"
-    },
-    {
-      "name": "data-finalize-arrays-c",
-      "target_path": "build/android-arm/target/data-finalize-arrays-c.o",
-      "base_path": "build/android-arm/base/data-finalize-arrays-c.elf"
-    },
-    {
-      "name": "data-finalize-arrays-d",
-      "target_path": "build/android-arm/target/data-finalize-arrays-d.o",
-      "base_path": "build/android-arm/base/data-finalize-arrays-d.elf"
-    },
-    {
-      "name": "data-finalize-arrays-e",
-      "target_path": "build/android-arm/target/data-finalize-arrays-e.o",
-      "base_path": "build/android-arm/base/data-finalize-arrays-e.elf"
-    },
-    {
-      "name": "script-command-readdata-a",
-      "target_path": "build/android-arm/target/script-command-readdata-a.o",
-      "base_path": "build/android-arm/base/script-command-readdata-a.elf"
-    },
-    {
-      "name": "script-command-readdata-b",
-      "target_path": "build/android-arm/target/script-command-readdata-b.o",
-      "base_path": "build/android-arm/base/script-command-readdata-b.elf"
-    },
-    {
-      "name": "script-command-readdata-c",
-      "target_path": "build/android-arm/target/script-command-readdata-c.o",
-      "base_path": "build/android-arm/base/script-command-readdata-c.elf"
-    },
-    {
-      "name": "script-command-readdata-d",
-      "target_path": "build/android-arm/target/script-command-readdata-d.o",
-      "base_path": "build/android-arm/base/script-command-readdata-d.elf"
-    },
-    {
-      "name": "script-command-readdata-e",
-      "target_path": "build/android-arm/target/script-command-readdata-e.o",
-      "base_path": "build/android-arm/base/script-command-readdata-e.elf"
-    },
-    {
-      "name": "script-command-readdata-f",
-      "target_path": "build/android-arm/target/script-command-readdata-f.o",
-      "base_path": "build/android-arm/base/script-command-readdata-f.elf"
-    },
-    {
-      "name": "script-command-read-value",
-      "target_path": "build/android-arm/target/script-command-read-value.o",
-      "base_path": "build/android-arm/base/script-command-read-value.elf"
-    },
-    {
-      "name": "script-state-forwarders",
-      "target_path": "build/android-arm/target/script-state-forwarders.o",
-      "base_path": "build/android-arm/base/script-state-forwarders.elf"
-    },
-    {
-      "name": "script-commands-actor-actions",
-      "target_path": "build/android-arm/target/script-commands-actor-actions.o",
-      "base_path": "build/android-arm/base/script-commands-actor-actions.elf"
-    },
-    {
-      "name": "script-commands-target-setup",
-      "target_path": "build/android-arm/target/script-commands-target-setup.o",
-      "base_path": "build/android-arm/base/script-commands-target-setup.elf"
-    },
-    {
-      "name": "script-commands-forwarders",
-      "target_path": "build/android-arm/target/script-commands-forwarders.o",
-      "base_path": "build/android-arm/base/script-commands-forwarders.elf"
-    },
-    {
-      "name": "script-commands-system-forwarders",
-      "target_path": "build/android-arm/target/script-commands-system-forwarders.o",
-      "base_path": "build/android-arm/base/script-commands-system-forwarders.elf"
-    },
-    {
-      "name": "script-commands-object-forwarders",
-      "target_path": "build/android-arm/target/script-commands-object-forwarders.o",
-      "base_path": "build/android-arm/base/script-commands-object-forwarders.elf"
-    },
-    {
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-a",
-      "target_path": "build/android-arm/target/script-commands-dtors-a.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-a.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-b",
-      "target_path": "build/android-arm/target/script-commands-dtors-b.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-b.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-c",
-      "target_path": "build/android-arm/target/script-commands-dtors-c.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-c.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-d",
-      "target_path": "build/android-arm/target/script-commands-dtors-d.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-d.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-e",
-      "target_path": "build/android-arm/target/script-commands-dtors-e.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-e.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-f",
-      "target_path": "build/android-arm/target/script-commands-dtors-f.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-f.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-g",
-      "target_path": "build/android-arm/target/script-commands-dtors-g.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-g.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-h",
-      "target_path": "build/android-arm/target/script-commands-dtors-h.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-h.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-i",
-      "target_path": "build/android-arm/target/script-commands-dtors-i.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-i.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-j",
-      "target_path": "build/android-arm/target/script-commands-dtors-j.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-j.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-k",
-      "target_path": "build/android-arm/target/script-commands-dtors-k.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-k.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-l",
-      "target_path": "build/android-arm/target/script-commands-dtors-l.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-l.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-m",
-      "target_path": "build/android-arm/target/script-commands-dtors-m.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-m.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-n",
-      "target_path": "build/android-arm/target/script-commands-dtors-n.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-n.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-o",
-      "target_path": "build/android-arm/target/script-commands-dtors-o.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-o.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-p",
-      "target_path": "build/android-arm/target/script-commands-dtors-p.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-p.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-q",
-      "target_path": "build/android-arm/target/script-commands-dtors-q.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-q.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-r",
-      "target_path": "build/android-arm/target/script-commands-dtors-r.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-r.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-s",
-      "target_path": "build/android-arm/target/script-commands-dtors-s.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-s.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-t",
-      "target_path": "build/android-arm/target/script-commands-dtors-t.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-t.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-u",
-      "target_path": "build/android-arm/target/script-commands-dtors-u.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-u.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-v",
-      "target_path": "build/android-arm/target/script-commands-dtors-v.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-v.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-w",
-      "target_path": "build/android-arm/target/script-commands-dtors-w.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-w.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-x",
-      "target_path": "build/android-arm/target/script-commands-dtors-x.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-x.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-y",
-      "target_path": "build/android-arm/target/script-commands-dtors-y.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-y.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-a",
-      "target_path": "build/android-arm/target/script-commands-ctors-a.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-a.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-b",
-      "target_path": "build/android-arm/target/script-commands-ctors-b.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-b.objdiff.elf"
-    },
-    {
-      "name": "script-commands-dtors-z",
-      "target_path": "build/android-arm/target/script-commands-dtors-z.o",
-      "base_path": "build/android-arm/base/script-commands-dtors-z.objdiff.elf"
-    },
-    {
-      "name": "script-commands-story-wait",
-      "target_path": "build/android-arm/target/script-commands-story-wait.o",
-      "base_path": "build/android-arm/base/script-commands-story-wait.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-c",
-      "target_path": "build/android-arm/target/script-commands-ctors-c.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-c.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-d",
-      "target_path": "build/android-arm/target/script-commands-ctors-d.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-d.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-e",
-      "target_path": "build/android-arm/target/script-commands-ctors-e.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-e.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-f",
-      "target_path": "build/android-arm/target/script-commands-ctors-f.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-f.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-g",
-      "target_path": "build/android-arm/target/script-commands-ctors-g.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-g.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-h",
-      "target_path": "build/android-arm/target/script-commands-ctors-h.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-h.objdiff.elf"
-    },
-    {
-      "name": "script-commands-ctors-i",
-      "target_path": "build/android-arm/target/script-commands-ctors-i.o",
-      "base_path": "build/android-arm/base/script-commands-ctors-i.objdiff.elf"
-    },
-    {
-      "name": "script-data-read-string",
-      "target_path": "build/android-arm/target/script-data-read-string.o",
-      "base_path": "build/android-arm/base/script-data-read-string.o"
-    },
-    {
-      "name": "script-commands-combat-a",
-      "target_path": "build/android-arm/target/script-commands-combat-a.o",
-      "base_path": "build/android-arm/base/script-commands-combat-a.o"
-    },
-    {
-      "name": "script-commands-combat-b",
-      "target_path": "build/android-arm/target/script-commands-combat-b.o",
-      "base_path": "build/android-arm/base/script-commands-combat-b.o"
-    },
-    {
-      "name": "script-commands-combat-c",
-      "target_path": "build/android-arm/target/script-commands-combat-c.o",
-      "base_path": "build/android-arm/base/script-commands-combat-c.o"
-    },
-    {
-      "name": "script-commands-combat-d",
-      "target_path": "build/android-arm/target/script-commands-combat-d.o",
-      "base_path": "build/android-arm/base/script-commands-combat-d.o"
-    },
-    {
-      "name": "script-commands-combat-e",
-      "target_path": "build/android-arm/target/script-commands-combat-e.o",
-      "base_path": "build/android-arm/base/script-commands-combat-e.o"
-    },
-    {
-      "name": "script-commands-combat-f",
-      "target_path": "build/android-arm/target/script-commands-combat-f.o",
-      "base_path": "build/android-arm/base/script-commands-combat-f.o"
-    },
-    {
-      "name": "script-commands-combat-g",
-      "target_path": "build/android-arm/target/script-commands-combat-g.o",
-      "base_path": "build/android-arm/base/script-commands-combat-g.o"
-    },
-    {
-      "name": "script-commands-combat-h",
-      "target_path": "build/android-arm/target/script-commands-combat-h.o",
-      "base_path": "build/android-arm/base/script-commands-combat-h.o"
-    },
-    {
-      "name": "script-commands-combat-i",
-      "target_path": "build/android-arm/target/script-commands-combat-i.o",
-      "base_path": "build/android-arm/base/script-commands-combat-i.o"
-    },
-    {
-      "name": "script-commands-combat-j",
-      "target_path": "build/android-arm/target/script-commands-combat-j.o",
-      "base_path": "build/android-arm/base/script-commands-combat-j.o"
-    },
-    {
-      "name": "script-commands-combat-k",
-      "target_path": "build/android-arm/target/script-commands-combat-k.o",
-      "base_path": "build/android-arm/base/script-commands-combat-k.o"
-    },
-    {
-      "name": "script-commands-script-assign",
-      "target_path": "build/android-arm/target/script-commands-script-assign.o",
-      "base_path": "build/android-arm/base/script-commands-script-assign.o"
     },
     {
       "name": "android-touch-event",
@@ -494,24 +89,9 @@
       "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
     },
     {
-      "name": "vehicle-quick-fix",
-      "target_path": "build/android-arm/target/vehicle-quick-fix.o",
-      "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
-    },
-    {
       "name": "slide-control-process-touch",
       "target_path": "build/android-arm/target/slide-control-process-touch.o",
       "base_path": "build/android-arm/base/slide-control-process-touch.objdiff.elf"
-    },
-    {
-      "name": "hud-wanted-meter-draw2d-thunk",
-      "target_path": "build/android-arm/target/hud-wanted-meter-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/hud-wanted-meter-draw2d-thunk.objdiff.elf"
-    },
-    {
-      "name": "hud-spy-gauge-draw2d-thunk",
-      "target_path": "build/android-arm/target/hud-spy-gauge-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/hud-spy-gauge-draw2d-thunk.objdiff.elf"
     },
     {
       "name": "cash-draw2d-thunk",
@@ -1467,6 +1047,26 @@
       "name": "tu-menu-state",
       "target_path": "build/android-arm/target/tu-menu-state.o",
       "base_path": "build/android-arm/base/tu-menu-state.objdiff.elf"
+    },
+    {
+      "name": "tu-factions-manager",
+      "target_path": "build/android-arm/target/tu-factions-manager.o",
+      "base_path": "build/android-arm/base/tu-factions-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-res-stream",
+      "target_path": "build/android-arm/target/tu-res-stream.o",
+      "base_path": "build/android-arm/base/tu-res-stream.objdiff.elf"
+    },
+    {
+      "name": "tu-mini-map",
+      "target_path": "build/android-arm/target/tu-mini-map.o",
+      "base_path": "build/android-arm/base/tu-mini-map.objdiff.elf"
+    },
+    {
+      "name": "tu-script-commands",
+      "target_path": "build/android-arm/target/tu-script-commands.o",
+      "base_path": "build/android-arm/base/tu-script-commands.objdiff.elf"
     }
   ]
 }

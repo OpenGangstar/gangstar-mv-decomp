@@ -2,7 +2,7 @@
 // (STT_FILE #16903), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former EventManagerDestructor.cpp and EventManagerQueues.cpp units, EventManager::_trace from
 // EventAccessors.cpp and EventManager::raise(const IEvent*) from ScriptStateForwarders.cpp.
-// Functions appear in retail address order; the constructors, setup, _attach, _detach,
+// Functions appear in retail address order; setup, _attach, _detach,
 // refresh, raise(const IEvent&), update and updateEvents are not matched yet and are only
 // declared.
 //
@@ -49,6 +49,15 @@ template<class T> struct _MapTraitsT;
 template<class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
 class _Rb_tree {
 public:
+    _Rb_tree()
+    {
+        _M_header._M_parent = 0;
+        _M_header._M_left = &_M_header;
+        _M_header._M_right = &_M_header;
+        _M_header._M_color = false;
+        _M_node_count = 0;
+    }
+
     ~_Rb_tree()
     {
         clear();
@@ -86,6 +95,11 @@ inline void* operator new(unsigned int, void* place) { return place; }
 // STLport list with an embedded sentinel node.
 template<class T> class GameList {
 public:
+    GameList()
+    {
+        sentinel.prev = sentinel.next = &sentinel;
+    }
+
     ~GameList()
     {
         clear();
@@ -162,6 +176,11 @@ private:
     GameList<Registration> pendingRegistrations;    // +36
     int dispatchDepth;                              // +44
 };
+
+EventManager::EventManager()
+    : dispatchDepth(0)
+{
+}
 
 void EventManager::_trace(const char*) const
 {

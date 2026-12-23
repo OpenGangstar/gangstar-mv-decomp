@@ -370,19 +370,31 @@ struct b2ContactPoint {
     b2Shape* shape2;
 };
 
+struct b2ContactResult;
+class b2Joint;
+
+// Box2D callback interfaces. The callbacks are declared out of line, so the library's
+// vtables are not emitted here.
 class b2ContactListener {
 public:
-    virtual ~b2ContactListener();
+    virtual ~b2ContactListener() {}
+    virtual void Add(const b2ContactPoint* point);
+    virtual void Persist(const b2ContactPoint* point);
+    virtual void Remove(const b2ContactPoint* point);
+    virtual void Result(const b2ContactResult* result);
 };
 
 class b2ContactFilter {
 public:
-    virtual ~b2ContactFilter();
+    virtual ~b2ContactFilter() {}
+    virtual bool ShouldCollide(b2Shape* first, b2Shape* second);
 };
 
 class b2DestructionListener {
 public:
-    virtual ~b2DestructionListener();
+    virtual ~b2DestructionListener() {}
+    virtual void SayGoodbye(b2Joint* joint);
+    virtual void SayGoodbye(b2Shape* shape);
 };
 
 class b2World {
@@ -435,9 +447,12 @@ public:
 };
 
 // Box2D callback adapters. The first declared virtual of each is not defined here, so
-// this file emits none of their vtables.
+// this file emits none of their vtables; `used` emits the inline destructors, which retail
+// keeps as WEAK copies here (kept_weak). Each inlines its Box2D base destructor, so only the
+// base vtable store survives.
 class ContactListener : public b2ContactListener {
 public:
+    __attribute__((used)) virtual ~ContactListener() {}
     virtual void Add(const b2ContactPoint* point);
     virtual void Persist(const b2ContactPoint* point);
     virtual void Remove(const b2ContactPoint* point);
@@ -446,11 +461,13 @@ public:
 
 class ContactFilter : public b2ContactFilter {
 public:
+    __attribute__((used)) virtual ~ContactFilter() {}
     virtual bool ShouldCollide(b2Shape* first, b2Shape* second);
 };
 
 class DestructionListener : public b2DestructionListener {
 public:
+    __attribute__((used)) virtual ~DestructionListener() {}
     virtual void SayGoodbye(b2Shape* shape);
     virtual void SayGoodbye(b2Joint* joint);
 };

@@ -19,3 +19,8 @@ Remaining diff (attempt 2): only basic-block order of the show() call. Retail or
 head; bmi H; fcmple; beq U; show; U: Update/epilogue; H: fcmpgt; beq U; hide; b U.
 Next hypothesis: show()/hide() as real non-pure virtual member calls (real vtable class) or a
 different predictor input (e.g. comparison against a non-const local, or `!(d > V)` forms).
+
+One more form (worker r4-ui): the flag test through an inline
+`hasFlags(mask) { return (flags & mask) == mask; }`. The hide block is then placed after the
+epilogue as in retail, but the show() call goes out of line too: 200 bytes against 196. The
+function is past the attempt limit.

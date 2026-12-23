@@ -32,9 +32,9 @@
 // of loadProps and the deleting destructor while the small header helpers still
 // inline; any limit from 72 to 116 gives the same object. Retail's exact inliner
 // state is not known; this is the narrowest flag that reproduces it.
-// Not selected: Data::Prop's base-object destructor is never emitted; the
+// Data::Prop's base-object destructor is never emitted. The
 // StateMachine::pushState<GSFailure> copy is called only by ScriptManager::update,
-// which is not matched, so no unit section can justify the COMDAT selection yet.
+// which is not matched, so it is instantiated explicitly (kept_weak).
 
 extern "C" int strcmp(const char*, const char*);
 extern "C" char* strdup(const char* text);
@@ -380,10 +380,38 @@ public:
     void fireAndForget(int id, const glitch::core::vector3d<float>* position, bool loop, int unknown);
 };
 
+// Retail keeps the StateMachine.h string at 0x5b76dc, in another translation
+// unit's string run, so it is a named array rather than a literal.
+static const char stateMachineHeader[] =
+    "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
+
+class StateBase {
+};
+
 class StateMachine {
 public:
+    template <class T> T* pushState();
+    void _pushState(StateBase* state);
+
     static bool s_isInMainMenu;
 };
+
+// Header template: tagged allocation, constructor, hand-over.
+template <class T> T* StateMachine::pushState()
+{
+    T* state = new (stateMachineHeader, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+class GSFailure : public StateBase {
+public:
+    GSFailure();
+private:
+    unsigned char storage[16];
+};
+
+template GSFailure* StateMachine::pushState<GSFailure>();
 
 // ---------------------------------------------------------------------------
 // Sprites, HUD and menus

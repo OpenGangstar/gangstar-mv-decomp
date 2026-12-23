@@ -16,8 +16,8 @@
 // (LevelObject + marker base at +44; virtual slots in retail _ZTV7Vehicle order) and
 // one VehicleWheel (72 bytes). Offsets are those of the retail loads and stores; gaps
 // are unobserved padding. Only consumed members are declared; no complete object size
-// is claimed. grabSceneNode is declared first among Vehicle's virtuals and is not
-// defined here, so this file does not emit _ZTV7Vehicle.
+// is claimed. grabSceneNode is declared first among Vehicle's virtuals: it is the key
+// function, so this file emits _ZTV7Vehicle, as retail does.
 //
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpts of Irrlicht 1.4.2 vector3d, aabbox3d, matrix4 and color interfaces:
@@ -173,18 +173,23 @@ public:
 };
 } // namespace video
 
-// Non-polymorphic here: the retail virtual-base adjustment reads the vbase offset
-// at vptr-12 (no vcall offset precedes it).
+// Non-polymorphic here, with the vtable word spelled out: the retail virtual-base
+// adjustment reads the vbase offset at vptr-12 (no vcall offset precedes it).
 class IReferenceCounted {
 public:
     bool drop() const;
 
-    int referenceCount;
+    void* vtable;
+    int referenceCount;    // +0x04
 };
 
 namespace video {
 class ITexture : public IReferenceCounted {};
-class CMaterial : public IReferenceCounted {};
+// Not reference-counted through IReferenceCounted: retail keeps the count at +0.
+class CMaterial {
+public:
+    int referenceCount;
+};
 }
 
 inline void intrusive_ptr_release(IReferenceCounted* object)
@@ -200,7 +205,7 @@ public:
     intrusive_ptr(T* p) : px(p)
     {
         if (px)
-            ++*reinterpret_cast<int*>(px);
+            ++px->referenceCount;
     }
     ~intrusive_ptr()
     {
@@ -354,6 +359,7 @@ public:
     virtual void resetTransform(bool recursive);                             // +0xe0
 
     core::vector3d<float> getAbsolutePosition() const;
+    ISceneNode* getSceneNodeFromUID(const char* uid);
     const ISceneNodeAnimatorList& getAnimators() const;
 
     unsigned char unobserved4[0x11c - 4];
@@ -782,6 +788,8 @@ public:
 class SceneNodeManager {
 public:
     static SceneNodeManager* getInstance();
+    glitch::scene::ISceneNode* grab(int pool, LevelObject* owner, int, void*** data);
+    int findOrCreatePool(const char* file, int count, glitch::collada::CColladaFactory* factory);
     bool drop(int pool, glitch::scene::ISceneNode* node);
     bool manage(int poolID, LevelObject* owner, int category);
 };
@@ -1040,7 +1048,7 @@ struct VehicleWheel {
 
 class Vehicle : public LevelObject, public MarkerInterface {
 public:
-    // Declared first: the key function. Its uncredited stand-in below makes this file
+    // Declared first: the key function. Its definition below makes this file
     // emit _ZTV7Vehicle (retail keeps it at 0x64fe30).
     virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
     virtual void dropSceneNode();
@@ -1197,6 +1205,7 @@ public:
     void initializeDriver();
     void AddTurboSounds();
     void Init4CylTurboSounds();
+    void InitNPCEngineSounds(int type);
     void resetPreviousPos();
     void setHasBeenStolen();
     bool getHasBeenStolen();
@@ -1412,7 +1421,7 @@ public:
     unsigned char unobserved2b5[0x2b8 - 0x2b5];
     int firstPool;                                  // +0x2b8
     glitch::scene::ISceneNode* firstPooledNode;     // +0x2bc (damage node A)
-    int field2c0;                                   // +0x2c0
+    glitch::scene::ISceneNode* node2c0;             // +0x2c0 (parent of nodes A and B)
     int secondPool;                                 // +0x2c4
     glitch::scene::ISceneNode* secondPooledNode;    // +0x2c8 (damage node B)
     // brake +0x2cc, head +0x2f0, reverse +0x314
@@ -1819,6 +1828,68 @@ void Vehicle::initializeDriver()
 void Vehicle::AddTurboSounds() {}
 
 void Vehicle::Init4CylTurboSounds() {}
+
+void Vehicle::InitNPCEngineSounds(int type)
+{
+    switch (type) {
+    case 0:
+        engineSound = 125;
+        engineSound2 = 126;
+        break;
+    case 1:
+        engineSound = 163;
+        engineSound2 = 164;
+        break;
+    case 2:
+        engineSound = 161;
+        engineSound2 = 162;
+        break;
+    case 3:
+        engineSound = 165;
+        engineSound2 = 166;
+        break;
+    case 4:
+        engineSound = 141;
+        engineSound2 = 142;
+        break;
+    case 5:
+        engineSound = 155;
+        engineSound2 = 156;
+        break;
+    case 6:
+        engineSound = 157;
+        engineSound2 = 158;
+        break;
+    case 7:
+        engineSound = 143;
+        engineSound2 = 144;
+        break;
+    case 8:
+        engineSound = 129;
+        engineSound2 = 130;
+        break;
+    case 9:
+        engineSound = 133;
+        engineSound2 = 134;
+        break;
+    case 10:
+        engineSound = 131;
+        engineSound2 = 132;
+        break;
+    case 11:
+        engineSound = 153;
+        engineSound2 = 154;
+        break;
+    case 12:
+        engineSound = 127;
+        engineSound2 = 128;
+        break;
+    case 13:
+        engineSound = 151;
+        engineSound2 = 152;
+        break;
+    }
+}
 
 void Vehicle::resetPreviousPos()
 {
@@ -3370,7 +3441,7 @@ void Vehicle::dropSceneNode()
         wheels[i].node = 0;
 
     skinNode = 0;
-    field2c0 = 0;
+    node2c0 = 0;
 
     SceneNodeManager* manager = SceneNodeManager::getInstance();
     manager->drop(firstPool, firstPooledNode);
@@ -3403,11 +3474,89 @@ enum {
     VEHICLE_FLAG_KEEP_SPEED = 0x20000000
 };
 
-// Uncredited key-function stand-in (extra_definitions): its definition makes GCC emit
-// _ZTV7Vehicle here, as retail does. The retail body is not reproduced.
-glitch::scene::ISceneNode* Vehicle::grabSceneNode(int, void***)
+// The grabbed parameter block carries the vehicle's nodes, animators, repair resources and,
+// for police cars, the beacon parent and the two beacon pools.
+struct VehicleLightDef {
+    const char* file;
+    int poolSize;
+    const char* firstDummy;
+    const char* secondDummy;
+};
+
+// Retail keeps these apart from the unit's other literals, so they are named arrays.
+static const char s_carLight00File[] = "light_car_light_00.bdae";
+static const char s_dummyLight01Node[] = "dummy_light_01-node";
+static const char s_dummyLight02Node[] = "dummy_light_02-node";
+static const char s_carHeadlight00File[] = "light_car_headlight_00.bdae";
+static const char s_dummyHeadlight01Node[] = "dummy_headlight_01-node";
+static const char s_dummyHeadlight02Node[] = "dummy_headlight_02-node";
+static const char s_carLight01File[] = "light_car_light_01.bdae";
+
+static inline void stopFirstAnimator(glitch::scene::ISceneNode* node)
 {
-    return 0;
+    glitch::scene::ITimelineController* timeline = node->getAnimators().front()->getTimelineCtrl();
+    if (timeline)
+        timeline->setLoop(false);
+}
+
+glitch::scene::ISceneNode* Vehicle::grabSceneNode(int type, void*** data)
+{
+    if (!type)
+        type = 17;
+    glitch::scene::ISceneNode* const result = LevelObject::grabSceneNode(type, data);
+    Device* device = Application::GetInstance()->GetDevice();
+    void** info = *data;
+    skinNode = (glitch::scene::ISceneNode*)info[11];
+    morphingMesh = (CCarMorphingMesh*)info[0];
+    leftDoorAnimator = (glitch::scene::ISceneNodeAnimator*)info[1];
+    rightDoorAnimator = (glitch::scene::ISceneNodeAnimator*)info[2];
+    leftDoorDummy = (glitch::scene::ISceneNode*)info[3];
+    rightDoorDummy = (glitch::scene::ISceneNode*)info[4];
+    node158 = (glitch::scene::ISceneNode*)info[5];
+    node15c = (glitch::scene::ISceneNode*)info[6];
+    repairTexture = (glitch::video::ITexture*)info[7];
+    reference1c0 = (glitch::IReferenceCounted*)info[8];
+    repairMaterialNode = (glitch::scene::ISceneNode*)info[9];
+    enabledSceneNode = (glitch::scene::ISceneNode*)info[10];
+    if (enabledSceneNode)
+        device->sceneManager->root->addChild(enabledSceneNode);
+    sceneDropped = true;
+    if (info[12]) {
+        firstPool = (int)info[13];
+        secondPool = (int)info[14];
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        firstPooledNode = manager->grab(firstPool, 0, 0, 0);
+        secondPooledNode = manager->grab(secondPool, 0, 0, 0);
+        const VehicleLightDef defs[3] = {
+            { s_carLight00File, 16, s_dummyLight01Node, s_dummyLight02Node },
+            { s_carHeadlight00File, 16, s_dummyHeadlight01Node, s_dummyHeadlight02Node },
+            { s_carLight01File, 16, s_dummyLight01Node, s_dummyLight02Node },
+        };
+        for (int i = 0; i < 3; ++i) {
+            LightNodeInfo& light = lights[i];
+            if (light.pool < 0) {
+                const int pool = manager->findOrCreatePool(defs[i].file, defs[i].poolSize, 0);
+                light.pool = pool;
+                light.firstNode = manager->grab(pool, 0, 0, 0);
+                light.secondNode = manager->grab(pool, 0, 0, 0);
+                light.firstDummy = sceneNode->getSceneNodeFromUID(defs[i].secondDummy);
+                light.secondDummy = sceneNode->getSceneNodeFromUID(defs[i].firstDummy);
+                if (light.firstDummy)
+                    light.firstDummy->addChild(light.firstNode);
+                if (light.secondDummy)
+                    light.secondDummy->addChild(light.secondNode);
+            }
+        }
+        _resetLights();
+        firstPooledNode->setVisible(false);
+        secondPooledNode->setVisible(false);
+        stopFirstAnimator(firstPooledNode);
+        stopFirstAnimator(secondPooledNode);
+        node2c0 = (glitch::scene::ISceneNode*)info[12];
+        node2c0->addChild(firstPooledNode);
+        node2c0->addChild(secondPooledNode);
+    }
+    return result;
 }
 
 void Vehicle::startChase(LevelObject* target)

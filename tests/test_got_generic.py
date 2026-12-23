@@ -151,11 +151,55 @@ class GenericGotSpecTests(unittest.TestCase):
     def test_linker_script_places_every_input_in_address_order(self):
         script = g.render_script({".text." + SELECTED: 0x36b44c}, spec()["local_rodata"], "selected.o")
         lines = script.splitlines()
-        self.assertEqual(lines[1], " .plt 0x27e3c8 : { *(.plt) }")
-        self.assertEqual(lines[2], f' .sel0 0x36b44c : {{ [s]elected.o(.text.{SELECTED}) }}')
-        self.assertEqual(lines[3], ' .lro0 0x5c5040 : { [s]elected.o(.rodata.str1.4) }')
-        self.assertEqual(lines[4:-1], list(g.FIXED_SECTIONS))
+        self.assertEqual(lines[1], " /DISCARD/ : { *early-context.o(.unit_names) }")
+        self.assertEqual(lines[2], " .plt 0x27e3c8 : { *(.plt) }")
+        self.assertEqual(lines[3], f' .sel0 0x36b44c : {{ [s]elected.o(.text.{SELECTED}) }}')
+        self.assertEqual(lines[4], ' .lro0 0x5c5040 : { [s]elected.o(.rodata.str1.4) }')
+        self.assertEqual(lines[5:-1], list(g.FIXED_SECTIONS))
         self.assertNotIn(". =", script)
+
+    def test_early_context_keeps_unit_names_in_retail_order_as_references(self):
+        base = g.load_base()
+        got_names = {row["name"] for row in base["global_references"]}
+        rows = g.full_rows(base)
+        in_got = next(row[0] for row in rows if row[0] in got_names and not row[6])
+        kept, removed = g.context_rows(base, [SELECTED], spec())
+        removed = {**removed, in_got: next(row for row in rows if row[0] == in_got)}
+        context = {**base, "context_symbols": [row for row in kept if row[0] != in_got]}
+        text, expected = g.early_context(base, context, removed, got_names)
+        self.assertEqual([row[0] for row in expected], [row[0] for row in rows if row[0] not in got_names])
+        self.assertEqual([row for row in expected if row[0] == SELECTED],
+                         [[SELECTED, "0x0", 0, 1, 0, 0, True]])
+        block = f'.pushsection .unit_names,"",%progbits\n.word {SELECTED}\n.popsection\n'
+        self.assertEqual(text.count(block), 1)
+        self.assertEqual(text.count(".pushsection"), 1)
+        self.assertNotIn(in_got + "\n", text)
+        # Everything else is the assembly the seed renderer already produced.
+        self.assertEqual(text.replace(block, ""), g.retail_got._render_sources(context)["early_metadata"][1])
+
+    def test_metadata_object_pins_the_name_references(self):
+        from tools.got_build import _metadata_object
+
+        def loaded(rows):
+            return ElfFile("early", b"", e_type=1, e_machine=40, e_flags=0x05000000,
+                           sections=[Section(0, "", 0, 0, 0, 0, 0, 0, 0, 0, 0)],
+                           symbols=[Symbol(name, int(address, 16), size, binding << 4 | kind, visibility,
+                                           0 if undefined else 0xfff1)
+                                    for name, address, size, binding, kind, visibility, undefined in rows])
+        first = ["first", "0x100", 4, 1, 1, 0, False]
+        reference = [SELECTED, "0x0", 0, 1, 0, 0, True]
+        last = ["last", "0x201", 8, 2, 2, 0, False]
+        expected = [first, reference, last]
+        path = Path("early-context.o")
+        with patch("tools.got_build.ElfFile.load", return_value=loaded(expected)):
+            _metadata_object(path, expected)
+        cases = {"retail definition": [first, [SELECTED, "0x36b44d", 1240, 1, 2, 0, False], last],
+                 "function import": [first, [SELECTED, "0x0", 0, 1, 2, 0, True], last],
+                 "dropped": [first, last], "reordered": [reference, first, last]}
+        for label, rows in cases.items():
+            with self.subTest(label), patch("tools.got_build.ElfFile.load", return_value=loaded(rows)):
+                with self.assertRaisesRegex(ValueError, "metadata public"):
+                    _metadata_object(path, expected)
 
     def test_linker_script_never_names_the_unit_object_as_a_plain_file(self):
         # A quoted or bare file name in a SECTIONS input statement makes GNU ld

@@ -2,8 +2,9 @@
 // (STT_FILE #4649), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former
 // wanted-level-manager unit (this file) and WantedLevelManagerCtor.cpp. Reconstructed from
 // Miami retail assembly; functions appear in retail address order. Unmatched functions of the
-// TU (CleanInstance, resetWantedLevel, restoreWantedLevel, incrementMayhemPoints, update,
-// the destructors and the inline Structs::MayhemAction::Read) are only declared.
+// TU (CleanInstance, incrementMayhemPoints, update) are only declared. resetWantedLevel,
+// restoreWantedLevel, the destructors and pushState<GSBlockingTutorial> are folded in from the
+// legacy-a pool worker, Structs::MayhemAction::Read from misc-2.
 //
 // Partial Miami ABI views only; field names are provisional. Retail builds
 // WantedLevelManager.cpp with -fstack-protector (the unit flags add it). Each class declares
@@ -62,17 +63,81 @@ private:
 namespace Structs {
 struct MayhemAction {
     MayhemAction() : value0(0), pointsPerLevel(0) {}
-    void Read(DataStream& data);
+    // Generated header reader (readstrct_MayhemAction.h), WEAK in retail.
+    __attribute__((noinline)) void Read(DataStream& data)
+    {
+        value0 = data.ReadInt();
+        pointsPerLevel = new ("..\\..\\..\\project_vs2008/..\\sources/Generated/readstrct_MayhemAction.h", 11, 2)
+            int[value0];
+        for (int i = 0; i < value0; ++i)
+            pointsPerLevel[i] = data.ReadInt();
+    }
 
     int value0;
     int* pointsPerLevel;
 };
 }
 
-class WantedLevelManager {
+class WantedMeter {
+public:
+    void setLevel(int value)
+    {
+        if (static_cast<unsigned int>(value) <= 5)
+            level = value;
+    }
+
+    unsigned char unobserved00[0x6c];
+    int level;      // +0x6c
+    bool flashing;  // +0x70
+};
+
+class CHudManager {
+public:
+    unsigned char unobserved00[0xbc];
+    WantedMeter* wantedMeter; // +0xbc
+
+    static CHudManager* s_hudManager;
+};
+
+// Retail shares the header's path string with other units (0x5b76dc), so it is a
+// named array here.
+static const char stateMachineHeader[] = "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
+
+class StateBase {
+};
+
+class StateMachine {
+public:
+    template<class T> T* pushState();
+    void _pushState(StateBase* state);
+};
+
+template<class T> T* StateMachine::pushState()
+{
+    T* state = new (stateMachineHeader, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+class GSBlockingTutorial : public StateBase {
+public:
+    GSBlockingTutorial();
+
+private:
+    unsigned char storage[8];
+};
+
+class IUpdatable {
+public:
+    virtual ~IUpdatable() {}
+    virtual void update(double elapsed);
+};
+
+class WantedLevelManager : public IUpdatable {
 public:
     WantedLevelManager();
-    virtual void wantedLevelManagerKeyFunction();
+    // Declared before the destructor: the key function, so no vtable is emitted here.
+    virtual void update(double elapsed);
     virtual ~WantedLevelManager();
 
     static void CleanInstance();
@@ -86,7 +151,6 @@ public:
     void unlock();
     void setWantedLevelMin(int level);
     void incrementMayhemPoints(int points);
-    void update(double elapsed);
 
 private:
     int wantedLevel;                 // +4
@@ -128,6 +192,26 @@ void WantedLevelManager::forceWantedLevel(int level)
     wantedLevel = level;
 }
 
+void WantedLevelManager::resetWantedLevel()
+{
+    wantedLevel = 0;
+    wantedPoints = 0;
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->wantedMeter->flashing = false;
+    int level = wantedLevel;
+    WantedMeter* meter = hud->wantedMeter;
+    meter->setLevel(level);
+    lockedLevel = 0;
+    minimumLevel = 0;
+}
+
+void WantedLevelManager::restoreWantedLevel()
+{
+    wantedPoints = storedPoints;
+    wantedLevel = wantedPoints / 100;
+    CHudManager::s_hudManager->wantedMeter->setLevel(wantedLevel);
+}
+
 void WantedLevelManager::lock(int level)
 {
     if (level != -1)
@@ -143,6 +227,21 @@ void WantedLevelManager::unlock()
 void WantedLevelManager::setWantedLevelMin(int level)
 {
     minimumLevel = level;
+}
+
+// incrementMayhemPoints, the caller, is not matched; the instantiation keeps retail's copy.
+template GSBlockingTutorial* StateMachine::pushState<GSBlockingTutorial>();
+
+WantedLevelManager::~WantedLevelManager()
+{
+    for (int i = 0; i < actionCount; ++i) {
+        Structs::MayhemAction* action = actions[i];
+        delete[] action->pointsPerLevel;
+        action->pointsPerLevel = 0;
+        delete actions[i];
+    }
+    delete[] actions;
+    actions = 0;
 }
 
 WantedLevelManager::WantedLevelManager()

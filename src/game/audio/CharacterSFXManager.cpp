@@ -99,11 +99,33 @@ struct DefaultSoundSet {
     int* array132; // 132
 };
 
-struct AnimationSoundSet {
-    int unknown0;
+class DataStream {
+public:
+    int ReadInt();
+};
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+
+namespace Structs {
+// Generated reader (readstrct_CharacterSoundFX.h): a counted int array followed
+// by one int. Header-inline (WEAK in retail) and called only by the unmatched
+// constructor, so `used` emits it (kept_weak).
+struct AnimationSoundMap {
+    __attribute__((used)) void Read(DataStream& stream)
+    {
+        count = stream.ReadInt();
+        sounds = static_cast<int*>(CustomAlloc(static_cast<unsigned int>(count) * sizeof(int),
+            "..\\..\\..\\project_vs2008/..\\sources/Generated/readstrct_CharacterSoundFX.h", 11, 2));
+        for (int i = 0; i < count; ++i)
+            sounds[i] = stream.ReadInt();
+        soundSet = stream.ReadInt();
+    }
+
+    int count;
     int* sounds; // 4
     int soundSet; // 8
 };
+}
 
 namespace glitch { namespace core {
 template<class T> class vector3d {
@@ -178,7 +200,7 @@ private:
     int animationSoundSetCount; // 4
     CharacterSoundSet** soundSets; // 8
     DefaultSoundSet* defaultSoundSet; // 12
-    AnimationSoundSet** animationSoundSets; // 16
+    Structs::AnimationSoundMap** animationSoundSets; // 16
 };
 
 int CharacterSFXManager::getAnimationSoundSet(int animation) const

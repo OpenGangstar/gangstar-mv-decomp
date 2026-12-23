@@ -3,7 +3,8 @@
 // FollowCamera.cpp at 69988911f45f44aa0abe5305ed57be7161e1d984, see
 // src/game/world/WCH-LICENSE.txt. Miami fields, virtual slots and hidden-result ABI were
 // observed independently. Partial declarations only; no complete object size is claimed.
-// FollowCamera::debug folded in from misc-2 (DebugStubs.cpp).
+// FollowCamera::debug folded in from misc-2 (DebugStubs.cpp), the constructors and
+// destructors from misc-2 (FollowCameraConstructor.cpp, CameraDerivedDestructors.cpp).
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
 // Altered excerpt of Irrlicht 1.4.2 vector3d.h: partial three-component value interface only.
 // This software is provided 'as-is', without any express or implied
@@ -191,8 +192,12 @@ class ISceneNode { public: CameraVector getAbsolutePosition() const; };
 class PhysicAttributes;
 class CameraManager { public: static CameraManager* getInstance(); };
 
+// The Camera destructors are not virtual: retail has no deleting destructor and the
+// vtables hold none.
 class Camera {
 public:
+    Camera();
+    ~Camera();
     virtual bool isOnWater() const;
     virtual void init(LevelObject*, int) = 0;
     virtual void update(float) = 0;
@@ -218,6 +223,8 @@ protected:
 
 class FollowCamera : public Camera {
 public:
+    FollowCamera(Character* target);
+    ~FollowCamera();
     // update is declared first: the key function, so this unit emits the vtable.
     virtual void update(float);
     virtual void init(LevelObject*, int);
@@ -403,4 +410,14 @@ void FollowCamera::update(float)
     position.Z = heightDelta + previousHeight;
     setLookAt(targetPosition);
     lookAt.Z = previousHeight + 180.0f;
+}
+
+FollowCamera::~FollowCamera()
+{
+}
+
+FollowCamera::FollowCamera(Character* target)
+    : yawRate(0), pitchRate(0)
+{
+    init(target, 0);
 }

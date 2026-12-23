@@ -24,12 +24,15 @@
 // Translation unit Game/World/SceneNodeManager.cpp (SceneNodeManager.cpp#2690),
 // in retail address order. Partial Miami ABI views only: the pool index
 // sits at +0, the pool vector at +24, the CRC table at +36, the update
-// timer at +0x424 and its interval at +0x428. Node's inline constructor
-// and destructor are retail WEAK with no matched caller here, so they are
+// timer at +0x424 and its interval at +0x428. Node's inline destructor and
+// Pool::extend are retail WEAK with no matched caller here, so they are
 // kept_weak (emitted with the used attribute). getPoolID(const char*) and
 // its file-system views come from the retired bespoke-profile unit
 // scene-node-manager-get-pool-id (WCH SceneNodeManager.cpp:228-234); it
-// needs -fstack-protector, which the other functions tolerate.
+// needs -fstack-protector, which the other functions tolerate. Pool::extend
+// and Node::setupUnmanaged are header-inline; extend keeps the nodes in use at
+// the end of the vector. getInstance's function-local singleton follows
+// glitch::ps::vHalf (from the particle headers) in the TU's .bss.
 
 namespace glitch {
 namespace scene {
@@ -70,6 +73,43 @@ struct ISceneManager {
 };
 } // namespace scene
 } // namespace glitch
+
+extern "C" void* memset(void* destination, int value, unsigned int size);
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
+inline void* operator new(unsigned int size, const char* file, int line)
+{
+    return CustomAlloc(size, file, line, 1);
+}
+
+namespace glitch {
+namespace core {
+template <class T> class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+} // namespace core
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+} // namespace ps
+namespace video {
+class IVideoDriver;
+}
+namespace collada {
+class CColladaFactory;
+
+class CColladaDatabase {
+public:
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* fileName,
+                                             CColladaFactory* factory);
+};
+} // namespace collada
+} // namespace glitch
+
+glitch::video::IVideoDriver* GetVideoDriver();
+
+#define SCENE_NODE_MANAGER_FILE \
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\World\\SceneNodeManager.cpp"
 
 void dropAllInOne(glitch::scene::ISceneNode* node);
 
@@ -185,7 +225,23 @@ template <class First, class Second> struct pair {
     Second second;
 };
 template <class T> class allocator;
+
+template <class T, class Allocator>
+class vector {
+public:
+    vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    ~vector();
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int i) { return _M_start[i]; }
+    void resize(unsigned int newSize, const T& value);
+
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
 } // namespace std
+
+template <class T> class GameAllocator {};
 
 void CustomFree(void* pointer, int hint);
 
@@ -307,9 +363,15 @@ public:
 class Pool {
 public:
     ~Pool();
+    void extend(int newSize);
 
-    unsigned char unknown0[24];
-    GameVector<Node*> nodes; // +24
+    const char* fileName;                            // +0
+    glitch::collada::CColladaFactory* factory;       // +4
+    int unknown8;
+    unsigned int lastExtendTime;                     // +12
+    int usedCount;                                   // +16
+    int count;                                       // +20
+    std::vector<Node*, GameAllocator<Node*> > nodes; // +24
 };
 
 // report() only forwards to one virtual slot (+12) of the timer reached
@@ -339,7 +401,8 @@ public:
     ReportOwner* reportOwner; // +0x179bc
 };
 
-// Retail WEAK; no matched caller here, so both are kept_weak.
+// Retail WEAK. Pool::extend calls the constructor; the destructor has no matched
+// caller and is kept_weak.
 inline Node::Node(glitch::scene::ISceneNode* node)
     : active(true), sceneNode(node), parameters(0),
       creationTime(Application::GetInstance()->reportOwner->target->getRealTime()), onRemove(0)
@@ -363,11 +426,49 @@ inline Node::~Node()
     }
 }
 
+// Header-inline (WEAK in retail); manage calls it out of line.
+inline void Node::setupUnmanaged(int parameterCount)
+{
+    if (parameterCount > 0) {
+        if (__builtin_expect(parameters == 0, 1)) {
+            parameters = (void**)CustomAlloc(parameterCount * sizeof(void*), SCENE_NODE_MANAGER_FILE, 94, 2);
+            memset(parameters, 0, parameterCount * sizeof(void*));
+        }
+    }
+}
+
+// Grows the pool to newSize instances of its collada scene. No matched caller
+// yet, so `used` emits it (kept_weak).
+__attribute__((used)) inline void Pool::extend(int newSize)
+{
+    if (newSize - count <= 0)
+        return;
+    int oldSize = nodes.size();
+    if (newSize <= oldSize) {
+        count = newSize;
+        return;
+    }
+    nodes.resize(newSize, 0);
+    lastExtendTime = Application::GetInstance()->reportOwner->target->getRealTime();
+    while (count < newSize) {
+        glitch::scene::ISceneNode* sceneNode =
+            glitch::collada::CColladaDatabase::constructScene(GetVideoDriver(), fileName, factory);
+        Node* node = new (SCENE_NODE_MANAGER_FILE, 171) Node(sceneNode);
+        nodes[count++] = node;
+    }
+    for (int i = 0; i < usedCount; ++i) {
+        Node* swap = nodes[oldSize - 1 - i];
+        nodes[oldSize - 1 - i] = nodes[count - 1 - i];
+        nodes[count - 1 - i] = swap;
+    }
+}
+
 class SceneNodeManager {
 public:
     SceneNodeManager();
     ~SceneNodeManager();
 
+    static SceneNodeManager* getInstance();
     void setup();
     int getPoolID(int key) const;
     int getPoolID(const char* path) const;
@@ -451,6 +552,13 @@ bool SceneNodeManager::manage(int poolID, LevelObject* owner, int count)
         }
     }
     return true;
+}
+
+// Constructed on first use and destroyed at exit.
+SceneNodeManager* SceneNodeManager::getInstance()
+{
+    static SceneNodeManager sceneNodeManager;
+    return &sceneNodeManager;
 }
 
 SceneNodeManager::~SceneNodeManager()

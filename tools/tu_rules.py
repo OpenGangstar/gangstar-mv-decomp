@@ -49,10 +49,12 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
+from types import MappingProxyType
 
 TU_MODE = "miami_tu_v1"
 LEGACY_LIST = "config/tu-legacy-units.txt"
@@ -151,10 +153,24 @@ def read_tu_rows(path):
         return {int(row["address"], 16): row for row in csv.DictReader(handle, delimiter="\t")}
 
 
+_SYMBOLS_CACHE = {}
+
+
 def read_symbols(path):
-    """Defined .symtab globals by name: [(section, value, size, type)]."""
+    """Defined .symtab globals by name: ((section, value, size, type), ...). Immutable: the result
+    of the last file content is shared between callers."""
+    raw = Path(path).read_bytes()
+    key = hashlib.sha256(raw).digest()
+    if key not in _SYMBOLS_CACHE:
+        found = MappingProxyType({name: tuple(rows) for name, rows in _parse_symbols(raw).items()})
+        _SYMBOLS_CACHE.clear()
+        _SYMBOLS_CACHE[key] = found
+    return _SYMBOLS_CACHE[key]
+
+
+def _parse_symbols(raw):
     found = {}
-    with open(path, encoding="utf-8", newline="") as handle:
+    with io.StringIO(raw.decode("utf-8"), newline="") as handle:
         for row in csv.DictReader(handle, delimiter="\t"):
             if row["binding"] in ("1", "2") and row["section"] and row["value"]:
                 found.setdefault(row["name"], []).append(

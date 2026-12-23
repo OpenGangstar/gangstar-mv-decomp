@@ -14,3 +14,10 @@
   - `failureCause` in the initializer list and `target` assigned in the body;
   - a local `CHudManager* hud` copy, with and without a renamed parameter.
 - Not tried: a non-inline base `IMissionCondition` constructor, or changing the parameter or field types.
+
+One more form (worker r4-ui): `useDriveBadBGInSpyGauge` declared as returning `bool`. No change.
+The constructors are at the attempt limit.
+
+Hint: MissionConditionStayBetween's constructors have the same kind of difference and match when
+their unit is compiled without `-fno-strict-aliasing`. That has not been tried here. It suggests
+that retail's compiler could tell the `target` store and the `s_hudManager` load apart.

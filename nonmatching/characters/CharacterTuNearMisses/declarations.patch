@@ -1,0 +1,77 @@
+--- a/src/game/characters/Character.cpp
++++ b/src/game/characters/Character.cpp
+@@ -636,2 +636,3 @@
+     T& operator[](unsigned int index) { definitelyIdentityMatrix = false; return M[index]; }
++    vector3d<T> getZ() const { return vector3d<T>(M[8], M[9], M[10]); }
+     T M[16];
+@@ -694,3 +695,3 @@
+     virtual void setAbsoluteTransformation(core::CMatrix4<float>&);  // slot 15
+-    virtual core::CMatrix4<float> getRelativeTransformation() const;  // slot 16
++    virtual const core::CMatrix4<float>& getRelativeTransformation() const;  // slot 16
+     virtual void setRelativeTransformation(const core::CMatrix4<float>&);  // slot 17
+@@ -964,2 +965,3 @@
+         struct { unsigned char _p29[0x2c4]; glitch::scene::ISceneNode* sceneNode__f62; };  // +0x2f0 character-die
++        struct { unsigned char _p29b[0x2c8]; glitch::scene::ISceneNode* m_eyeNode; };  // +0x2f4 character-detect-intruder
+         struct { unsigned char _p30[0x2d4]; AnimatorTreeSelector* treeSelector; };  // +0x300 character-aim
+@@ -2018,2 +2020,5 @@
+     quaternion& normalize();
++    quaternion(const CMatrix4<float>& matrix);
++    quaternion& operator=(const CMatrix4<float>& matrix);
++    quaternion& operator=(const quaternion& other) { X = other.X; Y = other.Y; Z = other.Z; W = other.W; return *this; }
+     quaternion operator*(const quaternion& other) const;
+@@ -2031,2 +2036,3 @@
+ public:
++    static glitch::core::vector3d<float> GetRandomDestination(unsigned short triangle, unsigned short& newTriangle, const glitch::core::vector3d<float>& position, float, float);
+     float GetHeight(const glitch::core::vector3d<float>& position, float height, int, bool);
+@@ -2543,3 +2549,5 @@
+     glitch::core::vector3d<float> m_front;  // +0x198 character-correct-crash
+-    unsigned char _g280[0xdc];
++    unsigned char _g250[0xac];
++    void* unknown592;  // +0x250 character-get-closest-vehicle
++    unsigned char _g280[0x2c];
+     union {
+@@ -2595,2 +2603,3 @@
+ public:
++    void SetLinearVelocity(const b2Vec2& v) { linearVelocity = v; }
+     void SetXForm(const b2Vec2& position, float angle);
+@@ -2677,2 +2686,7 @@
+ public:
++    unsigned short teleportToNearestTriangle(unsigned short triangle);
++    void meleeKick();
++    glitch::core::quaternion calculateRotation(float angle, float unused);
++    Vehicle* getClosestVehicleFrom(bool ignoreOwn) const;
++    LevelObject* detectIntruder();
+     bool isInAVehicle__i() const { return (movementFlags & 0x400) && getVehicle(); }
+@@ -3340,3 +3354,6 @@
+     Transformation guardZone;  // +0x5f0 character-misc
+-    unsigned char _g648[0x57];
++    unsigned char _g63c[0x4b];
++    float m_farDetectionRadius;  // +0x63c
++    float m_nearDetectionRadius;  // +0x640
++    float m_detectionAngle;  // +0x644
+     union {
+@@ -3488,2 +3505,3 @@
+     static bool isCop(LevelObject* object);
++    static bool isCop(const Character* character);
+ };
+@@ -3713,3 +3731,4 @@
+     b2Shape* m_next;  // +0x8 character-collisions-splash-kick
+-    unsigned char _g20[0x14];
++    b2Body* m_body;  // +0xc character-detect-intruder
++    unsigned char _g20[0x10];
+     union {
+@@ -3732,2 +3751,4 @@
+ public:
++    void playMeleeAttackSFX(Character* character, int combo) const;
++    void playMeleeWooshSFX(Character* character, int combo) const;
+     static CharacterSFXManager* s_instance;
+@@ -3757,2 +3778,3 @@
+     void enterMode(int mode, LevelObject* target, float blend, int flags);
++    const glitch::core::vector3d<float>& getPosition() const;
+     Camera* camera;  // +0x0 character-update-cover-movement-direction
+@@ -3780,3 +3802,4 @@
+     Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
+-    unsigned char _g8[0x8 - S_Box2DUserInfo];
++    LevelObject* m_owner;  // +0x0 character-detect-intruder
++    unsigned char _g8[0x4];
+     float height;  // +0x8 character-climb

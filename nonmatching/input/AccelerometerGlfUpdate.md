@@ -29,3 +29,11 @@ Attempts: 4.
 3. Bitfield flags. Size changed.
 4. Inverted if/else nesting. Same bytes as 2.
 The source in this folder is form 2.
+
+Later attempts (worker r4-ui; the total is 7, one over the limit of 6):
+
+5. `__builtin_expect(emulationKeys & 1, 1)`: the mouse branch falls through as in retail, but
+   the size is 196 because r8 and sl are no longer used for `elapsed` and the mouse pointer.
+6. An inline `isDown(mask)` getter returning `(flags & mask) != 0`: 212 bytes, same as form 2.
+7. Both tests through `isDown` with `__builtin_expect`: 196 bytes, block order as in retail,
+   registers as in form 5.

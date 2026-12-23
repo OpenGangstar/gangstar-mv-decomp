@@ -294,7 +294,8 @@ class ForeignSharedCodeTests(unittest.TestCase):
         name = sorted(spec["symbols"])[0]
         with self.assertRaisesRegex(ValueError, "must be an unselected defined retail global"):
             g.validate_spec({**spec, "extra_definitions": [name], "foreign_comdats": {name: DIGESTS}})
-        spec.pop("extra_definitions", None)
+        for key in ("extra_definitions", "comdat_referrers", "foreign_comdats"):
+            spec.pop(key, None)
         with self.assertRaisesRegex(ValueError, "must be a retail-WEAK extra_definitions entry"):
             g.validate_spec({**spec, "foreign_comdats": {name: DIGESTS}})
         chosen = {**FOREIGN, "symbols": {TD1: {"kind": "code", "address": "0x2ce61d"}},
