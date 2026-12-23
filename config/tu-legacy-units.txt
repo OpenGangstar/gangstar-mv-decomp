@@ -48,7 +48,6 @@ batchgrid-view-callback-subclass-dtors
 behavior-manager-lifecycle
 behavior-manager-queries
 behavior-manager-unload
-behavior-state-lifecycle
 blood-splash-anim-callback
 box2d-user-info
 buffer-stream-constructors

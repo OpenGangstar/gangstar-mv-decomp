@@ -769,11 +769,6 @@
       "base_path": "build/android-arm/base/state-base-defaults.o"
     },
     {
-      "name": "behavior-state-lifecycle",
-      "target_path": "build/android-arm/target/behavior-state-lifecycle.o",
-      "base_path": "build/android-arm/base/behavior-state-lifecycle.o"
-    },
-    {
       "name": "behavior-manager-queries",
       "target_path": "build/android-arm/target/behavior-manager-queries.o",
       "base_path": "build/android-arm/base/behavior-manager-queries.o"
@@ -3727,6 +3722,11 @@
       "name": "tu-gsigp",
       "target_path": "build/android-arm/target/tu-gsigp.o",
       "base_path": "build/android-arm/base/tu-gsigp.objdiff.elf"
+    },
+    {
+      "name": "tu-behavior-state",
+      "target_path": "build/android-arm/target/tu-behavior-state.o",
+      "base_path": "build/android-arm/base/tu-behavior-state.objdiff.elf"
     }
   ]
 }

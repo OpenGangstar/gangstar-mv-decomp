@@ -8025,44 +8025,6 @@
         }
       }
     },
-    "behavior-state-lifecycle": {
-      "source": "src/game/ai/BehaviorStateLifecycle.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13BehaviorStateC2Ev": {
-          "kind": "code",
-          "address": "0x2c9ab9"
-        },
-        "_ZN13BehaviorStateC1Ev": {
-          "kind": "code",
-          "address": "0x2c9ac1"
-        },
-        "_ZN13BehaviorStateD2Ev": {
-          "kind": "code",
-          "address": "0x2c9ac9"
-        },
-        "_ZN13BehaviorStateD1Ev": {
-          "kind": "code",
-          "address": "0x2c9acd"
-        },
-        "_ZN13BehaviorState5resetEPK8Behavior": {
-          "kind": "code",
-          "address": "0x2c9ad1"
-        }
-      }
-    },
     "behavior-manager-queries": {
       "source": "src/game/ai/BehaviorManagerQueries.cpp",
       "flags": [
@@ -75328,6 +75290,69 @@
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0x9ed710",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      }
+    },
+    "tu-behavior-state": {
+      "source": "src/game/ai/BehaviorState.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN13BehaviorStateC2Ev": {
+          "kind": "code",
+          "address": "0x2c9ab9"
+        },
+        "_ZN13BehaviorStateC1Ev": {
+          "kind": "code",
+          "address": "0x2c9ac1"
+        },
+        "_ZN13BehaviorStateD2Ev": {
+          "kind": "code",
+          "address": "0x2c9ac9"
+        },
+        "_ZN13BehaviorStateD1Ev": {
+          "kind": "code",
+          "address": "0x2c9acd"
+        },
+        "_ZN13BehaviorState5resetEPK8Behavior": {
+          "kind": "code",
+          "address": "0x2c9ad1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "BehaviorState.cpp",
+        "file_symbol_index": 4625
+      },
+      "static_initializer": {
+        "address": "0x2c9ad9",
+        "size": 28,
+        "sha256": "7237c65340c3633b56fb7cf1fa8e22916a1473feb04d2303648fbd1dface8cfb"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5378",
           "size": 12,
           "kind": "bss",
           "objects": [
