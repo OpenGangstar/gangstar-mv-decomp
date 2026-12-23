@@ -47792,7 +47792,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN9GSLoading8IsKindOfEi": {
@@ -47823,9 +47824,25 @@
           "kind": "code",
           "address": "0x29ae25"
         },
+        "_ZN9GSLoading4drawEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29ae59"
+        },
         "_ZN9GSLoading4dtorEPK12StateMachine": {
           "kind": "code",
           "address": "0x29afd5"
+        },
+        "_ZN12StateMachine11switchStateI8GSSplashEEPT_v": {
+          "kind": "code",
+          "address": "0x29b06d"
+        },
+        "_ZN9GSLoading6updateEP12StateMachine": {
+          "kind": "code",
+          "address": "0x29b09d"
+        },
+        "_ZN9GSLoading4ctorEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29b1c1"
         },
         "_ZN9GSLoadingD0Ev": {
           "kind": "code",
@@ -47834,6 +47851,16 @@
       },
       "verification_mode": "miami_tu_v1",
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
         "_ZN11MenuManager11getInstanceEv": {
           "address": "0x355edd",
           "size": 84,
@@ -47854,23 +47881,94 @@
           "size": 6,
           "sha256": "ea8e851832f6f2f7f11cea6efa9d2e5f022bc000d029b9e8cc734465d3d143c4"
         },
+        "_ZN11MenuManager9showTextsEv": {
+          "address": "0x354d89",
+          "size": 32,
+          "sha256": "e17fa3f6aa06960361ce048aee51508ecfcca99aa2ac745ff3690b42299d20d7"
+        },
+        "_ZN12StateMachine12_switchStateEP9StateBase": {
+          "address": "0x28e4e1",
+          "size": 72,
+          "sha256": "9e0a83b36f5a8ba9a3c54236a91148cf2d095b4b25ee1840fdf9a390d0a9b72c"
+        },
         "_ZN15TouchScreenBase5clearEv": {
           "address": "0x36723d",
           "size": 24,
           "sha256": "0b61f82e8ee2b51f00f496ced7582aa553868c2340a776f6e215a4af10be3820"
+        },
+        "_ZN7ASpriteC1EPKc": {
+          "address": "0x364b29",
+          "size": 696,
+          "sha256": "383524082bdc0185a31000c1bab6f25c204bdc1cb3baf8bb643747155be6eaee"
+        },
+        "_ZN8GSSplashC1Ev": {
+          "address": "0x29bda5",
+          "size": 24,
+          "sha256": "b562a66e4abcf98ded075a49116228f9dc482d51b7affab4345a31470080c2f4"
         },
         "_ZN8RenderFX10SetVisibleEPKcb": {
           "address": "0x3b1935",
           "size": 18,
           "sha256": "310a5d4bcc280bde697fdb9cc0e9fc83b4dfa940f3849675d8103be6b56a215c"
         },
+        "_ZN8SaveGame12LoadAndApplyEPKc": {
+          "address": "0x2cc199",
+          "size": 2652,
+          "sha256": "935d19979284fece6fd6c1eb0368f88130f023ee233bd2dffe36dc05cbf2d6e5"
+        },
+        "_ZN8SaveGame18GetDefaultFilenameEv": {
+          "address": "0x2cb1fd",
+          "size": 20,
+          "sha256": "1a476454c4c02f93e6ef1aee86ad37d09aea2bc1a66492ba083b3e798022be69"
+        },
+        "_ZN8SaveGameC1Ev": {
+          "address": "0x2cbe49",
+          "size": 32,
+          "sha256": "7b5c170f76c5ae23f4099dcc7687ed45929d90b701f14fba75f350c52b8690c3"
+        },
+        "_ZN8SaveGameD1Ev": {
+          "address": "0x2cbdf5",
+          "size": 32,
+          "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
+        },
+        "_ZN9GS3DStuff4loadEiRi": {
+          "address": "0x297a45",
+          "size": 5176,
+          "sha256": "cfb09604601a0347ddfdf19c735e038d84816bd094cfb17e7a1d4ecbc6cabcc3"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
         }
       },
       "external_globals": {
+        "InterruptCount": {
+          "got_slot": "0x675a9c"
+        },
+        "TotalInterruptCount": {
+          "got_slot": "0x6750e4"
+        },
+        "_ZN11Application16s_isInLoadingAllE": {
+          "got_slot": "0x676a3c"
+        },
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
         },
@@ -47886,18 +47984,74 @@
         "_ZTV9StateBase": {
           "got_slot": "0x67461c"
         },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
+        },
         "bNoScale": {
           "got_slot": "0x676168"
+        },
+        "gSkipSplash": {
+          "got_slot": "0x6752b0"
+        },
+        "m_InterruptFontDummy": {
+          "got_slot": "0x674ae8"
+        },
+        "m_background1": {
+          "got_slot": "0x675534"
         }
       },
       "extra_definitions": [
         "_ZTV9GSLoading"
       ],
       "local_rodata": {
+        ".rodata._ZL12splashSprite": {
+          "address": "0x5b8d10",
+          "size": 20,
+          "sha256": "016470f6bd75ee4c5a6d83cf74ea819ae6176a1a71c3b02f477e9b3ecf490b3d",
+          "merged_foreign": true
+        },
+        ".rodata._ZL15splash854Sprite": {
+          "address": "0x5b8d24",
+          "size": 20,
+          "sha256": "56bf495e4f138fbfc90e306e7c57396a0e6c1e953ae66cbdc5545cbbca0570a7",
+          "merged_foreign": true
+        },
+        ".rodata._ZL15splash960Sprite": {
+          "address": "0x5b8de4",
+          "size": 20,
+          "sha256": "28b35013a597d7eb4c11532f5a4df3f4c6dde35e2781a499fc03ab33b46766ee"
+        },
+        ".rodata._ZL16extraFontsSprite": {
+          "address": "0x5b8d38",
+          "size": 24,
+          "sha256": "bc4551724b7e18cb0b538bd62cbfc7cc9db3b05b32f9e9db9942499eafa8ae2b",
+          "merged_foreign": true
+        },
+        ".rodata._ZL18stateMachineHeader": {
+          "address": "0x5b76dc",
+          "size": 64,
+          "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b",
+          "merged_foreign": true
+        },
         ".rodata._ZL18widgetSplashKorean": {
           "address": "0x5b8d70",
           "size": 20,
           "sha256": "18d2d2ec421f9009b8022906faddfb2b6f21dcd8828b84c87e4e4a50d93f8406"
+        },
+        ".rodata._ZL20loadingPercentFormat": {
+          "address": "0x5b8d9c",
+          "size": 8,
+          "sha256": "a3a5dee5c6c21ea22994c5f9518434acb255a338d7f72826f81f63463d90e110"
+        },
+        ".rodata._ZL20widgetSplashJapanese": {
+          "address": "0x5b8d84",
+          "size": 24,
+          "sha256": "a09e1944926646c4ab007e1217884704effef3961db284de07d2bc4a417a6b3c"
+        },
+        ".rodata.str1.4": {
+          "address": "0x5b8da4",
+          "size": 64,
+          "sha256": "c3c7292a4dbb7bd2da1fc917c3da0101ba5a0f642006f64c7f6da3c0860e9a7d"
         }
       },
       "tu": {
@@ -47927,6 +48081,13 @@
         "_ZTV9GSLoading": {
           "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1",
           "sha256": "2d0ee437e7cfb1c3dfc5a25e83bad59321b7a52469d2f5e1701b1ec997cff4ab"
+        }
+      },
+      "jump_tables": {
+        ".rodata._ZN9GSLoading4drawEPK12StateMachine": {
+          "address": "0x5b8d50",
+          "size": 32,
+          "sha256": "bdc3068a6037c34477564d8273c440e46db09b450e475a5c512dd5653af67fac"
         }
       }
     },
