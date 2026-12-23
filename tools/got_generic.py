@@ -63,7 +63,8 @@ PLT_ADDRESS = 0x27E3C8
 KEYS = {"source", "flags", "symbols", "verification_mode", "external_functions",
         "external_globals", "local_rodata", "extra_definitions", "discarded_definitions",
         "local_data", "static_initializer", "jump_tables", "local_extras",
-        "oversize_bounds", "section_companions", "tu", "comdat_referrers"}
+        "oversize_bounds", "section_companions", "tu", "comdat_referrers", "foreign_comdats",
+        "kept_weak"}
 # Compiler-generated switch-conversion tables (GCC tree-switch-conversion) are the only named
 # objects a local_rodata span may contain; they are matched by (offset, size), never by name.
 CSWTCH = re.compile(r"CSWTCH\.\d+\Z")
@@ -214,6 +215,18 @@ def retail_definition_rows(root=ROOT):
 
 def extras_of(spec):
     return list(spec.get("extra_definitions", []))
+
+
+def foreign_comdats_of(spec):
+    """got-tools-v3.7.6, miami_tu_v1: WEAK COMDAT extras whose retail copy the linker kept from
+    another TU, {name: {"sha256", "relocations_sha256"}}; uncredited for either TU."""
+    return {name: dict(entry) for name, entry in spec.get("foreign_comdats", {}).items()}
+
+
+def merged_foreign_rodata(spec):
+    """got-tools-v3.7.6: local_rodata entries marked "merged_foreign" (a named string the linker
+    pooled into another TU's, or an unowned, .rodata run)."""
+    return {name: entry for name, entry in spec.get("local_rodata", {}).items() if entry.get("merged_foreign")}
 
 
 def comdat_referrers_of(spec):
@@ -716,6 +729,11 @@ def validate_tu_key(spec):
         for key in LEGACY_ONLY_KEYS:
             require(key not in spec, f"{key} is allowed only on legacy units, not in {TU_MODE}")
     require(tu_mode or "comdat_referrers" not in spec, f"comdat_referrers is allowed only in {TU_MODE}")
+    require(tu_mode or "foreign_comdats" not in spec, f"foreign_comdats is allowed only in {TU_MODE}")
+    require(tu_mode or "kept_weak" not in spec, f"kept_weak is allowed only in {TU_MODE}")
+    require(tu_mode or not any("merged_foreign" in entry for entry in spec.get("local_rodata", {}).values()
+                               if isinstance(entry, dict)),
+            f"merged_foreign local_rodata is allowed only in {TU_MODE}")
 
 
 def tu_of(spec):
@@ -783,10 +801,18 @@ def validate_spec(spec, root=ROOT):
     for section, entry in rodata.items():
         require(isinstance(section, str) and section.startswith(".rodata") and NAME.fullmatch(section)
                 and isinstance(entry, dict) and {"address", "size", "sha256"} <= set(entry)
-                <= {"address", "size", "sha256", "local_objects"}
+                <= {"address", "size", "sha256", "local_objects", "merged_foreign", "suffix"}
                 and type(entry["size"]) is int and entry["size"] > 0
                 and isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]),
                 f"{section}: local_rodata requires address, size and sha256")
+        if "merged_foreign" in entry:
+            from .tu_rules import MERGED_SECTION
+            require(entry["merged_foreign"] is True and "local_objects" not in entry
+                    and entry.get("suffix", True) is True
+                    and section.startswith(".rodata.") and not MERGED_SECTION.match(section),
+                    f"{section}: merged_foreign must be true on a named .rodata.<name> span without local_objects")
+        require("suffix" not in entry or "merged_foreign" in entry,
+                f"{section}: suffix is allowed only on a merged_foreign span")
         start = _hex(entry["address"], f"{section} address")
         require(not any(len(r) == 4 and r[3] in ("named", "foreign") and r[2] in declared
                         for r in local_objects(section, entry)),
@@ -810,6 +836,21 @@ def validate_spec(spec, root=ROOT):
                 and set(entry) == {"sha256", "relocations_sha256"}
                 and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
                 f"{name}: a COMDAT referrer must be a data extra_definitions entry with sha256 and "
+                "relocations_sha256")
+    kept = spec.get("kept_weak", [])
+    require(isinstance(kept, list) and kept == sorted(set(kept)) and ("kept_weak" not in spec or kept)
+            and all(name in symbols for name in kept), "kept_weak must be a sorted unique nonempty list of selections")
+    for name in kept:
+        require(name in defined and defined[name][3] == 2,
+                f"{name}: kept_weak lists only retail-WEAK selections")
+    foreign = spec.get("foreign_comdats", {})
+    require(isinstance(foreign, dict) and ("foreign_comdats" not in spec or foreign)
+            and list(foreign) == sorted(foreign), "foreign_comdats must be a sorted nonempty mapping")
+    for name, entry in foreign.items():
+        require(name in extras and name not in referrers and defined[name][3] == 2 and isinstance(entry, dict)
+                and set(entry) == {"sha256", "relocations_sha256"}
+                and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
+                f"{name}: a foreign COMDAT must be a retail-WEAK extra_definitions entry with sha256 and "
                 "relocations_sha256")
     validate_local_extras(spec, root)
     validate_oversize_bounds(spec)
@@ -1224,6 +1265,10 @@ def record_fields(spec):
         fields["tu"] = tu_of(spec)
     if comdat_referrers_of(spec):
         fields["comdat_referrers"] = comdat_referrers_of(spec)
+    if foreign_comdats_of(spec):
+        fields["foreign_comdats"] = foreign_comdats_of(spec)
+    if spec.get("kept_weak"):
+        fields["kept_weak"] = list(spec["kept_weak"])
     return fields
 
 
@@ -1351,6 +1396,7 @@ def validate_retail(retail, spec, root=ROOT):
         require(not retail_got.normalize_relocations(retail, start, size),
                 f"{section}: retail span carries relocations")
         validate_retail_span_symbols(retail, section, entry)
+    check_merged_foreign_retail(retail, spec, root)
     for name, entry in spec["symbols"].items():
         symbol = select(retail, name, int(entry["address"], 0), kind="code")
         require(retail.sections[symbol.st_shndx].name == ".text", f"{name}: retail selection is not .text")
@@ -2008,7 +2054,7 @@ def analyze_object(compiled, spec, root=ROOT):
                 oversize[section.index] = check_oversize_extra(compiled, name, symbol, section, row, selected)
         require(section.index not in selected and section.index not in rodata_sections
                 and section.index not in extra_sections, f"{name}: extra definition section is shared")
-        check_extra_section_name(section, name, custom_sections)
+        check_plain_relro_extra(spec, name, section, custom_sections)
         extra_sections[section.index] = {"name": name, "section": section.name, "size": section.sh_size,
                                           "address": int(row[1], 16) & ~1 if row[4] == 2 else int(row[1], 16),
                                           "retail_size": row[2], "nobits": section.sh_type == SHT_NOBITS,
@@ -2768,6 +2814,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     base = load_base(root)
     rows, removed = context_rows(base, analysis["definitions"], spec)
     comdat = check_comdat_emission(compiled, spec, removed, analysis["extras"], root)
+    foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root)
     check_spans(compiled, spec, analysis)
     locals_selected = local_selections(spec)
     for name in spec["symbols"]:
@@ -2862,6 +2909,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     validate_linked_extras(linked, extras)
     validate_linked_extra_dynsym(linked, extras)
     referrer_proof = check_comdat_referrers(linked, compiled, spec, extras, comdat, retail)
+    foreign_proof = check_foreign_comdats_linked(linked, spec, extras, retail)
     companion_rows = validate_linked_companions(linked, analysis.get("companions", ()), retail)
     validate_linked_unit_globals(linked, spec)
     evidence = validate_linked_sites(linked, analysis, spec, placements)
@@ -2869,6 +2917,8 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "profile": PROFILE, "verification_mode": spec["verification_mode"], "tu": tu_of(spec),
         "comdat_callers": comdat,
         "comdat_referrers": referrer_proof,
+        "foreign_comdats": {name: {**foreign_proof[name], "referenced_from": foreign_callers[name], "credit": 0}
+                            for name in foreign_proof},
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
@@ -2899,6 +2949,9 @@ SHF_STRINGS = 0x20
 
 
 REFERRER_PREFIXES = (".data.rel.ro.", ".rodata.", ".data.")
+# got-tools-v3.7.6: under -fno-data-sections GCC puts a GLOBAL vtable in plain .data.rel.ro.
+PLAIN_RELRO = (".data.rel.ro", ".data.rel.ro.local")
+NO_DATA_SECTIONS = "-fno-data-sections"
 
 
 def check_referrer_padding(compiled, extra):
@@ -2917,6 +2970,20 @@ def check_referrer_padding(compiled, extra):
             f"{name}: a symbol starts in the COMDAT referrer padding")
 
 
+def check_plain_relro_extra(spec, name, section, custom_sections=()):
+    """got-tools-v3.7.6 (C): under -fno-data-sections GCC puts a GLOBAL vtable (a COMDAT referrer,
+    or a key-function vtable such as _ZTV7Mission) in plain .data.rel.ro(.local). Such an extra is
+    accepted only when it is declared in comdat_referrers, which compares its own range and the
+    relocations in it with retail (recorded digests in replay) and gives no credit. Every other
+    section name goes through check_extra_section_name unchanged."""
+    if section.name in PLAIN_RELRO and NO_DATA_SECTIONS in spec.get("flags", ()):
+        require(name in comdat_referrers_of(spec),
+                f"{name}: an extra in plain {section.name} (-fno-data-sections) must be declared in "
+                "comdat_referrers, so its bytes and relocations are compared with retail")
+        return
+    check_extra_section_name(section, name, custom_sections)
+
+
 def check_referrer_static(spec, extra, root=ROOT, compiled=None):
     """got-tools-v3.7.4: the compile-time conditions on a declared COMDAT referrer: (a) compiled
     st_size and section size equal the retail size; (c) GCC's default section name only; (d) its
@@ -2930,8 +2997,10 @@ def check_referrer_static(spec, extra, root=ROOT, compiled=None):
             and extra["size"] % 4 == 0 and not extra.get("nobits")
             and "local" not in extra and "oversize" not in extra,
             f"{name}: a COMDAT referrer's compiled size must equal its retail size")
-    require(any(extra["section"] == prefix + name for prefix in REFERRER_PREFIXES),
-            f"{name}: a COMDAT referrer must use its default section name, not {extra['section']}")
+    require(any(extra["section"] == prefix + name for prefix in REFERRER_PREFIXES)
+            or (extra["section"] in PLAIN_RELRO and NO_DATA_SECTIONS in spec.get("flags", ())),
+            f"{name}: a COMDAT referrer must use its default section name (or plain .data.rel.ro under "
+            f"-fno-data-sections), not {extra['section']}")
     rows = read_symbols(Path(root) / "config/symbols.tsv").get(name, [])
     require(len(rows) == 1, f"{name}: a COMDAT referrer needs exactly one retail global")
     section, value, size, _ = rows[0]
@@ -2942,6 +3011,21 @@ def check_referrer_static(spec, extra, root=ROOT, compiled=None):
             f"({reason or (found and found[0])})")
     if compiled is not None:
         check_referrer_padding(compiled, extra)
+
+
+def check_kept_weak(spec, name, root=ROOT):
+    """got-tools-v3.7.6 (E): a retail-WEAK selection with no matched caller yet. It is still compiled
+    WEAK in a section group from the unit's source (checked by the caller) and byte-compared like
+    every selection. Its tu.tsv row must attribute it to this TU by a mapping symbol at the
+    function's own start (`anchor:start@<address>`), not by the nearest anchor below, so the
+    retail object that kept this copy is this TU's object."""
+    from .tu_rules import read_tu_rows, unit_tu
+    address = int(spec["symbols"][name]["address"], 16) & ~1
+    row = read_tu_rows(Path(root) / "config/tu.tsv").get(address)
+    require(row is not None and (row["tu"], row["file_symbol_index"]) == unit_tu(spec)
+            and row["evidence"].split(";")[0].startswith(f"anchor:start@{address:#x}[")
+            and row["evidence"].split(";")[0].endswith(f"={row['tu']}#{row['file_symbol_index']}"),
+            f"{name}: kept_weak needs a tu.tsv row of this TU anchored at the function's own start")
 
 
 def check_comdat_emission(compiled, spec, removed, extras=(), root=ROOT):
@@ -2966,8 +3050,9 @@ def check_comdat_emission(compiled, spec, removed, extras=(), root=ROOT):
     grouped = set()
     for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
         grouped.update(_group_members(compiled, group))
-    sections, _ = selected_layout(compiled, spec)
-    emitted = {compiled.section(name).index for name in sections if compiled.section(name)}
+    # selected_layout is keyed by section index (got-tools-v3.7.6 fix: v3.7 to v3.7.5 looked the
+    # indices up as names, so a selected code caller never counted; that failed closed).
+    emitted = set(selected_layout(compiled, spec)[0])
     referrers = comdat_referrers_of(spec)
     analysed = {extra["name"]: extra for extra in extras}
     for name in referrers:
@@ -2990,6 +3075,11 @@ def check_comdat_emission(compiled, spec, removed, extras=(), root=ROOT):
                           if site.type_id and site.target_section != symbol.st_shndx
                           and site.target_section in emitted
                           and table[site.symbol_index].name == name})
+        if name in spec.get("kept_weak", ()):
+            require(not callers, f"{name}: kept_weak is not needed: {', '.join(callers)} already references it")
+            check_kept_weak(spec, name, root)
+            found[name] = ["kept_weak"]
+            continue
         require(callers, f"{name}: retail WEAK (COMDAT) selection is not emitted by a matched caller "
                          "(no selected section or declared COMDAT referrer references it)")
         found[name] = callers
@@ -3035,6 +3125,182 @@ def resolved_words(elf, start, size):
     return words
 
 
+def own_rodata_ranges(spec, root=ROOT):
+    """The unit's own TU .rodata runs from config/tu-data.tsv."""
+    from .tu_layout import read_data_ranges
+    from .tu_rules import unit_tu
+    key = unit_tu(spec)
+    return [(item.start, item.end) for item in read_data_ranges(Path(root) / "config/tu-data.tsv")
+            if item.section == ".rodata" and (item.tu, item.file_symbol_index) == key]
+
+
+def check_merged_foreign_retail(retail, spec, root=ROOT):
+    """got-tools-v3.7.6: a merged_foreign span is one whole NUL-terminated string (NUL padding
+    after it; "" is all NULs) starting on a retail string boundary, in retail .rodata outside the
+    unit's own TU runs, and the own TU's .rodata carries no copy of a non-empty string. Its bytes
+    equal sha256 (checked with every local_rodata span, live and on the linked image)."""
+    entries = merged_foreign_rodata(spec)
+    if not entries:
+        return
+    own = own_rodata_ranges(spec, root)
+    for section, entry in entries.items():
+        start, size = int(entry["address"], 16), entry["size"]
+        data = retail.read_at(start, size)
+        end = data.find(b"\0")
+        owner = retail.section_for_address(start)
+        require(owner is not None and owner.name == ".rodata" and end >= 0 and not any(data[end:]),
+                f"{section}: merged_foreign span is not one whole NUL-terminated string in retail .rodata")
+        require(digest(data) == entry["sha256"], f"{section}: merged_foreign retail bytes differ")
+        # Size: the string and its NUL exactly, or that plus NUL padding up to the next 4-byte
+        # boundary (fewer than 4 bytes), with no retail symbol but $d in the padding.
+        suffix = entry.get("suffix") is True
+        if suffix:
+            # Suffix-merged: the whole compiled string (NUL included) is the tail of a longer retail
+            # string and ends exactly at its NUL terminator; padding follows the rule below.
+            first = start
+            while first > owner.sh_addr and retail.read_at(first - 1, 1) != b"\0":
+                first -= 1
+            require(not any(a < start + size and first < b for a, b in own),
+                    f"{section}: the retail string holding the suffix lies in the unit's own TU .rodata")
+        require(size == end + 1 or (size - (end + 1) < 4 and (start + size) % 4 == 0),
+                f"{section}: merged_foreign size must be the string length or padding to the next "
+                "4-byte boundary")
+        require(not any(s.name != "$d" and s.st_shndx and start + end + 1 <= s.st_value < start + size
+                        for s in getattr(retail, "symbols", ())),
+                f"{section}: merged_foreign padding carries a retail symbol")
+        require(suffix or start == owner.sh_addr or retail.read_at(start - 1, 1) == b"\0",
+                f"{section}: merged_foreign span does not start on a retail string boundary")
+        require(not any(a < start + size and start < b for a, b in own),
+                f"{section}: merged_foreign span lies in the unit's own TU .rodata")
+        text = data[:end + 1]
+        if end:  # an own-TU copy of "" cannot be told apart from NUL padding
+            for a, b in own:
+                block = retail.read_at(a, b - a)
+                at = block.find(text)
+                while at >= 0:
+                    previous = block[at - 1] if at else (retail.read_at(a - 1, 1)[0] if a > owner.sh_addr else 0)
+                    require(previous != 0 and not suffix,
+                            f"{section}: the unit's own TU .rodata also carries this string at {a + at:#x}")
+                    at = block.find(text, at + 1)
+
+
+def foreign_comdat_extras(spec, extras):
+    analysed = {extra["name"]: extra for extra in extras}
+    for name in foreign_comdats_of(spec):
+        require(name in analysed, f"{name}: declared foreign COMDAT is not an analysed extra definition")
+    return {name: analysed[name] for name in foreign_comdats_of(spec)}
+
+
+def check_foreign_comdats(compiled, spec, extras, root=ROOT):
+    """got-tools-v3.7.6, miami_tu_v1: each foreign COMDAT is compiled WEAK in a section group, with
+    its compiled size equal to the retail size (padding as for referrers), its retail copy lies in
+    another TU (or outside the game rows: a library copy), and a selected section of the unit references it, directly or through other
+    accepted foreign COMDATs. Returns {name: [referencing sections]}."""
+    from .tu_layout import read_data_ranges
+    from .tu_rules import foreign_location_error, read_symbols, read_tu_rows, retail_section, unit_tu
+    chosen = foreign_comdat_extras(spec, extras)
+    if not chosen:
+        return {}
+    table = _symbol_table(compiled)
+    grouped = set()
+    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
+        grouped.update(_group_members(compiled, group))
+    rows = read_tu_rows(Path(root) / "config/tu.tsv")
+    ranges = read_data_ranges(Path(root) / "config/tu-data.tsv")
+    symbols = read_symbols(Path(root) / "config/symbols.tsv")
+    sections = {}
+    for name, extra in chosen.items():
+        symbol = [s for s in table if s.name == name and not s.is_undefined]
+        require(len(symbol) == 1 and symbol[0].st_bind == 2 and symbol[0].st_shndx in grouped,
+                f"{name}: a foreign COMDAT must be compiled WEAK in a section group")
+        require(extra["compiled_size"] == extra["retail_size"] <= extra["size"] < extra["retail_size"] + 8
+                and "local" not in extra and "oversize" not in extra and not extra.get("nobits"),
+                f"{name}: a foreign COMDAT's compiled size must equal its retail size")
+        check_referrer_padding(compiled, extra)
+        found_rows = symbols.get(name, [])
+        require(len(found_rows) == 1, f"{name}: a foreign COMDAT needs exactly one retail global")
+        section, value, size, kind = found_rows[0]
+        problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, unit_tu(spec))
+        require(problem is None and (value & ~1 if kind == 2 else value) == extra["address"]
+                and size == extra["retail_size"],
+                f"{name}: a foreign COMDAT's retail copy must lie outside the unit TU "
+                f"({problem or 'address differs'}; a copy in the unit TU is a plain extra)")
+        sections[compiled.section(extra["section"]).index] = name
+    selected = set(selected_layout(compiled, spec)[0])
+    referenced = {}
+    for site in relocations(compiled):
+        if site.type_id and site.target_section is not None:
+            target = table[site.symbol_index].name
+            if target in chosen and site.target_section != compiled.section(chosen[target]["section"]).index:
+                referenced.setdefault(target, set()).add(site.target_section)
+    # Accepted COMDAT referrers (byte-compared vtables of the unit) seed the frontier too.
+    referrer_sections = {compiled.section(extra["section"]).index for extra in extras
+                         if extra["name"] in comdat_referrers_of(spec) and compiled.section(extra["section"])}
+    # A WEAK vtable GCC 4.4 emits with no reference left (the inline constructor's vptr store was
+    # optimised away) is accepted unreferenced: its bytes still equal retail, it is never credited,
+    # and it seeds the frontier for the destructors it points to.
+    orphans = {name: [] for name, extra in chosen.items()
+               if name not in referenced and extra_is_object(extra, compiled)}
+    reached = dict(orphans)
+    frontier = set(selected) | referrer_sections | {compiled.section(chosen[n]["section"]).index for n in orphans}
+    while frontier:
+        new = set()
+        for name, callers in referenced.items():
+            if name not in reached and callers & (frontier | {i for i, n in sections.items() if n in reached}):
+                reached[name] = sorted(compiled.sections[i].name for i in callers)
+                new.add(compiled.section(chosen[name]["section"]).index)
+        frontier = new
+    for name in chosen:
+        require(name in reached, f"{name}: a foreign COMDAT is not referenced by a selected function or "
+                                 "COMDAT referrer of the unit")
+    return reached
+
+
+def extra_is_object(extra, compiled):
+    section = compiled.section(extra["section"])
+    return section is not None and not section.is_exec
+
+
+def compare_with_retail(name, linked, retail, start, size, entry):
+    """Linked bytes and dynamic relocations of [start, start+size) equal the recorded digests and,
+    live, retail word for word (relocated words resolving to the same address)."""
+    data, rows = referrer_image(linked, start, size)
+    actual = {"sha256": digest(data), "relocations_sha256": digest(json.dumps(rows).encode("ascii"))}
+    if retail is not None:
+        theirs_data, theirs_rows = referrer_image(retail, start, size)
+        differ = []
+        if rows or theirs_rows:
+            mine, theirs = resolved_words(linked, start, size), resolved_words(retail, start, size)
+            differ = [f"+{4 * i:#x}: linked {a} retail {b}" for i, (a, b) in enumerate(zip(mine, theirs)) if a != b]
+        elif data != theirs_data:
+            differ = [f"+{i:#x}" for i in range(size) if data[i:i + 1] != theirs_data[i:i + 1]]
+        require(not differ and data == theirs_data and rows == theirs_rows,
+                f"{name}: linked bytes differ from retail: " + "; ".join(differ[:12])
+                + (f" (+{len(differ) - 12} more)" if len(differ) > 12 else ""))
+    require(actual == entry, f"{name}: linked digests differ from the recorded "
+                             f"{json.dumps(entry, sort_keys=True)}: {json.dumps(actual, sort_keys=True)} "
+                             f"(over [{start:#x}, {start + size:#x}), {size} bytes; copy this exact value)")
+    return actual
+
+
+def check_foreign_comdats_linked(linked, spec, extras, retail=None):
+    """got-tools-v3.7.6: each foreign COMDAT's linked section equals retail (recorded digests in
+    replay), padding included, and the retail gap after it is plain zero padding."""
+    proof = {}
+    for name, extra in foreign_comdat_extras(spec, extras).items():
+        start, size = extra["address"], extra["size"]
+        if retail is not None and size > extra["retail_size"]:
+            gap = start + extra["retail_size"]
+            require(not any(retail.read_at(gap, size - extra["retail_size"]))
+                    and not any(site.type_id and gap < site.location + 4 and site.location < start + size
+                                for site in relocations(retail))
+                    and not any(s.name != "$d" and s.st_shndx and gap <= s.st_value < start + size
+                                for s in retail.symbols),
+                    f"{name}: retail padding after the foreign COMDAT is not plain zero padding")
+        proof[name] = compare_with_retail(name, linked, retail, start, size, foreign_comdats_of(spec)[name])
+    return proof
+
+
 def check_comdat_referrers(linked, compiled, spec, extras, comdat, retail=None):
     """got-tools-v3.7.4: each declared COMDAT referrer's linked bytes and dynamic relocations equal
     the digests recorded in the unit (and evidence) over the whole linked section (alignment
@@ -3068,7 +3334,8 @@ def check_comdat_referrers(linked, compiled, spec, extras, comdat, retail=None):
                     f"{name}: linked COMDAT referrer differs from retail: " + "; ".join(differ[:12])
                     + (f" (+{len(differ) - 12} more)" if len(differ) > 12 else ""))
         require(actual == entry, f"{name}: linked COMDAT referrer digests differ from the recorded "
-                                 f"{json.dumps(entry, sort_keys=True)}: {json.dumps(actual, sort_keys=True)}")
+                                 f"{json.dumps(entry, sort_keys=True)}: {json.dumps(actual, sort_keys=True)} "
+                                 f"(over the linked section, {size} bytes; copy this exact value)")
         proof[name] = actual
     table = _symbol_table(compiled)
     for selection, callers in comdat.items():
@@ -3136,7 +3403,7 @@ def suggest(spec, compiled, retail, root=ROOT):
             place = start + site.location
             word = struct.unpack("<I", retail.read_at(place, 4))[0]
             if (site.type_id == R_ARM_THM_CALL and target.st_bind and target.name not in spec["symbols"]
-                    and target.name not in extras):
+                    and target.name not in extras and target.name not in local_extras_of(spec)):
                 kind, destination = _branch(struct.unpack("<HH", retail.read_at(place, 4)), place)
                 if destination in plt:
                     row = plt[destination]
