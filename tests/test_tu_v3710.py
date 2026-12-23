@@ -85,6 +85,9 @@ class AnchoredThunkTests(unittest.TestCase):
             ("no tu.tsv row of this TU anchored", {PLACE: TU_ROWS[PLACE]}, None),
             ("not the start of its function", {**TU_ROWS, PLACE: anchor(f"below-0x4@{PLACE - 4:#x}")}, None),
             ("not the start of its function", {**TU_ROWS, PLACE: anchor(f"below-0x10@{BASE:#x}")}, None),
+            ("not the start of its function",  # two owners in the evidence
+             {**TU_ROWS, PLACE: {**TU_ROWS[PLACE], "evidence":
+                                 f"anchor:below-0x14@{BASE:#x}[$t]={KEY[0]}#{KEY[1]},CGameFactory.cpp#5474; scope:-"}}, None),
             ("directly after its function", {**TU_ROWS, BASE + 4: anchor(f"start@{BASE + 4:#x}")}, None),
         )
         for message, rows, moved in cases:
@@ -124,6 +127,9 @@ class AnchoredThunkTests(unittest.TestCase):
                 (shared, thunk_object(split=True)),
                 (shared, thunk_object(name=".text." + N24)),
                 (shared, thunk_object(d0=(1, 18, 0x12))),                       # D0 not WEAK
+                (shared, thunk_object(thunk=(0x15, 16, 0x12))),                 # thunk not WEAK
+                ("not a 16-byte Thumb", thunk_object(d0=(0, 18, 0x22))),                     # ARM-mode function
+                ("not a 16-byte Thumb", thunk_object(thunk=(0x14, 16, 0x22))),                  # ARM-mode thunk
                 (shared, thunk_object(d0=(1, 16, 0x22))),                       # wrong function size
                 (shared, thunk_object(thunk=(0x15, 14, 0x22))),                 # wrong thunk size
                 (shared, thunk_object(data=SECTION + bytes(4), thunk=(0x19, 16, 0x22))),  # wrong base

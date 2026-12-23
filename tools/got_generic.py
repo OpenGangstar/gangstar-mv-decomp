@@ -3452,8 +3452,9 @@ def check_thunk_body(compiled, name, thunk, target, offset):
 
 def check_anchored_thunk(spec, name, rows, compiled, removed):
     """got-tools-v3.7.10: a kept_weak virtual thunk with no anchor at its own start, placed by the
-    anchored function it belongs to. A code input section always has a mapping symbol at its first
-    instruction, so a function whose nearest anchor below is another function's start is not the
+    anchored function it belongs to. The assembler puts a mapping symbol at the first instruction
+    of a code input section (retail agrees: 66 of its 24,987 sized functions lack one at their start,
+    all of them such thunks), so a function whose nearest anchor below is another function's start is not the
     start of an input section: it continues that function's. Required, for `_ZTv0_n<k>_<f>`:
 
     * `_Z<f>` is a selected retail-WEAK function of this unit with an `anchor:start` row of this TU
