@@ -1,14 +1,16 @@
 """got-tools-v3.7.13: strings that GNU ld merged into the tail of a longer one, in another TU's pool
 (`suffix_alignment` on a merged_foreign suffix) or in the unit's own pool (`tail_merged`)."""
 
+from copy import deepcopy
 import json
+import struct
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from tools import got_generic as g
 from tools import tu_rules as r
-from tools.elf import Section, Symbol
+from tools.elf import ElfFile, Section, Symbol
 from tools.project import Relocation
 from tests.test_tu_v376 import CAR, Rodata, merged, sha
 
@@ -98,6 +100,17 @@ class ForeignSuffixTests(NoRelocations):
     def test_retail_tail_off_the_alignment(self):
         # The container starts unaligned, so ld could not have put a 4-aligned string in it.
         self.refuse("starts unaligned at 0x1001", b"", b"\0erfFarHigRes\0\0\0", 0x100c, b"s\0\0\0")
+
+    def test_container_that_is_a_named_object(self):
+        message = "is a named retail object, which ld never merges into"
+        for named in (symbol("_ZL5array", 0x1000, 15, 1), symbol("_ZL5array", 0x1000, 0, 0),
+                      symbol("array", 0x1000, 15, 1, 1)):
+            with self.subTest(name=named.name, size=named.st_size):
+                self.refuse(message, b"", symbols=[named])
+        # The container is the second string of a sized array of strings.
+        self.refuse(message, b"", pack(b"abc", b"perfFarHighRes"), 0x1010, symbols=[symbol("_ZL5array", 0x1000, 20, 1)])
+        self.check(b"", symbols=[symbol("$d", 0x1000), symbol("_ZL5after", 0x1010, 4, 1)])
+        self.check(b"", pack(b"abc", b"perfFarHighRes"), 0x1010, symbols=[symbol("_ZL6before", 0x1000, 4, 1)])
 
     def test_whole_string_is_no_suffix(self):
         self.refuse("is not the 4-aligned tail", b"", pack(b"abc", b"es"), 0x1004, b"es\0\0")
@@ -295,6 +308,86 @@ class RetailPoolTests(NoRelocations):
     def test_relocation_refused(self):
         self.relocations.return_value = [Relocation(".rel.dyn", ".dynsym", 0, 0x2004, 23, 0, None)]
         self.refuse("relocation lies inside")
+
+
+class AnalyzeObjectTests(unittest.TestCase):
+    """The rules as analyze_object applies them to a synthetic object: f addresses the strings, and
+    Vehicle::grabSceneNode stands in as an extra definition."""
+    F, EXTRA, ARRAY = "_Z1fv", "_ZN7Vehicle13grabSceneNodeEiPPPv", ".rodata._ZL1k"
+
+    def analyze(self, section, entry, raw, literals, align=4, extra_literal=False):
+        code = struct.pack("<4I", *(literals + [0] * 4)[:4])
+        data = code + bytes(8) + raw
+        sections = [Section(0, "", 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                    Section(1, ".text." + self.F, 1, 6, 0, 0, 16, 0, 0, 4, 0),
+                    Section(2, ".text." + self.EXTRA, 1, 6, 0, 16, 8, 0, 0, 4, 0),
+                    Section(3, section, 1, 0x32 if section == POOL else 2, 0, 24, len(raw), 0, 0, align,
+                            1 if section == POOL else 0)]
+        symbols = [Symbol("", 0, 0, 0, 0, 0), Symbol(self.F, 1, 16, 0x12, 0, 1),
+                   Symbol(self.EXTRA, 1, 8, 0x12, 0, 2), Symbol(".LC0", 0, 0, 0, 0, 3)]
+        if section == self.ARRAY:
+            symbols.append(Symbol("_ZL1k", 0, 3, 0x01, 0, 3))
+        sites = [Relocation(".rel.text", ".symtab", 1, 4 * i, 24, 3, None) for i in range(len(literals))]
+        if extra_literal:
+            sites.append(Relocation(".rel.text", ".symtab", 2, 4, 24, 3, None))
+        spec = {"source": "src/x.cpp", "flags": ["-fPIC"], "verification_mode": r.TU_MODE, "tu": CAR,
+                "symbols": {self.F: {"kind": "code", "address": "0x2c0001"}},
+                "extra_definitions": [self.EXTRA], "local_rodata": {section: deepcopy(entry)}}
+        compiled = ElfFile("unit.o", data, 1, 40, 0, 0x05000000, sections, symbols)
+        with patch.object(g, "relocations", lambda elf: iter(sites)), patch.object(g, "check_source"):
+            return g.analyze_object(compiled, spec)
+
+    def suffix(self, align):
+        entry = merged(0x5b7ba4, b"es\0\0", suffix=True, suffix_alignment=4)[self.ARRAY]
+        return self.analyze(self.ARRAY, entry, b"es\0\0", [0], align)
+
+    def pool(self, literals, **kwargs):
+        return self.analyze(POOL, ObjectTests.ENTRY, ObjectTests.RAW, literals, **kwargs)
+
+    def test_compiled_alignment_equals_suffix_alignment(self):
+        self.suffix(4)
+        for align in (1, 2):
+            with self.subTest(align=align), \
+                    self.assertRaisesRegex(ValueError, "alignment differs from suffix_alignment"):
+                self.suffix(align)
+
+    def test_pool_references(self):
+        analysis = self.pool([0, 8, 28])
+        self.assertEqual([row["target_offset"] + row["implicit"] for row in analysis["sites"]], [12, 0, 20])
+        self.assertEqual(analysis["tail_merged_pools"], {POOL: {0: 12, 8: 0, 28: 20}})
+
+    def test_merged_string_without_a_selected_reference(self):
+        with self.assertRaisesRegex(ValueError, "no selected function addresses the tail-merged string at 0x0"):
+            self.pool([8, 28])
+
+    def test_extra_definition_addressing_the_pool(self):
+        with self.assertRaisesRegex(ValueError, "extra definition addresses a tail_merged pool"):
+            self.pool([0, 8, 28], extra_literal=True)
+
+
+class BuildContextTests(NoRelocations):
+    def build(self, pool, rows):
+        """build_context up to the check after check_tail_merged_retail, which raises "reached"."""
+        image = Rodata(0x1ffc, RetailPoolTests.LEAD + pool)
+        entry = {**ObjectTests.ENTRY, "tail_merged": rows}
+        spec = {"verification_mode": r.TU_MODE, "tu": CAR, "local_rodata": {POOL: entry}}
+        analysis = {"extras": [], "sections": {}, "sites": [], "starts": {},
+                    "tail_merged_pools": {POOL: {0: 12, 8: 0, 28: 20}}}
+        with patch.object(g.ElfFile, "load"), patch.object(g, "local_bindings", return_value={}), \
+                patch.object(g, "load_base"), patch.object(g, "analyze_object", return_value=analysis), \
+                patch.object(g, "check_oversize_overrun"), patch.object(g, "check_compiled_inputs"), \
+                patch.object(g, "validate_retail"), \
+                patch.object(g, "own_rodata_ranges", return_value=[(0x2000, 0x2100)]), \
+                patch.object(g, "check_retail_gotoff_code", side_effect=RuntimeError("reached")):
+            g.build_context("unit.o", "unit.elf", {}, spec, {}, tool=None, retail=image)
+
+    def test_live_build_checks_the_retail_pool(self):
+        with self.assertRaisesRegex(RuntimeError, "reached"):
+            self.build(ObjectTests.IMAGE, [[0, 8]])
+        with self.assertRaisesRegex(ValueError, "not in its declared container"):
+            self.build(ObjectTests.IMAGE, [[0, 28]])
+        with self.assertRaisesRegex(ValueError, "tail_merged retail bytes differ"):
+            self.build(bytes(len(ObjectTests.IMAGE)), [[0, 8]])
 
 
 class SuggestTests(unittest.TestCase):
