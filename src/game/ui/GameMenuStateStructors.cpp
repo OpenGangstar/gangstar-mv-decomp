@@ -16,17 +16,6 @@ public:
     virtual void ctor(const StateMachine*);
 };
 
-class GSCarRentalMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSCarRentalMenu();
-    virtual ~GSCarRentalMenu();
-};
-
-GSCarRentalMenu::GSCarRentalMenu() {}
-
-GSCarRentalMenu::~GSCarRentalMenu() {}
-
 class GSMainMenu : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

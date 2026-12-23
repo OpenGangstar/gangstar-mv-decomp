@@ -270,7 +270,6 @@ get-low-res-far-plane
 get-renderer-name
 global-tweaks-ctor
 grenade-molotov-explode
-gs-car-rental-menu-ctor
 gs-main-menu-ctor
 gs-main-menu-update
 gs-menu-depth-updates

@@ -3169,11 +3169,6 @@
       "base_path": "build/android-arm/base/shop-unlock.objdiff.elf"
     },
     {
-      "name": "gs-car-rental-menu-ctor",
-      "target_path": "build/android-arm/target/gs-car-rental-menu-ctor.o",
-      "base_path": "build/android-arm/base/gs-car-rental-menu-ctor.objdiff.elf"
-    },
-    {
       "name": "info-about-lost-focus",
       "target_path": "build/android-arm/target/info-about-lost-focus.o",
       "base_path": "build/android-arm/base/info-about-lost-focus.objdiff.elf"
@@ -4197,6 +4192,11 @@
       "name": "tu-script",
       "target_path": "build/android-arm/target/tu-script.o",
       "base_path": "build/android-arm/base/tu-script.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-car-rental-menu",
+      "target_path": "build/android-arm/target/tu-gs-car-rental-menu.o",
+      "base_path": "build/android-arm/base/tu-gs-car-rental-menu.objdiff.elf"
     }
   ]
 }
