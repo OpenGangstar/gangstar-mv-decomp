@@ -77465,7 +77465,7 @@
         "_ZTV12GSBustedMenu"
       ],
       "local_rodata": {
-        ".rodata._ZL16copBribeMenuName": {
+        ".rodata.str1.4": {
           "address": "0x5b8768",
           "size": 12,
           "sha256": "f1e455b60b347fa57e6bc6ad21f3f790f8c2cd2d21bb0c325db2245d364ba144"

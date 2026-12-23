@@ -9,7 +9,8 @@
 // WCH-LICENSE.txt. Miami reads the bribe cost from WeaponManager::s_weaponManager with the
 // player's weapon inventory, uses message 0x3070, plays sounds 96/93 through
 // SoundManager::fireAndForget, keeps weapon 1 after locking the inventory and refreshes the
-// player through Player virtuals before popping the state.
+// player through Player virtuals before popping the state. The menu name is a plain string
+// literal (as in WCH), so it lands in the pooled .rodata.str1.4.
 //
 // GSBustedMenu::ctor is the class's key function, so this TU emits the GSBustedMenu vtable.
 // StateBase's virtuals are inline (retail WEAK) except as noted: its out-of-line declarations
@@ -178,8 +179,6 @@ private:
     int depth;     // +8
 };
 
-static const char copBribeMenuName[] = "CopBribe";
-
 GSBustedMenu::GSBustedMenu() : depth(0) {}
 
 GSBustedMenu::~GSBustedMenu() {}
@@ -192,7 +191,7 @@ void GSBustedMenu::update(StateMachine*)
 {
     if (depth < MenuManager::getInstance()->getDepth())
         return;
-    bool confirmed = reinterpret_cast<Menus::Confirm*>(MenuManager::getInstance()->getState(copBribeMenuName))->Confirmed();
+    bool confirmed = reinterpret_cast<Menus::Confirm*>(MenuManager::getInstance()->getState("CopBribe"))->Confirmed();
     if (confirmed) {
         SoundManager::getInstance()->fireAndForget(96, 0, false, 0);
         Player::s_player->subCash(bribeCost);
@@ -218,8 +217,8 @@ void GSBustedMenu::ctor(const StateMachine*)
     WeaponManager* weapons = WeaponManager::s_weaponManager;
     bribeCost = weapons->getKeepWeaponsWhenBustedCost(Player::s_player->getWeaponInfos());
     MenuManager::getInstance()->hideTexts();
-    Menus::ConfirmPayment* dialog = reinterpret_cast<Menus::ConfirmPayment*>(MenuManager::getInstance()->getState(copBribeMenuName));
+    Menus::ConfirmPayment* dialog = reinterpret_cast<Menus::ConfirmPayment*>(MenuManager::getInstance()->getState("CopBribe"));
     dialog->SetMessage(0x3070);
     dialog->SetPrice(bribeCost);
-    MenuManager::getInstance()->push(copBribeMenuName, false);
+    MenuManager::getInstance()->push("CopBribe", false);
 }
