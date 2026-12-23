@@ -13,6 +13,8 @@ typedef unsigned int size_t;
 
 extern "C" float sqrtf(float value);
 
+extern "C" double sqrt(double value);
+
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 void CustomFree(void* pointer, int hint);
@@ -37,6 +39,7 @@ public:
         Z *= scale;
         return *this;
     }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
 
     T X, Y, Z;
@@ -79,6 +82,8 @@ struct __true_type {};
 struct random_access_iterator_tag {};
 
 template <class T> class allocator {};
+
+template <class RandomAccessIter> void random_shuffle(RandomAccessIter first, RandomAccessIter last);
 
 template <class T, class A> class vector {
 public:
@@ -184,6 +189,8 @@ template <class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIt
 
 template <class T> class GameVectorBase : private GameAllocator<T> {
 public:
+    unsigned int size() const { return finish - start; }
+
     GameVectorBase() : start(0), finish(0), endOfStorage(0) {}
     ~GameVectorBase()
     {
@@ -332,8 +339,8 @@ struct MetatypeSpawnConstants {
 struct SpawnInfo {
     float minDistance;
     float maxDistance;
-    int unknown8;
-    const vector3df* center; // +12
+    const vector3df* innerCenter; // +8
+    const vector3df* center;      // +12
 };
 
 class SpawnPoint;
@@ -377,6 +384,17 @@ struct RoadBlockInfo {
     unsigned short linkedId; // +4
     unsigned char unknown6[34];
     RoadBlockInfo* link;     // +40
+};
+
+// The visible points of a zone; its growth path is a local IPA clone in retail.
+class SpawnPointInfoVector : public GameVectorBase<const SpawnPointInfo*> {
+public:
+    void clear()
+    {
+        if (start != finish)
+            finish = start;
+    }
+    void push_back(const SpawnPointInfo* const& value);
 };
 
 class SpawnPoint {
@@ -425,6 +443,7 @@ public:
     static void PostLoadAll();
     void PostLoad();
     void PostLoad2();
+    void GetVisiblePoints();
     bool IsVisible() const;
     vector3df GetFront(const SpawnPointInfo& info) const;
     vector3df GetMovingCarPos(const SpawnPointInfo& info, float time, int lane);
@@ -436,10 +455,12 @@ public:
 private:
     glitch::core::aabbox3d<float> box;                          // +48
     int type;                                                   // +72
-    GameVectorBase<int> metatypes;                              // +76
+    SpawnPointInfoVector visiblePoints;                         // +76
     stlp_priv::_String_base<char, std::allocator<char> > name;  // +88
     GameVector<RoadBlockInfo> roadBlocks;                       // +112
-    GameVectorBase<int> points;                                 // +124
+    GameVectorBase<SpawnPointInfo*> points;                     // +124
+    int unknown136;                                             // +136, from the level record
+    int unknown140;                                             // +140, from the level record
 };
 
 bool IsForceRespawn()
@@ -803,4 +824,52 @@ void SpawnZone::PostLoadAll()
     for (SpawnZone** it = gSpawnZones.begin(); it != gSpawnZones.end(); ++it)
         (*it)->PostLoad2();
     SpawnPoint::s_spawnPoints.clear();
+}
+
+// Uncredited stand-in for the local IPA clone of the visible-point vector's growth path:
+// same call shape, no body.
+void insertVisiblePointOverflow(SpawnPointInfoVector*, const SpawnPointInfo**,
+                                const SpawnPointInfo* const&)
+{
+}
+
+inline void SpawnPointInfoVector::push_back(const SpawnPointInfo* const& value)
+{
+    if (finish != endOfStorage) {
+        *finish = value;
+        ++finish;
+    } else {
+        insertVisiblePointOverflow(this, finish, value);
+    }
+}
+
+static inline double getDistance2D(const vector3df& a, const vector3df& b)
+{
+    return sqrt(vector3df(a.X - b.X, a.Y - b.Y, 0.0f).getLengthSQ());
+}
+
+static inline bool isAtLeast(float value, float limit) { return value >= limit; }
+
+// Collects the points between the inner and outer spawn distances in random order. A
+// forced respawn ignores the inner distance.
+void SpawnZone::GetVisiblePoints()
+{
+    const vector3df& inner = *gSpawnInfos[type].innerCenter;
+    const vector3df& outer = *gSpawnInfos[type].center;
+    const float maxDistance = gSpawnInfos[type].maxDistance;
+    const float minDistance = gSpawnInfos[type].minDistance;
+    visiblePoints.clear();
+    for (unsigned int i = 0; i < points.size(); ++i) {
+        SpawnPointInfo* point = points.start[i];
+        const double innerDistance = getDistance2D(point->position, inner);
+        const double outerDistance = getDistance2D(point->position, outer);
+        const bool tooFar = isAtLeast(outerDistance, maxDistance);
+        const bool tooClose = isAtLeast(minDistance, innerDistance) && !IsForceRespawn();
+        if (tooFar)
+            continue;
+        if (tooClose)
+            continue;
+        visiblePoints.push_back(point);
+    }
+    std::random_shuffle(visiblePoints.start, visiblePoints.finish);
 }

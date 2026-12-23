@@ -3892,6 +3892,10 @@
         "_ZN9SpawnZone11PostLoadAllEv": {
           "kind": "code",
           "address": "0x32efe1"
+        },
+        "_ZN9SpawnZone16GetVisiblePointsEv": {
+          "kind": "code",
+          "address": "0x32f08d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -3909,6 +3913,11 @@
         "_Z23insertSpawnZoneOverflowPSt6vectorIP9SpawnZone13GameAllocatorIS1_EEPS1_RKS1_": {
           "retail_name": "_ZNSt6vectorIP9SpawnZone13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.6",
           "address": "0x32e859",
+          "size": 86
+        },
+        "_Z26insertVisiblePointOverflowP20SpawnPointInfoVectorPPK14SpawnPointInfoRKS3_": {
+          "retail_name": "_ZNSt6vectorIPK14SpawnPointInfo13GameAllocatorIS2_EE18_M_insert_overflowEPS2_RKS2_RKSt11__true_typejb.clone.7",
+          "address": "0x32ecc1",
           "size": 86
         }
       },
@@ -3998,6 +4007,11 @@
           "size": 168,
           "sha256": "5f94eb096ef1d7d7a0d13350c0a6b7b7bea5c13071e685af2dce6d8e115f1cea"
         },
+        "_ZSt14random_shuffleIPPK14SpawnPointInfoEvT_S4_": {
+          "address": "0x32c63d",
+          "size": 50,
+          "sha256": "1c8aec324ba6a4a0a97f2523429befc4435dca4147ef1d59d0b6094968f175b6"
+        },
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
@@ -4007,6 +4021,18 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
         },
         "__aeabi_f2iz": {
           "address": "0x27e994",
@@ -4020,11 +4046,23 @@
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
         },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
         "__aeabi_fcmpgt": {
           "address": "0x27e838",
           "size": 12,
           "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
           "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         },
         "__aeabi_fcmplt": {
           "address": "0x27ebe0",
@@ -4061,6 +4099,12 @@
           "size": 12,
           "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
           "plt_got": "0x673c08"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         },
         "sqrtf": {
           "address": "0x27e6b8",
