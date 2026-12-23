@@ -66,7 +66,18 @@ public:
     };
 
     int find_index(const K& key) const;
-    entry& E(int index) { return reinterpret_cast<entry*>(m_table + 1)[index]; }
+    const entry& E(int index) const { return reinterpret_cast<const entry*>(m_table + 1)[index]; }
+
+    bool get(const K& key, V* value) const
+    {
+        const int index = find_index(key);
+        if (index >= 0) {
+            if (value)
+                *value = E(index).second;
+            return true;
+        }
+        return false;
+    }
 
 private:
     table* m_table;
@@ -101,10 +112,9 @@ gameswf::character* RenderFX::SearchIndex::Find(const char* name)
     const char* suffix = strrchr(name, '.');
     suffix = suffix ? suffix + 1 : name;
     gameswf::tu_string key(suffix, nameEnd - suffix);
-    const int index = entries.find_index(key);
-    if (index < 0)
+    gameswf::array<Entry>* candidates;
+    if (!entries.get(key, &candidates))
         return 0;
-    gameswf::array<Entry>* candidates = entries.E(index).second;
     for (int i = 0; i < candidates->size(); ++i) {
         Entry& entry = (*candidates)[i];
         const char* remainingPath = entry.path;
@@ -117,14 +127,12 @@ gameswf::character* RenderFX::SearchIndex::Find(const char* name)
             memcpy(component, part, length);
             component[length] = 0;
             const char* match = strstr(remainingPath, component);
-            if (__builtin_expect(match != 0, 1)) {
-                remainingPath = match + length;
-                if (*remainingPath == 0)
-                    return entry.character;
-                part += length + 1;
-            } else {
+            if (!match)
                 break;
-            }
+            remainingPath = match + length;
+            if (*remainingPath == 0)
+                return entry.character;
+            part += length + 1;
         }
     }
     return 0;
