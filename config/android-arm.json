@@ -38413,6 +38413,10 @@
           "kind": "code",
           "address": "0x2c131d"
         },
+        "_ZN15CControlManager6updateEv": {
+          "kind": "code",
+          "address": "0x2c13f1"
+        },
         "_ZN15CControlManagerC1Ev": {
           "kind": "code",
           "address": "0x2c1561"
@@ -38458,6 +38462,18 @@
           "address": "0x306d59",
           "size": 34,
           "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
+        "gettimeofday": {
+          "address": "0x27ebec",
+          "size": 12,
+          "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
+          "plt_got": "0x673e44"
         }
       },
       "external_globals": {
@@ -38472,6 +38488,9 @@
         },
         "_ZN7Vehicle9s_radioOnE": {
           "got_slot": "0x674064"
+        },
+        "bFreezeTime": {
+          "got_slot": "0x677188"
         }
       },
       "local_rodata": {
@@ -38484,6 +38503,13 @@
       "tu": {
         "name": "CControlManager.cpp",
         "file_symbol_index": 3970
+      },
+      "jump_tables": {
+        ".rodata._ZN15CControlManager6updateEv": {
+          "address": "0x5b9dcc",
+          "size": 28,
+          "sha256": "6b0479c64c43aed624d5e9a1c1e4c3b48191544f6d7dc40a66b019d74c6ae236"
+        }
       }
     },
     "tu-env-zone": {
