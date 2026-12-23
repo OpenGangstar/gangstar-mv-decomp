@@ -89,4 +89,3 @@ void Vehicle::collision(Vector3 impact, int type, Vehicle* other)
     if (Player::s_player->getVehicle() == this || slide)
         SoundManager::getInstance()->fireAndForget(impactSound, GetPosition());
 }
-

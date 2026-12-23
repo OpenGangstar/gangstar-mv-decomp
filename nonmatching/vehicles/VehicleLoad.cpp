@@ -122,4 +122,3 @@ void Vehicle::Load(const Structs::Vehicle& data)
         customVector.push_back(data.values[i]);
     delete[] data.values;
 }
-

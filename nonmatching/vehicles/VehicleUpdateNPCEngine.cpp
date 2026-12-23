@@ -103,4 +103,3 @@ void Vehicle::_updateNPCEngine(const Vector3& position, int elapsed)
         sound->setVelocity(engineSound, engineHandle, velocity);
     }
 }
-
