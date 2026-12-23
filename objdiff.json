@@ -4379,11 +4379,6 @@
       "base_path": "build/android-arm/base/gs-car-rental-menu-ctor.objdiff.elf"
     },
     {
-      "name": "gs-weapon-shop-menu-ctor",
-      "target_path": "build/android-arm/target/gs-weapon-shop-menu-ctor.o",
-      "base_path": "build/android-arm/base/gs-weapon-shop-menu-ctor.objdiff.elf"
-    },
-    {
       "name": "gs-busted-menu-ctor",
       "target_path": "build/android-arm/target/gs-busted-menu-ctor.o",
       "base_path": "build/android-arm/base/gs-busted-menu-ctor.objdiff.elf"
@@ -5222,6 +5217,11 @@
       "name": "tu-mission-condition-photograph-quickly",
       "target_path": "build/android-arm/target/tu-mission-condition-photograph-quickly.o",
       "base_path": "build/android-arm/base/tu-mission-condition-photograph-quickly.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-weapon-shop-menu",
+      "target_path": "build/android-arm/target/tu-gs-weapon-shop-menu.o",
+      "base_path": "build/android-arm/base/tu-gs-weapon-shop-menu.objdiff.elf"
     }
   ]
 }

@@ -27,12 +27,6 @@ public:
     void draw2d(const StateMachine* machine);
 };
 
-class GSWeaponShopMenu {
-public:
-    void update(StateMachine* machine);
-    void draw(const StateMachine* machine);
-};
-
 void GSBustedMenu::draw(const StateMachine*) {}
 void GSBustedMenu::draw2d(const StateMachine*) {}
 void GSCarRentalMenu::update(StateMachine*) {}
@@ -40,5 +34,3 @@ void GSCarRentalMenu::draw(const StateMachine*) {}
 void GSInGameMenu::draw(const StateMachine*) {}
 void GSMainMenu::draw(const StateMachine*) {}
 void GSMainMenu::draw2d(const StateMachine*) {}
-void GSWeaponShopMenu::update(StateMachine*) {}
-void GSWeaponShopMenu::draw(const StateMachine*) {}

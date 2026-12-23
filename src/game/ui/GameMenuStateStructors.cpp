@@ -3,7 +3,8 @@
 // gangstar-wch-decomp 69988911, src/game/core/StateBase.h; see
 // src/game/world/WCH-LICENSE.txt). Each destructor body is empty, so only the
 // inline StateBase destructor's vtable store survives. The vtables are
-// defined with each state's key function (ctor) elsewhere.
+// defined with each state's key function (ctor) elsewhere. GSWeaponShopMenu's
+// structors moved to the GSWeaponShopMenu.cpp TU unit.
 
 class StateMachine;
 
@@ -83,14 +84,3 @@ public:
 GSUpsell::GSUpsell() {}
 
 GSUpsell::~GSUpsell() {}
-
-class GSWeaponShopMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSWeaponShopMenu();
-    virtual ~GSWeaponShopMenu();
-};
-
-GSWeaponShopMenu::GSWeaponShopMenu() {}
-
-GSWeaponShopMenu::~GSWeaponShopMenu() {}
