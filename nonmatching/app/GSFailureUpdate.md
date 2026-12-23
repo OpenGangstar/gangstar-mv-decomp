@@ -18,3 +18,8 @@
   - early returns for the timer test, the screen-press test, or both: identical bytes;
   - a bool local for the mission test: identical bytes;
   - `cost > 0 &&` outside the pay helper: size 892, but 20 instructions differ.
+
+Next idea (not compiled, the function is past the attempt limit): declare the pointer as
+`static WeaponManager* const s_weaponManager`. Other functions show that retail does so, and that GCC
+then spills a loaded copy to the stack where the non-const declaration keeps it in a high register.
+That is exactly the one difference left here.

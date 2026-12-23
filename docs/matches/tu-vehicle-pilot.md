@@ -26,3 +26,8 @@ got-tools v3.7.5 adds two rules needed by the merged unit:
 
 Credit is unchanged: 5,234 of 8,045 game functions and 335,796 of 918,742
 code bytes (36.55%). The pilot changes layout only.
+
+## Strict aliasing check
+
+The unit was compiled once without `-fno-strict-aliasing`, with the sources unchanged. `Vehicle::Stop` changed from 86 to 84 bytes and
+`Vehicle::debug` had 29 differing non-relocation bytes. The flag stays.

@@ -32,3 +32,13 @@ Form 5 of Car suggests the following for a next form of Boat. None of it was com
 Differences after 0x1048 are in the diff of the preserved source and were not analysed one by one.
 Tried without success: a `getPropellerRatio(float&)` helper for the propeller block, `__builtin_expect` on `field1a9`,
 and the drag as a zero-initialised vector with a single `if`.
+
+## Idea from Helicopter::UpdatePhysic (not compiled, the limit is reached)
+
+The propeller block has the shape that `HelicopterUpdatePhysic.md` explains under "The block position": retail tests state 3
+before state 1 and multiplies the field by the ratio. Form 6 reads the member in both tests and picks the ratio in a conditional
+expression. In Helicopter the following source gave the retail test order, operand order and block frequencies:
+a local copy of the state, `state == 1 || state == 3`, and a `switch` on the state in an inline helper with a `float&` result.
+In Boat the zero arm lies at the end of the function (0x3393b8) and jumps back into the division block, and nothing
+was calculated for that. The same rule (a condition on one local is predicted at 50 percent, without a predictor) may apply to the other
+block groups of point 1.

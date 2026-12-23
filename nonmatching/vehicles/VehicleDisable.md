@@ -16,3 +16,5 @@
   - A bitfield flag.
   - Nested if/else around the driver.
   - A non-null `asCharacter()` helper. This fixed the null-checked cast.
+
+Attempts: at least 7 by the list above, over the limit of 6. No new form may be compiled without a ruling.

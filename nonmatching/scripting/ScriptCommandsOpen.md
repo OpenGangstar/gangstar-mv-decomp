@@ -2,21 +2,21 @@
 
 `ScriptCommandsOpen.patch` applies to `src/game/scripting/ScriptCommands.cpp` as of the commit
 that adds it. It adds the best draft of each open function, plus the declarations they need. The
-patched file compiles with the unit's flags, and all 2,599 functions selected at that time still matched at
-object level. None of the drafts is credited.
+first version of the patch compiled with the unit's flags, and the functions selected at that time
+still matched at object level. The figures below were measured with that version. The present patch
+is the same set of drafts carried over to the current source; it was only checked for syntax. None of
+the drafts is credited.
 
 Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside relocated fields, in an object comparison.
 
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
-| ActorFollowPath::skip | 0x2f46c4 | 104/104 | 0 | matches in the patched file; see below |
-| ActorWaitGetIn::update | 0x2fd8c4 | 76/76 | 3 | operand order of two compares, and which equal register is read |
-| StoryWaitPhoto::update | 0x2f2530 | 312/312 | 8 | order of the out-of-line setText blocks |
+| ActorUpdateVehicleInteraction::setup | 0x2fd910 | 916/916 | 0 | exact in an object comparison; the unit cannot be verified with it, see below |
+| ActorFollowPath::skip | 0x2f46c4 | 104/104 | 0 | matched in the first version of the patch; see below |
 | Data::StoryWaitCheckpointVehicle::read | 0x306474 | 484/484 | 8 | two registers swapped; the unit source holds this body, uncredited |
 | ActorFollowTarget::setup | 0x2f9e08 | 372/372 | 79 | block order |
 | ActorGoTo::setup | 0x2f9ce8 | 228/228 | 82 | block order |
 | Dialog::update | 0x2fca38 | 376/376 | 221 | block order |
-| ActorUpdateVehicleInteraction::setup | 0x2fd910 | 920/916 | 258 | order of the out-of-line blocks only |
 | UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
 | StoryWaitEscape::hasEscapedFrom | 0x2f9ff8 | 280/264 | 197 | GCC sinks the three subtractions |
 | ActorSetWeapon::setWeapon | 0x2f4164 | 328/324 | 222 | block order |
@@ -38,9 +38,8 @@ was the return type of the callee: `MenuManager::setText`, `Character::setAnimat
 `Character::moveTo(vector3d)` return bool. With an ignored return value GCC sets `this` last, as
 retail does. This is worth checking wherever only the order of the argument moves differs.
 
-The bool `setText` does not change StoryWaitPhoto::update or Dialog::update: their sizes and block
-order stay the same. With this form StoryWaitPhoto::update has had five forms, and Dialog::update has
-had at least five, so one form or none is left for each.
+The bool `setText` does not change Dialog::update: its size and block order stay the same. Dialog::update
+has had at least five forms, so one form or none is left.
 
 ActorDriveBad::update has the retail instructions apart from three places. Retail keeps a separate
 register copy of the vehicle pointer in the first compare and in the crash-flag block, and it
@@ -48,10 +47,11 @@ compares `wantedLevel` with `level` in the other operand order. The offsets in t
 follow from those four missing bytes. Declaring `target` as `Vehicle*` fixed the operand order of
 the first compare.
 
-Three more forms of ActorDriveBad::update were compiled (five in all). An inline
-`int getLevel() const { return level; }` on WantedLevelManager, used for the local `level`, gives the
-retail operand order of `wantedLevel < level` and is not in the patch yet. The other two places did
-not change with user locals for `target`, or with `target` as `LevelObject*` and casts. The dumps
+Four more forms of ActorDriveBad::update were compiled (six in all, so the limit is reached). An
+inline `int getLevel() const { return level; }` on WantedLevelManager, used for the local `level`, gives
+the retail operand order of `wantedLevel < level` and is not in the patch yet. The other two places did
+not change with user locals for `target`, with `target` as `LevelObject*` and casts, or with an inline
+getter for `target` (which also turns the operands of a compare that was right). The dumps
 show why the copies are missing: GCC gives the loaded `target` and the PRE phi of its reload one
 variable. Retail keeps them apart, and on the edge where `vehicle == target` the phi takes `vehicle`.
 
@@ -59,8 +59,35 @@ UpdateCheckpoint forms tried: nested conditions per metatype, an `allowed` flag 
 message variable, the same with a `switch`, a message chosen from the metatype, and a message set
 in each case. The `switch` gives the retail test order for metatypes 44 and 57.
 
-ActorUpdateVehicleInteraction::setup forms tried: the opened door read twice and once (once is
-right), and three control-flow forms of case 5, which gave the same size and byte count.
-
 The earlier notes for ActorGoTo::setup, StoryWaitEscape::hasEscapedFrom, Dialog, the static
-buffers, StoryWaitPhoto::update and ActorSetWeapon::setWeapon are in this folder.
+buffers, and ActorSetWeapon::setWeapon are in this folder.
+
+## Flag tests and block order
+
+StoryWaitPhoto::update and ActorWaitGetIn::update have since been matched, and
+ActorUpdateVehicleInteraction::setup is exact at object level. The first and
+the last differed only in the order of the out-of-line blocks. The cause was the form of a flag test: `(flags & mask) == mask` compiles to the same instructions as `flags & mask`, but GCC 4.4 gives
+the branch another probability, and the block order follows from the probabilities. A bool helper such as
+
+    bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
+
+gives the retail order. ActorGoTo::setup, ActorFollowTarget::setup and ActorFollowPath::skip call
+`isInVehicle` and `isEnteringVehicle`, which test the same flags. With the exact
+ActorUpdateVehicleInteraction::setup in the file and `isInVehicle` still written as
+`(stateFlags & 0x400) && getVehicle()`, ActorFollowPath::skip has 61 differing bytes, all from the block
+order. These three are at the attempt limit, so the form `hasState(0x400) && getVehicle()` was not compiled for them.
+It is the first thing to try if they are reopened.
+
+ActorWaitGetIn::update needed the found vehicle and its driver to come from inline helpers. A value
+that an inlined helper returns gets a later SSA version, and GCC orders the operands of a compare by
+version.
+
+## ActorUpdateVehicleInteraction::setup: what blocks the selection
+
+The switch table of this function (0x5bc680, 48 bytes) is directly before the three vehicle transition
+tables (0x5bc6b0, 240 bytes) in retail, and GCC puts all four in one plain `.rodata` in the same order.
+The `.rodata` entry of `jump_tables` accepts parts that are switch tables or `CSWTCH.N` objects, not
+named constants, so the verifier refuses the section. Giving each transition table a section of its own
+makes the static initializer (0x2eb520, 68 bytes) differ, because it reaches all three through one
+section anchor. The verifier needs named local objects as parts of the shared section. The function
+then also needs external entries for the 15 Character and Vehicle methods that it calls and that the unit lacks. It has had six forms.

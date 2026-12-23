@@ -62,3 +62,11 @@ Two things would give the retail slots: `drag.y` at 187 or more, or `previousDri
 - The cliff loop builds `push`, copies the velocity to `motion` and calls `SetLinearVelocity(push + motion)`, as in Moto.
 - `-stiffness * ...` with `const float stiffness = springStiffness * 1000.0f` keeps the negation separate.
 - `wheels[3].spin = wheels[1].spin = 0.0f` chained, and the ground height as one conditional expression.
+
+## Checked against Helicopter::UpdatePhysic
+
+Helicopter form 6 showed three effects: two compares of one local joined with `||` are predicted at 50 percent and tested in reverse
+order, a `switch` splits evenly, and a helper with one caller is inlined before the profile. None of them explains the differences
+above. Car has no test of one value against two states, and point 1 needs a change of about 1e-8 in a frequency, not another
+probability. Points 2 and 3 depend on SSA versions and reference counts, which any edit moves.
+No form was compiled for this check, so the last attempt is still open.

@@ -16,6 +16,10 @@ From the dumps of attempt 5:
 - the flags pseudo wins over the mask only when the second flag test runs with
   a probability below 0.667 (now 0.863).
 
+The kept form was measured again, unchanged, with the static initializer and
+`.bss` layout of round 8, with and without `-fsigned-char`: still 956 B and 55
+different bytes.
+
 | Attempt | Size | non_reloc_diff | Form |
 | --- | --- | --- | --- |
 | 2 | 952 | 705 | `hasFlag(0x1000)` in the last condition |

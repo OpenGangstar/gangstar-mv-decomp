@@ -1,27 +1,41 @@
-# Path::addWaypoint research
+# Path::addWaypoint (nonmatching)
 
-Inactive source for `_ZN4Path11addWaypointEN6glitch4core8vector3dIfEE`
-(0x327299, 444 bytes). No credit and no WCH counterpart.
-Flags: default Miami set. Externals: `CustomAlloc(unsigned)`, `CustomFree(void*, int)`,
-PLT `__aeabi_fsub/fmul/fadd`, `__aeabi_f2d` (0x27ecdc), `__aeabi_d2f` (0x27eba4),
-`sqrt` (0x27e730) and `memmove` (0x27e538).
+- Symbol: `_ZN4Path11addWaypointEN6glitch4core8vector3dIfEE`, retail 0x327298, 444 bytes.
+  There is no WCH counterpart and no credit is claimed.
+- Source: `PathAddWaypoint.patch`, which applies to `src/game/world/Path.cpp`. Compile unit
+  `tu-path` with `-finline-limit=72` added; its 10 selected functions stay the same with
+  that flag.
+- Attempts: 6 of 6. Nothing further may be compiled without permission.
 
-## Layout and behaviour
+## Best result (attempt 6, object level)
 
-- Path +0x68: STLport `vector<vector3df>` (waypoints).
-- Path +0x74: `vector<float>` (cumulative distances).
-- The function appends `distance = back(distances) + point.getDistanceFrom(back(waypoints))`, or 0 when the path is empty.
-- Both `push_back` calls are inlined, including `_M_insert_overflow`:
-  - The float vector uses the trivial path (memmove).
-  - The vector3d vector uses the element-copy path, and its `_Destroy_Range` reduces to the pointer passed to CustomFree.
+The size is equal, 444 bytes. One block is placed differently. In the waypoint vector's growth
+path retail has `beq` over `adds r2, r3, #0` (0x32737c). The compiled code branches to that
+instruction at the end of the function and jumps back. All other instructions agree.
 
-## Attempts (2)
+## What produced the match so far
 
-1. A reduced STLport model (kept source): **same size, 444 bytes**. Block order differs: retail puts the distance computation out of line, with `count == 0` falling through to the pushes. Ours uses the r9/fp callee saves, and the overflow paths are ordered differently.
+1. `getDistanceFrom` computes three scalar differences instead of building a temporary vector.
+   The constructor's return label otherwise hides the `sqrt` call from GCC's call heuristic,
+   and the distance block is laid out inline instead of after the return.
+2. The freed pointer is the end of the reverse destroy loop, as in Path's destructor.
+3. The element copy uses a separate `current` pointer and a small construct helper. Without
+   them one pointer increment moves to the loop latch.
+4. The growth function is a member template defined outside the class without `inline`. It is
+   then still a call when branch probabilities are estimated, so the call heuristic makes the
+   growth path rarer, and it is inlined later from its IPA clone.
+
+## Next hypothesis (not compiled)
+
+Retail lays out the waypoint growth path as if it were more frequent than the float one. That
+is what an early-inlined body gives (15% instead of 6.7%). Define the growth function inline
+in the class for `vector3d` (the form of attempt 5) and keep it out of the class for `float`.
+
+## Attempts
+
+1. Reduced STLport model: 444 bytes, different block order and registers.
 2. if/else spelling of the distance: no change.
-
-Parked early (2 of 6) because the remaining gap needs the real STLport 5 `vector.h` / `_vector.c` code shape rather than a reduced model.
-
-## Next hypothesis
-
-Use the STLport `_M_insert_overflow_aux` and `__ucopy` / `_Destroy_Range` templates verbatim, with `__type_traits` for the user vector3d. The distance branch may come from an `empty()` test.
+3. Unit view, scalar distance, reverse destroy loop: 476 bytes.
+4. No destroy loop for float, non-const copy pointers: 456 bytes.
+5. Complete `_M_insert_overflow` body, defined in the class: 456 bytes, layout only.
+6. The same body defined outside the class, with `-finline-limit=72`: 444 bytes, one block.

@@ -1,27 +1,30 @@
-# Player::switchPlayer(Player*) (0x328c04, 584 B) - nonmatching (register allocation and spill)
+# Player::switchPlayer(Player*) (0x328c04, 584 B) - nonmatching, one wrong slot, fix not compiled
 
-miami_got_generic_v1 candidate. switchPlayer is a static member: r1 is never read. The size matches
-(584 B). There are 17 non-relocation byte differences, and all come from one allocation decision.
+switchPlayer is a static member: r1 is never read. The spill that stopped the earlier forms is solved:
+`WeaponManager::s_weaponManager` is a const pointer (see the declaration in Player.cpp). With that
+declaration retail's 44-byte frame and the `[sp, #20]` spill come out.
 
-In the deactivate path, `WeaponManager::s_weaponManager` is loaded before the
-`getWeaponInfos()` virtual call:
-- retail spills it to `[sp, #20]`, which makes the frame 44 bytes;
-- we keep it in r9, which makes the frame 36 bytes.
+Last compiled form, inside the `tu-player` unit: 584 of 584 bytes, one byte different, at 0xf2. That form
+called `character->enable()` (slot 42, +0xa8) where retail reads slot 44 (+0xb0), which is `init()`.
+PlayerSwitchPlayer.cpp has the call corrected. **The corrected source has not been compiled**, because
+the six attempts are used.
 
-So the frame size, the `add r3, sp, #28/#20` for the position temp, and three instructions around
-the spill differ.
+Attempts (6):
 
-Everything else matches:
-- the call order and virtual slots: Player primary +32/+68/+72/+96/+100/+144 and Character
-  +92/+108/+176/+364/+392;
-- the GOT-offset rematerialization in r8 and sl;
-- the null-checked `GameObjectManager::Add(s_player, 0)`;
-- the `character()` accessor, which avoids the Player-to-Character null checks.
-
-Forms tried:
-1. Plain `static_cast` to Character. This added null checks; fixed by the accessor.
-2. The accessor. This form is kept here.
+1. Plain `static_cast` to Character: null checks.
+2. An accessor for the Character base.
 3. vector3df with user-written constructors.
-4. A `weapons` local for the manager.
+4. A local for the manager. Forms 2 to 4 give the same bytes: 17 bytes different.
+5. The saved source with `s_weaponManager` declared const: only two literals differ, because it had
+   Player+0x754 (`skippedSlot`) and Player+0x55c (`vehicle`) the wrong way round.
+6. The same body on the Player.cpp views with these two fields corrected: one byte different.
 
-Forms 2 to 4 give identical bytes.
+The body needs these declarations in Player.cpp:
+
+- `BehaviorManager`: `static Behavior* NOPATH;`
+- `CControlManager`: `void resetToPlayer();`
+- `Character`: `void reparentToWorld();`, `int unknown43c` at +0x43c, `bool unknown451` at +0x451 and
+  `bool unknown5a6` at +0x5a6
+- `GameObjectManager`: three virtual slots, the third `LevelObject* Remove(LevelObject*)`, and
+  `void Add(LevelObject* object, int list);`
+- `Player`: `static void switchPlayer(Player* player);`

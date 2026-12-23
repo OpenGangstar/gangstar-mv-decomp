@@ -14,6 +14,11 @@ The only difference is one register swap:
 | `count` | sl | r9 |
 | end of the indentation text (begin + 2) | r9 | sl |
 
+Measured again, unchanged, with the static initializer and `.bss` layout of
+round 8, with and without `-fsigned-char`: still 400 B and 6 different bytes.
+For this measurement the two neon maps of the unit were replaced by integer
+arrays, because their `std::string` view conflicts with the one used here.
+
 ## What solved the earlier puzzle
 - The child loop uses `SChildIterator`, whose `operator!=` is `!(a == b)`, so
   its header is not copied, while the plain `for` over `depth` is copied. No

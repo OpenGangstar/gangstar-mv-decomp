@@ -24,3 +24,20 @@ Tried:
 - A local index instead of a reference: identical output.
 - Re-reading `shiftSpeeds[0]` and swapping the shiftDrop/minPitch add: one more diff.
 - An unused `min_` local in place of the clamp: dead code, removed.
+
+## Measured again in the unit, with the real header statics
+
+The saved source, unchanged except for the member names, is now in `src/game/vehicles/Vehicle.cpp` as an
+uncredited extra of `tu-vehicle` (no new form, so still 6 attempts). The gear profiles are filled by the static initializer
+there, so GCC no longer treats them as read-only. The result is 596/596 bytes, with the retail frame. What is left is
+the path of the first gear, and one compare:
+
+- 0x345cd8 and 0x345d00: retail loads `profile.shiftSpeeds[0]` for the division and loads it again for
+  `shiftSpeeds[0] < normalised`. Ours keeps the first value in r6, which also moves `gear * 3` from r6 to fp.
+- 0x345bc0 to 0x345bd8: for `gear == -1 || gear == 1` retail reloads the first operand of the division from sp+0 and
+  compares through sl.
+
+Calculated, not compiled: without the local `firstShift`, that is with `profile.shiftSpeeds[0]` written at both uses, the
+store to `gearProgress` lies between the two reads and GCC has to load the value again. An earlier attempt re-read the value too, but in
+the old layout, where the table counted as read-only and the second load could not survive.
+The function is at the limit of six attempts, so this needs a ruling.

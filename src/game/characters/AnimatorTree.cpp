@@ -34,42 +34,113 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
 }
 void operator delete(void* pointer) throw();
 
+namespace std { template <class T, class A> class vector; }
+
 namespace glitch {
+struct SEvent;
+
 namespace memory {
 enum E_MEMORY_HINT { EMH_DEFAULT };
 }
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+}
 
-// Non-polymorphic view of the shared virtual base: the node destructors and
-// addAnimator reach it through the animator's virtual-base offset at vptr[-3].
-class IReferenceCounted {
+// The animator classes follow src/game/rendering/CustomSceneNodeAnimator.cpp, which defines
+// their key functions and vtables. The reference count lives in a non-polymorphic base so
+// that a complete-object constructor stores it before the IReferenceCounted vptr.
+struct SReferenceCount {
+    SReferenceCount() : referenceCount(1) {}
+    mutable int referenceCount;
+};
+
+class IReferenceCounted : public SReferenceCount {
 public:
+    virtual ~IReferenceCounted() {}
+    virtual void onDelete();
     void grab() const { ++referenceCount; }
     void drop() const;
-
-private:
-    int unknown0;
-    mutable int referenceCount; // +4
 };
+
+class IEventReceiver {
+public:
+    virtual ~IEventReceiver();
+    virtual bool onEvent(const SEvent& event) = 0;
+};
+
+namespace io {
+class IAttributes;
+struct SAttributeReadWriteOptions;
+
+class IAttributeExchangingObject : public virtual IReferenceCounted {
+public:
+    virtual void serializeAttributes(IAttributes* out, SAttributeReadWriteOptions* options) const;
+    virtual void deserializeAttributes(IAttributes* in, SAttributeReadWriteOptions* options);
+    virtual ~IAttributeExchangingObject();
+};
+}
 
 namespace scene {
 class ISceneNode;
+class ITimelineController;
+
+class ISceneNodeAnimator : public io::IAttributeExchangingObject, public IEventReceiver {
+public:
+    virtual ~ISceneNodeAnimator();
+    virtual void animateNode(ISceneNode* node, unsigned int time) = 0;
+    virtual void updateTime(unsigned int time);
+    virtual ISceneNodeAnimator* createClone() = 0;
+    virtual bool isEventReceiverEnabled() const;
+    virtual bool onEvent(const SEvent& event);
+    virtual int getType() const;
+    virtual void onBind(ISceneNode* node);
+    virtual void onUnbind(ISceneNode* node);
+    virtual void setAnimationClip(int index);
+    virtual void setAnimationClip(const char* name);
+    virtual int getAnimationClipIndex(const char* name);
+    virtual void setTimelineCtrl(ITimelineController* controller);
+    virtual const ITimelineController* getTimelineCtrl() const;
+    virtual ITimelineController* getTimelineCtrl();
+    virtual int getLength() const;
+    virtual void computeAnimationValues(unsigned int time);
+    virtual void applyAnimationValues(unsigned int time);
+};
 }
 
 namespace collada {
-class ISceneNodeAnimator : public virtual IReferenceCounted {
-public:
-    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
-    virtual void slot8(); virtual void slot9();
-    virtual void setTarget(scene::ISceneNode* node); // slot 10 (+40)
+struct SChannel;
+class IAnimationTrackEx;
+namespace animation_track { class CApplicatorInfo; }
 
-private:
-    unsigned char unknown4[32];
+class ISceneNodeAnimator : public scene::ISceneNodeAnimator {
+public:
+    ISceneNodeAnimator();
+    virtual void serializeAttributes(io::IAttributes* out, io::SAttributeReadWriteOptions* options) const;
+    virtual void deserializeAttributes(io::IAttributes* in, io::SAttributeReadWriteOptions* options);
+    virtual ~ISceneNodeAnimator();
+    virtual void updateTime(unsigned int time);
+    virtual scene::ISceneNodeAnimator* createClone();
+    virtual void onBind(scene::ISceneNode* node);
+    virtual void onUnbind(scene::ISceneNode* node);
+    virtual int getLength() const;
+    virtual void* getAnimationTrack(int index) = 0;
+    virtual IAnimationTrackEx* getAnimationTrackEx(int index) = 0;
+    virtual bool hasCompatibleTarget(const SChannel& channel);
+    virtual void setCompatibleTarget(const SChannel& channel, void* target);
+    virtual void setTarget(const char* name, void* target);
+    virtual void setTarget(int index, void* target, const animation_track::CApplicatorInfo* info) = 0;
+    virtual const char* getBindURI(int index) = 0;
+    virtual int getTargetCount() = 0;
+    virtual int getTargetSize(int index) = 0;
+    virtual int getTargetsSize() = 0;
+    virtual void getAnimationValue(int track, int index, void* value) = 0;
+    virtual bool isTrackEnabled(int index);
+    virtual void onUnbindAll();
 };
 
 class CSceneNodeAnimatorSet : public ISceneNodeAnimator {
 private:
-    unsigned char unknown36[52];
+    unsigned char unknown8[80];
 };
 } // namespace collada
 } // namespace glitch
@@ -83,7 +154,8 @@ public:
 
 class CustomSceneNodeAnimatorFilter {
 public:
-    virtual void filterSlot0();
+    CustomSceneNodeAnimatorFilter() : start(0), end(0), enabled(false) {}
+    virtual ~CustomSceneNodeAnimatorFilter();
     void setFilter(int start, int end, bool enabled);
 
     int start;    // +4
@@ -104,6 +176,8 @@ public:
 // _M_insert_overflow, which GCC specialised into a local IPA clone per element
 // type in retail (see insertAnimatorOverflow and insertFilterOverflow).
 template<class T> struct PointerVector {
+    PointerVector() : start(0), finish(0), endOfStorage(0) {}
+
     T* start;
     T* finish;
     T* endOfStorage;
@@ -139,30 +213,48 @@ inline void pushBack(PointerVector<FilterPointer>& vector, const FilterPointer& 
 
 namespace glitch {
 namespace collada {
+// No constructor is declared: retail clears the whole base before constructing it, which is
+// the value-initialization of a class whose default constructor is implicit.
 class CSceneNodeAnimatorBlender : public ISceneNodeAnimator {
 public:
-    virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14();
-    virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18();
-    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
-    virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
-    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
-    virtual void slot31(); virtual void slot32(); virtual void slot33();
-    virtual void setBlendingBuffer(void* buffer); // +136
+    virtual ~CSceneNodeAnimatorBlender();
+    virtual void animateNode(scene::ISceneNode* node, unsigned int time);
+    virtual int getLength() const;
+    virtual void computeAnimationValues(unsigned int time);
+    virtual void applyAnimationValues(unsigned int time);
+    virtual void* getAnimationTrack(int index);
+    virtual IAnimationTrackEx* getAnimationTrackEx(int index);
+    virtual void setTarget(int index, void* target, const animation_track::CApplicatorInfo* info);
+    virtual const char* getBindURI(int index);
+    virtual int getTargetCount();
+    virtual int getTargetSize(int index);
+    virtual int getTargetsSize();
+    virtual void getAnimationValue(int track, int index, void* value);
+    virtual void compile(std::vector<unsigned char, core::SAllocator<unsigned char, memory::EMH_DEFAULT> >* out);
 
 protected:
-    bool dirty;                                      // +36
-    PointerVector< ::AnimatorPointer> animators;     // +40
-    float* weights;                                  // +52
-    unsigned char unknown56[56];
+    unsigned char unknown8[0x24 - 8];
+    bool dirty;                                      // +0x24
+    PointerVector< ::AnimatorPointer> animators;     // +0x28
+    PointerVector<float> weights;                    // +0x34
+    PointerVector<void*> unknown40;                  // +0x40
+    PointerVector<void*> applicators;                // +0x4c
+    PointerVector<void*> targets;                    // +0x58
+    PointerVector<void*> caches;                     // +0x64
 };
 } // namespace collada
 } // namespace glitch
 
+typedef std::vector<unsigned char, glitch::core::SAllocator<unsigned char, glitch::memory::EMH_DEFAULT> >
+    BlendingBuffer;
+
 class CustomSceneNodeAnimatorBlender : public glitch::collada::CSceneNodeAnimatorBlender,
                                        public CustomSceneNodeAnimatorFilter {
 public:
-    CustomSceneNodeAnimatorBlender();
-    virtual void filterSlot0();
+    CustomSceneNodeAnimatorBlender() : glitch::collada::CSceneNodeAnimatorBlender() {}
+    virtual ~CustomSceneNodeAnimatorBlender();
+    virtual void computeAnimationValues(unsigned int time);
+    virtual void applyAnimationValues(unsigned int time);
 
     void addAnimator(glitch::collada::ISceneNodeAnimator* animator)
     {
@@ -171,7 +263,7 @@ public:
         pushBack(animators, animator);
     }
     void addFilter(CustomSceneNodeAnimatorFilter* filter) { pushBack(filters, filter); }
-    float* getWeights() { return weights; }
+    float* getWeights() { return weights.start; }
 
 private:
     PointerVector<FilterPointer> filters; // +128
@@ -180,7 +272,7 @@ private:
 class SceneAnimationSet {
 public:
     CustomSceneNodeAnimatorSet* createSceneNodeAnimatorSet();
-    void* getBlendingBuffer(int depth, glitch::collada::CSceneNodeAnimatorBlender* blender);
+    BlendingBuffer* getBlendingBuffer(int depth, glitch::collada::CSceneNodeAnimatorBlender* blender);
 };
 
 // Clip control of an animator.
@@ -265,7 +357,7 @@ public:
     __attribute__((noinline)) AnimatorTreeNodeSet(glitch::scene::ISceneNode* node, SceneAnimationSet* set, int)
     {
         animator = set->createSceneNodeAnimatorSet();
-        animator->setTarget(node);
+        animator->onBind(node);
     }
     virtual ~AnimatorTreeNodeSet() {}
 };
@@ -293,10 +385,10 @@ public:
         animator->addAnimator(second.getAnimator());
         animator->addFilter(first.getAnimator());
         animator->addFilter(second.getAnimator());
-        animator->setBlendingBuffer(set->getBlendingBuffer(depth, animator));
+        animator->compile(set->getBlendingBuffer(depth, animator));
         animator->getWeights()[0] = 0.5f;
         animator->getWeights()[1] = 0.5f;
-        animator->setTarget(node);
+        animator->onBind(node);
     }
     virtual ~AnimatorTreeNodeBlender() __attribute__((noinline)) {}
 

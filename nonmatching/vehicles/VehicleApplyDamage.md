@@ -9,3 +9,5 @@
   - Driver flag test: an owner pointer, a ternary, an if/else bool, or an `&&`/`||` chain. The ternary is best.
   - The tail written as an early return, a combined `if`, nested returns, or a ternary mayhem argument.
   - Lock comparison operand order, and `__builtin_expect` on the lock or health tests. Expecting the lock test true got from 26 to 16 lines.
+
+Attempts: 16, over the limit of 6. No new form may be compiled without a ruling.

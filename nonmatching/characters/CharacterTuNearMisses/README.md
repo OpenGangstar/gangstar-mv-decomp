@@ -7,7 +7,8 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 of the file that has `InitAllInOnes`. `declarations-3.patch` adds the declarations for `getProperty`.
 Place `getProperty` with its inline helper just before `Character::onEvent`. `declarations-4.patch` adds the
 declarations for `pollForCover`, which was compiled just before `Character::leaveCover`. `declarations-5.patch` does the
-same for `Update`. Each of the two applies to the selected file, not on top of the other patches. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
+same for `Update`. Each of the two applies to the selected file, not on top of the other patches. `declarations-6.patch` adds the declarations for
+`getClosestVehicleFrom`, `canMoveInCover` and `moveOutOfVehicle`, also on the selected file. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
 declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
@@ -15,7 +16,9 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `init()` | 0x3102e8 | 760 / 760 | 4 | 6 earlier forms (see `CharacterInit.md`), then this one |
 | `rotate(float, float)` | 0x3139d4 | 204 / 204 | 11 | 7, limit exceeded by one |
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
-| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 612 / 588 | 461 | 4 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 600 / 588 | 441 | 5 |
+| `canMoveInCover(bool) const` | 0x3115e4 | 336 / 336 | 38 | 6 |
+| `moveOutOfVehicle(bool)` | 0x316670 | 184 / 184 | 38, block order only | 6 |
 | `calculateRotation(float, float)` | 0x313660 | 396 / 412 | 260 | 6 |
 | `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
 | `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
@@ -43,9 +46,15 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   first, then the near-radius path, then the common ray test. This source gives the near path first.
   Inverting the condition gives 632 bytes. Replacing the early returns with a null result gives 636
   and a frame that is 8 bytes smaller.
-- `getClosestVehicleFrom`: retail keeps `this` in r6 throughout, the closest vehicle in sl and the
-  closest distance on the stack. Ours keeps the distance in r6 and copies `this` to r7 before the loop.
-  Testing the two type values in separate `if` statements is needed to avoid a range check.
+- `getClosestVehicleFrom`: writing the loop filter as nested conditions instead of `continue`
+  statements gives the retail loop layout, keeps `this` in r6 and puts the distance and the closest
+  distance on the stack, as in retail. The remaining difference is register allocation: retail keeps
+  the closest vehicle in sl and spills the offset of `tagger` (0x114); ours spills the closest vehicle.
+  The code after the loop differs as a result. Two inline type queries are needed to avoid a range check.
+- `canMoveInCover`: see `../Character-canMoveInCover-003115e5/README.md`.
+- `moveOutOfVehicle`: see `../CharacterMoveOutOfVehicle.md`.
+- `roundCorner`: comparing with `vector3df()` through an inline `operator==` and using the shared vector
+  operators gives the same bytes as `../CharacterRoundCorner.cpp`. That is its fifth attempt.
 - `calculateRotation`: written-out cross product components with negated operands. GCC still folds
   `-Y - (-Z * 0)` into a subtraction, where retail negates by adding 0x80000000 and then calls fadd.
 - `collisionWithVehicle`: same instructions apart from register choice and one block. Retail keeps
@@ -189,6 +198,9 @@ These functions, except `getAttackableTarget`, use declarations that are already
 - `enterVehicle`: 164 / 164, 45 differing (the getIn block is placed last).
 - `parkVehicle`: 200 / 200, 10 differing.
 - `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
-- `updateCoverFacing`: 160 / 164. `resetTurning`: 248 or 256 / 252.
+  Four forms were compiled, plus a small test file with three variants of its branch shape, so the
+  attempt limit is used up. The block that raises the wanted level is inline in retail, which needs a
+  higher predicted probability than a plain `if` gives. A late-inlined helper that ends with that `if`
+  would explain it. This was not compiled.
+- `resetTurning`: 248 or 256 / 252.
 - `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110.
-- `moveOutOfVehicle`: 204 / 184, worse than the earlier 188.

@@ -19,6 +19,11 @@ was only used for object measurements. In all of attempts 2 to 6 no selected
 function of the unit differed. In attempt 1 `GS3DStuff::TestSegment` did, by 6
 bytes.
 
+The form of attempt 6 was measured again, unchanged, with the static
+initializer and `.bss` layout of round 8, with and without `-fsigned-char`:
+still 2860 B and 44 different bytes. `s_npcs` was declared with `Character*`
+elements to agree with the unit.
+
 ## Settled
 
 - Size, frame, block order and tail duplication agree. Every remaining
