@@ -2,9 +2,10 @@
 // CustomSkyBoxSceneNode::setTex: when the sky mesh node exists and the
 // texture name changes, remember the name, load the texture, take the
 // node's material 0, and set its two colour parameters (types 6 and 5),
-// texture (type 2) and a 0.5 float (type 10). Then reset the texture's two
+// texture (type 2) and a 0.5 float (type 10). Then reset the texture's
 // 3-bit wrap fields (bits 18-20 and 21-23 at +0x3c), marking dirty bits
-// 0x10/0x20 at +0x44. Parameter and field names are inferred from use.
+// 0x10/0x20 at +0x44. The third setter tests the second field, so GCC drops
+// its call here. Parameter and field names are inferred from use.
 
 extern "C" unsigned int strlen(const char* string) __attribute__((pure));
 
@@ -116,6 +117,14 @@ public:
             dirty |= 0x20;
         }
     }
+    // The test reads the V field, not its own.
+    void setWrapW(unsigned int value)
+    {
+        if (((flags >> 21) & 7) != value) {
+            flags = (flags & ~(7u << 24)) | (value << 24);
+            dirty |= 0x40;
+        }
+    }
 
     unsigned char unknown0[0x3c];
     unsigned int flags;               // +0x3c: wrap U bits 18-20, wrap V bits 21-23
@@ -174,7 +183,7 @@ namespace boost {
 template <>
 inline intrusive_ptr<glitch::video::ITexture>::~intrusive_ptr()
 {
-    if (px)
+    if (__builtin_expect(px != 0, 0))
         px->drop();
 }
 }
@@ -221,7 +230,9 @@ public:
 
 void CustomSkyBoxSceneNode::setTex(const char* name)
 {
-    if (!skyNode || textureName == name)
+    if (!skyNode)
+        return;
+    if (textureName == name)
         return;
 
     textureName = name;
@@ -246,4 +257,5 @@ void CustomSkyBoxSceneNode::setTex(const char* name)
     glitch::video::ITexture* rawTexture = texture.get();
     rawTexture->setWrapU(0);
     rawTexture->setWrapV(0);
+    rawTexture->setWrapW(0);
 }
