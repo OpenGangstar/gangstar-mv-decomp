@@ -199,51 +199,6 @@ void SideMissionManager::debug()
 {
 }
 
-class AmbulanceSideMission {
-public:
-    void end();
-    int getMoneyReward();
-    int getGoalMessage();
-    int getStartMessage();
-    int getEndMessage();
-    int getObj1Message();
-    int getObj2Message();
-};
-
-void AmbulanceSideMission::end()
-{
-}
-
-int AmbulanceSideMission::getMoneyReward()
-{
-    return 2000;
-}
-
-int AmbulanceSideMission::getGoalMessage()
-{
-    return 0x3131;
-}
-
-int AmbulanceSideMission::getStartMessage()
-{
-    return 0x3130;
-}
-
-int AmbulanceSideMission::getEndMessage()
-{
-    return 0x313a;
-}
-
-int AmbulanceSideMission::getObj1Message()
-{
-    return 0x3132;
-}
-
-int AmbulanceSideMission::getObj2Message()
-{
-    return 0x3133;
-}
-
 class TaxiSideMission {
 public:
     void end();

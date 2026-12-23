@@ -3919,11 +3919,6 @@
       "base_path": "build/android-arm/base/player-deleting-destructor.objdiff.elf"
     },
     {
-      "name": "ambulance-side-mission-begin",
-      "target_path": "build/android-arm/target/ambulance-side-mission-begin.o",
-      "base_path": "build/android-arm/base/ambulance-side-mission-begin.objdiff.elf"
-    },
-    {
       "name": "taxi-side-mission-begin",
       "target_path": "build/android-arm/target/taxi-side-mission-begin.o",
       "base_path": "build/android-arm/base/taxi-side-mission-begin.objdiff.elf"
@@ -6052,6 +6047,11 @@
       "name": "tu-gs-car-repair-menu",
       "target_path": "build/android-arm/target/tu-gs-car-repair-menu.o",
       "base_path": "build/android-arm/base/tu-gs-car-repair-menu.objdiff.elf"
+    },
+    {
+      "name": "tu-ambulance-side-mission",
+      "target_path": "build/android-arm/target/tu-ambulance-side-mission.o",
+      "base_path": "build/android-arm/base/tu-ambulance-side-mission.objdiff.elf"
     }
   ]
 }

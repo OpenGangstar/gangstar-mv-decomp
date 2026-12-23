@@ -34,14 +34,6 @@ protected:
     unsigned char unknown0[0x20];
 };
 
-class AmbulanceSideMission : public SideMission {
-public:
-    void clean();
-
-private:
-    Checkpoint* checkpoint;                       // +32
-    std::vector<Checkpoint*> dropOffCheckpoints;  // +36
-    int unknown48;                                // +48
 };
 
 class TaxiSideMission : public SideMission {
@@ -52,13 +44,6 @@ private:
     Checkpoint* checkpoint; // +32
     int unknown36;          // +36
 };
-
-void AmbulanceSideMission::clean()
-{
-    removeCheckpoint(checkpoint);
-    disableCheckpoints(dropOffCheckpoints);
-    unknown48 = 0;
-}
 
 void TaxiSideMission::clean()
 {
