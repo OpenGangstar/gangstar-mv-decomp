@@ -2021,6 +2021,10 @@
           "kind": "code",
           "address": "0x34a37d"
         },
+        "_ZN7Vehicle19InitMotocrossSoundsEv": {
+          "kind": "code",
+          "address": "0x34a6f1"
+        },
         "_ZN7Vehicle19InitSuperbikeSoundsEv": {
           "kind": "code",
           "address": "0x34a899"
@@ -3111,7 +3115,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.138": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.139": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3119,7 +3123,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.138"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.139"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

@@ -1,4 +1,9 @@
-# Vehicle::InitMotocrossSounds near miss
+# Vehicle::InitMotocrossSounds (matched, earlier near miss)
+
+> Matched in `src/game/vehicles/Vehicle.cpp` (unit `tu-vehicle`) with the fifth form. The rpm fields are assigned in the
+> order of the sibling functions: `idleRpm`, `maxRpm`, `rpmRange`. The scheduler moves the store of `idleRpm` to
+> the end, so the order in the listing is not that of the source. `VehicleMotocrossSounds.cpp` and the text
+> below are the earlier state, kept for reference.
 
 - Symbol: `_ZN7Vehicle19InitMotocrossSoundsEv`, retail 0x34a6f0, 424 bytes.
 - Source: `VehicleMotocrossSounds.cpp`. It follows the same CarSoundSettings pattern as the EXACT InitHeliSounds, InitSpeedBoatSounds, InitBoatSounds and InitSwampBoatSounds in unit `vehicle-heli-sounds`.
