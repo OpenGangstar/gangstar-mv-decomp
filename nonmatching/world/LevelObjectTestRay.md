@@ -1,0 +1,199 @@
+# LevelObject::TestRay (nonmatching)
+
+| Symbol | Address | Size | Source |
+| --- | --- | --- | --- |
+| `_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES5_bbbPS3_S6_PP7b2ShapeS6_` | 0x29fbf4 | 7908 | [LevelObjectTestRay.cpp](LevelObjectTestRay.cpp) |
+
+The fragment covers the whole body. Zero match credit. It was compiled inside
+`src/game/world/LevelObject.cpp` with the flags of unit `tu-level-object`. No other function of the
+unit gained a non-relocation difference in any form.
+
+To reproduce it, apply the view changes at the end of this note, insert the fragment directly before
+`LevelObject::grabSceneNode`, add the symbol with `{"kind": "code", "address": "0x29fbf5"}` to
+`tu-level-object` in `config/android-arm.json`, compile the unit and compare its
+sections with retail. The numbers below come from the measure mode of the pool's `tryunit.py`. The
+unit was never linked with TestRay selected, so its externals are not in the configuration yet;
+`python -m tools.got_generic suggest` lists them.
+
+## Comparison of the saved form (form 4)
+
+| Measurement | Ours | Retail |
+| --- | ---: | ---: |
+| Symbol bytes | 7972 | 7908 |
+| Frame bytes below the pushed registers | 1012 | 1004 |
+| Runtime and direct calls plus virtual calls | 459 | 455 |
+
+The measure mode reports 7423 differing bytes, 5746 of them outside relocation fields, the first
+at +0x14. Those counts are positional, so one shifted block accounts for most of them. When the
+function is split into blocks at branches and labels, 25% of the retail instructions are in a block
+that is identical in ours when registers and stack offsets are ignored, and 17% when only stack
+offsets are ignored. If a block only has to agree in length, calls and compares, it is 49%.
+
+The prologue through 0x2a068a and the edge avoidance code (0x2a123c to 0x2a1664 and 0x2a184c to the
+end) have the retail structure, apart from register choice, 8-byte frame shifts and the points below.
+
+## What is still different
+
+1. **Frame.** Ours has 8 more bytes of spill area (57 stack words used below the named locals against 55). The named locals
+   have the same order and, apart from that shift, the same offsets as in
+   retail. The register allocation differs from the start, so this should be settled first.
+2. **Block order in the shape loop.** After the two TestSegment calls retail places: the mesh code
+   (0x2a062c), the closest test (0x2a068c), the range test for a downward step (0x2a06c4), the mesh
+   hit (0x2a06f8), the non-mesh box code (0x2a07f6), the back-hit code (0x2a08b6), the shared
+   IntersectRayCapping call (0x2a092a), the TestPoint and inside code (0x2a0952), the circle
+   (0x2a09ea), the polygon (0x2a0b06) and the cold blocks. Ours has the second TestPoint call and
+   the inside code directly after the closest test and its update, and the range test, the mesh hit
+   and the non-mesh code later.
+3. **Tail merging.** Ours has 29 `fdiv` and 55 `fsub` calls against 26 and 54, and 21 virtual calls
+   against 20. The totals follow from the block order: retail merges more identical ends.
+4. **`maxTop < top` and `minBottom > bottom`.** Retail calls `fcmplt(maxTop, top)`. GCC orders two
+   SSA names by version, and versions are recycled, so this flips between forms without a related
+   source change. It was right in form 1 and wrong in forms 2 and 3.
+5. **Vertex lookup.** At 0x2a13a2 retail loads the body, computes `shape + 88`, shifts `edge` by 3
+   before the bit 7 branch, keeps the `(edge + 1) % vertexCount` arm inline and adds the base after
+   the join. Ours places the modulo arm out of line and adds the base in both arms.
+
+## Attempts (6, the limit)
+
+The three ratios are difflib ratios of the instruction list against retail: with stack offsets
+ignored, with registers and stack offsets ignored, and over calls, compares and branches only.
+
+| Form | Bytes | Fixed-byte differences | Ratios | Change |
+| --- | ---: | ---: | --- | --- |
+| 1 | 7932 | 5804 | 0.381 / not kept / 0.542 | First complete body. |
+| 2 | 8000 | 5576 | 0.462 / not kept / 0.626 | Box2D operators that store members through `Set`, loop on `GetVertexCount()`, cross product with named terms. |
+| 3 | 7980 | 5588 | 0.399 / 0.638 / 0.631 | `TestSegment` returns `bool`, `firstVertex` member, `if (type == 1) ... else if (type == 3)`. |
+| 4 | 7972 | 5746 | 0.472 / 0.660 / 0.633 | `if (frontHit \|\| backHit) {} else continue;`, `switch` on the obstacle type, `!=` and `\|\|` in the final test, `found` declared before the bit 8 test. Saved here. |
+| 5 | 7972 | 5773 | 0.469 / 0.644 / 0.560 | The mesh branch leaves with `goto` to the closest test. Same blocks as form 4 in another order, and a worse order. |
+| 6 | 7964 | 5760 | 0.467 / 0.657 / 0.633 | Form 4 with `xf` and `vertices` locals after the 0x40 block. The modulo arms stay out of line. |
+
+Four generic snippets with only `b2Vec2` `operator+` and `operator*` variants were also compiled to
+learn their evaluation order. They do not resemble this function and are not in the count.
+
+## Findings about GCC 4.4.0
+
+- `b2Vec2 v; v.Set(...); return v;` evaluates both sums before both products, as retail does. An
+  operator that returns a constructed value interleaves them.
+- An explicit constructor call ends a basic block, so its arguments are complete before the stores
+  that follow.
+- `!a && !b` on `int` becomes `(b | a) == 0`; on `bool` it becomes two exclusive-or tests.
+- `&shape->vertices[0] + edge` is folded into an indexed access. With a plain `firstVertex` member the
+  base address stays in a register, as in retail.
+- `edge < shape->GetVertexCount()` in the loop condition gives the retail `cmp` and `bge`.
+- The block order comes from the traces of the bb-reorder pass. `-fdump-ipa-all-details` (file
+  `.040t.profile`) and `-fdump-rtl-bbro-details` show the frequencies and the traces. In form 4 the
+  second TestSegment test has frequency 350 and its trace continues into the closest test.
+
+## Next hypotheses
+
+- Look for one spilled value too many near the top of the function, since the frame is 8 bytes too
+  large in all six forms. Compare the live values across the shape loop with the retail slots.
+- Look for source that lowers the frequency of the non-mesh code below that of the closest test, for
+  example an inline helper that returns the height range or the entry height.
+- For the vertex lookup, try an inline helper that takes the index, or a conditional index instead of
+  a conditional vertex.
+
+## View changes in LevelObject.cpp
+
+```diff
+diff --git a/src/game/world/LevelObject.cpp b/src/game/world/LevelObject.cpp
+index a4ea909e..94a90dfd 100644
+--- a/src/game/world/LevelObject.cpp
++++ b/src/game/world/LevelObject.cpp
+@@ -3,7 +3,7 @@
+ // bodies of the former per-function units (LevelObject.cpp, LevelObjectAccessors.cpp ...
+ // LevelObjectWithinRange.cpp and the unintegrated misc-2 LevelObject units) on one class
+ // view. Functions appear in retail address order.
+-// Not reconstructed here yet: TestRay, Load, disable and the static
++// Not reconstructed here yet: Load, disable and the static
+ // initializer. WarmUp is the empty base default.
+ //
+ // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+@@ -35,6 +35,7 @@
+ // the retail loads and stores; gaps are unobserved padding.
+
+ extern "C" double sqrt(double);
++extern "C" float sqrtf(float);
+ extern "C" void* memset(void* destination, int value, unsigned int size);
+ extern "C" unsigned int strlen(const char* text);
+ extern "C" char* strcpy(char* dst, const char* src);
+@@ -52,7 +53,19 @@ public:
+     {
+         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+     }
++    vector3d<T> operator+(const vector3d<T>& other) const
++    {
++        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
++    }
+     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
++    vector3d<T>& operator=(const vector3d<T>& other)
++    {
++        X = other.X;
++        Y = other.Y;
++        Z = other.Z;
++        return *this;
++    }
++    vector3d<T>& normalize();
+     T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
+     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+     T getDistanceFrom(const vector3d<T>& other) const
+@@ -214,6 +227,11 @@ public:
+     glitch::scene::ICameraSceneNode* camera;        // +0x00
+ };
+
++class b2World;
++class b2Shape;
++class b2PolygonShape;
++struct Box2DUserInfo;
++
+ // Only the two physics-info words read by GetMatID/GetTriID.
+ struct PhysicsInfo {
+     unsigned short materialID;                      // +0x00
+@@ -225,7 +243,16 @@ public:
+     ~PhysicAttributes();
+     void Init(unsigned short matID, unsigned short triID, const Vector3& position);
+
+-    unsigned char unobserved0[0x30];
++    static bool IntersectRayCapping(const Vector3& origin, const Vector3& direction,
++                                    b2PolygonShape* shape, Box2DUserInfo* info, float* t,
++                                    Vector3* point, Vector3* normal);
++    float IntersectSegmentWithHeightMap(const Vector3& start, const Vector3& end, Vector3* point,
++                                        Vector3* normal);
++
++    static b2World* s_world;
++
++    int index;                                      // +0x00
++    unsigned char unobserved4[0x2c];
+     PhysicsInfo* info;                              // +0x30
+ };
+
+@@ -308,6 +335,8 @@ public:
+     virtual void slot1();
+     virtual void removeObject(LevelObject* object);                         // +0x08
+
++    static bool isCharacter(const LevelObject* object);
++    static bool isVehicle(const LevelObject* object);
+     int GetMetatypeFromName(const char* name);
+     void Add(LevelObject* object, int list);
+     void AddGameObjectOfType(int type);
+@@ -396,6 +425,9 @@ public:
+     bool isEnabled() const;
+     bool canSeeLevelObject(LevelObject* other, Vector3& point);
+     bool isVisibleOnScreen();
++    bool TestRay(const Vector3& start, const Vector3& direction, bool useMesh, bool useHeightMap,
++                 bool moving, Vector3* hitPoint, Vector3* hitNormal, b2Shape** hitShape,
++                 Vector3* freePoint);
+     bool isWithinRange(float range);
+     void SetName(const char* name);
+     void showHighlight(int id);
+@@ -418,7 +450,8 @@ public:
+     unsigned char objectType;                       // +0x24, metatype, index into s_type
+     unsigned char highlightPoolID;                  // +0x25
+     unsigned char highlight;                        // +0x26
+-    // +0x28: bits 0-1 frame actions (3 = none), bits 2-5 map icon (15 = none).
++    // +0x28: bits 0-1 frame actions (3 = none), bits 2-5 map icon (15 = none), bits 6-8
++    // obstacle avoidance state of TestRay.
+     unsigned short packedProperties;
+ };
+
+```
