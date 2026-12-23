@@ -422,7 +422,8 @@ public:
     virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26();
     virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
     virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
-    virtual void slot35(); virtual void slot36(); virtual void slot37();
+    virtual void slot35(); virtual void slot36();
+    virtual void set_play_state(int state);               // slot 37
     virtual int get_play_state();                         // slot 38
     virtual void slot39(); virtual void slot40(); virtual void slot41(); virtual void slot42();
     virtual void replace_me(character_def* definition);   // slot 43
@@ -435,6 +436,9 @@ public:
     virtual void slot68(); virtual void slot69(); virtual void slot70(); virtual void slot71();
     virtual void slot72(); virtual void slot73(); virtual void slot74();
     virtual void get_bound(rect* bound);                  // slot 75
+    virtual void slot76(); virtual void slot77(); virtual void slot78(); virtual void slot79();
+    virtual void slot80(); virtual void slot81(); virtual void slot82();
+    virtual bool goto_frame(int frame);                   // slot 83, returns a value
 
     void set_cxform(const cxform& color);
     const matrix& get_matrix() const { return *m_matrix; }
@@ -462,23 +466,43 @@ public:
 };
 
 struct glyph_provider {
+    glyph_provider(int width, int height, bool option, float scale);
+
     unsigned char unknown0[16];
     hash<tu_string, smart_ptr<face_entity>, string_hash_functor<tu_string> > faces; // +0x10
     texture_cache* cache;                                                          // +0x14
 };
 
+class font_entity;
+
 struct bitmap_glyph_provider {
-    unsigned char unknown0[4];
+    bitmap_glyph_provider(int width, int height, bool option);
+    virtual ~bitmap_glyph_provider();
+    virtual font_entity* get_font_entity_impl(const tu_string& name);
+
     hash<tu_stringi, smart_ptr<bitmap_font_entity>, stringi_hash_functor<tu_stringi> > fonts; // +0x4
     unsigned char unknown8[4];
     texture_cache* cache;                                                                     // +0xc
 };
 
+struct default_bitmap_glyph_provider : bitmap_glyph_provider {
+    default_bitmap_glyph_provider(int width, int height, bool option)
+        : bitmap_glyph_provider(width, height, option)
+    {
+    }
+    virtual ~default_bitmap_glyph_provider();
+    virtual font_entity* get_font_entity_impl(const tu_string& name);
+};
+
 struct player_context {
+    player_context();
+
     unsigned char unknown0[12];
     glyph_provider* m_glyph_provider;               // +0xc
     bitmap_glyph_provider* m_bitmap_glyph_provider; // +0x10
     array<player*> m_players;                       // +0x14
+    unsigned char unknown24[4];
+    glitch::video::IVideoDriver* m_driver;          // +0x28
 };
 
 class render_handler {
@@ -567,17 +591,17 @@ public:
 
     struct InitializationParameters {
         InitializationParameters()
-            : driver(0), textureLoader(0), outlineWidth(0), outlineHeight(0),
-              bitmapWidth(0), bitmapHeight(0), unknown24(0), glyphOption(true), scale(1.0f)
+            : driver(0), textureLoader(0), unknown08(0), outlineWidth(0),
+              outlineHeight(0), bitmapWidth(0), bitmapHeight(0), glyphOption(true), scale(1.0f)
         {
         }
         glitch::video::IVideoDriver* driver;                                             // +0
         glitch::video::ITexture* (*textureLoader)(const char* name, int width, int height); // +4
+        int unknown08;
         int outlineWidth;
         int outlineHeight;
         int bitmapWidth;
         int bitmapHeight;
-        int unknown24;
         bool glyphOption;
         float scale;
     };
@@ -1195,6 +1219,17 @@ bool MenuFX::IsStateInStack(State* state)
     return false;
 }
 
+gameswf::player_context* RenderFX::CreateContext(InitializationParameters& parameters)
+{
+    gameswf::player_context* context = new (swf::MemHintDefault) gameswf::player_context;
+    context->m_glyph_provider = new (swf::MemHintDefault) gameswf::glyph_provider(
+        parameters.outlineWidth, parameters.outlineHeight, parameters.glyphOption, parameters.scale);
+    context->m_bitmap_glyph_provider = new (swf::MemHintDefault) gameswf::default_bitmap_glyph_provider(
+        parameters.bitmapWidth, parameters.bitmapHeight, parameters.glyphOption);
+    context->m_driver = parameters.driver;
+    return context;
+}
+
 void RenderFX::DestroyContext(gameswf::player_context* context)
 {
     if (context)
@@ -1348,6 +1383,14 @@ int RenderFX::GetFrameCount(const char* characterName)
 {
     gameswf::character* character = Find(characterName);
     return character ? GetFrameCount(character) : 0;
+}
+
+void RenderFX::GotoFrame(gameswf::character* character, int frame, bool play)
+{
+    if (character && character->is(2)) {
+        character->goto_frame(frame);
+        character->set_play_state(!play);
+    }
 }
 
 void RenderFX::GotoFrame(const char* characterName, int frame, bool play)

@@ -30625,6 +30625,10 @@
           "address": "0x3b09d9",
           "kind": "code"
         },
+        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
+          "kind": "code",
+          "address": "0x3b0a0d"
+        },
         "_ZN8RenderFX13GetFrameCountEPN7gameswf9characterE": {
           "kind": "code",
           "address": "0x3b0a49"
@@ -30807,6 +30811,10 @@
           "kind": "code",
           "address": "0x3b1af5"
         },
+        "_ZN8RenderFX13CreateContextERNS_24InitializationParametersE": {
+          "kind": "code",
+          "address": "0x3b1bb1"
+        },
         "_ZN8RenderFX8FinalizeEv": {
           "kind": "code",
           "address": "0x3b1c15"
@@ -30892,6 +30900,10 @@
           "address": "0x3b2ea1",
           "kind": "code"
         },
+        "_ZN8RenderFX13PreloadGlyphsEPN7gameswf9characterE": {
+          "kind": "code",
+          "address": "0x3b2f59"
+        },
         "_ZN8RenderFX16SetLocalVariableEPKcS1_RN7gameswf8as_valueE": {
           "kind": "code",
           "address": "0x3b327d"
@@ -30972,6 +30984,11 @@
           "kind": "code",
           "address": "0x3b4a95"
         },
+        "_ZL26fscommand_callback_handlerPN7gameswf9characterEPKcS3_": {
+          "kind": "code",
+          "address": "0x3b4ab9",
+          "binding": "local"
+        },
         "_ZThn256_N6MenuFX14CanHandleEventERN8RenderFX5EventE": {
           "kind": "code",
           "address": "0x3b4d70"
@@ -31011,15 +31028,6 @@
         "_ZN8RenderFX10SetTextureEPKcPN6glitch5video8ITextureEb": {
           "address": "0x3b54fd",
           "kind": "code"
-        },
-        "_ZN8RenderFX13PreloadGlyphsEPN7gameswf9characterE": {
-          "kind": "code",
-          "address": "0x3b2f59"
-        },
-        "_ZL26fscommand_callback_handlerPN7gameswf9characterEPKcS3_": {
-          "kind": "code",
-          "address": "0x3b4ab9",
-          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -31329,11 +31337,6 @@
           "size": 344,
           "sha256": "e1e2253d2cfaf875de8f5e5f1b3ea08652ade3bf8684102e547332ad1afc392a"
         },
-        "_ZN8RenderFX13CreateContextERNS_24InitializationParametersE": {
-          "address": "0x3b1bb1",
-          "size": 100,
-          "sha256": "18b2d916c2e74406535703a2ab492173d687f95159733c1fed01471d2ff7e9ec"
-        },
         "_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPKN7gameswf6filterE": {
           "address": "0x3b2cc1",
           "size": 480,
@@ -31363,11 +31366,6 @@
           "address": "0x3b3611",
           "size": 160,
           "sha256": "52f581c0d1df45f6cbbe0aa4829fbd0521637162083288d51c942954d64b609f"
-        },
-        "_ZN8RenderFX9GotoFrameEPN7gameswf9characterEib": {
-          "address": "0x3b0a0d",
-          "size": 60,
-          "sha256": "bf6a6214a9339d64c764bc049d8b25247d44476a62055550acdf9939f851b705"
         },
         "_ZNK7gameswf11ref_counted7add_refEv": {
           "address": "0x37b229",
@@ -31483,6 +31481,21 @@
           "size": 12,
           "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
           "plt_got": "0x673d7c"
+        },
+        "_ZN7gameswf21bitmap_glyph_providerC2Eiib": {
+          "address": "0x3b1b6d",
+          "size": 68,
+          "sha256": "8e04afc83c216d33182d2a0a4d4665f684576b046177160894ef4d9419c1fee7"
+        },
+        "_ZN7gameswf14glyph_providerC1Eiibf": {
+          "address": "0x3cdee5",
+          "size": 132,
+          "sha256": "01d205d42cdbc6ed676f81c3d68c8c1cb84107db2fa56acc66f58aed4cdf44a4"
+        },
+        "_ZN7gameswf14player_contextC1Ev": {
+          "address": "0x387c25",
+          "size": 52,
+          "sha256": "9ca682e72eac50ec8e4ea39b0f442a10d1a9698c6915539c979e5f3d267e403e"
         }
       },
       "external_globals": {
@@ -31509,6 +31522,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "_ZTVN7gameswf29default_bitmap_glyph_providerE": {
+          "got_slot": "0x6756dc"
         }
       },
       "extra_definitions": [
