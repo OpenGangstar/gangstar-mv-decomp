@@ -4,8 +4,8 @@
 // src/game/world/Map.cpp:24; see src/game/world/WCH-LICENSE.txt.
 //
 // Merged from hud-map-clean, hud-map-instance and map-destructors. Map::draw and
-// Map::setMap are open (see nonmatching/hud/MapDraw.md) and _GLOBAL__I_ is not
-// selectable.
+// Map::setMap are open (see nonmatching/hud/MapDraw.md and MapSetMap.md) and
+// _GLOBAL__I_ is not selectable.
 //
 // Map is a lazily created singleton stored in the global gMap. It is not
 // polymorphic: it holds a map texture handle at +0 and a material at +76 whose
