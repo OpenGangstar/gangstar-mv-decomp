@@ -39523,6 +39523,10 @@
           "kind": "code",
           "address": "0x328975"
         },
+        "_ZN6Player12switchPlayerEPS_": {
+          "kind": "code",
+          "address": "0x328c05"
+        },
         "_ZThn980_N6PlayerD1Ev": {
           "kind": "code",
           "address": "0x328e4c"
@@ -39925,6 +39929,11 @@
           "size": 212,
           "sha256": "af53480cb305638d3d723cd5ee6be704dfa45ad1d059ff4703bd22981a5fc2e3"
         },
+        "_ZN15CControlManager13resetToPlayerEv": {
+          "address": "0x2c1181",
+          "size": 132,
+          "sha256": "813b2f8bdccf544d66a806b09c2adbe63ea03071fef9e6538b83e5077093eac8"
+        },
         "_ZN15CControlManager4lockEv": {
           "address": "0x2c1121",
           "size": 6,
@@ -39989,6 +39998,11 @@
           "address": "0x29d8bd",
           "size": 20,
           "sha256": "b674945de52d4906e201bca66d37adf63e93ac2ba126519fdf60d496639903e6"
+        },
+        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+          "address": "0x29da91",
+          "size": 56,
+          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
         },
         "_ZN17GameObjectManager5isCopEP11LevelObject": {
           "address": "0x29e581",
@@ -40254,6 +40268,11 @@
           "address": "0x315e5d",
           "size": 192,
           "sha256": "9a6ad75a0cf8c12e8e910d1e72fbed38abda60d2984412a49b09e96ece4cde69"
+        },
+        "_ZN9Character15reparentToWorldEv": {
+          "address": "0x315225",
+          "size": 236,
+          "sha256": "2c97cbb0410b4c838fd8a30ba49e9c65a4c34c68de36db4d1ab4c972bca0a4ce"
         },
         "_ZN9Character15resetCollisionsEv": {
           "address": "0x310ac5",
@@ -40636,6 +40655,9 @@
         },
         "_ZN13WeaponManager15s_weaponManagerE": {
           "got_slot": "0x674dac"
+        },
+        "_ZN15BehaviorManager6NOPATHE": {
+          "got_slot": "0x675d6c"
         },
         "_ZN15BehaviorManager6PLAYERE": {
           "got_slot": "0x675c50"
