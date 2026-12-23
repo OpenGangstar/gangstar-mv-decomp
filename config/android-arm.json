@@ -10305,10 +10305,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN9GSLoading8IsKindOfEi": {
-          "kind": "code",
-          "address": "0x29adad"
-        },
         "_ZN8GSSplash8IsKindOfEi": {
           "kind": "code",
           "address": "0x29bd85"
@@ -40003,72 +39999,6 @@
           "address": "0x281419",
           "size": 10,
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
-    "gsloading-trivial": {
-      "source": "src/game/app/GSLoadingTrivial.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9GSLoading12isGameLoadedEv": {
-          "kind": "code",
-          "address": "0x29adb5"
-        },
-        "_ZN9GSLoading13setGameLoadedEb": {
-          "kind": "code",
-          "address": "0x29adc9"
-        },
-        "_ZN9GSLoadingC2Ev": {
-          "kind": "code",
-          "address": "0x29addd"
-        },
-        "_ZN9GSLoadingC1Ev": {
-          "kind": "code",
-          "address": "0x29adf5"
-        },
-        "_ZN9GSLoadingD2Ev": {
-          "kind": "code",
-          "address": "0x29ae0d"
-        },
-        "_ZN9GSLoadingD1Ev": {
-          "kind": "code",
-          "address": "0x29ae25"
-        },
-        "_ZN9GSLoadingD0Ev": {
-          "kind": "code",
-          "address": "0x29b39d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZN9GSLoading13s_bGameLoadedE": {
-          "got_slot": "0x675bf0"
-        },
-        "_ZTV9GSLoading": {
-          "got_slot": "0x675020"
-        },
-        "_ZTV9StateBase": {
-          "got_slot": "0x67461c"
         }
       }
     },
@@ -75172,6 +75102,158 @@
         "_ZTV8ArmorBar": {
           "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971",
           "sha256": "c5f64688cf58743266d6b0cdbe38a4480eaf16c4fe7b7c988f33e45e0289ed3f"
+        }
+      }
+    },
+    "tu-gsloading": {
+      "source": "src/game/app/GSLoading.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN9GSLoading8IsKindOfEi": {
+          "kind": "code",
+          "address": "0x29adad"
+        },
+        "_ZN9GSLoading12isGameLoadedEv": {
+          "kind": "code",
+          "address": "0x29adb5"
+        },
+        "_ZN9GSLoading13setGameLoadedEb": {
+          "kind": "code",
+          "address": "0x29adc9"
+        },
+        "_ZN9GSLoadingC2Ev": {
+          "kind": "code",
+          "address": "0x29addd"
+        },
+        "_ZN9GSLoadingC1Ev": {
+          "kind": "code",
+          "address": "0x29adf5"
+        },
+        "_ZN9GSLoadingD2Ev": {
+          "kind": "code",
+          "address": "0x29ae0d"
+        },
+        "_ZN9GSLoadingD1Ev": {
+          "kind": "code",
+          "address": "0x29ae25"
+        },
+        "_ZN9GSLoading4dtorEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29afd5"
+        },
+        "_ZN9GSLoadingD0Ev": {
+          "kind": "code",
+          "address": "0x29b39d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+          "address": "0x354e09",
+          "size": 1132,
+          "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+        },
+        "_ZN11MenuManager7setTextENS_5eTextEiPi": {
+          "address": "0x355275",
+          "size": 96,
+          "sha256": "b167d074af83352d3fae7b5bdd25cf88bed191c0326675bbd67665abb145ecc7"
+        },
+        "_ZN11MenuManager9getMenuFXEv": {
+          "address": "0x354971",
+          "size": 6,
+          "sha256": "ea8e851832f6f2f7f11cea6efa9d2e5f022bc000d029b9e8cc734465d3d143c4"
+        },
+        "_ZN15TouchScreenBase5clearEv": {
+          "address": "0x36723d",
+          "size": 24,
+          "sha256": "0b61f82e8ee2b51f00f496ced7582aa553868c2340a776f6e215a4af10be3820"
+        },
+        "_ZN8RenderFX10SetVisibleEPKcb": {
+          "address": "0x3b1935",
+          "size": 18,
+          "sha256": "310a5d4bcc280bde697fdb9cc0e9fc83b4dfa940f3849675d8103be6b56a215c"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
+        },
+        "_ZN7ASprite14s_global_scaleE": {
+          "got_slot": "0x6752d4"
+        },
+        "_ZN9GSLoading13s_bGameLoadedE": {
+          "got_slot": "0x675bf0"
+        },
+        "_ZTV9GSLoading": {
+          "got_slot": "0x675020"
+        },
+        "_ZTV9StateBase": {
+          "got_slot": "0x67461c"
+        },
+        "bNoScale": {
+          "got_slot": "0x676168"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV9GSLoading"
+      ],
+      "local_rodata": {
+        ".rodata._ZL18widgetSplashKorean": {
+          "address": "0x5b8d70",
+          "size": 20,
+          "sha256": "18d2d2ec421f9009b8022906faddfb2b6f21dcd8828b84c87e4e4a50d93f8406"
+        }
+      },
+      "tu": {
+        "name": "GSLoading.cpp",
+        "file_symbol_index": 1809
+      },
+      "static_initializer": {
+        "address": "0x29ae3d",
+        "size": 28,
+        "sha256": "cebc23fe2ea7f6f84d1d9bbc8a1ce34a20e9c1bc59c80cb6f31938a64fa512ce"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed744",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV9GSLoading": {
+          "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1",
+          "sha256": "2d0ee437e7cfb1c3dfc5a25e83bad59321b7a52469d2f5e1701b1ec997cff4ab"
         }
       }
     }

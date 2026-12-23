@@ -243,7 +243,6 @@ gs3dstuff-stubs
 gs3dstuff-tear-down
 gs3dstuff-test-segment
 gs3dstuff-update-visibility
-gsloading-trivial
 helicopter-apply-stop-condition
 helicopter-constructors
 helicopter-create-wheels

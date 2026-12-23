@@ -2859,11 +2859,6 @@
       "base_path": "build/android-arm/base/safe-delete-array.objdiff.elf"
     },
     {
-      "name": "gsloading-trivial",
-      "target_path": "build/android-arm/target/gsloading-trivial.o",
-      "base_path": "build/android-arm/base/gsloading-trivial.objdiff.elf"
-    },
-    {
       "name": "game-state-structors",
       "target_path": "build/android-arm/target/game-state-structors.o",
       "base_path": "build/android-arm/base/game-state-structors.objdiff.elf"
@@ -3722,6 +3717,11 @@
       "name": "tu-armor-bar",
       "target_path": "build/android-arm/target/tu-armor-bar.o",
       "base_path": "build/android-arm/base/tu-armor-bar.objdiff.elf"
+    },
+    {
+      "name": "tu-gsloading",
+      "target_path": "build/android-arm/target/tu-gsloading.o",
+      "base_path": "build/android-arm/base/tu-gsloading.objdiff.elf"
     }
   ]
 }
