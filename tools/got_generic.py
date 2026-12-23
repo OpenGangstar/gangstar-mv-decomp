@@ -2600,11 +2600,16 @@ def analyze_object(compiled, spec, root=ROOT):
         word = struct.unpack_from("<I", symbol_bytes(compiled, owner), offset)[0]
         row = {"function": function, "offset": offset, "type": site.type_id,
                "symbol": target.name, "implicit": word}
-        # The static initializer may only call declared bindings and (v3.7.11) selected functions of
-        # its own TU, and never uses REL32.
+        # The static initializer may only call declared bindings, (v3.7.11) selected functions of its
+        # own TU and (v3.7.15) verified local extras, whose bytes are compared with the retail clone.
+        # It never uses REL32.
         require(not initializer or site.type_id != R_ARM_REL32,
                 f"{function}+{offset:#x}: REL32 is not allowed in the static initializer")
-        if site.type_id == R_ARM_THM_CALL and initializer and (target.is_undefined
+        if (site.type_id == R_ARM_THM_CALL and initializer and not target.is_undefined
+                and "verified" in local_extras.get(target.name, {})):
+            require(site.location % 2 == 0, f"{function}: misaligned Thumb call")
+            row["kind"] = "extra"
+        elif site.type_id == R_ARM_THM_CALL and initializer and (target.is_undefined
                                                                or target.name not in spec["symbols"]):
             require(site.location % 2 == 0 and target.is_undefined and target.st_bind == 1 and target.name in bindings,
                     f"{function}+{offset:#x}: static initializer call to undeclared {target.name or '<local>'}")

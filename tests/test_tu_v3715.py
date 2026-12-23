@@ -3,6 +3,7 @@ a shared `.rodata`, and units whose only selection is their static initializer."
 
 from copy import deepcopy
 import struct
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -11,6 +12,7 @@ from tools import tu_rules as r
 from tools.elf import ElfFile, Section, Symbol
 from tools.project import Relocation
 from tests import test_tu_v3711 as v3711
+from tests.test_got_generic_v32 import BODY, initializer_object, sec
 from tests.test_tu_v3713 import NoRelocations, pack, symbol
 from tests.test_tu_v376 import CAR, Rodata, merged, sha
 from tests.test_tu_v378 import JUMP_ENTRY, JUMP_SITES, JUMP_SPEC, jump_object
@@ -346,6 +348,55 @@ class InitializerOnlyTests(unittest.TestCase):
             with self.subTest(name):
                 g.validate_spec(g.proof_spec(spec))
                 self.assertEqual(spec["verification_mode"], r.TU_MODE)
+
+
+class InitializerCloneCallTests(unittest.TestCase):
+    """Behavior.cpp: the initializer alone calls STLport's 2-byte `_M_allocate_block` clone."""
+    CLONE = "_ZN9stlp_priv12_String_baseIcE17_M_allocate_blockEj.clone.1"
+
+    def analyze(self, verified=True, bind=0, location=0, declared=True):
+        body = bytearray(BODY)
+        body[location:location + 4] = bytes.fromhex("fff7feff")
+        section = sec(7, ".text." + self.CLONE, size=4, offset=len(body) + 4)
+        obj = initializer_object(body=bytes(body), extra_sections=[section],
+                                 extra_symbols=[Symbol(self.CLONE, 1, 2, bind << 4 | 2, 0, 7)])
+        obj.data += b"\x70\x47\xc0\x46"
+        entry = {"retail_name": self.CLONE, "address": "0x2c8e1d", "size": 2, "padding": "c046"}
+        if verified:
+            entry["verified"] = {"sha256": "0" * 64, "relocations_sha256": "0" * 64}
+        spec = v3711.unit({v3711.NAME: dict(v3711.SELECTION)}, **({"local_extras": {self.CLONE: entry}} if declared else {}))
+        call = Relocation(".rel.text", ".symtab", 1, location, 10, 9, None)
+        return v3711.ObjectTests().analyze(spec, obj, [call])
+
+    def test_a_verified_clone(self):
+        analysis = self.analyze()
+        (row,) = [site for site in analysis["sites"] if site["symbol"] == self.CLONE]
+        self.assertEqual((row["function"], row["kind"]), (g.STATIC_INIT_KEY, "extra"))
+        self.assertEqual([(e["name"], e["address"]) for e in analysis["extras"]], [(self.CLONE, 0x2c8e1c)])
+
+    def test_refusals(self):
+        with self.assertRaisesRegex(ValueError, "static initializer call to undeclared"):
+            self.analyze(verified=False)
+        with self.assertRaises(ValueError):
+            self.analyze(declared=False)
+        with self.assertRaisesRegex(ValueError, "misaligned Thumb call"):
+            self.analyze(location=1)
+
+    def test_the_link_must_reach_the_retail_clone(self):
+        analysis = self.analyze()
+        analysis["sites"] = [site for site in analysis["sites"] if site["symbol"] == self.CLONE]
+        spec = {"local_extras": {self.CLONE: {"address": "0x2c8e1d"}}}
+
+        def linked(target):
+            offset = target - (0x2b450c + 4)
+            data = struct.pack("<HH", 0xf000 | offset >> 12 & 0x7ff, 0xf800 | offset >> 1 & 0x7ff)
+            return SimpleNamespace(read_at=lambda address, size: data[:size])
+        with patch.object(g, "validate_spec", return_value=({}, {}, {})), \
+                patch.object(g, "local_data_of", return_value={}), patch.object(g, "jump_tables_of", return_value={}), \
+                patch.object(g, "local_extras_of", return_value=spec["local_extras"]):
+            g.validate_linked_sites(linked(0x2c8e1c), analysis, spec, {})
+            with self.assertRaises(ValueError):
+                g.validate_linked_sites(linked(0x2c8e20), analysis, spec, {})
 
 
 @unittest.skipUnless(v3711.RETAIL_PATH.is_file(), "needs the pinned retail libGangster2.so (MIAMI_RETAIL_SO)")
