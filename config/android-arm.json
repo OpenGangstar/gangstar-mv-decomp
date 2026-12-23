@@ -14126,6 +14126,10 @@
           "kind": "code",
           "address": "0x3466c1"
         },
+        "_ZN7Vehicle19InitNPCEngineSoundsEi": {
+          "kind": "code",
+          "address": "0x3466c5"
+        },
         "_ZN7Vehicle16resetPreviousPosEv": {
           "kind": "code",
           "address": "0x3467a5"
@@ -14410,6 +14414,10 @@
           "kind": "code",
           "address": "0x34bb5d"
         },
+        "_ZN7Vehicle13grabSceneNodeEiPPPv": {
+          "kind": "code",
+          "address": "0x34bcad"
+        },
         "_ZN7Vehicle10startChaseEP11LevelObject": {
           "kind": "code",
           "address": "0x34bef9"
@@ -14552,6 +14560,11 @@
           "address": "0x2a1df5",
           "size": 100,
           "sha256": "a13687128b9aa9e461230e3cf905764ee4e8d5e01fa60a39da873ae462c686fa"
+        },
+        "_ZN11LevelObject13grabSceneNodeEiPPPv": {
+          "address": "0x2a1ad9",
+          "size": 120,
+          "sha256": "e2b28f45fd1c4657e2fc12c9426ef1ccc3079491d86c24365800ab2a053fe7fb"
         },
         "_ZN11LevelObject13showHighlightEi": {
           "address": "0x2a1cd1",
@@ -14713,10 +14726,20 @@
           "size": 84,
           "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
         },
+        "_ZN16SceneNodeManager16findOrCreatePoolEPKciPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2b4259",
+          "size": 576,
+          "sha256": "a5e40aab74c1e7bbbec7c0714e4540c9dadd4c16d4b1345b68eaa55d1363751f"
+        },
         "_ZN16SceneNodeManager4dropEiPN6glitch5scene10ISceneNodeE": {
           "address": "0x2b3451",
           "size": 228,
           "sha256": "ffebcc9464606b8b95cb5ccfd64861fda6b39b1eba307d589b9a2abdc45422f1"
+        },
+        "_ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv": {
+          "address": "0x2b3f61",
+          "size": 456,
+          "sha256": "09128c3491bd1dc8d80fa2c7024c4b4fbe389ab59fc0ee750e0f0d08c4bdbfed"
         },
         "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
           "address": "0x2b3781",
@@ -14802,6 +14825,11 @@
           "address": "0x33e5f9",
           "size": 176,
           "sha256": "b7d20f370888b2025f3b733b7154f66570e39c8be72d0e259df16783b180c17b"
+        },
+        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+          "address": "0x3ea6f5",
+          "size": 72,
+          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
         },
         "_ZN6glitch7collada16CColladaDatabase17constructAnimatorEPKcPNS0_15CColladaFactoryE": {
           "address": "0x474221",
@@ -15170,7 +15198,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN7Vehicle13grabSceneNodeEiPPPv",
         "_ZTV18EvVehicleDestroyed",
         "_ZTV20EvVehicleDeactivated",
         "_ZTV7Vehicle"
@@ -15200,6 +15227,41 @@
           "address": "0x5c291c",
           "size": 16,
           "sha256": "70612376bf91653e9c93735167a55deee602be4af509f12f8b9e699fff55a1ab"
+        },
+        ".rodata._ZL16s_carLight00File": {
+          "address": "0x5c2a50",
+          "size": 24,
+          "sha256": "4063b27e8e9f682f565b4d23563eebc001940d17b641112ffb64a03b91fa1c1c"
+        },
+        ".rodata._ZL18s_dummyLight01Node": {
+          "address": "0x5c2a68",
+          "size": 20,
+          "sha256": "7417a7ec1dd8f6c02bc3ab71778a081a133e65c1179f53027dcde85663771a28"
+        },
+        ".rodata._ZL18s_dummyLight02Node": {
+          "address": "0x5c2a7c",
+          "size": 20,
+          "sha256": "2ce7e43a4ffadce62ffc11e1f4842b953e3a863ce7fdea4d6bad59224ce70b77"
+        },
+        ".rodata._ZL20s_carHeadlight00File": {
+          "address": "0x5c2a90",
+          "size": 28,
+          "sha256": "f37eda4bcaceee3bab02c2b3b2a4c3cb209897540dd2fc8af0938c436e902085"
+        },
+        ".rodata._ZL22s_dummyHeadlight01Node": {
+          "address": "0x5c2aac",
+          "size": 24,
+          "sha256": "ea557712ee77583d2f0183c075f5e7d99376aaa11483a7a5d477ad3bee4daf57"
+        },
+        ".rodata._ZL22s_dummyHeadlight02Node": {
+          "address": "0x5c2ac4",
+          "size": 24,
+          "sha256": "ccd8b84d6b7179dfc61bc05a9ade37cde2f0ad136cadd368d2256a32a6ff1e7d"
+        },
+        ".rodata._ZL16s_carLight01File": {
+          "address": "0x5c2adc",
+          "size": 24,
+          "sha256": "5b0b11515d8535dafda850b3ef070876df812f5a07119a2722937797e85d2b56"
         }
       },
       "tu": {
@@ -15218,6 +15280,39 @@
         "_ZTV7Vehicle": {
           "sha256": "7a96a18c6abfd562d6d51af93d5ddce470185a87bf73fc353c145563bdba7172",
           "relocations_sha256": "10df7f50728d324fb688059a127006e3d3f4557cfaa85eab91e10e794206faf7"
+        }
+      },
+      "jump_tables": {
+        ".rodata._ZN7Vehicle19InitNPCEngineSoundsEi": {
+          "address": "0x5c2494",
+          "size": 56,
+          "sha256": "b43e8fab245ae9bff517dff7670cdcb8a2fd8980237750ba2f4bea34871eaeaf"
+        }
+      },
+      "local_data": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.120": {
+          "address": "0x63d328",
+          "size": 48,
+          "kind": "relro",
+          "objects": [
+            [
+              0,
+              48,
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.120"
+            ]
+          ],
+          "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
+          "relocations": [
+            0,
+            8,
+            12,
+            16,
+            24,
+            28,
+            32,
+            40,
+            44
+          ]
         }
       }
     },
