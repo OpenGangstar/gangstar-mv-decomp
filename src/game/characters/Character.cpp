@@ -2099,7 +2099,7 @@ public:
     virtual void disable();  // slot 43
     virtual void init();  // slot 44
     virtual void clean();  // slot 45
-    virtual void applyDamage(int, int, LevelObject*);  // slot 46
+    virtual bool applyDamage(int, int, LevelObject*);  // slot 46
     virtual void setAnimation(int, int, bool, int, bool);  // slot 47
     virtual void setAnimation(int, float, bool, int, int);  // slot 48
     virtual void setNextAnimation(int, int, bool, int, bool);  // slot 49
@@ -2389,6 +2389,7 @@ public:
     };
     union {
         struct { int unknown28; };  // +0x1c character-helpers
+        struct { b2Body* m_body; };  // +0x1c character-apply-damage
         struct { void* m_collisionBody__f8; };  // +0x1c character-throw-out-driver
     };
     ObjectRegistry* registry;  // +0x20 character-visibility
@@ -2732,7 +2733,7 @@ public:
     virtual void disable();  // override slot 43
     virtual void init();  // override slot 44
     virtual void clean();  // override slot 45
-    virtual void applyDamage(int, int, LevelObject*);  // override slot 46
+    virtual bool applyDamage(int, int, LevelObject*);  // override slot 46
     virtual void debug(glitch::video::IVideoDriver*);  // override slot 50
     virtual void playSFX(int);  // override slot 51
     virtual void Load(Structs::GameObjectBasic const&, glitch::collada::CColladaFactory*);  // slot 52
@@ -3268,7 +3269,7 @@ public:
         struct { unsigned char _pz578[0x4]; };
     };
     int armor;  // +0x57c character-accessors
-    unsigned char _g584[0x4];
+    unsigned int m_lastDamageTime;  // +0x580
     union {
         struct { unsigned int m_flags; };  // +0x584 character-drive
         struct { unsigned int m_stateFlags; };  // +0x584 character-set-position
@@ -3769,6 +3770,7 @@ public:
     void recordCarStolen(int car);
     void recordNumPplBurntStat();
     void recordDeath(Character& character);
+    void recordFallToDeath();
 };
 
 class Box2DUserInfo {
@@ -6821,4 +6823,83 @@ void Character::thrownOutOfVehicle(bool left)
         vehicle->stopDriving();
         vehicle->setDriver(0);
     }
+}
+
+bool Character::applyDamage(int damage, int type, LevelObject* source)
+{
+    if (isPlayer() || (flags & 4)) {
+        m_flinching = !isInAVehicle();
+        if (m_flinching && Player::s_player == source && canFightPlayer())
+            fightAllowed = true;
+        if (this == Lock::getInstance()->target)
+            Lock::getInstance()->animate();
+
+        switch (type) {
+        case 0:
+            damage = damageArmor(damage);
+            health -= damage;
+            unknown1447 = true;
+            b1105 = true;
+            if (!isInAVehicle())
+                playSFX(13);
+            break;
+        case 1:
+            health -= damage;
+            b1105 = true;
+            break;
+        case 2:
+            health -= damage;
+            break;
+        case 3:
+            health -= damage;
+            damageArmor(damage);
+            unknown1447 = true;
+            b1105 = GameObjectManager::isCharacter(source);
+            break;
+        case 4: {
+            const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+            if (now >= m_lastDamageTime + 200) {
+                health -= 10;
+                damageArmor(10);
+                m_lastDamageTime = now;
+            }
+            m_flinching = false;
+            break;
+        }
+        case 5: {
+            const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+            if (now >= m_lastDamageTime + 200) {
+                health -= 1;
+                m_lastDamageTime = now;
+                shout(28);
+            }
+            break;
+        }
+        case 6:
+            health = 0;
+            if (isPlayer() && !ScriptManager::getInstance()->isInCinematic())
+                AchievementManager::s_achievementManager->recordFallToDeath();
+            break;
+        case 7: {
+            const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+            if (now >= m_lastDamageTime + 1000) {
+                health -= 10;
+                m_lastDamageTime = now;
+            }
+            break;
+        }
+        case 8:
+            health -= damage;
+            b1105 = !(source && source->m_body && GameObjectManager::isCharacter(source)
+                && static_cast<Character*>(source)->guardObject && source != Player::s_player);
+            if (isInAVehicle())
+                m_flinching = false;
+            break;
+        case 9:
+            if (!hasFlag(0x100000))
+                health = 0;
+            break;
+        }
+    }
+    return true;
 }

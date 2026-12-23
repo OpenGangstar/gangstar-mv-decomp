@@ -1,0 +1,43 @@
+# Character.cpp near misses measured in the merged translation unit
+
+These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
+(GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
+`CharacterTuNearMisses.cpp`. "Differing" counts non-relocation bytes that differ from retail.
+
+| Function | Address | Size, compiled / retail | Differing | Attempts |
+|---|---|---|---|---|
+| `init()` | 0x3102e8 | 760 / 760 | 4 | 6 earlier forms (see `CharacterInit.md`), then this one |
+| `rotate(float, float)` | 0x3139d4 | 204 / 204 | 11 | 7, limit exceeded by one |
+| `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
+| `getClosestVehicleFrom(bool) const` | 0x30cdbc | 612 / 588 | 461 | 4 |
+| `calculateRotation(float, float)` | 0x313660 | 396 / 412 | 260 | 6 |
+
+## Remaining differences
+
+- `init`: at +0x1ae retail stores through `str r1, [r4, r3]` before `lsls r2, r2, #2`. Ours has the
+  two instructions in the opposite order.
+- `rotate`: stack slot assignment only. `rotationAroundZ` stands in for the local clone of
+  `quaternion::set(0, 0, z)`. Making `set` noinline and using `quaternion(0, 0, z)` at the callers
+  did not make GCC create the clone and broke four functions that match today.
+- `detectIntruder`: block placement and the choice of r4 and r5. Retail puts the far-radius path
+  first, then the near-radius path, then the common ray test. This source gives the near path first.
+  Inverting the condition gives 632 bytes. Replacing the early returns with a null result gives 636
+  and a frame that is 8 bytes smaller.
+- `getClosestVehicleFrom`: retail keeps `this` in r6 throughout, the closest vehicle in sl and the
+  closest distance on the stack. Ours keeps the distance in r6 and copies `this` to r7 before the loop.
+  Testing the two type values in separate `if` statements is needed to avoid a range check.
+- `calculateRotation`: written-out cross product components with negated operands. GCC still folds
+  `-Y - (-Z * 0)` into a subtraction, where retail negates by adding 0x80000000 and then calls fadd.
+
+## Other results in the merged unit, without a new source here
+
+- `meleeKick`: 516 / 516, 15 differing (order of the velocity store).
+- `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
+- `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted).
+- `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).
+- `enterVehicle`: 164 / 164, 45 differing (the getIn block is placed last).
+- `parkVehicle`: 200 / 200, 10 differing.
+- `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
+- `updateCoverFacing`: 160 / 164. `resetTurning`: 248 or 256 / 252.
+- `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110.
+- `moveOutOfVehicle`: 204 / 184, worse than the earlier 188.

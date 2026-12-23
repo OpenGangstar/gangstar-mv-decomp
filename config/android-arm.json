@@ -62134,6 +62134,10 @@
         "_ZN9Character18thrownOutOfVehicleEb": {
           "address": "0x315be9",
           "kind": "code"
+        },
+        "_ZN9Character11applyDamageEiiP11LevelObject": {
+          "address": "0x3168b5",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -62441,6 +62445,11 @@
           "address": "0x2cd611",
           "size": 164,
           "sha256": "48a77b9d1f486aef86b5aaa5b4c2f300839cd85a569def24ace6b35e0a1db038"
+        },
+        "_ZN18AchievementManager17recordFallToDeathEv": {
+          "address": "0x2cd5c9",
+          "size": 12,
+          "sha256": "8e31ececf3da91df85bf2b7e09bf4535be9ee5d071c15fbc52668e993c361e50"
         },
         "_ZN18AchievementManager21recordNumPplBurntStatEv": {
           "address": "0x2cd605",
@@ -63134,7 +63143,6 @@
       },
       "kept_weak": [
         "_ZN12AllInOneInfoD1Ev",
-        "_ZN4Lock7animateEv",
         "_ZNK18AllInOneDefinition10GetMeshIdxEPKc",
         "_ZNK9Character9isDrivingEv"
       ],
@@ -63195,6 +63203,13 @@
       "tu": {
         "name": "Character.cpp",
         "file_symbol_index": 11659
+      },
+      "jump_tables": {
+        ".rodata._ZN9Character11applyDamageEiiP11LevelObject": {
+          "address": "0x5bcafc",
+          "size": 40,
+          "sha256": "7936c39a0e74f974e2ed4158691632bc8e218cb738d49fa9052ae69970ff77c2"
+        }
       }
     },
     "tu-menu-state": {
