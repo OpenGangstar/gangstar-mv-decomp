@@ -32676,6 +32676,10 @@
         "_ZNK17CharacterAnimator18isCurrentAnimationEib": {
           "kind": "code",
           "address": "0x335649"
+        },
+        "_ZNK17CharacterAnimator22isCurrentMainAnimationEi": {
+          "address": "0x335619",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32738,11 +32742,6 @@
           "address": "0x32fe01",
           "size": 8,
           "sha256": "00f24e2434ca7cc379938b1d9e61cbd43d5a40d843fa4b0ab432237bb0ad3428"
-        },
-        "_ZNK17CharacterAnimator22isCurrentMainAnimationEi": {
-          "address": "0x335619",
-          "size": 48,
-          "sha256": "9c68cf55a61a3c8a0e81858f817ba89eb69bf38a6e10b569e92c5827309d4c05"
         },
         "__aeabi_f2iz": {
           "address": "0x27e994",
