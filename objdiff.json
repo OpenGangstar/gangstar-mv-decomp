@@ -134,11 +134,6 @@
       "base_path": "build/android-arm/base/statistics-constructors.objdiff.elf"
     },
     {
-      "name": "buffer-stream-constructors",
-      "target_path": "build/android-arm/target/buffer-stream-constructors.o",
-      "base_path": "build/android-arm/base/buffer-stream-constructors.objdiff.elf"
-    },
-    {
       "name": "objective-update-localization",
       "target_path": "build/android-arm/target/objective-update-localization.o",
       "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
@@ -162,16 +157,6 @@
       "name": "scene-node-manager-get-pool-id",
       "target_path": "build/android-arm/target/scene-node-manager-get-pool-id.o",
       "base_path": "build/android-arm/base/scene-node-manager-get-pool-id.objdiff.elf"
-    },
-    {
-      "name": "buffer-stream-reserve-buffer",
-      "target_path": "build/android-arm/target/buffer-stream-reserve-buffer.o",
-      "base_path": "build/android-arm/base/buffer-stream-reserve-buffer.objdiff.elf"
-    },
-    {
-      "name": "buffer-stream-read-string",
-      "target_path": "build/android-arm/target/buffer-stream-read-string.o",
-      "base_path": "build/android-arm/base/buffer-stream-read-string.objdiff.elf"
     },
     {
       "name": "hud-manager-blink",

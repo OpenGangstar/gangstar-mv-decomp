@@ -5,12 +5,15 @@
 // Miami Close additionally clears the released pointer before restoring the
 // local buffer. Tell is header-inline (weak in retail); the BufferStream vtable,
 // emitted here with the destructor, references it. ReadString, ReserveBuffer and
-// the (int, int, void*, bool) constructors stay in their own profiled units.
+// the (int, int, void*, bool) constructors were retired into this unit from their
+// profiled units (buffer-stream-read-string, -reserve-buffer, -constructors).
 
 extern "C" void* memcpy(void*, const void*, __SIZE_TYPE__);
+void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 
 class Stream {
 public:
+    Stream();
     virtual ~Stream() {}
     virtual void Close();
     virtual int Read(void* destination, int size) = 0;
@@ -70,6 +73,18 @@ int BufferStream::Read(void* destination, int count)
     return count;
 }
 
+int BufferStream::ReadString(char** destination)
+{
+    const int length = reinterpret_cast<const signed char*>(data)[position];
+    const int count = length + 1;
+    *destination = static_cast<char*>(CustomAlloc(
+        count, "..\\..\\..\\project_vs2008/..\\sources\\IO\\DataStream\\BufferStream.cpp", 158, 2));
+    memcpy(*destination, data + position + 1, length);
+    (*destination)[length] = '\0';
+    position += count;
+    return count;
+}
+
 void BufferStream::Close()
 {
     if (ownsBuffer) {
@@ -87,6 +102,25 @@ void BufferStream::Close()
 BufferStream::~BufferStream()
 {
     Close();
+}
+
+void BufferStream::ReserveBuffer(int requested)
+{
+    if (capacity < requested) {
+        int allocation = requested * 2;
+        if (allocation < 1024)
+            allocation = 1024;
+        char* replacement = static_cast<char*>(CustomAlloc(
+            allocation, "..\\..\\..\\project_vs2008/..\\sources\\IO\\DataStream\\BufferStream.cpp", 28, 2));
+        if (size > 0)
+            memcpy(replacement, data, size);
+        if (data != localBuffer) {
+            delete[] data;
+            data = 0;
+        }
+        data = replacement;
+        capacity = allocation;
+    }
 }
 
 void BufferStream::Write(Stream& source, int count)
@@ -168,4 +202,10 @@ void BufferStream::Open(int flags, int length, void* buffer, bool ownBuffer)
 {
     Open(flags, length, buffer);
     ownsBuffer = ownBuffer;
+}
+
+BufferStream::BufferStream(int flags, int length, void* buffer, bool ownBuffer)
+    : data(0), capacity(0), position(0), ownsBuffer(true)
+{
+    Open(flags, length, buffer, ownBuffer);
 }

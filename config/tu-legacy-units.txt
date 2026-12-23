@@ -50,9 +50,6 @@ behavior-manager-queries
 behavior-manager-unload
 blood-splash-anim-callback
 box2d-user-info
-buffer-stream-constructors
-buffer-stream-read-string
-buffer-stream-reserve-buffer
 build-texture-mat-id-map
 camera-enters
 camera-facing
