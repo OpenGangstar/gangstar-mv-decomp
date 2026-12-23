@@ -45,6 +45,7 @@ const unsigned char* glGetString(unsigned int name);
 void appDebugLog(const char* tag, const char* format, ...);
 int nativegetDeviceWidth();
 void appDestroy();
+void nativeSendAppBackground();
 void* memset(void* destination, int value, unsigned int size);
 void* memcpy(void* destination, const void* source, unsigned int size);
 void exit(int status) __attribute__((noreturn));
@@ -64,6 +65,7 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
 
 void PrintMemStats();
 void IGP_Start();
+void IGP_End();
 void buildBatchMesh();
 
 extern bool gFirstFrame;
@@ -75,6 +77,7 @@ extern bool InGameMenuA;
 extern bool gSkipSplash;
 extern bool g_useProfilerScope;
 extern bool isInIgp;
+extern bool g_SuspendMainLoop;
 extern bool g_printFps;
 extern bool g_printMem;
 extern int TotalInterruptCount;
@@ -136,6 +139,7 @@ static const char kStateMachineHeader[] STRING_SECTION(_ZL19kStateMachineHeader)
 static const char kInterruptPause1[] STRING_SECTION(_ZL16kInterruptPause1) = "---------------IntterruptPause 1";
 static const char kOptionVolumes[] STRING_SECTION(_ZL14kOptionVolumes) = "OptionVolumes";
 static const char kMapMenu[] STRING_SECTION(_ZL8kMapMenu) = "Map";
+static const char kDeviceKeyInput[] STRING_SECTION(_ZL15kDeviceKeyInput) = "DeviceKeyInput:%d ";
 static const char kProfile[] STRING_SECTION(_ZL8kProfile) = "profile";
 static const char kWantedLevelManagerHeader[] STRING_SECTION(_ZL25kWantedLevelManagerHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/Game/AI/WantedLevelManager.h";
@@ -860,8 +864,24 @@ private:
 // Its retail caller is not matched yet.
 template GSInterruptLoading* StateMachine::pushState<GSInterruptLoading>();
 
+// The menu renderer's current state, seen as the map menu.
+class MenuFX {
+public:
+    class State {};
+    State* GetCurrentState();
+};
+
+namespace Menus {
+class Map : public MenuFX::State {
+public:
+    void EnableConfirmation();
+    void DisableConfirmation();
+};
+}
+
 class MenuManager {
 public:
+    MenuFX* getMenuFX();
     static MenuManager* getInstance();
     void update(StateMachine* stateMachine);
     int getDepth() const;
@@ -888,6 +908,7 @@ public:
     void stopAllSounds(int mode);
     void playLowFpsMusic(int sound, bool loop);
     void resumeAllSounds();
+    void pauseAllSounds();
     void init();
     void unInit();
     void stopLowFpsMusic();
@@ -1886,6 +1907,70 @@ void ResumeStateFromInterrupt()
     gSkipSplash = true;
     if (isInIgp)
         IGP_Start();
+}
+
+// Handles the Android back (4) and menu (0x52) keys. An ordinary game state opens the in-game menu.
+// Otherwise back closes the current menu, asks about leaving the map, or sends the application to the
+// background, and menu closes every menu of the loading-type state (4).
+void Application::DeviceKeyPress(int key)
+{
+    if (gFirstFrame)
+        return;
+
+    char* text = new char[200];
+    sprintf(text, kDeviceKeyInput, key);
+    appDebugLog(logTag, text);
+    delete text;
+
+    if (key == 0x52) {
+        if (StateMachine::getInstance()->getCurrentState()->isA(4)) {
+            while (MenuManager::getInstance()->getDepth() > 0)
+                MenuManager::getInstance()->pop(false);
+            SoundManager::getInstance()->pauseAllSounds();
+        } else if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(2)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(3)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(5)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(4)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(0)) {
+            SoundManager::getInstance()->stopAllSounds(0);
+            while (MenuManager::getInstance()->getDepth() > 0)
+                MenuManager::getInstance()->pop(false);
+            Application::GetInstance()->stateMachine->pushState<GSInGameMenu>();
+        } else if (bIsInCutScene || ScriptManager::getInstance()->isSkipButtonVisible()) {
+            return;
+        }
+    } else if (key == 4) {
+        if (isInIgp && g_SuspendMainLoop) {
+            IGP_End();
+            SoundManager::getInstance()->playLowFpsMusic(13, true);
+            return;
+        }
+        if (bIsInCutScene || ScriptManager::getInstance()->isSkipButtonVisible())
+            return;
+        if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+            && !StateMachine::getInstance()->getCurrentState()->isA(2)
+            && !StateMachine::getInstance()->getCurrentState()->isA(3)
+            && !StateMachine::getInstance()->getCurrentState()->isA(5)
+            && !StateMachine::getInstance()->getCurrentState()->isA(4)
+            && !StateMachine::getInstance()->getCurrentState()->isA(0)) {
+            SoundManager::getInstance()->stopAllSounds(0);
+            while (MenuManager::getInstance()->getDepth() > 0)
+                MenuManager::getInstance()->pop(false);
+            Application::GetInstance()->stateMachine->pushState<GSInGameMenu>();
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(4) && MenuManager::getInstance()->getDepth() > 1) {
+            static_cast<Menus::Map*>(MenuManager::getInstance()->getMenuFX()->GetCurrentState())->DisableConfirmation();
+            MenuManager::getInstance()->pop(false);
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(4) && MenuManager::getInstance()->getDepth() == 1) {
+            static_cast<Menus::Map*>(MenuManager::getInstance()->getMenuFX()->GetCurrentState())->EnableConfirmation();
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(3) && MenuManager::getInstance()->getDepth() > 1) {
+            MenuManager::getInstance()->pop(false);
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(2) || StateMachine::getInstance()->getCurrentState()->isA(1)
+                   || !StateMachine::getInstance()->getCurrentState()->isA(0)
+                   || (StateMachine::getInstance()->getCurrentState()->isA(3) && MenuManager::getInstance()->getDepth() == 1)) {
+            nativeSendAppBackground();
+        }
+    }
 }
 
 void Application::Resume()

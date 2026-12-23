@@ -49775,6 +49775,10 @@
           "kind": "code",
           "address": "0x286d5d"
         },
+        "_ZN11Application14DeviceKeyPressEi": {
+          "kind": "code",
+          "address": "0x286ee5"
+        },
         "_Z24ResumeStateFromInterruptv": {
           "kind": "code",
           "address": "0x287281"
@@ -49933,6 +49937,11 @@
           "size": 788,
           "sha256": "0f58366b9f68c6d6dbe9fe83dde52b0a0bc57f40aa3830fc79576a27767f3a03"
         },
+        "_Z7IGP_Endv": {
+          "address": "0x29a40d",
+          "size": 68,
+          "sha256": "7f94bf752b6a371384512b89e1463aad8c51073f6541b5d2f0ec861df07d1fb9"
+        },
         "_Z9IGP_Startv": {
           "address": "0x29a2e9",
           "size": 232,
@@ -50013,6 +50022,11 @@
           "size": 1628,
           "sha256": "0eeb25732b4d51263d0244666dfa91470f579fc9447f42ae336a046933867826"
         },
+        "_ZN11MenuManager9getMenuFXEv": {
+          "address": "0x354971",
+          "size": 6,
+          "sha256": "ea8e851832f6f2f7f11cea6efa9d2e5f022bc000d029b9e8cc734465d3d143c4"
+        },
         "_ZN11OptimTweaksC1Ev": {
           "address": "0x28b0dd",
           "size": 1000,
@@ -50047,6 +50061,11 @@
           "address": "0x36fb0d",
           "size": 124,
           "sha256": "279369badfb4042edf3ebf6e828696a0d43fa087def9bd47b85abb7a00361199"
+        },
+        "_ZN12SoundManager14pauseAllSoundsEv": {
+          "address": "0x36f77d",
+          "size": 92,
+          "sha256": "aa82d4fb62f9bcf38fa72b99dc5d2aa42b953059152dedcf3ccfba387d0e84b9"
         },
         "_ZN12SoundManager15playLowFpsMusicEib": {
           "address": "0x36e955",
@@ -50232,6 +50251,21 @@
           "address": "0x35922d",
           "size": 8,
           "sha256": "06115a8ffc87de8cc14338e71bccd722074978850c5d251bdaba172b7c0661fc"
+        },
+        "_ZN5Menus3Map18EnableConfirmationEv": {
+          "address": "0x359015",
+          "size": 84,
+          "sha256": "ec4739d4fe91a0a92fa5d56f42221731a45e956a320b92d867064e75dcb8bf6e"
+        },
+        "_ZN5Menus3Map19DisableConfirmationEv": {
+          "address": "0x358b15",
+          "size": 8,
+          "sha256": "978a1eb12cc6b7af07c18ee983c8aa04cb83c9f5eece5e9020366625903efb7a"
+        },
+        "_ZN6MenuFX15GetCurrentStateEv": {
+          "address": "0x3b0b51",
+          "size": 28,
+          "sha256": "50a597466e123c6c5a192148c94a75efe5024251bcb39ffff199e857aad3335f"
         },
         "_ZN6glitch14createDeviceExEPN3glf3AppE": {
           "address": "0x4a3a65",
@@ -50514,6 +50548,11 @@
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
         },
+        "nativeSendAppBackground": {
+          "address": "0x373235",
+          "size": 44,
+          "sha256": "9ba1c88a96be7517623bf2ba59cbc1cf54d97f9f42dab5418bfaeefa71e60c21"
+        },
         "nativegetDeviceWidth": {
           "address": "0x373e31",
           "size": 44,
@@ -50784,6 +50823,9 @@
         },
         "gUseTextureStreaming": {
           "got_slot": "0x676508"
+        },
+        "g_SuspendMainLoop": {
+          "got_slot": "0x676978"
         },
         "g_batchFileName": {
           "got_slot": "0x674814"
@@ -51163,6 +51205,11 @@
           "address": "0x5b781c",
           "size": 4,
           "sha256": "bcd9eb15484b9fb5c47ec312cd9ab45fc99ba38ea0a144a19c2ea469f9e0e8ab"
+        },
+        ".rodata._ZL15kDeviceKeyInput": {
+          "address": "0x5b7774",
+          "size": 20,
+          "sha256": "935dca653fbfb0d92a6a6633131ad11d9fd66418fa0490428bbb02d39eb2c843"
         }
       },
       "local_data": {
