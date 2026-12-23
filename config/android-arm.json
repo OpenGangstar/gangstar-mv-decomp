@@ -39579,6 +39579,11 @@
         "_ZN6PlayerD2Ev": {
           "kind": "code",
           "address": "0x32b6d5"
+        },
+        "_GLOBAL__I_.._sources_Game_Gangstar_Player.cpp": {
+          "kind": "code",
+          "address": "0x32771d",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -40459,6 +40464,31 @@
           "address": "0x5bdfb8",
           "size": 16,
           "sha256": "11473ed21efb36b40a11b60668e4a88b7e34032a9894bd67b7d6f4bb72ff82e9"
+        },
+        ".rodata": {
+          "address": "0x5bde48",
+          "size": 240,
+          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
+          "local_objects": [
+            [
+              0,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              36,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              168,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
+            ]
+          ]
         }
       },
       "extra_definitions": [
@@ -40505,6 +40535,40 @@
         "_ZTV11b2CircleDef": {
           "sha256": "9a6a232836785cf2300ec648df5568a713d6bb9e0fafa0969fa7f7265fa9ab0b",
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
+      },
+      "static_initializer": {
+        "address": "0x32771d",
+        "size": 68,
+        "sha256": "5d110c04a2a89711a954eb971c3d35c311c94add3827b692da14bbd05c92c00d"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa6458",
+          "size": 36,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ]
+          ]
         }
       }
     },
@@ -66037,6 +66101,21 @@
         "_ZN9Character9meleeKickEv": {
           "address": "0x316e49",
           "kind": "code"
+        },
+        "_GLOBAL__I_.._sources_Game_Gangstar_Character.cpp": {
+          "kind": "code",
+          "address": "0x31315d",
+          "binding": "local"
+        },
+        "__tcf_0": {
+          "kind": "code",
+          "address": "0x313bed",
+          "binding": "local"
+        },
+        "__tcf_1": {
+          "kind": "code",
+          "address": "0x30ccfd",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -67061,6 +67140,17 @@
           "size": 12,
           "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
           "plt_got": "0x673c20"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "_ZNSaIP12AllInOneInfoE10deallocateEPS0_j": {
+          "address": "0x30cce5",
+          "size": 24,
+          "sha256": "3e83edd30f1a50c5aa22d3575e825f09e3c070c98b0439eee90e0595f3c37ffb"
         }
       },
       "external_globals": {
@@ -67180,6 +67270,9 @@
         },
         "_ZN9Character23onMeleeKickAnimationEndEPS_N16AnimationManager4ClipE": {
           "got_slot": "0x675824"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
         }
       },
       "extra_definitions": [
@@ -67296,6 +67389,51 @@
           "size": 8,
           "sha256": "4a1d79895c6f603bac8bbf71fb358eb5a16102055085aa9999e5840ebdc47b10",
           "merged_foreign": true
+        },
+        ".rodata": {
+          "address": "0x5bd270",
+          "size": 240,
+          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
+          "local_objects": [
+            [
+              0,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              36,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              168,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
+            ]
+          ]
+        },
+        ".rodata._ZL22kPedestriansFemaleFile": {
+          "address": "0x5bd468",
+          "size": 32,
+          "sha256": "eca3d8b404639ca9e04fd3843a7686a8c0fc3fdf96aeb4d61bb9f823c65bdeb0"
+        },
+        ".rodata._ZL20kPedestriansMaleFile": {
+          "address": "0x5bd488",
+          "size": 32,
+          "sha256": "93a9915507f7da23018cd502c4c9fef01f0da32791bcdb4fd0121a545a5cdc3c"
+        },
+        ".rodata._ZL20kCutscenesFemaleFile": {
+          "address": "0x5bd4a8",
+          "size": 32,
+          "sha256": "631a7b24bd2609aecabe3db5d02d23a99d66b9cea93d89ac8f19f1faf0f32502"
+        },
+        ".rodata._ZL18kCutscenesMaleFile": {
+          "address": "0x5bd4c8",
+          "size": 28,
+          "sha256": "dee76b959aedd2656db7c88d65555efac10fb7a920ffc12c196a680808b23771"
         }
       },
       "tu": {
@@ -67307,6 +67445,66 @@
           "address": "0x5bcafc",
           "size": 40,
           "sha256": "7936c39a0e74f974e2ed4158691632bc8e218cb738d49fa9052ae69970ff77c2"
+        }
+      },
+      "static_initializer": {
+        "address": "0x31315d",
+        "size": 268,
+        "sha256": "6780f2d71beee3a2da262b9226de0ffacd3e539fff138dcb7ec2429b0fcfdd3d"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa5ee8",
+          "size": 36,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ]
+          ]
+        },
+        ".bss.gAllInOneDefinitions": {
+          "address": "0xaa5f14",
+          "size": 128,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              128,
+              "gAllInOneDefinitions",
+              "global"
+            ]
+          ]
+        },
+        ".bss.gAllInOnes": {
+          "address": "0xaa5f94",
+          "size": 48,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              48,
+              "gAllInOnes",
+              "global"
+            ]
+          ]
         }
       }
     },

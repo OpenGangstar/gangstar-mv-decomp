@@ -4,7 +4,7 @@
 // halves of CharacterPhysicTargetCar.cpp and CharacterVisibility.cpp, and the unintegrated
 // legacy-b Player units) on one class view. Functions appear in retail address order.
 // Not reconstructed here yet: the constructors, Update, move, debug, canDetect, Respawn,
-// the context and weapon switches, the static initializer and the other open functions.
+// the context and weapon switches and the other open functions.
 //
 // Reconstructed from Miami retail assembly. The LevelObject and ISceneNode declarations
 // follow the infra-got view used by VehicleDestructors.cpp, which adapts gangstar-wch-decomp
@@ -290,6 +290,46 @@ public:
 
 // ---------------------------------------------------------------------------
 // Game data and managers (partial interfaces).
+
+// Shared header statics; their dynamic initialisation is the TU's static initializer. Retail keeps
+// them and their tables in the plain .bss and .rodata sections, one block with shared anchors each,
+// so they are placed there explicitly; the rest of the file is built with -fdata-sections.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf __attribute__((section(".bss")))(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle __attribute__((section(".bss")))(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle __attribute__((section(".bss")))(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle __attribute__((section(".bss")))(scripted_vehicle_trans, 18);
+
+}
+}
 
 class LevelObject;
 class Character;

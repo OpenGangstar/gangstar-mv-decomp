@@ -4019,6 +4019,46 @@ struct b2BodyDef {
     bool isBullet;
 };
 
+// Shared header statics; their dynamic initialisation is the TU's static initializer. Retail keeps
+// them and their tables in the plain .bss and .rodata sections, one block with shared anchors each,
+// so they are placed there explicitly; the rest of the file is built with -fdata-sections.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf __attribute__((section(".bss")))(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle __attribute__((section(".bss")))(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle __attribute__((section(".bss")))(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle __attribute__((section(".bss")))(scripted_vehicle_trans, 18);
+
+}
+}
+
 struct b2ShapeDef {
     b2ShapeDef()
     {
@@ -4082,12 +4122,29 @@ public:
 template<class T> class GameAllocator {};
 
 namespace std {
-template<class T> class allocator {};
+template<class T> class allocator {
+public:
+    void deallocate(T* pointer, unsigned int count);
+};
 struct __true_type {};
+
+// STLport keeps the end of the storage in a proxy that derives from the allocator.
+template<class T> struct _STLP_alloc_proxy : public allocator<T> {
+    _STLP_alloc_proxy(T* data) : _M_data(data) {}
+
+    T* _M_data;
+};
 
 // The STLport vector, with the members that this unit uses.
 template<class T> class vector<T, allocator<T> > {
 public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
+    {
+        if (start)
+            endOfStorage.deallocate(start, endOfStorage._M_data - start);
+    }
+
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
     void resize(unsigned int count, const T& value = T());
@@ -4095,7 +4152,7 @@ public:
 private:
     T* start;
     T* finish;
-    T* endOfStorage;
+    _STLP_alloc_proxy<T> endOfStorage;
 };
 
 template<class T> class vector<T, GameAllocator<T> > {
@@ -4251,8 +4308,20 @@ static const char kCharacterMeshPrefix[] = "char_";
 
 extern bool gUseAllInOneAnims;
 extern bool gTempFirstTime;
-extern AllInOneDefinition gAllInOneDefinitions[4];
-extern std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
+
+// The four all-in-one scenes and the number of characters that each one holds.
+static const char kPedestriansFemaleFile[] = "./char_pedestrians_female.bdae";
+static const char kPedestriansMaleFile[] = "./char_pedestrians_male.bdae";
+static const char kCutscenesFemaleFile[] = "./char_cutscenes_female.bdae";
+static const char kCutscenesMaleFile[] = "./char_cutscenes_male.bdae";
+
+AllInOneDefinition gAllInOneDefinitions[4] = {
+    {kPedestriansFemaleFile, 6, 30},
+    {kPedestriansMaleFile, 8, 8},
+    {kCutscenesFemaleFile, 3, 8},
+    {kCutscenesMaleFile, 3, 8},
+};
+std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
 
 extern "C" double sin(double);
 extern "C" double cos(double);
