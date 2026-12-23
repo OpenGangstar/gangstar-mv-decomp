@@ -14,6 +14,7 @@ from .analyze import audit
 from .workflow import publish_catalogues, progress
 from .catalogue import inventory, split_sections
 from .elf import ElfError
+from .evidence import load_evidence, write_evidence
 from .disasm import DEFAULT_OUTPUT, generate
 from .project import (
     BASE, BUILD, ROOT, address, assert_relocation_free, load_retail, select, symbol_bytes, write_json,
@@ -79,7 +80,7 @@ def main():
             for filename in ("report.json", "progress.json"):
                 (BUILD / filename).unlink(missing_ok=True)
         if args.command == "ci":
-            evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+            evidence = load_evidence(EVIDENCE)
             verify(evidence["symbols"])
             export(evidence["inventory"], evidence["symbols"])
             return 0
@@ -112,11 +113,11 @@ def main():
                 # digests, which build and check_repository compare without re-deriving them.
                 layout = record_digests(elf, ROOT) if args.command == "record" else table_digests(ROOT)
                 evidence = {"inventory": summary, "symbols": records, "tu_layout": layout}
-                if args.command == "build" and evidence != json.loads(EVIDENCE.read_text(encoding="utf-8")):
+                if args.command == "build" and evidence != load_evidence(EVIDENCE):
                     raise ValueError("retail evidence differs; review with the record command")
                 verify(records, retail=elf)
                 if args.command == "record":
-                    write_json(EVIDENCE, evidence)
+                    write_evidence(EVIDENCE, evidence)
                 export(summary, records)
     except (BadZipFile, ElfError, OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"error: {error}", file=sys.stderr)

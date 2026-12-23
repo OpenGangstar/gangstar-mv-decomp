@@ -16,7 +16,8 @@
 // constructors and destructor).
 //
 // setReleased calls a local IPA clone of vector<SSegment*>::resize (size argument
-// folded to 0); resizeSegmentsToZero stands in for it (an uncredited local extra).
+// folded to 0); resizeSegmentsToZero stands in for it (a local extra whose linked
+// bytes and relocations are verified equal to the clone's; uncredited).
 //
 // Reconstructed from Miami retail assembly. Class view: offsets are those of the
 // retail loads and stores; gaps are unobserved.
@@ -84,6 +85,7 @@ public:
 
     void _M_insert_overflow_aux(T* position, const T& value, const __false_type&,
                                 unsigned int count, bool atEnd);
+    void _M_fill_insert(T* position, unsigned int count, const T& value);
 
     T* _M_start;
     T* _M_finish;
@@ -194,14 +196,12 @@ struct SSegmentTable {
     int stride;                  // +112
 };
 
-struct SegmentList {
-    glitch::scene::CBatchMesh::SSegment** start;
-    glitch::scene::CBatchMesh::SSegment** finish;
-    glitch::scene::CBatchMesh::SSegment** endOfStorage;
-};
+typedef std::vector<glitch::scene::CBatchMesh::SSegment*, GameAllocator<glitch::scene::CBatchMesh::SSegment*> >
+    SegmentList;
 
-// Stand-in for the retail clone of vector<SSegment*>::resize(0, value). The stand-in
-// body is not a reconstruction.
+// Stands in for the retail clone of SegmentList::resize(0, value), GCC's IPA
+// specialisation with the size folded in; its body reproduces the clone's code
+// (erase(begin(), end()) when not empty, otherwise an empty fill-insert at the end).
 void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment* const& value);
 
 extern bool g_createCollisions;
@@ -316,8 +316,17 @@ bool CCustomBatchGridSceneNode::IsAllDoneLoading()
     return CStreamTextureManager::Get()->getTexturesToStream().size() == 0;
 }
 
-void resizeSegmentsToZero(SegmentList*, glitch::scene::CBatchMesh::SSegment* const&)
+void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment* const& value)
 {
+    glitch::scene::CBatchMesh::SSegment** start = list->_M_start;
+    glitch::scene::CBatchMesh::SSegment** finish = list->_M_finish;
+    unsigned int size = finish - start;
+    if (0 < size) {
+        if (finish != start)
+            list->_M_finish = start;
+    } else {
+        list->_M_fill_insert(finish, 0, value);
+    }
 }
 
 // Billboards are refreshed only while collision creation is enabled.

@@ -1443,13 +1443,23 @@ def record_fields(spec):
 RECORD_EVIDENCE_KEYS = frozenset({"origin", "section", "size", "sha256"})
 
 
-def check_record(spec, record):
+def record_checker(spec):
+    """check_record for many records of one unit: the fields derive from the unit alone, so
+    they are validated and serialized once instead of once per selected symbol."""
     expected = record_fields(spec)
-    require(set(record) == set(expected) | RECORD_EVIDENCE_KEYS
-            and all(json.dumps(record[key], sort_keys=True) == json.dumps(value, sort_keys=True)
-                    for key, value in expected.items()),
-            "verification record disagrees with configuration/context")
-    return expected["external_functions"]
+    serialized = {key: json.dumps(value, sort_keys=True) for key, value in expected.items()}
+
+    def check(record):
+        require(set(record) == set(expected) | RECORD_EVIDENCE_KEYS
+                and all(json.dumps(record[key], sort_keys=True) == value
+                        for key, value in serialized.items()),
+                "verification record disagrees with configuration/context")
+        return expected["external_functions"]
+    return check
+
+
+def check_record(spec, record):
+    return record_checker(spec)(record)
 
 
 def validate_retail_span_symbols(retail, section, entry):
@@ -3250,21 +3260,30 @@ def shared_code_groups(compiled, spec, extras, all_definitions):
 
 
 def check_shared_code_group(compiled, spec, section, members, defined_rows):
-    """got-tools-v3.7.8: plain extra functions placed by symbol inside one shared code section.
-    Every member is a plain extra (not a foreign COMDAT, referrer or local extra) whose compiled
+    """got-tools-v3.7.8: extra functions placed by symbol inside one shared code section. Every
+    member is a plain extra (not a foreign COMDAT, referrer or local extra), or (v3.7.10) every
+    member is a declared foreign COMDAT, which check_foreign_comdats and check_foreign_comdats_linked
+    then prove one by one (each member's bytes, padding and relocations against retail, so the whole
+    tiled section). A mix is refused: ld keeps or drops an input section whole, so one part cannot
+    come from the unit TU and another from a foreign TU. Each member's compiled
     type, binding, Thumb mode and size equal its retail row; the members tile the section from
     offset 0 in compiled order at one retail base (so retail keeps them contiguous, as one input
     section), with only alignment padding (under 4 bytes, zero or Thumb nop) between them and
     after the last; and nothing else is defined in the section. Uncredited, like any extra."""
     table = _symbol_table(compiled)
     names = {m.name for m in members}
-    special = set(foreign_comdats_of(spec)) | set(comdat_referrers_of(spec)) | set(local_extras_of(spec))
+    foreign = names & set(foreign_comdats_of(spec))
+    require(not foreign or foreign == names,
+            f"{section.name}: a shared code section mixes foreign COMDATs with other members: "
+            f"{', '.join(sorted(names - foreign))} must be a plain extra function or, like the rest, in "
+            "foreign_comdats (all members or none)")
+    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec))
     for member in members:
         row = defined_rows[member.name]
         require(member.name not in special and member.st_type == 2 == row[4] and member.st_bind == row[3]
                 and member.is_thumb == bool(int(row[1], 16) & 1) and member.st_size == row[2] > 0,
-                f"{member.name}: a member of shared {section.name} must be a plain extra function whose "
-                "compiled size, binding and mode equal retail")
+                f"{member.name}: a member of shared {section.name} must be a plain extra function "
+                "(or one of an all-foreign COMDAT group) whose compiled size, binding and mode equal retail")
     others = [s.name for s in table if s.st_shndx == section.index and s.st_type in (1, 2) and s.name not in names]
     require(not others, f"{section.name}: a shared code section defines undeclared symbols: {', '.join(others)}")
     require(address(members[0]) == 0, f"{section.name}: the first shared code member must start at offset 0")
@@ -3393,19 +3412,115 @@ def check_referrer_static(spec, extra, root=ROOT, compiled=None):
         check_referrer_padding(compiled, extra)
 
 
-def check_kept_weak(spec, name, root=ROOT):
+def start_anchored(spec, row, address):
+    """Whether a tu.tsv row attributes *address* to the unit TU by an anchor at its own start."""
+    from .tu_rules import unit_tu
+    if row is None or (row["tu"], row["file_symbol_index"]) != unit_tu(spec):
+        return False
+    first = row["evidence"].split(";")[0]
+    return (first.startswith(f"anchor:start@{address:#x}[")
+            and first.endswith(f"={row['tu']}#{row['file_symbol_index']}"))
+
+
+VIRTUAL_THUNK = re.compile(r"_ZTv0_n([1-9][0-9]*)_(N.+)")
+
+
+def virtual_thunk_target(name):
+    """(target function name, vcall offset) of a `_ZTv0_n<offset>_<encoding>` virtual thunk, or None."""
+    match = VIRTUAL_THUNK.fullmatch(name)
+    return ("_Z" + match.group(2), int(match.group(1))) if match else None
+
+
+def check_thunk_body(compiled, name, thunk, target, offset):
+    """got-tools-v3.7.10: *thunk* is GCC 4.4's 16-byte Thumb virtual thunk for vcall offset -*offset*
+    (push {r4, lr}; ldr r3, [r0]; subs r3, #offset; ldr r3, [r3]; adds r0, r0, r3; bl target;
+    pop {r4, pc}), and its BL, resolved by the assembler without a relocation, reaches the first
+    instruction of *target* in the same section."""
+    start = address(thunk)
+    body = symbol_bytes(compiled, thunk)
+    require(thunk.is_thumb and target.is_thumb and thunk.st_size == len(body) == 16 and offset < 256,
+            f"{name}: not a 16-byte Thumb virtual thunk")
+    words = struct.unpack("<8H", body)
+    require(words[:5] == (0xB510, 0x6803, 0x3B00 | offset, 0x681B, 0x18C0) and words[7] == 0xBD10,
+            f"{name}: the body is not the virtual thunk its name declares")
+    require(not any(site.type_id and site.target_section == thunk.st_shndx and site.location + 4 > start
+                    and site.location < start + 16 for site in relocations(compiled)),
+            f"{name}: the thunk body carries a relocation")
+    require(_branch(words[5:7], start + 10) == ("bl", address(target)),
+            f"{name}: the thunk does not branch to {target.name}")
+
+
+def check_anchored_thunk(spec, name, rows, compiled, removed):
+    """got-tools-v3.7.10: a kept_weak virtual thunk with no anchor at its own start, placed by the
+    anchored function it belongs to. The assembler puts a mapping symbol at the first instruction
+    of a code input section (retail agrees: 66 of its 24,987 sized functions lack one at their start,
+    all of them such thunks), so a function whose nearest anchor below is another function's start is not the
+    start of an input section: it continues that function's. Required, for `_ZTv0_n<k>_<f>`:
+
+    * `_Z<f>` is a selected retail-WEAK function of this unit with an `anchor:start` row of this TU
+      at its own address, and the thunk's row (this TU) names exactly that anchor,
+      `anchor:below-<distance>@<that address>`;
+    * retail puts the thunk directly after it: only alignment padding (under 4 bytes) between the
+      end of the function and the thunk, and no other tu.tsv function;
+    * the compiler puts both, WEAK, in the function's own `.text.<f>` COMDAT section, the function at
+      offset 0 and the thunk at the retail distance, both with their retail sizes;
+    * the compiled thunk body is that thunk and branches to that function (check_thunk_body). The
+      selection's byte comparison then proves the same of retail."""
+    from .tu_rules import unit_tu
+    parsed = virtual_thunk_target(name)
+    require(parsed is not None, f"{name}: it is not a virtual thunk of an anchored function either")
+    target, offset = parsed
+    require(target in spec["symbols"] and target in removed and name in removed
+            and removed[target][3] == 2 == removed[name][3],
+            f"{name}: its function {target} is not a retail-WEAK selection of this unit")
+    place = int(spec["symbols"][name]["address"], 16) & ~1
+    base = int(spec["symbols"][target]["address"], 16) & ~1
+    row = rows.get(place)
+    tu, index = unit_tu(spec)
+    require(start_anchored(spec, rows.get(base), base),
+            f"{name}: its function {target} has no tu.tsv row of this TU anchored at its own start")
+    first = row["evidence"].split(";")[0]
+    require((row["tu"], row["file_symbol_index"]) == (tu, index)
+            and first.startswith(f"anchor:below-{place - base:#x}@{base:#x}[")
+            and first.endswith(f"={tu}#{index}"),
+            f"{name}: its tu.tsv anchor is not the start of its function {target}")
+    end = base + removed[target][2]
+    require(0 <= place - end < 4 and place % 4 == 0 and not any(base < other < place for other in rows),
+            f"{name}: retail does not place it directly after its function {target}")
+    thunk, function = select(compiled, name, kind="code"), select(compiled, target, kind="code")
+    section = compiled.sections[thunk.st_shndx]
+    require(function.st_shndx == thunk.st_shndx and section.name == ".text." + target
+            and function.st_bind == 2 == thunk.st_bind
+            and address(function) == 0 and address(thunk) == place - base
+            and (function.st_size, thunk.st_size) == (removed[target][2], removed[name][2]),
+            f"{name}: it does not share the compiled COMDAT section of {target} at its retail offset and sizes")
+    require(address(thunk) == function.st_size
+            or inter_padding_ok(compiled, section, function.st_size, address(thunk)),
+            f"{name}: the gap after {target} is not alignment padding")
+    check_thunk_body(compiled, name, thunk, function, offset)
+
+
+def check_kept_weak(spec, name, root=ROOT, compiled=None, removed=None):
     """got-tools-v3.7.6 (E): a retail-WEAK selection with no matched caller yet. It is still compiled
     WEAK in a section group from the unit's source (checked by the caller) and byte-compared like
     every selection. Its tu.tsv row must attribute it to this TU by a mapping symbol at the
     function's own start (`anchor:start@<address>`), not by the nearest anchor below, so the
-    retail object that kept this copy is this TU's object."""
+    retail object that kept this copy is this TU's object. got-tools-v3.7.10: the one other accepted
+    form is a virtual thunk proven to continue its anchored function's input section
+    (check_anchored_thunk)."""
     from .tu_rules import read_tu_rows, unit_tu
-    address = int(spec["symbols"][name]["address"], 16) & ~1
-    row = read_tu_rows(Path(root) / "config/tu.tsv").get(address)
-    require(row is not None and (row["tu"], row["file_symbol_index"]) == unit_tu(spec)
-            and row["evidence"].split(";")[0].startswith(f"anchor:start@{address:#x}[")
-            and row["evidence"].split(";")[0].endswith(f"={row['tu']}#{row['file_symbol_index']}"),
-            f"{name}: kept_weak needs a tu.tsv row of this TU anchored at the function's own start")
+    place = int(spec["symbols"][name]["address"], 16) & ~1
+    rows = read_tu_rows(Path(root) / "config/tu.tsv")
+    row = rows.get(place)
+    if start_anchored(spec, row, place):
+        return
+    message = f"{name}: kept_weak needs a tu.tsv row of this TU anchored at the function's own start"
+    require(compiled is not None and row is not None and (row["tu"], row["file_symbol_index"]) == unit_tu(spec)
+            and row["evidence"].startswith("anchor:below-"), message)
+    try:
+        check_anchored_thunk(spec, name, rows, compiled, removed or {})
+    except ValueError as error:
+        raise ValueError(f"{message} ({error})") from error
 
 
 def check_comdat_emission(compiled, spec, removed, extras=(), root=ROOT):
@@ -3457,7 +3572,7 @@ def check_comdat_emission(compiled, spec, removed, extras=(), root=ROOT):
                           and table[site.symbol_index].name == name})
         if name in spec.get("kept_weak", ()):
             require(not callers, f"{name}: kept_weak is not needed: {', '.join(callers)} already references it")
-            check_kept_weak(spec, name, root)
+            check_kept_weak(spec, name, root, compiled, removed)
             found[name] = ["kept_weak"]
             continue
         require(callers, f"{name}: retail WEAK (COMDAT) selection is not emitted by a matched caller "
@@ -3686,7 +3801,14 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT):
                 and size == extra["retail_size"],
                 f"{name}: a foreign COMDAT's retail copy must lie outside the unit TU "
                 f"({problem or 'address differs'}; a copy in the unit TU is a plain extra)")
-        sections[compiled.section(extra["section"]).index] = name
+        sections.setdefault(compiled.section(extra["section"]).index, []).append(name)
+    # got-tools-v3.7.10: the members of a shared section are one retail input section, so they have
+    # one owner: the same foreign TU, or no game row at all (a library copy).
+    for index, members in sections.items():
+        found = [rows.get(chosen[name]["address"]) for name in members]
+        owners = {None if row is None else (row["tu"], row["file_symbol_index"]) for row in found}
+        require(len(members) == 1 or len(owners) == 1,
+                f"{compiled.sections[index].name}: the foreign COMDATs sharing it have different retail owners")
     selected = set(selected_layout(compiled, spec)[0])
     referenced = {}
     for site in relocations(compiled):
@@ -3717,7 +3839,8 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT):
     while frontier:
         new = set()
         for name, callers in referenced.items():
-            if name not in reached and callers & (frontier | {i for i, n in sections.items() if n in reached}):
+            if name not in reached and callers & (frontier | {i for i, names_ in sections.items()
+                                                                  if any(n in reached for n in names_)}):
                 reached[name] = sorted(compiled.sections[i].name for i in callers)
                 new.add(compiled.section(chosen[name]["section"]).index)
         frontier = new

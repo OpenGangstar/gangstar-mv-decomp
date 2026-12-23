@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from tools import __main__ as cli
 from tools.bytematch import demangled_names, export, member_sources, source_units
+from tools.evidence import load_evidence
 from tools.project import CONFIG, ROOT
 
 
@@ -27,7 +28,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(demangled_names([symbol]), {symbol: symbol})
 
     def test_probe_report_excludes_library_matches_from_game_progress(self):
-        evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
+        evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             with (contextlib.redirect_stdout(io.StringIO()),
@@ -38,9 +39,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 379170)
+            self.assertEqual(progress["linked_code_bytes"], 380548)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 5771)
+            self.assertEqual(report["measures"]["matched_functions"], 5796)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))

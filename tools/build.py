@@ -672,6 +672,14 @@ def validate_got_retail(retail, spec):
     return manifest
 
 
+def unit_record_validator(spec):
+    """validate_unit_record bound to one unit, for callers with many records of it."""
+    if verification_mode(spec) in GENERIC_MODES:
+        from .got_generic import record_checker
+        return record_checker(spec)
+    return lambda record: validate_unit_record(spec, record)
+
+
 def validate_unit_record(spec, record):
     mode = verification_mode(spec)
     if mode == MENU_MANAGER_CTOR_MODE:
@@ -948,8 +956,9 @@ def retail_records(elf):
         manifest = validate_got_retail(elf, spec) if mode in CONTEXT_MODES else None
         if mode in GENERIC_MODES:
             # validate_got_retail has proven every binding (Thumb, PLT and ARM-mode) live.
-            from .got_generic import external_bindings
+            from .got_generic import external_bindings, record_fields
             dependencies = external_bindings(spec)
+            fields = record_fields(spec)  # derived from the unit alone, so once per unit
         else:
             dependencies = retail_bindings(elf, spec)
         for name, entry in spec["symbols"].items():
@@ -967,8 +976,7 @@ def retail_records(elf):
                 "section": section_name, "size": len(data), "sha256": digest(data),
             }
             if mode in GENERIC_MODES:
-                from .got_generic import record_fields
-                records[unit][name].update(record_fields(spec))
+                records[unit][name].update(fields)
             elif mode in CONTEXT_MODES:
                 records[unit][name].update(
                     verification=("local_string_got_linked_code" if mode in LOCAL_STRING_MODES else "got_linked_code"), external_functions=dependencies,
@@ -1081,10 +1089,11 @@ def verify(records, out=BUILD, *, retail=None):
         if arm_code and mode != "default":
             raise ValueError("defined ARM callees require a separately registered GOT caller profile")
         selected = []
+        validate = unit_record_validator(spec)
         for name, entry in spec["symbols"].items():
             symbol = select(compiled, name, kind=entry["kind"])
             record = records[unit][name]
-            validate_unit_record(spec, record)
+            validate(record)
             if not bindings and mode not in CONTEXT_MODES:
                 assert_relocation_free(compiled, symbol, sites)
             expected_address = int(entry["address"], 0)

@@ -1,10 +1,10 @@
 """Publish research catalogues and keep game-only README progress consistent."""
 
 import csv
-import json
 import re
 
 from .catalogue import inventory, union_size, write_tsv
+from .evidence import load_evidence
 from .project import BUILD, CONFIG, ROOT
 
 TABLES = ("files.tsv", "symbols.tsv", "functions.tsv")
@@ -36,7 +36,7 @@ def function_rows(rows, evidence):
 
 def publish_catalogues(elf):
     inventory(elf, BUILD / "catalogue")
-    evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
+    evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
     for name in TABLES:
         source = BUILD / "catalogue" / name
         target = ROOT / "config" / name
@@ -85,7 +85,7 @@ def check_catalogues(functions):
 
 
 def progress(check=False):
-    evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
+    evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
     path = ROOT / "config/functions.tsv"
     with path.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
