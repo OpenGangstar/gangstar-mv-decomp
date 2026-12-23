@@ -32917,6 +32917,10 @@
           "kind": "code",
           "address": "0x36619d"
         },
+        "_ZN13StringManager17GetLanguagePackIdEPKc": {
+          "kind": "code",
+          "address": "0x3663d9"
+        },
         "_ZN13StringManager15unloadPackSheetEjj": {
           "kind": "code",
           "address": "0x366499"
@@ -32985,6 +32989,12 @@
           "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
           "plt_got": "0x674028"
         },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        },
         "strcpy": {
           "address": "0x27ea00",
           "size": 12,
@@ -33046,6 +33056,58 @@
           "address": "0x5c4d10",
           "size": 8,
           "sha256": "6709a82409d4c9e2ec04e1e71ab12303402a116b0f923db8114f69cb05f1e926"
+        },
+        ".rodata._ZL8kEnglish": {
+          "address": "0x5da7d4",
+          "size": 4,
+          "sha256": "b536c31335d20845629c8d13d3fc47e65dfb2914dcd203d00bbcc0af78abb028",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL7kFrench": {
+          "address": "0x5c4d24",
+          "size": 4,
+          "sha256": "93729014be46e32ec23afe458ae792059501583ed18e4972b5743e8ab04d372a"
+        },
+        ".rodata._ZL8kSpanish": {
+          "address": "0x5b7ba4",
+          "size": 4,
+          "sha256": "2f798ef79de64b36743e13faa39f941b6784c3db0f13143ed8151022f517c1a8",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL7kGerman": {
+          "address": "0x5c9298",
+          "size": 4,
+          "sha256": "65b27d781a65c021b2fb9b2a0bd515b824b4efcffa4aefa0d90d9df9b13aff2b",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL8kItalian": {
+          "address": "0x5dfe50",
+          "size": 4,
+          "sha256": "cf9b172b1984f2e83c3295090b57d5827ebf672a90a4357692bbae0f93a5cd00",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL9kJapanese": {
+          "address": "0x5c4d28",
+          "size": 4,
+          "sha256": "9419a71dccc490a9fcef64d7c491b6812d1857ff27d718ef100412246be80d94"
+        },
+        ".rodata._ZL8kChinese": {
+          "address": "0x5c4d2c",
+          "size": 4,
+          "sha256": "e08d2a656fb4438d82b4c05bbf2762c98cbcb5b533c5fadaf70bcb50e5c0ff95"
+        },
+        ".rodata._ZL7kKorean": {
+          "address": "0x5c4d30",
+          "size": 4,
+          "sha256": "dd247895d125fdebc1777b22a872e143a8614e00f5dbe0b44144d673d28d9633"
         }
       },
       "extra_definitions": [

@@ -7,9 +7,8 @@
 // StringManagerIsURL.cpp, StringManagerConstructors.cpp and
 // StringManagerDestructors.cpp on one class view. Functions appear in retail address
 // order. ~StringManager is the key function, so the StringManager vtable is emitted
-// here, as in retail. Not defined here yet: formatAmount, loadPackSheet and
-// GetLanguagePackId (see StringManagerFormatAndLoad.md and
-// StringManagerLanguagePackId.md in nonmatching/persistence).
+// here, as in retail. Not defined here yet: formatAmount and loadPackSheet
+// (see StringManagerFormatAndLoad.md in nonmatching/persistence).
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/persistence/StringManager.cpp and StringManager.h. MIT notice retained in
@@ -64,6 +63,16 @@ static const char kFontChinese[] = "font_chinese.ttf";
 static const char kUrlFontOpen[] = "<font color=\"#2040FF\">";
 static const char kFontClose[] = "</font>";
 static const char kHttp[] = "http://";
+
+// The language codes; retail pools some of them into the tails of other files' strings.
+static const char kEnglish[] = "en";
+static const char kFrench[] = "fr";
+static const char kSpanish[] = "es";
+static const char kGerman[] = "de";
+static const char kItalian[] = "it";
+static const char kJapanese[] = "ja";
+static const char kChinese[] = "zh";
+static const char kKorean[] = "ko";
 
 const char* StringManager::getFontName() const
 {
@@ -212,6 +221,32 @@ char* removeAccent(char* str)
         }
     }
     return str;
+}
+
+// Maps a two-letter language code to its pack; unknown codes mean English.
+int StringManager::GetLanguagePackId(const char* language)
+{
+    char code[3];
+    code[2] = 0;
+    code[0] = language[0];
+    code[1] = language[1];
+    if (strcmp(kEnglish, code) == 0)
+        return 0;
+    if (strcmp(kFrench, code) == 0)
+        return 1;
+    if (strcmp(kSpanish, code) == 0)
+        return 3;
+    if (strcmp(kGerman, code) == 0)
+        return 2;
+    if (strcmp(kItalian, code) == 0)
+        return 4;
+    if (strcmp(kJapanese, code) == 0)
+        return 5;
+    if (strcmp(kChinese, code) == 0)
+        return 7;
+    if (strcmp(kKorean, code) == 0)
+        return 6;
+    return 0;
 }
 
 void StringManager::unloadPackSheet(unsigned int pack, unsigned int sheet)
