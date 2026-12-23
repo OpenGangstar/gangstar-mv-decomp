@@ -2,6 +2,7 @@
 // src/game/missions/MissionConditionProtectCar.cpp:29,
 // MissionConditionProtectNPC.cpp:32 and MissionConditionSetUsUpTheBomb.cpp:30.
 // src/game/missions/MissionConditionSetUsUpTheBomb.cpp:30.
+// MissionConditionSetUsUpTheBomb::evaluate moved to its TU unit.
 // See src/game/world/WCH-LICENSE.txt. Partial Miami ABI views only.
 // The ProtectCar and ProtectNPC evaluate functions are in their own TU sources.
 
@@ -23,7 +24,6 @@ public:
 class Vehicle : public LevelObject {
 public:
     bool hasExplosionFlag() const { return explosionFlag; }
-    void explode(bool, bool);
 
 private:
     unsigned char unknown4[0x1c9 - 0x4];
@@ -43,31 +43,8 @@ private:
     Vehicle* target; // +4
 };
 
-class MissionConditionBeQuick : public IMissionCondition {
-public:
-    bool evaluate(int elapsed);
-
-protected:
-    int remaining; // +4
-};
-
-class MissionConditionSetUsUpTheBomb : public MissionConditionBeQuick {
-public:
-    bool evaluate(int elapsed);
-
-private:
-    Vehicle* target; // +8
-};
-
 bool MissionConditionProtectCar::evaluate(int)
 {
     return !target->isDead() || !target->hasExplosionFlag();
 }
 
-bool MissionConditionSetUsUpTheBomb::evaluate(int elapsed)
-{
-    if (MissionConditionBeQuick::evaluate(elapsed))
-        return true;
-    target->explode(true, true);
-    return false;
-}

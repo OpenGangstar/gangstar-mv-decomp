@@ -13033,22 +13033,6 @@
         "_ZN26MissionConditionProtectCar8evaluateEi": {
           "address": "0x2e62a1",
           "kind": "code"
-        },
-        "_ZN30MissionConditionSetUsUpTheBomb8evaluateEi": {
-          "address": "0x2e6529",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN23MissionConditionBeQuick8evaluateEi": {
-          "address": "0x2e5b1d",
-          "size": 256,
-          "sha256": "90c8948cce1ba5ac9c1df28a007f0b6eea5af622c6e6698355931972a65e6a98"
-        },
-        "_ZN7Vehicle7explodeEbb": {
-          "address": "0x34f421",
-          "size": 916,
-          "sha256": "e7242a81d70b4606424f9974d564f71d9c482549ea52a26e50722c410e77a90d"
         }
       }
     },
@@ -34659,19 +34643,8 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN30MissionConditionSetUsUpTheBomb4drawEv": {
-          "address": "0x2e6521",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN23MissionConditionBeQuick4drawEv": {
-          "address": "0x2e5a8d",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        }
-      }
+      "symbols": {},
+      "external_functions": {}
     },
     "character-misc": {
       "source": "src/game/characters/CharacterMisc.cpp",
@@ -77769,6 +77742,98 @@
           "sha256": "d8ba70444ab352cbdaf97b2e7e22ebf816ee31f3e9a92cde9cdd9365a3009358",
           "relocations_sha256": "9463a53ef86daa05e720b4a314a0ca13f74ef3dc1bc156bdc0ebe4114e6f720c"
         }
+      }
+    },
+    "tu-mission-condition-set-us-up-the-bomb": {
+      "source": "src/game/missions/MissionConditionSetUsUpTheBomb.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN30MissionConditionSetUsUpTheBomb4drawEv": {
+          "address": "0x2e6521",
+          "kind": "code"
+        },
+        "_ZN30MissionConditionSetUsUpTheBomb8evaluateEi": {
+          "address": "0x2e6529",
+          "kind": "code"
+        },
+        "_ZN30MissionConditionSetUsUpTheBombD1Ev": {
+          "kind": "code",
+          "address": "0x2e6549"
+        },
+        "_ZN30MissionConditionSetUsUpTheBombD0Ev": {
+          "kind": "code",
+          "address": "0x2e6569"
+        },
+        "_ZN30MissionConditionSetUsUpTheBombD2Ev": {
+          "kind": "code",
+          "address": "0x2e657d"
+        },
+        "_ZN30MissionConditionSetUsUpTheBombC1EiP7Vehicle": {
+          "kind": "code",
+          "address": "0x2e659d"
+        },
+        "_ZN30MissionConditionSetUsUpTheBombC2EiP7Vehicle": {
+          "kind": "code",
+          "address": "0x2e65c1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN23MissionConditionBeQuick4drawEv": {
+          "address": "0x2e5a8d",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN23MissionConditionBeQuick8evaluateEi": {
+          "address": "0x2e5b1d",
+          "size": 256,
+          "sha256": "90c8948cce1ba5ac9c1df28a007f0b6eea5af622c6e6698355931972a65e6a98"
+        },
+        "_ZN23MissionConditionBeQuickC2Ei": {
+          "address": "0x2e5a5d",
+          "size": 24,
+          "sha256": "051734bee0ec675ec3931e3ecf619d60dc888354c87ea2789754daf2957ebf18"
+        },
+        "_ZN23MissionConditionBeQuickD2Ev": {
+          "address": "0x2e5ae5",
+          "size": 56,
+          "sha256": "8bd9ad87848cacfd973db25426c95be06699da609bcecacf9fb097d092c47b34"
+        },
+        "_ZN7Vehicle7explodeEbb": {
+          "address": "0x34f421",
+          "size": 916,
+          "sha256": "e7242a81d70b4606424f9974d564f71d9c482549ea52a26e50722c410e77a90d"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV30MissionConditionSetUsUpTheBomb": {
+          "got_slot": "0x6756b8"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV30MissionConditionSetUsUpTheBomb"
+      ],
+      "tu": {
+        "name": "MissionConditionSetUsUpTheBomb.cpp",
+        "file_symbol_index": 6401
       }
     }
   }

@@ -4397,6 +4397,11 @@
       "name": "tu-stream",
       "target_path": "build/android-arm/target/tu-stream.o",
       "base_path": "build/android-arm/base/tu-stream.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-set-us-up-the-bomb",
+      "target_path": "build/android-arm/target/tu-mission-condition-set-us-up-the-bomb.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-set-us-up-the-bomb.objdiff.elf"
     }
   ]
 }
