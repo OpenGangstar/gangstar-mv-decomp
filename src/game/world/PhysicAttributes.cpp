@@ -32,6 +32,7 @@
 extern "C" long lrand48();
 extern "C" float fmodf(float x, float y);
 extern "C" float sinf(float x);
+extern "C" double sqrt(double x);
 
 typedef unsigned int size_t;
 
@@ -74,11 +75,16 @@ public:
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
     T& operator[](unsigned int i) { return *(&X + i); }
     const T& operator[](unsigned int i) const { return *(&X + i); }
     T dotProduct(const vector3d<T>& o) const { return X * o.X + Y * o.Y + Z * o.Z; }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
     T getDistanceFromSQ(const vector3d<T>& other) const
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
@@ -107,6 +113,17 @@ public:
         out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
     }
     T M[16];
+};
+
+template <class T> class plane3d {
+public:
+    plane3d(const vector3d<T>& point, const vector3d<T>& normal) : Normal(normal)
+    {
+        recalculateD(point);
+    }
+    void recalculateD(const vector3d<T>& point) { D = -point.dotProduct(Normal); }
+    vector3d<T> Normal;
+    T D;
 };
 
 template <class T> struct line3d {
@@ -210,6 +227,7 @@ inline ISceneNode* ChildIterator::operator*() const { return static_cast<ISceneN
 typedef glitch::core::vector3d<float> vector3df;
 typedef glitch::core::aabbox3d<float> aabbox3df;
 typedef glitch::core::line3d<float> line3df;
+typedef glitch::core::plane3d<float> plane3df;
 
 // line3d stays an aggregate: a user constructor changes intersectLine's register choice.
 static inline line3df makeLine(float xa, float ya, float za, float xb, float yb, float zb)
@@ -335,9 +353,12 @@ struct b2Joint;
 struct b2ContactResult;
 
 class LevelObject;
+class PhysicAttributes;
 
 struct PhysicsBodyData {
     LevelObject* owner;
+    unsigned char unknown4[24 - 4];
+    int segmentIndex;               // +24, -1 without a batch segment
 };
 
 class b2Body {
@@ -424,13 +445,16 @@ public:
     virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
     virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
     virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
-    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v20(); virtual void v21(); virtual void v22();
+    virtual vector3df getPosition();                // +0x5c
     virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
     virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
     virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
     virtual void v36(); virtual void v37(); virtual void v38();
     virtual const aabbox3df& getBoundingBox();      // +0x9c
-    unsigned char unknown4[0x2a4 - 4];
+    unsigned char unknown4[0x18 - 4];
+    PhysicAttributes* physics;      // +0x18
+    unsigned char unknown1c[0x2a4 - 0x1c];
     int sensorContactCount;         // +0x2a4 (vehicles)
 };
 
@@ -475,6 +499,7 @@ public:
 class SSegmentExt {
 public:
     void Hit();
+    short type; // +0
 };
 
 class BatchMesh : public glitch::IReferenceCounted {
@@ -506,9 +531,11 @@ public:
     static intrusive_ptr<BatchMesh> s_batchMesh;
 };
 
-// Two cleared words at +0/+4, the segment index at +40 and a cleared count at +0x98c.
+// Two cleared words at +0/+4, two vectors at +16, the segment index at +40, a table of
+// 200 vectors and its cleared count at +0x98c.
 class DestructibleInfo {
 public:
+    DestructibleInfo();
     ~DestructibleInfo();
     void Init();
     void Deinit();
@@ -516,9 +543,11 @@ public:
 private:
     int unknown0;                 // +0
     int unknown4;                 // +4
-    unsigned char unknown8[32];
+    int unknown8[2];
+    vector3df unknown16;          // +16
+    vector3df unknown28;          // +28
     int segmentIndex;             // +40
-    unsigned char unknown44[0x98c - 44];
+    vector3df points[200];        // +44
     int count;                    // +0x98c
 };
 
@@ -635,7 +664,7 @@ public:
             bodies[i] = 0;
         Reset(0);
     }
-    ~PhysicInfo();
+    ~PhysicInfo() {}
     void Reset(b2World* world);
     unsigned short region;     // +0
     unsigned short surface;    // +2
@@ -698,7 +727,17 @@ public:
     static vector3df GetRandomDestination(unsigned short material, unsigned short& surface,
                                           const vector3df& origin, float minimum, float maximum);
     void Init(unsigned short region, unsigned short surface, const vector3df& position);
+    void AddDynamicCollisionShapes(unsigned short key);
+    void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
+                            unsigned short a, unsigned short b, unsigned short c);
+    float IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
+                                        vector3df* point, vector3df* normal);
+    bool IntersectSegmentWithHeightMap(PhysicInfo& info, const plane3df& plane,
+                                       const vector3df& start, const vector3df& end,
+                                       vector3df* point, vector3df* normal);
 
+    static int MATERIAL_TYPE_CLIFF;
+    static unsigned short s_currentUsed;
     static unsigned char s_PoolID[50];
     static b2World* s_world;
     static ContactListener* s_contactListener;
@@ -735,6 +774,8 @@ public:
     vector3df m_velocity;       // +0x48
     int m_unknown54;            // +0x54
 };
+
+enum { kNoSurface = 0x5ffd };
 
 vector3df GetCenterPos(int triangleList, int first);
 
@@ -820,6 +861,11 @@ void DestructibleInfo::Init()
     unknown4 = 0;
     segmentIndex = -1;
     count = 0;
+}
+
+DestructibleInfo::DestructibleInfo() : unknown0(0), unknown4(0), segmentIndex(-1), count(0)
+{
+    Init();
 }
 
 void DestructibleInfo::Deinit() {}
@@ -1314,3 +1360,59 @@ void PhysicAttributes::Init(unsigned short region, unsigned short surface, const
     ResetPlaneGrounds();
     m_timer = -1;
 }
+
+// Adds the collision triangles next to the cliff triangles registered under a vertex key.
+void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+{
+    const int count = s_cliffVertexKeyMap[key * 2 + 1];
+    const int first = s_cliffVertexKeyMap[key * 2];
+    for (int i = 0; i < count; ++i) {
+        const unsigned short triangle = s_cliffTriMap[first + i];
+        if (triangle == 0xffff)
+            continue;
+        const vector3df p0 = GetHeightmapPosition(MATERIAL_TYPE_CLIFF, triangle);
+        const vector3df p1 = GetHeightmapPosition(MATERIAL_TYPE_CLIFF, triangle + 1);
+        const vector3df p2 = GetHeightmapPosition(MATERIAL_TYPE_CLIFF, triangle + 2);
+        const vector3df edge1 = p1 - p0;
+        const vector3df edge2 = p2 - p0;
+        const vector3df normal = edge1.crossProduct(edge2);
+        const unsigned short index = triangle / 3;
+        for (int k = 0; k < 3; ++k) {
+            const unsigned short neighbor = s_neighbors[MATERIAL_TYPE_CLIFF][k][index];
+            AddCollisionForTri(neighbor >> 13, (neighbor & 0x1fff) * 3, normal,
+                               s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle],
+                               s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + 1],
+                               s_heightmapIndex[MATERIAL_TYPE_CLIFF][triangle + 2]);
+        }
+    }
+}
+
+// Walks the heightmap from the current triangle along the vertical plane through the
+// segment. Returns the hit distance as a fraction of the segment length, or 1.
+float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
+                                                      vector3df* point, vector3df* normal)
+{
+    const vector3df direction = end - start;
+    vector3df across = vector3df(direction.Y, -direction.X, 0.0f).crossProduct(direction);
+    across.normalize();
+    const plane3df plane(start, across);
+    PhysicInfo info;
+    if (m_infos->surface == kNoSurface)
+        return 1.0f;
+    info.region = m_infos->region;
+    info.surface = m_infos->surface;
+    info.vertex0 = m_infos->vertex0;
+    info.vertex1 = m_infos->vertex1;
+    info.vertex2 = m_infos->vertex2;
+    info.unknown80[0] = m_infos->unknown80[0];
+    info.unknown80[1] = m_infos->unknown80[1];
+    info.unknown80[2] = m_infos->unknown80[2];
+    s_currentUsed += 4;
+    if (IntersectSegmentWithHeightMap(info, plane, start, end, point, normal) && point) {
+        float fraction = (*point - start).getLength();
+        fraction /= (end - start).getLength();
+        return fraction;
+    }
+    return 1.0f;
+}
+

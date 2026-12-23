@@ -2,7 +2,7 @@
 // (STT_FILE #4235), verified in miami_tu_v1. It merges the bodies of the former
 // per-function units ExplosionAnimCallback.cpp and CombatExplosionLoad.cpp on one
 // ISceneNode view. Functions appear in retail address order. Not defined here yet:
-// updateShakeFx, applyExplosionDamage and drawExplosion. FactionsManager::getInstance
+// updateShakeFx and applyExplosionDamage. FactionsManager::getInstance
 // is header-inline (WEAK in retail) and called only by applyExplosionDamage, so `used`
 // emits it (kept_weak). Retail builds this file with -fstack-protector.
 //
@@ -15,12 +15,60 @@
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
 namespace glitch {
-namespace core { template<class T> class CMatrix4; }
+namespace core {
+template<class T> class CMatrix4;
+template<class T> class vector3d {
+public:
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+
+    T X, Y, Z;
+};
+}
 namespace io { class IAttributes; class SAttributeReadWriteOptions; }
 namespace video { class IVideoDriver; }
 namespace scene {
 
-class ITimelineController;
+class ITimelineController {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2();
+    virtual void setTime(int time); // +12
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void setLoop(bool loop); // +64
+
+    void setCallback(void (*function)(ITimelineController*, void*), void* data)
+    {
+        callback = function;
+        callbackData = data;
+    }
+
+    int unknown4;
+    void (*callback)(ITimelineController*, void*); // +8
+    void* callbackData;                            // +12
+    int startTime;                                 // +16
+};
+
+class ISceneNodeAnimator {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16();
+    virtual ITimelineController* getTimelineController(); // +68
+};
+
+// The head node of an STLport list of animators.
+struct AnimatorListNode {
+    AnimatorListNode* next;
+    AnimatorListNode* previous;
+    ISceneNodeAnimator* value; // +8
+};
+
+struct AnimatorList {
+    AnimatorListNode* first;
+};
 
 class ISceneNode {
 public:
@@ -45,6 +93,16 @@ public:
     virtual void slot19(); virtual void slot20(); virtual void slot21();
     virtual void slot22();
     virtual void addChild(ISceneNode* child); // +92
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual void slot40();
+    virtual void setPosition(const core::vector3d<float>& position); // +164
+    virtual void slot42(); virtual void slot43(); virtual void slot44(); virtual void slot45();
+    virtual void updateAbsolutePosition(bool recursive);             // +184
+
+    const AnimatorList& getAnimators() const;
 };
 
 }
@@ -116,9 +174,12 @@ public:
 class Explosion {
 public:
     static void loadExplosion(int type);
+    static void drawExplosion(int type, const glitch::core::vector3d<float>& position,
+                              glitch::core::vector3d<float> direction);
 
     static ISceneNode* s_explosion[][3];
     static int s_curExplosion[];
+    static float s_cameraShakeTimer;
 };
 
 void Explosion::loadExplosion(int type)
@@ -134,4 +195,24 @@ void Explosion::loadExplosion(int type)
     s_explosion[type][s_curExplosion[type]]->setVisible(false);
     Application::GetInstance()->device->scene->root->addChild(
         s_explosion[type][s_curExplosion[type]]);
+}
+
+// Shows the current explosion node of this type at the position, restarts its
+// animation without looping and starts the one-second camera shake.
+void Explosion::drawExplosion(int type, const glitch::core::vector3d<float>& position,
+                              glitch::core::vector3d<float>)
+{
+    loadExplosion(type);
+    ISceneNode* node = s_explosion[type][s_curExplosion[type]];
+    node->setVisible(true);
+    node->setPosition(position);
+    node->updateAbsolutePosition(true);
+    glitch::scene::ITimelineController* controller =
+        node->getAnimators().first->value->getTimelineController();
+    if (controller) {
+        controller->setLoop(false);
+        controller->setTime(controller->startTime);
+        controller->setCallback(ExplosionAnimCallback, node);
+    }
+    s_cameraShakeTimer = 1000.0f;
 }
