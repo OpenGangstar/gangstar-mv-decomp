@@ -7,14 +7,6 @@ android-jni-forwarders
 android-platform-stubs
 android-touch-event
 animator-tiny-accessors
-animator-tree-node-blender-destructors
-animator-tree-node-set-destructors
-animator-tree-selector-blend2
-animator-tree-selector-controls
-animator-tree-selector-lifetime
-animator-tree-selector-select
-animator-tree-selector-set-blend9-weights
-animator-tree-selector-update
 application-accessors
 application-forwarders
 application-instance
@@ -340,7 +332,6 @@ statistics-constructors
 str2lang
 stream-reader-read-as
 stream-texture-accessors
-typed-animator-tree-node
 ui-menu-manager-accessors
 ui-menu-state-stubs
 ui-menufx-forwarders

@@ -9674,71 +9674,6 @@
         }
       }
     },
-    "animator-tree-selector-lifetime": {
-      "source": "src/game/characters/AnimatorTreeSelectorLifetime.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelectorD2Ev": {
-          "kind": "code",
-          "address": "0x332ac5"
-        },
-        "_ZN20AnimatorTreeSelectorD1Ev": {
-          "kind": "code",
-          "address": "0x332af9"
-        },
-        "_ZN20AnimatorTreeSelectorC1Ev": {
-          "kind": "code",
-          "address": "0x332b6d"
-        },
-        "_ZN20AnimatorTreeSelectorC2Ev": {
-          "kind": "code",
-          "address": "0x332bad"
-        },
-        "_ZN20AnimatorTreeSelectorD0Ev": {
-          "kind": "code",
-          "address": "0x333945"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN20AnimatorTreeSelector13resetBlendersEv": {
-          "address": "0x332b3d",
-          "size": 12,
-          "sha256": "871b7af06579ae829e9a5cc7a090ebfc391665269ec8d10333ea68d4beb8ca17"
-        },
-        "_ZN20AnimatorTreeSelector14resetAnimatorsEv": {
-          "address": "0x332b2d",
-          "size": 14,
-          "sha256": "2e1b91f12aacf7cd9a8245a45d605cf0a76ec57d1addad3020ed438b3c695f7c"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV20AnimatorTreeSelector": {
-          "got_slot": "0x674df4"
-        }
-      },
-      "extra_definitions": [
-        "_ZTV20AnimatorTreeSelector"
-      ]
-    },
     "character-free-fire-objects": {
       "source": "src/game/characters/CharacterFreeFireObjects.cpp",
       "flags": [
@@ -16928,50 +16863,6 @@
         }
       }
     },
-    "animator-tree-selector-select": {
-      "source": "src/game/characters/AnimatorTreeSelectorSelect.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelector10selectTreeEbb": {
-          "kind": "code",
-          "address": "0x333271"
-        }
-      },
-      "external_functions": {
-        "_ZN20AnimatorTreeSelector14resetAnimatorsEv": {
-          "address": "0x332b2d",
-          "size": 14,
-          "sha256": "2e1b91f12aacf7cd9a8245a45d605cf0a76ec57d1addad3020ed438b3c695f7c"
-        },
-        "_ZN20AnimatorTreeSelector13resetBlendersEv": {
-          "address": "0x332b3d",
-          "size": 12,
-          "sha256": "871b7af06579ae829e9a5cc7a090ebfc391665269ec8d10333ea68d4beb8ca17"
-        },
-        "_ZN29CustomSceneNodeAnimatorFilter9setFilterEiib": {
-          "address": "0x2dbfad",
-          "size": 8,
-          "sha256": "db6ecdc54af9ca56cc17acdedac126aa0476ef68b97d0b5e5290e12994539c2c"
-        },
-        "_ZN31CustomSceneNodeAnimatorSnapShot13GetBufferFromEPS_": {
-          "address": "0x2dc071",
-          "size": 10,
-          "sha256": "20b5c91fbf61ffb0c59e0c0576f3ea07ad20d61654de0353df4c471c88bcda7b"
-        }
-      }
-    },
     "script-data-read-string": {
       "source": "src/game/scripting/ScriptDataReadString.cpp",
       "flags": [
@@ -21675,16 +21566,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelector13resetBlendersEv": {
-          "address": "0x332b3d",
-          "kind": "code"
-        },
-        "_ZN20AnimatorTreeSelector14resetAnimatorsEv": {
-          "address": "0x332b2d",
-          "kind": "code"
-        }
-      }
+      "symbols": {}
     },
     "character-trivial": {
       "source": "src/game/characters/CharacterTrivial.cpp",
@@ -21843,56 +21725,6 @@
         }
       }
     },
-    "animator-tree-selector-controls": {
-      "source": "src/game/characters/AnimatorTreeSelectorControls.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelector16setBlenderWeightEiif": {
-          "address": "0x332c0d",
-          "kind": "code"
-        },
-        "_ZN20AnimatorTreeSelector12setMainScaleEf": {
-          "address": "0x332c21",
-          "kind": "code"
-        },
-        "_ZN20AnimatorTreeSelector11setSubScaleEf": {
-          "address": "0x332c3d",
-          "kind": "code"
-        },
-        "_ZN20AnimatorTreeSelector15setAnimatorClipEii": {
-          "address": "0x332bed",
-          "kind": "code"
-        },
-        "_ZN20AnimatorTreeSelector5resetEv": {
-          "address": "0x332b49",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN20AnimatorTreeSelector14resetAnimatorsEv": {
-          "address": "0x332b2d",
-          "size": 14,
-          "sha256": "2e1b91f12aacf7cd9a8245a45d605cf0a76ec57d1addad3020ed438b3c695f7c"
-        },
-        "_ZN20AnimatorTreeSelector13resetBlendersEv": {
-          "address": "0x332b3d",
-          "size": 12,
-          "sha256": "871b7af06579ae829e9a5cc7a090ebfc391665269ec8d10333ea68d4beb8ca17"
-        }
-      }
-    },
     "mission-trivial": {
       "source": "src/game/missions/MissionTrivial.cpp",
       "flags": [
@@ -21910,36 +21742,6 @@
       ],
       "symbols": {},
       "verification_mode": "miami_got_generic_v1"
-    },
-    "typed-animator-tree-node": {
-      "source": "src/game/characters/TypedAnimatorTreeNode.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE11getAnimatorEv": {
-          "address": "0x333249",
-          "kind": "code"
-        },
-        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE11getAnimatorEv": {
-          "address": "0x33324d",
-          "kind": "code"
-        },
-        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE11getAnimatorEv": {
-          "address": "0x333251",
-          "kind": "code"
-        }
-      }
     },
     "character-misc": {
       "source": "src/game/characters/CharacterMisc.cpp",
@@ -22508,64 +22310,6 @@
         }
       }
     },
-    "animator-tree-selector-blend2": {
-      "source": "src/game/characters/AnimatorTreeSelectorBlend2.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelector16setBlend2WeightsEiff": {
-          "address": "0x332fad",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "plt_got": "0x673f94",
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "_ZN20AnimatorTreeSelector15setAnimatorClipEii": {
-          "address": "0x332bed",
-          "size": 30,
-          "sha256": "d57d17d6b4e87f35dd0fa1468781757d2eaf9fff779231a42af06bd0640b3810"
-        },
-        "_ZN20AnimatorTreeSelector16setBlenderWeightEiif": {
-          "address": "0x332c0d",
-          "size": 20,
-          "sha256": "112c75042c056bf068f2820772728d3a31dd9e2540a5b22ea83196627ec0a33f"
-        }
-      }
-    },
     "character-threat": {
       "source": "src/game/characters/CharacterThreat.cpp",
       "flags": [
@@ -22756,58 +22500,6 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
-        }
-      }
-    },
-    "animator-tree-selector-update": {
-      "source": "src/game/characters/AnimatorTreeSelectorUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelector6updateEiii": {
-          "address": "0x3334c9",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "_ZN16AnimationManager16isSynchronizableEii": {
-          "address": "0x32fd21",
-          "size": 54,
-          "sha256": "bf4e012ae80fbf85a6b09d79bf483c223981517d998ea4fea36dfd9c664ee29b"
-        },
-        "_ZN20AnimatorTreeSelector10selectTreeEbb": {
-          "address": "0x333271",
-          "size": 598,
-          "sha256": "da2e4e1e3147a0d819a2dc17d05033ffbf104b1643fd72c167c820ab83517837"
         }
       }
     },
@@ -23464,76 +23156,6 @@
         }
       }
     },
-    "animator-tree-selector-set-blend9-weights": {
-      "source": "src/game/characters/AnimatorTreeSelectorSetBlend9Weights.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN20AnimatorTreeSelector16setBlend9WeightsEiff": {
-          "kind": "code",
-          "address": "0x332cf9"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "_ZN20AnimatorTreeSelector15setAnimatorClipEii": {
-          "address": "0x332bed",
-          "size": 30,
-          "sha256": "d57d17d6b4e87f35dd0fa1468781757d2eaf9fff779231a42af06bd0640b3810"
-        },
-        "_ZN20AnimatorTreeSelector16setBlenderWeightEiif": {
-          "address": "0x332c0d",
-          "size": 20,
-          "sha256": "112c75042c056bf068f2820772728d3a31dd9e2540a5b22ea83196627ec0a33f"
-        }
-      }
-    },
     "character-init-physic": {
       "source": "src/game/characters/CharacterInitPhysic.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -23957,235 +23579,6 @@
           "sha256": "97edb72533a50dfa5a0b2410c2376cbee674718ec7014163695762d8eaef29d5"
         }
       }
-    },
-    "animator-tree-node-set-destructors": {
-      "source": "src/game/characters/AnimatorTreeNodeSetDestructors.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetED1Ev": {
-          "kind": "code",
-          "address": "0x333131"
-        },
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetED0Ev": {
-          "kind": "code",
-          "address": "0x333af5"
-        },
-        "_ZN19AnimatorTreeNodeSetD1Ev": {
-          "kind": "code",
-          "address": "0x3331a1"
-        },
-        "_ZN19AnimatorTreeNodeSetD0Ev": {
-          "kind": "code",
-          "address": "0x333c39"
-        },
-        "_ZN19AnimatorTreeNodeSetC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
-          "kind": "code",
-          "address": "0x3338f5"
-        }
-      },
-      "discarded_definitions": [
-        "_ZN19AnimatorTreeNodeSetC2EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti",
-        "_ZN19AnimatorTreeNodeSetD2Ev"
-      ],
-      "external_functions": {
-        "_ZN17SceneAnimationSet26createSceneNodeAnimatorSetEv": {
-          "address": "0x335a05",
-          "size": 44,
-          "sha256": "80b1cd0b240d3ed5f5d5602a150d2f9976cafebcd867e3f18e658a5ea28d569e"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV16AnimatorTreeNode": {
-          "got_slot": "0x676be4"
-        },
-        "_ZTV19AnimatorTreeNodeSet": {
-          "got_slot": "0x676310"
-        },
-        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE": {
-          "got_slot": "0x675964"
-        }
-      },
-      "extra_definitions": [
-        "_ZN16AnimatorTreeNodeD0Ev",
-        "_ZN16AnimatorTreeNodeD1Ev",
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE11getAnimatorEv",
-        "_ZTV16AnimatorTreeNode",
-        "_ZTV19AnimatorTreeNodeSet",
-        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE"
-      ]
-    },
-    "animator-tree-node-blender-destructors": {
-      "source": "src/game/characters/AnimatorTreeNodeBlenderDestructors.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED0Ev": {
-          "kind": "code",
-          "address": "0x333e41"
-        },
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED1Ev": {
-          "kind": "code",
-          "address": "0x333d75"
-        },
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED0Ev": {
-          "kind": "code",
-          "address": "0x333d61"
-        },
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED0Ev": {
-          "kind": "code",
-          "address": "0x333ce5"
-        },
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED1Ev": {
-          "kind": "code",
-          "address": "0x333e55"
-        },
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED1Ev": {
-          "kind": "code",
-          "address": "0x333ddd"
-        },
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED1Ev": {
-          "kind": "code",
-          "address": "0x333cf9"
-        },
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED0Ev": {
-          "kind": "code",
-          "address": "0x333c25"
-        },
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED1Ev": {
-          "kind": "code",
-          "address": "0x333c75"
-        },
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED1Ev": {
-          "kind": "code",
-          "address": "0x333ba9"
-        },
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED0Ev": {
-          "kind": "code",
-          "address": "0x333ed1"
-        },
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED0Ev": {
-          "kind": "code",
-          "address": "0x333ebd"
-        }
-      },
-      "discarded_definitions": [
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED2Ev",
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED2Ev",
-        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED2Ev",
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED2Ev",
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED2Ev",
-        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED2Ev"
-      ],
-      "external_functions": {
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV16AnimatorTreeNode": {
-          "got_slot": "0x676be4"
-        },
-        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE": {
-          "got_slot": "0x675964"
-        },
-        "_ZTV21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE": {
-          "got_slot": "0x674dbc"
-        },
-        "_ZTV21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE": {
-          "got_slot": "0x674e40"
-        },
-        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotE": {
-          "got_slot": "0x675774"
-        },
-        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_E": {
-          "got_slot": "0x675834"
-        },
-        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE": {
-          "got_slot": "0x676acc"
-        },
-        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotE": {
-          "got_slot": "0x676b08"
-        },
-        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E": {
-          "got_slot": "0x676f50"
-        },
-        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE": {
-          "got_slot": "0x6766b8"
-        }
-      },
-      "extra_definitions": [
-        "_ZN16AnimatorTreeNodeD0Ev",
-        "_ZN16AnimatorTreeNodeD1Ev",
-        "_ZN19AnimatorTreeNodeSetD0Ev",
-        "_ZN19AnimatorTreeNodeSetD1Ev",
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE11getAnimatorEv",
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetED0Ev",
-        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetED1Ev",
-        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE11getAnimatorEv",
-        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED0Ev",
-        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED1Ev",
-        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE11getAnimatorEv",
-        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotED0Ev",
-        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotED1Ev",
-        "_ZN24AnimatorTreeNodeSnapShotD0Ev",
-        "_ZN24AnimatorTreeNodeSnapShotD1Ev",
-        "_ZTV16AnimatorTreeNode",
-        "_ZTV19AnimatorTreeNodeSet",
-        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE",
-        "_ZTV21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE",
-        "_ZTV21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE",
-        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotE",
-        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_E",
-        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE",
-        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotE",
-        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E",
-        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE",
-        "_ZTV24AnimatorTreeNodeSnapShot"
-      ]
     },
     "sound-manager-get-instance": {
       "source": "src/game/audio/SoundManagerGetInstance.cpp",
@@ -70493,6 +69886,401 @@
           "sha256": "40aa7536979803395d05a0ee92a1a3eb9bd927d23b010753f8ef8a1467d39f1d"
         }
       }
+    },
+    "tu-animator-tree": {
+      "source": "src/game/characters/AnimatorTree.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN16AnimatorTreeNodeD1Ev": {
+          "kind": "code",
+          "address": "0x332aad"
+        },
+        "_ZN20AnimatorTreeSelectorD2Ev": {
+          "kind": "code",
+          "address": "0x332ac5"
+        },
+        "_ZN20AnimatorTreeSelectorD1Ev": {
+          "kind": "code",
+          "address": "0x332af9"
+        },
+        "_ZN20AnimatorTreeSelector14resetAnimatorsEv": {
+          "kind": "code",
+          "address": "0x332b2d"
+        },
+        "_ZN20AnimatorTreeSelector13resetBlendersEv": {
+          "kind": "code",
+          "address": "0x332b3d"
+        },
+        "_ZN20AnimatorTreeSelector5resetEv": {
+          "kind": "code",
+          "address": "0x332b49"
+        },
+        "_ZN20AnimatorTreeSelectorC1Ev": {
+          "kind": "code",
+          "address": "0x332b6d"
+        },
+        "_ZN20AnimatorTreeSelectorC2Ev": {
+          "kind": "code",
+          "address": "0x332bad"
+        },
+        "_ZN20AnimatorTreeSelector15setAnimatorClipEii": {
+          "kind": "code",
+          "address": "0x332bed"
+        },
+        "_ZN20AnimatorTreeSelector16setBlenderWeightEiif": {
+          "kind": "code",
+          "address": "0x332c0d"
+        },
+        "_ZN20AnimatorTreeSelector12setMainScaleEf": {
+          "kind": "code",
+          "address": "0x332c21"
+        },
+        "_ZN20AnimatorTreeSelector11setSubScaleEf": {
+          "kind": "code",
+          "address": "0x332c3d"
+        },
+        "_ZN20AnimatorTreeSelector16setBlend9WeightsEiff": {
+          "kind": "code",
+          "address": "0x332cf9"
+        },
+        "_ZN20AnimatorTreeSelector16setBlend2WeightsEiff": {
+          "kind": "code",
+          "address": "0x332fad"
+        },
+        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetED1Ev": {
+          "kind": "code",
+          "address": "0x333131"
+        },
+        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotED1Ev": {
+          "kind": "code",
+          "address": "0x333169"
+        },
+        "_ZN19AnimatorTreeNodeSetD1Ev": {
+          "kind": "code",
+          "address": "0x3331a1"
+        },
+        "_ZN24AnimatorTreeNodeSnapShotD1Ev": {
+          "kind": "code",
+          "address": "0x3331d9"
+        },
+        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED1Ev": {
+          "kind": "code",
+          "address": "0x333211"
+        },
+        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE11getAnimatorEv": {
+          "kind": "code",
+          "address": "0x333249"
+        },
+        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE11getAnimatorEv": {
+          "kind": "code",
+          "address": "0x33324d"
+        },
+        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE11getAnimatorEv": {
+          "kind": "code",
+          "address": "0x333251"
+        },
+        "_ZN20AnimatorTreeSelector10selectTreeEbb": {
+          "kind": "code",
+          "address": "0x333271"
+        },
+        "_ZN20AnimatorTreeSelector6updateEiii": {
+          "kind": "code",
+          "address": "0x3334c9"
+        },
+        "_ZN19AnimatorTreeNodeSetC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
+          "kind": "code",
+          "address": "0x3338f5"
+        },
+        "_ZN16AnimatorTreeNodeD0Ev": {
+          "kind": "code",
+          "address": "0x333925"
+        },
+        "_ZN20AnimatorTreeSelectorD0Ev": {
+          "kind": "code",
+          "address": "0x333945"
+        },
+        "_ZN21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderED0Ev": {
+          "kind": "code",
+          "address": "0x333ab9"
+        },
+        "_ZN21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetED0Ev": {
+          "kind": "code",
+          "address": "0x333af5"
+        },
+        "_ZN21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotED0Ev": {
+          "kind": "code",
+          "address": "0x333b31"
+        },
+        "_ZN24AnimatorTreeNodeSnapShotD0Ev": {
+          "kind": "code",
+          "address": "0x333b6d"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED1Ev": {
+          "kind": "code",
+          "address": "0x333ba9"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED0Ev": {
+          "kind": "code",
+          "address": "0x333c25"
+        },
+        "_ZN19AnimatorTreeNodeSetD0Ev": {
+          "kind": "code",
+          "address": "0x333c39"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED1Ev": {
+          "kind": "code",
+          "address": "0x333c75"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED0Ev": {
+          "kind": "code",
+          "address": "0x333ce5"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED1Ev": {
+          "kind": "code",
+          "address": "0x333cf9"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED0Ev": {
+          "kind": "code",
+          "address": "0x333d61"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED1Ev": {
+          "kind": "code",
+          "address": "0x333d75"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED1Ev": {
+          "kind": "code",
+          "address": "0x333ddd"
+        },
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED0Ev": {
+          "kind": "code",
+          "address": "0x333e41"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED1Ev": {
+          "kind": "code",
+          "address": "0x333e55"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED0Ev": {
+          "kind": "code",
+          "address": "0x333ebd"
+        },
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED0Ev": {
+          "kind": "code",
+          "address": "0x333ed1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "AnimatorTree.cpp",
+        "file_symbol_index": 13408
+      },
+      "kept_weak": [
+        "_ZN19AnimatorTreeNodeSetC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti"
+      ],
+      "discarded_definitions": [
+        "_ZN19AnimatorTreeNodeSetC2EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti",
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_ED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_ED2Ev",
+        "_ZN23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotED2Ev"
+      ],
+      "comdat_referrers": {
+        "_ZTV16AnimatorTreeNode": {
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd",
+          "sha256": "878fc6e46da15e427a045a5e12d47d1ceaa45db117219667d8edca944263f80f"
+        },
+        "_ZTV19AnimatorTreeNodeSet": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "992471f4ccb1149fa048f9f3927fb5563efcab5138d0ca8618f81853fac57654"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "3ad4fb8b0bdbbb5dbde4403a4b70f1d3ec7cf794c5155240624dd33b1ea69934"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "8012ced9ec2e1ac2f92aa26d15e0ce2ab700a758052dc87c7a711ef4b991f32e"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "bf9fe280a6c0f67f5c078d012bedcaa8a18c34f3a26cabc6660ca323f3d0dd44"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "5b37bafababad8614cb7a8eb56f3297b69284317f6ef86e7f7811629ad733a45"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_E": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "1340a583fd6b3578587f30bd27cb8ae6a904b09f88be31474fc9508bca0e0d15"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "2b685fcd8095abf889657be70899eefa65b13667b31cc55d72dc8b529d7c7604"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "6634bf5ad0d555eceaf796281022795331867797542aa3274e49f28cc4951367"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "cf5d9accb0a49bb69639b7f5f3c5f521945ba9a558731c9dbd715a951225ba1b"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "e0bbecf6bfb33202cf72bbac04c5ea17b05309ac433e02bc582345afb64a32b9"
+        },
+        "_ZTV24AnimatorTreeNodeSnapShot": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "5e89434988ad6504bf1e061f49cb89034f9218b1ff31b1e5dcc513cbc9d08568"
+        }
+      },
+      "external_functions": {
+        "_ZN16AnimationManager16isSynchronizableEii": {
+          "address": "0x32fd21",
+          "size": 54,
+          "sha256": "bf4e012ae80fbf85a6b09d79bf483c223981517d998ea4fea36dfd9c664ee29b"
+        },
+        "_ZN17SceneAnimationSet26createSceneNodeAnimatorSetEv": {
+          "address": "0x335a05",
+          "size": 44,
+          "sha256": "80b1cd0b240d3ed5f5d5602a150d2f9976cafebcd867e3f18e658a5ea28d569e"
+        },
+        "_ZN29CustomSceneNodeAnimatorFilter9setFilterEiib": {
+          "address": "0x2dbfad",
+          "size": 8,
+          "sha256": "db6ecdc54af9ca56cc17acdedac126aa0476ef68b97d0b5e5290e12994539c2c"
+        },
+        "_ZN31CustomSceneNodeAnimatorSnapShot13GetBufferFromEPS_": {
+          "address": "0x2dc071",
+          "size": 10,
+          "sha256": "20b5c91fbf61ffb0c59e0c0576f3ea07ad20d61654de0353df4c471c88bcda7b"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        }
+      },
+      "external_globals": {
+        "_ZTV16AnimatorTreeNode": {
+          "got_slot": "0x676be4"
+        },
+        "_ZTV19AnimatorTreeNodeSet": {
+          "got_slot": "0x676310"
+        },
+        "_ZTV20AnimatorTreeSelector": {
+          "got_slot": "0x674df4"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE": {
+          "got_slot": "0x675964"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE": {
+          "got_slot": "0x674dbc"
+        },
+        "_ZTV21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE": {
+          "got_slot": "0x674e40"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotE": {
+          "got_slot": "0x675774"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_E": {
+          "got_slot": "0x675834"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE": {
+          "got_slot": "0x676acc"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotE": {
+          "got_slot": "0x676b08"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E": {
+          "got_slot": "0x676f50"
+        },
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE": {
+          "got_slot": "0x6766b8"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV16AnimatorTreeNode",
+        "_ZTV19AnimatorTreeNodeSet",
+        "_ZTV20AnimatorTreeSelector",
+        "_ZTV21TypedAnimatorTreeNodeI26CustomSceneNodeAnimatorSetE",
+        "_ZTV21TypedAnimatorTreeNodeI30CustomSceneNodeAnimatorBlenderE",
+        "_ZTV21TypedAnimatorTreeNodeI31CustomSceneNodeAnimatorSnapShotE",
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSet24AnimatorTreeNodeSnapShotE",
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS0_E",
+        "_ZTV23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE",
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_E24AnimatorTreeNodeSnapShotE",
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS0_ES0_E",
+        "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE",
+        "_ZTV24AnimatorTreeNodeSnapShot"
+      ]
     }
   }
 }

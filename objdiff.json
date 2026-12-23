@@ -624,11 +624,6 @@
       "base_path": "build/android-arm/base/character-stop-fire.objdiff.elf"
     },
     {
-      "name": "animator-tree-selector-lifetime",
-      "target_path": "build/android-arm/target/animator-tree-selector-lifetime.o",
-      "base_path": "build/android-arm/base/animator-tree-selector-lifetime.objdiff.elf"
-    },
-    {
       "name": "character-free-fire-objects",
       "target_path": "build/android-arm/target/character-free-fire-objects.o",
       "base_path": "build/android-arm/base/character-free-fire-objects.objdiff.elf"
@@ -964,11 +959,6 @@
       "base_path": "build/android-arm/base/character-shoot.o"
     },
     {
-      "name": "animator-tree-selector-select",
-      "target_path": "build/android-arm/target/animator-tree-selector-select.o",
-      "base_path": "build/android-arm/base/animator-tree-selector-select.o"
-    },
-    {
       "name": "script-data-read-string",
       "target_path": "build/android-arm/target/script-data-read-string.o",
       "base_path": "build/android-arm/base/script-data-read-string.o"
@@ -1199,19 +1189,9 @@
       "base_path": "build/android-arm/base/character-trivial.elf"
     },
     {
-      "name": "animator-tree-selector-controls",
-      "target_path": "build/android-arm/target/animator-tree-selector-controls.o",
-      "base_path": "build/android-arm/base/animator-tree-selector-controls.elf"
-    },
-    {
       "name": "mission-trivial",
       "target_path": "build/android-arm/target/mission-trivial.o",
       "base_path": "build/android-arm/base/mission-trivial.objdiff.elf"
-    },
-    {
-      "name": "typed-animator-tree-node",
-      "target_path": "build/android-arm/target/typed-animator-tree-node.o",
-      "base_path": "build/android-arm/base/typed-animator-tree-node.o"
     },
     {
       "name": "character-misc",
@@ -1259,11 +1239,6 @@
       "base_path": "build/android-arm/base/character-vehicle-moves.elf"
     },
     {
-      "name": "animator-tree-selector-blend2",
-      "target_path": "build/android-arm/target/animator-tree-selector-blend2.o",
-      "base_path": "build/android-arm/base/animator-tree-selector-blend2.elf"
-    },
-    {
       "name": "character-threat",
       "target_path": "build/android-arm/target/character-threat.o",
       "base_path": "build/android-arm/base/character-threat.elf"
@@ -1277,11 +1252,6 @@
       "name": "character-cutoff-maneuver",
       "target_path": "build/android-arm/target/character-cutoff-maneuver.o",
       "base_path": "build/android-arm/base/character-cutoff-maneuver.elf"
-    },
-    {
-      "name": "animator-tree-selector-update",
-      "target_path": "build/android-arm/target/animator-tree-selector-update.o",
-      "base_path": "build/android-arm/base/animator-tree-selector-update.elf"
     },
     {
       "name": "character-pit-maneuver",
@@ -1339,11 +1309,6 @@
       "base_path": "build/android-arm/base/character-check-destination.elf"
     },
     {
-      "name": "animator-tree-selector-set-blend9-weights",
-      "target_path": "build/android-arm/target/animator-tree-selector-set-blend9-weights.o",
-      "base_path": "build/android-arm/base/animator-tree-selector-set-blend9-weights.elf"
-    },
-    {
       "name": "character-init-physic",
       "target_path": "build/android-arm/target/character-init-physic.o",
       "base_path": "build/android-arm/base/character-init-physic.objdiff.elf"
@@ -1372,16 +1337,6 @@
       "name": "character-change-weapon",
       "target_path": "build/android-arm/target/character-change-weapon.o",
       "base_path": "build/android-arm/base/character-change-weapon.objdiff.elf"
-    },
-    {
-      "name": "animator-tree-node-set-destructors",
-      "target_path": "build/android-arm/target/animator-tree-node-set-destructors.o",
-      "base_path": "build/android-arm/base/animator-tree-node-set-destructors.objdiff.elf"
-    },
-    {
-      "name": "animator-tree-node-blender-destructors",
-      "target_path": "build/android-arm/target/animator-tree-node-blender-destructors.o",
-      "base_path": "build/android-arm/base/animator-tree-node-blender-destructors.objdiff.elf"
     },
     {
       "name": "sound-manager-get-instance",
@@ -2677,6 +2632,11 @@
       "name": "tu-menu-manager",
       "target_path": "build/android-arm/target/tu-menu-manager.o",
       "base_path": "build/android-arm/base/tu-menu-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-animator-tree",
+      "target_path": "build/android-arm/target/tu-animator-tree.o",
+      "base_path": "build/android-arm/base/tu-animator-tree.objdiff.elf"
     }
   ]
 }
