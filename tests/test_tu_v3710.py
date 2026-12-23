@@ -290,8 +290,7 @@ class ForeignSharedCodeTests(unittest.TestCase):
     def test_a_selected_or_credited_member_is_refused(self):
         # A selection cannot be an extra, and its section cannot hold unselected globals.
         spec = json.loads((g.ROOT / "config/android-arm.json").read_text(encoding="utf-8"))["units"][
-            "helicopter-setup-scene-node"]
-        spec.update({"verification_mode": r.TU_MODE, "tu": {"name": "Helicopter.cpp", "file_symbol_index": 13840}})
+            "tu-helicopter"]
         name = sorted(spec["symbols"])[0]
         with self.assertRaisesRegex(ValueError, "must be an unselected defined retail global"):
             g.validate_spec({**spec, "extra_definitions": [name], "foreign_comdats": {name: DIGESTS}})
