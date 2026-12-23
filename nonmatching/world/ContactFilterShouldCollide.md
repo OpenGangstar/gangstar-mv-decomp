@@ -2,9 +2,10 @@
 
 Inactive source for `_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_` (0x2a731c, 2884 bytes).
 No credit. The body is complete: it makes the same calls, the same number of times, as retail.
-Ours ends at 0xb0c (last listed offset) against 0xb40, 1297 listing lines against 1331.
+The saved form compiles to 2860 bytes, 1312 listing lines against 1331; 1545 lines of the
+normalised diff differ (attempt 4: 1584), mostly registers, stack slots and branch distances.
 
-## Attempts (4)
+## Attempts (5 of 6)
 
 1. Whole body, filter words as direct members of b2Shape, list pointer in a local: group and
    mask were tested with one word load.
@@ -13,9 +14,11 @@ Ours ends at 0xb0c (last listed offset) against 0xb40, 1297 listing lines agains
    list pointer read again for `push_back`.
 3. Hint on the first mask test, search loop separate from the found case: the search loop is
    rotated (2097 differing lines).
-4. **Kept:** STLport iterator comparison with a by-value `const_iterator`, the found case inside
-   the loop, a hint on the group 999 test (1788 differing lines, mostly registers and branch
-   distances).
+4. STLport iterator comparison with a by-value `const_iterator`, the found case inside the
+   loop, a hint on the group 999 test (1788 differing lines when it was made; 1584 with the
+   current comparison script).
+5. **Kept:** no hints; the category test as nested `if`s with a separate mask result; the found
+   case leaves the loop and shares the final `return overlap && !ignored`.
 
 ## Findings
 
@@ -27,8 +30,11 @@ Ours ends at 0xb0c (last listed offset) against 0xb40, 1297 listing lines agains
 
 ## Open
 
-- Block order at the top: retail falls from the first mask test into the 999 test and then into
-  the epilogue; the two empty-filter returns share a far `movs r6, #0`.
+- Block order at the top. Retail goes from a zero first mask test to the group 999 test, which
+  falls into the epilogue; ours goes on to the second mask test and puts the 999 test out of
+  line. All `return false` paths share one block here. Retail has separate blocks for the
+  999 test, for each of the two carrier tests and for the rest.
 - Retail keeps the GOT base in r7, the shapes in r4 and r5 and the second info in r6; ours uses
-  r4, r5, r6 and r7. The frame is 420 bytes against 428.
-- Both list searches test at the top in retail (`cmp r0, r2` with one back edge).
+  r4, r5, r6 and r7. The frame is 428 bytes in retail and 420 here; retail also spills the
+  upper height of the second object.
+- The second found case lacks the zero extension of the overlap result that retail has.

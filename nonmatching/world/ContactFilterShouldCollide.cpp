@@ -122,13 +122,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
         return false;
     if (isEmptyFilter(second->filter))
         return false;
-    const bool collide =
-        ((first->filter.categoryBits == 0 || second->filter.categoryBits == 0) && first->filter.groupIndex == second->filter.groupIndex)
-        || (__builtin_expect((first->filter.maskBits & second->filter.categoryBits) != 0, 0)
-            && (first->filter.categoryBits & second->filter.maskBits) != 0)
-        || __builtin_expect(first->filter.groupIndex == 999 || second->filter.groupIndex == 999, 0);
-    if (!collide)
-        return false;
+    if (!((first->filter.categoryBits == 0 || second->filter.categoryBits == 0)
+          && first->filter.groupIndex == second->filter.groupIndex)) {
+        const bool collide = (first->filter.maskBits & second->filter.categoryBits) != 0
+            && (first->filter.categoryBits & second->filter.maskBits) != 0;
+        if (!collide && first->filter.groupIndex != 999 && second->filter.groupIndex != 999)
+            return false;
+    }
 
     PhysicsBodyData* info1 = static_cast<PhysicsBodyData*>(first->GetBody()->GetUserData());
     if (!info1)
@@ -212,13 +212,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
                 floating = true;
             const bool flying = GameObjectManager::isVehicle(info2->owner)
                 && LevelObject::s_type[info2->owner->objectType] == 6 && info1->top == 999999.0f;
+            bool found = false;
             for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end(); ++it) {
                 if (it->shapeA == first && it->shapeB == second) {
                     overlap = it->isIntersectingZ() && !floating && !flying;
-                    return overlap && !ignored;
+                    found = true;
+                    break;
                 }
             }
-            {
+            if (!found) {
             ManagedBroadPhasePair pair(first, aabbox3df(vector3df(left1, back1, low1), vector3df(right1, front1, high1)),
                                        second, aabbox3df(vector3df(left2, back2, low2), vector3df(right2, front2, high2)),
                                        overlap, !(low1 == -999999.0f) && !(high1 == 999999.0f), low1 == -999999.0f);
@@ -251,13 +253,15 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
                 floating = true;
             const bool flying = GameObjectManager::isVehicle(info1->owner)
                 && LevelObject::s_type[info1->owner->objectType] == 6 && info2->top == 999999.0f;
+            bool found = false;
             for (BroadPhasePairs::iterator it = managedPairs()->begin(); it != managedPairs()->end(); ++it) {
                 if (it->shapeA == second && it->shapeB == first) {
                     overlap = it->isIntersectingZ() && !floating && !flying;
-                    return overlap && !ignored;
+                    found = true;
+                    break;
                 }
             }
-            {
+            if (!found) {
             ManagedBroadPhasePair pair(second, aabbox3df(vector3df(left2, back2, low2), vector3df(right2, front2, high2)),
                                        first, aabbox3df(vector3df(left1, back1, low1), vector3df(right1, front1, high1)),
                                        overlap, !(low2 == -999999.0f) && !(high2 == 999999.0f), low2 == -999999.0f);

@@ -7,8 +7,7 @@
 // retail address order. HudElement's three interface bases are IUpdatable
 // at +0, IDrawable at +4 and ITouchable at +8; overriding their members
 // makes GCC emit the retail non-virtual thunks (_ZThn4_). Message::update
-// is declared ahead of the destructor and not defined here (not matched
-// yet), so _ZTV7Message stays external. MissionObjective's constructors
+// is the key function, so this file emits _ZTV7Message. MissionObjective's constructors
 // (legacy-a) and inline destructor (char-mission) are folded in from the pool;
 // its setMessage, the key function, is not matched yet, so _ZTV16MissionObjective
 // stays external too and the destructor is emitted through `used`.
@@ -34,10 +33,12 @@ class AnimObject {
 public:
     AnimObject();
     ~AnimObject();
+    virtual void Update(int elapsed);  // slot 0
     void SetAnim(int animation, int frame);
+    bool IsAnimOver(float elapsed);
     void Draw();
 private:
-    unsigned char unknown0[40];
+    unsigned char unknown4[36];
 public:
     ASprite* sprite;  // +40
 };
@@ -49,6 +50,12 @@ inline void* operator new(unsigned int size, const char* file, int line, int fla
     return CustomAlloc(size, file, line, flags);
 }
 
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+};
+
 #define MESSAGE_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\Message.cpp"
 
 class MenuManager {
@@ -57,6 +64,7 @@ public:
 
     static MenuManager* getInstance();
     bool setText(eText slot, int textId, int* arguments);
+    bool setText(eText slot, const char* text, int* arguments);
 };
 
 class IUpdatable {
@@ -220,6 +228,53 @@ void Message::setMessage(const char* text, int duration)
         pendingMessage = true;
     } else if (textId != -1) {
         setAnim(messageAnimation);
+    }
+}
+
+// The case without an animation stands last. As the first branch it would count as an early
+// return for GCC, which changes the block order of the whole function.
+void Message::update(double elapsed)
+{
+    if (ScriptManager::getInstance()->isInCinematic())
+        clearMessage(true);
+
+    if (timedDisplay) {
+        if (!untimed) {
+            timer = static_cast<int>(timer - elapsed);
+            if (timer <= 0) {
+                setAnim(defaultAnimation);
+                timedDisplay = false;
+            }
+        }
+    } else if (animationId != -1) {
+        anim->Update(static_cast<int>(elapsed));
+        if (animationId == messageAnimation) {
+            if (anim->IsAnimOver(static_cast<float>(elapsed)) || animationId == -2) {
+                if (textId == -2)
+                    MenuManager::getInstance()->setText(textSlot, messageText, 0);
+                else if (textId != -1)
+                    MenuManager::getInstance()->setText(textSlot, textId, 0);
+                timedDisplay = true;
+            }
+        } else if (defaultAnimation != 0) {
+            if (textId == -2) {
+                MenuManager::getInstance()->setText(textSlot, static_cast<const char*>(0), 0);
+                textId = -1;
+            } else if (textId != -1) {
+                MenuManager::getInstance()->setText(textSlot, -1, 0);
+            }
+            if (anim->IsAnimOver(static_cast<float>(elapsed)) || animationId == -3)
+                setAnim(-1);
+            if (pendingMessage) {
+                pendingMessage = false;
+                if (textId != -1)
+                    setAnim(messageAnimation);
+                else
+                    setAnim(-1);
+            }
+        }
+    } else {
+        MenuManager::getInstance()->setText(textSlot, -1, 0);
     }
 }
 

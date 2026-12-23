@@ -1,13 +1,22 @@
 // Fragment for the tu-menu-state unit; MenusServiceCarRentalNotify.md lists the declarations it needs.
 
+// Returns null for a missing widget. The null test is what keeps retail's second bounds check.
+template<class T>
+static inline T* widgetCast(MenuWidget* widget)
+{
+    if (!widget)
+        return 0;
+    return static_cast<T*>(widget);
+}
+
 bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
 {
     if (Services::Notify(widget, event))
         return true;
 
     MenuManager* manager = MenuManager::getInstance();
-    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
-    Widgets::Shop* shop = static_cast<Widgets::Shop*>(manager->getWidgetByIndex(3));
+    Widgets::Arrows* arrows = widgetCast<Widgets::Arrows>(manager->getWidgetByIndex(18));
+    Widgets::Shop* shop = widgetCast<Widgets::Shop>(manager->getWidgetByIndex(3));
     MenuWidget* cash = manager->getWidgetByIndex(16);
     if (widget == arrows) {
         if (event != 1 && event != 2)

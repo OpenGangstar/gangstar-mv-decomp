@@ -3,7 +3,7 @@
 - Symbol: `_ZN4Race8evaluateEv`, retail 0x2e73e0, 1384 bytes, unit tu-race.
 - Source: `RaceEvaluate.cpp`, the whole translation unit. It needs `-fstack-protector` in the unit's
   flags; the other selections of tu-race still measured non_reloc_diff=0 with it.
-- Status: 4 of 6 attempts used. 1384/1384 bytes, same instruction sequence throughout. The one
+- Status: 5 of 6 attempts used. 1384/1384 bytes, same instruction sequence throughout. The one
   difference is that r5 and r6 are swapped: retail keeps the GOT pointer (and the loop counters
   that share its register) in r5 and `this` in r6, ours the other way round. Not linked.
 
@@ -15,6 +15,7 @@
 | 2. `Player : SavePrimaryInterface, Character`; vector3d with a user copy constructor; path test split into two arms | 1384, operand orders and the second loop differ |
 | 3. Inline accessors for the compared fields; the `== getSize()` arm written first (this file) | 1384, only r5/r6 swapped |
 | 4. Form 3 with `opponents[2]` and a separate pointer at +0x20 | 1384, r4, r5 and r6 rotate (GOT r4, `this` r5, loop counter r6); worse |
+| 5. Form 3 with the comparison of one opponent in an inline member that returns bool | 1392, frame and registers differ throughout; worse |
 
 ## Findings
 

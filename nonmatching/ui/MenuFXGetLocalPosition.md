@@ -14,9 +14,11 @@ The size matches and the bytes match up to +0x50. There, the two `1.0f` stores o
 identity matrix are swapped. Retail stores `[sp,#0]` and then `[r4,#16]`; this build
 stores `[r4,#16]` and then `[sp,#0]`.
 
-Attempts: 4.
+Attempts: 5. Forms 1, 2 and 5 give identical bytes, so work on it has stopped.
 1. memset with m00 then m11.
 2. memset with m11 then m00. Same bytes as 1.
 3. Six explicit element stores. Diverged earlier, at +0x4.
 4. `inverse` declared before `world`. Size changed.
+5. In `src/game/rendering/menufx.cpp`, with the unit's own matrix class and the inverse taken in an
+   inline `matrix::transform_by_inverse`, as in gameswf. Same bytes as 1.
 The source in this folder is form 1.

@@ -16,6 +16,13 @@ public:
     vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d& operator=(const vector3d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
     vector3d operator+(const vector3d& other) const { return vector3d(X + other.X, Y + other.Y, Z + other.Z); }
     vector3d operator-(const vector3d& other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(const T v) const { return vector3d(X * v, Y * v, Z * v); }
@@ -164,74 +171,37 @@ public:
     LevelObject* getClickedTarget(glitch::core::line3d<float> ray, bool primary) const;
 };
 
-namespace {
-// Padded bounding-box test of one candidate's mesh against the ray.
-inline bool clickTest(MeshNode* mesh, bool transformed, float padding, const glitch::core::line3d<float>& ray)
+LevelObject* HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool primary) const
 {
     using glitch::core::aabbox3d;
     using glitch::core::vector3d;
-    aabbox3d<float> box;
-    vector3d<float> minEdge;
-    float maxX, maxY, maxZ;
-    if (transformed) {
-        const aabbox3d<float>& source = mesh->getTransformedBoundingBox();
-        minEdge.X = source.MinEdge.X;
-        minEdge.Y = source.MinEdge.Y;
-        minEdge.Z = source.MinEdge.Z;
-        maxX = source.MaxEdge.X;
-        maxY = source.MaxEdge.Y;
-        maxZ = source.MaxEdge.Z;
-    } else {
-        const aabbox3d<float>& source = mesh->getBoundingBox();
-        minEdge.X = source.MinEdge.X;
-        minEdge.Y = source.MinEdge.Y;
-        minEdge.Z = source.MinEdge.Z;
-        maxX = source.MaxEdge.X;
-        maxY = source.MaxEdge.Y;
-        maxZ = source.MaxEdge.Z;
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if ((!primary || LevelObject::s_type[object->getObjectType()] == 8) && object->isEnabled() &&
+            object->sceneNode && object->sceneNode->isVisible() && object->isVisibleOnScreen() &&
+            (object->flags & 4) && !object->isDead()) {
+            if (LevelObject::s_type[object->getObjectType()] == 8 && static_cast<Character*>(object)->isInAVehicle())
+                continue;
+            MeshNode* mesh = object->getSkinMesh();
+            if (mesh) {
+                float padding = object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f;
+                if (LevelObject::s_type[object->getObjectType()] == 8 && (Player::s_player->flags & 1))
+                    padding += padding;
+                aabbox3d<float> box;
+                if (GameObjectManager::isVehicle(object))
+                    box = mesh->getTransformedBoundingBox();
+                else
+                    box = mesh->getBoundingBox();
+                const vector3d<float> center = box.getCenter();
+                vector3d<float> lower = box.MinEdge - center;
+                const vector3d<float> minimum = box.MinEdge + lower.normalize() * padding;
+                vector3d<float> upper = box.MaxEdge - center;
+                const vector3d<float> maximum = upper.normalize() * padding + box.MaxEdge;
+                float nearDistance;
+                float farDistance;
+                if (aabbox3d<float>(minimum, maximum).intersectsWithSegment(ray, nearDistance, farDistance))
+                    return object;
+            }
+        }
     }
-    box = aabbox3d<float>(vector3d<float>(minEdge.X, minEdge.Y, minEdge.Z), vector3d<float>(maxX, maxY, maxZ));
-    const vector3d<float> center = box.getCenter();
-    vector3d<float> lower = box.MinEdge - center;
-    const vector3d<float> minimum = box.MinEdge + lower.normalize() * padding;
-    vector3d<float> upper = box.MaxEdge - center;
-    const vector3d<float> maximum = upper.normalize() * padding + box.MaxEdge;
-    float nearDistance;
-    float farDistance;
-    return aabbox3d<float>(minimum, maximum).intersectsWithSegment(ray, nearDistance, farDistance);
-}
-}
-
-LevelObject* HudScreen::getClickedTarget(glitch::core::line3d<float> ray, bool primary) const
-{
-    LevelObject* object = GameObjectManager::s_gom->GetFirst(0);
-    while (object) {
-        if (primary && LevelObject::s_type[object->getObjectType()] != 8) {
-            object = object->next;
-            continue;
-        }
-        if (!object->isEnabled() || !object->sceneNode || !object->sceneNode->isVisible() ||
-            !object->isVisibleOnScreen() || !(object->flags & 4) || object->isDead()) {
-            object = object->next;
-            continue;
-        }
-        if (LevelObject::s_type[object->getObjectType()] == 8 && static_cast<Character*>(object)->isInAVehicle()) {
-            object = object->next;
-            continue;
-        }
-
-        MeshNode* mesh = object->getSkinMesh();
-        if (!mesh) {
-            object = object->next;
-            continue;
-        }
-        float padding = object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f;
-        if (LevelObject::s_type[object->getObjectType()] == 8 && (Player::s_player->flags & 1))
-            padding += padding;
-
-        if (clickTest(mesh, GameObjectManager::isVehicle(object), padding, ray))
-            break;
-        object = object->next;
-    }
-    return object;
+    return 0;
 }
