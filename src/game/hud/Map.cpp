@@ -148,10 +148,8 @@ private:
 
 extern Map* gMap;
 
-// Retail merges this path into CarBar.cpp's .rodata; the named array keeps it
-// at its retail address.
-static const char kMapFile[] __attribute__((section(".rodata.kMapFile"))) =
-    "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\Map.cpp";
+// The source path is a plain literal, as in WCH; it lands in the pooled
+// .rodata.str1.4 at its retail address in CarBar.cpp's .rodata.
 
 Map* Map::getGMapInstance()
 {
@@ -212,6 +210,6 @@ Map::Map()
 Map* Map::getInstance()
 {
     if (!gMap)
-        gMap = new (kMapFile, 23, 1) Map();
+        gMap = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\Map.cpp", 23, 1) Map();
     return gMap;
 }

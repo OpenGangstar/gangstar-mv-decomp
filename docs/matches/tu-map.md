@@ -13,14 +13,8 @@ Notes:
 - The texture handle at +0 and the material at +76 are both `boost::intrusive_ptr`.
   Retail inlines the texture's release but calls the material's destructor. An explicit,
   inline specialization of `~intrusive_ptr<ITexture>` reproduces that.
-- The source path string used by `getInstance` is merged into CarBar.cpp's .rodata in
-  retail. It is a named array in its own section and a `merged_foreign` local_rodata row
-  (got-tools v3.7.6 item A), uncredited.
+- The source path string used by `getInstance` is a plain literal, as in WCH. It lands in
+  the pooled `.rodata.str1.4`, at its retail address in CarBar.cpp's .rodata.
 - Flags: the Vehicle.cpp TU set.
 
-## Verification status
-
-Waiting for got-tools v3.7.6: v3.7.5 rejects the `merged_foreign` key. With the unreleased
-v3.7.6 tools in a scratch tree, `tryunit tu-map` prints EXACT for all 8 symbols, rc=0, and
-the v3.7.6 TU rules report no errors. Without `merged_foreign`, v3.7.5 verifies the same
-8 EXACT.
+Verification: `tryunit tu-map` prints EXACT for all 8 symbols, rc=0 (got-tools v3.7.5).

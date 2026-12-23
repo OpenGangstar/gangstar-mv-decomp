@@ -76401,11 +76401,10 @@
         }
       },
       "local_rodata": {
-        ".rodata.kMapFile": {
+        ".rodata.str1.4": {
           "address": "0x5b9a48",
           "size": 64,
-          "sha256": "b08b8ccec6e9f590dea2015db4fab35f7b4662ce792a8ba8d0ca8d0c90a5558b",
-          "merged_foreign": true
+          "sha256": "b08b8ccec6e9f590dea2015db4fab35f7b4662ce792a8ba8d0ca8d0c90a5558b"
         }
       }
     },
