@@ -44,11 +44,6 @@
       "base_path": "build/android-arm/base/soundfade-getters.o"
     },
     {
-      "name": "stream-close",
-      "target_path": "build/android-arm/target/stream-close.o",
-      "base_path": "build/android-arm/base/stream-close.o"
-    },
-    {
       "name": "buffer-stream-tell",
       "target_path": "build/android-arm/target/buffer-stream-tell.o",
       "base_path": "build/android-arm/base/buffer-stream-tell.o"
@@ -62,11 +57,6 @@
       "name": "car-sound-callback-assignment",
       "target_path": "build/android-arm/target/car-sound-callback-assignment.o",
       "base_path": "build/android-arm/base/car-sound-callback-assignment.o"
-    },
-    {
-      "name": "stream-write-char",
-      "target_path": "build/android-arm/target/stream-write-char.o",
-      "base_path": "build/android-arm/base/stream-write-char.o"
     },
     {
       "name": "analogstick-state",
@@ -1157,11 +1147,6 @@
       "name": "grenade-molotov-explode",
       "target_path": "build/android-arm/target/grenade-molotov-explode.o",
       "base_path": "build/android-arm/base/grenade-molotov-explode.o"
-    },
-    {
-      "name": "stream-peek-read",
-      "target_path": "build/android-arm/target/stream-peek-read.o",
-      "base_path": "build/android-arm/base/stream-peek-read.o"
     },
     {
       "name": "buffer-stream-access",
@@ -4407,6 +4392,11 @@
       "name": "tu-background",
       "target_path": "build/android-arm/target/tu-background.o",
       "base_path": "build/android-arm/base/tu-background.objdiff.elf"
+    },
+    {
+      "name": "tu-stream",
+      "target_path": "build/android-arm/target/tu-stream.o",
+      "base_path": "build/android-arm/base/tu-stream.objdiff.elf"
     }
   ]
 }

@@ -704,15 +704,12 @@ state-base-defaults
 statebase-is-drawable
 statistics-constructors
 str2lang
-stream-close
-stream-peek-read
 stream-reader-read-as
 stream-texture-accessors
 stream-texture-manager-ctor
 stream-texture-manager-dtor
 stream-texture-manager-get
 stream-texture-mat-lookup
-stream-write-char
 stream-write-stream
 structs-basic-read
 structs-car-rental-read
