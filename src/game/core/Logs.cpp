@@ -1,3 +1,6 @@
+// Logs.cpp: one source for the retail translation unit Logs.cpp (STT_FILE #990), verified in
+// got-tools per-TU mode (miami_tu_v1). It replaces the former unit logs-stubs.
+//
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/core/Logs.cpp:18. See src/game/world/WCH-LICENSE.txt.
 // Logging is compiled out of the retail build.

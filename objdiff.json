@@ -2089,11 +2089,6 @@
       "base_path": "build/android-arm/base/camera-zoom.elf"
     },
     {
-      "name": "logs-stubs",
-      "target_path": "build/android-arm/target/logs-stubs.o",
-      "base_path": "build/android-arm/base/logs-stubs.o"
-    },
-    {
       "name": "camera-facing",
       "target_path": "build/android-arm/target/camera-facing.o",
       "base_path": "build/android-arm/base/camera-facing.elf"
@@ -5217,6 +5212,11 @@
       "name": "tu-side-mission-manager",
       "target_path": "build/android-arm/target/tu-side-mission-manager.o",
       "base_path": "build/android-arm/base/tu-side-mission-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-logs",
+      "target_path": "build/android-arm/target/tu-logs.o",
+      "base_path": "build/android-arm/base/tu-logs.objdiff.elf"
     }
   ]
 }

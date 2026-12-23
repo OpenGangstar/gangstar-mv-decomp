@@ -501,7 +501,6 @@ light-factory-lifetime
 lock-animate
 lock-constructor
 lock-set-target
-logs-stubs
 lowres-city-destructors
 lowres-city-scene-manager-ctor
 main-menu-update
