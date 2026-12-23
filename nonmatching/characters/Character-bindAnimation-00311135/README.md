@@ -23,6 +23,10 @@
 4. Iterator class with `operator*`/`operator++`/`operator!=`. Worse.
 5. `&node->children != hook` operand order, combined with the diagnostic `-fno-tree-ch`.
 
+6. In `tu-character`, the child iterator of `src/game/rendering/SetupRenderLayer.cpp` (`operator!=` as the negated `operator==`,
+   `void operator++()`), in an inline search helper. 332 B, the header is still copied. That iterator gives the uncopied
+   header in `setupRenderLayer`, so its shape alone is not the cause. This function is at its attempt limit.
+
 ## Next hypothesis
 
 Find a loop shape where `do_while_loop_p` holds: an empty latch and a header with more than the exit condition. A boost::intrusive-style iterator that carries a second member may do this, and the same shape may fix the `cmp` operand order.

@@ -2,7 +2,9 @@
 
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
-`CharacterTuNearMisses.cpp`. "Differing" counts non-relocation bytes that differ from retail.
+`CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
+`loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
+of the file that has `InitAllInOnes`. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
@@ -18,6 +20,9 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 | `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
 | `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 6 |
 | `useWeapon(bool)` | 0x317fe0 | 2388 / 2384 | 6 instructions | 6 |
+| `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
+| `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
+| `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 
 ## Remaining differences
 
@@ -61,6 +66,29 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
   `(-right.Z * 0) + right.X` with the product as first operand and loads `right.X` before the
   negation; ours passes `right.X` first. Everything else is equal. Next idea: write the sum as
   `z * 0.0f - x`, with `x = -right.X`.
+- `meleeHit`: two differences. Retail places the `weaponType == 1` block after the `isLocked` test
+  and ours before it, and retail holds `meleeHits` in r0 and `meleeCombo + 1` in r2 where ours
+  swaps the two. The layout dump suggests that retail gives the weapon test a block frequency near
+  2900 of 10000 (ours 2378), so an earlier branch probably has another predicted probability. The
+  velocity store matches: `const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);` as a
+  separate statement, with an implicit `b2Vec2` copy in `SetLinearVelocity`.
+- `loadAnimationFiles`: only the stack slots of 12 spilled string addresses differ (sp+0x8 to
+  sp+0x34). GCC orders them by register number, the register numbers come from the buckets of the
+  expression hash table, and a string is hashed by its label name (`*.LC1`, `*.LC2`, ...). Our first
+  label in this function is `.LC1`. A simulation of the hash with the dumped table size gives the
+  retail order for 18 as the lowest first label (then 38, 58, 118). Retail emits this function last,
+  so 18 other string literals of the unit come before it. The source should therefore be
+  right already, and it can match when the unit has all its string literals. Do not add unused
+  strings to reach the number. The verifier needs named arrays instead of literals, because the
+  linker merged the strings. Such arrays are hashed by their section anchor (`*.LANCHOR3` for our
+  first one). The same simulation, checked against 27 dumped buckets, gives 18 as the lowest
+  matching number there too (then 38, 66, 88). Without selection the function cannot stay in the
+  unit: bindings that only an extra definition uses are refused.
+  Functions are emitted in reverse source order, so the definition belongs at the top of the file.
+- `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
+  offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
+  and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
+  the function itself, without the inline helper, is further away (356 bytes).
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.

@@ -1051,3 +1051,247 @@ void Character::useWeapon(bool held)
         }
     }
 }
+
+// 0x31704c, 840 bytes.
+void Character::meleeHit()
+{
+    if (isMeleeBlocked() || (isCurrentPlayer() && Application::GetInstance()->controls->isLocked())) {
+        meleeHits = 0;
+        meleeCombo = -1;
+        meleeChained = false;
+        return;
+    }
+    if (isCurrentMainAnimation(103) && !isMainAnimationEnded())
+        return;
+
+    if (meleeHits > 0 && meleeCombo == -1) {
+        meleeCombo = 0;
+        meleeHits--;
+    }
+    if (getWeapon()->getWeaponType() != 1)
+        AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 13);
+    else
+        AnimationManager::getInstance()->switchAnimation(animationSet, 103, animationSet, meleeCombo + 110);
+    if (AnimationManager::getInstance()->getAnimation(animationSet, 103) <= 0)
+        return;
+
+    m_flinchVariant = -1;
+    setAnimation2(103, 1.0f, false, 1, 125, onMeleeHitAnimationEnd);
+    lastCombatTime = currentTime() + 2000;
+    if (!isInMeleeRange()) {
+        CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+        return;
+    }
+
+    CharacterSFXManager::getInstance()->playMeleeWooshSFX(this, meleeCombo);
+    CharacterSFXManager::getInstance()->playMeleeAttackSFX(this, meleeCombo);
+    turnToward(target->GetPosition(), false);
+    if (isCurrentPlayer()) {
+        const Vector3 position = GetPosition();
+        const Vector3 targetPosition = target->GetPosition();
+        Vector3 away = position - targetPosition;
+        away.normalize();
+        const Vector3 front = GetFront();
+        const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);
+        collisionBody->SetLinearVelocity(velocity);
+    }
+    if (meleeCombo == 2 && getWeapon()->getWeaponType() == 2) {
+        AOEDamage(this, GetPosition(), GetFront(), getWeapon()->getRange(), getWeapon()->getAngle(),
+            getWeapon()->getDamage() * 2);
+        return;
+    }
+    if (GameObjectManager::isCharacter(target)) {
+        Character* victim = static_cast<Character*>(target);
+        if (!victim->meleeOpponent
+            && (!victim->isCurrentPlayer() || (!(victim->stateFlags & 1) && !victim->hasAttacked(500)))) {
+            victim->b1105 = true;
+            victim->m_flinchVariant = meleeCombo;
+            if (!victim->isCurrentPlayer())
+                victim->turnToward(GetPosition(), false);
+        }
+    }
+    const int damage = getWeapon()->getDamage() * (meleeCombo == 2 ? 2 : 1);
+    target->applyDamage(damage, 1, this);
+}
+
+// 0x31ca7c, 2996 bytes. The declarations first, then the function.
+template<class T> class GameAllocator {
+public:
+    void deallocate(T* pointer, unsigned int)
+    {
+        if (pointer)
+            CustomFree(pointer, 0);
+    }
+};
+
+namespace std {
+struct __true_type {};
+
+// The STLport vector with the game allocator.
+template<class T> class vector<T, GameAllocator<T> > {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    vector(const vector& other);
+    ~vector()
+    {
+        if (start)
+            GameAllocator<T>().deallocate(start, endOfStorage - start);
+    }
+
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const __true_type& trivial, unsigned int count, bool atEnd);
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
+
+namespace glitch {
+namespace collada {
+class ISceneNodeAnimator;
+class CColladaDatabase {
+public:
+    ISceneNodeAnimator* constructAnimator() const;
+};
+}
+}
+
+class SceneAnimationSet {
+public:
+    static glitch::collada::CColladaDatabase* getColladaDatabase(int index, const char* file);
+};
+
+typedef std::vector<const char*, GameAllocator<const char*> > BoneNames;
+
+class CustomSceneNodeAnimatorFilter {
+public:
+    static CustomSceneNodeAnimatorFilter* createFilter(glitch::collada::ISceneNodeAnimator* animator, int set,
+        BoneNames bones, int mask);
+};
+
+void InitAllInOnes();
+
+// Creates the animation filters. The masks select all bones, the upper body, the lower body and
+// the two aiming sets.
+void Character::loadAnimationFiles()
+{
+    glitch::collada::ISceneNodeAnimator* animator
+        = SceneAnimationSet::getColladaDatabase(0, "./anim_ingame.bdae")->constructAnimator();
+
+    BoneNames allBones;
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, allBones, 1);
+
+    BoneNames upperBody;
+    upperBody.push_back("Bip01_Spine");
+    upperBody.push_back("Bip01_Spine1");
+    upperBody.push_back("Bip01_Neck");
+    upperBody.push_back("Bip01_Head");
+    upperBody.push_back("Bip01_HeadNub");
+    upperBody.push_back("Bip01_L_Clavicle");
+    upperBody.push_back("Bip01_L_UpperArm");
+    upperBody.push_back("Bip01_L_Forearm");
+    upperBody.push_back("Bip01_L_Hand");
+    upperBody.push_back("l_h_weapon");
+    upperBody.push_back("Bip01_R_Clavicle");
+    upperBody.push_back("Bip01_R_UpperArm");
+    upperBody.push_back("Bip01_R_Forearm");
+    upperBody.push_back("Bip01_R_Hand");
+    upperBody.push_back("r_h_weapon");
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, upperBody, 2);
+
+    BoneNames lowerBody;
+    lowerBody.push_back("Bip01_Pelvis");
+    lowerBody.push_back("Bip01-node");
+    lowerBody.push_back("Bip01_L_Thigh-node");
+    lowerBody.push_back("Bip01_L_Calf-node");
+    lowerBody.push_back("Bip01_L_Foot-node");
+    lowerBody.push_back("Bip01_L_Toe0-node");
+    lowerBody.push_back("Bip01_R_Thigh-node");
+    lowerBody.push_back("Bip01_R_Calf-node");
+    lowerBody.push_back("Bip01_R_Foot-node");
+    lowerBody.push_back("Bip01_R_Toe0-node");
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, lowerBody, 16);
+
+    BoneNames rightArm;
+    rightArm.push_back("Bip01_Neck");
+    rightArm.push_back("Bip01_Head");
+    rightArm.push_back("Bip01_HeadNub");
+    rightArm.push_back("Bip01_R_Clavicle");
+    rightArm.push_back("Bip01_R_UpperArm");
+    rightArm.push_back("Bip01_R_Forearm");
+    rightArm.push_back("Bip01_R_Hand");
+    rightArm.push_back("r_h_weapon");
+    rightArm.push_back("Bip01_Spine");
+    rightArm.push_back("Bip01_Spine1");
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, rightArm, 4);
+
+    BoneNames bothArms;
+    bothArms.push_back("Bip01_Neck");
+    bothArms.push_back("Bip01_Head");
+    bothArms.push_back("Bip01_HeadNub");
+    bothArms.push_back("Bip01_R_Clavicle");
+    bothArms.push_back("Bip01_R_UpperArm");
+    bothArms.push_back("Bip01_R_Forearm");
+    bothArms.push_back("Bip01_R_Hand");
+    bothArms.push_back("r_h_weapon");
+    bothArms.push_back("Bip01_Spine");
+    bothArms.push_back("Bip01_Spine1");
+    bothArms.push_back("Bip01_L_Clavicle");
+    bothArms.push_back("Bip01_L_UpperArm");
+    bothArms.push_back("Bip01_L_Forearm");
+    bothArms.push_back("Bip01_L_Hand");
+    bothArms.push_back("l_h_weapon");
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 0, bothArms, 8);
+
+    animator = SceneAnimationSet::getColladaDatabase(1, "./anim_alligator.bdae")->constructAnimator();
+    CustomSceneNodeAnimatorFilter::createFilter(animator, 1, allBones, 1);
+    InitAllInOnes();
+}
+
+// 0x314b58, 332 bytes. Uses the AllInOne classes of Character.cpp.
+// Returns an unused scene of a definition, or creates another one.
+static inline AllInOneInfo* getFreeAllInOne(int index)
+{
+    const unsigned int count = gAllInOnes[index].size();
+    for (unsigned int i = 0; i < count; ++i) {
+        AllInOneInfo* info = gAllInOnes[index][i];
+        if (!info->inUse)
+            return info;
+    }
+    gAllInOnes[index].resize(count + 1);
+    AllInOneInfo* info = new (CHARACTER_FILE, 329, 1) AllInOneInfo();
+    gAllInOnes[index][count] = info;
+    info->Construct(gAllInOneDefinitions[index]);
+    return gAllInOnes[index][count];
+}
+
+glitch::scene::ISceneNode* grabAllInOne(const char* name)
+{
+    if (!gUseAllInOneAnims || !strstr(name, "char_"))
+        return 0;
+    for (int i = 0; i < 4; ++i) {
+        const int mesh = gAllInOneDefinitions[i].GetMeshIdx(name);
+        if (mesh < 0)
+            continue;
+        AllInOneInfo* info = getFreeAllInOne(i);
+        glitch::scene::ISceneNode* node = info->meshes[mesh];
+        node->setUserPointer(info);
+        node->setVisible(true);
+        node->setRenderingLayer(150);
+        info->inUse = true;
+        reinterpret_cast<AnimatorTreeSelector*>(info->animation.helperB)->reset();
+        info->node->grab();
+        return info->node;
+    }
+    return 0;
+}

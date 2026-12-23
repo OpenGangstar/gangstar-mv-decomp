@@ -58031,6 +58031,14 @@
         "_ZN9Character11moveCoveredEff": {
           "address": "0x30e6f5",
           "kind": "code"
+        },
+        "_Z13InitAllInOnesv": {
+          "address": "0x31c8ad",
+          "kind": "code"
+        },
+        "_Z15DeinitAllInOnesv": {
+          "address": "0x3148d1",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -58984,6 +58992,56 @@
           "address": "0x3508e9",
           "size": 10,
           "sha256": "ca323fd67fe8b4e964e4944be7dad8fad4539da64dfe4277411c5a2f02bff737"
+        },
+        "_Z10GetMemStatR7MemStat": {
+          "address": "0x281509",
+          "size": 22,
+          "sha256": "8bcfa874341659e6b5171bf6deeb20930f2f974d2b022f2778062185ac743e58"
+        },
+        "_ZN12AllInOneInfo9ConstructER18AllInOneDefinition": {
+          "address": "0x3149f1",
+          "size": 360,
+          "sha256": "22ed1334d8a8dca136b792e93bbf7221d34dc8e701724fde4cc0f8b7a78edfac"
+        },
+        "_ZN13CLightFactory11getInstanceEv": {
+          "address": "0x285821",
+          "size": 88,
+          "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseC1EPKcPNS0_15CColladaFactoryE": {
+          "address": "0x46cd0d",
+          "size": 52,
+          "sha256": "cc116142c513fad0e5049feafe71cb64bcf0cf52a03982d2c7bc56477b69b53f"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseD1Ev": {
+          "address": "0x4740a9",
+          "size": 104,
+          "sha256": "a278e3f5b50f73a43a59508d2622ab5410cb3f1366a0003af449347c14d8cc75"
+        },
+        "_ZN6glitch7collada16CColladaDatabaseaSERKS1_": {
+          "address": "0x2b36d5",
+          "size": 116,
+          "sha256": "a0aeb8aea5230a44433901ff641e02186d94799bd059fdefcab5f3f213516c3d"
+        },
+        "_ZNK6glitch7collada16CColladaDatabase11getGeometryEi": {
+          "address": "0x46c045",
+          "size": 14,
+          "sha256": "3e778c05eb3347a14df48780a3c484df95b31fc2ce7a33385ff1fb12ce7ab9ac"
+        },
+        "_ZNSt6vectorIP12AllInOneInfoSaIS1_EE6resizeEjRKS1_": {
+          "address": "0x3148a9",
+          "size": 38,
+          "sha256": "96ae8b5c603eb72870a93cad7250ef173a3f2242f03c1218ce9b6c4a5f6ca15a"
+        },
+        "_ZNSt6vectorIPKc13GameAllocatorIS1_EE14_M_fill_insertEPS1_jRKS1_": {
+          "address": "0x3147c1",
+          "size": 48,
+          "sha256": "13c9e159546b9ac4573237893763ffeb9ee88ec132043fbaf44c30c730f0613f"
+        },
+        "_ZNSt6vectorIPKc13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb": {
+          "address": "0x314719",
+          "size": 168,
+          "sha256": "f7e587fabcc14e5acb0d7a35f98120bd46a6b06e2019d8d16652c278fa51dab0"
         }
       },
       "external_globals": {
@@ -59085,6 +59143,21 @@
         },
         "_ZTV14IEventReceiver": {
           "got_slot": "0x674474"
+        },
+        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
+          "got_slot": "0x676e98"
+        },
+        "gAllInOneDefinitions": {
+          "got_slot": "0x675f7c"
+        },
+        "gAllInOnes": {
+          "got_slot": "0x674ad0"
+        },
+        "gTempFirstTime": {
+          "got_slot": "0x67668c"
+        },
+        "gUseAllInOneAnims": {
+          "got_slot": "0x67562c"
         }
       },
       "extra_definitions": [
@@ -59140,7 +59213,6 @@
         }
       },
       "kept_weak": [
-        "_ZN12AllInOneInfoD1Ev",
         "_ZNK18AllInOneDefinition10GetMeshIdxEPKc",
         "_ZNK9Character9isDrivingEv"
       ],
@@ -59195,6 +59267,12 @@
           "address": "0x5ba764",
           "size": 16,
           "sha256": "97edb72533a50dfa5a0b2410c2376cbee674718ec7014163695762d8eaef29d5",
+          "merged_foreign": true
+        },
+        ".rodata._ZL20kCharacterMeshPrefix": {
+          "address": "0x5bb398",
+          "size": 8,
+          "sha256": "4a1d79895c6f603bac8bbf71fb358eb5a16102055085aa9999e5840ebdc47b10",
           "merged_foreign": true
         }
       },

@@ -1836,6 +1836,7 @@ public:
 
 template<class T> class GameVector {
 public:
+    GameVector() : start(0), finish(0), endOfStorage(0) {}
     ~GameVector()
     {
         if (start)
@@ -4060,27 +4061,180 @@ public:
     void unlockWeapon(int weapon, WeaponInfos& infos, bool notify);
 };
 
+template<class T> class GameAllocator {};
+
+namespace std {
+template<class T> class allocator {};
+struct __true_type {};
+
+// The STLport vector, with the members that this unit uses.
+template<class T> class vector<T, allocator<T> > {
+public:
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+    void resize(unsigned int count, const T& value = T());
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+template<class T> class vector<T, GameAllocator<T> > {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    vector(const vector& other);
+    ~vector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    unsigned int size() const { return finish - start; }
+    const T& operator[](unsigned int index) const { return start[index]; }
+    T* begin() { return start; }
+    T* end() { return finish; }
+    T* erase(T* first, T* last)
+    {
+        if (first != last)
+            finish = first;
+        return first;
+    }
+    void insert(T* position, unsigned int count, const T& value) { _M_fill_insert(position, count, value); }
+    void resize(unsigned int count, const T& value = T())
+    {
+        if (count < size())
+            erase(begin() + count, end());
+        else
+            insert(end(), count - size(), value);
+    }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_fill_insert(T* position, unsigned int count, const T& value);
+    void _M_insert_overflow(T* position, const T& value, const __true_type& trivial, unsigned int count, bool atEnd);
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
+
+namespace glitch {
+namespace collada {
+class CColladaFactory {
+};
+
+struct SGeometry {
+    int unknown0;
+    const char* name;
+};
+
+struct SLibraries {
+    unsigned char unknown0[0x64];
+    unsigned int geometryCount;
+};
+
+struct SCollada {
+    unsigned char unknown0[0x20];
+    SLibraries* libraries;
+};
+
+struct CResFile {
+    unsigned char unknown0[0x24];
+    SCollada* collada;
+};
+
+class CColladaDatabase {
+public:
+    CColladaDatabase(const char* file, CColladaFactory* factory);
+    const SGeometry* getGeometry(int index) const;
+    CColladaDatabase() : resource(0), factory(&DefaultFactory) {}
+    CColladaDatabase(const CColladaDatabase& other);
+    ~CColladaDatabase();
+    CColladaDatabase& operator=(const CColladaDatabase& other);
+
+    static CColladaFactory DefaultFactory;
+
+    CResFile* resource;
+    CColladaFactory* factory;
+};
+}
+}
+
 class AllInOneDefinition {
 public:
     int GetMeshIdx(const char* name) const;
 
-private:
-    unsigned char unknown0[20];
-    GameVector<const char*> meshNames; 
+    const char* file;
+    unsigned int count;
+    int unknown8;
+    glitch::collada::CColladaDatabase database;  // +0xc
+    std::vector<const char*, GameAllocator<const char*> > meshNames;  // +0x14
+};
+
+struct AllInOneAnimation {
+    AllInOneAnimation() : root(0), mesh(0), shadow(0), helperA(0), helperB(0) {}
+
+    glitch::scene::ISceneNode* root;
+    void* mesh;
+    glitch::scene::ISceneNode* shadow;
+    glitch::scene::ISceneNode* head;
+    int unknown16;
+    AllInOneHelper* helperA;  // the SceneAnimationSet
+    AllInOneHelper* helperB;  // the AnimatorTreeSelector
 };
 
 class AllInOneInfo {
 public:
-    __attribute__((used)) ~AllInOneInfo();
+    AllInOneInfo()
+    {
+        inUse = false;
+        node = 0;
+        rootNode = 0;
+        shadowNode = 0;
+    }
+    __attribute__((used, noinline)) ~AllInOneInfo();
+    void Construct(AllInOneDefinition& definition);
 
-private:
-    int unknown0;
-    glitch::scene::ISceneNode* node; 
-    GameVector<int> entries;         
-    unsigned char unknown20[28];
-    AllInOneHelper* helperA;         
-    AllInOneHelper* helperB;         
+    bool inUse;
+    glitch::scene::ISceneNode* node;
+    GameVector<glitch::scene::ISceneNode*> meshes;
+    glitch::scene::ISceneNode* rootNode;
+    glitch::scene::ISceneNode* shadowNode;
+    AllInOneAnimation animation;  // +0x1c
 };
+
+// push_back has several callers in the retail unit. The explicit instantiation declaration keeps
+// GCC from inlining it early, as it does with a function that has a single caller.
+extern template void std::vector<const char*, GameAllocator<const char*> >::push_back(const char* const&);
+
+void InitAllInOnes();
+
+class CLightFactory : public glitch::collada::CColladaFactory {
+public:
+    static CLightFactory* getInstance();
+};
+
+struct MemStat {
+    int values[2];
+};
+
+void GetMemStat(MemStat& stat);
+
+static const char kCharacterMeshPrefix[] = "char_";
+
+extern bool gUseAllInOneAnims;
+extern bool gTempFirstTime;
+extern AllInOneDefinition gAllInOneDefinitions[4];
+extern std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> > gAllInOnes[4];
 
 extern "C" double sin(double);
 extern "C" double cos(double);
@@ -6113,7 +6267,7 @@ void Character::die(bool idleDeath, bool)
     stateFlags &= ~1u;
 }
 
-inline __attribute__((used)) int AllInOneDefinition::GetMeshIdx(const char* name) const
+inline __attribute__((used, noinline)) int AllInOneDefinition::GetMeshIdx(const char* name) const
 {
     for (unsigned int i = 0; i < meshNames.size(); ++i) {
         if (strstr(name, meshNames[i]))
@@ -6124,10 +6278,10 @@ inline __attribute__((used)) int AllInOneDefinition::GetMeshIdx(const char* name
 
 inline AllInOneInfo::~AllInOneInfo()
 {
-    delete helperB;
-    helperB = 0;
-    delete helperA;
-    helperA = 0;
+    delete animation.helperB;
+    animation.helperB = 0;
+    delete animation.helperA;
+    animation.helperA = 0;
     node->drop();
 }
 
@@ -6379,6 +6533,24 @@ bool Character::canRotate(float angle, float target, float tolerance)
     }
     m_lastTarget = target;
     return result;
+}
+
+void DeinitAllInOnes()
+{
+    for (int i = 0; i < 4; ++i) {
+        std::vector<AllInOneInfo*, std::allocator<AllInOneInfo*> >& infos = gAllInOnes[i];
+        for (int j = 0; j < infos.size(); ++j) {
+            AllInOneInfo*& info = infos[j];
+            delete info;
+            info = 0;
+        }
+        infos.resize(0);
+    }
+    for (int i = 0; i < 4; ++i) {
+        gAllInOneDefinitions[i].database = glitch::collada::CColladaDatabase();
+        gAllInOneDefinitions[i].meshNames.resize(0);
+    }
+    gTempFirstTime = true;
 }
 
 void Character::startDriving()
@@ -7380,4 +7552,38 @@ Character::~Character()
     aiController = 0;
     delete[] unknown1500;
     unknown1500 = 0;
+}
+
+// Loads the all-in-one scenes: collects the names of the character meshes and creates the scenes.
+void InitAllInOnes()
+{
+    if (!gTempFirstTime)
+        return;
+    gTempFirstTime = false;
+    if (!gUseAllInOneAnims)
+        return;
+
+    for (int i = 0; i < 4; ++i) {
+        AllInOneDefinition& definition = gAllInOneDefinitions[i];
+        MemStat before;
+        MemStat loaded;
+        GetMemStat(before);
+        glitch::collada::CColladaDatabase database(gAllInOneDefinitions[i].file, CLightFactory::getInstance());
+        if (!database.resource)
+            continue;
+        GetMemStat(loaded);
+        gAllInOneDefinitions[i].database = database;
+        for (int j = 0; j < database.resource->collada->libraries->geometryCount; ++j) {
+            if (strstr(database.getGeometry(j)->name, kCharacterMeshPrefix))
+                gAllInOneDefinitions[i].meshNames.push_back(static_cast<const char*>(database.getGeometry(j)->name));
+        }
+        gAllInOnes[i].resize(gAllInOneDefinitions[i].count);
+        for (int j = 0; j < gAllInOneDefinitions[i].count; ++j) {
+            AllInOneInfo* info = new (CHARACTER_FILE, 275, 1) AllInOneInfo();
+            gAllInOnes[i][j] = info;
+            info->Construct(definition);
+        }
+        MemStat after;
+        GetMemStat(after);
+    }
 }
