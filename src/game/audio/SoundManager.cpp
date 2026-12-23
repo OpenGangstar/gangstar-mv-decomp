@@ -251,6 +251,8 @@ template <class T> void SafeDeleteArray(T*& array)
 class SoundManager : public IUpdatable {
 public:
     struct SoundInfo {
+        ~SoundInfo() {}
+
         unsigned int type;                  // +0
         int channel;                        // +4
         int unknown08;
@@ -364,9 +366,6 @@ private:
     RadioStationController radio;           // +604
     int radioStationCount;                  // +632
 };
-
-// SoundManager::SoundInfo's helper instance is not matched yet.
-template <> void SafeDeleteArray<SoundManager::SoundInfo>(SoundManager::SoundInfo*& array);
 
 void soundEndCallback();
 

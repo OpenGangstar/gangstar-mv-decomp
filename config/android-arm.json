@@ -64223,6 +64223,10 @@
           "kind": "code",
           "address": "0x36f939"
         },
+        "_Z15SafeDeleteArrayIN12SoundManager9SoundInfoEEvRPT_": {
+          "address": "0x36f975",
+          "kind": "code"
+        },
         "_ZN12SoundManager6unInitEv": {
           "kind": "code",
           "address": "0x36fb89"
@@ -64282,11 +64286,6 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_Z15SafeDeleteArrayIN12SoundManager9SoundInfoEEvRPT_": {
-          "address": "0x36f975",
-          "size": 60,
-          "sha256": "212b5603a8b3ba5691e13d564cd782ea760436583eb94ab7e71c133dce9f9bc2"
         },
         "_ZN11FileManager11_GetDvdNameEi": {
           "address": "0x281905",
