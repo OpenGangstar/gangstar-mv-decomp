@@ -73,8 +73,20 @@ class GenericGotSpecTests(unittest.TestCase):
         records = evidence.get("symbols", evidence)
         for unit, entries in records.items():
             if unit in CONFIG["units"]:
+                validate = build.unit_record_validator(CONFIG["units"][unit])
                 for record in entries.values():
-                    build.validate_unit_record(CONFIG["units"][unit], record)
+                    validate(record)
+
+    def test_record_checker_agrees_with_check_record(self):
+        fields = {**g.record_fields(spec()), **{key: "x" for key in g.RECORD_EVIDENCE_KEYS}}
+        check = g.record_checker(spec())
+        self.assertEqual(check(fields), g.check_record(spec(), fields))
+        for bad in ({**fields, "context_profile": "other"}, {**fields, "extra": 1},
+                    {k: v for k, v in fields.items() if k != "external_functions"}):
+            for function in (check, lambda record: g.check_record(spec(), record)):
+                with self.subTest(keys=sorted(bad)), self.assertRaises(ValueError):
+                    function(bad)
+        check(fields)  # an earlier rejection leaves no state behind
 
     def test_real_unit_spec_is_accepted_and_closed(self):
         bindings, globals_, rodata = g.validate_spec(spec())
