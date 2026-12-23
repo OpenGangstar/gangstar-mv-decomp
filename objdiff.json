@@ -2914,11 +2914,6 @@
       "base_path": "build/android-arm/base/app-callback-flags.o"
     },
     {
-      "name": "jni-native-stubs",
-      "target_path": "build/android-arm/target/jni-native-stubs.o",
-      "base_path": "build/android-arm/base/jni-native-stubs.o"
-    },
-    {
       "name": "launch-twitter",
       "target_path": "build/android-arm/target/launch-twitter.o",
       "base_path": "build/android-arm/base/launch-twitter.o"
@@ -3072,11 +3067,6 @@
       "name": "android-accelerometer-bridge",
       "target_path": "build/android-arm/target/android-accelerometer-bridge.o",
       "base_path": "build/android-arm/base/android-accelerometer-bridge.o"
-    },
-    {
-      "name": "gl-surface-view-touch",
-      "target_path": "build/android-arm/target/gl-surface-view-touch.o",
-      "base_path": "build/android-arm/base/gl-surface-view-touch.o"
     },
     {
       "name": "application-internal-interrupt",
@@ -5227,6 +5217,11 @@
       "name": "tu-state-machine",
       "target_path": "build/android-arm/target/tu-state-machine.o",
       "base_path": "build/android-arm/base/tu-state-machine.objdiff.elf"
+    },
+    {
+      "name": "tu-android-main",
+      "target_path": "build/android-arm/target/tu-android-main.o",
+      "base_path": "build/android-arm/base/tu-android-main.objdiff.elf"
     }
   ]
 }

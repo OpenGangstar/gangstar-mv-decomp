@@ -346,7 +346,6 @@ get-low-res-far-plane
 get-renderer-name
 gl-media-player-bridge
 gl-res-loader-bridge
-gl-surface-view-touch
 global-tweaks-ctor
 gom-spawn-game-object
 gom-spawn-npc
@@ -477,7 +476,6 @@ item-grab-scene-node
 item-scene-and-pickup
 item-setup-scene-node
 item-unlocked
-jni-native-stubs
 launch-twitter
 level-object-accessors
 level-object-constructors
