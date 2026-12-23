@@ -23,6 +23,7 @@ of the file that has `InitAllInOnes`. "Differing" counts non-relocation bytes th
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
+| `AllInOneInfo::Construct` | 0x3149f0 | 360 / 360 | one block, 9 instructions | at least 7 |
 
 ## Remaining differences
 
@@ -89,6 +90,20 @@ of the file that has `InitAllInOnes`. "Differing" counts non-relocation bytes th
   offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
   and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
   the function itself, without the inline helper, is further away (356 bytes).
+- `AllInOneInfo::Construct`: apply `AllInOneInfoConstruct.patch` to `Character.cpp`. Everything is
+  equal except the place of the `memmove` call in the inlined vector overflow. Retail skips it with
+  `beq` and continues; ours puts the call at the end of the function and branches there with `bne`.
+  An earlier worker tried at least four forms and three more were tried here, so the limit is
+  exceeded by at least one. What brought it from 104 to 9 instructions is the explicit instantiation
+  declaration of `_M_insert_overflow`: it makes GCC inline that function late, so the overflow path
+  gets the low probability of a call. The same declaration for `push_back` changed nothing. Next
+  idea: the test `size ? memmove(...) + size : result` needs a higher predicted probability. The
+  out-of-line `const char*` copy at 0x314718 has the same first `memmove` inline and its second one
+  out of line, so it is a good place to study the source form of `__copy_trivial`.
+- `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
+  `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
+  `SceneNodeIterator` with a `static_cast` from a list hook base class of `ISceneNode`. This was not
+  tried for those two functions, which are at their limit.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
