@@ -254,8 +254,8 @@ class LinkTests(unittest.TestCase):
     def test_script_places_sinit_and_discards_only_the_init_array(self):
         script = g.render_script({".text._ZN5World11GetInstanceEv": 0x2b458c}, {}, "selected.o", (), (), self.SINIT)
         self.assertIn(f" .sinit 0x2b450c : {{ [s]elected.o({TEXT}) }}", script)
-        self.assertEqual(script.splitlines()[1], " /DISCARD/ : { [s]elected.o(.init_array) }")
-        self.assertNotIn("/DISCARD/", g.render_script({}, {}, "selected.o"))
+        self.assertEqual(script.splitlines()[2], " /DISCARD/ : { [s]elected.o(.init_array) }")
+        self.assertEqual(g.render_script({}, {}, "selected.o").count("/DISCARD/"), 1)
         self.assertIn((".sinit", 0x2b450c, TEXT), g.unit_sections({}, {}, (), self.SINIT))
         with self.assertRaises(ValueError):
             g.unit_sections({}, {}, (), {**self.SINIT, "section": ".text._GLOBAL__I_*"})

@@ -151,8 +151,21 @@ def read_tu_rows(path):
         return {int(row["address"], 16): row for row in csv.DictReader(handle, delimiter="\t")}
 
 
+_SYMBOLS_CACHE = {}
+
+
 def read_symbols(path):
-    """Defined .symtab globals by name: [(section, value, size, type)]."""
+    """Defined .symtab globals by name: [(section, value, size, type)]. Read-only: the result of
+    the last file content is shared between callers."""
+    key = hashlib.sha256(Path(path).read_bytes()).digest()
+    if key not in _SYMBOLS_CACHE:
+        found = _parse_symbols(path)
+        _SYMBOLS_CACHE.clear()
+        _SYMBOLS_CACHE[key] = found
+    return _SYMBOLS_CACHE[key]
+
+
+def _parse_symbols(path):
     found = {}
     with open(path, encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle, delimiter="\t"):
