@@ -153,6 +153,22 @@ class UnitRuleTests(unittest.TestCase):
                          [".rodata", ".bss", ".data.rel.ro", ".data", ".rodata"])
 
 
+class SymbolTableTests(unittest.TestCase):
+    HEADER = "name\tbinding\tsection\tvalue\tsize\ttype\n"
+
+    def test_symbols_are_read_again_when_the_file_changes_and_cannot_be_modified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "symbols.tsv"
+            path.write_text(self.HEADER + "f\t1\t.text\t0x101\t4\t2\n", encoding="utf-8")
+            first = r.read_symbols(path)
+            self.assertEqual(first["f"], ((".text", 0x101, 4, 2),))
+            self.assertIs(r.read_symbols(path), first)
+            with self.assertRaises(TypeError):
+                first["g"] = ()
+            path.write_text(self.HEADER + "f\t1\t.text\t0x201\t4\t2\n", encoding="utf-8")
+            self.assertEqual(r.read_symbols(path)["f"], ((".text", 0x201, 4, 2),))
+
+
 class ListAndTableTests(unittest.TestCase):
     def test_lists_may_only_shrink(self):
         self.assertEqual(r.check_shrink(["a"], None, "L"), [])

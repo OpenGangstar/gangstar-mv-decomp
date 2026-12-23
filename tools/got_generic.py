@@ -3111,6 +3111,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
          unit_object, metadata["late_metadata"].name, *local_objects_, cwd=directory)
     require(digest((directory / unit_object).read_bytes()) == before, "selected object changed during link")
     linked = ElfFile.load(str(linked_path))
+    require(not any(s.name == UNIT_NAMES for s in linked.sections), "early context name references were not discarded")
     validate_linked_unit_sections(linked, compiled, placements, placed_data(spec), analysis["extras"],
                                   analysis["discarded"], sinit)
     validate_linked_static_initializer(linked, sinit)
