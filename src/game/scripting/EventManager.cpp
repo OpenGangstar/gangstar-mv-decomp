@@ -2,39 +2,44 @@
 // (STT_FILE #16903), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former EventManagerDestructor.cpp and EventManagerQueues.cpp units, EventManager::_trace from
 // EventAccessors.cpp and EventManager::raise(const IEvent*) from ScriptStateForwarders.cpp.
-// Functions appear in retail address order; setup, _attach, _detach,
-// refresh, raise(const IEvent&), update and updateEvents are not matched yet and are only
-// declared.
+// Functions appear in retail address order; updateEvents is not matched yet.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/scripting/EventManager.cpp:15,17. See src/game/world/WCH-LICENSE.txt. Partial Miami
 // ABI view. WCH stores pending registrations and queued events in fixed arrays; Miami replaces
 // them with STLport lists (GameAllocator nodes from CustomAlloc/CustomFree): the event-ID ->
 // receiver-list map at +4, the queued-event list at +28, the pending-registration list at +36
-// and the dispatch depth at +44. IUpdatable::update and EventManager::update are declared out
-// of line, so the vtables stay external.
+// and the dispatch depth at +44. IUpdatable::update is declared out of line, so its vtable
+// stays external.
+//
+// The STLport view keeps the library's iterator shape: an iterator has a user copy
+// constructor, a const_iterator is trivially copyable, and comparisons take a const_iterator
+// by value. The compare operand order and the jump threading in retail depend on it.
 
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int type);
 
-class IEventReceiver;
+inline void* operator new(unsigned int, void* place) { return place; }
 
 template<class T> class GameAllocator {
 public:
-    void deallocate(T* pointer, unsigned int)
-    {
-        CustomFree(pointer, 0);
-    }
+    T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
 };
 
-namespace std {
-template<class T> struct less;
-template<class A, class B> struct pair;
-template<class T> class allocator;
-template<class T, class Alloc> class list;
-}
+// ---------------------------------------------------------------------------
+// STLport view
 
 namespace stlp_priv {
+
+struct _List_node_base {
+    _List_node_base* _M_next;
+    _List_node_base* _M_prev;
+};
+
+template<class T> struct _List_node : _List_node_base {
+    T _M_data;
+};
 
 struct _Rb_tree_node_base {
     bool _M_color;
@@ -43,12 +48,190 @@ struct _Rb_tree_node_base {
     _Rb_tree_node_base* _M_right;
 };
 
-template<class T> struct _Select1st;
-template<class T> struct _MapTraitsT;
+template<class Value> struct _Rb_tree_node : _Rb_tree_node_base {
+    Value _M_value_field;
+};
+
+} // namespace stlp_priv
+
+namespace std {
+
+template<class T> class allocator;
+
+template<class T> struct less {
+    bool operator()(const T& x, const T& y) const { return x < y; }
+};
+
+template<class First, class Second> struct pair {
+    typedef First first_type;
+
+    First first;
+    Second second;
+};
+
+template<class T> struct _Nonconst_traits;
+template<class T> struct _Const_traits {
+    typedef const T& reference;
+    typedef _Const_traits<T> _ConstTraits;
+    typedef _Nonconst_traits<T> _NonConstTraits;
+};
+template<class T> struct _Nonconst_traits {
+    typedef T& reference;
+    typedef _Const_traits<T> _ConstTraits;
+    typedef _Nonconst_traits<T> _NonConstTraits;
+};
+
+struct _List_iterator_base {
+    stlp_priv::_List_node_base* _M_node;
+
+    _List_iterator_base(stlp_priv::_List_node_base* node) : _M_node(node) {}
+    void _M_incr() { _M_node = _M_node->_M_next; }
+};
+
+template<class T, class Traits> struct _List_iterator : _List_iterator_base {
+    typedef _List_iterator<T, typename Traits::_NonConstTraits> iterator;
+    typedef _List_iterator<T, typename Traits::_ConstTraits> const_iterator;
+
+    explicit _List_iterator(stlp_priv::_List_node_base* node) : _List_iterator_base(node) {}
+    // Copy constructor of iterator, conversion from iterator for const_iterator.
+    _List_iterator(const iterator& other) : _List_iterator_base(other._M_node) {}
+
+    typename Traits::reference operator*() const
+    {
+        return static_cast<stlp_priv::_List_node<T>*>(_M_node)->_M_data;
+    }
+    _List_iterator& operator++()
+    {
+        _M_incr();
+        return *this;
+    }
+    bool operator==(const_iterator other) const { return _M_node == other._M_node; }
+    bool operator!=(const_iterator other) const { return _M_node != other._M_node; }
+};
+
+template<class Iterator> inline int distance(Iterator first, const Iterator& last)
+{
+    int count = 0;
+    while (first != last) {
+        ++first;
+        ++count;
+    }
+    return count;
+}
+
+template<class T, class Alloc> class list {
+    typedef stlp_priv::_List_node_base NodeBase;
+    typedef stlp_priv::_List_node<T> Node;
+
+public:
+    typedef _List_iterator<T, _Nonconst_traits<T> > iterator;
+    typedef _List_iterator<T, _Const_traits<T> > const_iterator;
+
+    list() { _M_node._M_prev = _M_node._M_next = &_M_node; }
+    ~list() { clear(); }
+
+    iterator begin() { return iterator(_M_node._M_next); }
+    iterator end() { return iterator(&_M_node); }
+    const_iterator begin() const { return const_iterator(_M_node._M_next); }
+    const_iterator end() const { return const_iterator(const_cast<NodeBase*>(&_M_node)); }
+    bool empty() const { return _M_node._M_next == &_M_node; }
+    unsigned int size() const { return distance(begin(), end()); }
+    T& front() { return *begin(); }
+
+    iterator insert(iterator position, const T& value)
+    {
+        Node* node = static_cast<Node*>(CustomAlloc(sizeof(Node)));
+        new (&node->_M_data) T(value);
+        NodeBase* next = position._M_node;
+        NodeBase* previous = next->_M_prev;
+        node->_M_next = next;
+        node->_M_prev = previous;
+        previous->_M_next = node;
+        next->_M_prev = node;
+        return iterator(node);
+    }
+    void push_back(const T& value) { insert(end(), value); }
+
+    iterator erase(iterator position)
+    {
+        NodeBase* next = position._M_node->_M_next;
+        NodeBase* previous = position._M_node->_M_prev;
+        Node* node = static_cast<Node*>(position._M_node);
+        previous->_M_next = next;
+        next->_M_prev = previous;
+        GameAllocator<Node>().deallocate(node, 1);
+        return iterator(next);
+    }
+    void pop_front() { erase(begin()); }
+
+    void clear()
+    {
+        Node* current = static_cast<Node*>(_M_node._M_next);
+        while (current != &_M_node) {
+            Node* node = current;
+            current = static_cast<Node*>(current->_M_next);
+            GameAllocator<Node>().deallocate(node, 1);
+        }
+        _M_node._M_next = &_M_node;
+        _M_node._M_prev = &_M_node;
+    }
+
+private:
+    NodeBase _M_node;
+};
+
+} // namespace std
+
+namespace stlp_priv {
+
+template<class Pair> struct _Select1st {
+    const typename Pair::first_type& operator()(const Pair& value) const { return value.first; }
+};
+
+template<class T> struct _MapConstTraitsT;
+template<class T> struct _MapTraitsT {
+    typedef T& reference;
+    typedef T* pointer;
+    typedef _MapConstTraitsT<T> _ConstTraits;
+    typedef _MapTraitsT<T> _NonConstTraits;
+};
+template<class T> struct _MapConstTraitsT {
+    typedef const T& reference;
+    typedef const T* pointer;
+    typedef _MapConstTraitsT<T> _ConstTraits;
+    typedef _MapTraitsT<T> _NonConstTraits;
+};
+
+struct _Rb_tree_base_iterator {
+    _Rb_tree_node_base* _M_node;
+
+    _Rb_tree_base_iterator(_Rb_tree_node_base* node) : _M_node(node) {}
+};
+
+template<class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_iterator {
+    typedef _Rb_tree_iterator<Value, typename Traits::_NonConstTraits> iterator;
+    typedef _Rb_tree_iterator<Value, typename Traits::_ConstTraits> const_iterator;
+
+    explicit _Rb_tree_iterator(_Rb_tree_node_base* node) : _Rb_tree_base_iterator(node) {}
+    // Copy constructor of iterator, conversion from iterator for const_iterator.
+    _Rb_tree_iterator(const iterator& other) : _Rb_tree_base_iterator(other._M_node) {}
+
+    typename Traits::reference operator*() const
+    {
+        return static_cast<_Rb_tree_node<Value>*>(_M_node)->_M_value_field;
+    }
+    typename Traits::pointer operator->() const { return &(operator*()); }
+    bool operator==(const_iterator other) const { return _M_node == other._M_node; }
+    bool operator!=(const_iterator other) const { return _M_node != other._M_node; }
+};
 
 template<class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
 class _Rb_tree {
+    typedef _Rb_tree_node_base* BasePtr;
+
 public:
+    typedef _Rb_tree_iterator<Value, Traits> iterator;
+
     _Rb_tree()
     {
         _M_header._M_parent = 0;
@@ -57,10 +240,22 @@ public:
         _M_header._M_color = false;
         _M_node_count = 0;
     }
+    ~_Rb_tree() { clear(); }
 
-    ~_Rb_tree()
+    iterator end() { return iterator(&_M_header); }
+
+    iterator find(const Key& key) { return iterator(_M_find(key)); }
+
+    void erase(iterator position);
+
+    unsigned int erase_unique(const Key& key)
     {
-        clear();
+        BasePtr y = _M_find(key);
+        if (y != &_M_header) {
+            erase(iterator(y));
+            return 1;
+        }
+        return 0;
     }
 
     void clear()
@@ -77,89 +272,97 @@ public:
     void _M_erase(_Rb_tree_node_base* node);
 
 private:
+    static const Key& _S_key(BasePtr node)
+    {
+        return static_cast<_Rb_tree_node<Value>*>(node)->_M_value_field.first;
+    }
+
+    BasePtr _M_find(const Key& key) const
+    {
+        BasePtr y = const_cast<BasePtr>(&_M_header);
+        BasePtr x = _M_header._M_parent;
+        while (x != 0) {
+            if (!Compare()(_S_key(x), key)) {
+                y = x;
+                x = x->_M_left;
+            } else {
+                x = x->_M_right;
+            }
+        }
+        if (y != &_M_header) {
+            if (Compare()(key, _S_key(y)))
+                y = const_cast<BasePtr>(&_M_header);
+        }
+        return y;
+    }
+
     _Rb_tree_node_base _M_header;
     unsigned int _M_node_count;
+    Compare _M_key_compare;
 };
 
-}
+} // namespace stlp_priv
 
-typedef std::list<IEventReceiver*, GameAllocator<IEventReceiver*> > ReceiverList;
-typedef std::pair<const int, ReceiverList> ReceiverMapValue;
-typedef stlp_priv::_Rb_tree<int, std::less<int>, ReceiverMapValue,
-                            stlp_priv::_Select1st<ReceiverMapValue>,
-                            stlp_priv::_MapTraitsT<ReceiverMapValue>,
-                            std::allocator<ReceiverMapValue> > ReceiverMapTree;
+namespace std {
 
-inline void* operator new(unsigned int, void* place) { return place; }
-
-// STLport list with an embedded sentinel node.
-template<class T> class GameList {
+template<class Key, class T, class Compare, class Alloc> class map {
 public:
-    GameList()
-    {
-        sentinel.prev = sentinel.next = &sentinel;
-    }
+    typedef pair<const Key, T> value_type;
+    typedef stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
+                                stlp_priv::_MapTraitsT<value_type>, Alloc> Tree;
+    typedef typename Tree::iterator iterator;
 
-    ~GameList()
-    {
-        clear();
-    }
-
-    void clear()
-    {
-        Node* current = static_cast<Node*>(sentinel.next);
-        while (current != &sentinel) {
-            Node* node = current;
-            current = static_cast<Node*>(current->next);
-            GameAllocator<Node>().deallocate(node, 1);
-        }
-        sentinel.next = &sentinel;
-        sentinel.prev = &sentinel;
-    }
-
-    void push_back(const T& value)
-    {
-        Node* node = static_cast<Node*>(CustomAlloc(sizeof(Node)));
-        new (&node->data) T(value);
-        NodeBase* previous = sentinel.prev;
-        node->next = &sentinel;
-        node->prev = previous;
-        previous->next = node;
-        sentinel.prev = node;
-    }
+    iterator end() { return _M_t.end(); }
+    iterator find(const Key& key) { return _M_t.find(key); }
+    unsigned int erase(const Key& key) { return _M_t.erase_unique(key); }
+    template<class KT> T& operator[](const KT& key);
 
 private:
-    struct NodeBase {
-        NodeBase* next;
-        NodeBase* prev;
-    };
-    struct Node : NodeBase {
-        T data;
-    };
-
-    NodeBase sentinel;
+    Tree _M_t;
 };
 
-class IEvent;
+} // namespace std
+
+// ---------------------------------------------------------------------------
+
+class EventManager;
+
+class IEvent {
+public:
+    virtual ~IEvent();
+    virtual int getEventID() const;                                          // +8
+};
+
+class IEventReceiver {
+public:
+    virtual ~IEventReceiver();
+    virtual void onEvent(const IEvent* event, const EventManager* manager);  // +8
+};
 
 class IUpdatable {
 public:
-    virtual void update(int dt);
     virtual ~IUpdatable() {}
+    virtual void update(double dt);
 };
+
+typedef std::list<IEventReceiver*, GameAllocator<IEventReceiver*> > ReceiverList;
+typedef std::map<int, ReceiverList, std::less<int>, std::allocator<std::pair<const int, ReceiverList> > >
+    ReceiverMap;
 
 class EventManager : public IUpdatable {
 public:
     EventManager();
-    virtual void update(int dt);
     virtual ~EventManager();
+    virtual void update(double dt);
 
+    static EventManager* setup();
     void _trace(const char* text) const;
     void raiseAsync(const IEvent* event) const;
     bool detach(int eventID, IEventReceiver* receiver);
     bool attach(int eventID, IEventReceiver* receiver);
     void raise(const IEvent& event);
     void raise(const IEvent* event);
+    void refresh();
 
 private:
     struct Registration {
@@ -169,11 +372,15 @@ private:
         IEventReceiver* receiver; // +4
         bool isAttach;            // +8
     };
+    typedef std::list<const IEvent*, GameAllocator<const IEvent*> > EventList;
+    typedef std::list<Registration, GameAllocator<Registration> > RegistrationList;
 
-    ReceiverMapTree receivers;                      // +4
-    int queuedCount;                                // +24
-    mutable GameList<const IEvent*> queuedEvents;   // +28
-    GameList<Registration> pendingRegistrations;    // +36
+    bool _attach(int eventID, IEventReceiver* receiver);
+    bool _detach(int eventID, IEventReceiver* receiver);
+
+    ReceiverMap receivers;                          // +4
+    mutable EventList queuedEvents;                 // +28
+    RegistrationList pendingRegistrations;          // +36
     int dispatchDepth;                              // +44
 };
 
@@ -203,9 +410,86 @@ bool EventManager::attach(int eventID, IEventReceiver* receiver)
     return true;
 }
 
+// The instance lives in this function's static storage.
+EventManager* EventManager::setup()
+{
+    static EventManager e;
+    return &e;
+}
+
+bool EventManager::_attach(int eventID, IEventReceiver* receiver)
+{
+    ReceiverMap::iterator entry = receivers.find(eventID);
+    if (entry == receivers.end()) {
+        receivers[eventID].push_back(receiver);
+    } else {
+        for (ReceiverList::iterator it = entry->second.begin(); it != entry->second.end(); ++it) {
+            if (*it == receiver)
+                return false;
+        }
+        entry->second.push_back(receiver);
+    }
+    return true;
+}
+
+bool EventManager::_detach(int eventID, IEventReceiver* receiver)
+{
+    ReceiverMap::iterator entry = receivers.find(eventID);
+    if (entry != receivers.end()) {
+        ReceiverList& list = entry->second;
+        for (ReceiverList::iterator it = list.begin(); it != list.end(); ++it) {
+            if (*it == receiver) {
+                list.erase(it);
+                if (list.empty())
+                    receivers.erase(eventID);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Applies the queued registrations once no event is being dispatched.
+void EventManager::refresh()
+{
+    if (dispatchDepth > 0)
+        return;
+    for (RegistrationList::iterator it = pendingRegistrations.begin();
+         it != pendingRegistrations.end(); ++it) {
+        if ((*it).isAttach)
+            _attach((*it).eventID, (*it).receiver);
+        else
+            _detach((*it).eventID, (*it).receiver);
+    }
+    pendingRegistrations.clear();
+}
+
+void EventManager::raise(const IEvent& event)
+{
+    refresh();
+    ++dispatchDepth;
+    ReceiverMap::iterator entry = receivers.find(event.getEventID());
+    if (entry != receivers.end()) {
+        ReceiverList& list = entry->second;
+        for (ReceiverList::iterator it = list.begin(); it != list.end(); ++it)
+            (*it)->onEvent(&event, this);
+    }
+    --dispatchDepth;
+}
+
 void EventManager::raise(const IEvent* event)
 {
     raise(*event);
+}
+
+void EventManager::update(double)
+{
+    while (queuedEvents.size() > 0) {
+        const IEvent* event = queuedEvents.front();
+        raise(event);
+        delete event;
+        queuedEvents.pop_front();
+    }
 }
 
 // Clears the queued-event list; the member lists and the receiver map are then destroyed.

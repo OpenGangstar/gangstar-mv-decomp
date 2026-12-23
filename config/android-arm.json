@@ -28267,7 +28267,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -28315,6 +28315,30 @@
         "_ZN12EventManagerD2Ev": {
           "kind": "code",
           "address": "0x3711bd"
+        },
+        "_ZN12EventManager5setupEv": {
+          "kind": "code",
+          "address": "0x370999"
+        },
+        "_ZN12EventManager7_attachEiP14IEventReceiver": {
+          "kind": "code",
+          "address": "0x370e1d"
+        },
+        "_ZN12EventManager7_detachEiP14IEventReceiver": {
+          "kind": "code",
+          "address": "0x370ef1"
+        },
+        "_ZN12EventManager7refreshEv": {
+          "kind": "code",
+          "address": "0x370fa5"
+        },
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "kind": "code",
+          "address": "0x370ffd"
+        },
+        "_ZN12EventManager6updateEd": {
+          "kind": "code",
+          "address": "0x371075"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -28329,33 +28353,90 @@
           "size": 32,
           "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
         },
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiSt4listIP14IEventReceiver13GameAllocatorIS7_EEENS_10_Select1stISB_EENS_11_MapTraitsTISB_EESaISB_EE5eraseENS_17_Rb_tree_iteratorISB_SF_EE": {
+          "address": "0x370ead",
+          "size": 68,
+          "sha256": "44e11c567457971f0de95bbfa92e9d7a980db9ee6e36b81f8514e945bf37988d"
         },
         "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiSt4listIP14IEventReceiver13GameAllocatorIS7_EEENS_10_Select1stISB_EENS_11_MapTraitsTISB_EESaISB_EE8_M_eraseEPNS_18_Rb_tree_node_baseE": {
           "address": "0x3710b9",
           "size": 70,
           "sha256": "8fb787084aeae4baab183e573160038e0c40b235ca5b974498e52ae314a22fd1"
         },
+        "_ZNSt3mapIiSt4listIP14IEventReceiver13GameAllocatorIS2_EESt4lessIiESaISt4pairIKiS5_EEEixIiEERS5_RKT_": {
+          "address": "0x370d7d",
+          "size": 158,
+          "sha256": "5168d8873ba47950902c970d1db966f3ec55b1b9c9f0ce5eda799eda27160965"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
         }
       },
       "external_globals": {
+        "_ZN12EventManagerD1Ev": {
+          "got_slot": "0x6765ac"
+        },
         "_ZTV10IUpdatable": {
           "got_slot": "0x67588c"
         },
         "_ZTV12EventManager": {
           "got_slot": "0x677090"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
         }
       },
       "tu": {
         "name": "EventManager.cpp",
         "file_symbol_index": 16903
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaaafe0",
+          "size": 52,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "_ZGVZN12EventManager5setupEvE1e"
+            ],
+            [
+              4,
+              48,
+              "_ZZN12EventManager5setupEvE1e"
+            ]
+          ]
+        }
+      },
+      "extra_definitions": [
+        "_ZTV12EventManager"
+      ],
+      "comdat_referrers": {
+        "_ZTV12EventManager": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "d34a2f68a08ef23b34efe087123f113f5aeb77a92b068e9699380b0a100b8673"
+        }
       }
     },
     "tu-background": {
