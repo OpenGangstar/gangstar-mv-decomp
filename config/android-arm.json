@@ -36637,6 +36637,10 @@
           "kind": "code",
           "address": "0x29f28d"
         },
+        "_ZN17GameObjectManager19GetMetatypeFromNameEPKc": {
+          "kind": "code",
+          "address": "0x29e29d"
+        },
         "_ZN17GameObjectManager13LoadMetatypesEv": {
           "kind": "code",
           "address": "0x29e3a9"
@@ -37028,6 +37032,11 @@
           "size": 18,
           "sha256": "c414d7056a34bbeb37e907f82a26a493545b9718b74209654e16557770e8060f"
         },
+        "_ZNK12BufferStream6GetPtrEv": {
+          "address": "0x368fd1",
+          "size": 20,
+          "sha256": "0a28edbecd12539ecb0d94606743c01bc49cfc025dae93f11658a9e5ba17cab9"
+        },
         "_ZNK14GameObjectList19GetGameObjectByNameEPKcbb": {
           "address": "0x29d6d5",
           "size": 140,
@@ -37076,6 +37085,12 @@
           "size": 12,
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
+        },
+        "strncasecmp": {
+          "address": "0x27e424",
+          "size": 12,
+          "sha256": "90f5be200ff45feb08094b8aa4c1e0686d43c6b4a3cae7cb50982f6977c8be5d",
+          "plt_got": "0x673bac"
         }
       },
       "external_globals": {
