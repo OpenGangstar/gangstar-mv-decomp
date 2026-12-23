@@ -29,7 +29,7 @@ order would follow from how the colour locals are split and renumbered, not from
 
 Findings that hold in the last form:
 - `isInRange(now, start, duration)` as an inline helper loads both globals before the first compare.
-- GCC 4.4 does not coalesce variables with different names, so the raw quotient and the clamped ratio need
+- GCC 4.4 appears not to coalesce variables with different names, so the raw quotient and the clamped ratio need
   two variables, and adding a day must not feed a merged value: writing the ratio in both arms and letting
   the compiler merge the tails gives retail's registers.
 - Assigning a product to a variable that also occurs in its operands (`ratio`, `length`) stops GCC from
@@ -49,7 +49,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +++ b/src/game/world/DayTime.cpp
 @@ -12,11 +12,56 @@
  // object size is claimed.
-
+ 
  extern "C" int sprintf(char* buffer, const char* format, ...);
 +extern "C" void* memset(void* destination, int value, unsigned int size);
 +
@@ -58,7 +58,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +template <class T> struct enable_if_c<false, T> {};
 +template <class Cond, class T> struct enable_if : enable_if_c<Cond::value, T> {};
 +}  // namespace boost
-
+ 
  namespace glitch {
 +namespace os {
 +class Timer {
@@ -105,7 +105,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
  // glitch::video::SColor interpolates byte 3 (alpha) first, then bytes 0..2.
  struct SColor {
 @@ -31,6 +76,9 @@ struct SColor {
-
+ 
  struct SColorf {
      SColorf() : r(0.0f), g(0.0f), b(0.0f), a(1.0f) {}
 +    SColorf(float red, float green, float blue, float alpha)
@@ -114,7 +114,16 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
      float r;
      float g;
      float b;
-@@ -49,11 +97,13 @@ public:
+@@ -41,7 +89,7 @@ class CLight {
+ public:
+     ~CLight()
+     {
+-        if (__builtin_expect(!ownsMatrix, 1)) {
++        if (!ownsMatrix) {
+             void* block = matrix;
+             *(void**)block = memory::Matrix4Pool;
+             memory::Matrix4Pool = block;
+@@ -49,25 +97,156 @@ public:
          matrix = 0;
      }
      int referenceCount;
@@ -127,10 +136,12 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    char unknown85[3];
 +    unsigned short type;  // +88
  };
-
+ 
  inline void intrusive_ptr_add_ref(CLight* light) { ++light->referenceCount; }
-@@ -62,12 +112,141 @@ inline void intrusive_ptr_release(CLight* light)
-     if (--light->referenceCount == 0)
+ inline void intrusive_ptr_release(CLight* light)
+ {
+-    if (__builtin_expect(--light->referenceCount == 0, 1))
++    if (--light->referenceCount == 0)
          delete light;
  }
 +
@@ -171,7 +182,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    unsigned short fogParameterID;               // +250: fog colour, then fog range
 +};
  }  // namespace video
-
+ 
  namespace scene {
 +class CSceneManager;
 +
@@ -272,14 +283,14 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
  }  // namespace scene
  }  // namespace glitch
 @@ -116,23 +295,73 @@ struct Calendar {
-
+ 
  class LightSceneNode : public glitch::scene::ISceneNode {
  public:
 -    char unknown0[304];
 +    char unknown4[300];
      glitch::video::CLight* light;  // +304
  };
-
+ 
 +class MyBillboard;
 +
  class CustomSkyBoxSceneNode {
@@ -293,7 +304,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    MyBillboard* sun;   // +300
 +    MyBillboard* moon;  // +304
  };
-
+ 
  class GS3DStuff {
  public:
      static CustomSkyBoxSceneNode* getSkyBox();
@@ -320,7 +331,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    char unknown0[28];
 +    glitch::scene::CSceneManager* sceneManager;  // +28
  };
-
+ 
 -class IVideoDriver;
 -IVideoDriver* GetVideoDriver();
 +class Application {
@@ -345,7 +356,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +glitch::video::IVideoDriver* GetVideoDriver();
 +void UpdateSkyEntity(glitch::scene::CSceneManager* scene, MyBillboard* billboard,
 +                     glitch::scene::ISceneNode* node, glitch::scene::CBillboardSceneNode* glow);
-
+ 
  class Tweak {
  public:
 @@ -142,7 +371,7 @@ public:
@@ -356,14 +367,14 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    int* start;     // +4
      int* duration;  // +8
  };
-
+ 
 @@ -216,10 +445,19 @@ public:
      void stateChange();
      void setAmbientLightName(const char* name);
      void adjustTime();
 +    void UpdateNeonObjects();
      void UpdateInfo();
-
+ 
      static DayTime s_dayTime;
      static float StartTime;
 +    static int DawnStart;
@@ -374,7 +385,7 @@ diff --git a/src/game/world/DayTime.cpp b/src/game/world/DayTime.cpp
 +    static int DuskDuration;
 +    static int NightStart;
 +    static int NightDuration;
-
+ 
  private:
      int state;                              // +4
 @@ -459,3 +697,188 @@ void DayTime::update(double dt)
