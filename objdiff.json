@@ -519,11 +519,6 @@
       "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
     },
     {
-      "name": "menu-manager-tutorial-push",
-      "target_path": "build/android-arm/target/menu-manager-tutorial-push.o",
-      "base_path": "build/android-arm/base/menu-manager-tutorial-push.objdiff.elf"
-    },
-    {
       "name": "tu-vehicle",
       "target_path": "build/android-arm/target/tu-vehicle.o",
       "base_path": "build/android-arm/base/tu-vehicle.objdiff.elf"

@@ -7,9 +7,6 @@
 // ../rendering/WCH-LICENSE.txt. Functions without a WCH counterpart are
 // reconstructed from Miami retail assembly.
 //
-// hideTutorial and showTutorial stay in the residual unit
-// menu-manager-tutorial-push (see config/tu-profile-units.txt).
-//
 // Miami differences: 23 text slots (WCH 17), 35 widget slots, menu sounds
 // through SoundManager::fireAndForget, menu file callbacks through
 // glitch::io::IReadFile instead of stdio, and RenderFX text buffering in draw.
@@ -525,6 +522,7 @@ enum {
 };
 
 static const char menuMapStateName[] = "Map";
+static const char tutorialStateName[] = "Tutorial";
 static const char chapterIntroTarget[] = "_root";
 static const char chapterIntroMethod[] = "showChapterIntro";
 static const char hideChapterIntroMethod[] = "hideChapterIntro";
@@ -775,6 +773,8 @@ void MenuManager::popTo(const char* name, bool popTarget, bool silent)
     pop(silent);
 }
 
+void MenuManager::hideTutorial() { popTo(tutorialStateName, true, true); }
+
 void MenuManager::closeTutorial()
 {
     tutorialActive = false;
@@ -806,6 +806,12 @@ void MenuManager::push(const char* name, bool keep)
     if (strcmp(name, menuMapStateName) == 0)
         mapDepth = getDepth();
     menuFX->GetCurrentState()->UpdateLocalization();
+}
+
+void MenuManager::showTutorial()
+{
+    tutorialActive = true;
+    push(tutorialStateName, true);
 }
 
 void MenuManager::popAll(bool silent)

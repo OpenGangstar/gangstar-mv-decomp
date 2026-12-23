@@ -24,7 +24,6 @@ hud-wanted-meter-draw2d-thunk
 iscriptcommand-hooks
 level-object-node-pool-ids
 libpng-probe
-menu-manager-tutorial-push
 objective-update-localization
 script-command-gettype-a
 script-command-gettype-b
