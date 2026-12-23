@@ -3892,6 +3892,11 @@
       "name": "tu-gsminisave",
       "target_path": "build/android-arm/target/tu-gsminisave.o",
       "base_path": "build/android-arm/base/tu-gsminisave.objdiff.elf"
+    },
+    {
+      "name": "tu-debug-console",
+      "target_path": "build/android-arm/target/tu-debug-console.o",
+      "base_path": "build/android-arm/base/tu-debug-console.objdiff.elf"
     }
   ]
 }

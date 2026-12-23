@@ -42129,14 +42129,6 @@
         "_ZN15MyProfilerScopeC1EPKcS1_S1_j": {
           "kind": "code",
           "address": "0x283629"
-        },
-        "_ZN12DebugConsoleD2Ev": {
-          "kind": "code",
-          "address": "0x371571"
-        },
-        "_ZN12DebugConsoleD1Ev": {
-          "kind": "code",
-          "address": "0x371575"
         }
       }
     },
@@ -75855,6 +75847,91 @@
           "address": "0x5b8e2c",
           "size": 12,
           "sha256": "14b4a5d12663ecdd029dd402f5e608b794af727095fe1a9fdb0ad86141c03f30"
+        }
+      }
+    },
+    "tu-debug-console": {
+      "source": "src/game/core/DebugConsole.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12DebugConsoleD2Ev": {
+          "kind": "code",
+          "address": "0x371571"
+        },
+        "_ZN12DebugConsoleD1Ev": {
+          "kind": "code",
+          "address": "0x371575"
+        },
+        "_ZN12DebugConsole15activateProfileEi": {
+          "kind": "code",
+          "address": "0x371579"
+        },
+        "_ZN12DebugConsole6draw2DEv": {
+          "kind": "code",
+          "address": "0x371691"
+        },
+        "_ZN12DebugConsole4drawEv": {
+          "kind": "code",
+          "address": "0x3716ed"
+        },
+        "_ZN12DebugConsole11getInstanceEv": {
+          "kind": "code",
+          "address": "0x372b6d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "DebugConsole.cpp",
+        "file_symbol_index": 16947
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN12DebugConsoleC1Ev": {
+          "address": "0x3729fd",
+          "size": 368,
+          "sha256": "6f7e1cfb40c5a8065d5bde1751235463eafa58f72124794d301f47d78a85c67a"
+        },
+        "_Znwj": {
+          "address": "0x281725",
+          "size": 8,
+          "sha256": "cbfac4641de27060aabc35cca10f3c00f2a3f576339601ec556a602e9f37a6d4"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        }
+      },
+      "external_globals": {
+        "_ZN12DebugConsole10s_instanceE": {
+          "got_slot": "0x676ccc"
+        },
+        "_ZN12DebugConsole10s_profilesE": {
+          "got_slot": "0x675a10"
+        },
+        "_ZN12DebugConsole22s_currentActiveProfileE": {
+          "got_slot": "0x676e08"
+        },
+        "_ZN7ASprite18s_global_transformE": {
+          "got_slot": "0x674ba8"
         }
       }
     }

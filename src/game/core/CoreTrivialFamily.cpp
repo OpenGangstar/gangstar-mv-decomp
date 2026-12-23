@@ -22,15 +22,6 @@ MyProfilerScope::~MyProfilerScope()
 {
 }
 
-class DebugConsole {
-public:
-    ~DebugConsole();
-};
-
-DebugConsole::~DebugConsole()
-{
-}
-
 // The DebugProfile hooks are defined in DebugProfile.cpp (their retail TU).
 
 // SceneCamera::isOnWater is defined in SceneCamera.cpp (its retail TU).
