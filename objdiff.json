@@ -3399,11 +3399,6 @@
       "base_path": "build/android-arm/base/gs-main-menu-update.objdiff.elf"
     },
     {
-      "name": "gs-busted-menu-update",
-      "target_path": "build/android-arm/target/gs-busted-menu-update.o",
-      "base_path": "build/android-arm/base/gs-busted-menu-update.objdiff.elf"
-    },
-    {
       "name": "gs-in-game-menu-dtor",
       "target_path": "build/android-arm/target/gs-in-game-menu-dtor.o",
       "base_path": "build/android-arm/base/gs-in-game-menu-dtor.objdiff.elf"
@@ -3432,11 +3427,6 @@
       "name": "gs-car-rental-menu-ctor",
       "target_path": "build/android-arm/target/gs-car-rental-menu-ctor.o",
       "base_path": "build/android-arm/base/gs-car-rental-menu-ctor.objdiff.elf"
-    },
-    {
-      "name": "gs-busted-menu-ctor",
-      "target_path": "build/android-arm/target/gs-busted-menu-ctor.o",
-      "base_path": "build/android-arm/base/gs-busted-menu-ctor.objdiff.elf"
     },
     {
       "name": "info-about-lost-focus",
@@ -4427,6 +4417,11 @@
       "name": "tu-path",
       "target_path": "build/android-arm/target/tu-path.o",
       "base_path": "build/android-arm/base/tu-path.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-busted-menu",
+      "target_path": "build/android-arm/target/tu-gs-busted-menu.o",
+      "base_path": "build/android-arm/base/tu-gs-busted-menu.objdiff.elf"
     }
   ]
 }

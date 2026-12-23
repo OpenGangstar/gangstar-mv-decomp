@@ -5,6 +5,8 @@
 // inline StateBase destructor's vtable store survives. The vtables are
 // defined with each state's key function (ctor) elsewhere. GSWeaponShopMenu's
 // structors moved to the GSWeaponShopMenu.cpp TU unit.
+// defined with each state's key function (ctor) elsewhere. The GSBustedMenu structors
+// moved to the GSBustedMenu.cpp TU unit.
 
 class StateMachine;
 
@@ -13,21 +15,6 @@ public:
     virtual ~StateBase() {}
     virtual void ctor(const StateMachine*);
 };
-
-class GSBustedMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSBustedMenu();
-    virtual ~GSBustedMenu();
-
-private:
-    int unknown4;
-    int unknown8;
-};
-
-GSBustedMenu::GSBustedMenu() : unknown8(0) {}
-
-GSBustedMenu::~GSBustedMenu() {}
 
 class GSCarRentalMenu : public StateBase {
 public:
