@@ -57,7 +57,9 @@ def address(symbol):
 
 
 def named_symbols(elf, name):
-    """Symbols of *elf* called *name*, from an index that is rebuilt when the symbol list changes."""
+    """Symbols of *elf* called *name*, from an index that is rebuilt when the symbol list changes.
+
+    Replace a Symbol in the list to rename it: assigning ``symbol.name`` in place is not seen."""
     if not name:
         return []
     snapshot, index = elf.__dict__.get("_named_symbols", ((), {}))

@@ -11,6 +11,7 @@ images; this diagnostic is never an input to matching verification.
 
 import json
 from pathlib import Path
+import re
 import struct
 
 from .elf import ElfFile
@@ -21,20 +22,22 @@ SHF_ALLOC = 0x2
 SHT_SYMTAB = 2
 # Windows limits a command line to 32,767 characters, which a unit of about 230 functions reaches.
 INLINE_ARGUMENT_LIMIT = 8000
+RESPONSE_OPTION = re.compile(r"--[A-Za-z0-9_.$=+-]+")
 
 
 def objcopy(tool, options, source, output):
     """Run objcopy, passing a long option list through a response file (`@file`, one per line)."""
     if sum(len(option) + 1 for option in options) <= INLINE_ARGUMENT_LIMIT:
         return tool("objcopy", *options, source, output)
-    if any(not option or any(c.isspace() or c in "\\\"'" for c in option) for option in options):
+    # binutils unescapes, and Cygwin expands, anything beyond these characters.
+    if not all(RESPONSE_OPTION.fullmatch(option) for option in options):
         raise ValueError("objcopy response file option needs quoting")
     response = output.with_name(output.name + ".args")
-    response.write_text("\n".join(options) + "\n", encoding="ascii", newline="\n")
     try:
+        response.write_text("\n".join(options) + "\n", encoding="ascii", newline="\n")
         return tool("objcopy", f"@{response.as_posix()}", source, output)
     finally:
-        response.unlink()
+        response.unlink(missing_ok=True)
 
 
 def zero_section_addresses(path, names):
