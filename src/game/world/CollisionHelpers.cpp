@@ -1,0 +1,108 @@
+// CollisionHelpers.cpp: Miami translation unit (retail file symbol index 2033).
+// Reconstructed from Miami retail assembly. The circle and segment shape
+// classes have weak single-slot vtables (getType: circle 1, segment 2),
+// emitted here through the inline constructors. b2Vec2 operators follow
+// Box2D, written with member stores (x, then y) as retail evaluates them.
+// Not matched yet: getClosestPoint, Segment2D::getClosestPoint and classify,
+// the other intersect and canGoToPoint overloads and the static initializer.
+// Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
+// through unmatched code. They are kept_weak, emitted here as `used` inline
+// virtuals.
+
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    float Normalize();
+    float x;
+    float y;
+};
+
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.x = a.x + b.x;
+    v.y = a.y + b.y;
+    return v;
+}
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.x = a.x - b.x;
+    v.y = a.y - b.y;
+    return v;
+}
+inline b2Vec2 operator*(float s, const b2Vec2& a)
+{
+    b2Vec2 v;
+    v.x = s * a.x;
+    v.y = s * a.y;
+    return v;
+}
+
+namespace CollisionHelpers {
+class Base2D {
+public:
+    virtual __attribute__((used)) int getType() { return 0; }
+};
+
+class Circle2D {
+public:
+    Circle2D(const b2Vec2& center, float radius) : center(center), radius(radius) {}
+    virtual int getType() { return 1; }
+    b2Vec2 center;   // +4
+    float radius;    // +12
+};
+
+class Segment2D {
+public:
+    Segment2D(const b2Vec2& start, const b2Vec2& end) : start(start), end(end) {}
+    virtual int getType() { return 2; }
+    b2Vec2 start;    // +4
+    b2Vec2 end;      // +12
+};
+
+class Capsule2D {
+public:
+    virtual __attribute__((used)) int getType() { return 3; }
+    b2Vec2 start;    // +4
+    b2Vec2 end;      // +12
+    float radius;    // +20
+};
+
+bool intersect(const Circle2D& circle, const Segment2D& segment, float& t, b2Vec2& normal);
+bool intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal);
+bool canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& destination);
+}
+
+// Reduces a circle against capsule test to a circle against segment test:
+// the circle is grown by the capsule radius, and the capsule's axis becomes
+// a temporary Segment2D.
+bool CollisionHelpers::intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal)
+{
+    return intersect(Circle2D(circle.center, capsule.radius + circle.radius), Segment2D(capsule.start, capsule.end),
+                     t, normal);
+}
+
+// Tests whether a circle can move along a capsule's axis. It sweeps the
+// circle, grown by the capsule radius plus 0.1, against the axis segment:
+// - no hit: t = 1, the destination is the segment end, and it returns true;
+// - hit: the destination is pushed out from the circle centre along the
+//   sum of the directions to the hit and to the segment start, and it
+//   returns false.
+bool CollisionHelpers::canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t,
+                                    b2Vec2& destination)
+{
+    Segment2D segment(capsule.start, capsule.end);
+    float radius = capsule.radius + circle.radius + 0.1f;
+    Circle2D swept(circle.center, radius);
+    b2Vec2 hit;
+    if (!intersect(swept, segment, t, hit)) {
+        t = 1.0f;
+        destination = capsule.end;
+        return true;
+    }
+    b2Vec2 direction = (hit - swept.center) + (capsule.start - swept.center);
+    direction.Normalize();
+    destination = radius * direction + swept.center;
+    return false;
+}

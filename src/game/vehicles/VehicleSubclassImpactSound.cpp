@@ -1,4 +1,4 @@
-// Reconstructed from Miami retail assembly (Helicopter and Moto impact sound
+// Reconstructed from Miami retail assembly (Helicopter impact sound
 // selection). No WCH counterpart exists for these bodies.
 // Bionic's rand() is lrand48().
 
@@ -76,26 +76,9 @@ public:
     static const int s_pedImpactSounds[3];
 };
 
-class Moto : public Vehicle {
-public:
-    int getImpactSound(float force, int material, Vehicle* other);
-
-    static const int s_motoImpactSounds[3];
-};
-
 int Helicopter::getImpactSound(float, int material, Vehicle*)
 {
     if (material == 8)
         return s_pedImpactSounds[rand() % 3];
     return s_heliImpactSounds[rand() % 3];
-}
-
-int Moto::getImpactSound(float force, int, Vehicle* other)
-{
-    if (other) {
-        if (force > 30.0f)
-            return getMediumImpactSound();
-        return getSmallImpactSound();
-    }
-    return s_motoImpactSounds[rand() % 3];
 }

@@ -1,0 +1,484 @@
+// Metro.cpp: one source for the retail translation unit Metro.cpp (STT_FILE #12582),
+// verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former per-function
+// units (MetroClean.cpp, MetroConstructors.cpp, MetroDestructor.cpp, MetroLevelObject.cpp,
+// MetroManagerConstructors.cpp, MetroManagerDestructors.cpp, MetroPathLifecycle.cpp,
+// MetroUpdatePostPhysics.cpp, MetroTurnToward.cpp, MetroTurnTowardSpeed.cpp,
+// Data::MetroPath::finalize from DataPropMetroPathFinalize.cpp and Metro::getBody from
+// WorldMiscAccessors.cpp). Reconstructed from Miami retail assembly; functions appear in
+// retail address order. Unmatched functions of the TU are only declared.
+//
+// Metro::getBody, Metro::setPathPos, Data::MetroPath::finalize and MetroPath's copy
+// constructor and destructor are retail WEAK (COMDAT) functions whose callers in this TU
+// are not matched yet. This unit emits them through __attribute__((used)) and lists them
+// in kept_weak (got-tools v3.7.6, item E) until a matched caller emits them here.
+//
+// vector3d follows WCH core/Vector3.h (altered Irrlicht 1.4.2 excerpt with the fork's
+// crossProduct); quaternion::set follows Irrlicht 1.4.2 quaternion.h (altered excerpt).
+// Irrlicht zlib notice: Copyright (C) 2002-2008 Nikolaus Gebhardt, provided 'as-is',
+// altered versions marked as such, notice retained.
+//
+// Partial Miami ABI views. Metro derives from the 44-byte LevelObject (scene node +16,
+// physics attributes +24); Metro holds the Box2D body +44, path endpoints +84/+96 and the
+// path index +108. Unnamed virtual slots are placeholders, and the position of the virtual
+// destructor in LevelObject's table is provisional. Metro::slot0 is an undefined key
+// function so Metro's vtable stays external.
+
+extern "C" float atan2f(float, float);
+extern "C" double sin(double);
+extern "C" double cos(double);
+
+void CustomFree(void* pointer, int hint);
+
+namespace glitch {
+namespace core {
+const float DEGTORAD = 3.1415926535897932384626433832795f / 180.0f;
+
+template<class T> class vector3d {
+public:
+    T X, Y, Z;
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator-(const vector3d<T>& other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
+    vector3d<T> crossProduct(const vector3d<T>& other) const
+    {
+        return vector3d<T>(-other.Y * Z + other.Z * Y,
+                           -other.Z * X + Z * other.X,
+                           Y * -other.X + other.Y * X);
+    }
+    T dotProduct(const vector3d<T>& other) const
+    {
+        return X * other.X + Y * other.Y + Z * other.Z;
+    }
+    vector3d<T>& normalize();
+};
+typedef vector3d<float> vector3df;
+
+class quaternion {
+public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion& operator=(const quaternion& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        W = other.W;
+        return *this;
+    }
+    void set(float x, float y, float z)
+    {
+        double angle;
+
+        angle = x * 0.5;
+        const double sr = sin(angle);
+        const double cr = cos(angle);
+
+        angle = y * 0.5;
+        const double sp = sin(angle);
+        const double cp = cos(angle);
+
+        angle = z * 0.5;
+        const double sy = sin(angle);
+        const double cy = cos(angle);
+
+        const double cpcy = cp * cy;
+        const double spcy = sp * cy;
+        const double cpsy = cp * sy;
+        const double spsy = sp * sy;
+
+        X = (float)(sr * cpcy - cr * spsy);
+        Y = (float)(cr * spcy + sr * cpsy);
+        Z = (float)(cr * cpsy - sr * spcy);
+        W = (float)(cr * cpcy + sr * spsy);
+
+        normalize();
+    }
+    quaternion& normalize();
+    quaternion& fromAngleAxis(float angle, const vector3df& axis);
+    quaternion operator*(const quaternion& other) const;
+
+    float X;
+    float Y;
+    float Z;
+    float W;
+};
+} // namespace core
+namespace collada {
+class CColladaFactory;
+} // namespace collada
+namespace scene {
+class ISceneNode {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37();
+    virtual const core::quaternion& getRotation();                   // +152
+    virtual void setRotation(const core::quaternion& rotation);      // +156
+    virtual void slot40();
+    virtual void setPosition(const core::vector3d<float>& position); // +164
+    virtual void slot42(); virtual void slot43(); virtual void slot44(); virtual void slot45();
+    virtual void updateAbsolutePosition(bool recursive);             // +184
+};
+} // namespace scene
+} // namespace glitch
+
+template<class T> class GameAllocator {};
+
+namespace std {
+template<class T> struct char_traits {};
+
+template<class C, class Tr, class A> class basic_string {
+public:
+    basic_string(const basic_string& other)
+    {
+        endOfStorage = buffer.staticBuffer + 16;
+        finish = buffer.staticBuffer;
+        _M_range_initialize(other.begin(), other.finish);
+    }
+
+    ~basic_string()
+    {
+        if (endOfStorage != buffer.staticBuffer + 16 && buffer.start != 0)
+            CustomFree(buffer.start, 0);
+    }
+
+    const C* begin() const
+    {
+        return endOfStorage == buffer.staticBuffer + 16 ? buffer.staticBuffer : buffer.start;
+    }
+
+    void _M_range_initialize(const C* first, const C* last);
+
+    union {
+        C* start;
+        C staticBuffer[16];
+    } buffer;         // +0
+    C* finish;        // +16
+    C* endOfStorage;  // +20
+};
+
+// The vector destructor is inline only for the int vector of a path; the path vector's
+// destructor is emitted elsewhere and called out of line.
+template<class T, class A> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    vector(const vector& other);
+    ~vector();
+
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int n) { return start[n]; }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+template<> inline vector<int, GameAllocator<int> >::~vector()
+{
+    if (start)
+        CustomFree(start, 0);
+}
+} // namespace std
+
+struct b2Vec2 {
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    float x, y;
+};
+
+struct BodyUserData {
+    int unknown0;
+};
+
+class b2Body {
+public:
+    const b2Vec2& GetPosition() const { return position; }
+    void SetXForm(const b2Vec2& position, float angle);
+
+    int unknown0;
+    b2Vec2 position;          // +4
+    unsigned char unknown12[44];
+    float angle;              // +56
+    unsigned char unknown60[84];
+    BodyUserData* userData;   // +144
+};
+
+class b2World {
+public:
+    void DestroyBody(b2Body* body);
+};
+
+class PhysicAttributes {
+public:
+    ~PhysicAttributes();
+
+    static b2World* s_world;
+};
+
+namespace Structs {
+struct GameObjectBasic {};
+struct Metro : GameObjectBasic {};
+} // namespace Structs
+
+class LevelObject {
+public:
+    LevelObject();
+    virtual void* grabSceneNode(int id, void*** parameters); // +0
+    virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void release();                                  // +16
+    virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual glitch::core::vector3df GetPosition() const;      // +92
+    virtual void slot24();
+    virtual glitch::core::vector3df getDirection() const;     // +100
+    virtual glitch::core::vector3df getForward() const;       // +104
+    virtual ~LevelObject();
+
+    void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
+    void SetPosition(const glitch::core::vector3d<float>& position);
+    void Update(int elapsed);
+
+protected:
+    int unknown4[3];
+    glitch::scene::ISceneNode* sceneNode; // +16
+    int unknown20;
+    PhysicAttributes* physics;            // +24
+    int unknown28[4];
+};
+
+class Metro : public LevelObject {
+public:
+    Metro();
+    virtual void slot0();
+    virtual ~Metro();
+
+    b2Body* getBody() const;
+    void setPathPos(const glitch::core::vector3d<float>& start,
+                    const glitch::core::vector3d<float>& end);
+    void updatePostPhysics();
+    void updateSoundPos();
+    bool turnToward(glitch::core::vector3df target);
+    void Load(const Structs::Metro& data);
+    void clean();
+    void init();
+    void SetPosition(const glitch::core::vector3d<float>& position);
+    bool turnToward(glitch::core::vector3df target, float speed);
+
+private:
+    // The constructor's float zero for +64..+104 stays apart from the pointer zero of
+    // +44, so the five words before the path endpoints are floats.
+    b2Body* body;                            // +44
+    int unknown48[4];
+    float unknown64;
+    float unknown68;
+    float unknown72;
+    float unknown76;
+    float unknown80;
+    glitch::core::vector3d<float> pathStart; // +84
+    glitch::core::vector3d<float> pathEnd;   // +96
+    int pathIndex;                           // +108
+};
+
+class MetroManager {
+public:
+    // 64 bytes: the metro, three words, a GameAllocator string (+16), a GameAllocator int
+    // vector (+40) and three words (+52..+60).
+    class MetroPath {
+    public:
+        __attribute__((used)) MetroPath(const MetroPath& other);
+        __attribute__((used)) ~MetroPath();
+        void updatePostPhysics();
+
+        Metro* metro; // +0
+        int unknown4;
+        int unknown8;
+        int unknown12;
+        std::basic_string<char, std::char_traits<char>, GameAllocator<char> > name; // +16
+        std::vector<int, GameAllocator<int> > nodes; // +40
+        int unknown52;
+        int unknown56;
+        int unknown60;
+    };
+
+    MetroManager();
+    ~MetroManager();
+    void updatePostPhysics();
+
+    static MetroManager* m_instance;
+
+private:
+    std::vector<MetroPath, GameAllocator<MetroPath> > paths; // +0
+    bool active;                                             // +12
+};
+
+namespace Data {
+class MetroPath {
+public:
+    virtual ~MetroPath();
+    void finalize();
+
+private:
+    int nameCount;     // +4
+    char* name;        // +8
+    int unknown12;
+    int pointCount;    // +16
+    float* points;     // +20
+};
+} // namespace Data
+
+inline __attribute__((used)) b2Body* Metro::getBody() const
+{
+    return body;
+}
+
+inline __attribute__((used)) void Metro::setPathPos(const glitch::core::vector3d<float>& start,
+                              const glitch::core::vector3d<float>& end)
+{
+    pathStart = start;
+    pathEnd = end;
+}
+
+MetroManager::MetroManager() : active(false)
+{
+    m_instance = this;
+}
+
+void Metro::updatePostPhysics()
+{
+    Update(0);
+    if (body) {
+        glitch::core::vector3d<float> position(body->position.x * 100.0f,
+                                               body->position.y * 100.0f, pathStart.Z);
+        if (sceneNode) {
+            sceneNode->setPosition(position);
+            sceneNode->updateAbsolutePosition(false);
+        }
+    }
+}
+
+void MetroManager::updatePostPhysics()
+{
+    for (unsigned int i = 0; i < paths.size(); ++i)
+        paths[i].updatePostPhysics();
+}
+
+inline MetroManager::MetroPath::~MetroPath() {}
+
+MetroManager::~MetroManager()
+{
+    for (int i = 0; i < paths.size(); ++i) {
+        MetroPath& path = paths[i];
+        if (path.metro)
+            path.metro->release();
+        path.metro = 0;
+    }
+    m_instance = 0;
+}
+
+inline __attribute__((used)) void Data::MetroPath::finalize()
+{
+    if (name) {
+        delete[] name;
+        name = 0;
+        nameCount = 0;
+    }
+    if (points) {
+        delete[] points;
+        points = 0;
+        pointCount = 0;
+    }
+}
+
+inline MetroManager::MetroPath::MetroPath(const MetroPath& other)
+    : metro(other.metro), unknown4(other.unknown4), unknown8(other.unknown8),
+      unknown12(other.unknown12), name(other.name), nodes(other.nodes),
+      unknown52(other.unknown52), unknown56(other.unknown56), unknown60(other.unknown60)
+{
+}
+
+bool Metro::turnToward(glitch::core::vector3df target)
+{
+    glitch::core::vector3df direction = (target - GetPosition()).normalize();
+    float angle = atan2f(-direction.X, direction.Y);
+    body->SetXForm(body->GetPosition(), angle);
+
+    glitch::core::quaternion yaw;
+    glitch::core::quaternion pitch;
+    glitch::core::quaternion rotation;
+    yaw.fromAngleAxis(-angle, glitch::core::vector3df(0.0f, 0.0f, 1.0f));
+    glitch::core::vector3df side = glitch::core::vector3df(0.0f, 0.0f, 1.0f).crossProduct(direction);
+    side.normalize();
+    glitch::core::vector3df flat(direction.X, direction.Y, 0.0f);
+    flat.normalize();
+    pitch.fromAngleAxis(atan2f(direction.Z, direction.dotProduct(flat)), side);
+    rotation = pitch * yaw;
+    sceneNode->setRotation(rotation);
+    return false;
+}
+
+void Metro::Load(const Structs::Metro& data)
+{
+    LevelObject::Load(data, 0);
+    grabSceneNode(0, 0);
+}
+
+// Frees the physics attributes and destroys the Box2D body with its user data.
+void Metro::clean()
+{
+    if (physics) {
+        delete physics;
+        physics = 0;
+    }
+    if (body) {
+        delete body->userData;
+        PhysicAttributes::s_world->DestroyBody(body);
+        body = 0;
+    }
+}
+
+void Metro::SetPosition(const glitch::core::vector3d<float>& position)
+{
+    LevelObject::SetPosition(position);
+    if (body) {
+        float x = GetPosition().X / 100.0f;
+        float y = GetPosition().Y / 100.0f;
+        body->SetXForm(b2Vec2(x, y), body->angle);
+    }
+}
+
+Metro::~Metro()
+{
+    clean();
+}
+
+Metro::Metro()
+    : body(0), unknown64(0.0f), unknown68(0.0f), unknown72(0.0f), unknown76(0.0f),
+      unknown80(0.0f),
+      pathIndex(-1)
+{
+}
+
+bool Metro::turnToward(glitch::core::vector3df target, float speed)
+{
+    float sign = getDirection().dotProduct(target) > 0.0f ? 1.0f : -1.0f;
+    sceneNode->setRotation(sceneNode->getRotation()
+        * glitch::core::quaternion(0.0f, 0.0f, sign * speed * -glitch::core::DEGTORAD));
+    return getForward().dotProduct(target) < -0.99f;
+}

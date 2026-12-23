@@ -1,8 +1,68 @@
-// Reconstructed from Miami retail assembly (Car, the four-wheeled Vehicle
-// subclass). No WCH counterpart exists for these bodies.
-// Partial Miami ABI view; offsets follow the retail loads and stores.
+// Car.cpp: one source for the retail translation unit Car.cpp (STT_FILE #13732),
+// verified in per-TU mode (miami_tu_v1). It merges the bodies of the former
+// per-function units (Car.cpp members, CarConstructors.cpp, CarCreateWheels.cpp,
+// CarDestructors.cpp, CarDropSceneNode.cpp, CarGrabSceneNode.cpp,
+// CarResetBodyPosition.cpp, CarSetupSceneNode.cpp and the Car rows of
+// VehicleImpactSounds.cpp, VehicleSimpleQueries.cpp, VehicleSubclassLoadExplosion.cpp,
+// VehicleSubclassWarmUp.cpp and VehicleExtraNodes.cpp) on one class view. Functions
+// appear in retail address order. setupRenderLayer (retail 0x339a80) stays in its own
+// unit: it matches only with -fno-tree-ch, which the other loops here reject. Not
+// selected here yet: Car::spinWheels, playDriveSfx, stepPhysic, UpdatePhysic, step and
+// the file's static initializer.
+//
+// Reconstructed from Miami retail assembly. Car::WarmUp, ResetBodyPosition and
+// CreateWheels adapt gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
+// (src/game/vehicles/Vehicle.cpp: Vehicle::WarmUp, ResetBodyPosition and the
+// wheel-offset part of CreateWheels); the WCH MIT notice is retained at
+// src/game/world/WCH-LICENSE.txt. The other bodies have no WCH counterpart and follow
+// the Miami listing alone.
+//
+// Class view: one LevelObject (44 bytes, retail 52-entry vtable prefix), one Vehicle
+// (LevelObject + marker base at +44; virtual slots in retail _ZTV7Vehicle order), Car
+// (two scene-node pools after Vehicle) and one 72-byte VehicleWheel. Offsets are those
+// of the retail loads and stores; gaps are unobserved padding. Only consumed members
+// are declared; no complete object size is claimed. Car's first virtual, its
+// destructor, is defined here, so this file emits _ZTV3Car as retail does (0x64f8f8).
+//
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// Altered excerpts of Irrlicht 1.4.2 vector3d and min_/max_/clamp: partial value
+// interfaces only, in the Miami glitch namespace.
+// This software is provided 'as-is', without any express or implied
+// warranty. In no event will the authors be held liable for any damages
+// arising from the use of this software.
+// Permission is granted to anyone to use this software for any purpose,
+// including commercial applications, and to alter it and redistribute it
+// freely, subject to the following restrictions:
+// 1. The origin of this software must not be misrepresented; you must not
+// claim that you wrote the original software. If you use this software
+// in a product, an acknowledgement in the product documentation would be
+// appreciated but is not required.
+// 2. Altered source versions must be clearly marked as such, and must not be
+// misrepresented as being the original software.
+// 3. This notice may not be removed or altered from any source distribution.
 
-namespace glitch { namespace core {
+extern "C" long lrand48();
+
+// Bionic's rand() is lrand48().
+static inline int rand()
+{
+    return (int)lrand48();
+}
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int category);
+
+inline void* operator new[](unsigned int, void* where) { return where; }
+
+// ---------------------------------------------------------------------------
+// glitch (Miami's Irrlicht derivative): partial value types and node interfaces.
+
+namespace glitch {
+class IReferenceCounted {
+public:
+    bool drop() const;
+};
+
+namespace core {
 template<class T>
 inline const T& min_(const T& a, const T& b)
 {
@@ -21,12 +81,26 @@ inline const T clamp(const T& value, const T& low, const T& high)
     return min_(max_(value, low), high);
 }
 
-template<class T>
-class vector3d {
+template<class T> class vector3d {
 public:
-    vector3d() {}
+    vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator*(const T v) const
+    {
+        return vector3d<T>(X * v, Y * v, Z * v);
+    }
     vector3d<T> operator/(const T v) const
     {
         T i = (T)1.0 / v;
@@ -36,20 +110,209 @@ public:
     {
         return X * other.X + Y * other.Y + Z * other.Z;
     }
+
     T X;
     T Y;
     T Z;
 };
-} }
+typedef vector3d<float> vector3df;
 
-struct VehicleWheel {
-    unsigned char unknown0[0x30];
-    float spin;                      // +0x30
-    bool unknown34;                  // +0x34
-    unsigned char unknown35[0x48 - 0x35];
+class quaternion {
+public:
+    void toEulerDegree(vector3df& euler) const;
+};
+} // namespace core
+
+namespace video {
+class IVideoDriver;
+}
+
+namespace collada {
+class CColladaFactory;
+}
+
+namespace scene {
+class ISceneNode;
+
+class ITimelineController {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void setLoop(int loop);                                          // +0x40
 };
 
-class Vehicle {
+class ISceneNodeAnimator {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual ITimelineController* getTimelineCtrl();                          // +0x44
+};
+
+// STLport-style animator list: the first node follows the sentinel.
+struct AnimatorListNode {
+    AnimatorListNode* next;
+    AnimatorListNode* prev;
+    ISceneNodeAnimator* element;
+};
+
+struct AnimatorList {
+    AnimatorListNode* first;
+};
+
+class IMesh : public IReferenceCounted {};
+
+class ISceneNode {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void setVisible(bool visible);                                   // +0x48
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void addChild(ISceneNode* child);                                // +0x5c
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual const core::vector3df& getPosition() const;                      // +0xa0
+    virtual void setPosition(const core::vector3df& position);               // +0xa4
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46(int);                                                // +0xb8
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void setRenderLayer(int layer);                                  // +0xd4
+
+
+    ISceneNode* getSceneNodeFromUID(const char* uid);
+    const AnimatorList& getAnimators() const;
+    core::vector3df getAbsolutePosition() const;
+};
+} // namespace scene
+} // namespace glitch
+
+typedef glitch::core::vector3df Vector3;
+
+namespace boost {
+template<class T> class intrusive_ptr {
+public:
+    ~intrusive_ptr()
+    {
+        if (px != 0)
+            px->drop();
+    }
+    T* px;
+};
+} // namespace boost
+
+// ---------------------------------------------------------------------------
+// Box2D (partial).
+
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x_, float y_) : x(x_), y(y_) {}
+    float x;
+    float y;
+};
+
+class b2Body {
+public:
+    void SetXForm(const b2Vec2& position, float angle);
+};
+
+// ---------------------------------------------------------------------------
+// Game services (partial interfaces).
+
+class LevelObject;
+class Character;
+class Trail;
+class TireSmoke;
+class Box2DUserInfo;
+namespace Structs { struct Vehicle; }
+
+class Application {
+public:
+    static Application* GetInstance();
+};
+
+class SceneNodeManager {
+public:
+    static SceneNodeManager* getInstance();
+    void* findOrCreatePool(const char* file, int count, glitch::collada::CColladaFactory* factory);
+    bool manage(int poolID, LevelObject* owner, int category);
+    glitch::scene::ISceneNode* grab(int pool, LevelObject* owner, int flags, void*** data);
+    bool drop(int pool, glitch::scene::ISceneNode* node);
+};
+
+extern int gNumPooledSmoke;
+extern int gNumPooledFire;
+
+// The collision-mesh scene node cached by setupSceneNode.
+class CollisionMeshSource {
 public:
     virtual void slot0();
     virtual void slot1();
@@ -76,24 +339,353 @@ public:
     virtual void slot22();
     virtual void slot23();
     virtual void slot24();
-    virtual glitch::core::vector3d<float> getSideVector() const;    // +0x64
-    virtual glitch::core::vector3d<float> getForwardVector() const; // +0x68
-
-    unsigned char unknown4[0x88 - 4];
-    VehicleWheel* wheels;            // +0x88
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void slot57();
+    virtual void slot58();
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual boost::intrusive_ptr<glitch::scene::IMesh> getCollisionMesh();   // +0xf8
 };
+
+class CollisionMesh {
+public:
+    void setMesh(boost::intrusive_ptr<glitch::scene::IMesh> mesh);
+    void* mesh;
+};
+
+// ---------------------------------------------------------------------------
+// LevelObject (partial): retail virtual order.
+
+class LevelObject {
+public:
+    virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);       // 0
+    virtual void dropSceneNode();
+    virtual glitch::scene::ISceneNode* setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);                               // 5
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;                             // 10
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vector3 getTargetingOffset() const;                           // 15
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();                                           // 20
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vector3 GetPosition() const;                                  // 23 (+0x5c)
+    virtual const glitch::core::quaternion& GetRotation() const;          // 24 (+0x60)
+    virtual Vector3 GetRight() const;                                     // 25 (+0x64)
+    virtual Vector3 GetFront() const;                                     // 26 (+0x68)
+    virtual void SetPosition(const Vector3&);
+    virtual void SetRotation(const Vector3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                    // 30
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                       // 35
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                             // 40
+    virtual void Stop();
+    virtual void enable();
+    virtual void disable();
+    virtual void init();
+    virtual void clean();                                                 // 45
+    virtual void applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                     // 50
+    virtual void playSFX(int);
+
+    bool isEnabled() const;
+
+    static unsigned char s_nodePoolID[256];
+
+    unsigned short flags4;                          // +0x04, bit 0 = has a physics body
+    unsigned char unobserved6[0x10 - 0x06];
+    glitch::scene::ISceneNode* sceneNode;           // +0x10
+    unsigned char unobserved14[0x24 - 0x14];
+    unsigned char objectType;                       // +0x24, index into s_nodePoolID
+    unsigned char unobserved25[0x2c - 0x25];
+};
+
+class MarkerInterface {
+public:
+    virtual int getMarkerType() = 0;
+};
+
+// One wheel record (72 bytes).
+struct VehicleWheel {
+    glitch::scene::ISceneNode* node;            // +0x00, wheel dummy node
+    glitch::scene::ISceneNode* tireNode;        // +0x04, pooled wheel / skid node
+    unsigned char unobserved08[0x18 - 0x08];
+    Vector3 offset;                             // +0x18, body-space position
+    unsigned char unobserved24[0x30 - 0x24];
+    float spin;                                 // +0x30
+    bool onGround;                              // +0x34
+    unsigned char unobserved35[0x48 - 0x35];
+};
+
+// The same record as Car::Car initializes it.
+struct WheelInfo
+{
+    WheelInfo()
+        : node(0), skidNode(0), touching(false),
+          f0c(0.0f), f10(0.0f), f14(0.0f), f18(0.0f), f1c(0.0f),
+          f20(0.0f), f24(0.0f), f28(0.0f), f2c(0.0f), f30(0.0f),
+          skidding(false), f38(0.0f), f3c(0.0f), f40(0.0f), surface(0)
+    {
+    }
+
+    void reset()
+    {
+        node = 0;
+        skidNode = 0;
+        touching = false;
+        f0c = 0.0f; f10 = 0.0f; f14 = 0.0f; f18 = 0.0f; f1c = 0.0f;
+        f20 = 0.0f; f24 = 0.0f; f28 = 0.0f; f2c = 0.0f; f30 = 0.0f;
+        skidding = false;
+        f40 = 0.0f;
+        f3c = 0.0f;
+        f38 = 0.0f;
+        surface = 0;
+    }
+
+    glitch::scene::ISceneNode* node;        // 0x00
+    glitch::scene::ISceneNode* skidNode;    // 0x04
+    bool touching;                          // 0x08
+    float f0c, f10, f14, f18, f1c, f20, f24, f28, f2c, f30;
+    bool skidding;                          // 0x34
+    float f38, f3c, f40;
+    int surface;                            // 0x44
+};
+
+// ---------------------------------------------------------------------------
+// Vehicle (partial): virtual slots in retail _ZTV7Vehicle order.
+
+class Vehicle : public LevelObject, public MarkerInterface {
+public:
+    Vehicle();
+
+    virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
+    virtual void dropSceneNode();
+    virtual ~Vehicle();
+    virtual void setProperty(int, int);
+    virtual glitch::scene::ISceneNode* setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual int getProperty(int) const;
+    virtual Vector3 getTargetingOffset() const;
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual void SetPosition(const Vector3&);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    // Header-inline: retail keeps the WEAK copy emitted with this file's vtable.
+    virtual void* getSkinMesh() { return skinMesh; }
+    virtual void* getBoundingBox();
+    virtual void Update(int);
+    virtual void disable();
+    virtual void applyDamage(int, int, LevelObject*);
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void SetRotation(const glitch::core::quaternion& rotation);
+    virtual void Stop();
+    virtual void enable();
+    virtual void init();
+    virtual void clean();
+    virtual void debug(glitch::video::IVideoDriver* driver);
+    virtual void UpdateCarSounds();                         // 52
+    virtual int getSmallImpactSound() { return s_smallImpactSounds[rand() % 3]; }
+    virtual int getMediumImpactSound() { return s_mediumImpactSounds[rand() % 3]; }
+    virtual int getHardImpactSound() { return s_hardImpactSounds[rand() % 3]; }     // 55
+    virtual void menuCleanup();
+    virtual void Load(const Structs::Vehicle&);
+    virtual void loadExtraNodeElements();
+    virtual int getClosestEntryPoint(const Character&);
+    virtual void startDriving();                            // 60
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual int getLeftEnterAnimation() const = 0;
+    virtual int getRightEnterAnimation() const = 0;
+    virtual int getLeftExitAnimation() const = 0;           // 65
+    virtual int getRightExitAnimation() const = 0;
+    virtual void spinWheels(float);
+    virtual void turn(bool left, float amount);
+    virtual void motionPitch(float);
+    virtual void step();                                    // 70
+    virtual void stepPhysic();
+    virtual void CreateWheels(Box2DUserInfo*);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual bool isDoorClear(bool leftDoor, b2Body* body);  // 75
+    virtual void cleanTargets();
+    virtual bool hasDoors() const = 0;
+    virtual bool hasWheels() const { return true; }
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;       // 80
+    virtual float getTurnIntensity() const;
+    virtual bool turningRight() const;
+    virtual void _processAccel(int);
+    virtual void _processBrake(int time);
+    virtual void _processReverse(int);                      // 85
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int);
+    virtual void _setFire(int);
+    virtual void loadExplosion() = 0;
+    virtual void UpdatePhysic(float) = 0;                   // 90
+    virtual void UpdateCarTireTrails(int, int);
+    virtual Trail** getTrails() const;
+    virtual TireSmoke** getTireSmoke() const;
+    virtual int getMarkerType();
+    virtual bool isDoorOpened(bool left) const;             // 95
+    virtual bool isDoorOpening(bool left) const;
+    virtual void collision(Vector3, int, Vehicle*);
+    virtual int getImpactSound(float force, int material, Vehicle* other);
+    virtual void respondToCollision(const Vector3&, float) = 0;
+    virtual float getMaxSpeed() const;                      // 100
+
+    void loadExplosion(const char* animation);
+    void enableSkinning(bool enabled);
+    void enableBackfaceCulling(bool enabled);
+    void toggleInterior(bool visible);
+    void CreateBody();
+    void resetPreviousPos();
+
+    static const int s_smallImpactSounds[3];
+    static const int s_mediumImpactSounds[3];
+    static const int s_hardImpactSounds[3];
+
+    unsigned char unobserved30[0x6c - 0x30];
+    bool field6c;                                   // +0x6c, set by Car::Car
+    unsigned char unobserved6d[0x84 - 0x6d];
+    int wheelCount;                                 // +0x84
+    VehicleWheel* wheels;                           // +0x88
+    unsigned char unobserved8c[0xfc - 0x8c];
+    unsigned int wheelSpacing;                      // +0xfc
+    unsigned char unobserved100[0x160 - 0x100];
+    glitch::scene::ISceneNode* skinMesh;            // +0x160, body morpher skin
+    glitch::scene::ISceneNode* interior;            // +0x164
+    unsigned char unobserved168[0x238 - 0x168];
+    Vector3 bodyOffset;                             // +0x238
+    unsigned char unobserved244[0x250 - 0x244];
+    b2Body* body;                                   // +0x250
+    unsigned char unobserved254[0x278 - 0x254];
+    glitch::scene::ISceneNode* skinNode;            // +0x278, root node
+    glitch::scene::ISceneNode* bodyNode;            // +0x27c, pooled light node
+    unsigned char unobserved280[0x344 - 0x280];
+    CollisionMeshSource* collisionSource;           // +0x344
+    CollisionMesh collisionMesh;                    // +0x348
+    unsigned char unobserved34c[0x3fc - 0x34c];
+    float resetDistance;                            // +0x3fc
+    unsigned char unobserved400[0x41c - 0x400];
+};
+
+// ---------------------------------------------------------------------------
+// Car.
+
+static const char kCarExplosionAnimation[] = "./anim_car_explode.bdae";
 
 class Car : public Vehicle {
 public:
-    // Declared first so this file does not own Car's vtable.
+    Car();
     virtual ~Car();
-    bool hasDoors() const;
-    int getLeftEnterAnimation() const;
-    int getRightEnterAnimation() const;
-    int getLeftExitAnimation() const;
-    int getRightExitAnimation() const;
-    void respondToCollision(const glitch::core::vector3d<float>& normal, float force);
+    virtual glitch::scene::ISceneNode* grabSceneNode(int type, void*** data);
+    virtual void dropSceneNode();
+    virtual glitch::scene::ISceneNode* setupSceneNode(int index, glitch::scene::ISceneNode* node, int flags, void** nodes);
+    virtual void WarmUp();
+    virtual void loadExtraNodeElements();
+    virtual void playDriveSfx(unsigned int);
+    virtual int getLeftEnterAnimation() const;
+    virtual int getRightEnterAnimation() const;
+    virtual int getLeftExitAnimation() const;
+    virtual int getRightExitAnimation() const;
+    virtual void spinWheels(float speed);
+    virtual void step();
+    virtual void stepPhysic();
+    virtual void CreateWheels(Box2DUserInfo* info);
+    virtual void ResetBodyPosition();
+    virtual bool hasDoors() const;
+    // Header-inline: retail binds it WEAK.
+    virtual void loadExplosion() { Vehicle::loadExplosion(kCarExplosionAnimation); }
+    virtual void UpdatePhysic(float dt);
+    virtual void respondToCollision(const Vector3& normal, float force);
+
+    int wheelPool;                                  // +0x41c, -1 when unused
+    int bodyPool;                                   // +0x420, -1 when unused
 };
+
+// Scene-node UIDs and pooled-effect files. Retail keeps each string in its own place.
+static const char kWheelFrontLeftNode[] = "wheel_front_left-node";
+static const char kWheelFrontRightNode[] = "wheel_front_right-node";
+static const char kWheelBackLeftNode[] = "wheel_back_left-node";
+static const char kWheelBackRightNode[] = "wheel_back_right-node";
+static const char kInteriorNode[] = "interior-node";
+static const char kRootNode[] = "root-node";
+static const char kBodyMorpherNode[] = "car_body-mesh-morpher-skin";
+static const char kCollisionMeshNode[] = "collision-mesh";
+static const char kLightSuvCopFile[] = "./light_car_suv_cop.bdae";
+static const char kLightPoliceRichFile[] = "./light_car_police_rich.bdae";
+static const char kLightSuvFbiFile[] = "./light_car_suv_fbi.bdae";
+static const char kLightBearcatFile[] = "./light_car_bearcat.bdae";
+static const char kSmokeFile[] = "./p_smoke_01.bdae";
+
+// ---------------------------------------------------------------------------
+// Definitions, in retail address order.
+
+// setupRenderLayer (0x339a80) stays in unit setup-render-layer: it matches only with -fno-tree-ch.
+void setupRenderLayer(glitch::scene::ISceneNode* node, int layer);
 
 bool Car::hasDoors() const
 {
@@ -120,11 +712,173 @@ int Car::getRightExitAnimation() const
     return 152;
 }
 
-void Car::respondToCollision(const glitch::core::vector3d<float>& normal, float force)
+void Car::ResetBodyPosition()
 {
-    const glitch::core::vector3d<float> forwardVector = getForwardVector();
+    if (!isEnabled())
+        return;
+    glitch::core::vector3df rotation;
+    GetRotation().toEulerDegree(rotation);
+    body->SetXForm(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f),
+        rotation.Z * -0.017453292f);
+    resetPreviousPos();
+    VehicleWheel* wheel = wheels;
+    if (wheel[0].node) {
+        VehicleWheel& frontLeft = wheel[0];
+        VehicleWheel& frontRight = wheel[1];
+        VehicleWheel& rearLeft = wheel[2];
+        VehicleWheel& rearRight = wheel[3];
+        const glitch::core::vector3df front = frontLeft.node->getPosition();
+        frontLeft.offset = glitch::core::vector3df(front.X, front.Y, 0.0f);
+        frontRight.offset = glitch::core::vector3df(-front.X, front.Y, 0.0f);
+        const glitch::core::vector3df rear = wheels[2].node->getPosition();
+        rearLeft.offset = glitch::core::vector3df(rear.X, rear.Y, 0.0f);
+        rearRight.offset = glitch::core::vector3df(-rear.X, rear.Y, 0.0f);
+        bodyOffset = (frontLeft.offset + frontRight.offset + rearLeft.offset + rearRight.offset) * 0.25f;
+    }
+    resetDistance = 1000.0f;
+}
+
+void Car::dropSceneNode()
+{
+    Vehicle::dropSceneNode();
+    SceneNodeManager* manager = SceneNodeManager::getInstance();
+    if (bodyNode)
+        manager->drop(bodyPool, bodyNode);
+    for (int i = 0; i < wheelCount; ++i)
+        manager->drop(wheelPool, wheels[i].tireNode);
+}
+
+void Car::loadExtraNodeElements()
+{
+    Application::GetInstance();
+    wheels[0].node = sceneNode->getSceneNodeFromUID(kWheelFrontLeftNode);
+    wheels[1].node = sceneNode->getSceneNodeFromUID(kWheelFrontRightNode);
+    wheels[2].node = sceneNode->getSceneNodeFromUID(kWheelBackLeftNode);
+    wheels[3].node = sceneNode->getSceneNodeFromUID(kWheelBackRightNode);
+    if (wheelPool >= 0)
+    {
+        for (int i = 0; i < wheelCount; i++)
+        {
+            wheels[i].tireNode = SceneNodeManager::getInstance()->grab(wheelPool, 0, 0, 0);
+            wheels[i].tireNode->setVisible(false);
+        }
+    }
+    interior = sceneNode->getSceneNodeFromUID(kInteriorNode);
+    skinNode = sceneNode->getSceneNodeFromUID(kRootNode);
+    skinMesh = sceneNode->getSceneNodeFromUID(kBodyMorpherNode);
+    toggleInterior(false);
+}
+
+glitch::scene::ISceneNode* Car::setupSceneNode(int index, glitch::scene::ISceneNode* node, int flags, void** nodes)
+{
+    glitch::scene::ISceneNode* result = Vehicle::setupSceneNode(index, node, flags, nodes);
+    Application::GetInstance();
+
+    nodes[17] = node->getSceneNodeFromUID(kWheelFrontLeftNode);
+    setupRenderLayer(node->getSceneNodeFromUID(kWheelFrontLeftNode), 151);
+    nodes[18] = node->getSceneNodeFromUID(kWheelFrontRightNode);
+    setupRenderLayer(node->getSceneNodeFromUID(kWheelFrontRightNode), 151);
+    nodes[19] = node->getSceneNodeFromUID(kWheelBackLeftNode);
+    setupRenderLayer(node->getSceneNodeFromUID(kWheelBackLeftNode), 151);
+    nodes[20] = node->getSceneNodeFromUID(kWheelBackRightNode);
+    setupRenderLayer(node->getSceneNodeFromUID(kWheelBackRightNode), 151);
+    nodes[21] = node->getSceneNodeFromUID(kInteriorNode);
+    setupRenderLayer(node->getSceneNodeFromUID(kInteriorNode), 151);
+
+    nodes[11] = node->getSceneNodeFromUID(kRootNode);
+    nodes[22] = node->getSceneNodeFromUID(kBodyMorpherNode);
+    if (node->getSceneNodeFromUID(kBodyMorpherNode))
+        node->getSceneNodeFromUID(kBodyMorpherNode)->setRenderLayer(151);
+    nodes[24] = node->getSceneNodeFromUID(kCollisionMeshNode);
+    glitch::scene::ISceneNode* collision = node->getSceneNodeFromUID(kCollisionMeshNode);
+    if (collision)
+        collision->setVisible(false);
+
+    const unsigned char model = objectType;
+    if (model == 61)
+        nodes[25] = SceneNodeManager::getInstance()->findOrCreatePool(kLightSuvCopFile, gNumPooledFire, 0);
+    else if (model == 60)
+        nodes[25] = SceneNodeManager::getInstance()->findOrCreatePool(kLightPoliceRichFile, gNumPooledFire, 0);
+    else if (model == 92)
+        nodes[25] = SceneNodeManager::getInstance()->findOrCreatePool(kLightSuvFbiFile, gNumPooledFire, 0);
+    else if (model == 191 || model == 192)
+        nodes[25] = SceneNodeManager::getInstance()->findOrCreatePool(kLightBearcatFile, gNumPooledFire, 0);
+    else
+        nodes[25] = (void*)-1;
+    nodes[23] = SceneNodeManager::getInstance()->findOrCreatePool(kSmokeFile, gNumPooledSmoke, 0);
+    return result;
+}
+
+glitch::scene::ISceneNode* Car::grabSceneNode(int type, void***)
+{
+    void** info;
+    glitch::scene::ISceneNode* const result = Vehicle::grabSceneNode(type ? type : 26, &info);
+    wheels[0].node = (glitch::scene::ISceneNode*)info[17];
+    wheels[1].node = (glitch::scene::ISceneNode*)info[18];
+    wheels[2].node = (glitch::scene::ISceneNode*)info[19];
+    wheels[3].node = (glitch::scene::ISceneNode*)info[20];
+    interior = (glitch::scene::ISceneNode*)info[21];
+    skinMesh = (glitch::scene::ISceneNode*)info[22];
+    collisionSource = (CollisionMeshSource*)info[24];
+    if (collisionSource)
+        collisionMesh.setMesh(collisionSource->getCollisionMesh());
+    bodyPool = (int)info[25];
+    if (bodyPool != -1) {
+        bodyNode = SceneNodeManager::getInstance()->grab(bodyPool, 0, 0, 0);
+        bodyNode->setVisible(false);
+        skinNode->addChild(bodyNode);
+    }
+    wheelPool = (int)info[23];
+    for (int i = 0; i < wheelCount; ++i) {
+        wheels[i].tireNode = SceneNodeManager::getInstance()->grab(wheelPool, 0, 0, 0);
+        wheels[i].tireNode->setVisible(false);
+        glitch::scene::ITimelineController* timeline = wheels[i].tireNode->getAnimators().first->element->getTimelineCtrl();
+        if (timeline)
+            timeline->setLoop(0);
+        wheels[i].node->addChild(wheels[i].tireNode);
+        wheels[i].tireNode->setPosition(glitch::core::vector3df(0.0f, 0.0f, -(float)(wheelSpacing >> 1)));
+        wheels[i].tireNode->slot46(0);
+        const glitch::core::vector3df position = wheels[i].tireNode->getAbsolutePosition();
+    }
+    enableSkinning(false);
+    enableBackfaceCulling(true);
+    toggleInterior(false);
+    if (flags4 & 1)
+        CreateBody();
+    return result;
+}
+
+void Car::WarmUp()
+{
+    LevelObject::WarmUp();
+    if (s_nodePoolID[objectType] != 0xff) {
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        manager->manage(s_nodePoolID[objectType], this, 26);
+    }
+}
+
+Car::~Car()
+{
+}
+
+Car::Car()
+{
+    wheelPool = -1;
+    bodyPool = -1;
+    field6c = true;
+    wheelCount = 4;
+    WheelInfo* const created = new (CustomAlloc(wheelCount * sizeof(WheelInfo),
+        "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Vehicle\\Car.cpp", 38, 2)) WheelInfo[wheelCount];
+    wheels = reinterpret_cast<VehicleWheel*>(created);
+    for (int i = 0; i < wheelCount; i++)
+        reinterpret_cast<WheelInfo*>(wheels)[i].reset();
+}
+
+void Car::respondToCollision(const Vector3& normal, float force)
+{
+    const Vector3 forwardVector = GetFront();
     const float forward = (normal / force).dotProduct(forwardVector);
-    const glitch::core::vector3d<float> sideVector = getSideVector();
+    const Vector3 sideVector = GetRight();
     const float side = (normal / force).dotProduct(sideVector);
     {
         VehicleWheel& wheel = wheels[0];
@@ -146,8 +900,27 @@ void Car::respondToCollision(const glitch::core::vector3d<float>& normal, float 
         const float spin = wheel.spin;
         wheel.spin = spin + glitch::core::clamp((forward - side) * force * 15.0f, 0.0f, 700.0f);
     }
-    wheels[0].unknown34 = false;
-    wheels[1].unknown34 = false;
-    wheels[2].unknown34 = false;
-    wheels[3].unknown34 = false;
+    wheels[0].onGround = false;
+    wheels[1].onGround = false;
+    wheels[2].onGround = false;
+    wheels[3].onGround = false;
+}
+
+void Car::CreateWheels(Box2DUserInfo*)
+{
+    VehicleWheel* wheel = wheels;
+    if (wheel[0].node) {
+        VehicleWheel& frontLeft = wheel[0];
+        VehicleWheel& frontRight = wheel[1];
+        VehicleWheel& rearLeft = wheel[2];
+        VehicleWheel& rearRight = wheel[3];
+        const glitch::core::vector3df front = frontLeft.node->getPosition();
+        frontLeft.offset = glitch::core::vector3df(front.X, front.Y, 0.0f);
+        frontRight.offset = glitch::core::vector3df(-front.X, front.Y, 0.0f);
+        const glitch::core::vector3df rear = wheels[2].node->getPosition();
+        rearLeft.offset = glitch::core::vector3df(rear.X, rear.Y, 0.0f);
+        rearRight.offset = glitch::core::vector3df(-rear.X, rear.Y, 0.0f);
+        bodyOffset = (frontLeft.offset + frontRight.offset + rearLeft.offset + rearRight.offset)
+            / static_cast<float>(wheelCount);
+    }
 }

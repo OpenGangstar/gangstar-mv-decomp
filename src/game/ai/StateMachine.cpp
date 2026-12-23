@@ -1,6 +1,10 @@
+// StateMachine.cpp: one source for the retail translation unit StateMachine.cpp (STT_FILE #1004),
+// verified in got-tools per-TU mode (miami_tu_v1). It merges the former units state-machine,
+// state-machine-queries, state-machine-thunks and isleepable-destructor.
+//
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/ai/StateMachine.cpp:31 and src/game/ai/StateMachine.h.
-// See src/game/world/WCH-LICENSE.txt.
+// src/game/ai/StateMachine.cpp, src/game/ai/StateMachine.h and
+// src/game/core/FrameInterfaces.h. See src/game/world/WCH-LICENSE.txt.
 //
 // Miami differences verified from retail assembly:
 // - StateBase places isKindOf(int) at vtable slot 44 and isDrawable() at 48
@@ -8,9 +12,16 @@
 // - popState() queries isKindOf(5) on the outgoing state and calls
 //   ResumeStateFromInterrupt() after resuming when that state was an
 //   interrupt state.
-// - wakeup() and _pushState() (with the inlined STLport vector growth path)
-//   remain near matches: see nonmatching/ai/StateMachineWakeupPushState.md.
+// - update() updates every stacked state while StateMachine::s_isInMainMenu is set.
+// - The destructor only releases the state vector's storage.
+// The interface destructors are inline, so this file emits the WEAK IUpdatable,
+// IDrawable and ISleepable vtables and destructors that retail keeps from it.
+// wakeup() (an uncredited extra here, emitted with its thunk) and _pushState() (not
+// defined here; its near match and the inlined STLport growth path are in
+// nonmatching/ai/StateMachineWakeupPushState.cpp) remain near matches: see
+// nonmatching/ai/StateMachineWakeupPushState.md.
 
+void CustomFree(void* pointer, int category);
 void ResumeStateFromInterrupt();
 
 class StateMachine;
@@ -30,17 +41,19 @@ public:
     virtual void wakeup(const StateMachine*);    // 0x28
     virtual bool isKindOf(int);                  // 0x2c
     virtual bool isDrawable();                   // 0x30
+
+    static bool s_musicPlaying;
 };
 
 class IUpdatable {
 public:
-    virtual ~IUpdatable();
+    virtual ~IUpdatable() {}
     virtual void update(double) = 0;
 };
 
 class IDrawable {
 public:
-    virtual ~IDrawable();
+    virtual ~IDrawable() {}
     virtual void draw() const = 0;
     virtual void draw2d() const = 0;
     virtual int getDrawingLayer() const = 0;
@@ -48,7 +61,7 @@ public:
 
 class ISleepable {
 public:
-    virtual ~ISleepable();
+    virtual ~ISleepable() {}
     virtual void sleep() = 0;
     virtual void wakeup() = 0;
 };
@@ -59,12 +72,22 @@ struct StateStack {
     StateBase** last;
     StateBase** limit;
 
+    ~StateStack()
+    {
+        if (first)
+            CustomFree(first, 0);
+    }
+
     unsigned int size() const { return last - first; }
     StateBase* back() const { return last[-1]; }
+    StateBase* operator[](unsigned int n) const { return first[n]; }
 };
 
 class StateMachine : public IUpdatable, public IDrawable, public ISleepable {
 public:
+    StateMachine();
+    void _trace(const char* message) const;
+    double getTimeStamp() const;
     virtual ~StateMachine();
     virtual void update(double timestamp);
     virtual void draw() const;
@@ -78,6 +101,8 @@ public:
     void _pushState(StateBase* value);
     void _switchState(StateBase* value);
 
+    static bool s_isInMainMenu;
+
 private:
     StateStack states;          // +0x0c
     double timestamp;           // +0x18
@@ -86,6 +111,9 @@ private:
 };
 
 typedef char StateMachineExtent[sizeof(StateMachine) == 40 ? 1 : -1];
+
+bool StateBase::s_musicPlaying;
+bool StateMachine::s_isInMainMenu;
 
 void StateMachine::recurseDraw() const
 {
@@ -123,6 +151,8 @@ void StateMachine::draw2d() const
     }
 }
 
+int StateMachine::getDrawingLayer() const { return -1; }
+
 class ReverseStateIterator {
     StateBase** current;
 public:
@@ -141,6 +171,12 @@ void StateMachine::sleep()
 {
     for (ReverseStateIterator it(states.last); it != ReverseStateIterator(states.first); ++it)
         (*it)->sleep(this);
+}
+
+void StateMachine::wakeup()
+{
+    for (StateBase** it = states.first; it != states.last; ++it)
+        (*it)->wakeup(this);
 }
 
 void StateMachine::popState()
@@ -163,4 +199,33 @@ void StateMachine::_switchState(StateBase* value)
         --states.last;
     }
     _pushState(value);
+}
+
+void StateMachine::_trace(const char*) const {}
+
+double StateMachine::getTimeStamp() const { return timestamp; }
+
+// Miami: in the main menu every stacked state is updated, bottom first.
+void StateMachine::update(double value)
+{
+    timestamp = value;
+    if (states.size()) {
+        if (s_isInMainMenu) {
+            // Separate counter and index: GCC keeps both registers as retail does.
+            for (unsigned int n = 0, i = 0; n < states.size(); i = ++n)
+                states[i]->update(this);
+        } else {
+            states.back()->update(this);
+        }
+    }
+}
+
+StateMachine::StateMachine()
+    : states(), timestamp(0.0), drawIndex(-1), drawing(false)
+{
+}
+
+// Miami's destructor only releases the state vector's storage.
+StateMachine::~StateMachine()
+{
 }

@@ -1,4 +1,4 @@
-// Character::show, Character::hide and Player::setCollisionMask.
+// Character::show and Character::hide. (Player::setCollisionMask is in Player.cpp.)
 // Reconstructed from Miami retail assembly.
 // Partial Miami ABI views only: vtables are modelled as dispatch structs, so no
 // vtable is emitted; slot and field names are provisional.
@@ -39,34 +39,6 @@ public:
     Character* target; // +4
 };
 
-struct b2FilterData {
-    unsigned short categoryBits;
-    unsigned short maskBits;
-    unsigned short groupIndex;
-};
-
-struct b2Shape {
-    unsigned char unknown0[8];
-    b2Shape* m_next;                // +0x8
-    unsigned char unknownc[0x22 - 0xc];
-    b2FilterData m_filter;          // +0x22
-};
-
-struct b2Body {
-    unsigned char unknown0[0x64];
-    b2Shape* m_shapeList;           // +0x64
-};
-
-class b2World {
-public:
-    void Refilter(b2Shape* shape);
-};
-
-class PhysicAttributes {
-public:
-    static b2World* s_world;
-};
-
 class Character {
 public:
     void show(bool visible);
@@ -87,17 +59,6 @@ private:
     SceneNode* shadowNode;          // +0x2f0
     unsigned char unknown756[0x4ac - 0x2f4];
     bool hidden;                    // +0x4ac
-};
-
-class Player {
-public:
-    void setCollisionMask(int mask);
-
-private:
-    unsigned char unknown0[0x4f8];
-    b2FilterData collisionFilter;     // +0x4f8
-    unsigned char unknown4fe[0x554 - 0x4fe];
-    b2Body* body;                     // +0x554
 };
 
 void Character::show(bool visible)
@@ -131,19 +92,5 @@ void Character::hide()
     if (!isInAVehicle()) {
         registry->dispatch->remove(registry, this);
         GameObjectManager::s_gom->Add(asLevelObject(), 2);
-    }
-}
-
-void Player::setCollisionMask(int mask)
-{
-    if (!body)
-        return;
-    for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next) {
-        if (shape->m_filter.maskBits != mask) {
-            b2FilterData filter = collisionFilter;
-            filter.maskBits = mask;
-            shape->m_filter = filter;
-            PhysicAttributes::s_world->Refilter(shape);
-        }
     }
 }

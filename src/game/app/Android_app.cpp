@@ -1,0 +1,167 @@
+// Android_app.cpp: one source for the retail translation unit Android_app.cpp
+// (STT_FILE #17039), verified in miami_tu_v1. It merges the bodies of the former
+// per-function units (AppCallbackFlags.cpp, AppKeyPressed.cpp, AppUpdate.cpp,
+// AndroidAccelerometerBridge.cpp, and appTrackBall, JniGetSoundFielName and appInit
+// from AndroidPlatformStubs.cpp and AndroidJniForwarders.cpp) and pool work
+// (InitGL, from AndroidPlatformGLInfo.cpp) into one file. Functions appear in retail
+// address order. Not defined here yet: appResume and appPause.
+//
+// Reconstructed from Miami retail assembly. The app callbacks set the global flags
+// read by the main loop, forward key, touch and accelerometer input, and set the
+// initial OpenGL ES state.
+
+typedef unsigned int GLenum;
+typedef unsigned int GLbitfield;
+typedef unsigned char GLboolean;
+typedef float GLclampf;
+
+typedef void JNIEnv;
+typedef void* jobject;
+
+namespace glf {
+enum Event {};
+}
+
+extern bool ExitInitialised;
+extern bool KepPressed;
+extern bool g_bIntroVideoPlaying;
+extern bool g_SuspendMainLoop;
+extern bool isInIgp;
+extern bool gUseSounds;
+
+extern float mAccelerometerX;
+extern float mAccelerometerY;
+extern float mAccelerometerZ;
+
+void AndroidAddTouchEvent(int action, int x, int y, int id, int count);
+void IGPAddTouchEvent(int action, int x, int y, int id, int count);
+void DeviceKeyPress(int key);
+const char* AndroidGetSoundFielName(int index);
+void AndroidAddAccEvent(float x, float y, float z);
+void SetOrientation(glf::Event event);
+void AndroidUpdate();
+void IGPupdate();
+void Androidmain();
+
+extern "C" {
+
+int nativeGetDeviceSoundType();
+void nativeExit();
+void nativeLoadMovie(const char* name);
+
+void glDisable(GLenum capability);
+void glDepthMask(GLboolean flag);
+void glDepthFunc(GLenum function);
+void glClearDepthf(GLclampf depth);
+void glClearColor(GLclampf red, GLclampf green, GLclampf blue, GLclampf alpha);
+void glClear(GLbitfield mask);
+
+enum {
+    GL_LEQUAL = 0x0203,
+    GL_DEPTH_TEST = 0x0b71,
+    GL_BLEND = 0x0be2,
+    GL_TEXTURE_2D = 0x0de1,
+    GL_DEPTH_BUFFER_BIT = 0x0100,
+    GL_COLOR_BUFFER_BIT = 0x4000
+};
+
+void appDestroy()
+{
+    ExitInitialised = true;
+}
+
+void appTrackBall(int)
+{
+}
+
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_MyVideoView_nativeSetOnVideoCompletion()
+{
+    g_bIntroVideoPlaying = false;
+    g_SuspendMainLoop = false;
+}
+
+void appKeyReleased(int)
+{
+    KepPressed = false;
+}
+
+const char* JniGetSoundFielName(int index)
+{
+    return AndroidGetSoundFielName(index);
+}
+
+// Refreshes the sound switch and forwards the first key press.
+void appKeyPressed(int key)
+{
+    if (nativeGetDeviceSoundType() == 0 || nativeGetDeviceSoundType() == 1)
+        gUseSounds = false;
+    else
+        gUseSounds = true;
+    if (!KepPressed)
+        DeviceKeyPress(key);
+    KepPressed = true;
+}
+
+void appOnTouch(int action, int x, int y, int, int count, int, int, int id)
+{
+    if (isInIgp)
+        IGPAddTouchEvent(action, x, y, id, count);
+    else
+        AndroidAddTouchEvent(action, x, y, id, count);
+}
+
+// Stores the raw sample, forwards a scaled copy to glf and switches the screen
+// orientation on strong tilts.
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeAccelerometer(
+    JNIEnv* env, jobject object, float x, float y, float z)
+{
+    mAccelerometerX = x / -10.0f;
+    mAccelerometerY = y / -10.0f;
+    mAccelerometerZ = z / 10.0f - 1.5f;
+    AndroidAddAccEvent(x / -12.0f, y / -7.0f, z / -10.0f);
+
+    if (x > 6.0f)
+        SetOrientation((glf::Event)3);
+    else if (x < -6.0f)
+        SetOrientation((glf::Event)4);
+}
+
+// Per-frame entry from the Android renderer.
+int appUpdate()
+{
+    if (ExitInitialised) {
+        nativeExit();
+        return 0;
+    }
+    if (g_SuspendMainLoop) {
+        if (g_bIntroVideoPlaying) {
+            nativeLoadMovie("intro.m4v");
+            g_bIntroVideoPlaying = false;
+        }
+        if (isInIgp)
+            IGPupdate();
+    } else {
+        AndroidUpdate();
+    }
+    return 1;
+}
+
+void InitGL()
+{
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(1);
+    glDepthFunc(GL_LEQUAL);
+    glClearDepthf(1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glDisable(GL_BLEND);
+    glDisable(GL_TEXTURE_2D);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+}
+
+void appInit()
+{
+    InitGL();
+    Androidmain();
+}
+
+}

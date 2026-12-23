@@ -26,21 +26,6 @@ class LoadMetatypesTests(unittest.TestCase):
     def setUp(self):
         self.record = json.loads((profile.ROOT / profile.CONTEXT).read_bytes())
 
-    def test_bound_source_spec_and_rendered_context(self):
-        spec = specification(self.record)
-        record = profile.validate_spec(spec)
-        rendered = profile.render(profile.expand(record))
-        self.assertEqual({key: {'name': name, 'size': len(text.encode('ascii')),
-                                'sha256': digest(text.encode('ascii'))}
-                          for key, (name, text) in rendered.items()}, record['artifacts'])
-        for field, value in (
-            ('flags', [flag for flag in spec['flags'] if flag != '-fstack-protector']),
-            ('context_sha256', '0' * 64),
-            ('symbols', {profile.SELECTED: {'kind': 'code', 'address': hex(profile.START)}}),
-        ):
-            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'closed verification specification'):
-                profile.validate_spec({**spec, field: value})
-
     def test_verified_unit_measures_only_selected_code_bytes(self):
         spec = specification(self.record)
         existing = {

@@ -3,18 +3,6 @@
 // Empty callback defaults and the vox profiling scope hooks; the bodies do
 // not consume their arguments.
 
-void StopStub(int, int)
-{
-}
-
-void SetPitchStub(int, int, float)
-{
-}
-
-void SetVolumeStub(int, int, float)
-{
-}
-
 void VoxBeginScope(const char*)
 {
 }

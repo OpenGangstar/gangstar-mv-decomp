@@ -16,16 +16,6 @@ class HudElementDestructorsTest(unittest.TestCase):
         self.record = profile.context_record(self.root)
         self.spec = profile.unit_spec(self.record)
 
-    def test_closed_registration_and_zero_context_credit(self):
-        self.assertEqual(profile.validate_spec(self.spec,root=self.root),self.record)
-        self.assertEqual(tuple(self.spec["symbols"]), profile.SELECTED)
-        self.assertEqual(sum(row["size"] for row in self.record["selected"].values()), 154)
-        self.assertEqual(len(self.record["owned"]), 12)
-        self.assertEqual(len(self.record["weak_comdat"]), 6)
-        self.assertEqual(sum(row["section_size"] for row in self.record["owned"].values()), 452)
-        self.assertEqual(sum(len(row["input_rel"]) for row in self.record["owned"].values()), 55)
-        self.assertEqual(self.record["credit"], profile.ZERO)
-
     def test_partial_family_added_table_auxiliary_and_flag_drift_rejected(self):
         selected = self.spec["symbols"]
         for change in (

@@ -18,13 +18,6 @@ public:
 }
 }
 
-class CustomSkyBoxSceneNode {
-public:
-    void setSunColor(glitch::video::SColor color);
-};
-
-void CustomSkyBoxSceneNode::setSunColor(glitch::video::SColor) {}
-
 class CCustomSceneManager : public glitch::scene::CSceneManager {
 public:
     void update(float time, bool force);
@@ -74,13 +67,6 @@ public:
     bool m_enabled;                     // +12
 };
 
-void CustomSceneNodeAnimatorFilter::setFilter(int first, int second, bool enabled)
-{
-    m_first = first;
-    m_second = second;
-    m_enabled = enabled;
-}
-
 class CustomSceneNodeAnimatorSnapShot {
 public:
     void GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other);
@@ -90,53 +76,3 @@ public:
     void* m_buffer;                     // +104
 };
 
-void CustomSceneNodeAnimatorSnapShot::GetBufferFrom(CustomSceneNodeAnimatorSnapShot* other)
-{
-    void* mine = m_buffer;
-    m_buffer = other->m_buffer;
-    other->m_buffer = mine;
-}
-
-void CustomSceneNodeAnimatorSnapShot::applyAnimationValues(unsigned int) {}
-
-class CCustomBatchGridSceneNode {
-public:
-    struct SToProcess { void out(int, int, int, int); };
-    struct SToDelete { void out(int, int, int, int); };
-};
-
-void CCustomBatchGridSceneNode::SToProcess::out(int, int, int, int) {}
-
-void CCustomBatchGridSceneNode::SToDelete::out(int, int, int, int) {}
-
-class RetroEffect {
-public:
-    int getDrawingLayer() const;
-};
-
-int RetroEffect::getDrawingLayer() const
-{
-    return 0;
-}
-
-namespace ASprite {
-class Renderer {
-public:
-    virtual ~Renderer();
-    void Begin();
-    void Clear();
-
-    char pad4[20];
-    int m_count;                        // +24
-};
-
-void Renderer::Begin()
-{
-    m_count = 0;
-}
-
-void Renderer::Clear()
-{
-    delete this;
-}
-}

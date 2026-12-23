@@ -1,0 +1,90 @@
+{
+  "source": "src/game/audio/CarSounds.cpp",
+  "verification_mode": "miami_got_generic_v1",
+  "flags": [
+    "-O2",
+    "-march=armv5te",
+    "-mthumb",
+    "-fPIC",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mtune=xscale",
+    "-fno-strict-aliasing"
+  ],
+  "symbols": {
+    "_ZN9CarSounds4InitEP16CarSoundSettings": {
+      "kind": "code",
+      "address": "0x36b44d"
+    }
+  },
+  "external_functions": {
+    "_Z11CustomAllocjPKcii": {
+      "address": "0x281521",
+      "size": 72,
+      "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+    },
+    "_ZN9CarSounds23InitOnOffCrossFadeGainsEi": {
+      "address": "0x36b411",
+      "size": 60,
+      "sha256": "d93fbedfb60b67223f0da2a6ca96a8b356ad3180f2969d66d13c0608a9210634"
+    },
+    "_ZN9CarSounds24SetRPMFilterCoefficientsEf": {
+      "address": "0x36b089",
+      "size": 76,
+      "sha256": "9631a0e8b695e6b271b3f2c0c36d6486b1153a2eea7970369d40b8a132dd6c51"
+    },
+    "_ZN9SoundFadeC1Ev": {
+      "address": "0x36a2a9",
+      "size": 8,
+      "sha256": "2d393fad34190c20d247d32ac3f877e2705631b55b29b9ad45c843e1bf703c1e"
+    },
+    "__aeabi_f2iz": {
+      "address": "0x27e994",
+      "size": 12,
+      "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+      "plt_got": "0x673d7c"
+    },
+    "__aeabi_fdiv": {
+      "address": "0x27f0b4",
+      "size": 12,
+      "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+      "plt_got": "0x673fdc"
+    },
+    "__aeabi_fmul": {
+      "address": "0x27f18c",
+      "size": 12,
+      "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+      "plt_got": "0x674024"
+    },
+    "__aeabi_fsub": {
+      "address": "0x27e8a4",
+      "size": 12,
+      "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+      "plt_got": "0x673d2c"
+    },
+    "__aeabi_i2f": {
+      "address": "0x27ed90",
+      "size": 12,
+      "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+      "plt_got": "0x673ed0"
+    }
+  },
+  "external_globals": {
+    "_ZN9CarSounds24s_onOffCrossFadeDurationE": {
+      "got_slot": "0x6767a0"
+    },
+    "_ZN9CarSounds24s_onOffFadingInitializedE": {
+      "got_slot": "0x67649c"
+    }
+  },
+  "local_rodata": {
+    ".rodata.str1.4": {
+      "address": "0x5c5040",
+      "size": 60,
+      "sha256": "ddae389b1f245cd1e4246298197019b8978462a4a9a8a3da983f63a55a504bab"
+    }
+  }
+}

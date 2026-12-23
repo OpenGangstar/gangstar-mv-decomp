@@ -1,18 +1,2687 @@
-// Adapted from OpenGangstar/gangstar-wch-decomp, commit
-// 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/rendering/GS3DStuff.cpp.
-namespace glitch {
-namespace scene {
-class ISceneNode;
-}
+// GS3DStuff.cpp: one source for the retail translation unit
+// ../sources/Game/States/GS3DStuff.cpp (STT_FILE #1076), verified in got-tools
+// per-TU mode (miami_tu_v1). It merges the bodies of the former per-function
+// units (GS3DStuff*.cpp, StateBase*.cpp, IEventReceiverDestructor.cpp,
+// SSegmentExt*.cpp, Box2DUserInfo.cpp, CollisionBodyDef*.cpp, FileStream*.cpp,
+// CustomBatch*.cpp, DropZTemplates.cpp, MakeMaterialSolid.cpp and the
+// SunMoonSetup, AddTarget and draw fragments) on one class view, built with
+// -fno-data-sections: retail reaches the updateStreaming statics through one
+// .bss anchor.
+// Character::isInAVehicle and CHudManager::isAnyMessageDisplayed are retail-WEAK
+// copies whose only callers in this TU are unmatched: kept_weak, emitted with
+// __attribute__((used)). Not selected: pushState<GSBustedMenu> (called only from
+// the open GS3DStuff::update).
+//
+// Reconstructed from Miami retail assembly. Several fragments were adapted from
+// gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 (see
+// src/game/rendering/WCH-LICENSE.txt for the WCH MIT notice).
+//
+// Box2D 2.0: GS3DStuff::TestSegment is an altered copy of
+// b2PolygonShape::TestSegment, and b2Vec2, b2Mat22, b2XForm, b2Segment, b2AABB,
+// b2ShapeDef, b2CircleDef, b2PolygonDef and b2BodyDef are altered partial
+// declarations.
+// Copyright (c) 2006-2007 Erin Catto http://www.gphysics.com
+// Irrlicht 1.4.2: altered excerpts of the vector3d, aabbox3d, dimension2d and
+// SColor interfaces, partial value interfaces only, in the Miami glitch
+// namespace.
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// Both are distributed under the zlib licence:
+// This software is provided 'as-is', without any express or implied
+// warranty. In no event will the authors be held liable for any damages
+// arising from the use of this software.
+// Permission is granted to anyone to use this software for any purpose,
+// including commercial applications, and to alter it and redistribute it
+// freely, subject to the following restrictions:
+// 1. The origin of this software must not be misrepresented; you must not
+// claim that you wrote the original software. If you use this software
+// in a product, an acknowledgement in the product documentation would be
+// appreciated but is not required.
+// 2. Altered source versions must be clearly marked as such, and must not be
+// misrepresented as being the original software.
+// 3. This notice may not be removed or altered from any source distribution.
+
+extern "C" {
+char* strstr(const char*, const char*);
+char* strchr(const char*, int);
+unsigned int strlen(const char*);
+void* memcpy(void*, const void*, unsigned int);
+void appDebugLog(const char* tag, const char* message);
+int nativeGetDeviceType();
 }
 
-// Partial declaration for this layout-independent static function.
-class GS3DStuff {
-public:
-    static glitch::scene::ISceneNode* OptimizeHierarchy(glitch::scene::ISceneNode*);
+void* CustomAlloc(unsigned int size, const char* source, int line, int category);
+void* CustomAlloc(unsigned int size);
+void CustomFree(void* pointer, int flags);
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+void operator delete(void*) throw();
+inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
+
+namespace boost {
+template <bool B, class T = void>
+struct enable_if_c {
+    typedef T type;
 };
+template <class T>
+struct enable_if_c<false, T> {};
+template <class Cond, class T = void>
+struct enable_if : public enable_if_c<Cond::value, T> {};
+
+template <class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(T* pointer) : px(pointer)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    T* operator->() const { return px; }
+    T* get() const { return px; }
+    operator bool() const { return px != 0; }
+private:
+    T* px;
+};
+}  // namespace boost
+
+template <class T> class GameAllocator {
+public:
+    void deallocate(T* pointer, unsigned int)
+    {
+        if (pointer)
+            CustomFree(pointer, 0);
+    }
+};
+
+namespace glitch {
+class IReferenceCounted {
+public:
+    virtual ~IReferenceCounted();
+    virtual void onDelete();
+    void grab() const { ++ReferenceCounter; }
+    bool drop() const;
+    mutable int ReferenceCounter;  // +4
+};
+inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { object->grab(); }
+inline void intrusive_ptr_release(const IReferenceCounted* object) { object->drop(); }
+template <class T> class ISharedMemoryBlockHeader;
+
+namespace io {
+class IReadFile {
+public:
+    virtual ~IReadFile();
+    virtual void slot2();
+    virtual int read(void* buffer, unsigned int size);         // slot 3 (+0x0c)
+};
+class IWriteFile {
+public:
+    virtual ~IWriteFile();
+    virtual void slot2();
+    virtual int write(const void* buffer, unsigned int size);  // slot 3 (+0x0c)
+};
+class IFileSystem;
+}  // namespace io
+namespace os { enum E_ENDIAN { EEN_LITTLE, EEN_BIG }; }
+
+namespace core {
+template <class T>
+class vector3d {
+public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d<T>& operator*=(const T v)
+    {
+        X *= v;
+        Y *= v;
+        Z *= v;
+        return *this;
+    }
+    vector3d<T>& normalize();
+    T X, Y, Z;
+};
+template <class T>
+class aabbox3d {
+public:
+    aabbox3d(const vector3d<T>& minEdge, const vector3d<T>& maxEdge)
+        : MinEdge(minEdge), MaxEdge(maxEdge) {}
+    void getEdges(vector3d<T>* edges) const;
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
+template <class T> class dimension2d {
+public:
+    dimension2d(const T& width, const T& height) : Width(width), Height(height) {}
+    T Width;
+    T Height;
+};
+template <class T> class position2d {
+public:
+    position2d(T x, T y) : X(x), Y(y) {}
+    T X, Y;
+};
+template <class T> class rect {
+public:
+    rect(T left, T top, T right, T bottom)
+        : UpperLeftCorner(left, top), LowerRightCorner(right, bottom) {}
+    position2d<T> UpperLeftCorner;
+    position2d<T> LowerRightCorner;
+};
+}  // namespace core
+
+namespace video {
+enum E_ORIENTATION { EOO_0, EOO_1, EOO_2, EOO_3 };
+enum E_MATERIAL_TYPE { EMT_TYPE_8 = 8 };
+class CFixedGLShaderManager;
+class CMaterialRendererManager;
+class CTextureManager;
+class CMaterial;
+class CMaterialVertexAttributeMap;
+class IVideoDriver {
+public:
+    void setOrientation(E_ORIENTATION orientation);
+    unsigned char unknown0[0xd8];
+    CFixedGLShaderManager* shaderManager;                // +0xd8
+    CMaterialRendererManager* materialRendererManager;   // +0xdc
+    CTextureManager* textureManager;                     // +0xe0
+};
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : b(blue), g(green), r(red), a(alpha) {}
+    unsigned char b, g, r, a;
+};
+class C2DDriver;
+class C2DDriver {
+public:
+    void draw2DRectangle(SColor color, const core::rect<int>& rectangle,
+                         const core::rect<int>* clip);
+};
+class ITexture;
+}  // namespace video
+class IDevice;
+namespace video {
+}  // namespace video
+
+namespace scene {
+enum E_SCENE_NODE_TYPE { ESNT_ANY = 0x5f796e61 };
+struct SListHook {
+    SListHook* next;
+    SListHook* prev;
+};
+class ISceneNode;
+struct SChildIterator {
+    explicit SChildIterator(SListHook* hook) : node(hook) {}
+    bool operator!=(const SChildIterator& other) const { return node != other.node; }
+    SChildIterator& operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    ISceneNode* operator*() const;
+    SListHook* node;
+};
+struct SChildList {
+    SChildIterator begin() { return SChildIterator(header.next); }
+    SChildIterator end() { return SChildIterator(&header); }
+    SListHook header;
+};
+// The scene node holds IReferenceCounted as a virtual base and its child-list
+// hook at +4.
+class ISceneNode : public virtual IReferenceCounted, public SListHook {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17();
+    virtual void setVisible(bool visible);                // slot 18 (+72)
+    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void addChild(ISceneNode* child);             // slot 23 (+92)
+    virtual void slot24(); virtual void slot25();
+    virtual void remove();                                // slot 26 (+104)
+    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
+    virtual void slot35(); virtual void slot36(); virtual void slot37(); virtual void slot38();
+    virtual void slot39();
+    virtual const core::vector3d<float>& getAbsolutePosition() const;  // slot 40 (+160)
+    virtual void slot41(); virtual void slot42();
+    virtual void slot43(); virtual void slot44(); virtual void slot45(); virtual void slot46();
+    virtual E_SCENE_NODE_TYPE getType() const;            // slot 47
+    virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
+    virtual void slot52();
+    virtual void setAutomaticCulling(int state);          // slot 53 (+212)
+    unsigned char unknownC[0xf4 - 0xc];
+    SChildList children;  // +0xf4
+};
+inline ISceneNode* SChildIterator::operator*() const
+{
+    return static_cast<ISceneNode*>(node);
+}
+// The billboard keeps ISceneNode at +4 behind a primary base that brings an
+// earlier virtual base, so IReferenceCounted is its second virtual base.
+class IBillboardPrimaryBase {
+public:
+    virtual void primarySlot0();
+};
+class IBillboardVirtualBase {
+public:
+    virtual void virtualSlot0();
+};
+class IBillboardPrimary : public virtual IBillboardVirtualBase, public IBillboardPrimaryBase {};
+class CBillboardSceneNode : public IBillboardPrimary, public ISceneNode {
+public:
+    CBillboardSceneNode(video::IVideoDriver* driver, int id, const core::vector3d<float>& position,
+                        const core::dimension2d<float>& size, video::SColor colorTop,
+                        video::SColor colorBottom);
+    void setMaterial(const boost::intrusive_ptr<video::CMaterial>& material);
+private:
+    unsigned char storage[228];
+};
+typedef char BillboardSize[sizeof(CBillboardSceneNode) == 496 ? 1 : -1];
+}  // namespace scene
+namespace collada {
+class CRootSceneNode;
+class CColladaFactory;
+}  // namespace collada
+namespace scene {
+class IMesh : public IReferenceCounted {
+public:
+    virtual IMesh* clone() const = 0;                                               // slot 3
+    virtual unsigned int getMeshBufferCount() const = 0;
+    virtual void* getMeshBuffer(unsigned int index) const = 0;
+    virtual void* getMaterial(unsigned int index) const = 0;
+    virtual void* getMaterialVertexAttributeMap(unsigned int index) const = 0;
+    virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
+                             const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>& map) = 0;  // slot 8
+    virtual const core::aabbox3d<float>& getBoundingBox() const = 0;
+    virtual void setBoundingBox(const core::aabbox3d<float>& box) = 0;
+    virtual void* getUserProperty() const;                                          // slot 11
+};
+class CBatchMesh : public IMesh {
+public:
+    struct SSegment {
+        int unknown0;
+        int index;                   // +4
+        unsigned char unknown8[24];
+        bool active;                 // +32
+    };
+    virtual ~CBatchMesh();
+    virtual IMesh* clone() const;
+    virtual unsigned int getMeshBufferCount() const;
+    virtual void* getMeshBuffer(unsigned int index) const;
+    virtual void* getMaterial(unsigned int index) const;
+    virtual void* getMaterialVertexAttributeMap(unsigned int index) const;
+    virtual void setMaterial(unsigned int index, const boost::intrusive_ptr<video::CMaterial>& material,
+                             const boost::intrusive_ptr<video::CMaterialVertexAttributeMap>& map);
+    virtual const core::aabbox3d<float>& getBoundingBox() const;
+    virtual void setBoundingBox(const core::aabbox3d<float>& box);
+    virtual bool load(io::IReadFile* file, video::IVideoDriver* driver, io::IFileSystem* fileSystem,
+                      collada::CRootSceneNode* root, collada::CColladaFactory* factory);   // slot 12
+    virtual bool save(io::IWriteFile* file, video::IVideoDriver* driver, os::E_ENDIAN endian,
+                      bool flag0, bool flag1) const;
+    virtual void getIndexRange(unsigned int& first, unsigned int& last, const SSegment* segment) const;
+    virtual void init();                                                            // slot 15
+    virtual void saveSegmentExtraData(const void* data, io::IWriteFile* file, bool swap) const;
+    virtual void loadSegmentExtraData(void* data, io::IReadFile* file, bool swap);  // slot 17
+
+    char* segments;                  // +8
+    unsigned char unknown12[100];
+    int segmentStride;               // +112
+    unsigned char unknown116[8];
+};
+template <typename T>
+class CBatchMeshExt : public CBatchMesh {
+public:
+    virtual ~CBatchMeshExt() {}
+    virtual void saveSegmentExtraData(const void* data, io::IWriteFile* file,
+                                      os::E_ENDIAN endian) const {}                 // slot 18
+};
+struct SViewFrustum;
+class ICameraSceneNode {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual core::vector3d<float>& getPosition();         // slot 40
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54(); virtual void slot55(); virtual void slot56();
+    virtual void slot57(); virtual void slot58(); virtual void slot59(); virtual void slot60();
+    virtual void slot61(); virtual void slot62(); virtual void slot63(); virtual void slot64();
+    virtual void slot65(); virtual void slot66(); virtual void slot67(); virtual void slot68();
+    virtual void slot69(); virtual void slot70(); virtual void slot71(); virtual void slot72();
+    virtual void slot73(); virtual void slot74(); virtual void slot75(); virtual void slot76();
+    virtual void slot77(); virtual void slot78(); virtual void slot79(); virtual void slot80();
+    virtual const SViewFrustum* getViewFrustum();         // slot 81
+};
+}  // namespace scene
+}  // namespace glitch
+
+namespace glitch {
+namespace video {
+enum E_SHADER_PARAMETER_TYPE { ESPT_TEXTURE = 2, ESPT_COLOR = 6 };
+
+class ITexture : public IReferenceCounted {};
+class IShader : public IReferenceCounted {};
+
+class CMaterialRenderer {
+public:
+    unsigned short getParameterID(E_SHADER_PARAMETER_TYPE type, unsigned short index) const;
+    int ReferenceCounter;   // +0
+};
+inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer) { ++renderer->ReferenceCounter; }
+void intrusive_ptr_release(CMaterialRenderer* renderer);
+void intrusive_ptr_add_ref(CMaterial* material);
+void intrusive_ptr_release(CMaterial* material);
+void intrusive_ptr_release(CMaterialVertexAttributeMap* map);
+
+namespace detail {
+template <class T>
+struct SIsValidSetMaterialParamaterOverload {
+    static const bool value = true;
+};
+
+template <class TMaterial, class THeader>
+class IMaterialParameters {
+public:
+    template <class T>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
+    setParameter(unsigned short id, unsigned int index, const T& value);
+    template <class T>
+    typename boost::enable_if<SIsValidSetMaterialParamaterOverload<T>, bool>::type
+    getParameter(unsigned short id, unsigned int index, T& value) const;
+};
+
+namespace materialrenderermanager { struct SProperties; }
+}  // namespace detail
+
+class CMaterial : public detail::IMaterialParameters<CMaterial, ISharedMemoryBlockHeader<CMaterial> > {
+public:
+    static boost::intrusive_ptr<CMaterial> allocate(
+        const boost::intrusive_ptr<CMaterialRenderer>& renderer, const char* name,
+        unsigned char flags);
+    const boost::intrusive_ptr<CMaterialRenderer>& getMaterialRenderer() const { return renderer; }
+
+    int ReferenceCounter;                         // +0
+    boost::intrusive_ptr<CMaterialRenderer> renderer;   // +4
+};
+}  // namespace video
+}  // namespace glitch
+
+// Out of line in retail: called, never inlined.
+namespace boost {
+template <> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+template <> intrusive_ptr<glitch::video::CMaterialRenderer>::~intrusive_ptr();
+template <> intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>::~intrusive_ptr();
+}  // namespace boost
+
+namespace glitch {
+namespace core {
+namespace detail {
+namespace sidedcollection { struct SValueTraits; }
+
+template <class TValue, class TId, bool B, class TProperties, class TTraits>
+class SIDedCollection {
+public:
+    static const TValue Invalid;
+};
+}  // namespace detail
+}  // namespace core
+
+namespace video {
+struct SMaterialRendererEntry {
+    boost::intrusive_ptr<CMaterialRenderer> value;
+    int properties;
+};
+
+class CMaterialRendererManager {
+public:
+    typedef core::detail::SIDedCollection<boost::intrusive_ptr<CMaterialRenderer>, unsigned short,
+                                          false, detail::materialrenderermanager::SProperties,
+                                          core::detail::sidedcollection::SValueTraits>
+        Collection;
+
+    boost::intrusive_ptr<CMaterialRenderer> getMaterialRenderer(unsigned short id) const
+    {
+        return id < static_cast<unsigned int>(entriesEnd - entriesBegin) ? entriesBegin[id].value
+                                                                         : Collection::Invalid;
+    }
+    boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
+
+    unsigned char unknown0[0x18];
+    SMaterialRendererEntry* entriesBegin;   // +0x18
+    SMaterialRendererEntry* entriesEnd;     // +0x1c
+};
+
+class CTextureManager {
+public:
+    boost::intrusive_ptr<ITexture> getTexture(const char* name, const char* path);
+};
+
+struct SFixedGLShaderVertexState {
+    SFixedGLShaderVertexState() : flags(20) {}
+    unsigned int flags;
+};
+
+struct SFixedGLShaderTexEnv {
+    SFixedGLShaderTexEnv();
+    unsigned char storage[16];
+};
+
+struct SFixedGLShaderFragmentState {
+    SFixedGLShaderFragmentState() : flags(8) {}
+    void setActiveUnitCount(unsigned char count);
+    SFixedGLShaderTexEnv units[4];
+    unsigned int flags;     // +64
+};
+
+class CFixedGLShaderManager {
+public:
+    boost::intrusive_ptr<IShader> createShader(const char* name,
+                                               const SFixedGLShaderVertexState& vertexState,
+                                               const SFixedGLShaderFragmentState& fragmentState);
+};
+}  // namespace video
+
+namespace collada {
+class CMeshSceneNode {
+public:
+    virtual void s0();  virtual void s1();  virtual void s2();  virtual void s3();
+    virtual void s4();  virtual void s5();  virtual void s6();  virtual void s7();
+    virtual void s8();  virtual void s9();  virtual void s10(); virtual void s11();
+    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
+    virtual void s16(); virtual void s17(); virtual void s18(); virtual void s19();
+    virtual void s20(); virtual void s21(); virtual void s22(); virtual void s23();
+    virtual void s24(); virtual void s25(); virtual void s26(); virtual void s27();
+    virtual void s28(); virtual void s29(); virtual void s30(); virtual void s31();
+    virtual void s32();
+    virtual boost::intrusive_ptr<video::CMaterial> getMaterial(unsigned int index);   // slot 33
+    virtual void s34(); virtual void s35(); virtual void s36(); virtual void s37();
+    virtual void s38(); virtual void s39(); virtual void s40(); virtual void s41();
+    virtual void s42(); virtual void s43(); virtual void s44(); virtual void s45();
+    virtual void s46(); virtual void s47(); virtual void s48(); virtual void s49();
+    virtual void s50(); virtual void s51(); virtual void s52(); virtual void s53();
+    virtual void s54(); virtual void s55(); virtual void s56(); virtual void s57();
+    virtual void s58(); virtual void s59(); virtual void s60(); virtual void s61();
+    virtual boost::intrusive_ptr<scene::IMesh> getMesh();   // slot 62
+};
+}  // namespace collada
+
+namespace scene {
+class CSceneManager {
+public:
+    unsigned char unknown0[228];
+    ISceneNode* root;                 // +228
+};
+struct SCompileInfo;
+class ISegmentCompileCallback {
+public:
+    virtual ~ISegmentCompileCallback() {}
+    virtual void operator()(CBatchMesh* mesh, void* segment, const SCompileInfo& info) = 0;
+};
+}  // namespace scene
+}  // namespace glitch
+
+glitch::video::IVideoDriver* GetVideoDriver();
+
+namespace std { template <class T, class A> class vector; }
+typedef std::vector<glitch::scene::ISceneNode*, GameAllocator<glitch::scene::ISceneNode*> > NodeVector;
+
+// Stand-in for the vector's IPA-CP growth clone (retail LOCAL, 0x293b74).
+// Declared in local_extras; the AddRenderables call links to its retail address.
+void insertSceneNodeOverflow(NodeVector* vector, glitch::scene::ISceneNode** position,
+                             glitch::scene::ISceneNode* const& value);
+
+namespace std {
+template <class T, class A>
+class vector {
+public:
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
+    void clear()
+    {
+        if (size() != 0 && _M_start != _M_finish)
+            _M_finish = _M_start;
+    }
+    void push_back(const T& value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            *_M_finish = value;
+            ++_M_finish;
+        } else {
+            insertSceneNodeOverflow(this, _M_finish, value);
+        }
+    }
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
+}  // namespace std
+
+class StateMachine;
+class IEvent;
+class EventManager;
+class LODSceneNode;
+class WorldDescriptor;
+class BulletTraceManager;
+class CustomSkyBoxSceneNode;
+class GSMainMenu;
+
+class IEvent {
+public:
+    virtual void unknown0() const;
+    virtual void unknown1() const;
+    virtual int getEventID() const;  // vtable +0x08
+};
+
+class IEventReceiver {
+public:
+    virtual ~IEventReceiver() {}
+    virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
+};
+
+class EventManager {
+public:
+    void detach(int type, IEventReceiver* receiver);
+    static EventManager* s_eventManager;
+};
+
+class StateBase {
+public:
+    virtual ~StateBase() {}
+    virtual void ctor(const StateMachine*) {}
+    virtual void dtor(const StateMachine*) {}
+    virtual void pause(const StateMachine*) {}
+    virtual void resume(const StateMachine*) {}
+    virtual void update(StateMachine*) {}
+    virtual void draw(const StateMachine*) {}
+    virtual void draw2d(const StateMachine*) {}
+    virtual void sleep(const StateMachine*) {}
+    virtual void wakeup(const StateMachine*) {}
+    virtual bool IsKindOf(int) { return false; }
+    virtual bool isDrawable() { return true; }
+};
+
+#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+
+class StateMachine {
+public:
+    static StateMachine* getInstance();
+    template <class T> T* pushState();
+    void _pushState(StateBase* state);
+};
+
+template <class T> __attribute__((noinline)) T* StateMachine::pushState()
+{
+    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+class GSMainMenu : public StateBase {
+public:
+    GSMainMenu();
+private:
+    unsigned char storage[16];  // 20 bytes with the vtable pointer
+};
+
+// Retail keeps this copy's StateMachine.h string at 0x5b76dc, in another
+// translation unit's string run, so it is not instantiated here.
+extern template GSMainMenu* StateMachine::pushState<GSMainMenu>();
+
+// Retail places these two strings at 0x5b8378 and 0x5b838c, ahead of strings
+// of the open FindAMesh and setPerformanceType, so they are named arrays, each
+// in the section -fdata-sections would give it, rather than literals of the
+// merged string run.
+static const char cityPartsFile[] __attribute__((section(".rodata._ZL13cityPartsFile"))) =
+    "./cityparts.array";
+static const char gs3dStuffSource[] __attribute__((section(".rodata._ZL15gs3dStuffSource"))) =
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\States\\GS3DStuff.cpp";
+
+class LevelObject {
+public:
+    virtual void unknownVirtual0();  virtual void unknownVirtual1();  virtual void unknownVirtual2();
+    virtual void unknownVirtual3();  virtual void unknownVirtual4();  virtual void unknownVirtual5();
+    virtual void unknownVirtual6();  virtual void unknownVirtual7();  virtual void unknownVirtual8();
+    virtual void unknownVirtual9();  virtual void unknownVirtual10(); virtual void unknownVirtual11();
+    virtual void unknownVirtual12(); virtual void unknownVirtual13(); virtual void unknownVirtual14();
+    virtual void unknownVirtual15(); virtual void unknownVirtual16(); virtual void unknownVirtual17();
+    virtual void unknownVirtual18(); virtual void unknownVirtual19(); virtual void unknownVirtual20();
+    virtual void unknownVirtual21(); virtual void unknownVirtual22(); virtual void unknownVirtual23();
+    virtual void unknownVirtual24(); virtual void unknownVirtual25(); virtual void unknownVirtual26();
+    virtual void unknownVirtual27(); virtual void unknownVirtual28(); virtual void unknownVirtual29();
+    virtual void unknownVirtual30(); virtual void unknownVirtual31(); virtual void unknownVirtual32();
+    virtual void unknownVirtual33(); virtual void unknownVirtual34(); virtual void unknownVirtual35();
+    virtual void unknownVirtual36(); virtual void unknownVirtual37(); virtual void unknownVirtual38();
+    virtual void unknownVirtual39(); virtual void unknownVirtual40(); virtual void unknownVirtual41();
+    virtual void unknownVirtual42(); virtual void unknownVirtual43(); virtual void unknownVirtual44();
+    virtual void unknownVirtual45(); virtual void unknownVirtual46(); virtual void unknownVirtual47();
+    virtual void unknownVirtual48(); virtual void unknownVirtual49();
+    virtual void debug(glitch::video::IVideoDriver* driver);  // slot 50
+    int getType() const { return s_type[m_typeIndex]; }
+    static void freeHighlights();
+    static signed char s_type[];
+    unsigned char unknown4[8];
+    LevelObject* m_next;            // +12
+    unsigned char unknown16[20];
+    unsigned char m_typeIndex;      // +36
+};
+
+class GameObjectManager {
+public:
+    void despawn(LevelObject* object);
+    LevelObject* GetFirst(int list);
+    void Clear();
+    static GameObjectManager* s_gom;
+};
+
+class ITimer {
+public:
+    virtual ~ITimer();
+    virtual void unknownVirtual2();
+    virtual unsigned int getTime();     // slot 3
+};
+
+struct SceneManagerView {
+    unsigned char unknown0[228];
+    glitch::scene::ICameraSceneNode* activeCamera;   // +228
+};
+
+struct DeviceView {
+    unsigned char unknown0[16];
+    glitch::video::IVideoDriver* driver;     // +16
+    glitch::video::C2DDriver* driver2d;      // +20
+    unsigned char unknown24[4];
+    SceneManagerView* sceneManager;          // +28
+    ITimer* timer;                           // +32
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    void GetScreenDimensions(int& width, int& height) const;
+    unsigned char unknown0[0x179bc];
+    DeviceView* device;                      // +0x179bc
+};
+
+class TouchScreenBase {
+public:
+    void clear();
+    static TouchScreenBase* s_touchScreenBase;
+};
+
+class Message {
+public:
+    bool isDisplayed();
+};
+
+class CHudManager {
+public:
+    void show();
+    inline bool isAnyMessageDisplayed() __attribute__((used));
+    static CHudManager* s_hudManager;
+
+private:
+    unsigned char unobserved0[196];
+    Message* message196;          // +196
+    Message* message200;          // +200
+    Message* message204;          // +204
+};
+
+inline bool CHudManager::isAnyMessageDisplayed()
+{
+    return message200->isDisplayed() || message196->isDisplayed() || message204->isDisplayed();
+}
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void stopAllSounds(int);
+};
+
+class World {
+public:
+    static World* GetInstance();
+    void AddFromDescriptor(const WorldDescriptor& descriptor, bool spawnPointsOnly);
+};
+
+class Stream {
+public:
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* destination, int size) = 0;
+    virtual int Write(const void* source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* destination, int size);
+protected:
+    bool isOpen;
+};
+
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream& source, int size);
+private:
+    char localBuffer[1024];
+    int mode;
+    char* data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char* filename, int mode);
+    virtual ~ResStream();
+private:
+    bool unknown1053;
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    int ReadInt();
+    bool ReadBoolean();
+    void Skip(int count);
+    char* ReadAndAllocateString();
+private:
+    Stream* stream;
+    bool swapBytes;
+};
+
+typedef char DataStreamStackSize[sizeof(DataStream) == 16 ? 1 : -1];
+typedef char ResStreamStackSize[sizeof(ResStream) == 1056 ? 1 : -1];
+
+struct PhonePerf {
+    bool flag0; bool flag1; bool flag2; bool flag3; bool flag4;
+    bool flag5; bool flag6; bool flag7; bool flag8; bool flag9;
+    int value12;   // streaming radius
+    int value16; int value20; int value24; int value28; int value32; int value36;
+    bool flag40; bool flag41;
+    void Read(DataStream& stream)
+    {
+        flag0 = stream.ReadBoolean();
+        flag1 = stream.ReadBoolean();
+        flag2 = stream.ReadBoolean();
+        flag3 = stream.ReadBoolean();
+        flag4 = stream.ReadBoolean();
+        flag5 = stream.ReadBoolean();
+        flag6 = stream.ReadBoolean();
+        flag7 = stream.ReadBoolean();
+        flag8 = stream.ReadBoolean();
+        flag9 = stream.ReadBoolean();
+        value12 = stream.ReadInt();
+        value16 = stream.ReadInt();
+        value20 = stream.ReadInt();
+        value24 = stream.ReadInt();
+        value28 = stream.ReadInt();
+        value32 = stream.ReadInt();
+        value36 = stream.ReadInt();
+        flag40 = stream.ReadBoolean();
+        flag41 = stream.ReadBoolean();
+    }
+};
+
+extern PhonePerf gPhonePerf;
+extern bool gDrawWaterFar;
+extern bool gTweakEnableRetroEffect;
+extern bool gTweakEnableShadow;
+extern bool g_useLightings;
+extern int b2_maxProxies;
+extern int b2_maxPairs;
+extern int b2_tableCapacity;
+extern int b2_tableMask;
+
+class SpawnZone {
+public:
+    static void GetVisibleSpawnZones(std::vector<SpawnZone*, GameAllocator<SpawnZone*> >& zones);
+    void Update(int dt);
+};
+extern std::vector<SpawnZone*, GameAllocator<SpawnZone*> > gVisibleSpawnZones;
+
+class CStreamTexture;
+typedef std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> > StreamTextureList;
+class CCustomBatchGridSceneNode {
+public:
+    void updateTexturePool(const glitch::scene::SViewFrustum* frustum,
+                           glitch::core::vector3d<float>& position, float radius,
+                           float safeToDelete, float maximum, StreamTextureList& poolable,
+                           StreamTextureList& toStream);
+};
+class CStreamTextureManager {
+public:
+    static CStreamTextureManager* Get();
+    StreamTextureList& getPoolableTextures();
+    StreamTextureList& getTexturesToStream();
+    void Update(int maximum);
+    void Uninit();
+};
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    void showLoading();
+    void hideLoading();
+    void disable();
+};
+
+template <class T> void DropZ(T*& node)
+{
+    if (node) {
+        node->remove();
+        node->drop();
+        node = 0;
+    }
+}
+class SceneNodeList {
+public:
+    unsigned int size() const { return end - begin; }
+    glitch::scene::ISceneNode*& operator[](unsigned int index) { return begin[index]; }
+    void clear()
+    {
+        if (begin != end)
+            end = begin;
+    }
+    glitch::scene::ISceneNode** begin;
+    glitch::scene::ISceneNode** end;
+    glitch::scene::ISceneNode** capacityEnd;
+};
+class Positioned {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual glitch::core::vector3d<float> getPosition();   // slot 23
+};
+class Vehicle : public Positioned {};
+// Partial Character view: only the getVehicle slot (+0x10c) and the movement
+// flags word (+0x584) consumed by isInAVehicle.
+class Character {
+public:
+    virtual void c0(); virtual void c1(); virtual void c2(); virtual void c3();
+    virtual void c4(); virtual void c5(); virtual void c6(); virtual void c7();
+    virtual void c8(); virtual void c9(); virtual void c10(); virtual void c11();
+    virtual void c12(); virtual void c13(); virtual void c14(); virtual void c15();
+    virtual void c16(); virtual void c17(); virtual void c18(); virtual void c19();
+    virtual void c20(); virtual void c21(); virtual void c22(); virtual void c23();
+    virtual void c24(); virtual void c25(); virtual void c26(); virtual void c27();
+    virtual void c28(); virtual void c29(); virtual void c30(); virtual void c31();
+    virtual void c32(); virtual void c33(); virtual void c34(); virtual void c35();
+    virtual void c36(); virtual void c37(); virtual void c38(); virtual void c39();
+    virtual void c40(); virtual void c41(); virtual void c42(); virtual void c43();
+    virtual void c44(); virtual void c45(); virtual void c46(); virtual void c47();
+    virtual void c48(); virtual void c49(); virtual void c50(); virtual void c51();
+    virtual void c52(); virtual void c53(); virtual void c54(); virtual void c55();
+    virtual void c56(); virtual void c57(); virtual void c58(); virtual void c59();
+    virtual void c60(); virtual void c61(); virtual void c62(); virtual void c63();
+    virtual void c64(); virtual void c65(); virtual void c66();
+    virtual Vehicle* getVehicle() const;   // +0x10c
+    inline bool isInAVehicle() const __attribute__((used));
+
+    unsigned char unobserved4[0x584 - 4];
+    unsigned int movementFlags;      // +0x584
+};
+
+inline bool Character::isInAVehicle() const
+{
+    if ((movementFlags & 0x400) && getVehicle())
+        return true;
+    return (movementFlags & 0x2000000) && getVehicle();
+}
+class PlayerPrimary {
+public:
+    virtual void p0();  virtual void p1();  virtual void p2();  virtual void p3();
+    virtual void p4();  virtual void p5();  virtual void p6();  virtual void p7();
+    virtual void p8();  virtual void p9();  virtual void p10(); virtual void p11();
+    virtual void p12(); virtual void p13(); virtual void p14(); virtual void p15();
+    virtual void p16();
+    virtual Vehicle* getVehicle();   // slot 17
+};
+class Player : public PlayerPrimary, public Positioned {
+public:
+    static void DeletePlayer();
+    static Player* s_player;
+};
+class SpawnPoint { public: static void ClearAllSpawnInstances(); };
+class SceneNodeManager {
+public:
+    static SceneNodeManager* getInstance();
+    void tearDown();
+};
+void DeinitAllInOnes();
+void ClearMapTexMat();
+class BehaviorManager { public: static void tearDown(); };
+class CharacterSFXManager { public: static void deleteInstance(); };
+class DayTime {
+public:
+    static void deinit();
+    static DayTime s_dayTime;
+    char unknown0[36];
+    int state;   // +36
+};
+class WantedLevelManager { public: static void CleanInstance(); };
+// Box2D 2.0 types (Box2D, Copyright (c) 2006-2007 Erin Catto, zlib licence):
+// partial Miami views.
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    void SetZero()
+    {
+        x = 0.0f;
+        y = 0.0f;
+    }
+    void Set(float newX, float newY)
+    {
+        x = newX;
+        y = newY;
+    }
+    float x, y;
+};
+
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b) { return b2Vec2(a.x - b.x, a.y - b.y); }
+inline float b2Dot(const b2Vec2& a, const b2Vec2& b) { return a.x * b.x + a.y * b.y; }
+
+struct b2Mat22 {
+    b2Vec2 col1, col2;
+};
+
+struct b2XForm {
+    b2Vec2 position;
+    b2Mat22 R;
+};
+
+inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
+{
+    return b2Vec2(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
+}
+
+inline b2Vec2 b2MulT(const b2Mat22& A, const b2Vec2& v)
+{
+    return b2Vec2(b2Dot(v, A.col1), b2Dot(v, A.col2));
+}
+
+struct b2Segment {
+    b2Vec2 p1, p2;
+};
+
+struct b2AABB {
+    b2Vec2 lowerBound;
+    b2Vec2 upperBound;
+};
+
+// Miami polygon view: four vertices at +88, their normals at +120 and the
+// vertex count at +184.
+class b2PolygonShape {
+public:
+    unsigned char unknown0[88];
+    b2Vec2 m_vertices[4];
+    b2Vec2 m_normals[4];
+    unsigned char unknown152[32];
+    int m_vertexCount;
+};
+
+class b2Shape {
+public:
+    char pad0[8];
+    b2Shape* m_next;        // +8
+};
+
+struct b2Body {
+    char pad0[100];
+    b2Shape* m_shapeList;   // +100
+    char pad104[40];
+    void* m_userData;       // +144
+};
+
+enum b2ShapeType { e_unknownShape = -1, e_circleShape, e_polygonShape };
+
+struct b2FilterData {
+    unsigned short categoryBits;   // +26
+    unsigned short maskBits;       // +28
+    short groupIndex;              // +30
+};
+
+// The shape definitions get placeholder key functions so that their vtables
+// and inline destructors stay external.
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2ShapeType type;      // +4
+    void* userData;        // +8
+    float friction;        // +12
+    float restitution;     // +16
+    float density;         // +20
+    bool isSensor;         // +24
+    b2FilterData filter;   // +26
+};
+
+struct b2CircleDef : public b2ShapeDef {
+    b2CircleDef()
+    {
+        type = e_circleShape;
+        localPosition.SetZero();
+        radius = 1.0f;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2Vec2 localPosition;   // +32
+    float radius;           // +40
+};
+
+struct b2PolygonDef : public b2ShapeDef {
+    b2PolygonDef()
+    {
+        type = e_polygonShape;
+        vertexCount = 0;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2Vec2 vertices[4];   // +32: b2_maxPolygonVertices is 4
+    int vertexCount;      // +64
+};
+
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.SetZero();
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;    // +0
+    void* userData;         // +16
+    b2Vec2 position;        // +20
+    float angle;            // +28
+    float linearDamping;    // +32
+    float angularDamping;   // +36
+    bool allowSleep;        // +40
+    bool isSleeping;
+    bool fixedRotation;
+    bool isBullet;
+};
+
+extern int gNumSegments;
+extern int g_numSavedCapping;
+
+// Box2D user-data record attached to bodies. Field meanings are provisional.
+class Box2DUserInfo {
+public:
+    Box2DUserInfo(LevelObject* owner, float a, float b, float c, float d, bool flag, void* data,
+                  float e, float f);
+    ~Box2DUserInfo();
+    static void* Alloc();
+    static void Free(void* pointer);
+
+    static int sWatermark;
+    static int sOffset;
+    static char sBuffer[];
+    static char* sEndBuffer;
+
+    LevelObject* owner; // +0
+    float value4;       // +4
+    float value8;       // +8
+    float value12;      // +12
+    float value16;      // +16
+    bool flag;          // +20
+    void* data;         // +24
+    float value28;      // +28
+    float value32;      // +32
+};
+
+// std::vector<b2Body*, GameAllocator<b2Body*> > storage view.
+struct BodyVector {
+    ~BodyVector()
+    {
+        if (first)
+            CustomFree(first, 0);
+    }
+    unsigned int size() const { return last - first; }
+    b2Body*& operator[](unsigned int index) { return first[index]; }
+    b2Body** first; // +0
+    b2Body** last;  // +4
+    b2Body** limit; // +8
+};
+
+// A pooled Box2D body definition: the bodies built from it, the body
+// definition, and its shape definition built in place.
+struct CollisionBodyDef {
+    // Retail calls the destructor out of line.
+    __attribute__((noinline)) ~CollisionBodyDef()
+    {
+        if (bodyDef.userData) {
+            static_cast<Box2DUserInfo*>(bodyDef.userData)->~Box2DUserInfo();
+            bodyDef.userData = 0;
+        }
+        if (shape)
+            shape->~b2ShapeDef();
+        for (int i = 0; static_cast<unsigned int>(i) < bodies.size(); ++i) {
+            if (bodies[i]) {
+                Box2DUserInfo* info = static_cast<Box2DUserInfo*>(bodies[i]->m_userData);
+                if (info) {
+                    info->~Box2DUserInfo();
+                    Box2DUserInfo::Free(info);
+                }
+                bodies[i]->m_userData = 0;
+            }
+        }
+    }
+    static void* Alloc();
+    static void Free(void* pointer);
+    static void operator delete(void* pointer) { Free(pointer); }
+
+    static int sWatermark;
+    static int sOffset;
+    static char sBuffer[];
+    static char* sEndBuffer;
+
+    BodyVector bodies;      // +0
+    b2BodyDef bodyDef;      // +12
+    b2ShapeDef* shape;      // +56
+    union {
+        unsigned char circleStorage[sizeof(b2CircleDef)];
+        unsigned char polygonStorage[sizeof(b2PolygonDef)];
+    };                      // +60
+};
+
+template <class It> class ReverseIterator {
+public:
+    explicit ReverseIterator(It it) : current(it) {}
+    It base() const { return current; }
+    ReverseIterator& operator++()
+    {
+        --current;
+        return *this;
+    }
+
+    It current;
+};
+
+template <class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIterator<T*> last)
+{
+    for (; first.current != last.current; ++first) {
+        T* p = first.current - 1;
+        p->~T();
+    }
+}
+
+template <class T> class GameVectorBase : private GameAllocator<T> {
+public:
+    GameVectorBase() : start(0), finish(0), endOfStorage(0) {}
+    ~GameVectorBase()
+    {
+        if (start != 0)
+            this->deallocate(start, endOfStorage - start);
+    }
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+template <class T> class GameVector : public GameVectorBase<T> {
+public:
+    ~GameVector()
+    {
+        destroyRange(ReverseIterator<T*>(this->finish), ReverseIterator<T*>(this->start));
+    }
+};
+
+struct SCollisionVertexIndex {
+    ~SCollisionVertexIndex() {}
+    unsigned short indices[4]; // +0
+    bool flag;                 // +8
+};
+
+// One batch segment's extra data (24 bytes, pooled).
+struct SSegmentExt {
+    SSegmentExt();
+    ~SSegmentExt();
+    void AddTarget(glitch::scene::CBatchMesh::SSegment* segment);
+    void Hit();
+    void Restore();
+    static void* Alloc();
+    static void Free(void* pointer);
+    static void* operator new(unsigned int) { return Alloc(); }
+
+    static int sWatermark;
+    static int sOffset;
+    static char sBuffer[];
+    static char* sEndBuffer;
+
+    short type;                                    // +0
+    unsigned short flags;                          // +2
+    CollisionBodyDef* body;                        // +4
+    GameVector<SCollisionVertexIndex> indices;     // +8
+    glitch::scene::CBatchMesh::SSegment* target;   // +20
+};
+typedef char SSegmentExtSize[sizeof(SSegmentExt) == 24 ? 1 : -1];
+typedef char CollisionBodyDefSize[sizeof(CollisionBodyDef) == 128 ? 1 : -1];
+typedef char Box2DUserInfoSize[sizeof(Box2DUserInfo) == 36 ? 1 : -1];
+
+// File streams over a glitch file: byte transfers through the file's slot 3,
+// swapped when the stream's flag is set.
+struct WriteFileStream {
+    WriteFileStream(glitch::io::IWriteFile* file, bool swap) : swap(swap), position(0), file(file) {}
+    glitch::io::IWriteFile* file; // +0
+    bool swap;                    // +4
+    int position;                 // +8
+};
+
+struct ReadFileStream {
+    ReadFileStream(glitch::io::IReadFile* file, bool swap) : file(file), position(0), swap(swap) {}
+    glitch::io::IReadFile* file;  // +0
+    bool swap;                    // +4
+    int position;                 // +8
+};
+
+template <unsigned int Size>
+struct ByteReverser;
+
+template <>
+struct ByteReverser<1> {
+    static void Copy(unsigned char* target, const unsigned char* source)
+    {
+        target[0] = source[0];
+    }
+};
+
+template <>
+struct ByteReverser<2> {
+    static void Copy(unsigned char* target, const unsigned char* source)
+    {
+        target[0] = source[1];
+        target[1] = source[0];
+    }
+};
+
+template <>
+struct ByteReverser<4> {
+    static void Copy(unsigned char* target, const unsigned char* source)
+    {
+        target[0] = source[3];
+        target[1] = source[2];
+        target[2] = source[1];
+        target[3] = source[0];
+    }
+};
+
+template <typename T>
+inline void SwapBytes(T& value)
+{
+    unsigned char swapped[sizeof(T)];
+    ByteReverser<sizeof(T)>::Copy(swapped, reinterpret_cast<const unsigned char*>(&value));
+    value = *reinterpret_cast<T*>(swapped);
+}
+
+template <typename T>
+WriteFileStream& operator<<(WriteFileStream& stream, const T& value)
+{
+    T data = value;
+    if (stream.swap)
+        SwapBytes(data);
+    stream.file->write(&data, sizeof(T));
+    return stream;
+}
+
+template <typename T>
+ReadFileStream& operator>>(ReadFileStream& stream, T& value)
+{
+    stream.file->read(&value, sizeof(T));
+    if (stream.swap)
+        SwapBytes(value);
+    return stream;
+}
+
+template <> WriteFileStream& operator<<(WriteFileStream& stream, const bool& value);
+template <> ReadFileStream& operator>>(ReadFileStream& stream, bool& value);
+template <> WriteFileStream& operator<<(WriteFileStream& stream, const SCollisionVertexIndex& value);
+template <> ReadFileStream& operator>>(ReadFileStream& stream, SCollisionVertexIndex& value);
+template <> WriteFileStream& operator<<(WriteFileStream& stream, const Box2DUserInfo& value);
+template <> ReadFileStream& operator>>(ReadFileStream& stream, Box2DUserInfo& value);
+template <> WriteFileStream& operator<<(WriteFileStream& stream, const CollisionBodyDef& def);
+template <> ReadFileStream& operator>>(ReadFileStream& stream, CollisionBodyDef& def);
+template <> WriteFileStream& operator<<(WriteFileStream& stream, const SSegmentExt& segment);
+template <> ReadFileStream& operator>>(ReadFileStream& stream, SSegmentExt& segment);
+
+extern template class glitch::scene::CBatchMeshExt<SSegmentExt*>;
+
+// The batch mesh with per-segment extra data. Its key function is here, so
+// this file emits _ZTV19CCustomBatchMeshExt.
+class CCustomBatchMeshExt : public glitch::scene::CBatchMeshExt<SSegmentExt*> {
+public:
+    virtual ~CCustomBatchMeshExt();
+    virtual void saveSegmentExtraData(const void* data, glitch::io::IWriteFile* file, bool swap) const;
+    virtual void loadSegmentExtraData(void* data, glitch::io::IReadFile* file, bool swap);
+
+    GameVectorBase<SSegmentExt*> segments;   // +0x7c
+};
+
+class CameraManager { public: static void clean(); };
+class PhysicAttributes { public: static void Clean(); static void CleanWorld(); };
+class Lock { public: static void clean(); };
+class SideMissionManager { public: static void clean(); };
+class MetroManager { public: ~MetroManager(); };
+class TrailMgr { public: virtual ~TrailMgr(); };
+class CustomResFactory { public: virtual ~CustomResFactory(); };
+class EnvZoneMgr { public: ~EnvZoneMgr(); };
+class Map { public: static void FreeInstance(); };
+class CarSounds { public: static void Clean(); };
+class AnimationManager { public: static void deleteInstance(); };
+extern glitch::scene::ISceneNode* gWaterScene;
+extern glitch::scene::ISceneNode* gOceanScene;
+extern glitch::scene::ISceneNode* gOceanScene2;
+
+class GS3DStuff : public StateBase, public IEventReceiver {
+public:
+    enum eColorType { COLOR_DIFFUSE };
+
+    GS3DStuff();
+    virtual void ctor(const StateMachine*);
+    virtual ~GS3DStuff();
+    virtual void dtor(const StateMachine*);
+    virtual void resume(const StateMachine*);
+    virtual void update(StateMachine*);
+    virtual void draw(const StateMachine*);
+    virtual void draw2d(const StateMachine*);
+    virtual void wakeup(const StateMachine*);
+    virtual bool isDrawable() { return m_drawable; }
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
+
+    void SetVisibility(glitch::scene::ISceneNode* node, bool visible);
+    void SetAlpha(glitch::scene::ISceneNode* node, unsigned char alpha, eColorType type);
+    void SetColor(glitch::scene::ISceneNode* node, glitch::video::SColor color, eColorType type);
+    void AddXRef(glitch::scene::ISceneNode* node);
+    void setSkyColor(bool night);
+    glitch::scene::ISceneNode* parseSceneNodeForLOD(glitch::scene::ISceneNode* node, LODSceneNode* lod);
+    static void loadCityPart(const WorldDescriptor& world, glitch::scene::ISceneNode*& root);
+    static void loadCityVisual(const WorldDescriptor& descriptor);
+    static void loadCityGameObjects(const WorldDescriptor& descriptor, bool spawnPointsOnly);
+    static int loadCityDesc(char**& names);
+    static void loadPerformanceProfile(const char* name);
+    void unload();
+    static void tearDown();
+    static void forceDespawn(LevelObject* object);
+    static void streamingInit();
+    static void streamingDraw2d();
+    static void updateStreaming(const glitch::scene::SViewFrustum* frustum,
+                                glitch::core::vector3d<float>& position);
+    static void streamingUpdate(int elapsed);
+    static bool IsAllStreamingDone();
+    static void SetCurrentOrientation(glitch::video::E_ORIENTATION orientation);
+    static glitch::scene::ISceneNode* OptimizeHierarchy(glitch::scene::ISceneNode*);
+    static bool getProperty(const void* properties, const char* name, char* output);
+    void debug(glitch::video::IVideoDriver* driver, int list, int type);
+    void updateVisibility(unsigned int dt);
+    static void AddRenderables(glitch::scene::ISceneNode* node, NodeVector& renderables,
+                               glitch::scene::E_SCENE_NODE_TYPE type);
+    static BulletTraceManager* GetBulletManager();
+    static TrailMgr* GetTrailMgr();
+    static CustomSkyBoxSceneNode* getSkyBox();
+    static glitch::video::ITexture* getSkyBoxTexture();
+    static int TestSegment(const b2PolygonShape& shape, const b2XForm& xf, float* lambda,
+                           b2Vec2* normal, const b2Segment& segment, float maxLambda);
+    static void ChangeMaterialTexture(boost::intrusive_ptr<glitch::video::CMaterial>& material,
+                                      boost::intrusive_ptr<glitch::video::ITexture>& texture);
+    static void ChangeMaterialType(glitch::collada::CMeshSceneNode* node, int index,
+                                   unsigned int type);
+    static boost::intrusive_ptr<glitch::video::CMaterial> CreateMaterial(
+        const char* textureName, glitch::video::E_MATERIAL_TYPE type);
+    static void draw3DLineBuffered(const glitch::core::vector3d<float>& start,
+                                   const glitch::core::vector3d<float>& end,
+                                   glitch::video::SColor color);
+    static void draw3DBoxBuffered(const glitch::core::aabbox3d<float>& box,
+                                  glitch::video::SColor color);
+    static void drawPoint(glitch::core::vector3d<float> position, float heightOffset, float size,
+                          glitch::video::SColor color);
+    static void drawPoint(b2Vec2 point, float size, float height, glitch::video::SColor color);
+    static void drawLine(glitch::core::vector3d<float> from, glitch::core::vector3d<float> to,
+                         float height, glitch::video::SColor color);
+    static void drawSegment(b2Segment segment, float height, glitch::video::SColor color);
+    static void draw3dAABB(const glitch::core::aabbox3d<float>& box, glitch::video::SColor color);
+    static void drawAABB(const b2AABB& aabb, glitch::video::SColor color);
+    static void drawShape(b2Shape* shape, glitch::video::SColor color);
+    static void drawBody(b2Body* body, glitch::video::SColor color);
+
+    static GameObjectManager* gom;
+    static int s_streamingState;
+    static int s_streamingTimer;
+    static int s_streamingDuration;
+    static int s_streamingElapsed;
+    static int s_orientation;
+    static unsigned int s_lastTime;
+    static int s_perfConfig;
+    static CCustomBatchGridSceneNode* s_batchSceneNode;
+    static SceneNodeList lightsNodes;
+    static glitch::scene::ISceneNode* sunNode;
+    static glitch::scene::ISceneNode* moonNode;
+    static glitch::scene::CBillboardSceneNode* sunGlow;
+    static glitch::scene::CBillboardSceneNode* moonGlow;
+    static glitch::scene::ISceneNode* skyBox;
+    static glitch::video::ITexture* skyBoxTexture;
+    static glitch::scene::ISceneNode* city;
+    static glitch::scene::CBatchMesh* s_batchMesh;
+    static glitch::scene::ISceneNode* usedLightNode;
+    static glitch::scene::ISceneNode* lightNode;
+    static MetroManager* m_metroMgr;
+    static TrailMgr* s_TrailMgr;
+    static BulletTraceManager* s_bulletManager;
+    static CustomResFactory* s_customResFactory;
+    static EnvZoneMgr* m_envZoneMgr;
+
+private:
+    unsigned char unknown8[8];
+    bool m_flag16;      // +16
+    bool m_drawable;    // +17
+    int m_value20;      // +20
+};
+
+// Classes with a key function in this file, defined in reverse retail vtable
+// order (CCustomBatchMeshExt, GS3DStuff, then this one): GCC emits their
+// vtables into .data.rel.ro in reverse order of definition.
+// operator() is the key function: its uncredited stand-in below makes this
+// file emit _ZTV27SCustomBatchCompileCallback, as retail does.
+struct SCustomBatchCompileCallback : public glitch::scene::ISegmentCompileCallback {
+    SCustomBatchCompileCallback(glitch::scene::CSceneManager* manager);
+    virtual ~SCustomBatchCompileCallback() {}
+    virtual void operator()(glitch::scene::CBatchMesh* mesh, void* segment,
+                            const glitch::scene::SCompileInfo& info);
+
+    glitch::scene::CSceneManager* m_manager; // +4
+};
+GS3DStuff::GS3DStuff()
+    : m_flag16(false), m_drawable(false), m_value20(0)
+{
+}
+
+void GS3DStuff::forceDespawn(LevelObject* object)
+{
+    gom->despawn(object);
+}
+
+void GS3DStuff::draw2d(const StateMachine*)
+{
+    if (s_streamingState)
+        streamingDraw2d();
+}
+
+void GS3DStuff::ctor(const StateMachine*)
+{
+    CHudManager::s_hudManager->show();
+    TouchScreenBase::s_touchScreenBase->clear();
+    StateMachine::getInstance()->pushState<GSMainMenu>();
+}
+
+void GS3DStuff::streamingInit()
+{
+    s_streamingState = 3;
+    s_streamingTimer = 0;
+    s_streamingDuration = 500;
+}
+
+GS3DStuff::~GS3DStuff()
+{
+    EventManager::s_eventManager->detach(4, this);
+}
+
+void GS3DStuff::SetVisibility(glitch::scene::ISceneNode*, bool) {}
+
+void GS3DStuff::SetAlpha(glitch::scene::ISceneNode*, unsigned char, eColorType) {}
+
+void GS3DStuff::SetColor(glitch::scene::ISceneNode*, glitch::video::SColor, eColorType) {}
+
+void GS3DStuff::AddXRef(glitch::scene::ISceneNode*) {}
+
+void GS3DStuff::setSkyColor(bool) {}
+
+glitch::scene::ISceneNode* GS3DStuff::parseSceneNodeForLOD(glitch::scene::ISceneNode* node, LODSceneNode*)
+{
+    return node;
+}
+
+void GS3DStuff::loadCityPart(const WorldDescriptor&, glitch::scene::ISceneNode*&)
+{
+    Application::GetInstance();
+}
+
+void GS3DStuff::dtor(const StateMachine*)
+{
+    tearDown();
+}
+
+void GS3DStuff::unload()
+{
+    SoundManager::getInstance()->stopAllSounds(0);
+}
+
+void GS3DStuff::onEvent(const IEvent* event, const EventManager*)
+{
+    event->getEventID();
+    switch (event->getEventID()) {
+    case 4:
+        break;
+    }
+}
+
+void GS3DStuff::loadCityGameObjects(const WorldDescriptor& descriptor, bool spawnPointsOnly)
+{
+    World::GetInstance()->AddFromDescriptor(descriptor, spawnPointsOnly);
+}
+
+void GS3DStuff::SetCurrentOrientation(glitch::video::E_ORIENTATION orientation)
+{
+    s_orientation = orientation;
+    Application::GetInstance()->device->driver->setOrientation(
+        s_orientation == glitch::video::EOO_3 ? glitch::video::EOO_0 : glitch::video::EOO_2);
+}
+
+void GS3DStuff::wakeup(const StateMachine*)
+{
+    s_lastTime = Application::GetInstance()->device->timer->getTime() - 1;
+    TouchScreenBase::s_touchScreenBase->clear();
+}
+
+void GS3DStuff::resume(const StateMachine*)
+{
+    s_lastTime = Application::GetInstance()->device->timer->getTime() - 1;
+    TouchScreenBase::s_touchScreenBase->clear();
+}
+
+void GS3DStuff::streamingDraw2d()
+{
+    int alpha;
+    switch (s_streamingState) {
+    case 2:
+        alpha = 255;
+        goto draw;
+    case 3:
+        alpha = (-255 * s_streamingTimer) / s_streamingDuration + 255;
+        break;
+    case 1:
+        alpha = (255 * s_streamingTimer) / s_streamingDuration;
+        break;
+    default:
+        return;
+    }
+    if (alpha <= 0)
+        return;
+
+draw:
+    Application* application = Application::GetInstance();
+    glitch::IDevice* device = *reinterpret_cast<glitch::IDevice* const*>(
+        reinterpret_cast<const unsigned char*>(application) + 0x179bc);
+    glitch::video::C2DDriver* driver = *reinterpret_cast<glitch::video::C2DDriver* const*>(
+        reinterpret_cast<const unsigned char*>(device) + 20);
+    int width, height;
+    application->GetScreenDimensions(width, height);
+    driver->draw2DRectangle(glitch::video::SColor(alpha, 0, 0, 0),
+                           glitch::core::rect<int>(0, 0, width, height), 0);
+}
+
+static inline glitch::scene::ICameraSceneNode* activeCamera()
+{
+    return Application::GetInstance()->device->sceneManager->activeCamera;
+}
+
+void GS3DStuff::updateStreaming(const glitch::scene::SViewFrustum* frustum,
+                                glitch::core::vector3d<float>& position)
+{
+    static float gStreamingRadius = static_cast<float>(gPhonePerf.value12);
+    static float gStreamingSafeToDelete = gStreamingRadius * 0.5f;
+    s_batchSceneNode->updateTexturePool(frustum, position, gStreamingRadius, gStreamingSafeToDelete,
+                                        5000.0f,
+                                        CStreamTextureManager::Get()->getPoolableTextures(),
+                                        CStreamTextureManager::Get()->getTexturesToStream());
+}
+
+void GS3DStuff::streamingUpdate(int elapsed)
+{
+    static int frameCount;
+    s_streamingTimer -= elapsed;
+    switch (s_streamingState) {
+    case 2:
+        ++frameCount;
+        if (IsAllStreamingDone()) {
+            if (frameCount > 4) {
+                s_streamingState = 1;
+                s_streamingDuration = s_streamingTimer = 500;
+                ScriptManager::getInstance()->hideLoading();
+            }
+        } else {
+            frameCount = 0;
+            const glitch::scene::SViewFrustum* frustum = activeCamera()->getViewFrustum();
+            updateStreaming(frustum, activeCamera()->getPosition());
+            s_streamingElapsed += elapsed;
+            if (s_streamingElapsed >= 3000)
+                ScriptManager::getInstance()->showLoading();
+            CStreamTextureManager::Get()->Update(5000);
+        }
+        break;
+    case 3:
+        if (s_streamingTimer < 0) {
+            frameCount = 0;
+            s_streamingState = 2;
+            s_streamingElapsed = 0;
+        }
+        break;
+    case 1:
+        if (s_streamingTimer < 0) {
+            s_streamingState = 0;
+            s_streamingElapsed = 0;
+        }
+        break;
+    }
+}
 
 glitch::scene::ISceneNode* GS3DStuff::OptimizeHierarchy(glitch::scene::ISceneNode*)
 {
     return 0;
+}
+
+bool GS3DStuff::getProperty(const void* properties, const char* name, char* output)
+{
+    if (!properties) return false;
+    const char* text = *static_cast<const char* const*>(properties);
+    const char* found = strstr(text, name);
+    if (!found) return false;
+    const char* end = strchr(found, ';');
+    if (!end) {
+        end = strchr(found, '\n');
+        if (!end) end = text + strlen(text);
+    }
+    const char* value = strchr(found, '=') + 1;
+    int length = end - value;
+    memcpy(output, value, length);
+    output[length + 1] = 0;
+    return true;
+}
+
+void GS3DStuff::debug(glitch::video::IVideoDriver* driver, int list, int type)
+{
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(list); object; object = object->m_next) {
+        if (object->getType() == type)
+            object->debug(driver);
+    }
+}
+
+int GS3DStuff::loadCityDesc(char**& names)
+{
+    World::GetInstance();
+    ResStream buffer(cityPartsFile, 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    const int count = stream.ReadInt();
+    names = static_cast<char**>(CustomAlloc(
+        static_cast<unsigned int>(count) * sizeof(*names),
+        gs3dStuffSource, 4185, 2));
+    for (int i = 0; i < count; ++i)
+        names[i] = stream.ReadAndAllocateString();
+    stream.Close();
+    buffer.Close();
+    return count;
+}
+
+void GS3DStuff::loadPerformanceProfile(const char* name)
+{
+    ResStream resource(name, 1);
+    DataStream stream(resource, DataStream::LittleEndian);
+    stream.ReadInt();
+    for (int index = 0; index < s_perfConfig; ++index)
+        stream.Skip(stream.ReadInt());
+    stream.ReadInt();
+    gPhonePerf.Read(stream);
+
+    appDebugLog("Gameloft", "nativeGetDeviceType returned Lower Setting Profile1");
+    if (nativeGetDeviceType() == 1) {
+        appDebugLog("Gameloft", "nativeGetDeviceType returned:Motorola 1");
+        gPhonePerf.flag0 = false;
+        gPhonePerf.flag1 = false;
+        gPhonePerf.flag3 = false;
+        gPhonePerf.flag4 = false;
+        gPhonePerf.flag5 = false;
+        gPhonePerf.flag6 = false;
+        gPhonePerf.flag7 = false;
+        gPhonePerf.flag8 = false;
+        gPhonePerf.flag9 = false;
+        gPhonePerf.flag40 = true;
+        gPhonePerf.value12 = 6500;
+        gPhonePerf.value16 = 14000;
+        gPhonePerf.value20 = 6;
+        gPhonePerf.value28 = 2;
+        gPhonePerf.value32 = 2;
+        gPhonePerf.value36 = 2;
+    } else if (nativeGetDeviceType() == 2) {
+        appDebugLog("Gameloft", "nativeGetDeviceType returned:Samsung 2");
+        gPhonePerf.value12 = 10000;
+        gPhonePerf.value16 = 30000;
+        gPhonePerf.flag0 = false;
+        gPhonePerf.flag3 = false;
+        gPhonePerf.flag6 = false;
+        gPhonePerf.flag5 = false;
+    } else if (nativeGetDeviceType() == 3) {
+        appDebugLog("Gameloft", "nativeGetDeviceType returned:HTC 3");
+        gPhonePerf.flag0 = false;
+        gPhonePerf.flag1 = false;
+        gPhonePerf.flag2 = false;
+        gPhonePerf.flag3 = false;
+        gPhonePerf.flag4 = false;
+        gPhonePerf.flag5 = false;
+        gPhonePerf.flag6 = false;
+        gPhonePerf.flag7 = false;
+        gPhonePerf.flag8 = false;
+        gPhonePerf.flag9 = false;
+        gPhonePerf.value12 = 6000;
+        gPhonePerf.value16 = 15000;
+        gPhonePerf.value28 = 1;
+        gPhonePerf.value32 = 1;
+        gPhonePerf.value36 = 2;
+        gPhonePerf.flag40 = true;
+        gDrawWaterFar = false;
+        gTweakEnableRetroEffect = false;
+        gTweakEnableShadow = false;
+        g_useLightings = false;
+    } else if (nativeGetDeviceType() == 4) {
+        appDebugLog("Gameloft", "nativeGetDeviceType returned:Motorola Low End 4");
+        gPhonePerf.flag0 = false;
+        gPhonePerf.value12 = 6000;
+        gPhonePerf.flag1 = false;
+        gPhonePerf.flag2 = false;
+        gPhonePerf.value16 = 13000;
+        gPhonePerf.value20 = 6;
+        gPhonePerf.flag3 = false;
+        gPhonePerf.flag4 = false;
+        gPhonePerf.flag5 = false;
+        gPhonePerf.flag6 = false;
+        gPhonePerf.flag7 = false;
+        gPhonePerf.flag8 = false;
+        gPhonePerf.flag9 = false;
+        gPhonePerf.value28 = 1;
+        gPhonePerf.value32 = 1;
+        gPhonePerf.value36 = 1;
+        gPhonePerf.flag40 = true;
+        gDrawWaterFar = false;
+        gTweakEnableRetroEffect = false;
+        gTweakEnableShadow = false;
+        g_useLightings = false;
+    }
+
+    stream.Stream::Close();
+    resource.BufferStream::Close();
+    b2_maxProxies = 16384;
+    b2_maxPairs = 131072;
+    b2_tableCapacity = 131072;
+    b2_tableMask = 131071;
+}
+
+void GS3DStuff::updateVisibility(unsigned int dt)
+{
+    gVisibleSpawnZones.clear();
+    SpawnZone::GetVisibleSpawnZones(gVisibleSpawnZones);
+    for (unsigned int i = 0; i < gVisibleSpawnZones.size(); ++i)
+        gVisibleSpawnZones[i]->Update(dt);
+}
+
+void GS3DStuff::AddRenderables(glitch::scene::ISceneNode* node, NodeVector& renderables,
+                               glitch::scene::E_SCENE_NODE_TYPE type)
+{
+    if (!node)
+        return;
+
+    if (node->getType() == type)
+        renderables.push_back(node);
+    if (type == glitch::scene::ESNT_ANY) {
+        node->setVisible(true);
+        renderables.push_back(node);
+    }
+
+    for (glitch::scene::SChildIterator it = node->children.begin(); it != node->children.end(); ++it)
+        AddRenderables(*it, renderables, type);
+}
+
+static inline void RemoveAndDrop(glitch::scene::ISceneNode*& node)
+{
+    if (node) {
+        node->remove();
+        node->drop();
+        node = 0;
+    }
+}
+
+void GS3DStuff::tearDown()
+{
+    GameObjectManager::s_gom->Clear();
+    Player::DeletePlayer();
+    SpawnPoint::ClearAllSpawnInstances();
+    SceneNodeManager::getInstance()->tearDown();
+    DeinitAllInOnes();
+    BehaviorManager::tearDown();
+    CharacterSFXManager::deleteInstance();
+    DayTime::deinit();
+    WantedLevelManager::CleanInstance();
+
+    for (int index = 0; static_cast<unsigned int>(index) < static_cast<unsigned int>(lightsNodes.end - lightsNodes.begin); ++index)
+        lightsNodes[index]->remove();
+    lightsNodes.clear();
+
+    Application::GetInstance();
+    DropZ(sunNode);
+    DropZ(moonNode);
+    DropZ(sunGlow);
+    DropZ(moonGlow);
+    RemoveAndDrop(skyBox);
+    DropZ(gWaterScene);
+    glitch::scene::IMesh* batchMesh = s_batchMesh;
+    s_batchMesh = 0;
+    if (batchMesh)
+        batchMesh->drop();
+    RemoveAndDrop(usedLightNode);
+    DropZ(lightNode);
+    DropZ(gOceanScene2);
+    DropZ(gOceanScene);
+
+    for (char* segment = SSegmentExt::sBuffer; segment < SSegmentExt::sBuffer + SSegmentExt::sOffset;
+         segment += sizeof(SSegmentExt))
+        reinterpret_cast<SSegmentExt*>(segment)->~SSegmentExt();
+    SSegmentExt::sOffset = 0;
+    CollisionBodyDef::sOffset = 0;
+    Box2DUserInfo::sOffset = 0;
+
+    CStreamTextureManager::Get()->Uninit();
+    CameraManager::clean();
+    PhysicAttributes::Clean();
+    Lock::clean();
+    SideMissionManager::clean();
+    delete m_metroMgr;
+    m_metroMgr = 0;
+    PhysicAttributes::CleanWorld();
+    ScriptManager::getInstance()->disable();
+    delete s_TrailMgr;
+    s_TrailMgr = 0;
+    LevelObject::freeHighlights();
+    Map::FreeInstance();
+    CarSounds::Clean();
+    delete s_customResFactory;
+    delete m_envZoneMgr;
+    m_envZoneMgr = 0;
+    AnimationManager::deleteInstance();
+    ClearMapTexMat();
+}
+
+BulletTraceManager* GS3DStuff::GetBulletManager()
+{
+    return s_bulletManager;
+}
+
+TrailMgr* GS3DStuff::GetTrailMgr()
+{
+    return s_TrailMgr;
+}
+
+CustomSkyBoxSceneNode* GS3DStuff::getSkyBox()
+{
+    return reinterpret_cast<CustomSkyBoxSceneNode*>(skyBox);
+}
+
+glitch::video::ITexture* GS3DStuff::getSkyBoxTexture()
+{
+    return skyBoxTexture;
+}
+
+void GS3DStuff::loadCityVisual(const WorldDescriptor& descriptor)
+{
+    loadCityPart(descriptor, city);
+}
+
+// ---------------------------------------------------------------------------
+// Box2D user info, segment extra data and their pools.
+
+Box2DUserInfo::Box2DUserInfo(LevelObject* owner, float a, float b, float c, float d, bool flag,
+                             void* data, float e, float f)
+    : owner(owner), value4(a), value8(b), value12(c), value16(d), flag(flag), data(data),
+      value28(e), value32(f)
+{
+}
+
+Box2DUserInfo::~Box2DUserInfo() {}
+
+// GS3DStuff::TestSegment is the Box2D 2.0 b2PolygonShape::TestSegment clipping
+// loop, taken out of the shape and returning the index of the entering edge
+// (-1 for no hit) instead of a bool. Retail forms the second local point with
+// the matrix column as the first b2Dot operand.
+int GS3DStuff::TestSegment(const b2PolygonShape& shape, const b2XForm& xf, float* lambda,
+                           b2Vec2* normal, const b2Segment& segment, float maxLambda)
+{
+    float lower = 0.0f, upper = maxLambda;
+
+    b2Vec2 p1 = b2MulT(xf.R, segment.p1 - xf.position);
+    b2Vec2 v2 = segment.p2 - xf.position;
+    b2Vec2 p2(b2Dot(xf.R.col1, v2), b2Dot(xf.R.col2, v2));
+    b2Vec2 d = p2 - p1;
+    int index = -1;
+
+    for (int i = 0; i < shape.m_vertexCount; ++i) {
+        float numerator = b2Dot(shape.m_normals[i], shape.m_vertices[i] - p1);
+        float denominator = b2Dot(shape.m_normals[i], d);
+
+        if (denominator < 0.0f && numerator < lower * denominator) {
+            lower = numerator / denominator;
+            index = i;
+        } else if (denominator > 0.0f && numerator < upper * denominator) {
+            upper = numerator / denominator;
+        }
+
+        if (upper < lower)
+            return -1;
+    }
+
+    if (index >= 0) {
+        *lambda = lower;
+        *normal = b2Mul(xf.R, shape.m_normals[index]);
+        return index;
+    }
+
+    return -1;
+}
+
+SCustomBatchCompileCallback::SCustomBatchCompileCallback(glitch::scene::CSceneManager* manager)
+    : m_manager(manager)
+{
+}
+
+SSegmentExt::SSegmentExt() : type(0), flags(0), body(0), target(0)
+{
+    ++gNumSegments;
+}
+
+void SSegmentExt::AddTarget(glitch::scene::CBatchMesh::SSegment* segment)
+{
+    target = segment;
+}
+
+// Marks this segment and its batch-mesh twin as hit.
+void SSegmentExt::Hit()
+{
+    flags |= 16;
+    if (target) {
+        target->active = false;
+        boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(GS3DStuff::s_batchMesh);
+        SSegmentExt* twin = *reinterpret_cast<SSegmentExt**>(
+            mesh->segments + mesh->segmentStride * target->index + 44);
+        twin->flags |= 16;
+    }
+}
+
+// Clears the hit mark on this segment and its batch-mesh twin; at night (day
+// state 5) the target is reactivated.
+void SSegmentExt::Restore()
+{
+    flags &= ~16;
+    int state = DayTime::s_dayTime.state;
+    if (target) {
+        boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(GS3DStuff::s_batchMesh);
+        SSegmentExt* twin = *reinterpret_cast<SSegmentExt**>(
+            mesh->segments + mesh->segmentStride * target->index + 44);
+        twin->flags &= ~16;
+        if (state == 5)
+            target->active = true;
+    }
+}
+
+// Booleans are written as 0x00/0xff and read back as nonzero tests.
+template <>
+ReadFileStream& operator>>(ReadFileStream& stream, bool& value)
+{
+    unsigned char data;
+    stream.file->read(&data, 1);
+    value = data != 0;
+    return stream;
+}
+
+template <>
+WriteFileStream& operator<<(WriteFileStream& stream, const bool& value)
+{
+    char data = value ? -1 : 0;
+    stream.file->write(&data, 1);
+    return stream;
+}
+
+template <>
+WriteFileStream& operator<<(WriteFileStream& stream, const Box2DUserInfo& value)
+{
+    unsigned int kind = reinterpret_cast<unsigned int>(value.data);
+    stream << value.value4 << value.value8 << value.value12 << value.value16 << value.flag << kind
+           << value.value28 << value.value32;
+    return stream;
+}
+
+template <>
+ReadFileStream& operator>>(ReadFileStream& stream, Box2DUserInfo& value)
+{
+    unsigned int kind;
+    stream >> value.value4 >> value.value8 >> value.value12 >> value.value16 >> value.flag >> kind
+           >> value.value28 >> value.value32;
+    value.data = reinterpret_cast<void*>(kind);
+    return stream;
+}
+
+template <>
+WriteFileStream& operator<<(WriteFileStream& stream, const SCollisionVertexIndex& value)
+{
+    stream << value.indices[0] << value.indices[1] << value.indices[2] << value.indices[3]
+           << value.flag;
+    return stream;
+}
+
+// Writes the body angle and position, an optional Box2DUserInfo, then an
+// optional shape tagged 1 for a circle or 2 for a polygon, followed by the
+// shared shape fields. The shape test must be an if/else chain: a switch
+// reorders the blocks.
+template <>
+WriteFileStream& operator<<(WriteFileStream& stream, const CollisionBodyDef& def)
+{
+    stream << def.bodyDef.angle << def.bodyDef.position.x << def.bodyDef.position.y;
+    bool hasUserInfo = def.bodyDef.userData != 0;
+    stream << hasUserInfo;
+    if (hasUserInfo)
+        stream << *static_cast<Box2DUserInfo*>(def.bodyDef.userData);
+    bool hasShape = def.shape != 0;
+    stream << hasShape;
+    if (hasShape) {
+        unsigned char type = 0;
+        const b2ShapeDef* shape = def.shape;
+        if (shape->type == e_circleShape) {
+            const b2CircleDef* circle = static_cast<const b2CircleDef*>(shape);
+            type = 1;
+            stream << type << circle->radius << circle->localPosition.x << circle->localPosition.y;
+        } else if (shape->type == e_polygonShape) {
+            const b2PolygonDef* polygon = static_cast<const b2PolygonDef*>(shape);
+            type = 2;
+            stream << type << polygon->vertexCount;
+            for (int i = 0; i < polygon->vertexCount; ++i)
+                stream << polygon->vertices[i].x << polygon->vertices[i].y;
+        }
+        stream << def.shape->density << def.shape->restitution << def.shape->filter.categoryBits
+               << def.shape->filter.maskBits;
+    }
+    return stream;
+}
+
+// Serializes one batch segment: its type (types 6, 9 and 10 also bump
+// g_numSavedCapping), the id of its optional target, an optional
+// CollisionBodyDef and an optional list of SCollisionVertexIndex with its count
+// as a short. A reference to GS3DStuff::s_batchMesh is held for the whole call.
+// GCC swaps the first pair of the type test, so 9 comes first in the source;
+// the body block is expected cold.
+template <>
+WriteFileStream& operator<<(WriteFileStream& stream, const SSegmentExt& segment)
+{
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(GS3DStuff::s_batchMesh);
+    unsigned short type = segment.type;
+    if (segment.type == 9 || segment.type == 6 || segment.type == 10)
+        ++g_numSavedCapping;
+    stream << type;
+
+    unsigned int materialId = 0;
+    if (segment.target)
+        materialId = segment.target->index;
+    stream << materialId;
+
+    bool hasBody = segment.body != 0;
+    stream << hasBody;
+    if (__builtin_expect(hasBody, 0))
+        stream << *segment.body;
+
+    bool hasIndices = segment.indices.start != segment.indices.finish;
+    stream << hasIndices;
+    if (hasIndices) {
+        unsigned short count = segment.indices.finish - segment.indices.start;
+        stream << count;
+        for (unsigned int i = 0; i < count; ++i)
+            stream << segment.indices.start[i];
+    }
+    return stream;
+}
+
+void CCustomBatchMeshExt::saveSegmentExtraData(const void* data, glitch::io::IWriteFile* file,
+                                               bool swap) const
+{
+    const SSegmentExt* segment = *static_cast<SSegmentExt* const*>(data);
+    unsigned char hasSegment = segment ? 0xff : 0;
+    WriteFileStream stream(file, swap);
+    stream << hasSegment;
+    if (hasSegment)
+        stream << *segment;
+}
+
+template <>
+ReadFileStream& operator>>(ReadFileStream& stream, SCollisionVertexIndex& value)
+{
+    stream >> value.indices[0] >> value.indices[1] >> value.indices[2] >> value.indices[3]
+           >> value.flag;
+    return stream;
+}
+
+template WriteFileStream& operator<< <float>(WriteFileStream&, const float&);
+template WriteFileStream& operator<< <unsigned int>(WriteFileStream&, const unsigned int&);
+template WriteFileStream& operator<< <int>(WriteFileStream&, const int&);
+template WriteFileStream& operator<< <unsigned short>(WriteFileStream&, const unsigned short&);
+template WriteFileStream& operator<< <unsigned char>(WriteFileStream&, const unsigned char&);
+template ReadFileStream& operator>> <float>(ReadFileStream&, float&);
+template ReadFileStream& operator>> <unsigned int>(ReadFileStream&, unsigned int&);
+template ReadFileStream& operator>> <unsigned short>(ReadFileStream&, unsigned short&);
+
+// Fixed-buffer pools: Free hands only out-of-pool pointers to CustomFree.
+void SSegmentExt::Free(void* pointer)
+{
+    if (static_cast<char*>(pointer) < sBuffer || static_cast<char*>(pointer) >= sEndBuffer)
+        CustomFree(pointer, 0);
+}
+
+void CollisionBodyDef::Free(void* pointer)
+{
+    if (static_cast<char*>(pointer) < sBuffer || static_cast<char*>(pointer) >= sEndBuffer)
+        CustomFree(pointer, 0);
+}
+
+void Box2DUserInfo::Free(void* pointer)
+{
+    if (static_cast<char*>(pointer) < sBuffer || static_cast<char*>(pointer) >= sEndBuffer)
+        CustomFree(pointer, 0);
+}
+
+// Frees the pooled body definition, drops the live segment count and
+// destroys the 10-byte vertex index records (STLport-style reverse destroy
+// loop).
+SSegmentExt::~SSegmentExt()
+{
+    delete body;
+    body = 0;
+    --gNumSegments;
+}
+
+// Fixed-buffer pools: allocate from the buffer while it has room, otherwise
+// fall back to CustomAlloc.
+void* SSegmentExt::Alloc()
+{
+    ++sWatermark;
+    char* p = sBuffer + sOffset;
+    if (p + 24 < sEndBuffer) {
+        sOffset += 24;
+        return p;
+    }
+    return CustomAlloc(24);
+}
+
+void* CollisionBodyDef::Alloc()
+{
+    ++sWatermark;
+    char* p = sBuffer + sOffset;
+    if (p + 128 < sEndBuffer) {
+        sOffset += 128;
+        return p;
+    }
+    return CustomAlloc(128);
+}
+
+void* Box2DUserInfo::Alloc()
+{
+    ++sWatermark;
+    char* p = sBuffer + sOffset;
+    if (p + 36 < sEndBuffer) {
+        sOffset += 36;
+        return p;
+    }
+    return CustomAlloc(36);
+}
+
+// The reader for operator<<(WriteFileStream&, const CollisionBodyDef&). The
+// shape is built in the definition's embedded storage; any other type keeps
+// the current shape.
+template <>
+ReadFileStream& operator>>(ReadFileStream& stream, CollisionBodyDef& def)
+{
+    def.bodyDef = b2BodyDef();
+    stream >> def.bodyDef.angle >> def.bodyDef.position.x >> def.bodyDef.position.y;
+
+    bool hasUserInfo;
+    stream >> hasUserInfo;
+    if (hasUserInfo) {
+        Box2DUserInfo* userInfo = new (Box2DUserInfo::Alloc())
+            Box2DUserInfo(0, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f);
+        stream >> *userInfo;
+        def.bodyDef.userData = userInfo;
+    }
+
+    bool hasShape;
+    stream >> hasShape;
+    if (hasShape) {
+        unsigned char type = 0;
+        stream >> type;
+        if (type == 1) {
+            b2CircleDef* circle = new (def.circleStorage) b2CircleDef();
+            stream >> circle->radius >> circle->localPosition.x >> circle->localPosition.y;
+            def.shape = circle;
+        } else if (type == 2) {
+            b2PolygonDef* polygon = new (def.polygonStorage) b2PolygonDef();
+            stream >> polygon->vertexCount;
+            for (int i = 0; i < polygon->vertexCount; ++i)
+                stream >> polygon->vertices[i].x >> polygon->vertices[i].y;
+            def.shape = polygon;
+        }
+        stream >> def.shape->density >> def.shape->restitution >> def.shape->filter.categoryBits
+               >> def.shape->filter.maskBits;
+    }
+    return stream;
+}
+
+// ---------------------------------------------------------------------------
+// Materials.
+
+void GS3DStuff::ChangeMaterialTexture(boost::intrusive_ptr<glitch::video::CMaterial>& material,
+                                      boost::intrusive_ptr<glitch::video::ITexture>& texture)
+{
+    const unsigned short id = material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0);
+    if (id != 0xffff)
+        material->setParameter(id, 0, texture);
+}
+
+// Gives one material slot of a collada mesh node a fresh material that uses
+// another material renderer. The old material's texture is carried over when
+// its renderer has a texture parameter; the new material's colour parameter
+// is set to opaque white. Then it is installed in the node's mesh with no
+// vertex attribute map.
+void GS3DStuff::ChangeMaterialType(glitch::collada::CMeshSceneNode* node, int index,
+                                   unsigned int type)
+{
+    glitch::video::CMaterialRendererManager* manager =
+        Application::GetInstance()->device->driver->materialRendererManager;
+    boost::intrusive_ptr<glitch::video::CMaterial> material =
+        glitch::video::CMaterial::allocate(manager->getMaterialRenderer(type), 0, 0);
+
+    boost::intrusive_ptr<glitch::video::ITexture> texture;
+    const unsigned short textureId =
+        node->getMaterial(index)->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0);
+    if (textureId != 0xffff) {
+        node->getMaterial(index)->getParameter(textureId, 0, texture);
+        const unsigned short newTextureId =
+            material->renderer->getParameterID(glitch::video::ESPT_TEXTURE, 0);
+        material->setParameter(newTextureId, 0, texture);
+    }
+    material->setParameter(material->renderer->getParameterID(glitch::video::ESPT_COLOR, 0), 0,
+                           glitch::video::SColor(255, 255, 255, 255));
+    node->getMesh()->setMaterial(index, material,
+                                 boost::intrusive_ptr<glitch::video::CMaterialVertexAttributeMap>());
+}
+
+void makeMaterialSolid(boost::intrusive_ptr<glitch::video::CMaterial> material)
+{
+    glitch::video::CFixedGLShaderManager* manager =
+        Application::GetInstance()->device->driver->shaderManager;
+    glitch::video::SFixedGLShaderVertexState vertexState;
+    glitch::video::SFixedGLShaderFragmentState fragmentState;
+    fragmentState.setActiveUnitCount(1);
+    boost::intrusive_ptr<glitch::video::IShader> shader =
+        manager->createShader("Solid Shader #1", vertexState, fragmentState);
+    boost::intrusive_ptr<glitch::video::CMaterialRenderer> renderer = material->getMaterialRenderer();
+}
+
+// Creates a material instance of the requested type and, when the named
+// texture loads, binds it to the renderer's texture parameter.
+boost::intrusive_ptr<glitch::video::CMaterial> GS3DStuff::CreateMaterial(
+    const char* textureName, glitch::video::E_MATERIAL_TYPE type)
+{
+    glitch::video::IVideoDriver* driver = Application::GetInstance()->device->driver;
+    boost::intrusive_ptr<glitch::video::CMaterial> material =
+        driver->materialRendererManager->createMaterialInstance(type);
+    boost::intrusive_ptr<glitch::video::ITexture> texture =
+        driver->textureManager->getTexture(textureName, 0);
+    if (texture) {
+        unsigned short id = material->getMaterialRenderer()->getParameterID(
+            glitch::video::ESPT_TEXTURE, 0);
+        material->setParameter(id, 0, texture);
+    }
+    return material;
+}
+
+// Places a 2048x2048 billboard 1000 units along the direction of a sky node,
+// gives it the named texture (material type 8) and attaches it under the
+// scene manager's root node.
+glitch::scene::CBillboardSceneNode* SunMoonSetup(glitch::scene::CSceneManager* sceneManager,
+                                                 glitch::scene::ISceneNode* skyNode,
+                                                 const char* texture)
+{
+    using namespace glitch;
+    core::vector3d<float> position = skyNode->getAbsolutePosition();
+    position.normalize();
+    position *= 1000.0f;
+    video::IVideoDriver* driver = GetVideoDriver();
+    scene::CBillboardSceneNode* billboard = new (gs3dStuffSource, 1296, 1) scene::CBillboardSceneNode(
+        driver, 0, position, core::dimension2d<float>(2048.0f, 2048.0f),
+        video::SColor(255, 255, 255, 255), video::SColor(255, 255, 255, 255));
+    billboard->setAutomaticCulling(-1);
+    billboard->setVisible(true);
+    billboard->setMaterial(GS3DStuff::CreateMaterial(texture, video::EMT_TYPE_8));
+    sceneManager->root->addChild(billboard);
+    return billboard;
+}
+
+// The segments are destroyed explicitly and returned to the SSegmentExt pool.
+CCustomBatchMeshExt::~CCustomBatchMeshExt()
+{
+    for (unsigned int i = 0; i < segments.size(); ++i) {
+        if (SSegmentExt* segment = segments[i]) {
+            segment->~SSegmentExt();
+            SSegmentExt::Free(segment);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Debug drawing.
+
+// Queues the twelve edges of an axis-aligned box as buffered debug lines.
+void GS3DStuff::draw3DBoxBuffered(const glitch::core::aabbox3d<float>& box,
+                                  glitch::video::SColor color)
+{
+    glitch::core::vector3d<float> edges[8];
+    box.getEdges(edges);
+
+    draw3DLineBuffered(edges[0], edges[1], color);
+    draw3DLineBuffered(edges[0], edges[2], color);
+    draw3DLineBuffered(edges[0], edges[4], color);
+    draw3DLineBuffered(edges[1], edges[3], color);
+    draw3DLineBuffered(edges[1], edges[5], color);
+    draw3DLineBuffered(edges[2], edges[3], color);
+    draw3DLineBuffered(edges[2], edges[6], color);
+    draw3DLineBuffered(edges[3], edges[7], color);
+    draw3DLineBuffered(edges[4], edges[5], color);
+    draw3DLineBuffered(edges[4], edges[6], color);
+    draw3DLineBuffered(edges[5], edges[7], color);
+    draw3DLineBuffered(edges[6], edges[7], color);
+}
+
+// A debug cube of half-size `size` centred on `position` raised by
+// `heightOffset`. Retail fetches Application::GetInstance() before the static
+// draw call and leaves the result unused.
+void GS3DStuff::drawPoint(glitch::core::vector3d<float> position, float heightOffset, float size,
+                          glitch::video::SColor color)
+{
+    const glitch::core::vector3d<float> minEdge(position.X - size, position.Y - size,
+                                                heightOffset + position.Z - size);
+    const glitch::core::vector3d<float> maxEdge(position.X + size, position.Y + size,
+                                                heightOffset + position.Z + size);
+    glitch::core::aabbox3d<float> box(minEdge, maxEdge);
+    Application::GetInstance();
+    draw3DBoxBuffered(box, color);
+}
+
+static const float PHYSICS_SCALE = 100.0f;
+
+void GS3DStuff::drawPoint(b2Vec2 point, float size, float height, glitch::video::SColor color)
+{
+    glitch::core::vector3d<float> position;
+    position.X = point.x * PHYSICS_SCALE;
+    position.Y = point.y * PHYSICS_SCALE;
+    position.Z = 0.0f;
+    drawPoint(position, size, height, color);
+}
+
+void GS3DStuff::drawLine(glitch::core::vector3d<float> from, glitch::core::vector3d<float> to,
+                         float height, glitch::video::SColor color)
+{
+    Application::GetInstance();
+    from.Z += height;
+    to.Z += height;
+    draw3DLineBuffered(from, to, color);
+}
+
+void GS3DStuff::drawSegment(b2Segment segment, float height, glitch::video::SColor color)
+{
+    glitch::core::vector3d<float> from;
+    from.X = segment.p1.x * PHYSICS_SCALE;
+    from.Y = segment.p1.y * PHYSICS_SCALE;
+    from.Z = 0.0f;
+    glitch::core::vector3d<float> to;
+    to.X = segment.p2.x * PHYSICS_SCALE;
+    to.Y = segment.p2.y * PHYSICS_SCALE;
+    to.Z = 0.0f;
+    drawLine(from, to, height, color);
+}
+
+// Builds the eight box corners explicitly and queues twelve buffered debug
+// lines between them, in the corner pairing retail uses. Retail fetches
+// Application::GetInstance() first and leaves the result unused.
+void GS3DStuff::draw3dAABB(const glitch::core::aabbox3d<float>& box, glitch::video::SColor color)
+{
+    Application::GetInstance();
+    const float maxX = box.MaxEdge.X;
+    const float maxZ = box.MaxEdge.Z;
+    const float minZ = box.MinEdge.Z;
+    const float maxY = box.MaxEdge.Y;
+    const float minX = box.MinEdge.X;
+    const float minY = box.MinEdge.Y;
+
+    const glitch::core::vector3d<float> c0(maxX, maxY, maxZ);
+    const glitch::core::vector3d<float> c1(maxX, minY, maxZ);
+    const glitch::core::vector3d<float> c2(minX, maxY, maxZ);
+    const glitch::core::vector3d<float> c3(minX, minY, maxZ);
+    const glitch::core::vector3d<float> c4(maxX, maxY, minZ);
+    const glitch::core::vector3d<float> c5(maxX, minY, minZ);
+    const glitch::core::vector3d<float> c6(minX, maxY, minZ);
+    const glitch::core::vector3d<float> c7(minX, minY, minZ);
+
+    draw3DLineBuffered(c0, c1, color);
+    draw3DLineBuffered(c1, c2, color);
+    draw3DLineBuffered(c2, c3, color);
+    draw3DLineBuffered(c3, c0, color);
+    draw3DLineBuffered(c4, c5, color);
+    draw3DLineBuffered(c5, c6, color);
+    draw3DLineBuffered(c6, c7, color);
+    draw3DLineBuffered(c7, c4, color);
+    draw3DLineBuffered(c0, c4, color);
+    draw3DLineBuffered(c1, c5, color);
+    draw3DLineBuffered(c2, c6, color);
+    draw3DLineBuffered(c3, c7, color);
+}
+
+// Draws a Box2D bounding box as four buffered debug lines in world space
+// (Box2D units scaled by 100), at a fixed height of 200 above the player, or
+// above the player's vehicle when there is one.
+void GS3DStuff::drawAABB(const b2AABB& aabb, glitch::video::SColor color)
+{
+    float z = Player::s_player->getPosition().Z;
+    if (Player::s_player->getVehicle())
+        z = Player::s_player->getVehicle()->getPosition().Z + 200.0f;
+    else
+        z = z + 200.0f;
+    Application::GetInstance();
+
+    draw3DLineBuffered(glitch::core::vector3d<float>(aabb.lowerBound.x * 100.0f,
+                                                     aabb.lowerBound.y * 100.0f, z),
+                       glitch::core::vector3d<float>(aabb.lowerBound.x * 100.0f,
+                                                     aabb.upperBound.y * 100.0f, z),
+                       color);
+    draw3DLineBuffered(glitch::core::vector3d<float>(aabb.lowerBound.x * 100.0f,
+                                                     aabb.lowerBound.y * 100.0f, z),
+                       glitch::core::vector3d<float>(aabb.upperBound.x * 100.0f,
+                                                     aabb.lowerBound.y * 100.0f, z),
+                       color);
+    draw3DLineBuffered(glitch::core::vector3d<float>(aabb.upperBound.x * 100.0f,
+                                                     aabb.upperBound.y * 100.0f, z),
+                       glitch::core::vector3d<float>(aabb.upperBound.x * 100.0f,
+                                                     aabb.lowerBound.y * 100.0f, z),
+                       color);
+    draw3DLineBuffered(glitch::core::vector3d<float>(aabb.upperBound.x * 100.0f,
+                                                     aabb.upperBound.y * 100.0f, z),
+                       glitch::core::vector3d<float>(aabb.lowerBound.x * 100.0f,
+                                                     aabb.upperBound.y * 100.0f, z),
+                       color);
+}
+
+// drawBox(const aabbox3d<f32>&): twelve black buffered debug lines between the
+// explicit box corners, in retail's corner pairing. Each call gets its own
+// SColor(255, 0, 0, 0) temporary.
+void drawBox(const glitch::core::aabbox3d<float>& box)
+{
+    const glitch::core::vector3d<float>& lo = box.MinEdge;
+    const glitch::core::vector3d<float>& hi = box.MaxEdge;
+
+    const glitch::core::vector3d<float> c0(hi.X, hi.Y, hi.Z);
+    const glitch::core::vector3d<float> c1(hi.X, hi.Y, lo.Z);
+    const glitch::core::vector3d<float> c2(lo.X, hi.Y, lo.Z);
+    const glitch::core::vector3d<float> c3(lo.X, hi.Y, hi.Z);
+    const glitch::core::vector3d<float> c4(lo.X, lo.Y, lo.Z);
+    const glitch::core::vector3d<float> c5(hi.X, lo.Y, lo.Z);
+    const glitch::core::vector3d<float> c6(hi.X, lo.Y, hi.Z);
+    const glitch::core::vector3d<float> c7(lo.X, lo.Y, hi.Z);
+
+    GS3DStuff::draw3DLineBuffered(c0, c1, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c1, c2, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c2, c3, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c3, c0, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c4, c5, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c5, c6, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c6, c7, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c7, c4, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c0, c6, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c1, c5, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c4, c2, glitch::video::SColor(255, 0, 0, 0));
+    GS3DStuff::draw3DLineBuffered(c3, c7, glitch::video::SColor(255, 0, 0, 0));
+}
+
+// drawBox draws the twelve edges of an axis-aligned box: the four top
+// (MaxEdge.Y) edges, the four bottom edges and the four verticals.
+void drawBox(const glitch::core::aabbox3d<float>& box, const glitch::video::SColor& color)
+{
+    typedef glitch::core::vector3d<float> vector3df;
+    const vector3df& minimum = box.MinEdge;
+    const vector3df& maximum = box.MaxEdge;
+
+    vector3df topMaxMax(maximum.X, maximum.Y, maximum.Z);
+    vector3df topMaxMin(maximum.X, maximum.Y, minimum.Z);
+    vector3df topMinMin(minimum.X, maximum.Y, minimum.Z);
+    vector3df topMinMax(minimum.X, maximum.Y, maximum.Z);
+    vector3df bottomMinMin(minimum.X, minimum.Y, minimum.Z);
+    vector3df bottomMaxMin(maximum.X, minimum.Y, minimum.Z);
+    vector3df bottomMaxMax(maximum.X, minimum.Y, maximum.Z);
+    vector3df bottomMinMax(minimum.X, minimum.Y, maximum.Z);
+
+    GS3DStuff::draw3DLineBuffered(topMaxMax, topMaxMin, color);
+    GS3DStuff::draw3DLineBuffered(topMaxMin, topMinMin, color);
+    GS3DStuff::draw3DLineBuffered(topMinMin, topMinMax, color);
+    GS3DStuff::draw3DLineBuffered(topMinMax, topMaxMax, color);
+    GS3DStuff::draw3DLineBuffered(bottomMinMin, bottomMaxMin, color);
+    GS3DStuff::draw3DLineBuffered(bottomMaxMin, bottomMaxMax, color);
+    GS3DStuff::draw3DLineBuffered(bottomMaxMax, bottomMinMax, color);
+    GS3DStuff::draw3DLineBuffered(bottomMinMax, bottomMinMin, color);
+    GS3DStuff::draw3DLineBuffered(topMaxMax, bottomMaxMax, color);
+    GS3DStuff::draw3DLineBuffered(topMaxMin, bottomMaxMin, color);
+    GS3DStuff::draw3DLineBuffered(bottomMinMin, topMinMin, color);
+    GS3DStuff::draw3DLineBuffered(topMinMax, bottomMinMax, color);
+}
+
+void GS3DStuff::drawBody(b2Body* body, glitch::video::SColor color)
+{
+    for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next)
+        drawShape(shape, color);
+}
+
+void CCustomBatchMeshExt::loadSegmentExtraData(void* data, glitch::io::IReadFile* file, bool swap)
+{
+    SSegmentExt** result = static_cast<SSegmentExt**>(data);
+    *result = 0;
+    ReadFileStream stream(file, swap);
+    unsigned char hasSegment = 0;
+    file->read(&hasSegment, 1);
+    if (hasSegment) {
+        SSegmentExt* segment = new SSegmentExt;
+        stream >> *segment;
+        *result = segment;
+    }
+}
+
+// Uncredited key-function stand-in (extra_definitions): its definition makes
+// GCC emit _ZTV27SCustomBatchCompileCallback here, as retail does. The retail
+// body is not reproduced.
+void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh*, void*,
+                                             const glitch::scene::SCompileInfo&)
+{
+}
+
+// Uncredited stand-in (local_extras) for the vector's out-of-line growth, the
+// retail LOCAL IPA-CP clone of _M_insert_overflow at 0x293b74 (86 bytes). The
+// retail body is not reproduced.
+void insertSceneNodeOverflow(NodeVector*, glitch::scene::ISceneNode**,
+                             glitch::scene::ISceneNode* const&)
+{
 }

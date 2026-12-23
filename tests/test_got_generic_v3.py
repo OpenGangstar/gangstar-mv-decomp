@@ -17,13 +17,83 @@ from tools.project import Relocation
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config/android-arm.json").read_bytes())
 UNIT = "car-sounds-init"
+# The former per-function unit, frozen as a fixture after CarSounds::Init moved into tu-car-sounds
+# (its source now points at the TU file that holds Init).
+UNIT_SPEC = json.loads((ROOT / "tests/fixtures/got-generic-car-sounds-init.json").read_bytes())
 SELECTED = "_ZN9CarSounds4InitEP16CarSoundSettings"
 D1 = "_ZN14TransformationD1Ev"
 TRANSFORMATION = "transformation-deleting-destructor"
 
 
+# transformation-deleting-destructor was merged into tu-transformation. The
+# discarded-definition tests keep its last legacy spec as a fixture.
+TRANSFORMATION_SPEC = {
+    "source": "src/game/characters/Transformation.cpp",
+    "verification_mode": "miami_got_generic_v1",
+    "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+    ],
+    "symbols": {
+        "_ZN14TransformationC1Ev": {
+            "kind": "code",
+            "address": "0x32fca9"
+        },
+        "_ZN14TransformationC2Ev": {
+            "kind": "code",
+            "address": "0x32fcdd"
+        },
+        "_ZN14TransformationD1Ev": {
+            "kind": "code",
+            "address": "0x32fc55"
+        },
+        "_ZN14TransformationD0Ev": {
+            "kind": "code",
+            "address": "0x32fc75"
+        },
+        "_ZN14TransformationD2Ev": {
+            "kind": "code",
+            "address": "0x32fc89"
+        }
+    },
+    "external_functions": {
+        "_ZN11LevelObjectC2Ev": {
+            "address": "0x29f615",
+            "size": 80,
+            "sha256": "865d4355478425284f8b7ae452b91afd9d27fb9f1c7ac5a682b84b5519e9c45b"
+        },
+        "_ZN11LevelObjectD2Ev": {
+            "address": "0x2a2325",
+            "size": 136,
+            "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
+        },
+        "_ZdlPv": {
+            "address": "0x281425",
+            "size": 10,
+            "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+    },
+    "external_globals": {
+        "_ZTV14Transformation": {
+            "got_slot": "0x674238"
+        }
+    }
+}
+
+
 def spec(unit=UNIT):
-    return deepcopy(CONFIG["units"][unit])
+    if unit == TRANSFORMATION:
+        return deepcopy(TRANSFORMATION_SPEC)
+    return deepcopy(UNIT_SPEC if unit == UNIT else CONFIG["units"][unit])
 
 
 def section(index, name, sh_type=1, flags=6, size=16, offset=0, link=0, info=0):

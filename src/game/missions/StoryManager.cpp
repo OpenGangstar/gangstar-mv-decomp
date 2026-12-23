@@ -1,0 +1,523 @@
+// StoryManager.cpp: one source for the retail translation unit StoryManager.cpp
+// (STT_FILE #4997), verified in got-tools per-TU mode (miami_tu_v1). It merges the bodies of
+// the former per-function units StoryManagerLists.cpp, StoryManagerMission.cpp and
+// StoryManagerGameReset.cpp on one class view.
+//
+// Reconstructed from Miami retail assembly. West Coast Hustle has no StoryManager; partial
+// Miami ABI view only, slot and field names are provisional. The three target lists are
+// STLport vectors using GameAllocator (CustomAlloc/CustomFree); only the inlined operations
+// used here are modelled.
+
+extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" void* memmove(void*, const void*, unsigned int);
+void CustomFree(void* pointer, int hint);
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+// The StoryManager singleton allocates through the game's tagged operator new.
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define UNOBSERVED_SLOT(n) virtual void unobservedSlot##n();
+
+class ISceneNode {
+public:
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12) UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15)
+    UNOBSERVED_SLOT(16) UNOBSERVED_SLOT(17)
+    virtual void setVisible(bool visible);  // +72
+};
+
+class LevelObject {
+public:
+    static signed char s_type[];
+
+    void* vtable;
+    unsigned char unknown4[8];
+    LevelObject* next;              // +12
+    ISceneNode* sceneNode;          // +16
+    unsigned char unknown20[16];
+    unsigned char type;             // +36
+};
+
+class Shop : public LevelObject {
+public:
+    void lock();
+};
+
+class GameObjectManager {
+public:
+    LevelObject* GetFirst(int list);
+
+    static GameObjectManager* s_gom;
+};
+
+class CHudManager {
+public:
+    static void displayOnMinimap(LevelObject* object, bool show, bool force);
+    void hideMinisave();
+
+    static CHudManager* s_hudManager;
+};
+
+class WeaponInfos;
+
+class WeaponManager {
+public:
+    void lockAllWeapons(WeaponInfos& infos);
+
+    static WeaponManager* s_weaponManager;
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    void forceWantedLevel(int level);
+
+    static bool s_bTutoWantedLevel;
+};
+
+class MarkerInterface {
+public:
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12) UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15)
+    UNOBSERVED_SLOT(16) UNOBSERVED_SLOT(17) UNOBSERVED_SLOT(18)
+    virtual void onSwitchedOut();                  // +76
+    UNOBSERVED_SLOT(20) UNOBSERVED_SLOT(21) UNOBSERVED_SLOT(22) UNOBSERVED_SLOT(23)
+    UNOBSERVED_SLOT(24) UNOBSERVED_SLOT(25) UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27)
+    UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
+    UNOBSERVED_SLOT(32) UNOBSERVED_SLOT(33) UNOBSERVED_SLOT(34) UNOBSERVED_SLOT(35)
+    virtual WeaponInfos& getWeaponInfos() const;   // +144
+};
+
+class Character {
+public:
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12) UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15)
+    UNOBSERVED_SLOT(16) UNOBSERVED_SLOT(17) UNOBSERVED_SLOT(18) UNOBSERVED_SLOT(19)
+    UNOBSERVED_SLOT(20) UNOBSERVED_SLOT(21) UNOBSERVED_SLOT(22) UNOBSERVED_SLOT(23)
+    UNOBSERVED_SLOT(24) UNOBSERVED_SLOT(25) UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27)
+    UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
+    virtual int getMaxHealth() const;   // +128
+
+    unsigned char unknown4[1400 - 4];
+    int health;                         // +1400
+    int armor;                          // +1404
+};
+
+class Player : public MarkerInterface, public Character {
+public:
+    void setCash(int cash);
+    void addArmor(int amount);
+    static void switchPlayer(Player* player);
+
+    static Player* s_player;
+    static Player* s_defaultPlayer;
+};
+
+#undef UNOBSERVED_SLOT
+
+class GSFailure {
+public:
+    static bool s_bCutsceneDie;
+    static bool s_bCutsceneBusted;
+    static bool s_bCutsceneMissionFailed;
+};
+
+class AchievementManager {
+public:
+    void resetNumMissionStat();
+
+    static AchievementManager* s_achievementManager;
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    void rewindRunningScripts(int target);
+    void resetStoryScripts(bool keepProgress, int chapter);
+
+    static bool s_bTutoCallContact;
+
+    unsigned char unknown0[956];
+    unsigned char tutorialState[72];    // +956
+};
+
+class CControlManager {
+public:
+    static bool s_cameraTutorial;
+    static bool s_sniperTutorial;
+};
+
+class Moto {
+public:
+    static bool s_motoTutorial;
+};
+
+// Owned objects are released through their deleting destructor (vtable +4).
+class Mission {
+public:
+    Mission();
+    virtual ~Mission();
+    void draw();
+    void resumeFadeOut();
+    void skipFadeOut();
+    bool objective(int id, bool silent);
+    void fail();
+    bool start(int id, int duration, bool);
+    bool end();
+    void clearConditions();
+    void idle();
+    int* getMissionMasks();
+
+private:
+    unsigned char storage[172];
+};
+
+class Race {
+public:
+    Race();
+    virtual ~Race();
+
+private:
+    unsigned char storage[32];
+};
+
+class SaveGame {
+public:
+    SaveGame();
+    ~SaveGame();
+    static const char* GetDefaultFilename();
+    void SampleAndSave(const char* filename);
+    bool LoadAndApply(const char* filename);
+    void MiniSaveErase();
+
+private:
+    int unknown0;
+    int unknown4;
+};
+
+template<class T> class GameVector {
+public:
+    GameVector() : start(0), finish(0), endOfStorage(0) {}
+
+    ~GameVector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    unsigned int size() const { return finish - start; }
+
+    void clear()
+    {
+        if (start != finish)
+            finish = start;
+    }
+
+    void erase(T* position)
+    {
+        T* next = position + 1;
+        if (next != finish) {
+            const int bytes = reinterpret_cast<char*>(finish) - reinterpret_cast<char*>(next);
+            if (bytes != 0)
+                memmove(position, next, bytes);
+        }
+        --finish;
+    }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+struct TargetEntry {
+    LevelObject* object;
+    int value;
+};
+
+#define STORY_MANAGER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Story\\StoryManager.cpp"
+
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+    static void setup();
+    static void tearDown();
+    static void missionAbort();
+    StoryManager();
+    ~StoryManager();
+
+    const GameVector<TargetEntry>& getEscapeList() const;
+    int getNumHitTargets() const;
+    bool isProtected(LevelObject* object);
+    void setDetected(bool detected);
+    bool isDetected() const;
+    void setFailureStringID(int id);
+    int getFailureStringID() const;
+    void draw();
+    void missionResumeFadeOut();
+    void missionSkipFadeOut();
+    void missionObjective(int id, bool silent);
+    void missionFail();
+    void missionStart(int id, int duration, bool flag);
+    void gameSave();
+    void gameReset(bool keepProgress, int chapter);
+    void gameLoad(bool reset);
+    void clearProtectList();
+    void clearFailConditions();
+    void missionStop();
+    void clearEscapeList();
+    void removeProtectTarget(LevelObject* object);
+    void removeEscapeTarget(const LevelObject* object);
+    void removeHitTarget(LevelObject* object);
+
+    static int s_bribeTimer;
+    static StoryManager* s_instance;
+
+private:
+    int unknown0;
+    Mission* mission;                       // +4
+    Race* race;                             // +8
+    GameVector<LevelObject*> hitTargets;    // +12
+    GameVector<TargetEntry> escapeTargets;  // +24
+    GameVector<TargetEntry> protectTargets; // +36
+    bool detected;                          // +48
+    int failureStringID;                    // +52
+};
+
+// ---------------------------------------------------------------------------
+// Definitions, in retail address order.
+
+StoryManager* StoryManager::getInstance()
+{
+    return s_instance;
+}
+
+const GameVector<TargetEntry>& StoryManager::getEscapeList() const
+{
+    return escapeTargets;
+}
+
+int StoryManager::getNumHitTargets() const
+{
+    return hitTargets.size();
+}
+
+bool StoryManager::isProtected(LevelObject* object)
+{
+    for (TargetEntry* entry = protectTargets.start; entry != protectTargets.finish; ++entry) {
+        if (entry->object == object)
+            return true;
+    }
+    return false;
+}
+
+void StoryManager::setDetected(bool value)
+{
+    detected = value;
+}
+
+bool StoryManager::isDetected() const
+{
+    return detected;
+}
+
+void StoryManager::setFailureStringID(int id)
+{
+    failureStringID = id;
+}
+
+int StoryManager::getFailureStringID() const
+{
+    return failureStringID;
+}
+
+void StoryManager::draw()
+{
+    if (mission)
+        mission->draw();
+}
+
+StoryManager::~StoryManager()
+{
+    delete mission;
+    delete race;
+}
+
+void StoryManager::missionResumeFadeOut()
+{
+    if (mission)
+        mission->resumeFadeOut();
+}
+
+void StoryManager::missionSkipFadeOut()
+{
+    if (mission)
+        mission->skipFadeOut();
+}
+
+void StoryManager::missionObjective(int id, bool silent)
+{
+    if (mission)
+        mission->objective(id, silent);
+}
+
+void StoryManager::missionAbort()
+{
+    ScriptManager::getInstance()->rewindRunningScripts(-1);
+    Player* current = Player::s_player;
+    Player::switchPlayer(Player::s_defaultPlayer);
+    if (current != Player::s_player)
+        current->onSwitchedOut();
+}
+
+void StoryManager::missionFail()
+{
+    if (mission)
+        mission->fail();
+}
+
+void StoryManager::missionStart(int id, int duration, bool flag)
+{
+    if (mission) {
+        mission->start(id, duration, flag);
+        setDetected(false);
+    }
+}
+
+void StoryManager::gameSave()
+{
+    SaveGame game;
+    game.SampleAndSave(SaveGame::GetDefaultFilename());
+}
+
+void StoryManager::gameReset(bool keepProgress, int chapter)
+{
+    getInstance()->mission->idle();
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        switch (LevelObject::s_type[object->type]) {
+        case 9:
+            CHudManager::displayOnMinimap(object, false, true);
+            object->sceneNode->setVisible(false);
+            break;
+        case 21:
+            static_cast<Shop*>(object)->lock();
+            break;
+        }
+    }
+
+    Player* player = Player::s_player;
+    player->health = player->getMaxHealth();
+    player->setCash(0);
+    player->armor = 0;
+    player->addArmor(0);
+    WantedLevelManager::getInstance()->forceWantedLevel(0);
+    WantedLevelManager::s_bTutoWantedLevel = false;
+    WeaponManager::s_weaponManager->lockAllWeapons(Player::s_player->getWeaponInfos());
+    GSFailure::s_bCutsceneDie = false;
+    GSFailure::s_bCutsceneBusted = false;
+    GSFailure::s_bCutsceneMissionFailed = false;
+    AchievementManager::s_achievementManager->resetNumMissionStat();
+    ScriptManager::s_bTutoCallContact = false;
+    CControlManager::s_cameraTutorial = false;
+    CControlManager::s_sniperTutorial = false;
+    Moto::s_motoTutorial = false;
+    ScriptManager::getInstance()->resetStoryScripts(keepProgress, chapter);
+    s_bribeTimer = -9999;
+
+    int* masks = mission->getMissionMasks();
+    memset(masks, 0, 8 * sizeof(int));
+
+    SaveGame save;
+    save.MiniSaveErase();
+    CHudManager::s_hudManager->hideMinisave();
+    memset(ScriptManager::getInstance()->tutorialState, 0, sizeof(ScriptManager::getInstance()->tutorialState));
+}
+
+void StoryManager::gameLoad(bool reset)
+{
+    SaveGame game;
+    if (reset || !game.LoadAndApply(SaveGame::GetDefaultFilename()))
+        getInstance()->gameReset(false, -1);
+}
+
+void StoryManager::tearDown()
+{
+    delete s_instance;
+    s_instance = 0;
+}
+
+StoryManager::StoryManager()
+    : unknown0(1), hitTargets(), escapeTargets(), protectTargets(), detected(false), failureStringID(-1)
+{
+    mission = new (STORY_MANAGER_FILE, 41, 1) Mission();
+    race = new (STORY_MANAGER_FILE, 42, 1) Race();
+}
+
+void StoryManager::setup()
+{
+    if (!s_instance)
+        s_instance = new (STORY_MANAGER_FILE, 60, 1) StoryManager();
+}
+
+void StoryManager::clearProtectList()
+{
+    protectTargets.clear();
+}
+
+void StoryManager::clearFailConditions()
+{
+    if (mission)
+        mission->clearConditions();
+    clearProtectList();
+}
+
+void StoryManager::missionStop()
+{
+    if (mission) {
+        mission->end();
+        clearProtectList();
+    }
+}
+
+void StoryManager::clearEscapeList()
+{
+    escapeTargets.clear();
+}
+
+void StoryManager::removeProtectTarget(LevelObject* object)
+{
+    for (TargetEntry* entry = protectTargets.start; entry != protectTargets.finish; ++entry) {
+        if (entry->object == object) {
+            protectTargets.erase(entry);
+            return;
+        }
+    }
+}
+
+void StoryManager::removeEscapeTarget(const LevelObject* object)
+{
+    for (TargetEntry* entry = escapeTargets.start; entry != escapeTargets.finish; ++entry) {
+        if (entry->object == object) {
+            escapeTargets.erase(entry);
+            return;
+        }
+    }
+}
+
+void StoryManager::removeHitTarget(LevelObject* object)
+{
+    for (LevelObject** entry = hitTargets.start; entry != hitTargets.finish; ++entry) {
+        if (*entry == object) {
+            hitTargets.erase(entry);
+            return;
+        }
+    }
+}

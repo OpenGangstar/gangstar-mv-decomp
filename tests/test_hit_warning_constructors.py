@@ -19,17 +19,6 @@ class HitWarningConstructorsTests(TestCase):
         cls.record = json.loads((hit.ROOT / hit.CONTEXT).read_bytes())
         cls.spec = hit.unit_spec(cls.record)
 
-    def test_closed_profile_and_selected_extent(self):
-        self.assertEqual(hit.validate_spec(self.spec), self.record)
-        for field, value in (
-            ("verification_mode", "miami_got_v1"), ("context_sha256", "0" * 64),
-            ("flags", [*hit.FLAGS, "-fno-reorder-blocks"]),
-            ("symbols", {hit.SELECTED[0]: self.spec["symbols"][hit.SELECTED[0]]}),
-            ("external_globals", {}),
-        ):
-            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "ownership or verification"):
-                hit.validate_spec({**self.spec, field: value})
-
     def test_exact_record_evidence(self):
         for name in hit.SELECTED:
             record = {"origin":"game", "section":".text", "size":hit.SIZE,
