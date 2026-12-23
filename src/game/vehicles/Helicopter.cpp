@@ -7,8 +7,9 @@
 // HelicopterStopDriving.cpp, HelicopterConstructors.cpp and the Helicopter parts of
 // VehicleSubclassCollision.cpp, VehicleSubclassLoadExplosion.cpp, VehicleSubclassWarmUp.cpp and
 // VehicleSubclassImpactSound.cpp on one class view. Functions appear in retail address order.
-// loadExtraNodeElements is folded in from the vehicles pool worker. Not matched yet: step,
-// stepPhysic, UpdatePhysic, handleRotorCollision and the static initializer.
+// loadExtraNodeElements is folded in from the vehicles pool worker. stepPhysic follows the
+// matched Car, Boat and Moto bodies. Not matched yet: step, UpdatePhysic,
+// handleRotorCollision and the static initializer.
 //
 // Reconstructed from Miami retail assembly; no WCH counterpart exists for most bodies.
 // CreateWheels, ResetBodyPosition and the WarmUp override adapt gangstar-wch-decomp
@@ -33,6 +34,10 @@ void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 void operator delete(void*) throw();
 inline void* operator new[](unsigned int, void* where) { return where; }
 extern "C" long lrand48();
+extern "C" double sqrt(double);
+extern "C" float acosf(float);
+extern "C" float sinf(float);
+extern "C" float cosf(float);
 
 static inline int rand()
 {
@@ -84,6 +89,11 @@ public:
     {
         return vector3d(X + other.X, Y + other.Y, Z + other.Z);
     }
+    vector3d operator-(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d operator*(const T v) const { return vector3d(X * v, Y * v, Z * v); }
     vector3d& operator+=(const vector3d& other)
     {
         X += other.X;
@@ -108,10 +118,17 @@ public:
         return X * other.X + Y * other.Y + Z * other.Z;
     }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
+    __attribute__((always_inline)) T getDistanceFrom(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z).getLength();
+    }
+    vector3d& normalize();
 };
 typedef vector3d<float> vector3df;
 
-const float DEGTORAD = 3.14159265359f / 180.0f;
+const float PI = 3.14159265359f;
+const float DEGTORAD = PI / 180.0f;
 
 class quaternion {
 public:
@@ -119,6 +136,7 @@ public:
     quaternion(float x, float y, float z) { set(x, y, z); }
     quaternion(const vector3d<float>& vec) { set(vec.X, vec.Y, vec.Z); }
     quaternion& set(float x, float y, float z);
+    quaternion operator*(const quaternion& other) const;
     quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
     void toEulerDegree(vector3d<float>& euler) const;
 
@@ -128,7 +146,20 @@ public:
     float W;
 };
 
-template<class T> class CMatrix4;
+template<class T> class CMatrix4 {
+public:
+    const T& operator[](unsigned int index) const { return M[index]; }
+    // always_inline: the unit's inline limit would outline it, retail does not.
+    __attribute__((always_inline)) void rotateVect(vector3d<float>& out, const vector3d<float>& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10];
+    }
+
+    T M[16];
+    bool definitelyIdentityMatrix;
+};
 
 template<class T>
 class aabbox3d {
@@ -280,7 +311,9 @@ public:
     void SetXForm(const b2Vec2& position, float angle);
     void* CreateShape(b2ShapeDef* def);
 
-    unsigned char unknown0[0x40];
+    unsigned char unknown0[0x04];
+    b2Vec2 position;                 // +0x04
+    unsigned char unknown0c[0x40 - 0x0c];
     b2Vec2 linearVelocity;           // +0x40
 };
 
@@ -378,7 +411,7 @@ struct WheelInfo
 {
     WheelInfo()
         : node(0), skidNode(0), touching(false),
-          f0c(0.0f), f10(0.0f), baseHeight(0.0f), offset(),
+          position(), offset(),
           f24(0.0f), f28(0.0f), f2c(0.0f), spin(0.0f),
           skidding(false), f38(0.0f), f3c(0.0f), f40(0.0f), surface(0)
     {
@@ -389,7 +422,7 @@ struct WheelInfo
         node = 0;
         skidNode = 0;
         touching = false;
-        f0c = 0.0f; f10 = 0.0f; baseHeight = 0.0f; offset.X = 0.0f; offset.Y = 0.0f;
+        position.X = 0.0f; position.Y = 0.0f; position.Z = 0.0f; offset.X = 0.0f; offset.Y = 0.0f;
         offset.Z = 0.0f; f24 = 0.0f; f28 = 0.0f; f2c = 0.0f; spin = 0.0f;
         skidding = false;
         f40 = 0.0f;
@@ -401,8 +434,7 @@ struct WheelInfo
     glitch::scene::ISceneNode* node;        // 0x00
     glitch::scene::ISceneNode* skidNode;    // 0x04
     bool touching;                          // 0x08
-    float f0c, f10;
-    float baseHeight;                       // 0x14
+    Vector3 position;                       // 0x0c: wheel position, ground height in Z
     Vector3 offset;                         // 0x18: node offset in the body plane
     float f24, f28, f2c;
     float spin;                             // 0x30
@@ -486,6 +518,16 @@ public:
 class MarkerInterface {
 public:
     virtual int getMarkerType() = 0;
+};
+
+class Character : public LevelObject {
+};
+
+class Player : public MarkerInterface, public Character {
+public:
+    void addDistanceTravelled(float distance, int kind);
+
+    static Player* s_player;
 };
 
 // Vehicle's own virtual slots in retail _ZTV7Vehicle order (216..408); parameter
@@ -585,15 +627,21 @@ public:
     void enableBackfaceCulling(bool enabled);
     void toggleInterior(bool visible);
     void CreateBody();
+    Character* getDriver() const { return driver; }
 
     unsigned char unknown30[0x6c - 0x30];
     bool m_hasWheels;                           // +0x6c
-    unsigned char unknown6d[0x84 - 0x6d];
+    unsigned char unknown6d[0x78 - 0x6d];
+    float rotationZ;                            // +0x78
+    float rotationX;                            // +0x7c
+    float rotationY;                            // +0x80
     int wheelCount;                             // +0x84
     WheelInfo* wheels;                          // +0x88
     unsigned char unknown8c[0xbc - 0x8c];
     bool m_xbc;                                 // +0xbc
-    unsigned char unknownbd[0x128 - 0xbd];
+    unsigned char unknownbd[0x124 - 0xbd];
+    bool sunk;                                  // +0x124, inferred from Vehicle::canBeEntered
+    unsigned char unknown125[0x128 - 0x125];
     Vector3 previousVelocity;                   // +0x128
     Vector3 velocity;                           // +0x134
     unsigned char unknown140[0x160 - 0x140];
@@ -603,16 +651,18 @@ public:
     unsigned int motionFlags;                   // +0x180
     unsigned char unknown184[0x1a9 - 0x184];
     bool m_engineOn;                            // +0x1a9
-    unsigned char unknown1aa[0x225 - 0x1aa];
+    unsigned char unknown1aa[0x210 - 0x1aa];
+    Vector3 previousPosition;                   // +0x210
+    unsigned char unknown21c[0x225 - 0x21c];
     unsigned char m_keepEngine : 1;             // +0x225
     unsigned char unknown226[0x238 - 0x226];
     Vector3 bodyOffset;                         // +0x238
-    unsigned char unknown244[0x250 - 0x244];
+    Vector3 transformedOffset;                  // +0x244
     b2Body* body;                               // +0x250
     unsigned char unknown254[0x278 - 0x254];
     glitch::scene::ISceneNode* bodyNode;        // +0x278
     unsigned char unknown27c[0x280 - 0x27c];
-    void* driver;                               // +0x280
+    Character* driver;                          // +0x280
     float distanceSQ;                           // +0x284
     float accelerationSQ;                       // +0x288
     unsigned char unknown28c[0x344 - 0x28c];
@@ -670,20 +720,22 @@ public:
     virtual void stopDriving();
     virtual int getImpactSound(float force, int material, Vehicle* other);
 
+    virtual void stepPhysic();
+
     // Not matched yet; declared for the vtable.
     virtual void step();
-    virtual void stepPhysic();
     virtual void UpdatePhysic(float dt);
 
     void tipRotorBlades(float pitch, float roll);
     bool isPointInB2Poly(const b2Vec2* vertices, int count, const b2Vec2& point);
     void cleanupRotorCollision();
+    void handleRotorCollision(LevelObject* object, b2Vec2 point, b2Shape* shape);
 
     static bool s_helicopterTutorial;
     static const int s_heliImpactSounds[3];
     static const int s_pedImpactSounds[3];
 
-    float m_x41c;                                       // +0x41c
+    float tiltRate;                                     // +0x41c
     float m_x420;                                       // +0x420
     glitch::scene::ISceneNode* rotorMeshes[2];          // +0x424: main rotor, tail rotor base
     glitch::scene::ISceneNode* rotorAlphaMeshes[2];     // +0x42c: tail rotor, tail rotor blur
@@ -871,7 +923,7 @@ void Helicopter::ResetBodyPosition()
         WheelInfo& wheel = wheels[i];
         wheel.offset = Vector3(wheel.node->getPosition());
         wheel.offset.Z = 0.0f;
-        wheel.baseHeight = height;
+        wheel.position.Z = height;
         sum += wheel.offset;
     }
     bodyOffset = sum / static_cast<float>(wheelCount);
@@ -893,6 +945,55 @@ void Helicopter::loadExtraNodeElements()
     bodyNode = sceneNode->getSceneNodeFromUID(k_car_body_node);
     lodNode = sceneNode->getSceneNodeFromUID(k_car_body_mesh_morpher_skin);
     toggleInterior(false);
+}
+
+void Helicopter::stepPhysic()
+{
+    sceneNode->getAbsoluteTransformation().rotateVect(transformedOffset, bodyOffset);
+    Vector3 position(body->position.x * 100.0f, body->position.y * 100.0f,
+        (wheels[0].position.Z + wheels[1].position.Z + wheels[2].position.Z + wheels[3].position.Z) / (float)wheelCount
+            - transformedOffset.Z);
+    float pitch;
+    float roll;
+    if (sunk) {
+        // On the water: only the roll that the wheel heights give.
+        Vector3 right = (wheels[1].position + wheels[3].position) * 0.5f - (wheels[0].position + wheels[2].position) * 0.5f;
+        right.normalize();
+        Vector3 flatRight(right);
+        flatRight.Z = 0.0f;
+        flatRight.normalize();
+        roll = acosf(glitch::core::clamp(flatRight.dotProduct(right), -1.0f, 1.0f));
+        if (Vector3(0.0f, 0.0f, 1.0f).dotProduct(right) < 0.0f)
+            roll = -roll;
+        pitch = 0.0f;
+    } else {
+        // In the air: tilt towards the stick, relative to the heading.
+        const float tilt = rotorRoll * (35.0f * glitch::core::DEGTORAD);
+        Vector3 front = GetFront();
+        front.Z = 0.0f;
+        front.normalize();
+        float heading = acosf(glitch::core::clamp(Vector3(0.0f, 1.0f, 0.0f).dotProduct(front), -1.0f, 1.0f));
+        if (Vector3(1.0f, 0.0f, 0.0f).dotProduct(front) < 0.0f)
+            heading = -heading;
+        const float direction = heading - rotorPitch + glitch::core::PI / 2.0f;
+        pitch = sinf(direction) * tilt;
+        roll = cosf(direction) * tilt;
+    }
+    const float rollStep = (roll - rotationY) / 0.75f;
+    const float pitchStep = (pitch - rotationX) / 0.75f;
+    rotationY = tiltRate * rollStep + rotationY;
+    rotationX = tiltRate * pitchStep + rotationX;
+    glitch::core::quaternion tiltRotation(rotationX, rotationY, 0.0f);
+    glitch::core::quaternion yawRotation;
+    yawRotation.fromAngleAxis(rotationZ * glitch::core::DEGTORAD, Vector3(0.0f, 0.0f, 1.0f));
+    sceneNode->setRotation(tiltRotation * yawRotation);
+    sceneNode->setPosition(position);
+    sceneNode->updateAbsolutePosition(false);
+    if (getDriver() == Player::s_player) {
+        const float distance = position.getDistanceFrom(previousPosition);
+        Player::s_player->addDistanceTravelled(distance, 2);
+    }
+    previousPosition = position;
 }
 
 void Helicopter::init()
@@ -1078,7 +1179,7 @@ void Helicopter::stopDriving()
 
 Helicopter::Helicopter()
 {
-    m_x41c = 0.0f;
+    tiltRate = 0.0f;
     m_x420 = 0.0f;
     rotorMeshes[0] = 0;
     rotorMeshes[1] = 0;
