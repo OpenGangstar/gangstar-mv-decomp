@@ -1,23 +1,21 @@
 # RenderFX::SearchIndex::Init (nonmatching)
 
-- Symbol: `_ZN8RenderFX11SearchIndex4InitERS_`, retail 0x3b4ddc, 472 bytes,
-  area rendering. Adapted from WCH menufx.cpp.
-- Flags: `-fstack-protector -fsigned-char` (retail reads tu_string
-  characters with ldrsb).
-- Attempts: 5 of 6. Best (this source): 456/472 bytes, diff_bytes=365,
-  non_reloc_diff=311.
-- Miami layout: character parent weak proxy at +60, parent at +64, name
-  tu_string at +68 (local flag +68, chars +69, heap size +72, heap buffer
-  +80). Entry is 260 bytes (character, path[256]). The weak-proxy release
-  calls `gameswf::free_internal(proxy, 0)`.
-- Matched so far: callee-saved register roles (fp/r9/sl), the get_parent
-  free path (`__builtin_expect(... == 0, 1)`), c_str sign.
-- Remaining:
-  - Retail reuses the character register as the first `part`, and reads
-    the length flag with `ldrsb` directly; the draft copies the character
-    (`adds r4, r5, #0`) and uses ldrb plus sign extension.
-  - Path join: retail peels the first strcat, then loops over
-    strlen/'.'/strcat with a separate counter. The tested forms (WCH
-    `while (count > 0)`, `for (;;) { ...; if (!count) break; ... }`, and an
-    explicit peeled `while (count != 0)`) all differ; the explicit peeled
-    form grew to 508 bytes.
+- Symbol: `_ZN8RenderFX11SearchIndex4InitERS_`, retail 0x3b4ddc, 472 bytes, area rendering.
+- Source: [RenderFXSearchIndexInit.cpp](RenderFXSearchIndexInit.cpp), a fragment for `src/game/rendering/menufx.cpp`
+  with the unit's own classes. The control flow starts from WCH menufx.cpp.
+- Attempts: 6 of 6. This source is form 6: 448 bytes, `non_reloc_diff=309`. Form 5, a standalone file with raw
+  layout structs, gave 456 bytes and 311; it is in the history of this file.
+- Miami layout: the character's parent weak pointer is at +60 and its name at +68. An index entry is 260 bytes
+  (character, `path[256]`). Characters of a string are read as signed (`ldrsb`).
+
+What form 6 settled: the parent walk reuses the `character` variable, as retail does. Form 5 had an extra copy.
+
+Open:
+
+- Join of the path: retail has the first `strcat` before a loop of "add a dot, `strcat`". A `for` that counts down
+  with `if (part > 0)` around the dot gives the same steps, but GCC moves the dot out of line and does not repeat the
+  `strcat`. `while (count > 0)`, `for (;;)` with a break and a written-out first pass differ as well.
+- The name length: retail reads it once with `ldrsb`; here it is `ldrb` and a sign extension.
+- The parent walk: retail keeps the first test of the name before the loop, and the free of the weak proxy in line.
+  `get_ptr_inline` has a `__builtin_expect` that moves it out.
+- The value of an existing index entry: retail adds the index to the table first and loads from +36.
