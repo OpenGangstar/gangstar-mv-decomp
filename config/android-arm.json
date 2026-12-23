@@ -13782,6 +13782,14 @@
           "address": "0x31e40d",
           "kind": "code"
         },
+        "_ZN7DayTimeC2Ev": {
+          "kind": "code",
+          "address": "0x31e439"
+        },
+        "_ZN7DayTimeC1Ev": {
+          "kind": "code",
+          "address": "0x31ef31"
+        },
         "_ZN7DayTimeD2Ev": {
           "kind": "code",
           "address": "0x31fa29"
@@ -14005,6 +14013,9 @@
         "_ZN6glitch6memory11Matrix4PoolE": {
           "got_slot": "0x676798"
         },
+        "_ZN7DayTime9StartTimeE": {
+          "got_slot": "0x674164"
+        },
         "_ZN7DayTime9s_dayTimeE": {
           "got_slot": "0x67414c"
         },
@@ -14013,6 +14024,9 @@
         },
         "_ZTV10IUpdatable": {
           "got_slot": "0x67588c"
+        },
+        "_ZTV7DayTime": {
+          "got_slot": "0x674644"
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
