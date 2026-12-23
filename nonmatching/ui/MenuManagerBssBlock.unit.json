@@ -319,6 +319,14 @@
       "_ZN11MenuManager6updateEP12StateMachine": {
         "kind": "code",
         "address": "0x355725"
+      },
+      "_ZN11MenuManager8tearDownEv": {
+        "kind": "code",
+        "address": "0x356bd9"
+      },
+      "_ZN11MenuManager5setupEv": {
+        "kind": "code",
+        "address": "0x356dd1"
       }
     },
     "verification_mode": "miami_tu_v1",

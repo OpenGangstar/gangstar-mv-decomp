@@ -9,17 +9,27 @@ Compiled code against the retail listing, relocated words masked:
 
 | Function | Address | Ours / retail | State | Forms used |
 | --- | --- | --- | --- | --- |
-| `MenuManager::update` | 0x355724 | 1628 / 1628 | 16 bytes differ | 6 of 6 |
-| `SwfTextureLoader` | 0x356828 | 340 / 340 | last null test and a register pair | 2 of 6 |
+| `MenuManager::update` | 0x355724 | 1628 / 1628 | 16 bytes differ | 7 (6, and one approved extra) |
+| `MenuManager::setup` | 0x356dd0 | 2920 / 2920 | equal | 3 of 6 |
+| `MenuManager::tearDown` | 0x356bd8 | 504 / 504 | equal | 6 of 6 |
+| `SwfTextureLoader` | 0x356828 | 340 / 340 | equal | 6 of 6 |
 | `MenuManager::swapTexture` | 0x3564cc | 376 / 376 | equal | 2 |
 | static initializer | 0x35631c | 172 / 172 | equal | 2 |
 | `MenuManager::freeTexture` | 0x356448 | 132 / 132 | equal | 2 |
 | `setMenuFXText(character*, ...)` | 0x354c20 | 92 / 92 | equal | 2 |
-| `MenuManager::getInstance` | 0x355edc | 84 / 84 | equal | 1 |
+| `MenuManager::getInstance` | 0x355edc | 84 / 84 | equal | 2 |
 
 "Equal" is a comparison of the compiled object with the relocated words left out. None
 of these has been linked or credited. The compiled `.bss` has every object at its retail
-offset. `drawLowMemory`'s three statics are placeholders.
+offset. `drawLowMemory`'s three statics are placeholders. `update` is the only function
+in the unit that differs.
+
+`MyMenuFX`'s vtable and its two weak destructors (0x356100, 44 B and 0x3563e8, 48 B) now
+come out of this unit, because `setup` constructs the class. The destructors are equal to
+retail in the same sense. The unit entry does not list them or the vtable yet.
+
+`MyMenuFX::ClearStates` (0x354884, 84 B), which the accepted unit already has, inlines the
+changed `resize` and stays equal.
 
 ## Why nothing can be selected yet
 
@@ -30,7 +40,7 @@ offset. `drawLowMemory`'s three statics are placeholders.
 - Declaring the two as `extra_definitions` was tried. tryunit refuses it: "extra-only
   bindings are allowed only on legacy units, not in miami_tu_v1".
 
-`tearDown` (0x356bd8) and `setup` (0x356dd0) use the same block and also wait for it.
+`tearDown` and `setup` use the same block and also wait for `update`.
 
 ## What fixes the block order
 
@@ -64,22 +74,54 @@ bound received the recycled version 1.
   because loop-header copying gave the cast a new version. It tests `count` twice after
   the loop (+8 B), because the tests are on `count` and not on the cast.
 - Form 6 names the cast after the loop, which removes the second test.
+- Form 7 (`MenuManagerUpdateForm7.cpp`): `if (count != 0) { do { ... } while (++i <
+  static_cast<unsigned int>(count)); }`, then tests on `count` itself. 1648 bytes. The
+  explicit `if` lets GCC predict the guard at 44%, where a copied loop header gets about
+  100%. The cheat-zone block moves in line and most registers change.
 
-Not tried: `if (count != 0) { i = 0; do { ... } while (++i < static_cast<unsigned int>(count)); }`
-with `count == 0` and `count != 1` afterwards. The cast is then created after the
-increment, so its version is always the higher one, and the guard and the later test share
-`count`. The do-while form fixed the same problem in the cleanup loop (`i < gTempCursorID`).
+What the dumps show about the two differences:
 
-## SwfTextureLoader: remaining difference
+- The registers before the loop come from reload's rotation, not from colouring. In form 4
+  the guard is on `count`, so the `s_currentSequenceId = 0` path, where `count` is known to
+  be nonzero, is threaded straight into the loop. That puts the loop preheader before the
+  guard's block, and the guard's reload of `count` comes after the preheader's. In forms 5
+  and 6 the guard is on the cast, there is no threading, and the rotation is one step off.
+- A next form needs all three: a guard that is a copied loop header (for its prediction),
+  a guard test on the same name as `count != 0` above it (for the threading), and a bound
+  name that is created after the increment (for the compare).
 
-Retail tests `texture` again at +0x60 on every path that reaches the destructor. Ours
-skips the test after `push_back`, because the second dominator pass threads those edges.
-The byte count of the new storage and the new finish are swapped between r9 and fp.
-Boost's member-pointer conversion and loading `finish` before `start` in the destroy loop
-fixed the rest.
+`update` is closed. Any further form needs a new decision.
+
+## What made SwfTextureLoader equal
+
+- `return texture.get()` inside the placeholder branch. It keeps the block after
+  `push_back` separate, so the second dominator pass cannot thread the last null test.
+- STLport's `_M_insert_overflow` shape with `fillLength` and `atEnd`. The test
+  `fillLength == 1` folds away, but it lowers the frequency of the construction, which
+  orders r9 and fp.
+- The old range is destroyed through `reverse_iterator` objects. Constructors return `this`
+  on this ABI and leave a label, so the destroy loop keeps its own block and frequency.
+  Without them PRE treats the edge past the loop as cold and `start` is loaded again.
+
+## What made tearDown equal
+
+- `resize` has no `if` around its shrink loop. This orders the two blocks at the end.
+- `clear` calls `erase`, and `erase` calls `_M_erase` in its own function, as STLport does.
+  The call in `erase` lowers the predicted probability of the branch, and that puts the
+  index in r4 and the start pointer in r5. The copy loop counts down from a difference.
+
+## setup
+
+Listing facts that are not visible in the source: the frame is 0x89c bytes; the block for
+an empty rental table (0x3578d6) and the call `reserve(52)` (0x3578de) are out of line;
+there is no line 0x1f4 between the widgets on lines 0x1f3 and 0x1f5. The class sizes are
+the allocation sizes, and the padding in those classes is not understood.
 
 ## Sources of the facts
 
 Every offset, constant, size and symbol name above is from the retail listing and
 symbol table. Ghidra's decompilation (read only) was used as a guide to the control flow of
-SwfTextureLoader and swapTexture.
+SwfTextureLoader, swapTexture, tearDown and setup. The statement shapes of setup
+and tearDown follow the WCH source named at the top of the .cpp. The fill length and the at-end flag of
+`_M_insert_overflow` are visible in retail symbols of other vectors (names ending in `jb`);
+the rest of the STLport shapes is general knowledge of that library, tested by compiling.
