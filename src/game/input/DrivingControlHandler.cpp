@@ -122,9 +122,28 @@ public:
     CControlManager* controlManager;    // +0x179e4
 };
 
-class GSMinisave;
-class GSInGameMenu {
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+
+class StateBase {
+};
+
+class GSMinisave : public StateBase {
 public:
+    GSMinisave();
+private:
+    unsigned char storage[20];
+};
+
+class GSInGameMenu : public StateBase {
+public:
+    GSInGameMenu();
     static void switchFadein(bool fadein);
 };
 
@@ -133,7 +152,19 @@ public:
     static StateMachine* getInstance();
     template <class T>
     T* pushState();
+    void _pushState(StateBase* state);
 };
+
+// Header template: tagged allocation, constructor, hand-over.
+template <class T> __attribute__((noinline)) T* StateMachine::pushState()
+{
+    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+// Retail keeps the copy emitted by Application.cpp.
+extern template GSInGameMenu* StateMachine::pushState<GSInGameMenu>();
 
 class LevelObject {
 public:

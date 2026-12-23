@@ -9,7 +9,7 @@
 // this file emits _ZTV4Shop, as retail does; the virtual lists follow its
 // 54 retail slots. Miami shop metatypes are 52 (car rental), 53 (car
 // repair, a drive-in shop) and 54 (weapons). Names describe observed use
-// only. The StateMachine::pushState instantiations are not matched yet.
+// only. The game states are opaque views sized as in retail.
 
 #define VSLOT(n) virtual void slot##n();
 #define VSLOT10(n) VSLOT(n##0) VSLOT(n##1) VSLOT(n##2) VSLOT(n##3) VSLOT(n##4) \
@@ -46,15 +46,53 @@ struct CheckpointShop : Checkpoint {
 };
 }
 
-class GSCarRentalMenu;
-class GSCarRepairMenu;
-class GSWeaponShopMenu;
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define STATE_MACHINE_HEADER "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h"
+
+class StateBase {
+};
+
+class GSCarRentalMenu : public StateBase {
+public:
+    GSCarRentalMenu();
+private:
+    unsigned char storage[4];
+};
+
+class GSCarRepairMenu : public StateBase {
+public:
+    GSCarRepairMenu();
+private:
+    unsigned char storage[24];
+};
+
+class GSWeaponShopMenu : public StateBase {
+public:
+    GSWeaponShopMenu();
+private:
+    unsigned char storage[4];
+};
 
 class StateMachine {
 public:
     static StateMachine* getInstance();
     template <class T> T* pushState();
+    void _pushState(StateBase* state);
 };
+
+// Header template: tagged allocation, constructor, hand-over.
+template <class T> __attribute__((noinline)) T* StateMachine::pushState()
+{
+    T* state = new (STATE_MACHINE_HEADER, 93, 1) T();
+    _pushState(state);
+    return state;
+}
 
 class AchievementManager {
 public:
