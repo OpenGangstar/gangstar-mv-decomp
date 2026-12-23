@@ -3722,6 +3722,11 @@
       "name": "tu-gsloading",
       "target_path": "build/android-arm/target/tu-gsloading.o",
       "base_path": "build/android-arm/base/tu-gsloading.objdiff.elf"
+    },
+    {
+      "name": "tu-gsigp",
+      "target_path": "build/android-arm/target/tu-gsigp.o",
+      "base_path": "build/android-arm/base/tu-gsigp.objdiff.elf"
     }
   ]
 }

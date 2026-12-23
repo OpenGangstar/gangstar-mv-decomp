@@ -14,16 +14,6 @@ public:
     virtual void ctor(const StateMachine*);
 };
 
-class GSIGP : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSIGP();
-    virtual ~GSIGP();
-};
-
-GSIGP::GSIGP() {}
-
-GSIGP::~GSIGP() {}
 
 // GSMoviePlayer's constructors and destructors are defined in GSMoviePlayer.cpp (its
 // retail TU).

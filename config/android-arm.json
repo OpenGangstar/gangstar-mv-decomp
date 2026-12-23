@@ -9635,18 +9635,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN5GSIGP4ctorEPK12StateMachine": {
-          "kind": "code",
-          "address": "0x29a21d"
-        },
-        "_ZN5GSIGP6updateEP12StateMachine": {
-          "kind": "code",
-          "address": "0x29a221"
-        },
-        "_ZN5GSIGP4drawEPK12StateMachine": {
-          "kind": "code",
-          "address": "0x29a225"
-        },
         "_ZN11Application18BeginProfilerEventEPKc": {
           "kind": "code",
           "address": "0x283645"
@@ -40019,22 +40007,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN5GSIGPC2Ev": {
-          "kind": "code",
-          "address": "0x29a1bd"
-        },
-        "_ZN5GSIGPC1Ev": {
-          "kind": "code",
-          "address": "0x29a1d5"
-        },
-        "_ZN5GSIGPD2Ev": {
-          "kind": "code",
-          "address": "0x29a1ed"
-        },
-        "_ZN5GSIGPD1Ev": {
-          "kind": "code",
-          "address": "0x29a205"
-        },
         "_ZN8GSSplashC2Ev": {
           "kind": "code",
           "address": "0x29bd8d"
@@ -40051,10 +40023,6 @@
           "kind": "code",
           "address": "0x29bdd5"
         },
-        "_ZN5GSIGPD0Ev": {
-          "kind": "code",
-          "address": "0x29a451"
-        },
         "_ZN8GSSplashD0Ev": {
           "kind": "code",
           "address": "0x29c3dd"
@@ -40069,9 +40037,6 @@
         }
       },
       "external_globals": {
-        "_ZTV5GSIGP": {
-          "got_slot": "0x6752b4"
-        },
         "_ZTV8GSSplash": {
           "got_slot": "0x674608"
         },
@@ -75254,6 +75219,124 @@
         "_ZTV9GSLoading": {
           "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1",
           "sha256": "2d0ee437e7cfb1c3dfc5a25e83bad59321b7a52469d2f5e1701b1ec997cff4ab"
+        }
+      }
+    },
+    "tu-gsigp": {
+      "source": "src/game/app/GSIGP.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN5GSIGPC2Ev": {
+          "kind": "code",
+          "address": "0x29a1bd"
+        },
+        "_ZN5GSIGPC1Ev": {
+          "kind": "code",
+          "address": "0x29a1d5"
+        },
+        "_ZN5GSIGPD2Ev": {
+          "kind": "code",
+          "address": "0x29a1ed"
+        },
+        "_ZN5GSIGPD1Ev": {
+          "kind": "code",
+          "address": "0x29a205"
+        },
+        "_ZN5GSIGP4ctorEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29a21d"
+        },
+        "_ZN5GSIGP6updateEP12StateMachine": {
+          "kind": "code",
+          "address": "0x29a221"
+        },
+        "_ZN5GSIGP4drawEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29a225"
+        },
+        "_ZN5GSIGP4dtorEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x29a3d1"
+        },
+        "_ZN5GSIGPD0Ev": {
+          "kind": "code",
+          "address": "0x29a451"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN5IGPAD10IGP_deInitEv": {
+          "address": "0x578edc",
+          "size": 56,
+          "sha256": "7b550c79b07fffec3688357fba0afbbe5a9271d917d5bfbfeece58cdd2739efa",
+          "mode": "arm"
+        },
+        "_ZN5IGPAD11IGP_releaseEv": {
+          "address": "0x578da0",
+          "size": 48,
+          "sha256": "6c7ea102390f1fd83cff921937196972fdb1d60df97a9bf18d757af160b3719c",
+          "mode": "arm"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV5GSIGP": {
+          "got_slot": "0x6752b4"
+        },
+        "_ZTV9StateBase": {
+          "got_slot": "0x67461c"
+        },
+        "g_SuspendMainLoop": {
+          "got_slot": "0x676978"
+        },
+        "igp": {
+          "got_slot": "0x676c90"
+        },
+        "isInIgp": {
+          "got_slot": "0x675d84"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV5GSIGP"
+      ],
+      "tu": {
+        "name": "GSIGP.cpp",
+        "file_symbol_index": 1717
+      },
+      "static_initializer": {
+        "address": "0x29a229",
+        "size": 28,
+        "sha256": "109e10bcb7cf4cf0e83605a962c8afb92ee91e484f598913ef78bcf1e1136d6f"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed710",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
         }
       }
     }
