@@ -12177,6 +12177,10 @@
         "_ZN7Widgets5About18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x360679"
+        },
+        "_ZN7Widgets7Volumes18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x361449"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -12565,6 +12569,48 @@
           "size": 12,
           "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
           "plt_got": "0x673da0"
+        },
+        "_ZN7gameswf9tu_string15utf8_char_countEPKci": {
+          "address": "0x376e81",
+          "size": 46,
+          "sha256": "e48728eecaee515c5eab6e9010892aa0e7789dd503f6c648992becf1959d8dd5"
+        },
+        "_ZNK12SoundManager12getSfxVolumeEv": {
+          "address": "0x36e495",
+          "size": 36,
+          "sha256": "d5a39247ac86e586a92d942eea0ad5e20da5c77d36b1fb805799d3cd7e8616f6"
+        },
+        "_ZNK12SoundManager12getVfxVolumeEv": {
+          "address": "0x36e4b9",
+          "size": 36,
+          "sha256": "ec42cac1e4b0cad11b7f125dfa0f478708ed6be1e1566608f37cd770aebe8b34"
+        },
+        "_ZNK12SoundManager14getMusicVolumeEv": {
+          "address": "0x36e471",
+          "size": 36,
+          "sha256": "4a2a244c7356c4c1471c5027c8ceb28b74edcab08d14bc9f24e43aedbbde99ff"
+        },
+        "_ZNK12SoundManager15getPlaylistNameEiPc": {
+          "address": "0x36f5c5",
+          "size": 108,
+          "sha256": "52173bc60657f18a3d1416c5e620aa575a76f9824f5eb695c9e916f3456af424"
+        },
+        "_ZNK7gameswf9tu_string14utf8_substringEii": {
+          "address": "0x37704d",
+          "size": 164,
+          "sha256": "af80ee66c71552cccfd7995b7ac64927914d9366ae7876fef6a8687149b23917"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "external_globals": {
@@ -13506,6 +13552,105 @@
           "address": "0x5c4370",
           "size": 12,
           "sha256": "ae53fdfdc39fff7e4b9f37f40be8921667d31fc3f76cb36382a2745bd4fe8dd8"
+        },
+        ".rodata._ZL14volumesSfxText": {
+          "address": "0x5c46b4",
+          "size": 24,
+          "sha256": "8c8fb212e016d4af739c5b04431d44f7c6518ad3ea9e84702a1aab97c15eb500"
+        },
+        ".rodata._ZL16volumesSfxSlider": {
+          "address": "0x5c46cc",
+          "size": 32,
+          "sha256": "70c349b016dcdf2e74f3527aaaf3b2fdbfd8629ea460fd0d2c97e368b2ce15b7"
+        },
+        ".rodata._ZL7muteOff": {
+          "address": "0x5cc658",
+          "size": 4,
+          "sha256": "941700040b1123dcc02e4fe94d60e57c764bb5cdb36459216cec158f35906493",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL14volumesSfxMute": {
+          "address": "0x5c46ec",
+          "size": 32,
+          "sha256": "b552d90e77d62ed574c57b6ccb6e502fccb180c70dfbab4a23e3867c7061f092"
+        },
+        ".rodata._ZL12numberFormat": {
+          "address": "0x5d9ed8",
+          "size": 4,
+          "sha256": "876f0615b4ba02af6b66da0bd9dc12d705ee74346063cf6629255ad305b3e445",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL15volumesSfxValue": {
+          "address": "0x5c470c",
+          "size": 32,
+          "sha256": "aadaf7913d2c335c6304769acb8f33e2ae0bf0ae0490ddf5e3a72cfcf058ae2f"
+        },
+        ".rodata._ZL14volumesVfxText": {
+          "address": "0x5c472c",
+          "size": 24,
+          "sha256": "c275272fcc26681a84b49bb54687b676d1acaedc499c65181d5ab2438dcd33ee"
+        },
+        ".rodata._ZL16volumesVfxSlider": {
+          "address": "0x5c4744",
+          "size": 32,
+          "sha256": "e1c5774b35dc2b649eb5723d96e484f3696fff0f632c7384aefe02c339bd82cd"
+        },
+        ".rodata._ZL14volumesVfxMute": {
+          "address": "0x5c4764",
+          "size": 32,
+          "sha256": "4245ebe57d01ee571943ea483d27cc181b4f1268976daccc8d3044302f0232a3"
+        },
+        ".rodata._ZL15volumesVfxValue": {
+          "address": "0x5c4784",
+          "size": 32,
+          "sha256": "8230e73a82811b8ffd467bc569d522d12fafb7feef689d425cd951d776815717"
+        },
+        ".rodata._ZL16volumesMusicText": {
+          "address": "0x5c47a4",
+          "size": 24,
+          "sha256": "613f2e3c391689becb405fb7a96ff773cec223e8ca420bf45cfd0c0a9c711a22"
+        },
+        ".rodata._ZL18volumesMusicSlider": {
+          "address": "0x5c47bc",
+          "size": 36,
+          "sha256": "1639100a63edb962f8d98bb54ab9d7411c96cac869b926e3deff903d4fba81d4"
+        },
+        ".rodata._ZL16volumesMusicMute": {
+          "address": "0x5c47e0",
+          "size": 32,
+          "sha256": "20569491d68d9a57936f875ab2cb1f75802f4c590ef542c6a90606163ca6db87"
+        },
+        ".rodata._ZL17volumesMusicValue": {
+          "address": "0x5c4800",
+          "size": 36,
+          "sha256": "1f73ef6a7717b9165a17742cab6cb8ab1a929ecc70c1bbdf73a734863e63bc21"
+        },
+        ".rodata._ZL20volumesPlaylistTitle": {
+          "address": "0x5c4824",
+          "size": 32,
+          "sha256": "f631ccbe5b8cd4963463bf507dfcc7a0da898c28acb188863b15e559f0e67966"
+        },
+        ".rodata._ZL21volumesPlaylistFormat": {
+          "address": "0x5c4844",
+          "size": 32,
+          "sha256": "d1cd110d34d7a59fc176a9076c00272ae3127210cc066a3d7f985158fc62bd70"
+        },
+        ".rodata._ZL20volumesPlaylistValue": {
+          "address": "0x5c4864",
+          "size": 32,
+          "sha256": "24fc682910a340aba168047a7a52c1a3f4007c6222618942ded1fa560389bbe2"
+        },
+        ".rodata._ZL6muteOn": {
+          "address": "0x5cb6d0",
+          "size": 4,
+          "sha256": "9cd99967df594da2ca04b294d3e4a774b87bc15c18565519190c71933a52b025",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
         }
       },
       "tu": {
