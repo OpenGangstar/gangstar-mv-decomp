@@ -4,9 +4,10 @@ Source: [MenuManagerDrawMap.cpp](MenuManagerDrawMap.cpp).
 
 | Symbol | Address | Size | Best result |
 | --- | --- | --- | --- |
-| `_ZNK11MenuManager8_drawMapEv` | 0x357dd8 | 588 | 616 B (GCC); same calls, same float math, same block order |
+| `_ZNK11MenuManager8_drawMapEv` | 0x357dd8 | 588 | 588 B; `non_reloc_diff` 42; every instruction present, registers and one compare differ |
 
-Flags: the usual Thumb set, mode `miami_got_generic_v1`.
+Written for the unit `tu-menu-manager-map` (`src/game/ui/MenuManager_Map.cpp`,
+standard Thumb flags).
 
 Unit context:
 - Externals:
@@ -28,20 +29,29 @@ Miami logic (all recovered):
 - Shop objects (type 21) and item objects (type 24 with itemType 5) are filtered.
 - Objects that are vehicles with no driver (+16) are skipped.
 - x is checked against left before y is computed.
-- The marker x position is offset by `Map::s_iPadOffSet * scaleX`.
+- The marker x position is offset by `Map::s_iPadOffSet / scaleX` (the helper at
+  0x27f0b4 is `__aeabi_fdiv`; forms 1 to 3 multiplied by mistake).
 - Type 22 objects are positioned but not drawn.
 - TargetMarker's x (+20) gets the same offset.
 
-Remaining difference: register allocation inside the loop.
-- Retail keeps the GOT base in r9 and reloads the `LevelObject::s_type` GOT slot on each
-  use. The 0x5a4 offset is kept in [sp, #12]. The list head is kept in [sp, #8].
-- GCC hoists the s_type GOT load to the stack and keeps the head in fp.
-- The loop latch is therefore 3 instructions. bb-reorder duplicates it into each
-  `continue` tail, which adds 28 bytes.
+Remaining difference (form 5 and form 6, identical bytes):
+- The loop test is `cmp end, it` in retail and `cmp it, end` here.
+- Three pairs are exchanged: r6/r7 (`this` and the address of the position), r9/sl
+  (GOT base and a scratch value) and the spill slots sp+4/sp+8 (list end and position Y).
 
-Forms tried:
+Attempts (6 of 6):
 1. if/else type filter with continue: the type load used ldrsb, where retail uses ldrb plus sign extension.
 2. A switch on the type (this gives retail's ldrb plus sign extension), the Application
    pointer taken first, the texture loaded before the division, and Y read early.
 3. A WCH-style while loop with explicit `link = link->next` and `__builtin_expect`
-   range checks: 616 B, with the same latch duplication.
+   range checks: 616 B, with the loop latch duplicated into each `continue`.
+4. A `for` loop over a list iterator whose `operator!=` is `!(a == b)`. GCC then keeps the
+   loop header in place, reloads the `s_type` slot on each use and gives the retail
+   size. One `__builtin_expect` covers the whole range check. 588 B, `non_reloc_diff` 66.
+5. STLport iterator traits (user copy constructor, comparison by value) and a named
+   position Y. 588 B, `non_reloc_diff` 42.
+6. The list taken through a named MiniMap pointer instead of a list reference: same
+   bytes as form 5.
+
+Next hypothesis: the end address needs a higher pseudo number than position Y and must come
+first in the compare, as if it were computed by PRE or by the loop test itself.
