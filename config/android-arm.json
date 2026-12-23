@@ -1870,6 +1870,10 @@
           "kind": "code",
           "address": "0x3482b5"
         },
+        "_ZN7Vehicle11SetPositionERKN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x3482f1"
+        },
         "_ZN7Vehicle14enableSkinningEb": {
           "kind": "code",
           "address": "0x348391"
@@ -2847,6 +2851,26 @@
           "address": "0x2e2ac5",
           "size": 70,
           "sha256": "038cabbb7e84fe7727924c7b63559f51cf705d7e950bf7afe39d869ccc10d101"
+        },
+        "_ZN6b2Body8SetXFormERK6b2Vec2f": {
+          "address": "0x567565",
+          "size": 300,
+          "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
+        },
+        "_ZN13CollisionMesh9transformERKN6glitch4core8CMatrix4IfEE": {
+          "address": "0x2a38c1",
+          "size": 384,
+          "sha256": "4a7d9ef544d9faee22039742901a090c25158029140c2cdd44a4d02ac07b0e04"
+        },
+        "_ZN11LevelObject11SetPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x29f7c9",
+          "size": 32,
+          "sha256": "16e94af9e2a370c618e9e65b253949632f770f72364d8f14a034b96b54de9a70"
+        },
+        "_ZN7b2World8RefilterEP7b2Shape": {
+          "address": "0x56c9b5",
+          "size": 24,
+          "sha256": "dc36a1898d10827565ed31c18529ccf4995defecc6b6983d675d5bfabdf850d2"
         }
       },
       "external_globals": {
@@ -3200,7 +3224,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.146": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.147": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3208,7 +3232,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.146"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.147"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",

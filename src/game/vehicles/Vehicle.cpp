@@ -767,6 +767,7 @@ class b2Body {
 public:
     enum { e_sleepFlag = 0x0008 };
     void SetMass(const b2MassData* massData);
+    bool SetXForm(const b2Vec2& position, float angle);
     void WakeUp()
     {
         m_flags &= ~e_sleepFlag;
@@ -3078,6 +3079,19 @@ void Vehicle::resetCollisions()
     if (isEnabled()) {
         for (b2Shape* shape = body->shapeList; shape; shape = shape->next)
             shape->filter = collisionFilter;
+    }
+}
+
+void Vehicle::SetPosition(const Vector3& position)
+{
+    LevelObject::SetPosition(position);
+    if (sceneNode)
+        collisionMesh.transform(sceneNode->getAbsoluteTransformation());
+    if (body) {
+        body->SetXForm(b2Vec2(position.X / 100.0f, position.Y / 100.0f), body->m_angle);
+        ResetBodyPosition();
+        for (b2Shape* shape = body->shapeList; shape; shape = shape->next)
+            PhysicAttributes::s_world->Refilter(shape);
     }
 }
 

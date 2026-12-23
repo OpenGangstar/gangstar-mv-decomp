@@ -1,35 +1,18 @@
-# Vehicle::SetPosition near miss
+# Vehicle::SetPosition (0x3482f0, 160 bytes): matched
 
-- Symbol: `_ZN7Vehicle11SetPositionERKN6glitch4core8vector3dIfEE`, retail 0x3482f0, 160 bytes.
-- Source: `VehicleSetPosition.cpp`. Compiled size 160/160.
-- Only difference: two instructions are scheduled in a different order before the `b2Body::SetXForm` call.
-  - Retail (0x34834a): `mov r1, sp`, then `mov r0, r8`.
-  - Ours: `mov r0, r8`, then `mov r1, sp`.
-  - An earlier version of this note named the angle load instead. That was wrong for the saved form.
-- Tried without effect (8 variants):
-  - a named b2Vec2 local
-  - a b2Body* local
-  - an inline `GetAngle()`
-  - an angle local placed before or after the vector
-  - `b2Vec2::Set`
-  - a const-ref temporary
+Symbol: `_ZN7Vehicle11SetPositionERKN6glitch4core8vector3dIfEE`, Thumb 0x3482f1. Status: matched with one form beyond
+the limit of six, which the user allowed. At least eight forms were compiled before it, so it is at least the ninth.
+The source is in `src/game/vehicles/Vehicle.cpp`, unit `tu-vehicle`.
 
-Attempts: at least 8, over the limit of 6. No new form may be compiled without a ruling.
+## What decided the match
 
-## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+`b2Body::SetXForm` returns `bool`, as in Box2D 2.0 and the West Coast Hustle header `src/game/core/Physics.h`. The
+earlier forms declared it `void`. The body is the one from the last near miss.
 
-Cause, from the sched2 dependence table: the copies to r0 and r1 are ready together with the same priority (12)
-and the same number of dependents (r0: insns 61, 56, 52; r1: 61, 57, 52), so the original order puts r0 first.
-Insn 56 is the next copy to r0. If the call itself sets r0, because it returns a value, that dependence belongs
-to the call and the r0 copy has only two dependents. The r1 copy then goes first, as in retail. A snippet with
-unrelated types showed this change in the dependence table (`void` against `bool` callee).
+The near miss had `mov r0, r8` before `mov r1, sp` ahead of the call; retail has them the other way round. Both
+copies were ready together with the same priority and three dependents each, so the original order decided. A call
+that returns a value sets r0 itself. The r0 copy then loses its dependence on the next copy to r0, has only two
+dependents, and is scheduled after the r1 copy.
 
-Box2D 2.0 and the West Coast Hustle header `src/game/core/Physics.h` both declare the function as returning `bool`.
-
-Proposal, not compiled: keep the saved source and change one declaration in `class b2Body`:
-
-```cpp
-    bool SetXForm(const b2Vec2& position, float angle);
-```
-
-Prediction: this covers the only difference, giving 160/160 bytes. Confidence about 95%.
+Tried earlier without effect: a named b2Vec2 local, a b2Body* local, an inline `GetAngle()`, an angle local placed
+before or after the vector, `b2Vec2::Set`, and a const-ref temporary.
