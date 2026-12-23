@@ -9,16 +9,6 @@
       "base_path": "build/android-arm/base/libpng-probe.o"
     },
     {
-      "name": "hud-element-flags",
-      "target_path": "build/android-arm/target/hud-element-flags.o",
-      "base_path": "build/android-arm/base/hud-element-flags.o"
-    },
-    {
-      "name": "menu-manager-repair-cost",
-      "target_path": "build/android-arm/target/menu-manager-repair-cost.o",
-      "base_path": "build/android-arm/base/menu-manager-repair-cost.o"
-    },
-    {
       "name": "application-instance",
       "target_path": "build/android-arm/target/application-instance.o",
       "base_path": "build/android-arm/base/application-instance.objdiff.elf"
@@ -249,11 +239,6 @@
       "base_path": "build/android-arm/base/menu-infos-update.objdiff.elf"
     },
     {
-      "name": "menu-callbacks",
-      "target_path": "build/android-arm/target/menu-callbacks.o",
-      "base_path": "build/android-arm/base/menu-callbacks.objdiff.elf"
-    },
-    {
       "name": "menu-widget-lookup-focus-void",
       "target_path": "build/android-arm/target/menu-widget-lookup-focus-void.o",
       "base_path": "build/android-arm/base/menu-widget-lookup-focus-void.objdiff.elf"
@@ -284,19 +269,9 @@
       "base_path": "build/android-arm/base/character-eject-from-vehicle.elf"
     },
     {
-      "name": "hud-gauge-bars",
-      "target_path": "build/android-arm/target/hud-gauge-bars.o",
-      "base_path": "build/android-arm/base/hud-gauge-bars.elf"
-    },
-    {
       "name": "ui-menu-state-stubs",
       "target_path": "build/android-arm/target/ui-menu-state-stubs.o",
       "base_path": "build/android-arm/base/ui-menu-state-stubs.o"
-    },
-    {
-      "name": "ui-menu-manager-accessors",
-      "target_path": "build/android-arm/target/ui-menu-manager-accessors.o",
-      "base_path": "build/android-arm/base/ui-menu-manager-accessors.elf"
     },
     {
       "name": "ui-widgets-accessors-more",
@@ -327,11 +302,6 @@
       "name": "stream-reader-read-as",
       "target_path": "build/android-arm/target/stream-reader-read-as.o",
       "base_path": "build/android-arm/base/stream-reader-read-as.o"
-    },
-    {
-      "name": "mission-condition-evaluate",
-      "target_path": "build/android-arm/target/mission-condition-evaluate.o",
-      "base_path": "build/android-arm/base/mission-condition-evaluate.elf"
     },
     {
       "name": "character-members",
@@ -637,11 +607,6 @@
       "name": "ccustom-scene-manager-low-res-city",
       "target_path": "build/android-arm/target/ccustom-scene-manager-low-res-city.o",
       "base_path": "build/android-arm/base/ccustom-scene-manager-low-res-city.objdiff.elf"
-    },
-    {
-      "name": "stream-texture-accessors",
-      "target_path": "build/android-arm/target/stream-texture-accessors.o",
-      "base_path": "build/android-arm/base/stream-texture-accessors.objdiff.elf"
     },
     {
       "name": "scene-node-stubs",
@@ -1149,19 +1114,9 @@
       "base_path": "build/android-arm/base/character-tiny-accessors.elf"
     },
     {
-      "name": "animator-tiny-accessors",
-      "target_path": "build/android-arm/target/animator-tiny-accessors.o",
-      "base_path": "build/android-arm/base/animator-tiny-accessors.o"
-    },
-    {
       "name": "character-trivial",
       "target_path": "build/android-arm/target/character-trivial.o",
       "base_path": "build/android-arm/base/character-trivial.elf"
-    },
-    {
-      "name": "mission-trivial",
-      "target_path": "build/android-arm/target/mission-trivial.o",
-      "base_path": "build/android-arm/base/mission-trivial.objdiff.elf"
     },
     {
       "name": "character-misc",
@@ -1322,26 +1277,6 @@
       "name": "character-die",
       "target_path": "build/android-arm/target/character-die.o",
       "base_path": "build/android-arm/base/character-die.objdiff.elf"
-    },
-    {
-      "name": "vehicle-subclass-collision",
-      "target_path": "build/android-arm/target/vehicle-subclass-collision.o",
-      "base_path": "build/android-arm/base/vehicle-subclass-collision.elf"
-    },
-    {
-      "name": "vehicle-subclass-load-explosion",
-      "target_path": "build/android-arm/target/vehicle-subclass-load-explosion.o",
-      "base_path": "build/android-arm/base/vehicle-subclass-load-explosion.objdiff.elf"
-    },
-    {
-      "name": "vehicle-subclass-warmup",
-      "target_path": "build/android-arm/target/vehicle-subclass-warmup.o",
-      "base_path": "build/android-arm/base/vehicle-subclass-warmup.objdiff.elf"
-    },
-    {
-      "name": "vehicle-subclass-impact-sound",
-      "target_path": "build/android-arm/target/vehicle-subclass-impact-sound.o",
-      "base_path": "build/android-arm/base/vehicle-subclass-impact-sound.objdiff.elf"
     },
     {
       "name": "car-morphing-mesh-ctors",
@@ -1612,11 +1547,6 @@
       "name": "game-state-structors",
       "target_path": "build/android-arm/target/game-state-structors.o",
       "base_path": "build/android-arm/base/game-state-structors.objdiff.elf"
-    },
-    {
-      "name": "gauge-subclass-structors",
-      "target_path": "build/android-arm/target/gauge-subclass-structors.o",
-      "base_path": "build/android-arm/base/gauge-subclass-structors.objdiff.elf"
     },
     {
       "name": "menu-manager-tutorial-push",
@@ -1947,6 +1877,11 @@
       "name": "tu-adpcm-state",
       "target_path": "build/android-arm/target/tu-adpcm-state.o",
       "base_path": "build/android-arm/base/tu-adpcm-state.objdiff.elf"
+    },
+    {
+      "name": "tu-analog-stick",
+      "target_path": "build/android-arm/target/tu-analog-stick.o",
+      "base_path": "build/android-arm/base/tu-analog-stick.objdiff.elf"
     },
     {
       "name": "tu-weapon",
