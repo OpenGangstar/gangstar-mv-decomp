@@ -11,6 +11,11 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 612 / 588 | 461 | 4 |
 | `calculateRotation(float, float)` | 0x313660 | 396 / 412 | 260 | 6 |
+| `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
+| `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
+| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
+| `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
+| `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
 
 ## Remaining differences
 
@@ -28,6 +33,27 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
   Testing the two type values in separate `if` statements is needed to avoid a range check.
 - `calculateRotation`: written-out cross product components with negated operands. GCC still folds
   `-Y - (-Z * 0)` into a subtraction, where retail negates by adding 0x80000000 and then calls fadd.
+- `collisionWithVehicle`: same instructions apart from register choice and one block. Retail keeps
+  `this` in r4 and the GOT base in r5 (ours the reverse, and r6/r7 are swapped too) and places the
+  `speed >= 50` block before the other out-of-line blocks; ours places it after the `speed < 50` block.
+  Marking `speed < 50` unlikely moved the block but not to the retail position.
+- `updatePhysic`: block placement only, plus r2 where ours has r3 in two short sequences. Retail puts
+  the falling block straight after its test and enters it from the later state test. Reading the state
+  through a second member name is needed to stop GCC from skipping the `state == 0` test.
+- `onAnimationEnd`: in case 0x93 retail places `fallState = 2` out of line and keeps the flags word
+  loaded across it; ours has it inline and loads the flags again (4 bytes shorter). The blocks of
+  cases 0x79 and the default case after it are therefore in another order.
+- `setProperty`: in case 8 retail falls through to `doorIndex = 1` when `isDriving()` is true and
+  places the remaining tests directly after the switch dispatch. Ours does the opposite, which moves
+  the shared blocks. Marking `isDriving()` likely gives 1404 bytes and another wrong order.
+- `getAttackableTarget`: register choice only. Retail sets r0 to the candidate before it loads the
+  `isTargetable` slot, so the slot offsets are reloaded through r2 and r3 where ours uses r0, r2 and
+  r3; and the zeroed loop index and best pointer have r6 and r7 exchanged. Dividing in a separate
+  statement (`proximity /= ...`) is needed to convert the weapon range before the first call. The
+  vector overflow helper stands in for the retail local clone at 0x313c20 and has its size (86).
+
+These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
+`m_fallState` as a second name of `state__f62` in an anonymous union.
 
 ## Other results in the merged unit, without a new source here
 
