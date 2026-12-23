@@ -511,6 +511,7 @@ public:
     void exitSniping(bool animate, bool instant);
     void enterVehicle(Character* character, Vehicle* vehicle, bool animate);
     void exitVehicle(bool animate);
+    void unlock();
 };
 
 class ITimer {
@@ -844,6 +845,8 @@ public:
     void setDestination(const Vector3& destination, int mode);
     void cleanPhysic();
     Character* getTarget() const { return reinterpret_cast<Character*>(target); }
+    bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
+    void updateSubAnimation();
 
     unsigned char unobserved3d4[0x450 - 0x3d4];
     bool coverFlag;                                 // +0x450
@@ -1741,6 +1744,42 @@ int Player::applyDamage(int damage, int type, LevelObject* source)
         return Character::applyDamage(damage, type, source);
     }
     return 0;
+}
+
+void Player::finishedStopDriving()
+{
+    vehicle->setProperty(144, 0);
+    const bool animationLocked = hasFlag(0x40000000);
+    const bool fromBoat = vehicle->boatFlag;
+    Character::finishedStopDriving();
+    if (isCurrentPlayer()) {
+        setWeapon(unknown724);
+        CControlManager* controls = Application::GetInstance()->controlManager;
+        CHudManager* hud;
+        if (!ScriptManager::getInstance()->isInCinematic()) {
+            hud = CHudManager::s_hudManager;
+            hud->activateScreen();
+        } else {
+            hud = CHudManager::s_hudManager;
+        }
+        controls->exitVehicle(!(movementFlags & 0x400)
+            && !ScriptManager::getInstance()->isInCinematic() && !(movementFlags & 0x40000));
+        if (!ScriptManager::getInstance()->isInCinematic() && !hasFlag(0x20))
+            controls->unlock();
+        if (hud->speedometer)
+            hud->speedometer->owner = this;
+    }
+    getWeapon()->show();
+    cinematicVehicle = true;
+    movementFlags &= ~0x10000u;
+    if (!hasFlag(0x20)) {
+        if (fromBoat)
+            setAnimation2(134, 1.0f, false, 6, 125, 0);
+        else if (!animationLocked)
+            setAnimation2(83, 1.0f, false, 6, 125, 0);
+    }
+    updateSubAnimation();
+    movementFlags &= ~0x1000u;
 }
 
 void Player::drive()

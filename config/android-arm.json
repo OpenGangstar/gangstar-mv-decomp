@@ -39584,6 +39584,14 @@
           "kind": "code",
           "address": "0x32771d",
           "binding": "local"
+        },
+        "_ZThn4_N6Player19finishedStopDrivingEv": {
+          "kind": "code",
+          "address": "0x3291e4"
+        },
+        "_ZN6Player19finishedStopDrivingEv": {
+          "kind": "code",
+          "address": "0x3291f9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -40397,6 +40405,21 @@
           "size": 12,
           "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
           "plt_got": "0x673c88"
+        },
+        "_ZN9Character19finishedStopDrivingEv": {
+          "address": "0x315311",
+          "size": 328,
+          "sha256": "a5e0d82d278e595fbd574549c7222cecf0bae4c316d681b90ed2970b0e109ca5"
+        },
+        "_ZN9Character18updateSubAnimationEv": {
+          "address": "0x30edc5",
+          "size": 172,
+          "sha256": "c9392bda703b48179efe979cc3b57567444066d1fef84166e96b1dcbb63a7b0c"
+        },
+        "_ZN15CControlManager6unlockEv": {
+          "address": "0x2c1129",
+          "size": 6,
+          "sha256": "146c17f2b8fab0c3d544a8181f1d26ba5e417b22455bede4740c5b9e0b6553cd"
         }
       },
       "external_globals": {
