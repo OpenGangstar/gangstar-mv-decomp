@@ -1,5 +1,6 @@
 // SpyGauge constructor and destructors. The other Gauge subclasses are in
 // their own TU sources.
+// Gauge and HudScreen destructors. SpyGauge's are verified in unit tu-spy-gauge.
 // Adapted from gangstar-wch-decomp 69988911, src/game/hud/ArmorBar.cpp:43 and
 // the Gauge/HudElement headers. See src/game/world/WCH-LICENSE.txt.
 // HudElement derives from IUpdatable, IDrawable and ITouchable; its primary
@@ -66,21 +67,3 @@ protected:
     unsigned char unobserved60[84];
 };
 
-class SpyGauge : public Gauge {
-public:
-    virtual void update(double elapsed);
-    SpyGauge(ASprite* sprite, int frame, int fillFrame, int overlayFrame, int markerFrame, int markerOffset);
-    virtual ~SpyGauge();
-
-private:
-    int markerFrame;   // +144
-    int markerOffset;  // +148
-    int baseFrame;     // +152
-};
-
-SpyGauge::~SpyGauge() {}
-
-SpyGauge::SpyGauge(ASprite* sprite, int frame, int fillFrame, int overlayFrame, int marker, int offset)
-    : Gauge(sprite, frame, fillFrame, overlayFrame), markerFrame(marker), markerOffset(offset), baseFrame(fillFrame)
-{
-}

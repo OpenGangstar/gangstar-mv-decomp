@@ -12,11 +12,3 @@ protected:
     unsigned int flags; // +12, bit 0 visible
 };
 
-class SpyGauge : public Gauge {
-public:
-    void update(double elapsed);
-};
-
-void SpyGauge::update(double)
-{
-}

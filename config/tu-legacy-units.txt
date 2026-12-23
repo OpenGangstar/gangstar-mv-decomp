@@ -146,7 +146,6 @@ hud-element-draw-thunk
 hud-element-flags
 hud-gauge-bars
 hud-manager-blink
-hud-spy-gauge-background
 hud-spy-gauge-draw2d-thunk
 hud-wanted-meter-draw2d-thunk
 idrawable-comp

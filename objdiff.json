@@ -379,11 +379,6 @@
       "base_path": "build/android-arm/base/character-eject-from-vehicle.elf"
     },
     {
-      "name": "hud-spy-gauge-background",
-      "target_path": "build/android-arm/target/hud-spy-gauge-background.o",
-      "base_path": "build/android-arm/base/hud-spy-gauge-background.o"
-    },
-    {
       "name": "hud-gauge-bars",
       "target_path": "build/android-arm/target/hud-gauge-bars.o",
       "base_path": "build/android-arm/base/hud-gauge-bars.elf"
@@ -2827,6 +2822,11 @@
       "name": "tu-mission-condition-be-quick",
       "target_path": "build/android-arm/target/tu-mission-condition-be-quick.o",
       "base_path": "build/android-arm/base/tu-mission-condition-be-quick.objdiff.elf"
+    },
+    {
+      "name": "tu-spy-gauge",
+      "target_path": "build/android-arm/target/tu-spy-gauge.o",
+      "base_path": "build/android-arm/base/tu-spy-gauge.objdiff.elf"
     }
   ]
 }
