@@ -19,17 +19,10 @@ public:
 } // namespace glitch
 
 struct b2Body;
-class IDataReloader;
 
 class SceneNodeManager {
 public:
     void setup();
-};
-
-class DataReloaderManager {
-public:
-    void _trace(const char* text) const;
-    void monitorFiles(const char* path, const char* pattern, IDataReloader* reloader);
 };
 
 };
@@ -44,10 +37,6 @@ private:
 };
 
 void SceneNodeManager::setup() {}
-
-void DataReloaderManager::_trace(const char*) const {}
-
-void DataReloaderManager::monitorFiles(const char*, const char*, IDataReloader*) {}
 
 }
 

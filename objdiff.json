@@ -2534,11 +2534,6 @@
       "base_path": "build/android-arm/base/ssegment-ext-restore.objdiff.elf"
     },
     {
-      "name": "data-reloader-manager-destructors",
-      "target_path": "build/android-arm/target/data-reloader-manager-destructors.o",
-      "base_path": "build/android-arm/base/data-reloader-manager-destructors.objdiff.elf"
-    },
-    {
       "name": "teleport-load",
       "target_path": "build/android-arm/target/teleport-load.o",
       "base_path": "build/android-arm/base/teleport-load.objdiff.elf"
@@ -3887,6 +3882,11 @@
       "name": "tu-gsfade",
       "target_path": "build/android-arm/target/tu-gsfade.o",
       "base_path": "build/android-arm/base/tu-gsfade.objdiff.elf"
+    },
+    {
+      "name": "tu-data-reloader-manager",
+      "target_path": "build/android-arm/target/tu-data-reloader-manager.o",
+      "base_path": "build/android-arm/base/tu-data-reloader-manager.objdiff.elf"
     }
   ]
 }
