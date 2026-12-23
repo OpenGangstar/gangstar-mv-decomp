@@ -1,19 +1,42 @@
 # CStreamTextureManager::Update(int) (0x2e1970, 488 B) - nonmatching
 
 Source: `CStreamTextureManagerUpdate.cpp`, a copy of the TU source with the
-function added. Flags: those of unit `tu-c-stream-texture-manager`. Ours is
-484 B. Calls, literals and nearly all instructions agree. What differs:
+function added. Flags: those of unit `tu-c-stream-texture-manager`.
 
-- retail puts the `memmove` of the last erase out of line at the end of the
-  function (the 4 bytes), ours keeps it inline;
-- the loop over `m_textures` compares `cmp r5, r3` in retail and `cmp r3, r5`
-  here, although the first loop agrees;
-- the high registers of three address temporaries are permuted (retail sb,
-  r8, sl; ours r8, sl, sb).
+Status: 6 of 6 attempts used. Ours is 488 B, like retail. Layout, registers
+and literals agree. The only difference is the operand order of the two size
+tests of the loop over `m_textures`:
 
-The double `--i` on erase is in retail.
+| Offset | Retail | Ours |
+| --- | --- | --- |
+| 0x178 | `cmp r5, r3`; `bcs` | `cmp r3, r5`; `bls` |
+| 0x1ba | `cmp r5, r3`; `bcc` | `cmp r3, r5`; `bhi` |
 
-Attempts (4): streamed branch first; start branch first with `--i` before the
-end test (fixes the block order); `if (m_current && ...)` instead of a
-`continue` (fixes the last branch); a shared index with the size on the left
-(no change).
+## Attempts
+
+| Form | Result |
+| --- | --- |
+| 1. Streamed branch first | 484 |
+| 2. Start branch first, `--i` before the end test | 484, block order fixed |
+| 3. `if (m_current && ...)` instead of a `continue` | 484, last branch fixed |
+| 4. A shared index with the size on the left | 484, no change |
+| 5. Three nested ifs for `m_current`, `isStreamed()` and `stream()` | 496, the first test gets 14% and the exit moves |
+| 6. `if (m_current && !isStreamed())` with `stream()` nested (this file) | 488, only the two compares differ |
+
+## Why
+
+- Block order: the call of `memmove` in the last erase is out of line in
+  retail because its region is cold. An if whose false edge goes to the loop
+  header gets the loop branch heuristic (14%). With all three conditions in
+  one `&&` this applies once; nesting only `stream()` applies it twice, which
+  also gives retail's high registers.
+- Compare order: GCC puts the lower SSA version first. ivopts rewrites the
+  unsigned copy of the signed index as a new name (`i.4_476`), which is higher
+  than the size (`D.3010_139`). In the first loop the index is not a simple
+  induction variable, so the old name stays and the order is that of retail.
+
+## Next idea (not compiled, the limit is reached)
+
+An `unsigned int` index in the second loop, converted to `int` for the element
+access. The test would then read the index itself, whose version is lower than
+the size, and the copy in r6 would come from the conversion.

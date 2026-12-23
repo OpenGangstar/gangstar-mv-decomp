@@ -30,3 +30,10 @@ Attempts (6/6):
 Next idea: find the real inline epilogue. It probably shares a helper with
 `VirtualButton`, `SlideControl` or `WeaponSelector::processTouchRelease`,
 which store the same +64/+84 pattern. Compare their retail block layouts.
+
+Idea from processTouch (r11-input, not compiled, the limit is reached): there
+the final `if (flags & 1)` stands outside the guarded block, so a hidden stick
+reaches it too and GCC threads that path to the return. The false edge of the
+guard then has no early return prediction, which changes the frequencies of
+the whole function. Written that way here, the function would be
+`if (flags & 1) { ...events, clears... }` followed by the visible test.

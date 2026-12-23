@@ -279,11 +279,13 @@ void CStreamTextureManager::Update(int elapsed)
                 }
             }
         }
-        if (m_current && !m_current->isStreamed() && m_current->stream(elapsed)) {
-            CStreamTexture** it = std::find(m_toStream.begin(), m_toStream.end(), m_current);
-            if (it != m_toStream.end())
-                m_toStream.erase(it);
-            m_current = 0;
+        if (m_current && !m_current->isStreamed()) {
+            if (m_current->stream(elapsed)) {
+                CStreamTexture** it = std::find(m_toStream.begin(), m_toStream.end(), m_current);
+                if (it != m_toStream.end())
+                    m_toStream.erase(it);
+                m_current = 0;
+            }
         }
     }
 }
