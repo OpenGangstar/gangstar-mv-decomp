@@ -3139,3 +3139,8 @@ reaches 7,095/8,045 functions and 469,634/918,742 code bytes.
 [tu-batch-6.md](docs/matches/tu-batch-6.md) adds 105 functions and 105 static
 initializers to existing translation units. The repository reaches 7,305/8,045
 functions and 521,748/918,742 code bytes.
+
+### TU rollout batch 7
+
+[tu-batch-7.md](docs/matches/tu-batch-7.md) adds 53 functions to 24 existing translation units. The repository reaches 7,358/8,045
+functions and 558,530/918,742 code bytes.
