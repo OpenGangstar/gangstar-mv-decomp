@@ -9,12 +9,16 @@
 // from use. The undefined s0 override is the class's key function here,
 // so this file does not emit _ZTV21CustomSkyBoxSceneNode (retail emits it
 // in this file). The retail-WEAK getType, which only the vtable
-// references, and MyBillboard's inline setPositionHack, whose callers are
-// not matched yet, are kept_weak (emitted with the used attribute).
+// references, is kept_weak (emitted with the used attribute). render calls
+// MyBillboard's inline setPositionHack out of line in retail, hence its
+// noinline attribute.
 // MyBillboard's destructors are not defined here.
 
 namespace std { class __node_alloc { public: static void _M_deallocate(void* p, unsigned int n); }; }
 void operator delete(void* pointer);
+extern "C" float atan2f(float y, float x);
+extern "C" double sin(double value);
+extern "C" double cos(double value);
 
 template <typename T>
 struct StlAllocator {
@@ -63,7 +67,7 @@ public:
     virtual ~IReferenceCounted() {}
     virtual void onDelete();
     void drop() const;
-    int referenceCount;
+    mutable int referenceCount;
 };
 
 namespace io {
@@ -91,9 +95,46 @@ struct vector3d {
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
     }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d<T>& normalize();
     T X;
     T Y;
     T Z;
+};
+
+class quaternion {
+public:
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    // Sets the rotation from Euler angles in radians.
+    void set(float x, float y, float z)
+    {
+        double angle = x * 0.5;
+        const double sr = sin(angle);
+        const double cr = cos(angle);
+        angle = y * 0.5;
+        const double sp = sin(angle);
+        const double cp = cos(angle);
+        angle = z * 0.5;
+        const double sy = sin(angle);
+        const double cy = cos(angle);
+
+        const double cpcy = cp * cy;
+        const double spcy = sp * cy;
+        const double cpsy = cp * sy;
+        const double spsy = sp * sy;
+
+        X = static_cast<float>(sr * cpcy - cr * spsy);
+        Y = static_cast<float>(cr * spcy + sr * cpsy);
+        Z = static_cast<float>(cr * cpsy - sr * spcy);
+        W = static_cast<float>(cr * cpcy + sr * spsy);
+        normalize();
+    }
+    quaternion& normalize();
+
+    float X, Y, Z, W;
 };
 
 template <typename T>
@@ -188,6 +229,15 @@ public:
     virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
     virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
     virtual void setOption(unsigned int option, bool enabled);   // slot 32
+    virtual void slot33(); virtual void slot34(); virtual void slot35(); virtual void slot36();
+    virtual void slot37(); virtual void slot38(); virtual void slot39(); virtual void slot40();
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54(); virtual void slot55(); virtual void slot56();
+    virtual void slot57(); virtual void slot58(); virtual void slot59(); virtual void slot60();
+    virtual void slot61(); virtual void slot62();
+    virtual void setDepthRange(float nearValue, float farValue);   // slot 63
 
     bool getOption(unsigned int option) const { return (options & option) != 0; }
 
@@ -202,10 +252,12 @@ class IMeshBuffer;
 class IMesh;
 }
 
-// Declared for the copy constructor; every copy here is elided.
-void intrusive_ptr_add_ref(IReferenceCounted* object);
+inline void intrusive_ptr_add_ref(const IReferenceCounted* object)
+{
+    ++object->referenceCount;
+}
 
-inline void intrusive_ptr_release(IReferenceCounted* object)
+inline void intrusive_ptr_release(const IReferenceCounted* object)
 {
     object->drop();
 }
@@ -222,6 +274,12 @@ class intrusive_ptr {
 public:
     intrusive_ptr() : px(0) {}
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template <class U>
+    intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
     {
         if (px)
             intrusive_ptr_add_ref(px);
@@ -243,6 +301,7 @@ public:
         other.px = temp;
     }
     T* operator->() const { return px; }
+    T* get() const { return px; }
 private:
     T* px;
 };
@@ -290,7 +349,7 @@ public:
     virtual void s0();
     virtual void s1();
     virtual void s2();
-    virtual void s3();
+    virtual void render(void* userData);                  // +0x1c
     virtual void s4();
     virtual void s5();
     virtual void s6();
@@ -301,7 +360,7 @@ public:
     virtual void s11();
     virtual void s12();
     virtual void s13();
-    virtual void s14();
+    virtual void setVisible(bool visible);                // +0x48
     virtual void s15();
     virtual void s16();
     virtual void s17();
@@ -320,11 +379,11 @@ public:
     virtual void s30();
     virtual void s31();
     virtual void s32();
-    virtual void s33();
+    virtual void setScale(const core::vector3d<float>& scale);         // +0x94
     virtual void s34();
-    virtual void s35();
+    virtual void setRotation(const core::quaternion& rotation);        // +0x9c
     virtual void s36();
-    virtual void s37();
+    virtual void setPosition(const core::vector3d<float>& position);   // +0xa4
     virtual void s38();
     virtual void s39();
     virtual void s40();
@@ -365,9 +424,42 @@ public:
     virtual void remove();   // slot 26
 };
 
+// The slots used here of the active camera.
+class ICameraSceneNodeView {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6();
+    virtual void render(void* userData);                      // slot 7
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual const core::vector3d<float>& getPosition() const;   // slot 40
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54(); virtual void slot55(); virtual void slot56();
+    virtual void slot57(); virtual void slot58(); virtual void slot59(); virtual void slot60();
+    virtual void slot61(); virtual void slot62(); virtual void slot63(); virtual void slot64();
+    virtual void slot65();
+    virtual const core::vector3d<float>& getTarget() const;     // slot 66
+    virtual void slot67(); virtual void slot68(); virtual void slot69(); virtual void slot70();
+    virtual void slot71(); virtual void slot72();
+    virtual float getAspectRatio() const;                      // slot 73
+    virtual void slot74(); virtual void slot75(); virtual void slot76();
+    virtual void setFarValue(float value);                     // slot 77
+};
+
 class SkyBillboardPrimary {
 public:
-    virtual void primarySlot0();
+    virtual void primarySlot0(); virtual void primarySlot1(); virtual void primarySlot2();
+    virtual void primarySlot3(); virtual void primarySlot4(); virtual void primarySlot5();
+    virtual void primarySlot6(); virtual void primarySlot7();
+    virtual void render(void* userData);   // slot 8
 };
 
 class SkyBillboardNode : public SkyBillboardPrimary, public ISceneNodeView,
@@ -384,13 +476,13 @@ private:
 class IMesh : public IReferenceCounted {
 public:
     virtual void slot3(); virtual void slot4();
-    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index);   // slot 5
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const;   // slot 5
 };
 
 class IMeshSceneNodeView {
 public:
     virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void render(void* userData);
     virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
     virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
@@ -415,14 +507,14 @@ public:
 // offset, then refresh the billboard itself. Both virtual calls go through
 // the scene-node subobject at +4: slot 41 (+0xa4) takes the new position,
 // slot 46 (+0xb8) a bool (passed true); slot names are inferred from use.
-// Retail WEAK with no matched caller yet, so it is kept_weak.
+// Retail WEAK.
 class MyBillboardNodeView {
 public:
     virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
     virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
     virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot16(); virtual void slot17(); virtual void setVisible(bool visible); virtual void slot19();
     virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
     virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
     virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
@@ -441,7 +533,7 @@ struct BillboardFollowTarget {
 
 class MyBillboard : public glitch::scene::SkyBillboardPrimary, public MyBillboardNodeView {
 public:
-    __attribute__((used)) void setPositionHack()
+    __attribute__((noinline)) void setPositionHack()
     {
         target->node->updateAbsolutePosition(true);
         const glitch::core::vector3d<float> absolute = target->node->getAbsolutePosition();
@@ -452,11 +544,46 @@ public:
 
     unsigned char unknown8[0x114 - 8];
     BillboardFollowTarget* target;               // +0x114
-    unsigned char unknown118[0x1f0 - 0x118];
+    unsigned char unknown118[0x120 - 0x118];
+    unsigned int flags;                          // +0x120: bit 0 = visible
+    unsigned char unknown124[0x1f0 - 0x124];
     glitch::core::vector3d<float> offset;        // +0x1f0
 };
 
 glitch::video::IVideoDriver* GetVideoDriver();
+
+struct DeviceView {
+    unsigned char unknown0[16];
+    glitch::video::IVideoDriver* videoDriver;   // +16
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    glitch::video::IVideoDriver* getVideoDriver() const { return device->videoDriver; }
+
+private:
+    unsigned char unknown0[0x179bc];
+    DeviceView* device;                         // +0x179bc
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    glitch::scene::ICameraSceneNodeView* getActiveCamera() const { return camera; }
+
+private:
+    glitch::scene::ICameraSceneNodeView* camera;
+};
+
+struct PhonePerformance {
+    unsigned char unknown0[12];
+    int farPlane;                               // +12
+};
+
+extern PhonePerformance gPhonePerf;
+extern bool gDrawSkybox;
+extern float g_midZVal;
 
 class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {
 public:
@@ -476,9 +603,13 @@ public:
     glitch::scene::ISceneNode* clone(glitch::scene::ISceneNode* newParent,
                                              glitch::scene::CSceneManager* newManager);
     bool onRegisterSceneNode();
+    virtual void render(void* userData);
     virtual void setSkyColor(glitch::video::SColor, glitch::video::SColor,
                              glitch::video::SColor, glitch::video::SColor);
     virtual void setNightState(bool night);
+
+    MyBillboard* getSun() const { return reinterpret_cast<MyBillboard*>(sunNode); }
+    MyBillboard* getMoon() const { return reinterpret_cast<MyBillboard*>(moonNode); }
 
     glitch::scene::SkyBillboardNode* sunNode;    // +0x12c
     glitch::scene::SkyBillboardNode* moonNode;   // +0x130
@@ -487,7 +618,7 @@ public:
     glitch::core::aabbox3d<float> box;                              // +0x540
     boost::intrusive_ptr<glitch::video::CMaterial> nightMaterial;   // +0x558
     boost::intrusive_ptr<glitch::video::CMaterial> material;        // +0x55c
-    unsigned char unknown560[0x564 - 0x560];
+    glitch::scene::ISceneNode* skyNode;                             // +0x560
     glitch::scene::IMeshSceneNodeView* cityNode;                    // +0x564
     unsigned char unknown568[0x570 - 0x568];
     bool nightState;                                                // +0x570
@@ -540,6 +671,84 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
     sceneManager->registerNodeForRendering(this, boost::intrusive_ptr<glitch::video::CMaterial>(), 0,
                                            glitch::scene::ESNRP_SKY_BOX, 0, 0x7fffffff);
     return true;
+}
+
+// Draws the sky, the city silhouette, the sun and the moon around the camera with a far
+// plane of their own and the far half of the depth range, then restores both. Without
+// gDrawSkybox only the camera and the depth range are set.
+void CustomSkyBoxSceneNode::render(void*)
+{
+    using namespace glitch;
+    video::IVideoDriver* driver = Application::GetInstance()->getVideoDriver();
+    scene::ICameraSceneNodeView* camera = CameraManager::getInstance()->getActiveCamera();
+    driver->setOption(256, false);
+    if (!camera)
+        return;
+
+    if (!gDrawSkybox) {
+        camera->setFarValue(gPhonePerf.farPlane);
+        camera->render(0);
+        // Always true, and the compiler removes the test. It is inferred from the block
+        // order of retail, which needs a conditional in this branch.
+        if (driver)
+            driver->setDepthRange(0.0f, g_midZVal);
+    } else {
+        driver->setDepthRange(g_midZVal, 1.0f);
+        setVisible(true);
+        camera->setFarValue(153000.0f);
+        camera->render(0);
+
+        core::vector3d<float> position = camera->getPosition();
+        position.Z = 0.0f;
+        core::vector3d<float> target = camera->getTarget();
+        target.Z = 0.0f;
+        const core::vector3d<float> direction = (target - position).normalize();
+        skyNode->setRotation(core::quaternion(0.0f, 0.0f, -atan2f(direction.Y, direction.X)));
+        setPosition(position);
+        const float aspect = camera->getAspectRatio();
+        setScale(core::vector3d<float>(60000.0f, 60000.0f, 60000.0f * aspect));
+
+        if (sunNode) {
+            getSun()->setVisible(getSun()->offset.Z > -50.0f);
+            getSun()->setPositionHack();
+        }
+        if (moonNode) {
+            getMoon()->setPositionHack();
+            getMoon()->setVisible(getMoon()->offset.Z > -50.0f);
+        }
+        updateAbsolutePosition(true);
+
+        void* const visiblePass = reinterpret_cast<void*>(1);
+        skyNode->render(visiblePass);
+        if (cityNode)
+            cityNode->render(visiblePass);
+        if (sunNode && (getSun()->flags & 1))
+            getSun()->render(visiblePass);
+        if (moonNode && (getMoon()->flags & 1))
+            getMoon()->render(visiblePass);
+
+        camera->setFarValue(gPhonePerf.farPlane);
+        camera->render(0);
+        driver->setDepthRange(0.0f, g_midZVal);
+        setVisible(false);
+        if (sunNode)
+            getSun()->setVisible(false);
+        if (moonNode)
+            getMoon()->setVisible(false);
+
+        // Maps the city vertices and unmaps them again without a change.
+        if (cityNode) {
+            boost::intrusive_ptr<const scene::IMesh> mesh = cityNode->getMesh();
+            boost::intrusive_ptr<const scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+            boost::intrusive_ptr<video::CVertexStreams> streams = buffer->getVertexStreams();
+            video::SVertexStream* stream =
+                streams->getStream(video::EVA_POSITION, streams->streams, streams->streamsEnd);
+            unsigned char* data =
+                static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
+            if (data)
+                stream->buffer->unmap();
+        }
+    }
 }
 
 // Frees the 256 cell vectors at +0x134, then detaches and drops the two

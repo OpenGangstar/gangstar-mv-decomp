@@ -46965,6 +46965,10 @@
           "address": "0x2dd03d",
           "kind": "code"
         },
+        "_ZN21CustomSkyBoxSceneNode6renderEPv": {
+          "kind": "code",
+          "address": "0x2dd4e1"
+        },
         "_ZN21CustomSkyBoxSceneNodeD1Ev": {
           "kind": "code",
           "address": "0x2de161"
@@ -47009,10 +47013,30 @@
           "size": 20,
           "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
         },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
           "size": 36,
           "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
+        },
+        "_ZN6glitch4core10quaternion9normalizeEv": {
+          "address": "0x28fdd9",
+          "size": 158,
+          "sha256": "f8eec88341761a25012e2ea9cbb3a6aabdd9405bec74e7ac43a4b488c89e594b"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
         },
         "_ZN6glitch5scene10ISceneNode12cloneMembersEPS1_": {
           "address": "0x3ea0cd",
@@ -47064,11 +47088,83 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "__aeabi_dmul": {
+          "address": "0x27eeb0",
+          "size": 12,
+          "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
+          "plt_got": "0x673f30"
+        },
+        "__aeabi_dsub": {
+          "address": "0x27ea18",
+          "size": 12,
+          "sha256": "8c61ccb2e83d9a39b51a0d26952a3993b78584ca49258559c83c396739341ce5",
+          "plt_got": "0x673da8"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
         "__aeabi_fadd": {
           "address": "0x27efdc",
           "size": 12,
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "atan2f": {
+          "address": "0x27e418",
+          "size": 12,
+          "sha256": "ff90fa46c5c146e96569f10ce6ca3bdcf007afbaef6c8ecaf189b959c12422c9",
+          "plt_got": "0x673ba8"
+        },
+        "cos": {
+          "address": "0x27e6d0",
+          "size": 12,
+          "sha256": "cb1809e0fcc0085b38b3069a7391d9fc764d4636061fb1c2337481ae5c48b888",
+          "plt_got": "0x673c90"
+        },
+        "sin": {
+          "address": "0x27e5e0",
+          "size": 12,
+          "sha256": "af2f7a9e2f6937863c69a580f3aa01663130d921cb97d29a48c095bf6cab61e9",
+          "plt_got": "0x673c40"
         }
       },
       "external_globals": {
@@ -47080,10 +47176,18 @@
         },
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
+        },
+        "gDrawSkybox": {
+          "got_slot": "0x67684c"
+        },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
+        },
+        "g_midZVal": {
+          "got_slot": "0x676240"
         }
       },
       "kept_weak": [
-        "_ZN11MyBillboard15setPositionHackEv",
         "_ZNK21CustomSkyBoxSceneNode7getTypeEv"
       ]
     },
