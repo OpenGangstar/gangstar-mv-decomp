@@ -17,7 +17,7 @@ Compiled size equals retail size (392 bytes). Instruction selection and call seq
 
 GCC 4.4 instead places the no-animation path as the fall-through of the `model` / flags test, which flips `bmi`/`bpl` and moves the epilogue. The first byte difference is at +0x2c.
 
-## Attempts (pool round 2026-12-15, worker audio): all produce the same layout
+## Attempts 1 to 6 (pool round 2026-12-15, worker audio): all produce the same layout
 
 1. Early `return` in the `!model || !(flags & 1)` branch.
 2. `if (model && flags & 1) { if (isCurrent) return; ...anim... } else { reload }`.
@@ -86,3 +86,23 @@ void Character::reloadWeaponImmediately()
 
 Prediction: covers both differences; the other changed lines are branch distances and literal offsets. Confidence:
 about 75%.
+
+## Attempt 7, round 19: not exact (376 of 392 bytes)
+
+The user allowed one extra attempt. It was compiled in `src/game/characters/Character.cpp` with tryunit; the source and
+config change is `attempt-7.patch`, made on commit 23ebe982. The tree does not contain it.
+
+The diagnosis above is confirmed. The block order and the `adds r0, r4, #0` before slot 98 are now as in retail. One
+difference is left, and it comes from how the form was carried over, not from the proposal:
+
+- The proposal reads the time directly, `Application::GetInstance()->device->timer->getTime()`. The compiled form used
+  the unit's helper `Character::currentTime()` instead.
+- GCC did not inline that helper here. At +0xe8 the object has `bl Character::currentTime`, where retail has the call of
+  `Application::GetInstance` and the inline timer read. That is 16 bytes less; only branch distances and literal
+  offsets change with it.
+- The extra caller also pushed the helper out of line in `Character::meleeKick`, which then no longer matched (500 of
+  516 bytes). The other 251 functions that could be compared at object level stayed the same.
+
+Next form, not compiled: `attempt-7.patch` with the store written as the proposal had it. In this unit that is
+`lastCombatTime = Application::GetInstance()->device__f50->timer->getTime();`. It should cover the rest of the function
+and leave `meleeKick` alone. It needs a new approval, because seven forms have been compiled.
