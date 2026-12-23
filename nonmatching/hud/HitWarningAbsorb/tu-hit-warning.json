@@ -1,0 +1,115 @@
+{
+  "source": "src/game/hud/HitWarning.cpp",
+  "flags": [
+    "-O2",
+    "-march=armv5te",
+    "-mthumb",
+    "-fPIC",
+    "-ffunction-sections",
+    "-fno-rtti",
+    "-fno-exceptions",
+    "-fno-unwind-tables",
+    "-fno-asynchronous-unwind-tables",
+    "-mtune=xscale",
+    "-fno-strict-aliasing",
+    "-fdata-sections"
+  ],
+  "symbols": {
+    "_ZN10HitWarning6updateEd": {
+      "address": "0x2ba469",
+      "kind": "code"
+    },
+    "_ZThn4_NK10HitWarning6draw2dEv": {
+      "kind": "code",
+      "address": "0x2ba4cc"
+    },
+    "_ZNK10HitWarning6draw2dEv": {
+      "kind": "code",
+      "address": "0x2ba4e1"
+    },
+    "_ZThn4_N10HitWarningD1Ev": {
+      "address": "0x2ba684",
+      "kind": "code"
+    },
+    "_ZN10HitWarningD1Ev": {
+      "address": "0x2ba699",
+      "kind": "code"
+    },
+    "_ZThn4_N10HitWarningD0Ev": {
+      "address": "0x2ba6c4",
+      "kind": "code"
+    },
+    "_ZN10HitWarningD0Ev": {
+      "address": "0x2ba6d9",
+      "kind": "code"
+    },
+    "_ZN10HitWarningD2Ev": {
+      "address": "0x2ba6ed",
+      "kind": "code"
+    },
+    "_ZN10HitWarningC1EP7ASpritei": {
+      "address": "0x2ba719",
+      "kind": "code"
+    },
+    "_ZN10HitWarningC2EP7ASpritei": {
+      "address": "0x2ba761",
+      "kind": "code"
+    }
+  },
+  "verification_mode": "miami_tu_v1",
+  "tu": {
+    "name": "HitWarning.cpp",
+    "file_symbol_index": 3351
+  },
+  "external_functions": {
+    "_ZN10HudElementC2EP7ASpriteib": {
+      "address": "0x2ba7ad",
+      "size": 76,
+      "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+    },
+    "_ZN10HudElementD2Ev": {
+      "address": "0x2ba845",
+      "size": 48,
+      "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+    },
+    "_ZNK7ASprite10PaintFrameEiiii": {
+      "address": "0x3647c5",
+      "size": 94,
+      "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+    },
+    "_ZdlPv": {
+      "address": "0x281425",
+      "size": 10,
+      "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+    },
+    "__aeabi_d2iz": {
+      "address": "0x27ee44",
+      "size": 12,
+      "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
+      "plt_got": "0x673f0c"
+    },
+    "__aeabi_dmul": {
+      "address": "0x27eeb0",
+      "size": 12,
+      "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
+      "plt_got": "0x673f30"
+    }
+  },
+  "external_globals": {
+    "_ZN7ASprite14s_global_colorE": {
+      "got_slot": "0x675354"
+    },
+    "_ZTV10HitWarning": {
+      "got_slot": "0x675e20"
+    }
+  },
+  "extra_definitions": [
+    "_ZTV10HitWarning"
+  ],
+  "comdat_referrers": {
+    "_ZTV10HitWarning": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "relocations_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}
