@@ -2,7 +2,7 @@
 // (STT_FILE #1871, Game/States), verified in per-TU mode (miami_tu_v1). It merges the
 // GSMinisave bodies of the former units GameStateStructors.cpp and GameStateStubs.cpp, and
 // legacy-b's unintegrated GSMinisaveUpdate.cpp, on one class view. Functions appear in
-// retail address order. Not reconstructed here yet: ctor, dtor and the static initializer.
+// retail address order. Not reconstructed here yet: the static initializer.
 //
 // GSMinisave is Miami only (Gangstar WCH has no minisave state); the StateBase view is
 // adapted from gangstar-wch-decomp 69988911, src/game/core/StateBase.h (see
@@ -10,11 +10,9 @@
 // counts down by the state machine's time stamp. State 0 waits for the "Minisave"
 // confirmation: on yes it plays sound 96 and loads the minisave, on no it plays sound 93
 // and pops the state. States 1 and 2 move on once the timer goes negative, and state 2
-// pops. Names describe observed use only.
-//
-// ctor, not defined in this unit, is declared first so that it is GSMinisave's key
-// function: this file emits no vtable, and the constructors and destructors reach
-// _ZTV10GSMinisave through the GOT.
+// pops. ctor clears the touches, pauses the scripts, hides the HUD and pushes the
+// "Minisave" confirmation with message 0x30a7; dtor undoes the first three. Names describe
+// observed use only.
 
 namespace glitch {
 namespace core {
@@ -52,7 +50,12 @@ public:
 };
 
 namespace Menus {
-class Confirm {
+class Dialog {
+public:
+    void SetMessage(int textId);
+};
+
+class Confirm : public Dialog {
 public:
     bool Confirmed() const;
 };
@@ -63,6 +66,29 @@ public:
     static MenuManager* getInstance();
     int getDepth() const;
     void* getState(const char* name) const;
+    void push(const char* name, bool immediate);
+    void showTexts();
+    void hideTexts();
+};
+
+class TouchScreenBase {
+public:
+    static TouchScreenBase* s_touchScreenBase;
+    void clear();
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    void pause();
+    void resume();
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    void show();
+    void hide();
 };
 
 class SaveGame {
@@ -152,4 +178,22 @@ void GSMinisave::update(StateMachine* machine)
         }
         break;
     }
+}
+
+void GSMinisave::dtor(const StateMachine*)
+{
+    MenuManager::getInstance()->showTexts();
+    CHudManager::s_hudManager->show();
+    ScriptManager::getInstance()->resume();
+}
+
+void GSMinisave::ctor(const StateMachine*)
+{
+    TouchScreenBase::s_touchScreenBase->clear();
+    ScriptManager::getInstance()->pause();
+    CHudManager::s_hudManager->hide();
+    depth = MenuManager::getInstance()->getDepth();
+    MenuManager::getInstance()->hideTexts();
+    static_cast<Menus::Confirm*>(MenuManager::getInstance()->getState("Minisave"))->SetMessage(0x30a7);
+    MenuManager::getInstance()->push("Minisave", false);
 }
