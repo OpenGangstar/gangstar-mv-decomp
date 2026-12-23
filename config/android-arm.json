@@ -21103,7 +21103,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN8Behavior5ChildC2Ev": {
@@ -21177,6 +21178,11 @@
         "_ZN8BehaviorD0Ev": {
           "address": "0x2c900d",
           "kind": "code"
+        },
+        "_GLOBAL__I_.._sources_Game_AI_Behavior.cpp": {
+          "kind": "code",
+          "address": "0x2c8e21",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -21235,6 +21241,12 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
         "memcpy": {
           "address": "0x27ecac",
           "size": 12,
@@ -21249,18 +21261,63 @@
         }
       },
       "external_globals": {
+        "_ZNSbIcSt11char_traitsIcEN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEED1Ev": {
+          "got_slot": "0x6744d4"
+        },
         "_ZTV8Behavior": {
           "got_slot": "0x675228"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        },
+        "gDebugNPCBehavior": {
+          "got_slot": "0x675fd8"
+        },
+        "gDebugPlayerBehavior": {
+          "got_slot": "0x676530"
         }
       },
       "extra_definitions": [
-        "_ZTV8Behavior"
+        "_ZTV8Behavior",
+        "gDebugNPCBehavior",
+        "gDebugPlayerBehavior"
       ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5ba7c8",
           "size": 56,
           "sha256": "0cc085c224484dbadbfa1d1ce293f042f25c388627de3790a7316fd95c1d4c7d"
+        }
+      },
+      "static_initializer": {
+        "address": "0x2c8e21",
+        "size": 132,
+        "sha256": "8966408a1199f64c20b1119a6fe2767417c87d1646ae1a79e41170d47be60d54"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5318",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "local_extras": {
+        "_ZN9stlp_priv12_String_baseIcN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEE17_M_allocate_blockEj.clone.1": {
+          "retail_name": "_ZN9stlp_priv12_String_baseIcN6glitch4core10SAllocatorIcLNS1_6memory13E_MEMORY_HINTE0EEEE17_M_allocate_blockEj.clone.1",
+          "address": "0x2c8e1d",
+          "size": 2,
+          "verified": {
+            "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "padding": "c046"
         }
       }
     },

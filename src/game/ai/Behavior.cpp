@@ -10,6 +10,19 @@
 // A copy of the record's name is kept at +0x3c. The parent receives every callback through the virtual interface (slots canEnter,
 // canExit, enter, update, exit, then the destructor). Field names are provisional.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" char* strcpy(char* destination, const char* source);
@@ -24,6 +37,98 @@ inline void* operator new(unsigned int size, const char* file, int line, int cat
 inline void* operator new[](unsigned int size, const char* file, int line, int category)
 {
     return CustomAlloc(size, file, line, category);
+}
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+}
+void* GlitchAlloc(unsigned int size, glitch::memory::E_MEMORY_HINT hint);
+
+namespace glitch {
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator {
+public:
+    SAllocator() {}
+    SAllocator(const SAllocator&) {}
+    ~SAllocator() {}
+    unsigned int max_size() const { return 0xffffffffu / sizeof(T); }
+    T* allocate(unsigned int count, const void* = 0)
+    {
+        return static_cast<T*>(GlitchAlloc(count * sizeof(T), Hint));
+    }
+};
+}
+}
+
+namespace std {
+void __stl_throw_length_error(const char* message) __attribute__((noreturn));
+}
+
+namespace stlp_priv {
+// STLport's allocator proxy: an allocator with the pointer stored behind it.
+template <class Value, class T, class Allocator> class _STLP_alloc_proxy : public Allocator {
+public:
+    _STLP_alloc_proxy(const Allocator& allocator, Value value) : Allocator(allocator), _M_data(value) {}
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        allocated = count;
+        return Allocator::allocate(count);
+    }
+
+    Value _M_data;
+};
+
+// STLport's string storage with its 16-byte short buffer.
+template <class C, class Allocator> class _String_base {
+protected:
+    enum { _DEFAULT_SIZE = 16 };
+
+    _String_base(const Allocator& allocator, unsigned int count)
+        : _M_finish(_M_buffers._M_static_buf),
+          _M_end_of_storage(allocator, _M_buffers._M_static_buf + _DEFAULT_SIZE)
+    {
+        _M_allocate_block(count);
+    }
+    unsigned int max_size() const { return _M_end_of_storage.max_size() - 1; }
+    void _M_allocate_block(unsigned int count);
+    void _M_throw_length_error() const { std::__stl_throw_length_error("basic_string"); }
+
+    union {
+        C* _M_dynamic_buf;
+        C _M_static_buf[_DEFAULT_SIZE];
+    } _M_buffers;
+    C* _M_finish;                                                 // +0x10
+    _STLP_alloc_proxy<C*, C, Allocator> _M_end_of_storage;        // +0x14
+};
+
+template <class C, class Allocator>
+void _String_base<C, Allocator>::_M_allocate_block(unsigned int count)
+{
+    if (count <= max_size() + 1 && count > 0) {
+        if (count > _DEFAULT_SIZE) {
+            _M_buffers._M_dynamic_buf = _M_end_of_storage.allocate(count, count);
+            _M_finish = _M_buffers._M_dynamic_buf;
+            _M_end_of_storage._M_data = _M_finish + count;
+        }
+    } else {
+        _M_throw_length_error();
+    }
+}
+}
+
+namespace std {
+template <class T> class char_traits;
+
+template <class C, class Traits, class Allocator>
+class basic_string : protected stlp_priv::_String_base<C, Allocator> {
+    typedef stlp_priv::_String_base<C, Allocator> Base;
+
+public:
+    basic_string() : Base(Allocator(), Base::_DEFAULT_SIZE) { *this->_M_finish = 0; }
+    ~basic_string();
+};
 }
 
 #define BEHAVIOR_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\AI\\Behavior.cpp"
@@ -321,3 +426,9 @@ Behavior::~Behavior()
     delete[] exitPredicate;
     exitPredicate = 0;
 }
+
+// Debug filters, compared with behavior names elsewhere.
+std::basic_string<char, std::char_traits<char>,
+                  glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > gDebugPlayerBehavior;
+std::basic_string<char, std::char_traits<char>,
+                  glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > gDebugNPCBehavior;
