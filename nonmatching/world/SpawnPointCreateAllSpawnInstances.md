@@ -49,3 +49,11 @@
 ## Update (r6-init)
 The static initializer (0x32d42c, 300 bytes) is matched in `tu-spawn-point`, with the header tables and
 the globals above. The layout no longer blocks this function; the register allocation still does.
+
+## Listing against the saved form (r19-less, recompiled unchanged)
+
+Besides the register allocation, the pool loop differs in shape. Retail steps the slot pointer with the
+load for `deactivate` (`ldmia r4!, {r0}`), so the increment is in the body and the loop is entered at its top.
+The draft steps the pointer at the top of the next iteration and enters the loop with a jump. Retail also keeps the
+running offset on the stack (sp+0), not in sl. The loop shape should be corrected before the registers
+are compared again. No form was found that predicts both, so the last attempt is unused.

@@ -12,3 +12,12 @@ false and moves the body out of line. Tried: nested `if (speaker &&
 animationDone == 0)`, `idle` computed first with split
 `index < 0` / `index >= 0` branches (in both orders), and a bool field
 (strb, worse).
+
+## Block-order analysis (r19-less, saved form recompiled unchanged)
+
+Only the animation body differs. With the plain test it has a frequency of 1799 and a 29% branch (guarded
+call), so it forms its own trace behind the main path. Retail has it straight after the
+`index >= 0` / idle test. That needs the idle test to prefer the body when the traces are connected. A
+condition evaluated through a temporary (`&&` with a call or other side effect in it) makes that test 50/50
+and the body about 2465. This is still not enough: on a tie GCC takes the longer trace, which is the main
+path. Something that puts the body above 50% is missing. The form count is at least 5, so nothing was compiled.
