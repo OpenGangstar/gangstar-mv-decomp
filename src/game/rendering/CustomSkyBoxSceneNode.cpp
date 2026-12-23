@@ -5,15 +5,19 @@
 // glitch::scene::ISceneNode derives virtually from
 // IAttributeExchangingObject, which derives virtually from
 // IReferenceCounted, so the destructors are VTT-driven. Only consumed
-// members are declared; names of virtual slots and members are inferred
-// from use. The undefined s0 override is the class's key function here,
+// members are declared; member names are inferred from use, virtual names
+// come from retail's vtables. The undefined getID override is the class's key function here,
 // so this file does not emit _ZTV21CustomSkyBoxSceneNode (retail emits it
 // in this file). The retail-WEAK getType, which only the vtable
 // references, is kept_weak (emitted with the used attribute). render calls
 // MyBillboard's inline setPositionHack out of line in retail, hence its
 // noinline attribute.
-// MyBillboard's destructors are not defined here.
+// MyBillboard's destructors are inline here but not emitted.
 
+namespace std {
+template <typename C> struct char_traits;
+template <typename C, typename T, typename A> class basic_string;
+}
 namespace std { class __node_alloc { public: static void _M_deallocate(void* p, unsigned int n); }; }
 void operator delete(void* pointer);
 extern "C" float atan2f(float y, float x);
@@ -100,16 +104,34 @@ public:
 };
 
 namespace io {
+class IAttributes;
+struct SAttributeReadWriteOptions;
+
 class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
     IAttributeExchangingObject() {}
-    virtual void serializeAttributes();
-    virtual void deserializeAttributes();
+    virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*);
     virtual ~IAttributeExchangingObject() {}
 };
 }
 
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+
 namespace core {
+template <typename T, memory::E_MEMORY_HINT Hint>
+class SAllocator;
+
+template <typename T>
+class CMatrix4 {
+public:
+    CMatrix4(const CMatrix4& other);
+    T M[16];
+    bool definitelyIdentity;
+};
+
 template <typename T>
 struct vector2d {
     vector2d(const vector2d<T>& other) : X(other.X), Y(other.Y) {}
@@ -184,6 +206,13 @@ public:
 };
 
 template <typename T>
+struct dimension2d {
+    dimension2d(T width, T height) : Width(width), Height(height) {}
+    T Width;
+    T Height;
+};
+
+template <typename T>
 struct aabbox3d {
     aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
     void reset(T x, T y, T z)
@@ -198,6 +227,9 @@ struct aabbox3d {
 
 namespace video {
 struct SColor {
+    SColor() {}
+    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char a)
+        : c0(red), c1(green), c2(blue), alpha(a) {}
     unsigned char c0;
     unsigned char c1;
     unsigned char c2;
@@ -209,6 +241,7 @@ public:
     int referenceCount;
 };
 
+enum E_MATERIAL_TYPE { EMT_TYPE_8 = 8 };
 enum E_VERTEX_ATTRIBUTE { EVA_TEXCOORD0 = 0, EVA_POSITION = 1, EVA_COLOR0 = 18 };
 enum E_BUFFER_MAP_ACCESS { EBMA_WRITE_DISCARD = 5 };
 
@@ -572,78 +605,130 @@ public:
 
 enum E_CULLING_TYPE { EAC_OFF = 0 };
 
+class ISceneNodeAnimator;
+class ITriangleSelector;
+typedef std::basic_string<char, std::char_traits<char>, core::SAllocator<char, memory::EMH_DEFAULT> >
+    SceneNodeString;
+
 class ISceneNode : public virtual io::IAttributeExchangingObject {
 public:
     ISceneNode(int id, const core::vector3d<float>& position, const core::quaternion& rotation,
                const core::vector3d<float>& scale);
+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
     virtual ~ISceneNode();
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void render(void* userData);                  // +0x1c
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void setVisible(bool visible);                // +0x48
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual void s29();
-    virtual void s30();
-    virtual void s31();
-    virtual void s32();
-    virtual void setScale(const core::vector3d<float>& scale);         // +0x94
-    virtual void s34();
-    virtual void setRotation(const core::quaternion& rotation);        // +0x9c
-    virtual void s36();
-    virtual void setPosition(const core::vector3d<float>& position);   // +0xa4
-    virtual void s38();
-    virtual void s39();
-    virtual void s40();
-    virtual void s41();
-    virtual void updateAbsolutePosition(bool recursive);   // +0xb8
-    virtual void s43();
-    virtual void s44();
-    virtual void s45();
-    virtual void s46();
-    virtual void s47();
-    virtual void s48();
-    virtual void s49();
-    virtual void s50();
-    virtual void s51();
-    virtual void s52();
-    virtual void s53();
-    virtual void s54();
-    virtual void s55();
-    virtual void s56();
+    virtual bool onRegisterSceneNode();
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(unsigned int);
+    virtual void render(void*) = 0;
+    virtual int getRenderVertexCount(void*) const;
+    virtual const char* getName() const;
+    virtual void setName(const char*);
+    virtual void setName(const SceneNodeString&);
+    virtual const core::aabbox3d<float>& getBoundingBox() const = 0;
+    virtual const core::aabbox3d<float> getTransformedBoundingBox() const;
+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;
+    virtual void setAbsoluteTransformation(core::CMatrix4<float>&);
+    virtual core::CMatrix4<float> getRelativeTransformation() const;
+    virtual void setRelativeTransformation(const core::CMatrix4<float>&);
+    virtual void setVisible(bool);
+    virtual int getID() const;
+    virtual void setID(int);
+    virtual int getUID() const;
+    virtual int getScopeID() const;
+    virtual void addChild(ISceneNode*);
+    virtual bool removeChild(ISceneNode*);
+    virtual void removeAll();
+    virtual void remove();
+    virtual void addAnimator(ISceneNodeAnimator*);
+    virtual void removeAnimator(ISceneNodeAnimator*);
+    virtual void removeAnimators();
+    virtual void addBindedAnimator(ISceneNodeAnimator*);
+    virtual void removeBindedAnimator(ISceneNodeAnimator*);
+    virtual void removeBindedAnimators();
+    virtual void* getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void notifyMaterialChanged();
+    virtual const core::vector3d<float>& getScale() const;
+    virtual void setScale(const core::vector3d<float>&);
+    virtual const core::quaternion& getRotation() const;
+    virtual void setRotation(const core::quaternion&);
+    virtual const core::vector3d<float>& getPosition() const;
+    virtual void setPosition(const core::vector3d<float>&);
+    virtual void* getUserProperty() const;
+    virtual const char* getUserPropertyStr() const;
+    virtual ITriangleSelector* getTriangleSelector() const;
+    virtual void setTriangleSelector(ITriangleSelector*);
+    virtual void updateAbsolutePosition(bool);
+    virtual int getType() const;
+    virtual ISceneNode* clone();
+    virtual void setGameData(void*);
+    virtual void* getGameData() const;
+    virtual void setCameraOffset(float);
+    virtual float getCameraOffset() const;
+    virtual void setRenderingLayer(int);
+    virtual int getRenderingLayer() const;
+    virtual void onMaterialChanged();
+    virtual void resetTransform(bool);
+    virtual void setNodeHierarchyAsShadowCaster(bool);
+    virtual void onDelete();
+    virtual void notifyVisibilityChanged(bool);
+    virtual void onChangedSceneManager();
 
     void cloneMembers(ISceneNode* toCopyFrom);
-    void addChild(ISceneNode* child);
     ISceneNode* getSceneNodeFromUID(const char* uid);
     void setAutomaticCulling(E_CULLING_TYPE type);
     core::vector3d<float> getAbsolutePosition() const;
 
     unsigned char unknown4[0x110 - 4];
     ISceneManager* sceneManager;                 // +0x110
-    unsigned char unknown114[0x12c - 0x114];
+    unsigned char unknown114[0x11c - 0x114];
+    unsigned int flags;                          // +0x11c: bit 0 = visible
+    unsigned char unknown120[0x12c - 0x120];
+};
+
+// The billboard classes, with the slot order of retail's vtables. The
+// destructors are inline.
+class IBillboard {
+public:
+    virtual ~IBillboard() {}
+    virtual void setSize(const core::dimension2d<float>& size) = 0;
+    virtual const core::dimension2d<float> getSize() const = 0;
+    virtual void setColor(const video::SColor& color) = 0;
+    virtual void setColor(const video::SColor& topColor, const video::SColor& bottomColor) = 0;
+    virtual void getColor(video::SColor& topColor, video::SColor& bottomColor) const = 0;
+};
+
+class IBillboardSceneNode : public IBillboard, public ISceneNode {
+};
+
+class CBillboardSceneNode : public IBillboardSceneNode {
+public:
+    CBillboardSceneNode(video::IVideoDriver* driver, int id, const core::vector3d<float>& position,
+                        const core::dimension2d<float>& size, video::SColor topColor,
+                        video::SColor bottomColor);
+    virtual ~CBillboardSceneNode() {}
+    virtual void setSize(const core::dimension2d<float>& size);
+    virtual const core::dimension2d<float> getSize() const;
+    virtual void setColor(const video::SColor& color);
+    virtual void setColor(const video::SColor& topColor, const video::SColor& bottomColor);
+    virtual void getColor(video::SColor& topColor, video::SColor& bottomColor) const;
+    virtual bool onRegisterSceneNode();
+    virtual void render(void* userData);
+    virtual const core::aabbox3d<float>& getBoundingBox() const;
+    virtual boost::intrusive_ptr<video::CMaterial>& getMaterial(unsigned int index);
+    virtual unsigned int getMaterialCount() const;
+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
+    virtual int getType() const;
+    virtual ISceneNode* clone();
+
+    void setMaterial(const boost::intrusive_ptr<video::CMaterial>& material);
+
+    unsigned char unknown130[0x150 - 0x130];
+    boost::intrusive_ptr<video::CMaterial> billboardMaterial;                  // +0x150
+    unsigned char unknown154[0x1e4 - 0x154];
+    boost::intrusive_ptr<const video::CVertexStreams> billboardVertexStreams;  // +0x1e4
 };
 
 class ISceneNodeView {
@@ -758,6 +843,8 @@ public:
 
 class GS3DStuff {
 public:
+    static boost::intrusive_ptr<glitch::video::CMaterial> CreateMaterial(
+        const char* name, glitch::video::E_MATERIAL_TYPE type);
     static void ChangeMaterialType(glitch::collada::CMeshSceneNode* node, int type, unsigned int index);
 };
 
@@ -769,59 +856,63 @@ extern bool g_drawSkyBoxTexture;
 // the scene-node subobject at +4: slot 41 (+0xa4) takes the new position,
 // slot 46 (+0xb8) a bool (passed true); slot names are inferred from use.
 // Retail WEAK.
-class MyBillboardNodeView {
-public:
-    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
-    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
-    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
-    virtual void slot16(); virtual void slot17(); virtual void setVisible(bool visible); virtual void slot19();
-    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
-    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
-    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
-    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
-    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
-    virtual void slot40();
-    virtual void setPosition(const glitch::core::vector3d<float>& position);   // slot 41
-    virtual void slot42(); virtual void slot43(); virtual void slot44(); virtual void slot45();
-    virtual void updateAbsolutePosition(bool recursive);                      // slot 46
-};
-
 struct BillboardFollowTarget {
     unsigned char unknown0[0xe4];
     glitch::scene::ISceneNode* node;   // +0xe4
 };
 
-class MyBillboard : public glitch::scene::SkyBillboardPrimary, public MyBillboardNodeView {
+class MyBillboard : public glitch::scene::CBillboardSceneNode {
 public:
+    MyBillboard(glitch::video::IVideoDriver* driver, int id, const glitch::core::vector3d<float>& position,
+                const glitch::core::dimension2d<float>& size)
+        : glitch::scene::CBillboardSceneNode(driver, id, position, size,
+                                             glitch::video::SColor(255, 255, 255, 255),
+                                             glitch::video::SColor(255, 255, 255, 255)),
+          billboardSize(size), offset(0, 0, 0)
+    {
+    }
+    virtual ~MyBillboard() {}
+    // Key function placeholder, not defined here. Retail emits the vtable and the destructors
+    // in this file; see nonmatching/rendering/MyBillboardDestructors.md.
+    virtual int getID() const;
+
+    BillboardFollowTarget* getFollowTarget() const
+    {
+        return reinterpret_cast<BillboardFollowTarget*>(sceneManager);
+    }
+
     __attribute__((noinline)) void setPositionHack()
     {
-        target->node->updateAbsolutePosition(true);
-        const glitch::core::vector3d<float> absolute = target->node->getAbsolutePosition();
+        getFollowTarget()->node->updateAbsolutePosition(true);
+        const glitch::core::vector3d<float> absolute = getFollowTarget()->node->getAbsolutePosition();
         const glitch::core::vector3d<float> position = absolute + offset;
         setPosition(position);
         updateAbsolutePosition(true);
     }
 
-    unsigned char unknown8[0x114 - 8];
-    BillboardFollowTarget* target;               // +0x114
-    unsigned char unknown118[0x120 - 0x118];
-    unsigned int flags;                          // +0x120: bit 0 = visible
-    unsigned char unknown124[0x1f0 - 0x124];
-    glitch::core::vector3d<float> offset;        // +0x1f0
+    glitch::core::dimension2d<float> billboardSize;   // +0x1e8
+    glitch::core::vector3d<float> offset;             // +0x1f0
 };
 
 glitch::video::IVideoDriver* GetVideoDriver();
 
+struct SceneManagerRootView {
+    unsigned char unknown0[4];
+    glitch::scene::ISceneNode* root;            // +4
+};
+
 struct DeviceView {
     unsigned char unknown0[16];
     glitch::video::IVideoDriver* videoDriver;   // +16
+    unsigned char unknown20[0x1c - 20];
+    SceneManagerRootView* sceneManager;         // +0x1c
 };
 
 class Application {
 public:
     static Application* GetInstance();
     glitch::video::IVideoDriver* getVideoDriver() const { return device->videoDriver; }
+    SceneManagerRootView* getSceneManager() const { return device->sceneManager; }
 
 private:
     unsigned char unknown0[0x179bc];
@@ -848,7 +939,7 @@ extern float g_midZVal;
 
 class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {
 public:
-    virtual void s0();   // key function placeholder, not defined here
+    virtual int getID() const;   // key function placeholder, not defined here
     CustomSkyBoxSceneNode(const char* textureFile, int id);
     ~CustomSkyBoxSceneNode();
     // ISceneNode overrides. Their slots are among the s0..s56 placeholders,
@@ -935,6 +1026,25 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
     sceneManager->registerNodeForRendering(this, boost::intrusive_ptr<glitch::video::CMaterial>(), 0,
                                            glitch::scene::ESNRP_SKY_BOX, 0, 0x7fffffff);
     return true;
+}
+
+// Not exact and not credited (see nonmatching/rendering/SunMoonBillboardSetup.md). It comes first
+// in the file and uses the source path, so GCC puts that string before those of the constructors,
+// as retail does.
+MyBillboard* SunMoonBillboardSetup(glitch::video::IVideoDriver* driver, CustomSkyBoxSceneNode* skyBox,
+                                   const char* texture)
+{
+    SceneManagerRootView* sceneManager = Application::GetInstance()->getSceneManager();
+    MyBillboard* billboard = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp", 48, 1) MyBillboard(
+        driver, 0, glitch::core::vector3d<float>(0, 0, 0),
+        glitch::core::dimension2d<float>(1024.0f, 1024.0f));
+    boost::intrusive_ptr<glitch::video::CMaterial> material =
+        GS3DStuff::CreateMaterial(texture, glitch::video::EMT_TYPE_8);
+    billboard->setMaterial(material);
+    billboard->setVisible(false);
+    billboard->setRenderingLayer(100);
+    sceneManager->root->addChild(billboard);
+    return billboard;
 }
 
 // Draws the sky, the city silhouette, the sun and the moon around the camera with a far
@@ -1063,11 +1173,6 @@ void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* positio
 }
 }
 
-// The source path passed to CustomAlloc. Retail also uses it in SunMoonBillboardSetup, which
-// comes first in this file, so it lies before the string literals of the constructors.
-static const char skyBoxSourceFile[] =
-    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp";
-
 // Loads the sky dome scene, groups the dome's vertices by the third component of their
 // attribute 0 (scaled to 0..255) into the cell lists, and saves the city mesh's vertex heights for
 // setNightState.
@@ -1115,7 +1220,8 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char* textureFile, int id)
     for (std::map<unsigned int, std::vector<unsigned int> >::iterator it = groups.begin();
          it != groups.end(); ++it, ++index) {
         cells[index] =
-            new (skyBoxSourceFile, 272, 1) std::vector<unsigned int>;
+            new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp",
+                 272, 1) std::vector<unsigned int>;
         *cells[index] = it->second;
     }
 

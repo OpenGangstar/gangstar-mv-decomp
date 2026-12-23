@@ -48356,6 +48356,10 @@
         "_ZTv0_n12_N21CustomSkyBoxSceneNodeD1Ev": {
           "kind": "code",
           "address": "0x2df8fd"
+        },
+        "_ZN21CustomSkyBoxSceneNodeC2EPKci": {
+          "kind": "code",
+          "address": "0x2df1bd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -48669,18 +48673,13 @@
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5bb570",
-          "size": 44,
-          "sha256": "212a3a204437c87b44d008133c5d024bacaaf08cfabfd86559f9adaa73f4c465"
-        },
-        ".rodata._ZL16skyBoxSourceFile": {
           "address": "0x5bb51c",
-          "size": 84,
-          "sha256": "34407e23a959d78cbb4435139ee5873d6ecd4ce7cdfbb25c1c645942f3b6bc86"
+          "size": 128,
+          "sha256": "f02a2cbd1f04f956d72167b5d1d693fa47f90096cf9ed51e6b8ee2c6528a4316"
         }
       },
       "extra_definitions": [
-        "_ZN21CustomSkyBoxSceneNodeC2EPKci"
+        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc"
       ]
     },
     "tu-scene-node-manager": {
