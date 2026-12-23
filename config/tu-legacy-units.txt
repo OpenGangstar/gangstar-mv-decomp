@@ -698,8 +698,6 @@ trail-mgr-constructor
 trail-mgr-destructor
 trail-mgr-loops
 trailmgr-init
-transformation
-transformation-deleting-destructor
 typed-animator-tree-node
 ui-gs-menu-stubs
 ui-hud-element-structors

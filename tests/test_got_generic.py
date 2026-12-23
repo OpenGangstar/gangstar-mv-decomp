@@ -477,7 +477,7 @@ D2 = "_ZN14TransformationD2Ev"
 
 
 def destructor_unit():
-    return {"source": "src/game/characters/TransformationDestructors.cpp", "verification_mode": g.MODE,
+    return {"source": "src/game/characters/Transformation.cpp", "verification_mode": g.MODE,
             "flags": ["-O2", "-mthumb", "-fPIC"], "symbols": {D0: {"kind": "code", "address": "0x32fc75"}},
             "external_functions": {"_ZdlPv": {"address": "0x281425", "size": 10, "sha256": "1" * 64}},
             "extra_definitions": [D1, D2]}

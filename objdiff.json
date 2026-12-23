@@ -394,11 +394,6 @@
       "base_path": "build/android-arm/base/hud-manager-hud-switch.elf"
     },
     {
-      "name": "transformation",
-      "target_path": "build/android-arm/target/transformation.o",
-      "base_path": "build/android-arm/base/transformation.elf"
-    },
-    {
       "name": "script-data-read",
       "target_path": "build/android-arm/target/script-data-read.o",
       "base_path": "build/android-arm/base/script-data-read.elf"
@@ -1487,11 +1482,6 @@
       "name": "car-sounds-init",
       "target_path": "build/android-arm/target/car-sounds-init.o",
       "base_path": "build/android-arm/base/car-sounds-init.objdiff.elf"
-    },
-    {
-      "name": "transformation-deleting-destructor",
-      "target_path": "build/android-arm/target/transformation-deleting-destructor.o",
-      "base_path": "build/android-arm/base/transformation-deleting-destructor.objdiff.elf"
     },
     {
       "name": "hud-element-draw-thunk",
@@ -4222,6 +4212,11 @@
       "name": "tu-radio",
       "target_path": "build/android-arm/target/tu-radio.o",
       "base_path": "build/android-arm/base/tu-radio.objdiff.elf"
+    },
+    {
+      "name": "tu-transformation",
+      "target_path": "build/android-arm/target/tu-transformation.o",
+      "base_path": "build/android-arm/base/tu-transformation.objdiff.elf"
     }
   ]
 }
