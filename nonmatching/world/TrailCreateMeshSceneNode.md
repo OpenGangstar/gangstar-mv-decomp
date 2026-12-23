@@ -39,6 +39,10 @@ listing. It has not been verified by a linked comparison.
 
 ## Next form
 
-Attempt 6 with `__attribute__((noinline))` on `~SMapBufferWrite`. That destructor is now
-exact in the unit with the attribute. The helper then has two callers, so it is expected
-to stay a call until after the profile pass.
+Attempt 6 with `__attribute__((noinline))` on `~SMapBufferWrite`. The helper then has two
+callers, so it is expected to stay a call until after the profile pass.
+
+A separate tryunit run linked that destructor (0x2e1e8c, 68 bytes) exactly with the
+attribute, with the unit otherwise unchanged. It cannot be selected: `check_repository`
+refuses it because it is not a game function in `config/tu.tsv`. It has to be an uncredited
+definition of the unit.
