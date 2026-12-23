@@ -1,0 +1,52 @@
+# MenuManager::_zoomMap (nonmatching)
+
+Source: [MenuManagerZoomMap.cpp](MenuManagerZoomMap.cpp), the last of 6 forms.
+It was compiled inside the unit `tu-menu-manager-map`
+(`src/game/ui/MenuManager_Map.cpp`, standard Thumb flags) between
+`getMapMode` and `_drawMap`'s address.
+
+| Symbol | Address | Size | Best result |
+| --- | --- | --- | --- |
+| `_ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE` | 0x358030 | 928 | 928 B; `non_reloc_diff` 23; only r6 and r7 are exchanged |
+
+## Remaining difference
+
+Every instruction, call, stack slot and block agrees except for one exchange
+in the block that rescales the window. Retail keeps the window width in r7 and
+the texture height, the halved width and the new left edge in r6. GCC assigns
+them the other way round. The two stores in the left clamp (+12, then +20 in
+retail) swap order as a consequence.
+
+The IRA dump explains the exchange. The new left edge (spill priority 1383)
+is pushed before the width, so the width is popped first and takes r6. The
+height and the new top edge use the same source shape and already agree.
+
+## Facts recovered
+
+- `Application::GetInstance` is called before the two scale factors are
+  zeroed.
+- Both view centres are named integers declared before the two ratios. That
+  order puts the width load ahead of the first division.
+- The ratios are named, so `mapHeight * ratioY` keeps its operand order.
+- The clamps write the scaled size through the integer
+  (`scaledWidth + (scaleX - 1.0f) * 480.0f`). With the float local, `fold`
+  exchanges the operands of the addition.
+- Naming the extra size inside the clamps makes GCC evaluate the limit before
+  it converts the right edge, which is wrong.
+
+## Attempts (6 of 6)
+
+| # | Form | Size | non_reloc_diff |
+| --- | --- | --- | --- |
+| 1 | West Coast Hustle form plus scale factors | 920 | 370 |
+| 2 | `GetInstance` first, named float map sizes | 920 | 354 |
+| 3 | Reused `x`/`y` floats for the ratios | 924 | 283 |
+| 4 | Named view centres, then named ratios | 928 | 31 |
+| 5 | Form 4 with the extra size named inside the clamps | 916 | 166 |
+| 6 | Form 4 with integer clamps; the right test recomputes the scaled width | 928 | 23 |
+
+## Next hypothesis
+
+Lower the spill priority of the width below that of the new left edge. The
+width would need one reference fewer in the main block, for example through a
+second pseudo for `right = left + width`.
