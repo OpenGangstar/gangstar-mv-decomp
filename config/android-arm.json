@@ -18591,6 +18591,14 @@
           "kind": "code",
           "address": "0x2c89b9"
         },
+        "_ZN8BehaviorC1ERKN4Data8BehaviorE": {
+          "kind": "code",
+          "address": "0x2c8a15"
+        },
+        "_ZN8BehaviorC2ERKN4Data8BehaviorE": {
+          "kind": "code",
+          "address": "0x2c8c19"
+        },
         "_ZN8Behavior5ChildD2Ev": {
           "kind": "code",
           "address": "0x2c8ea5"
@@ -18618,6 +18626,11 @@
         "file_symbol_index": 4542
       },
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
         "_ZN13ScriptManager11getInstanceEv": {
           "address": "0x308d89",
           "size": 84,
@@ -18662,6 +18675,18 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
         }
       },
       "external_globals": {
@@ -18671,7 +18696,14 @@
       },
       "extra_definitions": [
         "_ZTV8Behavior"
-      ]
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5ba7c8",
+          "size": 56,
+          "sha256": "0cc085c224484dbadbfa1d1ce293f042f25c388627de3790a7316fd95c1d4c7d"
+        }
+      }
     },
     "tu-accelerometer-base": {
       "source": "src/game/input/AccelerometerBase.cpp",

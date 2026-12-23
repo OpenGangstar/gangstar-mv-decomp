@@ -7,11 +7,58 @@
 // A Behavior has enter/exit predicates (+0x04/+0x08), two child lists (counts at
 // +0x0c/+0x10, arrays at +0x14/+0x18), enter/update/exit scripts (+0x1c..+0x24) resolved
 // from the script ids at +0x30..+0x38, and a parent behavior id/pointer at +0x28/+0x2c.
-// The parent receives every callback through the virtual interface (slots canEnter,
+// A copy of the record's name is kept at +0x3c. The parent receives every callback through the virtual interface (slots canEnter,
 // canExit, enter, update, exit, then the destructor). Field names are provisional.
+
+extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
+extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" char* strcpy(char* destination, const char* source);
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int category);
+
+inline void* operator new(unsigned int size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
+inline void* operator new[](unsigned int size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
+#define BEHAVIOR_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\AI\\Behavior.cpp"
 
 class LevelObject;
 class Behavior;
+
+// Behavior records as read from Behaviors_pyarray.bin.
+namespace Data {
+struct BehaviorChild {
+    void* vtable;
+    int behaviorId;             // +0x04
+    unsigned int predicateSize; // +0x08
+    int* predicate;             // +0x0c
+    int scriptId;               // +0x10
+    int list;                   // +0x14
+};
+
+struct Behavior {
+    void* vtable;
+    int parentId;                    // +0x04
+    unsigned int nameLength;         // +0x08
+    char* name;                      // +0x0c
+    unsigned int childCount;         // +0x10
+    BehaviorChild* children;         // +0x14
+    int unknown18;
+    unsigned int enterPredicateSize; // +0x1c
+    int* enterPredicate;             // +0x20
+    unsigned int exitPredicateSize;  // +0x24
+    int* exitPredicate;              // +0x28
+    int enterScriptId;               // +0x2c
+    int exitScriptId;                // +0x30
+    int updateScriptId;              // +0x34
+};
+}
 
 class Script {
 public:
@@ -56,6 +103,7 @@ public:
         Script* transition;     // +0x10
     };
 
+    Behavior(const Data::Behavior& data);
     virtual bool canEnter(const LevelObject* object) const;
     virtual bool canExit(const LevelObject* object) const;
     virtual void enter(LevelObject* object) const;
@@ -80,6 +128,7 @@ private:
     int enterScriptId;          // +0x30
     int updateScriptId;         // +0x34
     int exitScriptId;           // +0x38
+    char* name;                 // +0x3c
 };
 
 Behavior::Child::Child()
@@ -89,6 +138,56 @@ Behavior::Child::Child()
     behavior = 0;
     predicate = 0;
     transition = 0;
+}
+
+// A predicate whose first word is zero is empty and not copied.
+Behavior::Behavior(const Data::Behavior& data)
+    : enterPredicate(0), exitPredicate(0), enterScript(0), updateScript(0), exitScript(0),
+      parentId(-1), parent(0)
+{
+    if (data.enterPredicateSize && data.enterPredicate[0]) {
+        enterPredicate = new (BEHAVIOR_SOURCE, 36, 2) int[data.enterPredicateSize];
+        memcpy(enterPredicate, data.enterPredicate, data.enterPredicateSize * sizeof(int));
+    }
+    if (data.exitPredicateSize && data.exitPredicate[0]) {
+        exitPredicate = new (BEHAVIOR_SOURCE, 41, 2) int[data.exitPredicateSize];
+        memcpy(exitPredicate, data.exitPredicate, data.exitPredicateSize * sizeof(int));
+    }
+
+    memset(childCount, 0, sizeof(childCount));
+    for (int i = 0; i < data.childCount; ++i) {
+        if (data.children[i].behaviorId != -1)
+            ++childCount[data.children[i].list];
+    }
+    int filled[2];
+    memset(children, 0, sizeof(children));
+    memset(filled, 0, sizeof(filled));
+    for (int list = 0; list < 2; ++list) {
+        if (childCount[list])
+            children[list] = new (BEHAVIOR_SOURCE, 66, 2) Child*[childCount[list]];
+    }
+    for (int i = 0; i < data.childCount; ++i) {
+        if (data.children[i].behaviorId != -1) {
+            Child* child = new (BEHAVIOR_SOURCE, 73, 1) Child();
+            children[data.children[i].list][filled[data.children[i].list]++] = child;
+            child->behaviorId = data.children[i].behaviorId;
+            child->scriptId = data.children[i].scriptId;
+            if (data.children[i].predicateSize && data.children[i].predicate[0]) {
+                child->predicate = new (BEHAVIOR_SOURCE, 80, 2) int[data.children[i].predicateSize];
+                memcpy(child->predicate, data.children[i].predicate, data.children[i].predicateSize * sizeof(int));
+            }
+        }
+    }
+
+    enterScriptId = data.enterScriptId;
+    updateScriptId = data.updateScriptId;
+    exitScriptId = data.exitScriptId;
+    parentId = data.parentId;
+    if (data.nameLength) {
+        name = new (BEHAVIOR_SOURCE, 94, 2) char[data.nameLength + 1];
+        strcpy(name, data.name);
+        name[data.nameLength] = 0;
+    }
 }
 
 const Behavior::Child* Behavior::resolveChild(const LevelObject* object, int list) const
