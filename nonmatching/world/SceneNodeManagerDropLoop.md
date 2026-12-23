@@ -17,3 +17,7 @@ What is left is the search loop:
 - the pool and the node have swapped registers (retail: pool r6, node r5).
 
 An explicit `first` bound with an endless loop gives the same bytes.
+
+A third form moves the search into an inline `findUsed(sceneNode, size)` that returns the index
+or -1. It gives 220 code bytes and 63 normalized lines and retail's registers for pool and node,
+but keeps an extra `index < 0` test and walks a pointer, so the plain loop is kept here.
