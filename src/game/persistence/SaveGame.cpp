@@ -9,8 +9,8 @@
 // SaveGameMiniSaveLoad.cpp) and LoadAndApply. ~SaveGame and the
 // block Read functions are key functions, so the four SaveGame vtables are emitted
 // here, as in retail; the block destructors are inline (retail WEAK). The static
-// members and the mini-save record are declared only, so this source emits no static
-// initializer. Exists holds a char path buffer, so -fstack-protector (retail's flag
+// members and the mini-save record are defined at the end of the file; their
+// constructors and the header statics make up the static initializer. Exists holds a char path buffer, so -fstack-protector (retail's flag
 // for this file) guards its frame.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -24,6 +24,8 @@ namespace glitch { namespace core {
 template <class T>
 class vector3d {
 public:
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d<T>& operator=(const vector3d<T>& other)
     {
         X = other.X;
@@ -38,6 +40,7 @@ public:
 
 class quaternion {
 public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
     quaternion& operator=(const quaternion& other)
     {
         X = other.X;
@@ -52,6 +55,44 @@ public:
     float W;
 };
 } }
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 class LevelObject;
 
@@ -232,6 +273,8 @@ public:
 
 // The mini save (mission checkpoint) is a global record.
 struct MiniSave {
+    MiniSave() {}
+
     glitch::core::vector3d<float> position;   // +0
     glitch::core::quaternion rotation;        // +12
     Script* script;                           // +28
@@ -245,6 +288,8 @@ extern MiniSave minisave;
 
 // STLport vector<bool>, iterated bit by bit.
 struct BitIterator {
+    BitIterator() : p(0), offset(0) {}
+
     bool operator!=(const BitIterator& other) const { return p != other.p || offset != other.offset; }
     void operator++()
     {
@@ -257,13 +302,68 @@ struct BitIterator {
     unsigned int offset;
 };
 
-struct BitVector {
-    BitIterator begin() const { return start; }
-    BitIterator end() const { return finish; }
-    BitIterator start;
-    BitIterator finish;
-    unsigned int* endOfStorage;
+template <class T> class GameAllocator {
+public:
+    GameAllocator() {}
+    GameAllocator(const GameAllocator&) {}
+    ~GameAllocator() {}
 };
+
+// STLport 5.1 vectors.
+namespace std {
+namespace priv {
+template <class Value, class Allocator> class _STLP_alloc_proxy : public Allocator {
+public:
+    _STLP_alloc_proxy(const Allocator& allocator, Value value) : Allocator(allocator), _M_data(value) {}
+    Value _M_data;
+};
+
+template <class T, class Allocator> class _Vector_base {
+public:
+    _Vector_base(const Allocator& allocator)
+        : _M_start(0), _M_finish(0), _M_end_of_storage(allocator, static_cast<T*>(0)) {}
+
+protected:
+    T* _M_start;
+    T* _M_finish;
+    _STLP_alloc_proxy<T*, Allocator> _M_end_of_storage;
+};
+
+template <class Allocator> class _Bvector_base {
+public:
+    _Bvector_base(const Allocator& allocator)
+        : _M_start(), _M_finish(), _M_end_of_storage(allocator, static_cast<unsigned int*>(0)) {}
+
+protected:
+    BitIterator _M_start;
+    BitIterator _M_finish;
+    _STLP_alloc_proxy<unsigned int*, Allocator> _M_end_of_storage;
+};
+}
+
+template <class T, class Allocator> class vector : public priv::_Vector_base<T, Allocator> {
+public:
+    explicit vector(const Allocator& allocator = Allocator())
+        : priv::_Vector_base<T, Allocator>(allocator) {}
+    // Library code; the static initializer takes its address.
+    ~vector();
+
+    unsigned int size() const { return this->_M_finish - this->_M_start; }
+    T& operator[](unsigned int index) { return this->_M_start[index]; }
+};
+
+template <class Allocator> class vector<bool, Allocator> : public priv::_Bvector_base<Allocator> {
+public:
+    explicit vector(const Allocator& allocator = Allocator())
+        : priv::_Bvector_base<Allocator>(allocator) {}
+    ~vector();
+    BitIterator begin() const { return this->_M_start; }
+    BitIterator end() const { return this->_M_finish; }
+};
+}
+
+typedef std::vector<bool, GameAllocator<bool> > BitVector;
+typedef std::vector<int, GameAllocator<int> > IntVector;
 
 class Persistence {
 public:
@@ -420,22 +520,7 @@ public:
 
 class SaveGame : public Persistence {
 public:
-    struct BlockV3D : public Persistence::Block {
-        virtual ~BlockV3D() {}
-        virtual void Read(DataStream* stream);
-        virtual void Write(DataStream* stream) const;
-        virtual int Size() const;
-        float x, y, z;
-    };
-
-    struct BlockAmmo : public Persistence::Block {
-        virtual ~BlockAmmo() {}
-        virtual void Read(DataStream* stream);
-        virtual void Write(DataStream* stream) const;
-        virtual int Size() const;
-        int type, context, count;
-    };
-
+    // Declared in this order, GCC emits the vtables in retail order.
     struct BlockWeapon : public Persistence::Block {
         virtual ~BlockWeapon() {}
         virtual void Read(DataStream* stream);
@@ -446,6 +531,22 @@ public:
         int clipSize;
         int clip;
         signed char locked;
+    };
+
+    struct BlockAmmo : public Persistence::Block {
+        virtual ~BlockAmmo() {}
+        virtual void Read(DataStream* stream);
+        virtual void Write(DataStream* stream) const;
+        virtual int Size() const;
+        int type, context, count;
+    };
+
+    struct BlockV3D : public Persistence::Block {
+        virtual ~BlockV3D() {}
+        virtual void Read(DataStream* stream);
+        virtual void Write(DataStream* stream) const;
+        virtual int Size() const;
+        float x, y, z;
     };
 
     SaveGame();
@@ -464,8 +565,8 @@ public:
 
     static BitVector s_carCollectibleSwitch;
     static BitVector s_boatCollectibleSwitch;
-    static SaveRange<int> s_missionInterLockID;
-    static SaveRange<int> s_missionInterLockValue;
+    static IntVector s_missionInterLockID;
+    static IntVector s_missionInterLockValue;
 };
 
 static bool s_isEndGame;
@@ -719,8 +820,8 @@ bool SaveGame::SampleAndSave(const char* name)
     BlockIntPair interlock;
     interlock.id = 0x4d494e54; // MINT
     for (int i = 0; static_cast<unsigned int>(i) < s_missionInterLockID.size(); ++i) {
-        interlock.first = s_missionInterLockID.begin[i];
-        interlock.second = s_missionInterLockValue.begin[i];
+        interlock.first = s_missionInterLockID[i];
+        interlock.second = s_missionInterLockValue[i];
         WriteBlock(interlock);
     }
 
@@ -790,3 +891,9 @@ SaveGame::~SaveGame()
 SaveGame::SaveGame()
 {
 }
+
+BitVector SaveGame::s_carCollectibleSwitch;
+BitVector SaveGame::s_boatCollectibleSwitch;
+IntVector SaveGame::s_missionInterLockID;
+IntVector SaveGame::s_missionInterLockValue;
+MiniSave minisave;

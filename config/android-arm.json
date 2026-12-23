@@ -27290,13 +27290,14 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
+        "-finline-limit=72",
         "-fstack-protector"
       ],
       "symbols": {
@@ -27396,6 +27397,10 @@
           "kind": "code",
           "address": "0x2cb6cd"
         },
+        "_ZN8SaveGame13SampleAndSaveEPKc": {
+          "kind": "code",
+          "address": "0x2cb725"
+        },
         "_ZN8SaveGameD1Ev": {
           "kind": "code",
           "address": "0x2cbdf5"
@@ -27416,9 +27421,10 @@
           "kind": "code",
           "address": "0x2cbe69"
         },
-        "_ZN8SaveGame13SampleAndSaveEPKc": {
+        "_GLOBAL__I_.._sources_Game_Persistence_SaveGame.cpp": {
           "kind": "code",
-          "address": "0x2cb725"
+          "address": "0x2cbe89",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -27602,6 +27608,12 @@
           "address": "0x2c5555",
           "size": 6,
           "sha256": "63cf6e14ddc8ecfe4654dd570897d4eb11beee80052c7ffa73746935bb69c548"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
         }
       },
       "external_globals": {
@@ -27703,10 +27715,19 @@
         },
         "_ZTVN8SaveGame9BlockAmmoE": {
           "got_slot": "0x67551c"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        },
+        "_ZNSt6vectorIb13GameAllocatorIbEED1Ev": {
+          "got_slot": "0x6748f4"
+        },
+        "_ZNSt6vectorIi13GameAllocatorIiEED1Ev": {
+          "got_slot": "0x6746d0"
         }
       },
       "local_data": {
-        ".data._ZZN8SaveGame18GetDefaultFilenameEvE12saveGameFile": {
+        ".data": {
           "address": "0x677918",
           "size": 16,
           "kind": "data",
@@ -27719,15 +27740,65 @@
           ],
           "sha256": "b5e32eb94063f652f0e27fc8f1cee5f5a491551422da8d9839b7a43f39f848cb"
         },
-        ".bss._ZL11s_isEndGame": {
+        ".bss": {
           "address": "0xaa53d8",
-          "size": 1,
+          "size": 152,
           "kind": "bss",
           "objects": [
             [
               0,
               1,
               "_ZL11s_isEndGame"
+            ],
+            [
+              4,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              16,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              24,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              32,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              40,
+              20,
+              "_ZN8SaveGame22s_carCollectibleSwitchE",
+              "global"
+            ],
+            [
+              60,
+              20,
+              "_ZN8SaveGame23s_boatCollectibleSwitchE",
+              "global"
+            ],
+            [
+              80,
+              12,
+              "_ZN8SaveGame20s_missionInterLockIDE",
+              "global"
+            ],
+            [
+              92,
+              12,
+              "_ZN8SaveGame23s_missionInterLockValueE",
+              "global"
+            ],
+            [
+              104,
+              48,
+              "minisave",
+              "global"
             ]
           ]
         }
@@ -27739,6 +27810,10 @@
         "_ZTVN8SaveGame9BlockAmmoE"
       ],
       "comdat_referrers": {
+        "_ZTV8SaveGame": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "c6268f71eb81fd8c866c47e7d766ae48a82caea2aaa24a6cb343593654882e4a"
+        },
         "_ZTVN8SaveGame11BlockWeaponE": {
           "relocations_sha256": "3afbb187de30ebc8bed31013873861bbbc97ac2503b65975715001f7e33a555a",
           "sha256": "046e52c71d804cfc65c94a96d6d7c7939723db98defecf00facaa655ebb00a99"
@@ -27751,6 +27826,38 @@
           "relocations_sha256": "3afbb187de30ebc8bed31013873861bbbc97ac2503b65975715001f7e33a555a",
           "sha256": "fa36886e4e63510fed5d40783efeb9f64265a526acf33f94aee0fd72951581a2"
         }
+      },
+      "local_rodata": {
+        ".rodata": {
+          "address": "0x5bab78",
+          "size": 240,
+          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
+          "local_objects": [
+            [
+              0,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              36,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              168,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2cbe89",
+        "size": 220,
+        "sha256": "661f280d298d828074054f4f23f13044327fbdf6dfcc6df5f29891ffd6e03b1a"
       }
     },
     "tu-android-app": {
