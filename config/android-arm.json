@@ -31786,6 +31786,10 @@
           "address": "0x3b25b5",
           "kind": "code"
         },
+        "_ZN8RenderFX11SearchIndex5ClearEv": {
+          "kind": "code",
+          "address": "0x3b2649"
+        },
         "_ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE": {
           "kind": "code",
           "address": "0x3b27c1"
@@ -32212,6 +32216,11 @@
           "size": 24,
           "sha256": "c0c5860d26616fa68f255f218983a55e08ad630526b1c3eb022dfb82a8477171"
         },
+        "_ZN7gameswf8destructINS_5arrayIN8RenderFX11SearchIndex5EntryEEEEEvPKT_": {
+          "address": "0x3b1d61",
+          "size": 70,
+          "sha256": "f67d7f7866b59c9cd65fc83cf6a196cf9356b65d09ec278610481b947dd45708"
+        },
         "_ZN7gameswf8weak_ptrINS_9characterEEaSEPS1_": {
           "address": "0x378df9",
           "size": 88,
@@ -32271,11 +32280,6 @@
           "address": "0x3b4ddd",
           "size": 472,
           "sha256": "306a637e738380454dba8ecd3104a29448c8065fe018931ea6eafcb3da4f287b"
-        },
-        "_ZN8RenderFX11SearchIndex5ClearEv": {
-          "address": "0x3b2649",
-          "size": 118,
-          "sha256": "62e45fae654d2052a7b3341421fbb7d3940e7beb189e694e1d140e5030d57071"
         },
         "_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPKN7gameswf6filterE": {
           "address": "0x3b2cc1",

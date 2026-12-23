@@ -1646,6 +1646,82 @@ void RenderFX::SetPosition(const char* characterName, int x, int y)
     SetPosition(Find(characterName), x, y);
 }
 
+namespace {
+// View of the SearchIndex table: an entry count and an index mask, then the entries.
+struct SearchHashEntry {
+    int nextInChain;
+    unsigned int hashValue;
+    unsigned char key[20];
+    gameswf::array<RenderFX::SearchIndex::Entry>* second; // +28
+
+    bool isEmpty() const { return nextInChain == -2 || hashValue == 0xffffffffu; }
+};
+
+struct SearchHashTable {
+    int entryCount;
+    int sizeMask;
+};
+
+struct SearchHash {
+    SearchHashEntry& entry(int index) { return *(reinterpret_cast<SearchHashEntry*>(table + 1) + index); }
+
+    SearchHashTable* table;
+};
+
+// After gameswf's hash iterator; first() is its begin().
+struct SearchHashIterator {
+    SearchHashIterator() {}
+    SearchHashIterator(SearchHash* hash, int index) : hash(hash), index(index) {}
+
+    void first(SearchHash* source)
+    {
+        if (source->table == 0) {
+            hash = 0;
+            index = 0;
+            return;
+        }
+        hash = source;
+        index = 0;
+        while (index <= source->table->sizeMask && source->entry(index).isEmpty())
+            index++;
+    }
+    SearchHashEntry* operator->() const { return &hash->entry(index); }
+    void operator++()
+    {
+        if (hash->table->sizeMask >= index) {
+            index++;
+            while (index <= hash->table->sizeMask && hash->entry(index).isEmpty())
+                index++;
+        }
+    }
+    bool isEnd() const { return hash == 0 || hash->table == 0 || index > hash->table->sizeMask; }
+    bool operator==(const SearchHashIterator& other) const
+    {
+        if (isEnd() && other.isEnd())
+            return true;
+        return hash == other.hash && index == other.index;
+    }
+    bool operator!=(const SearchHashIterator& other) const { return !(*this == other); }
+
+    SearchHash* hash;
+    int index;
+};
+
+inline SearchHashIterator searchEnd() { return SearchHashIterator(0, 0); }
+}
+
+// Destroys the entry list of every name, then empties the table.
+// Header-inline in retail (WEAK). Both ~RenderFX variants call it out of line there; GCC would
+// inline it into them and emit no copy, so noinline keeps the calls and the COMDAT.
+inline __attribute__((noinline)) void RenderFX::SearchIndex::Clear()
+{
+    SearchHash* hash = reinterpret_cast<SearchHash*>(&entries);
+    SearchHashIterator it;
+    for (it.first(hash); it != searchEnd(); ++it)
+        gameswf::destruct(it->second);
+    entries.clear();
+}
+
 void RenderFX::ClearFonts(gameswf::player_context* context)
 {
     if (!context)
