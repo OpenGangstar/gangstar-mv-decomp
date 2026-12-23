@@ -1364,11 +1364,6 @@
       "base_path": "build/android-arm/base/grenade-molotov-explode.o"
     },
     {
-      "name": "file-stream-access",
-      "target_path": "build/android-arm/target/file-stream-access.o",
-      "base_path": "build/android-arm/base/file-stream-access.elf"
-    },
-    {
       "name": "stream-peek-read",
       "target_path": "build/android-arm/target/stream-peek-read.o",
       "base_path": "build/android-arm/base/stream-peek-read.o"
@@ -1397,11 +1392,6 @@
       "name": "menu-file-callback-stubs",
       "target_path": "build/android-arm/target/menu-file-callback-stubs.o",
       "base_path": "build/android-arm/base/menu-file-callback-stubs.o"
-    },
-    {
-      "name": "file-stream-unload",
-      "target_path": "build/android-arm/target/file-stream-unload.o",
-      "base_path": "build/android-arm/base/file-stream-unload.elf"
     },
     {
       "name": "file-system-base-trace",
@@ -4872,6 +4862,11 @@
       "name": "tu-android-app",
       "target_path": "build/android-arm/target/tu-android-app.o",
       "base_path": "build/android-arm/base/tu-android-app.objdiff.elf"
+    },
+    {
+      "name": "tu-file-stream",
+      "target_path": "build/android-arm/target/tu-file-stream.o",
+      "base_path": "build/android-arm/base/tu-file-stream.objdiff.elf"
     }
   ]
 }

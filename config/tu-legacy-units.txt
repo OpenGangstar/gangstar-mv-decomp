@@ -270,14 +270,12 @@ event-manager-queues
 explosion-anim-callback
 file-manager-constructors
 file-manager-names
-file-stream-access
 file-stream-composite-operators
 file-stream-exists
 file-stream-glf
 file-stream-glf-queries
 file-stream-load
 file-stream-operators
-file-stream-unload
 file-system-base-trace
 filestream-segment-ext-write
 filesystemglf-open
