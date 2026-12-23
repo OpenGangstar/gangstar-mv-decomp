@@ -72937,16 +72937,38 @@
       },
       "comdat_referrers": {
         "_ZTV14IEventReceiver": {
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "relocations_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "34647f0192cfa331c2917b5631bc942ab33c70cae0e0cbf7cc51747ea66de83c",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
+        },
+        "_ZTV19CCustomBatchMeshExt": {
+          "sha256": "a0f552346912d855b015b7badd8ad8c45b6af830d74b1e77fc99ec51e4d5ce0a",
+          "relocations_sha256": "6faea02faa8830409db52f0c68f439b9e509db79f26f739406a4604e455f25c4"
+        },
+        "_ZTV27SCustomBatchCompileCallback": {
+          "sha256": "5423c2bd6e3a4b71aab3358fc4919a8a1de41a8a427fdce71d4c8c16afde428d",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
         },
         "_ZTV9GS3DStuff": {
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "relocations_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "9ec3475afe3ad95b9ecaee6e69650fd81d76ad5bfb24bb89bf95ca2af60e5654",
+          "relocations_sha256": "990f423f34e03e8fb237df8f826c980b1b6369d40d42c8aace3bed914a19211f"
         },
         "_ZTV9StateBase": {
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-          "relocations_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "sha256": "d06c2bba2ca37ed147ad5b8bd2e974f032e5647225be3e29f8a60e89065b9bc6",
+          "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1"
+        }
+      },
+      "foreign_comdats": {
+        "_ZN6glitch5scene23ISegmentCompileCallbackD0Ev": {
+          "sha256": "a77a77801219211b22ec3d2d43c82bdfae3d5e58b51fce1b3c1a128025223712",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN6glitch5scene23ISegmentCompileCallbackD1Ev": {
+          "sha256": "48a5c46661ce9bf77373eaba51f0b722d42ab183e93b8117e73568155d025f3d",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZTVN6glitch5scene23ISegmentCompileCallbackE": {
+          "sha256": "6f4d607f47414933cb72a40be61a451bb48388590d272d45eddb6e5ca603c3db",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
       }
     }
