@@ -5,7 +5,7 @@
 (`git apply`), unit `tu-scene-node-manager`, no new flags. Adapted from WCH SceneNodeManager.cpp:457.
 Object-level comparison, nothing linked: 576 of 576 bytes, 102 bytes outside relocations differ,
 all in the search for the insert position of the pool index and in the place of one block after
-it. The 21 selected functions other than the static initializer keep their bytes.
+it. The 20 selected functions other than the static initializer keep their bytes.
 
 Miami differences from WCH: `gUseZeroSizePools` sets the size to 0, the pool constructor copies the
 name itself and asks `GetFactoryFromName` for a factory, and a pool has 36 bytes.

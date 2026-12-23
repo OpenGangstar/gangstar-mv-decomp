@@ -34174,6 +34174,10 @@
           "kind": "code",
           "address": "0x2c9f6d"
         },
+        "_ZN18WantedLevelManager21incrementMayhemPointsEi": {
+          "kind": "code",
+          "address": "0x2c9fa1"
+        },
         "_ZN18WantedLevelManagerD1Ev": {
           "kind": "code",
           "address": "0x2ca1c1"
@@ -34216,6 +34220,21 @@
           "size": 68,
           "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
         },
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN11MenuManager14setTutorialIdsEii": {
+          "address": "0x3548d9",
+          "size": 6,
+          "sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c"
+        },
+        "_ZN11MenuManager6popAllEb": {
+          "address": "0x355501",
+          "size": 64,
+          "sha256": "00660bc5613f5c5f3405ba19678e89e16591546fea1a8dd06cac793c8831ab38"
+        },
         "_ZN12BufferStream5CloseEv": {
           "address": "0x3690c9",
           "size": 72,
@@ -34225,6 +34244,16 @@
           "address": "0x28e451",
           "size": 142,
           "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
+        },
+        "_ZN12StateMachine11getInstanceEv": {
+          "address": "0x284fd9",
+          "size": 84,
+          "sha256": "f96d0c15d0fc21de88237f84ad89a41bf699cf8537d8c75f9adfa5311cdbf2dc"
+        },
+        "_ZN12StoryManager11getInstanceEv": {
+          "address": "0x2cdd59",
+          "size": 20,
+          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
         },
         "_ZN18GSBlockingTutorialC1Ev": {
           "address": "0x298e99",
@@ -34245,6 +34274,11 @@
           "address": "0x369fc1",
           "size": 60,
           "sha256": "4c25fbf1448a6d109da1be9841983c82b21ca48b3222e9e2ddef458048e2fd37"
+        },
+        "_ZNK11MenuManager8getDepthEv": {
+          "address": "0x354979",
+          "size": 12,
+          "sha256": "7d6a07e6f5f36a6bd3b8444411dd0953c228ebb4a3e0851b57e0d539353cc9f6"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -34284,6 +34318,9 @@
       "external_globals": {
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
+        },
+        "_ZN18WantedLevelManager18s_bTutoWantedLevelE": {
+          "got_slot": "0x675b48"
         },
         "_ZTV10IUpdatable": {
           "got_slot": "0x67588c"
@@ -34340,9 +34377,6 @@
         "name": "WantedLevelManager.cpp",
         "file_symbol_index": 4649
       },
-      "kept_weak": [
-        "_ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v"
-      ],
       "static_initializer": {
         "address": "0x2c9f29",
         "size": 68,
