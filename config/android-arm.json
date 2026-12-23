@@ -53734,6 +53734,14 @@
           "kind": "code",
           "address": "0x2be0a9"
         },
+        "_ZN12SlideControlC1EP7ASpriteiiNS_16SlideControlModeE": {
+          "kind": "code",
+          "address": "0x2be4dd"
+        },
+        "_ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE": {
+          "kind": "code",
+          "address": "0x2be7c1"
+        },
         "_ZThn4_N12SlideControlD0Ev": {
           "kind": "code",
           "address": "0x2beaa4"
@@ -53779,6 +53787,38 @@
           "size": 12,
           "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
           "plt_got": "0x673d7c"
+        },
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        },
+        "_ZNK7ASprite10GetFModuleEi": {
+          "address": "0x3634a9",
+          "size": 12,
+          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
+        },
+        "_ZNK7ASprite8GetFrameEi": {
+          "address": "0x363499",
+          "size": 16,
+          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
+        },
+        "_ZNK7ASprite9GetModuleEi": {
+          "address": "0x3634b5",
+          "size": 16,
+          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "kept_weak": [
