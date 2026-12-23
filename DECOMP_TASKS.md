@@ -3164,3 +3164,8 @@ functions and 592,808/918,742 code bytes.
 
 [tu-batch-11.md](docs/matches/tu-batch-11.md) adds 24 functions to 12 existing translation units and verifies 21 static initializers with tools v3.7.15. The repository reaches 7,509/8,045
 functions and 605,144/918,742 code bytes.
+
+### TU rollout batch 12
+
+[tu-batch-12.md](docs/matches/tu-batch-12.md) adds 10 functions to 5 existing translation units and verifies 13 static initializers. The repository reaches 7,532/8,045
+functions and 611,156/918,742 code bytes.
