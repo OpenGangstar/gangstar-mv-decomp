@@ -21,16 +21,10 @@
     ],
     "app": [
       "Android",
-      "AndroidAddAccEvent",
-      "AndroidAddTouchEvent",
-      "AndroidDestroy",
-      "AndroidUpdate",
       "Android_app",
       "Android_main",
-      "Androidmain",
       "Application",
       "CreateGLLive",
-      "DeviceKeyPress",
       "ExecCommand",
       "GSFade",
       "GSFailure",
@@ -47,9 +41,6 @@
       "IUpdatable",
       "MediaPlayerIPhone",
       "NewApp",
-      "OnInternalInterrupt",
-      "PauseDueInt",
-      "ResumeFromInt",
       "ResumeStateFromInterrupt",
       "Str2Lang",
       "Win32",
@@ -104,7 +95,6 @@
       "Player",
       "RenderObject",
       "SceneAnimationSet",
-      "SetOrientation",
       "Transformation",
       "TypedAnimatorTreeNode",
       "aTransitionCallback"
@@ -593,7 +583,16 @@
     "PVRTCDecompress": "powervr",
     "InterpolateColours": "powervr",
     "GetModulationValue": "powervr",
-    "TwiddleUV": "powervr"
+    "TwiddleUV": "powervr",
+    "AndroidDestroy": "glf",
+    "AndroidUpdate": "glf",
+    "DeviceKeyPress": "glf",
+    "ResumeFromInt": "glf",
+    "OnInternalInterrupt": "glf",
+    "PauseDueInt": "glf",
+    "AndroidAddTouchEvent": "glf",
+    "AndroidAddAccEvent": "glf",
+    "Androidmain": "glf"
   },
   "library_c_prefixes": {
     "png_": "libpng",
@@ -1353,6 +1352,19 @@
       "pattern": "^(Java_com_gameloft_|app(Init|Update|Destroy|Resume|Pause|OnTouch|Key|TrackBall)|native[A-Z]|VZPurchase_|Jni|InitGL$|NotifyTrophy$)",
       "area": "app",
       "evidence": "Android/JNI platform entry point"
+    },
+    {
+      "pattern": "^_Z14SetOrientationN3glf11OrientationE$",
+      "target": "symbol",
+      "area": "libraries",
+      "component": "glf",
+      "evidence": "defined in app.cpp, which retail built from lib/glf/source/app"
+    },
+    {
+      "pattern": "^_Z14SetOrientationN3glf5EventE$",
+      "target": "symbol",
+      "area": "characters",
+      "evidence": "game function defined in Application.cpp"
     },
     {
       "pattern": "^_Z8DestructIN3vox",

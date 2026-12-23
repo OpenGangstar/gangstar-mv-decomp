@@ -79,11 +79,6 @@
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
     },
     {
-      "name": "android-touch-event",
-      "target_path": "build/android-arm/target/android-touch-event.o",
-      "base_path": "build/android-arm/base/android-touch-event.o"
-    },
-    {
       "name": "character-deleting-destructor",
       "target_path": "build/android-arm/target/character-deleting-destructor.o",
       "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
@@ -212,11 +207,6 @@
       "name": "tu-sniper-hud",
       "target_path": "build/android-arm/target/tu-sniper-hud.o",
       "base_path": "build/android-arm/base/tu-sniper-hud.objdiff.elf"
-    },
-    {
-      "name": "tu-app",
-      "target_path": "build/android-arm/target/tu-app.o",
-      "base_path": "build/android-arm/base/tu-app.objdiff.elf"
     },
     {
       "name": "tu-bullet-trace-manager",

@@ -158,7 +158,7 @@ They do not establish shared game implementations.
 ## Classified scope
 
 Only Gameloft game code contributes to project progress. The current
-game scope is 8,026 functions and 916,506 code bytes. Library, engine,
+game scope is 8,016 functions and 915,850 code bytes. Library, engine,
 framework and runtime components remain visible for analysis.
 
 The table below counts distinct symbol extents by rule-based area or
@@ -169,19 +169,19 @@ establish original compilation-unit ownership.
 | Area or component | Functions | Code bytes |
 | --- | ---: | ---: |
 | `ai` | 180 | 19,748 |
-| `app` | 272 | 28,392 |
+| `app` | 263 | 27,768 |
 | `audio` | 197 | 24,488 |
 | `boost` | 52 | 3,378 |
 | `box2d` | 330 | 71,508 |
 | `c-runtime` | 14 | 2,478 |
-| `characters` | 626 | 135,374 |
+| `characters` | 625 | 135,342 |
 | `combat` | 165 | 23,710 |
 | `compiler-runtime` | 1 | 84 |
 | `core` | 272 | 31,880 |
 | `dlmalloc` | 51 | 15,354 |
 | `freetype` | 854 | 205,834 |
 | `gameswf` | 2,423 | 354,794 |
-| `glf` | 388 | 21,662 |
+| `glf` | 398 | 22,318 |
 | `glitch` | 8,450 | 1,058,350 |
 | `glu-tessellator` | 100 | 22,002 |
 | `hud` | 342 | 33,890 |

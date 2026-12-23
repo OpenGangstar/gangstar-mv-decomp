@@ -140,7 +140,7 @@ for compiler and flag evidence. The exact original flags remain incomplete.
 | Miami, game only | 8,045 | | | 268 | 1,955 | 1,562 | 4,260 |
 
 The game-only row counts the scope at the time of this scan. The scope has
-8,026 functions since engine code was relabelled on 2026-12-24.
+8,016 functions since engine code was relabelled on 2026-12-24.
 
 GNU c++filt 2.43.1 produced the names. Normalized symbols also agree for
 255 of the 268 Miami game spans with an exact candidate. Full ELF results

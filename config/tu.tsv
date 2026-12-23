@@ -8015,13 +8015,3 @@ address	size	symbol	tu	file_symbol_index	status	evidence
 0x3b54f0	10	_ZN6MenuFX8PushMenuEPKc	menufx.cpp	20050	anchor_only	anchor:start@0x3b54f0[$t]=menufx.cpp#20050; scope:MenuFX
 0x3b54fc	218	_ZN8RenderFX10SetTextureEPKcPN6glitch5video8ITextureEb	menufx.cpp	20050	anchor_only	anchor:start@0x3b54fc[$t]=menufx.cpp#20050; scope:RenderFX
 0x3b55d8	936	_ZN6MenuFX7PopMenuEv	menufx.cpp	20050	anchor_only	anchor:start@0x3b55d8[$t]=menufx.cpp#20050; scope:MenuFX
-0x51501c	28	_Z14AndroidDestroyv	app.cpp	38790	anchor_only	anchor:start@0x51501c[$t]=app.cpp#38790; scope:AndroidDestroy
-0x515038	28	_Z13AndroidUpdatev	app.cpp	38790	anchor_only	anchor:start@0x515038[$t]=app.cpp#38790; scope:AndroidUpdate
-0x515054	32	_Z14DeviceKeyPressi	app.cpp	38790	anchor_only	anchor:start@0x515054[$t]=app.cpp#38790; scope:DeviceKeyPress
-0x515074	28	_Z13ResumeFromIntv	app.cpp	38790	anchor_only	anchor:start@0x515074[$t]=app.cpp#38790; scope:ResumeFromInt
-0x515090	32	_Z19OnInternalInterruptb	app.cpp	38790	anchor_only	anchor:start@0x515090[$t]=app.cpp#38790; scope:OnInternalInterrupt
-0x5150b0	32	_Z14SetOrientationN3glf11OrientationE	app.cpp	38790	anchor_only	anchor:start@0x5150b0[$t]=app.cpp#38790; scope:SetOrientation
-0x51525c	64	_Z11PauseDueIntv	app.cpp	38790	anchor_only	anchor:start@0x51525c[$t]=app.cpp#38790; scope:PauseDueInt
-0x5154e4	168	_Z20AndroidAddTouchEventiiiii	app.cpp	38790	anchor_only	anchor:start@0x5154e4[$t]=app.cpp#38790; scope:AndroidAddTouchEvent
-0x515728	100	_Z18AndroidAddAccEventfff	app.cpp	38790	anchor_only	anchor:start@0x515728[$t]=app.cpp#38790; scope:AndroidAddAccEvent
-0x51578c	144	_Z11Androidmainv	app.cpp	38790	anchor_only	anchor:start@0x51578c[$t]=app.cpp#38790; scope:Androidmain

@@ -13,8 +13,8 @@ code contributes to game progress.
 
 ## Progress
 
-The current classified scope contains **8,026 game functions** and
-**916,506 code bytes** across sixteen gameplay areas. This table reflects
+The current classified scope contains **8,016 game functions** and
+**915,850 code bytes** across sixteen gameplay areas. This table reflects
 the verification units committed on `main`. Counts and subsystem labels
 come from the pinned retail library and the repository's attribution rules.
 

@@ -38314,7 +38314,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 38902	$d	.data.rel.ro	0x6721b0	0	0	0		38790				
 38903	$d	.bss	0xae1794	0	0	0		38790				
 38904	_ZZN3glf3App3RunEvE14isIgnoreAssert	.bss	0xae1794	1	1	0		38790	libraries	glf	app.cpp	component scope/prefix/source:glf;app.cpp
-38905	_ZZ20AndroidAddTouchEventiiiiiE6isDown	.bss	0xae1795	1	1	0		38790	app		app.cpp	symbol scope:AndroidAddTouchEvent
+38905	_ZZ20AndroidAddTouchEventiiiiiE6isDown	.bss	0xae1795	1	1	0		38790	libraries	glf	app.cpp	component scope/prefix/source:AndroidAddTouchEvent;app.cpp
 38907	$t	.text	0x515a90	0	0	0		38906				
 38908	$t	.text	0x515a90	0	0	0		38906				
 38909	$d	.text	0x515a98	0	0	0		38906				
@@ -46813,7 +46813,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 47582	_ZNK13ScriptCommandIN4Data10ScriptPlayEE7getTypeEv	.text	0x2eb321	4	2	2	thumb		scripting		ScriptCommands.cpp	symbol scope:ScriptCommand
 47583	_ZN12b2PolygonDefD1Ev	.text	0x28f329	24	2	2	thumb		libraries	box2d	GS3DStuff.cpp	component scope/prefix/source:b2PolygonDef;GS3DStuff.cpp
 47584	_ZN10Helicopter12startDrivingEv	.text	0x340e65	212	2	1	thumb		vehicles		Helicopter.cpp	symbol scope:Helicopter
-47585	_Z19OnInternalInterruptb	.text	0x515091	32	2	1	thumb		app		app.cpp	symbol scope:OnInternalInterrupt
+47585	_Z19OnInternalInterruptb	.text	0x515091	32	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:OnInternalInterrupt;app.cpp
 47586	_ZN6glitch5video12CBatchDriver13releaseBufferEv	.text	0x3db4dd	80	2	2	thumb		libraries	glitch	CSceneManager.cpp	component scope/prefix/source:glitch;CSceneManager.cpp
 47587	_ZNK6glitch2io12CGlfReadFile6getPosEv	.text	0x400b6d	12	2	1	thumb		libraries	glitch	CGlfReadFile.cpp	component scope/prefix/source:glitch;CGlfReadFile.cpp
 47589	_ZN13ScriptCommandIN4Data15StoryWaitBeatenEE8readDataEP11IStreamBase	.text	0x306361	10	2	2	thumb		scripting		ScriptCommands.cpp	symbol scope:ScriptCommand
@@ -47880,7 +47880,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 48663	png_do_read_filler	.text	0x4b3b1d	520	2	1	thumb		libraries	libpng	pngrtran.c	component scope/prefix/source:png_do_read_filler;pngrtran.c
 48664	_ZTv0_n16_NK6glitch5scene17CTerrainSceneNode19serializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	.text	0x4d14e9	16	2	1	thumb		libraries	glitch	CTerrainSceneNode.cpp	component scope/prefix/source:glitch;CTerrainSceneNode.cpp
 48665	_ZN14ScriptCommands10PropAttach6createEP6Script	.text	0x2fbbe9	44	2	1	thumb		scripting		ScriptCommands.cpp	symbol scope:ScriptCommands
-48666	_Z11Androidmainv	.text	0x51578d	144	2	1	thumb		app		app.cpp	symbol scope:Androidmain
+48666	_Z11Androidmainv	.text	0x51578d	144	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:Androidmain;app.cpp
 48667	_ZN14ScriptCommands15SystemPlayMusic6updateEi	.text	0x2fc975	62	2	1	thumb		scripting		ScriptCommands.cpp	symbol scope:ScriptCommands
 48668	_ZTV13ScriptCommandIN4Data25ActorSteerTowardDeepWaterEE	.data.rel.ro	0x647ac8	76	1	2			scripting			symbol scope:ScriptCommand
 48669	_ZN6glitch5video11CFPSCounterC2Ev	.text	0x4e5fe1	20	2	1	thumb		libraries	glitch	CFPSCounter.cpp	component scope/prefix/source:glitch;CFPSCounter.cpp
@@ -49052,7 +49052,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 49844	_ZNKSt6localeeqERKS_	.text	0x5a8b95	184	2	1	thumb		libraries	stlport	locale_impl.cpp	component scope/prefix/source:std;locale_impl.cpp
 49845	_ZN6glitch5scene20IParticleMeshEmitterD1Ev	.text	0x50b209	80	2	2	thumb		libraries	glitch	CParticleMeshEmitter.cpp	component scope/prefix/source:glitch;CParticleMeshEmitter.cpp
 49846	_ZN17GSSideMissionMenuD1Ev	.text	0x29bbd1	24	2	1	thumb		ui		GSSideMissionMenu.cpp	symbol scope:GSSideMissionMenu
-49847	_Z14AndroidDestroyv	.text	0x51501d	28	2	1	thumb		app		app.cpp	symbol scope:AndroidDestroy
+49847	_Z14AndroidDestroyv	.text	0x51501d	28	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:AndroidDestroy;app.cpp
 49848	_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE15setParameterCvtINS_4core8vector4dIiEEEEN5boost9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtPKSE_i	.text	0x4359d9	152	2	2	thumb		libraries	glitch	CMaterial.cpp	component scope/prefix/source:glitch;CMaterial.cpp
 49849	_ZN7gameswf8tu_timer11get_systimeEv	.text	0x3bb821	18	2	1	thumb		libraries	gameswf	tu_timer.cpp	component scope/prefix/source:gameswf;tu_timer.cpp
 49850	_ZNSt7num_getIcSt19istreambuf_iteratorIcSt11char_traitsIcEEED0Ev	.text	0x5a81a9	40	2	2	thumb		libraries	stlport	locale_impl.cpp	component scope/prefix/source:std;locale_impl.cpp
@@ -50970,7 +50970,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 51783	_ZN6glitch3gui11IGUIElement22updateAbsolutePositionEv	.text	0x40a44d	834	2	2	thumb		libraries	glitch	CGUIEnvironment.cpp	component scope/prefix/source:glitch;CGUIEnvironment.cpp
 51784	_ZN7gameswf25button_character_instance15get_mouse_stateEPiS1_S1_	.text	0x3c6f41	66	2	2	thumb		libraries	gameswf	gameswf_button.cpp	component scope/prefix/source:gameswf;gameswf_button.cpp
 51785	_ZN6glitch5video20createImageLoaderPNGEv	.text	0x459669	56	2	1	thumb		libraries	glitch	CImageLoaderPNG.cpp	component scope/prefix/source:glitch;CImageLoaderPNG.cpp
-51786	_Z18AndroidAddAccEventfff	.text	0x515729	100	2	1	thumb		app		app.cpp	symbol scope:AndroidAddAccEvent
+51786	_Z18AndroidAddAccEventfff	.text	0x515729	100	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:AndroidAddAccEvent;app.cpp
 51787	_ZN6glitch5scene29CSceneNodeAnimatorFlyStraightC2ERKNS_4core8vector3dIfEES6_jbj	.text	0x4d902d	192	2	1	thumb		libraries	glitch	CSceneNodeAnimatorFlyStraight.cpp	component scope/prefix/source:glitch;CSceneNodeAnimatorFlyStraight.cpp
 51788	_ZN7gameswf5arrayINS_9smart_ptrINS_9characterEEEE9push_backIPS2_EEvRKT_	.text	0x3877fd	48	2	2	thumb		libraries	gameswf	gameswf_player.cpp	component scope/prefix/source:gameswf;gameswf_player.cpp
 51789	_ZN3glf9ThreadMgr3AddEPNS_6ThreadE	.text	0x51085d	108	2	2	thumb		libraries	glf	thread.cpp	component scope/prefix/source:glf;thread.cpp
@@ -51456,7 +51456,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 52273	_ZN7b2World16SetContactFilterEP15b2ContactFilter	.text	0x56bd05	12	2	1	thumb		libraries	box2d	b2World.cpp	component scope/prefix/source:b2World;b2World.cpp
 52274	_ZN18AchievementManager5resetEv	.text	0x2cce7d	192	2	1	thumb		meta		Achievements.cpp	symbol scope:AchievementManager
 52275	_ZN3vox13DriverAndroidD1Ev	.text	0x5605a5	32	2	1	thumb		libraries	vox	vox_driver_android.cpp	component scope/prefix/source:vox;vox_driver_android.cpp
-52276	_Z13ResumeFromIntv	.text	0x515075	28	2	1	thumb		app		app.cpp	symbol scope:ResumeFromInt
+52276	_Z13ResumeFromIntv	.text	0x515075	28	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:ResumeFromInt;app.cpp
 52277	_ZN6glitch2io11CAttributes13getQuaternionEPKc	.text	0x3f8599	64	2	1	thumb		libraries	glitch	CAttributes.cpp	component scope/prefix/source:glitch;CAttributes.cpp
 52278	_ZN3vox9VoxEngine22Get3DEmitterParameteriERNS_13EmitterHandleEiRi	.text	0x548955	32	2	1	thumb		libraries	vox	vox.cpp	component scope/prefix/source:vox;vox.cpp
 52279	get_crc_table_igp	.text	0x58c714	28	2	1	arm		libraries	zlib	crc32.c	named C API family from reference classifier
@@ -53960,7 +53960,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 54814	_ZN6glitch5scene24CParticleCylinderEmitter12setDirectionERKNS_4core8vector3dIfEE	.text	0x50a041	14	2	2	thumb		libraries	glitch	CParticleCylinderEmitter.cpp	component scope/prefix/source:glitch;CParticleCylinderEmitter.cpp
 54815	_ZN6MenuFX5State4ShowEv	.text	0x358ab9	2	2	2	thumb		ui		MenuState.cpp	symbol scope:MenuFX
 54816	_ZNSt4priv14_Messages_implC1EbP16_Locale_messages	.text	0x5b3739	60	2	1	thumb		libraries	stlport	facets_byname.cpp	component scope/prefix/source:std;facets_byname.cpp
-54817	_Z13AndroidUpdatev	.text	0x515039	28	2	1	thumb		app		app.cpp	symbol scope:AndroidUpdate
+54817	_Z13AndroidUpdatev	.text	0x515039	28	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:AndroidUpdate;app.cpp
 54818	_ZN3glf8IOStreamC1Ev	.text	0x514ea1	40	2	1	thumb		libraries	glf	stream.cpp	component scope/prefix/source:glf;stream.cpp
 54819	_Z18__gl_noCombineDataPdPPvPfS1_S0_	.text	0x3b59b1	2	2	1	thumb		libraries	glu-tessellator	tess.cpp	GLU tessellation API
 54820	_ZNK6glitch7collada18SAnimationAccessor16getChannelsCountEv	.text	0x49d44d	6	2	1	thumb		libraries	glitch	SColladaAnimationAccessor.cpp	component scope/prefix/source:glitch;SColladaAnimationAccessor.cpp
@@ -57149,7 +57149,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 58041	_ZN6glitch2io10IAttribute7getRectEv	.text	0x282181	12	2	2	thumb		libraries	glitch	Application.cpp	component scope/prefix/source:glitch;Application.cpp
 58042	_ZN7gameswf4hashINS_13texture_cache3keyEPNS1_6regionENS_15fixed_size_hashIS2_EEE16set_raw_capacityEi	.text	0x3c496d	252	2	2	thumb		libraries	gameswf	gameswf_bitmapfont.cpp	component scope/prefix/source:gameswf;gameswf_bitmapfont.cpp
 58043	_ZN7Widgets6ArrowsC2Ev	.text	0x35fa39	48	2	1	thumb		ui		MenuWidget.cpp	symbol scope:Widgets
-58044	_Z20AndroidAddTouchEventiiiii	.text	0x5154e5	168	2	1	thumb		app		app.cpp	symbol scope:AndroidAddTouchEvent
+58044	_Z20AndroidAddTouchEventiiiii	.text	0x5154e5	168	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:AndroidAddTouchEvent;app.cpp
 58045	_ZN16PhysicAttributes22m_AStarStatusIncrementE	.bss	0xaa19e8	2	1	1			characters		PhysicAttributes.cpp	symbol scope:PhysicAttributes; source candidate from matching manifest stem
 58046	_ZN21render_handler_glitchD1Ev	.text	0x3d2c45	408	2	2	thumb		libraries	gameswf	gameswf_render_handler_glitch.cpp	component scope/prefix/source:render_handler_glitch;gameswf_render_handler_glitch.cpp
 58047	_ZN7gameswf12as_selectionD1Ev	.text	0x3ae801	32	2	2	thumb		libraries	gameswf	as_selection.cpp	component scope/prefix/source:gameswf;as_selection.cpp
@@ -59737,7 +59737,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 60663	_ZNK6glitch5scene10ISceneNode10getScopeIDEv	.text	0x3e9489	20	2	1	thumb		libraries	glitch	ISceneNode.cpp	component scope/prefix/source:glitch;ISceneNode.cpp
 60664	_ZTVN5Menus6DialogE	.data.rel.ro	0x650510	80	1	1			ui			symbol scope:Menus
 60665	png_set_rgb_to_gray_fixed	.text	0x4b6d55	244	2	1	thumb		libraries	libpng	pngrtran.c	component scope/prefix/source:png_set_rgb_to_gray_fixed;pngrtran.c
-60666	_Z14SetOrientationN3glf11OrientationE	.text	0x5150b1	32	2	1	thumb		characters		app.cpp	symbol scope:SetOrientation
+60666	_Z14SetOrientationN3glf11OrientationE	.text	0x5150b1	32	2	1	thumb		libraries	glf	app.cpp	defined in app.cpp, which retail built from lib/glf/source/app
 60667	_ZN8RenderFX10SetVisibleEPKcb	.text	0x3b1935	18	2	1	thumb		rendering		menufx.cpp	symbol scope:RenderFX; source-marker subsystem differs:ui
 60668	_ZThn4_N6glitch5scene27CSceneNodeAnimatorFlyCircleD0Ev	.text	0x4d8ba8	20	2	2	arm		libraries	glitch	CSceneNodeAnimatorFlyCircle.cpp	component scope/prefix/source:glitch;CSceneNodeAnimatorFlyCircle.cpp
 60669	_ZN9Character11pitManeuverEv	.text	0x30c1d5	272	2	1	thumb		characters		Character.cpp	symbol scope:Character
@@ -63298,7 +63298,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 64264	_ZGVZN12CGameFactory11getInstanceEvE2gf	.bss	0x68148c	4	1	2			unassigned			no matching rule
 64265	_ZN14ScriptCommands12ActorCopStopD1Ev	.text	0x2ed171	52	2	2	thumb		scripting		ScriptCommands.cpp	symbol scope:ScriptCommands
 64266	_ZNK6glitch5scene13CSceneManager8isCulledERKNS_4core8aabbox3dIfEENS0_14E_CULLING_TYPEE	.text	0x3dd0f1	184	2	1	thumb		libraries	glitch	CSceneManager.cpp	component scope/prefix/source:glitch;CSceneManager.cpp
-64267	_Z14DeviceKeyPressi	.text	0x515055	32	2	1	thumb		app		app.cpp	symbol scope:DeviceKeyPress
+64267	_Z14DeviceKeyPressi	.text	0x515055	32	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:DeviceKeyPress;app.cpp
 64268	_ZN6glitch7collada15animation_track12CInterpreterINS1_6CMixinIfLi3ENS1_18SSceneNodePositionELin1EfEEfLi3ENS1_15SUseDefaultLerpIcEEE18getKeyBasedValueExERKNS0_18SAnimationAccessorEiiifPv	.text	0x470959	246	2	2	thumb		libraries	glitch	CColladaDatabase.cpp	component scope/prefix/source:glitch;CColladaDatabase.cpp
 64269	_ZN7gameswf15sprite_instance16set_frame_scriptEi	.text	0x3947a1	44	2	1	thumb		libraries	gameswf	gameswf_sprite.cpp	component scope/prefix/source:gameswf;gameswf_sprite.cpp
 64270	_ZN5Menus8MinisaveD0Ev	.text	0x35c8f9	40	2	2	thumb		ui		MenuState.cpp	symbol scope:Menus
@@ -63966,7 +63966,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 64936	jround_up	.text	0x4b068d	16	2	1	thumb		libraries	libjpeg	jutils.c	named C API family from reference classifier
 64937	_ZN3vox11RandomGroup8GetStateEPNS_16RandomGroupStateE	.text	0x55c529	48	2	1	thumb		libraries	vox	vox_native_playlists.cpp	component scope/prefix/source:vox;vox_native_playlists.cpp
 64938	mpc_decoder_read_bitstream_sv8	.text	0x564541	1804	2	1	thumb		libraries	musepack	mpc_decoder.c	Musepack decoder API
-64939	_Z14SetOrientationN3glf5EventE	.text	0x28374d	60	2	1	thumb		characters		Application.cpp	symbol scope:SetOrientation; source-marker subsystem differs:app
+64939	_Z14SetOrientationN3glf5EventE	.text	0x28374d	60	2	1	thumb		characters		Application.cpp	game function defined in Application.cpp
 64940	_ZNK6glitch7collada15animation_track10CVirtualExINS1_13CApplyValueExINS_4core10quaternionENS1_25CSceneNodeQuaternionMixinIcEEEEE16getIdentityValueEPv	.text	0x46cbf5	16	2	2	thumb		libraries	glitch	CColladaDatabase.cpp	component scope/prefix/source:glitch;CColladaDatabase.cpp
 64941	_ZN4Boat18respondToCollisionERKN6glitch4core8vector3dIfEEf	.text	0x337471	540	2	1	thumb		vehicles		Boat.cpp	symbol scope:Boat
 64942	_ZN7gameswf15as_date_getyearERKNS_7fn_callE	.text	0x3a9bc1	36	2	1	thumb		libraries	gameswf	as_date.cpp	component scope/prefix/source:gameswf;as_date.cpp
@@ -65305,7 +65305,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 66296	_ZThn8_N14ScriptCommands17ActorArrestTargetD0Ev	.text	0x2f8bb0	20	2	2	arm		scripting		ScriptCommands.cpp	symbol scope:ScriptCommands
 66297	_ZN6glitch5scene10ISceneNode21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	.text	0x3ea345	580	2	1	thumb		libraries	glitch	ISceneNode.cpp	component scope/prefix/source:glitch;ISceneNode.cpp
 66298	_ZN6Camera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff	.text	0x34ff6d	2	2	2	thumb		core		Camera.cpp	symbol scope:Camera
-66299	_Z11PauseDueIntv	.text	0x51525d	64	2	1	thumb		app		app.cpp	symbol scope:PauseDueInt
+66299	_Z11PauseDueIntv	.text	0x51525d	64	2	1	thumb		libraries	glf	app.cpp	component scope/prefix/source:PauseDueInt;app.cpp
 66300	_ZN6glitch4core6detail15SIDedCollectionIN5boost13intrusive_ptrINS_5video8ITextureEEEtLb0ENS5_6detail14texturemanager18STexturePropertiesENS1_15sidedcollection12SValueTraitsEE16ClearOnInterruptEv	.text	0x4455bd	8	2	2	thumb		libraries	glitch	CTextureManager.cpp	component scope/prefix/source:glitch;CTextureManager.cpp
 66301	_ZN13ScriptCommandIN4Data13ActorWaitStopEED0Ev	.text	0x2f7e69	56	2	2	thumb		scripting		ScriptCommands.cpp	symbol scope:ScriptCommand
 66302	_ZNK6glitch5scene21CParticlePointEmitter24getMaxParticlesPerSecondEv	.text	0x50b925	4	2	2	thumb		libraries	glitch	CParticlePointEmitter.cpp	component scope/prefix/source:glitch;CParticlePointEmitter.cpp

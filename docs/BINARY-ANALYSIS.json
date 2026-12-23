@@ -744,8 +744,8 @@
       "code_bytes": 19748
     },
     "app": {
-      "functions": 272,
-      "code_bytes": 28392
+      "functions": 263,
+      "code_bytes": 27768
     },
     "audio": {
       "functions": 197,
@@ -764,8 +764,8 @@
       "code_bytes": 2478
     },
     "characters": {
-      "functions": 626,
-      "code_bytes": 135374
+      "functions": 625,
+      "code_bytes": 135342
     },
     "combat": {
       "functions": 165,
@@ -792,8 +792,8 @@
       "code_bytes": 354794
     },
     "glf": {
-      "functions": 388,
-      "code_bytes": 21662
+      "functions": 398,
+      "code_bytes": 22318
     },
     "glitch": {
       "functions": 8450,
@@ -882,10 +882,10 @@
   },
   "mixed_alias_groups": 0,
   "game_scope": {
-    "total_code": 916506,
+    "total_code": 915850,
     "total_data": 67204,
-    "total_functions": 8026,
-    "excluded_function_extents": 16960,
+    "total_functions": 8016,
+    "excluded_function_extents": 16970,
     "excluded_data_extents": 2255,
     "unattributed_stored_data_bytes": 151873,
     "data_scope": "classified file-backed game objects; unnamed and unresolved data excluded"

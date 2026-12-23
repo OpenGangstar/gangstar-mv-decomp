@@ -50,7 +50,7 @@ class ReportingTests(unittest.TestCase):
                         "total_functions", "matched_functions"):
                 self.assertEqual(sum(unit["measures"][key] for unit in report["units"]),
                                  report["measures"][key])
-            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8026)
+            self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8016)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
             selected = {int(symbol["address"], 16) & ~1 for spec in CONFIG["units"].values()
                         for symbol in spec["symbols"].values() if symbol["kind"] == "code"}

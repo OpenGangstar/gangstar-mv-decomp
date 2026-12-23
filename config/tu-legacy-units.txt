@@ -1,6 +1,5 @@
 # got-tools-v3.7: units without "tu" (per-function legacy layout). This list may only shrink.
 achievements-localization
-android-touch-event
 application-instance
 cash-draw2d-thunk
 character-blood-puddle-objects
