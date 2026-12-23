@@ -30,7 +30,9 @@ Flags: the TouchScreenAndroid.cpp TU set.
 
 - `processTouch` and `processTouchRelease`, with their `_ZThn8_` thunks, and the C1/C2
   constructors: open. A processTouchRelease near match is in other workers' `nonmatching/input/`.
-- The six stick-event destructors (D1/D0) and `Point2D<short>`'s D1/D0: retail-WEAK and
+- (Selected since r19, 2026-12-24: the destructors of the three released events, emitted with
+  `used`; their vtables are uncredited referrers.)
+  The six stick-event destructors (D1/D0) and `Point2D<short>`'s D1/D0: retail-WEAK and
   reached only from the open functions. Selecting them needs forced emission and their
   own COMDAT vtables. `Point2D<short>` is a foreign COMDAT in tu-touch-screen-android.
 - `_GLOBAL__I_` (glitch::ps::vHalf initializer): matched, see docs/BUILDING.md (got-tools v3.7.11).

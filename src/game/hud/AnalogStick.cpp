@@ -9,9 +9,9 @@
 // HudElement's flag accessors and draw() are inline in its header, so this TU emits WEAK
 // copies; _ZTV11AnalogStick is their only referrer here.
 //
-// Not defined here: processTouchRelease (open, with its thunk) and the six destructors of the
-// stick-released events, which are reached only from that function. Point2D<short> is
-// instantiated explicitly (folded in from the misc-2 pool worker).
+// Not defined here: processTouchRelease (open, with its thunk). Only that function constructs the
+// stick-released events, so `used` emits their inline destructors (see the classes). Point2D<short>
+// is instantiated explicitly (folded in from the misc-2 pool worker).
 //
 // Class views are partial: offsets are those of the retail loads and stores; gaps are
 // unobserved padding. HudElement's layout follows the verified HudElement.cpp unit.
@@ -74,6 +74,38 @@ class EvUpDownStickMove : public IEvent {
 public:
     EvUpDownStickMove(bool value, float offset) : IEvent(11), released(value), displacementX(offset) {}
     virtual ~EvUpDownStickMove() {}
+
+private:
+    bool released;        // +8
+    float displacementX;  // +12
+};
+
+// The released events are raised by processTouchRelease alone, which is not matched yet. Retail
+// keeps this file's weak copies of their destructors and vtables, so `used` emits them.
+class EvStickReleased : public IEvent {
+public:
+    EvStickReleased(float value, float offset) : IEvent(8), displacement(value), displacementX(offset) {}
+    virtual __attribute__((used)) ~EvStickReleased() {}
+
+private:
+    float displacement;   // +8
+    float displacementX;  // +12
+};
+
+class EvLeftRightStickReleased : public IEvent {
+public:
+    EvLeftRightStickReleased(bool value, float offset) : IEvent(10), released(value), displacementX(offset) {}
+    virtual __attribute__((used)) ~EvLeftRightStickReleased() {}
+
+private:
+    bool released;        // +8
+    float displacementX;  // +12
+};
+
+class EvUpDownStickReleased : public IEvent {
+public:
+    EvUpDownStickReleased(bool value, float offset) : IEvent(12), released(value), displacementX(offset) {}
+    virtual __attribute__((used)) ~EvUpDownStickReleased() {}
 
 private:
     bool released;        // +8

@@ -58459,13 +58459,25 @@
           "address": "0x2b8371",
           "kind": "code"
         },
+        "_ZN15EvStickReleasedD1Ev": {
+          "kind": "code",
+          "address": "0x2b8389"
+        },
         "_ZN20EvLeftRightStickMoveD1Ev": {
           "address": "0x2b83a1",
           "kind": "code"
         },
+        "_ZN24EvLeftRightStickReleasedD1Ev": {
+          "kind": "code",
+          "address": "0x2b83b9"
+        },
         "_ZN17EvUpDownStickMoveD1Ev": {
           "address": "0x2b83d1",
           "kind": "code"
+        },
+        "_ZN21EvUpDownStickReleasedD1Ev": {
+          "kind": "code",
+          "address": "0x2b83e9"
         },
         "_ZN11AnalogStick10switchModeENS_4ModeE": {
           "kind": "code",
@@ -58483,6 +58495,18 @@
           "kind": "code",
           "address": "0x2b8435",
           "binding": "local"
+        },
+        "_ZN24EvLeftRightStickReleasedD0Ev": {
+          "kind": "code",
+          "address": "0x2b8451"
+        },
+        "_ZN21EvUpDownStickReleasedD0Ev": {
+          "kind": "code",
+          "address": "0x2b8471"
+        },
+        "_ZN15EvStickReleasedD0Ev": {
+          "kind": "code",
+          "address": "0x2b8491"
         },
         "_ZN20EvLeftRightStickMoveD0Ev": {
           "address": "0x2b84b1",
@@ -58695,8 +58719,11 @@
       "extra_definitions": [
         "_ZTV11AnalogStick",
         "_ZTV11EvStickMove",
+        "_ZTV15EvStickReleased",
         "_ZTV17EvUpDownStickMove",
         "_ZTV20EvLeftRightStickMove",
+        "_ZTV21EvUpDownStickReleased",
+        "_ZTV24EvLeftRightStickReleased",
         "_ZTV7Point2DIsE"
       ],
       "comdat_referrers": {
@@ -58708,6 +58735,10 @@
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "54e5da5361a5dda30c4582e1b914f3aa6e83867cce4547cf1d131a88644bdce2"
         },
+        "_ZTV15EvStickReleased": {
+          "sha256": "f38533fe3d1df3aa553ffb02c6f7f8ccb231ebb9cfcbbfcc652118b19f86c6e7",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
         "_ZTV17EvUpDownStickMove": {
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "8540dae945e385607a00feb48ec2a24edb5b8491e0b36dc6f6252a901e4d53a7"
@@ -58716,12 +58747,23 @@
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
           "sha256": "dfd967fd76103ceb29dae82fe2a426181e2da1be1eb60033cc1cb53dc8267163"
         },
+        "_ZTV21EvUpDownStickReleased": {
+          "sha256": "ec86f58ebeb2758b445dec812bc640bb1a35c31d53c7b864924d4019251cd352",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
+        "_ZTV24EvLeftRightStickReleased": {
+          "sha256": "62480fd5b9ace9b8e4b4924e7a8f38995bf82db53392a213e095ae52d2382d6e",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
         "_ZTV7Point2DIsE": {
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
           "sha256": "0fe4b36354faf3ef56862550e380865f14f5bac9289afa3e369cf73656234ba6"
         }
       },
       "discarded_definitions": [
+        "_ZN15EvStickReleasedD2Ev",
+        "_ZN21EvUpDownStickReleasedD2Ev",
+        "_ZN24EvLeftRightStickReleasedD2Ev",
         "_ZN7Point2DIsED2Ev"
       ],
       "local_data": {

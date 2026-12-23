@@ -4,7 +4,9 @@ Retail symbol `_ZN11AnalogStick19processTouchReleaseEv`, thumb, 192 bytes, with
 its ARM thunk `_ZThn8_N11AnalogStick19processTouchReleaseEv` (0x2b8660). It is the
 only function that emits the WEAK destructors of EvStickReleased,
 EvLeftRightStickReleased and EvUpDownStickReleased (D1 0x2b8388/0x2b83b8/0x2b83e8,
-D0 0x2b8490/0x2b8450/0x2b8470), so those six stay uncredited until it matches.
+D0 0x2b8490/0x2b8450/0x2b8470). Those six are selected in `tu-analog-stick` since r19 (2026-12-24)
+without it: `__attribute__((used))` emits them, and their vtables are the declared COMDAT referrers.
+The thunk still waits, because the function has no form of the retail size (200, 204 and 212 bytes).
 
 Best attempt: `AnalogStickProcessTouchRelease.cpp` here, as a GOT unit
 (`miami_got_generic_v1`, the standard GOT flags). The thunk and all six event
