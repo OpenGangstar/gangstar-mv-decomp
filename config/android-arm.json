@@ -78871,7 +78871,8 @@
           "address": "0x5fb19c",
           "size": 4,
           "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
-          "merged_foreign": true
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata._ZL18widgetMainMenuName": {
           "address": "0x5c3fe8",
@@ -79113,7 +79114,8 @@
           "address": "0x5e0d80",
           "size": 4,
           "sha256": "bce941d196c26696f1f5d701d21a8a9e414e81d6e15a48f3663313e3cd7cc4b9",
-          "merged_foreign": true
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata._ZL14shopButtonPath": {
           "address": "0x5c44c8",
@@ -79395,7 +79397,8 @@
           "address": "0x5c1210",
           "size": 8,
           "sha256": "84c5c4cc730c2a75622023c70312b6c62c3774dc748be8f23eaa64e87d97f760",
-          "merged_foreign": true
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata._ZL18objectiveArrowPath": {
           "address": "0x5c4a9c",
@@ -79406,7 +79409,8 @@
           "address": "0x5d4988",
           "size": 4,
           "sha256": "a979e766955e6d6c54916ce6c1144b9c51ee9d099444c00ac13ac028d39549c1",
-          "merged_foreign": true
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata._ZL24tutoBlockCloseButtonPath": {
           "address": "0x5c4b78",
