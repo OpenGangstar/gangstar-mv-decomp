@@ -77039,6 +77039,20 @@
           "sha256": "660265fec5729d078c55ed6edce3a8f165f239e0ac169e5ff1ca1890082d03f3",
           "relocations_sha256": "b033c37169607126020e2031e204cbc845799733124bc38e1ded8a713e1e40c4"
         }
+      },
+      "foreign_comdats": {
+        "_ZN7Point2DIsED0Ev": {
+          "sha256": "954d8528e732015b96cea5e63727c92fb3f9d59c250057c8bad1e4b5c15e73e7",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN7Point2DIsED1Ev": {
+          "sha256": "7fdb43db535047d32d3b6007dbafea04d54fb15f7df7705dfe9888ca5b37ecce",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZTV7Point2DIsE": {
+          "sha256": "0fe4b36354faf3ef56862550e380865f14f5bac9289afa3e369cf73656234ba6",
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
       }
     },
     "tu-path": {
