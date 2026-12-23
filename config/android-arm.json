@@ -4944,39 +4944,6 @@
         }
       }
     },
-    "data-behavior-finalize": {
-      "source": "src/game/ai/DataBehaviorFinalize.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN4Data9IBehavior8finalizeEv": {
-          "kind": "code",
-          "address": "0x2c909d"
-        },
-        "_ZN4Data13BehaviorChild8finalizeEv": {
-          "kind": "code",
-          "address": "0x2c90b5"
-        }
-      },
-      "external_functions": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
     "file-manager-names": {
       "source": "src/game/persistence/FileManagerNames.cpp",
       "flags": [
@@ -5166,14 +5133,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_": {
-          "address": "0x2c9061",
-          "kind": "code"
-        },
-        "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_": {
-          "address": "0x2c9071",
-          "kind": "code"
-        },
         "_ZN12StreamReader6readAsIbEEvP11IStreamBasePT_": {
           "address": "0x2eb281",
           "kind": "code"
@@ -71077,6 +71036,22 @@
         "_ZN15BehaviorManager14resolveScriptsEv": {
           "kind": "code",
           "address": "0x2c99d1"
+        },
+        "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_": {
+          "kind": "code",
+          "address": "0x2c9061"
+        },
+        "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_": {
+          "kind": "code",
+          "address": "0x2c9071"
+        },
+        "_ZN4Data9IBehavior8finalizeEv": {
+          "kind": "code",
+          "address": "0x2c909d"
+        },
+        "_ZN4Data13BehaviorChild8finalizeEv": {
+          "kind": "code",
+          "address": "0x2c90b5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -71138,7 +71113,8 @@
         ".rodata._ZL11kSourceFile": {
           "address": "0x5ba854",
           "size": 64,
-          "sha256": "22158eff0aa2140d13eba67548bdb004218789797f64944ed2ac4e7a4451f329"
+          "sha256": "22158eff0aa2140d13eba67548bdb004218789797f64944ed2ac4e7a4451f329",
+          "merged_foreign": true
         },
         ".rodata._ZL14kBehaviorsFile": {
           "address": "0x5ba8c4",
@@ -71168,7 +71144,13 @@
             ]
           ]
         }
-      }
+      },
+      "kept_weak": [
+        "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_",
+        "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_",
+        "_ZN4Data13BehaviorChild8finalizeEv",
+        "_ZN4Data9IBehavior8finalizeEv"
+      ]
     },
     "tu-world-descriptor": {
       "source": "src/game/world/WorldDescriptor.cpp",

@@ -113,7 +113,6 @@ custom-scene-manager-ctor
 custom-scene-manager-dtor
 custom-scene-manager-set-low-res-city
 custom-scene-manager-set-ocean
-data-behavior-finalize
 data-finalize-a
 data-finalize-arrays-a
 data-finalize-arrays-b

@@ -16,10 +16,30 @@
 class IStreamBase {
 public:
     virtual ~IStreamBase();
+    virtual unsigned long long size() const = 0;
+    virtual bool canRead() const = 0;
+    virtual bool canWrite() const = 0;
+    virtual unsigned long long read(unsigned char* destination, unsigned long long size) = 0; // +20
+    virtual unsigned long long write(const unsigned char* source, unsigned long long size) = 0;
 };
 
 class IFileStream : public IStreamBase {
 };
+
+// readAs<int> and readAs<unsigned int> are retail-weak instantiations with no
+// matched caller yet (Data::IBehavior::read and Data::Behavior::read are not
+// reconstructed); kept_weak in config.
+class StreamReader {
+public:
+    template <typename T>
+    static void readAs(IStreamBase* stream, T* value)
+    {
+        stream->read(reinterpret_cast<unsigned char*>(value), sizeof(T));
+    }
+};
+
+template void StreamReader::readAs<int>(IStreamBase*, int*);
+template void StreamReader::readAs<unsigned int>(IStreamBase*, unsigned int*);
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int tag);
 inline void* operator new(unsigned int, void* place) { return place; }
@@ -46,12 +66,39 @@ public:
     IBehavior() : name(0) {}
     virtual ~IBehavior();
 
+    // Retail-weak, no matched caller yet (kept_weak); `used` keeps the
+    // otherwise unreferenced inline body. Folded in from data-behavior-finalize.
+    __attribute__((used)) void finalize()
+    {
+        if (name) {
+            delete[] name;
+            name = 0;
+            unknown08 = 0;
+        }
+    }
+
     int unknown04;
     int unknown08;
     char* name;                 // +0x0c
 };
 
-class BehaviorChild;
+class BehaviorChild {
+public:
+    // Retail-weak, no matched caller yet (kept_weak), as IBehavior::finalize.
+    __attribute__((used)) void finalize()
+    {
+        if (items) {
+            delete[] items;
+            items = 0;
+            count = 0;
+        }
+    }
+
+private:
+    unsigned char unknown00[0x08];
+    int count;      // +0x08
+    int* items;     // +0x0c
+};
 
 class Behavior : public IBehavior {
 public:

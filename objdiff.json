@@ -424,11 +424,6 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "data-behavior-finalize",
-      "target_path": "build/android-arm/target/data-behavior-finalize.o",
-      "base_path": "build/android-arm/base/data-behavior-finalize.o"
-    },
-    {
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
