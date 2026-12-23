@@ -15,7 +15,6 @@ addresses are formed as `(blob + index*stride) + sectionOffset`
 
 | Source | Symbol | Retail | Attempts | Remaining difference / next step |
 | --- | --- | --- | --- | --- |
-| ASpriteNameLookup.cpp | `_ZN7ASprite10GetAnimIdxEPKc`, `_ZN7ASprite11GetFrameIdxEPKc` | 0x3639a1/0x3639fd, 90 each | 2 | 78 vs 90 bytes both times. Attempt 2 hoisted the typed section base before the loop: GCC then walks one pointer IV (`r4 += 12`) and computes the base before the count test; retail computes `section + blob` after the count test, keeps it in sl and steps a separate byte offset (r5 += stride) plus index r4 (6 registers, r3 pushed). Next: base as `section + (int)blob` integer arithmetic, or an explicit byte offset variable. |
 
 GetNumberOfFrameMarkers/GetFrameMarkers later matched (round 2) with the
 nested-frame test written `((flags & 15) << 4) & 0x80`; see

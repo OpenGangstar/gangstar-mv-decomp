@@ -22,6 +22,7 @@
 
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" int strcmp(const char* left, const char* right);
 extern "C" char* strstr(const char* haystack, const char* needle);
 extern "C" char* strncpy(char* destination, const char* source, unsigned int size);
 extern "C" char* strcat(char* destination, const char* source);
@@ -316,6 +317,19 @@ public:
     int frameModuleCount, animationCount, animationFrameCount;     // +16..+24
     unsigned int images, modules, rectangles, frames;              // +28..+40
     unsigned int frameModules, animations, animationFrames;        // +44..+52
+
+    // Record access through a table pointer. The result is a reference: GCC then keeps the
+    // table base and steps a byte offset in the name lookups, as retail does.
+    const Frame& frame(int index) const
+    {
+        const Frame* table = reinterpret_cast<const Frame*>(reinterpret_cast<const char*>(this) + frames);
+        return table[index];
+    }
+    const Anim& animation(int index) const
+    {
+        const Anim* table = reinterpret_cast<const Anim*>(reinterpret_cast<const char*>(this) + animations);
+        return table[index];
+    }
 };
 
 namespace {
@@ -392,6 +406,8 @@ public:
     const SpriteBounds& GetFrameBoundingRect(int frame) const;
     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
     int GetAFrameTime(int animation, int frame) const;
+    int GetAnimIdx(const char* name);
+    int GetFrameIdx(const char* name);
     int GetModuleIdx(const char* name);
     void PaintModule(int module, int x, int y, int flags) const;
     void PaintFModule(int frame, int module, int x, int y, int flags) const;
@@ -569,6 +585,26 @@ int ASprite::GetAFrameTime(int animation, int frame) const
 int ASprite::GetModuleIdx(const char*) { return -1; }
 
 void ASprite::MakeImage(int, unsigned int) {}
+
+int ASprite::GetAnimIdx(const char* name)
+{
+    for (int i = 0; i < data->animationCount; ++i) {
+        const ASpriteData::Anim& entry = data->animation(i);
+        if (strcmp(name, reinterpret_cast<const char*>(data) + entry.nameOffset) == 0)
+            return i;
+    }
+    return -1;
+}
+
+int ASprite::GetFrameIdx(const char* name)
+{
+    for (int i = 0; i < data->frameCount; ++i) {
+        const ASpriteData::Frame& entry = data->frame(i);
+        if (strcmp(name, reinterpret_cast<const char*>(data) + entry.nameOffset) == 0)
+            return i;
+    }
+    return -1;
+}
 
 // Miami additionally byte-swaps the attached data in place.
 void ASprite::_setPtr(unsigned char* bytes)

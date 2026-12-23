@@ -9618,6 +9618,14 @@
           "kind": "code",
           "address": "0x36388d"
         },
+        "_ZN7ASprite10GetAnimIdxEPKc": {
+          "kind": "code",
+          "address": "0x3639a1"
+        },
+        "_ZN7ASprite11GetFrameIdxEPKc": {
+          "kind": "code",
+          "address": "0x3639fd"
+        },
         "_ZN7ASprite7_setPtrEPh": {
           "kind": "code",
           "address": "0x363a59"
@@ -9763,6 +9771,11 @@
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
+        "_ZNK7ASprite11PaintModuleEiiii": {
+          "address": "0x363f35",
+          "size": 1868,
+          "sha256": "43522ad3719837aff100ed638d7202c2d12428746bbaf8e2e38ca4876877a25e"
+        },
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
@@ -9797,6 +9810,18 @@
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
         },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
+        },
         "strcspn": {
           "address": "0x27ec7c",
           "size": 12,
@@ -9820,17 +9845,6 @@
           "size": 12,
           "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
           "plt_got": "0x673fa4"
-        },
-        "memset": {
-          "address": "0x27e958",
-          "size": 12,
-          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
-          "plt_got": "0x673d68"
-        },
-        "_ZNK7ASprite11PaintModuleEiiii": {
-          "address": "0x363f35",
-          "size": 1868,
-          "sha256": "43522ad3719837aff100ed638d7202c2d12428746bbaf8e2e38ca4876877a25e"
         }
       },
       "external_globals": {
