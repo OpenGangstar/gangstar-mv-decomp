@@ -16,3 +16,15 @@ Results:
 - Attempt 3: two separate early returns for the gate. Identical output to attempt 2.
 
 Remaining difference: register allocation. Retail keeps the GOT base in r8, `id` in sl, `loop` in r9 and `this` in r6. GCC uses r4, r6, r7 and r5 for them, which adds live-range copies around the bank loops. The block order also differs: retail places the -1 return after both gate tests. The first difference is at +0xc (the GOT base register). The 8-byte size gap was not located.
+
+## Attempts 4 and 5 (5 of 6 used)
+
+Compiled on their own with the flags of `tu-sound-manager`; nothing was linked.
+
+- Attempt 4: early return for the gate, a `begin()`/`end()` loop, a by-reference maximum in the
+  vector growth, and `-finline-limit=72`: 600/680 B, 309 aligned differences
+  (insertions and deletions included). With that limit GCC no longer inlines the vector growth, which retail
+  has inline. The flag is wrong for this source form.
+- Attempt 5: the same vector shape with the normal flags and the nested gate: 672/680 B, 310
+  differing. The register assignment is still that of attempt 2: GOT base r4, `this` r5, `id`
+  r6 and `loop` r7, against r8, r6, sl and r9 in retail.

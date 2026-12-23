@@ -93,8 +93,7 @@ public:
 };
 
 struct SPair {
-    unsigned int first;
-    unsigned int second;
+    unsigned long long value;
 };
 
 namespace detail {
@@ -132,7 +131,7 @@ public:
     void updateHomogeneityInternal(bool force);
     void setStream(unsigned int index, const SVertexStreamData& data)
     {
-        SVertexStream& stream = streams[index];
+        SVertexStream& stream = getStreams()[index];
         stream.buffer = data.buffer;
         stream.offset = data.offset;
         stream.valueType = data.valueType;
@@ -145,7 +144,9 @@ public:
     int vertexCount;              // +8
     unsigned char streamCount;    // +0xc
     unsigned char unknownD[0x14 - 0xd];
-    SVertexStream streams[2];     // +0x14
+
+    // The streams are stored behind the object.
+    SVertexStream* getStreams() { return reinterpret_cast<SVertexStream*>(this + 1); }
 };
 
 class IVideoDriver {
@@ -209,9 +210,10 @@ boost::intrusive_ptr<glitch::scene::IMesh> CLightFactory::createGeometry(
         glitch::collada::CColladaFactory::createGeometry(database, driver, geometry);
     if (strstr(geometry->name, "car_body")) {
         boost::intrusive_ptr<glitch::scene::IMeshBuffer> meshBuffer = mesh->getMeshBuffer(0);
-        CVertexStreams* streams = meshBuffer->getVertexStreams();
+        glitch::scene::IMeshBuffer* const buffer = meshBuffer.get();
+        CVertexStreams* streams = buffer->getVertexStreams();
         if (streams->streamCount > 1) {
-            SVertexStream& stream = streams->streams[1];
+            SVertexStream& stream = streams->getStreams()[1];
             const int vertexCount = streams->vertexCount;
             const unsigned short valueType = stream.valueType;
             const unsigned short componentCount = stream.componentCount;
@@ -224,14 +226,14 @@ boost::intrusive_ptr<glitch::scene::IMesh> CLightFactory::createGeometry(
             boost::intrusive_ptr<IBuffer> copy = GetVideoDriver()->createBuffer(0, 0, 0, 0, true);
             copy->reset(size, CustomAlloc(size, CGAMEFACTORY_FILE, 304, 2), true);
             boost::intrusive_ptr<IBuffer> target = copy;
-            SPair* destination = static_cast<SPair*>(target->map(EBMA_WRITE));
+            SPair* destination = static_cast<SPair*>(copy->map(EBMA_WRITE));
             for (int i = 0; i < vertexCount; ++i)
                 destination[i] = *reinterpret_cast<SPair*>(source + i * stream.stride);
             if (source)
                 stream.buffer->unmap();
             {
                 SVertexStreamData data(copy, 0, valueType, componentCount, stride);
-                meshBuffer->getVertexStreams()->setStream(1, data);
+                buffer->getVertexStreams()->setStream(1, data);
             }
             if (destination)
                 target->unmap();
