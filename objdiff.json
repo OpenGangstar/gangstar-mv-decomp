@@ -69,11 +69,6 @@
       "target_path": "build/android-arm/target/sound-manager-playing-count.o"
     },
     {
-      "name": "menu-manager-constructors",
-      "target_path": "build/android-arm/target/menu-manager-constructors.o",
-      "base_path": "build/android-arm/base/menu-manager-constructors.objdiff.elf"
-    },
-    {
       "name": "statistics-constructors",
       "target_path": "build/android-arm/target/statistics-constructors.o",
       "base_path": "build/android-arm/base/statistics-constructors.objdiff.elf"
@@ -142,21 +137,6 @@
       "name": "actor-exit-climb-setup",
       "target_path": "build/android-arm/target/actor-exit-climb-setup.o",
       "base_path": "build/android-arm/base/actor-exit-climb-setup.elf"
-    },
-    {
-      "name": "menu-manager-localization",
-      "target_path": "build/android-arm/target/menu-manager-localization.o",
-      "base_path": "build/android-arm/base/menu-manager-localization.elf"
-    },
-    {
-      "name": "menu-manager-set-text",
-      "target_path": "build/android-arm/target/menu-manager-set-text.o",
-      "base_path": "build/android-arm/base/menu-manager-set-text.elf"
-    },
-    {
-      "name": "menu-manager-helpers",
-      "target_path": "build/android-arm/target/menu-manager-helpers.o",
-      "base_path": "build/android-arm/base/menu-manager-helpers.elf"
     },
     {
       "name": "menu-state-update-localization",
@@ -249,24 +229,9 @@
       "base_path": "build/android-arm/base/menu-state-small-family.objdiff.elf"
     },
     {
-      "name": "menu-manager-text-accessors",
-      "target_path": "build/android-arm/target/menu-manager-text-accessors.o",
-      "base_path": "build/android-arm/base/menu-manager-text-accessors.o"
-    },
-    {
-      "name": "menu-manager-small-family",
-      "target_path": "build/android-arm/target/menu-manager-small-family.o",
-      "base_path": "build/android-arm/base/menu-manager-small-family.objdiff.elf"
-    },
-    {
       "name": "menu-state-widget-focus-family",
       "target_path": "build/android-arm/target/menu-state-widget-focus-family.o",
       "base_path": "build/android-arm/base/menu-state-widget-focus-family.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-is-current-state",
-      "target_path": "build/android-arm/target/menu-manager-is-current-state.o",
-      "base_path": "build/android-arm/base/menu-manager-is-current-state.objdiff.elf"
     },
     {
       "name": "menu-ingame-lost-focus-family",
@@ -284,19 +249,9 @@
       "base_path": "build/android-arm/base/menu-dialog-got-focus.objdiff.elf"
     },
     {
-      "name": "menu-manager-set-menufx-text-by-name",
-      "target_path": "build/android-arm/target/menu-manager-set-menufx-text-by-name.o",
-      "base_path": "build/android-arm/base/menu-manager-set-menufx-text-by-name.objdiff.elf"
-    },
-    {
       "name": "menu-ingame-shop-got-focus",
       "target_path": "build/android-arm/target/menu-ingame-shop-got-focus.o",
       "base_path": "build/android-arm/base/menu-ingame-shop-got-focus.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-get-current-state-name",
-      "target_path": "build/android-arm/target/menu-manager-get-current-state-name.o",
-      "base_path": "build/android-arm/base/menu-manager-get-current-state-name.objdiff.elf"
     },
     {
       "name": "info-achievements-lost-focus",
@@ -312,11 +267,6 @@
       "name": "menu-infos-update",
       "target_path": "build/android-arm/target/menu-infos-update.o",
       "base_path": "build/android-arm/base/menu-infos-update.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-tutorial-flags",
-      "target_path": "build/android-arm/target/menu-manager-tutorial-flags.o",
-      "base_path": "build/android-arm/base/menu-manager-tutorial-flags.objdiff.elf"
     },
     {
       "name": "menu-callbacks",
@@ -387,16 +337,6 @@
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
-    },
-    {
-      "name": "menu-file-callbacks",
-      "target_path": "build/android-arm/target/menu-file-callbacks.o",
-      "base_path": "build/android-arm/base/menu-file-callbacks.elf"
-    },
-    {
-      "name": "menu-file-callback-stubs",
-      "target_path": "build/android-arm/target/menu-file-callback-stubs.o",
-      "base_path": "build/android-arm/base/menu-file-callback-stubs.o"
     },
     {
       "name": "vox-file-wrappers",
@@ -662,11 +602,6 @@
       "name": "item-accessors",
       "target_path": "build/android-arm/target/item-accessors.o",
       "base_path": "build/android-arm/base/item-accessors.o"
-    },
-    {
-      "name": "structs-car-rental-read",
-      "target_path": "build/android-arm/target/structs-car-rental-read.o",
-      "base_path": "build/android-arm/base/structs-car-rental-read.elf"
     },
     {
       "name": "lock-animate",
@@ -1554,11 +1489,6 @@
       "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
     },
     {
-      "name": "menumanager-fs-open-func",
-      "target_path": "build/android-arm/target/menumanager-fs-open-func.o",
-      "base_path": "build/android-arm/base/menumanager-fs-open-func.objdiff.elf"
-    },
-    {
       "name": "lowres-city-destructors",
       "target_path": "build/android-arm/target/lowres-city-destructors.o",
       "base_path": "build/android-arm/base/lowres-city-destructors.objdiff.elf"
@@ -1584,19 +1514,9 @@
       "base_path": "build/android-arm/base/info-about-notify.objdiff.elf"
     },
     {
-      "name": "menu-manager-draw",
-      "target_path": "build/android-arm/target/menu-manager-draw.o",
-      "base_path": "build/android-arm/base/menu-manager-draw.objdiff.elf"
-    },
-    {
       "name": "info-about-lost-focus",
       "target_path": "build/android-arm/target/info-about-lost-focus.o",
       "base_path": "build/android-arm/base/info-about-lost-focus.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-push",
-      "target_path": "build/android-arm/target/menu-manager-push.o",
-      "base_path": "build/android-arm/base/menu-manager-push.objdiff.elf"
     },
     {
       "name": "confirm-payment-ctor",
@@ -1804,24 +1724,9 @@
       "base_path": "build/android-arm/base/gauge-subclass-structors.objdiff.elf"
     },
     {
-      "name": "menu-manager-texts",
-      "target_path": "build/android-arm/target/menu-manager-texts.o",
-      "base_path": "build/android-arm/base/menu-manager-texts.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-hide-chapter-intro",
-      "target_path": "build/android-arm/target/menu-manager-hide-chapter-intro.o",
-      "base_path": "build/android-arm/base/menu-manager-hide-chapter-intro.objdiff.elf"
-    },
-    {
       "name": "menu-manager-tutorial-push",
       "target_path": "build/android-arm/target/menu-manager-tutorial-push.o",
       "base_path": "build/android-arm/base/menu-manager-tutorial-push.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-dialog-arrow",
-      "target_path": "build/android-arm/target/menu-manager-dialog-arrow.o",
-      "base_path": "build/android-arm/base/menu-manager-dialog-arrow.objdiff.elf"
     },
     {
       "name": "info-statistics-on-fs-command",
@@ -1837,11 +1742,6 @@
       "name": "info-about-on-fs-command",
       "target_path": "build/android-arm/target/info-about-on-fs-command.o",
       "base_path": "build/android-arm/base/info-about-on-fs-command.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-reset-swipe",
-      "target_path": "build/android-arm/target/menu-manager-reset-swipe.o",
-      "base_path": "build/android-arm/base/menu-manager-reset-swipe.objdiff.elf"
     },
     {
       "name": "main-menu-update",
@@ -1879,16 +1779,6 @@
       "base_path": "build/android-arm/base/menus-option-game-settings-dtor.objdiff.elf"
     },
     {
-      "name": "menu-manager-force-close-tutorial",
-      "target_path": "build/android-arm/target/menu-manager-force-close-tutorial.o",
-      "base_path": "build/android-arm/base/menu-manager-force-close-tutorial.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-switch-to",
-      "target_path": "build/android-arm/target/menu-manager-switch-to.o",
-      "base_path": "build/android-arm/base/menu-manager-switch-to.objdiff.elf"
-    },
-    {
       "name": "menus-map-got-focus",
       "target_path": "build/android-arm/target/menus-map-got-focus.o",
       "base_path": "build/android-arm/base/menus-map-got-focus.objdiff.elf"
@@ -1897,16 +1787,6 @@
       "name": "menus-main-menu-notify",
       "target_path": "build/android-arm/target/menus-main-menu-notify.o",
       "base_path": "build/android-arm/base/menus-main-menu-notify.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-get-text-width",
-      "target_path": "build/android-arm/target/menu-manager-get-text-width.o",
-      "base_path": "build/android-arm/base/menu-manager-get-text-width.objdiff.elf"
-    },
-    {
-      "name": "menu-manager-show-chapter-intro",
-      "target_path": "build/android-arm/target/menu-manager-show-chapter-intro.o",
-      "base_path": "build/android-arm/base/menu-manager-show-chapter-intro.objdiff.elf"
     },
     {
       "name": "tu-vehicle",
@@ -2792,6 +2672,11 @@
       "name": "tu-slide-control",
       "target_path": "build/android-arm/target/tu-slide-control.o",
       "base_path": "build/android-arm/base/tu-slide-control.objdiff.elf"
+    },
+    {
+      "name": "tu-menu-manager",
+      "target_path": "build/android-arm/target/tu-menu-manager.o",
+      "base_path": "build/android-arm/base/tu-menu-manager.objdiff.elf"
     }
   ]
 }
