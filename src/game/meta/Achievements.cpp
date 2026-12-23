@@ -177,8 +177,7 @@ struct Achievement {
 
 struct GameIntVector;
 
-// Stand-in for the local IPA clone
-// vector<int, GameAllocator<int> >::_M_insert_overflow(...).clone.4 (one element at the end).
+// Stand-in for the local IPA clone _M_insert_overflow(...).clone.4; see its definition.
 void achievementIntVectorInsertOverflow(GameIntVector* vector, int* position, const int& value);
 
 // STLport vector<int, GameAllocator<int> > storage.
@@ -808,7 +807,14 @@ char* AchievementManager::Stat::formatString(char* buffer) const
     return buffer;
 }
 
-// Every caller appends one element at the end, so position is always vector->finish.
+// Stand-in for the retail local IPA clone
+// vector<int, GameAllocator<int> >::_M_insert_overflow(...).clone.4 at 0x2cdbb5 (88 bytes). It is
+// NOT byte-equal: it ignores the position argument (every caller appends one element at the end, so
+// position is always vector->finish) and copies with a loop. It only fixes the call target of init
+// (local_extras, uncredited). The real STLport body (copyTrivial through memmove, as Item.cpp's
+// byte-equal clone does) cannot be used here: memmove would be reached only from this local extra,
+// and miami_tu_v1 refuses such extra-only bindings ("extra-only bindings are allowed only on legacy
+// units, not in miami_tu_v1: memmove").
 void achievementIntVectorInsertOverflow(GameIntVector* vector, int*, const int& value)
 {
     const unsigned int oldSize = static_cast<unsigned int>(vector->finish - vector->start);
