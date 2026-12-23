@@ -74455,7 +74455,8 @@
           "address": "0x5bb594",
           "size": 8,
           "sha256": "79fc1bcaa7e0d272f7f61e723cf8830ce856bcdeb22c7ce51fd5a3eb279a6dbc",
-          "merged_foreign": true
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata.str1.4": {
           "address": "0x5bdb78",
