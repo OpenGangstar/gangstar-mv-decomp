@@ -434,10 +434,15 @@ public:
 
 extern int gNumPooledSmoke;
 
+class Vehicle;
+
 class Character {
 public:
-    VSLOT10(0) VSLOT10(1) VSLOT10(2) VSLOT10(3) VSLOT10(4)
-    VSLOT10(5) VSLOT10(6) VSLOT10(7) VSLOT10(8)
+    VSLOT10(0) VSLOT10(1) VSLOT10(2)
+    VSLOT(30) VSLOT(31) VSLOT(32) VSLOT(33)
+    virtual bool isDead() const;                                                   // +0x88
+    VSLOT(35) VSLOT(36) VSLOT(37) VSLOT(38) VSLOT(39)
+    VSLOT10(4) VSLOT10(5) VSLOT10(6) VSLOT10(7) VSLOT10(8)
     VSLOT(90) VSLOT(91) VSLOT(92) VSLOT(93) VSLOT(94) VSLOT(95) VSLOT(96) VSLOT(97)
     virtual void playAnimation(int anim, float speed, int a, int b, int c, int d); // +0x188
 
@@ -447,7 +452,7 @@ public:
     unsigned char unknown4[0x478 - 4];
     float leanSpeed;                // +0x478
     unsigned char unknown47c[0x64c - 0x47c];
-    int currentAnimation;           // +0x64c, nonzero suppresses rider animations
+    Vehicle* chaseVehicle;          // +0x64c, set suppresses rider animations
 };
 
 class PlayerBase {
@@ -626,6 +631,7 @@ public:
     virtual float getHeight() const;
     virtual void* getBoundingBox();
     virtual void Update(int);
+    virtual void Stop();
     virtual void enable();
     virtual void disable();
     virtual void init();
@@ -911,6 +917,13 @@ int Moto::getRightExitAnimation() const
     return 152;
 }
 
+void Moto::_processReverse(int)
+{
+    if (driver && !driver->chaseVehicle)
+        driver->playAnimation(158, 1.0f, 0, 6, 125, 0);
+    brakeForce = -brakeForwardForce;
+}
+
 void Moto::_applyStopCondition()
 {
     if (!keepEngine && unknown3d4 <= 0.5f && engineOn && !unknown450) {
@@ -961,6 +974,14 @@ void Moto::startDriving()
     }
 }
 
+void Moto::Stop()
+{
+    Vehicle::Stop();
+    if (driver && !driver->isDead() && !driver->chaseVehicle)
+        driver->playAnimation(159, 1.0f, 0, 6, 125, 0);
+    riderAccelerating = false;
+}
+
 void Moto::_processBrake(int)
 {
     if (minBrakeSpeed < 80.0f)
@@ -971,7 +992,7 @@ void Moto::_processBrake(int)
     }
     if (driver && driver->isCurrentPlayer()) {
         if (!(flags & 0x40) && !riderAccelerating) {
-            if (driver && __builtin_expect(driver->currentAnimation == 0, 0))
+            if (driver && !driver->chaseVehicle)
                 driver->playAnimation(158, 1.0f, 0, 6, 125, 0);
             brakeForce = -brakeForwardForce;
             body->WakeUp();
@@ -991,7 +1012,7 @@ void Moto::_processAccel(int value)
 {
     Vehicle::_processAccel(value);
     if (!riderAccelerating && driver && !unknown450) {
-        if (!driver->currentAnimation)
+        if (!driver->chaseVehicle)
             driver->playAnimation(156, 1.0f, 0, 6, 125, 0);
         riderAccelerating = true;
     }

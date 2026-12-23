@@ -17275,6 +17275,14 @@
           "kind": "code",
           "address": "0x343f39",
           "binding": "local"
+        },
+        "_ZN4Moto15_processReverseEi": {
+          "kind": "code",
+          "address": "0x3414c5"
+        },
+        "_ZN4Moto4StopEv": {
+          "kind": "code",
+          "address": "0x34186d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -17442,6 +17450,11 @@
           "address": "0x34d7e1",
           "size": 1484,
           "sha256": "43993817d51fced54e380983c31d6c15a0b0a26c2bf2d7a370b002a1039fa453"
+        },
+        "_ZN7Vehicle4StopEv": {
+          "address": "0x348779",
+          "size": 86,
+          "sha256": "7cf67801896316d053316bd9d8f5217dd22662f3aa3a3da25bc22656eb299bb3"
         },
         "_ZN7Vehicle9collisionEN6glitch4core8vector3dIfEEiPS_": {
           "address": "0x34cba1",
