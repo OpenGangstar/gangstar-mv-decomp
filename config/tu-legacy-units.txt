@@ -260,7 +260,6 @@ menus-services-notify
 menus-small-members
 menus-splash-ctor
 mission-condition-be-quick-destructors
-mission-condition-be-quick-evaluate
 mission-condition-evaluate
 mission-trivial
 objective-update-localization

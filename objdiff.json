@@ -1409,11 +1409,6 @@
       "base_path": "build/android-arm/base/character-deleting-destructor.objdiff.elf"
     },
     {
-      "name": "mission-condition-be-quick-evaluate",
-      "target_path": "build/android-arm/target/mission-condition-be-quick-evaluate.o",
-      "base_path": "build/android-arm/base/mission-condition-be-quick-evaluate.objdiff.elf"
-    },
-    {
       "name": "character-melee-attack",
       "target_path": "build/android-arm/target/character-melee-attack.o",
       "base_path": "build/android-arm/base/character-melee-attack.elf"
@@ -2827,6 +2822,11 @@
       "name": "tu-teleport",
       "target_path": "build/android-arm/target/tu-teleport.o",
       "base_path": "build/android-arm/base/tu-teleport.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-be-quick",
+      "target_path": "build/android-arm/target/tu-mission-condition-be-quick.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-be-quick.objdiff.elf"
     }
   ]
 }

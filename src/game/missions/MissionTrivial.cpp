@@ -11,15 +11,6 @@ public:
     __attribute__((used)) int cause() const { return -1; }
 };
 
-class MissionConditionBeQuick {
-public:
-    void draw();
-};
-
-void MissionConditionBeQuick::draw()
-{
-}
-
 // MissionConditionDriveWell::draw is defined in MissionConditionDriveWell.cpp (its
 // retail TU).
 }
