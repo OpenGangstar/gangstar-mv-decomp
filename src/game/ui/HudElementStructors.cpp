@@ -1,5 +1,6 @@
 // Constructors and destructors of Miami HUD widgets inventoried as ui:
-// Background, Cash (destructors only), Message and Shop.
+// Cash (destructors only), Message and Shop. The Background structors moved to the
+// Background.cpp TU unit.
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h, src/game/ui/Background.h, Message.h and Shop.h.
 // See src/game/world/WCH-LICENSE.txt. update() is declared ahead of each
@@ -111,27 +112,6 @@ protected:
     unsigned char unobserved68[20];
 
 };
-
-class Background : public HudElement {
-public:
-    Background(ASprite* sprite, int frame);
-    virtual void update(double elapsed);
-    virtual ~Background();
-
-private:
-    bool blackoutActive;  // +88
-    int blackoutElapsed;  // +92
-};
-
-Background::~Background()
-{
-}
-
-Background::Background(ASprite* sprite, int frame) : HudElement(sprite, frame, false)
-{
-    blackoutElapsed = 0;
-    blackoutActive = false;
-}
 
 class Cash : public HudElement {
 public:

@@ -50,9 +50,6 @@ application-update-tick
 asprite-stubs
 audio-stubs
 audio-trivial-members
-background-draw2d
-background-draw2d-thunk
-background-update
 batch-compile-callback-dtors
 batch-compile-callback-lifetime
 batch-grid-all-done-loading

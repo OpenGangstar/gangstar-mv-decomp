@@ -1,7 +1,12 @@
-// Background::draw2d non-virtual thunk (+4). Source copied from the legacy-b
-// worker's verified unit background-draw2d with the interface bases added;
-// only the thunk is credited to this unit.
-// Adapted from WCH src/game/ui/Background.cpp:85 at 69988911f45f44aa0abe5305ed57be7161e1d984.
+// Background.cpp: one source for the retail translation unit Background.cpp (STT_FILE
+// #3195), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former
+// BackgroundUpdate.cpp, BackgroundDraw2d.cpp and BackgroundDraw2dThunk.cpp units and the
+// Background structors of HudElementStructors.cpp. Functions appear in retail address order.
+// Background::update is the class's key function, so this TU emits the Background vtable.
+//
+// Adapted from WCH src/game/ui/Background.cpp:74,85 and src/game/hud/HudElement.h at
+// 69988911f45f44aa0abe5305ed57be7161e1d984. Miami offsets: blackoutActive +88,
+// blackoutElapsed +92.
 // Copyright (c) 2026 the Gangstar: West Coast Hustle decompilation contributors.
 // WCH MIT notice retained at src/game/rendering/WCH-LICENSE.txt.
 // Copyright (C) 2002-2008 Nikolaus Gebhardt
@@ -19,6 +24,9 @@
 // 2. Altered source versions must be clearly marked as such, and must not be
 // misrepresented as being the original software.
 // 3. This notice may not be removed or altered from any source distribution.
+
+
+class ASprite;
 
 namespace glitch {
 namespace core {
@@ -72,44 +80,113 @@ public:
     void GetScreenDimensions(int& width, int& height) const;
 };
 
-// Partial views of the HUD element base and the Background prefix.
-// Interface bases of the Miami HUD elements: primary at +0, drawable at +4,
-// touchable at +8.
-class HudThunkPrimary {
+class IUpdatable {
 public:
-    virtual ~HudThunkPrimary();
+    virtual ~IUpdatable() {}
+    virtual void update(double elapsed) = 0;
 };
 
-class HudThunkDrawable {
+class IDrawable {
 public:
-    virtual ~HudThunkDrawable();
+    virtual ~IDrawable() {}
     virtual void draw() const = 0;
     virtual void draw2d() const = 0;
     virtual int getDrawingLayer() const = 0;
 };
 
-class HudThunkTouchable {
+class ITouchable {
 public:
-    virtual void processTouch(long) = 0;
+    virtual void processTouch(long touch) = 0;
     virtual void processTouchRelease() = 0;
     virtual bool isUsed() const = 0;
 };
 
-class HudElement : public HudThunkPrimary, public HudThunkDrawable, public HudThunkTouchable {
+// irr::core::vector2d<f32> / rect<f32> shapes for the touch region.
+struct vector2df {
+    vector2df(float x, float y) : X(x), Y(y) {}
+    vector2df(const vector2df& other) : X(other.X), Y(other.Y) {}
+    vector2df& operator=(const vector2df& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    float X;
+    float Y;
+};
+
+struct dimension2df {
+    dimension2df(float width, float height) : Width(width), Height(height) {}
+    float Width;
+    float Height;
+};
+
+struct HudTouchRegion {
+    HudTouchRegion(float x, float y, float x2, float y2) : UpperLeftCorner(x, y), LowerRightCorner(x2, y2) {}
+    HudTouchRegion(const vector2df& position, const dimension2df& size)
+        : UpperLeftCorner(position), LowerRightCorner(position.X + size.Width, position.Y + size.Height) {}
+    vector2df UpperLeftCorner;
+    vector2df LowerRightCorner;
+};
+
+class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
+    HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
+    virtual void update(double elapsed);
+    virtual void hide();
+    virtual void show();
+    virtual bool isVisible() const;
+    virtual bool isBlinking() const;
+    virtual HudTouchRegion getTouchRegion();
+    virtual void reset();
+    virtual void setHand(bool hand);
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+    virtual void setUsed(bool used);
+    virtual void draw() const;
     virtual void draw2d() const;
+    virtual int getDrawingLayer() const;
+
+protected:
+    unsigned int flags;          // +12
+    HudTouchRegion touchRegion;  // +16
+    float unknown32;
+    float unknown36;
+    bool wasInRegionLastFrame;   // +40
+    ASprite* sprite;             // +44
+    int frame;                   // +48
+    int unknown52;
+    int unknown56;
+    int unknown60;
+    int unknown64;
+    unsigned char unobserved68[20];
+
 };
 
 class Background : public HudElement {
 public:
+    virtual void update(double elapsed);
     virtual ~Background();
     virtual void draw2d() const;
+    Background(ASprite* sprite, int frame);
 
 private:
-    unsigned char unknown12[76];
-    bool blackoutActive; // +88
+    bool blackoutActive;  // +88
+    int blackoutElapsed;  // +92
 };
+
+void Background::update(double elapsed)
+{
+    if (blackoutActive) {
+        blackoutElapsed += elapsed;
+        if (blackoutElapsed > 250) {
+            blackoutElapsed = 0;
+            blackoutActive = false;
+        }
+    }
+}
 
 void Background::draw2d() const
 {
@@ -125,4 +202,14 @@ void Background::draw2d() const
                                glitch::core::rect<int>(0, 0, width, height), 0);
     }
     HudElement::draw2d();
+}
+
+Background::~Background()
+{
+}
+
+Background::Background(ASprite* sprite, int frame) : HudElement(sprite, frame, false)
+{
+    blackoutElapsed = 0;
+    blackoutActive = false;
 }

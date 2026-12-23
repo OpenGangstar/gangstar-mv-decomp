@@ -499,11 +499,6 @@
       "base_path": "build/android-arm/base/menu-state-update-localization.elf"
     },
     {
-      "name": "background-draw2d",
-      "target_path": "build/android-arm/target/background-draw2d.o",
-      "base_path": "build/android-arm/base/background-draw2d.elf"
-    },
-    {
       "name": "gs-in-game-menu-draw2d",
       "target_path": "build/android-arm/target/gs-in-game-menu-draw2d.o",
       "base_path": "build/android-arm/base/gs-in-game-menu-draw2d.elf"
@@ -722,11 +717,6 @@
       "name": "info-achievements-lost-focus",
       "target_path": "build/android-arm/target/info-achievements-lost-focus.o",
       "base_path": "build/android-arm/base/info-achievements-lost-focus.objdiff.elf"
-    },
-    {
-      "name": "background-update",
-      "target_path": "build/android-arm/target/background-update.o",
-      "base_path": "build/android-arm/base/background-update.objdiff.elf"
     },
     {
       "name": "cash-get-color",
@@ -3634,11 +3624,6 @@
       "base_path": "build/android-arm/base/hud-spy-gauge-draw2d-thunk.objdiff.elf"
     },
     {
-      "name": "background-draw2d-thunk",
-      "target_path": "build/android-arm/target/background-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/background-draw2d-thunk.objdiff.elf"
-    },
-    {
       "name": "slide-control-draw2d-thunk",
       "target_path": "build/android-arm/target/slide-control-draw2d-thunk.o",
       "base_path": "build/android-arm/base/slide-control-draw2d-thunk.objdiff.elf"
@@ -4417,6 +4402,11 @@
       "name": "tu-event-manager",
       "target_path": "build/android-arm/target/tu-event-manager.o",
       "base_path": "build/android-arm/base/tu-event-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-background",
+      "target_path": "build/android-arm/target/tu-background.o",
+      "base_path": "build/android-arm/base/tu-background.objdiff.elf"
     }
   ]
 }

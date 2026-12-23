@@ -6091,50 +6091,6 @@
         }
       }
     },
-    "background-draw2d": {
-      "source": "src/game/ui/BackgroundDraw2d.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK10Background6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b9481"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZNK11Application19GetScreenDimensionsERiS0_": {
-          "address": "0x2836cd",
-          "size": 28,
-          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
-        },
-        "_ZN6glitch5video9C2DDriver15draw2DRectangleENS0_6SColorERKNS_4core4rectIiEEPS6_": {
-          "address": "0x4682c9",
-          "size": 144,
-          "sha256": "49cd32d7cd036fbe231e52e36cc9abb7f9f2c5344c058c5dcec2636c90d1631a"
-        },
-        "_ZNK10HudElement6draw2dEv": {
-          "address": "0x2bab69",
-          "size": 40,
-          "sha256": "da5d8c7cfb44febc2ea06bf4449c5eefcd57e0bc411ccd68f2acb7681ba6aaff"
-        }
-      }
-    },
     "gs-in-game-menu-draw2d": {
       "source": "src/game/ui/GSInGameMenuDraw2d.cpp",
       "flags": [
@@ -8160,48 +8116,6 @@
           "address": "0x35e031",
           "size": 30,
           "sha256": "ceec6aee2133b865377983c7adaab87084ab610cb742f109b0850b059eea8753"
-        }
-      }
-    },
-    "background-update": {
-      "source": "src/game/ui/BackgroundUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Background6updateEd": {
-          "kind": "code",
-          "address": "0x2b9421"
-        }
-      },
-      "external_functions": {
-        "__aeabi_i2d": {
-          "address": "0x27f150",
-          "size": 12,
-          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
-          "plt_got": "0x674010"
-        },
-        "__aeabi_dadd": {
-          "address": "0x27ef64",
-          "size": 12,
-          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
-          "plt_got": "0x673f6c"
-        },
-        "__aeabi_d2iz": {
-          "address": "0x27ee44",
-          "size": 12,
-          "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
-          "plt_got": "0x673f0c"
         }
       }
     },
@@ -49462,33 +49376,6 @@
         "_ZNK8SpyGauge6draw2dEv"
       ]
     },
-    "background-draw2d-thunk": {
-      "source": "src/game/ui/BackgroundDraw2dThunk.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZThn4_NK10Background6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b946c"
-        }
-      },
-      "extra_definitions": [
-        "_ZNK10Background6draw2dEv"
-      ]
-    },
     "slide-control-draw2d-thunk": {
       "source": "src/game/ui/SlideControlDraw2dThunk.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -51368,26 +51255,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN10BackgroundC1EP7ASpritei": {
-          "kind": "code",
-          "address": "0x2b956d"
-        },
-        "_ZN10BackgroundC2EP7ASpritei": {
-          "kind": "code",
-          "address": "0x2b95a1"
-        },
-        "_ZN10BackgroundD0Ev": {
-          "kind": "code",
-          "address": "0x2b952d"
-        },
-        "_ZN10BackgroundD1Ev": {
-          "kind": "code",
-          "address": "0x2b94ed"
-        },
-        "_ZN10BackgroundD2Ev": {
-          "kind": "code",
-          "address": "0x2b9541"
-        },
         "_ZN4CashD0Ev": {
           "kind": "code",
           "address": "0x2b9b69"
@@ -51439,14 +51306,6 @@
         "_ZN7MessageD2Ev": {
           "kind": "code",
           "address": "0x2bb6f5"
-        },
-        "_ZThn4_N10BackgroundD0Ev": {
-          "kind": "code",
-          "address": "0x2b9518"
-        },
-        "_ZThn4_N10BackgroundD1Ev": {
-          "kind": "code",
-          "address": "0x2b94d8"
         },
         "_ZThn4_N4CashD0Ev": {
           "kind": "code",
@@ -51521,9 +51380,6 @@
       "external_globals": {
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
-        },
-        "_ZTV10Background": {
-          "got_slot": "0x6767b4"
         },
         "_ZTV4Cash": {
           "got_slot": "0x675ac4"
@@ -77776,6 +77632,133 @@
       "tu": {
         "name": "EventManager.cpp",
         "file_symbol_index": 16903
+      }
+    },
+    "tu-background": {
+      "source": "src/game/ui/Background.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10Background6updateEd": {
+          "kind": "code",
+          "address": "0x2b9421"
+        },
+        "_ZThn4_NK10Background6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b946c"
+        },
+        "_ZNK10Background6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b9481"
+        },
+        "_ZThn4_N10BackgroundD1Ev": {
+          "kind": "code",
+          "address": "0x2b94d8"
+        },
+        "_ZN10BackgroundD1Ev": {
+          "kind": "code",
+          "address": "0x2b94ed"
+        },
+        "_ZThn4_N10BackgroundD0Ev": {
+          "kind": "code",
+          "address": "0x2b9518"
+        },
+        "_ZN10BackgroundD0Ev": {
+          "kind": "code",
+          "address": "0x2b952d"
+        },
+        "_ZN10BackgroundD2Ev": {
+          "kind": "code",
+          "address": "0x2b9541"
+        },
+        "_ZN10BackgroundC1EP7ASpritei": {
+          "kind": "code",
+          "address": "0x2b956d"
+        },
+        "_ZN10BackgroundC2EP7ASpritei": {
+          "kind": "code",
+          "address": "0x2b95a1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        },
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN6glitch5video9C2DDriver15draw2DRectangleENS0_6SColorERKNS_4core4rectIiEEPS6_": {
+          "address": "0x4682c9",
+          "size": 144,
+          "sha256": "49cd32d7cd036fbe231e52e36cc9abb7f9f2c5344c058c5dcec2636c90d1631a"
+        },
+        "_ZNK10HudElement6draw2dEv": {
+          "address": "0x2bab69",
+          "size": 40,
+          "sha256": "da5d8c7cfb44febc2ea06bf4449c5eefcd57e0bc411ccd68f2acb7681ba6aaff"
+        },
+        "_ZNK11Application19GetScreenDimensionsERiS0_": {
+          "address": "0x2836cd",
+          "size": 28,
+          "sha256": "99a3190ef14626aeb6343ddf68a632ba09ae2ac1e9d42bee26efc1c60766ba55"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_d2iz": {
+          "address": "0x27ee44",
+          "size": 12,
+          "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
+          "plt_got": "0x673f0c"
+        },
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "__aeabi_i2d": {
+          "address": "0x27f150",
+          "size": 12,
+          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+          "plt_got": "0x674010"
+        }
+      },
+      "external_globals": {
+        "_ZTV10Background": {
+          "got_slot": "0x6767b4"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV10Background"
+      ],
+      "tu": {
+        "name": "Background.cpp",
+        "file_symbol_index": 3195
       }
     }
   }
