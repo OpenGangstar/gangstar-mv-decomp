@@ -19,9 +19,14 @@ enters the rotated loop. That makes it 72 B.
 3. `for (i = 0; i < 14 && from != m; ++i);` with a post-check: 68 B, an extra
    `cmp i, #14` on the found path.
 
+4. (r5) Inside tu-spawn-point, `for` with `break` after storing the result: 60 against 68
+   (last instruction offsets), 6 diff lines, only the peeled iteration is missing.
+5. (r5) `while (i < 14 && from != m) ++i; if (i < 14) m = to;`: 64, 8 lines, a second bound
+   test on the found path.
+
 ## Next hypothesis
 
-The peeled first compare matches the known retail loop-header-copy pattern
-(see DropAllInOne, TrailMgr::AllocTrail). Try a do-while whose first
-iteration is written out by hand, or a pointer-walk loop with an index kept
-for the found path.
+Retail's shape is header copying (`i < 14` and the first compare) followed by threading of
+the second bound test. Here VRP threads the constant first bound test before the `ch` pass, so
+the loop already looks like a do-while and is not copied. A form whose first bound test VRP
+cannot fold, but a later pass can, should give retail's code. One attempt is left.
