@@ -554,11 +554,6 @@
       "base_path": "build/android-arm/base/objective-update-localization.objdiff.elf"
     },
     {
-      "name": "gs-car-repair-menu-draw2d",
-      "target_path": "build/android-arm/target/gs-car-repair-menu-draw2d.o",
-      "base_path": "build/android-arm/base/gs-car-repair-menu-draw2d.elf"
-    },
-    {
       "name": "path-load",
       "target_path": "build/android-arm/target/path-load.o",
       "base_path": "build/android-arm/base/path-load.elf"
@@ -5109,11 +5104,6 @@
       "base_path": "build/android-arm/base/gs-busted-menu-ctor.objdiff.elf"
     },
     {
-      "name": "gs-car-repair-menu-ctor",
-      "target_path": "build/android-arm/target/gs-car-repair-menu-ctor.o",
-      "base_path": "build/android-arm/base/gs-car-repair-menu-ctor.objdiff.elf"
-    },
-    {
       "name": "gs-side-mission-menu-ctor",
       "target_path": "build/android-arm/target/gs-side-mission-menu-ctor.o",
       "base_path": "build/android-arm/base/gs-side-mission-menu-ctor.objdiff.elf"
@@ -6057,6 +6047,11 @@
       "name": "tu-touch-screen-win32",
       "target_path": "build/android-arm/target/tu-touch-screen-win32.o",
       "base_path": "build/android-arm/base/tu-touch-screen-win32.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-car-repair-menu",
+      "target_path": "build/android-arm/target/tu-gs-car-repair-menu.o",
+      "base_path": "build/android-arm/base/tu-gs-car-repair-menu.objdiff.elf"
     }
   ]
 }

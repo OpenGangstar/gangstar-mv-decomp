@@ -39,24 +39,6 @@ GSCarRentalMenu::GSCarRentalMenu() {}
 
 GSCarRentalMenu::~GSCarRentalMenu() {}
 
-class GSCarRepairMenu : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSCarRepairMenu();
-    virtual ~GSCarRepairMenu();
-
-private:
-    int unknown4;
-    int unknown8;
-    int unknown12;
-    int unknown16;
-    int unknown20;
-};
-
-GSCarRepairMenu::GSCarRepairMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0), unknown20(0) {}
-
-GSCarRepairMenu::~GSCarRepairMenu() {}
-
 class GSInGameMenu : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

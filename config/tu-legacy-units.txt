@@ -430,8 +430,6 @@ grenade-timer
 gs-busted-menu-ctor
 gs-busted-menu-update
 gs-car-rental-menu-ctor
-gs-car-repair-menu-ctor
-gs-car-repair-menu-draw2d
 gs-in-game-menu-ctor
 gs-in-game-menu-draw2d
 gs-in-game-menu-dtor
