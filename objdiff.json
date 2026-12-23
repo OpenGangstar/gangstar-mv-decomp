@@ -2214,11 +2214,6 @@
       "base_path": "build/android-arm/base/game-billboard-factory-dtors.objdiff.elf"
     },
     {
-      "name": "custom-file-system-dtors",
-      "target_path": "build/android-arm/target/custom-file-system-dtors.o",
-      "base_path": "build/android-arm/base/custom-file-system-dtors.objdiff.elf"
-    },
-    {
       "name": "animator-filter-dtors",
       "target_path": "build/android-arm/target/animator-filter-dtors.o",
       "base_path": "build/android-arm/base/animator-filter-dtors.objdiff.elf"
@@ -4862,6 +4857,11 @@
       "name": "tu-mission-condition-drive-well",
       "target_path": "build/android-arm/target/tu-mission-condition-drive-well.o",
       "base_path": "build/android-arm/base/tu-mission-condition-drive-well.objdiff.elf"
+    },
+    {
+      "name": "tu-custom-file-system",
+      "target_path": "build/android-arm/target/tu-custom-file-system.o",
+      "base_path": "build/android-arm/base/tu-custom-file-system.objdiff.elf"
     }
   ]
 }

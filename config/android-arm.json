@@ -25417,54 +25417,6 @@
         }
       }
     },
-    "custom-file-system-dtors": {
-      "source": "src/game/rendering/CustomFileSystemDestructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN17CCustomFileSystemD1Ev": {
-          "kind": "code",
-          "address": "0x2d6699"
-        },
-        "_ZN17CCustomFileSystemD0Ev": {
-          "kind": "code",
-          "address": "0x2d67bd"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "discarded_definitions": [
-        "_ZN17CCustomFileSystemD2Ev"
-      ],
-      "external_functions": {
-        "_ZN6glitch2io14CGlfFileSystemD2Ev": {
-          "address": "0x400159",
-          "size": 76,
-          "sha256": "425268e2cd1d4ed860bff6fa1c0d0023d9107dc4c199d578312203b4b0784133"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV17CCustomFileSystem": {
-          "got_slot": "0x676224"
-        }
-      }
-    },
     "animator-filter-dtors": {
       "source": "src/game/rendering/AnimatorFilterDestructor.cpp",
       "flags": [
@@ -79822,6 +79774,62 @@
           "got_slot": "0x675270"
         }
       }
+    },
+    "tu-custom-file-system": {
+      "source": "src/game/rendering/CCustomFileSystem.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN17CCustomFileSystemD1Ev": {
+          "kind": "code",
+          "address": "0x2d6699"
+        },
+        "_ZN17CCustomFileSystemD0Ev": {
+          "kind": "code",
+          "address": "0x2d67bd"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "discarded_definitions": [
+        "_ZN17CCustomFileSystemD2Ev"
+      ],
+      "external_functions": {
+        "_ZN6glitch2io14CGlfFileSystemD2Ev": {
+          "address": "0x400159",
+          "size": 76,
+          "sha256": "425268e2cd1d4ed860bff6fa1c0d0023d9107dc4c199d578312203b4b0784133"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV17CCustomFileSystem": {
+          "got_slot": "0x676224"
+        }
+      },
+      "tu": {
+        "name": "CCustomFileSystem.cpp",
+        "file_symbol_index": 5319
+      },
+      "kept_weak": [
+        "_ZN17CCustomFileSystemD0Ev",
+        "_ZN17CCustomFileSystemD1Ev"
+      ]
     }
   }
 }
