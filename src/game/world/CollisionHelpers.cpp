@@ -6,7 +6,8 @@
 // Not matched yet: getClosestPoint, Segment2D::getClosestPoint and classify,
 // the other intersect and canGoToPoint overloads and the static initializer.
 // Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
-// through unmatched code, so they stay in world-physics-stubs.
+// through unmatched code. They are kept_weak, emitted here as `used` inline
+// virtuals.
 
 struct b2Vec2 {
     b2Vec2() {}
@@ -39,6 +40,11 @@ inline b2Vec2 operator*(float s, const b2Vec2& a)
 }
 
 namespace CollisionHelpers {
+class Base2D {
+public:
+    virtual __attribute__((used)) int getType() { return 0; }
+};
+
 class Circle2D {
 public:
     Circle2D(const b2Vec2& center, float radius) : center(center), radius(radius) {}
@@ -57,7 +63,7 @@ public:
 
 class Capsule2D {
 public:
-    virtual int getType();
+    virtual __attribute__((used)) int getType() { return 3; }
     b2Vec2 start;    // +4
     b2Vec2 end;      // +12
     float radius;    // +20

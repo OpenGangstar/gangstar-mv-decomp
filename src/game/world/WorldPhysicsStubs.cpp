@@ -2,18 +2,6 @@
 // Small collision-helper members whose Miami bodies are constants. Classes
 // are partial views; the virtual dispatch of the helper methods is not
 // modelled here. The PhysicAttributes.cpp members moved to that TU's unit.
-
-namespace CollisionHelpers {
-class Base2D {
-public:
-    int getType();
-};
-class Capsule2D {
-public:
-    int getType();
-};
-} // namespace CollisionHelpers
-
-int CollisionHelpers::Base2D::getType() { return 0; }
-int CollisionHelpers::Capsule2D::getType() { return 3; }
+// Small Box2D listener and broad-phase members whose
+// virtual dispatch of the listener methods is not modelled here.
 

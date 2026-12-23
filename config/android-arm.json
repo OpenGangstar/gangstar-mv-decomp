@@ -4735,16 +4735,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN16CollisionHelpers6Base2D7getTypeEv": {
-          "address": "0x29c629",
-          "kind": "code"
-        },
-        "_ZN16CollisionHelpers9Capsule2D7getTypeEv": {
-          "address": "0x29c635",
-          "kind": "code"
-        }
-      }
+      "symbols": {}
     },
     "world-misc-accessors": {
       "source": "src/game/world/WorldMiscAccessors.cpp",
@@ -72877,6 +72868,10 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZN16CollisionHelpers6Base2D7getTypeEv": {
+          "kind": "code",
+          "address": "0x29c629"
+        },
         "_ZN16CollisionHelpers8Circle2D7getTypeEv": {
           "kind": "code",
           "address": "0x29c62d"
@@ -72884,6 +72879,10 @@
         "_ZN16CollisionHelpers9Segment2D7getTypeEv": {
           "kind": "code",
           "address": "0x29c631"
+        },
+        "_ZN16CollisionHelpers9Capsule2D7getTypeEv": {
+          "kind": "code",
+          "address": "0x29c635"
         },
         "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
           "kind": "code",
@@ -72950,7 +72949,11 @@
           "sha256": "6371e65e626f90c45d1fd39189041308784e417c74e8c13fec3edd904820c44d",
           "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
         }
-      }
+      },
+      "kept_weak": [
+        "_ZN16CollisionHelpers6Base2D7getTypeEv",
+        "_ZN16CollisionHelpers9Capsule2D7getTypeEv"
+      ]
     }
   }
 }
