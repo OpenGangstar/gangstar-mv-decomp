@@ -16,8 +16,20 @@
 // query copies are emitted. CWalkingHud's key function is show, so _ZTV11CWalkingHud is emitted here (an
 // uncredited extra); its slots, read from retail, are show, hide, IHud::isVisible,
 // CWalkingHud::isWalkingHud, IHud::isDrivingHud and IHud::isFlyingHud. Miami widens
-// the element mask (+8) to 64 bits and keeps the manager at +16. The retail static
-// initializer (_GLOBAL__I_, anchor only) is not reconstructed.
+// the element mask (+8) to 64 bits and keeps the manager at +16.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 struct HudTouchRegion;
 

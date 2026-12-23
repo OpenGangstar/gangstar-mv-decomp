@@ -51,7 +51,6 @@ public:
 
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
-    ~vector3d() {}
     vector3d& operator=(const vector3d& other)
     {
         X = other.X;
@@ -83,6 +82,13 @@ struct SColor {
 };
 } // namespace video
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 typedef glitch::core::vector3d<float> vector3df;
 typedef glitch::core::line3d<float> line3df;

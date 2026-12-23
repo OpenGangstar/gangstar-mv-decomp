@@ -147,6 +147,13 @@ inline void intrusive_ptr_add_ref(CMaterialRenderer* renderer) { ++renderer->ref
 inline void intrusive_ptr_release(const IReferenceCounted* object) { object->drop(); }
 }
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 namespace boost {
 using glitch::video::intrusive_ptr_add_ref;
 using glitch::intrusive_ptr_release;

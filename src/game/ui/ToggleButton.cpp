@@ -2,7 +2,6 @@
 // retail path Game/HUD/Elements/ToggleButton.cpp), verified in got-tools-v3.7 per-TU mode
 // (miami_tu_v1). It merges ToggleButtonTouchDraw.cpp, ToggleButtonProcessTouchRelease.cpp,
 // ToggleButtonCtor.cpp and the ToggleButton destructors from legacy-b's HudButtonDestructors.cpp.
-// The static initializer is not matched yet.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/ToggleButton.h, ToggleButton.cpp and src/game/hud/HudElement.h (the WCH MIT notice is
@@ -18,6 +17,19 @@
 // HudElement's three interface bases are IUpdatable at +0, IDrawable at +4 and ITouchable at +8.
 // Overriding their members makes GCC emit the retail non-virtual thunks (_ZThn4_ / _ZThn8_).
 // processTouch is ToggleButton's key function, so this file emits _ZTV12ToggleButton.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite {
 public:

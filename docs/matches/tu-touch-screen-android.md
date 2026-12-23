@@ -19,7 +19,7 @@ Notes:
 - The touch callbacks construct a `Point2D<short>`, whose vtable and D0/D1 destructors are
   WEAK COMDATs attributed to AnalogStick.cpp in retail. They are `foreign_comdats` extras
   (got-tools v3.7.6 item B), compared with retail and uncredited.
-- `_GLOBAL__I_` (28 bytes) is not selectable.
+- `_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
 - Flags: the Vehicle.cpp TU set.
 
 ## Verification status

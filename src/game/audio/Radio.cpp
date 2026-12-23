@@ -8,7 +8,20 @@
 // retail keeps WEAK COMDAT copies of D1 and D0 (and their thunks) and no D2.
 // show is the key function, so _ZTV5Radio is emitted here. The HUD element has
 // three polymorphic bases (+0 update, +4 draw, +8 touch); the slot names follow
-// the retail vtable. _GLOBAL__I_ is not selectable.
+// the retail vtable.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 

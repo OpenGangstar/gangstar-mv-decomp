@@ -7,7 +7,20 @@
 // touch-screen-structors, touchscreen-platform-forwarders and
 // android-platform-stubs. Miami TouchScreenAndroid stores its bounds as shorts at
 // +472..+478. The bound getters are defined in the class (retail WEAK, emitted
-// with the vtable). _GLOBAL__I_ is not selectable.
+// with the vtable).
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace glitch {
 namespace core {

@@ -121,6 +121,13 @@ public:
 } // namespace scene
 } // namespace glitch
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 class CLightFactory : public glitch::collada::CColladaFactory {
 public:
     static CLightFactory* getInstance();

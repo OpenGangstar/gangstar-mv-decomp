@@ -16,6 +16,19 @@
 // Miami retail assembly: BlockString::Read accepts an empty string and allocates
 // through CustomAlloc, and Block::Write stores the payload size after the id.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
 #define PERSISTENCE_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Persistence\\Persistence.cpp"

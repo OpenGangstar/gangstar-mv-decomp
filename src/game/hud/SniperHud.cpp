@@ -12,8 +12,20 @@
 // CCameraHud.cpp. They are declared out of line here (as in CFlyingHud.cpp), so neither
 // is emitted. CSniperHud's key function is show, so _ZTV10CSniperHud is emitted here
 // (an uncredited extra); its slots, read from retail, are show, hide and the four IHud
-// queries. The retail static initializer (_GLOBAL__I_, anchor only) is not
-// reconstructed.
+// queries.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class CHudManager;
 
