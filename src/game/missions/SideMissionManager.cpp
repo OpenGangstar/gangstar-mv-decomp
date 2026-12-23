@@ -1,0 +1,314 @@
+// SideMissionManager.cpp: one source for the retail translation unit SideMissionManager.cpp
+// (STT_FILE #6114), verified in got-tools per-TU mode (miami_tu_v1). It merges
+// SideMissionManager::debug from mission-trivial with legacy-a's side-mission-manager-flow and
+// side-mission-manager-state and char-mission's side-mission-manager-update.
+// setNextMissionTimer stays in its bespoke unit side-mission-next-timer.
+//
+// Reconstructed from Miami retail assembly; adapted from gangstar-wch-decomp
+// 69988911f45f44aa0abe5305ed57be7161e1d984
+// src/game/missions/SideMissionManager.cpp. The side-mission objects are
+// opaque views sized as in retail; their constructors and non-virtual
+// destructors are retail code. Allocation goes through the game's tagged
+// operator new.
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define SIDE_MISSION_MANAGER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\SideMissions\\SideMissionManager.cpp"
+
+#define UNOBSERVED_SLOT(n) virtual void unobservedSlot##n();
+
+class LevelObject {
+public:
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12) UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15)
+    UNOBSERVED_SLOT(16) UNOBSERVED_SLOT(17) UNOBSERVED_SLOT(18) UNOBSERVED_SLOT(19)
+    UNOBSERVED_SLOT(20) UNOBSERVED_SLOT(21) UNOBSERVED_SLOT(22) UNOBSERVED_SLOT(23)
+    UNOBSERVED_SLOT(24) UNOBSERVED_SLOT(25) UNOBSERVED_SLOT(26) UNOBSERVED_SLOT(27)
+    UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
+    UNOBSERVED_SLOT(32) UNOBSERVED_SLOT(33) UNOBSERVED_SLOT(34) UNOBSERVED_SLOT(35)
+    UNOBSERVED_SLOT(36) UNOBSERVED_SLOT(37) UNOBSERVED_SLOT(38) UNOBSERVED_SLOT(39)
+    UNOBSERVED_SLOT(40) UNOBSERVED_SLOT(41) UNOBSERVED_SLOT(42) UNOBSERVED_SLOT(43)
+    UNOBSERVED_SLOT(44) UNOBSERVED_SLOT(45) UNOBSERVED_SLOT(46) UNOBSERVED_SLOT(47)
+    UNOBSERVED_SLOT(48) UNOBSERVED_SLOT(49) UNOBSERVED_SLOT(50) UNOBSERVED_SLOT(51)
+    UNOBSERVED_SLOT(52) UNOBSERVED_SLOT(53) UNOBSERVED_SLOT(54) UNOBSERVED_SLOT(55)
+    virtual void stopEngine(); // +224
+
+    int GetMetatype();
+};
+
+class Player {
+public:
+    void addCash(int amount, int duration);
+
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12) UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15)
+    UNOBSERVED_SLOT(16)
+    virtual LevelObject* getVehicle(); // +68
+
+    static Player* s_player;
+};
+
+#undef UNOBSERVED_SLOT
+
+class MenuManager {
+public:
+    enum eText {
+        MissionTimerText = 16,
+        TextForceWidth = 0x7fffffff
+    };
+
+    static MenuManager* getInstance();
+    void setText(eText slot, const char* text, int* arguments);
+};
+
+namespace glitch {
+namespace core {
+template <typename T> class vector3d;
+}
+}
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void fireAndForget(int id, const glitch::core::vector3d<float>* position, bool loop, int channel);
+};
+
+class AchievementManager {
+public:
+    void recordMissionCash(int amount);
+
+    static AchievementManager* s_achievementManager;
+};
+
+class CHudManager {
+public:
+    void toggleRadioCB(bool enabled);
+
+    static CHudManager* s_hudManager;
+};
+
+class Mission {
+public:
+    int getState() const;
+};
+
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+
+    int unknown00;
+    Mission* mission; // +4
+};
+
+class GSSideMissionMenu;
+
+class StateMachine {
+public:
+    static StateMachine* getInstance();
+    template<class T> T* pushState();
+};
+
+class SideMission {
+public:
+    void stop(bool success);
+    bool inProgress();
+    void init();
+    void start();
+    void update(int elapsed);
+    int getReward();
+    bool finished();
+};
+
+class AmbulanceSideMission : public SideMission {
+public:
+    AmbulanceSideMission();
+    ~AmbulanceSideMission();
+
+private:
+    unsigned char storage[56];
+};
+
+class DeliverySideMission : public SideMission {
+public:
+    DeliverySideMission();
+    ~DeliverySideMission();
+
+private:
+    unsigned char storage[48];
+};
+
+class TaxiSideMission : public SideMission {
+public:
+    TaxiSideMission();
+    ~TaxiSideMission();
+
+private:
+    unsigned char storage[44];
+};
+
+class SideMissionManager {
+public:
+    static void init();
+    static void clean();
+    static void initMission();
+    static bool isMissionAvailable();
+    static void stop(bool success);
+    static void start();
+    static void confirm();
+    static bool isInSideMission();
+    static void debug();
+    static void update(unsigned int elapsed);
+    static void draw();
+    static void setNextMissionTimer();
+
+    static AmbulanceSideMission* s_ambulanceSideMission;
+    static DeliverySideMission* s_deliverySideMission;
+    static TaxiSideMission* s_taxiSideMission;
+    static SideMission* s_currentMission;
+    static int s_step;
+    static int s_nextMissionTimer;
+};
+
+void SideMissionManager::confirm()
+{
+    s_step = 4;
+}
+
+void SideMissionManager::debug()
+{
+}
+
+bool SideMissionManager::isInSideMission()
+{
+    return s_currentMission && s_currentMission->inProgress();
+}
+
+bool SideMissionManager::isMissionAvailable()
+{
+    if (isInSideMission())
+        return false;
+    if (StoryManager::getInstance()->mission->getState() == 4)
+        return false;
+    return s_nextMissionTimer <= 0;
+}
+
+void SideMissionManager::initMission()
+{
+    LevelObject* vehicle = Player::s_player->getVehicle();
+    if (vehicle) {
+        switch (vehicle->GetMetatype()) {
+        case 5:
+            s_currentMission = s_ambulanceSideMission;
+            break;
+        case 74:
+            s_currentMission = s_deliverySideMission;
+            break;
+        case 242:
+            s_currentMission = s_taxiSideMission;
+            break;
+        }
+    }
+}
+
+void SideMissionManager::update(unsigned int elapsed)
+{
+    switch (s_step) {
+    case 0:
+        initMission();
+        if (s_currentMission) {
+            setNextMissionTimer();
+            s_step = 1;
+        }
+        break;
+    case 1:
+        s_nextMissionTimer -= elapsed;
+        if (isMissionAvailable()) {
+            SoundManager::getInstance()->fireAndForget(283, 0, false, 0);
+            CHudManager::s_hudManager->toggleRadioCB(true);
+            s_currentMission->init();
+            s_step = 2;
+        }
+        // fall through
+    case 2:
+        initMission();
+        if (s_currentMission)
+            s_currentMission->init();
+        break;
+    case 3:
+        s_step = 4;
+        break;
+    case 4:
+        s_currentMission->start();
+        s_step = 5;
+        break;
+    case 5:
+        s_currentMission->update(elapsed);
+        if (!isInSideMission())
+            s_step = 6;
+        break;
+    case 6: {
+        int reward = s_currentMission->getReward();
+        Player::s_player->addCash(reward, 3000);
+        AchievementManager::s_achievementManager->recordMissionCash(reward);
+        if (s_currentMission->finished()) {
+            s_step = 0;
+        } else {
+            setNextMissionTimer();
+            s_step = 3;
+        }
+        break;
+    }
+    }
+    draw();
+}
+
+void SideMissionManager::stop(bool success)
+{
+    if (s_currentMission) {
+        s_currentMission->stop(success);
+        s_currentMission = 0;
+    }
+    MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
+    CHudManager::s_hudManager->toggleRadioCB(false);
+    s_step = 0;
+}
+
+void SideMissionManager::start()
+{
+    if (isMissionAvailable() && s_step == 2) {
+        CHudManager::s_hudManager->toggleRadioCB(false);
+        LevelObject* vehicle = Player::s_player->getVehicle();
+        if (vehicle)
+            vehicle->stopEngine();
+        StateMachine::getInstance()->pushState<GSSideMissionMenu>();
+    }
+}
+
+void SideMissionManager::clean()
+{
+    delete s_ambulanceSideMission;
+    s_ambulanceSideMission = 0;
+    delete s_deliverySideMission;
+    s_deliverySideMission = 0;
+    delete s_taxiSideMission;
+    s_taxiSideMission = 0;
+    s_currentMission = 0;
+}
+
+void SideMissionManager::init()
+{
+    s_ambulanceSideMission = new (SIDE_MISSION_MANAGER_FILE, 27, 1) AmbulanceSideMission();
+    s_deliverySideMission = new (SIDE_MISSION_MANAGER_FILE, 28, 1) DeliverySideMission();
+    s_taxiSideMission = new (SIDE_MISSION_MANAGER_FILE, 29, 1) TaxiSideMission();
+    s_currentMission = 0;
+    s_step = 0;
+}

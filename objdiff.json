@@ -5212,6 +5212,11 @@
       "name": "tu-world",
       "target_path": "build/android-arm/target/tu-world.o",
       "base_path": "build/android-arm/base/tu-world.objdiff.elf"
+    },
+    {
+      "name": "tu-side-mission-manager",
+      "target_path": "build/android-arm/target/tu-side-mission-manager.o",
+      "base_path": "build/android-arm/base/tu-side-mission-manager.objdiff.elf"
     }
   ]
 }

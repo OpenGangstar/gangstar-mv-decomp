@@ -82,13 +82,6 @@ bool SideMission::inProgress()
     return state != 0;
 }
 
-class SideMissionManager {
-public:
-    void debug();
-};
-
-void SideMissionManager::debug()
-{
 }
 
 class TaxiSideMission {
