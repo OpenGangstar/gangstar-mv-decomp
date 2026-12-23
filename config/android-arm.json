@@ -7144,7 +7144,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -7494,6 +7494,15 @@
         "_ZN13ScriptManager16loadDialogSoundsEv": {
           "kind": "code",
           "address": "0x306f91"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "kind": "code",
+          "address": "0x308d89"
+        },
+        "_GLOBAL__I_.._sources_Game_Scripts_ScriptManager.cpp": {
+          "kind": "code",
+          "address": "0x306ee9",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -7632,11 +7641,6 @@
           "address": "0x3509a9",
           "size": 524,
           "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
-        },
-        "_ZN13ScriptManager11getInstanceEv": {
-          "address": "0x308d89",
-          "size": 84,
-          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
         },
         "_ZN13ScriptManager14loadScriptFileEPKcN6Script5eTypeE": {
           "address": "0x30a2d9",
@@ -7878,6 +7882,12 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
         "__aeabi_i2f": {
           "address": "0x27ed90",
           "size": 12,
@@ -7889,6 +7899,18 @@
           "size": 12,
           "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
           "plt_got": "0x673eb0"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
         },
         "__stack_chk_fail": {
           "address": "0x27e850",
@@ -7951,6 +7973,9 @@
         },
         "_ZN13ScriptManager9s_failureE": {
           "got_slot": "0x6760f0"
+        },
+        "_ZN13ScriptManagerD1Ev": {
+          "got_slot": "0x67701c"
         },
         "_ZN14FileSystemBase16s_fileSystemBaseE": {
           "got_slot": "0x674634"
@@ -8471,6 +8496,9 @@
         "_ZTVN4Data4PropE": {
           "got_slot": "0x67498c"
         },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
         },
@@ -8483,6 +8511,31 @@
         "_ZTVN4Data4PropE"
       ],
       "local_rodata": {
+        ".rodata": {
+          "address": "0x5bc868",
+          "size": 240,
+          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
+          "local_objects": [
+            [
+              0,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              36,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              168,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
+            ]
+          ]
+        },
         ".rodata._ZL12propReadFile": {
           "address": "0x5bc9d8",
           "size": 80,
@@ -8550,6 +8603,10 @@
         "file_symbol_index": 11462
       },
       "comdat_referrers": {
+        "_ZTV13ScriptManager": {
+          "sha256": "284f9b5215fda8725a25e6a209adddfeebde03285ccc27971b155e308c0b2fbe",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
         "_ZTVN4Data4PropE": {
           "sha256": "a06fefcf0e4fe05a5e3c033f269940a43d5e4546248dacf2faff9bd6b0bcb302",
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
@@ -8557,7 +8614,64 @@
       },
       "kept_weak": [
         "_ZN12StateMachine9pushStateI9GSFailureEEPT_v"
-      ]
+      ],
+      "static_initializer": {
+        "address": "0x306ee9",
+        "size": 92,
+        "sha256": "8a71f7836f2aaeadc4839586ee5116fb76c7ca3f2c38f42b1a24c99e4864e138"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa5a68",
+          "size": 1068,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZGVZN13ScriptManager11getInstanceEvE6scrmgr"
+            ],
+            [
+              40,
+              1028,
+              "_ZZN13ScriptManager11getInstanceEvE6scrmgr"
+            ]
+          ]
+        },
+        ".bss.wll": {
+          "address": "0xaa5ea8",
+          "size": 20,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              20,
+              "wll",
+              "global"
+            ]
+          ]
+        }
+      }
     },
     "tu-asprite": {
       "source": "src/game/rendering/ASprite.cpp",
