@@ -1,8 +1,8 @@
 # CollisionMesh::setMesh research
 
 Inactive source for `_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE`
-(0x2a5b6c, 704 bytes). No credit. The code is 0x2ae + padding bytes long before the literal
-pool, against retail's 0x2b4; every call, branch and block agrees.
+(0x2a5b6c, 704 bytes). No credit. This source compiles to 700 bytes; the literal pool starts at
+0x2b0, against 0x2b4 in retail. Every call, branch and block agrees.
 
 `resizePointsToZero` stands in for the local clone `vector<vector3df>::resize.clone.3`
 (0x2a5b44, 40 bytes); it would become a local extra.
