@@ -1541,7 +1541,11 @@ void Car::UpdatePhysic(float dt)
                 if (speedSQ > limitSQ)
                     body->SetLinearVelocity(limitSQ / speedSQ * current);
                 else if (speedSQ != limitSQ) {
-                    const b2Vec2 force = getForceBelow(maximum);
+                    b2Vec2 force;
+                    if (speed < maximum)
+                        force = driveForce;
+                    else
+                        force = b2Vec2(0.0f, 0.0f);
                     body->ApplyForce(force - drag, rearPoint);
                 }
                 body->ApplyImpulse(rearImpulse, rearPoint);
@@ -1592,9 +1596,8 @@ void Car::UpdatePhysic(float dt)
         const PhysicMaterial& surface = physics->getMaterial(i + 1);
         if (surface.type == PhysicAttributes::MATERIAL_TYPE_CLIFF && wheels[i].onGround) {
             const b2Vec2 push(surface.normal.X, surface.normal.Y);
-            b2Vec2& motion = body->m_linearVelocity;
-            motion.y += push.y;
-            motion.x += push.x;
+            const b2Vec2 motion = body->GetLinearVelocity();
+            body->SetLinearVelocity(push + motion);
         }
     }
 

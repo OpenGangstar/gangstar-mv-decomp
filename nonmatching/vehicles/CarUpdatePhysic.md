@@ -1,31 +1,51 @@
 # Car::UpdatePhysic(float) near miss
 
 - Symbol: `_ZN3Car12UpdatePhysicEf`, retail 0x33b540 (Thumb), 7012 bytes.
-- Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 4. It is not selected in the unit.
-- Result: 7004 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.9805
-  (2859 of 2915 retail instructions line up with exactly equal operands).
-- Attempts: 4 of 6. Sizes and exact ratios: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981.
-- With the added types every selected function of `tu-car` still matched at object level. No linked check was made.
+- Source: `CarUpdatePhysic.cpp`, the complete `tu-car` unit with form 5. It is not selected in the unit.
+- Result: 7008 bytes. Forms 1 to 4 were measured with one diff script and form 5 with another, which also counts
+  indirect calls and literals and therefore gives lower values. By the second script form 4 has a ratio of 0.9734 and
+  form 5 has 0.9738 (2897 of 2976 lines equal).
+- Attempts: 5 of 6. Sizes and ratios: 7044 / 0.912, 7044 / 0.919, 7020 / 0.968, 7004 / 0.981, and 7008 for form 5.
+- In form 5 the object code of every other function in the unit is identical to form 4. Form 5 was not linked.
 
 This note also holds the rules that `BoatUpdatePhysic.md` and `MotoUpdatePhysic.md` refer to.
 
 ## Remaining differences (retail offset from the function start)
 
-1. 0x1314 and 0x1332: retail places the `_accelerateVelocity` block and the `Stop(); field225 = false` block before
-   the block that starts with `GetPosition()` for the driving force (0x1364). Ours places them after it. The profile
-   gives these blocks frequencies 131, 130 and 131. The order would follow if the driving block had 130, but its
-   value is 450 * 0.29 = 130.5 and rounds up. This is an inference from the dumps, not a tested change.
-2. Operand order of commutative multiplications, which follows the SSA version numbers: 0x632 (contact block, x
-   component), 0x14bc (`limitSQ / speedSQ * current`, retail has the ratio first), 0x14ea and 0x1530 (`rearImpulse.x`
-   with the inverse mass and with the lever arm), 0x1770 (`motion.Y * wall.Y`).
-3. 0x1984: `speed < maximum` is emitted as `maximum > speed`. Form 3, which had the comparison in the body inside
-   `__builtin_expect`, had the retail order but the wrong position of the `driveForce` arm.
-4. Stack slots 0x10 and 0x18 are exchanged from 0x412 on, and the cliff loop uses slot 8 instead of 0x10.
+Form 5 fixed two differences of form 4: the stack slot in the cliff loop (now 0x10) and the comparison at 0x1984.
 
-Point 2 comes from the scalar replacement pass: the replaced `b2Vec2` members reuse the SSA versions that earlier
-passes released. In form 4 the versions of `rearImpulse.x`/`.y` after the friction are 749/862; retail needs x above
-and y below the version of `m_invMass` (1403). Shifting the reuse list by 11 entries would satisfy both the
-`rearImpulse` and the `limitSQ` sites. That is a calculation on the dumps only; no source change that causes it is known.
+1. 0x1318 to 0x1344: retail places the `_accelerateVelocity` block and the `Stop(); field225 = false` block before the
+   block that starts with `GetPosition()` for the driving force (0x1364). Ours places them after it. The blocks have
+   frequencies 131, 130 and 131. A simulation of GCC's frequency calculation gives the driving block
+   130.5000012, which rounds up. A relative drop of about 1e-8 would give the retail order. In the simulation extra
+   fallthrough blocks and the order of predecessors had no effect. Only a change of the branches or loops before it did.
+2. Operand order of commutative operations: 0x632 (contact block, x), 0x6cc and 0x6de (cliff loop, both sums),
+   0x14bc (`limitSQ / speedSQ * current`, retail has the ratio first), 0x14ea and 0x1530 (`rearImpulse.x` with the
+   inverse mass and with the lever arm), 0x1770 (`motion.Y * wall.Y`).
+3. Stack slots 0x10 and 0x18 are exchanged from 0x412 on. Slot 0x10 holds `drag.y` in retail and `rearImpulse.y` in ours.
+
+### Cause of point 2
+
+GCC puts the operand with the lower SSA version first when it folds these statements. The `b2Vec2` members get their
+versions in the early scalar replacement pass (dump 033t), which takes them from the list of released names. The list
+was read from the dumps of form 5. Moving a site by k places in that list gives the retail order for:
+
+- `rearImpulse` (0x14ea, 0x1530): k = -37, -34, -26, -18, -11, 2, 6, 8, 16
+- `current` in the limit (0x14bc): k = -10 to -2, 10, 15 and above, and -43 to -36, -33
+- `current` in the contact block (0x632): k = -33, -31, -19, -14, -12, -10, -7, 2, 13, 16, 20
+
+A combination such as -11, -9 or -10, and -10 or -7 would fit about ten more names released late in the function and
+one or two more vector members created between the sites. This is a calculation and no source change was tested for it.
+Moto has the same exchange in its contact block (0x5e2), so the cause is probably shared.
+
+At 0x1770 the version of `motion.Y` must be above that of `wall.Y` while `motion.X` stays below `wall.X`. Retail loads x
+before y there, which a whole `b2Vec2` copy would not give.
+
+### Cause of point 3
+
+IRA gives slots in order of the summed reference frequency: `rearImpulse.x` and `.y` 187 each, `drag.x` 228, `drag.y` 161.
+Two things would give the retail slots: `drag.y` at 187 or more, or `previousDrift` (93, retail slot 0x10, ours 0x18) at
+187 or more, because it is live together with `rearImpulse`. Moto shows the same exchange (0x14 and 0x1c).
 
 ## What is settled
 
@@ -37,6 +57,8 @@ and y below the version of `m_invMass` (1403). Shifting the reuse list by 11 ent
 - `physics && !physics->isBlocked()` with an inline accessor has the opposite effect and is needed for the health blocks.
 - Drift thresholds as named locals (`stopLimit`, `skidLimit`, `slideLimit`) keep the retail comparison operands.
 - Steering: both arms compute a positive `angle` including `steeringScale`, and `steeringAngle = -angle` follows the join.
-- `getForceBelow(maximum)` with an early return of zero gives the retail position of both force arms.
+- The force below `maximum` is an `if (speed < maximum) force = driveForce; else force = zero;` in the body. The inline
+  helper `getForceBelow()` of form 4 gives the same block positions but reverses the comparison.
+- The cliff loop builds `push`, copies the velocity to `motion` and calls `SetLinearVelocity(push + motion)`, as in Moto.
 - `-stiffness * ...` with `const float stiffness = springStiffness * 1000.0f` keeps the negation separate.
 - `wheels[3].spin = wheels[1].spin = 0.0f` chained, and the ground height as one conditional expression.

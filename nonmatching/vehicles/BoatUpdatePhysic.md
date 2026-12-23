@@ -20,6 +20,15 @@ Form 6 uses the rules listed in `CarUpdatePhysic.md` (drag, contacts, steering, 
 3. 0x916 and 0x92c: the cliff loop uses stack slot 8 instead of 0x10.
 4. 0x1036: position of a two-instruction load with its branch.
 
+Form 5 of Car suggests the following for a next form of Boat. None of it was compiled here, because the limit is reached.
+
+- Point 3: replace the two additions through `b2Vec2& motion` by `const b2Vec2 motion = body->GetLinearVelocity();` and
+  `body->SetLinearVelocity(push + motion);`. This moved the slot from 8 to 0x10 in Car, but the operand order of the two
+  sums may then differ.
+- Replace `getForceBelow(maximum)` by `if (speed < maximum) force = driveForce; else force = b2Vec2(0.0f, 0.0f);`. This
+  corrected the reversed comparison in Car.
+- Point 2 depends on the SSA versions of the vector members, as described in `CarUpdatePhysic.md`.
+
 Differences after 0x1048 are in the diff of the preserved source and were not analysed one by one.
 Tried without success: a `getPropellerRatio(float&)` helper for the propeller block, `__builtin_expect` on `field1a9`,
 and the drag as a zero-initialised vector with a single `if`.
