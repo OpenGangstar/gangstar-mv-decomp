@@ -148,8 +148,6 @@ control-handler-hooks
 control-handler-minimap
 control-handler-stick-move
 core-trivial-family
-cover-object-ctor
-cover-object-destructor
 custom-animator-set-ctor
 custom-batch-mesh-ext-dtor
 custom-scene-manager-ctor

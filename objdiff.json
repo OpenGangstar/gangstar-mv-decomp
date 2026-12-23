@@ -2094,19 +2094,9 @@
       "base_path": "build/android-arm/base/ssegment-ext-pool.objdiff.elf"
     },
     {
-      "name": "cover-object-ctor",
-      "target_path": "build/android-arm/target/cover-object-ctor.o",
-      "base_path": "build/android-arm/base/cover-object-ctor.objdiff.elf"
-    },
-    {
       "name": "collision-callback-destroy",
       "target_path": "build/android-arm/target/collision-callback-destroy.o",
       "base_path": "build/android-arm/base/collision-callback-destroy.objdiff.elf"
-    },
-    {
-      "name": "cover-object-destructor",
-      "target_path": "build/android-arm/target/cover-object-destructor.o",
-      "base_path": "build/android-arm/base/cover-object-destructor.objdiff.elf"
     },
     {
       "name": "collision-callback-create",
@@ -3497,6 +3487,11 @@
       "name": "tu-taxi-side-mission",
       "target_path": "build/android-arm/target/tu-taxi-side-mission.o",
       "base_path": "build/android-arm/base/tu-taxi-side-mission.objdiff.elf"
+    },
+    {
+      "name": "tu-cover-object",
+      "target_path": "build/android-arm/target/tu-cover-object.o",
+      "base_path": "build/android-arm/base/tu-cover-object.objdiff.elf"
     }
   ]
 }
