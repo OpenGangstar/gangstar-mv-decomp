@@ -35,16 +35,11 @@ application-update-tick
 asprite-stubs
 audio-stubs
 audio-trivial-members
-batch-grid-view-rect-sub
-batch-grid-visit-sets
 batchgrid-register-sprite-renderer
-batchgrid-view-callback-dtor
-batchgrid-view-callback-subclass-dtors
 behavior-manager-lifecycle
 behavior-manager-queries
 behavior-manager-unload
 blood-splash-anim-callback
-build-texture-mat-id-map
 camera-enters
 camera-facing
 camera-sniper-hud-hide

@@ -7,14 +7,12 @@
 // this file's functions from BatchGridRegisterAndSpriteRenderer and WorldFreeStubs,
 // on one class view. Functions appear in retail address order.
 //
-// Not selected here: the retail-WEAK copies that no matched code of this file
-// references: SViewRectSub, buildTextureMatIdMap<256>, and the IViewCallback,
-// SToProcess and SToDelete destructors, in and out (only their own vtables reach
-// them, and a per-TU unit may not discard the D2 that emitting the destructors
-// brings; units batch-grid-view-rect-sub, build-texture-mat-id-map,
-// batch-grid-visit-sets, batchgrid-view-callback-dtor,
-// batchgrid-view-callback-subclass-dtors and scene-node-stubs); and the large
-// unmatched members (collision building, billboards, cells, texture pool,
+// The retail-WEAK copies that no matched code of this file references are selected
+// too: SViewRectSub, buildTextureMatIdMap<256> and the SToProcess destructors and out
+// as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
+// weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
+// here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md) and
+// the large unmatched members (collision building, billboards, cells, texture pool,
 // constructors and destructor).
 //
 // setReleased calls a local IPA clone of vector<SSegment*>::resize (size argument
@@ -24,6 +22,7 @@
 // retail loads and stores; gaps are unobserved.
 
 void operator delete(void*) throw();
+extern "C" float ceilf(float value);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
 
 namespace glitch {
@@ -70,6 +69,9 @@ class allocator {};
 template <typename T, typename A = allocator<T> >
 class vector {
 public:
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
+
     void push_back(const T& value)
     {
         if (_M_finish != _M_end_of_storage) {
@@ -144,7 +146,25 @@ private:
 };
 }
 
-class CStreamTexture;
+template <class T> class GameAllocator {};
+
+class CStreamTexture {
+public:
+    int getPoolMaterialID();
+};
+
+// Indexes the streamed textures by pool material id. Retail keeps the <256>
+// instantiation as a weak copy here; its caller is not matched yet (kept_weak).
+template <unsigned int N>
+void buildTextureMatIdMap(std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> >& textures,
+                          CStreamTexture* (&map)[N])
+{
+    for (int i = 0; i < textures.size(); ++i)
+        map[textures[i]->getPoolMaterialID()] = textures[i];
+}
+
+template void buildTextureMatIdMap<256u>(std::vector<CStreamTexture*, GameAllocator<CStreamTexture*> >& textures,
+                                         CStreamTexture* (&map)[256]);
 
 struct StreamTextureVector {
     CStreamTexture** first;
@@ -196,11 +216,11 @@ class CCustomBatchGridSceneNode
     : public glitch::scene::CBatchGridSceneNodeTmpl<glitch::scene::CBatchSceneNode, glitch::scene::CBatchMesh> {
 public:
     // The grid visitors are header inlines: retail keeps their D1, D0, in, out and
-    // vtables as weak copies and has no D2. Nothing matched in this file constructs
-    // them, so this file emits none of them (they stay in their legacy units).
+    // vtables as weak copies and has no D2 (discarded here). Nothing matched in this
+    // file constructs them, so `used` emits them (kept_weak).
     class IViewCallback {
     public:
-        virtual ~IViewCallback() {}
+        virtual __attribute__((used)) ~IViewCallback() {}
         virtual void in(int x, int y, int width, int height) = 0;
         virtual void out(int x, int y, int width, int height) = 0;
     };
@@ -208,9 +228,9 @@ public:
     // Queues each still-unvisited cell inside the grid and marks it visited (in() is
     // not reconstructed yet).
     struct SToProcess : public IViewCallback {
-        virtual ~SToProcess() {}
+        virtual __attribute__((used)) ~SToProcess() {}
         virtual void in(int x, int y, int width, int height);
-        virtual void out(int, int, int, int) {}
+        virtual __attribute__((used)) void out(int, int, int, int) {}
 
         std::vector<bool>* visited;                             // +4
         std::vector<glitch::core::vector2d<int> >* cells;       // +8
@@ -218,8 +238,8 @@ public:
 
     // Queues each visited cell inside the grid and clears its visited bit.
     struct SToDelete : public IViewCallback {
-        virtual ~SToDelete() {}
-        virtual void in(int x, int y, int width, int height)
+        virtual __attribute__((used)) ~SToDelete() {}
+        virtual __attribute__((used)) void in(int x, int y, int width, int height)
         {
             if (y < 0 || x < 0 || y >= height || x >= width)
                 return;
@@ -229,11 +249,46 @@ public:
             (*visited)[index] = false;
             cells->push_back(glitch::core::vector2d<int>(x, y));
         }
-        virtual void out(int, int, int, int) {}
+        virtual __attribute__((used)) void out(int, int, int, int) {}
 
         std::vector<bool>* visited;                             // +4
         std::vector<glitch::core::vector2d<int> >* cells;       // +8
     };
+
+    struct SViewRect {
+        float X0;   // +0
+        float Y0;   // +4
+        float X1;   // +8
+        float Y1;   // +0xc
+    };
+
+    // Visits the cells of view: out() for those also inside other, in() for the rest.
+    // A header inline that retail keeps as a weak copy; its callers are not matched yet,
+    // so `used` emits it (kept_weak).
+    __attribute__((used)) void SViewRectSub(const SViewRect& view, const SViewRect& other,
+                                            IViewCallback& callback, int first, int second)
+    {
+        if (view.X1 - view.X0 == 0.0f && view.Y1 - view.Y0 == 0.0f)
+            return;
+
+        const int startY = (int)view.Y0;
+        const int endY = (int)ceilf(view.Y1);
+        const int startX = (int)view.X0;
+        const int endX = (int)ceilf(view.X1);
+        const int otherStartY = (int)other.Y0;
+        const int otherEndY = (int)ceilf(other.Y1);
+        const int otherStartX = (int)other.X0;
+        const int otherEndX = (int)ceilf(other.X1);
+
+        for (int y = startY; y < endY; ++y) {
+            for (int x = startX; x < endX; ++x) {
+                if (x >= otherStartX && x < otherEndX && y >= otherStartY && y < otherEndY)
+                    callback.out(x, y, first, second);
+                else
+                    callback.in(x, y, first, second);
+            }
+        }
+    }
 
     bool IsAllDoneLoading();
     void onRegisterSceneNode();

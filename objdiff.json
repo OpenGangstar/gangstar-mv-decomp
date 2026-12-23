@@ -609,11 +609,6 @@
       "base_path": "build/android-arm/base/stream-reader-read-as.o"
     },
     {
-      "name": "batch-grid-visit-sets",
-      "target_path": "build/android-arm/target/batch-grid-visit-sets.o",
-      "base_path": "build/android-arm/base/batch-grid-visit-sets.elf"
-    },
-    {
       "name": "stream-texture-mat-lookup",
       "target_path": "build/android-arm/target/stream-texture-mat-lookup.o",
       "base_path": "build/android-arm/base/stream-texture-mat-lookup.elf"
@@ -1034,16 +1029,6 @@
       "base_path": "build/android-arm/base/stream-texture-manager-ctor.objdiff.elf"
     },
     {
-      "name": "batchgrid-view-callback-dtor",
-      "target_path": "build/android-arm/target/batchgrid-view-callback-dtor.o",
-      "base_path": "build/android-arm/base/batchgrid-view-callback-dtor.objdiff.elf"
-    },
-    {
-      "name": "batchgrid-view-callback-subclass-dtors",
-      "target_path": "build/android-arm/target/batchgrid-view-callback-subclass-dtors.o",
-      "base_path": "build/android-arm/base/batchgrid-view-callback-subclass-dtors.objdiff.elf"
-    },
-    {
       "name": "game-factory-dtors",
       "target_path": "build/android-arm/target/game-factory-dtors.o",
       "base_path": "build/android-arm/base/game-factory-dtors.objdiff.elf"
@@ -1057,11 +1042,6 @@
       "name": "set-param-if-present-color",
       "target_path": "build/android-arm/target/set-param-if-present-color.o",
       "base_path": "build/android-arm/base/set-param-if-present-color.objdiff.elf"
-    },
-    {
-      "name": "build-texture-mat-id-map",
-      "target_path": "build/android-arm/target/build-texture-mat-id-map.o",
-      "base_path": "build/android-arm/base/build-texture-mat-id-map.objdiff.elf"
     },
     {
       "name": "light-factory-dtors",
@@ -1907,11 +1887,6 @@
       "name": "teleport-destructors",
       "target_path": "build/android-arm/target/teleport-destructors.o",
       "base_path": "build/android-arm/base/teleport-destructors.objdiff.elf"
-    },
-    {
-      "name": "batch-grid-view-rect-sub",
-      "target_path": "build/android-arm/target/batch-grid-view-rect-sub.o",
-      "base_path": "build/android-arm/base/batch-grid-view-rect-sub.elf"
     },
     {
       "name": "custom-animator-set-ctor",

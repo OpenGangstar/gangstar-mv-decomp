@@ -76,13 +76,3 @@ public:
     void* m_buffer;                     // +104
 };
 
-class CCustomBatchGridSceneNode {
-public:
-    struct SToProcess { void out(int, int, int, int); };
-    struct SToDelete { void out(int, int, int, int); };
-};
-
-void CCustomBatchGridSceneNode::SToProcess::out(int, int, int, int) {}
-
-void CCustomBatchGridSceneNode::SToDelete::out(int, int, int, int) {}
-
