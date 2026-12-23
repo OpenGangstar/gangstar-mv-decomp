@@ -749,11 +749,6 @@
       "base_path": "build/android-arm/base/hud-manager-controls.elf"
     },
     {
-      "name": "hud-element-draw2d",
-      "target_path": "build/android-arm/target/hud-element-draw2d.o",
-      "base_path": "build/android-arm/base/hud-element-draw2d.elf"
-    },
-    {
       "name": "hud-type-queries",
       "target_path": "build/android-arm/target/hud-type-queries.o",
       "base_path": "build/android-arm/base/hud-type-queries.o"
@@ -1332,11 +1327,6 @@
       "name": "hud-element-draw-thunk",
       "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
       "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
-    },
-    {
-      "name": "hud-element-draw2d-thunk",
-      "target_path": "build/android-arm/target/hud-element-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/hud-element-draw2d-thunk.objdiff.elf"
     },
     {
       "name": "helicopter-destructors",
@@ -2429,11 +2419,6 @@
       "base_path": "build/android-arm/base/input-onfoot-sniper-activation.objdiff.elf"
     },
     {
-      "name": "hud-element-reset-alpha",
-      "target_path": "build/android-arm/target/hud-element-reset-alpha.o",
-      "base_path": "build/android-arm/base/hud-element-reset-alpha.objdiff.elf"
-    },
-    {
       "name": "input-analog-stick-update",
       "target_path": "build/android-arm/target/input-analog-stick-update.o",
       "base_path": "build/android-arm/base/input-analog-stick-update.objdiff.elf"
@@ -3127,11 +3112,6 @@
       "name": "input-structors",
       "target_path": "build/android-arm/target/input-structors.o",
       "base_path": "build/android-arm/base/input-structors.objdiff.elf"
-    },
-    {
-      "name": "hud-element-constructors",
-      "target_path": "build/android-arm/target/hud-element-constructors.o",
-      "base_path": "build/android-arm/base/hud-element-constructors.objdiff.elf"
     },
     {
       "name": "hud-manager-destructors",
@@ -3907,6 +3887,11 @@
       "name": "tu-cash",
       "target_path": "build/android-arm/target/tu-cash.o",
       "base_path": "build/android-arm/base/tu-cash.objdiff.elf"
+    },
+    {
+      "name": "tu-hud-element",
+      "target_path": "build/android-arm/target/tu-hud-element.o",
+      "base_path": "build/android-arm/base/tu-hud-element.objdiff.elf"
     }
   ]
 }

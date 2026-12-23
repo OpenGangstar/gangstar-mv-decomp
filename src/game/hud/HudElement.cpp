@@ -1,18 +1,55 @@
+// HudElement.cpp: one source for the retail translation unit HudElement.cpp
+// (STT_FILE #3378, Game/HUD/Elements), verified in per-TU mode (miami_tu_v1). It merges the
+// HudElement bodies of the former units HudElement.cpp, HudElementTouch.cpp,
+// HudElementConstructors.cpp, HudElementResetAlpha.cpp, HudElementDraw2d.cpp and
+// HudElementDraw2dThunk.cpp, and ui-1's unintegrated getDrawingLayer thunk, on one class
+// view. Functions appear in retail address order.
+// Not reconstructed here yet: setAlpha and the static initializer. Kept in legacy units
+// for now: the destructors (hud-element-destructors, a dedicated verification profile)
+// and the retail-WEAK update (hud-element-touch), whose COMDAT needs the vtable that the
+// destructor, the key function, would emit.
+//
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/hud/HudElement.cpp. License in ../rendering/WCH-LICENSE.txt.
+// src/game/hud/HudElement.cpp, HudElement.h and src/game/core/FrameInterfaces.h. The
+// upstream MIT notice is retained in ../rendering/WCH-LICENSE.txt. Miami starts the word at
+// +52 at 100, adds three cleared words at +56..+64, latches a pressed bit (flags bit 1)
+// while visible, draws on layer 1 and rescales the touch region.
+//
+// Class view: HudElement derives from IUpdatable (+0), IDrawable (+4) and ITouchable (+8)
+// and fills the retail 17-slot primary vtable. The destructor (the key function) is not
+// defined here, so this file emits no HudElement vtable; the constructors reach
+// _ZTV10HudElement through the GOT. The interface destructors are only declared here
+// (their retail copies are WEAK elsewhere), so only ITouchable's vtable is emitted, as an
+// uncredited COMDAT extra. The retail-WEAK virtuals (update, hide, show,
+// isVisible, isBlinking, reset, setHand, processTouch, processTouchRelease, isUsed,
+// setUsed, draw) are only declared here.
 
-// Partial storage view. Constructor stores establish three vtable pointers
-// at 0/4/8 and a 32-bit flags field at 12. Virtual slots and the remaining
-// object storage are outside this isolated body verification.
-// Observed prefix of the primary virtual interface: two destructor slots,
-// update, hide, show, then visibility. No interface objects are instantiated.
-class HudVisibilityInterface {
+class ASprite {
 public:
-    virtual ~HudVisibilityInterface() = 0;
-    virtual void update(double) = 0;
-    virtual void hide() = 0;
-    virtual void show() = 0;
-    virtual bool isVisible() const = 0;
+    void PaintFrame(int frame, int x, int y, int flags) const;
+
+    static unsigned int s_global_color;
+};
+
+class IUpdatable {
+public:
+    virtual ~IUpdatable();
+    virtual void update(double elapsed) = 0;
+};
+
+class IDrawable {
+public:
+    virtual ~IDrawable();
+    virtual void draw() const = 0;
+    virtual void draw2d() const = 0;
+    virtual int getDrawingLayer() const = 0;
+};
+
+class ITouchable {
+public:
+    virtual void processTouch(long touch) = 0;
+    virtual void processTouchRelease() = 0;
+    virtual bool isUsed() const = 0;
 };
 
 // Four returned coordinates; their original rectangle type remains provisional.
@@ -20,98 +57,111 @@ struct HudTouchRegion {
     float coordinates[4];
 };
 
-class HudElement {
-    const void* updatableVtable;
-    const void* drawableVtable;
-    const void* touchableVtable;
-    unsigned int flags;
-    // Four coordinate words follow flags. Their coordinate meanings and
-    // the two following words remain provisional.
-    float touchRegion[4];
-    unsigned int unknown32;
-    unsigned int unknown36;
-    bool wasInRegionLastFrame;
+class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
-    bool isVisible() const;
-    bool isBlinking() const;
-    bool isUsed() const;
-    void show();
-    void setHand(bool);
-    void setUsed(bool);
-    void hide();
-    void setWasInRegionLastFrame(bool);
-    void blink(bool, bool);
-    HudTouchRegion getTouchRegion();
-    void SetElemRegion(float, float, float, float);
+    HudElement(ASprite* sprite, int frame, bool hand);
+    virtual ~HudElement();
+    virtual void update(double);
+    virtual void hide();
+    virtual void show();
+    virtual bool isVisible() const;
+    virtual bool isBlinking() const;
+    virtual HudTouchRegion getTouchRegion();
+    virtual void reset();
+    virtual void setHand(bool hand);
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+    virtual void setUsed(bool used);
+    virtual void draw() const;
+    virtual void draw2d() const;
+    virtual int getDrawingLayer() const;
+
+    void SetElemRegion(float first, float second, float third, float fourth);
+    void ReSetElemRegion(float scaleX, float scaleY);
+    void setAlpha() const;
+    void resetAlpha() const;
+    void blink(bool enabled, bool force);
+    void setWasInRegionLastFrame(bool value);
+
+protected:
+    unsigned int flags;          // +12, bit 0 visible, bit 1 pressed, bit 4 blinking
+    HudTouchRegion touchRegion;  // +16
+    float unknown32;
+    float unknown36;
+    bool wasInRegionLastFrame;   // +40
+    ASprite* sprite;             // +44
+    int frame;                   // +48
+    int unknown52;
+    int unknown56;
+    int unknown60;
+    int unknown64;
+    unsigned char unobserved68[20];
 };
 
-bool HudElement::isVisible() const
-{
-    return flags & 1;
-}
+typedef char HudElementExtent[sizeof(HudElement) == 88 ? 1 : -1];
 
-bool HudElement::isBlinking() const
-{
-    return (flags >> 4) & 1;
-}
+// ---------------------------------------------------------------------------
+// Bodies, retail address order.
 
-bool HudElement::isUsed() const
+HudElement::HudElement(ASprite* value, int firstFrame, bool hand)
+    : flags(8), touchRegion(), unknown32(0.0f), unknown36(0.0f),
+      sprite(value), frame(firstFrame), unknown52(100),
+      unknown56(0), unknown60(0), unknown64(0)
 {
-    return (flags >> 1) & 1;
-}
-
-void HudElement::show()
-{
-    flags |= 1;
-}
-
-void HudElement::setHand(bool value)
-{
-    if (value) flags |= 8;
-    else flags &= ~8u;
-}
-
-void HudElement::setUsed(bool value)
-{
-    if (value) flags |= 2;
-    else flags &= ~2u;
-}
-
-void HudElement::hide()
-{
-    flags &= ~3u;
-    wasInRegionLastFrame = false;
-}
-
-void HudElement::setWasInRegionLastFrame(bool value)
-{
-    wasInRegionLastFrame = value;
-}
-
-void HudElement::blink(bool enabled, bool force)
-{
-    // The recovered primary vtable dispatches visibility through slot 5.
-    // Keep that dynamic call while the complete virtual hierarchy is unresolved.
-    const HudVisibilityInterface* visibility =
-        reinterpret_cast<const HudVisibilityInterface*>(this);
-    if ((visibility->isVisible() || force) && enabled) flags |= 16;
-    else flags &= ~16u;
+    if (hand) flags = 4;
 }
 
 HudTouchRegion HudElement::getTouchRegion()
 {
     HudTouchRegion result;
-    result.coordinates[0] = touchRegion[0];
-    result.coordinates[1] = touchRegion[1];
-    result.coordinates[2] = touchRegion[2];
-    result.coordinates[3] = touchRegion[3];
+    result.coordinates[0] = touchRegion.coordinates[0];
+    result.coordinates[1] = touchRegion.coordinates[1];
+    result.coordinates[2] = touchRegion.coordinates[2];
+    result.coordinates[3] = touchRegion.coordinates[3];
     return result;
 }
 
 void HudElement::SetElemRegion(float first, float second, float third, float fourth)
 {
-    touchRegion[0] = first;
-    touchRegion[1] = second;
-    touchRegion[2] = third;
-    touchRegion[3] = fourth;
+    touchRegion.coordinates[0] = first;
+    touchRegion.coordinates[1] = second;
+    touchRegion.coordinates[2] = third;
+    touchRegion.coordinates[3] = fourth;
+}
+
+void HudElement::ReSetElemRegion(float scaleX, float scaleY)
+{
+    touchRegion.coordinates[0] = touchRegion.coordinates[0] * scaleX;
+    touchRegion.coordinates[1] = touchRegion.coordinates[1] * scaleY;
+    touchRegion.coordinates[2] = touchRegion.coordinates[2] * scaleX;
+    touchRegion.coordinates[3] = touchRegion.coordinates[3] * scaleY;
+}
+
+void HudElement::resetAlpha() const
+{
+    ASprite::s_global_color = 0;
+}
+
+int HudElement::getDrawingLayer() const
+{
+    return 1;
+}
+
+void HudElement::blink(bool enabled, bool force)
+{
+    if ((isVisible() || force) && enabled) flags |= 16;
+    else flags &= ~16u;
+void HudElement::setWasInRegionLastFrame(bool value)
+{
+    wasInRegionLastFrame = value;
+}
+
+void HudElement::draw2d() const
+{
+    if (!(flags & 1))
+        return;
+    setAlpha();
+    sprite->PaintFrame(frame, 0, 0, 0);
+    resetAlpha();
 }

@@ -295,13 +295,9 @@ hit-warning-constructors
 hit-warning-destructors
 hit-warning-update
 hud-bar-updates
-hud-element-constructors
 hud-element-destructors
 hud-element-draw-thunk
-hud-element-draw2d
-hud-element-draw2d-thunk
 hud-element-flags
-hud-element-reset-alpha
 hud-element-touch
 hud-gauge-bars
 hud-gauge-thunks
