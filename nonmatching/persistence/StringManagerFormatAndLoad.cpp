@@ -1,0 +1,551 @@
+// StringManager.cpp: one source for the retail translation unit StringManager.cpp
+// (STT_FILE #15944), verified in miami_tu_v1. It merges the bodies of the former
+// per-function units (StringManagerPacks.cpp, StringManagerPackQueries.cpp,
+// StringManagerIsAsian.cpp, StringManagerSheetLoaded.cpp,
+// StringManagerUnloadPackSheet.cpp, ../core/StringUtils.cpp and
+// ../core/RemoveAccent.cpp) and pool work from StringManagerHelpers.cpp,
+// StringManagerIsURL.cpp, StringManagerConstructors.cpp and
+// StringManagerDestructors.cpp on one class view. Functions appear in retail address
+// order. ~StringManager is the key function, so the StringManager vtable
+// is emitted here, as in retail.
+//
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/persistence/StringManager.cpp and StringManager.h. MIT notice retained in
+// src/game/world/WCH-LICENSE.txt. Miami differences are reconstructed from Miami
+// retail assembly: isAsian(int) covers languages 5..7, pack 1 strings have their
+// accents stripped, and removeAccent replaces UTF-8 upper-case accented letters (lead
+// byte 0xC3) with their plain ASCII letter in place, comparing signed bytes.
+
+extern "C" {
+unsigned int strlen(const char*);
+int strcmp(const char* left, const char* right);
+char* strcat(char* destination, const char* source);
+int sprintf(char* buffer, const char* format, ...);
+void* memcpy(void* destination, const void* source, unsigned int size);
+char* strcpy(char* destination, const char* source);
+char* strstr(const char* haystack, const char* needle);
+void* memset(void* destination, int value, unsigned int size);
+}
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+char* removeAccent(char* str);
+
+namespace glitch {
+class IReferenceCounted {
+public:
+    void drop() const;
+};
+
+namespace ps {
+struct LocalVector3 {
+    LocalVector3(float x, float y, float z) : X(x), Y(y), Z(z) {}
+    float X;
+    float Y;
+    float Z;
+};
+static const LocalVector3 vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Partial views of the file system objects loadPackSheet uses; only the called
+// virtual slots are established.
+class IReadFile {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual int read(void* buffer, unsigned int size);
+
+    void drop() const { reinterpret_cast<const glitch::IReferenceCounted*>(this)->drop(); }
+};
+
+class IFileSystem {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual IReadFile* createAndOpenFile(const char* path);
+};
+
+struct Device {
+    char unknown0[0x34];
+    IFileSystem* fileSystem;
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    IFileSystem* GetFileSystem() const { return device->fileSystem; }
+
+private:
+    char unknown0[0x179bc];
+    Device* device;
+};
+
+class MenuManager {
+public:
+    static char getCharAutoLineFeed();
+};
+
+class StringManager {
+public:
+    static const char* const SHEETS[];
+    static const char* const LANGUAGES[];
+
+    StringManager();
+    virtual ~StringManager();
+
+    const char* getFontName() const;
+    static bool isAsian(int language);
+    bool isAsian() const;
+    bool isPackLoaded(unsigned int pack) const;
+    bool isPackSheetLoaded(unsigned int pack, unsigned int sheet) const;
+    int getNumberOfLoadedPack() const;
+    bool switchPack(unsigned int pack);
+    static void formatURL(const char* text, char* output);
+    static bool isURL(const char* text);
+    const char* formatAmount(int amount, bool html, bool currency) const;
+    static int GetLanguagePackId(const char* language);
+    int loadPack(unsigned int pack);
+    int loadPackSheet(unsigned int pack, unsigned int sheet);
+    void unloadPack(unsigned int pack);
+    void unloadPackSheet(unsigned int pack, unsigned int sheet);
+    const char* getString(int id) const;
+
+private:
+    unsigned int currentPack;  // +4, also the language
+    void* packSheets[8][13];   // +8
+};
+
+// Retail merged these literals with the rest of the TU's strings, so each one is a
+// named array with its own section, placed at its retail address.
+static const char kFontJapanese[] __attribute__((section(".rodata._ZL13kFontJapanese"))) = "font_japanese.ttf";
+static const char kFontKorean[] __attribute__((section(".rodata._ZL11kFontKorean"))) = "font_korean.ttf";
+static const char kFontLatin[] __attribute__((section(".rodata._ZL10kFontLatin"))) = "font_latin.ttf";
+static const char kFontChinese[] __attribute__((section(".rodata._ZL12kFontChinese"))) = "font_chinese.ttf";
+static const char kUrlFontOpen[] __attribute__((section(".rodata._ZL12kUrlFontOpen"))) = "<font color=\"#2040FF\">";
+static const char kFontClose[] __attribute__((section(".rodata._ZL10kFontClose"))) = "</font>";
+static const char kHttp[] __attribute__((section(".rodata._ZL5kHttp"))) = "http://";
+static const char kDollar[] __attribute__((section(".rodata._ZL7kDollar"))) = " $";
+static const char kNbspDollar[] __attribute__((section(".rodata._ZL11kNbspDollar"))) = "&nbsp;$";
+static const char kEnglish[] __attribute__((section(".rodata._ZL8kEnglish"))) = "en";
+static const char kFrench[] __attribute__((section(".rodata._ZL7kFrench"))) = "fr";
+static const char kSpanish[] __attribute__((section(".rodata._ZL8kSpanish"))) = "es";
+static const char kGerman[] __attribute__((section(".rodata._ZL7kGerman"))) = "de";
+static const char kItalian[] __attribute__((section(".rodata._ZL8kItalian"))) = "it";
+static const char kJapanese[] __attribute__((section(".rodata._ZL9kJapanese"))) = "ja";
+static const char kChinese[] __attribute__((section(".rodata._ZL8kChinese"))) = "zh";
+static const char kKorean[] __attribute__((section(".rodata._ZL7kKorean"))) = "ko";
+static const char kSheetPath[] __attribute__((section(".rodata._ZL10kSheetPath"))) = "./%s.%s";
+static const char kSourceFile[] __attribute__((section(".rodata._ZL11kSourceFile"))) = "..\\..\\..\\project_vs2008/..\\sources\\Data\\Text\\StringManager.cpp";
+static const char kNbspReversed[] __attribute__((section(".rodata._ZL13kNbspReversed"))) = ";psbn&";
+static const char kNeedles[] __attribute__((section(".rodata._ZL8kNeedles"))) = "\\?!;|";
+static const char kEmpty[] __attribute__((section(".rodata._ZL6kEmpty"))) = "";
+static const char kNbsp[] __attribute__((section(".rodata._ZL5kNbsp"))) = "&nbsp;";
+static const char kFontOpen[] __attribute__((section(".rodata._ZL9kFontOpen"))) = "<font color=\"#FFFF33\">";
+
+const char* StringManager::getFontName() const
+{
+    if (currentPack == 5)
+        return kFontJapanese;
+    if (currentPack == 6)
+        return kFontKorean;
+    const char* latin = kFontLatin;
+    if (currentPack == 7)
+        return kFontChinese;
+    return latin;
+}
+
+bool StringManager::isAsian(int language)
+{
+    return language >= 5 && language <= 7;
+}
+
+bool StringManager::isAsian() const
+{
+    return isAsian(currentPack);
+}
+
+bool StringManager::isPackLoaded(unsigned int pack) const
+{
+    return packSheets[pack][0] != 0;
+}
+
+bool StringManager::isPackSheetLoaded(unsigned int pack, unsigned int sheet) const
+{
+    return packSheets[pack][sheet] != 0;
+}
+
+int StringManager::getNumberOfLoadedPack() const
+{
+    int count = 0;
+    for (unsigned int pack = 0; pack < 8; ++pack)
+        count += isPackLoaded(pack);
+    return count;
+}
+
+bool StringManager::switchPack(unsigned int pack)
+{
+    if (isPackLoaded(pack)) {
+        currentPack = pack;
+        return true;
+    }
+    return false;
+}
+
+// Wraps the text in the link colour tag.
+void StringManager::formatURL(const char* text, char* output)
+{
+    strcpy(output, kUrlFontOpen);
+    strcat(output, text);
+    strcat(output, kFontClose);
+}
+
+bool StringManager::isURL(const char* text)
+{
+    return strstr(text, kHttp) != 0;
+}
+
+void strRev(char* text)
+{
+    char* end = text + strlen(text) - 1;
+    char* start = text;
+    while (start < end) {
+        const char value = *start;
+        *start++ = *end;
+        *end-- = value;
+    }
+}
+
+char* strchrs(char* text, const char* characters)
+{
+    const int textLength = strlen(text);
+    const int characterCount = strlen(characters);
+    for (int i = 0; i < textLength; ++i) {
+        for (int j = 0; j < characterCount; ++j) {
+            if (text[i] == characters[j])
+                return &text[i];
+        }
+    }
+    return 0;
+}
+
+// Formats a money amount, digits first in reverse order. The thousands separator and
+// the place of the dollar sign depend on the language.
+const char* StringManager::formatAmount(int amount, bool html, bool currency) const
+{
+    static const char* nbsp = kNbspReversed;
+    static int nbspSize = strlen(nbsp);
+    static char szBuffer[64];
+    memset(szBuffer, 0, sizeof(szBuffer));
+    char* output = szBuffer;
+    int remaining = amount;
+    if (!amount)
+        *output++ = '0';
+    else {
+        int digits = 0;
+        while (remaining) {
+            const int quotient = remaining / 10;
+            *output++ = remaining - quotient * 10 + '0';
+            ++digits;
+            remaining = quotient;
+            if (!quotient)
+                break;
+            if (digits == 3) {
+                switch (currentPack) {
+                case 4:
+                    if (html) {
+                        strcat(output, nbsp);
+                        output += nbspSize;
+                    } else
+                        *output++ = ' ';
+                    break;
+                case 2:
+                    *output++ = '.';
+                    break;
+                case 1:
+                case 3:
+                    if (amount > 9999) {
+                        if (html) {
+                            strcat(output, nbsp);
+                            output += nbspSize;
+                        } else
+                            *output++ = ' ';
+                    }
+                    break;
+                case 0:
+                case 5:
+                    *output++ = ',';
+                    break;
+                default:
+                    *output++ = ',';
+                    break;
+                }
+                digits = 0;
+            }
+        }
+    }
+    if (currency) {
+        if (currentPack == 0 || currentPack == 3)
+            *output++ = '$';
+        *output = 0;
+        strRev(szBuffer);
+        switch (currentPack) {
+        case 4:
+            strcat(szBuffer, kDollar);
+            break;
+        case 1:
+        case 2:
+        case 5:
+            strcat(szBuffer, html ? kNbspDollar : kDollar);
+            break;
+        }
+    } else {
+        *output = currency;
+        strRev(szBuffer);
+    }
+    return szBuffer;
+}
+
+// The constructor marks no pack as current and clears the 416-byte sheet table.
+StringManager::StringManager()
+    : currentPack(-1)
+{
+    memset(packSheets, 0, sizeof(packSheets));
+}
+
+char* removeAccent(char* str)
+{
+    signed char* text = reinterpret_cast<signed char*>(str);
+    for (int i = 0; text[i] != 0 && text[i + 1] != 0; i++) {
+        if (text[i] == -61 && text[i + 1] == -126) {  // A circumflex
+            text[i] = 'A';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -128) {  // A grave
+            text[i] = 'A';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -119) {  // E acute
+            text[i] = 'E';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -120) {  // E grave
+            text[i] = 'E';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -117) {  // E diaeresis
+            text[i] = 'E';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -118) {  // E circumflex
+            text[i] = 'E';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -114) {  // I circumflex
+            text[i] = 'I';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -113) {  // I diaeresis
+            text[i] = 'I';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -108) {  // O circumflex
+            text[i] = 'O';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -103) {  // U grave
+            text[i] = 'U';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -101) {  // U circumflex
+            text[i] = 'U';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+        if (text[i] == -61 && text[i + 1] == -121) {  // C cedilla
+            text[i] = 'C';
+            strcpy(reinterpret_cast<char*>(&text[i + 1]), reinterpret_cast<char*>(&text[i + 2]));
+        }
+    }
+    return str;
+}
+
+// Maps a two-letter language code to its pack; unknown codes mean English.
+int StringManager::GetLanguagePackId(const char* language)
+{
+    char code[3];
+    code[2] = 0;
+    code[0] = language[0];
+    code[1] = language[1];
+    if (strcmp(kEnglish, code) == 0)
+        return 0;
+    if (strcmp(kFrench, code) == 0)
+        return 1;
+    if (strcmp(kSpanish, code) == 0)
+        return 3;
+    if (strcmp(kGerman, code) == 0)
+        return 2;
+    if (strcmp(kItalian, code) == 0)
+        return 4;
+    if (strcmp(kJapanese, code) == 0)
+        return 5;
+    if (strcmp(kChinese, code) == 0)
+        return 7;
+    if (strcmp(kKorean, code) == 0)
+        return 6;
+    return 0;
+}
+
+void StringManager::unloadPackSheet(unsigned int pack, unsigned int sheet)
+{
+    if (isPackSheetLoaded(pack, sheet)) {
+        char** strings = static_cast<char**>(packSheets[pack][sheet]);
+        for (int index = 0; strings[index]; ++index) {
+            delete[] strings[index];
+            strings[index] = 0;
+        }
+        strings = static_cast<char**>(packSheets[pack][sheet]);
+        delete[] strings;
+        packSheets[pack][sheet] = 0;
+    }
+}
+
+void StringManager::unloadPack(unsigned int pack)
+{
+    if (isPackLoaded(pack)) {
+        for (unsigned int sheet = 0; sheet < 13; ++sheet)
+            unloadPackSheet(pack, sheet);
+    }
+}
+
+// Destruction unloads all eight string packs.
+StringManager::~StringManager()
+{
+    for (unsigned int pack = 0; pack < 8; ++pack)
+        unloadPack(pack);
+}
+
+static inline void swapIfBigEndian(unsigned short& value)
+{
+    int endian = 1;
+    if (*reinterpret_cast<unsigned char*>(&endian) == 0) {
+        unsigned char* first = reinterpret_cast<unsigned char*>(&value);
+        unsigned char* last = first + sizeof(value) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
+    }
+}
+
+// Reads one sheet of a language pack: a string count, then length-prefixed strings.
+// The escapes \\0 and \\1 open and close a font tag, a space before ?, ! or ; becomes a
+// non-breaking one, and | stands for the automatic line feed.
+int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
+{
+    static const char* fontOpen = kFontOpen;
+    static const char* fontClose = kFontClose;
+    static const char* nbsp = kNbsp;
+    static const char* strEmpty = kEmpty;
+    static const char* needles = kNeedles;
+    static char source[1024];
+    static char destination[1024];
+    char path[100];
+    sprintf(path, kSheetPath, SHEETS[sheet], LANGUAGES[pack]);
+    IReadFile* stream = Application::GetInstance()->GetFileSystem()->createAndOpenFile(path);
+    if (!stream)
+        return 0;
+    unsigned short count;
+    unsigned short length;
+    stream->read(&count, sizeof(count));
+    swapIfBigEndian(count);
+    char** strings = static_cast<char**>(CustomAlloc((count + 1) * sizeof(char*), kSourceFile, 162, 2));
+    memset(strings, 0, count * sizeof(char*) + 1);
+    for (unsigned short i = 0; i < count; ++i) {
+        stream->read(&length, sizeof(length));
+        swapIfBigEndian(length);
+        static int fontOpenSize = strlen(fontOpen);
+        static int fontCloseSize = strlen(fontClose);
+        static int nbspSize = strlen(nbsp);
+        source[0] = 0;
+        destination[0] = 0;
+        stream->read(source, length);
+        source[length] = 0;
+        char* last = source;
+        int size = 0;
+        char* found;
+        while ((found = strchrs(last, needles)) != 0) {
+            const int copied = found - last;
+            memcpy(destination + size, last, copied);
+            size += copied;
+            destination[size] = 0;
+            switch (*found) {
+            case '\\':
+                ++found;
+                switch (*found) {
+                case '0':
+                    memcpy(destination + size, fontOpen, fontOpenSize);
+                    size += fontOpenSize;
+                    break;
+                case '1':
+                    memcpy(destination + size, fontClose, fontCloseSize);
+                    size += fontCloseSize;
+                    break;
+                case '\\':
+                    destination[size++] = *found;
+                    break;
+                }
+                break;
+            case '?':
+            case '!':
+            case ';':
+                if (size != 0) {
+                    const int previous = size - 1;
+                    if (destination[previous] == ' ') {
+                        memcpy(destination + previous, nbsp, nbspSize);
+                        size = previous + nbspSize;
+                    }
+                }
+                destination[size++] = *found;
+                break;
+            case '|':
+                destination[size++] = MenuManager::getCharAutoLineFeed();
+                break;
+            }
+            last = found + 1;
+        }
+        destination[size] = 0;
+        strcat(destination + size, last);
+        const int textLength = strlen(destination);
+        strings[i] = const_cast<char*>(strEmpty);
+        if (length != 0) {
+            strings[i] = static_cast<char*>(CustomAlloc(textLength + 1, kSourceFile, 240, 2));
+            strcpy(strings[i], destination);
+        }
+    }
+    strings[count] = 0;
+    packSheets[pack][sheet] = strings;
+    stream->drop();
+    return 1;
+}
+
+const char* StringManager::getString(int id) const
+{
+    const unsigned int sheet = (static_cast<unsigned int>(id) >> 12) & 15u;
+    const int index = id & 0xfff;
+    if (!isPackSheetLoaded(currentPack, sheet))
+        const_cast<StringManager*>(this)->loadPackSheet(currentPack, sheet);
+    if (currentPack == 1)
+        return removeAccent(static_cast<char* const*>(packSheets[currentPack][sheet])[index]);
+    return static_cast<char* const*>(packSheets[currentPack][sheet])[index];
+}
+
+int StringManager::loadPack(unsigned int pack)
+{
+    if (!isPackLoaded(pack))
+        loadPackSheet(pack, 0);
+    return 0;
+}
