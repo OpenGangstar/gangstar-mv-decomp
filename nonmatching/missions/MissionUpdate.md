@@ -29,5 +29,25 @@ Attempts (5):
 None changed the dispatch/tail inversion. The next step is to find the source shape that makes
 GCC 4.4's bb-reorder choose the tail as the hot fall-through.
 
+## Analysis without a new form (still 5 of 6 attempts)
+
+The draft was recompiled unchanged with `-fdump-rtl-bbro-details`.
+
+- In the draft the dispatch block has 2639 of the entry's 5277, exactly 50%. That is the lowest value
+  at which GCC 4.4 still puts it on the hot trace, so it becomes the fall-through. Retail needs it
+  below 50%. In `SideMission::update` an earlier branch lowers it.
+- The `goto clearText` source of West Coast Hustle's version does not give Miami's layout.
+  It compiles to `bhi tail`, with the `pop` before the `setTextToPrint` call.
+- In retail the branch at `timer <= 0` also has to prefer the call to `setTextToPrint`.
+
+No source form that gives both frequencies is known, so the sixth attempt is unused. These parts
+belong in the next form once one is found:
+
+1. `static CHudManager* const` for the HUD pointer. This is meant to explain the reload into r5 at
+   0x2e5140. With only this declaration changed, the object code of the unit's other functions
+   stays the same.
+2. `goto clearText` for the shared fail path of case 4.
+3. Small inline helpers for the "blocking skipped" and "skip requested" conditions.
+
 `got_generic suggest` only works once the layout matches. With mismatched layout it maps a relocation onto the
 wrong retail instruction ("0x2e4f84: not a Thumb BL/BLX").
