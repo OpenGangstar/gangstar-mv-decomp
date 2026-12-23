@@ -1,8 +1,9 @@
 // AnimatedButton.cpp: one source for the retail translation unit AnimatedButton.cpp
 // (STT_FILE #3135), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former units AnimatedButtonGrayOut.cpp, AnimatedButtonDraw2d.cpp,
-// AnimatedButtonUpdate.cpp and the TU's part of HudWidgetAccessors.cpp (setAnim) and
-// HudElement.cpp (reset), on one class view.
+// AnimatedButtonUpdate.cpp and the TU's part of AnimatedButtonDtor.cpp (D1, D0 and
+// their thunks), HudWidgetAccessors.cpp (setAnim) and HudElement.cpp (reset), on one
+// class view.
 // Functions appear in retail address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -15,9 +16,12 @@
 // HudElement and VirtualButton keep their key functions elsewhere, so their vtables
 // are external. AnimatedButton's key function is update, so its vtable is emitted here
 // (an uncredited extra) and is the comdat referrer of the inline (retail WEAK)
-// HudElement::reset. The destructors stay in animated-button-dtor for now (see
-// below). The constructors are still open, and the retail static initializer
-// (_GLOBAL__I_, anchor only) is not reconstructed.
+// HudElement::reset and the inline AnimatedButton destructors. The inline
+// VirtualButton destructor restores the VirtualButton vtables before the HudElement
+// base destructor runs; -finline-limit=72 keeps D1 out of line in D0. The WEAK D2 copy
+// is anchored in WeaponSelector.cpp and selected there. The constructors are still
+// open, and the retail static initializer (_GLOBAL__I_, anchor only) is not
+// reconstructed.
 
 class AnimObject {
 public:
@@ -89,12 +93,13 @@ protected:
 
 class AnimatedButton : public VirtualButton {
 public:
+    virtual ~AnimatedButton()
+    {
+        delete animation;
+        animation = 0;
+    }
     virtual void update(double elapsed);
     virtual void draw2d() const;
-    // Inline in retail (WEAK), but D2 is anchored in WeaponSelector.cpp and still shares
-    // the legacy unit animated-button-dtor with D1/D0 and their thunks; declared without
-    // a body (after the key function update) until that unit can be split.
-    virtual ~AnimatedButton();
 
     void grayOut(bool gray);
     void setAnim(int anim);

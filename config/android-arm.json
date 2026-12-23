@@ -68150,71 +68150,6 @@
         }
       }
     },
-    "animated-button-dtor": {
-      "source": "src/game/ui/AnimatedButtonDtor.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-finline-limit=50"
-      ],
-      "symbols": {
-        "_ZN14AnimatedButtonD1Ev": {
-          "kind": "code",
-          "address": "0x2b8f2d"
-        },
-        "_ZN14AnimatedButtonD0Ev": {
-          "kind": "code",
-          "address": "0x2b8f99"
-        },
-        "_ZThn4_N14AnimatedButtonD1Ev": {
-          "kind": "code",
-          "address": "0x2b8f18"
-        },
-        "_ZThn4_N14AnimatedButtonD0Ev": {
-          "kind": "code",
-          "address": "0x2b8f84"
-        }
-      },
-      "external_functions": {
-        "_ZN10AnimObjectD1Ev": {
-          "address": "0x3630b9",
-          "size": 32,
-          "sha256": "d4f98f52fec7af6016c1aee45e306e76af61482f05b6c651cf66b217e123c161"
-        },
-        "_ZN10HudElementD2Ev": {
-          "address": "0x2ba845",
-          "size": 48,
-          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV13VirtualButton": {
-          "got_slot": "0x676e24"
-        },
-        "_ZTV14AnimatedButton": {
-          "got_slot": "0x6764c0"
-        }
-      },
-      "extra_definitions": [
-        "_ZN14AnimatedButtonD2Ev"
-      ]
-    },
     "menus-option-game-settings-set-orientation": {
       "source": "src/game/ui/MenusOptionGameSettingsSetOrientation.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -83625,7 +83560,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN10HudElement5resetEv": {
@@ -83635,6 +83571,22 @@
         "_ZN14AnimatedButton7grayOutEb": {
           "kind": "code",
           "address": "0x2b8ee5"
+        },
+        "_ZThn4_N14AnimatedButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2b8f18"
+        },
+        "_ZN14AnimatedButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2b8f2d"
+        },
+        "_ZThn4_N14AnimatedButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2b8f84"
+        },
+        "_ZN14AnimatedButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2b8f99"
         },
         "_ZN14AnimatedButton7setAnimEi": {
           "kind": "code",
@@ -83654,6 +83606,12 @@
         }
       },
       "verification_mode": "miami_tu_v1",
+      "comdat_referrers": {
+        "_ZTV14AnimatedButton": {
+          "sha256": "d23cd63b794c3b2d0794c73d4411e85fe6ee50f8e22df6d75ee3435a171ef080",
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
+      },
       "external_functions": {
         "_ZN10AnimObject11UpdateFrameEf": {
           "address": "0x36329d",
@@ -83670,6 +83628,16 @@
           "size": 40,
           "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
         },
+        "_ZN10AnimObjectD1Ev": {
+          "address": "0x3630b9",
+          "size": 32,
+          "sha256": "d4f98f52fec7af6016c1aee45e306e76af61482f05b6c651cf66b217e123c161"
+        },
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
         "_ZN13VirtualButton6updateEd": {
           "address": "0x2bf9c9",
           "size": 176,
@@ -83685,11 +83653,24 @@
           "size": 456,
           "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
         },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
         "__aeabi_d2f": {
           "address": "0x27eba4",
           "size": 12,
           "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
           "plt_got": "0x673e2c"
+        }
+      },
+      "external_globals": {
+        "_ZTV13VirtualButton": {
+          "got_slot": "0x676e24"
+        },
+        "_ZTV14AnimatedButton": {
+          "got_slot": "0x6764c0"
         }
       },
       "extra_definitions": [
@@ -83698,12 +83679,6 @@
       "tu": {
         "name": "AnimatedButton.cpp",
         "file_symbol_index": 3135
-      },
-      "comdat_referrers": {
-        "_ZTV14AnimatedButton": {
-          "sha256": "d23cd63b794c3b2d0794c73d4411e85fe6ee50f8e22df6d75ee3435a171ef080",
-          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
-        }
       }
     }
   }

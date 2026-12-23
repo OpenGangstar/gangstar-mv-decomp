@@ -5304,11 +5304,6 @@
       "base_path": "build/android-arm/base/menu-fx-state-dtor.objdiff.elf"
     },
     {
-      "name": "animated-button-dtor",
-      "target_path": "build/android-arm/target/animated-button-dtor.o",
-      "base_path": "build/android-arm/base/animated-button-dtor.objdiff.elf"
-    },
-    {
       "name": "menus-option-game-settings-set-orientation",
       "target_path": "build/android-arm/target/menus-option-game-settings-set-orientation.o",
       "base_path": "build/android-arm/base/menus-option-game-settings-set-orientation.objdiff.elf"
