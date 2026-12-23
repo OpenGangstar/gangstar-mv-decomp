@@ -14,3 +14,10 @@
   - `m_flags = m_flags | 2`, `2 | m_flags`, `(m_flags & ~2) | 2`
   - a local copy of the flags, `(m_flags & 1) != 0`, a reference alias
   - signed `int` flags, `isEnabled()` inline, bitfields (worse)
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+The difference is in the register allocation, not in scheduling. In the ira dump the flags value (r133) is popped
+before the constant 2 (r191) and the result (r192), and it is tied to the result by a constraint copy, so it takes
+r3. Retail has the constant and the result in r3 and the flags in r2: the `orrs` destination is tied to the
+constant. The forms already listed (including `2 | m_flags`) do not give that tie. There is no proposal.

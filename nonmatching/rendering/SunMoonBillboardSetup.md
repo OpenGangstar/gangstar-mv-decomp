@@ -43,3 +43,11 @@ that its source path comes first among the file's strings. There it is 324 B lik
 144 instructions align: the first difference above is gone. What is left is the position of two
 instructions near 0x30: `str r7, [sp, #24]` comes later than in retail, after `mov sl, r2`. No further
 form was tried, because the function is at its attempt limit.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+Measured in the unit (unchanged `CustomSkyBoxSceneNode.cpp`): retail stores position.Y, position.Z, position.X and
+then does `mov sl, r2`. Ours does `mov sl, r2`, Y, Z, and stores X last, just before the CustomAlloc call. In the
+sched2 table the X store has priority 143, while Y, Z and `mov sl, r2` have 144. Y and Z get theirs from the later
+`r2 = 48`, because they address through r2; X addresses through sp. Retail needs X at 144 as well, and `mov sl, r2`
+behind the stores. No declaration or source form was found that gives both. There is no proposal.

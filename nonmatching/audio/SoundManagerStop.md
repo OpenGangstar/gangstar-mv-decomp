@@ -13,3 +13,13 @@
   - `end()` instead of `finish`;
   - a static inline helper.
 - The same erase helper is involved in the nonmatching stopAllSounds (0x36fb0c). A fix for one probably fixes both.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+Both differences have one cause. Retail keeps the `mov r8,r3` after memmove in its own block; in our build the
+crossjump pass (csa) merges it into the size==0 path. With that instruction still in the memmove block, the copy
+`r1 = r8` has one more anti-dependent and is scheduled before `r0 = r4`, as in retail. So in retail the size==0 copy
+block stood directly before the join and the memmove block jumped to it; ours has the copy block in front of the
+memmove block. memmove is already declared as returning `void*`, so a return type is not the reason.
+
+No source form was found that gives this block order. There is no proposal.

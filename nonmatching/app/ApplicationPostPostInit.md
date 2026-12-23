@@ -85,3 +85,27 @@ about 3650 and leaves R at 6100. Form 6 uses this; form 7 does not.
    952 bytes, 100 (`ApplicationFrame.patch`). Compiled and compared at object level only.
 7. As 4 with `g_sourceRect` assigned member by member and `desc.format = 5` after the constructor:
    952 bytes, 4 (`ApplicationPostPostInit.patch`).
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+The open question above ("What gives retail equal counts") has a likely answer: the return type of the virtual at
++0x1c. In the sched2 table the copy of `target` to r0 (insn 422) has the dependents 487, 479, 476 and 425, the
+load (421) has 487, 428 and 425, and the constant 1 (423) also has three. Insn 479 is the next setter of r0. When
+the call returns a value the call sets r0, and 422 loses 479. The counts become 3/3/3, and the original order
+421, 422, 423 is retail's `ldr; adds r0; movs r1`.
+
+Retail supports the return type. The vtable of `CRenderTargetBase` (0x671dc8) has
+`addTarget(E_ATTACHMENT_TYPE, intrusive_ptr<IRenderBuffer> const&)` (0x50f5f8) at +0x1c and
+`addTarget(E_ATTACHMENT_TYPE, intrusive_ptr<ITexture> const&, E_TEXTURE_CUBE_MAP_FACE, unsigned)` (0x50f570) at
++0x20. Both end in `setTargetInternal`, which leaves 0 or 1 in r0 on every path (0x50f5a2, 0x50f5d8, 0x50f5ea).
+
+Proposal, not compiled: form 7 (`ApplicationPostPostInit.patch`) with only these two declarations in
+`IRenderTarget` changed:
+
+```cpp
+    virtual bool setTarget(int index, const boost::intrusive_ptr<IRenderBuffer>& buffer); // +0x1c
+    virtual bool setTarget(int index, const boost::intrusive_ptr<ITexture>& texture, int level, int face); // +0x20
+```
+
+Prediction: this covers the remaining 4 bytes. The change at +0x20 removes one dependent of insn 412, which is not
+decided by a tie there. Confidence about 93%. The attempt count stays at 7.

@@ -28,3 +28,11 @@ Variants tried:
 - the clamp read from the source color: 92;
 - an aggregate white initializer: 128;
 - `__builtin_expect` on the clamp: 102 or 138.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+The byte comparison confirms the slots above and also shows r2/r3 exchanged at +0x1ae/+0x1b6 and +0x1f4/+0x1fc.
+The declaration UIDs of the three PHI variables in the standalone file are 2248, 2215 and 2193. They span more than
+one multiple of 31, so their hash order depends on the file around the function. The saved form should be judged
+inside `CustomSkyBoxSceneNode.cpp`, not standalone. Whether that changes the slots is a guess, so it is a lead and
+not a proposal.

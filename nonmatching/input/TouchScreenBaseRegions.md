@@ -39,3 +39,13 @@ The allocation order suggests the region pointer pseudo is created before
 the slotCount and left pseudos in the original. Try a form where the rect
 reference is copied into a local pointer/struct before the slotCount read,
 or where the rect test is a member of TouchScreenBase taking (rect, Point2D).
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+Measured allocation priorities for `isRegionPressed` (cost / conflicts): left X 755 (8312/11), slotCount 674
+(8088/12), region 619 (8048/13). Retail's registers need region first, then left X, then slotCount.
+The comparison blocks run at 9550, 4775, 2387 and 1194, because the small helper is inlined before the profile is
+made and each test counts as 50%. A helper too large for early inlining rates each early `return false` at 61%
+instead (checked with an unrelated snippet), which makes the later comparisons rarer and lowers region further.
+Creating the region pointer earlier, as suggested above, does not address these priorities.
+What raises region above left X in retail is not known. There is no proposal.

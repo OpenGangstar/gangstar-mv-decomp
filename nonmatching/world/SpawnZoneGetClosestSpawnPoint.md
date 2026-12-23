@@ -58,3 +58,10 @@ for example with a `found` flag, may reorder the spill-slot priorities.
 
 The note lists five steps that made progress, two without effect and the Y-before-X order. With
 the first form that is up to nine, the highest number the evidence supports.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+Measured slots of the saved form are as in the table, plus the compare order at +0x88 and register choices at
++0x1ba to +0x1c2 and +0x22e to +0x236. The declaration UIDs of the PHI variables (best 2030, bestDistance 2031,
+i 2033, j 2036) do not cross a multiple of 31 or 61, so the UID wrap found in GetMetatypeFromName does not explain
+the slots. The cause was not found. There is no proposal.
