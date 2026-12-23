@@ -57621,6 +57621,10 @@
           "kind": "code",
           "address": "0x289ad9"
         },
+        "_ZN11OptimTweaksC1Ev": {
+          "kind": "code",
+          "address": "0x28b0dd"
+        },
         "_ZN12PlayerDebugsC1Ev": {
           "kind": "code",
           "address": "0x28b675"
@@ -57776,11 +57780,6 @@
           "address": "0x354971",
           "size": 6,
           "sha256": "ea8e851832f6f2f7f11cea6efa9d2e5f022bc000d029b9e8cc734465d3d143c4"
-        },
-        "_ZN11OptimTweaksC1Ev": {
-          "address": "0x28b0dd",
-          "size": 1000,
-          "sha256": "16f60f0581ff1eaee69fef45cfd6f1000cf22b4ee9747bcab1234f26cb614c65"
         },
         "_ZN12DebugConsole11getInstanceEv": {
           "address": "0x372b6d",
@@ -58523,6 +58522,27 @@
         "gDebugTestRay": {
           "got_slot": "0x675e88"
         },
+        "gDisableGlitchProfilerScopes": {
+          "got_slot": "0x6758bc"
+        },
+        "gDisplayHiRes": {
+          "got_slot": "0x6767e8"
+        },
+        "gDisplayLowRes": {
+          "got_slot": "0x674da0"
+        },
+        "gDrawSkybox": {
+          "got_slot": "0x67684c"
+        },
+        "gDrawWaterFar": {
+          "got_slot": "0x674c44"
+        },
+        "gDrawWaterNear": {
+          "got_slot": "0x675324"
+        },
+        "gEnableAi": {
+          "got_slot": "0x675934"
+        },
         "gFirstFrame": {
           "got_slot": "0x677078"
         },
@@ -58541,6 +58561,9 @@
         "gLang": {
           "got_slot": "0x675d64"
         },
+        "gMainThreadSleepEveryFrame": {
+          "got_slot": "0x67602c"
+        },
         "gMaxDynamicBatchSegmentSize": {
           "got_slot": "0x6754e8"
         },
@@ -58550,11 +58573,20 @@
         "gOptimTweaks": {
           "got_slot": "0x676794"
         },
+        "gPhonePerf": {
+          "got_slot": "0x674edc"
+        },
         "gPlayerDebugs": {
           "got_slot": "0x6751a8"
         },
         "gPrintPlayingSounds": {
           "got_slot": "0x6765dc"
+        },
+        "gRegisterLowResSceneNodeResetDelay": {
+          "got_slot": "0x6770f0"
+        },
+        "gRegisterSceneNodeResetDelay": {
+          "got_slot": "0x675d74"
         },
         "gReload": {
           "got_slot": "0x6753f4"
@@ -58562,14 +58594,32 @@
         "gSkipSplash": {
           "got_slot": "0x6752b0"
         },
+        "gStreamedTextureCommitDelay": {
+          "got_slot": "0x6756f0"
+        },
         "gTrackMem": {
           "got_slot": "0x6768c4"
+        },
+        "gTweakEnableRetroEffect": {
+          "got_slot": "0x676b2c"
+        },
+        "gTweakEnableShadow": {
+          "got_slot": "0x677074"
         },
         "gUpdateTime": {
           "got_slot": "0x6764dc"
         },
+        "gUseDraw2dOptim": {
+          "got_slot": "0x6742d0"
+        },
         "gUseRotatedScreen": {
           "got_slot": "0x675e48"
+        },
+        "gUseSounds": {
+          "got_slot": "0x674618"
+        },
+        "gUseSpawn": {
+          "got_slot": "0x676898"
         },
         "gUseTextureStreaming": {
           "got_slot": "0x676508"
@@ -58583,14 +58633,44 @@
         "g_collisionFrontDistance": {
           "got_slot": "0x67682c"
         },
+        "g_collisionIterations": {
+          "got_slot": "0x6771f4"
+        },
         "g_collisionUpperDistance": {
           "got_slot": "0x6749dc"
+        },
+        "g_createCollisions": {
+          "got_slot": "0x675a18"
+        },
+        "g_drawEnvMap": {
+          "got_slot": "0x674108"
+        },
+        "g_drawSkyBoxMoon": {
+          "got_slot": "0x6758ec"
+        },
+        "g_drawSkyBoxSun": {
+          "got_slot": "0x674434"
+        },
+        "g_drawSkyBoxTexture": {
+          "got_slot": "0x675ec4"
+        },
+        "g_enableDraw2D": {
+          "got_slot": "0x674e28"
+        },
+        "g_enableViewportConfig": {
+          "got_slot": "0x6752a0"
+        },
+        "g_finishSolid": {
+          "got_slot": "0x675f04"
         },
         "g_loadBatch": {
           "got_slot": "0x67620c"
         },
         "g_loadBdaeFileName": {
           "got_slot": "0x67570c"
+        },
+        "g_noTextureStreaming": {
+          "got_slot": "0x676714"
         },
         "g_perfConfig": {
           "got_slot": "0x674290"
@@ -58604,11 +58684,20 @@
         "g_printSpawnInfo": {
           "got_slot": "0x6759e0"
         },
+        "g_renderTargetHeight": {
+          "got_slot": "0x674ff0"
+        },
+        "g_renderTargetWidth": {
+          "got_slot": "0x675d94"
+        },
         "g_saveBatch": {
           "got_slot": "0x6760a0"
         },
         "g_showPath": {
           "got_slot": "0x674898"
+        },
+        "g_sleepLittle": {
+          "got_slot": "0x6744f0"
         },
         "g_texLODBias": {
           "got_slot": "0x6747c0"
@@ -58628,8 +58717,14 @@
         "g_useLightings": {
           "got_slot": "0x675c2c"
         },
+        "g_useMetro": {
+          "got_slot": "0x67585c"
+        },
         "g_useProfilerScope": {
           "got_slot": "0x676eec"
+        },
+        "g_viewportConfigIdx": {
+          "got_slot": "0x675cb0"
         },
         "isInIgp": {
           "got_slot": "0x675d84"
@@ -58960,6 +59055,206 @@
           "address": "0x5b7774",
           "size": 20,
           "sha256": "935dca653fbfb0d92a6a6633131ad11d9fd66418fa0490428bbb02d39eb2c843"
+        },
+        ".rodata._ZL18kViewportConfigIdx": {
+          "address": "0x5b7954",
+          "size": 20,
+          "sha256": "a2cb320fa3d5f41d3ef304245d379c57b408a986b9a80fc8053972c1670b6e7e"
+        },
+        ".rodata._ZL11kOptimsPage": {
+          "address": "0x5b7928",
+          "size": 8,
+          "sha256": "7268aea5d861a0aff2259fbef0989861562a768d75e2811ff900c79f6b88b435"
+        },
+        ".rodata._ZL9kEnable2D": {
+          "address": "0x5b7930",
+          "size": 12,
+          "sha256": "7f91b74d401b750c4e2898860174750e10bb9159aa1fa531a466b5c131f69088"
+        },
+        ".rodata._ZL21kEnableViewportConfig": {
+          "address": "0x5b793c",
+          "size": 24,
+          "sha256": "c2b9a7705e38b52bb8f70fcc1fd4f3e35835562b8a8fdd0ce0e3ea60157faa7f"
+        },
+        ".rodata._ZL10kRange0To3": {
+          "address": "0x5b7968",
+          "size": 8,
+          "sha256": "a5d8cde1fc67b9d3c217a2c94baa3ac2b25a3ef1754f6f8fe06f99944a50c846"
+        },
+        ".rodata._ZL12kFinishSolid": {
+          "address": "0x5b7970",
+          "size": 12,
+          "sha256": "898e5813a2f61164a4bb1da9b01a05d46a62f289629d9ce827c4fa49ebcfd227"
+        },
+        ".rodata._ZL12kSleepLittle": {
+          "address": "0x5b797c",
+          "size": 12,
+          "sha256": "16b452f4823e00d5c1b75c20740c1ae125305fc3c2b327d735bbb58939c4fe39"
+        },
+        ".rodata._ZL19kNoTextureStreaming": {
+          "address": "0x5b7988",
+          "size": 20,
+          "sha256": "fd3cb45aa82d8cfcd8123beeccdb35ee0859c55baf53e39333cbec9cafd564ed"
+        },
+        ".rodata._ZL26kMainThreadSleepEveryFrame": {
+          "address": "0x5b799c",
+          "size": 28,
+          "sha256": "8bc8c4a21041238499203d7e3326de767a39c307c0030e79d7e0ee5fadb47125"
+        },
+        ".rodata._ZL9kUseSpawn": {
+          "address": "0x5b79b8",
+          "size": 12,
+          "sha256": "0b76c92ddc9397d87585443f22711a734b062352c471032f3d4e3fd8dff6b585"
+        },
+        ".rodata._ZL9kEnableAi": {
+          "address": "0x5b79c4",
+          "size": 12,
+          "sha256": "a077a62384128a26acad391a175704e82f2fc1f8923916c49f4e3df6e7f465af"
+        },
+        ".rodata._ZL18kDrawSkyboxTexture": {
+          "address": "0x5b79d0",
+          "size": 20,
+          "sha256": "13afdb9e017a43cf9f50a64af1514af2be93b9a353eb266cfe5c597eb227362c"
+        },
+        ".rodata._ZL14kDrawSkyboxSun": {
+          "address": "0x5b79e4",
+          "size": 16,
+          "sha256": "79cd9599cd77bafdd930a9771eafc0384f4c74c2adaa1d7be627adece0d48453"
+        },
+        ".rodata._ZL15kDrawSkyboxMoon": {
+          "address": "0x5b79f4",
+          "size": 20,
+          "sha256": "cb8ae8aaa0143d82b4c0ca99d110aec7bb9c00d61dd3c5e20d2d2dc9ffccf2e9"
+        },
+        ".rodata._ZL17kDrawSkyboxEnvmap": {
+          "address": "0x5b7a08",
+          "size": 20,
+          "sha256": "7a49706f10b53d30ecc5f90b9e8e44cbc8aebd0d8c5696dba00f82448df8d574"
+        },
+        ".rodata._ZL23kTweakEnableRetroEffect": {
+          "address": "0x5b7a1c",
+          "size": 24,
+          "sha256": "8e537dd241dfc60d95a8c280d405fa197e4df6ea700f747e359cd87f173bd7e4"
+        },
+        ".rodata._ZL17kCreateCollisions": {
+          "address": "0x5b7a5c",
+          "size": 20,
+          "sha256": "34a937a9a4f444347b7c290e49c5c834a4683df2c9d81f087f9215212d40f2be"
+        },
+        ".rodata._ZL20kCollisionIterations": {
+          "address": "0x5b7a70",
+          "size": 24,
+          "sha256": "83380ab84cc2e1d52c17751d09e9163c6fb625d2125fe5b9f26b0e98c55504f0"
+        },
+        ".rodata._ZL12kRange1To500": {
+          "address": "0x5b7a88",
+          "size": 12,
+          "sha256": "dafb2d1165bd1cbd5cb1fe1ef8cb03979d27cbcc92aaaa5251ec89cf7dac6251"
+        },
+        ".rodata._ZL28kRegisterSceneNodeResetDelay": {
+          "address": "0x5b7a94",
+          "size": 32,
+          "sha256": "86ac95b6befa46f701427990b2fce5d85086e1a6b56c8ff23c91b1126df62129"
+        },
+        ".rodata._ZL34kRegisterLowResSceneNodeResetDelay": {
+          "address": "0x5b7ab4",
+          "size": 36,
+          "sha256": "ee24fc1b92d7db0357003abbda644d160e1127b0e78ff96227cdde5de036f96f"
+        },
+        ".rodata._ZL27kStreamedTextureCommitDelay": {
+          "address": "0x5b7ad8",
+          "size": 28,
+          "sha256": "517075be6be583ef31a395de61c544d71a4909c3fb2948fe4bed8b9cabefafad"
+        },
+        ".rodata._ZL15kPerfFarHighRes": {
+          "address": "0x5b7b98",
+          "size": 16,
+          "sha256": "a015d8587576c1971eb9e54074eb9612cdb461d460ccd87eeaba65da64f41cb4"
+        },
+        ".rodata._ZL28kDisableGlitchProfilerScopes": {
+          "address": "0x5b7af4",
+          "size": 32,
+          "sha256": "0767b9545f5a5648fb7dbc3c5a523a6a1c45dd2b9f01e497808b92b8f25508ea"
+        },
+        ".rodata._ZL11kPerfConfig": {
+          "address": "0x5b7b14",
+          "size": 12,
+          "sha256": "ca57fce3d387ab6f679a652ee903fe71028b62aaff563dc82524a12f270a67b1"
+        },
+        ".rodata._ZL10kUseSounds": {
+          "address": "0x5b7b20",
+          "size": 12,
+          "sha256": "c6706cbcd458a4d25611a26b035a755855d4366d63443e13a41e4bebb0faed60"
+        },
+        ".rodata._ZL18kTweakEnableShadow": {
+          "address": "0x5b7b2c",
+          "size": 20,
+          "sha256": "74a1604102baa46210564fc4753743e443bf06099e8039c72a1950ca751c894e"
+        },
+        ".rodata._ZL9kUseMetro": {
+          "address": "0x5b7b40",
+          "size": 12,
+          "sha256": "0ece66b7c16d83f4f4b39604fa373f84a7cae98cac80c1a2daa03c0cb5393e80"
+        },
+        ".rodata._ZL14kDisplayLowRes": {
+          "address": "0x5b7b4c",
+          "size": 16,
+          "sha256": "aab0e2e114260dcfb56f36dd5c854fa4f5c6ae6469aac544d51fbce208ccc568"
+        },
+        ".rodata._ZL13kDisplayHiRes": {
+          "address": "0x5b7b5c",
+          "size": 16,
+          "sha256": "819ef3fd4748da3aa47f191a66374075fa1db28092b4e08f25f974d91ec28186"
+        },
+        ".rodata._ZL14kDrawWaterNear": {
+          "address": "0x5b7b6c",
+          "size": 16,
+          "sha256": "afb0bcb12c7306230208811b2419818375e8edbe5a9eb78ebcdc45970d24ad8f"
+        },
+        ".rodata._ZL13kDrawWaterFar": {
+          "address": "0x5b7b7c",
+          "size": 16,
+          "sha256": "38aaed067b2d4311cacd05bd66120d0d355522b5f25ae12c61b3c9f2444eb84c"
+        },
+        ".rodata._ZL11kDrawSkybox": {
+          "address": "0x5b7b8c",
+          "size": 12,
+          "sha256": "dc84bd85351cfad70f9ba277f2b7de2a8d952059e42d3cdf16208aaeae3deb6f"
+        },
+        ".rodata._ZL15kRange0To100000": {
+          "address": "0x5b7ba8",
+          "size": 12,
+          "sha256": "ddc1dac9d492c8f3c0e2be49ede33bf2af16f2c3bf379164b34998837ab9bd22"
+        },
+        ".rodata._ZL14kPerfFarLowRes": {
+          "address": "0x5b7bb4",
+          "size": 16,
+          "sha256": "fdd01ec2191441b54e8563fbb539130e0a20ad6a6462ea1f2054e905ece0ecda"
+        },
+        ".rodata._ZL18kRenderTargetWidth": {
+          "address": "0x5b7bc4",
+          "size": 20,
+          "sha256": "5a389bd46171489bcbc1d76b34d52638dc8f76ff7843357752934d02af52cf25"
+        },
+        ".rodata._ZL15kRange256To1024": {
+          "address": "0x5b7bd8",
+          "size": 12,
+          "sha256": "c6652918d386fc3078853f40760a286c4a547b5d7612549036282d42c1f561f4"
+        },
+        ".rodata._ZL19kRenderTargetHeight": {
+          "address": "0x5b7be4",
+          "size": 20,
+          "sha256": "b6026ae915315fe3e19c4cf48f8fe8137aa35f10d125582e406f9be51404eb30"
+        },
+        ".rodata._ZL14kRange256To768": {
+          "address": "0x5b7bf8",
+          "size": 12,
+          "sha256": "3f609861b2e0c6d97f04ebc52a88ce66488d2c036447ac19d8e7673cff846355"
+        },
+        ".rodata._ZL15kUseDraw2dOptim": {
+          "address": "0x5b7c04",
+          "size": 16,
+          "sha256": "fcf4f5874aafa7d0d0dcf4a7329b712f214349e4708e9e44a9e2d029aa3dbcbf"
         }
       },
       "local_data": {
