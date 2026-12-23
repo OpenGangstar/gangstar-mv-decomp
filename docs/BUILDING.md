@@ -1243,7 +1243,9 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
   - TU: the `tu.tsv` row at the address carries exactly the configured retail symbol, belongs to the unit's TU, is anchored by that TU's own source-file marker, and is the TU's only `_GLOBAL__I_` row. With the retail image, the function must also be the unexported local at that address, inside the `.symtab` file group of the TU's `file_symbol_index`, and named exactly once by the retail `.init_array`.
   - Credit: `build` compares the size and the linked bytes with the retail record, like every other selection. Only the function body is credited. The storage it initialises (`local_data`) and the discarded `.init_array` word are not.
 
-  The objdiff view shows the function under its retail name; `provenance.json` records it as `credited_static_initializer`. A unit whose only selection would be the initializer is not supported yet.
+  The objdiff view shows the function under its retail name; `provenance.json` records it as `credited_static_initializer`.
+  - A unit may select nothing but its initializer (v3.7.15): Float.cpp and 14 other files have no other matched function. Every rule of this section still applies, so the unit needs the entry, the declaration and all their proofs. Any other unit with empty `symbols` is refused, also one that declares `static_initializer` without selecting it.
+  - The context proof treats the credited initializer as selected code (v3.7.15), alone or not. The linked image must define it once, LOCAL, with the retail address, size and digest, and no dynamic relocation or other selected function may overlap it.
 - A TU source must never spell a GCC clone name (`.clone.N`, `.constprop.N`, `.isra.N`, `.part.N`). The check matches anywhere in the text, so it also rejects a clone name in a string literal (an asm label included) or in a comment. A clone can be selected only under the name GCC itself generates.
 
 **COMDAT selections.** Some selections are WEAK in retail: a COMDAT copy that the linker kept from this TU. Each one must be compiler-emitted:

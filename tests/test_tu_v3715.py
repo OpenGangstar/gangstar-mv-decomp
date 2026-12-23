@@ -264,5 +264,125 @@ class RetailObjectPartTests(NoRelocations):
             self.check(files=("Bus.cpp",), entry=older, named="CSWTCH.4066", drop=(1,))
 
 
+class InitializerOnlyTests(unittest.TestCase):
+    """Float.cpp: the static initializer is the unit's only selection."""
+
+    def spec(self, **change):
+        spec = v3711.unit({v3711.NAME: dict(v3711.SELECTION)})
+        spec["flags"] = ["-O2", "-fPIC"]
+        return {**spec, **change}
+
+    def validate(self, spec):
+        with patch.object(g, "check_source"):
+            return g.validate_spec(spec)
+
+    def test_the_credited_initializer_may_stand_alone(self):
+        spec = self.spec()
+        self.validate(spec)
+        proof = g.proof_spec(spec)
+        self.assertEqual(proof["symbols"], {})
+        self.validate(proof)
+        self.assertEqual(proof["static_initializer"], spec["static_initializer"])  # its proofs still run
+        self.assertEqual(list(spec["symbols"]), [v3711.NAME])
+
+    def test_an_empty_unit_is_refused(self):
+        message = "selected symbols must be a nonempty mapping"
+        proof = g.proof_spec(self.spec())
+        for label, spec in {"declared but not credited": self.spec(symbols={}), "a copy": dict(proof),
+                            "a changed copy": {**proof}, "null": self.spec(symbols=None),
+                            "a list": self.spec(symbols=[v3711.NAME])}.items():
+            with self.subTest(label), self.assertRaisesRegex(ValueError, message):
+                if isinstance(spec["symbols"], dict) or spec["symbols"] is None:
+                    self.validate(spec)
+                else:
+                    with patch.object(g, "validate_tu_key"):
+                        self.validate(spec)
+        undeclared = self.spec(symbols={})
+        del undeclared["static_initializer"]
+        with self.assertRaisesRegex(ValueError, message):
+            self.validate(undeclared)
+
+    def test_the_entry_keeps_its_own_conditions(self):
+        undeclared = self.spec()
+        del undeclared["static_initializer"]
+        with self.assertRaisesRegex(ValueError, "must be the declared static_initializer"):
+            self.validate(undeclared)
+        with self.assertRaises(ValueError):
+            self.validate({k: v for k, v in self.spec(verification_mode=g.MODE).items() if k != "tu"})
+        with self.assertRaisesRegex(ValueError, "not named after the TU"):
+            self.validate(self.spec(tu=CAR))
+
+    def test_only_a_credited_unit_gets_the_marker(self):
+        plain = self.spec(symbols={})
+        self.assertIs(g.proof_spec(plain), plain)
+        self.assertNotIsInstance(g.proof_spec(plain), g.ProofSpec)
+
+    def test_the_context_proof_treats_it_as_selected_code(self):
+        from tools import got_context
+        spec, body = self.spec(), v3711.RETAIL_BODY
+        name = "_GLOBAL__I_C__work_src_game_world_World.cpp"
+
+        def check(base=0x2b450c, size=28, bind=0, data=body, extra=()):
+            sections = [Section(0, "", 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                        Section(1, ".text", 1, 6, base, 0, len(data), 0, 0, 4, 0)]
+            linked = ElfFile("unit.elf", data, 3, 40, 0, 0x05000000, sections,
+                             [Symbol(name, base + 1, size, bind << 4 | 2, 0, 1), *extra])
+            symbol, row = g.linked_initializer_row(linked, spec, v3711.NAME)
+            self.assertEqual(symbol.name, name)
+            return got_context._selected(linked, [symbol], profile={"selected": {symbol.name: row}})
+        self.assertEqual(check(), ({name}, [(0x2b450c, 0x2b4528)]))
+        for label, change in {"moved": {"base": 0x2b4510}, "short": {"size": 26}, "global": {"bind": 1},
+                              "other bytes": {"data": body[:-1] + b"\1"}}.items():
+            with self.subTest(label), self.assertRaisesRegex(ValueError, "selected code"):
+                check(**change)
+        with self.assertRaises(ValueError):
+            check(extra=[Symbol("_GLOBAL__I_x", 0x2b450d, 28, 2, 0, 1)])
+
+    def test_committed_units(self):
+        from tools.project import CONFIG
+        alone = {name: spec for name, spec in CONFIG["units"].items()
+                 if len(spec["symbols"]) == 1 and next(iter(spec["symbols"])).startswith(g.STATIC_INIT_PREFIX)}
+        for name, spec in alone.items():
+            with self.subTest(name):
+                g.validate_spec(g.proof_spec(spec))
+                self.assertEqual(spec["verification_mode"], r.TU_MODE)
+
+
+@unittest.skipUnless(v3711.RETAIL_PATH.is_file(), "needs the pinned retail libGangster2.so (MIAMI_RETAIL_SO)")
+class InitializerOnlyRetailTests(unittest.TestCase):
+    """The live proofs of tu-float, whose only selection is its initializer."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tools.project import load_retail
+        cls.retail = load_retail(v3711.RETAIL_PATH)
+
+    def spec(self):
+        name = "_GLOBAL__I_.._sources_Utils_Float.cpp"
+        address, body = 0x280fb4, self.retail.read_at(0x280fb4, 28)
+        return {"source": "src/game/core/Float.cpp", "flags": ["-fPIC"], "verification_mode": r.TU_MODE,
+                "tu": {"name": "Float.cpp", "file_symbol_index": 93},
+                "symbols": {name: {"kind": "code", "address": hex(address | 1), "binding": "local"}},
+                "static_initializer": {"address": hex(address | 1), "size": 28, "sha256": sha(body)}}
+
+    def test_every_retail_proof_still_runs(self):
+        with patch.object(g, "check_source"):
+            g.validate_retail(self.retail, self.spec())
+            for label, change, message in (
+                    ("other bytes", {"static_initializer": {"address": "0x280fb5", "size": 28, "sha256": "0" * 64}},
+                     "retail LOCAL .text function at the address differs"),
+                    ("another file group", {"tu": {"name": "Float.cpp", "file_symbol_index": 94}}, "file group")):
+                with self.subTest(label), self.assertRaisesRegex(ValueError, message):
+                    g.validate_retail(self.retail, {**self.spec(), **change})
+            array, read = self.retail.section(".init_array"), type(self.retail).read_at
+
+            def emptied(elf, address, size):
+                inside = array.sh_addr <= address < array.sh_addr + array.sh_size
+                return bytes(size) if inside else read(elf, address, size)
+            with patch.object(type(self.retail), "read_at", emptied):
+                with self.assertRaisesRegex(ValueError, "must name it exactly once"):
+                    g.validate_retail(self.retail, self.spec())
+
+
 if __name__ == "__main__":
     unittest.main()

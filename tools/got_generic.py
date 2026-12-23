@@ -779,7 +779,8 @@ def validate_spec(spec, root=ROOT):
             "generic GOT units require a source path and position-independent flags")
     check_flags(spec["flags"])
     check_source(spec, root)
-    require(isinstance(spec["symbols"], dict) and spec["symbols"], "selected symbols must be a nonempty mapping")
+    require(isinstance(spec["symbols"], dict) and (spec["symbols"] or isinstance(spec, ProofSpec)),
+            "selected symbols must be a nonempty mapping")
     spec = proof_spec(spec)  # v3.7.11: a credited static initializer is proven as static_initializer
     symbols = spec["symbols"]
     for name, entry in symbols.items():
@@ -1417,13 +1418,20 @@ def input_path_name(path):
     return re.sub(r"[^A-Za-z0-9_.$]", "_", path)
 
 
+class ProofSpec(dict):
+    """got-tools-v3.7.15: a unit without its credited static initializer. Only proof_spec makes one,
+    after credited_initializer accepted the entry, so it is the one unit whose `symbols` may be
+    empty: the initializer is then the unit's only selection. A plain copy is an ordinary unit."""
+
+
 def proof_spec(spec):
     """The unit without its credited static initializer, which is not proven as a `.text.<name>`
     selection but by the complete static_initializer checks (one body, one proof)."""
     credited = credited_initializer(spec)
     if credited is None:
         return spec
-    return {**spec, "symbols": {name: entry for name, entry in spec["symbols"].items() if name != credited}}
+    return ProofSpec({**spec, "symbols": {name: entry for name, entry in spec["symbols"].items()
+                                          if name != credited}})
 
 
 def object_symbol_name(image, spec, name):
@@ -1440,6 +1448,15 @@ def object_symbol_name(image, spec, name):
                                  or found[0].endswith("_" + source)),
             f"{name}: the image needs exactly one static initializer, named after {spec['source']}; found {found}")
     return found[0]
+
+
+def linked_initializer_row(linked, spec, name):
+    """got-tools-v3.7.15: the credited initializer *name* as selected code of the context proof: its
+    linked symbol, and the retail address, size, LOCAL binding and digest that got_context._selected
+    requires of it. The proof also keeps dynamic relocations and other selected code out of it."""
+    entry = spec["static_initializer"]
+    return select(linked, object_symbol_name(linked, spec, name), kind="code"), {
+        "address": int(entry["address"], 16), "size": entry["size"], "binding": 0, "sha256": entry["sha256"]}
 
 
 def validate_retail_credited_initializer(retail, spec):
@@ -3309,7 +3326,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     from .race_reset_context import validate_seed_objects
     obj, output = Path(obj).absolute(), Path(output).absolute()
     compiled = ElfFile.load(str(obj))
-    credited, spec = credited_initializer(spec), proof_spec(spec)
+    unit, credited, spec = spec, credited_initializer(spec), proof_spec(spec)
     locals_ = local_bindings(spec, load_base(root))
     analysis = analyze_object(compiled, spec, root)
     check_oversize_overrun(spec, analysis["extras"], retail)
@@ -3420,6 +3437,10 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
                  # Byte equality with retail is enforced by build.verify immediately after this
                  # proof (with a first-differing-byte report), so the context proof pins actual bytes.
                  "sha256": digest(symbol_bytes(linked, s))} for s in selected}}
+    if credited is not None:
+        placed, row = linked_initializer_row(linked, unit, credited)
+        profile["selected"][placed.name] = row
+        selected = [*selected, placed]
     extras = analysis["extras"]
     got_context._validate_linked_context(linked, context, selected, profile=profile,
                                          extra_definitions=frozenset([*(e["name"] for e in extras),
