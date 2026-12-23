@@ -304,7 +304,6 @@ gsfade-draw2d
 gsfade-update
 gsfailure-draw2d
 gsloading-trivial
-health-bar-update
 helicopter-apply-stop-condition
 helicopter-constructors
 helicopter-create-wheels

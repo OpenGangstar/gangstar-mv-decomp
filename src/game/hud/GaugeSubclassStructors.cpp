@@ -82,20 +82,6 @@ ArmorBar::ArmorBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
 {
 }
 
-class HealthBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    HealthBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~HealthBar();
-};
-
-HealthBar::~HealthBar() {}
-
-HealthBar::HealthBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-}
-
 class SpyGauge : public Gauge {
 public:
     virtual void update(double elapsed);

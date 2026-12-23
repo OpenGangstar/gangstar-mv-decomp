@@ -19,11 +19,6 @@ public:
     void draw2d() const;
 };
 
-class HealthBar : public Gauge {
-public:
-    void draw2d() const;
-};
-
 class ThrowBar : public Gauge {
 public:
     void draw2d() const;
@@ -39,12 +34,6 @@ void __attribute__((weak)) ArmorBar::show()
 }
 
 void ArmorBar::draw2d() const
-{
-    if (flags & 1)
-        Gauge::draw2d();
-}
-
-void HealthBar::draw2d() const
 {
     if (flags & 1)
         Gauge::draw2d();

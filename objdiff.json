@@ -3579,11 +3579,6 @@
       "base_path": "build/android-arm/base/info-about-update.objdiff.elf"
     },
     {
-      "name": "health-bar-update",
-      "target_path": "build/android-arm/target/health-bar-update.o",
-      "base_path": "build/android-arm/base/health-bar-update.objdiff.elf"
-    },
-    {
       "name": "menu-state-constructors",
       "target_path": "build/android-arm/target/menu-state-constructors.o",
       "base_path": "build/android-arm/base/menu-state-constructors.objdiff.elf"
@@ -4217,6 +4212,11 @@
       "name": "tu-transformation",
       "target_path": "build/android-arm/target/tu-transformation.o",
       "base_path": "build/android-arm/base/tu-transformation.objdiff.elf"
+    },
+    {
+      "name": "tu-health-bar",
+      "target_path": "build/android-arm/target/tu-health-bar.o",
+      "base_path": "build/android-arm/base/tu-health-bar.objdiff.elf"
     }
   ]
 }

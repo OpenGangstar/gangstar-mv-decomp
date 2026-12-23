@@ -9985,10 +9985,6 @@
           "kind": "code",
           "address": "0x2b929d"
         },
-        "_ZNK9HealthBar6draw2dEv": {
-          "kind": "code",
-          "address": "0x2ba2e1"
-        },
         "_ZN8SpyGauge6updateEd": {
           "kind": "code",
           "address": "0x2beae9"
@@ -46910,10 +46906,6 @@
           "kind": "code",
           "address": "0x2b9288"
         },
-        "_ZThn4_NK9HealthBar6draw2dEv": {
-          "kind": "code",
-          "address": "0x2ba2cc"
-        },
         "_ZThn4_NK8ThrowBar6draw2dEv": {
           "kind": "code",
           "address": "0x2bf580"
@@ -46921,8 +46913,7 @@
       },
       "extra_definitions": [
         "_ZNK8ArmorBar6draw2dEv",
-        "_ZNK8ThrowBar6draw2dEv",
-        "_ZNK9HealthBar6draw2dEv"
+        "_ZNK8ThrowBar6draw2dEv"
       ],
       "external_functions": {
         "_ZNK5Gauge6draw2dEv": {
@@ -47932,26 +47923,6 @@
           "kind": "code",
           "address": "0x2b9379"
         },
-        "_ZN9HealthBarC1EP7ASpriteiii": {
-          "kind": "code",
-          "address": "0x2ba401"
-        },
-        "_ZN9HealthBarC2EP7ASpriteiii": {
-          "kind": "code",
-          "address": "0x2ba435"
-        },
-        "_ZN9HealthBarD1Ev": {
-          "kind": "code",
-          "address": "0x2ba381"
-        },
-        "_ZN9HealthBarD2Ev": {
-          "kind": "code",
-          "address": "0x2ba3d5"
-        },
-        "_ZN9HealthBarD0Ev": {
-          "kind": "code",
-          "address": "0x2ba3c1"
-        },
         "_ZN8SpyGaugeC1EP7ASpriteiiiii": {
           "kind": "code",
           "address": "0x2bec31"
@@ -47999,14 +47970,6 @@
         "_ZThn4_N8ArmorBarD0Ev": {
           "kind": "code",
           "address": "0x2b9364"
-        },
-        "_ZThn4_N9HealthBarD1Ev": {
-          "kind": "code",
-          "address": "0x2ba36c"
-        },
-        "_ZThn4_N9HealthBarD0Ev": {
-          "kind": "code",
-          "address": "0x2ba3ac"
         },
         "_ZThn4_N8SpyGaugeD1Ev": {
           "kind": "code",
@@ -48057,9 +48020,6 @@
         },
         "_ZTV8ThrowBar": {
           "got_slot": "0x676290"
-        },
-        "_ZTV9HealthBar": {
-          "got_slot": "0x676804"
         }
       }
     },
@@ -49247,53 +49207,6 @@
           "address": "0x5b8f44",
           "size": 8,
           "sha256": "297ab8f4af0eac78870d6cbe0d820394c31bfeb035430af60fca39bff25857db"
-        }
-      }
-    },
-    "health-bar-update": {
-      "source": "src/game/hud/HealthBarUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9HealthBar6updateEd": {
-          "kind": "code",
-          "address": "0x2ba2f1"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN5Gauge12triggerFlashEii": {
-          "address": "0x2b9f8d",
-          "size": 44,
-          "sha256": "0a4d69d112b8fee1887be77da3bff59d26a8183cfaf50b4ff28670553a3d1be9"
-        },
-        "_ZN5Gauge6updateEd": {
-          "address": "0x2b9fb9",
-          "size": 80,
-          "sha256": "c06464e702a9076b4e0e9076a9bc764df40bb280bf9cec14d939f741e60dade7"
-        },
-        "__aeabi_idiv": {
-          "address": "0x27e7fc",
-          "size": 12,
-          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
-          "plt_got": "0x673cf4"
-        }
-      },
-      "external_globals": {
-        "_ZN6Player8s_playerE": {
-          "got_slot": "0x6763cc"
         }
       }
     },
@@ -77123,6 +77036,119 @@
       "external_globals": {
         "_ZTV14Transformation": {
           "got_slot": "0x674238"
+        }
+      }
+    },
+    "tu-health-bar": {
+      "source": "src/game/hud/HealthBar.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZThn4_NK9HealthBar6draw2dEv": {
+          "kind": "code",
+          "address": "0x2ba2cc"
+        },
+        "_ZNK9HealthBar6draw2dEv": {
+          "kind": "code",
+          "address": "0x2ba2e1"
+        },
+        "_ZN9HealthBar6updateEd": {
+          "kind": "code",
+          "address": "0x2ba2f1"
+        },
+        "_ZThn4_N9HealthBarD1Ev": {
+          "kind": "code",
+          "address": "0x2ba36c"
+        },
+        "_ZN9HealthBarD1Ev": {
+          "kind": "code",
+          "address": "0x2ba381"
+        },
+        "_ZThn4_N9HealthBarD0Ev": {
+          "kind": "code",
+          "address": "0x2ba3ac"
+        },
+        "_ZN9HealthBarD0Ev": {
+          "kind": "code",
+          "address": "0x2ba3c1"
+        },
+        "_ZN9HealthBarD2Ev": {
+          "kind": "code",
+          "address": "0x2ba3d5"
+        },
+        "_ZN9HealthBarC1EP7ASpriteiii": {
+          "kind": "code",
+          "address": "0x2ba401"
+        },
+        "_ZN9HealthBarC2EP7ASpriteiii": {
+          "kind": "code",
+          "address": "0x2ba435"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "HealthBar.cpp",
+        "file_symbol_index": 3325
+      },
+      "extra_definitions": [
+        "_ZTV9HealthBar"
+      ],
+      "external_functions": {
+        "_ZN5Gauge12triggerFlashEii": {
+          "address": "0x2b9f8d",
+          "size": 44,
+          "sha256": "0a4d69d112b8fee1887be77da3bff59d26a8183cfaf50b4ff28670553a3d1be9"
+        },
+        "_ZN5Gauge6updateEd": {
+          "address": "0x2b9fb9",
+          "size": 80,
+          "sha256": "c06464e702a9076b4e0e9076a9bc764df40bb280bf9cec14d939f741e60dade7"
+        },
+        "_ZN5GaugeC2EP7ASpriteiii": {
+          "address": "0x2ba1e9",
+          "size": 196,
+          "sha256": "91e583f589d1efbe369f03a2360e83749051fb0c1746d8931681f8c67d23f7ae"
+        },
+        "_ZN5GaugeD2Ev": {
+          "address": "0x2ba0f5",
+          "size": 44,
+          "sha256": "33a935d49f2f10b91b489b98b3c1d75e5e53c142c0ecc2b2d4297eb0c23c5354"
+        },
+        "_ZNK5Gauge6draw2dEv": {
+          "address": "0x2ba01d",
+          "size": 112,
+          "sha256": "35b8c7fdf91dd458a908e91fe0d2f9a1143dc095d62a3d851fe59127abd9412f"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        }
+      },
+      "external_globals": {
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZTV9HealthBar": {
+          "got_slot": "0x676804"
         }
       }
     }
