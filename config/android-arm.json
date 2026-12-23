@@ -309,26 +309,6 @@
         }
       }
     },
-    "target-marker-init": {
-      "source": "src/game/hud/TargetMarker.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN12TargetMarker4initEP7ASpriteii": {
-          "address": "0x2bf055",
-          "kind": "code"
-        }
-      }
-    },
     "car-sound-callback-assignment": {
       "source": "src/game/audio/CarSoundCallbacks.cpp",
       "flags": [
@@ -12228,40 +12208,6 @@
           "address": "0x2ba01d",
           "size": 112,
           "sha256": "35b8c7fdf91dd458a908e91fe0d2f9a1143dc095d62a3d851fe59127abd9412f"
-        }
-      }
-    },
-    "hud-target-marker-lifetime": {
-      "source": "src/game/hud/TargetMarkerLifetime.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12TargetMarkerC2Ev": {
-          "kind": "code",
-          "address": "0x2bf025"
-        },
-        "_ZN12TargetMarkerC1Ev": {
-          "kind": "code",
-          "address": "0x2bf039"
-        },
-        "_ZN12TargetMarkerD2Ev": {
-          "kind": "code",
-          "address": "0x2bf04d"
-        },
-        "_ZN12TargetMarkerD1Ev": {
-          "kind": "code",
-          "address": "0x2bf051"
         }
       }
     },
@@ -79577,6 +79523,50 @@
               "_ZL14getResLengthID"
             ]
           ]
+        }
+      }
+    },
+    "tu-target-marker": {
+      "source": "src/game/hud/TargetMarker.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "TargetMarker.cpp",
+        "file_symbol_index": 3746
+      },
+      "symbols": {
+        "_ZN12TargetMarkerC2Ev": {
+          "kind": "code",
+          "address": "0x2bf025"
+        },
+        "_ZN12TargetMarkerC1Ev": {
+          "kind": "code",
+          "address": "0x2bf039"
+        },
+        "_ZN12TargetMarkerD2Ev": {
+          "kind": "code",
+          "address": "0x2bf04d"
+        },
+        "_ZN12TargetMarkerD1Ev": {
+          "kind": "code",
+          "address": "0x2bf051"
+        },
+        "_ZN12TargetMarker4initEP7ASpriteii": {
+          "address": "0x2bf055",
+          "kind": "code"
         }
       }
     }

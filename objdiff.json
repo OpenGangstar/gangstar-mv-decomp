@@ -59,11 +59,6 @@
       "base_path": "build/android-arm/base/levelobject-base-queries.o"
     },
     {
-      "name": "target-marker-init",
-      "target_path": "build/android-arm/target/target-marker-init.o",
-      "base_path": "build/android-arm/base/target-marker-init.o"
-    },
-    {
       "name": "car-sound-callback-assignment",
       "target_path": "build/android-arm/target/car-sound-callback-assignment.o",
       "base_path": "build/android-arm/base/car-sound-callback-assignment.o"
@@ -1152,11 +1147,6 @@
       "name": "hud-gauge-bars",
       "target_path": "build/android-arm/target/hud-gauge-bars.o",
       "base_path": "build/android-arm/base/hud-gauge-bars.elf"
-    },
-    {
-      "name": "hud-target-marker-lifetime",
-      "target_path": "build/android-arm/target/hud-target-marker-lifetime.o",
-      "base_path": "build/android-arm/base/hud-target-marker-lifetime.o"
     },
     {
       "name": "hud-manager-attack",
@@ -4807,6 +4797,11 @@
       "name": "tu-jni-glresloader",
       "target_path": "build/android-arm/target/tu-jni-glresloader.o",
       "base_path": "build/android-arm/base/tu-jni-glresloader.objdiff.elf"
+    },
+    {
+      "name": "tu-target-marker",
+      "target_path": "build/android-arm/target/tu-target-marker.o",
+      "base_path": "build/android-arm/base/tu-target-marker.objdiff.elf"
     }
   ]
 }

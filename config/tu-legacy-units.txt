@@ -401,7 +401,6 @@ hud-map-instance
 hud-mode-structors
 hud-spy-gauge-background
 hud-spy-gauge-draw2d-thunk
-hud-target-marker-lifetime
 hud-type-queries
 hud-visibility-helpers
 hud-visibility-queries
@@ -821,7 +820,6 @@ structs-vehicle-read
 structs-weapon
 structs-world-descriptor
 sun-moon-setup
-target-marker-init
 taxi-side-mission-begin
 teleport-accessors
 teleport-destructors
