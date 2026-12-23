@@ -16,6 +16,19 @@
 // overrides keep the Stream, DataStream and Block vtables out of this
 // object. Field names are placeholders.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" char* strcpy(char* destination, const char* source);
 extern "C" int sprintf(char* buffer, const char* format, ...);
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);

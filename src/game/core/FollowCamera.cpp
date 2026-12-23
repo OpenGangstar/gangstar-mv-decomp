@@ -45,6 +45,13 @@ public:
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
 };
 } }
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 typedef glitch::core::vector3d<float> CameraVector;
 
 // Copyright (C) 2002-2008 Nikolaus Gebhardt

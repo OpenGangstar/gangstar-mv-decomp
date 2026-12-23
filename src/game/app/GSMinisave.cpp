@@ -2,7 +2,7 @@
 // (STT_FILE #1871, Game/States), verified in per-TU mode (miami_tu_v1). It merges the
 // GSMinisave bodies of the former units GameStateStructors.cpp and GameStateStubs.cpp, and
 // legacy-b's unintegrated GSMinisaveUpdate.cpp, on one class view. Functions appear in
-// retail address order. Not reconstructed here yet: the static initializer.
+// retail address order.
 //
 // GSMinisave is Miami only (Gangstar WCH has no minisave state); the StateBase view is
 // adapted from gangstar-wch-decomp 69988911, src/game/core/StateBase.h (see
@@ -13,6 +13,19 @@
 // pops. ctor clears the touches, pauses the scripts, hides the HUD and pushes the
 // "Minisave" confirmation with message 0x30a7; dtor undoes the first three. Names describe
 // observed use only.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace glitch {
 namespace core {

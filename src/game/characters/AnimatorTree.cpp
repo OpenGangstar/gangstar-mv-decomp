@@ -7,6 +7,19 @@
 // slots from it. The tree node classes are header templates (WEAK in retail).
 // Partial Miami ABI views only; slot and field names are provisional.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" float fabsf(float value);
 
 void* CustomAlloc(unsigned int size);

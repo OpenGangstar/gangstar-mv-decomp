@@ -3,7 +3,7 @@
 // (miami_tu_v1). It merges RetroEffectDestructors.cpp, RetroEffectConstructor.cpp and
 // RetroEffect::getDrawingLayer from SceneNodeStubs.cpp. Functions appear in retail address order;
 // the compiler emits the this-adjusting thunks of the IDrawable subobject next to their targets.
-// draw2d and the static initializer are not matched yet.
+// draw2d is not matched yet.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/rendering/RetroEffect.cpp, RetroEffect.h, hud/HudElement.h and core/FrameInterfaces.h
@@ -19,6 +19,19 @@
 // The destructor is RetroEffect's key function, so this file emits _ZTV11RetroEffect. The bases
 // follow the WCH HudElement layout, which matches the retail vtable (17 + 5 + 3 slots); their
 // virtuals are only declared here, as their retail definitions are in other translation units.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 void operator delete(void*) throw();
 

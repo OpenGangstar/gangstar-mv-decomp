@@ -22,8 +22,21 @@
 // vtable and inline slot functions stay in their own TU. update instantiates
 // StateMachine.h's switchState<GS3DStuff>, which allocates the state through
 // the tagged allocator (header line 87), constructs it and hands it to the
-// state machine. The _GLOBAL__I_ static initializer is not reproduced. Names
+// state machine. Names
 // describe observed use only. Unnamed vtable slots are placeholders.
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 #define VSLOT(n) virtual void slot##n();
 
 namespace glitch {

@@ -6539,6 +6539,11 @@
           "kind": "code",
           "address": "0x2e3385"
         },
+        "_GLOBAL__I_.._sources_Game_SideMissions_DeliverySideMission.cpp": {
+          "kind": "code",
+          "address": "0x2e338d",
+          "binding": "local"
+        },
         "_ZN19DeliverySideMission5cleanEv": {
           "kind": "code",
           "address": "0x2e33a9"
@@ -6652,6 +6657,25 @@
         "_ZTV19DeliverySideMission": {
           "got_slot": "0x674fec"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5804",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2e338d",
+        "size": 28,
+        "sha256": "518a53496a9d8531c1700479d6398cdb4ea290d3c4763da938f5221819ff54f5"
       }
     },
     "tu-gs-blocking-tutorial": {
@@ -14554,6 +14578,11 @@
           "kind": "code",
           "address": "0x2c32a5"
         },
+        "_GLOBAL__I_.._sources_Game_ControlHandlers_SniperControlHandler.cpp": {
+          "kind": "code",
+          "address": "0x2c32c9",
+          "binding": "local"
+        },
         "_ZN20SniperControlHandler15handleExitSightEPK15EvVirtualButton": {
           "kind": "code",
           "address": "0x2c32e5"
@@ -14742,6 +14771,25 @@
           "size": 60,
           "sha256": "b3e3366c611b7708dd788d5a9df7b42fe2e1cc09c3c828e6d2cea4ae6a5251ed"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5218",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2c32c9",
+        "size": 28,
+        "sha256": "086042370285ac018b19d5e18fc98c44cb4655bdb79fc30c3910f0278d2c995d"
       }
     },
     "tu-retro-effect": {
@@ -14768,6 +14816,11 @@
         "_ZNK11RetroEffect15getDrawingLayerEv": {
           "address": "0x2bcfb1",
           "kind": "code"
+        },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_RetroEffect.cpp": {
+          "kind": "code",
+          "address": "0x2bcfb5",
+          "binding": "local"
         },
         "_ZThn4_N11RetroEffectD1Ev": {
           "kind": "code",
@@ -14895,6 +14948,25 @@
       "tu": {
         "name": "RetroEffect.cpp",
         "file_symbol_index": 3567
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa50ec",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2bcfb5",
+        "size": 28,
+        "sha256": "cca7463906049006b4a16bd30d130240c37d073b6a65cc8f1c621e6ed7771490"
       }
     },
     "tu-achievements": {
@@ -27360,6 +27432,11 @@
           "kind": "code",
           "address": "0x29ba1d"
         },
+        "_GLOBAL__I_.._sources_Game_States_GSMoviePlayer.cpp": {
+          "kind": "code",
+          "address": "0x29ba35",
+          "binding": "local"
+        },
         "_ZN13GSMoviePlayer8setMovieEPKc": {
           "kind": "code",
           "address": "0x29ba51"
@@ -27452,6 +27529,25 @@
           "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1",
           "sha256": "b53a6580ad32d7070c090921de355f35d777528f0c88f088dcc0b7fdd079c296"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed778",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x29ba35",
+        "size": 28,
+        "sha256": "2d95500b377e6e10c3f3c3e6d0d0c837a8435d9ded791d02d88adb7cbe43167d"
       }
     },
     "tu-gs-upsell": {
@@ -35833,6 +35929,11 @@
           "kind": "code",
           "address": "0x29a9e1"
         },
+        "_GLOBAL__I_.._sources_Game_States_GSInterruptLoading.cpp": {
+          "kind": "code",
+          "address": "0x29aa05",
+          "binding": "local"
+        },
         "_ZN18GSInterruptLoading4drawEPK12StateMachine": {
           "kind": "code",
           "address": "0x29aa21"
@@ -35991,6 +36092,25 @@
           "size": 32,
           "sha256": "264a8d535963ca41398e82072ff3df9f8971db31f478503b1e6b2954ecd76f20"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed734",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x29aa05",
+        "size": 28,
+        "sha256": "8caea099a428f3d112f00e98ddfeced4df0ccaee13b13a891a5bd91e6fac454b"
       }
     },
     "tu-player": {
@@ -40260,6 +40380,11 @@
           "kind": "code",
           "address": "0x29b809"
         },
+        "_GLOBAL__I_.._sources_Game_States_GSMinisave.cpp": {
+          "kind": "code",
+          "address": "0x29b80d",
+          "binding": "local"
+        },
         "_ZN10GSMinisave6updateEP12StateMachine": {
           "kind": "code",
           "address": "0x29b829"
@@ -40445,7 +40570,26 @@
       },
       "extra_definitions": [
         "_ZTV10GSMinisave"
-      ]
+      ],
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed76c",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x29b80d",
+        "size": 28,
+        "sha256": "e8ee54ead1bd03a7577448e1494f39027bc278466adabe5a597a3059abbeb844"
+      }
     },
     "tu-debug-console": {
       "source": "src/game/core/DebugConsole.cpp",
@@ -41577,6 +41721,11 @@
           "kind": "code",
           "address": "0x352575"
         },
+        "_GLOBAL__I_.._sources_Game_Camera_FollowCamera.cpp": {
+          "kind": "code",
+          "address": "0x352579",
+          "binding": "local"
+        },
         "_ZN12FollowCamera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff": {
           "address": "0x352595",
           "kind": "code"
@@ -41761,6 +41910,25 @@
       "tu": {
         "name": "FollowCamera.cpp",
         "file_symbol_index": 14604
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa7edc",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x352579",
+        "size": 28,
+        "sha256": "f30b8b32c585a8d624e8afcd13f86cf4f489078f6472c43ce7dd6e52013ba4b5"
       }
     },
     "tu-buffer-stream": {
@@ -41791,6 +41959,11 @@
         "_ZN12BufferStream8GetBytesEi": {
           "address": "0x368fe5",
           "kind": "code"
+        },
+        "_GLOBAL__I_.._sources_IO_DataStream_BufferStream.cpp": {
+          "kind": "code",
+          "address": "0x369009",
+          "binding": "local"
         },
         "_ZN12BufferStream4ReadEPvi": {
           "address": "0x369025",
@@ -41921,6 +42094,25 @@
       "tu": {
         "name": "BufferStream.cpp",
         "file_symbol_index": 16387
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9400",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x369009",
+        "size": 28,
+        "sha256": "967058edaf252c658505ca342c9565b74402200ec5046aac2ff6a704a78e1e31"
       }
     },
     "tu-molotov": {
@@ -45493,6 +45685,11 @@
           "kind": "code",
           "address": "0x2caa6d"
         },
+        "_GLOBAL__I_.._sources_Game_Persistence_Preferences.cpp": {
+          "kind": "code",
+          "address": "0x2caa81",
+          "binding": "local"
+        },
         "_ZN11Preferences5ExistEPKc": {
           "kind": "code",
           "address": "0x2caa9d"
@@ -45821,6 +46018,18 @@
         }
       },
       "local_data": {
+        ".bss": {
+          "address": "0xaa53cc",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        },
         ".data": {
           "address": "0x677518",
           "size": 1024,
@@ -45848,6 +46057,11 @@
             }
           ]
         }
+      },
+      "static_initializer": {
+        "address": "0x2caa81",
+        "size": 28,
+        "sha256": "dee29f326657fb2f54ab8069538754a0b295278422fe00dd8b22c07765d781c8"
       }
     },
     "tu-message": {
@@ -45874,6 +46088,11 @@
         "_ZN7Message8setTimerEi": {
           "kind": "code",
           "address": "0x2bb3d1"
+        },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_Message.cpp": {
+          "kind": "code",
+          "address": "0x2bb3e9",
+          "binding": "local"
         },
         "_ZN7Message7setAnimEi": {
           "kind": "code",
@@ -46038,7 +46257,26 @@
         "_ZN16MissionObjectiveD1Ev",
         "_ZThn4_N16MissionObjectiveD0Ev",
         "_ZThn4_N16MissionObjectiveD1Ev"
-      ]
+      ],
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa50a8",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2bb3e9",
+        "size": 28,
+        "sha256": "f756da6125dab88b2706235e796481427108a8e0bbc51d74c06e752e5bd1a716"
+      }
     },
     "tu-radio-station-controller": {
       "source": "src/game/audio/RadioStationController.cpp",
@@ -52778,6 +53016,11 @@
           "kind": "code",
           "address": "0x333251"
         },
+        "_GLOBAL__I_.._sources_Game_Gangstar_AnimatorTree.cpp": {
+          "kind": "code",
+          "address": "0x333255",
+          "binding": "local"
+        },
         "_ZN20AnimatorTreeSelector10selectTreeEbb": {
           "kind": "code",
           "address": "0x333271"
@@ -53148,6 +53391,25 @@
           "size": 68,
           "sha256": "59b8f98031e087017ce81ec3d6418e7115bcc94749dffa810d000b4f113c04ec"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa7714",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x333255",
+        "size": 28,
+        "sha256": "e8621bfcbbcfbaaab1c5c762e86fafb86062ea4783a1365c33a85d76189de400"
       }
     },
     "tu-helicopter": {
@@ -53795,6 +54057,11 @@
           "kind": "code",
           "address": "0x29bdd5"
         },
+        "_GLOBAL__I_.._sources_Game_States_GSSplash.cpp": {
+          "kind": "code",
+          "address": "0x29bded",
+          "binding": "local"
+        },
         "_ZN8GSSplash4drawEPK12StateMachine": {
           "kind": "code",
           "address": "0x29be09"
@@ -54030,6 +54297,25 @@
           "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1",
           "sha256": "7cc2f6b262f1e8c3f79041a2cba38582db536df4e4b96e9016a79f619cc23695"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed7ac",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x29bded",
+        "size": 28,
+        "sha256": "36c84f887157fbcc83deaaa6fcefd8e4eac728c40cb2d593f04c961c3bb61aab"
       }
     },
     "tu-item": {
@@ -57456,6 +57742,11 @@
           "kind": "code",
           "address": "0x36e6e1"
         },
+        "_GLOBAL__I_.._sources_IO_Audio_SoundManager.cpp": {
+          "kind": "code",
+          "address": "0x36e8d1",
+          "binding": "local"
+        },
         "_ZN12SoundManager19_cleanupLowFpsMusicEv": {
           "kind": "code",
           "address": "0x36e8ed"
@@ -58123,6 +58414,25 @@
           "size": 212,
           "sha256": "34d6957df908491cf3b48b36744ed923f07f93a0138f40dd62057cefbef9890a"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9494",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x36e8d1",
+        "size": 28,
+        "sha256": "8935c1aca1a16d739bd0092f33d90d2ae9cd0c9b7de93f262ee11dc874452830"
       }
     },
     "tu-ccustom-scene-manager": {
@@ -63082,6 +63392,11 @@
           "kind": "code",
           "address": "0x321e49"
         },
+        "_GLOBAL__I_.._sources_Game_Gangstar_FactionsManager.cpp": {
+          "kind": "code",
+          "address": "0x321e4d",
+          "binding": "local"
+        },
         "_ZN15FactionsManager4initEv": {
           "kind": "code",
           "address": "0x321e69"
@@ -63156,6 +63471,25 @@
           "size": 20,
           "sha256": "401210c0baa35014304745d2b3fc1845a76a67bb5d12a3d8d43cf11c5610ad46"
         }
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa619c",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x321e4d",
+        "size": 28,
+        "sha256": "a5bdb3c0567eab51ce4295dd046115fb1cc9ccbcdbfd5bd28fc2ed1a75b13fc4"
       }
     },
     "tu-res-stream": {
@@ -63175,6 +63509,11 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_GLOBAL__I_.._sources_IO_DataStream_ResStream.cpp": {
+          "kind": "code",
+          "address": "0x369e59",
+          "binding": "local"
+        },
         "_ZN9ResStreamC1Ei": {
           "kind": "code",
           "address": "0x369e75"
@@ -63261,7 +63600,26 @@
       },
       "extra_definitions": [
         "_ZTV9ResStream"
-      ]
+      ],
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9428",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x369e59",
+        "size": 28,
+        "sha256": "48d13922544c35586c8344b5e556e166eea30fa5d61e8f2930efe80243894dc1"
+      }
     },
     "tu-mini-map": {
       "source": "src/game/hud/MiniMap.cpp",
