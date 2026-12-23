@@ -1850,3 +1850,218 @@ int Character::getProperty(int property) const
     }
     return value;
 }
+
+inline bool Character::canUseAsCover(const Box2DUserInfo* info, LevelObject* owner) const
+{
+    Application::GetInstance();
+    boost::intrusive_ptr<BatchMesh> mesh(GS3DStuff::s_batchMesh);
+    if (info->segmentIndex != -1) {
+        const SSegmentExt* segment = mesh->getSegment(info->segmentIndex);
+        if (segment) {
+            if (segment->type == 5)
+                return true;
+            if (segment->type == 4)
+                return true;
+        }
+    }
+    if (!owner)
+        return false;
+    if (isCurrentPlayer()) {
+        if (GameObjectManager::isVehicle(owner) && (owner->isDead() || owner->getSpeed() > 1.0f))
+            return false;
+        return (owner->flags & 0x2000) != 0;
+    }
+    if (GameObjectManager::isVehicle(owner))
+        return false;
+    return (owner->flags & 0x2000) != 0;
+}
+
+inline void Character::resetCover()
+{
+    if (coverEntered && cover)
+        cover->slot->marker->active = false;
+    coverEntered = false;
+    coverMoving = true;
+    coverMovingLeft = false;
+    coverMovingRight = false;
+    coverAnimation = 4;
+    coverDirection = -1;
+    coverAngle = 0.0f;
+    cover = 0;
+}
+
+/ 0x311734, 2616 bytes
+void Character::pollForCover()
+{
+    using glitch::video::SColor;
+
+    if (!isCurrentPlayer() && isCovered()) {
+        if (unknown1152 && !canMoveInCover(unknown1152 == 1))
+            unknown1152 = 0;
+        if (gDebugNPCCover) {
+            SColor color(255, 255, 255, 255);
+            GS3DStuff::drawShape(coverShape, color);
+            const b2Vec2 position = body->m_xf.position;
+            const b2Vec2 normal(coverNormal.X, coverNormal.Y);
+            const b2Vec2 behind = position - normal;
+            const b2Vec2 side(-normal.y, normal.x);
+            b2Segment segment;
+            segment.p1 = position - side;
+            segment.p2 = behind - side;
+            GS3DStuff::drawSegment(segment, 400.0f, color);
+            segment.p1 = segment.p1 + side;
+            segment.p2 = segment.p2 + side;
+            GS3DStuff::drawSegment(segment, 400.0f, color);
+        }
+    } else if (body) {
+        const b2Vec2 position = body->m_xf.position;
+        b2AABB aabb;
+        aabb.lowerBound.Set(position.x - 3.5f, position.y - 3.5f);
+        aabb.upperBound.Set(position.x + 3.5f, position.y + 3.5f);
+        if (isDebuggingCover())
+            GS3DStuff::drawAABB(aabb, SColor(255, 147, 20, 255));
+
+        b2Shape* shapes[100];
+        const int count = body->m_world->Query(aabb, shapes, 100);
+        b2Shape* bestShape = 0;
+        glitch::core::vector3d<float> bestPoint(0.0f, 0.0f, 0.0f);
+        b2Vec2 bestNormal;
+        b2Vec2 bestEdge;
+        int bestIndex;
+        float bestDistance = -1.0f;
+        if (count > 1) {
+            for (int i = 0; i < count; ++i) {
+                b2Shape* shape = shapes[i];
+                if (shape->m_body == body || shape->m_isSensor)
+                    continue;
+                Box2DUserInfo* info = static_cast<Box2DUserInfo*>(shape->m_body->GetUserData());
+                if (!info)
+                    continue;
+                if (!isCovered()) {
+                    if (info->active)
+                        continue;
+                }
+                LevelObject* owner = info->m_owner;
+                const float height = owner ? owner->GetPosition().Z : info->bottom;
+                if (GetPosition().Z > height + 50.0f || GetPosition().Z < height - 50.0f)
+                    continue;
+                if (!canUseAsCover(info, owner))
+                    continue;
+
+                b2Segment segment;
+                const bool targeted = !isCurrentPlayer() && target && !isCovered();
+                if (targeted)
+                    segment.p1 = target->getBody()->m_xf.position;
+                else
+                    segment.p1 = body->m_xf.position;
+                bool entered = false;
+                if (coverEntered) {
+                    segment.p2 = coverEdge;
+                    entered = coverEntered;
+                }
+                float fraction;
+                b2Vec2 normal;
+                const int index = getCoverPoint(shape, fraction, normal, segment, entered, targeted);
+                if (index == -1)
+                    continue;
+
+                const b2Vec2 hit = b2Vec2((1.0f - fraction) * segment.p1.x, (1.0f - fraction) * segment.p1.y)
+                    + b2Vec2(fraction * segment.p2.x, fraction * segment.p2.y);
+                const glitch::core::vector3d<float> point = glitch::core::vector3d<float>(hit.x, hit.y, 0.0f) * 100.0f;
+                if (!isCovered()) {
+                    b2Shape* blocker;
+                    if (!TestRay(point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 30.0f
+                                + glitch::core::vector3d<float>(0.0f, 0.0f, GetPosition().Z + 50.0f),
+                            glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f), false, false, false, 0, 0, &blocker, 0)) {
+                        if (!blocker)
+                            continue;
+                        Box2DUserInfo* blockerInfo = static_cast<Box2DUserInfo*>(blocker->m_body->GetUserData());
+                        if (blockerInfo && blockerInfo->m_owner && !GameObjectManager::isCharacter(blockerInfo->m_owner))
+                            continue;
+                    }
+                }
+
+                const float distance = (point - GetPosition()).getLengthSQ();
+                const bool closer = bestDistance < 0.0f || bestDistance > distance;
+                if (closer) {
+                    bestShape = shape;
+                    bestDistance = distance;
+                    bestPoint = point;
+                    bestNormal = normal;
+                    bestEdge = segment.p2;
+                    bestIndex = index;
+                }
+                if (isDebuggingCover()) {
+                    GS3DStuff::drawShape(shape, SColor(255, 255, 255, 255));
+                    GS3DStuff::drawSegment(segment, 400.0f, SColor(255, 255, 255, 255));
+                    GS3DStuff::drawPoint(point, 400.0f, 5.0f, SColor(255, 255, 255, 255));
+                    const glitch::core::vector3d<float> end
+                        = point + glitch::core::vector3d<float>(normal.x, normal.y, 0.0f) * 100.0f;
+                    GS3DStuff::drawLine(point, end, 400.0f, SColor(255, 255, 255, 255));
+                }
+            }
+        }
+
+        int state;
+        if (bestShape) {
+            coverShape = bestShape;
+            coverEdge = bestEdge;
+            coverNormal = glitch::core::vector3d<float>(bestNormal.x, bestNormal.y, 0.0f);
+            coverDestination = bestPoint + glitch::core::vector3d<float>(bestNormal.x, bestNormal.y, 0.0f) * 30.0f;
+            if (bestShape->m_type == 0) {
+                if (coverEntered && coverDirection != -2) {
+                    unknown1036.X = bestNormal.x;
+                    unknown1036.Y = bestNormal.y;
+                    coverAngle = 0.7f;
+                    coverMovingLeft = true;
+                    coverMovingRight = false;
+                }
+                if (coverEntered && coverAnimation > 1
+                    && coverAngle >= unknown1036.X * coverNormal.X + unknown1036.Y * coverNormal.Y
+                            + unknown1036.Z * coverNormal.Z) {
+                    coverAnimation = 0;
+                    unknown1036.X = bestNormal.x;
+                    unknown1036.Y = bestNormal.y;
+                    coverAngle = 0.0f;
+                    coverMovingRight = !coverMovingRight;
+                }
+            } else if (bestShape->m_type == 1) {
+                if (coverDirection != bestIndex) {
+                    const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(bestShape);
+                    const b2Vec2 first = polygon->m_vertices[bestIndex];
+                    const b2Vec2 second = polygon->m_vertices[(bestIndex + 1) % polygon->m_vertexCount];
+                    const b2Vec2 half = 0.5f * (second - first);
+                    const b2Vec2 outward(-half.y, half.x);
+                    const b2Vec2 middle(half.x + first.x, half.y + first.y);
+                    coverEdge = outward + middle;
+                    const b2XForm& transform = bestShape->m_body->m_xf;
+                    const b2Vec2 edge = coverEdge;
+                    coverEdge = b2Vec2(edge.x * transform.R.col1.x + edge.y * transform.R.col2.x,
+                                    edge.x * transform.R.col1.y + edge.y * transform.R.col2.y)
+                        + transform.position;
+                    if (coverEntered && (coverDirection != -2 || coverMovingRight)) {
+                        coverMovingLeft = false;
+                        coverMovingRight = false;
+                        coverAnimation = 0;
+                    }
+                }
+            }
+            coverRequested = true;
+            coverDirection = bestIndex;
+            state = 2;
+        } else {
+            resetCover();
+            state = 0;
+        }
+        if (isCurrentPlayer()) {
+            switch (state) {
+            case 0:
+                leaveCover();
+                break;
+            case 2:
+                takeCover();
+                break;
+            }
+        }
+    }
+}

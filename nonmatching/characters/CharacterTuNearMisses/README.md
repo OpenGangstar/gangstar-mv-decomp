@@ -5,7 +5,9 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 `CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
 `loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
 of the file that has `InitAllInOnes`. `declarations-3.patch` adds the declarations for `getProperty`.
-Place `getProperty` with its inline helper just before `Character::onEvent`. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
+Place `getProperty` with its inline helper just before `Character::onEvent`. `declarations-4.patch` adds the
+declarations for `pollForCover`, which was compiled just before `Character::leaveCover`. It applies to the
+selected file, not on top of the other patches. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
 declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
@@ -26,6 +28,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
+| `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
 | `AllInOneInfo::Construct` | 0x3149f0 | 360 / 360 | one block, 9 instructions | at least 7 |
 
 ## Remaining differences
@@ -125,6 +128,24 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   - Calling `currentTime()` here exceeds the inline growth limit of the unit and breaks `meleeKick`.
   Next idea: extend the heap simulation to the tail blocks and look for the one edge that differs. The
   zero block of case 22 is the first candidate.
+- `pollForCover`: all calls, constants, stack slots and field accesses have a counterpart in retail. Ignoring
+  registers, about 80% of the instruction sequence is the same. Retail keeps the shape count of the query in
+  the stack slot sp+0x20 and uses r9 for short-lived values in the loop. Ours keeps the count in a high register
+  and spills the short-lived values, which also makes the debug colours longer. Retail also has a second copy of
+  the `info->m_owner` load for characters in cover, and falls through from the test of `target` to the
+  code that takes the target position. All three point to higher block frequencies inside the loop.
+  Findings (the control flow was cross-checked with the Ghidra decompiler; the rest is from the listing and dumps):
+  - An explicit constructor call written in the function itself leaves a block boundary in the tree. Expressions
+    are not merged across it. The hit position needs `b2Vec2(...) + b2Vec2(...)` followed by
+    `vector3d(...) * 100.0f` to give all products first, then the sums, then the scaling.
+  - The part after the first test must be an `else if (body)` branch. Only then do the debug segment and
+    the query box share one stack slot.
+  - `const bool closer = a || b; if (closer)` puts the two distance tests in retail order. A plain `if (a || b)` does not.
+  - An `if`/`else if` on the shape type places the polygon case last, as in retail. A `switch` does not.
+  - Testing `info->active` in a nested `if` raises the frequency of the code after it from 0.50 to 0.75 of the test.
+    The remaining low value comes from the call heuristic (29%) on the height test and on the result of `canUseAsCover`.
+  - The helper form of `canUseAsCover` is closer than the same code written in the loop.
+  Next idea: find a form of the height test that does not get the call heuristic. One attempt is left.
 - `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
   `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
   `SceneNodeIterator` with a `static_cast` from a list hook base class of `ISceneNode`. This was not
