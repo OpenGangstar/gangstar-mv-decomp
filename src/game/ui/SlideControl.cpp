@@ -9,7 +9,7 @@
 //
 // Not selected here: processTouch and its +8 thunk (the body is unmatched; the
 // verified thunk stays in unit slide-control-process-touch), and the unmatched
-// update and processTouchRelease with its +8 thunk.
+// processTouchRelease with its +8 thunk.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/SlideControl.cpp:143 and :165, without the WCH colour-array setup. See
@@ -87,6 +87,32 @@ struct HudTouchRegion {
     vector2df LowerRightCorner;
 };
 
+class Application {
+public:
+    static Application* GetInstance();
+    void GetScreenScaleFactors(float& x, float& y) const;
+};
+
+class TouchScreenBase {
+public:
+    static TouchScreenBase* s_touchScreenBase;
+    virtual void unknownTouchScreenSlot0();
+    virtual void unknownTouchScreenSlot1();
+    virtual void unknownTouchScreenSlot2();
+    virtual void unknownTouchScreenSlot3();
+    virtual void unknownTouchScreenSlot4();
+    virtual void unknownTouchScreenSlot5();
+    virtual void unknownTouchScreenSlot6();
+    virtual void unknownTouchScreenSlot7();
+    virtual void unknownTouchScreenSlot8();
+    virtual void unknownTouchScreenSlot9();
+    virtual void unknownTouchScreenSlot10();
+    virtual void unknownTouchScreenSlot11();
+    virtual void unknownTouchScreenSlot12();
+    virtual void unknownTouchScreenSlot13();
+    virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region);  // slot 14 (+56)
+};
+
 class HudThunkPrimary {
 public:
     virtual ~HudThunkPrimary();
@@ -154,6 +180,7 @@ public:
     virtual void processTouch(long touch);
     __attribute__((used)) virtual ~SlideControl() {}
     virtual void processTouchRelease();
+    virtual void update(double elapsed);
     virtual void draw2d() const;
     void reset();
 
@@ -193,6 +220,31 @@ void SlideControl::draw2d() const
     sprite->PaintFrame(trackFrame, 0, 0, 0);
     sprite->PaintFrame(knobFrame, static_cast<int>(knobX), static_cast<int>(knobY), 0);
     resetAlpha();
+}
+
+// Looks for a touch that began in the control's region, scaled to the screen, and
+// processes it or its release. The body is that of AnalogStick::update.
+void SlideControl::update(double)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0.0f;
+    float scaleY = 0.0f;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    if (__builtin_expect(!(flags & 1), 0))
+        return;
+    TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
+    const float& x = scaleX;
+    const float& y = scaleY;
+    HudTouchRegion region;
+    region.UpperLeftCorner.X = x * touchRegion.UpperLeftCorner.X;
+    region.UpperLeftCorner.Y = y * touchRegion.UpperLeftCorner.Y;
+    region.LowerRightCorner.X = x * touchRegion.LowerRightCorner.X;
+    region.LowerRightCorner.Y = y * touchRegion.LowerRightCorner.Y;
+    long id = screen->getTouchIDInitiatedInRegion(region);
+    if (id != -1)
+        processTouch(id);
+    else
+        processTouchRelease();
 }
 
 // Reads the track and knob placement from the sprite and derives the knob's travel
