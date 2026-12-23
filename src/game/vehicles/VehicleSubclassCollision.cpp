@@ -1,5 +1,7 @@
 // Reconstructed from Miami retail assembly (Helicopter collision response).
 // No WCH counterpart exists for this body.
+// Reconstructed from Miami retail assembly (Moto collision response; Boat's moved to
+// the tu-boat unit and Helicopter's to tu-helicopter). No WCH counterpart exists for these bodies.
 // Partial Miami ABI view; offsets follow the retail loads and stores.
 
 namespace glitch { namespace core {
@@ -83,40 +85,3 @@ public:
     VehicleWheel* wheels;            // +0x88
 };
 
-class Helicopter : public Vehicle {
-public:
-    // Declared first so this file does not own Helicopter's vtable.
-    virtual ~Helicopter();
-    void respondToCollision(const glitch::core::vector3d<float>& normal, float force);
-};
-
-
-void Helicopter::respondToCollision(const glitch::core::vector3d<float>& normal, float force)
-{
-    const glitch::core::vector3d<float> forwardVector = getForwardVector();
-    const float forward = (normal / force).dotProduct(forwardVector);
-    {
-        VehicleWheel& wheel = wheels[0];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp(-forward * force * 15.0f, 0.0f, 700.0f);
-    }
-    {
-        VehicleWheel& wheel = wheels[1];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp(-forward * force * 15.0f, 0.0f, 700.0f);
-    }
-    {
-        VehicleWheel& wheel = wheels[2];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp(force * forward * 15.0f, 0.0f, 700.0f);
-    }
-    {
-        VehicleWheel& wheel = wheels[3];
-        const float spin = wheel.spin;
-        wheel.spin = spin + glitch::core::clamp(force * forward * 15.0f, 0.0f, 700.0f);
-    }
-    wheels[0].unknown34 = false;
-    wheels[1].unknown34 = false;
-    wheels[2].unknown34 = false;
-    wheels[3].unknown34 = false;
-}

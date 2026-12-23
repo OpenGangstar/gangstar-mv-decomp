@@ -122,16 +122,6 @@ gauge-subclass-structors
 get-low-res-far-plane
 get-renderer-name
 global-tweaks-ctor
-helicopter-apply-stop-condition
-helicopter-constructors
-helicopter-create-wheels
-helicopter-destructors
-helicopter-grab-scene-node
-helicopter-members
-helicopter-point-in-poly
-helicopter-reset-body-position
-helicopter-setup-scene-node
-helicopter-stop-driving
 hud-element-flags
 hud-gauge-bars
 hud-manager-blink
@@ -342,8 +332,6 @@ vehicle-subclass-collision
 vehicle-subclass-impact-sound
 vehicle-subclass-load-explosion
 vehicle-subclass-warmup
-vehicles-helicopter-spin-wheels
-vehicles-helicopter-start-driving
 vox-file-wrappers
 vox-seek-wrapper
 warmup-family

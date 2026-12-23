@@ -1,5 +1,6 @@
 // Reconstructed from Miami retail assembly (Helicopter impact sound
-// selection). No WCH counterpart exists for these bodies.
+// Reconstructed from Miami retail assembly (Moto impact sound selection;
+// Helicopter's moved to tu-helicopter). No WCH counterpart exists for these bodies.
 // Bionic's rand() is lrand48().
 
 extern "C" long lrand48();
@@ -68,17 +69,3 @@ public:
     virtual int getMediumImpactSound(); // +0xd8
 };
 
-class Helicopter : public Vehicle {
-public:
-    int getImpactSound(float force, int material, Vehicle* other);
-
-    static const int s_heliImpactSounds[3];
-    static const int s_pedImpactSounds[3];
-};
-
-int Helicopter::getImpactSound(float, int material, Vehicle*)
-{
-    if (material == 8)
-        return s_pedImpactSounds[rand() % 3];
-    return s_heliImpactSounds[rand() % 3];
-}

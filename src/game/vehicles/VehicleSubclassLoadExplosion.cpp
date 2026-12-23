@@ -1,9 +1,9 @@
 // Reconstructed from Miami retail assembly (Car and Helicopter
-// loadExplosion overrides). No WCH counterpart exists for these bodies.
+// Reconstructed from Miami retail assembly (Car and Moto loadExplosion
+// overrides; Helicopter's moved to tu-helicopter). No WCH counterpart exists for these bodies.
 // Retail binds these WEAK (header-inline overrides); the weak attribute keeps
 // that binding for out-of-line definitions.
 
-static const char helicopterExplosionAnimation[] = "./anim_heli_explode.bdae";
 
 class Vehicle {
 public:
@@ -15,12 +15,3 @@ public:
     void loadExplosion();
 };
 
-class Helicopter : public Vehicle {
-public:
-    void loadExplosion();
-};
-
-__attribute__((weak)) void Helicopter::loadExplosion()
-{
-    Vehicle::loadExplosion(helicopterExplosionAnimation);
-}

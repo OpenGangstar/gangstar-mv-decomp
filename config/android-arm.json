@@ -2141,42 +2141,6 @@
         }
       }
     },
-    "helicopter-apply-stop-condition": {
-      "source": "src/game/vehicles/HelicopterApplyStopCondition.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter19_applyStopConditionEv": {
-          "kind": "code",
-          "address": "0x33e149"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fcmpeq": {
-          "address": "0x27e580",
-          "size": 12,
-          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
-          "plt_got": "0x673c20"
-        },
-        "__aeabi_fcmple": {
-          "address": "0x27edcc",
-          "size": 12,
-          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
-          "plt_got": "0x673ee4"
-        }
-      }
-    },
     "blood-splash-anim-callback": {
       "source": "src/game/rendering/CharacterBloodSplashCallback.cpp",
       "flags": [
@@ -2683,182 +2647,6 @@
           "address": "0x35e0cd",
           "size": 112,
           "sha256": "32de1a16700811563ba38dcd571b9af098f07f86e8583947f1a72ab24d477527"
-        }
-      }
-    },
-    "helicopter-point-in-poly": {
-      "source": "src/game/vehicles/HelicopterPointInPoly.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter15isPointInB2PolyEPK6b2Vec2iRS1_": {
-          "kind": "code",
-          "address": "0x33e041"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fcmpgt": {
-          "address": "0x27e838",
-          "size": 12,
-          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
-          "plt_got": "0x673d08"
-        },
-        "__aeabi_fcmplt": {
-          "address": "0x27ebe0",
-          "size": 12,
-          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
-          "plt_got": "0x673e40"
-        },
-        "__aeabi_fcmpeq": {
-          "address": "0x27e580",
-          "size": 12,
-          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
-          "plt_got": "0x673c20"
-        }
-      }
-    },
-    "helicopter-reset-body-position": {
-      "source": "src/game/vehicles/HelicopterResetBodyPosition.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter17ResetBodyPositionEv": {
-          "kind": "code",
-          "address": "0x3403dd"
-        }
-      },
-      "external_functions": {
-        "_ZNK11LevelObject9isEnabledEv": {
-          "address": "0x29f721",
-          "size": 8,
-          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
-        },
-        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
-          "address": "0x2a5af1",
-          "size": 82,
-          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
-        },
-        "_ZN6b2Body8SetXFormERK6b2Vec2f": {
-          "address": "0x567565",
-          "size": 300,
-          "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
-        },
-        "_ZN7Vehicle16resetPreviousPosEv": {
-          "address": "0x3467a5",
-          "size": 316,
-          "sha256": "6e274bad16d869c10b03d3b5f9915537da112984de8c38bb4a72787f1191211b"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "plt_got": "0x673f94",
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
-        }
-      }
-    },
-    "helicopter-create-wheels": {
-      "source": "src/game/vehicles/HelicopterCreateWheels.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter12CreateWheelsEP13Box2DUserInfo": {
-          "kind": "code",
-          "address": "0x33def1"
-        }
-      },
-      "external_functions": {
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "plt_got": "0x673f94",
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa"
-        },
-        "__aeabi_i2f": {
-          "address": "0x27ed90",
-          "size": 12,
-          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
-          "plt_got": "0x673ed0"
         }
       }
     },
@@ -3941,120 +3729,6 @@
         "_ZN6MenuFX5State6UpdateEi": {
           "kind": "code",
           "address": "0x358acd"
-        }
-      }
-    },
-    "helicopter-members": {
-      "source": "src/game/vehicles/Helicopter.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK10Helicopter9hasWheelsEv": {
-          "kind": "code",
-          "address": "0x33dedd"
-        },
-        "_ZNK10Helicopter8hasDoorsEv": {
-          "kind": "code",
-          "address": "0x33dee1"
-        },
-        "_ZN10Helicopter13_processAccelEi": {
-          "kind": "code",
-          "address": "0x33dee5"
-        },
-        "_ZN10Helicopter13_processBrakeEi": {
-          "kind": "code",
-          "address": "0x33dee9"
-        },
-        "_ZN10Helicopter15UpdateCarSoundsEv": {
-          "kind": "code",
-          "address": "0x33deed"
-        },
-        "_ZN10Helicopter14tipRotorBladesEff": {
-          "kind": "code",
-          "address": "0x33e031"
-        },
-        "_ZN10Helicopter21cleanupRotorCollisionEv": {
-          "kind": "code",
-          "address": "0x33e145"
-        },
-        "_ZN10Helicopter12playDriveSfxEj": {
-          "kind": "code",
-          "address": "0x33e1c5"
-        },
-        "_ZNK10Helicopter21getLeftEnterAnimationEv": {
-          "kind": "code",
-          "address": "0x33e349"
-        },
-        "_ZNK10Helicopter22getRightEnterAnimationEv": {
-          "kind": "code",
-          "address": "0x33e34d"
-        },
-        "_ZNK10Helicopter20getLeftExitAnimationEv": {
-          "kind": "code",
-          "address": "0x33e351"
-        },
-        "_ZNK10Helicopter21getRightExitAnimationEv": {
-          "kind": "code",
-          "address": "0x33e355"
-        },
-        "_ZN10Helicopter4LoadERKN7Structs10HelicopterE": {
-          "kind": "code",
-          "address": "0x33e5d1"
-        },
-        "_ZNK10Helicopter11getPropertyEi": {
-          "kind": "code",
-          "address": "0x33e5f1"
-        },
-        "_ZN10Helicopter4StopEv": {
-          "kind": "code",
-          "address": "0x33e6a9"
-        },
-        "_ZN10Helicopter4initEv": {
-          "kind": "code",
-          "address": "0x34061d"
-        }
-      },
-      "external_functions": {
-        "_ZN7Vehicle4LoadERKN7Structs7VehicleE": {
-          "address": "0x34d7e1",
-          "size": 1484,
-          "sha256": "43993817d51fced54e380983c31d6c15a0b0a26c2bf2d7a370b002a1039fa453"
-        },
-        "_ZN7Vehicle4initEv": {
-          "address": "0x34e825",
-          "size": 184,
-          "sha256": "1cd7cd325d6720d4f637202c89085d6ca7208a810016d2aae38b61db5177f2d7"
-        },
-        "_ZNK7Vehicle11getPropertyEi": {
-          "address": "0x346e8d",
-          "size": 260,
-          "sha256": "a5ec79190925cca6df072b26e0fd2abccda9a5cab919320f02558180275cc387"
-        },
-        "_ZN7Vehicle18_adjustEnginePitchEj": {
-          "address": "0x345b69",
-          "size": 596,
-          "sha256": "e9b03be9109fb66fd9eb3e0cdda0296d360080fce2757b2118b17a885477a303"
-        },
-        "_ZNK11LevelObject9isEnabledEv": {
-          "address": "0x29f721",
-          "size": 8,
-          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
-        },
-        "_ZN11LevelObject4StopEv": {
-          "address": "0x29f71d",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
         }
       }
     },
@@ -9546,54 +9220,6 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ]
-    },
-    "helicopter-destructors": {
-      "source": "src/game/vehicles/HelicopterDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10HelicopterD1Ev": {
-          "kind": "code",
-          "address": "0x340969"
-        },
-        "_ZN10HelicopterD0Ev": {
-          "kind": "code",
-          "address": "0x340991"
-        },
-        "_ZN10HelicopterD2Ev": {
-          "kind": "code",
-          "address": "0x3409a5"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN7VehicleD2Ev": {
-          "address": "0x34d221",
-          "size": 664,
-          "sha256": "4ca38503f78aa248072a2887b980fef4458c95e28c7eeca7f6bdc3f2b266cb6d"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV10Helicopter": {
-          "got_slot": "0x674400"
-        }
-      }
     },
     "character-type-queries": {
       "source": "src/game/characters/CharacterTypeQueries.cpp",
@@ -23674,52 +23300,6 @@
         }
       }
     },
-    "helicopter-stop-driving": {
-      "source": "src/game/vehicles/HelicopterStopDriving.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter11stopDrivingEv": {
-          "kind": "code",
-          "address": "0x340f39"
-        }
-      },
-      "external_functions": {
-        "_ZN12SoundManager11getInstanceEv": {
-          "address": "0x284f9d",
-          "size": 60,
-          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
-        },
-        "_ZN12SoundManager4playEibib.clone.1": {
-          "address": "0x340b2d",
-          "size": 48,
-          "sha256": "2b248daf4a93685074d7ab87e5262af3fd7bf6ffab7a2d4048c47774e7c2e18e"
-        },
-        "_ZN12SoundManager4stopEiif": {
-          "address": "0x36f651",
-          "size": 216,
-          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
-        },
-        "_ZN7Vehicle11stopDrivingEv": {
-          "address": "0x34c14d",
-          "size": 220,
-          "sha256": "9ba1932f8505de6974ed3ef602a80630853a90eb0903da9d5a932d7f9699b2b1"
-        }
-      }
-    },
     "character-die": {
       "source": "src/game/characters/CharacterDie.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -23829,12 +23409,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10Helicopter18respondToCollisionERKN6glitch4core8vector3dIfEEf": {
-          "kind": "code",
-          "address": "0x33e1c9"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "__aeabi_fadd": {
           "address": "0x27efdc",
@@ -23878,12 +23453,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10Helicopter13loadExplosionEv": {
-          "kind": "code",
-          "address": "0x33e5d9"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN7Vehicle13loadExplosionEPKc": {
           "address": "0x347df5",
@@ -23891,13 +23461,7 @@
           "sha256": "90523e69be4ff25f13af1b700d4e42af653969431d39981028013311312a913d"
         }
       },
-      "local_rodata": {
-        ".rodata._ZL28helicopterExplosionAnimation": {
-          "address": "0x5c21a8",
-          "size": 28,
-          "sha256": "c389c9ffd61dc27f6b30de890f2f1092e7d7d0fd8b7deabbc7f92488abc4b520"
-        }
-      }
+      "local_rodata": {}
     },
     "vehicle-subclass-warmup": {
       "source": "src/game/vehicles/VehicleSubclassWarmUp.cpp",
@@ -23915,12 +23479,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10Helicopter6WarmUpEv": {
-          "kind": "code",
-          "address": "0x340935"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZN11LevelObject6WarmUpEv": {
           "address": "0x29f665",
@@ -23960,12 +23519,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10Helicopter14getImpactSoundEfiP7Vehicle": {
-          "kind": "code",
-          "address": "0x34129d"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "__aeabi_idivmod": {
           "address": "0x27ed30",
@@ -23980,14 +23534,7 @@
           "plt_got": "0x674038"
         }
       },
-      "external_globals": {
-        "_ZN10Helicopter17s_pedImpactSoundsE": {
-          "got_slot": "0x676d44"
-        },
-        "_ZN10Helicopter18s_heliImpactSoundsE": {
-          "got_slot": "0x67563c"
-        }
-      }
+      "external_globals": {}
     },
     "car-morphing-mesh-ctors": {
       "source": "src/game/vehicles/CarMorphingMeshCtors.cpp",
@@ -24082,426 +23629,6 @@
       "external_globals": {
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
-        }
-      }
-    },
-    "helicopter-constructors": {
-      "source": "src/game/vehicles/HelicopterConstructors.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10HelicopterC2Ev": {
-          "kind": "code",
-          "address": "0x340fed"
-        },
-        "_ZN10HelicopterC1Ev": {
-          "kind": "code",
-          "address": "0x341145"
-        }
-      },
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN7VehicleC2Ev": {
-          "address": "0x348e85",
-          "size": 1094,
-          "sha256": "d663c8aa376aefa21fb1516e057c716208bf651f23c94e23679872d5366e37d8"
-        }
-      },
-      "external_globals": {
-        "_ZTV10Helicopter": {
-          "got_slot": "0x674400"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c220c",
-          "size": 72,
-          "sha256": "79ed1314012bf6d617c7fb7973c41e6e2d3aff5b8d8ce3e5178ca4574736132f"
-        }
-      }
-    },
-    "helicopter-grab-scene-node": {
-      "source": "src/game/vehicles/HelicopterGrabSceneNode.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fno-short-enums",
-        "-fno-rtti"
-      ],
-      "symbols": {
-        "_ZN10Helicopter13grabSceneNodeEiPPPv": {
-          "kind": "code",
-          "address": "0x3407bd"
-        }
-      },
-      "external_functions": {
-        "_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE": {
-          "address": "0x2a5b6d",
-          "size": 704,
-          "sha256": "994c328eb01a942aba9a8e1ce21a7d2045bc7c2db9512ae31a8d4c76eb9ea2aa"
-        },
-        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
-          "address": "0x567a29",
-          "size": 76,
-          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
-        },
-        "_ZN7Vehicle10CreateBodyEv": {
-          "address": "0x34b55d",
-          "size": 1216,
-          "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
-        },
-        "_ZN7Vehicle13grabSceneNodeEiPPPv": {
-          "address": "0x34bcad",
-          "size": 588,
-          "sha256": "beb3b03b242795778aceb1f87f57300e6a79575aafd0ae9cca5da6adecc40d99"
-        },
-        "_ZN7Vehicle14enableSkinningEb": {
-          "address": "0x348391",
-          "size": 20,
-          "sha256": "9021da821604279797bcb41ae83e163eb1aec995e9ae8f5c18fb3dfd198008d1"
-        },
-        "_ZN7Vehicle14toggleInteriorEb": {
-          "address": "0x3461c5",
-          "size": 20,
-          "sha256": "0f178750cff5a9249a3ef8db407fe5c822f0a537e5cd5c1490aa55a500e8c767"
-        },
-        "_ZN7Vehicle21enableBackfaceCullingEb": {
-          "address": "0x346485",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        },
-        "_ZNK6glitch17IReferenceCounted4dropEv": {
-          "address": "0x2820ed",
-          "size": 36,
-          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        }
-      },
-      "external_globals": {
-        "_ZTV11b2CircleDef": {
-          "got_slot": "0x676874"
-        }
-      },
-      "extra_definitions": [
-        "_ZN10b2ShapeDefD0Ev",
-        "_ZN10b2ShapeDefD1Ev",
-        "_ZN11b2CircleDefD0Ev",
-        "_ZN11b2CircleDefD1Ev",
-        "_ZTV10b2ShapeDef",
-        "_ZTV11b2CircleDef"
-      ]
-    },
-    "helicopter-setup-scene-node": {
-      "source": "src/game/vehicles/HelicopterSetupSceneNode.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
-          "kind": "code",
-          "address": "0x34064d"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
-          "address": "0x3ea6f5",
-          "size": 72,
-          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
-        },
-        "_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
-          "address": "0x34d4b9",
-          "size": 668,
-          "sha256": "3e820e1d392343efb5c79475e081a5208684a937dc05bd982e0596678def129e"
-        }
-      },
-      "local_rodata": {
-        ".rodata._ZL15k_Helis_00_mesh": {
-          "address": "0x5c21c4",
-          "size": 16,
-          "sha256": "7ab8b1e1974c2ca6ead339b237278454751775597c6bd39cf14acbdc05bfb5cd"
-        },
-        ".rodata._ZL15k_Helis_01_mesh": {
-          "address": "0x5c21d4",
-          "size": 16,
-          "sha256": "99a2eb874fbb559c842e032779b569154769dd2adcfeb3e156a1ac95ff7067eb"
-        },
-        ".rodata._ZL21k_Helis_00_alpha_mesh": {
-          "address": "0x5c21e4",
-          "size": 20,
-          "sha256": "106e0f5dd35fb36ef297a4f40b65aed8378b76295cc6a04e36e839975336b9b6"
-        },
-        ".rodata._ZL21k_Helis_01_alpha_mesh": {
-          "address": "0x5c21f8",
-          "size": 20,
-          "sha256": "ec8a71fac7074dee20f9826f3428dea433f530a28110e61d1598e3f2ba72b9a5"
-        },
-        ".rodata._ZL23k_wheel_front_left_node": {
-          "address": "0x5c1e54",
-          "size": 24,
-          "sha256": "81c6ace89942c4bd9ec76b11e4c4c327025b62795f07588d79be12c459f7473b"
-        },
-        ".rodata._ZL24k_wheel_front_right_node": {
-          "address": "0x5c1e6c",
-          "size": 24,
-          "sha256": "251faff30b6b22cb4aa3968224b66d0f03777b8aa0fc89986ba518834ba62254"
-        },
-        ".rodata._ZL22k_wheel_back_left_node": {
-          "address": "0x5c1e84",
-          "size": 24,
-          "sha256": "60d503493d3f64cfb4558261919c5d2fc57fea0619659185e573a53957aa0805"
-        },
-        ".rodata._ZL23k_wheel_back_right_node": {
-          "address": "0x5c1e9c",
-          "size": 24,
-          "sha256": "86215d67b12ba44ee52368e977a9d8513de225bea0a9eb9fd3436054c255e155"
-        },
-        ".rodata._ZL15k_interior_node": {
-          "address": "0x5c1eb4",
-          "size": 16,
-          "sha256": "2c64823472aebdf5c43367f9294c995c63d1b65239c11afdb479a6db4ee69766"
-        },
-        ".rodata._ZL15k_car_body_node": {
-          "address": "0x5c1b5c",
-          "size": 16,
-          "sha256": "2067286a4a9a87213031a5d416ebb35c73dc8e2e76d82c2971a9a7118a47c3ac"
-        },
-        ".rodata._ZL28k_car_body_mesh_morpher_skin": {
-          "address": "0x5c1ec4",
-          "size": 28,
-          "sha256": "83b2d06f02e547db46dddbeb15d43fb1e3b9579c1fa6f020406f1c0ef6b86d18"
-        },
-        ".rodata._ZL16k_collision_mesh": {
-          "address": "0x5c1ee0",
-          "size": 16,
-          "sha256": "9e1fcaafe228f0c4b266ed1f9bc39c02c9999c9765da99eedbec05e9ee307349"
-        }
-      }
-    },
-    "vehicles-helicopter-spin-wheels": {
-      "source": "src/game/vehicles/HelicopterSpinWheels.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter10spinWheelsEf": {
-          "kind": "code",
-          "address": "0x340b5d"
-        }
-      },
-      "external_functions": {
-        "_ZN12SoundManager11getInstanceEv": {
-          "address": "0x284f9d",
-          "size": 60,
-          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
-        },
-        "_ZN12SoundManager4playEibib.clone.1": {
-          "address": "0x340b2d",
-          "size": 48,
-          "sha256": "2b248daf4a93685074d7ab87e5262af3fd7bf6ffab7a2d4048c47774e7c2e18e"
-        },
-        "_ZN12SoundManager4stopEiif": {
-          "address": "0x36f651",
-          "size": 216,
-          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
-        },
-        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
-          "address": "0x2a5085",
-          "size": 66,
-          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
-        },
-        "_ZN6glitch4core10quaternion3setEfff": {
-          "address": "0x29f929",
-          "size": 400,
-          "sha256": "6fc91868cd7cddd4f3f764a170c26b6d9ac215f9baac560fc839f933dc20dce9"
-        },
-        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
-          "address": "0x2a5af1",
-          "size": 82,
-          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fcmpge": {
-          "address": "0x27e97c",
-          "size": 12,
-          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
-          "plt_got": "0x673d74"
-        },
-        "__aeabi_fcmple": {
-          "address": "0x27edcc",
-          "size": 12,
-          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
-          "plt_got": "0x673ee4"
-        },
-        "__aeabi_fdiv": {
-          "address": "0x27f0b4",
-          "size": 12,
-          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
-          "plt_got": "0x673fdc"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        }
-      }
-    },
-    "vehicles-helicopter-start-driving": {
-      "source": "src/game/vehicles/HelicopterStartDriving.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10Helicopter12startDrivingEv": {
-          "kind": "code",
-          "address": "0x340e65"
-        }
-      },
-      "external_functions": {
-        "_ZN11MenuManager11getInstanceEv": {
-          "address": "0x355edd",
-          "size": 84,
-          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
-        },
-        "_ZN11MenuManager12showTutorialEv": {
-          "address": "0x3554dd",
-          "size": 36,
-          "sha256": "5bffc3dfe409648dc36d7d798c84db7992df0396248cea0a0df2515c1be1191b"
-        },
-        "_ZN11MenuManager14setTutorialIdsEii": {
-          "address": "0x3548d9",
-          "size": 6,
-          "sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c"
-        },
-        "_ZN11MenuManager6popAllEb": {
-          "address": "0x355501",
-          "size": 64,
-          "sha256": "00660bc5613f5c5f3405ba19678e89e16591546fea1a8dd06cac793c8831ab38"
-        },
-        "_ZN12SoundManager11getInstanceEv": {
-          "address": "0x284f9d",
-          "size": 60,
-          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
-        },
-        "_ZN12SoundManager4playEibib.clone.1": {
-          "address": "0x340b2d",
-          "size": 48,
-          "sha256": "2b248daf4a93685074d7ab87e5262af3fd7bf6ffab7a2d4048c47774e7c2e18e"
-        },
-        "_ZN12SoundManager4stopEiif": {
-          "address": "0x36f651",
-          "size": 216,
-          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
-        },
-        "_ZN12StoryManager11getInstanceEv": {
-          "address": "0x2cdd59",
-          "size": 20,
-          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
-        },
-        "_ZN13ScriptManager11getInstanceEv": {
-          "address": "0x308d89",
-          "size": 84,
-          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
-        },
-        "_ZN7Vehicle12startDrivingEv": {
-          "address": "0x348965",
-          "size": 164,
-          "sha256": "1b2b88aaa59095dda42750ebb56f637f9a457714adae59fe63b0f422739c34fb"
-        },
-        "_ZNK11MenuManager8getDepthEv": {
-          "address": "0x354979",
-          "size": 12,
-          "sha256": "7d6a07e6f5f36a6bd3b8444411dd0953c228ebb4a3e0851b57e0d539353cc9f6"
-        },
-        "_ZNK13ScriptManager13isInCinematicEv": {
-          "address": "0x306d59",
-          "size": 34,
-          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
-        }
-      },
-      "external_globals": {
-        "_ZN10Helicopter20s_helicopterTutorialE": {
-          "got_slot": "0x674274"
         }
       }
     },
@@ -70281,6 +69408,610 @@
         "_ZTV23AnimatorTreeNodeBlenderIS_I19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EE24AnimatorTreeNodeSnapShotE",
         "_ZTV24AnimatorTreeNodeSnapShot"
       ]
+    },
+    "tu-helicopter": {
+      "source": "src/game/vehicles/Helicopter.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-finline-limit=40",
+        "-fno-short-enums"
+      ],
+      "symbols": {
+        "_ZNK10Helicopter9hasWheelsEv": {
+          "kind": "code",
+          "address": "0x33dedd"
+        },
+        "_ZNK10Helicopter8hasDoorsEv": {
+          "kind": "code",
+          "address": "0x33dee1"
+        },
+        "_ZN10Helicopter13_processAccelEi": {
+          "kind": "code",
+          "address": "0x33dee5"
+        },
+        "_ZN10Helicopter13_processBrakeEi": {
+          "kind": "code",
+          "address": "0x33dee9"
+        },
+        "_ZN10Helicopter15UpdateCarSoundsEv": {
+          "kind": "code",
+          "address": "0x33deed"
+        },
+        "_ZN10Helicopter12CreateWheelsEP13Box2DUserInfo": {
+          "kind": "code",
+          "address": "0x33def1"
+        },
+        "_ZN10Helicopter14tipRotorBladesEff": {
+          "kind": "code",
+          "address": "0x33e031"
+        },
+        "_ZN10Helicopter15isPointInB2PolyEPK6b2Vec2iRS1_": {
+          "kind": "code",
+          "address": "0x33e041"
+        },
+        "_ZN10Helicopter21cleanupRotorCollisionEv": {
+          "kind": "code",
+          "address": "0x33e145"
+        },
+        "_ZN10Helicopter19_applyStopConditionEv": {
+          "kind": "code",
+          "address": "0x33e149"
+        },
+        "_ZN10Helicopter12playDriveSfxEj": {
+          "kind": "code",
+          "address": "0x33e1c5"
+        },
+        "_ZN10Helicopter18respondToCollisionERKN6glitch4core8vector3dIfEEf": {
+          "kind": "code",
+          "address": "0x33e1c9"
+        },
+        "_ZNK10Helicopter21getLeftEnterAnimationEv": {
+          "kind": "code",
+          "address": "0x33e349"
+        },
+        "_ZNK10Helicopter22getRightEnterAnimationEv": {
+          "kind": "code",
+          "address": "0x33e34d"
+        },
+        "_ZNK10Helicopter20getLeftExitAnimationEv": {
+          "kind": "code",
+          "address": "0x33e351"
+        },
+        "_ZNK10Helicopter21getRightExitAnimationEv": {
+          "kind": "code",
+          "address": "0x33e355"
+        },
+        "_ZN10Helicopter4LoadERKN7Structs10HelicopterE": {
+          "kind": "code",
+          "address": "0x33e5d1"
+        },
+        "_ZN10Helicopter13loadExplosionEv": {
+          "kind": "code",
+          "address": "0x33e5d9"
+        },
+        "_ZNK10Helicopter11getPropertyEi": {
+          "kind": "code",
+          "address": "0x33e5f1"
+        },
+        "_ZN10Helicopter4StopEv": {
+          "kind": "code",
+          "address": "0x33e6a9"
+        },
+        "_ZN10Helicopter17ResetBodyPositionEv": {
+          "kind": "code",
+          "address": "0x3403dd"
+        },
+        "_ZN10Helicopter4initEv": {
+          "kind": "code",
+          "address": "0x34061d"
+        },
+        "_ZN10Helicopter14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+          "kind": "code",
+          "address": "0x34064d"
+        },
+        "_ZN10Helicopter13grabSceneNodeEiPPPv": {
+          "kind": "code",
+          "address": "0x3407bd"
+        },
+        "_ZN10Helicopter6WarmUpEv": {
+          "kind": "code",
+          "address": "0x340935"
+        },
+        "_ZN10HelicopterD1Ev": {
+          "kind": "code",
+          "address": "0x340969"
+        },
+        "_ZN10HelicopterD0Ev": {
+          "kind": "code",
+          "address": "0x340991"
+        },
+        "_ZN10HelicopterD2Ev": {
+          "kind": "code",
+          "address": "0x3409a5"
+        },
+        "_ZN10Helicopter10spinWheelsEf": {
+          "kind": "code",
+          "address": "0x340b5d"
+        },
+        "_ZN10Helicopter12startDrivingEv": {
+          "kind": "code",
+          "address": "0x340e65"
+        },
+        "_ZN10Helicopter11stopDrivingEv": {
+          "kind": "code",
+          "address": "0x340f39"
+        },
+        "_ZN10HelicopterC2Ev": {
+          "kind": "code",
+          "address": "0x340fed"
+        },
+        "_ZN10HelicopterC1Ev": {
+          "kind": "code",
+          "address": "0x341145"
+        },
+        "_ZN10Helicopter14getImpactSoundEfiP7Vehicle": {
+          "kind": "code",
+          "address": "0x34129d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11LevelObject4StopEv": {
+          "address": "0x29f71d",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN11LevelObject6WarmUpEv": {
+          "address": "0x29f665",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN11MenuManager12showTutorialEv": {
+          "address": "0x3554dd",
+          "size": 36,
+          "sha256": "5bffc3dfe409648dc36d7d798c84db7992df0396248cea0a0df2515c1be1191b"
+        },
+        "_ZN11MenuManager14setTutorialIdsEii": {
+          "address": "0x3548d9",
+          "size": 6,
+          "sha256": "0b243701671389da71f9fc4f8257c65f38d1595b7f791e65f4e8585bf7e60a0c"
+        },
+        "_ZN11MenuManager6popAllEb": {
+          "address": "0x355501",
+          "size": 64,
+          "sha256": "00660bc5613f5c5f3405ba19678e89e16591546fea1a8dd06cac793c8831ab38"
+        },
+        "_ZN12SoundManager11getInstanceEv": {
+          "address": "0x284f9d",
+          "size": 60,
+          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
+        },
+        "_ZN12SoundManager4stopEiif": {
+          "address": "0x36f651",
+          "size": 216,
+          "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
+        },
+        "_ZN12SoundManager6playExEiPKN6glitch4core8vector3dIfEEbfibfPFvvE": {
+          "address": "0x370559",
+          "size": 680,
+          "sha256": "d893605701dd875846a8564be9d8258cd771ac1ad0d37b984dc1e6482686f588"
+        },
+        "_ZN12StoryManager11getInstanceEv": {
+          "address": "0x2cdd59",
+          "size": 20,
+          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
+        },
+        "_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE": {
+          "address": "0x2a5b6d",
+          "size": 704,
+          "sha256": "994c328eb01a942aba9a8e1ce21a7d2045bc7c2db9512ae31a8d4c76eb9ea2aa"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN16SceneNodeManager11getInstanceEv": {
+          "address": "0x2b3929",
+          "size": 84,
+          "sha256": "69b92d406b5b858c094f931aa370f7c555774444b4917c1cf0ec6c287cdb4b6c"
+        },
+        "_ZN16SceneNodeManager6manageEiP11LevelObjecti": {
+          "address": "0x2b3781",
+          "size": 148,
+          "sha256": "89bbb023d4e9333355766dd4719697ed69008f60331687c196fa8685773e54de"
+        },
+        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
+          "address": "0x567a29",
+          "size": 76,
+          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
+        },
+        "_ZN6b2Body8SetXFormERK6b2Vec2f": {
+          "address": "0x567565",
+          "size": 300,
+          "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch4core10quaternion3setEfff": {
+          "address": "0x29f929",
+          "size": 400,
+          "sha256": "6fc91868cd7cddd4f3f764a170c26b6d9ac215f9baac560fc839f933dc20dce9"
+        },
+        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+          "address": "0x3ea6f5",
+          "size": 72,
+          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+        },
+        "_ZN7Vehicle10CreateBodyEv": {
+          "address": "0x34b55d",
+          "size": 1216,
+          "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
+        },
+        "_ZN7Vehicle11stopDrivingEv": {
+          "address": "0x34c14d",
+          "size": 220,
+          "sha256": "9ba1932f8505de6974ed3ef602a80630853a90eb0903da9d5a932d7f9699b2b1"
+        },
+        "_ZN7Vehicle12startDrivingEv": {
+          "address": "0x348965",
+          "size": 164,
+          "sha256": "1b2b88aaa59095dda42750ebb56f637f9a457714adae59fe63b0f422739c34fb"
+        },
+        "_ZN7Vehicle13grabSceneNodeEiPPPv": {
+          "address": "0x34bcad",
+          "size": 588,
+          "sha256": "beb3b03b242795778aceb1f87f57300e6a79575aafd0ae9cca5da6adecc40d99"
+        },
+        "_ZN7Vehicle13loadExplosionEPKc": {
+          "address": "0x347df5",
+          "size": 52,
+          "sha256": "90523e69be4ff25f13af1b700d4e42af653969431d39981028013311312a913d"
+        },
+        "_ZN7Vehicle14enableSkinningEb": {
+          "address": "0x348391",
+          "size": 20,
+          "sha256": "9021da821604279797bcb41ae83e163eb1aec995e9ae8f5c18fb3dfd198008d1"
+        },
+        "_ZN7Vehicle14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv": {
+          "address": "0x34d4b9",
+          "size": 668,
+          "sha256": "3e820e1d392343efb5c79475e081a5208684a937dc05bd982e0596678def129e"
+        },
+        "_ZN7Vehicle14toggleInteriorEb": {
+          "address": "0x3461c5",
+          "size": 20,
+          "sha256": "0f178750cff5a9249a3ef8db407fe5c822f0a537e5cd5c1490aa55a500e8c767"
+        },
+        "_ZN7Vehicle16resetPreviousPosEv": {
+          "address": "0x3467a5",
+          "size": 316,
+          "sha256": "6e274bad16d869c10b03d3b5f9915537da112984de8c38bb4a72787f1191211b"
+        },
+        "_ZN7Vehicle18_adjustEnginePitchEj": {
+          "address": "0x345b69",
+          "size": 596,
+          "sha256": "e9b03be9109fb66fd9eb3e0cdda0296d360080fce2757b2118b17a885477a303"
+        },
+        "_ZN7Vehicle21enableBackfaceCullingEb": {
+          "address": "0x346485",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN7Vehicle4LoadERKN7Structs7VehicleE": {
+          "address": "0x34d7e1",
+          "size": 1484,
+          "sha256": "43993817d51fced54e380983c31d6c15a0b0a26c2bf2d7a370b002a1039fa453"
+        },
+        "_ZN7Vehicle4initEv": {
+          "address": "0x34e825",
+          "size": 184,
+          "sha256": "1cd7cd325d6720d4f637202c89085d6ca7208a810016d2aae38b61db5177f2d7"
+        },
+        "_ZN7VehicleC2Ev": {
+          "address": "0x348e85",
+          "size": 1094,
+          "sha256": "d663c8aa376aefa21fb1516e057c716208bf651f23c94e23679872d5366e37d8"
+        },
+        "_ZN7VehicleD2Ev": {
+          "address": "0x34d221",
+          "size": 664,
+          "sha256": "4ca38503f78aa248072a2887b980fef4458c95e28c7eeca7f6bdc3f2b266cb6d"
+        },
+        "_ZNK11LevelObject9isEnabledEv": {
+          "address": "0x29f721",
+          "size": 8,
+          "sha256": "175d7450da31e083ef36198578ab7437268580a69124f689419b1ae4b931e3cc"
+        },
+        "_ZNK11MenuManager8getDepthEv": {
+          "address": "0x354979",
+          "size": 12,
+          "sha256": "7d6a07e6f5f36a6bd3b8444411dd0953c228ebb4a3e0851b57e0d539353cc9f6"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
+          "address": "0x2a5af1",
+          "size": 82,
+          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
+        },
+        "_ZNK7Vehicle11getPropertyEi": {
+          "address": "0x346e8d",
+          "size": 260,
+          "sha256": "a5ec79190925cca6df072b26e0fd2abccda9a5cab919320f02558180275cc387"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
+        }
+      },
+      "external_globals": {
+        "_ZN10Helicopter17s_pedImpactSoundsE": {
+          "got_slot": "0x676d44"
+        },
+        "_ZN10Helicopter18s_heliImpactSoundsE": {
+          "got_slot": "0x67563c"
+        },
+        "_ZN10Helicopter20s_helicopterTutorialE": {
+          "got_slot": "0x674274"
+        },
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "got_slot": "0x6759fc"
+        },
+        "_ZTV10Helicopter": {
+          "got_slot": "0x674400"
+        },
+        "_ZTV11b2CircleDef": {
+          "got_slot": "0x676874"
+        }
+      },
+      "extra_definitions": [
+        "_ZN10b2ShapeDefD0Ev",
+        "_ZN10b2ShapeDefD1Ev",
+        "_ZN11b2CircleDefD0Ev",
+        "_ZN11b2CircleDefD1Ev",
+        "_ZTV10b2ShapeDef",
+        "_ZTV11b2CircleDef"
+      ],
+      "foreign_comdats": {
+        "_ZN10b2ShapeDefD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "22cd9796992c5682d6a64c07186224b6290615d0fc585d59b86dab6162bfe9ef"
+        },
+        "_ZN10b2ShapeDefD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "7f0a77aa039aefb00feb1c991934dd26eea8f6ccc6ee6990b9d5e7539e94e841"
+        },
+        "_ZN11b2CircleDefD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "7d36d26f2dcd58fcc66cfe41f8729586275624e46d4b65c6b342ca92199f8869"
+        },
+        "_ZN11b2CircleDefD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "5809d859b7bafda7ad14d00acd80cdcd286731ca222c101dabc83ea016c16bed"
+        },
+        "_ZTV10b2ShapeDef": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "49a01bf68802c07ff3d25d9dcd423d4eced27da2d6dbbf0865e198fc469dea3b"
+        },
+        "_ZTV11b2CircleDef": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "9a6a232836785cf2300ec648df5568a713d6bb9e0fafa0969fa7f7265fa9ab0b"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL28helicopterExplosionAnimation": {
+          "address": "0x5c21a8",
+          "size": 28,
+          "sha256": "c389c9ffd61dc27f6b30de890f2f1092e7d7d0fd8b7deabbc7f92488abc4b520"
+        },
+        ".rodata._ZL15k_Helis_00_mesh": {
+          "address": "0x5c21c4",
+          "size": 16,
+          "sha256": "7ab8b1e1974c2ca6ead339b237278454751775597c6bd39cf14acbdc05bfb5cd"
+        },
+        ".rodata._ZL15k_Helis_01_mesh": {
+          "address": "0x5c21d4",
+          "size": 16,
+          "sha256": "99a2eb874fbb559c842e032779b569154769dd2adcfeb3e156a1ac95ff7067eb"
+        },
+        ".rodata._ZL21k_Helis_00_alpha_mesh": {
+          "address": "0x5c21e4",
+          "size": 20,
+          "sha256": "106e0f5dd35fb36ef297a4f40b65aed8378b76295cc6a04e36e839975336b9b6"
+        },
+        ".rodata._ZL21k_Helis_01_alpha_mesh": {
+          "address": "0x5c21f8",
+          "size": 20,
+          "sha256": "ec8a71fac7074dee20f9826f3428dea433f530a28110e61d1598e3f2ba72b9a5"
+        },
+        ".rodata._ZL23k_wheel_front_left_node": {
+          "address": "0x5c1e54",
+          "size": 24,
+          "sha256": "81c6ace89942c4bd9ec76b11e4c4c327025b62795f07588d79be12c459f7473b",
+          "merged_foreign": true
+        },
+        ".rodata._ZL24k_wheel_front_right_node": {
+          "address": "0x5c1e6c",
+          "size": 24,
+          "sha256": "251faff30b6b22cb4aa3968224b66d0f03777b8aa0fc89986ba518834ba62254",
+          "merged_foreign": true
+        },
+        ".rodata._ZL22k_wheel_back_left_node": {
+          "address": "0x5c1e84",
+          "size": 24,
+          "sha256": "60d503493d3f64cfb4558261919c5d2fc57fea0619659185e573a53957aa0805",
+          "merged_foreign": true
+        },
+        ".rodata._ZL23k_wheel_back_right_node": {
+          "address": "0x5c1e9c",
+          "size": 24,
+          "sha256": "86215d67b12ba44ee52368e977a9d8513de225bea0a9eb9fd3436054c255e155",
+          "merged_foreign": true
+        },
+        ".rodata._ZL15k_interior_node": {
+          "address": "0x5c1eb4",
+          "size": 16,
+          "sha256": "2c64823472aebdf5c43367f9294c995c63d1b65239c11afdb479a6db4ee69766",
+          "merged_foreign": true
+        },
+        ".rodata._ZL15k_car_body_node": {
+          "address": "0x5c1b5c",
+          "size": 16,
+          "sha256": "2067286a4a9a87213031a5d416ebb35c73dc8e2e76d82c2971a9a7118a47c3ac",
+          "merged_foreign": true
+        },
+        ".rodata._ZL28k_car_body_mesh_morpher_skin": {
+          "address": "0x5c1ec4",
+          "size": 28,
+          "sha256": "83b2d06f02e547db46dddbeb15d43fb1e3b9579c1fa6f020406f1c0ef6b86d18",
+          "merged_foreign": true
+        },
+        ".rodata._ZL16k_collision_mesh": {
+          "address": "0x5c1ee0",
+          "size": 16,
+          "sha256": "9e1fcaafe228f0c4b266ed1f9bc39c02c9999c9765da99eedbec05e9ee307349",
+          "merged_foreign": true
+        },
+        ".rodata.str1.4": {
+          "address": "0x5c220c",
+          "size": 72,
+          "sha256": "79ed1314012bf6d617c7fb7973c41e6e2d3aff5b8d8ce3e5178ca4574736132f"
+        }
+      },
+      "local_extras": {
+        "_ZN12SoundManager4playEibib.clone.0": {
+          "retail_name": "_ZN12SoundManager4playEibib.clone.1",
+          "address": "0x340b2d",
+          "size": 48,
+          "verified": {
+            "sha256": "2b248daf4a93685074d7ab87e5262af3fd7bf6ffab7a2d4048c47774e7c2e18e",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
+      },
+      "kept_weak": [
+        "_ZN10Helicopter13_processAccelEi",
+        "_ZN10Helicopter13_processBrakeEi",
+        "_ZN10Helicopter13loadExplosionEv",
+        "_ZN10Helicopter15UpdateCarSoundsEv",
+        "_ZNK10Helicopter8hasDoorsEv",
+        "_ZNK10Helicopter9hasWheelsEv"
+      ],
+      "tu": {
+        "name": "Helicopter.cpp",
+        "file_symbol_index": 13840
+      }
     }
   }
 }

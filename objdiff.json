@@ -149,11 +149,6 @@
       "base_path": "build/android-arm/base/menus-confirm-notify.elf"
     },
     {
-      "name": "helicopter-apply-stop-condition",
-      "target_path": "build/android-arm/target/helicopter-apply-stop-condition.o",
-      "base_path": "build/android-arm/base/helicopter-apply-stop-condition.elf"
-    },
-    {
       "name": "blood-splash-anim-callback",
       "target_path": "build/android-arm/target/blood-splash-anim-callback.o",
       "base_path": "build/android-arm/base/blood-splash-anim-callback.elf"
@@ -207,21 +202,6 @@
       "name": "service-missions-got-focus",
       "target_path": "build/android-arm/target/service-missions-got-focus.o",
       "base_path": "build/android-arm/base/service-missions-got-focus.objdiff.elf"
-    },
-    {
-      "name": "helicopter-point-in-poly",
-      "target_path": "build/android-arm/target/helicopter-point-in-poly.o",
-      "base_path": "build/android-arm/base/helicopter-point-in-poly.objdiff.elf"
-    },
-    {
-      "name": "helicopter-reset-body-position",
-      "target_path": "build/android-arm/target/helicopter-reset-body-position.o",
-      "base_path": "build/android-arm/base/helicopter-reset-body-position.objdiff.elf"
-    },
-    {
-      "name": "helicopter-create-wheels",
-      "target_path": "build/android-arm/target/helicopter-create-wheels.o",
-      "base_path": "build/android-arm/base/helicopter-create-wheels.objdiff.elf"
     },
     {
       "name": "menu-state-small-family",
@@ -327,11 +307,6 @@
       "name": "ui-menufx-forwarders",
       "target_path": "build/android-arm/target/ui-menufx-forwarders.o",
       "base_path": "build/android-arm/base/ui-menufx-forwarders.elf"
-    },
-    {
-      "name": "helicopter-members",
-      "target_path": "build/android-arm/target/helicopter-members.o",
-      "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
       "name": "file-manager-names",
@@ -607,11 +582,6 @@
       "name": "lock-animate",
       "target_path": "build/android-arm/target/lock-animate.o",
       "base_path": "build/android-arm/base/lock-animate.elf"
-    },
-    {
-      "name": "helicopter-destructors",
-      "target_path": "build/android-arm/target/helicopter-destructors.o",
-      "base_path": "build/android-arm/base/helicopter-destructors.objdiff.elf"
     },
     {
       "name": "character-type-queries",
@@ -1349,11 +1319,6 @@
       "base_path": "build/android-arm/base/sound-manager-play-priority-audio.objdiff.elf"
     },
     {
-      "name": "helicopter-stop-driving",
-      "target_path": "build/android-arm/target/helicopter-stop-driving.o",
-      "base_path": "build/android-arm/base/helicopter-stop-driving.objdiff.elf"
-    },
-    {
       "name": "character-die",
       "target_path": "build/android-arm/target/character-die.o",
       "base_path": "build/android-arm/base/character-die.objdiff.elf"
@@ -1387,31 +1352,6 @@
       "name": "vehicle-quick-fix",
       "target_path": "build/android-arm/target/vehicle-quick-fix.o",
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
-    },
-    {
-      "name": "helicopter-constructors",
-      "target_path": "build/android-arm/target/helicopter-constructors.o",
-      "base_path": "build/android-arm/base/helicopter-constructors.objdiff.elf"
-    },
-    {
-      "name": "helicopter-grab-scene-node",
-      "target_path": "build/android-arm/target/helicopter-grab-scene-node.o",
-      "base_path": "build/android-arm/base/helicopter-grab-scene-node.objdiff.elf"
-    },
-    {
-      "name": "helicopter-setup-scene-node",
-      "target_path": "build/android-arm/target/helicopter-setup-scene-node.o",
-      "base_path": "build/android-arm/base/helicopter-setup-scene-node.objdiff.elf"
-    },
-    {
-      "name": "vehicles-helicopter-spin-wheels",
-      "target_path": "build/android-arm/target/vehicles-helicopter-spin-wheels.o",
-      "base_path": "build/android-arm/base/vehicles-helicopter-spin-wheels.objdiff.elf"
-    },
-    {
-      "name": "vehicles-helicopter-start-driving",
-      "target_path": "build/android-arm/target/vehicles-helicopter-start-driving.o",
-      "base_path": "build/android-arm/base/vehicles-helicopter-start-driving.objdiff.elf"
     },
     {
       "name": "all-in-one-mesh-info",
@@ -2637,6 +2577,11 @@
       "name": "tu-animator-tree",
       "target_path": "build/android-arm/target/tu-animator-tree.o",
       "base_path": "build/android-arm/base/tu-animator-tree.objdiff.elf"
+    },
+    {
+      "name": "tu-helicopter",
+      "target_path": "build/android-arm/target/tu-helicopter.o",
+      "base_path": "build/android-arm/base/tu-helicopter.objdiff.elf"
     }
   ]
 }
