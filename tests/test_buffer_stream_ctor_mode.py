@@ -29,7 +29,11 @@ class BufferStreamConstructorModeTests(unittest.TestCase):
         for legacy_mode in ("default", build.GOT_MODE):
             with self.subTest(mode=legacy_mode), self.assertRaises(ValueError):
                 build.got_manifest({**self.spec, "verification_mode": legacy_mode})
-        for other in ("animobject-constructors", "buffer-stream-open"):
+        # got-tools-v3.7.8: a retired profile unit (animobject-constructors, absorbed into
+        # tu-anim-object) leaves the config; cross-check the ones still configured.
+        others = [u for u in ("animobject-constructors", "buffer-stream-open", "tu-anim-object") if u in self.config]
+        self.assertTrue(others)
+        for other in others:
             with self.subTest(unit=other), self.assertRaises(ValueError):
                 build.got_manifest({**self.config[other], "verification_mode": ctor.MODE})
 

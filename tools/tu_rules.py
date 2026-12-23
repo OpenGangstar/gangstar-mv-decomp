@@ -183,8 +183,10 @@ def clone_location_error(rows, clones, retail_name, address, key):
     None. It must be one LOCAL FUNC `.clone.N` symbol at that address whose .symtab file group is
     the TU's file symbol, and the nearest tu.tsv rows below and above it must both be resolved
     rows of the same TU, so no other TU's function lies between them."""
-    matches = clones.get(retail_name, [])
-    if len(matches) != 1 or matches[0][0] & ~1 != address & ~1:
+    # got-tools-v3.7.8: a `.clone.N` name may repeat in .symtab (one per TU); the address picks
+    # the symbol, compared with the Thumb bit cleared on both sides.
+    matches = [m for m in clones.get(retail_name, []) if m[0] & ~1 == address & ~1]
+    if len(matches) != 1:
         return f"{retail_name} is not one LOCAL FUNC .clone.N symbol at {address & ~1:#x}"
     if key is None or str(matches[0][2]) != key[1]:
         return f"{retail_name} is not in the .symtab file group of the unit TU"
@@ -224,6 +226,11 @@ def foreign_location_error(rows, ranges, section, value, size, kind, key):
     own = [item for item in ranges if item.section == section and (item.tu, item.file_symbol_index) == key
            and item.start < value + max(size, 1) and value < item.end]
     return "it lies in the unit TU" if own else None
+
+
+def structor_siblings(name):
+    from .got_generic import structor_siblings as siblings
+    return siblings(name)
 
 
 def selected_sibling(name, selected):
@@ -391,6 +398,10 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
                 # complete-object sibling (D1/C1), absent from retail (got_generic proves the
                 # absence and the sibling); attributed through the sibling's tu.tsv row.
                 twin = selected_sibling(name, spec["symbols"])
+                if twin is None and selected_sibling(name, spec.get("foreign_comdats", {})):
+                    # got-tools-v3.7.8: the D1 is a foreign COMDAT (split-TU destructor family);
+                    # the D2 is attributed through the unit's selected D0 of the same class.
+                    twin = next(iter(sorted(structor_siblings(name) & set(spec["symbols"]))), None)
                 if twin is None or name in symbols:
                     expect(None, "no selected C2/D2 twin or D1/C1 sibling (or it exists in retail)",
                            f"discarded {name}", (unit, name) in exceptions)
