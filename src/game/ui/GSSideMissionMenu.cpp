@@ -7,9 +7,51 @@
 // side mission, or stops it (with a reset) before popping.
 //
 // StateBase's virtuals are declared here but defined in StateBase's own TU,
-// so its vtable and inline helpers are not emitted in this file. The
-// _GLOBAL__I_ static initializer (the shared vHalf .bss statics) is not
-// reproduced.
+// so its vtable and inline helpers are not emitted in this file.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 namespace glitch {
 namespace core {
@@ -196,8 +238,6 @@ private:
     Vehicle* stoppedVehicle;
 };
 
-static const char sideMissionConfirmName[] = "Confirm";
-
 GSSideMissionMenu::GSSideMissionMenu() : state(0), fadeDuration(0), timer(0), menuDepth(0), stoppedVehicle(0) {}
 
 GSSideMissionMenu::~GSSideMissionMenu() {}
@@ -210,7 +250,7 @@ void GSSideMissionMenu::update(StateMachine*)
 {
     if (menuDepth < MenuManager::getInstance()->getDepth())
         return;
-    bool confirmed = reinterpret_cast<Menus::Confirm*>(MenuManager::getInstance()->getState(sideMissionConfirmName))->Confirmed();
+    bool confirmed = reinterpret_cast<Menus::Confirm*>(MenuManager::getInstance()->getState("Confirm"))->Confirmed();
     if (!confirmed) {
         SoundManager::getInstance()->fireAndForget(93, 0, false, 0);
         SideMissionManager::stop(true);
@@ -236,9 +276,9 @@ void GSSideMissionMenu::ctor(const StateMachine*)
     CHudManager::s_hudManager->hide();
     menuDepth = MenuManager::getInstance()->getDepth();
     MenuManager::getInstance()->hideTexts();
-    Menus::Dialog* confirm = reinterpret_cast<Menus::Dialog*>(MenuManager::getInstance()->getState(sideMissionConfirmName));
+    Menus::Dialog* confirm = reinterpret_cast<Menus::Dialog*>(MenuManager::getInstance()->getState("Confirm"));
     confirm->SetMessage(SideMissionManager::s_currentMission->getStartMessage());
-    MenuManager::getInstance()->push(sideMissionConfirmName, false);
+    MenuManager::getInstance()->push("Confirm", false);
     stoppedVehicle = Player::s_player->getVehicle();
     if (stoppedVehicle)
         stoppedVehicle->Stop();

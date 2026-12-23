@@ -37,7 +37,7 @@ v3.7.6 item C).
 
 ## Not selected
 
-- `GetMetatypeFromName`, `Load(char*)`: open. `_GLOBAL__I_`: not selectable.
+- `GetMetatypeFromName`, `Load(char*)`: open.
 
 ## Source notes
 

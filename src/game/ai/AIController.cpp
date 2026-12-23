@@ -2,8 +2,7 @@
 // (STT_FILE #4518, Game/AI), verified in per-TU mode (miami_tu_v1). It merges the former
 // units AIControllerDecision.cpp, AIControllerReset.cpp, AIControllerLifecycle.cpp and
 // AIControllerDecisionCtor.cpp on one class view. Functions appear in retail address order.
-// Not reconstructed here yet: update (nonmatching/ai/AIControllerUpdate.md) and the static
-// initializer.
+// Not reconstructed here yet: update (nonmatching/ai/AIControllerUpdate.md).
 //
 // Reconstructed from Miami retail assembly (no WCH counterpart). AIController keeps its
 // owner at +0x000 and the current Behavior at +0x004, then two pairs of Decision stacks
@@ -11,6 +10,43 @@
 // Each Decision stack holds up to 11 BehaviorState entries (8 bytes each) with the depth at
 // +0x58. reset() walks the stacks reached through +0x180 with the index at +0x0c0, and the
 // stacks reached through +0x184 with the index at +0x17c.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+namespace core {
+template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+}
+}
+
+// STLport's string with its 16-byte short buffer; only the default constructor is observed here.
+namespace std {
+template <class T> class char_traits;
+template <class T, class Traits, class Allocator> class basic_string {
+public:
+    basic_string() : finish(buffer), endOfStorage(buffer + 16) { buffer[0] = 0; }
+    ~basic_string();
+
+private:
+    T buffer[16];
+    T* finish;                  // +0x10
+    T* endOfStorage;            // +0x14
+};
+}
 
 class LevelObject;
 class Behavior;
@@ -122,3 +158,6 @@ AIController::AIController(LevelObject* value)
 AIController::~AIController()
 {
 }
+
+std::basic_string<char, std::char_traits<char>,
+                  glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > gDebugNPCWithID;
