@@ -3617,6 +3617,45 @@ def shared_code_groups(compiled, spec, extras, all_definitions):
     return {index: sorted(members, key=address) for index, members in groups.items() if len(members) > 1}
 
 
+THUNK_ALIAS = re.compile(r"\.LTHUNK\d+\Z")
+NON_VIRTUAL_THUNK = re.compile(r"_ZThn[1-9][0-9]*_(.+)")
+
+
+def check_shared_thunk_alias(compiled, spec, section, alias, members):
+    """got-tools-v3.7.16: the `.LTHUNKn` that GCC 4.4 (config/arm/arm.c) emits with
+    `.thumb_set .LTHUNKn,<function>` as the target of an ARM non-virtual thunk's literal
+    `.word .LTHUNKn-(.LTHUNKPCm+7)`. The assembler keeps the name only because that word has a
+    relocation. Inside a shared code section it is accepted when it is a second name of one declared
+    member and nothing but that member's own `_ZThn` thunk in the section uses it:
+    - LOCAL FUNC, unique in the object, with the member's value (Thumb bit), size and visibility;
+    - its only relocation is the REL32 in the last word of `_ZThn<k>_<f>`, a declared ARM member of
+      the section, for the member `_Z<f>`, with the addend of GCC's expression;
+    - the unit declares the name nowhere, so it can be neither selected nor placed.
+    It adds no bytes: the members alone still tile the section."""
+    where = f"{section.name}: {alias.name}"
+    table = _symbol_table(compiled)
+    require(sum(s.name == alias.name for s in table) == 1, f"{where} is not unique in the object")
+    declared = {name for value in spec.values() if isinstance(value, (dict, list)) for name in value
+                if isinstance(name, str)}
+    require(alias.name not in declared, f"{where}: a compiler alias cannot be declared in the unit")
+    targets = [m for m in members if (m.st_value, m.st_size, m.st_other) ==
+               (alias.st_value, alias.st_size, alias.st_other)]
+    require(alias.st_bind == 0 and alias.st_type == 2 and len(targets) == 1 and targets[0].is_thumb,
+            f"{where} is not a LOCAL alias of a declared Thumb member")
+    sites = [site for site in relocations(compiled)
+             if site.symbol_table == ".symtab" and table[site.symbol_index] is alias]
+    require(len(sites) == 1, f"{where} must be used by exactly one relocation, its thunk's literal")
+    site = sites[0]
+    thunks = [m for m in members if site.target_section == section.index
+              and address(m) + m.st_size - 4 == site.location]
+    thunk = NON_VIRTUAL_THUNK.fullmatch(thunks[0].name) if thunks else None
+    require(thunk is not None and not thunks[0].is_thumb and "_Z" + thunk[1] == targets[0].name
+            and site.type_id == R_ARM_REL32 and site.addend is None
+            and struct.unpack_from("<i", compiled.data, section.sh_offset + site.location)[0]
+            == site.location - (address(thunks[0]) + 4 + 7),
+            f"{where} is used by something other than the literal of the _ZThn thunk of {targets[0].name}")
+
+
 def check_shared_code_group(compiled, spec, section, members, defined_rows):
     """got-tools-v3.7.8: extra functions placed by symbol inside one shared code section. Every
     member is a plain extra (not a foreign COMDAT, referrer or local extra), or (v3.7.10) every
@@ -3627,7 +3666,8 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
     type, binding, Thumb mode and size equal its retail row; the members tile the section from
     offset 0 in compiled order at one retail base (so retail keeps them contiguous, as one input
     section), with only alignment padding (under 4 bytes, zero or Thumb nop) between them and
-    after the last; and nothing else is defined in the section. Uncredited, like any extra."""
+    after the last; and nothing else is defined in the section, except (v3.7.16) GCC's `.LTHUNKn`
+    alias of a member (check_shared_thunk_alias). Uncredited, like any extra."""
     table = _symbol_table(compiled)
     names = {m.name for m in members}
     foreign = names & set(foreign_comdats_of(spec))
@@ -3642,7 +3682,14 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
                 and member.is_thumb == bool(int(row[1], 16) & 1) and member.st_size == row[2] > 0,
                 f"{member.name}: a member of shared {section.name} must be a plain extra function "
                 "(or one of an all-foreign COMDAT group) whose compiled size, binding and mode equal retail")
-    others = [s.name for s in table if s.st_shndx == section.index and s.st_type in (1, 2) and s.name not in names]
+    others = []
+    for symbol in table:
+        if symbol.st_shndx != section.index or symbol.st_type not in (1, 2) or symbol.name in names:
+            continue
+        if THUNK_ALIAS.match(symbol.name):
+            check_shared_thunk_alias(compiled, spec, section, symbol, members)
+        else:
+            others.append(symbol.name)
     require(not others, f"{section.name}: a shared code section defines undeclared symbols: {', '.join(others)}")
     require(address(members[0]) == 0, f"{section.name}: the first shared code member must start at offset 0")
     bases = {(int(defined_rows[m.name][1], 16) & ~1) - address(m) for m in members}
