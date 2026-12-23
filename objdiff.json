@@ -954,11 +954,6 @@
       "base_path": "build/android-arm/base/message-display-family.objdiff.elf"
     },
     {
-      "name": "swipe-button-draw2d",
-      "target_path": "build/android-arm/target/swipe-button-draw2d.o",
-      "base_path": "build/android-arm/base/swipe-button-draw2d.objdiff.elf"
-    },
-    {
       "name": "menufx-event-dispatch",
       "target_path": "build/android-arm/target/menufx-event-dispatch.o",
       "base_path": "build/android-arm/base/menufx-event-dispatch.objdiff.elf"
@@ -4844,11 +4839,6 @@
       "base_path": "build/android-arm/base/hud-gauge-thunks.objdiff.elf"
     },
     {
-      "name": "swipe-button-touch-release-thunk",
-      "target_path": "build/android-arm/target/swipe-button-touch-release-thunk.o",
-      "base_path": "build/android-arm/base/swipe-button-touch-release-thunk.objdiff.elf"
-    },
-    {
       "name": "hud-wanted-meter-draw2d-thunk",
       "target_path": "build/android-arm/target/hud-wanted-meter-draw2d-thunk.o",
       "base_path": "build/android-arm/base/hud-wanted-meter-draw2d-thunk.objdiff.elf"
@@ -5072,11 +5062,6 @@
       "name": "menu-manager-reset-swipe",
       "target_path": "build/android-arm/target/menu-manager-reset-swipe.o",
       "base_path": "build/android-arm/base/menu-manager-reset-swipe.objdiff.elf"
-    },
-    {
-      "name": "swipe-button-process-touch",
-      "target_path": "build/android-arm/target/swipe-button-process-touch.o",
-      "base_path": "build/android-arm/base/swipe-button-process-touch.objdiff.elf"
     },
     {
       "name": "chud-manager-display-on-minimap",
@@ -5407,6 +5392,11 @@
       "name": "tu-on-foot-control-handler",
       "target_path": "build/android-arm/target/tu-on-foot-control-handler.o",
       "base_path": "build/android-arm/base/tu-on-foot-control-handler.objdiff.elf"
+    },
+    {
+      "name": "tu-swipe-button",
+      "target_path": "build/android-arm/target/tu-swipe-button.o",
+      "base_path": "build/android-arm/base/tu-swipe-button.objdiff.elf"
     }
   ]
 }

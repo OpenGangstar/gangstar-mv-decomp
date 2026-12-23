@@ -69,8 +69,6 @@ void Message::setAnim(int value)
     animObject->SetAnim(value, 0);
 }
 
-void SwipeButton::processTouchRelease() {}
-
 bool Shop::unlocked() const { return flags & 1; }
 
 bool Shop::triggered() const { return isTriggered; }
