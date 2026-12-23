@@ -4597,6 +4597,10 @@
           "kind": "code",
           "address": "0x32c779"
         },
+        "_ZNK10SpawnPoint17hasCloseNeighborsEPK11LevelObject": {
+          "kind": "code",
+          "address": "0x32ccb5"
+        },
         "_ZN9SpawnZoneD1Ev": {
           "kind": "code",
           "address": "0x32ce59"
@@ -4752,6 +4756,16 @@
           "address": "0x29e581",
           "size": 22,
           "sha256": "e59794b4926f65457264f5b693c8c3c9723a22a58f0c153e80f141057fdca0c3"
+        },
+        "_ZN17GameObjectManager8GetFirstEi": {
+          "address": "0x29da61",
+          "size": 48,
+          "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
         },
         "_ZN18WantedLevelManager11getInstanceEv": {
           "address": "0x28861d",

@@ -381,7 +381,8 @@ public:
     static const signed char s_type[];
 
     unsigned short flags;           // +4
-    unsigned char unknown6[10];
+    unsigned char unknown6[6];
+    LevelObject* next;              // +12
     void* animator;                 // +16
     unsigned char unknown20[4];
     PhysicAttributes* physics;      // +24
@@ -392,6 +393,8 @@ public:
     bool placed;                    // +320
     unsigned char unknown321[303];
     ISpawnSceneNode* node;          // +624
+    unsigned char unknown628[12];
+    LevelObject* driver;            // +640
 };
 
 class GameObjectManager {
@@ -401,6 +404,8 @@ public:
     void RemoveGameObjectOfType(int type);
     void Add(LevelObject* object, int list);
     static bool isCop(LevelObject* object);
+    static bool isVehicle(const LevelObject* object);
+    LevelObject* GetFirst(int kind);
 
     static GameObjectManager* s_gom;
 };
@@ -549,6 +554,7 @@ public:
     static void IgnoreIgnoreSpawnRadius(float seconds);
     void resetSpawnTime(int minimum, int maximum);
     void _initRoadBlock();
+    bool hasCloseNeighbors(const LevelObject* object) const;
     static LevelObject* getSpawnObject(int metatype);
     static LevelObject* spawn(int metatype);
     static void releaseSpawnObject(LevelObject* object);
@@ -816,6 +822,44 @@ bool SpawnZone::canSpawn(const SpawnPointInfo& info) const
         }
     }
     return true;
+}
+
+static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
+{
+    const vector3df delta = a - b;
+    return radiusSQ > delta.getLengthSQ();
+}
+
+// Reports whether an active object other than type 9, the given object and the ignored
+// driver is within 500 units. As in retail, the driver is read from the first listed
+// object, not from the given vehicle.
+bool SpawnPoint::hasCloseNeighbors(const LevelObject* object) const
+{
+    LevelObject* other = GameObjectManager::s_gom->GetFirst(0);
+    LevelObject* ignored = 0;
+    if (object && GameObjectManager::isVehicle(object))
+        ignored = other->driver;
+    for (; other; other = other->next) {
+        if (LevelObject::s_type[other->objectType] == 9)
+            continue;
+        if (!(other->flags & 1))
+            continue;
+        // The second test is redundant and leaves no instruction. Without it GCC gives this
+        // point and the constant 1 each other's registers.
+        if (!(other->flags & 1))
+            continue;
+        if (other == ignored)
+            continue;
+        if (other == object)
+            continue;
+        vector3df otherPosition = other->getPosition();
+        vector3df center = position;
+        otherPosition.Z = 0.0f;
+        center.Z = 0.0f;
+        if (isWithin(otherPosition, center, 250000))
+            return true;
+    }
+    return false;
 }
 
 SpawnZone::~SpawnZone()

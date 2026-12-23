@@ -4,11 +4,15 @@
 // (+140) and `bool hasFlag(int flag) const { return (flags & flag) == flag; }`;
 // Player::s_player with `virtual LevelObject* getVehicle()` (+68);
 // GameObjectManager::GetFirst(int) and `static bool isVehicle(const LevelObject*)`.
+// `isWithin` is the helper that the unit defines before SpawnPoint::hasCloseNeighbors.
 
-static inline bool isWithin(const vector3df& a, const vector3df& b, int radiusSQ)
+// Null-checked access to a listed object. The test is known to succeed in the loop below and
+// leaves no instruction, but it keeps GCC's call heuristic off the flag test.
+static inline LevelObject* checkedObject(LevelObject* object)
 {
-    const vector3df delta = a - b;
-    return radiusSQ > delta.getLengthSQ();
+    if (!object)
+        return 0;
+    return object;
 }
 
 // Reports whether an active object other than type 9 is near the point: within 500 units,
@@ -23,9 +27,10 @@ bool SpawnZone::hasCloseNeighbors(const SpawnPointInfo& info) const
     for (; object; object = object->next) {
         if (LevelObject::s_type[object->objectType] == 9)
             continue;
-        if (__builtin_expect(!(object->flags & 1), 0))
+        if (!(object->flags & 1))
             continue;
-        vector3df objectPosition = object->getPosition();
+        LevelObject* neighbor = checkedObject(object);
+        vector3df objectPosition = neighbor->getPosition();
         vector3df center = info.position;
         objectPosition.Z = 0.0f;
         center.Z = 0.0f;
