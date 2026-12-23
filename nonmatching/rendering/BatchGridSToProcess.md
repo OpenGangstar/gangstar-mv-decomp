@@ -33,3 +33,43 @@ Variants tried, all still 6 lines:
 - `_M_start + index`;
 - the expect with STLport's if/else `_M_advance`: 6 with expect 1, 42
   with expect 0 or no expect.
+
+## Diagnosis, round 20 (2026-12-24, r20-regs2): both differences explained, nothing compiled
+
+The attempt count is unchanged (used up).
+
+**1. The fixup block (what the hint covers).** No hint is needed. The predictions of the single-armed
+`if (n < 0)` combine to 36.6% (27% for a negative value, 61% from the early return heuristic); the
+if/else form of `_M_advance` gets 19.1%. Block reordering keeps a one-block arm in line from one third
+upwards, but only when the block that tests is cold enough to start a trace in a late round. In this
+function its frequency is 1450 of 10000. In the retail `operator[]` (0x2cfbd4) it is 10000, which is why
+the same code is out of line there. The simulator (rollout/bbro-sim), run on the dump of the saved form
+with the hint's probability replaced, gives the retail order for 36.6% and 39%, and the out-of-line order
+of the first attempts for 19.1%, 27% and 33%.
+
+**2. The register of `visited` (r3 against r0).** The saved iterator has no user-defined copy constructor,
+so `begin()` copies it field by field. The `_Bit_iter` of the merged unit has one.
+
+**Evidence.** A snippet with unrelated names, a cursor type with a user-defined copy constructor and five
+early returns has, without any hint, `ldr r3; ldr rN,[r3,#8]; ldr r2,[r3,#4]` and
+`bpl; adds rN,#32; subs r0,#4` in line. With no or three early returns the fixup is out of line. Without
+the copy constructor the container pointer is not in r3.
+
+**Proposed form (not compiled), in `src/game/rendering/CCustomBatchGridSceneNode.cpp`,** with the
+`stlp_priv` iterators as they are there; the same shape as the exact `SToDelete::in` next to it:
+
+    virtual __attribute__((used)) void in(int x, int y, int width, int height)
+    {
+        if (y < 0 || x < 0 || y >= height || x >= width)
+            return;
+        int index = width * y + x;
+        if ((*visited)[index])
+            return;
+        *(visited->begin() + index) = true;
+        cells->push_back(glitch::core::vector2d<int>(x, y));
+    }
+
+The unit's configuration then has to select it as a weak copy, as it does for `SToDelete::in`.
+
+**Prediction.** Equal at 152 bytes, both differences covered, no hint. Confidence about 85%. The risk is
+that GCC inlines `_M_advance` early in the merged unit: the branch then has 27% and the block moves out.

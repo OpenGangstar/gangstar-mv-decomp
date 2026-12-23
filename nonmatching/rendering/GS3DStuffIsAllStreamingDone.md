@@ -20,3 +20,20 @@ Tried, without effect:
 non-empty path is inline); this is included in the best source.
 
 Harness attempts: 1 (`MISMATCH at +0x48`), then local objdump comparisons.
+
+## Diagnosis, round 20 (2026-12-24, r20-regs2): the size block explained, the layout not; nothing compiled
+
+The attempt count is unchanged (used up).
+
+**1. The `size()` block (explained).** The exact `removeCollisions` in
+`src/game/rendering/CCustomBatchGridSceneNode.cpp` (retail 0x2d3a14) has the same loads in the same order
+(+0, +8, +16, +20, +12, +28, with +16 in r4). There the deque iterator has a user-defined copy constructor
+and `size()` is `const iterator first = start; return finish - first;`. The proposal for this part is to
+use that `std::deque`/`std::queue` view with `extern std::queue<void*> gCollisionSegmentHandles`.
+
+**2. The branch layout (not explained).** The saved form needs `__builtin_expect`. Without it GCC puts the
+block that returns 0 from the loop out of line. The simulator (rollout/bbro-sim) was run over a grid of
+probabilities for the loop exits and the final test. No natural value gives the retail order. The block
+that returns 0 has 48.9% of the entry frequency in the saved form, and the retail order needs it at 50%.
+
+No complete form can be proposed. With part 1 alone the hint is still needed.

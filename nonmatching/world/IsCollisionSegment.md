@@ -18,3 +18,25 @@ Tried, without effect:
 - an inline helper taking short or int;
 - a switch (worse, 44 instructions);
 - several `||` orders.
+
+## Diagnosis, round 20 (2026-12-24, r20-regs2): cause found, source form still open, nothing compiled
+
+The attempt count is unchanged (used up). The function belongs to the retail unit
+CCustomBatchGridSceneNode.cpp, whose `SSegmentExt` has `short getType() const`.
+
+**Difference.** Retail has the sign extension once and copies it (`adds r2,r3,#0`) in the block that tests
+for 9. Ours extends again in that block, which also moves the halfword from r2 to r0.
+
+**Likely cause.** CSE follows a path of at most ten blocks. Ours starts the path at the first test
+(`g_createCollisions`), so it ends after the test for 6 and the extension for 9 is computed again. Retail's
+code fits a path that starts one block later, at the test of `ext`: it then ends after the test for 9,
+where the extension for the last comparison becomes a copy. This was counted from the listings, not read
+from a CSE dump.
+
+**Evidence that the spelling of the list is not the cause.** Snippets with an unrelated class compare a
+short with six values through a short getter, an int getter, an `is(int)` helper, a local, one `||`
+expression, and a flag. All give one extension, no copy and the same comparisons, because their paths are
+short enough.
+
+**What is missing.** A form in which the test of `ext` has two predecessors, or in which the first test
+is otherwise cut from the path. No form is proposed.

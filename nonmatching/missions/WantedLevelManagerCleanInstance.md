@@ -41,3 +41,31 @@ the code was inlined from a header.
 ## Attempt count: 3 (limit 6)
 
 A1 to A3 all compile to the same 40 bytes.
+
+## Diagnosis, round 20 (2026-12-24, r20-regs2): cause found, nothing compiled
+
+**Attempts are still 3 of 6, so this function can be tried without the user's extra attempt.**
+
+**Cause.** Forms A1 to A3 store zero in every case. Retail does not: `beq.n` at +0x0e goes to the `pop`
+at +0x1a and skips the store, so the store belongs to the `if`. It is then in the same extended block as
+the load of the GOT slot, and CSE keeps the slot in r4. With the store after the join GCC loads the slot
+again, which gives the 40 bytes. `StoryManager::tearDown` has the unconditional store, which is why it
+reloads.
+
+**Evidence.** The exact `Lock::clean` (0x3232f8) and `AnimationManager::deleteInstance` (0x330268) are
+written with the store inside the `if`. `Lock::clean` has the slot in a saved register, a `beq` over the
+store and no second load. Virtual or non-virtual destructors make no difference to that.
+
+**Proposed form (not compiled), in `src/game/characters/WantedLevelManager.cpp`,** which already declares
+the function and has the deleting destructor at vtable +4:
+
+    void WantedLevelManager::CleanInstance()
+    {
+        if (sWlm) {
+            delete sWlm;
+            sWlm = 0;
+        }
+    }
+
+The class view needs `static WantedLevelManager* sWlm;`. **Prediction.** Equal at 36 bytes, every
+difference covered. Confidence about 95%.

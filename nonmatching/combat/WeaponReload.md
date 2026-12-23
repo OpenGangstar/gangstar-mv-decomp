@@ -45,3 +45,33 @@ rule. Best form:
             ammo -= count;
         }
     }
+
+## Diagnosis, round 20 (2026-12-24, r20-regs2): cause found, nothing compiled
+
+The attempt count is unchanged (used up). Correction to the first section: the operand order does not
+follow the source order, but it does follow the SSA versions, so the way the minimum is written matters.
+
+**Difference.** `adds r2, r2, r3` in retail against `adds r2, r3, r2`.
+
+**Cause.** GCC puts the operand with the lower SSA version first. In all saved forms the minimum comes
+from an `if` or a ternary on a user variable: phiopt replaces the PHI with
+`count_91 = MIN_EXPR <ammo_9, count_25>` and the final tree is `count_91 + clip_24`. When the minimum
+comes from an inline helper that takes and returns `const T&` (as the `min_` helper in Character.cpp,
+Boat.cpp, Car.cpp and DebugCamera.cpp), the tree has the loaded field first.
+
+**Evidence.** A snippet with unrelated types and MAX. The `if` form ends in `v + D.1761` and
+`adds r2, r3, r2`. The two forms with the reference helper end in `D.1778 + v` and `adds r2, r2, r3`.
+All other instructions of the three functions are the same.
+
+**Proposed form (not compiled), in `src/game/combat/Weapon.cpp`:** the best form above, with
+
+    template <class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+
+    } else {
+        const int count = min_(ammo, clipSize - clip);
+        clip += count;
+        ammo -= count;
+    }
+
+**Prediction.** Equal at 180 bytes; the one difference is covered. Confidence about 85%. The risk is that
+`ammo`, whose address is now taken before inlining, changes the rest of the allocation.

@@ -17,3 +17,13 @@ more forms: a nested if with a shared result, a single result variable, native
 branch first, an if/else ladder with separate returns (all int) and a bool
 return. The four int forms give the same 56 differing bytes as before; the bool
 form is 92 bytes.
+
+## Diagnosis, round 20 (2026-12-24, r20-regs2): mechanism found, source form open, nothing compiled
+
+The attempt count is unchanged (over the limit). The hoist of `r0 = 0` is done by if-conversion before
+register allocation. The `ce2` dump of the saved form says `IF-CASE-1 found, start 2, then 3`: block 3 only
+sets the result to 0, has one predecessor and joins the return, so the assignment moves in front of the
+branch. That makes the result live beside `this`, and `this` moves to r2. All 56 differing bytes follow
+from it. In retail the zero block stays, so it was not a separate one-instruction block with a single
+predecessor and a pseudo that is dead on the other side when `ce2` ran. No source form for that is known;
+none is proposed.
