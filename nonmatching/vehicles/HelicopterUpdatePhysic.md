@@ -20,6 +20,12 @@ from use.
    ours they come before 0x33fb8e. By the block reordering dump, ours have the frequencies 252 and 181 and
    are placed in the second round (threshold 180); the retail position fits 135 to 179 for both, state 3 first. No
    source with these values is known.
+   A candidate explanation, calculated and not compiled: a test of the engine state is predicted at 28 percent, and with
+   the early return predictor (39 percent) at 19.9 percent. If this applies to both tests, the blocks get 179 and 143, which
+   fits. The predictor acts in a helper that is inlined after its own profile was estimated, so `getSpoolRatio` would
+   have to be a plain `inline` function. In the present helper `return false` is an early return as well, which
+   cancels the effect for the second test (202, too high). The path without a ratio must therefore not lead
+   straight to the return of the helper.
 2. End of the wheel loop, 0x33f8c6: retail compares `i + 1` with `wheelCount`, ours has the operands reversed.
 3. 0x33f72a: retail adds `wheels[i].spin` as the second operand, ours as the first.
 4. In the same loop r9 and r10 are exchanged, and the spin is spilled instead of the buoyancy. This may follow from 2 and 3.
