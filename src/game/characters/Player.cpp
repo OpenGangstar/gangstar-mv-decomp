@@ -21,6 +21,7 @@
 // _ZTV6Player; it is declared as an uncredited data extra that justifies the four retail-WEAK
 // inline selections (comdat_referrers).
 
+extern "C" float sqrtf(float);
 extern "C" int printf(const char* format, ...);
 extern "C" void* memset(void* dest, int value, unsigned int size);
 
@@ -150,6 +151,7 @@ struct b2Vec2 {
     b2Vec2(float x, float y) : x(x), y(y) {}
     void SetZero() { x = 0.0f; y = 0.0f; }
     void Set(float x_, float y_) { x = x_; y = y_; }
+    float Length() const { return sqrtf(x * x + y * y); }
     float x, y;
 };
 
@@ -239,6 +241,7 @@ struct b2Shape {
 class b2Body {
 public:
     void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
+    const b2Vec2& GetLinearVelocity() const { return linearVelocity; }
     void SetAngularVelocity(float velocity) { angularVelocity = velocity; }
     void* CreateShape(b2ShapeDef* def);
     void SetMassFromShapes();
@@ -1026,6 +1029,7 @@ public:
     bool isFacingTarget();
     void switchWeapon(int direction, bool instant);
     void updateAnim(float time);
+    void SetSpeed();
     void ResetPlayerTest(bool);
     void switchContext(eContext context, bool force);
     void stopDriving(bool exitImmediately);
@@ -1073,7 +1077,7 @@ public:
     int unknown728;                                 // +0x728
     unsigned int createTime;                        // +0x72c
     unsigned char unobserved730[0x744 - 0x730];
-    float unknown744;                               // +0x744
+    float speed;                                    // +0x744
     bool rich;                                      // +0x748
     bool unknown749;                                // +0x749
     unsigned char unobserved74a[0x74c - 0x74a];
@@ -1778,7 +1782,7 @@ Player::Player()
     : unknown700(0.0f), stealVehicle(0), lastUsedVehicle(0), closestShop(0), moveTarget(0),
       cinematicVehicle(true), unknown715(false), invulnerable(false), moveX(0.0f),
       stopFlag71c(false), destinationCancelTime(0), unknown724(1), unknown728(0),
-      unknown744(0.0f), rich(false), unknown749(false), cash(10000), unknown750(false),
+      speed(0.0f), rich(false), unknown749(false), cash(10000), unknown750(false),
       skippedSlot(-1), coverControl(1), coverRange(4), distanceOnFoot(0), distanceByCarBike(0),
       distanceByChopper(0), distanceByBoat(0), driftDistance(0), jumpDistance(0), unknown7b8(0),
       unknown7bc(0.0f, 0.0f, 0.0f), restorePending(false), savedPosition(0.0f, 0.0f, 0.0f),
@@ -1878,6 +1882,12 @@ void Player::onObjectKilled(LevelObject* object)
         else
             WantedLevelManager::getInstance()->incrementMayhemPoints(1);
     }
+}
+
+// Header-inline in retail (WEAK); its only caller in this file, Player::Update, is not matched yet.
+inline __attribute__((used)) void Player::SetSpeed()
+{
+    speed = static_cast<const b2Body*>(getBody())->GetLinearVelocity().Length();
 }
 
 Character* Player::getTargetInSniperScope()

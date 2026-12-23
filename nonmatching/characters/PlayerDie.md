@@ -6,5 +6,6 @@ CControlManager::exitSniping, Character::die, Character::isCurrentPlayer, CHudMa
 The thunk matches. The body is 152 vs 148 B and has the same issue as Player::setWeapon (see
 PlayerSetWeapon.md): retail spills the loaded s_weaponManager across the
 `s_player->getWeaponInfos()` vt+144 call to `[sp,#4]`. Ours keeps it in r8 (an extra push/pop).
-Attempts: 1 (direct form). The three setWeapon variants already showed that local or
+Attempts: 2 (direct form; the same body inside the `tu-player` unit, also 152 B, with the manager in
+r6 and the second flag in r8). The three setWeapon variants already showed that local or
 reference forms do not change this allocation.

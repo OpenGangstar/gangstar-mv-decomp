@@ -4,8 +4,7 @@
 // NPCUpdate.cpp, NPCLoad.cpp, NPCDestructors.cpp, NPCNotifyAttacked.cpp,
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
-// closed warmup-family profile. Not selected here yet: NpcUnsetupSceneNode, NPC::debug
-// (nonmatching/ai/NPCDebug.md),
+// closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
 // onEvent, notifyTargeted, OnDespawn, die, clean, init, the constructors and the file's
 // static initializer.
 //
@@ -95,6 +94,31 @@ public:
     virtual void addChild(ISceneNode* child);                                    // +0x5c
     virtual void slot24();
     virtual void removeAll();                                                    // +0x64
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void* getUnknown50();                                                // +0xc8
 
     ISceneNode* getSceneNodeFromUID(const char* uid);
 
@@ -514,6 +538,10 @@ class Behavior;
 
 typedef void (*SceneNodeCleanup)(int, ISceneNode*, int, void**);
 
+class AnimationObject {
+public:
+    virtual ~AnimationObject();
+};
 
 void NpcUnsetupSceneNode(int id, ISceneNode* node, int count, void** parameters);
 
@@ -1016,6 +1044,17 @@ public:
 
 // ---------------------------------------------------------------------------
 // Definitions, in retail address order.
+
+// Frees the two animation objects setupSceneNode stored, unless +0xc8 returns an object.
+void NpcUnsetupSceneNode(int, ISceneNode* node, int, void** parameters)
+{
+    AnimationObject* first = static_cast<AnimationObject*>(parameters[5]);
+    AnimationObject* second = static_cast<AnimationObject*>(parameters[6]);
+    if (node->getUnknown50() == 0) {
+        delete second;
+        delete first;
+    }
+}
 
 void NPC::attachWeaponToHand(ISceneNode* hand, ISceneNode* model)
 {

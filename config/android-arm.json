@@ -35647,6 +35647,10 @@
           "kind": "code",
           "address": "0x32a70d"
         },
+        "_ZN6Player8SetSpeedEv": {
+          "kind": "code",
+          "address": "0x32a7a1"
+        },
         "_ZN6Player22getTargetInSniperScopeEv": {
           "kind": "code",
           "address": "0x32a7d9"
@@ -36474,6 +36478,12 @@
           "size": 12,
           "sha256": "013b29212dd236dc3538714a68b6b317f10b3ff38d1d3f7bd251a6ffb4b8c64d",
           "plt_got": "0x673be0"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         }
       },
       "external_globals": {
@@ -36523,6 +36533,9 @@
           "got_slot": "0x675e88"
         }
       },
+      "kept_weak": [
+        "_ZN6Player8SetSpeedEv"
+      ],
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5bdf38",
@@ -43596,6 +43609,10 @@
         "_ZN13EvNPCAttackedD1Ev": {
           "kind": "code",
           "address": "0x325235"
+        },
+        "_Z19NpcUnsetupSceneNodeiPN6glitch5scene10ISceneNodeEiPPv": {
+          "kind": "code",
+          "address": "0x32524d"
         },
         "_ZN4Data12AnimationSetaSERKS0_": {
           "kind": "code",
