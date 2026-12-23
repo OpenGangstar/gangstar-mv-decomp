@@ -121,6 +121,45 @@ extern bool gAutoDestinationCancelDebug;
 extern float gAutoDestinationCancelDot;
 extern int gAutoDestinationCancelTimer;
 
+// The performance settings of the current phone. Only the fields used here are named.
+struct PhonePerf {
+    unsigned char unknown00[0xc];
+    int farHighRes;                         // +0xc
+    int farLowRes;                          // +0x10
+};
+extern PhonePerf gPhonePerf;
+extern bool g_enableDraw2D;
+extern bool g_enableViewportConfig;
+extern int g_viewportConfigIdx;
+extern bool g_finishSolid;
+extern bool g_sleepLittle;
+extern bool g_noTextureStreaming;
+extern int gMainThreadSleepEveryFrame;
+extern bool gUseSpawn;
+extern bool gEnableAi;
+extern bool g_drawSkyBoxTexture;
+extern bool g_drawSkyBoxSun;
+extern bool g_drawSkyBoxMoon;
+extern bool g_drawEnvMap;
+extern bool gTweakEnableRetroEffect;
+extern bool g_createCollisions;
+extern int g_collisionIterations;
+extern int gRegisterSceneNodeResetDelay;
+extern int gRegisterLowResSceneNodeResetDelay;
+extern int gStreamedTextureCommitDelay;
+extern bool gDisableGlitchProfilerScopes;
+extern bool gUseSounds;
+extern bool gTweakEnableShadow;
+extern bool g_useMetro;
+extern bool gDisplayLowRes;
+extern bool gDisplayHiRes;
+extern bool gDrawWaterNear;
+extern bool gDrawWaterFar;
+extern bool gDrawSkybox;
+extern int g_renderTargetWidth;
+extern int g_renderTargetHeight;
+extern bool gUseDraw2dOptim;
+
 #define STRING_SECTION(mangled) __attribute__((section(".rodata." #mangled), aligned(4)))
 
 static const char kGameName[] STRING_SECTION(_ZL9kGameName) = "gangstar 2";
@@ -140,6 +179,46 @@ static const char kInterruptPause1[] STRING_SECTION(_ZL16kInterruptPause1) = "--
 static const char kOptionVolumes[] STRING_SECTION(_ZL14kOptionVolumes) = "OptionVolumes";
 static const char kMapMenu[] STRING_SECTION(_ZL8kMapMenu) = "Map";
 static const char kDeviceKeyInput[] STRING_SECTION(_ZL15kDeviceKeyInput) = "DeviceKeyInput:%d ";
+static const char kEnable2D[] STRING_SECTION(_ZL9kEnable2D) = "enable 2D";
+static const char kEnableViewportConfig[] STRING_SECTION(_ZL21kEnableViewportConfig) = "enableViewportConfig";
+static const char kViewportConfigIdx[] STRING_SECTION(_ZL18kViewportConfigIdx) = "viewportConfigIdx";
+static const char kRange0To3[] STRING_SECTION(_ZL10kRange0To3) = "[0,3]";
+static const char kFinishSolid[] STRING_SECTION(_ZL12kFinishSolid) = "finishSolid";
+static const char kSleepLittle[] STRING_SECTION(_ZL12kSleepLittle) = "sleepLittle";
+static const char kNoTextureStreaming[] STRING_SECTION(_ZL19kNoTextureStreaming) = "noTextureStreaming";
+static const char kMainThreadSleepEveryFrame[] STRING_SECTION(_ZL26kMainThreadSleepEveryFrame) = "gMainThreadSleepEveryFrame";
+static const char kUseSpawn[] STRING_SECTION(_ZL9kUseSpawn) = "useSpawn";
+static const char kEnableAi[] STRING_SECTION(_ZL9kEnableAi) = "enableAi";
+static const char kDrawSkyboxTexture[] STRING_SECTION(_ZL18kDrawSkyboxTexture) = "draw skybox texture";
+static const char kDrawSkyboxSun[] STRING_SECTION(_ZL14kDrawSkyboxSun) = "draw skybox sun";
+static const char kDrawSkyboxMoon[] STRING_SECTION(_ZL15kDrawSkyboxMoon) = "draw skybox moon";
+static const char kDrawSkyboxEnvmap[] STRING_SECTION(_ZL17kDrawSkyboxEnvmap) = "draw skybox envmap";
+static const char kTweakEnableRetroEffect[] STRING_SECTION(_ZL23kTweakEnableRetroEffect) = "TweakEnableRetroEffect";
+static const char kCreateCollisions[] STRING_SECTION(_ZL17kCreateCollisions) = "create collisions";
+static const char kCollisionIterations[] STRING_SECTION(_ZL20kCollisionIterations) = "g_collisionIterations";
+static const char kRange1To500[] STRING_SECTION(_ZL12kRange1To500) = "[1, 500]";
+static const char kRegisterSceneNodeResetDelay[] STRING_SECTION(_ZL28kRegisterSceneNodeResetDelay) = "gRegisterSceneNodeResetDelay";
+static const char kRegisterLowResSceneNodeResetDelay[] STRING_SECTION(_ZL34kRegisterLowResSceneNodeResetDelay) = "gRegisterLowResSceneNodeResetDelay";
+static const char kStreamedTextureCommitDelay[] STRING_SECTION(_ZL27kStreamedTextureCommitDelay) = "gStreamedTextureCommitDelay";
+static const char kDisableGlitchProfilerScopes[] STRING_SECTION(_ZL28kDisableGlitchProfilerScopes) = "gDisableGlitchProfilerScopes";
+static const char kPerfConfig[] STRING_SECTION(_ZL11kPerfConfig) = "perfConfig";
+static const char kUseSounds[] STRING_SECTION(_ZL10kUseSounds) = "useSounds";
+static const char kTweakEnableShadow[] STRING_SECTION(_ZL18kTweakEnableShadow) = "gTweakEnableShadow";
+static const char kUseMetro[] STRING_SECTION(_ZL9kUseMetro) = "useMetro";
+static const char kDisplayLowRes[] STRING_SECTION(_ZL14kDisplayLowRes) = "displayLowRes";
+static const char kDisplayHiRes[] STRING_SECTION(_ZL13kDisplayHiRes) = "displayHiRes";
+static const char kDrawWaterNear[] STRING_SECTION(_ZL14kDrawWaterNear) = "drawWaterNear";
+static const char kDrawWaterFar[] STRING_SECTION(_ZL13kDrawWaterFar) = "drawWaterFar";
+static const char kDrawSkybox[] STRING_SECTION(_ZL11kDrawSkybox) = "gDrawSkybox";
+static const char kPerfFarHighRes[] STRING_SECTION(_ZL15kPerfFarHighRes) = "perfFarHighRes";
+static const char kRange0To100000[] STRING_SECTION(_ZL15kRange0To100000) = "[0,100000]";
+static const char kPerfFarLowRes[] STRING_SECTION(_ZL14kPerfFarLowRes) = "perfFarLowRes";
+static const char kRenderTargetWidth[] STRING_SECTION(_ZL18kRenderTargetWidth) = "RenderTargetWidth";
+static const char kRange256To1024[] STRING_SECTION(_ZL15kRange256To1024) = "[256,1024]";
+static const char kRenderTargetHeight[] STRING_SECTION(_ZL19kRenderTargetHeight) = "RenderTargetHeight";
+static const char kRange256To768[] STRING_SECTION(_ZL14kRange256To768) = "[256,768]";
+static const char kUseDraw2dOptim[] STRING_SECTION(_ZL15kUseDraw2dOptim) = "gUseDraw2dOptim";
+static const char kOptimsPage[] STRING_SECTION(_ZL11kOptimsPage) = "optims";
 static const char kProfile[] STRING_SECTION(_ZL8kProfile) = "profile";
 static const char kWantedLevelManagerHeader[] STRING_SECTION(_ZL25kWantedLevelManagerHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/Game/AI/WantedLevelManager.h";
@@ -1144,7 +1223,7 @@ public:
 
 class OptimTweaks : public glitch::debugger::CTweakable {
 public:
-    OptimTweaks();
+    __attribute__((noinline)) OptimTweaks();
     virtual __attribute__((used)) ~OptimTweaks() {}
     virtual void keyFunction();
     virtual void onSetValue(const std::string& name);
@@ -2130,6 +2209,58 @@ inline __attribute__((used)) void OptimTweaks::onSetValue(const std::string& nam
 {
     if (name == kProfile)
         Application::GetInstance()->EnableProfilerEvents(g_useProfilerScope);
+}
+
+// The "optims" tweak page: switches and limits for drawing, streaming, collisions, sounds and
+// profiling.
+inline OptimTweaks::OptimTweaks()
+    : CTweakable(Application::GetInstance()->device)
+{
+    pageName = kOptimsPage;
+    registerVariable(kEnable2D, g_enableDraw2D);
+    registerVariable(kEnableViewportConfig, g_enableViewportConfig);
+    registerVariable(kViewportConfigIdx, g_viewportConfigIdx);
+    tweakableSetRangeDesc(this, kViewportConfigIdx, kRange0To3);
+    registerVariable(kFinishSolid, g_finishSolid);
+    registerVariable(kSleepLittle, g_sleepLittle);
+    registerVariable(kNoTextureStreaming, g_noTextureStreaming);
+    registerVariable(kMainThreadSleepEveryFrame, gMainThreadSleepEveryFrame);
+    registerVariable(kUseSpawn, gUseSpawn);
+    registerVariable(kEnableAi, gEnableAi);
+    registerVariable(kDrawSkyboxTexture, g_drawSkyBoxTexture);
+    registerVariable(kDrawSkyboxSun, g_drawSkyBoxSun);
+    registerVariable(kDrawSkyboxMoon, g_drawSkyBoxMoon);
+    registerVariable(kDrawSkyboxEnvmap, g_drawEnvMap);
+    registerVariable(kTweakEnableRetroEffect, gTweakEnableRetroEffect);
+    registerVariable(kMaxDynamicBatchSegmentSize, gMaxDynamicBatchSegmentSize);
+    tweakableSetRangeDesc(this, kMaxDynamicBatchSegmentSize, kMaxDynamicBatchSegmentRange);
+    registerVariable(kCreateCollisions, g_createCollisions);
+    registerVariable(kCollisionIterations, g_collisionIterations);
+    tweakableSetRangeDesc(this, kCollisionIterations, kRange1To500);
+    registerVariable(kRegisterSceneNodeResetDelay, gRegisterSceneNodeResetDelay);
+    registerVariable(kRegisterLowResSceneNodeResetDelay, gRegisterLowResSceneNodeResetDelay);
+    registerVariable(kStreamedTextureCommitDelay, gStreamedTextureCommitDelay);
+    registerVariable(kProfile, g_useProfilerScope);
+    Application::GetInstance()->EnableProfilerEvents(g_useProfilerScope);
+    registerVariable(kDisableGlitchProfilerScopes, gDisableGlitchProfilerScopes);
+    registerVariable(kPerfConfig, g_perfConfig);
+    registerVariable(kUseSounds, gUseSounds);
+    registerVariable(kTweakEnableShadow, gTweakEnableShadow);
+    registerVariable(kUseMetro, g_useMetro);
+    registerVariable(kDisplayLowRes, gDisplayLowRes);
+    registerVariable(kDisplayHiRes, gDisplayHiRes);
+    registerVariable(kDrawWaterNear, gDrawWaterNear);
+    registerVariable(kDrawWaterFar, gDrawWaterFar);
+    registerVariable(kDrawSkybox, gDrawSkybox);
+    registerVariable(kPerfFarHighRes, gPhonePerf.farHighRes);
+    tweakableSetRangeDesc(this, kPerfFarHighRes, kRange0To100000);
+    registerVariable(kPerfFarLowRes, gPhonePerf.farLowRes);
+    tweakableSetRangeDesc(this, kPerfFarLowRes, kRange0To100000);
+    registerVariable(kRenderTargetWidth, g_renderTargetWidth);
+    tweakableSetRangeDesc(this, kRenderTargetWidth, kRange256To1024);
+    registerVariable(kRenderTargetHeight, g_renderTargetHeight);
+    tweakableSetRangeDesc(this, kRenderTargetHeight, kRange256To768);
+    registerVariable(kUseDraw2dOptim, gUseDraw2dOptim);
 }
 
 // The "globals" tweak page: the debug globals, with range descriptions for the two
