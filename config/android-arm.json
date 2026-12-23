@@ -25631,6 +25631,10 @@
         "nativeGetDeviceType": {
           "kind": "code",
           "address": "0x374485"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeInit": {
+          "address": "0x3738d5",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -25834,6 +25838,31 @@
       "tu": {
         "name": "jni_GLMediaPlayer.c",
         "file_symbol_index": 17160
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c5dbc",
+          "size": 592,
+          "sha256": "c017bbb70471c886be627c7aa9cbd56b882d3ebaa72f0371249cd238a9c808b6"
+        },
+        ".rodata.kIntToVoid": {
+          "address": "0x5c5bc8",
+          "size": 8,
+          "sha256": "27016d96434210abbcbe09638bdfb925f2bbe7e357b73704ea27d4cfd3518a92",
+          "merged_foreign": true
+        },
+        ".rodata.kNoneToInt": {
+          "address": "0x5c5bf4",
+          "size": 4,
+          "sha256": "eda91282a77e4f0703b6d3c1ba147cdf5a7bf59707167647f8e7fbbc3cb08305",
+          "merged_foreign": true
+        },
+        ".rodata.kNoneToVoid": {
+          "address": "0x5c5bb8",
+          "size": 4,
+          "sha256": "0ddc646f84c8311c84b47ad73d3293b978eb729f9acaea203a3cb2500826f52a",
+          "merged_foreign": true
+        }
       }
     },
     "tu-metro": {
