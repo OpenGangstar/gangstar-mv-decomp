@@ -31801,6 +31801,10 @@
           "kind": "code",
           "address": "0x3b0ba1",
           "binding": "local"
+        },
+        "_ZN8RenderFX11SetPositionEPN7gameswf9characterEii": {
+          "address": "0x3b245d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -31814,6 +31818,11 @@
           "address": "0x3b521d",
           "size": 712,
           "sha256": "7c1a5f9a14757217fa85f5162078555efb36dbd92e89ad9ff3d7e2794da1bc22"
+        },
+        "_ZN7gameswf10removeHTMLERNS_9tu_stringE": {
+          "address": "0x39d56d",
+          "size": 200,
+          "sha256": "407a70c2bae8194c6a537de0e9b691780b6279410769d9262582d94880c4f039"
         },
         "_ZN7gameswf11ref_counted8drop_refEv": {
           "address": "0x37b601",
@@ -31845,6 +31854,16 @@
           "size": 46,
           "sha256": "7b350865c03659ff3e8d6741987ba92fa959590ce38a64b506d68244b46b77eb"
         },
+        "_ZN7gameswf14glyph_providerC1Eiibf": {
+          "address": "0x3cdee5",
+          "size": 132,
+          "sha256": "01d205d42cdbc6ed676f81c3d68c8c1cb84107db2fa56acc66f58aed4cdf44a4"
+        },
+        "_ZN7gameswf14player_contextC1Ev": {
+          "address": "0x387c25",
+          "size": 52,
+          "sha256": "9ca682e72eac50ec8e4ea39b0f442a10d1a9698c6915539c979e5f3d267e403e"
+        },
         "_ZN7gameswf15smart_ptr_proxyaSEPNS_10weak_proxyE": {
           "address": "0x377ae5",
           "size": 48,
@@ -31874,6 +31893,11 @@
           "address": "0x3a10e1",
           "size": 372,
           "sha256": "fb2cd06cb148f1a9d5898ccf5a56e32ddda2d2f97810024f087ccc65475e9120"
+        },
+        "_ZN7gameswf21bitmap_glyph_providerC2Eiib": {
+          "address": "0x3b1b6d",
+          "size": 68,
+          "sha256": "8e04afc83c216d33182d2a0a4d4665f684576b046177160894ef4d9419c1fee7"
         },
         "_ZN7gameswf21clear_standard_fnamesEv": {
           "address": "0x3bdd5d",
@@ -32005,6 +32029,11 @@
           "size": 472,
           "sha256": "b985e05235017e46b6e83a6d322591c5dbae0c5813d7763fc011fe64b0b97690"
         },
+        "_ZN7gameswf6matrix18set_scale_rotationEfff": {
+          "address": "0x3a50ad",
+          "size": 204,
+          "sha256": "98876210f7122d9d78fc0b1a5aa964cea27c67e08526c65dcce3c0d6132905c9"
+        },
         "_ZN7gameswf6player8get_rootEv": {
           "address": "0x3881bd",
           "size": 48,
@@ -32060,6 +32089,11 @@
           "size": 56,
           "sha256": "7741f9aea2194b8c02b583ef096f9203a4ec124248d82bab7c822cd651048328"
         },
+        "_ZN7gameswf9character10set_matrixERKNS_6matrixE": {
+          "address": "0x378021",
+          "size": 54,
+          "sha256": "907272bdc9bcf3d23310ec5556c33fe4441013e50cb702bc1995d371c0af13b2"
+        },
         "_ZN7gameswf9smart_ptrINS_4rootEE7set_refEPS1_": {
           "address": "0x37b615",
           "size": 34,
@@ -32105,11 +32139,6 @@
           "size": 118,
           "sha256": "62e45fae654d2052a7b3341421fbb7d3940e7beb189e694e1d140e5030d57071"
         },
-        "_ZN8RenderFX11SetPositionEPN7gameswf9characterEii": {
-          "address": "0x3b245d",
-          "size": 344,
-          "sha256": "e1e2253d2cfaf875de8f5e5f1b3ea08652ade3bf8684102e547332ad1afc392a"
-        },
         "_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPKN7gameswf6filterE": {
           "address": "0x3b2cc1",
           "size": 480,
@@ -32145,6 +32174,11 @@
           "size": 8,
           "sha256": "841d43daf396f2cd44840f7807c4a3a114c87e871f894a8adf7ad51cf7882338"
         },
+        "_ZNK7gameswf6matrix12get_rotationEv": {
+          "address": "0x3a5069",
+          "size": 68,
+          "sha256": "2b9d7191f48a1d865646dfce9d9147c96f8343e77229a90b28b2bca247c84570"
+        },
         "_ZNK7gameswf6matrix9transformEPNS_4rectE": {
           "address": "0x3a3c4d",
           "size": 498,
@@ -32160,6 +32194,18 @@
           "size": 8,
           "sha256": "b90fb275f0594ece30b47f3c97c5c2b9f0a4fe9d706a3e10c329ac4e908bdd25"
         },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
         "__aeabi_fcmpge": {
           "address": "0x27e97c",
           "size": 12,
@@ -32172,11 +32218,29 @@
           "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
           "plt_got": "0x673ee4"
         },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
           "size": 12,
           "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
           "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
         },
         "__aeabi_i2f": {
           "address": "0x27ed90",
@@ -32226,6 +32290,12 @@
           "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
           "plt_got": "0x673f40"
         },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
+        },
         "strcmp": {
           "address": "0x27e85c",
           "size": 12,
@@ -32243,32 +32313,6 @@
           "size": 12,
           "sha256": "b14c491e1168d503ee3d53eec3ef13ceae7cb2e1e46b21b82169c0f8fb825777",
           "plt_got": "0x673cdc"
-        },
-        "_ZN7gameswf10removeHTMLERNS_9tu_stringE": {
-          "address": "0x39d56d",
-          "size": 200,
-          "sha256": "407a70c2bae8194c6a537de0e9b691780b6279410769d9262582d94880c4f039"
-        },
-        "__aeabi_f2iz": {
-          "address": "0x27e994",
-          "size": 12,
-          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
-          "plt_got": "0x673d7c"
-        },
-        "_ZN7gameswf21bitmap_glyph_providerC2Eiib": {
-          "address": "0x3b1b6d",
-          "size": 68,
-          "sha256": "8e04afc83c216d33182d2a0a4d4665f684576b046177160894ef4d9419c1fee7"
-        },
-        "_ZN7gameswf14glyph_providerC1Eiibf": {
-          "address": "0x3cdee5",
-          "size": 132,
-          "sha256": "01d205d42cdbc6ed676f81c3d68c8c1cb84107db2fa56acc66f58aed4cdf44a4"
-        },
-        "_ZN7gameswf14player_contextC1Ev": {
-          "address": "0x387c25",
-          "size": 52,
-          "sha256": "9ca682e72eac50ec8e4ea39b0f442a10d1a9698c6915539c979e5f3d267e403e"
         }
       },
       "external_globals": {

@@ -23,6 +23,7 @@
 typedef __builtin_va_list va_list;
 
 extern "C" {
+float sqrtf(float value);
 int vsprintf(char* buffer, const char* format, va_list args);
 int sprintf(char* buffer, const char* format, ...);
 int printf(const char* format, ...);
@@ -317,6 +318,14 @@ struct rect {
     float m_y_max;
 };
 
+// Clamps values that left the finite range to zero.
+inline float infinite_to_fzero(float value)
+{
+    if (value >= -3.40282347e+38f && value <= 3.40282347e+38f)
+        return value;
+    return 0.0f;
+}
+
 struct matrix {
     matrix() { set_identity(); }
     void set_identity()
@@ -327,6 +336,22 @@ struct matrix {
     }
     void set_inverse(const matrix& other);
     void transform(rect* bound) const;
+    void concatenate_translation(float tx, float ty)
+    {
+        m_[0][2] = infinite_to_fzero(m_[0][0] * tx + m_[0][1] * ty + m_[0][2]);
+        m_[1][2] = infinite_to_fzero(m_[1][0] * tx + m_[1][1] * ty + m_[1][2]);
+    }
+    float get_determinant() const { return m_[0][0] * m_[1][1] - m_[1][0] * m_[0][1]; }
+    float get_x_scale() const
+    {
+        float scale = sqrtf(m_[0][0] * m_[0][0] + m_[0][1] * m_[0][1]);
+        if (get_determinant() < 0.0f)
+            scale = -scale;
+        return scale;
+    }
+    float get_y_scale() const { return sqrtf(m_[1][1] * m_[1][1] + m_[1][0] * m_[1][0]); }
+    float get_rotation() const;
+    void set_scale_rotation(float x_scale, float y_scale, float rotation);
     float m_[2][3];
 };
 
@@ -442,6 +467,7 @@ public:
 
     void set_cxform(const cxform& color);
     const matrix& get_matrix() const { return *m_matrix; }
+    void set_matrix(const matrix& value);
 
     unsigned char unknown4[0x2c - 4];
     weak_ptr<player> m_player;     // +0x2c
@@ -1598,6 +1624,21 @@ void RenderFX::SetAlpha(const char* characterName, float alpha)
         color.channels[3][0] = finiteColor(alpha);
         character->set_cxform(color);
     }
+}
+
+// The character's placement matrix is replaced by a pure translation (in twips) that
+// takes over the scale and rotation of the old one.
+void RenderFX::SetPosition(gameswf::character* character, int x, int y)
+{
+    if (!character)
+        return;
+
+    const gameswf::matrix* original = &character->get_matrix();
+    gameswf::matrix placement;
+    placement.concatenate_translation(20.0f * x, 20.0f * y);
+    placement.set_scale_rotation(original->get_x_scale(), original->get_y_scale(),
+                                 original->get_rotation());
+    character->set_matrix(placement);
 }
 
 void RenderFX::SetPosition(const char* characterName, int x, int y)
