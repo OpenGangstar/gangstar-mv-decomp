@@ -47093,6 +47093,10 @@
           "kind": "code",
           "address": "0x2dbfb5"
         },
+        "_ZN31CustomSceneNodeAnimatorSnapShot12CaptureFrameEv": {
+          "kind": "code",
+          "address": "0x2dc011"
+        },
         "_ZN31CustomSceneNodeAnimatorSnapShot13GetBufferFromEPS_": {
           "address": "0x2dc071",
           "kind": "code"
@@ -47144,6 +47148,11 @@
         "_ZTv0_n12_N30CustomSceneNodeAnimatorBlenderD0Ev": {
           "kind": "code",
           "address": "0x2dc489"
+        },
+        "__tcf_0": {
+          "kind": "code",
+          "address": "0x2dc499",
+          "binding": "local"
         },
         "_ZThn88_N26CustomSceneNodeAnimatorSetD1Ev": {
           "kind": "code",
@@ -47339,6 +47348,12 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
         "__aeabi_fcmpeq": {
           "address": "0x27e580",
           "size": 12,
@@ -47385,6 +47400,9 @@
         },
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
         }
       },
       "extra_definitions": [
@@ -47419,6 +47437,38 @@
       "tu": {
         "name": "CustomSceneNodeAnimator.cpp",
         "file_symbol_index": 5584
+      },
+      "static_initializer": {
+        "address": "0x2dcbf9",
+        "size": 76,
+        "sha256": "2ce7b7a1a374939085b56e5e9490d1ff5576a11a440c74543db08fc8bc974861"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5704",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        },
+        ".bss._ZN29CustomSceneNodeAnimatorFilter8s_filterE": {
+          "address": "0xaa5710",
+          "size": 24,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              24,
+              "_ZN29CustomSceneNodeAnimatorFilter8s_filterE",
+              "global"
+            ]
+          ]
+        }
       }
     },
     "tu-follow-camera": {
