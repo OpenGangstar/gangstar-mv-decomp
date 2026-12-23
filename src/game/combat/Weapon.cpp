@@ -16,6 +16,8 @@
 // complete object size is claimed.
 
 extern "C" void* memset(void* dest, int value, unsigned int size);
+extern "C" double sqrt(double);
+extern "C" float acosf(float);
 
 namespace glitch {
 namespace core {
@@ -30,6 +32,9 @@ public:
     vector3d operator-(const vector3d& other) const { return vector3d(X - other.X, Y - other.Y, Z - other.Z); }
     vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    vector3d& normalize();
+    T dotProduct(const vector3d& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
 };
 template<class T> class CMatrix4 {
 public:
@@ -206,6 +211,14 @@ public:
     void stop(int sound, int handle, float fade);
 };
 
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    const Vector3& getPosition() const;
+    const Vector3& getLookAt() const;
+    float getFOV() const;
+};
+
 class GS3DStuff {
 public:
     static void draw3DLineBuffered(const Vector3& start, const Vector3& end,
@@ -231,6 +244,8 @@ public:
     int getAmmo(int type, WeaponInfos& infos);
     static WeaponManager* s_weaponManager;
 };
+
+struct b2Shape;
 
 class LevelObject {
 public:
@@ -287,10 +302,15 @@ public:
     virtual void debug(glitch::video::IVideoDriver*);                     // 50
     virtual void playSFX(int);
 
+    bool isVisibleOnScreen();
+    bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
+                 Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
+
     static signed char s_type[];
 
     unsigned short flags;           // +0x04
-    unsigned char unknown06[0x10 - 0x06];
+    unsigned char unknown06[0x0c - 0x06];
+    LevelObject* next;              // +0x0c
     ISceneNode* sceneNode;          // +0x10
     unsigned char unknown14[0x24 - 0x14];
     unsigned char type;             // +0x24
@@ -307,6 +327,7 @@ public:
 class GameObjectManager {
 public:
     LevelObject* CreateGameObjectFromMetatype(int metatype);
+    LevelObject* GetFirst(int type);
     void AddGameObjectOfType(int type);
     static GameObjectManager* s_gom;
 };
@@ -334,6 +355,24 @@ public:
     virtual LevelObject* getVehicle();      // +268
 
     bool isInAVehicle() const;
+
+    unsigned char unknown38[0x2f4 - 0x38];
+    ISceneNode* headNode;           // +0x2f4
+};
+
+enum PhotoResult {
+    PHOTO_GOOD = 0x10000,
+    PHOTO_BLOCKED = 0x20000,
+    PHOTO_OFF_SCREEN = 0x40000,
+    PHOTO_BAD_ANGLE = 0x80000,
+    PHOTO_TOO_FAR = 0x100000,
+    PHOTO_MASK = 0x1e0000
+};
+
+class NPC : public Character {
+public:
+    unsigned char unknown2f8[0x6fc - 0x2f8];
+    unsigned int photoFlags;        // +0x6fc
 };
 
 class Weapon : public LevelObject {
@@ -384,6 +423,8 @@ public:
     void stopShootSound();
     void playDrySound(Character* character);
     void playReloadSound(Character* character);
+    void playShootSound(Character* character);
+    void photo(Character* photographer);
     void drawMuzzleFlash(ISceneNode* node, ITimelineController* controller);
     void loadGatlingFlash(const char* file, ISceneNode* parent, ISceneNode*& flash,
         ITimelineController*& controller);
@@ -652,6 +693,47 @@ void Weapon::startGrenadeTimer()
 {
     if (getWeaponType() == 12 && grenade)
         grenade->startTimer();
+}
+
+// Takes a picture: every NPC on the object list gets a flag that says how well it was caught.
+void Weapon::photo(Character* photographer)
+{
+    Vector3 position = CameraManager::getInstance()->getPosition();
+    Vector3 view = CameraManager::getInstance()->getLookAt() - position;
+    view.normalize();
+    Vector3 direction(0.0f, 0.0f, 0.0f);
+    ++clip;
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (LevelObject::s_type[object->type] == 8) {
+            NPC* npc = static_cast<NPC*>(object);
+            if (npc->isVisibleOnScreen()) {
+                direction = npc->headNode->getAbsolutePosition() - position;
+                float distance = direction.getLength();
+                direction.normalize();
+                float angle = acosf(view.dotProduct(direction));
+                float size = static_cast<float>(getRange()) / distance / CameraManager::getInstance()->getFOV();
+                float offset = angle * 57.295776f / CameraManager::getInstance()->getFOV();
+                npc->photoFlags &= ~PHOTO_MASK;
+                if (!photographer->TestRay(position, direction * static_cast<float>(getRange()), true,
+                                           true, false, 0, 0, 0, 0)) {
+                    if (view.dotProduct(npc->GetFront()) <= 0.0f && offset <= 0.25f) {
+                        if (size >= 0.2f)
+                            npc->photoFlags |= PHOTO_GOOD;
+                        else
+                            npc->photoFlags |= PHOTO_TOO_FAR;
+                    } else {
+                        npc->photoFlags |= PHOTO_BAD_ANGLE;
+                    }
+                } else {
+                    npc->photoFlags |= PHOTO_BLOCKED;
+                }
+            } else {
+                npc->photoFlags |= PHOTO_OFF_SCREEN;
+            }
+        }
+    }
+    lastShotTime = Application::GetInstance()->device->timer->getTime();
+    playShootSound(0);
 }
 
 void Weapon::stopShootSound()

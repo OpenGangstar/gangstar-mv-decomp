@@ -16965,6 +16965,10 @@
           "kind": "code",
           "address": "0x2c6069"
         },
+        "_ZN6Weapon5photoEP9Character": {
+          "kind": "code",
+          "address": "0x2c631d"
+        },
         "_ZN6Weapon14stopShootSoundEv": {
           "kind": "code",
           "address": "0x2c6d59"
@@ -16989,6 +16993,18 @@
           "kind": "code",
           "address": "0x2c7421"
         },
+        "_ZN6WeaponD1Ev": {
+          "kind": "code",
+          "address": "0x2c76f1"
+        },
+        "_ZN6WeaponD0Ev": {
+          "kind": "code",
+          "address": "0x2c777d"
+        },
+        "_ZN6WeaponD2Ev": {
+          "kind": "code",
+          "address": "0x2c7791"
+        },
         "_ZN6WeaponC1Ev": {
           "kind": "code",
           "address": "0x2c781d"
@@ -16996,18 +17012,6 @@
         "_ZN6WeaponC2Ev": {
           "kind": "code",
           "address": "0x2c7871"
-        },
-        "_ZN6WeaponD1Ev": {
-          "kind": "code",
-          "address": "0x2c76f1"
-        },
-        "_ZN6WeaponD2Ev": {
-          "kind": "code",
-          "address": "0x2c7791"
-        },
-        "_ZN6WeaponD0Ev": {
-          "kind": "code",
-          "address": "0x2c777d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -17025,6 +17029,16 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN11LevelObject17isVisibleOnScreenEv": {
+          "address": "0x29fb21",
+          "size": 54,
+          "sha256": "08b009a4c61e883873e8f11e82d75a8bc1850c29c41edf0ecf61e6dee526d9b4"
+        },
+        "_ZN11LevelObject7TestRayERKN6glitch4core8vector3dIfEES5_bbbPS3_S6_PP7b2ShapeS6_": {
+          "address": "0x29fbf5",
+          "size": 7908,
+          "sha256": "64102ae0aa0a420544ba456077e9ee7e388994e796fa45a31f480faef9f43a9a"
         },
         "_ZN11LevelObjectC2Ev": {
           "address": "0x29f615",
@@ -17051,6 +17065,11 @@
           "size": 216,
           "sha256": "4545c0a43905f53b979ee19c42395c19a93f5242330e137a3f0893fc8809ccd3"
         },
+        "_ZN13CameraManager11getInstanceEv": {
+          "address": "0x350e6d",
+          "size": 84,
+          "sha256": "de55585147b415c3e2586fb6fcddeb11d6c549d7de20ac04b2364c00235dc064"
+        },
         "_ZN13WeaponManager7getAmmoEiR11WeaponInfos": {
           "address": "0x2c7915",
           "size": 24,
@@ -17066,10 +17085,25 @@
           "size": 160,
           "sha256": "fa3e78aee0dbb958f5b245b392c94f09969e6fc8bc5aef5a1eab092d4f05b6ad"
         },
+        "_ZN17GameObjectManager8GetFirstEi": {
+          "address": "0x29da61",
+          "size": 48,
+          "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
+        },
         "_ZN18AchievementManager12recordWeaponEib": {
           "address": "0x2cd329",
           "size": 76,
           "sha256": "25e6b639ffb6d03c2b1056510cb397a979e7ebebb333de605a2dce4171b687c4"
+        },
+        "_ZN6Weapon14playShootSoundEP9Character": {
+          "address": "0x2c6085",
+          "size": 664,
+          "sha256": "d954ff7d97ee265e9ff4a376ea7f84ec73aea680f120fca72bb30ab8684c93a7"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
         },
         "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
           "address": "0x3ea6f5",
@@ -17095,6 +17129,21 @@
           "address": "0x29f80d",
           "size": 38,
           "sha256": "eca0be0a0e56655c5eddaf807e287b34957fdd6a3655e1615e3e0a11ba0e4482"
+        },
+        "_ZNK13CameraManager11getPositionEv": {
+          "address": "0x35080d",
+          "size": 28,
+          "sha256": "608d7febe45df74a2e2989b8ec8a02cb91518f38f7f31d05d943b991e6c5156f"
+        },
+        "_ZNK13CameraManager6getFOVEv": {
+          "address": "0x350281",
+          "size": 28,
+          "sha256": "43760b60da67d0e040c23d2287b2433ca18654daa24dad74be4c740c2a7a3b40"
+        },
+        "_ZNK13CameraManager9getLookAtEv": {
+          "address": "0x3508e9",
+          "size": 10,
+          "sha256": "ca323fd67fe8b4e964e4944be7dad8fad4539da64dfe4277411c5a2f02bff737"
         },
         "_ZNK13WeaponManager16areAmmoUnlimitedER11WeaponInfos": {
           "address": "0x2c790d",
@@ -17126,6 +17175,18 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
+        },
         "__aeabi_fadd": {
           "address": "0x27efdc",
           "size": 12,
@@ -17137,6 +17198,12 @@
           "size": 12,
           "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
           "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         },
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
@@ -17150,6 +17217,12 @@
           "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
           "plt_got": "0x674024"
         },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
         "__aeabi_i2f": {
           "address": "0x27ed90",
           "size": 12,
@@ -17161,6 +17234,18 @@
           "size": 12,
           "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
           "plt_got": "0x673d00"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         }
       },
       "external_globals": {
