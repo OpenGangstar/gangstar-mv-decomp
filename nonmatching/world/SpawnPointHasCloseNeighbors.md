@@ -16,3 +16,20 @@
      code swaps them.
 - Separate `if (it == ignored) continue; if (it == object) continue;` gives
   the retail compare order and stack slots.
+
+## Update in the merged SpawnPoint.cpp unit
+
+The source is now written against the class views of src/game/world/SpawnPoint.cpp.
+Best measured diff: 236 code bytes against 232, 10 normalized lines, one block move.
+
+- `vector3d` with a user copy constructor keeps the `position.Z = 0` store, which solves
+  open problem 1. Copying the spawn position before the two Z stores gives the load order.
+- `hasFlag`, returning `(flags & flag) == flag`, solves open problem 2: retail's registers
+  come out exactly.
+- What is left: with `hasFlag`, GCC puts the loop step before the loop header and the
+  `return true` block in line. Retail keeps the step at the end and `return true` out of
+  line, which is what `!(flags & 1)` produces, but that form swaps the registers again.
+- Moving the distance test into an inline bool helper gives the same bytes.
+
+Next hypothesis: a form of the flag, type or pointer tests whose predicted probability lies
+between those of the two flag tests.

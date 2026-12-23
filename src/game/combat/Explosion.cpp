@@ -2,7 +2,7 @@
 // (STT_FILE #4235), verified in miami_tu_v1. It merges the bodies of the former
 // per-function units ExplosionAnimCallback.cpp and CombatExplosionLoad.cpp on one
 // ISceneNode view. Functions appear in retail address order. Not defined here yet:
-// updateShakeFx and applyExplosionDamage. FactionsManager::getInstance
+// applyExplosionDamage. FactionsManager::getInstance
 // is header-inline (WEAK in retail) and called only by applyExplosionDamage, so `used`
 // emits it (kept_weak). Retail builds this file with -fstack-protector.
 //
@@ -12,6 +12,7 @@
 // provisional. setVisible is ISceneNode slot 18 (+72), matching the slot order in
 // WeaponDestructors.cpp, and addChild is slot 23 (+92).
 
+extern "C" long lrand48();
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
 namespace glitch {
@@ -19,6 +20,7 @@ namespace core {
 template<class T> class CMatrix4;
 template<class T> class vector3d {
 public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
 
     T X, Y, Z;
@@ -173,6 +175,7 @@ public:
 
 class Explosion {
 public:
+    static glitch::core::vector3d<float> updateShakeFx(int elapsed);
     static void loadExplosion(int type);
     static void drawExplosion(int type, const glitch::core::vector3d<float>& position,
                               glitch::core::vector3d<float> direction);
@@ -181,6 +184,28 @@ public:
     static int s_curExplosion[];
     static float s_cameraShakeTimer;
 };
+
+// Runs the camera shake timer down and returns a random offset that shrinks with it.
+glitch::core::vector3d<float> Explosion::updateShakeFx(int elapsed)
+{
+    glitch::core::vector3d<float> shake(0.0f, 0.0f, 0.0f);
+    if (s_cameraShakeTimer > 0.0f) {
+        s_cameraShakeTimer = s_cameraShakeTimer - (float)elapsed;
+        if (s_cameraShakeTimer < 0.0f)
+            s_cameraShakeTimer = 0.0f;
+        float x = (float)(lrand48() % 201 - 100) * 0.01f;
+        float y = (float)(lrand48() % 201 - 100) * 0.01f;
+        float z = (float)(lrand48() % 201 - 100) * 0.01f;
+        const float scale = s_cameraShakeTimer * 0.1f;
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        shake.X = x;
+        shake.Y = y;
+        shake.Z = z;
+    }
+    return shake;
+}
 
 void Explosion::loadExplosion(int type)
 {
