@@ -573,7 +573,7 @@ public:
 
         Metro* metro; // +0
         const Path* path; // +4
-        int direction;    // +8
+        int direction;    // +8, 1 or -1
         float speed;      // +12, centimetres per second
         std::basic_string<char, std::char_traits<char>, GameAllocator<char> > name; // +16
         std::vector<int, GameAllocator<int> > nodes; // +40
@@ -708,6 +708,29 @@ MetroManager* MetroManager::getInstance()
 MetroManager::MetroManager() : active(false)
 {
     m_instance = this;
+}
+
+// Projects the train back onto its segment after the physics step.
+void MetroManager::MetroPath::updatePostPhysics()
+{
+    if (metro && metro->getBody()) {
+        glitch::core::vector3df from;
+        glitch::core::vector3df to;
+        glitch::core::vector3df closest;
+        unsigned int current = waypoint;
+        unsigned int next = waypoint + direction;
+        path->getWaypoint(current, from);
+        path->getWaypoint(next, to);
+        const glitch::core::line3d<float> segment(from, to);
+        closest = CollisionHelpers::getClosestPoint(segment, metro->GetPosition());
+        if (closest == to)
+            callibrate();
+        else
+            updateVelocity(current, next);
+        metro->setPathPos(closest, closest);
+        metro->updateSoundPos();
+        metro->updatePostPhysics();
+    }
 }
 
 void Metro::updatePostPhysics()

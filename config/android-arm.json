@@ -32343,6 +32343,10 @@
         "_ZN12MetroManager9MetroPath4initEv": {
           "kind": "code",
           "address": "0x323d2d"
+        },
+        "_ZN12MetroManager9MetroPath17updatePostPhysicsEv": {
+          "kind": "code",
+          "address": "0x323b49"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32404,11 +32408,6 @@
           "address": "0x323c6d",
           "size": 190,
           "sha256": "7132b121210ef89308934a0e720bdb27478b06465126f07a6a0206712d1c06b1"
-        },
-        "_ZN12MetroManager9MetroPath17updatePostPhysicsEv": {
-          "address": "0x323b49",
-          "size": 246,
-          "sha256": "3c8ed5d60e2820b1fe8d81c723d80d898b77e85b8681504b40d4ca9f70c2c97e"
         },
         "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
           "address": "0x281889",
