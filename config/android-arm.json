@@ -62288,7 +62288,8 @@
         "-mtune=xscale",
         "-fno-strict-aliasing",
         "-fno-data-sections",
-        "-finline-limit=72"
+        "-finline-limit=72",
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN6MenuFX5State6CreateEv": {
@@ -62518,6 +62519,10 @@
         "_ZN5Menus8Services6NotifyEPK10MenuWidgeti": {
           "kind": "code",
           "address": "0x359cf9"
+        },
+        "_ZN5Menus11Achievement14SetAchievementEPKN18AchievementManager11AchievementE": {
+          "kind": "code",
+          "address": "0x35a3a5"
         },
         "_ZN5Menus11Achievement6UpdateEv": {
           "kind": "code",
@@ -63400,6 +63405,16 @@
           "size": 80,
           "sha256": "07dc56fb44edf9d061b00882e7d032905db5df00e5e9e96d7fe35f2d2c225b76"
         },
+        "_ZN7Widgets11Achievement7SetIconEPKc": {
+          "address": "0x36043d",
+          "size": 32,
+          "sha256": "14a33159a1205baf953d4e79998f2f433f55b0eb5982a3a38a1802cba0ca8c5a"
+        },
+        "_ZN7Widgets11Achievement8SetTitleEi": {
+          "address": "0x35e061",
+          "size": 4,
+          "sha256": "6f2f2ec004fdf60b4208cdd125db4776269a4ebcb16c7215852bf8a5fc771ada"
+        },
         "_ZN7Widgets12Achievements11SetCategoryEi": {
           "address": "0x360309",
           "size": 128,
@@ -63761,6 +63776,12 @@
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
         },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
         "appDebugLog": {
           "address": "0x373821",
           "size": 16,
@@ -63775,6 +63796,18 @@
           "address": "0x373261",
           "size": 48,
           "sha256": "2d9d7a82cb3332468b09c5077d57e2034ab168349ecd1bd3e5812c21190c136b"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
+        },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
         },
         "strcmp": {
           "address": "0x27e85c",
@@ -63927,6 +63960,9 @@
         },
         "_ZTVN6MenuFX5StateE": {
           "got_slot": "0x674ca0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "local_rodata": {
@@ -64109,6 +64145,19 @@
           "address": "0x5c3af4",
           "size": 32,
           "sha256": "dc46db637e8ea024d6a453f2cb90c0a7603a874a7cd2f486aa3fff19cacb6833"
+        },
+        ".rodata._ZL12numberFormat": {
+          "address": "0x5d9ed8",
+          "size": 4,
+          "sha256": "876f0615b4ba02af6b66da0bd9dc12d705ee74346063cf6629255ad305b3e445",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL18paddedNumberFormat": {
+          "address": "0x5c3994",
+          "size": 8,
+          "sha256": "a12940a5c765ef2b12cf0fd0cb2679f2cc8534c3758019c42e40d48a8a2282e1"
         }
       },
       "local_data": {

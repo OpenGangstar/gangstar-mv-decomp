@@ -1768,6 +1768,26 @@ bool Menus::Services::Notify(const MenuWidget* widget, int event)
     return false;
 }
 
+static const char numberFormat[] __attribute__((section(".rodata._ZL12numberFormat"))) =
+    "%d";
+static const char paddedNumberFormat[] __attribute__((section(".rodata._ZL18paddedNumberFormat"))) =
+    "%d%d";
+
+void Menus::Achievement::SetAchievement(const AchievementManager::Achievement* achievement)
+{
+    Widgets::Achievement* widget = static_cast<Widgets::Achievement*>(getWidgetByIndex(10));
+    widget->SetTitle(achievement->title);
+
+    char icon[16] = "achievement";
+    char number[16];
+    if (achievement->icon < 10)
+        sprintf(number, paddedNumberFormat, 0, achievement->icon);
+    else
+        sprintf(number, numberFormat, achievement->icon);
+    strcat(icon, number);
+    widget->SetIcon(icon);
+}
+
 void Menus::Achievement::Update()
 {
     displayTime = static_cast<int>(displayTime - StateMachine::getInstance()->getTimeStamp());
