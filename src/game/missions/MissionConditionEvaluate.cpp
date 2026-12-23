@@ -1,10 +1,7 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/missions/MissionConditionProtectCar.cpp:29,
-// MissionConditionProtectNPC.cpp:32 and MissionConditionSetUsUpTheBomb.cpp:30.
-// src/game/missions/MissionConditionSetUsUpTheBomb.cpp:30.
-// MissionConditionSetUsUpTheBomb::evaluate moved to its TU unit.
+// src/game/missions/MissionConditionProtectCar.cpp:29.
 // See src/game/world/WCH-LICENSE.txt. Partial Miami ABI views only.
-// The ProtectCar and ProtectNPC evaluate functions are in their own TU sources.
+// The other mission conditions' evaluate functions are in their own TU sources.
 
 class LevelObject;
 

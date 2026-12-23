@@ -1,6 +1,5 @@
-// Reconstructed from Miami retail assembly (Helicopter and Moto collision
-// responses; Boat's moved to the tu-boat unit). No WCH counterpart exists for these bodies.
-// Reconstructed from Miami retail assembly (Boat and Helicopter
+// Reconstructed from Miami retail assembly (Helicopter collision response).
+// No WCH counterpart exists for this body.
 // Partial Miami ABI view; offsets follow the retail loads and stores.
 
 namespace glitch { namespace core {

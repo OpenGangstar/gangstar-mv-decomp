@@ -1,7 +1,6 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/vehicles/Vehicle.cpp:665. See src/game/world/WCH-LICENSE.txt.
-// Miami Car, Helicopter and Moto WarmUp overrides (Boat's moved to the tu-boat unit); same body as
-// Miami Boat, Car and Helicopter WarmUp overrides; same body as
-// Vehicle::WarmUp with each class's scene-node category.
+// Miami Helicopter WarmUp override; same body as Vehicle::WarmUp with the
+// class's own scene-node category.
 
 class LevelObject {
 protected:
