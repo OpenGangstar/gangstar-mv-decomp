@@ -39886,6 +39886,10 @@
         "_ZN3Car12CreateWheelsEP13Box2DUserInfo": {
           "kind": "code",
           "address": "0x33d0a9"
+        },
+        "_ZN3Car4stepEv": {
+          "kind": "code",
+          "address": "0x33d1bd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -40163,6 +40167,27 @@
           "size": 12,
           "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
           "plt_got": "0x673cb0"
+        },
+        "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
+          "address": "0x2a8979",
+          "size": 584,
+          "sha256": "2fa4a9d5e14960e9a929ad7bd9a1d401b01eb12da6eb40cc1da516ae37f26f40"
+        },
+        "_ZN7Vehicle7_setYawEf": {
+          "address": "0x3484d5",
+          "size": 108,
+          "sha256": "cb76086fa8deb9c38645fa2e08cb76cbc9990e61aa44cff696582c90de7aa196"
+        },
+        "_ZNK9Character15isCurrentPlayerEv": {
+          "address": "0x30c471",
+          "size": 36,
+          "sha256": "e57996644e390aec972c6a869797a715d793be32fa6a37c5779f28c536cd0e93"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         }
       },
       "external_globals": {
