@@ -2,7 +2,7 @@
 // Reconstructed from the Miami retail assembly. Parts are adapted from
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/audio/SoundManager.cpp (MIT, see src/game/world/WCH-LICENSE.txt):
-// the radio track selection, isRestrictedSfx, playPriorityAudio and the
+// the radio track selection, isRestrictedSfx, endCutscene, playPriorityAudio and the
 // member accessors keep the WCH shapes; every body follows the Miami code.
 // The class views are partial: only the fields the matched functions touch.
 
@@ -176,7 +176,7 @@ public:
     virtual void slot00();
     virtual void slot01();
     virtual void slot02();
-    virtual void Stop(int fade);                                               // +0x0c
+    virtual void Stop(float fadeMilliseconds);                                 // +0x0c
     virtual void slot04();
     virtual void slot05();
     virtual void setPosition(const glitch::core::vector3d<float>& position);   // +0x18
@@ -550,6 +550,42 @@ void SoundManager::beginCutscene()
             for (int channel = 0; channel < 4; ++channel)
                 if (channels[id][channel])
                     channels[id][channel]->SetVolume(0.0f);
+        }
+    }
+}
+
+// Ends one cutscene level. The last one restores the muted sounds; a radio track that is no longer
+// wanted is stopped instead.
+void SoundManager::endCutscene()
+{
+    if (!gUseSounds)
+        return;
+    if (!(flags & 16))
+        return;
+    --s_soundsPlaying;
+    if (s_soundsPlaying != 0)
+        return;
+
+    flags &= ~16u;
+    for (int id = 0; id < soundCount; ++id) {
+        if (soundInfos[id].type & 0x400000) {
+            if (id == bigSound) {
+                if (!(flags & 1) && soundInfos[id].channel >= 0) {
+                    if (channels[id][soundInfos[id].channel])
+                        channels[id][soundInfos[id].channel]->Stop(0);
+                } else if (soundInfos[id].channel != -1) {
+                    if (channels[id][soundInfos[id].channel])
+                        channels[id][soundInfos[id].channel]->SetVolume(1.0f);
+                }
+            } else {
+                for (int channel = 0; channel < 4; ++channel)
+                    if (channels[id][channel])
+                        channels[id][channel]->SetVolume(1.0f);
+            }
+        } else if (isRestrictedSfx(id)) {
+            for (int channel = 0; channel < 4; ++channel)
+                if (channels[id][channel])
+                    channels[id][channel]->SetVolume(1.0f);
         }
     }
 }

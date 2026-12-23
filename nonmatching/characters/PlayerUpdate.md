@@ -28,7 +28,7 @@ So retail gives `now` the lowest allocation priority, and form 6 gives it to the
 Findings that hold in the last form:
 - `bool isFree() const { return !a && !b; }` as one const member gives retail's `eors` tests. Separate
   getters or tests written in place give a plain compare.
-- `if (g_saveBatch) health = g_tweakedPlayerHealth; g_tweakedPlayerHealth = health;` gives retail's shared
+- `if (g_tweakPlayerHealth) health = g_tweakedPlayerHealth; g_tweakedPlayerHealth = health;` gives retail's shared
   store. An if/else does not.
 - `const float range` from two `getRadius()` calls plus `const float distance` from `getDistanceFromSQ`
   converts the range before the two `GetPosition` calls.
@@ -350,10 +350,15 @@ index 7f4cfbc1..1df9a77c 100644
  {
 ```
 
-## The thunk (20 bytes, not selected)
+## The thunk (20 bytes, matched)
 
-`_ZThn4_N6Player6UpdateEi` (0x32acc4) can be selected without a match of Update: form 6 has the retail
-size (1740), so Update can be an open extra of `tu-player`, as NPC::onEvent is in `tu-npc`. The diff
-above no longer applies as it is: `ISceneNode`, the control manager, `WantedLevelManager` and
-`Character` have changed since. It was not done in round 17 because another worker was changing the
-same classes in `Player.cpp` for Player::switchPlayer.
+`_ZThn4_N6Player6UpdateEi` (0x32acc4) is selected in `tu-player`. Player::Update itself is still
+nonmatching. Form 6 is now compiled in `src/game/characters/Player.cpp` as an uncredited open extra,
+because its size equals retail's 1740 bytes. That is the same form in the current class views, not a new
+attempt, with these adjustments:
+
+- `Player::SetSpeed` is `noinline`. Its definition did not exist when form 6 was measured, and without
+  the attribute GCC inlines it here (1784 bytes). Retail calls it.
+- The byte tested before the health tweak is `g_tweakPlayerHealth` (GOT slot 0x6764e0, literal
+  0x2958 in the listing). The diff above names `g_saveBatch`, which is wrong.
+- `shadowNode`, `unknown744` and `hasMovementFlag` are now `animationInfo.node`, `speed` and `hasFlag`.

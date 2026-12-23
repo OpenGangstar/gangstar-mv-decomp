@@ -102,6 +102,13 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   matching number there too (then 38, 66, 88). Without selection the function cannot stay in the
   unit: bindings that only an extra definition uses are refused.
   Functions are emitted in reverse source order, so the definition belongs at the top of the file.
+  Count for round 18 (no new attempt): the selected unit now uses 12 anchors (`.LANCHOR0` to `.LANCHOR11`) and one
+  string literal (the Character.cpp path), so the first string here would get number 12. The missing six are
+  accounted for: "Bip01-node", "shadow-node" and "root-node" from `AllInOneInfo::Construct`, "Bip01_Head-node" from
+  `bindAnimation`, the AnimationManager.h path (0x5bd3a4) from the inline `AnimationManager::getInstance`, whose
+  copy in this unit the linker dropped, and the Character.cpp path once it is a named array. `Construct` has retail's
+  size and could be an open extra (got-tools v3.7.17), but `bindAnimation` is 332 bytes against 328 and cannot be
+  one. Both are at their attempt limit, so this function waits for `bindAnimation`. One attempt is left.
 - `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
   offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
   and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
@@ -194,6 +201,18 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
+
+Round 18 rebuilt the saved forms of `Update` and `pollForCover` unchanged on the present `Character.cpp`. They still
+give 3656 and 2696 bytes. No new form was compiled, because no single idea explains all differences:
+
+- `Update`: besides the points above, retail loads the vtable of `this` before the weapon's position in the first grenade
+  offset, has the squared terms of the target distance in another order, and keeps the weapon manager in sl and the
+  slot offset in r6 (ours the reverse). The last one may come from declaring `s_weaponManager` as a constant pointer,
+  as `Player.cpp` does. Together with a single-case `switch` on `isReadyToShoot()` that is the best basis for the
+  last attempt, but neither explains the order of the shadow blocks at the end or the fade test against 254.
+- `pollForCover`: the profile dump confirms the 29% call prediction on the height test and on `canUseAsCover`. A
+  single-case `switch` on those two results would make them even. Whether that also closes the 80 bytes is
+  not known.
 
 ## Three effects that decided matches in these units
 

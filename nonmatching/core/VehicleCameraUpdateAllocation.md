@@ -56,3 +56,21 @@ to exceed about 11,550, which means that its two uses run about 7,390 times in 1
 would need the rotation blocks to be more likely, although retail has both out of line. Retail tests
 `velocityDirection == 3`, then `== 1`, and only then `frontDot`. Even switch
 probabilities make the `sideDot` uses rarer, so they do not help either. No form that predicts retail was found.
+
+## Second reading of the dumps (worker r18-world, no new attempt)
+
+The unchanged `VehicleCameraUpdate.cpp` was compiled again with dumps. Five of six attempts
+remain used.
+
+- The frame is 8 bytes larger because the double copy of `frontDot` is spilled. Retail holds it
+  in r6:r7. Here the pointer to `direction` gets r6 and the reloaded target pointer r5, so no
+  adjacent pair is free. Retail has them the other way round, which leaves r6:r7 free.
+- Both pointers are coloured straight after `this`, the target pointer first. Retail's registers
+  suggest that `direction` comes first there.
+- Retail places the block that stores the lower distance limit before the `frontDot < 1.0f`
+  test. This source places it after the acceleration and rotation tests, so the block
+  frequencies probably differ as well.
+
+Next idea: look for a form that changes the block frequencies around the two distance limits.
+That could change the block order, the order of the two pointers and the cost of `sideDot`
+together. No source form that predicts all three was found, so the last attempt was not used.

@@ -64,4 +64,8 @@ Form 3 recompiled unchanged. Weights are uses times REG_FREQ, that is the block 
 - A redundant second test in the else arm was ruled out on paper: its block keeps the frequency of the
   first test after the merge, and the block layout would change.
 
+- Tested in small programs with unrelated types: an inline comparison function whose result is
+  compared with zero (`compare(a, b) < 0`) does change the prediction, but gives `bpl` where retail
+  has `bge`. A `continue` in the arm does not change the prediction.
+
 No form that predicts retail in every point was found, so the sixth attempt is unused.

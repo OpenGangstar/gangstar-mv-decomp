@@ -1,8 +1,8 @@
 diff --git a/config/android-arm.json b/config/android-arm.json
-index 5f435a0b..4577ebb1 100644
+index 9b32a8fe..f3beaa23 100644
 --- a/config/android-arm.json
 +++ b/config/android-arm.json
-@@ -59975,10 +59975,29 @@
+@@ -63033,10 +63033,29 @@
            "kind": "code",
            "address": "0x288655"
          },
@@ -35,7 +35,7 @@ index 5f435a0b..4577ebb1 100644
          }
        },
        "verification_mode": "miami_tu_v1",
-@@ -60060,16 +60079,6 @@
+@@ -63118,16 +63137,6 @@
            "size": 20,
            "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
          },
@@ -52,7 +52,7 @@ index 5f435a0b..4577ebb1 100644
          "_ZN11ApplicationC1Ev": {
            "address": "0x2859f5",
            "size": 192,
-@@ -62559,11 +62568,6 @@
+@@ -65617,11 +65626,6 @@
            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
            "sha256": "b3f8d8bb21d73be1f4380a0d60aae634878119849ea62cf37bd7bcd5efc15efa"
          }
@@ -65,7 +65,7 @@ index 5f435a0b..4577ebb1 100644
      },
      "tu-cgame-factory": {
 diff --git a/src/game/app/Application.cpp b/src/game/app/Application.cpp
-index c5977296..9b5bf203 100644
+index c5977296..4cb6357f 100644
 --- a/src/game/app/Application.cpp
 +++ b/src/game/app/Application.cpp
 @@ -310,6 +310,11 @@ static const char kProgressionFramesRange[] STRING_SECTION(_ZL23kProgressionFram
@@ -80,7 +80,15 @@ index c5977296..9b5bf203 100644
  static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
  
  namespace std {
-@@ -3380,6 +3385,421 @@ void Application::PostInit()
+@@ -802,6 +807,7 @@ public:
+     virtual void slot30();
+     virtual void slot31();
+     virtual void setTextureCreationFlag(int flag, bool enabled); // +0x80
++    int getFlag(unsigned int mask) const { return flags & mask; }
+     virtual void flush(int unknown);
+     virtual void clearBuffers(int buffers);
+     virtual void slot35();
+@@ -3380,6 +3386,422 @@ void Application::PostInit()
      device->setResizable(true);
  }
  
@@ -424,9 +432,7 @@ index c5977296..9b5bf203 100644
 +
 +static inline bool canUseRenderTarget(const glitch::video::IVideoDriver* driver)
 +{
-+    if (!g_enableRenderTarget)
-+        return false;
-+    return driver->flags & 1;
++    return g_enableRenderTarget && driver->getFlag(1) > 0;
 +}
 +
 +// Loads the language pack, the HUD, the scripts, the achievements, the story, the menus and
@@ -489,7 +495,10 @@ index c5977296..9b5bf203 100644
 +        target->setTarget(1, g_depthBuffer);
 +        g_colorDestRect = glitch::core::rect<int>(0, 0, width, height);
 +        g_depthDestRect = glitch::core::rect<int>(0, height - 1, width, height);
-+        g_sourceRect = glitch::core::rect<int>(0, 0, size.Width, size.Height);
++        g_sourceRect.UpperLeftCorner.X = 0;
++        g_sourceRect.UpperLeftCorner.Y = 0;
++        g_sourceRect.LowerRightCorner.X = size.Width;
++        g_sourceRect.LowerRightCorner.Y = size.Height;
 +        g_material = driver->materialManager->createMaterialInstance(
 +            static_cast<glitch::video::E_MATERIAL_TYPE>(6));
 +        glitch::video::CMaterial* material = g_material.get();
@@ -502,7 +511,7 @@ index c5977296..9b5bf203 100644
  // One frame of the first-frame and reload state handling.
  void Application::Update()
  {
-@@ -3405,17 +3825,6 @@ void Application::Update()
+@@ -3405,17 +3827,6 @@ void Application::Update()
  // Zero-initialised data of this file, in retail .bss order. Its initialised data (.data) stays
  // declared only. Types of variables that no function here uses are taken from their size.
  

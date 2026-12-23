@@ -22,25 +22,27 @@ public:
 };
 } // namespace std
 
+// One corner of a heightmap triangle. The constructor converts the height and Y at once; X
+// stays packed until the centre is computed.
+struct HeightmapCorner {
+    HeightmapCorner(int region, int index)
+        : vertex(PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]),
+          Y(vertex.y * 4), Z(vertex.z) {}
+    const HeightmapVertex& vertex;
+    float Y;
+    float Z;
+};
+
 // Centre of a heightmap triangle; X and Y are stored in quarter units.
 static inline vector3df heightmapCenter(int region, int first)
 {
-    const HeightmapVertex& a =
-        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][first]];
-    const float ay = a.y * 4;
-    const float az = a.z;
-    const HeightmapVertex& b =
-        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][first + 1]];
-    const float by = b.y * 4;
-    const float bz = b.z;
-    const HeightmapVertex& c =
-        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][first + 2]];
-    const float cy = c.y * 4;
-    const float cz = c.z;
+    const HeightmapCorner a(region, first);
+    const HeightmapCorner b(region, first + 1);
+    const HeightmapCorner c(region, first + 2);
     vector3df center;
-    center.X = ((float)(a.x * 4) + (float)(b.x * 4) + (float)(c.x * 4)) * (1.0f / 3.0f);
-    center.Y = (ay + by + cy) * (1.0f / 3.0f);
-    center.Z = (az + bz + cz) * (1.0f / 3.0f);
+    center.X = ((float)(a.vertex.x * 4) + (float)(b.vertex.x * 4) + (float)(c.vertex.x * 4)) * (1.0f / 3.0f);
+    center.Y = (a.Y + b.Y + c.Y) * (1.0f / 3.0f);
+    center.Z = (a.Z + b.Z + c.Z) * (1.0f / 3.0f);
     return center;
 }
 
