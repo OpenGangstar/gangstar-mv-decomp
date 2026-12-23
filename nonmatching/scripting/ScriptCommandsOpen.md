@@ -41,6 +41,10 @@ the argument moves differs. ActorWaitStop::skip has the same pattern at its call
 `Character::moveTo(vector3d)`, which Character.cpp declares as bool. That form was not compiled,
 because earlier workers had already used six forms on the function.
 
+The bool `setText` does not change StoryWaitPhoto::update or Dialog::update: their sizes and block
+order stay the same. With this form StoryWaitPhoto::update has had five forms, and Dialog::update has
+had at least five, so one form or none is left for each.
+
 ActorDriveBad::update has the retail instructions apart from three places. Retail keeps a separate
 register copy of the vehicle pointer in the first compare and in the crash-flag block, and it
 compares `wantedLevel` with `level` in the other operand order. The offsets in the byte count
