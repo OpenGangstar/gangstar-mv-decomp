@@ -359,11 +359,6 @@
       "base_path": "build/android-arm/base/script-commands-object-forwarders.elf"
     },
     {
-      "name": "scene-node-stubs",
-      "target_path": "build/android-arm/target/scene-node-stubs.o",
-      "base_path": "build/android-arm/base/scene-node-stubs.objdiff.elf"
-    },
-    {
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"

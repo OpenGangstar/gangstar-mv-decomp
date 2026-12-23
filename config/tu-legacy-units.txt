@@ -101,7 +101,6 @@ option-game-settings-refresh
 option-language-got-focus
 option-volumes-got-focus
 option-volumes-notify
-scene-node-stubs
 script-command-gettype-a
 script-command-gettype-b
 script-command-gettype-c
