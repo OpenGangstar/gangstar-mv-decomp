@@ -60159,6 +60159,10 @@
           "kind": "code",
           "address": "0x359501"
         },
+        "_ZN5Menus15ServiceMissions4ShowEv": {
+          "kind": "code",
+          "address": "0x359795"
+        },
         "_ZN5Menus3Map9LostFocusEv": {
           "kind": "code",
           "address": "0x3597d1"
@@ -61475,6 +61479,11 @@
           "size": 12,
           "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
           "plt_got": "0x673da0"
+        },
+        "_ZN10MenuWidget11GetListenerEv": {
+          "address": "0x35e051",
+          "size": 4,
+          "sha256": "d19fad8501266b846fb3ccebe743c2dbfc819ce1d06e3660d17a537a9eb0439f"
         }
       },
       "external_globals": {

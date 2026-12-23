@@ -537,6 +537,7 @@ public:
     virtual void UpdateLocalization();  // 6
 
     void SetListener(MenuState* listener);
+    MenuState* GetListener();
     bool IsVisible() const;
 
 protected:
@@ -655,6 +656,10 @@ public:
 };
 
 }  // namespace Widgets
+
+// Widgets::Arrows::ResetCurrentPage on an untyped widget. A cast to Arrows* gives GCC a second
+// copy of the pointer that retail does not have.
+extern "C" void _ZN7Widgets6Arrows16ResetCurrentPageEv(MenuWidget* arrows);
 
 // --- Menu manager ----------------------------------------------------------------------
 
@@ -1707,6 +1712,14 @@ void Menus::OptionGameSettings::SetOrientation(stGameSetting::eOrientation orien
 void Menus::OptionGameSettings::SetOrientation(int orientation)
 {
     SetOrientation(static_cast<stGameSetting::eOrientation>(orientation));
+}
+
+void Menus::ServiceMissions::Show()
+{
+    MenuWidget* arrows = getWidgetByIndex(18);
+    arrows->SetListener(this);
+    _ZN7Widgets6Arrows16ResetCurrentPageEv(arrows);
+    arrows->GetListener()->Notify(arrows, 1);
 }
 
 bool Menus::Options::Notify(const MenuWidget* widget, int event)
