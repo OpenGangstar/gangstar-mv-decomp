@@ -66456,6 +66456,10 @@
         "_ZN12SoundManager17playSoundCallbackEibff": {
           "kind": "code",
           "address": "0x370845"
+        },
+        "_ZN12SoundManager11endCutsceneEv": {
+          "kind": "code",
+          "address": "0x36e7a1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -66473,11 +66477,6 @@
           "address": "0x281905",
           "size": 10,
           "sha256": "ea50e0249e909a1df6d1f3481b6fa0e38f0a7435a3d3ff902e8b69374c2293ec"
-        },
-        "_ZN12SoundManager11endCutsceneEv": {
-          "address": "0x36e7a1",
-          "size": 304,
-          "sha256": "52a2e70b00b34086ba112e19232a1187ebc12565fd2dbde214c2b929bcfc1e57"
         },
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
