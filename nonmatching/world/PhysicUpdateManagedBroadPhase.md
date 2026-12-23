@@ -1,20 +1,28 @@
 # PhysicAttributes::UpdateManagedBroadPhase research
 
 Inactive source for `_ZN16PhysicAttributes23UpdateManagedBroadPhaseEv` (0x2aa034, 2788 bytes).
-No credit. The body is complete: it makes the same calls, the same number of times, as retail.
-Ours ends at 0xaf4 (last listed offset) against 0xae0, 1280 listing lines against 1265. Long
-runs of the per-wheel part agree instruction for instruction.
+No credit. The body is complete. The saved form compiles to 2828 bytes: 1284 listing lines
+against 1265, of which 907 lines of the normalised diff differ (attempt 3: 1099). The frame has
+retail's size (292) and nearly every block of the pair loop has a retail counterpart with the
+same instructions.
 
-## Attempts (3)
+## Attempts (6 of 6, at the limit)
 
 1. Whole body with a shared helper for the "rests on the ground" test: the helper stayed out
    of line, and calls on a Character member object were devirtualised.
 2. The test written out at both places, Player with Character as its second base, the three
    corners as b2Vec2 values before the stores: call sets agree.
-3. **Kept:** STLport iterator comparison with a by-value `const_iterator`: slightly smaller,
-   loops still rotated.
+3. STLport iterator comparison with a by-value `const_iterator`: slightly smaller.
+4. Polymorphic first base of Player (Character at +4), `signed char` type, separate identity
+   stores, `j + 1` in a local, nested refilter tests, the erase path written first: 1103 lines.
+5. The inverted car height test corrected, ground branch before ceiling branch before water
+   branch (the stack slots of the temporaries give this order), `if (intersecting) continue`
+   instead of a negated bool: 1045 lines.
+6. **Kept:** as 5, with a null check before the destructor call in `list::erase`: 907 lines.
+   The check is a probe, not a finding: retail has no such test (two extra instructions here).
 
-One further run stopped at a missing memset declaration and produced no object.
+One further run stopped at a missing memset declaration, and one at errors in the rebuilt
+class views; neither produced an object.
 
 ## Findings
 
@@ -22,13 +30,25 @@ One further run stopped at a missing memset declaration and produced no object.
   `margin + distance >= 0`.
 - One `isVehicle` result in the per-wheel loop is unused in retail, and one `getBody` result in
   the car roof part.
-- The function ends by clearing `numContacts`.
+- A car height other than -999999 is stored in the slot; -999999 releases the roof flags and
+  refilters the player's shapes. Forms 1 to 4 had this the wrong way round.
+- The height loop keeps its test at the top because `j + 1` is computed once at the start of
+  the body, which leaves the latch empty.
+- **Block order of the pair loop.** Retail places the erase path in front of the loop test.
+  GCC does that when the edge from `isIntersecting2D` is not predicted towards the body. The
+  call heuristic gives the erase edge 29% in forms 3 to 5, because only that successor starts
+  with a call. Form 6 makes it 50% and the erase path, the test and the stack slots of the GOT
+  base (20) and the pair (24) fall into place. In retail the body probably starts with a call
+  that is inlined only after the profile pass, or the erase path does not start with one.
 
 ## Open
 
-- Retail does not copy the header of the first pair loop and of the wheel height loop. It
-  places the erase path before the loop test; ours is out of line.
-- Retail keeps the player pointer and the pointer to its Character base (+4) separately; ours
-  keeps only the second.
-- Retail keeps the water height blocks next to the loop; ours moves them away.
-- The frame has the size 292 in retail.
+- What gives retail the 50% edge without the extra null check.
+- In the vehicle loops ours hoists the address of the GOT entry of `s_vehicles` and
+  `s_batchSceneNode`; retail loads it as base plus offset each time. The car roof part differs
+  mainly in registers for this reason.
+- **`numContacts` is at anchor + 36 in retail and at anchor + 0 here.** GCC places a static in
+  the .bss block when a function that uses it is expanded, and this function is expanded before
+  `_GLOBAL__I_` and `LoadArrays` in the current source order. Retail expanded both of them
+  first. Even a form with identical code cannot be selected until the order of the definitions
+  in PhysicAttributes.cpp is changed; moving this function alone does not do it.
