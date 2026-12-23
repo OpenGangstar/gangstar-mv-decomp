@@ -294,7 +294,7 @@ public:
         unsigned int unknown4, nameOffset;
     };
     // 10-byte module record; kind at +0.
-    struct Module {
+    struct __attribute__((packed)) Module {
         unsigned char kind, unknown1;
         short unknown2, unknown4, width, height;
     };
@@ -393,6 +393,7 @@ public:
     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
     int GetAFrameTime(int animation, int frame) const;
     int GetModuleIdx(const char* name);
+    void PaintModule(int module, int x, int y, int flags) const;
     void PaintFModule(int frame, int module, int x, int y, int flags) const;
     void PaintFrame(int frame, int x, int y, int flags) const;
     void MakeImage(int image, unsigned int flags);
@@ -665,6 +666,32 @@ ASprite::~ASprite()
         texture = 0;
     }
     _erasePtr();
+}
+
+// Paints one module of a frame. Bit 3 of the record's flags marks a nested frame.
+void ASprite::PaintFModule(int frame, int module, int x, int y, int flags) const
+{
+    const ASpriteData* blob = data;
+    const ASpriteData::Frame* entry = sectionRecord<ASpriteData::Frame>(blob, blob->frames, frame);
+    int index = entry->firstModule + module;
+    const ASpriteData::FModule* frameModules = reinterpret_cast<const ASpriteData::FModule*>(
+        reinterpret_cast<const unsigned char*>(blob) + blob->frameModules);
+    const ASpriteData::FModule* record = frameModules + index;
+    int moduleIndex = record->module;
+    int transform = record->flags << 4;
+    if (transform & 0x80) {
+        PaintFrame(moduleIndex, x + record->x, y + record->y, flags ^ (transform & 0xff));
+    } else {
+        int flipX = flags & 16;
+        int px = flipX ? x - record->x : x + record->x;
+        int flipY = flags & 32;
+        int py = flipY ? y - record->y : y + record->y;
+        if (flipX)
+            px -= sectionRecord<ASpriteData::Module>(blob, blob->modules, moduleIndex)->width;
+        if (flipY)
+            py -= sectionRecord<ASpriteData::Module>(blob, blob->modules, moduleIndex)->height;
+        PaintModule(moduleIndex, px, py, flags ^ (transform & 0xff));
+    }
 }
 
 void ASprite::PaintFrame(int frame, int x, int y, int flags) const

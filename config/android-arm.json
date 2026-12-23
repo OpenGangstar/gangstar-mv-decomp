@@ -9588,6 +9588,15 @@
           "kind": "code",
           "address": "0x363edd"
         },
+        "_GLOBAL__I_.._sources_Data_ASprite_ASprite.cpp": {
+          "kind": "code",
+          "address": "0x363ef1",
+          "binding": "local"
+        },
+        "_ZNK7ASprite12PaintFModuleEiiiii": {
+          "kind": "code",
+          "address": "0x364681"
+        },
         "_ZNK7ASprite10PaintFrameEiiii": {
           "address": "0x3647c5",
           "kind": "code"
@@ -9615,11 +9624,6 @@
         "_ZN7ASprite14CreateRendererEN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
           "kind": "code",
           "address": "0x3651a1"
-        },
-        "_GLOBAL__I_.._sources_Data_ASprite_ASprite.cpp": {
-          "kind": "code",
-          "address": "0x363ef1",
-          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -9689,11 +9693,6 @@
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
-        "_ZNK7ASprite12PaintFModuleEiiiii": {
-          "address": "0x364681",
-          "size": 322,
-          "sha256": "ad25c9ba746175c94dcc0823b9a6b2b7acb5f245d1a4e23b1fc218b3543d6c37"
-        },
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
@@ -9757,6 +9756,11 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "_ZNK7ASprite11PaintModuleEiiii": {
+          "address": "0x363f35",
+          "size": 1868,
+          "sha256": "43522ad3719837aff100ed638d7202c2d12428746bbaf8e2e38ca4876877a25e"
         }
       },
       "external_globals": {
