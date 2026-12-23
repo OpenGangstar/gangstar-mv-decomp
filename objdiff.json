@@ -869,19 +869,9 @@
       "base_path": "build/android-arm/base/behavior-manager-queries.o"
     },
     {
-      "name": "debug-profile-help",
-      "target_path": "build/android-arm/target/debug-profile-help.o",
-      "base_path": "build/android-arm/base/debug-profile-help.o"
-    },
-    {
       "name": "behavior-manager-lifecycle",
       "target_path": "build/android-arm/target/behavior-manager-lifecycle.o",
       "base_path": "build/android-arm/base/behavior-manager-lifecycle.o"
-    },
-    {
-      "name": "debug-profile-driving",
-      "target_path": "build/android-arm/target/debug-profile-driving.o",
-      "base_path": "build/android-arm/base/debug-profile-driving.o"
     },
     {
       "name": "data-behavior-finalize",
