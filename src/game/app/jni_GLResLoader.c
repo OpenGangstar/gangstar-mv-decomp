@@ -1,13 +1,16 @@
 // Reconstructed from Miami retail assembly.
 // GLResLoader JNI bridge: nativeInit caches the Java class and the static
 // resource-loading method IDs.
+// Retail's static names are C++-mangled (_ZL17mClassGLResLoader...), so the
+// original was compiled as C++. The tools allow no -x flag, so this file is
+// built as C; the .bss block is placed as one section and names don't matter.
 
 typedef void* jobject;
 typedef void* jclass;
 typedef void* jmethodID;
 
 struct JNINativeInterface;
-typedef const JNINativeInterface* JNIEnv;
+typedef const struct JNINativeInterface* JNIEnv;
 
 struct JNINativeInterface {
     void* reserved0[21];
@@ -24,10 +27,12 @@ static jmethodID getResFullID __attribute__((used));
 static jmethodID getResBytesID __attribute__((used));
 static jmethodID getResLengthID __attribute__((used));
 
-// Shared with the GLMediaPlayer string pool in retail.
-static const char stringToIntSignature[] = "(Ljava/lang/String;)I";
+// Retail keeps one copy of this signature, in DebugConsole.cpp's .rodata
+// (0x5c5f80); its own section lets it be placed there.
+static const char stringToIntSignature[]
+    __attribute__((section(".rodata._ZL20stringToIntSignature"))) = "(Ljava/lang/String;)I";
 
-extern "C" void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLResLoader_nativeInit(JNIEnv* env, jclass clazz)
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLResLoader_nativeInit(JNIEnv* env, jclass clazz)
 {
     mClassGLResLoader = (jclass)(*mEnv)->NewGlobalRef(mEnv, clazz);
     getResFullID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLResLoader, "getResourceFull",

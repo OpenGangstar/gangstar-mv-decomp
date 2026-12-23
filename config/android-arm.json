@@ -35714,76 +35714,6 @@
         }
       }
     },
-    "gl-res-loader-bridge": {
-      "source": "src/game/app/GLResLoaderBridge.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fno-data-sections"
-      ],
-      "symbols": {
-        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLResLoader_nativeInit": {
-          "kind": "code",
-          "address": "0x3744b9"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_globals": {
-        "mEnv": {
-          "got_slot": "0x677104"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c600c",
-          "size": 108,
-          "sha256": "19541010197f81a5dac803edbecfda29ef30301507ff73a929ecca7d9c3ce43b"
-        },
-        ".rodata": {
-          "address": "0x5c5f80",
-          "size": 24,
-          "sha256": "dcdd6bc7cd09e90415b8c64d20442c32180eaefbbce5e4995f694c58ece9c9a9"
-        }
-      },
-      "local_data": {
-        ".bss": {
-          "address": "0xaabad0",
-          "size": 16,
-          "kind": "bss",
-          "objects": [
-            [
-              0,
-              4,
-              "_ZL17mClassGLResLoader"
-            ],
-            [
-              4,
-              4,
-              "_ZL12getResFullID"
-            ],
-            [
-              8,
-              4,
-              "_ZL13getResBytesID"
-            ],
-            [
-              12,
-              4,
-              "_ZL14getResLengthID"
-            ]
-          ]
-        }
-      }
-    },
     "application-update-init": {
       "source": "src/game/app/ApplicationUpdateInit.cpp",
       "flags": [
@@ -79571,6 +79501,82 @@
           "size": 28,
           "sha256": "566ff5a8b47fabe75028528088038fd57a6000de3b06ffd13a48b1f2040f3527",
           "merged_foreign": true
+        }
+      }
+    },
+    "tu-jni-glresloader": {
+      "source": "src/game/app/jni_GLResLoader.c",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
+      ],
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "jni_GLResLoader.c",
+        "file_symbol_index": 17273
+      },
+      "symbols": {
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLResLoader_nativeInit": {
+          "kind": "code",
+          "address": "0x3744b9"
+        }
+      },
+      "external_globals": {
+        "mEnv": {
+          "got_slot": "0x677104"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c600c",
+          "size": 108,
+          "sha256": "19541010197f81a5dac803edbecfda29ef30301507ff73a929ecca7d9c3ce43b"
+        },
+        ".rodata._ZL20stringToIntSignature": {
+          "address": "0x5c5f80",
+          "size": 24,
+          "sha256": "dcdd6bc7cd09e90415b8c64d20442c32180eaefbbce5e4995f694c58ece9c9a9",
+          "merged_foreign": true
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaabad0",
+          "size": 16,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "_ZL17mClassGLResLoader"
+            ],
+            [
+              4,
+              4,
+              "_ZL12getResFullID"
+            ],
+            [
+              8,
+              4,
+              "_ZL13getResBytesID"
+            ],
+            [
+              12,
+              4,
+              "_ZL14getResLengthID"
+            ]
+          ]
         }
       }
     }

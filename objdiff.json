@@ -2649,11 +2649,6 @@
       "base_path": "build/android-arm/base/android-touch-event.o"
     },
     {
-      "name": "gl-res-loader-bridge",
-      "target_path": "build/android-arm/target/gl-res-loader-bridge.o",
-      "base_path": "build/android-arm/base/gl-res-loader-bridge.o"
-    },
-    {
       "name": "application-update-init",
       "target_path": "build/android-arm/target/application-update-init.o",
       "base_path": "build/android-arm/base/application-update-init.o"
@@ -4807,6 +4802,11 @@
       "name": "tu-memory",
       "target_path": "build/android-arm/target/tu-memory.o",
       "base_path": "build/android-arm/base/tu-memory.objdiff.elf"
+    },
+    {
+      "name": "tu-jni-glresloader",
+      "target_path": "build/android-arm/target/tu-jni-glresloader.o",
+      "base_path": "build/android-arm/base/tu-jni-glresloader.objdiff.elf"
     }
   ]
 }

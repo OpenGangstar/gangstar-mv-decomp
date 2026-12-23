@@ -307,7 +307,6 @@ gauge-subclass-structors
 get-low-res-far-plane
 get-renderer-name
 gl-media-player-bridge
-gl-res-loader-bridge
 global-tweaks-ctor
 gom-spawn-game-object
 gom-spawn-npc
