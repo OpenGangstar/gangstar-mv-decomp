@@ -29,6 +29,11 @@
 void operator delete(void*) throw();
 extern "C" float ceilf(float value);
 inline void* operator new(__SIZE_TYPE__, void* place) { return place; }
+void* CustomAlloc(unsigned int size, const char* file, int line, int category);
+inline void* operator new(__SIZE_TYPE__ size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
 
 namespace glitch {
 namespace core {
@@ -58,6 +63,7 @@ template <typename T>
 struct vector3d {
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    bool operator!=(const vector3d<T>& other) const { return X != other.X || Y != other.Y || Z != other.Z; }
     vector3d<T> operator+(const vector3d<T>& other) const
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
@@ -558,14 +564,150 @@ public:
     StreamTextureVector& getTexturesToStream();
 };
 
-class b2Body;
-struct b2ShapeDef;
+struct b2Vec2 {
+    b2Vec2() {}
+    void SetZero()
+    {
+        x = 0.0f;
+        y = 0.0f;
+    }
+    void Set(float newX, float newY)
+    {
+        x = newX;
+        y = newY;
+    }
+    float x, y;
+};
+
+struct b2FilterData {
+    unsigned short categoryBits;   // +26
+    unsigned short maskBits;       // +28
+    short groupIndex;              // +30
+};
+
+enum b2ShapeType { e_unknownShape = -1, e_circleShape, e_polygonShape };
+
+// The shape definitions get placeholder key functions so that their vtables stay
+// external.
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    int type;              // +4: a b2ShapeType
+    void* userData;        // +8
+    float friction;        // +12
+    float restitution;     // +16
+    float density;         // +20
+    bool isSensor;         // +24
+    b2FilterData filter;   // +26
+};
+
+struct b2PolygonDef : public b2ShapeDef {
+    b2PolygonDef()
+    {
+        type = e_polygonShape;
+        vertexCount = 0;
+    }
+    virtual void keyFunction();   // placeholder, defined elsewhere
+    b2Vec2 vertices[4];   // +32: b2_maxPolygonVertices is 4
+    int vertexCount;      // +64
+};
+
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
 
 struct b2BodyDef {
-    unsigned char unknown0[44];
+    b2BodyDef()
+    {
+        massData.center.SetZero();
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;    // +0
+    void* userData;         // +16
+    b2Vec2 position;        // +20
+    float angle;            // +28
+    float linearDamping;    // +32
+    float angularDamping;   // +36
+    bool allowSleep;        // +40
+    bool isSleeping;        // +41
+    bool fixedRotation;     // +42
+    bool isBullet;          // +43
+};
+
+class b2Shape;
+class b2Body {
+public:
+    b2Shape* CreateShape(b2ShapeDef* def);
+};
+
+class b2World {
+public:
+    b2Body* CreateBody(const b2BodyDef* def);
+};
+
+struct PhysicAttributes {
+    static b2World* s_world;
+};
+
+// The height range of a body and the heights of its four corners.
+class LevelObject;
+class Box2DUserInfo {
+public:
+    Box2DUserInfo(LevelObject* owner, float minHeight, float maxHeight, float first, float second, bool flag,
+                  void* data, float third, float fourth);
+    unsigned char unknown0[36];
 };
 
 typedef std::vector<b2Body*, GameAllocator<b2Body*> > BodyVector;
+
+namespace std {
+template <>
+inline void vector<b2Body*, GameAllocator<b2Body*> >::push_back(b2Body* const& value)
+{
+    if (_M_finish != _M_end_of_storage) {
+        *_M_finish = value;
+        ++_M_finish;
+    } else {
+        _M_insert_overflow(_M_finish, value, __true_type(), 1, true);
+    }
+}
+
+template <typename T>
+inline const T& max(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <typename T>
+inline const T& min(const T& a, const T& b)
+{
+    return b < a ? b : a;
+}
+}
 
 // A pooled Box2D body definition and the bodies built from it.
 struct CollisionBodyDef {
@@ -697,6 +839,10 @@ public:
     void setReleased(int x, int y);
     bool doRelease(void* segment) const;
     void CreateCollisions(void* segment);
+    static void CreateCollisions(const glitch::core::vector3d<float>& a, const glitch::core::vector3d<float>& b,
+                                 const glitch::core::vector3d<float>& c, bool oneSided, void* data,
+                                 BodyVector* bodies, const glitch::core::vector3d<float>& d, int triangle,
+                                 bool sensor);
 
     SToProcess toProcess;                                           // +0x188
     SToDelete toDelete;                                             // +0x194
@@ -742,6 +888,72 @@ void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment
     } else {
         list->_M_fill_insert(finish, 0, value);
     }
+}
+
+// Builds the static body of one collision triangle, or of a quad when d is not zero. The
+// body sits at the centre of the corners, in metres.
+void CCustomBatchGridSceneNode::CreateCollisions(const glitch::core::vector3d<float>& a,
+                                                 const glitch::core::vector3d<float>& b,
+                                                 const glitch::core::vector3d<float>& c, bool oneSided,
+                                                 void* data, BodyVector* bodies,
+                                                 const glitch::core::vector3d<float>& d, int triangle,
+                                                 bool sensor)
+{
+    static int count = 0;
+    b2BodyDef bodyDef;
+    b2Vec2 center;
+    const bool quad = d.X != 0.0f || d.Y != 0.0f || d.Z != 0.0f;
+    if (quad) {
+        center.x = (a.X + b.X + c.X + d.X) * 0.25f;
+        center.y = (a.Y + b.Y + c.Y + d.Y) * 0.25f;
+    } else {
+        center.x = (a.X + b.X + c.X) * (1.0f / 3.0f);
+        center.y = (a.Y + b.Y + c.Y) * (1.0f / 3.0f);
+    }
+    bodyDef.position.x = center.x / 100.0f;
+    bodyDef.position.y = center.y / 100.0f;
+
+    b2PolygonDef shape;
+    if (oneSided) {
+        shape.vertices[0].x = (a.X - center.x) / 100.0f;
+        shape.vertices[0].y = (a.Y - center.y) / 100.0f;
+        shape.vertices[1].x = (b.X - center.x) / 100.0f;
+        shape.vertices[1].y = (b.Y - center.y) / 100.0f;
+        shape.vertices[2].x = (c.X - center.x) / 100.0f;
+        shape.vertices[2].y = (c.Y - center.y) / 100.0f;
+        const float height = std::max(a.Z, std::max(b.Z, c.Z));
+        bodyDef.userData = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CCustomBatchGridSceneNode.cpp", 1611, 0)
+            Box2DUserInfo(0, -999999.0f, height, a.Z, b.Z, false, data, c.Z, d.Z);
+    } else {
+        shape.vertices[0].x = (c.X - center.x) / 100.0f;
+        shape.vertices[0].y = (c.Y - center.y) / 100.0f;
+        shape.vertices[1].x = (b.X - center.x) / 100.0f;
+        shape.vertices[1].y = (b.Y - center.y) / 100.0f;
+        shape.vertices[2].x = (a.X - center.x) / 100.0f;
+        shape.vertices[2].y = (a.Y - center.y) / 100.0f;
+        const float height = std::min(a.Z, std::min(b.Z, c.Z));
+        bodyDef.userData = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CCustomBatchGridSceneNode.cpp", 1621, 0)
+            Box2DUserInfo(0, height, 999999.0f, c.Z, b.Z, false, data, a.Z, d.Z);
+    }
+
+    if (d != glitch::core::vector3d<float>(0.0f, 0.0f, 0.0f)) {
+        shape.vertices[3].x = (d.X - center.x) / 100.0f;
+        shape.vertices[3].y = (d.Y - center.y) / 100.0f;
+        shape.vertexCount = 4;
+        ++count;
+    } else {
+        shape.vertexCount = 3;
+    }
+
+    shape.density = 1.0f;
+    shape.restitution = 0.0f;
+    shape.filter.maskBits = 0xFFFF;
+    shape.filter.categoryBits = 0x0001;
+    shape.filter.groupIndex = 999;
+    shape.isSensor = sensor;
+    b2Body* body = PhysicAttributes::s_world->CreateBody(&bodyDef);
+    body->CreateShape(&shape);
+    bodies->push_back(body);
 }
 
 // Billboards are refreshed only while collision creation is enabled.
