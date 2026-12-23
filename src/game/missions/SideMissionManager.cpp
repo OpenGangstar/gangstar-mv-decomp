@@ -2,6 +2,7 @@
 // (STT_FILE #6114), verified in got-tools per-TU mode (miami_tu_v1). It merges
 // SideMissionManager::debug from mission-trivial with legacy-a's side-mission-manager-flow and
 // side-mission-manager-state and char-mission's side-mission-manager-update.
+// StateMachine::pushState<GSSideMissionMenu> is folded in from legacy-a.
 // setNextMissionTimer is absorbed from the former bespoke unit side-mission-next-timer
 // (adapted from gangstar-wch-decomp, SideMissionManager.cpp).
 //
@@ -111,12 +112,35 @@ public:
     Mission* mission; // +4
 };
 
-class GSSideMissionMenu;
+static const char stateMachineHeader[] = "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
+
+class StateBase {
+public:
+    virtual ~StateBase();
+};
 
 class StateMachine {
 public:
     static StateMachine* getInstance();
-    template<class T> T* pushState();
+    // Header template, kept out of line in retail (WEAK).
+    template<class T> __attribute__((noinline)) T* pushState();
+    void _pushState(StateBase* state);
+};
+
+template<class T> T* StateMachine::pushState()
+{
+    T* state = new (stateMachineHeader, 93, 1) T();
+    _pushState(state);
+    return state;
+}
+
+class GSSideMissionMenu : public StateBase {
+public:
+    GSSideMissionMenu();
+    virtual ~GSSideMissionMenu();
+
+private:
+    unsigned char storage[20];
 };
 
 class SideMission {
