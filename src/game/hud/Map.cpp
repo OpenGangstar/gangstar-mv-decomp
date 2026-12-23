@@ -3,10 +3,8 @@
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/world/Map.cpp:24; see src/game/world/WCH-LICENSE.txt.
 //
-// Merged from hud-map-clean, hud-map-instance and map-destructors. Map::draw and
-// Map::setMap are open (see nonmatching/hud/MapDraw.md and MapSetMap.md) and
-// _GLOBAL__I_ is not selectable.
-// Map::setMap are open (see nonmatching/hud/MapDraw.md).
+// Merged from hud-map-clean, hud-map-instance and map-destructors. Map::draw is open (see
+// nonmatching/hud/MapDraw.md).
 //
 // Map is a lazily created singleton stored in the global gMap. It is not
 // polymorphic: it holds a map texture handle at +0 and a material at +76 whose
@@ -35,11 +33,45 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
 namespace glitch {
 class IReferenceCounted {
 public:
+    void** vtable;       // +0
+    int referenceCount;  // +4
+
     bool drop() const;
 };
 
 namespace video {
 class ITexture : public IReferenceCounted {
+public:
+    // Two three-bit filters share the sampler word; each change marks its own dirty bit.
+    void setMinFilter(unsigned int filter)
+    {
+        if (((samplerState >> 18) & 7) != filter) {
+            samplerState = (samplerState & ~(7u << 18)) | (filter << 18);
+            dirty |= 0x10;
+        }
+    }
+    void setMagFilter(unsigned int filter)
+    {
+        if (((samplerState >> 21) & 7) != filter) {
+            samplerState = (samplerState & ~(7u << 21)) | (filter << 21);
+            dirty |= 0x20;
+        }
+    }
+    // The test reads the field of setMagFilter, as retail does.
+    void setMipFilter(unsigned int filter)
+    {
+        if (((samplerState >> 21) & 7) != filter) {
+            samplerState = (samplerState & ~(7u << 24)) | (filter << 24);
+            dirty |= 0x40;
+        }
+    }
+
+    unsigned char unknown8[0x24 - 0x8];
+    int width;                          // +36
+    unsigned char unknown40[0x3c - 0x28];
+    unsigned int samplerState;          // +60
+    unsigned char unknown64[4];
+    unsigned short dirty;               // +68
 };
 
 enum E_MATERIAL_TYPE { EMT_SOLID };
@@ -99,6 +131,7 @@ namespace video {
 class CTextureManager {
 public:
     void removeTexture(boost::intrusive_ptr<ITexture>& texture);
+    boost::intrusive_ptr<ITexture> getTexture(const char* filename, const char* name);
 };
 
 class CMaterialRendererManager {
@@ -129,12 +162,15 @@ public:
 
 class Map {
 public:
+    enum eMapType { MAP_CITY, MAP_PRISON };
+
     Map();
     ~Map();
     static Map* getGMapInstance();
     static void FreeInstance();
     static Map* getInstance();
     void clean();
+    void setMap(eMapType type);
 
 private:
     boost::intrusive_ptr<glitch::video::ITexture> texture;    // +0
@@ -154,7 +190,8 @@ private:
     float unknown56;
     float unknown60;
     float unknown64;
-    unsigned char unknown68[8];
+    float pixelsPerUnit;                                       // +68
+    float unitsPerPixel;                                       // +72
     boost::intrusive_ptr<glitch::video::CMaterial> material;  // +76
     unsigned short colorParameter;                             // +80
     unsigned short textureParameter;                           // +82
@@ -204,6 +241,42 @@ void Map::FreeInstance()
     if (gMap)
         delete gMap;
     gMap = 0;
+}
+
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/world/Map.cpp:99. It stands before the constructor because GCC then expands it after
+// getInstance, which puts its file names after the source path in the string pool, as in retail.
+void Map::setMap(eMapType type)
+{
+    HudVideoDriver* driver = Application::GetInstance()->device->videoDriver;
+    if (type != MAP_PRISON) {
+        if (texture.px)
+            driver->textureManager->removeTexture(texture);
+        texture = driver->textureManager->getTexture("./minimap_map.bmp", 0);
+        glitch::video::ITexture* map = texture.px;
+        map->setMinFilter(2);
+        map->setMagFilter(2);
+        map->setMipFilter(2);
+        unknown60 = -104820.0f;
+        unknown64 = -112900.0f;
+        unknown44 = unknown60;
+        unknown48 = unknown64;
+        unknown52 = 95180.0f;
+        unknown56 = 87100.0f;
+    } else {
+        if (texture.px)
+            driver->textureManager->removeTexture(texture);
+        texture = driver->textureManager->getTexture("./prison_map.bmp", 0);
+        unknown60 = 184700.0f;
+        unknown64 = 6000.0f;
+        unknown44 = unknown60;
+        unknown48 = unknown64;
+        unknown52 = 190700.0f;
+        unknown56 = 12000.0f;
+    }
+    float width = static_cast<float>(texture->width);
+    pixelsPerUnit = width / (unknown52 - unknown44);
+    unitsPerPixel = (unknown52 - unknown44) / width;
 }
 
 Map::Map()

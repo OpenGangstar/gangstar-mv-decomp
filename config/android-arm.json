@@ -37988,6 +37988,10 @@
         "_ZN3Map11getInstanceEv": {
           "kind": "code",
           "address": "0x2bb031"
+        },
+        "_ZN3Map6setMapENS_8eMapTypeE": {
+          "kind": "code",
+          "address": "0x2bb219"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -38035,6 +38039,29 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
+          "address": "0x448bdd",
+          "size": 264,
+          "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
         }
       },
       "external_globals": {
@@ -38045,8 +38072,8 @@
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5b9a48",
-          "size": 64,
-          "sha256": "b08b8ccec6e9f590dea2015db4fab35f7b4662ce792a8ba8d0ca8d0c90a5558b"
+          "size": 104,
+          "sha256": "4c8dacc3582ffcad8c0edcfa50d721f7193bcfc5e70b32019610da3b96bf44e4"
         }
       },
       "local_data": {

@@ -26,7 +26,7 @@ r2, ours the pointer in r2 and the flags in r3. This is an unlinked object compa
 
 ## The third setter
 
-`Map::setMap` (0x2bb218, `nonmatching/hud/MapSetMap.md`) calls the same setters with 2. The listing
+`Map::setMap` (0x2bb218, now matched in `src/game/hud/Map.cpp`) calls the same setters with 2. The listing
 there has a third store, to bits 24-26 with dirty bit 0x40, behind a test of bits 21-23. That test
 fits a third setter that checks the second setter's field:
 
