@@ -518,6 +518,47 @@ public:
     virtual void slot6();
     virtual void slot7();
     virtual bool get_member(const tu_string& name, as_value* value); // +32
+
+    void set_visible(bool value) { visible = value; }
+
+private:
+    unsigned char unknown4[167];
+    bool visible; // +171
+};
+
+// Shared flag of a weak pointer: cleared when the object goes away.
+struct weak_proxy {
+    int refCount;
+    bool alive;
+
+    static void operator delete(void* pointer)
+    {
+        if (pointer)
+            free_internal(pointer, 0);
+    }
+    void drop_ref()
+    {
+        if (--refCount == 0)
+            delete this;
+    }
+};
+
+// As in menufx.cpp: a dead object drops the proxy and reads as null.
+template <class T> struct weak_ptr {
+    T* get_ptr()
+    {
+        T* result = m_ptr;
+        if (result && __builtin_expect(!m_proxy->alive, 0)) {
+            m_proxy->drop_ref();
+            m_proxy = 0;
+            m_ptr = 0;
+            result = 0;
+        }
+        return result;
+    }
+
+    weak_proxy* m_proxy;
+    T* m_ptr;
 };
 
 template<class T> class array {
@@ -1183,10 +1224,12 @@ public:
         virtual void UpdateLocalization();
 
         const char* getName() const { return name; }
+        gameswf::character* getCharacter() { return character.get_ptr(); }
 
     private:
         MenuFX* menu;  // +4
         char name[64]; // +8
+        gameswf::weak_ptr<gameswf::character> character; // +72
     };
 
     virtual void Unload();
@@ -1216,7 +1259,7 @@ public:
     int GetDepth() const;
 
 private:
-    unsigned char unknown72[40];
+    unsigned char unknown80[32];
 };
 
 namespace Menus {
@@ -1454,6 +1497,7 @@ public:
     bool setText(eText slot, int textId, int* arguments);
     bool setText(eText slot, const char* text, int* arguments);
     const char* GetCurrentStateName() const;
+    void topSetVisible(bool visible);
     void UpdateLocalisationInt();
     bool isCurrentState(const char* name) const;
     MenuState* getState(const char* name) const;
@@ -1902,6 +1946,13 @@ bool MenuManager::setText(eText slot, int textId, int* arguments)
         return true;
     }
     return false;
+}
+
+// Shows or hides the clip of the state on top of the menu stack.
+void MenuManager::topSetVisible(bool visible)
+{
+    if (getDepth() > 0)
+        menuFX->GetCurrentState()->getCharacter()->set_visible(visible);
 }
 
 const char* MenuManager::GetCurrentStateName() const

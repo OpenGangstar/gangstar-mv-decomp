@@ -59119,6 +59119,10 @@
         "_ZN11MenuManagerD2Ev": {
           "kind": "code",
           "address": "0x357939"
+        },
+        "_ZN11MenuManager13topSetVisibleEb": {
+          "kind": "code",
+          "address": "0x357995"
         }
       },
       "verification_mode": "miami_tu_v1",
