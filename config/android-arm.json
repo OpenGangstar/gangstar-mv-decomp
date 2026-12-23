@@ -18567,6 +18567,14 @@
         "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeGetInfo": {
           "kind": "code",
           "address": "0x373871"
+        },
+        "nativeExit": {
+          "kind": "code",
+          "address": "0x373831"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameRenderer_nativeResize": {
+          "kind": "code",
+          "address": "0x373799"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -18655,10 +18663,21 @@
           "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
           "plt_got": "0x673e44"
         },
+        "glViewport": {
+          "address": "0x27e568",
+          "size": 12,
+          "sha256": "d3a3e4e3462c9f4010002d0772fcc41a3dbf4aae75ae7e3eb5960ec407a1e739",
+          "plt_got": "0x673c18"
+        },
         "malloc": {
           "address": "0x376589",
           "size": 628,
           "sha256": "c3c81c597e0bc3831b69a8527e02d56b018e9f6bd0f9c681bcc9690441db48f9"
+        },
+        "nativegetDeviceWidth": {
+          "address": "0x373e31",
+          "size": 44,
+          "sha256": "c41d35564a4598fdf6a7a3f3adae9232c5d7d8767ed32225ef66fa0d51c58b9a"
         },
         "sprintf": {
           "address": "0x27eee0",
@@ -18699,8 +18718,8 @@
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5c5ba4",
-          "size": 500,
-          "sha256": "c3b268417de75b38810edd996fb4448c7d371f68f1b631ec70b9371927efaae0"
+          "size": 536,
+          "sha256": "9fbd3e1a07026bae7a37df828c2f6f266c501a94a40940719109730d2993bf5d"
         }
       },
       "local_data": {
@@ -18815,6 +18834,24 @@
               "mMethodVZRestoreNetworkState"
             ]
           ]
+        },
+        ".data": {
+          "address": "0x67c758",
+          "size": 8,
+          "kind": "data",
+          "objects": [
+            [
+              0,
+              4,
+              "s_windowWidth"
+            ],
+            [
+              4,
+              4,
+              "s_windowHeight"
+            ]
+          ],
+          "sha256": "d7240ed077529f58349639b5d8ed38cc2eeefb027bebb50e225290a6866a3d84"
         }
       }
     },
