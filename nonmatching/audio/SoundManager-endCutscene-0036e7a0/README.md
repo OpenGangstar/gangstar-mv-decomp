@@ -1,8 +1,9 @@
 # SoundManager::endCutscene (0x36e7a0, 304 bytes): near miss
 
-Symbol: `_ZN12SoundManager11endCutsceneEv`, Thumb 0x36e7a1. Status: nonmatching after 5 of 6
-attempts. The best result is 356 bytes against 304. Compiled on its own with the flags of
-`tu-sound-manager`; nothing was linked.
+Symbol: `_ZN12SoundManager11endCutsceneEv`, Thumb 0x36e7a1. Status: nonmatching after 6 of 6
+attempts, so the limit is reached. The best result (attempt 6) has retail's 304 bytes and differs in
+the place of one instruction. Attempts 1 to 5 were compiled on their own with the flags of
+`tu-sound-manager`; attempt 6 was compiled and linked in that unit.
 
 `SoundManagerEndCutscene.cpp` is attempt 4. It is adapted from the WCH source; the file header
 names the origin.
@@ -14,10 +15,30 @@ names the origin.
 | 3 | flag trials on form 1 (first contributor) | 272 with `-fno-move-loop-invariants`, 308 with `-fno-gcse` |
 | 4 | early returns as in the matched `beginCutscene`, tests inverted | 356, 49 differing instructions |
 | 5 | inline channel-volume helpers, a named entry reference and a named `volume` | 356, 55 differing instructions |
+| 6 | form 4 with `virtual void Stop(float)` in `CSound` | 304, one instruction in another place |
 
-## Cause of the difference
+## Attempt 6 and what is left
 
-All forms have retail's control flow. The difference is one register:
+`attempt-6.patch` applies to `src/game/audio/SoundManager.cpp` and `config/android-arm.json`.
+
+`CSound::Stop` takes a float (`_ZN6CSound4StopEf`, 0x36d6cc). `Stop(0)` therefore passes 0.0f, which is an
+invariant of its own instead of the integer 0 that starts the channel loops. The invariant pass moves it
+first, so the offset 596 no longer fits and stays in the latch. That gives retail's registers, frame and
+size.
+
+The remaining difference: retail has `movs r4, #0` (the start of the channel loop) before
+`cmp r2, r7` at +0x70, ours has it after the `beq`.
+
+Next idea, not compiled: write the radio branch first, `if (id == bigSound) { radio } else { channel
+loop }`, as the WCH source does. In attempt 6 the channel loop is the fall-through of the test. With the
+radio branch first, the loop's start block should become the jump target with a probability of 72%. This is
+the case in which GCC's if-conversion (IF-CASE-2 in the `ce` dumps) moves such a block in front of the
+compare. The block reordering pass should then restore the present layout. This needs a seventh attempt,
+which only the user can allow.
+
+## Cause of the difference in attempts 1 to 5
+
+These forms have retail's control flow. The difference is one register:
 
 - `loop2_invariant` hoists every constant of the outer loop: the offsets 592, 552, 560 and 596
   and the masks. The offset 596 (`soundCount`) is the last one it takes.
