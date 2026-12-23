@@ -85,9 +85,6 @@ public:
     virtual void draw(const StateMachine* machine);
 };
 
-// Retail merges this name into GS3DStuff.cpp's .rodata.
-static const char menuName[] = "InGameCarRental";
-
 GSCarRentalMenu::GSCarRentalMenu() {}
 
 GSCarRentalMenu::~GSCarRentalMenu() {}
@@ -113,6 +110,6 @@ void GSCarRentalMenu::ctor(const StateMachine*)
     CHudManager* hud = CHudManager::s_hudManager;
     hud->hide();
     MenuManager::getInstance()->hideTexts();
-    MenuManager::getInstance()->push(menuName, false);
+    MenuManager::getInstance()->push("InGameCarRental", false);
     hud->deactivateScreen();
 }

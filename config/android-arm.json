@@ -77193,11 +77193,10 @@
         }
       },
       "local_rodata": {
-        ".rodata._ZL8menuName": {
+        ".rodata.str1.4": {
           "address": "0x5b8774",
           "size": 16,
-          "sha256": "3c9ee0b2e853bfed5697fd47a42df65a775ecde33829bed22e08802c22f4d2ef",
-          "merged_foreign": true
+          "sha256": "3c9ee0b2e853bfed5697fd47a42df65a775ecde33829bed22e08802c22f4d2ef"
         }
       }
     },

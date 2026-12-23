@@ -14,15 +14,10 @@ Notes:
 
 - `ctor` is the key function, so `_ZTV15GSCarRentalMenu` is emitted here as an uncredited
   extra. The StateBase slots follow the retail vtable.
-- The "InGameCarRental" menu name is merged into GS3DStuff.cpp's .rodata. It is a
-  `merged_foreign` local_rodata row (got-tools v3.7.6 item A), uncredited.
+- The "InGameCarRental" menu name is a plain string literal, as in WCH. It lands in the
+  pooled `.rodata.str1.4`, at its retail address in GS3DStuff.cpp's .rodata.
 - `_GLOBAL__I_` (28 bytes) is not selectable.
 - Flags: the Vehicle.cpp TU set.
 
-## Verification status
-
-Waiting for got-tools v3.7.6: v3.7.5 rejects the `merged_foreign` key. With the unreleased
-v3.7.6 tools in a scratch tree, `tryunit tu-gs-car-rental-menu game-menu-state-structors
-ui-gs-menu-stubs` prints EXACT for all 53 symbols, rc=0, and the v3.7.6 TU rules report no
-errors. Without `merged_foreign`, v3.7.5 verifies the 9 selections EXACT. The trimmed
-units also verify EXACT with v3.7.5.
+Verification: `tryunit tu-gs-car-rental-menu game-menu-state-structors ui-gs-menu-stubs`
+prints EXACT for all 53 symbols, rc=0 (got-tools v3.7.5).
