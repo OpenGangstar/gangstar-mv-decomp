@@ -11,3 +11,9 @@ block contents are the same. GCC moves `this` to r2 and preloads
 nested `if (gUseSounds)`, a `result` variable, a bool return type, separate
 `!= -1` / `<` tests, and `return gUseSounds && helper(...)` with an inline
 helper taking `time` by value or by reference. None removes the hoist.
+
+2026-12-23 retry in the `tu-sound-manager` flags (`-fstack-protector`), five
+more forms: a nested if with a shared result, a single result variable, native
+branch first, an if/else ladder with separate returns (all int) and a bool
+return. The four int forms give the same 56 differing bytes as before; the bool
+form is 92 bytes.

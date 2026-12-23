@@ -1,7 +1,7 @@
 # Menus::ServiceMissions::Notify research
 
-Inactive copy of src/game/ui/ServiceMissions.cpp (GotFocus verifies EXACT in
-unit service-missions-got-focus). Target `_ZN5Menus15ServiceMissions6NotifyEPK10MenuWidgeti`
+Inactive copy of the former src/game/ui/ServiceMissions.cpp (GotFocus verifies EXACT in
+unit tu-menu-state, src/game/ui/MenuState.cpp). Target `_ZN5Menus15ServiceMissions6NotifyEPK10MenuWidgeti`
 (0x35a151, 380 bytes). No credit. Flags: `-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing`.
 
 ## Attempts (6)
