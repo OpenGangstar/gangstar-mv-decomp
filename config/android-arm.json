@@ -3372,6 +3372,10 @@
           "kind": "code",
           "address": "0x337471"
         },
+        "_ZN4Boat10stepPhysicEv": {
+          "kind": "code",
+          "address": "0x33768d"
+        },
         "_ZN4Boat12CreateWheelsEP13Box2DUserInfo": {
           "kind": "code",
           "address": "0x3397c9"
@@ -3743,6 +3747,59 @@
           "size": 12,
           "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
           "plt_got": "0x673f30"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
+        "_ZN6Player20addDistanceTravelledEfi": {
+          "address": "0x32819d",
+          "size": 240,
+          "sha256": "ee8354f8bfa349d9ff72433ea7fe6737fe8df4bf0d2e7b13f97e7113c3da0dee"
+        },
+        "_ZN6Player22addCurrentJumpDistanceEf": {
+          "address": "0x3276bd",
+          "size": 32,
+          "sha256": "563563964e6f8b0791834d4ae6ef8e7798dab325d242d0c5707af4cc53a504b3"
+        },
+        "_ZN6Player23addCurrentDriftDistanceEf": {
+          "address": "0x32769d",
+          "size": 30,
+          "sha256": "6a6320eba2cafbbf7b6dd56db5b6293dc4f0674e1df8ac623a83c7232d42ebda"
+        },
+        "_ZN6glitch4core8vector3dIfE9normalizeEv": {
+          "address": "0x28fe79",
+          "size": 116,
+          "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
+        },
+        "_ZNK7Vehicle9isInWaterEv": {
+          "address": "0x347955",
+          "size": 52,
+          "sha256": "1ae0911296b9aecdf92225382e7752fe30d7cc711441abc0ac0c235d28463dd0"
+        },
+        "_ZNK7Vehicle9isOnWaterEv": {
+          "address": "0x3465c9",
+          "size": 32,
+          "sha256": "21f1b0aa9211555d01d8c3f270cc25f35e2570cf62d577cc4b7a734f32c678e5"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         }
       },
       "external_globals": {
