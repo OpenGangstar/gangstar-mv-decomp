@@ -31,7 +31,18 @@ public:
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
     vector3d<T>& operator*=(T scale)
     {
         X *= scale;
@@ -40,6 +51,8 @@ public:
         return *this;
     }
     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
+    vector3d<T>& normalize();
     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
 
     T X, Y, Z;
@@ -261,6 +274,8 @@ class PhysicAttributes {
 public:
     void Init(unsigned short type, unsigned short flags, const vector3df& position);
     float GetHeight(const vector3df& position, float height, int layer, bool exact);
+
+    static unsigned char** s_neighborsWrongWay;
 };
 
 class LevelObject {
@@ -288,7 +303,7 @@ public:
     virtual int getObjectType();                                   // +80
     virtual void slot21();
     virtual void slot22();
-    virtual void slot23();
+    virtual vector3df getPosition();                               // +92
     virtual void slot24();
     virtual void slot25();
     virtual vector3df getForward();                                // +104
@@ -300,7 +315,7 @@ public:
     virtual void slot32();
     virtual void slot33();
     virtual void slot34();
-    virtual void slot35();
+    virtual float getSpeed();                                      // +140
     virtual void slot36();
     virtual void slot37();
     virtual void slot38();
@@ -310,7 +325,9 @@ public:
     int getFrameActions() const;
 
     unsigned short flags;           // +4
-    unsigned char unknown6[18];
+    unsigned char unknown6[10];
+    void* animator;                 // +16
+    unsigned char unknown20[4];
     PhysicAttributes* physics;      // +24
     char* name;                     // +28
     unsigned char unknown32[288];
@@ -329,7 +346,67 @@ public:
     static GameObjectManager* s_gom;
 };
 
-class Vehicle;
+class Vehicle : public LevelObject {
+public:
+    static float getSpawnInitialSpeed(int lanes);
+};
+
+// The player's first base has its own vtable; the level object follows it.
+class PlayerInterface {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16();
+    virtual Vehicle* getVehicle(); // +68
+};
+
+class Player : public PlayerInterface, public LevelObject {
+public:
+    static Player* s_player;
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+
+    int getLevel() const { return level; }
+
+    int unknown0;
+    int level; // +4
+};
+
+class ICameraSceneNode {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual const vector3df& getPosition() const; // +160
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54(); virtual void slot55(); virtual void slot56();
+    virtual void slot57(); virtual void slot58(); virtual void slot59(); virtual void slot60();
+    virtual void slot61(); virtual void slot62(); virtual void slot63(); virtual void slot64();
+    virtual void slot65();
+    virtual const vector3df& getTarget() const;   // +264
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    ICameraSceneNode* getCamera() const { return camera; }
+
+    ICameraSceneNode* camera; // +0
+};
 
 struct MetatypeSpawnConstants {
     int kind; // +0
@@ -354,6 +431,7 @@ typedef std::vector<SpawnZone*, GameAllocator<SpawnZone*> > SpawnZoneVector;
 
 extern MetatypeSpawnConstants* s_metatypesSpawnCst[];
 extern unsigned char* s_spawnMetatypes[];
+extern bool gUseSpawn;
 extern LevelObject* s_spawnPool[];
 extern SpawnInfo gSpawnInfos[7];
 extern Vehicle* gChasedVehicle;
@@ -369,7 +447,10 @@ struct SpawnZoneOwner {
 };
 
 struct SpawnPointInfo {
-    unsigned char unknown0[8];
+    unsigned char surface;              // +0
+    unsigned char laneCount;            // +1
+    unsigned short triangle;            // +2
+    unsigned char unknown4[4];
     vector3df position;                 // +8
     glitch::core::quaternion rotation;  // +20
     SpawnZoneOwner* owner;              // +36
@@ -410,12 +491,16 @@ public:
     void _initRoadBlock();
     static LevelObject* getSpawnObject(int metatype);
     static void releaseSpawnObject(LevelObject* object);
+    static void UpdateSpawnCenters(unsigned int elapsed);
 
     static vector3df s_innerCenterCar;
     static vector3df s_innerCenterParkedCar;
     static vector3df s_innerCenterCiv;
     static vector3df s_outterCenterCar;
     static vector3df s_outterCenterParkedCar;
+    static vector3df s_outterCenterCiv;
+    static vector3df s_innerCenterBoat;
+    static vector3df s_outterCenterBoat;
     static unsigned char s_spawnedCops;
     static std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> > s_spawnPoints;
 
@@ -449,6 +534,8 @@ public:
     vector3df GetMovingCarPos(const SpawnPointInfo& info, float time, int lane);
     unsigned char peekSpawnedMetatype(const SpawnPointInfo& info) const;
     void _initRoadBlock(const SpawnPointInfo& info, int index);
+    bool hasCloseNeighbors(const SpawnPointInfo& info) const;
+    bool canSpawn(const SpawnPointInfo& info) const;
 
     static bool s_spawnEnabled;
 
@@ -616,6 +703,56 @@ void SpawnPoint::resetSpawnTime(int minimum, int maximum)
     spawnTime = minimum + glitch::os::Randomizer::rand() % range;
 }
 
+// Checks one point of the zone: the global switches, the wanted level for zone type 6, the
+// height and spawn distances, crowding, and for moving cars whether the new car would close in
+// on the player's vehicle.
+bool SpawnZone::canSpawn(const SpawnPointInfo& info) const
+{
+    if (!gUseSpawn || !s_spawnEnabled)
+        return false;
+    if (type == 6 && WantedLevelManager::getInstance()->getLevel() <= 4)
+        return false;
+    const vector3df origin(info.position);
+    if (__builtin_fabsf(GetInnerSpawnCenter().Z - origin.Z) >= 300.0f)
+        return false;
+    const vector3df& inner = *gSpawnInfos[type].innerCenter;
+    const vector3df levelled(origin.X, origin.Y, inner.Z);
+    const float innerDistance = (inner - levelled).getLength();
+    const float outerDistance = (*gSpawnInfos[type].center - levelled).getLength();
+    const float minDistance = gSpawnInfos[type].minDistance;
+    if (gSpawnInfos[type].maxDistance < outerDistance)
+        return false;
+    if (minDistance > innerDistance && !IsForceRespawn())
+        return false;
+    const int spawnKind = s_metatypesSpawnCst[metatype]->kind;
+    if (spawnKind == 5 || spawnKind == 17 || spawnKind == 16 || spawnKind == 3) {
+        if (hasCloseNeighbors(info))
+            return false;
+        if (s_metatypesSpawnCst[metatype]->kind == 3) {
+            unsigned int lanes = PhysicAttributes::s_neighborsWrongWay[physicsType]
+                [static_cast<unsigned short>(physicsFlags / 3)];
+            lanes >>= 6;
+            if (!lanes)
+                lanes = 1;
+            const float initialSpeed = Vehicle::getSpawnInitialSpeed(lanes);
+            Player* player = Player::s_player;
+            LevelObject* target = player;
+            if (player->getVehicle())
+                target = player->getVehicle();
+            const vector3df targetFront = target->getForward().normalize();
+            const vector3df front = GetFront(info).normalize();
+            if (gChasedVehicle && gChasedVehicle->animator) {
+                const vector3df chasedFront = gChasedVehicle->getForward().normalize();
+                if (front.dotProduct(chasedFront) > 0.173f)
+                    return false;
+            }
+            const vector3df relative = front * initialSpeed - targetFront * target->getSpeed();
+            return relative.dotProduct(info.position - target->getPosition()) <= 0.0f;
+        }
+    }
+    return true;
+}
+
 SpawnZone::~SpawnZone()
 {
 }
@@ -653,6 +790,63 @@ LevelObject* SpawnPoint::getSpawnObject(int metatype)
         }
     }
     return object;
+}
+
+// Puts a spawn circle `distance` ahead of the camera, component by component.
+static inline void setSpawnCenter(vector3df& center, const vector3df& position,
+                                  const vector3df& direction, float distance)
+{
+    center.X = position.X + direction.X * distance;
+    center.Y = position.Y + direction.Y * distance;
+    center.Z = position.Z + direction.Z * distance;
+}
+
+static inline void setSpawnCenter(vector3df& center, const vector3df& position,
+                                  const vector3df& direction, float distance,
+                                  const vector3df& offset)
+{
+    center.X = position.X + direction.X * distance + offset.X;
+    center.Y = position.Y + direction.Y * distance + offset.Y;
+    center.Z = position.Z + direction.Z * distance + offset.Z;
+}
+
+// Places the spawn circles ahead of the camera, further ahead while the player drives fast,
+// and puts them all at the height of the player or the player's vehicle.
+void SpawnPoint::UpdateSpawnCenters(unsigned int elapsed)
+{
+    ICameraSceneNode* camera = CameraManager::getInstance()->getCamera();
+    const vector3df position = camera->getPosition();
+    vector3df direction = camera->getTarget() - position;
+    direction.normalize();
+    if (gForceRespawnTime > 0)
+        gForceRespawnTime -= elapsed;
+    vector3df offset;
+    Vehicle* vehicle = Player::s_player->getVehicle();
+    if (vehicle) {
+        if (vehicle->getSpeed() >= 100.0f)
+            offset = direction * 1000.0f;
+    }
+    setSpawnCenter(s_innerCenterCar, position, direction, 3039.0f, offset);
+    setSpawnCenter(s_outterCenterCar, position, direction, 3900.0f, offset);
+    setSpawnCenter(s_innerCenterParkedCar, position, direction, 1500.0f, offset);
+    setSpawnCenter(s_outterCenterParkedCar, position, direction, 3000.0f, offset);
+    setSpawnCenter(s_innerCenterCiv, position, direction, 1000.0f);
+    setSpawnCenter(s_outterCenterCiv, position, direction, 1700.0f);
+    s_innerCenterBoat = s_innerCenterCar;
+    s_outterCenterBoat = s_outterCenterCar;
+    Player* player = Player::s_player;
+    Vehicle* current = player->getVehicle();
+    float height;
+    if (current)
+        height = current->getPosition().Z;
+    else
+        height = player->getPosition().Z;
+    s_innerCenterCar.Z = height;
+    s_outterCenterCar.Z = height;
+    s_innerCenterParkedCar.Z = height;
+    s_outterCenterParkedCar.Z = height;
+    s_innerCenterCiv.Z = height;
+    s_outterCenterCiv.Z = height;
 }
 
 // Places the spawn object for `index` as a road block at the spawn point:
