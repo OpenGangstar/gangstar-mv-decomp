@@ -1072,6 +1072,11 @@
       "name": "tu-vox-internal",
       "target_path": "build/android-arm/target/tu-vox-internal.o",
       "base_path": "build/android-arm/base/tu-vox-internal.objdiff.elf"
+    },
+    {
+      "name": "tu-thread",
+      "target_path": "build/android-arm/target/tu-thread.o",
+      "base_path": "build/android-arm/base/tu-thread.objdiff.elf"
     }
   ]
 }
