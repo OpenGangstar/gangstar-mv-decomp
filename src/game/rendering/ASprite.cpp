@@ -21,6 +21,10 @@
 // +36 rectangles, +40 frames, +44 frame modules, +48 animations, +52 animation frames.
 
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
+extern "C" char* strstr(const char* haystack, const char* needle);
+extern "C" char* strncpy(char* destination, const char* source, unsigned int size);
+extern "C" char* strcat(char* destination, const char* source);
+extern "C" unsigned int strcspn(const char* string, const char* reject);
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 
@@ -133,6 +137,15 @@ public:
         return *this;
     }
 
+    // Out of line in retail (weak copy at 0x363e24).
+    intrusive_ptr& operator=(const intrusive_ptr& other);
+    void swap(intrusive_ptr& other)
+    {
+        T* temporary = px;
+        px = other.px;
+        other.px = temporary;
+    }
+
     operator bool() const { return px != 0; }
     T* operator->() const { return px; }
     T* get() const { return px; }
@@ -177,11 +190,56 @@ public:
 
 class CTextureManager {
 public:
+    boost::intrusive_ptr<ITexture> getTexture(const char* name, const char* alias = 0);
     void removeTexture(boost::intrusive_ptr<ITexture>& texture);
+};
+
+class IVideoDriver {
+public:
+    unsigned char unknown0[224];
+    CTextureManager* textureManager;        // +224
 };
 
 } // namespace video
 } // namespace glitch
+
+// File opened through the device file system; the slots are those of the retail calls.
+// It is reference counted through its first two words, like IReferenceCounted.
+class IReadFile {
+public:
+    virtual ~IReadFile();
+    virtual void slot2();
+    virtual int read(void* buffer, int size);   // +12
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual int size();                         // +32
+};
+
+class IFileSystem {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual IReadFile* open(const char* name);  // +12
+};
+
+class GlitchDevice {
+public:
+    unsigned char unknown0[16];
+    glitch::video::IVideoDriver* videoDriver;   // +16
+    unsigned char unknown20[32];
+    IFileSystem* fileSystem;                    // +52
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unknown0[0x179bc];
+    GlitchDevice* device;                       // +0x179bc
+};
 
 glitch::video::CTextureManager* GetTextureManager();
 
@@ -288,6 +346,7 @@ public:
     ASprite(const ASprite& other);
     ASprite(unsigned char* bytes);
     ASprite(IFileStream* stream);
+    ASprite(const char* name);
     virtual ~ASprite();
 
     static void DestroyRenderer();
@@ -592,6 +651,81 @@ void ASprite::PaintFrame(int frame, int x, int y, int flags) const
 ASprite::Renderer::~Renderer()
 {
     s_renderer = 0;
+}
+
+// The retail linker merged these two strings into longer strings of other translation
+// units, so they are named arrays with merged_foreign entries.
+static const char spriteExtension[] = ".bsprite";
+static const char extensionSeparator[] = ".";
+
+// Loads "<name>", or "<base>_hi.bsprite" when that file is empty, and the texture with
+// the same base name: bmp, then png, tga and psd.
+ASprite::ASprite(const char* name)
+    : data(0), ownsData(true), texture(0), unknown32(false), unknown33(true),
+      unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
+{
+    char path[256];
+    const char* suffix = strstr(name, spriteExtension);
+    if (suffix) {
+        const int length = suffix - name;
+        strncpy(path, name, length);
+        path[length] = 0;
+        strcat(path, "_hi.bsprite");
+    }
+
+    Application* app = Application::GetInstance();
+    IReadFile* stream = app->device->fileSystem->open(name);
+    if (!stream->size())
+        stream = Application::GetInstance()->device->fileSystem->open(path);
+
+    if (stream) {
+        unsigned char* bytes = static_cast<unsigned char*>(CustomAlloc(
+            stream->size(),
+            "..\\..\\..\\project_vs2008/..\\sources\\Data\\ASprite\\ASprite.cpp", 274, 2));
+        stream->read(bytes, stream->size());
+        reinterpret_cast<glitch::IReferenceCounted*>(stream)->drop();
+        _setPtr(bytes);
+
+        if (texture) {
+            app->device->videoDriver->textureManager->removeTexture(texture);
+            texture = 0;
+        }
+
+        char textureName[80];
+        const int extension = strcspn(name + 1, extensionSeparator) + 1;
+        for (int i = 0; i <= extension; ++i)
+            textureName[i] = name[i];
+        textureName[extension + 1] = 'b';
+        textureName[extension + 2] = 'm';
+        textureName[extension + 3] = 'p';
+        textureName[extension + 4] = 0;
+        {
+            boost::intrusive_ptr<glitch::video::ITexture> loaded =
+                app->device->videoDriver->textureManager->getTexture(textureName);
+            boost::intrusive_ptr<glitch::video::ITexture>(loaded).swap(texture);
+        }
+        if (!texture) {
+            textureName[extension + 1] = 'p';
+            textureName[extension + 2] = 'n';
+            textureName[extension + 3] = 'g';
+            textureName[extension + 4] = 0;
+            texture = app->device->videoDriver->textureManager->getTexture(textureName);
+            if (!texture) {
+                textureName[extension + 1] = 't';
+                textureName[extension + 2] = 'g';
+                textureName[extension + 3] = 'a';
+                textureName[extension + 4] = 0;
+                texture = app->device->videoDriver->textureManager->getTexture(textureName);
+                if (!texture) {
+                    textureName[extension + 1] = 'p';
+                    textureName[extension + 2] = 's';
+                    textureName[extension + 3] = 'd';
+                    textureName[extension + 4] = 0;
+                    texture = app->device->videoDriver->textureManager->getTexture(textureName);
+                }
+            }
+        }
+    }
 }
 
 void ASprite::CreateRenderer(boost::intrusive_ptr<glitch::video::ITexture> texture)

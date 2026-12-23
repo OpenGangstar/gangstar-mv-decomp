@@ -1,4 +1,8 @@
-# Molotov::Update (nonmatching)
+# Molotov::Update (matched)
+
+Matched on 2026-12-23 in `src/game/combat/Molotov.cpp` (unit `tu-molotov`), form 5: `distance` holds the X square and
+then the sum, so GCC computes the first square before the second GetPosition call.
+The rest of this note describes the earlier forms.
 
 - Symbol: `_ZN7Molotov6UpdateEi`
 - Address 0x2c45a4, retail size 356 (compiled 360). No WCH counterpart.

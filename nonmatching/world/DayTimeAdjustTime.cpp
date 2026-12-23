@@ -96,7 +96,8 @@ void DayTime::adjustTime()
     int start = (long long)(StartTime * 3600000.0f) % 86400000LL;
     for (int i = 0; i < 4; ++i) {
         *gDayStateInfos[i].start = start;
-        int duration = lengths[i] * 86400000LL / total;
+        unsigned long long duration = lengths[i];
+        duration = (long long)(duration * 86400000ULL) / total;
         *gDayStateInfos[i].duration = duration;
         start += *gDayStateInfos[i].duration;
     }

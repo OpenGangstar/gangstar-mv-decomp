@@ -12,7 +12,18 @@ The difference is in the second loop. Retail computes the 64-bit quotient first 
 loads the pointer before the multiplication and keeps it in r8 across both calls, which also moves
 the loop end pointer from r8 to r7.
 
-Forms tried (3): both values as nested expressions; the clip index and the quotient as named
-temporaries (this file; the clip temporary fixed the first loop); the state table declared const
-(same bytes). GCC substitutes the single-use quotient into the store, so a form is needed that
-keeps it as its own statement.
+Forms 1 to 3: both values as nested expressions; the clip index and the quotient as named
+temporaries (the clip temporary fixed the first loop); the state table declared const (same
+bytes).
+
+Form 4 reuses one `long long duration` for the length and the quotient. GCC then loads the pointer
+between the two library calls and keeps it in r8.
+
+Form 5 (this file) makes that variable unsigned, so the quotient needs a conversion and GCC no
+longer substitutes it into the store. The pointer load now follows the division as in retail. What
+is left is register choice: the pointer is in r3 (retail r7) and the loop end in r7 (retail r8).
+
+Retail's use of r7, a callee-saved register, suggests that the pointer load does precede a library
+call when registers are assigned and that the second scheduling pass moves it down. In form 4 the
+allocator ranks the loop end (priority 1425) above the pointer (1280), so the pointer gets r8. A
+form that reverses this order should match. Attempts so far: 5.

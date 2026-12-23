@@ -1,0 +1,35 @@
+# ASprite::PaintModule(int, int, int, int) const (0x363f34, 1868 B) - nonmatching
+
+`ASprite.cpp.patch` applies to `src/game/rendering/ASprite.cpp` (unit
+`tu-asprite`, standard flags) as of commit 2915c62, before the constructors from
+a name were added. It is attempt 5: 1868/1868 bytes,
+non_reloc_diff 171, and every other function of the unit stays clean.
+
+The instructions agree. What differs is one spill slot (the application pointer
+is at sp+28, retail sp+36), which registers hold some operands of the matrix
+product, and when `&texture` is computed for draw2DImage.
+
+Attempts (6, limit reached):
+
+| # | Form | Size | nrd |
+|---|---|---|---|
+| 1 | early returns, element-wise matrix copy | 1884 | 1220 |
+| 2 | nested ifs, implicit matrix copy, separate product function | 1872 | 1187 |
+| 3 | `unspecified_bool_type` in intrusive_ptr, `return` after the batch path | 1868 | 1205 |
+| 4 | product in `multiplyBy` called by `operator*=`, `rect` and `position2d` constructors with initializer lists | 1864 | 445 |
+| 5 | 2D driver read into a local before the destination rectangle | 1868 | 171 |
+| 6 | attempt 5 with a named `const intrusive_ptr<ITexture>&` before the destination, and an unused-looking `position2d margin(120, 0)` at the top | 1824 | 1256 |
+
+Findings that hold:
+
+- Matrix elements M[12] to M[15] are never spilled because retail rereads them
+  from the matrix. The other elements are loaded in reverse order of first use,
+  which is what the compiler does for an implicit copy.
+- The order of the matrix spill slots needs the temporary to be two inline
+  levels below PaintModule.
+- Attempt 6 fixed the tail and the application pointer's slot but changed the
+  layout of the bounds path, which accounts for its size. The operand registers
+  did not change.
+
+Not tried: attempt 5 with only the named texture reference of attempt 6. That
+should fix the tail and leave the slot and the operand registers.

@@ -1,39 +1,37 @@
-# GS3DStuff::PrintNodeProperties research
+# GS3DStuff::PrintNodeProperties (0x29697c, 400 B), nonmatching
 
-Inactive source for
-`_ZN9GS3DStuff19PrintNodePropertiesEPN6glitch5scene10ISceneNodeEbi`
-(0x29697d, 400 bytes). GOT mode `miami_got_generic_v1`, using the RECIPE.md
-flags plus `-fstack-protector`; the kept form also needs `-fno-tree-ch`. No
-credit. Adapted from WCH GS3DStuff.cpp.
+Source: `GS3DStuffPrintNodeProperties.cpp`, measured inside `tu-gs3dstuff`
+with the unit's flags. 6 attempts in all, so the limit is reached.
 
-## Miami facts
-- The printf calls are compiled out, but the four getType() calls of each
-  printf (vtable +188) are still made.
-- The leaf test uses the out-of-line `getChildren()` twice. The recursion loop
-  uses the inline child list at node+244 and the null-checked hook-to-node cast.
-- The indent string is an STLport std::string, 24 bytes at sp+12. Its calls
-  are `_M_allocate_block(16)` at construction,
-  `_M_append(first, first + 2)` with the 2-space string at 0x5b8518, and
-  `_M_deallocate_block()` at the end.
+Attempt 6 is 400 B against 400 B with 6 differing non-relocation bytes (184
+of 184 instructions, first difference at 0x80). Everything else agrees: the
+frame, the block order, both loops, the pool and the calls.
 
-## The loop puzzle
-Retail **copies** the header of the depth loop (`cmp depth,#0; ble` before the
-body) but does **not** copy the header of the child-list loop (entry `b test`).
-This is the same uncopied list-loop shape as in CleanNode and FindAMesh.
-- With `-fno-tree-ch` the list loop matches but the depth loop loses its header copy.
-- Without the flag both loops are copied.
-So `-fno-tree-ch` alone does not explain this function. Something in the
-original list-loop source makes `do_while_loop_p` true (a non-empty header with
-an empty latch) or otherwise stops tree-ch from copying that loop alone.
+The only difference is one register swap:
 
-## Attempts (5)
-1. WCH form plus `-fno-tree-ch`: 396 bytes, non_reloc_diff 199. List loop OK;
-   depth loop not copied, so `count` and the indent registers shift.
-2. Header-load form `while ((child = child->next) != end)` without the flag:
-   404 bytes, list loop still copied.
-3. `ChildLink` derived-hook iteration (a pointer conversion in the condition):
-   388 bytes. Depth loop matches; list loop still copied and loses the null check.
-4. **Kept:** guarded do-while depth loop plus `-fno-tree-ch`: 400 = 400,
-   non_reloc_diff 108. `count` is allocated early (r7 instead of sl), and the
-   list-loop registers differ.
+| Value | Retail | Ours |
+| --- | --- | --- |
+| `count` | sl | r9 |
+| end of the indentation text (begin + 2) | r9 | sl |
+
+## What solved the earlier puzzle
+- The child loop uses `SChildIterator`, whose `operator!=` is `!(a == b)`, so
+  its header is not copied, while the plain `for` over `depth` is copied. No
+  `-fno-tree-ch` is needed.
+- The string is a real `std::string` view: the base constructor allocates 16
+  bytes, `operator+=(const char*)` calls `_M_append(text, text + strlen(text))`.
+
+## Lead
+In the IRA dump the text end has priority 720 (cost 7928) and `count` has 633
+(cost 8240). The higher one is coloured first and takes sl. Retail needs
+`count` above the text end. The child loop runs at half the frequency of the
+`depth` loop because `if (recursive)` is predicted at 50 %, so a form that
+raises the frequency of the child loop, or shortens the live range of
+`count`, should flip the pair.
+
+## Earlier attempts (5)
+1. WCH form plus `-fno-tree-ch`: 396 bytes, non_reloc_diff 199.
+2. `while ((child = child->next) != end)`: 404 bytes, list loop copied.
+3. `ChildLink` derived-hook iteration: 388 bytes.
+4. Guarded do-while depth loop plus `-fno-tree-ch`: 400 bytes, non_reloc_diff 108.
 5. `count` uninitialized: unchanged.

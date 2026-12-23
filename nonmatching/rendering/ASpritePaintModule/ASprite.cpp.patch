@@ -1,0 +1,307 @@
+diff --git a/src/game/rendering/ASprite.cpp b/src/game/rendering/ASprite.cpp
+index e87ca6d3..c7e81ac6 100644
+--- a/src/game/rendering/ASprite.cpp
++++ b/src/game/rendering/ASprite.cpp
+@@ -21,6 +21,7 @@
+ // +36 rectangles, +40 frames, +44 frame modules, +48 animations, +52 animation frames.
+ 
+ extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
++extern "C" void* memset(void* destination, int value, unsigned int size);
+ 
+ void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+ 
+@@ -50,8 +51,14 @@ inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { object->gra
+ inline void intrusive_ptr_release(const IReferenceCounted* object) { object->drop(); }
+ 
+ namespace core {
+-template<class T> struct position2d { T X, Y; };
++template<class T> struct position2d {
++    position2d(T x, T y) : X(x), Y(y) {}
++    T X, Y;
++};
+ template<class T> struct rect {
++    rect(T x, T y, T x2, T y2) : UpperLeftCorner(x, y), LowerRightCorner(x2, y2) {}
++    T getWidth() const { return LowerRightCorner.X - UpperLeftCorner.X; }
++    T getHeight() const { return LowerRightCorner.Y - UpperLeftCorner.Y; }
+     position2d<T> UpperLeftCorner;
+     position2d<T> LowerRightCorner;
+ };
+@@ -65,11 +72,70 @@ template<class T> struct vector3d {
+     void set(T nx, T ny, T nz) { X = nx; Y = ny; Z = nz; }
+     T X, Y, Z;
+ };
++
++// Column product and identity shortcuts follow Irrlicht 1.5 matrix4.h.
++template<class T> class CMatrix4 {
++public:
++    CMatrix4()
++    {
++        memset(M, 0, 16 * sizeof(T));
++        M[0] = (T)1;
++        M[5] = (T)1;
++        M[10] = (T)1;
++        M[15] = (T)1;
++        definitelyIdentityMatrix = true;
++    }
++    T& operator[](unsigned int index)
++    {
++        definitelyIdentityMatrix = false;
++        return M[index];
++    }
++    CMatrix4& multiplyBy(const CMatrix4& other)
++    {
++        const CMatrix4 temp(*this);
++        M[0] = temp.M[0] * other.M[0] + temp.M[4] * other.M[1] + temp.M[8] * other.M[2] + temp.M[12] * other.M[3];
++        M[1] = temp.M[1] * other.M[0] + temp.M[5] * other.M[1] + temp.M[9] * other.M[2] + temp.M[13] * other.M[3];
++        M[2] = temp.M[2] * other.M[0] + temp.M[6] * other.M[1] + temp.M[10] * other.M[2] + temp.M[14] * other.M[3];
++        M[3] = temp.M[3] * other.M[0] + temp.M[7] * other.M[1] + temp.M[11] * other.M[2] + temp.M[15] * other.M[3];
++
++        M[4] = temp.M[0] * other.M[4] + temp.M[4] * other.M[5] + temp.M[8] * other.M[6] + temp.M[12] * other.M[7];
++        M[5] = temp.M[1] * other.M[4] + temp.M[5] * other.M[5] + temp.M[9] * other.M[6] + temp.M[13] * other.M[7];
++        M[6] = temp.M[2] * other.M[4] + temp.M[6] * other.M[5] + temp.M[10] * other.M[6] + temp.M[14] * other.M[7];
++        M[7] = temp.M[3] * other.M[4] + temp.M[7] * other.M[5] + temp.M[11] * other.M[6] + temp.M[15] * other.M[7];
++
++        M[8] = temp.M[0] * other.M[8] + temp.M[4] * other.M[9] + temp.M[8] * other.M[10] + temp.M[12] * other.M[11];
++        M[9] = temp.M[1] * other.M[8] + temp.M[5] * other.M[9] + temp.M[9] * other.M[10] + temp.M[13] * other.M[11];
++        M[10] = temp.M[2] * other.M[8] + temp.M[6] * other.M[9] + temp.M[10] * other.M[10] + temp.M[14] * other.M[11];
++        M[11] = temp.M[3] * other.M[8] + temp.M[7] * other.M[9] + temp.M[11] * other.M[10] + temp.M[15] * other.M[11];
++
++        M[12] = temp.M[0] * other.M[12] + temp.M[4] * other.M[13] + temp.M[8] * other.M[14] + temp.M[12] * other.M[15];
++        M[13] = temp.M[1] * other.M[12] + temp.M[5] * other.M[13] + temp.M[9] * other.M[14] + temp.M[13] * other.M[15];
++        M[14] = temp.M[2] * other.M[12] + temp.M[6] * other.M[13] + temp.M[10] * other.M[14] + temp.M[14] * other.M[15];
++        M[15] = temp.M[3] * other.M[12] + temp.M[7] * other.M[13] + temp.M[11] * other.M[14] + temp.M[15] * other.M[15];
++        definitelyIdentityMatrix = false;
++        return *this;
++    }
++
++    CMatrix4& operator*=(const CMatrix4& other)
++    {
++        if (other.definitelyIdentityMatrix)
++            return *this;
++        return multiplyBy(other);
++    }
++
++    T M[16];
++    bool definitelyIdentityMatrix;          // +64
++};
++typedef CMatrix4<float> matrix4;
+ } // namespace core
+ 
+ namespace video {
+ 
+ struct SColor {
++    SColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
++        : r(red), g(green), b(blue), a(alpha)
++    {
++    }
+     unsigned char r, g, b, a;
+ };
+ 
+@@ -133,7 +199,8 @@ public:
+         return *this;
+     }
+ 
+-    operator bool() const { return px != 0; }
++    typedef T* intrusive_ptr::*unspecified_bool_type;
++    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+     T* operator->() const { return px; }
+     T* get() const { return px; }
+ 
+@@ -141,6 +208,12 @@ private:
+     T* px;
+ };
+ 
++template<class T>
++inline bool operator==(const intrusive_ptr<T>& a, const intrusive_ptr<T>& b)
++{
++    return a.get() == b.get();
++}
++
+ // Out of line in retail (another TU).
+ template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+ 
+@@ -183,6 +256,49 @@ public:
+ } // namespace video
+ } // namespace glitch
+ 
++namespace glitch {
++namespace video {
++
++enum E_TRANSFORMATION_STATE { ETS_WORLD = 1 };
++
++class IVideoDriver {
++public:
++    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
++    virtual void s4(); virtual void s5(); virtual void s6(); virtual void s7();
++    virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
++    virtual void s12(); virtual void s13(); virtual void s14(); virtual void s15();
++    virtual void s16(); virtual void s17(); virtual void s18();
++    virtual void setTransform(E_TRANSFORMATION_STATE state, const core::matrix4& transform); // +0x4c
++};
++
++class C2DDriver {
++public:
++    void draw2DImage(const boost::intrusive_ptr<ITexture>& texture,
++                     const core::rect<int>& destination, const core::rect<int>& source,
++                     const core::rect<int>* clip, const SColor* colors, bool useAlphaChannel);
++};
++
++} // namespace video
++
++struct GlitchDevice {
++    unsigned char unknown0[16];
++    video::IVideoDriver* driver;            // +16
++    video::C2DDriver* driver2d;             // +20
++};
++} // namespace glitch
++
++class Application {
++public:
++    static Application* GetInstance();
++    void GetScreenScaleFactors(float& x, float& y) const;
++
++    unsigned char unknown0[0x179bc];
++    glitch::GlitchDevice* device;           // +0x179bc
++};
++
++extern bool gUseDraw2dOptim;
++extern bool bNoScale;
++
+ glitch::video::CTextureManager* GetTextureManager();
+ 
+ // ---------------------------------------------------------------------------
+@@ -215,6 +331,11 @@ public:
+         unsigned char kind, unknown1;
+         short unknown2, unknown4, width, height;
+     };
++    // Byte-loaded view of the same record.
++    struct __attribute__((packed)) PackedModule {
++        unsigned char kind, unknown1;
++        short x, y, width, height;
++    };
+     // 8-byte frame-module record; module index at +0.
+     struct __attribute__((packed)) FModule {
+         unsigned short module;
+@@ -271,6 +392,7 @@ public:
+         virtual ~Renderer();
+         void Begin();
+         void Clear();
++        boost::intrusive_ptr<glitch::video::ITexture> GetTexture() const { return m_texture; }
+         void AppendQuad(const glitch::core::rect<int>& destination,
+                         const glitch::core::rect<int>& source,
+                         const glitch::video::SColor& color);
+@@ -309,6 +431,7 @@ public:
+     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
+     int GetAFrameTime(int animation, int frame) const;
+     int GetModuleIdx(const char* name);
++    void PaintModule(int module, int x, int y, int flags) const;
+     void PaintFModule(int frame, int module, int x, int y, int flags) const;
+     void PaintFrame(int frame, int x, int y, int flags) const;
+     void MakeImage(int image, unsigned int flags);
+@@ -316,13 +439,16 @@ public:
+     void _erasePtr();
+ 
+     static Renderer* s_renderer;
++    static glitch::core::matrix4 s_global_transform;
++    static float s_global_scale;
++    static glitch::video::SColor* s_global_color;
+ 
+ private:
+     ASpriteData* data;                                          // +4
+     bool ownsData;                                              // +8
+     boost::intrusive_ptr<glitch::video::ITexture> texture;      // +12
+-    unsigned char unknown16[16];
+-    bool unknown32;                                             // +32
++    mutable SpriteBounds bounds;                                // +16
++    bool unknown32;                                             // +32: only measure
+     bool unknown33;                                             // +33
+     int unknown36;                                              // +36
+     int unknown40;                                              // +40
+@@ -492,6 +618,87 @@ void ASprite::_setPtr(unsigned char* bytes)
+         data->Swap();
+ }
+ 
++// Draws one module, or only extends the measured bounds. Modules of the batch texture
++// go to the sprite renderer; others are drawn through the 2D driver under the sprite
++// transform.
++namespace {
++template<class T> inline const T& smaller(const T& a, const T& b) { return b < a ? b : a; }
++template<class T> inline const T& larger(const T& a, const T& b) { return a < b ? b : a; }
++inline int magnitude(int value) { return value < 0 ? -value : value; }
++} // namespace
++
++void ASprite::PaintModule(int module, int x, int y, int flags) const
++{
++    if (texture) {
++        Application* application = Application::GetInstance();
++        const ASpriteData::PackedModule* modules =
++            reinterpret_cast<const ASpriteData::PackedModule*>(
++                reinterpret_cast<const char*>(data) + data->modules);
++        const ASpriteData::PackedModule* entry = modules + module;
++        const int sourceX = entry->x;
++        const int sourceY = entry->y;
++        const int width = entry->width;
++        const int height = entry->height;
++        if (unknown32) {
++            bounds.left = smaller(x, bounds.left);
++            bounds.top = smaller(y, bounds.top);
++            bounds.right = larger(x + width, bounds.right);
++            bounds.bottom = larger(y + height, bounds.bottom);
++        } else if (entry->kind != 5) {
++            if (unknown33)
++                x += 120;
++            int clipWidth = unknown44;
++            if (clipWidth < 0)
++                clipWidth = width;
++            int clipHeight = unknown48;
++            if (clipHeight < 0)
++                clipHeight = height;
++            glitch::core::rect<int> clip(x + unknown36, y + unknown40,
++                                         x + clipWidth, y + clipHeight);
++            glitch::core::rect<int> source(sourceX, sourceY, sourceX + width, sourceY + height);
++            if (flags & 16) {
++                const int right = source.LowerRightCorner.X;
++                source.LowerRightCorner.X = source.UpperLeftCorner.X;
++                source.UpperLeftCorner.X = right;
++            }
++            if (flags & 32) {
++                const int bottom = source.LowerRightCorner.Y;
++                source.LowerRightCorner.Y = source.UpperLeftCorner.Y;
++                source.UpperLeftCorner.Y = bottom;
++            }
++
++            if (gUseDraw2dOptim && s_renderer && s_renderer->GetTexture() == texture) {
++                glitch::video::SColor color(255, 255, 255, 255);
++                if (s_global_color)
++                    memcpy(&color, s_global_color, sizeof(color));
++                s_renderer->AppendQuad(clip, source, color);
++                return;
++            }
++
++            float scaleX = 0.0f;
++            float scaleY = 0.0f;
++            glitch::core::matrix4 transform;
++            application->GetScreenScaleFactors(scaleX, scaleY);
++            if (bNoScale) {
++                scaleX = 1.0f;
++                scaleY = 1.0f;
++            } else {
++                scaleX *= s_global_scale;
++                scaleY *= s_global_scale;
++            }
++            transform[0] = scaleX;
++            transform[5] = scaleY;
++            transform[10] = 1.0f;
++            transform *= s_global_transform;
++            application->device->driver->setTransform(glitch::video::ETS_WORLD, transform);
++            glitch::video::C2DDriver* driver2d = application->device->driver2d;
++            const glitch::core::rect<int> destination(
++                x, y, x + magnitude(source.getWidth()), y + magnitude(source.getHeight()));
++            driver2d->draw2DImage(texture, destination, source, &clip, s_global_color, false);
++        }
++    }
++}
++
+ ASprite::ASprite(unsigned char* bytes)
+     : data(0), ownsData(false), texture(0), unknown32(false), unknown33(true),
+       unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)

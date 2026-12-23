@@ -15,11 +15,13 @@
 // at +0x300). Partial private declarations only.
 //
 // onAnimate is declared first in BulletTraceManager, so it is the key function and this file
-// emits the vtable, VTT and construction vtables. PlayBulletTrace and the
-// constructors are still open. The TU also carries glitch::ps::vHalf from the particle headers, whose static
+// emits the vtable, VTT and construction vtables. The constructors are
+// still open. The TU also carries glitch::ps::vHalf from the particle headers, whose static
 // initializer precedes the getBoundingBox guard in the TU's .bss.
 
 extern "C" void* memset(void* destination, int value, __SIZE_TYPE__ size);
+extern "C" double sqrt(double);
+extern "C" long lrand48();
 
 namespace std {
 template <typename CharT>
@@ -79,6 +81,8 @@ public:
         Z *= scale;
         return *this;
     }
+    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+    T getLength() const { return (T)sqrt((double)(X * X + Y * Y + Z * Z)); }
     vector3d& normalize();
 
     T X;
@@ -553,6 +557,9 @@ public:
     virtual const glitch::scene::BoundingBox& getBoundingBox() const;
 
     glitch::scene::ISceneNode** getImpacts();
+    void PlayBulletTrace(const glitch::core::vector3d<float>& start,
+                         const glitch::core::vector3d<float>& target, bool showImpact,
+                         const glitch::core::vector3d<float>& impact);
 
 private:
     unsigned char unknown11c[0x12c - 0x11c];
@@ -589,6 +596,36 @@ const glitch::scene::BoundingBox& BulletTraceManager::getBoundingBox() const
 {
     static glitch::core::aabbox3d<float> EmptyBox(0, 0, 0, 0, 0, 0);
     return EmptyBox;
+}
+
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/combat/BulletTraceManager.cpp:85. Miami stretches traces shorter than 400 units.
+typedef glitch::core::vector3d<float> Vector3;
+
+void BulletTraceManager::PlayBulletTrace(const Vector3& start, const Vector3& target,
+                                         bool showImpact, const Vector3& impact)
+{
+    if (traceCount < 8) {
+        int index = traceCount++;
+        traces[index].start = start;
+        traces[index].target = target;
+        traces[index].showImpact = showImpact;
+        if (showImpact)
+            traces[index].impact = impact;
+        traces[index].width = 3.0f;
+        Vector3 delta = traces[index].target - traces[index].start;
+        float length = delta.getLength();
+        if (length < 400.0f) {
+            traces[index].target = delta * (400.0f / length) + traces[index].start;
+            length = 400.0f;
+        }
+        traces[index].progress = 250.0f / length;
+        traces[index].rate = 400.0f / length;
+        traces[index].current = traces[index].rate
+            + traces[index].progress * -0.01f * static_cast<float>(lrand48() % 100);
+        if (traces[index].current + traces[index].progress > 1.0f)
+            traces[index].current = traces[index].rate - traces[index].progress - 0.001f;
+    }
 }
 
 // Advances every trace. A trace that has reached its target shows its impact flash, turned

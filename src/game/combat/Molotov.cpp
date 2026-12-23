@@ -216,7 +216,8 @@ public:
     LevelObject();
     void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
 
-    unsigned char unknown4[0x10 - 0x4];
+    unsigned short flags;               // +4
+    unsigned char unknown6[0x10 - 0x6];
     glitch::scene::ISceneNode* sceneNode;   // +16
     unsigned char unknown14[0x18 - 0x14];
     class PhysicAttributes* physics;    // +24
@@ -322,7 +323,9 @@ public:
     }
 
     unsigned short flags;       // +0x00
-    unsigned char unknown02[0x40 - 0x02];
+    unsigned char unknown02[0x04 - 0x02];
+    b2Vec2 position;            // +0x04
+    unsigned char unknown0c[0x40 - 0x0c];
     b2Vec2 linearVelocity;      // +0x40
     float unknown72;            // +0x48
     float unknown76;            // +0x4c
@@ -361,6 +364,8 @@ public:
     ~PhysicAttributes();
     void SetPhysicInfo(const PhysicAttributes& source, int sourceIndex, int targetIndex);
     void SetIsOnGround(int, bool);
+    float GetHeight(const Vector3& position, float range, int flags, bool exact);
+    void ResetPlaneGrounds();
     static b2World* s_world;
 
     int index;
@@ -446,15 +451,15 @@ private:
     int value64;              // +64
     int value68;              // +68
     int explosionSize;        // +72
-    int value76;              // +76
+    int launchDelay;          // +76
     int launchTimer;          // +80
-    int value84;              // +84
+    int flightTime;           // +84
     unsigned int value88;     // +88, launch range
     unsigned int timerStart;  // +92
     int value96;              // +96
     bool exploded;            // +100
     bool launched;            // +101
-    bool flag102;             // +102, aims at the point in value140
+    bool checkStartDistance;  // +102, aims at the point in value140
     Vector3 value104;         // +104
     Vector3 value116;         // +116
     Vector3 value128;         // +128
@@ -467,9 +472,9 @@ private:
     float value172;           // +172
     float value176;           // +176
     float value180;           // +180
-    float value184;           // +184
-    float value188;           // +188
-    float value192;           // +192
+    float verticalSpeed;           // +184
+    float height;           // +188
+    float gravity;           // +192
 };
 
 void Molotov::debug(glitch::video::IVideoDriver*)
@@ -515,6 +520,47 @@ void Molotov::setLauncher(Character* character)
     physics->SetPhysicInfo(*character->physics, 0, 0);
 }
 
+// Moves the flying molotov (one Box2D unit is 100 world units), tells the launcher once the
+// launch delay has passed and explodes it on the ground or near the point in value140.
+void Molotov::Update(int elapsed)
+{
+    if (body) {
+        flightTime += elapsed;
+        float directionX = body->position.x;
+        float directionY = body->position.y;
+        float delta = static_cast<float>(elapsed);
+        height = verticalSpeed * delta + height;
+        float newHeight = height;
+        verticalSpeed = verticalSpeed - delta / gravity;
+        if (newHeight > physics->GetHeight(GetPosition(), 10.0f, 0, false))
+            SetPosition(Vector3(directionX * 100.0f, directionY * 100.0f, height));
+        else
+            explode(true);
+    }
+    if (launched) {
+        launchTimer += elapsed;
+        if (launchTimer >= launchDelay) {
+            launcher->onMolotovLaunched();
+            launchTimer = 0;
+            launched = false;
+        }
+    }
+    if (checkStartDistance) {
+        float distance = GetPosition().X - value140.X;
+        distance = distance * distance;
+        float dy = GetPosition().Y - value140.Y;
+        dy = dy * dy;
+        distance += dy;
+        if (distance < 900.0f)
+            explode(true);
+    }
+    if (exploded) {
+        flags |= 16;
+        exploded = false;
+    }
+    physics->ResetPlaneGrounds();
+}
+
 void Molotov::Load(const Structs::Molotov& data)
 {
     LevelObject::Load(data, 0);
@@ -525,7 +571,7 @@ void Molotov::Load(const Structs::Molotov& data)
     value64 = data.value88;
     value68 = data.value80;
     explosionSize = data.value64;
-    value76 = data.value84;
+    launchDelay = data.value84;
     value96 = data.value68;
     physics = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\Weapon\\Molotov.cpp", 89, 1)
         PhysicAttributes(1, 0, true);
@@ -552,19 +598,19 @@ Molotov::~Molotov()
         launchTimer = 0;
         launched = false;
     }
-    value84 = 0;
+    flightTime = 0;
 }
 
 Molotov::Molotov()
 {
     exploded = false;
     launched = false;
-    flag102 = false;
+    checkStartDistance = false;
     body = 0;
     weapon = 0;
     launcher = 0;
     launchTimer = 0;
-    value84 = 0;
+    flightTime = 0;
     value88 = 0;
     timerStart = 0;
     value96 = 0;
@@ -588,14 +634,15 @@ Molotov::Molotov()
     value116.X = 0;
     value116.Y = 0;
     value116.Z = 0;
-    value184 = 0;
-    value188 = 0;
-    value192 = 300.0f;
+    verticalSpeed = 0;
+    height = 0;
+    gravity = 300.0f;
     Explosion::loadExplosion(0);
 }
 
-// Follows the matched Rocket::launch and Grenade::launch. With flag102 set the throw is shortened so
-// that it lands on the point in value140; a point out of range falls back to the full-range throw.
+// Follows the matched Rocket::launch and Grenade::launch. With checkStartDistance set the throw is
+// shortened so that it lands on the point in value140; a point out of range falls back to the
+// full-range throw.
 // Retail shares the end of that fallback with the plain throw, hence the jump into its block.
 void Molotov::launch(Vector3 direction, Vector3 position, bool detonate)
 {
@@ -604,7 +651,7 @@ void Molotov::launch(Vector3 direction, Vector3 position, bool detonate)
     value116 = value128 = position;
     launched = true;
     launchTimer = 0;
-    value84 = 0;
+    flightTime = 0;
     glitch::core::CMatrix4 transformation(sceneNode->getAbsoluteTransformation());
     Application::GetInstance()->device->sceneManager->rootSceneNode->addChild(sceneNode);
     sceneNode->setRelativeTransformation(transformation);
@@ -643,12 +690,12 @@ void Molotov::launch(Vector3 direction, Vector3 position, bool detonate)
     float range = static_cast<float>(weapon->getRange());
     if (static_cast<float>(value88) > range)
         value88 = static_cast<unsigned int>(range);
-    if (!flag102) {
+    if (!checkStartDistance) {
         value164 = static_cast<float>(value88);
         value176 = value164 / static_cast<float>(value64 * 2) * 10.0f;
     fullRange:
-        value184 = value176 / value192;
-        value188 = position.Z;
+        verticalSpeed = value176 / gravity;
+        height = position.Z;
     } else {
         const Vector3& start = launcher->GetPosition();
         float deltaY = start.Y - value140.Y;
@@ -657,18 +704,18 @@ void Molotov::launch(Vector3 direction, Vector3 position, bool detonate)
         float distance = b2Vec2(deltaX, deltaY).Length();
         float maxDistance = static_cast<float>(value88);
         if (maxDistance < distance) {
-            flag102 = false;
+            checkStartDistance = false;
             value176 = maxDistance / static_cast<float>(value64 * 2) * 10.0f;
             goto fullRange;
         }
         if (deltaZ > 0.0f) {
             value176 = distance / static_cast<float>(value64 * 2) * 10.0f;
-            value184 = value176 / value192 + deltaZ / value192 / (value176 * -2.0f / value192);
-            value188 = position.Z;
+            verticalSpeed = value176 / gravity + deltaZ / gravity / (value176 * -2.0f / gravity);
+            height = position.Z;
         } else {
             value176 = distance / static_cast<float>(value64 * 2) * 10.0f;
-            value184 = value176 / value192 + deltaZ / value192 / (value176 * -2.0f / value192);
-            value188 = position.Z;
+            verticalSpeed = value176 / gravity + deltaZ / gravity / (value176 * -2.0f / gravity);
+            height = position.Z;
         }
     }
     value104.Z = 0.0f;

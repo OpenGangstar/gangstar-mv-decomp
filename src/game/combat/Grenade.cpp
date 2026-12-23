@@ -2,8 +2,8 @@
 // verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former per-function
 // units (CombatGrenadeLoad.cpp, GrenadeDestructors.cpp, GrenadeLauncher.cpp, GrenadeTimer.cpp,
 // Grenade::debug from GrenadeAccessors.cpp and Grenade::explode from
-// GrenadeMolotovExplode.cpp). Functions appear in retail address order; Grenade::Update
-// is not matched yet and is only declared; launch follows the matched Rocket::launch.
+// GrenadeMolotovExplode.cpp). Functions appear in retail address order; launch follows the
+// matched Rocket::launch.
 //
 // The destructors follow the Rocket destructor shape with Miami offsets, adapted from
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/combat/Rocket.cpp:126
@@ -13,10 +13,7 @@
 // rest is reconstructed from Miami retail assembly.
 //
 // Grenade::getBody is a retail WEAK inline virtual reached only through Grenade's vtable.
-// Until Grenade::Update is matched it is emitted through __attribute__((used)) and listed
-// in kept_weak (got-tools v3.7.6, item E). Update, defined elsewhere for now, is declared
-// first, so it is the key function and the vtable stays external (retail reaches it through
-// the GOT).
+// Update is the key function, so this unit emits the vtable; getBody stays listed in kept_weak.
 //
 // Partial Miami ABI views; field names are provisional. Grenade holds the Box2D body +44,
 // the launching weapon +48, the launcher +52, damage and radius +56/+60, explosion size
@@ -30,6 +27,7 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
 }
 
 extern "C" void* memcpy(void*, const void*, unsigned int);
+extern "C" float fabsf(float);
 
 namespace glitch {
 namespace core {
@@ -299,6 +297,11 @@ struct b2CircleDef : public b2ShapeDef {
     float radius;
 };
 
+struct b2Shape {
+    unsigned char unknown00[0x1c];
+    float restitution;          // +0x1c
+};
+
 class b2Body {
 public:
     void* CreateShape(b2ShapeDef* def);
@@ -312,13 +315,17 @@ public:
     }
 
     unsigned short flags;       // +0x00
-    unsigned char unknown02[0x40 - 0x02];
+    unsigned char unknown02[0x04 - 0x02];
+    b2Vec2 position;            // +0x04
+    unsigned char unknown0c[0x40 - 0x0c];
     b2Vec2 linearVelocity;      // +0x40
     float unknown72;            // +0x48
     float unknown76;            // +0x4c
     float unknown80;            // +0x50
     float unknown84;            // +0x54
-    unsigned char unknown58[0x8c - 0x58];
+    unsigned char unknown58[0x64 - 0x58];
+    b2Shape* shapeList;         // +0x64
+    unsigned char unknown68[0x8c - 0x68];
     float sleepTime;            // +0x8c
     void* userData;             // +0x90
 };
@@ -352,6 +359,8 @@ public:
     // PhysicAttributes::SetPhysicInfo is at 0x2ad4c0.
     void SetPhysicInfo(const PhysicAttributes& source, int sourceIndex, int targetIndex);
     void SetIsOnGround(int, bool);
+    float GetHeight(const Vector3& position, float range, int flags, bool exact);
+    void ResetPlaneGrounds();
 
     static b2World* s_world;
 
@@ -416,7 +425,8 @@ public:
 
     void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
 
-    unsigned char unknown4[12];
+    unsigned short flags;           // +4
+    unsigned char unknown6[10];
     glitch::scene::ISceneNode* sceneNode;   // +16
     unsigned char unknown20[4];
     PhysicAttributes* physics;      // +24, read through a Character by Grenade::setLauncher
@@ -436,6 +446,7 @@ struct Weapon {
 
     unsigned char unknown00[0x6c];
     int activeProjectile;       // +0x6c
+    unsigned int fuseTime;      // +0x70
 };
 
 class Grenade : public LevelObject {
@@ -461,9 +472,9 @@ private:
     int value64;              // +64
     int value68;              // +68
     int explosionSize;        // +72
-    int value76;              // +76
+    int launchDelay;              // +76
     int launchTimer;          // +80
-    int value84;              // +84
+    int flightTime;              // +84
     unsigned int value88;     // +88, launch range
     unsigned int timerStart;  // +92
     bool exploded;            // +96
@@ -483,12 +494,12 @@ private:
     float value168;           // +168
     float value172;           // +172
     float value176;           // +176
-    float value180;           // +180
-    float value184;           // +184
-    float value188;           // +188
+    float verticalSpeed;           // +180
+    float height;           // +184
+    float gravity;           // +188
 };
 
-inline __attribute__((used)) const void* Grenade::getBody() const
+inline const void* Grenade::getBody() const
 {
     return body;
 }
@@ -533,6 +544,50 @@ void Grenade::setLauncher(Character* character)
     physics->SetPhysicInfo(*character->physics, 0, 0);
 }
 
+// Moves the flying grenade (one Box2D unit is 100 world units) or bounces it off the ground,
+// tells the launcher once the launch delay has passed and explodes it when the fuse runs out.
+void Grenade::Update(int elapsed)
+{
+    if (body) {
+        flightTime += elapsed;
+        float x = body->position.x * 100.0f;
+        float y = body->position.y * 100.0f;
+        float delta = static_cast<float>(elapsed);
+        height = verticalSpeed * delta + height;
+        float newHeight = height;
+        verticalSpeed = verticalSpeed - delta / gravity;
+        if (newHeight > physics->GetHeight(GetPosition(), 10.0f, 0, false)) {
+            SetPosition(Vector3(x, y, height));
+        } else {
+            const b2Body* current = static_cast<const b2Body*>(getBody());
+            float speedY = current->linearVelocity.y;
+            float speedX = current->linearVelocity.x;
+            float bounce = static_cast<const b2Body*>(getBody())->shapeList->restitution;
+            b2Body* state = const_cast<b2Body*>(static_cast<const b2Body*>(getBody()));
+            state->linearVelocity.y = speedY * bounce;
+            state->linearVelocity.x = speedX * bounce;
+            float speed = fabsf(verticalSpeed);
+            verticalSpeed = bounce * speed;
+            SetPosition(Vector3(x, y, physics->GetHeight(GetPosition(), 10.0f, 0, false) + 1.0f));
+        }
+        physics->ResetPlaneGrounds();
+    }
+    if (launched) {
+        launchTimer += elapsed;
+        if (launchTimer >= launchDelay) {
+            launcher->onGrenadeLaunched();
+            launchTimer = 0;
+            launched = false;
+        }
+    }
+    if (Application::GetInstance()->device->timer->getRealTime() - timerStart > weapon->fuseTime)
+        explode(true);
+    if (exploded) {
+        flags |= 16;
+        exploded = false;
+    }
+}
+
 void Grenade::Load(const Structs::Grenade& data)
 {
     LevelObject::Load(data, 0);
@@ -543,7 +598,7 @@ void Grenade::Load(const Structs::Grenade& data)
     value64 = data.value88;
     value68 = data.value80;
     explosionSize = data.value64;
-    value76 = data.value84;
+    launchDelay = data.value84;
     physics = new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\Weapon\\Grenade.cpp", 87, 1)
         PhysicAttributes(1, 0, true);
 }
@@ -569,7 +624,7 @@ Grenade::~Grenade()
         launchTimer = 0;
         launched = false;
     }
-    value84 = 0;
+    flightTime = 0;
 }
 
 Grenade::Grenade()
@@ -581,7 +636,7 @@ Grenade::Grenade()
     weapon = 0;
     launcher = 0;
     launchTimer = 0;
-    value84 = 0;
+    flightTime = 0;
     value88 = 0;
     timerStart = 0;
     value124.Y = 0;
@@ -597,7 +652,7 @@ Grenade::Grenade()
     value168 = 0;
     value172 = 0;
     value176 = 0;
-    value180 = 0;
+    verticalSpeed = 0;
     value100.X = 0;
     value100.Y = 0;
     value100.Z = 0;
@@ -605,8 +660,8 @@ Grenade::Grenade()
     value112.Y = 0;
     value112.Z = 0;
     value124.X = 0;
-    value184 = 0;
-    value188 = 300.0f;
+    height = 0;
+    gravity = 300.0f;
     Explosion::loadExplosion(0);
 }
 
@@ -617,7 +672,7 @@ void Grenade::launch(Vector3 direction, Vector3 position, bool detonate)
     value112 = value124 = position;
     launched = true;
     launchTimer = 0;
-    value84 = 0;
+    flightTime = 0;
     glitch::core::CMatrix4 transformation(sceneNode->getAbsoluteTransformation());
     Application::GetInstance()->device->sceneManager->rootSceneNode->addChild(sceneNode);
     sceneNode->setRelativeTransformation(transformation);
@@ -658,8 +713,8 @@ void Grenade::launch(Vector3 direction, Vector3 position, bool detonate)
         value88 = static_cast<unsigned int>(range);
     value160 = static_cast<float>(value88);
     value172 = value160 / static_cast<float>(value64 * 2) * 10.0f;
-    value180 = value172 / value188;
-    value184 = position.Z;
+    verticalSpeed = value172 / gravity;
+    height = position.Z;
     value100.Z = 0.0f;
     sceneNode->setScale(Vector3(2.0f, 2.0f, 2.0f));
 }

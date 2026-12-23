@@ -1,0 +1,138 @@
+diff --git a/src/game/ai/AIController.cpp b/src/game/ai/AIController.cpp
+index 570fc14d..c5c635ec 100644
+--- a/src/game/ai/AIController.cpp
++++ b/src/game/ai/AIController.cpp
+@@ -2,8 +2,7 @@
+ // (STT_FILE #4518, Game/AI), verified in per-TU mode (miami_tu_v1). It merges the former
+ // units AIControllerDecision.cpp, AIControllerReset.cpp, AIControllerLifecycle.cpp and
+ // AIControllerDecisionCtor.cpp on one class view. Functions appear in retail address order.
+-// Not reconstructed here yet: update (nonmatching/ai/AIControllerUpdate.md) and the static
+-// initializer.
++// Not reconstructed here yet: the static initializer.
+ //
+ // Reconstructed from Miami retail assembly (no WCH counterpart). AIController keeps its
+ // owner at +0x000 and the current Behavior at +0x004, then two pairs of Decision stacks
+@@ -13,7 +12,27 @@
+ // stacks reached through +0x184 with the index at +0x17c.
+ 
+ class LevelObject;
+-class Behavior;
++
++class Behavior {
++public:
++    struct Child {
++        int behaviorId;             // +0x00
++        int scriptId;               // +0x04
++        const Behavior* behavior;   // +0x08
++        int* predicate;             // +0x0c
++        void* transition;           // +0x10
++
++        void applyTransition(LevelObject* object) const;
++    };
++
++    virtual bool canEnter(const LevelObject* object) const;
++    virtual bool canExit(const LevelObject* object) const;
++    virtual void enter(LevelObject* object) const;
++    virtual void update(LevelObject* object, int elapsed) const;
++    virtual void exit(LevelObject* object) const;
++
++    const Child* resolveChild(const LevelObject* object, int list) const;
++};
+ 
+ class BehaviorState {
+ public:
+@@ -22,6 +41,8 @@ public:
+     void reset(const Behavior* behavior);
+ 
+ private:
++    friend class AIController;
++
+     const Behavior* behavior;   // +0x00
+     int elapsed;                // +0x04
+ };
+@@ -107,6 +128,85 @@ void AIController::reset()
+     subStackIndex = 0;
+ }
+ 
++// Rebuilds the decision stacks into subStacks, reusing last frame's stack while its root
++// behavior is unchanged, leaves the behaviors that were dropped, updates the active ones
++// and swaps the two sets.
++void AIController::update(int elapsed)
++{
++    const Behavior* next = 0;
++    if (behavior && behavior->canEnter(owner))
++        next = behavior;
++
++    while (next && subStackIndex < 2) {
++        int level = 0;
++        const Behavior::Child* child = 0;
++        if (stackIndex > subStackIndex && next == stacks[subStackIndex].states[0].behavior) {
++            subStacks[subStackIndex] = stacks[subStackIndex];
++            const Behavior* last = 0;
++            for (level = subStacks[subStackIndex].count; level > 0; --level) {
++                last = subStacks[subStackIndex].states[level - 1].behavior;
++                if (!last->canExit(owner))
++                    break;
++            }
++            if (level != 0) {
++                child = last->resolveChild(owner, 0);
++                next = child ? child->behavior : 0;
++            }
++        }
++
++        while (next && level <= 10) {
++            if (next != subStacks[subStackIndex].states[level].behavior) {
++                while (subStacks[subStackIndex].count > level) {
++                    subStacks[subStackIndex].top()->behavior->exit(owner);
++                    subStacks[subStackIndex].pop();
++                }
++                if (child)
++                    child->applyTransition(owner);
++                next->enter(owner);
++                subStacks[subStackIndex].push(next);
++            }
++            child = next->resolveChild(owner, 0);
++            next = child ? child->behavior : 0;
++            ++level;
++        }
++
++        while (subStacks[subStackIndex].count > level) {
++            subStacks[subStackIndex].top()->behavior->exit(owner);
++            subStacks[subStackIndex].pop();
++        }
++
++        child = 0;
++        for (level = subStacks[subStackIndex].count - 1; level > 0 && !child; --level)
++            child = subStacks[subStackIndex].states[level].behavior->resolveChild(owner, 1);
++        next = child ? child->behavior : 0;
++        ++subStackIndex;
++    }
++
++    while (subStackIndex < stackIndex) {
++        while (stacks[stackIndex - 1].count != 0) {
++            stacks[stackIndex - 1].top()->behavior->exit(owner);
++            stacks[stackIndex - 1].pop();
++        }
++        --stackIndex;
++    }
++    while (stackIndex != 0) {
++        while (stacks[stackIndex - 1].count != 0)
++            stacks[stackIndex - 1].pop();
++        --stackIndex;
++    }
++
++    for (int i = 0; i < subStackIndex; ++i) {
++        for (int j = 0; j < subStacks[i].count; ++j)
++            subStacks[i].states[j].behavior->update(owner, elapsed);
++    }
++
++    Decision* previous = subStacks;
++    subStacks = stacks;
++    stacks = previous;
++    stackIndex = subStackIndex;
++    subStackIndex = 0;
++}
++
+ AIController::Decision::Decision()
+ {
+     count = 0;

@@ -166,6 +166,11 @@ public:
 
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
+    void clear()
+    {
+        if (start != finish)
+            finish = start;
+    }
 
 private:
     T* start;
@@ -269,14 +274,30 @@ public:
     virtual void unknown40();
     virtual void Stop();    // 41
     virtual void enable();  // 42
+    virtual void disable();
+    virtual void init();
+    virtual void clean();  // 45
+
+    enum eType { TYPE_11 = 11, TYPE_WORD = 0x7fffffff };
 
     void showHighlight(int mode);
+    eType getType() const { return static_cast<eType>(s_type[typeIndex]); }
+
+    static signed char s_type[];
 
 protected:
-    unsigned char fields4[20];
+    unsigned char fields4[8];
+
+public:
+    LevelObject* next;  // +12
+
+protected:
+    unsigned char fields16[8];
 
 public:
     PhysicAttributes* physics;  // +24
+    unsigned char fields28[8];
+    unsigned char typeIndex;  // +36, index into s_type
 };
 
 class Vehicle : public LevelObject {
@@ -316,14 +337,14 @@ public:
     virtual void unknown14();
     virtual void unknown15();
     virtual void unknown16();
-    virtual void unknown17();
+    virtual Vehicle* getVehicle();       // 17
     virtual Weapon* getCurrentWeapon();  // 18
     virtual void unknown19();
     virtual void unknown20();
     virtual void unknown21();
     virtual void unknown22();
     virtual void unknown23();
-    virtual void unknown24();
+    virtual void moveOutOfVehicle(bool immediate);  // 24
     virtual void unknown25();
     virtual void unknown26();
     virtual void unknown27();
@@ -340,6 +361,9 @@ public:
 
 class Player : public PlayerBase, public Character {
 public:
+    enum eContext { CONTEXT_0 };
+
+    void switchContext(eContext context, bool force);
     bool isRichAsCroesus() const;
     void setLastUsedVehicle(Vehicle* vehicle);
     void subCash(int amount);
@@ -348,7 +372,7 @@ public:
     static Player* s_player;
 
 private:
-    unsigned char unknown32[0x57c - 32];
+    unsigned char unknown44[0x57c - 44];
 
 public:
     int health;        // +0x57c
@@ -371,10 +395,29 @@ public:
 
 class GameObjectManager {
 public:
+    LevelObject* GetFirst(int type);
     Vehicle* CreateGameObjectFromMetatype(int metatype);
 
     static GameObjectManager* s_gom;
 };
+
+class CControlManager {
+public:
+    void exit();
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    void updateUpVector(float angle);
+};
+
+class SideMissionManager {
+public:
+    static void stop(bool abort);
+};
+
+class GSMainMenu;
 
 class Application {
 public:
@@ -390,6 +433,9 @@ public:
 private:
     unsigned char unknown0[0x179e0];
     StringManager* stringManager;  // +0x179e0
+
+public:
+    CControlManager* controlManager;  // +0x179e4
 };
 
 class HudCashCounter {
@@ -400,6 +446,16 @@ public:
     virtual void refresh();  // 3
 };
 
+class Message {
+public:
+    void clearMessage(bool immediate);
+};
+
+class MiniMap {
+public:
+    void deregisterAllForMapTracking();
+};
+
 class CHudManager {
 public:
     static CHudManager* s_hudManager;
@@ -407,16 +463,27 @@ public:
     bool isAnyMessageDisplayed();
 
 private:
-    unsigned char unknown0[184];
+    unsigned char unknown0[156];
+
+public:
+    MiniMap* miniMap;  // +156
+
+private:
+    unsigned char unknown160[24];
 
 public:
     HudCashCounter* cash;  // +184
+    void* unknown188[2];
+    Message* message196;  // +196
+    void* unknown200;
+    Message* message204;  // +204
 };
 
 class StateMachine {
 public:
     static StateMachine* getInstance();
     void popState();
+    template <class T> T* pushState();
     double getTimeStamp() const;
 
     static bool s_isInMainMenu;
@@ -429,6 +496,8 @@ public:
                        int channel);
     void pauseAllSounds();
     void stopLowFpsMusic();
+    void playLowFpsMusic(int music, bool loop);
+    void endCutscene();
     int getPlaylistCount() const;
     int getPlaylist() const;
 };
@@ -436,11 +505,17 @@ public:
 class SaveGame {
 public:
     static bool Exists();
+    static const char* GetDefaultFilename();
 
     SaveGame();
     ~SaveGame();
+    void SampleAndSave(const char* fileName);
     int MiniSaveCurrentMissionID() const;
     void MiniSaveLoad();
+
+    typedef std::vector<int, GameAllocator<int> > IntVector;
+    static IntVector s_missionInterLockID;
+    static IntVector s_missionInterLockValue;
 
 private:
     int unknown0;
@@ -462,7 +537,10 @@ public:
 
 class Script {
 public:
+    enum eType { TYPE_0 = 0, TYPE_1 = 1 };
+
     int getMissionID() const;
+    void run();
 };
 
 typedef std::vector<Script*, GameAllocator<Script*> > ScriptList;
@@ -471,6 +549,7 @@ class ScriptManager {
 public:
     static ScriptManager* getInstance();
     bool isInCinematic() const;
+    Script* getScript(int id, Script::eType type) const;
     bool isChapterStartup(const Script* script) const;
     int getAvailableMissionScripts(ScriptList& scripts, bool includeCurrent) const;
     int getGameSettingCount() const { return gameSettingCount; }
@@ -501,12 +580,14 @@ public:
     const Structs::Mission* mission(int id) const;
     int getState() const;
     int getLastObjectiveText() const;
+    void idle();
 };
 
 class StoryManager {
 public:
     static StoryManager* getInstance();
     void gameLoad(bool newGame);
+    void missionAbort();
 
     void* unknown0;
     Mission* mission;  // +4
@@ -537,6 +618,7 @@ public:
     virtual void UpdateLocalization();  // 6
 
     void SetListener(MenuState* listener);
+    MenuState* GetListener();
     bool IsVisible() const;
 
 protected:
@@ -593,6 +675,12 @@ public:
 };
 
 class Title : public MenuWidget {
+public:
+    void SetTextId(int textId);
+    void SetIcon(const char* icon);
+};
+
+class Help : public MenuWidget {
 public:
     void SetTextId(int textId);
     void SetIcon(const char* icon);
@@ -656,6 +744,10 @@ public:
 
 }  // namespace Widgets
 
+// Widgets::Arrows::ResetCurrentPage on an untyped widget. A cast to Arrows* gives GCC a second
+// copy of the pointer that retail does not have.
+extern "C" void _ZN7Widgets6Arrows16ResetCurrentPageEv(MenuWidget* arrows);
+
 // --- Menu manager ----------------------------------------------------------------------
 
 struct CarRentalOffer {
@@ -673,7 +765,17 @@ struct WeaponShopEntry {
 class MenuManager {
 public:
     static MenuManager* getInstance();
+    // Retail passes the slot as a full word, so the enum is wider than its values need.
+    enum eText { TextTutorial = 11, TextCount = 23, TextWord = 0x7fffffff };
+
     int getDepth() const;
+    int consumedCursors() const;
+    void updateMap();
+    void updateMarkers(int elapsed);
+    void resetHasTutorialActive();
+    void setText(eText text, int id, int* height);
+    void enableAnims(bool enable);
+    void popAll(bool animate);
     MenuState* getState(const char* name) const;
     RenderFX* getMenuFX();
     void push(const char* name, bool animate);
@@ -1112,6 +1214,47 @@ static const AchievementCategory s_achievementCategories[] = {
     { 0x30be, "performance" },
 };
 
+struct HelpCategory {
+    int title;
+    int firstPage;
+    int endPage;
+};
+
+static const HelpCategory s_helpCategories[]
+    __attribute__((section(".rodata._ZN5MenusL16s_helpCategoriesE"))) = {
+    { 0x106b, 0x106c, 0x106d },
+    { 0x106e, 0x106f, 0x1072 },
+    { 0x1073, 0x1074, 0x1077 },
+    { 0x1078, 0x1079, 0x107a },
+    { 0x107f, 0x1080, 0x1081 },
+    { 0x1082, 0x1083, 0x1084 },
+    { 0x107b, 0x107c, 0x107e },
+    { 0x1085, 0x1086, 0x1087 },
+};
+
+// The linker merged this string into the end of "l_h_weapon".
+static const char weaponIcon[] __attribute__((section(".rodata._ZN5MenusL10weaponIconE"))) = "weapon";
+
+struct HelpIcon {
+    int textId;
+    const char* icon;
+};
+
+static const HelpIcon s_helpSpecializedEntries[] = {
+    { 0x106c, "controle" },
+    { 0x106f, "getin" },
+    { 0x1070, "carControlB" },
+    { 0x1071, "carControlA" },
+    { 0x1075, "Attack" },
+    { 0x1076, weaponIcon },
+    { 0x1079, "shop" },
+    { 0x107c, "Radio" },
+    { 0x107d, "CB" },
+    { 0x1080, "repair" },
+    { 0x1083, "rental" },
+    { 0x1086, "wanted" },
+};
+
 }  // namespace Menus
 
 // --- Strings -----------------------------------------------------------------------------
@@ -1149,6 +1292,8 @@ static const char inGameCarRentalName[] __attribute__((section(".rodata._ZL19inG
     "InGameCarRental";
 static const char inGameWeaponShopName[] __attribute__((section(".rodata._ZL20inGameWeaponShopName"))) =
     "InGameWeaponShop";
+static const char emptyIcon[] __attribute__((section(".rodata._ZL9emptyIcon"))) =
+    "empty";
 static const char serviceMissionsName[] __attribute__((section(".rodata._ZL19serviceMissionsName"))) =
     "ServiceMissions";
 static const char mapName[] __attribute__((section(".rodata._ZL7mapName"))) =
@@ -1709,6 +1854,14 @@ void Menus::OptionGameSettings::SetOrientation(int orientation)
     SetOrientation(static_cast<stGameSetting::eOrientation>(orientation));
 }
 
+void Menus::ServiceMissions::Show()
+{
+    MenuWidget* arrows = getWidgetByIndex(18);
+    arrows->SetListener(this);
+    _ZN7Widgets6Arrows16ResetCurrentPageEv(arrows);
+    arrows->GetListener()->Notify(arrows, 1);
+}
+
 bool Menus::Options::Notify(const MenuWidget* widget, int event)
 {
     if (InGameMenu::Notify(widget, event))
@@ -2057,6 +2210,72 @@ void Menus::InfoAbout::OnFSCommand(const char* command, const char* args)
     }
 }
 
+// Set to leave the game for the main menu without the confirmation.
+extern bool Back_to_MainMenu;
+
+void Menus::Map::Update(int elapsed)
+{
+    MenuState::Update(elapsed);
+    inputDelay = static_cast<int>(inputDelay - StateMachine::getInstance()->getTimeStamp());
+    MenuManager* manager = MenuManager::getInstance();
+    if (confirmationEnabled || Back_to_MainMenu) {
+        confirmationEnabled = false;
+        Confirm* confirmation = static_cast<Confirm*>(manager->getState(confirmName));
+        if (confirmation->Confirmed() || Back_to_MainMenu) {
+            Back_to_MainMenu = false;
+            SoundManager::getInstance()->fireAndForget(96, 0, false, 0);
+            if (StoryManager::getInstance()->mission->getState() != 4) {
+                SaveGame save;
+                save.SampleAndSave(SaveGame::GetDefaultFilename());
+            } else {
+                StoryManager::getInstance()->missionAbort();
+            }
+            SideMissionManager::stop(true);
+            CHudManager* hud = CHudManager::s_hudManager;
+            hud->message196->clearMessage(false);
+            hud->message204->clearMessage(false);
+            MenuManager::getInstance()->resetHasTutorialActive();
+            MenuManager::getInstance()->setText(MenuManager::TextTutorial, -1, 0);
+            StoryManager::getInstance()->mission->idle();
+            Player::s_player->switchContext(Player::CONTEXT_0, false);
+            for (int text = 0; text < MenuManager::TextCount; ++text)
+                manager->setText(static_cast<MenuManager::eText>(text), -1, 0);
+            manager->enableAnims(false);
+            manager->popAll(false);
+            StateMachine::getInstance()->popState();
+            SoundManager::getInstance()->endCutscene();
+            SoundManager::getInstance()->playLowFpsMusic(13, true);
+            SaveGame save;
+            save.SampleAndSave(SaveGame::GetDefaultFilename());
+            SaveGame::s_missionInterLockID.clear();
+            SaveGame::s_missionInterLockValue.clear();
+            StateMachine::getInstance()->pushState<GSMainMenu>();
+            if (Player::s_player->getVehicle())
+                Player::s_player->moveOutOfVehicle(true);
+            for (LevelObject* object = GameObjectManager::s_gom->GetFirst(2); object; object = object->next) {
+                switch (object->getType()) {
+                case LevelObject::TYPE_11:
+                    object->clean();
+                    break;
+                }
+            }
+            Player::s_player->switchWeapon(1);
+            Player::s_player->init();
+            if (hud->miniMap)
+                hud->miniMap->deregisterAllForMapTracking();
+            Application::GetInstance()->controlManager->exit();
+            CameraManager::getInstance()->updateUpVector(0.0f);
+            ScriptManager::getInstance()->getScript(80, Script::TYPE_0)->run();
+            return;
+        }
+        SoundManager::getInstance()->fireAndForget(93, 0, false, 0);
+    }
+    if (manager->consumedCursors() <= 0) {
+        manager->updateMap();
+        manager->updateMarkers(elapsed);
+    }
+}
+
 void Menus::MainMenu::Update(int elapsed)
 {
     MenuState::Update(elapsed);
@@ -2235,6 +2454,45 @@ bool Menus::Infos::Notify(const MenuWidget* widget, int event)
             return true;
         }
         break;
+    }
+    return true;
+}
+
+bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
+{
+    if (Infos::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    if (widget != arrows || (event != 1 && event != 2))
+        return false;
+
+    const int page = arrows->GetCurrentPage();
+    int firstPage = 0;
+    for (int category = 0; category < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++category) {
+        const int pageCount = s_helpCategories[category].endPage - s_helpCategories[category].firstPage;
+        const int categoryPage = page - firstPage;
+        if (categoryPage < pageCount) {
+            Widgets::Title* title = static_cast<Widgets::Title*>(manager->getWidgetByIndex(15));
+            title->SetTextId(s_helpCategories[category].title);
+            title->UpdateLocalization();
+            const int textId = categoryPage + s_helpCategories[category].firstPage;
+            Widgets::Help* help = static_cast<Widgets::Help*>(manager->getWidgetByIndex(13));
+            help->SetTextId(textId);
+            const char* icon = emptyIcon;
+            for (int entry = 0;
+                 entry < sizeof(s_helpSpecializedEntries) / sizeof(s_helpSpecializedEntries[0]); ++entry) {
+                if (s_helpSpecializedEntries[entry].textId == textId) {
+                    icon = s_helpSpecializedEntries[entry].icon;
+                    break;
+                }
+            }
+            help->SetIcon(icon);
+            help->UpdateLocalization();
+            break;
+        }
+        firstPage += pageCount;
     }
     return true;
 }

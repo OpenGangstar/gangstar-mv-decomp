@@ -1,0 +1,25 @@
+# Boat::UpdatePhysic(float) near miss
+
+- Symbol: `_ZN4Boat12UpdatePhysicEf`, retail 0x337f40 (Thumb), 6280 bytes.
+- Source: `BoatUpdatePhysic.cpp`, the complete `tu-boat` unit with form 6. It is not selected in the unit.
+- Result: 6296 bytes. A diff of the disassembly, with relocation targets resolved, gives a ratio of 0.9130
+  (2398 of 2624 retail instructions line up with exactly equal operands).
+- Attempts: 6 of 6, the limit. Sizes and exact ratios: 6352 / 0.602, 6356 / 0.652, 6304 / 0.885, 6336 / 0.897,
+  6308 / 0.895, 6296 / 0.913.
+- With the added types every selected function of `tu-boat` still matched at object level. No linked check was made.
+
+Form 6 uses the rules listed in `CarUpdatePhysic.md` (drag, contacts, steering, `isBlocked()`, `getForceBelow()`).
+
+## Remaining differences (retail offset from the function start)
+
+1. Most of the loss is the position of four groups of blocks with otherwise similar code: the zero arm of the drag (0x49a), one
+   half of the wheel height test (0x67e), the friction arm of the player (0x6e0) and the computing arm of the drag
+   (0x77a). Retail has the drag computation inline after the friction arm; ours has it far away.
+   Moto shows the same retail layout for the drag, Car the opposite one.
+2. 0x868 and 0x874: contact block, retail `x * factor` and `y * factor`, ours has the factor first.
+3. 0x916 and 0x92c: the cliff loop uses stack slot 8 instead of 0x10.
+4. 0x1036: position of a two-instruction load with its branch.
+
+Differences after 0x1048 are in the diff of the preserved source and were not analysed one by one.
+Tried without success: a `getPropellerRatio(float&)` helper for the propeller block, `__builtin_expect` on `field1a9`,
+and the drag as a zero-initialised vector with a single `if`.

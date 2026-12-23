@@ -2,7 +2,9 @@
 
 These forms were compiled inside `src/game/characters/Character.cpp` with the flags of `tu-character`
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
-`CharacterTuNearMisses.cpp`. "Differing" counts non-relocation bytes that differ from retail.
+`CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
+`loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
+of the file that has `InitAllInOnes`. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
@@ -11,6 +13,17 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 | `detectIntruder()` | 0x31c514 | 640 / 640 | 232 | 6 |
 | `getClosestVehicleFrom(bool) const` | 0x30cdbc | 612 / 588 | 461 | 4 |
 | `calculateRotation(float, float)` | 0x313660 | 396 / 412 | 260 | 6 |
+| `collisionWithVehicle(Vehicle*, vector3df)` | 0x315f94 | 962 / 962 | see below | 6 |
+| `updatePhysic(int)` | 0x3192d8 | 950 / 950 | see below | 6 |
+| `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
+| `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
+| `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
+| `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 6 |
+| `useWeapon(bool)` | 0x317fe0 | 2388 / 2384 | 6 instructions | 6 |
+| `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
+| `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
+| `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
+| `AllInOneInfo::Construct` | 0x3149f0 | 360 / 360 | one block, 9 instructions | at least 7 |
 
 ## Remaining differences
 
@@ -28,6 +41,72 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
   Testing the two type values in separate `if` statements is needed to avoid a range check.
 - `calculateRotation`: written-out cross product components with negated operands. GCC still folds
   `-Y - (-Z * 0)` into a subtraction, where retail negates by adding 0x80000000 and then calls fadd.
+- `collisionWithVehicle`: same instructions apart from register choice and one block. Retail keeps
+  `this` in r4 and the GOT base in r5 (ours the reverse, and r6/r7 are swapped too) and places the
+  `speed >= 50` block before the other out-of-line blocks; ours places it after the `speed < 50` block.
+  Marking `speed < 50` unlikely moved the block but not to the retail position.
+- `updatePhysic`: block placement only, plus r2 where ours has r3 in two short sequences. Retail puts
+  the falling block straight after its test and enters it from the later state test. Reading the state
+  through a second member name is needed to stop GCC from skipping the `state == 0` test.
+- `onAnimationEnd`: in case 0x93 retail places `fallState = 2` out of line and keeps the flags word
+  loaded across it; ours has it inline and loads the flags again (4 bytes shorter). The blocks of
+  cases 0x79 and the default case after it are therefore in another order.
+- `setProperty`: in case 8 retail falls through to `doorIndex = 1` when `isDriving()` is true and
+  places the remaining tests directly after the switch dispatch. Ours does the opposite, which moves
+  the shared blocks. Marking `isDriving()` likely gives 1404 bytes and another wrong order.
+- `getAttackableTarget`: register choice only. Retail sets r0 to the candidate before it loads the
+  `isTargetable` slot, so the slot offsets are reloaded through r2 and r3 where ours uses r0, r2 and
+  r3; and the zeroed loop index and best pointer have r6 and r7 exchanged. Dividing in a separate
+  statement (`proximity /= ...`) is needed to convert the weapon range before the first call. The
+  vector overflow helper stands in for the retail local clone at 0x313c20 and has its size (86).
+- `aim(bool)`: block order only. In the test of `stateFlags & 1` retail keeps the `rotate(180, 1)`
+  block inline and places the timer block last; ours does the opposite, which also moves the clamp
+  blocks. Assigning `turning` from the whole condition gives retail's `tst r3, r6` and its registers.
+  Next idea: write the test as `!(stateFlags & 1)` with the two blocks exchanged.
+- `useWeapon`: one operand order, inlined twice from `getForwardFromRight`. Retail adds
+  `(-right.Z * 0) + right.X` with the product as first operand and loads `right.X` before the
+  negation; ours passes `right.X` first. Everything else is equal. Next idea: write the sum as
+  `z * 0.0f - x`, with `x = -right.X`.
+- `meleeHit`: two differences. Retail places the `weaponType == 1` block after the `isLocked` test
+  and ours before it, and retail holds `meleeHits` in r0 and `meleeCombo + 1` in r2 where ours
+  swaps the two. The layout dump suggests that retail gives the weapon test a block frequency near
+  2900 of 10000 (ours 2378), so an earlier branch probably has another predicted probability. The
+  velocity store matches: `const b2Vec2 velocity = 1000.0f * b2Vec2(front.X, front.Y);` as a
+  separate statement, with an implicit `b2Vec2` copy in `SetLinearVelocity`.
+- `loadAnimationFiles`: only the stack slots of 12 spilled string addresses differ (sp+0x8 to
+  sp+0x34). GCC orders them by register number, the register numbers come from the buckets of the
+  expression hash table, and a string is hashed by its label name (`*.LC1`, `*.LC2`, ...). Our first
+  label in this function is `.LC1`. A simulation of the hash with the dumped table size gives the
+  retail order for 18 as the lowest first label (then 38, 58, 118). Retail emits this function last,
+  so 18 other string literals of the unit come before it. The source should therefore be
+  right already, and it can match when the unit has all its string literals. Do not add unused
+  strings to reach the number. The verifier needs named arrays instead of literals, because the
+  linker merged the strings. Such arrays are hashed by their section anchor (`*.LANCHOR3` for our
+  first one). The same simulation, checked against 27 dumped buckets, gives 18 as the lowest
+  matching number there too (then 38, 66, 88). Without selection the function cannot stay in the
+  unit: bindings that only an extra definition uses are refused.
+  Functions are emitted in reverse source order, so the definition belongs at the top of the file.
+- `grabAllInOne`: calls, blocks and frame are equal. Retail keeps the vector start in ip and the GOT
+  offset of `gAllInOnes` in r8, with the count in r5 and the info in r6; ours has room for the start
+  and the offset in low registers and swaps r5 and r6, which saves 8 bytes. The search written in
+  the function itself, without the inline helper, is further away (356 bytes).
+- `AllInOneInfo::Construct`: apply `AllInOneInfoConstruct.patch` to `Character.cpp`. Everything is
+  equal except the place of the `memmove` call in the inlined vector overflow. Retail skips it with
+  `beq` and continues; ours puts the call at the end of the function and branches there with `bne`.
+  An earlier worker tried at least four forms and three more were tried here, so the limit is
+  exceeded by at least one. What brought it from 104 to 9 instructions is the explicit instantiation
+  declaration of `_M_insert_overflow`: it makes GCC inline that function late, so the overflow path
+  gets the low probability of a call. The same declaration for `push_back` changed nothing. Next
+  idea: the test `size ? memmove(...) + size : result` needs a higher predicted probability. The
+  out-of-line `const char*` copy at 0x314718 has the same first `memmove` inline and its second one
+  out of line, so it is a good place to study the source form of `__copy_trivial`.
+- `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
+  `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
+  `SceneNodeIterator` with a `static_cast` from a list hook base class of `ISceneNode`. This was not
+  tried for those two functions, which are at their limit.
+
+These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
+`m_fallState` as a second name of `state__f62` in an anonymous union.
 
 ## Other results in the merged unit, without a new source here
 
