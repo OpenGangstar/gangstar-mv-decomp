@@ -62,6 +62,7 @@ public:
         return *this;
     }
     vector3d<T> operator-(const vector3d<T>& other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
+    bool operator==(const vector3d<T>& other) const { return X == other.X && Y == other.Y && Z == other.Z; }
     vector3d<T> crossProduct(const vector3d<T>& other) const
     {
         return vector3d<T>(-other.Y * Z + other.Z * Y,
@@ -75,6 +76,12 @@ public:
     vector3d<T>& normalize();
 };
 typedef vector3d<float> vector3df;
+
+template<class T> struct line3d {
+    line3d(const vector3d<T>& s, const vector3d<T>& e) : start(s), end(e) {}
+    vector3d<T> start;
+    vector3d<T> end;
+};
 
 template<class T> struct aabbox3d {
     vector3d<T> MinEdge;
@@ -325,6 +332,11 @@ void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_
 
 class LevelObject;
 
+namespace CollisionHelpers {
+glitch::core::vector3df getClosestPoint(const glitch::core::line3d<float>& line,
+                                        const glitch::core::vector3df& point);
+}
+
 // The Box2D views are altered excerpts of Box2D 2.0 (zlib licence, Erin Catto), as in
 // CoverObject.cpp.
 struct b2Vec2 {
@@ -556,16 +568,18 @@ public:
         void init();
         void updatePostPhysics();
         void updatePrePhysics();
+        void updateVelocity(const unsigned int& from, const unsigned int& to);
+        void callibrate();
 
         Metro* metro; // +0
         const Path* path; // +4
-        int unknown8;
+        int direction;    // +8
         float speed;      // +12, centimetres per second
         std::basic_string<char, std::char_traits<char>, GameAllocator<char> > name; // +16
         std::vector<int, GameAllocator<int> > nodes; // +40
         int waitTime;     // +52
         int unknown56;
-        int unknown60;
+        unsigned int waypoint; // +60
     };
 
     MetroManager();
@@ -716,6 +730,32 @@ void MetroManager::updatePostPhysics()
 }
 
 
+// Places the train on the first waypoint, projects it onto the first segment, starts it
+// moving and turns it towards the next waypoint.
+void MetroManager::MetroPath::init()
+{
+    glitch::core::vector3df first;
+    path->getWaypoint(0, first);
+    metro->SetPosition(first);
+    direction = 1;
+    waypoint = 0;
+    if (metro->getBody()) {
+        glitch::core::vector3df from;
+        glitch::core::vector3df to;
+        glitch::core::vector3df closest;
+        path->getWaypoint(waypoint, from);
+        path->getWaypoint(waypoint + direction, to);
+        const glitch::core::line3d<float> segment(from, to);
+        closest = CollisionHelpers::getClosestPoint(segment, metro->GetPosition());
+        if (closest == to)
+            callibrate();
+        updateVelocity(waypoint, waypoint + direction);
+        metro->setPathPos(closest, closest);
+        path->getWaypoint(waypoint + direction, to);
+        metro->turnToward(to);
+    }
+}
+
 // Draws the paths when the "show path" tweak is on, then moves every train.
 void MetroManager::updatePrePhysics()
 {
@@ -783,9 +823,9 @@ inline void Data::MetroPath::read(IStreamBase* stream)
 }
 
 inline MetroManager::MetroPath::MetroPath(const MetroPath& other)
-    : metro(other.metro), path(other.path), unknown8(other.unknown8),
+    : metro(other.metro), path(other.path), direction(other.direction),
       speed(other.speed), name(other.name), nodes(other.nodes),
-      waitTime(other.waitTime), unknown56(other.unknown56), unknown60(other.unknown60)
+      waitTime(other.waitTime), unknown56(other.unknown56), waypoint(other.waypoint)
 {
 }
 

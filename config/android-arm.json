@@ -32339,6 +32339,10 @@
         "_ZN12MetroManager4initEv": {
           "kind": "code",
           "address": "0x325009"
+        },
+        "_ZN12MetroManager9MetroPath4initEv": {
+          "kind": "code",
+          "address": "0x323d2d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32386,6 +32390,16 @@
           "size": 136,
           "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
         },
+        "_ZN12MetroManager9MetroPath10callibrateEv": {
+          "address": "0x3238fd",
+          "size": 588,
+          "sha256": "4dfa0a33872fc58fc9a95dca4c78edede547963e0fec1dcdeca61bab5f25f264"
+        },
+        "_ZN12MetroManager9MetroPath14updateVelocityERKjS2_": {
+          "address": "0x323755",
+          "size": 424,
+          "sha256": "68aafe22815a60c97225c1885d2f4036d3c8c249d93d0bfd9de988cc9d6c2134"
+        },
         "_ZN12MetroManager9MetroPath16updatePrePhysicsEv": {
           "address": "0x323c6d",
           "size": 190,
@@ -32395,11 +32409,6 @@
           "address": "0x323b49",
           "size": 246,
           "sha256": "3c8ed5d60e2820b1fe8d81c723d80d898b77e85b8681504b40d4ca9f70c2c97e"
-        },
-        "_ZN12MetroManager9MetroPath4initEv": {
-          "address": "0x323d2d",
-          "size": 302,
-          "sha256": "61a68ec43a6d1f5d96f9d46f3ac8dfd514d7d95568124bda1099b315dbbcbbf6"
         },
         "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
           "address": "0x281889",
@@ -32415,6 +32424,11 @@
           "address": "0x28e7bd",
           "size": 36,
           "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN16CollisionHelpers15getClosestPointERKN6glitch4core6line3dIfEERKNS1_8vector3dIfEE": {
+          "address": "0x29c639",
+          "size": 348,
+          "sha256": "da58cbb6bbce0a8d71daf1180c8dce3bfa0279d41164ff6543f3c8865eeb2935"
         },
         "_ZN16PhysicAttributes13SetIsOnGroundEib": {
           "address": "0x2a3841",
@@ -32581,6 +32595,12 @@
           "size": 12,
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpeq": {
+          "address": "0x27e580",
+          "size": 12,
+          "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
+          "plt_got": "0x673c20"
         },
         "__aeabi_fcmpgt": {
           "address": "0x27e838",
