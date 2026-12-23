@@ -367,7 +367,7 @@ public:
     virtual void slot44();
     virtual void slot45();
     virtual void slot46();
-    virtual void slot47();
+    virtual int getType() const;                                             // +0xbc
     virtual void slot48();
     virtual void slot49();
     virtual void slot50();
@@ -385,7 +385,9 @@ public:
     // The child list links the hook at +4 of each node.
     ISceneNode* getFirstChild() const
     {
-        return firstChildHook ? reinterpret_cast<ISceneNode*>(firstChildHook - 4) : 0;
+        if (!firstChildHook)
+            return 0;
+        return reinterpret_cast<ISceneNode*>(firstChildHook - 4);
     }
 
     unsigned char unobserved4[0xf4 - 4];
@@ -1443,6 +1445,7 @@ public:
     void Init4CylTurboSounds();
     void InitNPCEngineSounds(int type);
     void resetPreviousPos();
+    const glitch::core::aabbox3d<float>& GetMeshBoundingBox(const glitch::scene::ISceneNode* node) const;
     void setHasBeenStolen();
     bool getHasBeenStolen();
     void playHorn();
@@ -1761,6 +1764,13 @@ static const char s_carCloseDoor[] = "car_close_door";
 static const char s_carExitCar[] = "car_exit_car";
 static const char s_carOpenDoor[] = "car_open_door";
 static const char s_closedIdleAnimation[] = "car_closed_idle";
+static const char s_openedIdleAnimation[] = "car_opened_idle";
+static const char s_playerCloseDoorLeft[] = "fo__player__car_close_door_left";
+static const char s_playerCloseDoorRight[] = "fo__player__car_close_door_right";
+static const char s_exitCarLowLeft[] = "car_exit_car_low_left";
+static const char s_exitCarLowRight[] = "car_exit_car_low_right";
+static const char s_exitCarHighLeft[] = "car_exit_car_hi_left";
+static const char s_exitCarHighRight[] = "car_exit_car_hi_right";
 
 void doorTransitionCallback(glitch::scene::ITimelineController* controller, void* userData);
 void aTransitionCallback(glitch::scene::ITimelineController* timeline, void* data);
@@ -2154,6 +2164,16 @@ void Vehicle::InitNPCEngineSounds(int type)
     }
 }
 
+enum { COLLADA_MESH_NODE = 0x6d656164, COLLADA_SKINNED_MESH_NODE = 0x73656164 };  // "daem", "daes"
+
+// Bounding box of the first COLLADA mesh or skinned mesh below the node (four-character node types).
+const glitch::core::aabbox3d<float>& Vehicle::GetMeshBoundingBox(const glitch::scene::ISceneNode* node) const
+{
+    if (node->getType() == COLLADA_MESH_NODE || node->getType() == COLLADA_SKINNED_MESH_NODE)
+        return node->getTransformedBoundingBox();
+    return GetMeshBoundingBox(node->getFirstChild());
+}
+
 void Vehicle::resetPreviousPos()
 {
     const glitch::core::matrix4& transform = sceneNode->getAbsoluteTransformation();
@@ -2502,6 +2522,19 @@ void Vehicle::_processBrake(int)
     if (!keepEngine)
         Stop();
     flags |= 2;
+}
+
+// A door animation of the body ended: go on with the idle animation of the closed or open doors.
+void aTransitionCallback(glitch::scene::ITimelineController*, void* data)
+{
+    Vehicle* vehicle = static_cast<Vehicle*>(data);
+    if (vehicle->isCurrentAnim(s_playerCloseDoorLeft) || vehicle->isCurrentAnim(s_playerCloseDoorRight)
+        || vehicle->isCurrentAnim(s_exitCarLowLeft) || vehicle->isCurrentAnim(s_exitCarLowRight)
+        || vehicle->isCurrentAnim(s_exitCarHighLeft) || vehicle->isCurrentAnim(s_exitCarHighRight))
+        vehicle->setAnim(s_closedIdleAnimation, false, 1.0f);
+    else if (vehicle->isCurrentAnim(s_carOpenDoor))
+        vehicle->setAnim(s_openedIdleAnimation, false, 1.0f);
+    vehicle->playCurAnimFromStart();
 }
 
 bool Vehicle::isCurrentAnim(const char* name)

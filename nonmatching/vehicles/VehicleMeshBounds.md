@@ -1,5 +1,7 @@
 # Vehicle::GetMeshBoundingBox research
 
+Status: matched in `src/game/vehicles/Vehicle.cpp` (unit `tu-vehicle`) by the fourth and fifth forms, see the end.
+
 Symbol `_ZNK7Vehicle18GetMeshBoundingBoxEPKN6glitch5scene10ISceneNodeE`, Miami
 retail Thumb `0x345ac5`, 80 bytes, GOT-free, no direct calls.
 
@@ -34,3 +36,10 @@ does not handle. Candidates are a boost-style intrusive iterator whose
 accessor returning by reference. The other option is that the original
 translation unit used flags that disable if-conversion. Verify the flag
 option against other Miami functions before adopting it.
+
+## Resolution (forms 4 and 5)
+
+Form 4, the member accessor `hook ? hook - 4 : 0` inside the full class, gave the same mask as before.
+Form 5 is exact: the accessor returns early (`if (!hook) return 0; return hook - 4;`). The zero arm is
+then the fall-through block, so GCC speculates the zero and not the subtraction, and the mask
+transformation of the RTL if-conversion no longer applies.

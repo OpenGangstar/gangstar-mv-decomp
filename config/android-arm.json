@@ -1561,6 +1561,10 @@
           "kind": "code",
           "address": "0x345ac1"
         },
+        "_ZNK7Vehicle18GetMeshBoundingBoxEPKN6glitch5scene10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x345ac5"
+        },
         "_ZN7Vehicle15removePassengerEP9Character": {
           "kind": "code",
           "address": "0x345b15"
@@ -1868,6 +1872,10 @@
         "_ZN7Vehicle7setAnimEPKcbf": {
           "kind": "code",
           "address": "0x347749"
+        },
+        "_Z19aTransitionCallbackPN6glitch5scene19ITimelineControllerEPv": {
+          "kind": "code",
+          "address": "0x3477a5"
         },
         "_Z15VehicleCallBackPN6glitch5scene19ITimelineControllerEPv": {
           "kind": "code",
@@ -3019,6 +3027,43 @@
           "address": "0x5c2adc",
           "size": 24,
           "sha256": "5b0b11515d8535dafda850b3ef070876df812f5a07119a2722937797e85d2b56"
+        },
+        ".rodata._ZL21s_playerCloseDoorLeft": {
+          "address": "0x5bf5c0",
+          "size": 32,
+          "sha256": "3ab8e9132ff9beab136a05821f8c71dba6568b37e0ae6008cfacdceebc2e6fbf",
+          "merged_foreign": true
+        },
+        ".rodata._ZL22s_playerCloseDoorRight": {
+          "address": "0x5bf5e0",
+          "size": 36,
+          "sha256": "91b84efc3396ab3749478ddc267f9ce64ae2bb3ed91ff1a396f2bb5a0264bde8",
+          "merged_foreign": true
+        },
+        ".rodata._ZL16s_exitCarLowLeft": {
+          "address": "0x5c289c",
+          "size": 24,
+          "sha256": "928935c77bf96822068cee179ce562ef283fd112525ea25c9829a0215b7325e4"
+        },
+        ".rodata._ZL17s_exitCarLowRight": {
+          "address": "0x5c28b4",
+          "size": 24,
+          "sha256": "40cfcbc16861b3dd8d4dcc31a72a365dfb70a976985952796f5a81ca56ffde5a"
+        },
+        ".rodata._ZL17s_exitCarHighLeft": {
+          "address": "0x5c28cc",
+          "size": 24,
+          "sha256": "62e3cabb8e7c66dc78ff6b89f28ca0ab59b08d9097275709157ab29822e0f6bc"
+        },
+        ".rodata._ZL18s_exitCarHighRight": {
+          "address": "0x5c28e4",
+          "size": 24,
+          "sha256": "e6f652b826796699db03550f19c358ffa13c045be85c9b92d04723f9944ead44"
+        },
+        ".rodata._ZL21s_openedIdleAnimation": {
+          "address": "0x5c290c",
+          "size": 16,
+          "sha256": "d2d0714f208bddd3b4c5303a13dea52f0930a211a6bd112ff1aa4747c8c3fb86"
         }
       },
       "tu": {
@@ -3052,7 +3097,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.124": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.128": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3060,7 +3105,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.124"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.128"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
