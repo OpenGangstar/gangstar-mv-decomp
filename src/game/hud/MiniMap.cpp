@@ -170,6 +170,12 @@ public:
 
     unsigned char unknown0[16];
     glitch::scene::ISceneNode* sceneNode;  // +16
+    unsigned char unknown20[16];
+    unsigned char typeId;                  // +36
+    unsigned char unknown37[43];
+    int state;                             // +80
+
+    static signed char s_type[];
 };
 
 class GameObjectManager {
@@ -280,6 +286,7 @@ public:
 
     void deregisterForMapTracking(LevelObject* object);
     void cleanCarForMapTracking();
+    void deregisterAllForMapTracking();
     void registerForMapTracking(LevelObject* object, bool animated);
 
 private:
@@ -311,6 +318,25 @@ void MiniMap::cleanCarForMapTracking()
             trackedObjects.erase(it);
             return;
         }
+    }
+}
+
+// Removes every tracked object except those of type 21 and 22 and those of type 24 in state 5.
+// Retail goes on to the next entry before it tests the type, so an object that is not kept
+// removes the entry after its own.
+void MiniMap::deregisterAllForMapTracking()
+{
+    TrackedObjectList::iterator it = trackedObjects.begin();
+    while (it != trackedObjects.end()) {
+        LevelObject* object = (*it).object;
+        if (object) {
+            signed char type = LevelObject::s_type[object->typeId];
+            ++it;
+            if ((unsigned int)(type - 21) <= 1 || (type == 24 && object->state == 5))
+                continue;
+        }
+        delete (*it).icon;
+        it = trackedObjects.erase(it);
     }
 }
 

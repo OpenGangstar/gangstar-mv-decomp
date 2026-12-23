@@ -72310,6 +72310,10 @@
         "_ZN7MiniMapD2Ev": {
           "kind": "code",
           "address": "0x2bbe19"
+        },
+        "_ZN7MiniMap27deregisterAllForMapTrackingEv": {
+          "address": "0x2bbc45",
+          "kind": "code"
         }
       },
       "external_functions": {
@@ -72405,6 +72409,9 @@
         },
         "_ZTV7MiniMap": {
           "got_slot": "0x67481c"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
         }
       },
       "extra_definitions": [
