@@ -65621,6 +65621,38 @@
         "_ZN12TargetMarker11getInstanceEv": {
           "kind": "code",
           "address": "0x2bba91"
+        },
+        "_ZN7MiniMap24deregisterForMapTrackingEP11LevelObject": {
+          "kind": "code",
+          "address": "0x2bbbb1"
+        },
+        "_ZN7MiniMap22cleanCarForMapTrackingEv": {
+          "kind": "code",
+          "address": "0x2bbbf9"
+        },
+        "_ZN7MiniMap22registerForMapTrackingEP11LevelObjectb": {
+          "kind": "code",
+          "address": "0x2bbcc5"
+        },
+        "_ZThn4_N7MiniMapD1Ev": {
+          "kind": "code",
+          "address": "0x2bbd40"
+        },
+        "_ZN7MiniMapD1Ev": {
+          "kind": "code",
+          "address": "0x2bbd55"
+        },
+        "_ZThn4_N7MiniMapD0Ev": {
+          "kind": "code",
+          "address": "0x2bbdf0"
+        },
+        "_ZN7MiniMapD0Ev": {
+          "kind": "code",
+          "address": "0x2bbe05"
+        },
+        "_ZN7MiniMapD2Ev": {
+          "kind": "code",
+          "address": "0x2bbe19"
         }
       },
       "external_functions": {
@@ -65646,6 +65678,56 @@
           "size": 12,
           "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
           "plt_got": "0x673f10"
+        },
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN10AnimObject7SetAnimEi": {
+          "address": "0x3630ed",
+          "size": 40,
+          "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+        },
+        "_ZN10AnimObjectC1Ev": {
+          "address": "0x363041",
+          "size": 44,
+          "sha256": "5116d88311100b0d94c488b058c605939f46cfc7922f0e0791066fbe21e726fb"
+        },
+        "_ZN10AnimObjectD1Ev": {
+          "address": "0x3630b9",
+          "size": 32,
+          "sha256": "d4f98f52fec7af6016c1aee45e306e76af61482f05b6c651cf66b217e123c161"
+        },
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN17GameObjectManager9isVehicleEPK11LevelObject": {
+          "address": "0x29d775",
+          "size": 52,
+          "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
+        },
+        "_ZNK11LevelObject10getMapIconEv": {
+          "address": "0x29f571",
+          "size": 22,
+          "sha256": "ff468baf4031b2bcd064a6865d819e8d2a403394b271ca878b1af93c2897bc94"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         }
       },
       "external_globals": {
@@ -65660,6 +65742,12 @@
         },
         "__dso_handle": {
           "got_slot": "0x674da8"
+        },
+        "_ZTV13VirtualButton": {
+          "got_slot": "0x676e24"
+        },
+        "_ZTV7MiniMap": {
+          "got_slot": "0x67481c"
         }
       },
       "extra_definitions": [
@@ -65672,7 +65760,14 @@
       },
       "kept_weak": [
         "_ZN12TargetMarker11getInstanceEv"
-      ]
+      ],
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5b9af4",
+          "size": 68,
+          "sha256": "83aa2c305661547e1144dbc2ed2198a9b0e8cb8777724cd008324bd03fe60855"
+        }
+      }
     },
     "tu-script-commands": {
       "source": "src/game/scripting/ScriptCommands.cpp",
