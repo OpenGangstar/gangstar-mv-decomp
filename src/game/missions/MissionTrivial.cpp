@@ -29,15 +29,6 @@ void MissionConditionDriveWell::draw()
 {
 }
 
-class MissionConditionPhotographQuickly {
-public:
-    void draw();
-};
-
-void MissionConditionPhotographQuickly::draw()
-{
-}
-
 class MissionConditionProtectCar {
 public:
     void draw();

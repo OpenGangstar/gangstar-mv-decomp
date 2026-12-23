@@ -1,4 +1,9 @@
-// MissionConditionPhotographQuickly::evaluate: photograph a target before the timer runs out.
+// MissionConditionPhotographQuickly.cpp: one source for the retail translation unit
+// MissionConditionPhotographQuickly.cpp (STT_FILE #6318), verified in got-tools per-TU mode
+// (miami_tu_v1). It merges mission-condition-photograph-quickly-evaluate and the draw() of
+// mission-trivial.
+//
+// MissionConditionPhotographQuickly: photograph a target before the timer runs out.
 // Reconstructed from Miami retail assembly.
 // Partial Miami ABI view only; field names are provisional.
 
@@ -38,24 +43,43 @@ public:
 class Player {
 public:
     void clearPhotoTargets();
+    void addPhotoTarget(LevelObject* target);
 
     static Player* s_player;
 };
 
+// IMissionCondition is header-only in retail (its WEAK copies belong to another TU).
+// cause() is declared out of line so it is the key function and those copies are not
+// emitted here.
 class IMissionCondition {
-protected:
-    const void* vtable;
+public:
+    virtual ~IMissionCondition() {}
+    virtual bool evaluate(int elapsed) = 0;
+    virtual void draw() = 0;
+    virtual int cause() const;
 };
 
 class MissionConditionPhotographQuickly : public IMissionCondition {
 public:
-    bool evaluate(int elapsed);
+    MissionConditionPhotographQuickly(LevelObject* target, int time);
+    virtual ~MissionConditionPhotographQuickly();
+    virtual bool evaluate(int elapsed);
+    virtual void draw();
 
 private:
     int remaining;          // +4
     bool photographed;      // +8
     LevelObject* target;    // +12
 };
+
+void MissionConditionPhotographQuickly::draw()
+{
+}
+
+MissionConditionPhotographQuickly::~MissionConditionPhotographQuickly()
+{
+    MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+}
 
 static inline void showMissionTimer(char* text, int time)
 {
@@ -80,4 +104,10 @@ bool MissionConditionPhotographQuickly::evaluate(int elapsed)
     }
 
     return photographed;
+}
+
+MissionConditionPhotographQuickly::MissionConditionPhotographQuickly(LevelObject* object, int time)
+    : remaining(time), photographed(false), target(object)
+{
+    Player::s_player->addPhotoTarget(target);
 }

@@ -3389,11 +3389,6 @@
       "base_path": "build/android-arm/base/mission-condition-be-quick-evaluate.objdiff.elf"
     },
     {
-      "name": "mission-condition-photograph-quickly-evaluate",
-      "target_path": "build/android-arm/target/mission-condition-photograph-quickly-evaluate.o",
-      "base_path": "build/android-arm/base/mission-condition-photograph-quickly-evaluate.objdiff.elf"
-    },
-    {
       "name": "character-melee-attack",
       "target_path": "build/android-arm/target/character-melee-attack.o",
       "base_path": "build/android-arm/base/character-melee-attack.elf"
@@ -5222,6 +5217,11 @@
       "name": "tu-virtual-button",
       "target_path": "build/android-arm/target/tu-virtual-button.o",
       "base_path": "build/android-arm/base/tu-virtual-button.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-photograph-quickly",
+      "target_path": "build/android-arm/target/tu-mission-condition-photograph-quickly.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-photograph-quickly.objdiff.elf"
     }
   ]
 }
