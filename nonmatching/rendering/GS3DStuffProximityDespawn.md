@@ -24,11 +24,30 @@ From the dumps of attempt 5:
 | 5 | 956 | 55 | `const bool marked` for the first test; kept |
 | 6 | 952 | 720 | plain 0x80 test, pure `isCop`, explosion test nested: ifcombine merges the flag tests into 0x890 and the layout is lost |
 
-## checkVehicleProximity, retail 892 B, 5 attempts
-The kept form is attempt 5: 888 B, non_reloc_diff 676. Retail does not rotate
-the vehicle loop and has two separate blocks that reload the vector (failed
-range test, failed call). Attempt 4, with one combined condition, had the
-retail loop order (868 B) but merged those blocks. Retail also places the
-final `canBeEntered()` success path out of line.
+## checkVehicleProximity, retail 892 B, 6 attempts (limit reached)
+| Attempt | Size | non_reloc_diff | Form |
+| --- | --- | --- | --- |
+| 4 | 868 | not recorded | one combined condition |
+| 5 | 888 | 676 | inline `isWithinRange(offset, range)`, door and speed tests in a nested `if` |
+| 6 | 884 | 652 | the form of West Coast Hustle's matched function: one condition, a `vehicle` local, the end in an inline helper; kept |
+
+Attempt 5 does not change with `-finline-limit` 72 to 90; attempt 6 was measured
+at 80. Counting instruction mnemonics that
+a diff marks, attempt 6 leaves 130 and attempt 5 left 204.
+
+Attempt 6 settles the end of the function: from the test of `nearest` after the
+loop, blocks and instructions follow retail, apart from the registers and stack
+slots that the loop decides. The loop header is at the retail place too. Left in
+the loop:
+- retail compares with `__aeabi_fcmpgt(range, |delta|)`. Attempt 6 gives
+  `__aeabi_fcmplt(|delta|, range)`; attempt 5 had the retail order, with the range
+  passed to the inline `isWithinRange`. That helper together with the single
+  condition has not been compiled;
+- the second `isDoorClear` call follows the first directly in retail and in
+  attempt 5, but is out of line in attempt 6;
+- retail has two blocks that restore the previous nearest offset: one for a failed
+  range or distance test (0x288), one that also reloads the vector after a failed
+  call (0x20c). Attempt 6 has one with two entries;
+- the player position's address is in a stack slot in retail, in sl in attempt 6.
 
 Attempts missing from the tables have no recorded size.
