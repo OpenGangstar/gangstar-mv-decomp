@@ -25,8 +25,6 @@ Notes:
 
 ## Verification status
 
-Waiting for got-tools v3.7.6: v3.7.5 rejects the `merged_foreign` key. With the unreleased
-v3.7.6 tools in a scratch tree, `tryunit tu-gs-in-game-menu game-menu-state-structors
-gs-menu-is-kind-of ui-gs-menu-stubs` prints EXACT for all 65 symbols, rc=0, and the v3.7.6
-TU rules report no errors. Without the `merged_foreign` flags, v3.7.5 verifies the 13
-selections EXACT and only the TU rules report the two foreign strings.
+With got-tools v3.7.7, `tryunit tu-gs-in-game-menu game-menu-state-structors
+gs-menu-is-kind-of ui-gs-menu-stubs` prints EXACT for all 58 symbols, rc=0, and
+check_repository passes.
