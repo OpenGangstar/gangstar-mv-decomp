@@ -38744,6 +38744,14 @@
         "_ZN3NPCD2Ev": {
           "kind": "code",
           "address": "0x326955"
+        },
+        "_ZN3NPC12requestTokenEPKS_b": {
+          "kind": "code",
+          "address": "0x326a4d"
+        },
+        "_ZNK3NPC13hasMeleeTokenEv": {
+          "kind": "code",
+          "address": "0x326c59"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -38997,10 +39005,39 @@
           "size": 8,
           "sha256": "648acde023894bb2fcb6d426b87ffd87654be1e760432bb51541e97d0e3130a5"
         },
+        "_ZNK9Character12isKnockedOutEv": {
+          "address": "0x30c85d",
+          "size": 8,
+          "sha256": "40ea8656bec814197be10fb1eb69710474c6ff2ba7c2fbbea22a3c42eeb24784"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
         }
       },
       "external_globals": {
@@ -39019,6 +39056,12 @@
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
         },
+        "_ZN3NPC12s_tokenTimerE": {
+          "got_slot": "0x67675c"
+        },
+        "_ZN3NPC19s_currentTokenOwnerE": {
+          "got_slot": "0x6743f8"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
         },
@@ -39030,6 +39073,9 @@
         },
         "_ZTV6IEvent": {
           "got_slot": "0x6744b4"
+        },
+        "gDebugNPCToken": {
+          "got_slot": "0x674130"
         }
       },
       "local_rodata": {
