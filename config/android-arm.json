@@ -7392,6 +7392,10 @@
         "_ZN7ASprite14CreateRendererEN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
           "kind": "code",
           "address": "0x3651a1"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -7445,6 +7449,11 @@
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK7ASprite12PaintFModuleEiiiii": {
+          "address": "0x364681",
+          "size": 322,
+          "sha256": "ad25c9ba746175c94dcc0823b9a6b2b7acb5f245d1a4e23b1fc218b3543d6c37"
         },
         "_ZdaPv": {
           "address": "0x281419",
