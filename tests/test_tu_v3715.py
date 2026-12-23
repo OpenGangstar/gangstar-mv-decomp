@@ -1,13 +1,19 @@
 """got-tools-v3.7.15: occurrences of a string inside another TU's data tables, named and `C.N` parts of
 a shared `.rodata`, and units whose only selection is their static initializer."""
 
+from copy import deepcopy
+import struct
 import unittest
 from unittest.mock import patch
 
 from tools import got_generic as g
 from tools import tu_rules as r
+from tools.elf import ElfFile, Section, Symbol
+from tools.project import Relocation
+from tests import test_tu_v3711 as v3711
 from tests.test_tu_v3713 import NoRelocations, pack, symbol
-from tests.test_tu_v376 import CAR, Rodata, merged
+from tests.test_tu_v376 import CAR, Rodata, merged, sha
+from tests.test_tu_v378 import JUMP_ENTRY, JUMP_SITES, JUMP_SPEC, jump_object
 
 
 class ForeignStringTableTests(NoRelocations):
@@ -81,6 +87,181 @@ class ForeignStringTableTests(NoRelocations):
 
     def test_a_container_in_the_table_is_still_refused(self):
         self.refuse("is not the 4-aligned tail", start=0x1014)
+
+
+NAMED = "_ZN5MenusL16s_helpCategoriesE"
+COMPOUND = "_ZZN5Menus17ServiceWeaponShopC1EvE"
+PARTS = [{"offset": 0, "size": 8, "function": "_Z1fi"},
+         {"offset": 8, "size": 12, "object": NAMED, "kind": "named"},
+         {"offset": 20, "size": 8, "object": COMPOUND, "kind": "C.N"}]
+SHARED = {"address": "0x5bd9b0", "size": 28, "sha256": "0" * 64, "parts": PARTS}
+SHARED_SPEC = {**JUMP_SPEC, "tu": CAR, "jump_tables": {".rodata": SHARED}}
+
+
+def parts_with(index, **change):
+    parts = deepcopy(PARTS)
+    parts[index].update(change)
+    return {**SHARED, "parts": [{k: v for k, v in part.items() if v is not None} for part in parts]}
+
+
+class SharedObjectPartTests(unittest.TestCase):
+    """MenuState.cpp: Infos::Notify's jump table, then tables that the constructors and the static
+    initializer reach from section anchors, in one plain .rodata."""
+
+    def unit(self, literal=8, named=NAMED, compound=COMPOUND + "3C.7", extra=(), bind=0, size=12):
+        base = jump_object(g_literal=literal)
+        data = base.data[:56] + base.data[56:64] + bytes(range(1, 21))
+        sections = [*base.sections[:3], Section(3, ".rodata", 1, 2, 0, 56, 28, 0, 0, 4, 0)]
+        table = [s for s in base.symbols if s.name != "CSWTCH.3"]
+        table.insert(4, Symbol(named, 8, size, bind << 4 | 1, 0, 3))
+        table += [Symbol(compound, 20, 8, 1, 0, 3), *extra]
+        return ElfFile("unit.o", data, 1, 40, 0, 0x05000000, sections, table)
+
+    def layout(self, compiled=None, entry=SHARED, sites=JUMP_SITES, initializer=False):
+        compiled = compiled or self.unit()
+        table = list(compiled.symbols)
+        owners = {"_Z1fi": (1, table[5])}
+        sinit = {"index": 2, "symbol": table[6]} if initializer else None
+        if not initializer:
+            owners["_Z1gi"] = (2, table[6])
+        with patch.object(g, "relocations", return_value=list(sites)):
+            return g.shared_jump_table_layout(compiled, {**SHARED_SPEC, "jump_tables": {".rodata": entry}},
+                                              entry, owners, table, sinit)
+
+    def refuse(self, message, **change):
+        with self.assertRaisesRegex(ValueError, message):
+            self.layout(**change)
+
+    def test_schema(self):
+        self.assertEqual(g.jump_tables_of(SHARED_SPEC), {".rodata": SHARED})
+        for label, entry in {
+                "unknown kind": parts_with(1, kind="exact"), "foreign": parts_with(1, kind="foreign"),
+                "generated name": parts_with(1, object="_ZZ1fvE1k.3"), "no kind": parts_with(1, kind=None),
+                "table with a kind": parts_with(0, kind="named"), "extra key": parts_with(1, bind=0),
+                "not a compound prefix": parts_with(2, object="_ZL1k"), "not a name": parts_with(1, object="a b"),
+                "unaligned": parts_with(1, offset=9, size=11), "empty": parts_with(1, size=0)}.items():
+            with self.subTest(label), self.assertRaisesRegex(ValueError, "part"):
+                g.jump_tables_of({**SHARED_SPEC, "jump_tables": {".rodata": entry}})
+
+    def test_references(self):
+        # The first byte, a shared anchor inside the object, its last byte, and the compound constant.
+        for literal in (8, 12, 19, 20, 27):
+            for initializer in (False, True):
+                with self.subTest(literal=literal, initializer=initializer):
+                    self.layout(self.unit(literal), initializer=initializer)
+        self.layout(sites=JUMP_SITES[:3])   # GCC may reach it from another section's anchor
+        self.refuse("does not address a part start", compiled=self.unit(28))
+        self.refuse("does not address a part start", compiled=self.unit(4))
+        self.refuse("jump table of _Z1fi is addressed by _Z1gi", compiled=self.unit(0))
+        for literal in (0, 4, 28):
+            self.refuse("the static initializer addresses", compiled=self.unit(literal), initializer=True)
+        self.refuse("other than by a GOTOFF literal", initializer=True,
+                    sites=[*JUMP_SITES[:3], Relocation(".rel.text", ".symtab", 2, 12, 2, 2, None)])
+
+    def test_the_initializer_may_not_address_a_cswtch(self):
+        entry = {**SHARED, "parts": [PARTS[0], {"offset": 8, "size": 12, "object": "CSWTCH.3"}, PARTS[2]]}
+        compiled = self.unit(named="CSWTCH.3")
+        self.layout(compiled, entry)
+        self.refuse("the static initializer addresses 0x8", compiled=compiled, entry=entry, initializer=True)
+        self.refuse("part at 0x8 is not referenced", compiled=compiled, entry=entry, sites=JUMP_SITES[:3])
+
+    def test_compiled_objects(self):
+        for label, change in {
+                "another name": {"named": "_ZN5MenusL16s_helpCategorieE"}, "a global": {"bind": 1},
+                "another size": {"size": 8}, "another function's constant": {"compound": "_ZZ1gvE3C.7"},
+                "a wrong length digit": {"compound": COMPOUND + "4C.7"},
+                "one more": {"extra": [Symbol("_ZL1k", 12, 4, 1, 0, 3)]}}.items():
+            with self.subTest(label):
+                self.refuse("undeclared symbol", compiled=self.unit(**change))
+        self.refuse("not a compiled LOCAL object", compiled=self.unit(extra=[Symbol(NAMED, 8, 12, 1, 0, 3)]))
+        untyped = self.unit()
+        untyped.symbols = [s for s in untyped.symbols if s.name != NAMED]
+        table = [*untyped.symbols[:4], Symbol("$d", 0, 0, 0, 0, 3), *untyped.symbols[4:]]
+        untyped.symbols = table
+        self.refuse("not a compiled LOCAL object", compiled=untyped)
+
+    def test_an_object_part_carries_no_relocation(self):
+        self.refuse("relocation lies outside the shared jump tables",
+                    sites=[*JUMP_SITES, Relocation(".rel.rodata", ".symtab", 3, 12, 2, 1, None)])
+
+    def test_analyze_object_passes_the_initializer(self):
+        entry = {**SHARED, "size": 8, "parts": [{"offset": 0, "size": 8, "object": NAMED, "kind": "named"}]}
+        spec = v3711.unit({v3711.NAME: dict(v3711.SELECTION)}, flags=["-fPIC", "-fno-data-sections"], jump_tables={".rodata": entry})
+        with patch.object(g, "shared_jump_table_layout", side_effect=RuntimeError("reached")) as stub:
+            with self.assertRaisesRegex(RuntimeError, "reached"):
+                v3711.ObjectTests().analyze(spec)
+        self.assertEqual(stub.call_args.args[-1]["address"], 0x2b450c)
+
+    def test_a_named_part_is_no_retail_global(self):
+        name = "_ZN7Vehicle13grabSceneNodeEiPPPv"
+        spec = {"source": "src/x.cpp", "flags": ["-fPIC", "-fno-data-sections"], "verification_mode": r.TU_MODE,
+                "tu": CAR, "symbols": {"_Z1fi": {"kind": "code", "address": "0x2c0001"}},
+                "jump_tables": {".rodata": parts_with(1, object=name)}}
+        with patch.object(g, "check_source"), self.assertRaisesRegex(ValueError, "name of a retail global"):
+            g.validate_spec(spec)
+
+    def test_provenance_lists_the_objects(self):
+        with patch.object(g, "validate_spec", return_value=({}, {}, {})):
+            rows = g.uncredited_objects(SHARED_SPEC)
+            older = g.uncredited_objects(JUMP_SPEC)
+        self.assertEqual([(row["address"], row["size"], row["name"], row["kind"], row["credit"]) for row in rows],
+                         [("0x5bd9b8", 12, NAMED, "named", 0), ("0x5bd9c4", 8, COMPOUND, "C.N", 0)])
+        self.assertEqual([(row["name"], row["kind"]) for row in older], [("CSWTCH", "generated")])
+
+
+class RetailObjectPartTests(NoRelocations):
+    START = 0x5bd9b0
+    DATA = bytes(range(28))
+
+    def check(self, named=NAMED, compound=COMPOUND + "6C.2098", size=12, bind=0, table=".symtab", files=("Car.cpp",),
+              extra=(), entry=SHARED, drop=(), late=()):
+        image = Rodata(self.START, self.DATA)
+        rows = [symbol(NAMED if named is None else named, self.START + 8, size, 1, bind),
+                symbol(compound, self.START + 20, 8, 1)]
+        rows[0].table = table
+        code = symbol("_Z1fi", 0x1001, 40, 2, 1)
+        image.symbols = [symbol(f, 0, 0, 4) for f in files] + [
+            symbol("$d", self.START), *(row for i, row in enumerate(rows) if i not in drop), *extra, *late]
+        image.sections = [None, image.rodata]
+        entry = {**entry, "sha256": sha(self.DATA)}
+        with patch.object(g, "select", return_value=code), \
+                patch.object(g.retail_got, "normalize_relocations", return_value=[]):
+            g.validate_retail_jump_table(image, {**SHARED_SPEC, "tu": {"name": "Car.cpp", "file_symbol_index": 0}},
+                                         ".rodata", entry)
+
+    def refuse(self, message, **change):
+        with self.assertRaisesRegex(ValueError, message):
+            self.check(**change)
+
+    def test_proven(self):
+        self.check()
+
+    def test_the_symbol_table_proves_each_extent(self):
+        for label, change in {"another name": {"named": "_ZL1k"}, "a global": {"bind": 1}, "another size": {"size": 8},
+                              "a dynamic symbol": {"table": ".dynsym"}, "another function": {"compound": "_ZZ1gvE3C.7"},
+                              "one more": {"extra": [symbol("_ZL1k", 0x5bd9b0, 4, 1)]},
+                              "reaching in": {"extra": [symbol("_ZL1k", 0x5bd9a8, 12, 1)]}}.items():
+            with self.subTest(label):
+                self.refuse("holds named symbols", **change)
+
+    def test_every_declared_object_exists_once(self):
+        self.refuse("no object at a declared part, or two", drop=(0,))
+        self.refuse("no object at a declared part, or two", drop=(1,))
+        self.refuse("no object at a declared part, or two", extra=[symbol(NAMED, 0x5bd9b8, 12, 1)])
+        entry = {**SHARED, "parts": [PARTS[0], {"offset": 8, "size": 12, "object": "CSWTCH.3"}, PARTS[2]]}
+        self.check(entry=entry, named="CSWTCH.4066")
+        self.refuse("no object at a declared part, or two", entry=entry, drop=(0,))
+
+    def test_file_group(self):
+        message = "not a retail object of the unit's TU"
+        self.refuse(message, files=("Car.cpp", "Bus.cpp"))
+        self.refuse(message, files=())
+        only_compound = {**SHARED, "parts": [PARTS[0], {"offset": 8, "size": 12, "object": "CSWTCH.3"}, PARTS[2]]}
+        self.refuse(message, files=("Car.cpp", "Bus.cpp"), entry=only_compound, named="CSWTCH.4066")
+        # v3.7.8 units declare only CSWTCH parts, which the byte comparison and the TU's runs place.
+        older = {**SHARED, "size": 20, "parts": [PARTS[0], {"offset": 8, "size": 12, "object": "CSWTCH.3"}]}
+        with patch.object(RetailObjectPartTests, "DATA", bytes(range(20))):
+            self.check(files=("Bus.cpp",), entry=older, named="CSWTCH.4066", drop=(1,))
 
 
 if __name__ == "__main__":

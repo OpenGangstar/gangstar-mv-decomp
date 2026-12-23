@@ -915,6 +915,9 @@ def validate_spec(spec, root=ROOT):
     require(not set(rodata) & set(spec.get("local_data", {})), "a section is both local_rodata and local_data")
     static_initializer_of(spec)
     tables = jump_tables_of(spec)
+    require(not any(part.get("kind") == "named" and part["object"] in declared
+                    for entry in tables.values() for part in entry.get("parts", ())),
+            ".rodata: a named part has the name of a retail global")
     names = [*rodata, *spec.get("local_data", {}), *tables]
     require(len(names) == len(set(names)), "a section may appear in only one of local_rodata, local_data and "
                                            "jump_tables")
@@ -1044,7 +1047,7 @@ def jump_tables_of(spec):
     return tables
 
 
-def jump_table_layout(compiled, spec, selected):
+def jump_table_layout(compiled, spec, selected, sinit=None):
     """{table section index: description} for each declared jump table, proven in the object.
 
     The section is `.rodata.<fn>` of the declared size: read-only PROGBITS holding only `$d`,
@@ -1058,7 +1061,7 @@ def jump_table_layout(compiled, spec, selected):
     owners = {s.name: (index, s) for index, row in selected.items() for s in row[3]}
     for name, entry in jump_tables_of(spec).items():
         if name == ".rodata":
-            result.update(shared_jump_table_layout(compiled, spec, entry, owners, table))
+            result.update(shared_jump_table_layout(compiled, spec, entry, owners, table, sinit))
             continue
         fn = name[len(".rodata."):]
         matches = [s for s in compiled.sections if s.name == name]
@@ -1128,7 +1131,10 @@ def shared_rodata_parts(spec, entry):
     -fno-data-sections, where GCC puts every jump table and CSWTCH table of the TU in one plain
     .rodata): {"address", "size", "sha256", "parts": [{"offset", "size", "function"} (a jump table
     of a selected function) or {"offset", "size", "object"} (a compiler LOCAL object such as
-    CSWTCH.N)]}, in offset order, 4-aligned, tiling the section with gaps under 4 bytes."""
+    CSWTCH.N)]}, in offset order, 4-aligned, tiling the section with gaps under 4 bytes.
+    got-tools-v3.7.15: {"offset", "size", "object", "kind"} is a file-scope or function-local
+    constant that retail's symbol table names: kind "named" with its exact symbol name, or "C.N"
+    with `_ZZ<f>E`, as in local_objects."""
     require(spec.get("verification_mode") == TU_MODE and NO_DATA_SECTIONS in spec.get("flags", ())
             and isinstance(entry, dict) and set(entry) == {"address", "size", "sha256", "parts"}
             and type(entry["size"]) is int and entry["size"] > 0
@@ -1140,10 +1146,13 @@ def shared_rodata_parts(spec, entry):
     cursor = 0
     for part in entry["parts"]:
         kind = "function" if isinstance(part, dict) and "function" in part else "object"
-        require(isinstance(part, dict) and set(part) == {"offset", "size", kind}
+        listed = isinstance(part, dict) and "kind" in part
+        require(isinstance(part, dict) and set(part) == {"offset", "size", kind, *(["kind"] if listed else [])}
                 and type(part["offset"]) is int and type(part["size"]) is int and part["size"] > 0
                 and part["offset"] % 4 == 0 and 0 <= part["offset"] - cursor < 4
-                and (kind == "function" or re.fullmatch(r"CSWTCH\.\d+", str(part["object"])) is not None)
+                and (kind == "function" or listed or re.fullmatch(r"CSWTCH\.\d+", str(part["object"])) is not None)
+                and (not listed or (kind == "object" and part["kind"] in ("named", "C.N")
+                                    and object_row_ok((part["offset"], part["size"], part["object"], part["kind"]))))
                 and (kind == "object" or (part["size"] % 4 == 0 and part["function"] in spec["symbols"]))
                 and isinstance(part[kind], str) and NAME.fullmatch(part[kind]) is not None,
                 f".rodata: part {part!r} must be a 4-aligned jump table (of a selected function, 4n bytes) or "
@@ -1151,6 +1160,22 @@ def shared_rodata_parts(spec, entry):
         cursor = part["offset"] + part["size"]
     require(0 <= entry["size"] - cursor < 4, ".rodata: the parts do not tile the shared section")
     return entry["parts"]
+
+
+def shared_part_key(part, stem=False):
+    """(offset, size, name, kind) of an object part. A CSWTCH part has kind "CSWTCH", and with *stem*
+    the name without its number."""
+    kind = part.get("kind", "CSWTCH")
+    return (part["offset"], part["size"],
+            generated_stem(part["object"]) if stem and kind == "CSWTCH" else part["object"], kind)
+
+
+def shared_symbol_key(symbol, start=0, stem=False):
+    """shared_part_key of the part that *symbol*, an ELF object of the section at *start*, can be."""
+    head, key = (symbol.st_value - start, symbol.st_size), generated_name_key(symbol.name)
+    if key == ("CSWTCH",):
+        return head + (generated_stem(symbol.name) if stem else symbol.name, "CSWTCH")
+    return head + (key if key is not None else (symbol.name, "named"))
 
 
 def check_jump_words(compiled, label, section, lo, hi, owner_index, function, sites, table):
@@ -1175,7 +1200,7 @@ def check_jump_words(compiled, label, section, lo, hi, owner_index, function, si
                 f"{label}+{site.location - lo:#x}: jump table case {case:#x} lies outside {function.name}")
 
 
-def shared_jump_table_layout(compiled, spec, entry, owners, table):
+def shared_jump_table_layout(compiled, spec, entry, owners, table, sinit=None):
     """got-tools-v3.7.8: the shared plain `.rodata` of a -fno-data-sections TU unit, proven part by
     part. The section has the declared size and is in no section group. Its symbols are the section
     symbol, `$d`, `.L*` labels and each declared CSWTCH object (LOCAL OBJECT, declared offset and
@@ -1183,7 +1208,11 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
     selected owner's section, cases inside the owner) and its start is addressed by a GOTOFF literal
     of the owner and of no other function. Object parts and the gaps carry no relocation; the gaps
     are zero. Every reference into the section is a GOTOFF literal of a selected function that
-    addresses a part start. The linked section is compared with retail (sha256) like any table."""
+    addresses a part start. The linked section is compared with retail (sha256) like any table.
+    got-tools-v3.7.15: a part with a kind is a compiled LOCAL object of that name (or `C.N` prefix),
+    offset and size. A GOTOFF literal may address any byte inside it, because GCC reaches objects
+    from shared section anchors; for the same reason it needs no reference of its own. The static
+    initializer (*sinit*) may address only such parts."""
     matches = [s for s in compiled.sections if s.name == ".rodata"]
     require(len(matches) == 1 and matches[0].sh_type == SHT_PROGBITS and matches[0].is_alloc
             and not matches[0].is_exec and not matches[0].sh_flags & 1 and matches[0].sh_size == entry["size"],
@@ -1192,16 +1221,16 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
     for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
         require(section.index not in set(_group_members(compiled, group)), ".rodata: the shared section is grouped")
     parts = entry["parts"]
-    objects = {(p["offset"], p["size"], p["object"]) for p in parts if "object" in p}
+    objects = [shared_part_key(p) for p in parts if "object" in p]
     members = [s for s in table if s.st_shndx == section.index]
     for s in members:
         require(s.st_bind == 0 and (s.st_type == 3 or (s.st_type == 0 and (s.name == "$d" or s.name.startswith(".L")
                                                                            or (MAPPING_SYMBOL.fullmatch(s.name)
                                                                                and s.name.startswith("$d"))))
-                                    or (s.st_type == 1 and (s.st_value, s.st_size, s.name) in objects)),
+                                    or (s.st_type == 1 and shared_symbol_key(s) in objects)),
                 f".rodata: shared jump table section holds an undeclared symbol {s.name}")
-    found = {(s.st_value, s.st_size, s.name) for s in members if s.st_type == 1}
-    require(objects <= found, ".rodata: a declared shared object is not a compiled LOCAL object at its offset")
+    found = sorted(shared_symbol_key(s) for s in members if s.st_type == 1)
+    require(found == objects, ".rodata: a declared shared object is not a compiled LOCAL object at its offset")
     sites = [r for r in relocations(compiled) if r.type_id and r.target_section == section.index]
     data = compiled.data[section.sh_offset:section.sh_offset + section.sh_size]
     covered, cursor = set(), 0
@@ -1220,9 +1249,12 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
         cursor = hi
     require(all(r.location in covered for r in sites), ".rodata: a relocation lies outside the shared jump tables")
     starts = {p["offset"]: p for p in parts}
+    named = [p for p in parts if "kind" in p]
     labels = {s.st_value for s in members if s.name.startswith(".L")}
     referenced = {}
     by_section = {index: s for index, s in owners.values()}
+    if sinit is not None:
+        by_section[sinit["index"]] = sinit["symbol"]
     for site in relocations(compiled):
         if not (site.type_id and site.target_section != section.index and site.symbol_table == ".symtab"
                 and table[site.symbol_index].st_shndx == section.index):
@@ -1234,13 +1266,17 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
         literal = site.location - (function.st_value & ~1)
         require(0 <= literal and literal + 4 <= len(body), ".rodata: a GOTOFF literal lies outside its function")
         offset = table[site.symbol_index].st_value + struct.unpack_from("<i", body, literal)[0]
+        if any(p["offset"] <= offset < p["offset"] + p["size"] for p in named):
+            continue
+        require(sinit is None or site.target_section != sinit["index"],
+                f".rodata: the static initializer addresses {offset:#x}, which is not in a named or C.N part")
         part = starts.get(offset)
         require(part is not None, f".rodata: GOTOFF from {function.name}+{literal:#x} does not address a part start")
         require("object" in part or part["function"] == function.name,
                 f".rodata: the jump table of {part.get('function')} is addressed by {function.name}")
         referenced.setdefault(offset, set()).add(function.name)
     for part in parts:
-        require(part["offset"] in referenced, f".rodata: part at {part['offset']:#x} is not referenced by a "
+        require("kind" in part or part["offset"] in referenced, f".rodata: part at {part['offset']:#x} is not referenced by a "
                                                "selected function")
     return {section.index: {"name": ".rodata", "function": None, "address": int(entry["address"], 16),
                             "labels": labels}}
@@ -1258,14 +1294,23 @@ def validate_retail_jump_table(retail, spec, name, entry):
     require(not retail_got.normalize_relocations(retail, start, size), f"{name}: retail jump table carries relocations")
     inside = [s for s in retail.symbols if s.name and s.st_shndx
               and s.st_value < start + size and start < s.st_value + max(s.st_size, 1)]
-    objects = ({(start + p["offset"], p["size"], generated_stem(p["object"])) for p in entry["parts"] if "object" in p}
-               if name == ".rodata" else set())
+    objects = [shared_part_key(p, stem=True) for p in entry.get("parts", ()) if "object" in p]
     # v3.7.8: a shared section's declared objects (CSWTCH.N) are retail LOCAL objects at their
     # offsets, of the declared size, with the same GCC-generated stem (the numbers differ).
+    # v3.7.15: one to one, so the retail symbol table proves the extent of every object part. The
+    # named and C.N ones also lie in the .symtab file group of the unit's TU.
     require(all(s.name == "$d" or (MAPPING_SYMBOL.fullmatch(s.name) and s.name.startswith("$d"))
                 or (s.table == ".symtab" and s.st_bind == 0 and s.st_type == 1
-                    and (s.st_value, s.st_size, generated_stem(s.name)) in objects) for s in inside),
+                    and shared_symbol_key(s, start, stem=True) in objects) for s in inside),
             f"{name}: retail jump table span holds named symbols")
+    require(sorted(shared_symbol_key(s, start, stem=True) for s in inside if s.st_type == 1) == objects,
+            f"{name}: retail has no object at a declared part, or two")
+    if objects:
+        from .tu_rules import unit_tu
+        groups = {id(s): group for s, group in file_groups(retail)}
+        require(all(groups.get(id(s)) == unit_tu(spec) for s in inside
+                    if s.st_type == 1 and generated_name_key(s.name) != ("CSWTCH",)),
+                f"{name}: a named or C.N part is not a retail object of the unit's TU")
     if name == ".rodata":
         for part in entry["parts"]:
             if "function" in part:
@@ -1798,6 +1843,16 @@ def validate_retail(retail, spec, root=ROOT):
 
 def _symbol_table(elf):
     return [s for s in elf.symbols if s.table == ".symtab"]
+
+
+def file_groups(elf):
+    """[(symbol, (file name, index) or None)] of .symtab: the last STT_FILE symbol before each one."""
+    rows, group = [], None
+    for index, symbol in enumerate(s for s in getattr(elf, "symbols", ()) if s.table == ".symtab"):
+        if symbol.st_type == 4:
+            group = (symbol.name, str(index))
+        rows.append((symbol, group))
+    return rows
 
 
 def selected_layout(compiled, spec):
@@ -2337,7 +2392,7 @@ def analyze_object(compiled, spec, root=ROOT):
     sinit = static_initializer_layout(compiled, spec)
     if sinit is not None:
         starts = {**starts, STATIC_INIT_KEY: sinit["address"]}
-    tables = jump_table_layout(compiled, spec, selected)
+    tables = jump_table_layout(compiled, spec, selected, sinit)
     retail_names = frozenset(row[0] for row in full_rows(load_base(root)))
     custom_sections = check_section_names(compiled, spec)
     check_tu_section_attributes(compiled, spec, custom_sections)
@@ -3107,6 +3162,12 @@ def uncredited_objects(spec):
             rows.append({"span": name, "address": hex(int(entry["address"], 16) + row[0]), "size": row[1],
                          "name": row[2], "binding": "global" if global_ else "local",
                          "kind": row[3] if len(row) == 4 else entry["kind"], "credit": 0})
+    for name, entry in jump_tables_of(spec).items():
+        for part in entry.get("parts", ()):
+            if "object" in part:
+                rows.append({"span": name, "address": hex(int(entry["address"], 16) + part["offset"]),
+                             "size": part["size"], "name": generated_stem(part["object"]), "binding": "local",
+                             "kind": part.get("kind", "generated"), "credit": 0})
     return rows
 
 
@@ -3989,17 +4050,13 @@ def foreign_string_tables(retail, spec):
     string section only if it is one string without an inner NUL (varasm.c, mergeable_string_section),
     so its input section is never merged and no literal shares its bytes."""
     from .tu_rules import unit_tu
-    own, group, found = unit_tu(spec), None, []
+    own = unit_tu(spec)
     if own is None:
-        return found
-    for index, s in enumerate(s for s in getattr(retail, "symbols", ()) if s.table == ".symtab"):
-        if s.st_type == 4:
-            group = (s.name, str(index))
-        elif (s.name and s.st_type == 1 and s.st_bind == 0 and group not in (None, own)
-              and 0 < s.st_shndx < len(retail.sections) and retail.sections[s.st_shndx].name == ".rodata"
-              and b"\0" in retail.read_at(s.st_value, s.st_size).strip(b"\0")):
-            found.append((s.st_value, s.st_value + s.st_size))
-    return found
+        return []
+    return [(s.st_value, s.st_value + s.st_size) for s, group in file_groups(retail)
+            if s.name and s.st_type == 1 and s.st_bind == 0 and group not in (None, own)
+            and 0 < s.st_shndx < len(retail.sections) and retail.sections[s.st_shndx].name == ".rodata"
+            and b"\0" in retail.read_at(s.st_value, s.st_size).strip(b"\0")]
 
 
 def check_linker_tail_choice(retail, section, owner, start, text, spec):
