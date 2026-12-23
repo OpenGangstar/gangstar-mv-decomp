@@ -39,9 +39,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 380548)
+            self.assertEqual(progress["linked_code_bytes"], 395106)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 5796)
+            self.assertEqual(report["measures"]["matched_functions"], 5900)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -62,8 +62,8 @@ class ReportingTests(unittest.TestCase):
                              "vehicles/Vehicle.cpp (retail)")
             self.assertEqual(pending_owners["_GLOBAL__I_.._sources_IO_TouchScreen_TouchScreenGlf.cpp"],
                              "input/TouchScreenGlf.cpp")
-            self.assertEqual(pending_owners["_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE"],
-                             "rendering/CCustomSceneManager.cpp")
+            self.assertEqual(pending_owners["_ZN23CLowResCitySceneManager12drawAllWaterEPN6glitch5scene13CSceneManagerEi"],
+                             "rendering/CCustomSceneManager.cpp (retail)")
             self.assertEqual(pending_owners["_ZN31CustomSceneNodeAnimatorSnapShot12CaptureFrameEv"],
                              "rendering/CustomSceneNodeAnimator.cpp (retail)")
             self.assertNotIn("rendering/<unresolved-source>", pending_owners.values())

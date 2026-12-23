@@ -3121,3 +3121,9 @@ bytes.
 [tu-batch-3.md](docs/matches/tu-batch-3.md) merges 12 more retail translation
 units, retiring 85 legacy units. The repository reaches 5,796/8,045 functions
 and 380,548/918,742 code bytes.
+
+### TU rollout batch 4
+
+[tu-batch-4.md](docs/matches/tu-batch-4.md) merges eight large retail
+translation units, retiring 218 legacy units. The repository reaches
+5,900/8,045 functions and 395,106/918,742 code bytes.

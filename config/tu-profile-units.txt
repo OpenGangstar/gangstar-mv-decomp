@@ -8,6 +8,7 @@ android-touch-event	residual	AndroidTouchEvent needs -fno-data-sections for its 
 application-instance	profile	profile
 cash-draw2d-thunk	residual	verified thunk whose target Cash::draw2d is unmatched; a TU unit cannot emit the thunk without defining draw2d (rendering)
 character-blood-puddle-objects	profile	profile
+character-deleting-destructor	residual	D0 calls ~Character D1, and D1/D2 (212 bytes each) are not matched yet
 character-free-blood-objects	profile	profile
 character-onspawn	profile	profile
 character-remove-collisions	profile	profile
@@ -16,8 +17,6 @@ file-manager-names	residual	StringToShortName/StringToBaseName need default ivop
 hud-manager-blink	profile	profile
 hud-spy-gauge-draw2d-thunk	residual	verified thunk whose target SpyGauge::draw2d is unmatched (near miss, nonmatching/hud/SpyGaugeDraw2d.md); a TU unit cannot emit the thunk without defining draw2d (misc-1)
 hud-wanted-meter-draw2d-thunk	residual	verified thunk whose target WantedMeter::draw2d is unmatched (near miss); a TU unit cannot emit the thunk without defining draw2d (rendering)
-item-setup-scene-node	profile	profile
-menu-focus-family	profile	profile
 menu-manager-tutorial-push	residual	"Tutorial" literal: retail pools it into the tail of GS3DStuff.cpp's "BlockingTutorial" while MenuManager.cpp .rodata holds "widgetTutorial"; merged_foreign suffix refuses that
 objective-update-localization	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)

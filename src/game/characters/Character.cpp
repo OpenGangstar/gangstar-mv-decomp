@@ -1,0 +1,6221 @@
+// Character.cpp: one source for the retail translation unit Character.cpp (STT_FILE #11659),
+// verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the bodies of the former
+// per-function Character units (and the other Character.cpp functions they held: Player,
+// Vehicle, PhysicAttributes, CharacterAnimator and AllInOne helpers) on one class view.
+//
+// Not selected here: Character D0 and its thunk (the deleting-destructor residual unit;
+// the D1/D2 bodies here are stand-ins) and the bespoke-profile units (blood puddles, free
+// blood, OnSpawn, remove collisions). Two file-local helpers stand at the retail addresses
+// of GCC IPA clones as got-tools local extras: the CMatrix4 copy constructor (byte-verified)
+// and rotationAroundZ (an uncredited stand-in for the quaternion::set(0, 0, z) clone).
+//
+// Reconstructed from Miami retail assembly. Where an operation matches, names and shapes
+// follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
+// (src/game/characters/Character.cpp); the WCH MIT notice is retained at
+// src/game/world/WCH-LICENSE.txt. Most bodies have no WCH counterpart and follow the Miami
+// listing alone.
+//
+// Class view: LevelObject (44 bytes, retail 52-slot vtable), CharacterCore (the Character
+// members at +0x2c..+0x3d0, a non-polymorphic base standing in for the unknown original
+// layering) and Character (virtual slots in retail _ZTV9Character order, IEventReceiver at
+// +976). aiSetVehicle is declared first among Character's virtuals, so this file emits
+// _ZTV9Character, the COMDAT referrer of the retail-WEAK inline virtuals. Offsets are those
+// of the retail loads and stores; gaps are unobserved padding. Classes suffixed __fN are
+// per-fragment views whose layouts the merged fragments did not agree on; dispatch
+// wrappers name vtable slots observed through them. No complete object size is claimed.
+//
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// Altered excerpts of Irrlicht 1.4.2 vector3d, quaternion and matrix4 interfaces:
+// partial value interfaces only, in the Miami glitch namespace.
+// This software is provided 'as-is', without any express or implied
+// warranty. In no event will the authors be held liable for any damages
+// arising from the use of this software.
+// Permission is granted to anyone to use this software for any purpose,
+// including commercial applications, and to alter it and redistribute it
+// freely, subject to the following restrictions:
+// 1. The origin of this software must not be misrepresented; you must not
+// claim that you wrote the original software. If you use this software
+// in a product, an acknowledgement in the product documentation would be
+// appreciated but is not required.
+// 2. Altered source versions must be clearly marked as such, and must not be
+// misrepresented as being the original software.
+// 3. This notice may not be removed or altered from any source distribution.
+
+// ---- enums
+enum { LEVEL_OBJECT_TYPE_PLAYER = 11 };
+enum { LEVEL_OBJECT_TYPE_CHARACTER = 8 };
+enum {
+    ANIMATION_MELEE_KICKED = 0x67,
+    ANIMATION_MELEE_KICKED_BLEND = 0x4a,
+    ANIMATION_MELEE_KICKED_END_TIME = 125
+};
+namespace glitch {
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT = 0 };
+}
+}
+namespace glitch {
+namespace scene {
+enum E_SCENE_NODE_TYPE { ESNT_DAE_SKIN = 0x73656164 };
+}
+}
+enum b2ShapeType { e_unknownShape = -1, e_circleShape, e_polygonShape };
+
+// ---- class forward declarations
+namespace glitch {
+namespace core {
+template<class T> class vector3d;
+}
+}
+namespace glitch {
+namespace core {
+class quaternion;
+}
+}
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+class LevelObject;
+class CharacterCore;
+class Character;
+class AnimationManager;
+struct CharacterPrimaryDispatch;
+class GameObjectManager;
+namespace Data {
+class AnimationSet;
+}
+struct VehicleDoorDispatch;
+struct CharacterDoorDispatch;
+class Vehicle;
+struct CharacterOpenDoorDispatch;
+namespace glitch {
+namespace scene {
+class ITimelineController;
+}
+}
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator__f6;
+}
+}
+namespace glitch {
+namespace scene {
+struct SceneAnimatorNode;
+}
+}
+namespace glitch {
+namespace scene {
+struct SceneAnimatorList;
+}
+}
+namespace glitch {
+namespace core {
+template<class T> class CMatrix4;
+}
+}
+struct CharacterDispatch__f8;
+class CharacterAnimator;
+struct StopTarget;
+struct StopTargetDispatch;
+struct CharacterDispatch__f9;
+struct VehicleDispatch__f9;
+class PhysicAttributes;
+struct CharacterDispatch__f10;
+struct TimerDispatch__f11;
+struct MiamiTimer__f11;
+struct MiamiDevice__f11;
+class Application;
+struct SceneNodeView;
+struct CharacterDispatch__f11;
+struct VehicleDispatch__f12;
+class b2Vec2;
+class b2Body;
+struct LevelObjectDispatch__f13;
+struct CharacterDispatch__f13;
+struct LevelObjectDispatch__f15;
+struct CharacterDispatch__f16;
+namespace glitch {
+namespace scene {
+class IAnimationController;
+}
+}
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator__f17;
+}
+}
+namespace glitch {
+namespace scene {
+struct AnimatorListNode__f17;
+}
+}
+namespace glitch {
+namespace scene {
+struct AnimatorList__f17;
+}
+}
+class Lock;
+struct PhysicMaterialInfo;
+struct PhysicAttributesView;
+class PlayerPrimary;
+class Player;
+class SceneNodeManager;
+class BehaviorManager;
+class AIController;
+struct b2FilterData__f22;
+class b2Shape;
+class b2World;
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator__f23;
+}
+}
+namespace glitch {
+namespace scene {
+struct AnimatorList__f23;
+}
+}
+class CarSounds;
+class SoundManager;
+struct Vector3__f25;
+class Weapon;
+class ITimer__f25;
+struct Device;
+class CharacterSFXManager;
+struct VehicleDispatch__f27;
+struct CharacterDispatch__f27;
+struct LevelObjectDispatch__f28;
+class Transformation;
+struct TimerDispatch__f28;
+struct MiamiTimer__f28;
+struct MiamiDevice__f28;
+struct CharacterDispatch__f28;
+namespace glitch {
+namespace scene {
+struct ISceneNodeAnimatorDispatch;
+}
+}
+namespace glitch {
+namespace scene {
+struct ISceneNodeAnimator__f29;
+}
+}
+namespace glitch {
+namespace scene {
+struct AnimatorListNode__f29;
+}
+}
+namespace glitch {
+namespace scene {
+struct AnimatorList__f29;
+}
+}
+struct BoundingDispatch;
+struct BoundingSource;
+struct VehicleDispatch__f29;
+struct PropHolderDispatch;
+struct PropHolder;
+struct AttachedProp;
+struct CharacterDispatch__f29;
+struct TimerDispatch__f29;
+struct MiamiTimer__f29;
+struct MiamiDevice__f29;
+class Path;
+struct TimerDispatch__f30;
+struct MiamiTimer__f30;
+struct MiamiDevice__f30;
+struct LevelObjectDispatch__f33;
+struct CharacterDispatch__f33;
+class AnimatorTreeSelector;
+struct AnimationDescriptor__f33;
+struct PlaneGround;
+struct ControlDispatch;
+struct Control;
+struct TreeNodeDispatch;
+struct TreeNode;
+struct AnimatorTree;
+struct TimerDispatch__f34;
+struct MiamiTimer__f34;
+struct MiamiDevice__f34;
+struct CharacterDispatch__f34;
+struct TimerDispatch__f35;
+struct MiamiTimer__f35;
+struct MiamiDevice__f35;
+struct CharacterDispatch__f35;
+struct CharacterDispatch__f36;
+namespace glitch {
+namespace core {
+struct Matrix4;
+}
+}
+namespace glitch {
+namespace scene {
+struct ISceneNodeDispatch__f37;
+}
+}
+struct Prop;
+namespace glitch {
+namespace core {
+template<class T, memory::E_MEMORY_HINT Hint = memory::EMH_DEFAULT> class SAllocator;
+}
+}
+namespace std {
+template<class T, class Allocator> class vector;
+}
+namespace glitch {
+namespace scene {
+struct ISceneNodeDispatch__f38;
+}
+}
+struct AnimationDescriptor__f39;
+struct LevelObjectDispatch__f40;
+class FactionsManager;
+class CameraManager;
+struct CharacterDispatch__f40;
+struct LevelObjectDispatch__f41;
+struct CharacterDispatch__f41;
+struct CharacterDispatch__f42;
+struct CharacterDispatch__f43;
+struct LevelObjectDispatch__f44;
+struct CharacterDispatch__f44;
+struct LevelObjectDispatch__f45;
+struct CharacterDispatch__f45;
+struct SceneNodeDispatch__f46;
+class SceneNode__f46;
+struct SceneNodeDispatch__f47;
+struct SceneNode__f47;
+struct ObjectRegistryDispatch;
+struct ObjectRegistry;
+struct b2FilterData__f47;
+class NPC;
+class AchievementManager;
+struct DriverView;
+class Box2DUserInfo;
+class IEventReceiver;
+class ITimer__f50;
+class IrrlichtDevice;
+class CControlManager;
+struct CoverMarker;
+struct CoverSlot;
+struct CoverInfo;
+class Camera;
+struct b2MassData;
+struct b2BodyDef;
+struct b2FilterData__f56;
+struct b2ShapeDef;
+struct b2CircleDef;
+class SavePositionInterface;
+namespace glitch {
+namespace video {
+class SColor;
+}
+}
+class GS3DStuff;
+class Timer;
+struct ApplicationSubsystem;
+class WeaponManager;
+struct Owner;
+struct VehicleSeat;
+class Toggle;
+class Attachment;
+namespace glitch {
+class IReferenceCounted;
+}
+template<class T> class GameVector;
+class AllInOneDefinition;
+class AllInOneHelper;
+class AllInOneInfo;
+struct QueuedAnimation__f65;
+struct AnimationDescriptor__f66;
+struct QueuedAnimation__f66;
+class Clock__f69;
+struct GameTimers__f69;
+class ScriptManager;
+class FireEffect;
+class Clock__f72;
+struct GameTimers__f72;
+struct CoverSpot;
+struct CoverLink;
+struct CoverNode;
+class Clock__f74;
+struct GameTimers__f74;
+struct MotionState;
+struct Controller;
+struct ChaseTarget;
+namespace glitch {
+namespace core {
+template <class T> struct list;
+}
+}
+class TimelineController;
+class SceneNodeAnimator;
+class SceneRoot__f84;
+struct SceneHolder__f84;
+struct GameScene;
+struct SceneRoot__f87;
+struct SceneHolder__f87;
+struct SceneRoot__f92;
+struct SceneHolder__f92;
+class EventManager;  // retail vtable parameter
+class IEvent;  // retail vtable parameter
+namespace Structs {
+class GameObjectBasic;
+}  // retail vtable parameter
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+}  // retail vtable parameter
+namespace glitch {
+namespace video {
+class IVideoDriver;
+}
+}  // retail vtable parameter
+
+// ---- pp
+#define CHARACTER_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Character.cpp"
+
+// ---- fwd
+namespace glitch {
+namespace core {
+template<class T> class CMatrix4;
+}
+}
+namespace glitch {
+namespace io {
+class IAttributes;
+}
+}
+namespace glitch {
+namespace io {
+class SAttributeReadWriteOptions;
+}
+}
+namespace glitch {
+namespace scene {
+class ISceneNode;
+}
+}
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator;
+}
+}
+class Character;
+namespace glitch {
+namespace core {
+class quaternion;
+}
+}
+class Vehicle;
+namespace Data {
+class AnimationSet;
+}
+class LevelObject;
+struct StopTargetDispatch;
+class PhysicAttributes;
+namespace glitch {
+namespace collada {
+class CColladaFactory;
+}
+}
+class Behavior;
+class Path;
+namespace glitch {
+namespace scene {
+class ITimelineController;
+}
+}
+class Weapon;
+class b2Body;
+class AIController;
+namespace Structs {
+struct GameObjectBasic;
+}
+class SceneNode__f46;
+struct SceneNode__f47;
+struct ObjectRegistry;
+class b2Shape;
+namespace glitch {
+namespace video {
+class IVideoDriver;
+}
+}
+namespace glitch {
+namespace core {
+template<class T> class vector3d;
+}
+}
+namespace Data {
+struct AnimationSet;
+}
+class WeaponInfos;
+struct WeaponInfos;
+class Application;
+
+class AnimationManager {
+public:
+    struct Clip {
+        bool loop;
+        bool started;
+        bool finished;
+        int blendIn;
+        int anim;
+        int blendOut;
+        float speed;
+        int requestedAnim;
+        int clipId;
+        bool (*onEnd)(Character*, Clip);
+    };
+    static AnimationManager* getInstance();
+    void switchAnimation(Data::AnimationSet& destination, int destinationId,
+                             const Data::AnimationSet& source, int sourceId) const;
+    int getAnimation(const Data::AnimationSet& set, int animation) const;
+    const void* getDrivingAnimList(Character& character, const Vehicle& vehicle) const;
+    static AnimationDescriptor__f33* getAnimationDescriptor(int animation);
+    static bool isFullAnimation(int animation);
+    const void* getCombatAnimList(Character& character, const Weapon& weapon) const;
+    static bool isSubAnimation(int anim);
+};
+typedef bool (*AnimationCallback)(Character*,AnimationManager::Clip);
+typedef bool (*DoorAnimationCallback)(Character*, AnimationManager::Clip);
+typedef bool (*OpenDoorAnimationCallback)(Character*, AnimationManager::Clip);
+typedef bool (*AnimationEndCallback)(Character*, AnimationManager::Clip);
+
+// ---- typedef
+typedef glitch::core::vector3d<float> CameraVector;
+typedef glitch::core::vector3d<float> vector3df;
+typedef glitch::core::CMatrix4<float> matrix4;
+typedef glitch::core::vector3d<float> Vector3;
+
+// ---- decl
+void particlesFXCallback(glitch::scene::ITimelineController* controller, void* userData);
+extern "C" double sqrt(double);
+void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+extern "C" void* memset(void* destination, int value, unsigned int size);
+using glitch::scene::ISceneNode;
+void GlitchFree(void* pointer);
+extern "C" long lrand48();
+namespace glitch {
+namespace core {
+const float PI = 3.14159265359f;
+}
+}
+extern bool gDebugPathFinding;
+extern bool gDebugCharacter;
+static const char kLeftHandWeaponNode[] = "l_h_weapon-node";
+static const char kRightHandWeaponNode[] = "r_h_weapon-node";
+extern "C" char* strstr(const char* text, const char* pattern);
+void CustomFree(void* pointer, int hint);
+extern int gProgressionFrames;
+extern float gProgressionDistance;
+namespace glitch {
+namespace core {
+const float DEGTORAD = 3.14159265359f / 180.0f;
+}
+}
+namespace glitch {
+namespace core {
+quaternion nativeZRotation(float z);
+}
+}
+
+inline void* operator new(unsigned int size, const char* filename, int line, int category)
+{
+    return CustomAlloc(size, filename, line, category);
+}
+
+// ---- classes
+static const int S_quaternion = 0x0;
+static const int S_LevelObject = 0x4;
+static const int S_CharacterCore = 0x2c;
+static const int S_Character = 0x3d4;
+static const int S_AnimationSet = 0x0;
+static const int S_Vehicle = 0x2c;
+static const int S_ITimelineController = 0x4;
+static const int S_CharacterAnimator = 0x0;
+static const int S_PhysicAttributes = 0x0;
+static const int S_Application = 0x0;
+static const int S_b2Vec2 = 0x0;
+static const int S_b2Body = 0x0;
+static const int S_Lock = 0x0;
+static const int S_Player = /*TODO*/ 0;
+static const int S_b2Shape = 0x0;
+static const int S_Weapon = 0x0;
+static const int S_Path = 0x0;
+static const int S_CameraManager = 0x0;
+static const int S_Box2DUserInfo = 0x0;
+namespace glitch {
+namespace core {
+template<class T> class vector3d {
+public:
+    vector3d(const vector3d& other) : X(other.X),Y(other.Y),Z(other.Z) {}
+    T dotProduct(const vector3d& other) const { return X*other.X+Y*other.Y+Z*other.Z; }
+    vector3d(T x,T y,T z) : X(x),Y(y),Z(z) {}
+    vector3d operator-(const vector3d& other) const { return vector3d(X-other.X,Y-other.Y,Z-other.Z); }
+    vector3d& normalize();
+    T getLengthSQ() const { return X*X + Y*Y + Z*Z; }
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d& operator=(const vector3d& other) { X = other.X; Y = other.Y; Z = other.Z; return *this; }
+    vector3d& operator+=(const vector3d& other) { X += other.X; Y += other.Y; Z += other.Z; return *this; }
+    vector3d& operator-=(const vector3d& other) { X -= other.X; Y -= other.Y; Z -= other.Z; return *this; }
+    vector3d operator+(const vector3d& other) const
+        {
+            return vector3d(X + other.X, Y + other.Y, Z + other.Z);
+        }
+    vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
+    vector3d& operator*=(T value) { X *= value; Y *= value; Z *= value; return *this; }
+    vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    T X, Y, Z;
+};
+}
+}
+
+namespace glitch {
+namespace core {
+template<class T> class CMatrix4 {
+public:
+    enum eConstructor {
+        EM4CONST_NOTHING = 0, EM4CONST_COPY, EM4CONST_IDENTITY,
+        EM4CONST_TRANSPOSED, EM4CONST_INVERSE, EM4CONST_INVERSE_TRANSPOSED
+    };
+    CMatrix4() {}
+    CMatrix4(const CMatrix4<T>& other, eConstructor constructor = EM4CONST_COPY);
+    CMatrix4<T>& operator=(const CMatrix4<T>& other);
+    CMatrix4<T>& makeIdentity();
+    bool getInverse(CMatrix4<T>& out) const;
+    void getTransposed(CMatrix4<T>& out) const;
+    CMatrix4<T> getTransposed() const;
+    T& operator[](unsigned int index) { definitelyIdentityMatrix = false; return M[index]; }
+    T M[16];
+    bool definitelyIdentityMatrix;
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct ISceneNodeDispatch__f37 {
+    void* unknown0[17];
+    void (*setRotationMatrix)(ISceneNode*, const core::Matrix4&); 
+    void* unknown72[5];
+    void (*addChild)(ISceneNode*, ISceneNode*); 
+    void* unknown96[22];
+    void (*updateAbsolutePosition)(ISceneNode*, int); 
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct ISceneNodeDispatch__f38 {
+    void* unknown0[53];
+    void (*setAnimationFlags)(ISceneNode*, int); 
+};
+}
+}
+
+namespace glitch {
+class IReferenceCounted {
+public:
+    void drop() const;
+
+private:
+    int referenceCount;
+};
+}
+
+namespace glitch {
+namespace scene {
+class ISceneNode : public virtual IReferenceCounted {
+public:
+    virtual void serializeAttributes(io::IAttributes*,io::SAttributeReadWriteOptions*) const;  // slot 0
+    virtual void deserializeAttributes(io::IAttributes*,io::SAttributeReadWriteOptions*);  // slot 1
+    virtual void unobservedSlot2();  // slot 2
+    virtual void unobservedSlot3();  // slot 3
+    virtual void onRegisterSceneNode();  // slot 4
+    virtual void onAnimate(unsigned);  // slot 5
+    virtual void onUpdateTime(unsigned);  // slot 6
+    virtual void render(void*);  // slot 7
+    virtual unsigned getRenderVertexCount(void*) const;  // slot 8
+    virtual const char* getName() const;  // slot 9
+    virtual void setName(const char*);  // slot 10
+    virtual void setName(const void*);  // slot 11
+    virtual const void* getBoundingBox() const;  // slot 12
+    virtual const void* getTransformedBoundingBox() const;  // slot 13
+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;  // slot 14
+    virtual void setAbsoluteTransformation(core::CMatrix4<float>&);  // slot 15
+    virtual core::CMatrix4<float> getRelativeTransformation() const;  // slot 16
+    virtual void setRelativeTransformation(const core::CMatrix4<float>&);  // slot 17
+    virtual void setVisible(bool);  // slot 18
+    virtual int getID() const;  // slot 19
+    virtual void setID(int);  // slot 20
+    virtual const char* getUID() const;  // slot 21
+    virtual unsigned getScopeID() const;  // slot 22
+    virtual void addChild(ISceneNode*);  // slot 23
+    virtual bool removeChild(ISceneNode*);  // slot 24
+    virtual void removeAll();  // slot 25
+    virtual void remove();  // slot 26
+    virtual void addAnimator(ISceneNodeAnimator*);  // slot 27
+    virtual void removeAnimator(ISceneNodeAnimator*);  // slot 28
+    virtual void removeAnimators();  // slot 29
+    virtual void addBindedAnimator(ISceneNodeAnimator*);  // slot 30
+    virtual void removeBindedAnimator(ISceneNodeAnimator*);  // slot 31
+    virtual void removeBindedAnimators();  // slot 32
+    virtual void* getMaterial(unsigned) const;  // slot 33
+    virtual unsigned getMaterialCount() const;  // slot 34
+    virtual void notifyMaterialChanged();  // slot 35
+    virtual const CameraVector& getScale() const;  // slot 36
+    virtual void setScale(const CameraVector&);  // slot 37
+    virtual const core::quaternion& getRotation() const;  // slot 38
+    virtual void setRotation(const core::quaternion&);  // slot 39
+    virtual const core::vector3d<float>& getPosition() const;  // slot 40
+    virtual void setPosition(const glitch::core::vector3d<float>& position);  // slot 41
+    virtual void unobservedSlot42();  // slot 42
+    virtual void unobservedSlot43();  // slot 43
+    virtual void unobservedSlot44();  // slot 44
+    virtual void unobservedSlot45();  // slot 45
+    virtual void updateAbsolutePosition(bool recursive);  // slot 46
+    void slot0__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-collisions-splash-kick
+    void slot0__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-particles-fx
+    void slot0__f61() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-change-weapon
+    void slot00__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-start-driving
+    void slot00__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-show-fire-splash
+    void unknown0__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-orient-towards
+    void unknown0__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 0, character-reparent-to-world
+    void slot1__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-collisions-splash-kick
+    void slot1__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-particles-fx
+    void slot1__f61() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-change-weapon
+    void slot01__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-start-driving
+    void slot01__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-show-fire-splash
+    void unknown1__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-orient-towards
+    void unknown1__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[1])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 1, character-reparent-to-world
+    void slot2__f22() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-collisions-splash-kick
+    void slot2__f23() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-particles-fx
+    void slot2__f61() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-change-weapon
+    void slot02__f79() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-start-driving
+    void slot02__f84() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-show-fire-splash
+    void unknown2__f91() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-orient-towards
+    void unknown2__f92() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot2(); }  // slot 2, character-reparent-to-world
+    void slot3__f22() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot3(); }  // slot 3, character-collisions-splash-kick
+    void slot03__f79() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot3(); }  // slot 3, character-start-driving
+    void slot03__f84() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot3(); }  // slot 3, character-show-fire-splash
+    void unknown3__f91() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot3(); }  // slot 3, character-orient-towards
+    void unknown3__f92() { const_cast<glitch::scene::ISceneNode*>(this)->unobservedSlot3(); }  // slot 3, character-reparent-to-world
+    void slot4__f23() { const_cast<glitch::scene::ISceneNode*>(this)->onRegisterSceneNode(); }  // slot 4, character-particles-fx
+    void slot5__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 5, character-collisions-splash-kick
+    void slot5__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 5, character-particles-fx
+    void slot05__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 5, character-start-driving
+    void slot05__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 5, character-show-fire-splash
+    void unknown5__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 5, character-orient-towards
+    void unknown5__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 5, character-reparent-to-world
+    void slot6__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[6])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 6, character-collisions-splash-kick
+    void slot6__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[6])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 6, character-particles-fx
+    void slot06__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[6])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 6, character-start-driving
+    void slot06__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[6])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 6, character-show-fire-splash
+    void unknown6__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[6])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 6, character-orient-towards
+    void unknown6__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[6])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 6, character-reparent-to-world
+    void slot7__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 7, character-collisions-splash-kick
+    void slot7__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 7, character-particles-fx
+    void slot07__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 7, character-start-driving
+    void slot07__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 7, character-show-fire-splash
+    void unknown7__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 7, character-orient-towards
+    void unknown7__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 7, character-reparent-to-world
+    void slot8__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[8])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 8, character-collisions-splash-kick
+    void slot8__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[8])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 8, character-particles-fx
+    void slot08__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[8])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 8, character-start-driving
+    void slot08__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[8])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 8, character-show-fire-splash
+    void unknown8__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[8])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 8, character-orient-towards
+    void unknown8__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[8])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 8, character-reparent-to-world
+    void slot9__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getName(); }  // slot 9, character-collisions-splash-kick
+    void slot9__f23() { const_cast<glitch::scene::ISceneNode*>(this)->getName(); }  // slot 9, character-particles-fx
+    void slot09__f79() { const_cast<glitch::scene::ISceneNode*>(this)->getName(); }  // slot 9, character-start-driving
+    void slot09__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getName(); }  // slot 9, character-show-fire-splash
+    void unknown9__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getName(); }  // slot 9, character-orient-towards
+    void unknown9__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getName(); }  // slot 9, character-reparent-to-world
+    void slot10__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-collisions-splash-kick
+    void slot10__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-particles-fx
+    void slot10__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-start-driving
+    void slot10__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-show-fire-splash
+    void slot10__f88() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-on-despawn
+    void unknown10__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-orient-towards
+    void unknown10__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[10])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 10, character-reparent-to-world
+    void slot11__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-collisions-splash-kick
+    void slot11__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-particles-fx
+    void slot11__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-start-driving
+    void slot11__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-show-fire-splash
+    void slot11__f88() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-on-despawn
+    void unknown11__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-orient-towards
+    void unknown11__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 11, character-reparent-to-world
+    void slot12__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-collisions-splash-kick
+    void slot12__f23() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-particles-fx
+    void slot12__f79() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-start-driving
+    void slot12__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-show-fire-splash
+    void slot12__f88() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-on-despawn
+    void unknown12__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-orient-towards
+    void unknown12__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getBoundingBox(); }  // slot 12, character-reparent-to-world
+    void slot13__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-collisions-splash-kick
+    void slot13__f23() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-particles-fx
+    void slot13__f79() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-start-driving
+    void slot13__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-show-fire-splash
+    void slot13__f88() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-on-despawn
+    void unknown13__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-orient-towards
+    void unknown13__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getTransformedBoundingBox(); }  // slot 13, character-reparent-to-world
+    const core::CMatrix4<float>& getRelativeTransformation__f7() const { return const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-eject-from-vehicle
+    void slot14__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-collisions-splash-kick
+    void slot14__f23() { const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-particles-fx
+    void slot14__f79() { const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-start-driving
+    void slot14__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-show-fire-splash
+    void slot14__f88() { const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-on-despawn
+    void unknown14__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation(); }  // slot 14, character-orient-towards
+    const core::vector3d<float>& getAbsolutePosition__f92() const { return (const core::vector3d<float>&)(const_cast<glitch::scene::ISceneNode*>(this)->getAbsoluteTransformation()); }  // slot 14, character-reparent-to-world
+    void setRelativeTransformation__f7(const core::CMatrix4<float>& matrix) { const_cast<glitch::scene::ISceneNode*>(this)->setAbsoluteTransformation((core::CMatrix4<float>&)(matrix)); }  // slot 15, character-eject-from-vehicle
+    void slot15__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-collisions-splash-kick
+    void slot15__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-particles-fx
+    void slot15__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-start-driving
+    void slot15__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-show-fire-splash
+    void slot15__f88() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-on-despawn
+    void unknown15__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-orient-towards
+    void unknown15__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[15])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 15, character-reparent-to-world
+    void slot16__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-collisions-splash-kick
+    void slot16__f23() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-particles-fx
+    void slot16__f79() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-start-driving
+    void slot16__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-show-fire-splash
+    void slot16__f88() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-on-despawn
+    void unknown16__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-orient-towards
+    void unknown16__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getRelativeTransformation(); }  // slot 16, character-reparent-to-world
+    void slot17__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[17])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 17, character-collisions-splash-kick
+    void slot17__f23() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[17])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 17, character-particles-fx
+    void slot17__f79() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[17])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 17, character-start-driving
+    void slot17__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[17])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 17, character-show-fire-splash
+    void slot17__f88() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[17])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 17, character-on-despawn
+    void unknown17__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[17])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 17, character-orient-towards
+    void setPosition__f92(const core::vector3d<float>& position) { const_cast<glitch::scene::ISceneNode*>(this)->setRelativeTransformation((const core::CMatrix4<float>&)(position)); }  // slot 17, character-reparent-to-world
+    void slot18__f20(int p0) { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*, int)>((*reinterpret_cast<void* const* const*>(this))[18])(const_cast<glitch::scene::ISceneNode*>(this), p0); }  // slot 18, character-free-fire-objects
+    void unknown18__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[18])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 18, character-orient-towards
+    void unknown18__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[18])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 18, character-reparent-to-world
+    void slot19__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getID(); }  // slot 19, character-collisions-splash-kick
+    void slot19__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getID(); }  // slot 19, character-show-fire-splash
+    void unknown19__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getID(); }  // slot 19, character-orient-towards
+    void unknown19__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getID(); }  // slot 19, character-reparent-to-world
+    void slot20__f22() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[20])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 20, character-collisions-splash-kick
+    void slot20__f84() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[20])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 20, character-show-fire-splash
+    void unknown20__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[20])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 20, character-orient-towards
+    void unknown20__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[20])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 20, character-reparent-to-world
+    void slot21__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getUID(); }  // slot 21, character-collisions-splash-kick
+    void slot21__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getUID(); }  // slot 21, character-show-fire-splash
+    void unknown21__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getUID(); }  // slot 21, character-orient-towards
+    void unknown21__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getUID(); }  // slot 21, character-reparent-to-world
+    void slot22__f22() { const_cast<glitch::scene::ISceneNode*>(this)->getScopeID(); }  // slot 22, character-collisions-splash-kick
+    void slot22__f84() { const_cast<glitch::scene::ISceneNode*>(this)->getScopeID(); }  // slot 22, character-show-fire-splash
+    void unknown22__f91() { const_cast<glitch::scene::ISceneNode*>(this)->getScopeID(); }  // slot 22, character-orient-towards
+    void unknown22__f92() { const_cast<glitch::scene::ISceneNode*>(this)->getScopeID(); }  // slot 22, character-reparent-to-world
+    void unknown23__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[23])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 23, character-orient-towards
+    void unknown24__f91() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[24])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 24, character-orient-towards
+    void unknown24__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[24])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 24, character-reparent-to-world
+    void unknown25__f92() { const_cast<glitch::scene::ISceneNode*>(this)->removeAll(); }  // slot 25, character-reparent-to-world
+    void unknown26__f92() { const_cast<glitch::scene::ISceneNode*>(this)->remove(); }  // slot 26, character-reparent-to-world
+    void unknown27__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[27])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 27, character-reparent-to-world
+    void unknown28__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[28])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 28, character-reparent-to-world
+    void unknown29__f92() { const_cast<glitch::scene::ISceneNode*>(this)->removeAnimators(); }  // slot 29, character-reparent-to-world
+    void unknown30__f92() { return reinterpret_cast<void (*)(glitch::scene::ISceneNode*)>((*reinterpret_cast<void* const* const*>(this))[30])(const_cast<glitch::scene::ISceneNode*>(this)); }  // slot 30, character-reparent-to-world
+    void setActive(bool active) { const_cast<glitch::scene::ISceneNode*>(this)->updateAbsolutePosition(active); }  // slot 46, character-show-blood-splash
+    virtual ~ISceneNode();
+    const SceneAnimatorList& getAnimators() const;
+    core::vector3d<float> getAbsolutePosition() const;
+    ISceneNode* getSceneNodeFromUID(const char* uid);
+    const ISceneNodeDispatch__f37* dispatch__f37() const { return *reinterpret_cast<const ISceneNodeDispatch__f37* const*>(this); }
+    void getSceneNodesFromType(E_SCENE_NODE_TYPE type,
+            std::vector<ISceneNode*, core::SAllocator<ISceneNode*> >& nodes);
+    const ISceneNodeDispatch__f38* dispatch__f38() const { return *reinterpret_cast<const ISceneNodeDispatch__f38* const*>(this); }
+    ISceneNode* getParent() const;
+};
+}
+}
+
+namespace Data {
+class AnimationSet {
+public:
+    const void* dispatch__f4() const { return *reinterpret_cast<const void* const*>(this); }
+    unsigned char unobserved[1];  // +0x0 character-on-melee-hit-animation-end
+};
+}
+
+class CharacterAnimator {
+public:
+    bool isCurrentMainAnimation(int animation) const;
+    void animate(glitch::scene::ISceneNode* node);
+    bool isMainAnimationEnded() const;
+    bool isCurrentSubAnimation(int animation) const;
+    bool isCurrentAnimation(int animation, bool main) const;
+    bool isSubAnimationEnded() const;
+    unsigned char _g2d4[0x2d4 - S_CharacterAnimator];
+    AnimatorTree* tree;  // +0x2d4 character-misc
+    unsigned char _g378[0xa0];
+    int motionTime;  // +0x378 character-misc
+};
+
+class AnimatorTreeSelector {
+public:
+    void setBlend2Weights(int blender, float first, float second);
+    void setBlend9Weights(int blender, float first, float second);
+    void setBlend2_5Weights(int blender, float first, float second);
+};
+
+struct SceneNode__f47 {
+    const SceneNodeDispatch__f47* dispatch;
+};
+
+struct QueuedAnimation__f65 {
+    bool loop;
+    bool started;
+    bool finished;
+    int blendIn;
+    int anim;
+    int blendOut;
+    float speed;
+    int unknown18;
+    int unknown1c;
+    AnimationEndCallback onEnd;
+
+    void set(int newAnim, float newSpeed, bool newLoop, int newBlendIn, int newBlendOut,
+        AnimationEndCallback callback)
+    {
+        anim = newAnim;
+        speed = newSpeed;
+        loop = newLoop;
+        blendIn = newBlendIn;
+        started = false;
+        finished = false;
+        blendOut = newBlendOut;
+        onEnd = callback;
+    }
+};
+
+struct QueuedAnimation__f66 {
+    unsigned char pad[0x14];
+    int requestedAnim;
+    int clipId;
+    AnimationEndCallback onEnd;
+};
+
+class CharacterCore {
+public:
+    union {
+        struct { CharacterAnimator animator; };  // +0x2c character-die
+        struct { CharacterAnimator m_animator; };  // +0x2c character-is-ready-to-shoot
+        struct { Data::AnimationSet animationSet; };  // +0x2c character-change-weapon
+        struct { Data::AnimationSet m_animationSet; };  // +0x2c character-knock-out
+        struct { unsigned char animationSet__f7[1]; };  // +0x2c character-eject-from-vehicle
+        struct { unsigned char unknown44[0x300 - 0x2c]; };  // +0x2c character-misc
+        struct { unsigned char _p24[0x2bc]; glitch::scene::ISceneNode* attachNode; };  // +0x2e8 character-get-position
+        struct { unsigned char _p25[0x2bc]; glitch::scene::ISceneNode* mountNode; };  // +0x2e8 character-check-destination
+        struct { unsigned char _p26[0x2c0]; void* skinMesh; };  // +0x2ec character-trivial
+        struct { unsigned char _p27[0x2c4]; SceneNode__f47* shadowNode; };  // +0x2f0 character-visibility
+        struct { unsigned char _p28[0x2c4]; glitch::scene::ISceneNode* m_shadow; };  // +0x2f0 character-on-despawn
+        struct { unsigned char _p29[0x2c4]; glitch::scene::ISceneNode* sceneNode__f62; };  // +0x2f0 character-die
+        struct { unsigned char _p30[0x2d4]; AnimatorTreeSelector* treeSelector; };  // +0x300 character-aim
+        struct { unsigned char _p31[0x2fc]; int state; };  // +0x328 character-get-position
+        struct { unsigned char _p32[0x30c]; int m_mainAnimation; };  // +0x338 character-update-sub-animation
+        struct { unsigned char _p33[0x310]; int currentAnimation; };  // +0x33c character-lower-weapon
+        struct { unsigned char _p34[0x310]; int m_mainClipId; };  // +0x33c character-update-sub-animation
+        struct { unsigned char _p35[0x310]; int vehicleAimAnimation; };  // +0x33c character-aim
+        struct { unsigned char _p36[0x318]; bool m_subAnimationLoop; };  // +0x344 character-update-sub-animation
+        struct { unsigned char _p37[0x320]; int m_subAnimationClip; };  // +0x34c character-update-sub-animation
+        struct { unsigned char _p38[0x32c]; int m_subAnimation; };  // +0x358 character-update-sub-animation
+        struct { unsigned char _p39[0x330]; int aimAnimation; };  // +0x35c character-aim
+        struct { unsigned char _p40[0x338]; QueuedAnimation__f65 m_nextAnimation; };  // +0x364 character-set-next-animation
+        struct { unsigned char _p41[0x338]; QueuedAnimation__f66 m_nextAnimation__f66; };  // +0x364 character-set-next-animation2
+        struct { unsigned char _p42[0x358]; QueuedAnimation__f65 m_nextSubAnimation; };  // +0x384 character-set-next-animation
+        struct { unsigned char _p43[0x358]; QueuedAnimation__f66 m_nextSubAnimation__f66; };  // +0x384 character-set-next-animation2
+        struct { unsigned char _pz2c[0x37c]; };
+    };
+    unsigned char _end[0x28];
+};
+
+struct CharacterPrimaryDispatch {
+    
+    unsigned int unconsumedWords[98];
+    
+    unsigned int (*setAnimation2)(Character*,int,float,bool,int,int,AnimationCallback);
+};
+
+struct VehicleDoorDispatch {
+    unsigned int unobservedSlots[95];
+    bool (*isDoorOpened)(const Vehicle*, bool); 
+};
+
+struct CharacterDoorDispatch {
+    unsigned int unobservedSlots[98];
+    
+    unsigned int (*setAnimation2)(Character*, int, float, bool, int, int, DoorAnimationCallback);
+};
+
+struct CharacterOpenDoorDispatch {
+    unsigned int unobserved0[62];
+    void (*setWeapon)(Character*, int); 
+    unsigned int unobserved252[35];
+    unsigned int (*setAnimation2)(Character*, int, float, bool, int, int,
+                                  OpenDoorAnimationCallback); 
+};
+
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator__f6 {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual ITimelineController* getTimelineCtrl(); 
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct SceneAnimatorNode {
+    SceneAnimatorNode* next;
+    SceneAnimatorNode* previous;
+    void* animator;
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct SceneAnimatorList {
+    SceneAnimatorNode* first;
+};
+}
+}
+
+struct CharacterDispatch__f8 {
+    void* unknown0[45];
+    void (*clean)(Character*); 
+    void* unknown184[52];
+    void (*setAnimation)(Character*, int animation, float speed, bool, int, int, bool); 
+};
+
+struct StopTarget {
+const StopTargetDispatch* dispatch__raw; const StopTargetDispatch* dispatch__f9() const { return *reinterpret_cast<StopTargetDispatch* const*>(this); }
+};
+
+struct StopTargetDispatch {
+    void* unknown0[41];
+    void (*stop)(StopTarget*); 
+};
+
+struct CharacterDispatch__f9 {
+    void* unknown0[11];
+    void (*attachTo)(Character*, Vehicle*); 
+    void* unknown48[11];
+    glitch::core::vector3d<float> (*GetPosition)(const Character*); 
+    void* unknown96[10];
+    bool (*isDead)(Character*); 
+    void* unknown140[9];
+    void (*init)(Character*); 
+    void* unknown180[21];
+    void (*setVehicle)(Character*, Vehicle*); 
+    StopTarget* (*getStopTarget)(Character*); 
+    void* unknown272[16];
+    void (*hide)(Character*); 
+    void* unknown340[2];
+    void (*setVisible)(Character*, bool); 
+    void* unknown352[10];
+    void (*setAnimation)(Character*, int animation, float speed, bool, int, int, bool); 
+};
+
+struct VehicleDispatch__f9 {
+    void* unknown0[77];
+    bool (*hasDoors)(Vehicle*); 
+};
+
+struct CharacterDispatch__f10 {
+    void* unknown0[98];
+    void (*setAnimation)(Character*, int animation, float speed, bool, int, int, bool); 
+};
+
+struct TimerDispatch__f11 {
+    void* unknown0[4];
+    int (*getTime)(void*); 
+};
+
+struct MiamiTimer__f11 {
+const TimerDispatch__f11* dispatch__raw; const TimerDispatch__f11* dispatch__f11() const { return *reinterpret_cast<TimerDispatch__f11* const*>(this); }
+};
+
+struct MiamiDevice__f11 {
+    unsigned char unknown0[0x20];
+    MiamiTimer__f11* timer; 
+};
+
+struct SceneNodeView {
+    unsigned char unknown0[0x11c];
+    unsigned int flags; 
+};
+
+struct CharacterDispatch__f11 {
+    void* unknown0[34];
+    bool (*isDead)(Character*); 
+};
+
+struct VehicleDispatch__f12 {
+    void* unknown0[23];
+    glitch::core::vector3d<float> (*GetPosition)(const Vehicle*); 
+};
+
+struct LevelObjectDispatch__f13 {
+    void* unknown0[31];
+    b2Body* (*getBody)(LevelObject*); 
+};
+
+struct CharacterDispatch__f13 {
+    void* unknown0[31];
+    b2Body* (*getBody)(const Character*); 
+    void* unknown128[35];
+    LevelObject* (*getVehicle)(const Character*); 
+};
+
+struct LevelObjectDispatch__f15 {
+    void* unknown0[23];
+    glitch::core::vector3d<float> (*GetPosition)(const LevelObject*); 
+};
+
+struct CharacterDispatch__f16 {
+    void* unknown0[23];
+    glitch::core::vector3d<float> (*GetPosition)(const Character*); 
+};
+
+namespace glitch {
+namespace scene {
+class IAnimationController {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual void setTime(int time);             
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator__f17 {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16();
+    virtual IAnimationController* getController();  
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct AnimatorListNode__f17 {
+    AnimatorListNode__f17* next;
+    AnimatorListNode__f17* prev;
+    ISceneNodeAnimator__f17* value;
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct AnimatorList__f17 {
+    AnimatorListNode__f17* first;
+};
+}
+}
+
+struct PhysicMaterialInfo {
+    unsigned short materialType;        
+};
+
+struct PhysicAttributesView {
+    unsigned char unobserved0[0x30];
+    PhysicMaterialInfo* material;       
+};
+
+struct b2FilterData__f22 {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+namespace glitch {
+namespace scene {
+class ISceneNodeAnimator__f23 {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2();
+    virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14();
+    virtual void slot15(); virtual void slot16();
+    virtual ITimelineController* getTimelineController();       
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct AnimatorList__f23 {
+    struct Node {
+        Node* next;
+        Node* prev;
+        ISceneNodeAnimator__f23* element;
+    };
+    Node* first;
+};
+}
+}
+
+class CarSounds {
+public:
+    static void UnregisterCallbacks();
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void stop(int sound, int handle, float fade);
+};
+
+struct Vector3__f25 {
+    float X, Y, Z;
+    Vector3__f25() : X(0), Y(0), Z(0) {}
+    Vector3__f25(float x, float y, float z) : X(x), Y(y), Z(z) {}
+    Vector3__f25(const Vector3__f25& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    Vector3__f25 operator-(const Vector3__f25& other) const { return Vector3__f25(X - other.X, Y - other.Y, Z - other.Z); }
+    float getLength() const { return (float)sqrt((double)(X * X + Y * Y + Z * Z)); }
+};
+
+class ITimer__f25 {
+public:
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual unsigned int getTime();         
+};
+
+struct Device {
+    unsigned char unknown00[0x20];
+    ITimer__f25* timer;                          
+};
+
+struct VehicleDispatch__f27 {
+    void* unknown0[69];
+    void (*motionPitch)(Vehicle*, float); 
+};
+
+struct CharacterDispatch__f27 {
+    void* unknown0[23];
+    glitch::core::vector3d<float> (*GetPosition)(const Character*); 
+};
+
+struct LevelObjectDispatch__f28 {
+    void* unknown0[23];
+    glitch::core::vector3d<float> (*GetPosition)(const LevelObject*); 
+};
+
+struct TimerDispatch__f28 {
+    void* unknown0[4];
+    unsigned int (*getTime)(void*); 
+};
+
+struct MiamiTimer__f28 {
+const TimerDispatch__f28* dispatch__raw; const TimerDispatch__f28* dispatch__f28() const { return *reinterpret_cast<TimerDispatch__f28* const*>(this); }
+};
+
+struct MiamiDevice__f28 {
+    unsigned char unknown0[0x20];
+    MiamiTimer__f28* timer; 
+};
+
+struct CharacterDispatch__f28 {
+    void* unknown0[23];
+    glitch::core::vector3d<float> (*GetPosition)(const Character*); 
+    void* unknown96[43];
+    LevelObject* (*getVehicle)(const Character*); 
+    void* unknown272[30];
+    void (*setAnimation)(Character*, int animation, float speed, bool, int, int, bool); 
+};
+
+namespace glitch {
+namespace scene {
+struct ISceneNodeAnimatorDispatch {
+    void* unknown0[17];
+    ITimelineController* (*getTimelineController)(void*); 
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct ISceneNodeAnimator__f29 {
+const ISceneNodeAnimatorDispatch* dispatch__raw; const ISceneNodeAnimatorDispatch* dispatch__f29() const { return *reinterpret_cast<ISceneNodeAnimatorDispatch* const*>(this); }
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct AnimatorListNode__f29 {
+    AnimatorListNode__f29* next;
+    AnimatorListNode__f29* prev;
+    ISceneNodeAnimator__f29* value;
+};
+}
+}
+
+namespace glitch {
+namespace scene {
+struct AnimatorList__f29 {
+    AnimatorListNode__f29* first;
+};
+}
+}
+
+struct BoundingDispatch {
+    void* unknown0[13];
+    const void* (*getBoundingBox)(void*); 
+};
+
+struct BoundingSource {
+const BoundingDispatch* dispatch__raw; const BoundingDispatch* dispatch__f29() const { return *reinterpret_cast<BoundingDispatch* const*>(this); }
+};
+
+struct VehicleDispatch__f29 {
+    void* unknown0[35];
+    float (*getSpeed)(Vehicle*); 
+    void* unknown144[32];
+    void (*turn)(Vehicle*, bool, float); 
+};
+
+struct PropHolderDispatch {
+    void* unknown0[23];
+    void (*detach)(void*, glitch::scene::ISceneNode*); 
+};
+
+struct PropHolder {
+const PropHolderDispatch* dispatch__raw; const PropHolderDispatch* dispatch__f29() const { return *reinterpret_cast<PropHolderDispatch* const*>(this); }
+};
+
+struct AttachedProp {
+    PropHolder* holder;   
+    int unknown4;
+    const char* nodeUID;  
+};
+
+struct CharacterDispatch__f29 {
+    void* unknown0[11];
+    void (*attachTo)(Character*, Vehicle*); 
+    void* unknown48[26];
+    BoundingSource* (*getBoundingSource)(Character*); 
+    void* unknown156[14];
+    void (*setState)(Character*, int); 
+    void* unknown216[3];
+    void (*stopFor)(Character*, float); 
+    void* unknown232[9];
+    Vehicle* (*getVehicle)(const Character*); 
+    void* unknown272[11];
+    Weapon* (*getWeapon)(Character*); 
+    void* unknown320[17];
+    void (*setAnimation)(Character*, int animation, float speed, bool, int, int, bool); 
+};
+
+struct TimerDispatch__f29 {
+    void* unknown0[4];
+    unsigned int (*getTime)(void*); 
+};
+
+struct MiamiTimer__f29 {
+const TimerDispatch__f29* dispatch__raw; const TimerDispatch__f29* dispatch__f29() const { return *reinterpret_cast<TimerDispatch__f29* const*>(this); }
+};
+
+struct MiamiDevice__f29 {
+    unsigned char unknown0[0x20];
+    MiamiTimer__f29* timer; 
+};
+
+struct TimerDispatch__f30 {
+    void* unknown0[4];
+    unsigned int (*getTime)(void*); 
+};
+
+struct MiamiTimer__f30 {
+const TimerDispatch__f30* dispatch__raw; const TimerDispatch__f30* dispatch__f30() const { return *reinterpret_cast<TimerDispatch__f30* const*>(this); }
+};
+
+struct MiamiDevice__f30 {
+    unsigned char unknown0[0x20];
+    MiamiTimer__f30* timer; 
+};
+
+struct LevelObjectDispatch__f33 {
+    void* unknown0[67];
+    LevelObject* (*getVehicle)(LevelObject*); 
+};
+
+struct CharacterDispatch__f33 {
+    void* unknown0[79];
+    Weapon* (*getWeapon)(Character*); 
+};
+
+struct AnimationDescriptor__f33 {
+    int unknown0;
+    union { int blender; int anim; };
+};
+
+struct PlaneGround {
+    unsigned char unknown0[0xa4];
+    float normalX;  
+    float normalY;  
+    float normalZ;  
+    unsigned char unknown176[0xd0 - 0xb0];
+};
+
+struct ControlDispatch {
+    void* unknown0[4];
+    void (*apply)(void*, glitch::scene::ISceneNode*, int); 
+};
+
+struct Control {
+const ControlDispatch* dispatch__raw; const ControlDispatch* dispatch__f33() const { return *reinterpret_cast<ControlDispatch* const*>(this); }
+};
+
+struct TreeNodeDispatch {
+    void* unknown0[2];
+    Control* (*getControl)(void*); 
+};
+
+struct TreeNode {
+const TreeNodeDispatch* dispatch__raw; const TreeNodeDispatch* dispatch__f33() const { return *reinterpret_cast<TreeNodeDispatch* const*>(this); }
+};
+
+struct AnimatorTree {
+    const void* vtable;
+    TreeNode* nodes[6]; 
+    int current;        
+};
+
+struct TimerDispatch__f34 {
+    void* unknown0[4];
+    unsigned int (*getTime)(void*); 
+};
+
+struct MiamiTimer__f34 {
+const TimerDispatch__f34* dispatch__raw; const TimerDispatch__f34* dispatch__f34() const { return *reinterpret_cast<TimerDispatch__f34* const*>(this); }
+};
+
+struct MiamiDevice__f34 {
+    unsigned char unknown0[0x20];
+    MiamiTimer__f34* timer; 
+};
+
+struct CharacterDispatch__f34 {
+    void* unknown0[67];
+    Vehicle* (*getVehicle)(const Character*); 
+    bool (*isAiming)(const Character*); 
+    void* unknown276[10];
+    Weapon* (*getWeapon)(const Character*); 
+};
+
+struct TimerDispatch__f35 {
+    void* unknown0[4];
+    unsigned int (*getTime)(void*); 
+};
+
+struct MiamiTimer__f35 {
+const TimerDispatch__f35* dispatch__raw; const TimerDispatch__f35* dispatch__f35() const { return *reinterpret_cast<TimerDispatch__f35* const*>(this); }
+};
+
+struct MiamiDevice__f35 {
+    unsigned char unknown0[0x20];
+    MiamiTimer__f35* timer; 
+};
+
+struct CharacterDispatch__f35 {
+    void* unknown0[51];
+    int (*playShout)(Character*, int); 
+};
+
+struct CharacterDispatch__f36 {
+    void* unknown0[98];
+    
+    bool (*playAnimation)(Character*, int anim, float speed, bool loop, int blendIn, int blendOut,
+        AnimationEndCallback callback);
+};
+
+namespace glitch {
+namespace core {
+struct Matrix4 {
+    float M[16];
+    bool definitelyIdentity;  
+};
+}
+}
+
+namespace glitch {
+namespace core {
+template<class T, memory::E_MEMORY_HINT Hint> class SAllocator {
+};
+}
+}
+
+namespace std {
+template<class T, class Allocator> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector()
+    {
+        if (start)
+            GlitchFree(start);
+    }
+
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
+
+private:
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+}
+
+struct AnimationDescriptor__f39 {
+    int unknown0;
+    int blender; 
+};
+
+struct LevelObjectDispatch__f40 {
+    void* unknown0[23];
+    vector3df (*getPosition)(LevelObject*); 
+    void* unknown96[11];
+    float (*getSpeed)(LevelObject*); 
+    void* unknown144;
+    float (*getSpeedLimit)(LevelObject*); 
+};
+
+struct CharacterDispatch__f40 {
+    void* unknown0[11];
+    void (*setVehicle)(Character*, LevelObject*); 
+    void* unknown48[11];
+    vector3df (*getPosition)(Character*); 
+    void* unknown96[29];
+    void (*setDrivingState)(Character*, int); 
+    void* unknown216[14];
+    bool (*isInCover)(Character*); 
+};
+
+struct LevelObjectDispatch__f41 {
+    void* unknown0[23];
+    vector3df (*getPosition)(LevelObject*); 
+};
+
+struct CharacterDispatch__f41 {
+    void* unknown0[23];
+    vector3df (*getPosition)(Character*); 
+    void* unknown96[17];
+    void (*onDestinationReached)(Character*); 
+    void* unknown168[24];
+    void (*setInVehicle)(Character*, int); 
+    Vehicle* (*getVehicle)(Character*); 
+    void* unknown272[19];
+    void (*setCollidable)(Character*, int); 
+};
+
+struct CharacterDispatch__f42 {
+    void* unknown0[23];
+    vector3df (*getPosition)(const Character*); 
+    void* unknown96[9];
+    int (*getHealth)(Character*); 
+    void* unknown136[33];
+    LevelObject* (*getVehicle)(const Character*); 
+};
+
+struct CharacterDispatch__f43 {
+    void* unknown0[23];
+    vector3df (*getPosition)(Character*); 
+    void* unknown96[2];
+    vector3df (*getForward)(Character*); 
+};
+
+struct LevelObjectDispatch__f44 {
+    void* unknown0[23];
+    vector3df (*getPosition)(LevelObject*); 
+    void* unknown96[2];
+    vector3df (*getForward)(LevelObject*); 
+};
+
+struct CharacterDispatch__f44 {
+    void* unknown0[23];
+    vector3df (*getPosition)(Character*); 
+};
+
+struct LevelObjectDispatch__f45 {
+    void* unknown0[23];
+    vector3df (*getPosition)(LevelObject*); 
+    void* unknown96[2];
+    vector3df (*getForward)(LevelObject*); 
+};
+
+struct CharacterDispatch__f45 {
+    void* unknown0[67];
+    LevelObject* (*getVehicle)(Character*); 
+};
+
+struct SceneNodeDispatch__f46 {
+    void* unknown0[14];
+    const matrix4& (*getRelativeTransformation)(SceneNode__f46*); 
+    void (*setRelativeTransformation)(SceneNode__f46*, const matrix4&); 
+    void* unknown64[30];
+    void (*updateAbsolutePosition)(SceneNode__f46*, bool); 
+};
+
+class SceneNode__f46 {
+public:
+    const SceneNodeDispatch__f46* dispatch;
+};
+
+struct SceneNodeDispatch__f47 {
+    void* unknown0[18];
+    void (*setVisible)(SceneNode__f47*, bool); 
+};
+
+struct ObjectRegistryDispatch {
+    void* unknown0[3];
+    void (*remove)(ObjectRegistry*, Character*); 
+};
+
+struct ObjectRegistry {
+    const ObjectRegistryDispatch* dispatch;
+};
+
+struct b2FilterData__f47 {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    unsigned short groupIndex;
+};
+
+struct DriverView {
+    unsigned char unknown0[0x584];
+    unsigned int movementFlags;     
+};
+
+class ITimer__f50 {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual int getTime() const;      
+};
+
+class IrrlichtDevice {
+public:
+    unsigned char unknown0[32];
+    ITimer__f50* timer;                    
+};
+
+struct CoverMarker { unsigned char unknown0[20]; bool active; };
+
+struct CoverSlot { unsigned char unknown0[144]; CoverMarker* marker; };
+
+struct CoverInfo { unsigned char unknown0[12]; CoverSlot* slot; };
+
+class Camera {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual const Vector3& getAbsolutePosition() const; 
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void slot57();
+    virtual void slot58();
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual void slot62();
+    virtual void slot63();
+    virtual void slot64();
+    virtual void slot65();
+    virtual const Vector3& getTarget() const;           
+};
+
+class b2Vec2 {
+public:
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    b2Vec2() {}
+    void SetZero() { x = 0.0f; y = 0.0f; }
+    void Set(float x_, float y_) { x = x_; y = y_; }
+    float x, y;  // +0x0 character-body
+};
+
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
+struct b2FilterData__f56 {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+class SavePositionInterface {
+public:
+    virtual void SavePosition();
+};
+
+class Timer {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual unsigned int getTime();            
+};
+
+struct ApplicationSubsystem {
+    unsigned char unobserved0[32];
+    Timer* timer;                              
+};
+
+struct Owner {
+    unsigned char unobserved0[284];
+    unsigned int flags; 
+};
+
+struct VehicleSeat {
+    unsigned char unobserved0[292];
+    bool exposed; 
+};
+
+class Toggle {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17();
+    virtual void setVisible(bool visible); 
+};
+
+class Attachment {
+public:
+    unsigned char unobserved0[140];
+    Toggle* toggle; 
+};
+
+template<class T> class GameVector {
+public:
+    ~GameVector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    unsigned int size() const { return finish - start; }
+    const T& operator[](unsigned int n) const { return start[n]; }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+class AllInOneHelper {
+public:
+    virtual ~AllInOneHelper();
+};
+
+struct AnimationDescriptor__f66 {
+    int unknown0;
+    int anim;
+};
+
+class Clock__f69 {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual int getTime();
+};
+
+struct GameTimers__f69 {
+    unsigned char pad[0x20];
+    Clock__f69* clock;
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+};
+
+class FireEffect {
+public:
+    virtual void slot00(); virtual void slot01(); virtual void slot02(); virtual void slot03(); virtual void slot04(); virtual void slot05(); virtual void slot06(); virtual void slot07(); virtual void slot08(); virtual void slot09(); virtual void slot10(); virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15(); virtual void slot16(); virtual void slot17();
+    virtual void setActive(bool active);
+    virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23(); virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39(); virtual void slot40();
+    virtual void setPosition(const glitch::core::vector3d<float>& position);
+};
+
+class Clock__f72 {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual unsigned int getTime();
+};
+
+struct GameTimers__f72 {
+    unsigned char pad[0x20];
+    Clock__f72* clock;
+};
+
+struct CoverSpot {
+    unsigned char pad[20];
+    bool occupied;
+};
+
+struct CoverLink {
+    unsigned char pad[0x90];
+    CoverSpot* spot;
+};
+
+struct CoverNode {
+    unsigned char pad[12];
+    CoverLink* link;
+};
+
+class Clock__f74 {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual unsigned int getTime();
+};
+
+struct GameTimers__f74 {
+    unsigned char pad[0x20];
+    Clock__f74* clock;
+};
+
+struct MotionState {
+    unsigned char pad[64];
+    int velocityX;
+    int velocityY;
+};
+
+struct Controller {
+    unsigned char pad[0x11c];
+    unsigned int flags;
+};
+
+struct ChaseTarget {
+    unsigned char pad[0x114];
+    int chaser;
+};
+
+namespace glitch {
+namespace core {
+template <class T> struct list {
+    struct Node {
+        Node* next;
+        Node* prev;
+        T element;
+    };
+    Node* first;
+};
+}
+}
+
+class TimelineController {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2();
+    virtual void setTime(int time);
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7(); virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11(); virtual void slot12();
+    virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void setLooping(bool loop);
+    virtual void slot17();
+    virtual void setSpeed(float speed);
+    unsigned char pad[0x10 - 4];
+    int m_startTime;
+};
+
+class SceneNodeAnimator {
+public:
+    virtual void slot00(); virtual void slot01(); virtual void slot02(); virtual void slot03(); virtual void slot04(); virtual void slot05(); virtual void slot06(); virtual void slot07(); virtual void slot08(); virtual void slot09(); virtual void slot10(); virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15(); virtual void slot16();
+    virtual TimelineController* getTimelineController();
+};
+
+class SceneRoot__f84 {
+public:
+    virtual void slot00(); virtual void slot01(); virtual void slot02(); virtual void slot03(); virtual void slot04(); virtual void slot05(); virtual void slot06(); virtual void slot07(); virtual void slot08(); virtual void slot09(); virtual void slot10(); virtual void slot11(); virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15(); virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19(); virtual void slot20(); virtual void slot21(); virtual void slot22();
+    virtual void addChild(glitch::scene::ISceneNode* node);
+};
+
+struct SceneHolder__f84 {
+    int unknown0;
+    SceneRoot__f84* root;
+};
+
+struct GameScene {
+    unsigned char pad[0x1c];
+    SceneHolder__f84* holder;
+};
+
+struct SceneRoot__f87 {
+    int unknown0;
+    glitch::scene::ISceneNode* node;
+};
+
+struct SceneHolder__f87 {
+    unsigned char pad[0x1c];
+    SceneRoot__f87* root;
+};
+
+struct SceneRoot__f92 {
+    int unknown0;
+    glitch::scene::ISceneNode* root; 
+};
+
+struct SceneHolder__f92 {
+    int unknown0[7];
+    SceneRoot__f92* scene; 
+};
+
+namespace glitch {
+namespace core {
+class quaternion {
+public:
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion& set(float x, float y, float z);
+    quaternion& normalize();
+    quaternion operator*(const quaternion& other) const;
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion& fromAngleAxis(float angle, const vector3d<float>& axis);
+    vector3d<float> operator*(const vector3d<float>& v) const;
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+    void toEulerDegree(vector3d<float>& euler) const;
+    float X, Y, Z, W;  // +0x0 character-misc
+};
+}
+}
+
+class PhysicAttributes {
+public:
+    static int MATERIAL_TYPE_WATER;
+    static b2World* s_world;
+    void SetPhysicInfo(const PhysicAttributes& other, int, int);
+    void ResetPlaneGrounds();
+    void ClearBroadPhasePairs();
+    ~PhysicAttributes();
+    PhysicAttributes(int type, b2Body* body, bool owned);
+    int getIndex() const { return index; }
+    glitch::core::vector3d<float> GetNextRandomPos(int a, int b, glitch::core::vector3d<float> origin);
+    void ResetPhysicInfo();
+    int index;  // +0x0 character-init-physic
+    unsigned char _g8[0x4];
+    float groundHeight;  // +0x8 character-state
+    unsigned char _g30[0x24];
+    PlaneGround* planes;  // +0x30 character-misc
+    int planeCount;  // +0x34 character-misc
+    unsigned char _end[0x20];
+};
+
+class LevelObject {
+public:
+    static signed char s_type[];
+    static unsigned char s_nodePoolID[];
+    virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);  // slot 0
+    virtual void dropSceneNode();  // slot 1
+    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);  // slot 2
+    virtual ~LevelObject();  // slot 3
+    virtual void aiSetSource(LevelObject*);  // slot 5
+    virtual LevelObject* aiGetSource() const;  // slot 6
+    virtual void aiSetDestination(LevelObject*);  // slot 7
+    virtual LevelObject* aiGetDestination() const;  // slot 8
+    virtual void aiSetTarget(LevelObject*);  // slot 9
+    virtual LevelObject* aiGetTarget() const;  // slot 10
+    virtual void aiSetVehicle(LevelObject*);  // slot 11
+    virtual LevelObject* aiGetVehicle() const;  // slot 12
+    virtual int getProperty(int) const;  // slot 13
+    virtual void setProperty(int, int);  // slot 14
+    virtual int getTargetingOffset() const;  // slot 15
+    virtual void WarmUp();  // slot 16
+    virtual void OnSpawn();  // slot 17
+    virtual void OnDespawn();  // slot 18
+    virtual void setSpawnType(int);  // slot 19
+    virtual int getSpawnType();  // slot 20
+    virtual unsigned short GetMatID() const;  // slot 21
+    virtual unsigned short GetTriID() const;  // slot 22
+    virtual glitch::core::vector3d<float> GetPosition() const;  // slot 23
+    virtual const glitch::core::quaternion& GetRotation() const;  // slot 24
+    virtual CameraVector GetRight() const;  // slot 25
+    virtual CameraVector GetFront() const;  // slot 26
+    virtual void SetPosition(glitch::core::vector3d<float> const&);  // slot 27
+    virtual void SetRotation(glitch::core::vector3d<float> const&);  // slot 28
+    virtual void SetRotation(glitch::core::quaternion const&);  // slot 29
+    virtual void moveTo(LevelObject*);  // slot 30
+    virtual b2Body* getBody() const;  // slot 31
+    virtual int getMaxHealth() const;  // slot 32
+    virtual int getHealth() const;  // slot 33
+    virtual bool isDead() const;  // slot 34
+    virtual float getSpeed() const;  // slot 35
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;  // slot 36
+    virtual float getHeight() const;  // slot 37
+    virtual void* getSkinMesh();  // slot 38
+    virtual const void* getBoundingBox();  // slot 39
+    virtual void Update(int);  // slot 40
+    virtual void Stop();  // slot 41
+    virtual void enable();  // slot 42
+    virtual void disable();  // slot 43
+    virtual void init();  // slot 44
+    virtual void clean();  // slot 45
+    virtual void applyDamage(int, int, LevelObject*);  // slot 46
+    virtual void setAnimation(int, int, bool, int, bool);  // slot 47
+    virtual void setAnimation(int, float, bool, int, int);  // slot 48
+    virtual void setNextAnimation(int, int, bool, int, bool);  // slot 49
+    virtual void debug(glitch::video::IVideoDriver*);  // slot 50
+    virtual void playSFX(int);  // slot 51
+    void slot00__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<LevelObject*>(this)); }  // slot 0, character-start-driving
+    void slot00__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<LevelObject*>(this)); }  // slot 0, character-drive
+    void slot0__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<LevelObject*>(this)); }  // slot 0, character-collisions-splash-kick
+    void slot00__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<LevelObject*>(this)); }  // slot 0, character-show-fire-splash
+    void unknown0__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<LevelObject*>(this)); }  // slot 0, character-orient-towards
+    void unknown0__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[0])(const_cast<LevelObject*>(this)); }  // slot 0, character-reparent-to-world
+    void slot01__f79() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-start-driving
+    void slot01__f82() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-drive
+    void release() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-on-despawn
+    void slot1__f22() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-collisions-splash-kick
+    void slot01__f84() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-show-fire-splash
+    void unknown1__f91() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-orient-towards
+    void unknown1__f92() { const_cast<LevelObject*>(this)->dropSceneNode(); }  // slot 1, character-reparent-to-world
+    void slot02__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[2])(const_cast<LevelObject*>(this)); }  // slot 2, character-start-driving
+    void slot02__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[2])(const_cast<LevelObject*>(this)); }  // slot 2, character-drive
+    void slot2__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[2])(const_cast<LevelObject*>(this)); }  // slot 2, character-collisions-splash-kick
+    void slot02__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[2])(const_cast<LevelObject*>(this)); }  // slot 2, character-show-fire-splash
+    void unknown2__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[2])(const_cast<LevelObject*>(this)); }  // slot 2, character-orient-towards
+    void unknown2__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[2])(const_cast<LevelObject*>(this)); }  // slot 2, character-reparent-to-world
+    void slot03__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[3])(const_cast<LevelObject*>(this)); }  // slot 3, character-start-driving
+    void slot03__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[3])(const_cast<LevelObject*>(this)); }  // slot 3, character-drive
+    void slot3__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[3])(const_cast<LevelObject*>(this)); }  // slot 3, character-collisions-splash-kick
+    void slot03__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[3])(const_cast<LevelObject*>(this)); }  // slot 3, character-show-fire-splash
+    void unknown3__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[3])(const_cast<LevelObject*>(this)); }  // slot 3, character-orient-towards
+    void unknown3__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[3])(const_cast<LevelObject*>(this)); }  // slot 3, character-reparent-to-world
+    void slot05__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<LevelObject*>(this)); }  // slot 5, character-start-driving
+    void slot05__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<LevelObject*>(this)); }  // slot 5, character-drive
+    void slot5__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<LevelObject*>(this)); }  // slot 5, character-collisions-splash-kick
+    void slot05__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<LevelObject*>(this)); }  // slot 5, character-show-fire-splash
+    void unknown5__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<LevelObject*>(this)); }  // slot 5, character-orient-towards
+    void unknown5__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[5])(const_cast<LevelObject*>(this)); }  // slot 5, character-reparent-to-world
+    void slot06__f79() { const_cast<LevelObject*>(this)->aiGetSource(); }  // slot 6, character-start-driving
+    void slot06__f82() { const_cast<LevelObject*>(this)->aiGetSource(); }  // slot 6, character-drive
+    void slot6__f22() { const_cast<LevelObject*>(this)->aiGetSource(); }  // slot 6, character-collisions-splash-kick
+    void slot06__f84() { const_cast<LevelObject*>(this)->aiGetSource(); }  // slot 6, character-show-fire-splash
+    void unknown6__f91() { const_cast<LevelObject*>(this)->aiGetSource(); }  // slot 6, character-orient-towards
+    void unknown6__f92() { const_cast<LevelObject*>(this)->aiGetSource(); }  // slot 6, character-reparent-to-world
+    void slot07__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<LevelObject*>(this)); }  // slot 7, character-start-driving
+    void slot07__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<LevelObject*>(this)); }  // slot 7, character-drive
+    void slot7__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<LevelObject*>(this)); }  // slot 7, character-collisions-splash-kick
+    void setControlled(int value) { const_cast<LevelObject*>(this)->aiSetDestination((LevelObject*)(value)); }  // slot 7, character-init-as-passenger
+    void slot07__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<LevelObject*>(this)); }  // slot 7, character-show-fire-splash
+    void unknown7__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<LevelObject*>(this)); }  // slot 7, character-orient-towards
+    void unknown7__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[7])(const_cast<LevelObject*>(this)); }  // slot 7, character-reparent-to-world
+    LevelObject* getAIDestination() { return const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-check-destination
+    void slot08__f79() { const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-start-driving
+    void slot08__f82() { const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-drive
+    void slot8__f22() { const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-collisions-splash-kick
+    void slot08__f84() { const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-show-fire-splash
+    void unknown8__f91() { const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-orient-towards
+    void unknown8__f92() { const_cast<LevelObject*>(this)->aiGetDestination(); }  // slot 8, character-reparent-to-world
+    void slot09__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[9])(const_cast<LevelObject*>(this)); }  // slot 9, character-start-driving
+    void slot09__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[9])(const_cast<LevelObject*>(this)); }  // slot 9, character-drive
+    void slot9__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[9])(const_cast<LevelObject*>(this)); }  // slot 9, character-collisions-splash-kick
+    void setAttacker(LevelObject* attacker) { const_cast<LevelObject*>(this)->aiSetTarget(attacker); }  // slot 9, character-finish-thrown-out
+    void slot09__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[9])(const_cast<LevelObject*>(this)); }  // slot 9, character-show-fire-splash
+    void unknown9__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[9])(const_cast<LevelObject*>(this)); }  // slot 9, character-orient-towards
+    void unknown9__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[9])(const_cast<LevelObject*>(this)); }  // slot 9, character-reparent-to-world
+    void slot10__f79() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-start-driving
+    void slot10__f82() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-drive
+    void slot10__f88() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-on-despawn
+    void slot10__f22() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-collisions-splash-kick
+    LevelObject* getAttacker() { return const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-finish-thrown-out
+    void slot10__f84() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-show-fire-splash
+    void unknown10__f91() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-orient-towards
+    void unknown10__f92() { const_cast<LevelObject*>(this)->aiGetTarget(); }  // slot 10, character-reparent-to-world
+    void slot11__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-start-driving
+    void slot11__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-drive
+    void slot11__f88() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-on-despawn
+    void slot11__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-collisions-splash-kick
+    void slot11__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-finish-thrown-out
+    void slot11__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-show-fire-splash
+    void unknown11__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-orient-towards
+    void unknown11__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[11])(const_cast<LevelObject*>(this)); }  // slot 11, character-reparent-to-world
+    void slot12__f79() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-start-driving
+    void slot12__f82() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-drive
+    void slot12__f88() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-on-despawn
+    void slot12__f22() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-collisions-splash-kick
+    void slot12__f81() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-finish-thrown-out
+    void slot12__f84() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-show-fire-splash
+    void unknown12__f91() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-orient-towards
+    void unknown12__f92() { const_cast<LevelObject*>(this)->aiGetVehicle(); }  // slot 12, character-reparent-to-world
+    void slot13__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-start-driving
+    void slot13__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-drive
+    void slot13__f88() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-on-despawn
+    void slot13__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-collisions-splash-kick
+    void slot13__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-finish-thrown-out
+    void slot13__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-show-fire-splash
+    void unknown13__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-orient-towards
+    void unknown13__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[13])(const_cast<LevelObject*>(this)); }  // slot 13, character-reparent-to-world
+    void slot14__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-start-driving
+    void slot14__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-drive
+    void slot14__f88() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-on-despawn
+    void slot14__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-collisions-splash-kick
+    void slot14__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-finish-thrown-out
+    void slot14__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-show-fire-splash
+    void unknown14__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[14])(const_cast<LevelObject*>(this)); }  // slot 14, character-orient-towards
+    void slot15__f79() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-start-driving
+    void slot15__f82() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-drive
+    void slot15__f88() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-on-despawn
+    void slot15__f22() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-collisions-splash-kick
+    void slot15__f81() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-finish-thrown-out
+    void slot15__f84() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-show-fire-splash
+    void unknown15__f91() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-orient-towards
+    void unknown15__f92() { const_cast<LevelObject*>(this)->getTargetingOffset(); }  // slot 15, character-reparent-to-world
+    void slot16__f79() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-start-driving
+    void slot16__f82() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-drive
+    void slot16__f88() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-on-despawn
+    void slot16__f22() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-collisions-splash-kick
+    void slot16__f81() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-finish-thrown-out
+    void slot16__f84() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-show-fire-splash
+    void unknown16__f91() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-orient-towards
+    void unknown16__f92() { const_cast<LevelObject*>(this)->WarmUp(); }  // slot 16, character-reparent-to-world
+    void slot17__f79() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-start-driving
+    void slot17__f82() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-drive
+    void slot17__f88() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-on-despawn
+    void slot17__f22() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-collisions-splash-kick
+    void slot17__f81() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-finish-thrown-out
+    void slot17__f84() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-show-fire-splash
+    void unknown17__f91() { const_cast<LevelObject*>(this)->OnSpawn(); }  // slot 17, character-orient-towards
+    void slot18__f82() { const_cast<LevelObject*>(this)->OnDespawn(); }  // slot 18, character-drive
+    void slot18__f81() { const_cast<LevelObject*>(this)->OnDespawn(); }  // slot 18, character-finish-thrown-out
+    void unknown18__f91() { const_cast<LevelObject*>(this)->OnDespawn(); }  // slot 18, character-orient-towards
+    void unknown18__f92() { const_cast<LevelObject*>(this)->OnDespawn(); }  // slot 18, character-reparent-to-world
+    void slot19__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[19])(const_cast<LevelObject*>(this)); }  // slot 19, character-drive
+    void slot19__f22() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[19])(const_cast<LevelObject*>(this)); }  // slot 19, character-collisions-splash-kick
+    void slot19__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[19])(const_cast<LevelObject*>(this)); }  // slot 19, character-finish-thrown-out
+    void slot19__f84() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[19])(const_cast<LevelObject*>(this)); }  // slot 19, character-show-fire-splash
+    void unknown19__f91() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[19])(const_cast<LevelObject*>(this)); }  // slot 19, character-orient-towards
+    void unknown19__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[19])(const_cast<LevelObject*>(this)); }  // slot 19, character-reparent-to-world
+    void slot20__f82() { const_cast<LevelObject*>(this)->getSpawnType(); }  // slot 20, character-drive
+    void slot20__f22() { const_cast<LevelObject*>(this)->getSpawnType(); }  // slot 20, character-collisions-splash-kick
+    void slot20__f81() { const_cast<LevelObject*>(this)->getSpawnType(); }  // slot 20, character-finish-thrown-out
+    void slot20__f84() { const_cast<LevelObject*>(this)->getSpawnType(); }  // slot 20, character-show-fire-splash
+    void unknown20__f91() { const_cast<LevelObject*>(this)->getSpawnType(); }  // slot 20, character-orient-towards
+    void unknown20__f92() { const_cast<LevelObject*>(this)->getSpawnType(); }  // slot 20, character-reparent-to-world
+    void slot21__f82() { const_cast<LevelObject*>(this)->GetMatID(); }  // slot 21, character-drive
+    void slot21__f22() { const_cast<LevelObject*>(this)->GetMatID(); }  // slot 21, character-collisions-splash-kick
+    void slot21__f81() { const_cast<LevelObject*>(this)->GetMatID(); }  // slot 21, character-finish-thrown-out
+    void slot21__f84() { const_cast<LevelObject*>(this)->GetMatID(); }  // slot 21, character-show-fire-splash
+    void unknown21__f91() { const_cast<LevelObject*>(this)->GetMatID(); }  // slot 21, character-orient-towards
+    void unknown21__f92() { const_cast<LevelObject*>(this)->GetMatID(); }  // slot 21, character-reparent-to-world
+    void slot22__f82() { const_cast<LevelObject*>(this)->GetTriID(); }  // slot 22, character-drive
+    void slot22__f22() { const_cast<LevelObject*>(this)->GetTriID(); }  // slot 22, character-collisions-splash-kick
+    void slot22__f81() { const_cast<LevelObject*>(this)->GetTriID(); }  // slot 22, character-finish-thrown-out
+    void slot22__f84() { const_cast<LevelObject*>(this)->GetTriID(); }  // slot 22, character-show-fire-splash
+    void unknown22__f91() { const_cast<LevelObject*>(this)->GetTriID(); }  // slot 22, character-orient-towards
+    void unknown22__f92() { const_cast<LevelObject*>(this)->GetTriID(); }  // slot 22, character-reparent-to-world
+    Vector3__f25 getPosition__f25() const { return reinterpret_cast<Vector3__f25 (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[23])(const_cast<LevelObject*>(this)); }  // slot 23, character-shoot
+    glitch::core::vector3d<float> getPosition__f71() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-set-random-destination
+    void slot23__f82() { const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-drive
+    glitch::core::vector3d<float> getPosition__f89() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-set-position
+    glitch::core::vector3d<float> getPosition__f72() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-fire-update
+    glitch::core::vector3d<float> getPosition__f77() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-climb
+    void slot23__f81() { const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-finish-thrown-out
+    glitch::core::vector3d<float> getPosition__f83() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-is-progressing
+    glitch::core::vector3d<float> getPosition__f84() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-show-fire-splash
+    void unknown23__f91() { const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-orient-towards
+    glitch::core::vector3d<float> getPosition__f92() const { return const_cast<LevelObject*>(this)->GetPosition(); }  // slot 23, character-reparent-to-world
+    void slot24__f82() { const_cast<LevelObject*>(this)->GetRotation(); }  // slot 24, character-drive
+    void slot24__f81() { const_cast<LevelObject*>(this)->GetRotation(); }  // slot 24, character-finish-thrown-out
+    void unknown24__f91() { const_cast<LevelObject*>(this)->GetRotation(); }  // slot 24, character-orient-towards
+    void unknown24__f92() { const_cast<LevelObject*>(this)->GetRotation(); }  // slot 24, character-reparent-to-world
+    void slot25__f82() { const_cast<LevelObject*>(this)->GetRight(); }  // slot 25, character-drive
+    void slot25__f81() { const_cast<LevelObject*>(this)->GetRight(); }  // slot 25, character-finish-thrown-out
+    glitch::core::vector3d<float> getForward() const { return reinterpret_cast<glitch::core::vector3d<float> (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[25])(const_cast<LevelObject*>(this)); }  // slot 25, character-orient-towards
+    void unknown25__f92() { const_cast<LevelObject*>(this)->GetRight(); }  // slot 25, character-reparent-to-world
+    void slot26__f82() { const_cast<LevelObject*>(this)->GetFront(); }  // slot 26, character-drive
+    void slot26__f81() { const_cast<LevelObject*>(this)->GetFront(); }  // slot 26, character-finish-thrown-out
+    void unknown26__f92() { const_cast<LevelObject*>(this)->GetFront(); }  // slot 26, character-reparent-to-world
+    void slot27__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[27])(const_cast<LevelObject*>(this)); }  // slot 27, character-drive
+    void slot27__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[27])(const_cast<LevelObject*>(this)); }  // slot 27, character-finish-thrown-out
+    void unknown27__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[27])(const_cast<LevelObject*>(this)); }  // slot 27, character-reparent-to-world
+    void slot28__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[28])(const_cast<LevelObject*>(this)); }  // slot 28, character-drive
+    void slot28__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[28])(const_cast<LevelObject*>(this)); }  // slot 28, character-finish-thrown-out
+    void unknown28__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[28])(const_cast<LevelObject*>(this)); }  // slot 28, character-reparent-to-world
+    void slot29__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[29])(const_cast<LevelObject*>(this)); }  // slot 29, character-drive
+    void slot29__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[29])(const_cast<LevelObject*>(this)); }  // slot 29, character-finish-thrown-out
+    void unknown29__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[29])(const_cast<LevelObject*>(this)); }  // slot 29, character-reparent-to-world
+    void slot30__f82() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[30])(const_cast<LevelObject*>(this)); }  // slot 30, character-drive
+    void slot30__f81() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[30])(const_cast<LevelObject*>(this)); }  // slot 30, character-finish-thrown-out
+    void unknown30__f92() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[30])(const_cast<LevelObject*>(this)); }  // slot 30, character-reparent-to-world
+    bool canBeDriven() { return reinterpret_cast<bool (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[31])(const_cast<LevelObject*>(this)); }  // slot 31, character-drive
+    MotionState* getMotionState() { return (MotionState*)(const_cast<LevelObject*>(this)->getBody()); }  // slot 31, character-move-to-vehicle
+    void slot31__f81() { const_cast<LevelObject*>(this)->getBody(); }  // slot 31, character-finish-thrown-out
+    void slot31__f82() { const_cast<LevelObject*>(this)->getBody(); }  // slot 31, character-drive
+    void slot32__f81() { const_cast<LevelObject*>(this)->getMaxHealth(); }  // slot 32, character-finish-thrown-out
+    void slot32__f82() { const_cast<LevelObject*>(this)->getMaxHealth(); }  // slot 32, character-drive
+    void slot33__f81() { const_cast<LevelObject*>(this)->getHealth(); }  // slot 33, character-finish-thrown-out
+    void slot33__f82() { const_cast<LevelObject*>(this)->getHealth(); }  // slot 33, character-drive
+    void slot34__f81() { const_cast<LevelObject*>(this)->isDead(); }  // slot 34, character-finish-thrown-out
+    void slot34__f82() { const_cast<LevelObject*>(this)->isDead(); }  // slot 34, character-drive
+    void slot35__f81() { const_cast<LevelObject*>(this)->getSpeed(); }  // slot 35, character-finish-thrown-out
+    void slot35__f82() { const_cast<LevelObject*>(this)->getSpeed(); }  // slot 35, character-drive
+    float slot37__f57() { return const_cast<LevelObject*>(this)->getHeight(); }  // slot 37, character-debug
+    void onStopped() { const_cast<LevelObject*>(this)->Stop(); }  // slot 41, character-slow-to-stop
+    void resetState() { const_cast<LevelObject*>(this)->clean(); }  // slot 45, character-on-despawn
+    void setWeaponState(int a, int b, int c) { const_cast<LevelObject*>(this)->applyDamage(a, b, (LevelObject*)(c)); }  // slot 46, character-fire-update
+    void playSound(int sound) { const_cast<LevelObject*>(this)->playSFX(sound); }  // slot 51, character-eject-from-vehicle
+    void slot51__f62(int sound) { const_cast<LevelObject*>(this)->playSFX(sound); }  // slot 51, character-die
+    void setMeleeState(int state) { const_cast<LevelObject*>(this)->playSFX(state); }  // slot 51, character-melee-animation-end
+    void slot52__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[52])(const_cast<LevelObject*>(this)); }  // slot 52, character-start-driving
+    void slot53__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[53])(const_cast<LevelObject*>(this)); }  // slot 53, character-start-driving
+    void slot54__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[54])(const_cast<LevelObject*>(this)); }  // slot 54, character-start-driving
+    void slot55__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[55])(const_cast<LevelObject*>(this)); }  // slot 55, character-start-driving
+    void slot56__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[56])(const_cast<LevelObject*>(this)); }  // slot 56, character-start-driving
+    void slot57__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[57])(const_cast<LevelObject*>(this)); }  // slot 57, character-start-driving
+    void slot58__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[58])(const_cast<LevelObject*>(this)); }  // slot 58, character-start-driving
+    void slot59__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[59])(const_cast<LevelObject*>(this)); }  // slot 59, character-start-driving
+    void slot60__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[60])(const_cast<LevelObject*>(this)); }  // slot 60, character-start-driving
+    void onDriverLeft() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[61])(const_cast<LevelObject*>(this)); }  // slot 61, character-eject-from-vehicle
+    void slot61__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[61])(const_cast<LevelObject*>(this)); }  // slot 61, character-start-driving
+    void slot62__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[62])(const_cast<LevelObject*>(this)); }  // slot 62, character-start-driving
+    void slot63__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[63])(const_cast<LevelObject*>(this)); }  // slot 63, character-start-driving
+    void slot64__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[64])(const_cast<LevelObject*>(this)); }  // slot 64, character-start-driving
+    void slot65__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[65])(const_cast<LevelObject*>(this)); }  // slot 65, character-start-driving
+    void slot66__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[66])(const_cast<LevelObject*>(this)); }  // slot 66, character-start-driving
+    void setVehicle(Vehicle* vehicle) { return reinterpret_cast<void (*)(LevelObject*, Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[66])(const_cast<LevelObject*>(this), vehicle); }  // slot 66, character-on-despawn
+    Vehicle* getVehicle__f51() { return reinterpret_cast<Vehicle* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[67])(const_cast<LevelObject*>(this)); }  // slot 67, character-lower-weapon
+    bool getVehicle__f55() { return reinterpret_cast<bool (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[67])(const_cast<LevelObject*>(this)); }  // slot 67, character-check-destination
+    VehicleSeat* slot67__f62() { return reinterpret_cast<VehicleSeat* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[67])(const_cast<LevelObject*>(this)); }  // slot 67, character-die
+    LevelObject* getVehicle__f71() { return reinterpret_cast<LevelObject* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[67])(const_cast<LevelObject*>(this)); }  // slot 67, character-set-random-destination
+    void slot67__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[67])(const_cast<LevelObject*>(this)); }  // slot 67, character-start-driving
+    Vehicle* getVehicle__f88() { return reinterpret_cast<Vehicle* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[67])(const_cast<LevelObject*>(this)); }  // slot 67, character-on-despawn
+    bool slot68__f58() { return reinterpret_cast<bool (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[68])(const_cast<LevelObject*>(this)); }  // slot 68, character-update-camera-offset
+    bool slot68__f61() { return reinterpret_cast<bool (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[68])(const_cast<LevelObject*>(this)); }  // slot 68, character-change-weapon
+    void slot68__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[68])(const_cast<LevelObject*>(this)); }  // slot 68, character-start-driving
+    void slot69__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[69])(const_cast<LevelObject*>(this)); }  // slot 69, character-start-driving
+    void slot70__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[70])(const_cast<LevelObject*>(this)); }  // slot 70, character-start-driving
+    void slot71__f62() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[71])(const_cast<LevelObject*>(this)); }  // slot 71, character-die
+    void slot71__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[71])(const_cast<LevelObject*>(this)); }  // slot 71, character-start-driving
+    void slot72__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[72])(const_cast<LevelObject*>(this)); }  // slot 72, character-start-driving
+    void slot73__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[73])(const_cast<LevelObject*>(this)); }  // slot 73, character-start-driving
+    void slot74__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[74])(const_cast<LevelObject*>(this)); }  // slot 74, character-start-driving
+    void slot75__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[75])(const_cast<LevelObject*>(this)); }  // slot 75, character-start-driving
+    void slot76__f79() { return reinterpret_cast<void (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[76])(const_cast<LevelObject*>(this)); }  // slot 76, character-start-driving
+    bool isHighlighted() { return reinterpret_cast<bool (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[77])(const_cast<LevelObject*>(this)); }  // slot 77, character-start-driving
+    Weapon* getCurrentWeapon() { return reinterpret_cast<Weapon* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[79])(const_cast<LevelObject*>(this)); }  // slot 79, character-change-weapon
+    WeaponInfos* getWeaponInfos__f90() { return reinterpret_cast<WeaponInfos* (*)(LevelObject*)>((*reinterpret_cast<void* const* const*>(this))[80])(const_cast<LevelObject*>(this)); }  // slot 80, character-set-weapon
+    void slot98__f62(int animation, float speed, bool flag, int layer, int priority, int extra) { return reinterpret_cast<void (*)(LevelObject*, int, float, bool, int, int, int)>((*reinterpret_cast<void* const* const*>(this))[98])(const_cast<LevelObject*>(this), animation, speed, flag, layer, priority, extra); }  // slot 98, character-die
+    bool isEnabled() const;
+    const CharacterDispatch__f8* dispatch__f8() const { return *reinterpret_cast<const CharacterDispatch__f8* const*>(this); }
+    const LevelObjectDispatch__f13* dispatch__f13() const { return *reinterpret_cast<const LevelObjectDispatch__f13* const*>(this); }
+    const LevelObjectDispatch__f15* dispatch__f15() const { return *reinterpret_cast<const LevelObjectDispatch__f15* const*>(this); }
+    const void* levelObjectDispatch__f18() const { return *reinterpret_cast<const void* const*>(this); }
+    const LevelObjectDispatch__f28* dispatch__f28() const { return *reinterpret_cast<const LevelObjectDispatch__f28* const*>(this); }
+    const LevelObjectDispatch__f33* dispatch__f33() const { return *reinterpret_cast<const LevelObjectDispatch__f33* const*>(this); }
+    void Load(const Structs::GameObjectBasic& basic, glitch::collada::CColladaFactory* factory);
+    const void* dispatch__f38() const { return *reinterpret_cast<const void* const*>(this); }
+    const LevelObjectDispatch__f40* dispatch__f40() const { return *reinterpret_cast<const LevelObjectDispatch__f40* const*>(this); }
+    const LevelObjectDispatch__f41* dispatch__f41() const { return *reinterpret_cast<const LevelObjectDispatch__f41* const*>(this); }
+    const LevelObjectDispatch__f44* dispatch__f44() const { return *reinterpret_cast<const LevelObjectDispatch__f44* const*>(this); }
+    const LevelObjectDispatch__f45* dispatch__f45() const { return *reinterpret_cast<const LevelObjectDispatch__f45* const*>(this); }
+    bool TestRay(const Vector3& from, const Vector3& to, bool a, bool b, bool c,
+                     Vector3* hit, Vector3* normal, b2Shape** shape, Vector3* lastFree);
+    int GetMetatype();
+    void showHighlight(int colour);
+    union {
+        struct { unsigned short flags; };  // +0x4 character-visibility
+        struct { unsigned short m_flags; };  // +0x4 character-on-despawn
+        struct { unsigned short objectFlags; };  // +0x4 character-trivial
+        struct { unsigned char _pz4[0x4]; };
+    };
+    unsigned char _gc[0x4];
+    LevelObject* next;  // +0xc character-scene-objects-and-ai
+    union {
+        struct { ISceneNode* sceneNode__f37; };  // +0x10 character-props
+        struct { Owner* owner; };  // +0x10 character-die
+        struct { SceneNodeView* sceneNode__f11; };  // +0x10 character-set-on-fire
+        struct { SceneNode__f46* sceneNode__f46; };  // +0x10 character-elevate
+        struct { SceneNode__f47* sceneNode__f47; };  // +0x10 character-visibility
+        struct { glitch::scene::ISceneNode* m_node; };  // +0x10 character-init-as-passenger
+        struct { glitch::scene::ISceneNode* sceneNode; };  // +0x10 character-change-weapon
+        struct { unsigned char _pz10[0x4]; };
+    };
+    Controller* m_controller;  // +0x14 character-start-driving
+    union {
+        struct { PhysicAttributes* m_physics; };  // +0x18 character-on-despawn
+        struct { PhysicAttributes* physics; };  // +0x18 character-physic-target-car
+        struct { PhysicAttributes* physics__f56; };  // +0x18 character-init-physic
+        struct { unsigned char _pz18[0x4]; };
+    };
+    int unknown28;  // +0x1c character-helpers
+    ObjectRegistry* registry;  // +0x20 character-visibility
+    union {
+        struct { unsigned char m_type; };  // +0x24 character-on-despawn
+        struct { unsigned char type; };  // +0x24 character-physic-target-car
+        struct { unsigned char typeIndex; };  // +0x24 character-type-queries
+        struct { unsigned char _p17[0x2]; unsigned char m_highlightColour; };  // +0x26 character-start-driving
+        struct { unsigned char _pz24[0x4]; };
+    };
+    unsigned char _end[0x4];
+};
+
+class Vehicle : public LevelObject {
+public:
+    int getLeftCloseDoorFromInsideAnimation();
+    int getRightCloseDoorFromInsideAnimation();
+    void closeDoor(bool left);
+    const VehicleDoorDispatch* dispatch__f4() const { return *reinterpret_cast<const VehicleDoorDispatch* const*>(this); }
+    void immobilize();
+    bool isDoorClosed(bool left) const;
+    void openDoor(bool left);
+    int getLeftEjectAnimation();
+    int getRightEjectAnimation();
+    CameraVector getDoorPosition(int side) const;
+    void setDriver(Character* driver);
+    glitch::scene::ISceneNode* getNearestDoorDummy(glitch::core::vector3d<float> position);
+    const VehicleDispatch__f9* dispatch__f9() const { return *reinterpret_cast<const VehicleDispatch__f9* const*>(this); }
+    const VehicleDispatch__f12* dispatch__f12() const { return *reinterpret_cast<const VehicleDispatch__f12* const*>(this); }
+    void clearChase();
+    void driveRecklessly()
+        {
+            const int speed = recklessSpeed;
+            const unsigned int currentFlags = flags;
+            if (!(currentFlags & 0x20000000))
+                targetSpeed = speed;
+            flags = currentFlags | 0x1000;
+        }
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void unknownSlot10();
+    virtual void unknownSlot11();
+    virtual void unknownSlot12();
+    virtual void unknownSlot13();
+    virtual void unknownSlot14();
+    virtual void unknownSlot15();
+    virtual void unknownSlot16();
+    virtual void unknownSlot17();
+    virtual void unknownSlot18();
+    virtual void unknownSlot19();
+    virtual void unknownSlot20();
+    virtual void unknownSlot21();
+    virtual void unknownSlot22();
+    virtual void unknownSlot23();
+    virtual void unknownSlot24();
+    virtual void unknownSlot25();
+    virtual void unknownSlot26();
+    virtual void unknownSlot27();
+    virtual void unknownSlot28();
+    virtual void unknownSlot29();
+    virtual void unknownSlot30();
+    virtual void unknownSlot31();
+    virtual void unknownSlot32();
+    virtual void unknownSlot33();
+    virtual void unknownSlot34();
+    virtual void unknownSlot35();
+    virtual void unknownSlot36();
+    virtual void unknownSlot37();
+    virtual void unknownSlot38();
+    virtual void unknownSlot39();
+    virtual void unknownSlot40();
+    virtual void unknownSlot41();
+    virtual void unknownSlot42();
+    virtual void unknownSlot43();
+    virtual void unknownSlot44();
+    virtual void unknownSlot45();
+    virtual void unknownSlot46();
+    virtual void unknownSlot47();
+    virtual void unknownSlot48();
+    virtual void unknownSlot49();
+    virtual void unknownSlot50();
+    virtual void unknownSlot51();
+    virtual void resetForMenu();
+    virtual int getLightImpactSound();
+    virtual int getMediumImpactSound();
+    virtual int getHeavyImpactSound();
+    static int getSpawnInitialSpeed(int type);
+    void stopSiren();
+    void menuCleanup();
+    int getImpactSound(float force, int material, Vehicle* other);
+    void UnRegisterCarSoundsCallbacks();
+    void accelerate(float value);
+    void brake(float value);
+    const VehicleDispatch__f27* dispatch__f27() const { return *reinterpret_cast<const VehicleDispatch__f27* const*>(this); }
+    const VehicleDispatch__f29* dispatch__f29() const { return *reinterpret_cast<const VehicleDispatch__f29* const*>(this); }
+    bool isStopped() const;
+    void removePassenger(Character* passenger);
+    int getcarAchievementID();
+    bool getHasBeenStolen();
+    void setHasBeenStolen();
+    void resetPreviousPos();
+    Character* getDriver() const { return driver__f62; }
+    void addPassenger(Character* passenger);
+    void mobilize();
+    unsigned char _g114[0x114 - S_Vehicle];
+    Character* tagger;  // +0x114 character-helpers
+    unsigned char _g124[0xc];
+    bool animationLocked;  // +0x124 character-eject-from-vehicle
+    unsigned char _g158[0x33];
+    union {
+        struct { glitch::scene::ISceneNode* doorParentNode; };  // +0x158 character-close-vehicle-door-from-inside
+        struct { glitch::scene::ISceneNode* m_seatNode__f79; };  // +0x158 character-start-driving
+        struct { void* m_seat; };  // +0x158 character-init-as-passenger
+        struct { unsigned char _pz158[0x4]; };
+    };
+    glitch::scene::ISceneNode* m_seatNode;  // +0x15c character-init-as-passenger
+    unsigned char _g180[0x20];
+    union {
+        struct { unsigned int flags; };  // +0x180 character-drive-recklessly
+        struct { unsigned int m_flags; };  // +0x180 character-drive
+        struct { unsigned char _pz180[0x4]; };
+    };
+    unsigned char _g280[0xfc];
+    union {
+        struct { Character* driver__f62; };  // +0x280 character-die
+        struct { Character* m_driver; };  // +0x280 character-move-to-vehicle
+        struct { DriverView* driver__f48; };  // +0x280 character-physic-target-car
+        struct { LevelObject* driver; };  // +0x280 character-eject-from-vehicle
+        struct { unsigned char _pz280[0x4]; };
+    };
+    unsigned char _g29c[0x18];
+    union {
+        struct { int m_savedState; };  // +0x29c character-drive
+        struct { int targetSpeed; };  // +0x29c character-drive-recklessly
+        struct { unsigned char _pz29c[0x4]; };
+    };
+    union {
+        struct { int m_state; };  // +0x2a0 character-drive
+        struct { int recklessSpeed; };  // +0x2a0 character-drive-recklessly
+        struct { unsigned char _pz2a0[0x4]; };
+    };
+    unsigned char _g3f8[0x154];
+    unsigned char _h3fb[0x3];
+    bool m_immobile;  // +0x3fb character-drive
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    unsigned char unknown0[0x179bc];  // +0x0 character-reparent-to-world
+    union {
+        struct { ApplicationSubsystem* subsystem; };  // +0x179bc character-on-melee-hit-animation-end
+        struct { Device* device__f25; };  // +0x179bc character-shoot
+        struct { GameScene* m_scene; };  // +0x179bc character-show-fire-splash
+        struct { GameTimers__f69* m_timers; };  // +0x179bc character-melee-animation-end
+        struct { GameTimers__f72* m_timers__f72; };  // +0x179bc character-fire-update
+        struct { GameTimers__f74* m_timers__f74; };  // +0x179bc character-on-combat
+        struct { IrrlichtDevice* device__f50; };  // +0x179bc character-melee-attack
+        struct { MiamiDevice__f11* device; };  // +0x179bc character-set-on-fire
+        struct { MiamiDevice__f28* device__f28; };  // +0x179bc character-queries
+        struct { MiamiDevice__f29* device__f29; };  // +0x179bc character-helpers
+        struct { MiamiDevice__f30* device__f30; };  // +0x179bc character-movement-helpers
+        struct { MiamiDevice__f34* device__f34; };  // +0x179bc character-state
+        struct { MiamiDevice__f35* device__f35; };  // +0x179bc character-shout
+        struct { SceneHolder__f87* m_scene__f87; };  // +0x179bc character-show-blood-splash
+        struct { SceneHolder__f92* sceneHolder; };  // +0x179bc character-reparent-to-world
+        struct { unsigned char _pz179bc[0x4]; };
+    };
+    unsigned char _g179e4[0x24];
+    CControlManager* controls;  // +0x179e4 character-melee-attack
+};
+
+class b2Body {
+public:
+    void SetXForm(const b2Vec2& position, float angle);
+    void* GetUserData() { return m_userData; }
+    void SetUserData(void* data) { m_userData = data; }
+    void* CreateShape(b2ShapeDef* def);
+    void SetMassFromShapes();
+    float GetAngle() const { return m_angle; }
+    unsigned char _g38[0x38 - S_b2Body];
+    float m_angle;  // +0x38 character-set-position
+    unsigned char _g40[0x4];
+    b2Vec2 linearVelocity;  // +0x40 character-body
+    unsigned char _g64[0x1c];
+    b2Shape* m_shapeList;  // +0x64 character-collisions-splash-kick
+    unsigned char _g90[0x28];
+    union {
+        struct { void* m_userData; };  // +0x90 character-physic-target-car
+        struct { void* userData; };  // +0x90 character-init-physic
+        struct { unsigned char _pz90[0x4]; };
+    };
+};
+
+class Weapon {
+public:
+    static bool s_loadGatlingFlash;
+    int getWeaponType() const;
+    bool isGrenade() const;
+    bool shoot(class Character* owner, bool held);
+    void startGrenadeTimer();
+    void stopShootSound();
+    int getRange() const;
+    bool isTwoHanded() const;
+    bool isDouble() const;
+    void show();
+    bool isMelee() const;
+    void reload(WeaponInfos* infos);
+    unsigned char _g10[0x10 - S_Weapon];
+    glitch::scene::ISceneNode* node;  // +0x10 character-change-weapon
+    unsigned char _g6c[0x58];
+    unsigned int targetDistance;  // +0x6c character-shoot
+    unsigned char _g94[0x24];
+    glitch::scene::ISceneNode* secondNode;  // +0x94 character-change-weapon
+};
+
+class Transformation {
+public:
+    glitch::core::vector3d<float> GetPosition() const;
+    void SetPosition(const glitch::core::vector3d<float>& position);
+    void SetRotation(const glitch::core::quaternion& rotation);
+};
+
+class Path {
+public:
+    struct Waypoint { float x, y, z; };
+    bool getWaypoint(int index, glitch::core::vector3d<float>& position) const;
+    int waypointCount() const { return waypointsEnd - waypointsBegin; }
+    int getWaypointCount() const { return m_waypointsEnd - m_waypointsBegin; }
+    unsigned char _g68[0x68 - S_Path];
+    union {
+        struct { Waypoint* waypointsBegin; };  // +0x68 character-misc
+        struct { glitch::core::vector3d<float>* m_waypointsBegin; };  // +0x68 character-waypoints
+        struct { unsigned char _pz68[0x4]; };
+    };
+    union {
+        struct { Waypoint* waypointsEnd; };  // +0x6c character-misc
+        struct { glitch::core::vector3d<float>* m_waypointsEnd; };  // +0x6c character-waypoints
+        struct { unsigned char _pz6c[0x4]; };
+    };
+};
+
+struct Prop {
+    ISceneNode* root;        
+    const char* parentUID;   
+    const char* childUID;    
+};
+
+class IEventReceiver {
+public:
+    virtual ~IEventReceiver() {}
+    virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
+};
+
+class Character : public LevelObject, public CharacterCore, public IEventReceiver {
+public:
+    static bool b_isFireOn;
+    static int s_bigWaterSplash;
+    static int s_smallWaterSplash;
+    static bool b_isBloodOn;
+    static int s_bloodsplash;
+    static glitch::scene::ISceneNode* m_bloodSplash;
+    virtual void aiSetVehicle(LevelObject*);  // override slot 11
+    virtual void aiSetSource(LevelObject*);  // override slot 5
+    virtual LevelObject* aiGetSource() const;  // override slot 6
+    virtual void aiSetDestination(LevelObject*);  // override slot 7
+    virtual LevelObject* aiGetDestination() const;  // override slot 8
+    virtual void aiSetTarget(LevelObject*);  // override slot 9
+    virtual LevelObject* aiGetTarget() const;  // override slot 10
+    virtual LevelObject* aiGetVehicle() const;  // override slot 12
+    virtual int getProperty(int) const;  // override slot 13
+    virtual void setProperty(int, int);  // override slot 14
+    virtual int getTargetingOffset() const;  // override slot 15
+    virtual void OnSpawn();  // override slot 17
+    virtual void OnDespawn();  // override slot 18
+    virtual void setSpawnType(int);  // override slot 19
+    virtual int getSpawnType();  // override slot 20
+    virtual glitch::core::vector3d<float> GetPosition() const;  // override slot 23
+    virtual void SetPosition(glitch::core::vector3d<float> const&);  // override slot 27
+    virtual b2Body* getBody() const;  // override slot 31
+    virtual int getMaxHealth() const;  // override slot 32
+    virtual int getHealth() const;  // override slot 33
+    virtual bool isDead() const;  // override slot 34
+    virtual float getSpeed() const;  // override slot 35
+    virtual glitch::core::vector3d<float> getLinearVelocity() const;  // override slot 36
+    virtual float getHeight() const;  // override slot 37
+    virtual void* getSkinMesh();  // override slot 38
+    virtual const void* getBoundingBox();  // override slot 39
+    virtual void Update(int);  // override slot 40
+    virtual void Stop();  // override slot 41
+    virtual void enable();  // override slot 42
+    virtual void disable();  // override slot 43
+    virtual void init();  // override slot 44
+    virtual void clean();  // override slot 45
+    virtual void applyDamage(int, int, LevelObject*);  // override slot 46
+    virtual void debug(glitch::video::IVideoDriver*);  // override slot 50
+    virtual void playSFX(int);  // override slot 51
+    virtual void Load(Structs::GameObjectBasic const&, glitch::collada::CColladaFactory*);  // slot 52
+    virtual void aiSetIntention(int);  // slot 53
+    virtual void finishedStopDriving();  // slot 54
+    virtual bool hasMeleeToken() const;  // slot 55
+    virtual void accelerate(float);  // slot 56
+    virtual void brake(float);  // slot 57
+    virtual void turn(bool, float);  // slot 58
+    virtual void motionPitch(float);  // slot 59
+    virtual bool hasFinishedEnteringVehicle() const;  // slot 60
+    virtual void die(bool, bool);  // slot 61
+    virtual void setWeapon(int);  // slot 62
+    virtual void updatePhysic(int);  // slot 63
+    virtual void updateSceneNode(int);  // slot 64
+    virtual void render();  // slot 65
+    virtual void setVehicle(Vehicle*);  // slot 66
+    virtual Vehicle* getVehicle() const;  // slot 67
+    virtual bool isCovered() const;  // slot 68
+    virtual void pollForCover();  // slot 69
+    virtual void takeCover();  // slot 70
+    virtual void leaveCover();  // slot 71
+    virtual void setLockTarget(Character*);  // slot 72
+    virtual LevelObject* getLockTarget() const;  // slot 73
+    virtual void setCameraOffset(glitch::core::vector3d<float> const&);  // slot 74
+    virtual const glitch::core::vector3d<float>& getCameraOffset() const;  // slot 75
+    virtual void leaveCombat();  // slot 76
+    virtual void fall();  // slot 77
+    virtual void land();  // slot 78
+    virtual Weapon* getWeapon() const;  // slot 79
+    virtual const void* getWeaponInfos() const;  // slot 80
+    virtual void teleportTo(LevelObject const*);  // slot 81
+    virtual bool orientTowards(glitch::core::vector3d<float>&);  // slot 82
+    virtual void moveOutOfVehicle(bool);  // slot 83
+    virtual void startDriving();  // slot 84
+    virtual void drive();  // slot 85
+    virtual void stopDrive();  // slot 86
+    virtual void show(bool);  // slot 87
+    virtual void hide();  // slot 88
+    virtual int damageArmor(int);  // slot 89
+    virtual void onEvent(IEvent const*, EventManager const*);  // slot 90
+    virtual AIController* getAIController() const;  // slot 91
+    virtual bool hasGun() const;  // slot 92
+    virtual bool isInSnipingHUD();  // slot 93
+    virtual void AOEDamage(LevelObject*, glitch::core::vector3d<float>, glitch::core::vector3d<float>, float, float, int);  // slot 94
+    virtual void move(float, float);  // slot 95
+    virtual void setNextAnimation(int, int, bool, int);  // slot 96
+    virtual void setAnimation(int, float, bool, int, int, bool (*)(Character*, AnimationManager::Clip));  // slot 97
+    virtual bool setAnimation2(int, float, bool, int, int, bool (*)(Character*, AnimationManager::Clip));  // slot 98
+    virtual bool isTargetable();  // slot 99
+    virtual bool canDetect(Character* other);  // slot 100
+    virtual float getThreatFactor(Character* other);  // slot 101
+    void slot52__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[52])(const_cast<Character*>(this)); }  // slot 52, character-start-driving
+    void slot53__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[53])(const_cast<Character*>(this)); }  // slot 53, character-start-driving
+    void slot54__f79() { const_cast<Character*>(this)->finishedStopDriving(); }  // slot 54, character-start-driving
+    void slot55__f79() { const_cast<Character*>(this)->hasMeleeToken(); }  // slot 55, character-start-driving
+    void slot56__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[56])(const_cast<Character*>(this)); }  // slot 56, character-start-driving
+    void slot57__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[57])(const_cast<Character*>(this)); }  // slot 57, character-start-driving
+    void slot58__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[58])(const_cast<Character*>(this)); }  // slot 58, character-start-driving
+    void slot59__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[59])(const_cast<Character*>(this)); }  // slot 59, character-start-driving
+    void slot60__f79() { const_cast<Character*>(this)->hasFinishedEnteringVehicle(); }  // slot 60, character-start-driving
+    void slot61__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[61])(const_cast<Character*>(this)); }  // slot 61, character-start-driving
+    void slot62__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[62])(const_cast<Character*>(this)); }  // slot 62, character-start-driving
+    void slot63__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[63])(const_cast<Character*>(this)); }  // slot 63, character-start-driving
+    void slot64__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[64])(const_cast<Character*>(this)); }  // slot 64, character-start-driving
+    void slot65__f79() { const_cast<Character*>(this)->render(); }  // slot 65, character-start-driving
+    void slot66__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[66])(const_cast<Character*>(this)); }  // slot 66, character-start-driving
+    void slot67__f79() { const_cast<Character*>(this)->getVehicle(); }  // slot 67, character-start-driving
+    bool isInCover() { return const_cast<Character*>(this)->isCovered(); }  // slot 68, character-shoot
+    bool isMeleeBlocked() { return const_cast<Character*>(this)->isCovered(); }  // slot 68, character-melee-attack
+    bool hasWeaponDrawn() const { return const_cast<Character*>(this)->isCovered(); }  // slot 68, character-is-ready-to-shoot
+    void slot68__f79() { const_cast<Character*>(this)->isCovered(); }  // slot 68, character-start-driving
+    void slot69__f79() { const_cast<Character*>(this)->pollForCover(); }  // slot 69, character-start-driving
+    void slot70__f79() { const_cast<Character*>(this)->takeCover(); }  // slot 70, character-start-driving
+    void slot71__f79() { const_cast<Character*>(this)->leaveCover(); }  // slot 71, character-start-driving
+    void slot72__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[72])(const_cast<Character*>(this)); }  // slot 72, character-start-driving
+    void slot73__f79() { const_cast<Character*>(this)->getLockTarget(); }  // slot 73, character-start-driving
+    void slot74__f79() { return reinterpret_cast<void (*)(Character*)>((*reinterpret_cast<void* const* const*>(this))[74])(const_cast<Character*>(this)); }  // slot 74, character-start-driving
+    void slot75__f79() { const_cast<Character*>(this)->getCameraOffset(); }  // slot 75, character-start-driving
+    void onLeaveCover() { const_cast<Character*>(this)->leaveCombat(); }  // slot 76, character-leave-cover
+    void slot76__f79() { const_cast<Character*>(this)->leaveCombat(); }  // slot 76, character-start-driving
+    Weapon* getCurrentWeapon() { return const_cast<Character*>(this)->getWeapon(); }  // slot 79, character-set-move-animation
+    void onEnterVehicle() { const_cast<Character*>(this)->startDriving(); }  // slot 84, character-drive
+    bool isCoverBlocked() { return const_cast<Character*>(this)->isInSnipingHUD(); }  // slot 93, character-take-cover
+    bool playAnimation__f80(int anim, float speed, bool loop, int blendIn, int blendOut, AnimationEndCallback callback) { return reinterpret_cast<bool (*)(Character*, int, float, bool, int, int, AnimationEndCallback)>((*reinterpret_cast<void* const* const*>(this))[98])(const_cast<Character*>(this), anim, speed, loop, blendIn, blendOut, callback); }  // slot 98, character-melee-flinch-end
+    bool playAnimation__f85(int anim, float speed, bool loop, int blendIn, int blendOut, AnimationEndCallback callback) { return reinterpret_cast<bool (*)(Character*, int, float, bool, int, int, AnimationEndCallback)>((*reinterpret_cast<void* const* const*>(this))[98])(const_cast<Character*>(this), anim, speed, loop, blendIn, blendOut, callback); }  // slot 98, character-knock-out
+    bool playAnimation__f86(int anim, float speed, bool loop, int blendIn, int blendOut, AnimationEndCallback callback) { return reinterpret_cast<bool (*)(Character*, int, float, bool, int, int, AnimationEndCallback)>((*reinterpret_cast<void* const* const*>(this))[98])(const_cast<Character*>(this), anim, speed, loop, blendIn, blendOut, callback); }  // slot 98, character-melee-flinch
+    bool turnToward(CameraVector direction,float step);
+    bool turnTowardTarget(LevelObject* object,float step);
+    void startTurn(float speed);
+    const CharacterPrimaryDispatch* primary__f2() const { return *reinterpret_cast<const CharacterPrimaryDispatch* const*>(this); }
+    bool isFacingTarget(LevelObject* object) const;
+    void closeVehicleDoorFromInside(bool left);
+    void reparentNodeAndInheritOrientation(glitch::scene::ISceneNode* parent,
+                                              glitch::scene::ISceneNode* child);
+    const CharacterDoorDispatch* dispatch__f4() const { return *reinterpret_cast<const CharacterDoorDispatch* const*>(this); }
+    void openVehicleDoor(bool left);
+    bool isPlayer() const;
+    void changeWeapon(int weapon);
+    const CharacterOpenDoorDispatch* dispatch__f5() const { return *reinterpret_cast<const CharacterOpenDoorDispatch* const*>(this); }
+    void ejectFromVehicle(bool left);
+    void reparentToWorld();
+    void resetCollisions();
+    void removeSubAnimation(int layer);
+    void setTurnDirection(glitch::core::vector3d<float> direction);
+    void setDestination(const glitch::core::vector3d<float>& point, int limit);
+    void turnTowardTarget(float step);
+    void goToIdle();
+    bool isInAVehicle() const;
+    void openVehicleDoorFromInside(bool left);
+    void initInVehicle(Vehicle* value);
+    void enterVehicle(bool left, bool getIn, bool);
+    void getInVehicle(Vehicle& value);
+    void removeCollisions();
+    bool isInDeepWater() const;
+    LevelObject* asLevelObject() { return reinterpret_cast<LevelObject*>(this); }
+    const CharacterDispatch__f9* dispatch__f9() const { return *reinterpret_cast<const CharacterDispatch__f9* const*>(this); }
+    unsigned char* unknown28__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x1c); }
+    const unsigned char* unknown28__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x1c); }
+    void getUp();
+    Data::AnimationSet& animationSetRef()
+        {
+            return *reinterpret_cast<Data::AnimationSet*>(unknown44__f10__nv());
+        }
+    const CharacterDispatch__f10* dispatch__f10() const { return *reinterpret_cast<const CharacterDispatch__f10* const*>(this); }
+    unsigned char* unknown44__f10__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x2c); }
+    const unsigned char* unknown44__f10__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
+    void setOnFire();
+    void showFireSplash();
+    int shout(int id);
+    bool isVisible() const
+        {
+            return sceneNode__f11 && (sceneNode__f11->flags & 1);
+        }
+    static int currentTime()
+        {
+            MiamiTimer__f11* timer = Application::GetInstance()->device->timer;
+            return timer->dispatch__f11()->getTime(timer);
+        }
+    const CharacterDispatch__f11* dispatch__f11() const { return *reinterpret_cast<const CharacterDispatch__f11* const*>(this); }
+    const void* dispatch__f12() const { return *reinterpret_cast<const void* const*>(this); }
+    void teleportShapeToVehicle();
+    const CharacterDispatch__f13* dispatch__f13() const { return *reinterpret_cast<const CharacterDispatch__f13* const*>(this); }
+    void setDriveRecklessly(bool reckless);
+    const void* dispatch__f14() const { return *reinterpret_cast<const void* const*>(this); }
+    void bumpManeuver();
+    const void* dispatch__f15() const { return *reinterpret_cast<const void* const*>(this); }
+    void hurdle(glitch::core::vector3d<float> target);
+    void turnToward(const glitch::core::vector3d<float>& direction, bool immediate);
+    const CharacterDispatch__f16* dispatch__f16() const { return *reinterpret_cast<const CharacterDispatch__f16* const*>(this); }
+    bool isInWater() const;
+    bool isCurrentPlayer() const;
+    void stopFire();
+    void freeFireObjects();
+    void loadFireObjects(const char* file);
+    static void freeWaterObjects();
+    static void loadWaterObjects(const char* bigSplash, const char* smallSplash);
+    static void hearGunshot();
+    void shutDown(bool shutDown);
+    void setHeardGunshot(bool heard);
+    void triggerBigWaterSplash();
+    void meleeKicked();
+    static void startParticlesFX(glitch::scene::ISceneNode* node, bool, bool);
+    static bool onMeleeKickedAnimationEnd(Character* character, AnimationManager::Clip clip);
+    void triggerSmallWaterSplash(float height);
+    void shoot(bool held);
+    void setNextAnimation2(int animation, float speed, bool loop, int blendIn, int blendOut);
+    void onCombat();
+    void allowCatchup();
+    int getCoverIdleAnim() const;
+    glitch::core::vector3d<float> getCoverDestination() const;
+    void lowerWeapon(bool immediate);
+    const CharacterDispatch__f27* dispatch__f27() const { return *reinterpret_cast<const CharacterDispatch__f27* const*>(this); }
+    bool wantToMeleeHit() const;
+    void startBurst();
+    bool isThrowingDriver() const;
+    bool isGoingBehindCover() const;
+    bool isDown() const;
+    bool isDriving() const;
+    void setFollowPath(const Path* path, bool loop, int waypoint);
+    glitch::core::vector3d<float> getGuardZoneCenter() const;
+    const CharacterDispatch__f28* dispatch__f28() const { return *reinterpret_cast<const CharacterDispatch__f28* const*>(this); }
+    void stopForObject();
+    static void stopParticlesFX(glitch::scene::ISceneNode* node);
+    void initDriving(Vehicle* value);
+    void removeMainAnimation(int blend);
+    void setTaggedVehicle(Vehicle* value);
+    void detachProp();
+    glitch::core::vector3d<float> getCoverFacing() const;
+    bool hasAttacked(unsigned int within);
+    void stopShooting();
+    const CharacterDispatch__f29* dispatch__f29() const { return *reinterpret_cast<const CharacterDispatch__f29* const*>(this); }
+    bool currentWaypoint(glitch::core::vector3d<float>& position);
+    void fallDown();
+    void sail();
+    const void* dispatch__f30() const { return *reinterpret_cast<const void* const*>(this); }
+    void resetProgression();
+    void onBumped();
+    void onVehicleBumped();
+    void setCanFight(bool value);
+    bool canFight() const;
+    void setCanFightPlayer(bool value);
+    bool canFightPlayer() const;
+    bool isSeatedInVehicle() const;
+    bool heardGunshot() const;
+    int getPreviousWeapon() const;
+    void setPreviousWeapon(int weapon);
+    int getNameStrID() const;
+    void stopSprinting();
+    void clearFollowPath();
+    float setMoveAnimation(float speed, bool sprint);
+    const void* dispatch__f31() const { return *reinterpret_cast<const void* const*>(this); }
+    void loadAnimationSet(int set);
+    void ready(float delay);
+    void onRocketLaunched();
+    void onGrenadeLaunched();
+    void onMolotovLaunched();
+    void moveUpdate();
+    bool isKnockedOut() const;
+    bool hasReachedDestination() const;
+    bool getAnimationDataBaseID();
+    const void* dispatch__f32() const { return *reinterpret_cast<const void* const*>(this); }
+    void setGuardZone(glitch::core::vector3d<float> position, glitch::core::quaternion rotation);
+    bool lastWaypoint(glitch::core::vector3d<float>& position);
+    float getMinSweetSpotWeaponRange();
+    float getMaxSweetSpotWeaponRange();
+    void lean(int animation, float first, float second);
+    const Data::AnimationSet& animationSetRef() const
+        {
+            return *reinterpret_cast<const Data::AnimationSet*>(unknown44__nv());
+        }
+    const CharacterDispatch__f33* dispatch__f33() const { return *reinterpret_cast<const CharacterDispatch__f33* const*>(this); }
+    bool canClimb();
+    bool isStopped() const;
+    void onAttacked();
+    float calculateScale(float height);
+    bool isBehindCover() const;
+    void lean(float first, float second);
+    bool isLocked() const;
+    const CharacterDispatch__f34* dispatch__f34() const { return *reinterpret_cast<const CharacterDispatch__f34* const*>(this); }
+    const CharacterDispatch__f35* dispatch__f35() const { return *reinterpret_cast<const CharacterDispatch__f35* const*>(this); }
+    static bool onMeleeHitReturnAnimationEnd(Character* character, AnimationManager::Clip clip);
+    static bool onMeleeKickAnimationEnd(Character* character, AnimationManager::Clip clip);
+    bool playAnimation(int anim, float speed, bool loop, int blendIn, int blendOut,
+            AnimationEndCallback callback)
+        {
+            return setAnimation2(anim, speed, loop, blendIn, blendOut, callback);
+        }
+    const CharacterDispatch__f36* dispatch__f36() const { return *reinterpret_cast<const CharacterDispatch__f36* const*>(this); }
+    void attachProp(const Prop* prop);
+    const void* dispatch__f37() const { return *reinterpret_cast<const void* const*>(this); }
+    void aim(float first, float second);
+    const void* dispatch__f39() const { return *reinterpret_cast<const void* const*>(this); }
+    unsigned char* unknown44__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x2c); }
+    const unsigned char* unknown44__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
+    void stopDriving();
+    void updateCoverFacing();
+    vector3df getPosition() { return dispatch__f40()->getPosition(this); }
+    const CharacterDispatch__f40* dispatch__f40() const { return *reinterpret_cast<const CharacterDispatch__f40* const*>(this); }
+    void checkDistance(vector3df target);
+    bool isDriving()
+        {
+            if (movementFlags & 0x400)
+                return getVehicle() != 0;
+            return false;
+        }
+    const CharacterDispatch__f41* dispatch__f41() const { return *reinterpret_cast<const CharacterDispatch__f41* const*>(this); }
+    bool isInMeleeRange() const;
+    Character* getTarget() const { return target__f42; }
+    vector3df getPosition() const { return dispatch__f42()->getPosition(this); }
+    const CharacterDispatch__f42* dispatch__f42() const { return *reinterpret_cast<const CharacterDispatch__f42* const*>(this); }
+    void followWall(const vector3df& wall);
+    const CharacterDispatch__f43* dispatch__f43() const { return *reinterpret_cast<const CharacterDispatch__f43* const*>(this); }
+    void roundCorner(const vector3df& corner);
+    void cutoffManeuver();
+    const CharacterDispatch__f44* dispatch__f44() const { return *reinterpret_cast<const CharacterDispatch__f44* const*>(this); }
+    void pitManeuver();
+    const CharacterDispatch__f45* dispatch__f45() const { return *reinterpret_cast<const CharacterDispatch__f45* const*>(this); }
+    void elevate(float height);
+    const void* vtable__f46() const { return *reinterpret_cast<const void* const*>(this); }
+    const void* vtable__f47() const { return *reinterpret_cast<const void* const*>(this); }
+    void cleanPhysic();
+    virtual ~Character();
+    void meleeAttack();
+    int meleeChance() const
+        {
+            if (meleeCombo <= 0)
+                return 2;
+            return 8;
+        }
+    void updateSubAnimation();
+    void playFullAnimation(int animation) { playAnimation(animation, 1.0f, false, 6, 125, false); }
+    void slowToStop();
+    void updateCoverMovementDirection(float angle);
+    void checkDestination();
+    void setDestinationFromAIDestination(LevelObject* destination);
+    void initPhysic();
+    void updateCameraOffset(float amount);
+    static bool onMeleeHitAnimationEnd(Character* character, AnimationManager::Clip clip);
+    void moveCovered(float x, float y);
+    void showBloodPuddle(const glitch::core::vector3d<float>& position, bool idleDeath);
+    void removeBloodPuddle();
+    bool getNextWaypoint(glitch::core::vector3d<float>& out);
+    void setNextAnimation(int anim, float speed, bool loop, int blendIn, int blendOut,
+            AnimationEndCallback callback);
+    unsigned char* m_animationSet__f66__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x2c); }
+    const unsigned char* m_animationSet__f66__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
+    void setGuardZone(glitch::core::vector3d<float> position, glitch::core::vector3d<float> direction);
+    bool isReadyToShoot() const;
+    static bool onMeleeFlinchReturnAnimationEnd(Character* character, AnimationManager::Clip clip);
+    void setRandomDestination();
+    void fireUpdate();
+    void rotate(float angle, float speed);
+    void moveToVehicle(Vehicle* vehicle);
+    void initAsPassenger();
+    void climb(Box2DUserInfo* info, glitch::core::vector3d<float> target);
+    bool canRotate(float angle, float target, float tolerance);
+    static bool onMeleeFlinchAnimationEnd(Character* character, AnimationManager::Clip clip);
+    void finishThrownOutOfVehicle();
+    bool isProgressingTowardDestination();
+    void knockOut();
+    void meleeFlinch();
+    void showBloodSplash(const glitch::core::vector3d<float>& position, const glitch::core::vector3d<float>& direction);
+    union {
+        struct { bool coverEntered; };  // +0x3d4 character-take-cover
+        struct { bool m_crouched; };  // +0x3d4 character-leave-cover
+        struct { unsigned char _p46[0x1]; bool coverRequested; };  // +0x3d5 character-take-cover
+        struct { unsigned char _p47[0x2]; bool coverCrouched; };  // +0x3d6 character-take-cover
+        struct { unsigned char _p48[0x2]; bool coverFacingLeft; };  // +0x3d6 character-accessors
+        struct { unsigned char _p49[0x2]; bool coverForward; };  // +0x3d6 character-update-cover-movement-direction
+        struct { unsigned char _p50[0x2]; bool m_facingWall; };  // +0x3d6 character-leave-cover
+        struct { unsigned char _p51[0x3]; bool coverMoving; };  // +0x3d7 character-take-cover
+        struct { unsigned char _pz3d4[0x4]; };
+    };
+    unsigned char _g3e0[0x8];
+    int coverDirection;  // +0x3e0 character-take-cover
+    unsigned char _g3e8[0x4];
+    glitch::core::vector3d<float> coverDestination;  // +0x3e8 character-accessors
+    glitch::core::vector3d<float> coverNormal;  // +0x3f4 character-helpers
+    Vector3 movementNormal;  // +0x400 character-update-cover-movement-direction
+    unsigned char _g418[0xc];
+    Vector3 cameraDirection;  // +0x418 character-update-cover-movement-direction
+    unsigned char _g42c[0x8];
+    union {
+        struct { CoverInfo* cover; };  // +0x42c character-take-cover
+        struct { CoverNode* m_coverNode; };  // +0x42c character-leave-cover
+        struct { unsigned char _pz42c[0x4]; };
+    };
+    union {
+        struct { bool m_meleeActive; };  // +0x430 character-knock-out
+        struct { bool meleeChained; };  // +0x430 character-melee-attack
+        struct { bool meleeHitChaining; };  // +0x430 character-on-melee-hit-animation-end
+        struct { unsigned char _pz430[0x4]; };
+    };
+    union {
+        struct { int kickCount; };  // +0x434 character-melee-callbacks
+        struct { int m_meleeTarget; };  // +0x434 character-knock-out
+        struct { int meleeHits; };  // +0x434 character-melee-attack
+        struct { int meleeHitsPending; };  // +0x434 character-on-melee-hit-animation-end
+        struct { int meleeTarget; };  // +0x434 character-queries
+        struct { unsigned char _pz434[0x4]; };
+    };
+    union {
+        struct { int kickState; };  // +0x438 character-melee-callbacks
+        struct { int m_meleeCombo; };  // +0x438 character-knock-out
+        struct { int meleeAnimation; };  // +0x438 character-queries
+        struct { int meleeCombo; };  // +0x438 character-melee-attack
+        struct { int meleeHitIndex; };  // +0x438 character-on-melee-hit-animation-end
+        struct { unsigned char _pz438[0x4]; };
+    };
+    int m_flinchVariant;  // +0x43c character-drive
+    int m_lastFlinchVariant;  // +0x440 character-melee-flinch
+    bool shootingStopped;  // +0x444 character-helpers
+    unsigned char _g44c[0x7];
+    float filteredSpeed;  // +0x44c character-helpers
+    union {
+        struct { bool destinationPending; };  // +0x450 character-members
+        struct { bool followingDestination; };  // +0x450 character-state
+        struct { unsigned char _p69[0x1]; bool b1105; };  // +0x451 character-die
+        struct { unsigned char _p70[0x1]; bool m_thrown; };  // +0x451 character-finish-thrown-out
+        struct { unsigned char _p71[0x3]; bool inVehicleTransition; };  // +0x453 character-eject-from-vehicle
+        struct { unsigned char _p72[0x3]; bool m_isPassenger; };  // +0x453 character-finish-thrown-out
+        struct { unsigned char _p73[0x3]; bool seatedInVehicle; };  // +0x453 character-tiny-accessors
+        struct { unsigned char _p74[0x3]; bool unknown1107; };  // +0x453 character-vehicle
+        struct { unsigned char _pz450[0x4]; };
+    };
+    union {
+        struct { unsigned char _p75[0x1]; bool hurdling; };  // +0x455 character-hurdle
+        struct { unsigned char _p76[0x2]; bool coverLeft; };  // +0x456 character-take-cover
+        struct { unsigned char _p77[0x2]; bool m_climbing; };  // +0x456 character-climb
+        struct { unsigned char _p78[0x3]; bool coverRight; };  // +0x457 character-take-cover
+        struct { unsigned char _p79[0x3]; bool m_highClimb; };  // +0x457 character-climb
+        struct { unsigned char _pz454[0x4]; };
+    };
+    union {
+        struct { bool coverPeekLeft; };  // +0x458 character-take-cover
+        struct { bool m_lowClimb; };  // +0x458 character-climb
+        struct { unsigned char _p82[0x1]; bool coverPeekRight; };  // +0x459 character-take-cover
+        struct { unsigned char _p83[0x1]; bool m_waterClimb; };  // +0x459 character-climb
+        struct { unsigned char _pz458[0x4]; };
+    };
+    bool m_positionChanged;  // +0x45c character-set-position
+    unsigned char _g460[0x3];
+    union {
+        struct { int intentions; };  // +0x460 character-tiny-accessors
+        struct { unsigned int m_physicsFlags; };  // +0x460 character-drive
+        struct { unsigned char _pz460[0x4]; };
+    };
+    unsigned char _g468[0x4];
+    float acceleration;  // +0x468 character-accessors
+    float braking;  // +0x46c character-accessors
+    float turnAmount;  // +0x470 character-helpers
+    bool turnLeft;  // +0x474 character-helpers
+    unsigned char _g478[0x3];
+    float pitch;  // +0x478 character-accessors
+    union {
+        struct { bool gunshotHeard; };  // +0x47c character-tiny-accessors
+        struct { unsigned char _p87[0x1]; bool b1149; };  // +0x47d character-die
+        struct { unsigned char _pz47c[0x4]; };
+    };
+    unsigned char _g484[0x4];
+    union {
+        struct { int coverState; };  // +0x484 character-helpers
+        struct { int movementState; };  // +0x484 character-take-cover
+        struct { void* m_cover; };  // +0x484 character-leave-cover
+        struct { unsigned char _pz484[0x4]; };
+    };
+    unsigned char _g48c[0x4];
+    int state__f62;  // +0x48c character-die
+    unsigned char _g49c[0xc];
+    int maneuver;  // +0x49c character-bump-maneuver
+    bool isShutDown;  // +0x4a0 character-scene-objects-and-ai
+    unsigned char _g4a8[0x7];
+    union {
+        struct { bool aiming; };  // +0x4a8 character-lower-weapon
+        struct { bool field4a8; };  // +0x4a8 character-set-move-animation
+        struct { unsigned char _p93[0x1]; bool hitReturned; };  // +0x4a9 character-melee-callbacks
+        struct { unsigned char _p94[0x1]; bool weaponRaised; };  // +0x4a9 character-lower-weapon
+        struct { unsigned char _pz4a8[0x4]; };
+    };
+    bool hidden;  // +0x4ac character-visibility
+    unsigned char _g4b0[0x3];
+    int m_positionCounter;  // +0x4b0 character-set-position
+    int previousWeapon;  // +0x4b4 character-tiny-accessors
+    unsigned char _g4c4[0xc];
+    union {
+        struct { FireEffect* m_fireEffect; };  // +0x4c4 character-fire-update
+        struct { glitch::scene::ISceneNode* fireNode; };  // +0x4c4 character-free-fire-objects
+        struct { glitch::scene::ISceneNode* m_fireEffect__f84; };  // +0x4c4 character-show-fire-splash
+        struct { void* fireObjects; };  // +0x4c4 character-stop-fire
+        struct { unsigned char _pz4c4[0x4]; };
+    };
+    glitch::scene::ISceneNode* bigWaterSplash;  // +0x4c8 character-collisions-splash-kick
+    glitch::scene::ISceneNode* smallWaterSplash;  // +0x4cc character-particles-fx
+    LevelObject* aiSource;  // +0x4d0 character-trivial
+    LevelObject* aiDestination;  // +0x4d4 character-tiny-accessors
+    LevelObject* aiTarget;  // +0x4d8 character-trivial
+    LevelObject* aiVehicle;  // +0x4dc character-misc
+    Vehicle* lastVehicle;  // +0x4e0 character-helpers
+    union {
+        struct { ChaseTarget* m_chaseTarget; };  // +0x4e4 character-start-driving
+        struct { Vehicle* taggedVehicle; };  // +0x4e4 character-helpers
+        struct { void* m_followTarget; };  // +0x4e4 character-finish-thrown-out
+        struct { unsigned char _pz4e4[0x4]; };
+    };
+    AIController* aiController;  // +0x4e8 character-scene-objects-and-ai
+    int behaviorId;  // +0x4ec character-scene-objects-and-ai
+    unsigned char _g4f4[0x4];
+    union {
+        struct { b2FilterData__f22 collisionFilter; };  // +0x4f4 character-collisions-splash-kick
+        struct { b2FilterData__f56 collisionFilter__f56; };  // +0x4f4 character-init-physic
+        struct { unsigned char _pz4f4[0x8]; };
+    };
+    unsigned char _g508[0xc];
+    glitch::core::vector3d<float> cameraOffset;  // +0x508 character-members
+    Vector3 destination;  // +0x514 character-check-destination
+    Vector3 reachableDestination;  // +0x520 character-check-destination
+    glitch::core::vector3d<float> m_progressPosition;  // +0x52c character-is-progressing
+    union {
+        struct { int m_progressFrames; };  // +0x538 character-is-progressing
+        struct { int progression; };  // +0x538 character-tiny-accessors
+        struct { unsigned char _pz538[0x4]; };
+    };
+    union {
+        struct { int arrivalRadius; };  // +0x53c character-vehicle-moves
+        struct { int destinationLimitSquared; };  // +0x53c character-members
+        struct { unsigned char _pz53c[0x4]; };
+    };
+    unsigned char _g54c[0xc];
+    float waterLevel;  // +0x54c character-state
+    union {
+        struct { b2Body* body; };  // +0x550 character-collisions-splash-kick
+        struct { b2Body* collisionBody; };  // +0x550 character-init-physic
+        struct { b2Body* m_body; };  // +0x550 character-set-position
+        struct { unsigned char _pz550[0x4]; };
+    };
+    LevelObject* lockTarget;  // +0x554 character-tiny-accessors
+    union {
+        struct { LevelObject* m_vehicle__f71; };  // +0x558 character-set-random-destination
+        struct { LevelObject* vehicle__f25; };  // +0x558 character-shoot
+        struct { LevelObject* vehicle__f39; };  // +0x558 character-aim
+        struct { LevelObject* vehicle__f40; };  // +0x558 character-world-queries
+        struct { LevelObject* vehicle__f41; };  // +0x558 character-vehicle-moves
+        struct { LevelObject* vehicle__f44; };  // +0x558 character-cutoff-maneuver
+        struct { LevelObject* vehicle__f45; };  // +0x558 character-pit-maneuver
+        struct { LevelObject* vehicle__f55; };  // +0x558 character-check-destination
+        struct { Vehicle* m_vehicle; };  // +0x558 character-drive
+        struct { Vehicle* vehicle; };  // +0x558 character-accessors
+        struct { unsigned char _pz558[0x4]; };
+    };
+    unsigned char _g560[0x4];
+    union {
+        struct { LevelObject* m_lastVehicle; };  // +0x560 character-finish-thrown-out
+        struct { int unknown1376; };  // +0x560 character-get-up
+        struct { unsigned char _pz560[0x4]; };
+    };
+    unsigned char _g574[0x10];
+    int maxHealth;  // +0x574 character-tiny-accessors
+    union {
+        struct { int health; };  // +0x578 character-trivial
+        struct { int m_damageTaken; };  // +0x578 character-knock-out
+        struct { unsigned char _pz578[0x4]; };
+    };
+    int armor;  // +0x57c character-accessors
+    unsigned char _g584[0x4];
+    union {
+        struct { unsigned int m_flags; };  // +0x584 character-drive
+        struct { unsigned int m_stateFlags; };  // +0x584 character-set-position
+        struct { unsigned int movementFlags; };  // +0x584 character-accessors
+        struct { unsigned int stateFlags; };  // +0x584 character-check-destination
+        struct { unsigned char _pz584[0x4]; };
+    };
+    unsigned char _g598[0x10];
+    int faction;  // +0x598 character-threat
+    unsigned char _g5a4[0x8];
+    union {
+        struct { unsigned char _p129[0x2]; bool fallen; };  // +0x5a6 character-movement-helpers
+        struct { unsigned char _p130[0x2]; bool m_flinching; };  // +0x5a6 character-finish-thrown-out
+        struct { unsigned char _p131[0x2]; bool m_meleeFlinching; };  // +0x5a6 character-melee-animation-end
+        struct { unsigned char _pz5a4[0x4]; };
+    };
+    union {
+        struct { bool knockedOut; };  // +0x5a8 character-trivial
+        struct { bool m_knocked; };  // +0x5a8 character-knock-out
+        struct { unsigned char _p134[0x1]; bool unknown1449; };  // +0x5a9 character-get-up
+        struct { unsigned char _pz5a8[0x4]; };
+    };
+    union {
+        struct { int m_hitCount; };  // +0x5ac character-knock-out
+        struct { int subAnimation; };  // +0x5ac character-die
+        struct { int unknown1452; };  // +0x5ac character-get-up
+        struct { unsigned int fallTime; };  // +0x5ac character-movement-helpers
+        struct { unsigned char _pz5ac[0x4]; };
+    };
+    int m_meleeRecoverTime;  // +0x5b0 character-melee-animation-end
+    unsigned int targetDistance;  // +0x5b4 character-shoot
+    unsigned char _g5bc[0x4];
+    int nameStrID;  // +0x5bc character-tiny-accessors
+    unsigned char _g5d0[0x10];
+    union {
+        struct { AttachedProp* prop; };  // +0x5d0 character-helpers
+        struct { const Prop* attachedProp; };  // +0x5d0 character-props
+        struct { unsigned char _pz5d0[0x4]; };
+    };
+    union {
+        struct { bool fightAllowed; };  // +0x5d4 character-tiny-accessors
+        struct { unsigned char _p142[0x1]; bool fightPlayerAllowed; };  // +0x5d5 character-tiny-accessors
+        struct { unsigned char _pz5d4[0x4]; };
+    };
+    unsigned char _g5e0[0x8];
+    union {
+        struct { Path* m_path; };  // +0x5e0 character-waypoints
+        struct { const Path* followPath; };  // +0x5e0 character-misc
+        struct { LevelObject* guardObject; };  // +0x5e0 character-queries
+        struct { unsigned char _pz5e0[0x4]; };
+    };
+    union {
+        struct { bool followLoop; };  // +0x5e4 character-queries
+        struct { bool m_loopPath; };  // +0x5e4 character-waypoints
+        struct { unsigned char _pz5e4[0x4]; };
+    };
+    int followWaypoint;  // +0x5e8 character-queries
+    union {
+        struct { int followDirection; };  // +0x5ec character-queries
+        struct { int m_waypointIndex; };  // +0x5ec character-waypoints
+        struct { int waypointIndex; };  // +0x5ec character-movement-helpers
+        struct { unsigned char _pz5ec[0x4]; };
+    };
+    Transformation guardZone;  // +0x5f0 character-misc
+    unsigned char _g648[0x57];
+    union {
+        struct { bool closeToDestination; };  // +0x648 character-vehicle-moves
+        struct { bool destinationReached; };  // +0x648 character-members
+        struct { unsigned char _pz648[0x4]; };
+    };
+    union {
+        struct { Character* target__f42; };  // +0x64c character-threat
+        struct { Character* target__f45; };  // +0x64c character-pit-maneuver
+        struct { LevelObject* bumpTarget; };  // +0x64c character-bump-maneuver
+        struct { LevelObject* cameraTarget; };  // +0x64c character-update-camera-offset
+        struct { LevelObject* m_lastAttacker; };  // +0x64c character-finish-thrown-out
+        struct { LevelObject* m_target; };  // +0x64c character-on-combat
+        struct { LevelObject* target; };  // +0x64c character-cutoff-maneuver
+        struct { int bumpTarget__f34; };  // +0x64c character-state
+        struct { unsigned char _pz64c[0x4]; };
+    };
+    int spawnType;  // +0x650 character-trivial
+    glitch::core::vector3d<float> turnDirection;  // +0x654 character-members
+    float turnSpeed;  // +0x660 character-start-turn
+    union {
+        struct { bool turning; };  // +0x664 character-start-turn
+        struct { unsigned char _p161[0x1]; bool b1637; };  // +0x665 character-die
+        struct { unsigned char _p162[0x1]; bool field665; };  // +0x665 character-set-move-animation
+        struct { unsigned char _p163[0x2]; bool running; };  // +0x666 character-set-move-animation
+        struct { unsigned char _pz664[0x4]; };
+    };
+    unsigned char _g66c[0x4];
+    union {
+        struct { int fireNodeId; };  // +0x66c character-free-fire-objects
+        struct { int m_fireEffectId; };  // +0x66c character-show-fire-splash
+        struct { unsigned char _pz66c[0x4]; };
+    };
+    union {
+        struct { int doorIndex; };  // +0x670 character-close-vehicle-door-from-inside
+        struct { int m_state; };  // +0x670 character-drive
+        struct { int unknown1648; };  // +0x670 character-vehicle
+        struct { unsigned char _pz670[0x4]; };
+    };
+    union {
+        struct { bool cameraFacesFront; };  // +0x674 character-update-camera-offset
+        struct { bool m_rotateDirection; };  // +0x674 character-can-rotate
+        struct { unsigned char _p171[0x1]; bool lockOnWeapon; };  // +0x675 character-state
+        struct { unsigned char _p172[0x2]; bool cameraTracksTarget; };  // +0x676 character-update-camera-offset
+        struct { unsigned char _p173[0x2]; bool lockOn; };  // +0x676 character-state
+        struct { unsigned char _pz674[0x4]; };
+    };
+    unsigned char _g684[0xc];
+    union {
+        struct { int lastCombatTime; };  // +0x684 character-lower-weapon
+        struct { int weaponRaised__f61; };  // +0x684 character-change-weapon
+        struct { unsigned char _pz684[0x4]; };
+    };
+    union {
+        struct { int combatTarget; };  // +0x688 character-accessors
+        struct { int lastMeleeTime; };  // +0x688 character-melee-attack
+        struct { unsigned int lastAttackTime; };  // +0x688 character-helpers
+        struct { unsigned int lastCombatTime__f25; };  // +0x688 character-shoot
+        struct { unsigned int lastMeleeHitTime; };  // +0x688 character-on-melee-hit-animation-end
+        struct { unsigned char _pz688[0x4]; };
+    };
+    unsigned int lastShotTime;  // +0x68c character-shoot
+    union {
+        struct { int aimTime; };  // +0x690 character-lower-weapon
+        struct { unsigned int burstStartTime; };  // +0x690 character-queries
+        struct { unsigned char _pz690[0x4]; };
+    };
+    unsigned char _g698[0x4];
+    unsigned int lastClimbTime;  // +0x698 character-state
+    unsigned int lastShoutTime;  // +0x69c character-shout
+    union {
+        struct { unsigned int lastAttackedTime; };  // +0x6a0 character-state
+        struct { unsigned int m_lastShoutTime; };  // +0x6a0 character-on-combat
+        struct { unsigned char _pz6a0[0x4]; };
+    };
+    float m_lastTarget;  // +0x6a4 character-can-rotate
+    union {
+        struct { bool m_lastSmall; };  // +0x6a8 character-can-rotate
+        struct { unsigned char _p186[0x1]; bool m_lastNegative; };  // +0x6a9 character-can-rotate
+        struct { unsigned char _p187[0x2]; bool m_savedDirection; };  // +0x6aa character-can-rotate
+        struct { unsigned char _p188[0x3]; bool coverLocked; };  // +0x6ab character-take-cover
+        struct { unsigned char _pz6a8[0x4]; };
+    };
+    union {
+        struct { unsigned char _p189[0x1]; bool coverPending; };  // +0x6ad character-take-cover
+        struct { unsigned char _p190[0x1]; bool coverShotPending; };  // +0x6ad character-shoot
+        struct { unsigned char _p191[0x1]; bool m_aimReady; };  // +0x6ad character-is-ready-to-shoot
+        struct { unsigned char _pz6ac[0x4]; };
+    };
+    union {
+        struct { Weapon* m_weapon; };  // +0x6b0 character-set-weapon
+        struct { Weapon* weapon; };  // +0x6b0 character-change-weapon
+        struct { unsigned char _pz6b0[0x4]; };
+    };
+    union {
+        struct { int m_weaponId; };  // +0x6b4 character-set-weapon
+        struct { int weaponType; };  // +0x6b4 character-accessors
+        struct { unsigned char _pz6b4[0x4]; };
+    };
+    unsigned char _g6d0[0x18];
+    float minSweetSpot;  // +0x6d0 character-misc
+    float maxSweetSpot;  // +0x6d4 character-misc
+    unsigned char _g6e0[0x8];
+    int nextAnimation;  // +0x6e0 character-helpers
+    union {
+        struct { bool m_firing; };  // +0x6e4 character-fire-update
+        struct { bool onFire; };  // +0x6e4 character-set-on-fire
+        struct { unsigned char _p198[0x1]; bool burning; };  // +0x6e5 character-die
+        struct { unsigned char _pz6e4[0x4]; };
+    };
+    int fireStartTime;  // +0x6e8 character-set-on-fire
+    union {
+        struct { int fireTime; };  // +0x6ec character-set-on-fire
+        struct { unsigned int m_fireStartTime; };  // +0x6ec character-fire-update
+        struct { unsigned char _pz6ec[0x4]; };
+    };
+    bool coverTransition;  // +0x6f0 character-take-cover
+};
+
+class GameObjectManager {
+public:
+    static GameObjectManager* s_gom;
+    virtual void unobservedSlot0();  // slot 0
+    virtual void unobservedSlot1();  // slot 1
+    virtual void unobservedSlot2();  // slot 2
+    virtual void releaseWeapon(Weapon* weapon);  // slot 3
+    void slot0__f61() { const_cast<GameObjectManager*>(this)->unobservedSlot0(); }  // slot 0, character-change-weapon
+    void slot1__f61() { const_cast<GameObjectManager*>(this)->unobservedSlot1(); }  // slot 1, character-change-weapon
+    void slot2__f61() { const_cast<GameObjectManager*>(this)->unobservedSlot2(); }  // slot 2, character-change-weapon
+    void destroy(Weapon* weapon) { const_cast<GameObjectManager*>(this)->releaseWeapon(weapon); }  // slot 3, character-set-weapon
+    static bool isVehicle(const LevelObject* object);
+    static bool isHelicopter(LevelObject* object);
+    static bool isMoto(LevelObject* object);
+    static bool isCar(LevelObject* object);
+    static bool isBoat(LevelObject* object);
+    LevelObject* GetFirst(int list);
+    static bool isCritter(LevelObject* object);
+    static bool isCharacter(const LevelObject* object);
+    void Add(LevelObject* object, int list);
+    static bool isCop(LevelObject* object);
+};
+
+namespace glitch {
+namespace scene {
+class ITimelineController {
+public:
+    virtual void unobservedSlot0();  // slot 0
+    virtual void unobservedSlot1();  // slot 1
+    virtual void unobservedSlot2();  // slot 2
+    virtual void setCurrentTime(float time);  // slot 3
+    virtual void unobservedSlot4();  // slot 4
+    virtual void unobservedSlot5();  // slot 5
+    virtual void unobservedSlot6();  // slot 6
+    virtual void unobservedSlot7();  // slot 7
+    virtual void unobservedSlot8();  // slot 8
+    virtual void unobservedSlot9();  // slot 9
+    virtual void unobservedSlot10();  // slot 10
+    virtual void unobservedSlot11();  // slot 11
+    virtual void unobservedSlot12();  // slot 12
+    virtual void unobservedSlot13();  // slot 13
+    virtual void unobservedSlot14();  // slot 14
+    virtual void unobservedSlot15();  // slot 15
+    virtual void unobservedSlot16();  // slot 16
+    virtual void unobservedSlot17();  // slot 17
+    virtual void setScale(float scale);  // slot 18
+    void slot0__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot0(); }  // slot 0, character-particles-fx
+    void slot1__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot1(); }  // slot 1, character-particles-fx
+    void slot2__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot2(); }  // slot 2, character-particles-fx
+    void slot4__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot4(); }  // slot 4, character-particles-fx
+    void slot5__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot5(); }  // slot 5, character-particles-fx
+    void slot6__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot6(); }  // slot 6, character-particles-fx
+    void slot7__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot7(); }  // slot 7, character-particles-fx
+    void slot8__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot8(); }  // slot 8, character-particles-fx
+    void slot9__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot9(); }  // slot 9, character-particles-fx
+    void slot10__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot10(); }  // slot 10, character-particles-fx
+    void slot11__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot11(); }  // slot 11, character-particles-fx
+    void slot12__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot12(); }  // slot 12, character-particles-fx
+    void slot13__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot13(); }  // slot 13, character-particles-fx
+    void slot14__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot14(); }  // slot 14, character-particles-fx
+    void slot15__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot15(); }  // slot 15, character-particles-fx
+    void slot16__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot16(); }  // slot 16, character-particles-fx
+    void slot17__f23() { const_cast<glitch::scene::ITimelineController*>(this)->unobservedSlot17(); }  // slot 17, character-particles-fx
+    void setSpeed(float speed) { const_cast<glitch::scene::ITimelineController*>(this)->setScale(speed); }  // slot 18, character-particles-fx
+    unsigned char _g8[0x8 - S_ITimelineController];
+    void (*callback)(ITimelineController* controller, void* userData);  // +0x8 character-particles-fx
+    void* userData;  // +0xc character-particles-fx
+    union {
+        struct { float startTime__f23; };  // +0x10 character-particles-fx
+        struct { int startTime; };  // +0x10 blood-splash-anim-callback
+        struct { unsigned char _pz10[0x4]; };
+    };
+    float endTime;  // +0x14 character-particles-fx
+};
+}
+}
+
+class Lock {
+public:
+    void animate();
+    void* vtable__f17() const { return *reinterpret_cast<void* const*>(this); }
+    static Lock* getInstance();
+    void setTarget(LevelObject* target);
+    const void* vtable__f47() const { return *reinterpret_cast<const void* const*>(this); }
+    unsigned char _g4[0x4 - S_Lock];
+    Character* target;  // +0x4 character-visibility
+    glitch::scene::ISceneNode* node;  // +0x8 lock-animate
+};
+
+class PlayerPrimary {
+protected:
+const void* dispatch__f18() const { return *reinterpret_cast<const void* const*>(this); }
+};
+
+class Player : public SavePositionInterface, public Character {
+public:
+    static Player* s_player;
+    Attachment* attachment() { return reinterpret_cast<Attachment* (*)(Player*)>((*reinterpret_cast<void* const* const*>(this))[18])(this); }  // slot 18 of the Player vtable at +0
+    virtual void unobservedSlot1();  // slot 1
+    virtual void unobservedSlot2();  // slot 2
+    virtual void unobservedSlot3();  // slot 3
+    virtual void unobservedSlot4();  // slot 4
+    virtual void unobservedSlot5();  // slot 5
+    virtual void unobservedSlot6();  // slot 6
+    virtual void unobservedSlot7();  // slot 7
+    virtual void unobservedSlot8();  // slot 8
+    virtual void unobservedSlot9();  // slot 9
+    virtual void unobservedSlot10();  // slot 10
+    virtual void unobservedSlot11();  // slot 11
+    virtual void unobservedSlot12();  // slot 12
+    virtual void unobservedSlot13();  // slot 13
+    virtual void unobservedSlot14();  // slot 14
+    virtual void unobservedSlot15();  // slot 15
+    virtual void unobservedSlot16();  // slot 16
+    virtual void unobservedSlot17();  // slot 17
+    virtual void unobservedSlot18();  // slot 18
+    virtual void unobservedSlot19();  // slot 19
+    virtual void unobservedSlot20();  // slot 20
+    virtual void unobservedSlot21();  // slot 21
+    virtual void unobservedSlot22();  // slot 22
+    virtual void unobservedSlot23();  // slot 23
+    virtual void unobservedSlot24();  // slot 24
+    virtual void unobservedSlot25();  // slot 25
+    virtual void unobservedSlot26();  // slot 26
+    virtual void unobservedSlot27();  // slot 27
+    virtual void unobservedSlot28();  // slot 28
+    virtual void unobservedSlot29();  // slot 29
+    virtual void unobservedSlot30();  // slot 30
+    virtual void unobservedSlot31();  // slot 31
+    virtual void unobservedSlot32();  // slot 32
+    virtual void unobservedSlot33();  // slot 33
+    virtual void unobservedSlot34();  // slot 34
+    virtual void unobservedSlot35();  // slot 35
+    virtual WeaponInfos* getWeaponInfos();  // slot 36
+    void slot00__f82() { const_cast<Player*>(this)->SavePosition(); }  // slot 0, character-drive
+    void slot01__f82() { const_cast<Player*>(this)->unobservedSlot1(); }  // slot 1, character-drive
+    void slot02__f82() { const_cast<Player*>(this)->unobservedSlot2(); }  // slot 2, character-drive
+    void slot03__f82() { const_cast<Player*>(this)->unobservedSlot3(); }  // slot 3, character-drive
+    void slot05__f82() { const_cast<Player*>(this)->unobservedSlot5(); }  // slot 5, character-drive
+    void slot06__f82() { const_cast<Player*>(this)->unobservedSlot6(); }  // slot 6, character-drive
+    void slot07__f82() { const_cast<Player*>(this)->unobservedSlot7(); }  // slot 7, character-drive
+    void slot08__f82() { const_cast<Player*>(this)->unobservedSlot8(); }  // slot 8, character-drive
+    void slot09__f82() { const_cast<Player*>(this)->unobservedSlot9(); }  // slot 9, character-drive
+    void slot10__f82() { const_cast<Player*>(this)->unobservedSlot10(); }  // slot 10, character-drive
+    void slot11__f81() { const_cast<Player*>(this)->unobservedSlot11(); }  // slot 11, character-finish-thrown-out
+    void slot11__f82() { const_cast<Player*>(this)->unobservedSlot11(); }  // slot 11, character-drive
+    void slot12__f81() { const_cast<Player*>(this)->unobservedSlot12(); }  // slot 12, character-finish-thrown-out
+    void slot12__f82() { const_cast<Player*>(this)->unobservedSlot12(); }  // slot 12, character-drive
+    void slot13__f81() { const_cast<Player*>(this)->unobservedSlot13(); }  // slot 13, character-finish-thrown-out
+    void slot13__f82() { const_cast<Player*>(this)->unobservedSlot13(); }  // slot 13, character-drive
+    void slot14__f81() { const_cast<Player*>(this)->unobservedSlot14(); }  // slot 14, character-finish-thrown-out
+    void slot14__f82() { const_cast<Player*>(this)->unobservedSlot14(); }  // slot 14, character-drive
+    void slot15__f81() { const_cast<Player*>(this)->unobservedSlot15(); }  // slot 15, character-finish-thrown-out
+    void slot15__f82() { const_cast<Player*>(this)->unobservedSlot15(); }  // slot 15, character-drive
+    void slot16__f81() { const_cast<Player*>(this)->unobservedSlot16(); }  // slot 16, character-finish-thrown-out
+    void slot16__f82() { const_cast<Player*>(this)->unobservedSlot16(); }  // slot 16, character-drive
+    void slot17__f81() { const_cast<Player*>(this)->unobservedSlot17(); }  // slot 17, character-finish-thrown-out
+    void slot17__f82() { const_cast<Player*>(this)->unobservedSlot17(); }  // slot 17, character-drive
+    void slot18__f81() { const_cast<Player*>(this)->unobservedSlot18(); }  // slot 18, character-finish-thrown-out
+    void slot18__f82() { const_cast<Player*>(this)->unobservedSlot18(); }  // slot 18, character-drive
+    void slot19__f81() { const_cast<Player*>(this)->unobservedSlot19(); }  // slot 19, character-finish-thrown-out
+    void slot19__f82() { const_cast<Player*>(this)->unobservedSlot19(); }  // slot 19, character-drive
+    void slot20__f81() { const_cast<Player*>(this)->unobservedSlot20(); }  // slot 20, character-finish-thrown-out
+    void slot20__f82() { const_cast<Player*>(this)->unobservedSlot20(); }  // slot 20, character-drive
+    void slot21__f81() { const_cast<Player*>(this)->unobservedSlot21(); }  // slot 21, character-finish-thrown-out
+    void slot21__f82() { const_cast<Player*>(this)->unobservedSlot21(); }  // slot 21, character-drive
+    void slot22__f81() { const_cast<Player*>(this)->unobservedSlot22(); }  // slot 22, character-finish-thrown-out
+    void slot22__f82() { const_cast<Player*>(this)->unobservedSlot22(); }  // slot 22, character-drive
+    void slot23__f81() { const_cast<Player*>(this)->unobservedSlot23(); }  // slot 23, character-finish-thrown-out
+    void slot23__f82() { const_cast<Player*>(this)->unobservedSlot23(); }  // slot 23, character-drive
+    void slot24__f81() { const_cast<Player*>(this)->unobservedSlot24(); }  // slot 24, character-finish-thrown-out
+    void slot24__f82() { const_cast<Player*>(this)->unobservedSlot24(); }  // slot 24, character-drive
+    void slot25__f81() { const_cast<Player*>(this)->unobservedSlot25(); }  // slot 25, character-finish-thrown-out
+    void slot25__f82() { const_cast<Player*>(this)->unobservedSlot25(); }  // slot 25, character-drive
+    void slot26__f81() { const_cast<Player*>(this)->unobservedSlot26(); }  // slot 26, character-finish-thrown-out
+    void slot26__f82() { const_cast<Player*>(this)->unobservedSlot26(); }  // slot 26, character-drive
+    void slot27__f81() { const_cast<Player*>(this)->unobservedSlot27(); }  // slot 27, character-finish-thrown-out
+    void slot27__f82() { const_cast<Player*>(this)->unobservedSlot27(); }  // slot 27, character-drive
+    void slot28__f81() { const_cast<Player*>(this)->unobservedSlot28(); }  // slot 28, character-finish-thrown-out
+    void slot28__f82() { const_cast<Player*>(this)->unobservedSlot28(); }  // slot 28, character-drive
+    void slot29__f81() { const_cast<Player*>(this)->unobservedSlot29(); }  // slot 29, character-finish-thrown-out
+    void slot29__f82() { const_cast<Player*>(this)->unobservedSlot29(); }  // slot 29, character-drive
+    void slot30__f81() { const_cast<Player*>(this)->unobservedSlot30(); }  // slot 30, character-finish-thrown-out
+    void slot30__f82() { const_cast<Player*>(this)->unobservedSlot30(); }  // slot 30, character-drive
+    void slot31__f81() { const_cast<Player*>(this)->unobservedSlot31(); }  // slot 31, character-finish-thrown-out
+    void slot31__f82() { const_cast<Player*>(this)->unobservedSlot31(); }  // slot 31, character-drive
+    void slot32__f81() { const_cast<Player*>(this)->unobservedSlot32(); }  // slot 32, character-finish-thrown-out
+    void slot32__f82() { const_cast<Player*>(this)->unobservedSlot32(); }  // slot 32, character-drive
+    void slot33__f81() { const_cast<Player*>(this)->unobservedSlot33(); }  // slot 33, character-finish-thrown-out
+    void slot33__f82() { const_cast<Player*>(this)->unobservedSlot33(); }  // slot 33, character-drive
+    void slot34__f81() { const_cast<Player*>(this)->unobservedSlot34(); }  // slot 34, character-finish-thrown-out
+    void slot34__f82() { const_cast<Player*>(this)->unobservedSlot34(); }  // slot 34, character-drive
+    void slot35__f81() { const_cast<Player*>(this)->unobservedSlot35(); }  // slot 35, character-finish-thrown-out
+    void slot35__f82() { const_cast<Player*>(this)->unobservedSlot35(); }  // slot 35, character-drive
+    void setCollisionMask(int mask);
+    void justStoleCar(Vehicle* car);
+    void _SetTarget(LevelObject* target, bool force);
+    Character* character() { return (Character*)((unsigned char*)this + 4); }
+    void delockTarget();
+    unsigned char _g4f8[0x4f8 - S_Player];
+    b2FilterData__f47 collisionFilter;  // +0x4f8 character-visibility
+    unsigned char _g554[0x56];
+    b2Body* body;  // +0x554 character-visibility
+    unsigned char _g650[0xf8];
+    union {
+        struct { Character* m_lockedTarget; };  // +0x650 character-knock-out
+        struct { LevelObject* target; };  // +0x650 character-physic-target-car
+        struct { unsigned char _pz650[0x4]; };
+    };
+    unsigned char _g678[0x24];
+    unsigned char _h67a[0x2];
+    bool hasTarget;  // +0x67a character-physic-target-car
+};
+
+class SceneNodeManager {
+public:
+    static SceneNodeManager* getInstance();
+    void drop(int id, glitch::scene::ISceneNode* node);
+    int findOrCreatePool(const char* file, int count, glitch::collada::CColladaFactory* factory);
+    glitch::scene::ISceneNode* grab(int id, LevelObject* owner, int flags, void*** userData);
+};
+
+class BehaviorManager {
+public:
+    static BehaviorManager* getInstance();
+    const Behavior* getBehavior(int id) const;
+    static const Behavior* SHUTDOWN;
+};
+
+class AIController {
+public:
+    void setBehavior(const Behavior* behavior);
+};
+
+class b2Shape {
+public:
+    unsigned char _g8[0x8 - S_b2Shape];
+    b2Shape* m_next;  // +0x8 character-collisions-splash-kick
+    unsigned char _g20[0x14];
+    union {
+        struct { unsigned char _p235[0x2]; b2FilterData__f22 m_filter; };  // +0x22 character-collisions-splash-kick
+        struct { unsigned char _p236[0x2]; b2FilterData__f47 m_filter__f47; };  // +0x22 character-visibility
+        struct { unsigned char _pz20[0x8]; };
+    };
+};
+
+class b2World {
+public:
+    void Refilter(b2Shape* shape);
+    void DestroyBody(b2Body* body);
+    b2Body* CreateBody(const b2BodyDef* def);
+};
+
+static const char kCharacterSFXManagerFile[] = "..\\..\\..\\project_vs2008/..\\sources/IO/Audio/CharacterSFXManager.h";
+
+class CharacterSFXManager {
+public:
+    static CharacterSFXManager* s_instance;
+    CharacterSFXManager();
+    __attribute__((noinline)) static CharacterSFXManager* getInstance()
+        {
+            if (!s_instance)
+                s_instance = new (kCharacterSFXManagerFile, 48, 1)
+                    CharacterSFXManager();
+            return s_instance;
+        }
+    void playSFX(Character* character, int id) const;
+    unsigned char _size[0x14];
+};
+
+class FactionsManager {
+public:
+    static FactionsManager* getInstance();
+    bool isHostile(int first, int second);
+    int getReputationLevel(int first, int second);
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    void enterMode(int mode, LevelObject* target, float blend, int flags);
+    Camera* camera;  // +0x0 character-update-cover-movement-direction
+};
+
+class NPC {
+public:
+    void notifyTargeted(bool targeted, Character* by);
+};
+
+class AchievementManager {
+public:
+    static AchievementManager* s_achievementManager;
+    void recordAllCar(int car);
+    void recordCarStolen(int car);
+    void recordNumPplBurntStat();
+    void recordDeath(Character& character);
+};
+
+class Box2DUserInfo {
+public:
+    ~Box2DUserInfo();
+    static void Free(void* pointer);
+    Box2DUserInfo(LevelObject* owner, float, float, float, float, bool, void*, float, float);
+    unsigned char _g8[0x8 - S_Box2DUserInfo];
+    float height;  // +0x8 character-climb
+    unsigned char _end[0x18];
+};
+
+class CControlManager {
+public:
+    bool isLocked() const;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.SetZero();
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;
+    void* userData;
+    b2Vec2 position;
+    float angle;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool isSleeping;
+    bool fixedRotation;
+    bool isBullet;
+};
+
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    b2ShapeType type;
+    void* userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    b2FilterData__f56 filter;
+};
+
+struct b2CircleDef : public b2ShapeDef {
+    b2CircleDef()
+    {
+        type = e_circleShape;
+        localPosition.SetZero();
+        radius = 1.0f;
+    }
+    b2Vec2 localPosition;
+    float radius;
+};
+
+namespace glitch {
+namespace video {
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : b(blue), g(green), r(red), a(alpha) {}
+
+    unsigned char b, g, r, a;
+};
+}
+}
+
+class GS3DStuff {
+public:
+    static unsigned int s_dt;
+    static void draw3DLineBuffered(const Vector3& origin, const Vector3& endpoint, glitch::video::SColor color);
+};
+
+class WeaponManager {
+public:
+    static WeaponManager* s_weaponManager;
+    static Weapon* createWeapon(int id);
+    void lockWeapon(int weapon, WeaponInfos& infos);
+    void unlockWeapon(int weapon, WeaponInfos& infos, bool notify);
+};
+
+class AllInOneDefinition {
+public:
+    int GetMeshIdx(const char* name) const;
+
+private:
+    unsigned char unknown0[20];
+    GameVector<const char*> meshNames; 
+};
+
+class AllInOneInfo {
+public:
+    __attribute__((used)) ~AllInOneInfo();
+
+private:
+    int unknown0;
+    glitch::scene::ISceneNode* node; 
+    GameVector<int> entries;         
+    unsigned char unknown20[28];
+    AllInOneHelper* helperA;         
+    AllInOneHelper* helperB;         
+};
+
+extern "C" double sin(double);
+extern "C" double cos(double);
+extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
+
+namespace glitch {
+namespace core {
+template<class T>
+inline CMatrix4<T>& CMatrix4<T>::makeIdentity()
+{
+    memset(M, 0, 16 * sizeof(T));
+    M[0] = M[5] = M[10] = M[15] = (T)1;
+    definitelyIdentityMatrix = true;
+    return *this;
+}
+
+template<class T>
+inline CMatrix4<T>& CMatrix4<T>::operator=(const CMatrix4<T>& other)
+{
+    memcpy(M, other.M, sizeof(M) + sizeof(definitelyIdentityMatrix));
+    return *this;
+}
+
+template<class T>
+CMatrix4<T>::CMatrix4(const CMatrix4<T>& other, eConstructor constructor) : definitelyIdentityMatrix(false)
+{
+    switch (constructor) {
+    case EM4CONST_IDENTITY:
+        makeIdentity();
+        break;
+    case EM4CONST_NOTHING:
+        break;
+    case EM4CONST_COPY:
+        *this = other;
+        break;
+    case EM4CONST_TRANSPOSED:
+        other.getTransposed(*this);
+        break;
+    case EM4CONST_INVERSE:
+        if (!other.getInverse(*this))
+            memset(M, 0, 16 * sizeof(T));
+        break;
+    case EM4CONST_INVERSE_TRANSPOSED:
+        if (!other.getInverse(*this))
+            memset(M, 0, 16 * sizeof(T));
+        else
+            *this = getTransposed();
+        break;
+    }
+}
+
+inline quaternion& quaternion::set(float x, float y, float z)
+{
+    double angle;
+
+    angle = x * 0.5;
+    const double sr = sin(angle);
+    const double cr = cos(angle);
+
+    angle = y * 0.5;
+    const double sp = sin(angle);
+    const double cp = cos(angle);
+
+    angle = z * 0.5;
+    const double sy = sin(angle);
+    const double cy = cos(angle);
+
+    const double cpcy = cp * cy;
+    const double spcy = sp * cy;
+    const double cpsy = cp * sy;
+    const double spsy = sp * sy;
+
+    X = (float)(sr * cpcy - cr * spsy);
+    Y = (float)(cr * spcy + sr * cpsy);
+    Z = (float)(cr * cpsy - sr * spcy);
+    W = (float)(cr * cpcy + sr * spsy);
+
+    return normalize();
+}
+}
+}
+
+// Stand-in for the IPA-CP clone GCC makes of quaternion::set(0, 0, z) in the
+// retail TU (a LOCAL function at 0x313269, 200 bytes). With only part of the TU
+// present GCC inlines set instead, so this file-local function is linked at the
+// clone's retail address as an uncredited local extra (got-tools item F). Its
+// body is not the clone's: a by-value return cannot reproduce set's reference
+// return, so the stand-in keeps to bindings the selected code already uses.
+static glitch::core::quaternion __attribute__((noinline)) rotationAroundZ(float z)
+{
+    glitch::core::quaternion rotation;
+    rotation.Z = z;
+    return rotation;
+}
+
+// ---- functions
+
+bool Character::turnToward(CameraVector direction,float step)
+{
+    const float dot = GetRight().dotProduct(direction);
+    const float sign = dot > 0.0f ? 1.0f : -1.0f;
+    const float radiansPerDegree = 0.017453292519943295f;
+    sceneNode->setRotation(sceneNode->getRotation()
+        * rotationAroundZ(sign * step * -radiansPerDegree));
+    return GetFront().dotProduct(direction) < -0.99f;
+}
+
+bool Character::turnTowardTarget(LevelObject* object,float step)
+{
+    CameraVector direction = GetPosition() - object->GetPosition();
+    direction.normalize();
+    const CameraVector right = GetRight();
+    const float dot = right.dotProduct(direction);
+    const float sign = dot > 0.0f ? 1.0f : -1.0f;
+    const float radiansPerDegree = 0.017453292519943295f;
+    sceneNode->setRotation(sceneNode->getRotation()
+        * rotationAroundZ(sign * step * -radiansPerDegree));
+    return dot < 0.01f && dot > -0.01f;
+}
+
+void Character::startTurn(float speed)
+{
+    const glitch::core::vector3d<float> direction = turnDirection;
+    if (direction.getLengthSQ() > 0.0f) {
+        turnSpeed = speed;
+        turning = true;
+        
+        setAnimation2(141,1.0f,false,6,125,0);
+    }
+}
+
+bool Character::isFacingTarget(LevelObject* object) const
+{
+    
+    const float threshold = GameObjectManager::isVehicle(object) ? 0.95f : 0.99f;
+    CameraVector direction = object->GetPosition() - GetPosition();
+    direction.Z = 0.0f;
+    direction.normalize();
+    CameraVector front = GetFront();
+    front.Z = 0.0f;
+    front.normalize();
+    
+    return threshold < front.dotProduct(direction);
+}
+
+void Character::closeVehicleDoorFromInside(bool left)
+{
+    if (!vehicle)
+        return;
+
+    glitch::scene::ISceneNode* parent = vehicle->doorParentNode;
+    if (parent)
+        reparentNodeAndInheritOrientation(parent, sceneNode);
+
+    int sourceAnimation;
+    if (left) {
+        doorIndex = 1;
+        sourceAnimation = vehicle->getLeftCloseDoorFromInsideAnimation();
+    } else {
+        doorIndex = 2;
+        sourceAnimation = vehicle->getRightCloseDoorFromInsideAnimation();
+    }
+
+    if (!vehicle->dispatch__f4()->isDoorOpened(vehicle, left))
+        return;
+
+    const int closeDoorAnimation = 142;
+    AnimationManager::getInstance()->switchAnimation(animationSet, closeDoorAnimation,
+                                                      animationSet, sourceAnimation);
+    dispatch__f4()->setAnimation2(this, closeDoorAnimation, 1.0f, false, 0, 0, 0);
+    vehicle->closeDoor(left);
+}
+
+void Character::openVehicleDoor(bool left)
+{
+    if (!vehicle)
+        return;
+
+    
+    
+    if (isPlayer())
+        dispatch__f5()->setWeapon(this, 1);
+    else
+        changeWeapon(1);
+
+    vehicle->immobilize();
+    if (left) {
+        if (vehicle->isDoorClosed(true)) {
+            
+            dispatch__f5()->setAnimation2(this, 31, 1.0f, false, 6, 125, 0);
+            vehicle->openDoor(true);
+        }
+    } else if (vehicle->isDoorClosed(false)) {
+        dispatch__f5()->setAnimation2(this, 32, 1.0f, false, 6, 125, 0);
+        vehicle->openDoor(false);
+    }
+}
+
+void BloodSplashAnimCallback(glitch::scene::ITimelineController*, void* data)
+{
+    glitch::scene::ISceneNode* node = static_cast<glitch::scene::ISceneNode*>(data);
+    glitch::scene::ITimelineController* timeline = reinterpret_cast<glitch::scene::ISceneNodeAnimator__f6*>(node->getAnimators().first->animator)->getTimelineCtrl();
+    timeline->setCurrentTime(timeline->startTime__f23);
+    timeline->setScale(0.0f);
+}
+
+void FireSplashAnimCallback(glitch::scene::ITimelineController*, void* data)
+{
+    glitch::scene::ISceneNode* node = static_cast<glitch::scene::ISceneNode*>(data);
+    glitch::scene::ITimelineController* timeline = reinterpret_cast<glitch::scene::ISceneNodeAnimator__f6*>(node->getAnimators().first->animator)->getTimelineCtrl();
+    timeline->setCurrentTime(timeline->startTime__f23);
+    timeline->setScale(0.0f);
+}
+
+void particlesFXCallback(glitch::scene::ITimelineController* timeline, void*)
+{
+    if (timeline) {
+        timeline->setCurrentTime(timeline->startTime__f23);
+        timeline->setScale(0.0f);
+    }
+}
+
+void Character::ejectFromVehicle(bool left)
+{
+    if (!vehicle)
+        return;
+
+    stateFlags |= 0x20;
+    if (GameObjectManager::isMoto(vehicle))
+        stateFlags |= 0x80000;
+    else if (GameObjectManager::isHelicopter(vehicle))
+        stateFlags |= 0x100000;
+    reparentToWorld();
+    resetCollisions();
+
+    glitch::core::CMatrix4<float> transform(sceneNode->getRelativeTransformation__f7());
+    transform[14] = vehicle->GetPosition().Z;
+    sceneNode->setRelativeTransformation__f7(transform);
+    stateFlags &= ~0x800000u;
+    inVehicleTransition = false;
+    stateFlags |= 0x10000;
+
+    int animation;
+    if (left)
+        animation = vehicle->getLeftEjectAnimation();
+    else
+        animation = vehicle->getRightEjectAnimation();
+    removeSubAnimation(0);
+    if (!vehicle->animationLocked
+        && AnimationManager::getInstance()->getAnimation(*reinterpret_cast<const Data::AnimationSet*>(animationSet__f7), animation) > 0) {
+        setAnimation2(animation, 1.0f, false, 6, 125, 0);
+        if (GameObjectManager::isCar(vehicle))
+            playSound(27);
+    } else {
+        SetPosition(vehicle->getDoorPosition(left));
+        stateFlags &= ~0x20u;
+        inVehicleTransition = false;
+    }
+
+    if (this != vehicle->driver)
+        return;
+    vehicle->onDriverLeft();
+    vehicle->setDriver(0);
+}
+
+inline void Character::setCameraOffset(const glitch::core::vector3d<float>& offset)
+{
+    cameraOffset = offset;
+}
+
+void Character::setTurnDirection(glitch::core::vector3d<float> direction)
+{
+    turnDirection = direction;
+}
+
+void Character::setDestination(const glitch::core::vector3d<float>& point, int limit)
+{
+    destinationPending = true;
+    destination = point;
+    destinationLimitSquared = limit * limit;
+    destinationReached = false;
+}
+
+void Character::turnTowardTarget(float step)
+{
+    if (!target || isFacingTarget(target))
+        return;
+    turnTowardTarget(target, step);
+}
+
+void Character::disable()
+{
+    if (isEnabled()) {
+        reparentToWorld();
+        LevelObject::disable();
+        dispatch__f8()->clean(this);
+    }
+}
+
+void Character::goToIdle()
+{
+    if (isInAVehicle())
+        return;
+    if (!animator.isCurrentMainAnimation(83))
+        dispatch__f8()->setAnimation(this, 83, 1.0f, false, 6, 125, false);
+}
+
+namespace {
+inline unsigned int withMovementMode(unsigned int flags, unsigned int mode)
+{
+    
+    const int upperFlags = static_cast<int>(flags) >> 8;
+    const unsigned int preservedFlags = static_cast<unsigned int>(upperFlags) << 8;
+    return preservedFlags | mode;
+}
+}
+
+void Character::openVehicleDoorFromInside(bool left)
+{
+    dispatch__f9()->setVisible(this, false);
+    if (vehicle->isDoorClosed(left))
+        vehicle->openDoor(left);
+}
+
+void Character::initInVehicle(Vehicle* value)
+{
+    if (value->unknown28)
+        lastVehicle = value;
+    setVehicle(value);
+    physics->SetPhysicInfo(*value->physics, 0, 0);
+    value->setDriver(this);
+    removeCollisions();
+    startDriving();
+    movementFlags |= 0x800000;
+    aiSetVehicle(value);
+    unknown1107 = true;
+    unknown1648 = 1;
+}
+
+void Character::Stop()
+{
+    LevelObject::Stop();
+    movementFlags = withMovementMode(movementFlags, 0);
+    if (dispatch__f9()->isDead(this) || isInAVehicle()) {
+        if (dispatch__f9()->getStopTarget(this)) {
+            StopTarget* target = dispatch__f9()->getStopTarget(this);
+            target->dispatch__f9()->stop(target);
+        }
+        return;
+    }
+    if (!isInDeepWater()) {
+        dispatch__f9()->setAnimation(this, 83, 1.0f, false, 6, 125, false);
+        dispatch__f9()->setAnimation(this, 91, 1.0f, false, 6, 125, false);
+    } else {
+        dispatch__f9()->setAnimation(this, 134, 1.0f, false, 6, 125, false);
+    }
+}
+
+void Character::getUp()
+{
+    AnimationManager::getInstance()->switchAnimation(animationSetRef(), 103, animationSetRef(), 75);
+    if (AnimationManager::getInstance()->getAnimation(animationSetRef(), 103) > 0) {
+        dispatch__f10()->setAnimation(this, 103, 1.0f, false, 6, 125, false);
+        unknown1452 = 0;
+        unknown1449 = true;
+    }
+    resetCollisions();
+    unknown1376 = 0;
+}
+
+void Character::setOnFire()
+{
+    if (isVisible()) {
+        onFire = true;
+        showFireSplash();
+        fireStartTime = currentTime();
+        fireTime = currentTime();
+        burning = true;
+        if (!isDead())
+            shout(15);
+    }
+}
+
+glitch::core::vector3d<float> Character::GetPosition() const
+{
+    if (isInAVehicle())
+        return vehicle->dispatch__f12()->GetPosition(vehicle);
+    glitch::core::vector3d<float> position;
+    if (state == 8) {
+        glitch::core::vector3d<float> absolute = attachNode->getAbsolutePosition();
+        position.X = absolute.X;
+        position.Y = absolute.Y;
+        position.Z = LevelObject::GetPosition().Z;
+    } else {
+        position = LevelObject::GetPosition();
+    }
+    return position;
+}
+
+void Character::teleportShapeToVehicle()
+{
+    if (getBody() && getVehicle()) {
+        glitch::core::vector3d<float> door = vehicle->getDoorPosition(1);
+        getBody()->SetXForm(b2Vec2(door.X / 100.0f, door.Y / 100.0f), 0.0f);
+    }
+}
+
+glitch::core::vector3d<float> Character::getLinearVelocity() const
+{
+    if (isInAVehicle()) {
+        return glitch::core::vector3d<float>(getVehicle()->getBody()->linearVelocity.x,
+                                             getVehicle()->getBody()->linearVelocity.y, 0.0f);
+    }
+    return glitch::core::vector3d<float>(getBody()->linearVelocity.x,
+                                         getBody()->linearVelocity.y, 0.0f);
+}
+
+void Character::setDriveRecklessly(bool reckless)
+{
+    if (reckless) {
+        if (vehicle)
+            vehicle->driveRecklessly();
+        movementFlags |= 4;
+    } else {
+        if (vehicle)
+            vehicle->clearChase();
+        movementFlags &= ~4u;
+    }
+}
+
+void Character::bumpManeuver()
+{
+    destination = bumpTarget->dispatch__f15()->GetPosition(bumpTarget);
+    if (movementFlags & 0x40)
+        maneuver = 4;
+}
+
+void Character::hurdle(glitch::core::vector3d<float> target)
+{
+    turnToward(dispatch__f16()->GetPosition(this) - target, false);
+    hurdling = true;
+}
+
+inline __attribute__((used)) void Lock::animate()
+{
+    reinterpret_cast<glitch::scene::ISceneNodeAnimator__f17*>(node->getAnimators().first->animator)->getController()->setTime(0);
+}
+
+bool Character::isPlayer() const
+{
+    return s_type[typeIndex] == LEVEL_OBJECT_TYPE_PLAYER;
+}
+
+bool Character::isInWater() const
+{
+    return reinterpret_cast<PhysicMaterialInfo*>(physics->planes)->materialType == PhysicAttributes::MATERIAL_TYPE_WATER;
+}
+
+bool Character::isCurrentPlayer() const
+{
+    return Player::s_player == this;
+}
+
+void Character::stopFire()
+{
+    if (b_isFireOn && fireObjects)
+        freeFireObjects();
+}
+
+void Character::freeFireObjects()
+{
+    if (b_isFireOn) {
+        SceneNodeManager::getInstance()->drop(fireNodeId, fireNode);
+        fireNodeId = -1;
+        fireNode->slot18__f20(0);
+        fireNode = 0;
+    }
+}
+
+void Character::loadFireObjects(const char* file)
+{
+    if (b_isFireOn)
+        fireNodeId = SceneNodeManager::getInstance()->findOrCreatePool(file, 8, 0);
+}
+
+void Character::freeWaterObjects()
+{
+    SceneNodeManager::getInstance()->drop(s_bigWaterSplash, 0);
+    SceneNodeManager::getInstance()->drop(s_smallWaterSplash, 0);
+    s_bigWaterSplash = -1;
+    s_smallWaterSplash = -1;
+}
+
+void Character::loadWaterObjects(const char* bigSplash, const char* smallSplash)
+{
+    s_bigWaterSplash = SceneNodeManager::getInstance()->findOrCreatePool(bigSplash, 8, 0);
+    s_smallWaterSplash = SceneNodeManager::getInstance()->findOrCreatePool(smallSplash, 8, 0);
+}
+
+void Character::hearGunshot()
+{
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (s_type[object->type] == LEVEL_OBJECT_TYPE_CHARACTER)
+            static_cast<Character*>(object)->setHeardGunshot(true);
+    }
+}
+
+void Character::shutDown(bool shutDown)
+{
+    if (shutDown)
+        aiController->setBehavior(BehaviorManager::SHUTDOWN);
+    else
+        aiController->setBehavior(BehaviorManager::getInstance()->getBehavior(behaviorId));
+    isShutDown = shutDown;
+}
+
+void Character::resetCollisions()
+{
+    if (!body)
+        return;
+    for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next) {
+        shape->m_filter = collisionFilter;
+        PhysicAttributes::s_world->Refilter(shape);
+    }
+}
+
+void Character::triggerBigWaterSplash()
+{
+    if (!bigWaterSplash)
+        bigWaterSplash = SceneNodeManager::getInstance()->grab(s_bigWaterSplash, 0, 0, 0);
+    bigWaterSplash->setVisible(true);
+    sceneNode->addChild(bigWaterSplash);
+    startParticlesFX(bigWaterSplash, false, false);
+}
+
+void Character::meleeKicked()
+{
+    AnimationManager::getInstance()->switchAnimation(animationSet, ANIMATION_MELEE_KICKED, animationSet,
+                                                     ANIMATION_MELEE_KICKED_BLEND);
+    if (AnimationManager::getInstance()->getAnimation(animationSet, ANIMATION_MELEE_KICKED) > 0)
+        playAnimation(ANIMATION_MELEE_KICKED, 1.0f, 0, 1, ANIMATION_MELEE_KICKED_END_TIME,
+                      onMeleeKickedAnimationEnd);
+}
+
+void Character::startParticlesFX(glitch::scene::ISceneNode* node, bool stop, bool reverse)
+{
+    if (!node)
+        return;
+    glitch::scene::ITimelineController* controller =
+        reinterpret_cast<glitch::scene::ISceneNodeAnimator__f23*>(node->getAnimators().first->animator)->getTimelineController();
+    if (!controller)
+        return;
+    if (!stop) {
+        controller->setCurrentTime(!reverse ? controller->startTime__f23 : controller->endTime);
+        controller->setSpeed(1.0f);
+        controller->userData = node;
+        controller->callback = particlesFXCallback;
+    } else {
+        controller->setCurrentTime(!reverse ? controller->endTime : controller->startTime__f23);
+        controller->setSpeed(0.0f);
+    }
+}
+
+void Character::triggerSmallWaterSplash(float height)
+{
+    if (!smallWaterSplash)
+        smallWaterSplash = SceneNodeManager::getInstance()->grab(s_smallWaterSplash, 0, 0, 0);
+    smallWaterSplash->setVisible(true);
+    sceneNode->addChild(smallWaterSplash);
+    vector3df position = smallWaterSplash->getPosition();
+    position.Z = height;
+    smallWaterSplash->setPosition(position);
+    startParticlesFX(smallWaterSplash, true, false);
+}
+
+inline __attribute__((noinline)) void Vehicle::clearChase()
+{
+    stopSiren();
+    int speed = getSpawnInitialSpeed(0);
+    if (!(flags & 0x20000000))
+        targetSpeed = speed;
+    flags &= ~0x5000u;
+}
+
+void Character::shoot(bool held)
+{
+    if (getWeapon() && getWeapon()->getWeaponType() == 1)
+        return;
+    if (!getWeapon())
+        return;
+
+    if (!isCurrentPlayer() && target)
+        targetDistance = (unsigned int)(getPosition__f25() - target->getPosition__f25()).getLength();
+    getWeapon()->targetDistance = targetDistance;
+    if (getWeapon() && !isCurrentPlayer())
+        getWeapon()->startGrenadeTimer();
+
+    if (getWeapon()->shoot(this, held)) {
+        if (getWeapon()->getWeaponType() != 15)
+            hearGunshot();
+        if (!getWeapon()->isGrenade()) {
+            if (isInAVehicle() &&
+                (GameObjectManager::isBoat(vehicle__f25) || GameObjectManager::isMoto(vehicle__f25))) {
+                setNextAnimation2(2, 1.0f, true, 1, 125);
+            } else {
+                setAnimation2(127, 1.0f, false, 6, 125, 0);
+                setNextAnimation2(1, 1.0f, true, 1, 125);
+            }
+        }
+        if (isInCover())
+            coverShotPending = false;
+    }
+    unsigned int now = Application::GetInstance()->device__f25->timer->getTime();
+    lastCombatTime__f25 = now;
+    lastShotTime = now;
+    onCombat();
+}
+
+inline bool Character::isDead() const
+{
+    if (movementFlags & 0x4000)
+        return true;
+    return (movementFlags >> 13) & 1;
+}
+
+void Character::allowCatchup()
+{
+    movementFlags |= 0x100;
+}
+
+int Character::getCoverIdleAnim() const
+{
+    return coverFacingLeft ? 84 : 86;
+}
+
+void Character::playSFX(int id)
+{
+    CharacterSFXManager::getInstance()->playSFX(this, id);
+}
+
+void Character::leaveCombat()
+{
+    lowerWeapon(true);
+    combatTarget = 0;
+}
+
+inline float Character::getHeight() const
+{
+    return dispatch__f27()->GetPosition(this).Z;
+}
+
+inline bool Character::hasGun() const
+{
+    return weaponType > 2;
+}
+
+void Character::accelerate(float value)
+{
+    acceleration = value;
+    if (vehicle)
+        vehicle->accelerate(value);
+}
+
+glitch::core::vector3d<float> Character::getCoverDestination() const
+{
+    return coverDestination;
+}
+
+int Character::damageArmor(int damage)
+{
+    armor -= damage;
+    if (armor < 0) {
+        int remaining = -armor;
+        armor = 0;
+        return remaining;
+    }
+    return 0;
+}
+
+void Character::brake(float value)
+{
+    braking = value;
+    if (vehicle)
+        vehicle->brake(value);
+}
+
+void Character::motionPitch(float value)
+{
+    pitch = value;
+    if (vehicle)
+        vehicle->dispatch__f27()->motionPitch(vehicle, value);
+}
+
+bool Character::wantToMeleeHit() const
+{
+    if (meleeAnimation != -1)
+        return true;
+    return meleeTarget > 0;
+}
+
+void Character::startBurst()
+{
+    burstStartTime = currentTime();
+}
+
+bool Character::isThrowingDriver() const
+{
+    return animator.isCurrentMainAnimation(160) || animator.isCurrentMainAnimation(161);
+}
+
+bool Character::isGoingBehindCover() const
+{
+    return animator.isCurrentMainAnimation(128) || animator.isCurrentMainAnimation(129);
+}
+
+inline __attribute__((noinline)) bool Character::isDown() const
+{
+    return animator.isCurrentMainAnimation(-1) || animator.isCurrentMainAnimation(73);
+}
+
+void Character::fall()
+{
+    dispatch__f28()->setAnimation(this, 77, 1.0f, false, 6, 125, false);
+}
+
+void Character::land()
+{
+    dispatch__f28()->setAnimation(this, 94, 1.0f, false, 6, 125, false);
+}
+
+inline __attribute__((used)) bool Character::isDriving() const
+{
+    return (movementFlags & 0x400) && dispatch__f28()->getVehicle(this);
+}
+
+void Character::setFollowPath(const Path* path, bool loop, int waypoint)
+{
+    followPath = path;
+    followLoop = loop;
+    followWaypoint = waypoint;
+    followDirection = -1;
+}
+
+glitch::core::vector3d<float> Character::getGuardZoneCenter() const
+{
+    if (guardObject)
+        return dispatch__f28()->GetPosition(this);
+    return guardZone.GetPosition();
+}
+
+bool Character::isCovered() const
+{
+    return coverState == 2;
+}
+
+void Character::stopForObject()
+{
+    dispatch__f29()->stopFor(this, 1.0f);
+}
+
+inline const void* Character::getBoundingBox()
+{
+    BoundingSource* source = dispatch__f29()->getBoundingSource(this);
+    return source->dispatch__f29()->getBoundingBox(source);
+}
+
+void Character::setNextAnimation(int animation, int, bool, int)
+{
+    if (!(movementFlags & 0x800))
+        nextAnimation = animation;
+}
+
+void Character::stopParticlesFX(glitch::scene::ISceneNode* node)
+{
+    if (node) {
+        glitch::scene::ISceneNodeAnimator__f29* animator = reinterpret_cast<glitch::scene::ISceneNodeAnimator__f29*>(node->getAnimators().first->animator);
+        particlesFXCallback(animator->dispatch__f29()->getTimelineController(animator), node);
+    }
+}
+
+void Character::initDriving(Vehicle* value)
+{
+    if (value->unknown28)
+        lastVehicle = value;
+    dispatch__f29()->attachTo(this, value);
+    dispatch__f29()->setState(this, 2);
+}
+
+void Character::turn(bool left, float amount)
+{
+    turnLeft = left;
+    turnAmount = amount;
+    if (vehicle)
+        vehicle->dispatch__f29()->turn(vehicle, left, amount);
+}
+
+void Character::setTaggedVehicle(Vehicle* value)
+{
+    if (taggedVehicle)
+        taggedVehicle->tagger = 0;
+    taggedVehicle = value;
+    if (value)
+        value->tagger = this;
+}
+
+void Character::detachProp()
+{
+    if (prop) {
+        glitch::scene::ISceneNode* node = sceneNode->getSceneNodeFromUID(prop->nodeUID);
+        prop->holder->dispatch__f29()->detach(prop->holder, node);
+        prop = 0;
+    }
+}
+
+glitch::core::vector3d<float> Character::getCoverFacing() const
+{
+    glitch::core::vector3d<float> facing;
+    facing.X = -coverNormal.X;
+    facing.Y = -coverNormal.Y;
+    facing.Z = coverNormal.Z;
+    return facing;
+}
+
+bool Character::hasAttacked(unsigned int within)
+{
+    return currentTime() - lastAttackTime <= within;
+}
+
+void Character::stopShooting()
+{
+    if (dispatch__f29()->getWeapon(this))
+        dispatch__f29()->getWeapon(this)->stopShootSound();
+    shootingStopped = true;
+}
+
+float Character::getSpeed() const
+{
+    if (isInAVehicle()) {
+        Vehicle* current = dispatch__f29()->getVehicle(this);
+        return current->dispatch__f29()->getSpeed(current);
+    }
+    return filteredSpeed;
+}
+
+bool Character::currentWaypoint(glitch::core::vector3d<float>& position)
+{
+    if (followPath)
+        return followPath->getWaypoint(waypointIndex, position);
+    return false;
+}
+
+void Character::fallDown()
+{
+    if (!fallTime) {
+        fallTime = currentTime();
+        fallen = true;
+    }
+}
+
+void Character::sail()
+{
+    if (maneuver != 4)
+        vehicle->accelerate((movementFlags & 4) ? 1.0f : 0.5f);
+}
+
+void Character::resetProgression()
+{
+    progression = 0;
+}
+
+void Character::onBumped()
+{
+    shout(11);
+}
+
+void Character::onVehicleBumped()
+{
+    shout(2);
+}
+
+inline void Character::aiSetIntention(int intention)
+{
+    intentions |= intention;
+}
+
+inline LevelObject* Character::aiGetDestination() const
+{
+    return aiDestination;
+}
+
+inline LevelObject* Character::aiGetVehicle() const
+{
+    return aiVehicle;
+}
+
+inline LevelObject* Character::getLockTarget() const
+{
+    return lockTarget;
+}
+
+inline int Character::getMaxHealth() const
+{
+    return maxHealth;
+}
+
+void Character::setCanFight(bool value)
+{
+    fightAllowed = value;
+}
+
+bool Character::canFight() const
+{
+    return fightAllowed;
+}
+
+void Character::setCanFightPlayer(bool value)
+{
+    fightPlayerAllowed = value;
+}
+
+bool Character::canFightPlayer() const
+{
+    return fightPlayerAllowed;
+}
+
+bool Character::isSeatedInVehicle() const
+{
+    return seatedInVehicle;
+}
+
+bool Character::heardGunshot() const
+{
+    return gunshotHeard;
+}
+
+void Character::setHeardGunshot(bool value)
+{
+    gunshotHeard = value;
+}
+
+int Character::getPreviousWeapon() const
+{
+    return previousWeapon;
+}
+
+void Character::setPreviousWeapon(int weapon)
+{
+    previousWeapon = weapon;
+}
+
+int Character::getNameStrID() const
+{
+    return nameStrID;
+}
+
+void Character::stopSprinting()
+{
+    setMoveAnimation(0.0f, false);
+}
+
+void Character::clearFollowPath()
+{
+    setFollowPath(0, false, 0);
+}
+
+void Character::updateSceneNode(int)
+{
+}
+
+void Character::render()
+{
+}
+
+void Character::setLockTarget(Character*)
+{
+}
+
+void Character::loadAnimationSet(int)
+{
+}
+
+void Character::ready(float)
+{
+}
+
+void Character::onRocketLaunched()
+{
+}
+
+void Character::onGrenadeLaunched()
+{
+}
+
+void Character::onMolotovLaunched()
+{
+}
+
+void Character::moveUpdate()
+{
+}
+
+void Character::stopDrive()
+{
+}
+
+inline int Character::getTargetingOffset() const
+{
+    return 100;
+}
+
+inline bool Character::hasMeleeToken() const
+{
+    return true;
+}
+
+inline bool Character::hasFinishedEnteringVehicle() const
+{
+    return true;
+}
+
+inline const void* Character::getWeaponInfos() const
+{
+    return 0;
+}
+
+bool Character::isInSnipingHUD()
+{
+    return false;
+}
+
+inline void Character::aiSetSource(LevelObject* source)
+{
+    aiSource = source;
+}
+
+inline LevelObject* Character::aiGetSource() const
+{
+    return aiSource;
+}
+
+inline void Character::aiSetTarget(LevelObject* target)
+{
+    aiTarget = target;
+}
+
+inline LevelObject* Character::aiGetTarget() const
+{
+    return aiTarget;
+}
+
+inline int Character::getSpawnType()
+{
+    return spawnType;
+}
+
+inline void Character::setSpawnType(int type)
+{
+    spawnType = type;
+}
+
+inline Vehicle* Character::getVehicle() const
+{
+    return vehicle;
+}
+
+inline const glitch::core::vector3d<float>& Character::getCameraOffset() const
+{
+    return cameraOffset;
+}
+
+inline b2Body* Character::getBody() const
+{
+    return body;
+}
+
+inline int Character::getHealth() const
+{
+    return health;
+}
+
+inline Weapon* Character::getWeapon() const
+{
+    return weapon;
+}
+
+inline void* Character::getSkinMesh()
+{
+    return skinMesh;
+}
+
+inline AIController* Character::getAIController() const
+{
+    return aiController;
+}
+
+inline bool Character::isTargetable()
+{
+    return (objectFlags >> 2) & 1;
+}
+
+void Character::setVehicle(Vehicle* value)
+{
+    vehicle = value;
+}
+
+bool Character::isKnockedOut() const
+{
+    return knockedOut;
+}
+
+bool Character::hasReachedDestination() const
+{
+    return destinationReached;
+}
+
+bool Character::getAnimationDataBaseID()
+{
+    return GameObjectManager::isCritter(reinterpret_cast<LevelObject*>(this));
+}
+
+void Character::setGuardZone(glitch::core::vector3d<float> position, glitch::core::quaternion rotation)
+{
+    guardZone.SetPosition(position);
+    guardZone.SetRotation(rotation);
+}
+
+bool Character::lastWaypoint(glitch::core::vector3d<float>& position)
+{
+    if (followPath)
+        return followPath->getWaypoint(followPath->waypointCount() - 1, position);
+    return false;
+}
+
+void Character::aiSetVehicle(LevelObject* vehicle)
+{
+    if (vehicle && GameObjectManager::isCharacter(vehicle))
+        aiVehicle = vehicle->dispatch__f33()->getVehicle(vehicle);
+    else
+        aiVehicle = vehicle;
+}
+
+float Character::getMinSweetSpotWeaponRange()
+{
+    if (getWeapon())
+        return getWeapon()->getRange() * minSweetSpot;
+    return 0.0f;
+}
+
+float Character::getMaxSweetSpotWeaponRange()
+{
+    if (getWeapon())
+        return getWeapon()->getRange() * maxSweetSpot;
+    return 0.0f;
+}
+
+void Character::lean(int animation, float first, float second)
+{
+    int id = AnimationManager::getInstance()->getAnimation(animationSetRef(), animation);
+    treeSelector->setBlend2Weights(
+        AnimationManager::getInstance()->getAnimationDescriptor(id)->blender, first, second);
+}
+
+bool Character::isInDeepWater() const
+{
+    bool deep = false;
+    if (isInWater() && waterLevel < physics->groundHeight - 140.0f)
+        deep = true;
+    return deep;
+}
+
+bool Character::canClimb()
+{
+    MiamiTimer__f34* timer = Application::GetInstance()->device__f34->timer;
+    unsigned int now = timer->dispatch__f34()->getTime(timer);
+    if (now <= lastClimbTime + 300)
+        return now >= lastClimbTime + 150;
+    lastClimbTime = now;
+    return false;
+}
+
+bool Character::isStopped() const
+{
+    if (followingDestination)
+        return hasReachedDestination();
+    if (getVehicle())
+        return getVehicle()->isStopped();
+    return animator.isCurrentMainAnimation(83);
+}
+
+void Character::onAttacked()
+{
+    MiamiTimer__f34* timer = Application::GetInstance()->device__f34->timer;
+    unsigned int now = timer->dispatch__f34()->getTime(timer);
+    if (now >= lastAttackedTime + 10000 && shout(6))
+        lastAttackedTime = now;
+}
+
+float Character::calculateScale(float height)
+{
+    if (height > 0.5f)
+        return height * 0.24999994f + 0.75000006f;
+    return height * 2.2f + 0.3f;
+}
+
+bool Character::isBehindCover() const
+{
+    return animator.isCurrentMainAnimation(86) || animator.isCurrentMainAnimation(166)
+        || animator.isCurrentMainAnimation(168) || animator.isCurrentMainAnimation(84)
+        || animator.isCurrentMainAnimation(121);
+}
+
+void Character::lean(float first, float second)
+{
+    if (animator.isCurrentMainAnimation(2) || bumpTarget__f34)
+        return;
+    int animation = AnimationManager::getInstance()->getAnimation(animationSetRef(), 156);
+    treeSelector->setBlend2Weights(animation, first, second);
+}
+
+bool Character::isLocked() const
+{
+    if ((lockOnWeapon && dispatch__f34()->getWeapon(this)->getWeaponType() != 1) || lockOn)
+        return !dispatch__f34()->isAiming(this);
+    return false;
+}
+
+int Character::shout(int id)
+{
+    MiamiTimer__f35* timer = Application::GetInstance()->device__f35->timer;
+    unsigned int now = timer->dispatch__f35()->getTime(timer);
+    if (now < lastShoutTime + 2000)
+        return 0;
+    int result = dispatch__f35()->playShout(this, id);
+    lastShoutTime = now;
+    return result;
+}
+
+bool Character::onMeleeHitReturnAnimationEnd(Character* character, AnimationManager::Clip)
+{
+    character->hitReturned = true;
+    return character->playAnimation(1, 1.0f, false, 1, 125, 0);
+}
+
+bool Character::onMeleeKickAnimationEnd(Character* character, AnimationManager::Clip)
+{
+    if (character->kickCount > 0) {
+        character->kickCount--;
+        character->kickState = 0;
+    } else {
+        character->kickState = -1;
+    }
+    return character->playAnimation(1, 1.0f, false, 1, 125, 0);
+}
+
+void Character::reparentNodeAndInheritOrientation(ISceneNode* parent, ISceneNode* child)
+{
+    if (child && parent) {
+        parent->dispatch__f37()->addChild(parent, child);
+        glitch::core::Matrix4 matrix;
+        memset(matrix.M, 0, sizeof(matrix.M));
+        matrix.M[10] = 1.0f;
+        matrix.M[15] = 1.0f;
+        matrix.definitelyIdentity = false;
+        matrix.M[0] = -1.0f;
+        matrix.M[5] = -1.0f;
+        child->dispatch__f37()->setRotationMatrix(child, matrix);
+        child->dispatch__f37()->updateAbsolutePosition(child, 0);
+    }
+}
+
+void Character::attachProp(const Prop* prop)
+{
+    ISceneNode* parent = sceneNode__f37->getSceneNodeFromUID(prop->parentUID);
+    ISceneNode* child = prop->root->getSceneNodeFromUID(prop->childUID);
+    glitch::core::Matrix4 matrix;
+    memset(matrix.M, 0, sizeof(matrix.M));
+    matrix.M[0] = 1.0f;
+    matrix.M[5] = 1.0f;
+    matrix.M[10] = 1.0f;
+    matrix.M[15] = 1.0f;
+    matrix.definitelyIdentity = true;
+    child->dispatch__f37()->setRotationMatrix(child, matrix);
+    parent->dispatch__f37()->addChild(parent, child);
+    attachedProp = prop;
+}
+
+void Character::Load(const Structs::GameObjectBasic& basic, glitch::collada::CColladaFactory* factory)
+{
+    LevelObject::Load(basic, factory);
+    if (sceneNode) {
+        std::vector<glitch::scene::ISceneNode*, glitch::core::SAllocator<glitch::scene::ISceneNode*> > nodes;
+        sceneNode->getSceneNodesFromType(glitch::scene::ESNT_DAE_SKIN, nodes);
+        for (int i = 0; i < nodes.size(); ++i)
+            nodes[i]->dispatch__f38()->setAnimationFlags(nodes[i], 150);
+    }
+}
+
+void Character::aim(float first, float second)
+{
+    if (isInAVehicle() && (GameObjectManager::isBoat(vehicle__f39) || GameObjectManager::isMoto(vehicle__f39))) {
+        int animation = AnimationManager::getInstance()->getAnimation(animationSetRef(), 2);
+        if (animation == vehicleAimAnimation)
+            treeSelector->setBlend2_5Weights(
+                AnimationManager::getInstance()->getAnimationDescriptor(animation)->blender, first, second);
+    } else {
+        int animation = AnimationManager::getInstance()->getAnimation(animationSetRef(), 1);
+        if (animation == aimAnimation)
+            treeSelector->setBlend9Weights(
+                AnimationManager::getInstance()->getAnimationDescriptor(animation)->blender, first, second);
+    }
+}
+
+void Character::stopDriving()
+{
+    dispatch__f40()->setVehicle(this, vehicle__f40);
+    if (vehicle__f40->dispatch__f40()->getSpeed(vehicle__f40) > 18.0f
+        || (vehicle__f40->dispatch__f40()->getSpeedLimit(vehicle__f40) > 300.0f
+            && vehicle__f40->dispatch__f40()->getPosition(vehicle__f40).Z > physics->groundHeight
+            && !GameObjectManager::isBoat(vehicle__f40)))
+        dispatch__f40()->setDrivingState(this, 8);
+    else
+        dispatch__f40()->setDrivingState(this, 4);
+    teleportShapeToVehicle();
+}
+
+bool Character::canDetect(Character* other)
+{
+    if (other->isCurrentPlayer()
+        || (other->getPosition() - getPosition()).getLengthSQ() < 9000000.0f)
+        return FactionsManager::getInstance()->isHostile(faction, other->faction);
+    return false;
+}
+
+void Character::checkDistance(vector3df target)
+{
+    vector3df position;
+    if ((movementFlags & 0x400) && getVehicle())
+        position = vehicle__f41->dispatch__f41()->getPosition(vehicle__f41);
+    else
+        position = getPosition();
+    position.Z = 0.0f;
+    target.Z = 0.0f;
+    bool close = false;
+    if ((float)arrivalRadius >= (position - target).getLengthSQ())
+        close = true;
+    closeToDestination = close;
+}
+
+float Character::getThreatFactor(Character* other)
+{
+    float factor = !other->isInAVehicle() ? 1.0f : 0.5f;
+    if (other->dispatch__f42()->getHealth(other) <= 25)
+        factor *= 0.0f;
+    if (other->isCurrentPlayer())
+        factor += factor;
+    if (other == getTarget())
+        factor *= 1.5f;
+    if (this == other->getTarget())
+        factor *= 1.5f;
+    if (other->isDown())
+        factor *= 0.25f;
+    if (other->isKnockedOut())
+        factor *= 0.0f;
+    if (other->faction == 1)
+        factor *= 0.0f;
+    else
+        factor *= 1.5f;
+    return (float)-FactionsManager::getInstance()->getReputationLevel(faction, other->faction) + factor;
+}
+
+bool Character::isInMeleeRange() const
+{
+    Character* other = target__f42;
+    if (!other)
+        return false;
+    float distance = (getPosition() - target__f42->getPosition()).getLengthSQ();
+    if (GameObjectManager::isCharacter(reinterpret_cast<LevelObject*>(other)) && other->isInAVehicle()
+        && GameObjectManager::isMoto(other->dispatch__f42()->getVehicle(other)))
+        return distance <= 22500.0f;
+    return distance <= 90000.0f;
+}
+
+void Character::followWall(const vector3df& wall)
+{
+    vector3df position = dispatch__f43()->getPosition(this);
+    vector3df forward = dispatch__f43()->getForward(this);
+    float distance = wall.dotProduct(forward) < 0.0f ? -500.0f : 500.0f;
+    setDestination(vector3df(distance * wall.X + position.X, distance * wall.Y + position.Y,
+        distance * wall.Z + position.Z), 100);
+}
+
+void Character::cutoffManeuver()
+{
+    vector3df position = target->dispatch__f44()->getPosition(target);
+    vector3df forward = target->dispatch__f44()->getForward(target);
+    destination = forward * 300.0f + position;
+    if ((destination - vehicle__f44->dispatch__f44()->getPosition(vehicle__f44)).getLengthSQ() < 10000.0f)
+        maneuver = 0;
+}
+
+void Character::pitManeuver()
+{
+    LevelObject* targetVehicle = target__f45->dispatch__f45()->getVehicle(target__f45);
+    vector3df position = targetVehicle->dispatch__f45()->getPosition(targetVehicle);
+    vector3df forward = targetVehicle->dispatch__f45()->getForward(targetVehicle);
+    float x = position.X;
+    float offset;
+    if (maneuver == 2)
+        offset = forward.Y * 200.0f;
+    else
+        offset = forward.Y * -200.0f;
+    position.X = x + offset;
+    position.Y += forward.X * -200.0f;
+    destination = position;
+    if ((destination - vehicle__f45->dispatch__f45()->getPosition(vehicle__f45)).getLengthSQ() < 10000.0f)
+        maneuver = 0;
+}
+
+void Character::elevate(float height)
+{
+    matrix4 transform(sceneNode__f46->dispatch->getRelativeTransformation(sceneNode__f46));
+    transform[14] += height;
+    sceneNode__f46->dispatch->setRelativeTransformation(sceneNode__f46, transform);
+    sceneNode__f46->dispatch->updateAbsolutePosition(sceneNode__f46, false);
+}
+
+void Character::show(bool visible)
+{
+    if (visible) {
+        hidden = false;
+        flags |= 2;
+        if (sceneNode__f47) {
+            sceneNode__f47->dispatch->setVisible(sceneNode__f47, true);
+            shadowNode->dispatch->setVisible(shadowNode, true);
+        }
+        if (!isPlayer()) {
+            registry->dispatch->remove(registry, this);
+            GameObjectManager::s_gom->Add(asLevelObject(), 0);
+        }
+    } else {
+        hidden = true;
+    }
+}
+
+void Character::hide()
+{
+    if (!isInAVehicle())
+        flags &= ~2;
+    if (sceneNode__f47)
+        sceneNode__f47->dispatch->setVisible(sceneNode__f47, false);
+    if (isPlayer())
+        return;
+    if (Lock::getInstance()->target == this)
+        Lock::getInstance()->setTarget(0);
+    if (!isInAVehicle()) {
+        registry->dispatch->remove(registry, this);
+        GameObjectManager::s_gom->Add(asLevelObject(), 2);
+    }
+}
+
+void Character::cleanPhysic()
+{
+    removeCollisions();
+    if (physics)
+        physics->ResetPlaneGrounds();
+    if (!isPlayer()) {
+        if (body) {
+            Box2DUserInfo* info = (Box2DUserInfo*)body->GetUserData();
+            if (info) {
+                info->~Box2DUserInfo();
+                Box2DUserInfo::Free(info);
+                body->SetUserData(0);
+            }
+            PhysicAttributes::s_world->DestroyBody(body);
+            body = 0;
+        }
+        if (physics) {
+            delete physics;
+            physics = 0;
+        }
+    }
+}
+
+static inline int currentTime()
+{
+    return Application::GetInstance()->device__f50->timer->getTime();
+}
+
+void Character::meleeAttack()
+{
+    if (isMeleeBlocked() || (isCurrentPlayer() && Application::GetInstance()->controls->isLocked())) {
+        meleeHits = 0;
+        meleeCombo = -1;
+        meleeChained = false;
+        return;
+    }
+
+    const int now = currentTime();
+    const int elapsed = now - lastMeleeTime;
+    if (!isCurrentPlayer()) {
+        const int roll = lrand48() % 100;
+        const int chance = meleeChance();
+        if ((roll > chance || elapsed > 250) && elapsed <= 999)
+            return;
+    }
+
+    if (meleeCombo < 0) {
+        if (!animator.isCurrentMainAnimation(103) || animator.isMainAnimationEnded()) {
+            meleeChained = false;
+            meleeCombo = 0;
+            meleeHits = 0;
+        } else if (meleeHits <= 0) {
+            meleeHits++;
+        }
+    } else {
+        meleeChained = elapsed <= 250;
+        if (meleeHits <= 0)
+            meleeHits++;
+    }
+
+    lastMeleeTime = now;
+    lastCombatTime = currentTime();
+    onCombat();
+}
+
+void Character::lowerWeapon(bool resetCombat)
+{
+    if (AnimationManager::isFullAnimation(currentAnimation)) {
+        
+        if (isInAVehicle() || (static_cast<int>(stateFlags << 15) < 0)) {
+            if (GameObjectManager::isMoto(getVehicle__f51()) || GameObjectManager::isBoat(getVehicle__f51())) {
+                if (getVehicle__f51()->isStopped())
+                    playFullAnimation(159);
+                else
+                    playFullAnimation(156);
+            }
+        } else if (isInDeepWater()) {
+            playFullAnimation(134);
+        } else {
+            playFullAnimation(83);
+        }
+    } else if (!animator.isCurrentSubAnimation(121)) {
+        removeSubAnimation(125);
+    }
+
+    updateSubAnimation();
+    aimTime = 0;
+    aiming = false;
+    weaponRaised = false;
+    if (resetCombat)
+        lastCombatTime = 0;
+}
+
+void Character::takeCover()
+{
+    if (coverLocked || isCoverBlocked())
+        return;
+
+    if (movementState != 2) {
+        coverLeft = false;
+        coverRight = false;
+        coverPeekLeft = false;
+        coverPeekRight = false;
+        movementState = 2;
+        coverEntered = true;
+        coverDirection = -1;
+        coverMoving = true;
+        AnimationManager::getInstance()->getCombatAnimList(*this, *getWeapon());
+        setMoveAnimation(0.0f, true);
+        cover->slot->marker->active = true;
+    }
+
+    if (isBehindCover() || isGoingBehindCover())
+        return;
+
+    coverRequested = true;
+    coverPending = true;
+    if (coverCrouched) {
+        if (animator.isCurrentAnimation(127, true)) {
+            if (animator.isMainAnimationEnded()) {
+                setAnimation2(128, 1.0f, false, 6, 125, 0);
+                setNextAnimation2(84, 1.0f, true, 1, 125);
+            }
+        } else if (!coverTransition) {
+            setAnimation2(128, 1.0f, false, 6, 125, 0);
+            setNextAnimation2(84, 1.0f, true, 1, 125);
+        }
+    } else {
+        if (animator.isCurrentAnimation(127, true)) {
+            if (animator.isMainAnimationEnded())
+                setAnimation2(86, 1.0f, false, 6, 125, 0);
+        } else {
+            setAnimation2(86, 1.0f, false, 6, 125, 0);
+        }
+    }
+}
+
+void Character::slowToStop()
+{
+    Vector3 delta(destination);
+    delta -= vehicle->GetPosition();
+    const float distanceSQ = delta.getLengthSQ();
+    const float speed = vehicle->getSpeed();
+    if (distanceSQ < 300000.0f && speed > 5.0f) {
+        vehicle->brake(1.0f);
+        onStopped();
+    } else if (distanceSQ < 250000.0f) {
+        vehicle->brake(1.0f);
+    } else if (distanceSQ < 2000000.0f) {
+        vehicle->brake((distanceSQ - 360000.0f) / -160000.0f + 1.0f);
+    } else {
+        vehicle->accelerate(0.5f);
+    }
+}
+
+void Character::updateCoverMovementDirection(float angle)
+{
+    if (coverMoving) {
+        movementNormal = coverNormal;
+        cameraDirection = CameraManager::getInstance()->camera->getTarget()
+            - CameraManager::getInstance()->camera->getAbsolutePosition();
+        cameraDirection.normalize();
+        coverMoving = false;
+    }
+
+    glitch::core::quaternion rotation;
+    rotation.fromAngleAxis(-(angle - glitch::core::PI), Vector3(0.0f, 0.0f, 1.0f));
+    Vector3 rotated;
+    rotated = rotation * cameraDirection;
+    const Vector3 side(-movementNormal.Y, movementNormal.X, 0.0f);
+    coverForward = side.dotProduct(rotated) > 0.0f;
+}
+
+void Character::checkDestination()
+{
+    if (LevelObject* aiDestination = getAIDestination())
+        setDestinationFromAIDestination(aiDestination);
+
+    Vector3 hit;
+    Vector3 lastFree;
+    bool blocked;
+    if ((stateFlags & 0x400) && getVehicle__f55()) {
+        const Vector3& from = vehicle__f55->GetPosition();
+        LevelObject* currentVehicle = vehicle__f55;
+        const Vector3& to = destination - currentVehicle->GetPosition();
+        blocked = currentVehicle->TestRay(from, to, false, false, true, &hit, 0, 0, &lastFree);
+    } else {
+        Vector3 from = mountNode->getAbsolutePosition();
+        from.Z += (from.Z - GetPosition().Z) * -0.5f;
+        const Vector3 to = destination - from;
+        blocked = TestRay(from, to, false, false, true, &hit, 0, 0, &lastFree);
+    }
+
+    if (blocked)
+        reachableDestination = destination;
+    else
+        reachableDestination = lastFree;
+    checkDistance(destination);
+}
+
+void Character::initPhysic()
+{
+    if (!collisionBody) {
+        if (!physics__f56)
+            physics__f56 = new (CHARACTER_FILE, 3921, 1) PhysicAttributes(1, 0, true);
+        if (vehicle)
+            physics__f56->SetPhysicInfo(*vehicle->physics__f56, 0, 0);
+        b2BodyDef body;
+        body.linearDamping = 0.0f;
+        body.angularDamping = 0.0f;
+        body.isBullet = false;
+        body.position = b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f);
+        body.allowSleep = false;
+        collisionBody = PhysicAttributes::s_world->CreateBody(&body);
+        b2CircleDef shape;
+        shape.radius = 0.3f;
+        shape.restitution = 0.0f;
+        shape.density = 1.0f;
+        shape.friction = 0.3f;
+        if (static_cast<Character*>(Player::s_player) == this) {
+            shape.filter.categoryBits = 2;
+            shape.filter.maskBits = 0xffff;
+        } else {
+            shape.filter.categoryBits = 4;
+            shape.filter.maskBits = 0xffff;
+        }
+        shape.filter.groupIndex = physics__f56->getIndex() + 1;
+        collisionFilter__f56 = shape.filter;
+        collisionBody->CreateShape(&shape);
+        collisionBody->SetMassFromShapes();
+        collisionBody->SetUserData(new (CHARACTER_FILE, 3955, 0)
+            Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f));
+    }
+    resetCollisions();
+}
+
+void Character::debug(glitch::video::IVideoDriver*)
+{
+    using glitch::video::SColor;
+
+    if (gDebugPathFinding) {
+        {
+            Vector3 position = GetPosition();
+            position.Z += 100.0f;
+            Vector3 target = destination;
+            target.Z = slot37__f57();
+            GS3DStuff::draw3DLineBuffered(position, target, SColor(255, 255, 255, 255));
+        }
+        {
+            Vector3 position = GetPosition();
+            position.Z += 75.0f;
+            Vector3 target = reachableDestination;
+            target.Z = slot37__f57();
+            GS3DStuff::draw3DLineBuffered(position, target, SColor(255, 0, 0, 255));
+        }
+    }
+    if (!gDebugCharacter)
+        return;
+
+    {
+        const Vector3 right = GetRight();
+        const Vector3 front = GetFront();
+        const glitch::core::CMatrix4<float>& transform = sceneNode->getAbsoluteTransformation();
+        const float upX = transform.M[8];
+        const float upY = transform.M[9];
+        const float upZ = transform.M[10];
+        Vector3 origin = GetPosition();
+        origin.Z += 100.0f;
+
+        const float rightEndY = right.Y * 300.0f + origin.Y;
+        const float rightEndX = right.X * 300.0f + origin.X;
+        Vector3 endpoint(rightEndX, rightEndY, origin.Z);
+        GS3DStuff::draw3DLineBuffered(origin, endpoint, SColor(255, 0, 0, 255));
+
+        const float frontEndY = front.Y * 300.0f + origin.Y;
+        const float frontEndX = front.X * 300.0f + origin.X;
+        endpoint = Vector3(frontEndX, frontEndY, origin.Z);
+        GS3DStuff::draw3DLineBuffered(origin, endpoint, SColor(255, 0, 255, 0));
+
+        const float upEndY = upY * 300.0f + origin.Y;
+        const float upEndZ = upZ * 300.0f + origin.Z;
+        const float upEndX = upX * 300.0f + origin.X;
+        endpoint = Vector3(upEndX, upEndY, upEndZ);
+        GS3DStuff::draw3DLineBuffered(origin, endpoint, SColor(255, 255, 0, 0));
+    }
+}
+
+void Character::updateCameraOffset(float amount)
+{
+    if (cameraTracksTarget && !slot68__f58() && cameraTarget) {
+        Vector3 position = GetPosition();
+        Vector3 targetPosition = cameraTarget->GetPosition();
+        const float y = position.Y - targetPosition.Y;
+        const float z = position.Z - targetPosition.Z;
+        const float x = position.X - targetPosition.X;
+        Vector3 away(x, y, z);
+        cameraOffset = away.normalize();
+        return;
+    }
+    Vector3 front = GetFront();
+    if (!cameraFacesFront) {
+        front = -front;
+    }
+    const float frontX = front.X;
+    const float frontY = front.Y;
+    const float frontZ = front.Z;
+    const float step = GS3DStuff::s_dt * 0.001f;
+    const float backX = -frontX;
+    const float deltaX = amount * backX;
+    cameraOffset.X = step * deltaX + cameraOffset.X;
+    const float backY = -frontY;
+    const float deltaY = amount * backY;
+    cameraOffset.Y = step * deltaY + cameraOffset.Y;
+    const float backZ = -frontZ;
+    const float deltaZ = amount * backZ;
+    cameraOffset.Z = step * deltaZ + cameraOffset.Z;
+    cameraOffset.normalize();
+}
+
+bool Character::onMeleeHitAnimationEnd(Character* character, AnimationManager::Clip)
+{
+    bool result;
+    if (character->meleeHitsPending == 0) {
+        result = true;
+        if (Application::GetInstance()->subsystem->timer->getTime() - character->lastMeleeHitTime < 250)
+            return result;
+    }
+    if (character->meleeHitsPending > 0 && character->meleeHitChaining) {
+        result = false;
+        if (++character->meleeHitIndex > 2) {
+            character->meleeHitIndex = -1;
+            result = character->setAnimation2(1, 1.0f, false, 1, 125, 0);
+        }
+        if (__builtin_expect(--character->meleeHitsPending <= 0, 0))
+            character->meleeHitChaining = false;
+        character->lastMeleeHitTime = Application::GetInstance()->subsystem->timer->getTime();
+        return result;
+    }
+    if (character->meleeHitIndex < 0)
+        return character->setAnimation2(1, 1.0f, false, 1, 125, 0);
+    AnimationManager::getInstance()->switchAnimation(character->animationSet, 103, character->animationSet,
+                                                     character->meleeHitIndex + 113);
+    result = false;
+    if (AnimationManager::getInstance()->getAnimation(character->animationSet, 103) > 0)
+        result = character->setAnimation2(103, 1.0f, false, 1, 125, onMeleeHitReturnAnimationEnd);
+    character->meleeHitIndex = -1;
+    character->setNextAnimation2(1, 1.0f, false, 1, 125);
+    return result;
+}
+
+float Character::setMoveAnimation(float speed, bool alternate)
+{
+    float scale = calculateScale(speed);
+    int animation;
+    if (field665) {
+        running = false;
+        if (speed > 0.0f) {
+            animation = 133;
+        } else {
+            scale = 1.0f;
+            animation = 134;
+        }
+    } else {
+        if (running && speed > 0.5f) {
+            Weapon* weapon = getCurrentWeapon();
+            if (weapon && getCurrentWeapon()->isTwoHanded())
+                AnimationManager::getInstance()->switchAnimation(animationSet, 131, animationSet, 132);
+            else
+                AnimationManager::getInstance()->switchAnimation(animationSet, 131, animationSet, 131);
+            field4a8 = false;
+            animation = 131;
+        } else {
+            running = false;
+            if (speed > 0.5f) {
+                animation = alternate ? 123 : 3;
+            } else if (speed > 0.0f) {
+                animation = alternate ? 164 : 5;
+            } else {
+                scale = 1.0f;
+                animation = 83;
+            }
+        }
+    }
+    setAnimation2(animation, scale, true, 1, 125, 0);
+    return scale;
+}
+
+void Character::changeWeapon(int id)
+{
+    if (GameObjectManager::isCritter(this))
+        return;
+    if (!isPlayer()) {
+        if (weapon)
+            GameObjectManager::s_gom->releaseWeapon(getCurrentWeapon());
+        weapon = WeaponManager::createWeapon(id);
+        glitch::scene::ISceneNode* hand = sceneNode->getSceneNodeFromUID(kRightHandWeaponNode);
+        hand->removeAll();
+        hand->addChild(weapon->node);
+        hand->setVisible(true);
+        if (__builtin_expect(weapon->isDouble(), 1)) {
+            glitch::scene::ISceneNode* otherHand = sceneNode->getSceneNodeFromUID(kLeftHandWeaponNode);
+            otherHand->removeAll();
+            otherHand->addChild(weapon->secondNode);
+            otherHand->setVisible(true);
+        }
+        weapon->show();
+    }
+    AnimationManager::getInstance()->getCombatAnimList(*this, *getCurrentWeapon());
+    if (slot68__f61()) {
+        if (weaponRaised__f61) {
+            if (AnimationManager::getInstance()->getAnimation(animationSet, 1) > 0)
+                setAnimation2(1, 1.0f, false, 6, 125, 0);
+        } else {
+            moveCovered(0.0f, 0.0f);
+        }
+    } else {
+        updateSubAnimation();
+        if (weaponRaised__f61)
+            lowerWeapon(true);
+    }
+}
+
+void Character::die(bool idleDeath, bool)
+{
+    slot71__f62();
+    b1149 = false;
+    if (!subAnimation)
+        removeSubAnimation(0);
+
+    if (idleDeath && !animator.isCurrentMainAnimation(74) && !animator.isCurrentMainAnimation(73)
+        && !animator.isCurrentMainAnimation(72) && !animator.isCurrentMainAnimation(26)
+        && !animator.isCurrentMainAnimation(27) && !animator.isCurrentMainAnimation(28)
+        && !animator.isCurrentMainAnimation(29) && !animator.isCurrentMainAnimation(30)
+        && !animator.isCurrentMainAnimation(94) && !isInAVehicle() && (owner->flags & 1)
+        && !subAnimation) {
+        slot98__f62(89, 1.0f, false, 6, 125, 0);
+        stateFlags |= 0x2000;
+    } else {
+        slot98__f62(72, 1.0f, false, 6, 125, 0);
+        stateFlags |= 0x4000;
+    }
+
+    if (isInAVehicle() && slot67__f62()->exposed) {
+        slot51__f62(29);
+    } else {
+        if (state__f62 == 4)
+            slot51__f62(24);
+        if (state__f62 != 5)
+            slot51__f62(14);
+    }
+
+    removeCollisions();
+    glitch::core::vector3d<float> position = sceneNode__f62->getAbsolutePosition();
+    showBloodPuddle(position, idleDeath);
+
+    if (isCurrentPlayer()) {
+        if (Player::s_player->attachment() && Player::s_player->attachment()->toggle)
+            Player::s_player->attachment()->toggle->setVisible(false);
+        removeBloodPuddle();
+    }
+
+    if (GetMetatype() != 4) {
+        AchievementManager* achievements;
+        if (burning) {
+            achievements = AchievementManager::s_achievementManager;
+            achievements->recordNumPplBurntStat();
+        } else {
+            achievements = AchievementManager::s_achievementManager;
+        }
+        achievements->recordDeath(*this);
+    }
+
+    if (vehicle && vehicle->getDriver() == this)
+        vehicle->setDriver(0);
+    b1105 = false;
+    b1637 = false;
+    stateFlags &= ~1u;
+}
+
+inline __attribute__((used)) int AllInOneDefinition::GetMeshIdx(const char* name) const
+{
+    for (unsigned int i = 0; i < meshNames.size(); ++i) {
+        if (strstr(name, meshNames[i]))
+            return i;
+    }
+    return -1;
+}
+
+inline AllInOneInfo::~AllInOneInfo()
+{
+    delete helperB;
+    helperB = 0;
+    delete helperA;
+    helperA = 0;
+    node->drop();
+}
+
+bool Character::getNextWaypoint(glitch::core::vector3d<float>& out)
+{
+    if (!m_path)
+        return false;
+    if (m_loopPath) {
+        if (m_waypointIndex + 1 < m_path->getWaypointCount())
+            return m_path->getWaypoint(m_waypointIndex + 1, out);
+        return m_path->getWaypoint(0, out);
+    }
+    if (m_waypointIndex + 1 < m_path->getWaypointCount())
+        return m_path->getWaypoint(m_waypointIndex + 1, out);
+    return false;
+}
+
+void Character::setNextAnimation(int anim, float speed, bool loop, int blendIn, int blendOut,
+    AnimationEndCallback callback)
+{
+    if (AnimationManager::isSubAnimation(anim))
+        m_nextSubAnimation.set(anim, speed, loop, blendIn, blendOut, callback);
+    else
+        m_nextAnimation.set(anim, speed, loop, blendIn, blendOut, callback);
+}
+
+void Character::setNextAnimation2(int anim, float speed, bool loop, int blendIn, int blendOut)
+{
+    const int clipId = AnimationManager::getInstance()->getAnimation(animationSetRef(), anim);
+    if (AnimationManager::isSubAnimation(clipId)) {
+        m_nextSubAnimation__f66.clipId = clipId;
+        m_nextSubAnimation__f66.requestedAnim = anim;
+    } else {
+        m_nextAnimation__f66.clipId = clipId;
+        m_nextAnimation__f66.requestedAnim = anim;
+    }
+    setNextAnimation(AnimationManager::getInstance()->getAnimationDescriptor(clipId)->anim, speed,
+        loop, blendIn, blendOut, 0);
+}
+
+void Character::setGuardZone(glitch::core::vector3d<float> position, glitch::core::vector3d<float> direction)
+{
+    glitch::core::quaternion orientation;
+    orientation.rotationFromTo(-direction, glitch::core::vector3d<float>(0.0f, 1.0f, 0.0f));
+    orientation.normalize();
+    setGuardZone(position, orientation);
+}
+
+bool Character::isReadyToShoot() const
+{
+    if (!hasWeaponDrawn())
+        return true;
+    if (m_animator.isCurrentAnimation(127, true))
+        return true;
+    if (m_animator.isCurrentAnimation(1, true)) {
+        if (!m_aimReady)
+            return true;
+        if (m_animator.isMainAnimationEnded())
+            return true;
+    }
+    if (__builtin_expect(m_animator.isCurrentAnimation(85, true), 0)
+        || m_animator.isCurrentAnimation(87, true))
+        return m_animator.isMainAnimationEnded();
+    return false;
+}
+
+bool Character::onMeleeKickedAnimationEnd(Character* character, AnimationManager::Clip)
+{
+    character->setMeleeState(13);
+    AnimationManager::getInstance()->switchAnimation(character->m_animationSet, 103,
+        character->m_animationSet, 73);
+    if (AnimationManager::getInstance()->getAnimation(character->m_animationSet, 103) <= 0)
+        return false;
+    return character->setAnimation2(103, 1.0f, false, 6, 125, 0);
+}
+
+bool Character::onMeleeFlinchReturnAnimationEnd(Character* character, AnimationManager::Clip)
+{
+    character->m_meleeFlinching = false;
+    character->m_meleeRecoverTime = Application::GetInstance()->m_timers->clock->getTime();
+    if (!character->getCurrentWeapon()->isMelee())
+        character->setAnimation2(83, 1.0f, false, 6, 125, 0);
+    return character->setAnimation2(1, 1.0f, false, 6, 125, 0);
+}
+
+void Character::updateSubAnimation()
+{
+    if (AnimationManager::isFullAnimation(m_mainClipId))
+        return;
+    AnimationManager::getInstance();
+    if (m_subAnimationClip >= 0 && !m_subAnimationLoop) {
+        if (!m_animator.isSubAnimationEnded()
+            && (!(m_flags & 1) || !ScriptManager::getInstance()->isInCinematic()))
+            return;
+        if (m_subAnimation == 1 || m_subAnimation == 127 || m_subAnimation == 121)
+            return;
+    }
+    int subAnimation;
+    if (m_mainAnimation == 3 || m_mainAnimation == 123)
+        subAnimation = 125;
+    else if (m_mainAnimation == 164)
+        subAnimation = 169;
+    else if (m_mainAnimation == 5)
+        subAnimation = 6;
+    else
+        subAnimation = 91;
+    setAnimation2(subAnimation, 1.0f, false, 6, 125, 0);
+}
+
+void Character::setRandomDestination()
+{
+    if ((m_flags & 0x400) && getVehicle__f71()) {
+        setDestination(m_vehicle__f71->m_physics->GetNextRandomPos(0, 1, m_vehicle__f71->getPosition__f71()), 500);
+        return;
+    }
+    setDestination(m_physics->GetNextRandomPos(0, 0, getPosition__f71()), 100);
+}
+
+void Character::fireUpdate()
+{
+    if (m_firing) {
+        if (m_fireEffect) {
+            m_fireEffect->setPosition(getPosition__f72());
+            m_fireEffect->setActive(true);
+        }
+        setWeaponState(0, 4, 0);
+        if (Application::GetInstance()->m_timers__f72->clock->getTime() - m_fireStartTime > 5000)
+            m_firing = false;
+    } else if (m_fireEffect) {
+        m_fireEffect->setActive(false);
+    }
+}
+
+void Character::leaveCover()
+{
+    if (__builtin_expect(m_cover != 0, 0)) {
+        onLeaveCover();
+        if (m_facingWall)
+            rotate(180.0f, 1.0f);
+        setMoveAnimation(0.0f, true);
+        m_cover = 0;
+        m_aimReady = false;
+        AnimationManager::getInstance()->getCombatAnimList(*this, *getCurrentWeapon());
+        setMoveAnimation(0.0f, true);
+        if (m_crouched && m_coverNode)
+            m_coverNode->link->spot->occupied = false;
+        m_crouched = false;
+    }
+}
+
+void Character::onCombat()
+{
+    if (!m_target)
+        return;
+    if (getCurrentWeapon()->getWeaponType() == 15)
+        return;
+    const unsigned int now = Application::GetInstance()->m_timers__f74->clock->getTime();
+    if (now < m_lastShoutTime + 10000)
+        return;
+    if (GameObjectManager::isCop(m_target))
+        shout(18);
+    else if (GameObjectManager::isCritter(m_target))
+        shout(19);
+    else
+        shout(7);
+    m_lastShoutTime = now;
+}
+
+void Character::moveToVehicle(Vehicle* vehicle)
+{
+    if (getMotionState()) {
+        MotionState* state = getMotionState();
+        state->velocityY = 0;
+        state->velocityX = 0;
+    }
+    if (vehicle->m_driver && vehicle->m_driver != this) {
+        if (isCurrentPlayer()) {
+            vehicle->addPassenger(vehicle->m_driver);
+            vehicle->m_driver->initAsPassenger();
+            initInVehicle(vehicle);
+        } else {
+            setVehicle(vehicle);
+            initAsPassenger();
+            vehicle->addPassenger(this);
+        }
+    } else {
+        initInVehicle(vehicle);
+    }
+}
+
+void Character::initAsPassenger()
+{
+    AnimationManager::getInstance()->getDrivingAnimList(*this, *m_vehicle);
+    setAnimation2(157, 1.0f, false, 6, 0, 0);
+    m_flags &= ~0x400000u;
+    m_flags |= 0x800000u;
+    m_state = 2;
+    setControlled(0);
+    m_physicsFlags &= ~2u;
+    m_flags |= 0x2000000u;
+    removeCollisions();
+    if (m_vehicle->m_immobile)
+        m_vehicle->mobilize();
+    removeCollisions();
+    if (m_vehicle->m_seat)
+        reparentNodeAndInheritOrientation(m_vehicle->m_seatNode, m_node);
+    m_isPassenger = true;
+}
+
+void Character::climb(Box2DUserInfo* info, glitch::core::vector3d<float> target)
+{
+    turnToward(getPosition__f77() - target, false);
+    m_climbing = true;
+    if (isInWater()) {
+        m_waterClimb = true;
+        return;
+    }
+    if (info->height - getPosition__f77().Z >= 60.0f)
+        m_highClimb = true;
+    else
+        m_lowClimb = true;
+}
+
+bool Character::canRotate(float angle, float target, float tolerance)
+{
+    const bool small = __builtin_fabsf(angle) < 1.5707964f;
+    const bool negative = angle < 0.0f;
+    float previous = m_lastTarget;
+    if (previous < 0.0f) {
+        m_lastTarget = target;
+        previous = target;
+        m_savedDirection = m_rotateDirection;
+        m_lastSmall = small;
+        m_lastNegative = negative;
+    }
+    const float delta = __builtin_fabsf(previous - target);
+    bool result;
+    if (target >= previous && tolerance >= delta) {
+        m_savedDirection = m_rotateDirection;
+        m_lastSmall = small;
+        m_lastNegative = negative;
+        result = true;
+    } else {
+        if (delta > 0.0f && (m_lastSmall != small || m_lastNegative != negative)) {
+            if (m_savedDirection == m_rotateDirection)
+                m_rotateDirection = !m_rotateDirection;
+        }
+        result = false;
+    }
+    m_lastTarget = target;
+    return result;
+}
+
+void Character::startDriving()
+{
+    if (m_vehicle->m_seatNode__f79)
+        reparentNodeAndInheritOrientation(m_vehicle->m_seatNode__f79, m_node);
+    if (__builtin_expect(m_flags & 4, 0) || __builtin_expect(isCurrentPlayer(), 0)) {
+        Vehicle* vehicle = m_vehicle;
+        const int state = vehicle->m_state;
+        const unsigned int flags = vehicle->m_flags;
+        if (!(flags & 0x20000000))
+            vehicle->m_savedState = state;
+        vehicle->m_flags = flags | 0x1000;
+    } else {
+        m_vehicle->clearChase();
+    }
+    AnimationManager::getInstance()->getDrivingAnimList(*this, *m_vehicle);
+    setAnimation2(159, 1.0f, false, 0, 0, 0);
+    m_flags |= 0x400;
+    if (__builtin_expect(m_vehicle->isHighlighted(), 0)) {
+        m_node->setVisible(false);
+        if (m_controller && (m_controller->flags & 1))
+            m_vehicle->showHighlight(m_highlightColour);
+    }
+    if (m_chaseTarget)
+        m_chaseTarget->chaser = 0;
+}
+
+bool Character::onMeleeFlinchAnimationEnd(Character* character, AnimationManager::Clip clip)
+{
+    if (character->m_flinchVariant >= 0 && !character->m_hitCount)
+        character->setMeleeState(13);
+    if (character->m_knocked) {
+        character->fallDown();
+        return false;
+    }
+    bool result;
+    if (character->m_flinchVariant >= 0) {
+        AnimationManager::getInstance()->switchAnimation(character->m_animationSet, 103,
+            character->m_animationSet, character->m_flinchVariant + 107);
+        result = false;
+        if (AnimationManager::getInstance()->getAnimation(character->m_animationSet, 103) > 0)
+            result = character->playAnimation__f80(103, 1.0f, false, 1, 125,
+                onMeleeFlinchReturnAnimationEnd);
+        character->m_flinchVariant = -1;
+        if (!character->m_hitCount)
+            character->m_flinching = false;
+    } else {
+        result = false;
+        if (!character->m_hitCount)
+            result = character->setAnimation2(1, 1.0f, false, 6, 125, 0);
+    }
+    return result;
+}
+
+void Character::finishThrownOutOfVehicle()
+{
+    m_isPassenger = false;
+    m_flags &= ~0x800400u;
+    if (isCurrentPlayer() && getVehicle() && getVehicle()->GetMetatype() == 62)
+        WeaponManager::s_weaponManager->lockWeapon(4, *Player::s_player->getWeaponInfos());
+    m_thrown = true;
+    if (!m_followTarget)
+        clearFollowPath();
+    fallDown();
+    if (getAttacker()) {
+        m_lastAttacker = getAttacker();
+        setAttacker(0);
+    }
+    if (isCurrentPlayer()) {
+        m_lastVehicle = 0;
+        m_flinching = false;
+    }
+}
+
+void Character::drive()
+{
+    m_flinchVariant = -1;
+    if (__builtin_expect(!m_vehicle->canBeDriven(), 0)) {
+        m_vehicle = 0;
+    } else {
+        m_flags &= ~0x400000u;
+        m_state = 1;
+        setControlled(0);
+        m_physicsFlags &= ~2u;
+        m_flags |= 0x400;
+        m_vehicle->setDriver(this);
+        removeCollisions();
+        onEnterVehicle();
+        if (m_vehicle->m_immobile)
+            m_vehicle->mobilize();
+        Vehicle* vehicle = m_vehicle;
+        const int state = vehicle->m_state;
+        if (!(vehicle->m_flags & 0x20000000))
+            vehicle->m_savedState = state;
+        removeCollisions();
+        if (__builtin_expect(m_vehicle->GetMetatype() == 62, 0)) {
+            WeaponManager::s_weaponManager->unlockWeapon(4, *Player::s_player->getWeaponInfos(), true);
+            Weapon::s_loadGatlingFlash = true;
+        }
+    }
+}
+
+bool Character::isProgressingTowardDestination()
+{
+    if (++m_progressFrames < gProgressionFrames)
+        return true;
+    m_progressFrames = 0;
+    const glitch::core::vector3d<float> delta = getPosition__f83() - m_progressPosition;
+    m_progressPosition = getPosition__f83();
+    return gProgressionDistance <= delta.getLengthSQ();
+}
+
+static const char kFireObjectsFile[] = "./p_fire_00.bdae";
+
+void Character::showFireSplash()
+{
+    if (!b_isFireOn)
+        return;
+    glitch::scene::ISceneNode* node = SceneNodeManager::getInstance()->grab(m_fireEffectId, 0, 0, 0);
+    m_fireEffect__f84 = node;
+    if (!node) {
+        loadFireObjects(kFireObjectsFile);
+        m_fireEffect__f84 = SceneNodeManager::getInstance()->grab(m_fireEffectId, 0, 0, 0);
+    }
+    Application::GetInstance()->m_scene->holder->root->addChild(m_fireEffect__f84);
+    if (!m_fireEffect__f84)
+        return;
+    m_fireEffect__f84->setVisible(true);
+    m_fireEffect__f84->setPosition(getPosition__f84());
+    m_fireEffect__f84->updateAbsolutePosition(true);
+    TimelineController* controller =
+        reinterpret_cast<SceneNodeAnimator*>(m_fireEffect__f84->getAnimators().first->animator)->getTimelineController();
+    if (controller) {
+        controller->setLooping(true);
+        controller->setTime(controller->m_startTime);
+        controller->setSpeed(1.0f);
+    }
+}
+
+void Character::knockOut()
+{
+    m_meleeTarget = 0;
+    m_meleeCombo = -1;
+    m_meleeActive = false;
+    m_knocked = true;
+    if (Player::s_player->Character::target == this)
+        Player::s_player->delockTarget();
+    m_damageTaken += 20;
+    if (m_hitCount)
+        return;
+    AnimationManager::getInstance()->switchAnimation(m_animationSet, 103, m_animationSet, 106);
+    if (AnimationManager::getInstance()->getAnimation(m_animationSet, 103) > 0) {
+        playAnimation__f85(103, 1.0f, false, 1, 125, onMeleeFlinchAnimationEnd);
+        fallDown();
+    }
+}
+
+void Character::meleeFlinch()
+{
+    if (m_knocked)
+        return;
+    if (!m_animator.isCurrentMainAnimation(103) || m_animator.isMainAnimationEnded()
+        || m_flinchVariant != m_lastFlinchVariant) {
+        m_lastFlinchVariant = m_flinchVariant;
+        AnimationManager::getInstance()->switchAnimation(m_animationSet, 103, m_animationSet,
+            m_flinchVariant + 104);
+        if (AnimationManager::getInstance()->getAnimation(m_animationSet, 103) > 0) {
+            playAnimation__f86(103, 1.0f, false, 1, 125, onMeleeFlinchAnimationEnd);
+            if (m_flinchVariant == 2)
+                fallDown();
+        }
+    }
+}
+
+void Character::showBloodSplash(const glitch::core::vector3d<float>& position, const glitch::core::vector3d<float>& direction)
+{
+    if (!b_isBloodOn)
+        return;
+    if (!m_bloodSplash) {
+        m_bloodSplash = SceneNodeManager::getInstance()->grab(s_bloodsplash, 0, 0, 0);
+        Application::GetInstance()->m_scene__f87->root->node->addChild(m_bloodSplash);
+    }
+    m_bloodSplash->setVisible(true);
+    m_bloodSplash->setPosition(position);
+    m_bloodSplash->setActive(true);
+    startParticlesFX(m_bloodSplash, false, true);
+}
+
+void Character::OnDespawn()
+{
+    LevelObject::OnDespawn();
+    m_physics->ResetPhysicInfo();
+    if (getVehicle__f88() && getVehicle__f88()->getDriver() == this)
+        getVehicle__f88()->setDriver(0);
+    setVehicle(0);
+    LevelObject::m_flags &= ~2;
+    m_node->setVisible(false);
+    m_shadow->setVisible(false);
+    resetState();
+    if (s_nodePoolID[m_type] != 255)
+        release();
+}
+
+void Character::SetPosition(const glitch::core::vector3d<float>& position)
+{
+    LevelObject::SetPosition(position);
+    if (m_body) {
+        m_positionChanged = true;
+        m_positionCounter = 1;
+        glitch::core::vector3d<float> current = getPosition__f89();
+        m_body->SetXForm(b2Vec2(current.X / 100.0f, current.Y / 100.0f), m_body->GetAngle());
+        for (b2Shape* shape = m_body->m_shapeList; shape; shape = shape->m_next)
+            PhysicAttributes::s_world->Refilter(shape);
+    }
+    m_stateFlags &= ~16;
+}
+
+void Character::setWeapon(int id)
+{
+    m_weaponId = id;
+    if (m_weapon && m_weapon->getWeaponType() != 1) {
+        GameObjectManager::s_gom->destroy(m_weapon);
+        m_weapon = 0;
+    }
+    if (!m_weapon) {
+        m_weapon = WeaponManager::createWeapon(id);
+        if (!GameObjectManager::isCritter(this) && m_weapon->getWeaponType() == 1)
+            AnimationManager::getInstance()->getCombatAnimList(*this, *m_weapon);
+    }
+    m_weapon->reload(getWeaponInfos__f90());
+}
+
+bool Character::orientTowards(glitch::core::vector3d<float>& direction)
+{
+    glitch::core::vector3d<float> forward = getForward();
+    float dot = forward.dotProduct(direction.normalize());
+    glitch::scene::ISceneNode* node = sceneNode;
+    float angle = dot * 700.0f * 0.1;
+    node->setRotation(node->getRotation() * rotationAroundZ(-angle * glitch::core::DEGTORAD));
+    return dot < 0.01f && dot > -0.01f;
+}
+
+void Character::reparentToWorld()
+{
+    glitch::scene::ISceneNode* parent = sceneNode->getParent();
+    if (parent)
+        parent->updateAbsolutePosition(true);
+    sceneNode->setRelativeTransformation(sceneNode->getAbsoluteTransformation());
+    Application::GetInstance()->sceneHolder->scene->root->addChild(sceneNode);
+
+    glitch::core::vector3d<float> euler;
+    sceneNode->getRotation().toEulerDegree(euler);
+    euler *= glitch::core::DEGTORAD;
+    sceneNode->setRotation(rotationAroundZ(euler.Z));
+    sceneNode->updateAbsolutePosition(true);
+
+    glitch::core::vector3d<float> position = getPosition__f92();
+    getBody()->SetXForm(b2Vec2(position.X / 100.0f, position.Y / 100.0f), 0.0f);
+}
+

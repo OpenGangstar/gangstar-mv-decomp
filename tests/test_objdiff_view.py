@@ -189,7 +189,8 @@ class ObjcopyArgumentTests(unittest.TestCase):
 
     def test_options_the_response_file_would_split_or_unescape_are_refused(self):
         padding = ["--strip-all" + "x" * INLINE_ARGUMENT_LIMIT]
-        for bad in ("--keep-symbol=a b", "--keep-symbol=a\\b", "--keep-symbol='a'", ""):
+        for bad in ("--keep-symbol=a b", "--keep-symbol=a\\b", "--keep-symbol='a'", "", "--keep-symbol=a*",
+                    "--keep-symbol={a,b}", "--keep-symbol=\u00e9", "@other"):
             with self.subTest(option=bad), self.assertRaisesRegex(ValueError, "needs quoting"):
                 self.run_objcopy([*padding, bad])
 

@@ -12,18 +12,6 @@ class ItemSetupSceneNodeTests(unittest.TestCase):
         self.record = profile.context_record()
         self.spec = profile.unit_spec(self.record)
 
-    def test_closed_unit_and_every_rendered_artifact(self):
-        self.assertEqual(profile.validate_spec(self.spec), self.record)
-        rendered = profile.render(profile.expand(self.record))
-        self.assertEqual({
-            role: {"name": name, **profile.identity(source.encode("ascii"))}
-            for role, (name, source) in rendered.items()
-        }, self.record["artifacts"])
-        for key, value in (("flags", list(profile.FLAGS[:-1])), ("external_globals", {}),
-                           ("context_sha256", "0" * 64)):
-            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "closed verification specification"):
-                profile.validate_spec({**self.spec, key: value})
-
     def test_record_credit_is_limited_to_the_152_byte_function(self):
         row = {"origin": "game", "section": ".text", "size": 152, "sha256": profile.RETAIL_BODY_SHA,
                "verification": "got_linked_code", "external_functions": self.record["external_functions"],

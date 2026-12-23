@@ -323,7 +323,8 @@ class DiscardedLinkTests(unittest.TestCase):
     def test_script_discards_through_the_wildcard_pattern_first(self):
         script = g.render_script({".text." + FAKE_D1: 0x32fc54}, {}, "selected.o", (), [self.ROW])
         lines = script.splitlines()
-        self.assertEqual(lines[1], f" /DISCARD/ : {{ [s]elected.o(.text.{FAKE_D2}) }}")
+        self.assertEqual(lines[1], " /DISCARD/ : { *early-context.o(.unit_names) }")
+        self.assertEqual(lines[2], f" /DISCARD/ : {{ [s]elected.o(.text.{FAKE_D2}) }}")
         self.assertNotIn(f"selected.o(.text.{FAKE_D2})", script.replace("[s]elected.o", ""))
 
     def test_version_script_localizes_exactly_the_discarded_names(self):

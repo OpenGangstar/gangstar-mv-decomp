@@ -1,0 +1,2041 @@
+// Application.cpp: one source for the retail translation unit Application.cpp
+// (STT_FILE #256, retail path sources/Core/Application.cpp), verified in per-TU mode
+// (miami_tu_v1). It merges the bodies of the former per-function units
+// (ApplicationAccessors.cpp ... VoxSeekWrapper.cpp, and the unintegrated
+// ApplicationLifecycle, ApplicationPauseScale, ApplicationSoundThread, ApplicationInit,
+// ApplicationPostInit, PlayerDebugsConstructor, StateMachineGetInstance and
+// StateMachineTransitions candidates) on one class view. Functions appear in retail
+// address order.
+//
+// Not selected here: Application::GetInstance (closed miami_application_instance_v1
+// profile, unit application-instance). Header inlines that retail keeps WEAK here and that
+// no matched code of this file references yet are emitted with `used` or an explicit
+// instantiation (kept_weak in the unit).
+// GlobalTweaks and PlayerDebugs call a local IPA clone of CTweakable::setRangeDesc;
+// tweakableSetRangeDesc stands in for it (a local extra whose linked bytes and
+// relocations are verified equal to the clone's; uncredited).
+//
+// Reconstructed from Miami retail assembly. Where an operation matches, names and
+// shapes follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
+// (src/game/app/Application.cpp, src/game/vehicles/CarSounds.cpp,
+// src/game/scripting/EventManager.cpp and src/game/core/GameEvents.h); the WCH MIT
+// notice is retained at src/game/world/WCH-LICENSE.txt. Most bodies follow the Miami
+// listing alone.
+//
+// Class view: offsets are those of the retail loads and stores; gaps are unobserved
+// padding. Only consumed members are declared; no complete object size is claimed.
+// Application derives from glf::App (20 primary vtable slots, in retail
+// _ZTV11Application order) and from glitch::IEventReceiver at +0x17998. HandleEvent is
+// declared first among Application's virtuals and is not defined here, so this file
+// does not emit _ZTV11Application. glitch::IEventReceiver likewise declares an
+// undefined key function after its three retail slots, so its vtable and inline
+// destructors stay external, as the old per-function unit referenced them.
+//
+// Retail compiled this file without -fdata-sections: _Update addresses its two guarded
+// statics and their guards from one .bss anchor. String literals that retail keeps at
+// separate places of the file's string pool are therefore named arrays, each given its
+// own section, word-aligned like the literals they stand for.
+
+extern "C" {
+char* strcpy(char* destination, const char* source);
+int sprintf(char* buffer, const char* format, ...);
+int strcasecmp(const char* a, const char* b);
+int strncmp(const char* a, const char* b, unsigned int count);
+const unsigned char* glGetString(unsigned int name);
+void appDebugLog(const char* tag, const char* format, ...);
+int nativegetDeviceWidth();
+void appDestroy();
+void* memset(void* destination, int value, unsigned int size);
+void* memcpy(void* destination, const void* source, unsigned int size);
+void exit(int status) __attribute__((noreturn));
+}
+
+typedef struct JNIEnv JNIEnv;
+typedef void* jobject;
+
+void* CustomAlloc(unsigned int size);
+void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+void CustomFree(void* pointer, int flags);
+
+inline void* operator new(unsigned int size, const char* filename, int line, int category)
+{
+    return CustomAlloc(size, filename, line, category);
+}
+
+void PrintMemStats();
+void IGP_Start();
+void buildBatchMesh();
+
+extern bool gFirstFrame;
+extern bool gIsVoxLoaded;
+extern bool gReload;
+extern bool gIsSuspended;
+extern bool bIsInCutScene;
+extern bool InGameMenuA;
+extern bool gSkipSplash;
+extern bool g_useProfilerScope;
+extern bool isInIgp;
+extern bool g_printFps;
+extern bool g_printMem;
+extern int gUpdateTime;
+extern int prevOrientation;
+extern bool g_saveBatch;
+extern bool gUseRotatedScreen;
+extern bool gUseTextureStreaming;
+extern int g_perfConfig;
+extern bool gTrackMem;
+extern bool g_loadBatch;
+extern bool gIsHighRes;
+extern int gLang;
+extern char* g_batchFileName;
+extern char* g_loadBdaeFileName;
+extern float g_collisionFrontDistance;
+extern float g_collisionUpperDistance;
+extern bool gAddSleepTime;
+extern bool gDebugBoundingBoxes;
+extern bool gDebugCollision;
+extern bool g_showPath;
+extern bool g_printSpawnInfo;
+extern bool g_useLightings;
+extern float g_texLODBias;
+extern int gMaxDynamicBatchSegmentSize;
+extern bool g_tweakWantedLevel;
+extern int g_tweakedWantedLevel;
+extern bool g_tweakPlayerHealth;
+extern int g_tweakedPlayerHealth;
+extern int gDebugMetatype;
+extern bool gDebugSpawn;
+extern bool gPrintPlayingSounds;
+extern bool gDebugSpriteFps;
+extern bool gDebugPlayer;
+extern bool gDebugTestRay;
+extern bool gDebugPathFinding;
+extern bool gDebugPlayerCover;
+extern bool gDebugPlayerAI;
+extern bool gDebugPlayerAnimation;
+extern bool gAutoDestinationCancelDebug;
+extern float gAutoDestinationCancelDot;
+extern int gAutoDestinationCancelTimer;
+
+#define STRING_SECTION(mangled) __attribute__((section(".rodata." #mangled), aligned(4)))
+
+static const char kGameName[] STRING_SECTION(_ZL9kGameName) = "gangstar 2";
+static const char kScreenWidthFormat[] STRING_SECTION(_ZL18kScreenWidthFormat) = "Width-of-the-Screen :%d ";
+static const char logTag[] STRING_SECTION(_ZL6logTag) = "GameLoft";
+static const char kSoundManagerHeader[] STRING_SECTION(_ZL19kSoundManagerHeader) = "..\\..\\..\\project_vs2008/..\\sources/IO/Audio/SoundManager.h";
+static const char kFpsFormat[] STRING_SECTION(_ZL10kFpsFormat) = "-----------FPS:%d";
+static const char kInternalInterruptResume[] STRING_SECTION(_ZL24kInternalInterruptResume) = "InternalInterrupt appResume internal true";
+static const char kInternalInterruptResume1[] STRING_SECTION(_ZL25kInternalInterruptResume1) = "InternalInterrupt appResume internal true 1";
+static const char rendererMBX[] STRING_SECTION(_ZL11rendererMBX) = "PowerVR MBX";
+static const char rendererSGX[] STRING_SECTION(_ZL11rendererSGX) = "PowerVR SGX";
+static const char kApplicationSource[] STRING_SECTION(_ZL18kApplicationSource) =
+    "..\\..\\..\\project_vs2008/..\\sources\\Core\\Application.cpp";
+static const char kStateMachineHeader[] STRING_SECTION(_ZL19kStateMachineHeader) =
+    "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
+static const char kProfile[] STRING_SECTION(_ZL8kProfile) = "profile";
+static const char kWantedLevelManagerHeader[] STRING_SECTION(_ZL25kWantedLevelManagerHeader) =
+    "..\\..\\..\\project_vs2008/..\\sources/Game/AI/WantedLevelManager.h";
+static const char kDebugSpawn[] STRING_SECTION(_ZL11kDebugSpawn) = "gDebugSpawn";
+static const char textureStreamingOption[] STRING_SECTION(_ZL22textureStreamingOption) = "useTextureStreaming";
+static const char kTrackMem[] STRING_SECTION(_ZL9kTrackMem) = "trackMem";
+static const char saveBatchOption[] STRING_SECTION(_ZL15saveBatchOption) = "saveBatch";
+static const char loadBatchOption[] STRING_SECTION(_ZL15loadBatchOption) = "loadBatch";
+static const char loadBdaeOption[] STRING_SECTION(_ZL14loadBdaeOption) = "loadBdae";
+static const char rotateOption[] STRING_SECTION(_ZL12rotateOption) = "rotate";
+static const char highOption[] STRING_SECTION(_ZL10highOption) = "high";
+static const char langOption[] STRING_SECTION(_ZL10langOption) = "lang";
+// Retail stores "low" as the tail of a longer string in another translation unit's pool.
+static const char lowOption[] STRING_SECTION(_ZL9lowOption) = "low";
+static const char kMaxDynamicBatchSegmentSize[] STRING_SECTION(_ZL27kMaxDynamicBatchSegmentSize) = "gMaxDynamicBatchSegmentSize";
+static const char kMaxDynamicBatchSegmentRange[] STRING_SECTION(_ZL28kMaxDynamicBatchSegmentRange) = "[0, 4096]";
+static const char kGlobalsPage[] STRING_SECTION(_ZL12kGlobalsPage) = "globals";
+static const char kCollisionFrontDistance[] STRING_SECTION(_ZL23kCollisionFrontDistance) = "g_collisionFrontDistance";
+static const char kCollisionUpperDistance[] STRING_SECTION(_ZL23kCollisionUpperDistance) = "g_collisionUpperDistance";
+static const char kAddSleepTime[] STRING_SECTION(_ZL13kAddSleepTime) = "gAddSleepTime";
+static const char kDebugBoundingBoxes[] STRING_SECTION(_ZL19kDebugBoundingBoxes) = "gDebugBoundingBoxes";
+static const char kDebugCollision[] STRING_SECTION(_ZL15kDebugCollision) = "gDebugCollision";
+static const char kShowPath[] STRING_SECTION(_ZL9kShowPath) = "showPath";
+static const char kPrintFps[] STRING_SECTION(_ZL9kPrintFps) = "printFps";
+static const char kPrintMem[] STRING_SECTION(_ZL9kPrintMem) = "printMem";
+static const char kPrintSpawnInfo[] STRING_SECTION(_ZL15kPrintSpawnInfo) = "printSpawnInfo";
+static const char kUseLightings[] STRING_SECTION(_ZL13kUseLightings) = "useLightings";
+static const char kTexLODBias[] STRING_SECTION(_ZL11kTexLODBias) = "texLODBias";
+static const char kTweakWantedLevel[] STRING_SECTION(_ZL17kTweakWantedLevel) = "tweakWantedLevel";
+static const char kWantedLevel[] STRING_SECTION(_ZL12kWantedLevel) = "wantedLevel";
+static const char kTweakPlayerHealth[] STRING_SECTION(_ZL18kTweakPlayerHealth) = "tweakPlayerHealth";
+static const char kTweakedPlayerHealth[] STRING_SECTION(_ZL20kTweakedPlayerHealth) = "tweakedPlayerHealth";
+static const char kTweakedPlayerHealthRange[] STRING_SECTION(_ZL25kTweakedPlayerHealthRange) = "[0,100]";
+static const char kDebugMetatype[] STRING_SECTION(_ZL14kDebugMetatype) = "Metatype (press L to spawn)";
+static const char kPrintPlayingSounds[] STRING_SECTION(_ZL19kPrintPlayingSounds) = "print playing sounds";
+static const char kDisplaySpriteFps[] STRING_SECTION(_ZL17kDisplaySpriteFps) = "display sprite fps";
+static const char kPlayerName[] STRING_SECTION(_ZL11kPlayerName) = "Player";
+static const char kDebugPlayer[] STRING_SECTION(_ZL12kDebugPlayer) = "debugPlayer";
+static const char kDebugTestRay[] STRING_SECTION(_ZL13kDebugTestRay) = "debugTestRay";
+static const char kDebugPathFinding[] STRING_SECTION(_ZL17kDebugPathFinding) = "debugPathFinding";
+static const char kDebugPlayerCover[] STRING_SECTION(_ZL17kDebugPlayerCover) = "debugPlayerCover";
+static const char kDebugPlayerAI[] STRING_SECTION(_ZL14kDebugPlayerAI) = "debugPlayerAI";
+static const char kDebugPlayerBehavior[] STRING_SECTION(_ZL20kDebugPlayerBehavior) = "debugPlayerBehavior";
+static const char kDebugPlayerAnimation[] STRING_SECTION(_ZL21kDebugPlayerAnimation) = "debugPlayerAnimation";
+static const char kDebugAutoDestination[] STRING_SECTION(_ZL21kDebugAutoDestination) = "debugAutoDestination";
+static const char kCancelDotName[] STRING_SECTION(_ZL14kCancelDotName) = "gAutoDestinationCancelDot";
+static const char kCancelDotRange[] STRING_SECTION(_ZL15kCancelDotRange) = "[-1.0f, 1.0f]";
+static const char kCancelTimerName[] STRING_SECTION(_ZL16kCancelTimerName) = "gAutoDestinationCancelTimer";
+static const char kCancelTimerRange[] STRING_SECTION(_ZL17kCancelTimerRange) = "[0, 1000]";
+static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
+
+namespace std {
+template <class C> struct char_traits;
+template <class T> class allocator;
+template <class C, class Traits = char_traits<C>, class Alloc = allocator<C> >
+class basic_string {
+public:
+    basic_string& operator=(const C* text)
+    {
+        _M_assign(text, text + __builtin_strlen(text));
+        return *this;
+    }
+    void _M_assign(const C* first, const C* last);
+
+private:
+    C* start;
+    C* finish;
+    C* endOfStorage;
+    C staticBuffer[12];
+};
+typedef basic_string<char> string;
+template <class C, class Traits, class Alloc>
+bool operator==(const basic_string<C, Traits, Alloc>& text, const C* other);
+template <class T> struct less;
+template <class T1, class T2> struct pair;
+}
+
+// The STLport red-black tree behind CTweakable's name map: only the header node (the
+// end() sentinel, first member) and the heterogeneous lookup used here are declared.
+namespace stlp_priv {
+struct _Rb_tree_node_base {
+    int _M_color;
+    _Rb_tree_node_base* _M_parent;
+    _Rb_tree_node_base* _M_left;
+    _Rb_tree_node_base* _M_right;
+};
+template <class Pair> struct _Select1st;
+template <class Value> struct _MapTraitsT;
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+class _Rb_tree {
+public:
+    template <class KT> _Rb_tree_node_base* _M_find(const KT& key) const;
+    _Rb_tree_node_base _M_header;
+    unsigned int _M_node_count;
+};
+}
+
+namespace vox {
+enum VoxFileAccessMode { VoxFileAccessRead };
+enum VoxFileSeekOrigin { VoxFileSeekSet, VoxFileSeekCurrent, VoxFileSeekEnd };
+
+struct VoxIOFunc {
+    int (*read)(void* buffer, int size, int count, void* file);
+    void* unknown4;
+    int (*seek)(void* file, int offset, VoxFileSeekOrigin origin);
+    int (*tell)(void* file);
+    void* (*open)(const char* path, VoxFileAccessMode mode);
+    void (*close)(void* file);
+};
+
+class FileSystemInterface {
+public:
+    static FileSystemInterface* GetInstance();
+    static VoxIOFunc m_IOFunc;
+};
+
+class VoxEngine {
+public:
+    static VoxEngine* GetVoxEngine();
+    virtual void slot00();
+    virtual void slot01();
+    virtual void Initialize();              // +8
+};
+}
+
+namespace glf {
+class App;
+}
+
+namespace glitch {
+
+class IDevice;
+enum ELOG_LEVEL {};
+
+namespace memory {
+enum E_MEMORY_HINT { EMH_DEFAULT };
+}
+
+namespace core {
+template <class T, memory::E_MEMORY_HINT H> class SAllocator;
+typedef std::basic_string<char, std::char_traits<char>, SAllocator<char, memory::EMH_DEFAULT> > stringc;
+}
+
+namespace debugger {
+
+// The tweak pages (124 bytes each).
+class CTweakable {
+public:
+    CTweakable(IDevice* device);
+    virtual ~CTweakable();
+    virtual void onSetValue(const std::string& name);
+
+    void registerVariable(const char* name, float& value);
+    void registerVariable(const char* name, int& value);
+    void registerVariable(const char* name, bool& value);
+    void registerVariable(const char* name, core::stringc& value);
+
+    // A registered variable's entry in the name map.
+    struct SMapping {
+        unsigned char unknown000[8];
+        std::string range;                  // +8
+        std::string desc;                   // +32
+    };
+    typedef std::pair<const std::string, SMapping> MappingValue;
+    struct MappingNode : stlp_priv::_Rb_tree_node_base {
+        std::string name;                   // +16
+        SMapping mapping;                   // +40
+    };
+    stlp_priv::_Rb_tree<std::string, std::less<std::string>, MappingValue,
+                        stlp_priv::_Select1st<MappingValue>, stlp_priv::_MapTraitsT<MappingValue>,
+                        std::allocator<MappingValue> > mappings;   // +4
+
+protected:
+    unsigned char unknown018[0x54 - 0x18];
+    std::string pageName;                   // +0x54
+    unsigned char unknown06c[124 - 0x6c];
+};
+
+}
+
+struct SEvent {
+    struct SMouseInput {
+        int X;                              // +8
+        int Y;                              // +12
+        float Wheel;                        // +16
+        int Event;                          // +20
+    };
+
+    struct SKeyInput {
+        int Key;                            // +8
+        int Char;                           // +12
+        bool PressedDown;                   // +16
+        bool Shift;                         // +17
+        bool Control;                       // +18
+    };
+
+    int EventType;
+    int unknown04;
+    union {
+        SMouseInput MouseInput;
+        SKeyInput KeyInput;
+    };
+};
+
+class IReferenceCounted {
+public:
+    bool drop() const;
+};
+
+class IEventReceiver {
+public:
+    virtual ~IEventReceiver() {}
+    virtual bool onEvent(const SEvent& event) = 0;
+    // Not a retail slot: an undefined key function that keeps the vtable external.
+    virtual void keyFunction();
+};
+
+namespace os {
+
+class Timer {
+public:
+    static unsigned int getMicroSeconds();
+};
+
+class Printer {
+public:
+    static void setLogLevel(ELOG_LEVEL level);
+};
+
+}
+
+namespace core {
+
+template <class T> struct position2d {
+    T X;
+    T Y;
+};
+
+}
+
+namespace video {
+
+class CTextureManager;
+enum E_ORIENTATION {};
+
+struct ScreenSize {
+    int Width;
+    int Height;
+};
+
+struct ScreenTarget {
+    unsigned char unknown0[12];
+    ScreenSize size;                        // +12
+};
+
+class IVideoDriver {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void setTextureCreationFlag(int flag, bool enabled); // +0x80
+
+    void setOrientation(E_ORIENTATION orientation);
+    int getFPS() const;
+    int getPrimitiveCountDrawn(unsigned int index) const;
+    int getDrawCallCount() const;
+    int getDrawCall2DCount() const;
+
+    unsigned char unknown004[136 - 4];
+    unsigned int features;                  // +136
+    unsigned char unknown08c[156 - 140];
+    unsigned int flags;                     // +156
+    unsigned char unknown0a0[204 - 160];
+    ScreenTarget** targetsEnd;              // +204
+    unsigned char unknown0d0[224 - 208];
+    CTextureManager* textureManager;        // +224
+};
+
+}
+
+namespace io {
+
+class IReadFile : public IReferenceCounted {
+public:
+    virtual ~IReadFile();
+    virtual void slot08();
+    virtual int read(void* destination, unsigned int size); // +12
+    virtual void slot10();
+    virtual void slot14();
+    virtual bool seek(long offset, bool relative); // +24
+    virtual void slot1c();
+    virtual long getSize() const;           // +32
+    virtual long getPos() const;            // +36
+};
+
+class IFileSystem {
+public:
+    virtual ~IFileSystem();
+    virtual void slot08();
+    virtual IReadFile* createAndOpenFile(const char* name); // +12
+    virtual void slot10();
+    virtual void slot14();
+    virtual void slot18();
+    virtual void slot1c();
+    virtual void slot20();
+    virtual void slot24();
+    virtual void slot28();
+    virtual void slot2c();
+    virtual bool changeWorkingDirectoryTo(const char* path); // +0x30
+};
+
+}
+
+class DeviceTimer {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual int getTime();                  // +0x0c
+};
+
+class IEventReceiver;
+
+class IDevice : public IReferenceCounted {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void setResizable(bool resizable); // +0x38
+
+    void setEventReceiver(IEventReceiver* receiver);
+
+    unsigned char unknown04[16 - 4];
+    video::IVideoDriver* videoDriver;       // +16
+    unsigned char unknown14[32 - 20];
+    DeviceTimer* timer;                     // +32
+    unsigned char unknown24[52 - 36];
+    io::IFileSystem* fileSystem;            // +52
+};
+
+IDevice* createDeviceEx(glf::App* app);
+
+namespace collada {
+
+class CAnimationStreamingManager {
+public:
+    static CAnimationStreamingManager* Instance;
+    void checkMemoryUsage();
+
+    unsigned char unknown00[24];
+    unsigned int memoryBudget;              // +24
+};
+
+class CColladaDatabase;
+
+class CColladaFactory {
+public:
+    virtual ~CColladaFactory();
+};
+
+}
+
+}
+
+// Both factories are header-inline singletons: getInstance constructs a guarded static on
+// first use and registers its destructor. Retail keeps the WEAK getInstance and D1 copies
+// in this file and the D0 copies in CGameFactory.cpp. Each view declares one undefined
+// key function so that the vtable stays external; the slot order is not claimed.
+class CGameFactory : public glitch::collada::CColladaFactory {
+public:
+    virtual ~CGameFactory() {}
+    virtual void* createMaterial();
+
+    static __attribute__((used)) CGameFactory* getInstance()
+    {
+        static CGameFactory gf;
+        return &gf;
+    }
+};
+
+class CLightFactory : public glitch::collada::CColladaFactory {
+public:
+    explicit CLightFactory(bool morph);
+    virtual ~CLightFactory() {}
+    virtual void* createScene(const glitch::collada::CColladaDatabase& database);
+
+    static __attribute__((used)) CLightFactory* getInstance()
+    {
+        static CLightFactory sLightFactory(false);
+        return &sLightFactory;
+    }
+
+private:
+    bool morph;                             // +4
+};
+
+class SpawnPoint {
+public:
+    static void spawn(int metatype);
+};
+
+class WantedLevelManager {
+public:
+    virtual ~WantedLevelManager();
+
+    // A header inline (WEAK in retail; the allocation names WantedLevelManager.h line 111).
+    static __attribute__((used)) WantedLevelManager* getInstance()
+    {
+        if (!sWlm)
+            sWlm = new (kWantedLevelManagerHeader, 111, 1) WantedLevelManager();
+        return sWlm;
+    }
+
+    static WantedLevelManager* sWlm;
+
+private:
+    WantedLevelManager();
+
+    unsigned char unknown04[0x68 - 4];      // sizeof(WantedLevelManager) == 0x68
+};
+
+namespace glf {
+
+struct CreationSettings {
+    unsigned char unknown00[8];
+    int width;                              // +8
+    int height;                             // +12
+    bool unknown10;                         // +16
+    bool unknown11;                         // +17
+    bool unknown12;                         // +18
+    bool unknown13;                         // +19
+    bool unknown14;                         // +20
+    bool unknown15;                         // +21
+    unsigned char unknown16[32 - 22];
+    unsigned char unknown20;                // +32
+    unsigned char unknown21;                // +33
+    unsigned char unknown22[44 - 34];
+    char name[16];                          // +44
+};
+
+enum GamepadType {};
+enum Orientation { OrientationUnknown };
+enum Event { EVENT_NONE };
+
+class InputManager {
+public:
+    void EmulateGamepadWin32(GamepadType type);
+};
+
+class App {
+public:
+    enum CreationFlag {};
+
+    // Virtual slots in retail _ZTV11Application order; unnamed slots are placeholders.
+    App(CreationFlag flag);
+    virtual void Init(CreationSettings& settings);      // +0x00
+    virtual void slot01();
+    virtual void slot02();
+    virtual void Destroy();                             // +0x0c
+    virtual void slot04();
+    virtual void Update();                              // +0x14
+    virtual void slot06();
+    virtual void BeginProfilerEvent(const char* name);  // +0x1c
+    virtual void EndProfilerEvent();                    // +0x20
+    virtual void slot09();
+    virtual void DeviceKeyPress(int key);               // +0x28
+    virtual void IntterruptPause();                     // +0x2c
+    virtual void ResumeFromInterrupt();                 // +0x30
+    virtual void InternalInterrupt(bool resume);        // +0x34
+    virtual void slot14();
+    virtual void SetOrientation(Orientation orientation); // +0x3c
+    virtual ~App();                                     // +0x40, +0x44
+    virtual void HandleEvent(Event event, const void* data); // +0x48
+
+    InputManager* GetInputMgr();
+    void EnableProfilerEvents(bool enable);
+
+private:
+    unsigned char unknown00004[0x17998 - 4];
+};
+
+}
+
+// Events (retail vtables: D1, D0, getEventID).
+class IEvent {
+public:
+    explicit IEvent(int eventID) : eventID(eventID) {}
+    virtual ~IEvent() {}
+    virtual int getEventID() const { return eventID; }
+
+private:
+    int eventID;                            // +4
+};
+
+class EvKeyboard : public IEvent {
+public:
+    EvKeyboard(int key, int character, bool pressed, bool shift, bool control)
+        : IEvent(0), key(key), character(character), pressed(pressed), shift(shift), control(control),
+          unknown13(false)
+    {
+    }
+
+    int key;                                // +8
+    int character;                          // +12
+    bool pressed;                           // +16
+    bool shift;                             // +17
+    bool control;                           // +18
+    bool unknown13;                         // +19
+};
+
+class EvMouseButton : public IEvent {
+public:
+    EvMouseButton(int button, bool pressed, short x, short y)
+        : IEvent(2), button(button), pressed(pressed), x(x), y(y)
+    {
+    }
+
+    int button;                             // +8
+    bool pressed;                           // +12
+    short x;                                // +14
+    short y;                                // +16
+};
+
+class EvMouseWheel : public IEvent {
+public:
+    explicit EvMouseWheel(int delta) : IEvent(3), delta(delta) {}
+
+    int delta;                              // +8
+};
+
+class EventManager {
+public:
+    void raise(const IEvent& event);
+
+    static EventManager* s_eventManager;
+};
+
+class DebugConsole {
+public:
+    static DebugConsole* getInstance();
+    void onKeyboardEvent(glitch::SEvent::SKeyInput input);
+};
+
+class IUpdatable {
+public:
+    virtual ~IUpdatable();
+    virtual void update(double dt);         // +0x08
+};
+
+class IDrawable {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual int getDrawingLayer() const;    // +0x10
+
+    // The draw-list ordering predicate, a header inline that retail keeps as a WEAK copy
+    // in this file; its sort caller is not matched yet, so `used` emits it (kept_weak).
+    static __attribute__((used)) bool comp(IDrawable* left, IDrawable* right)
+    {
+        return left->getDrawingLayer() < right->getDrawingLayer();
+    }
+};
+
+class GameState {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual bool isA(int type);             // +0x2c
+};
+
+// Game states: opaque views sized as in retail.
+class StateBase {
+};
+
+class GSLoading : public StateBase {
+public:
+    GSLoading();
+    static bool isGameLoaded();
+
+private:
+    unsigned char storage[16];
+};
+
+class GSInGameMenu : public StateBase {
+public:
+    GSInGameMenu();
+
+private:
+    unsigned char storage[20];
+};
+
+class GSMoviePlayer : public StateBase {
+public:
+    GSMoviePlayer();
+
+private:
+    unsigned char storage[20];
+};
+
+class GSMainMenu : public StateBase {
+public:
+    GSMainMenu();
+
+private:
+    unsigned char storage[20];
+};
+
+class GSInterruptLoading : public StateBase {
+public:
+    GSInterruptLoading();
+
+private:
+    unsigned char storage[24];
+};
+
+class StateMachine : public IUpdatable {
+public:
+    StateMachine();
+    ~StateMachine();
+
+    // Header inlines (WEAK copies in retail) that retail calls from this file without
+    // inlining them; noinline keeps that.
+    static __attribute__((noinline)) StateMachine* getInstance()
+    {
+        static StateMachine sm;
+        return &sm;
+    }
+
+    // Each allocates the state through the tagged allocator (the header path and its
+    // line numbers, 93 and 87) and hands it to the state machine.
+    template <class T> __attribute__((noinline)) T* pushState()
+    {
+        T* state = new (kStateMachineHeader, 93, 1) T();
+        _pushState(state);
+        return state;
+    }
+
+    template <class T> __attribute__((noinline)) T* switchState()
+    {
+        T* state = new (kStateMachineHeader, 87, 1) T();
+        _switchState(state);
+        return state;
+    }
+
+    void _pushState(StateBase* state);
+    void _switchState(StateBase* state);
+    void popState();
+
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void pause();                   // +0x18
+
+    int getStackSize() const { return stackEnd - stackBegin; }
+    GameState* getCurrentState() const { return stackEnd[-1]; }
+
+private:
+    int unknown04[2];
+    GameState** stackBegin;                 // +12
+    GameState** stackEnd;                   // +16
+    unsigned char unknown14[40 - 20];       // sizeof(StateMachine) == 40
+};
+
+// Retail callers of these two are not matched yet.
+template GSMainMenu* StateMachine::switchState<GSMainMenu>();
+template GSInterruptLoading* StateMachine::pushState<GSInterruptLoading>();
+
+class MenuManager {
+public:
+    static MenuManager* getInstance();
+    void update(StateMachine* stateMachine);
+    int getDepth() const;
+    void pop(bool animate);
+};
+
+class SoundManager : public IUpdatable {
+public:
+    SoundManager();
+
+    // An inline header member (WEAK in retail; the allocation names SoundManager.h line 396).
+    // Retail calls it from this file without inlining it; noinline keeps that.
+    static __attribute__((noinline)) SoundManager* getInstance()
+    {
+        if (!s_soundManager)
+            s_soundManager = new (kSoundManagerHeader, 396, 1) SoundManager();
+        return s_soundManager;
+    }
+
+    void BlockSounds(bool block);
+    void stopAllSounds(int mode);
+    void playLowFpsMusic(int sound, bool loop);
+    void resumeAllSounds();
+    void init();
+    void unInit();
+    void stopLowFpsMusic();
+
+    static SoundManager* s_soundManager;
+
+    unsigned char unknown004[572 - 4];
+    bool paused;                            // +572
+    unsigned char unknown23d[740 - 573];    // sizeof(SoundManager) == 0x2e4
+};
+
+class CHudManager {
+public:
+    void disable();
+
+    static CHudManager* s_hudManager;
+
+    unsigned char unknown000[233];
+    bool unknown0e9;                        // +233
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isSkipButtonVisible() const;
+};
+
+class AchievementManager {
+public:
+    void clear();
+
+    static AchievementManager* s_achievementManager;
+};
+
+class WeaponManager {
+public:
+    void clean();
+
+    static WeaponManager* s_weaponManager;
+};
+
+class Mission {
+public:
+    int getState() const;
+};
+
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+    static void tearDown();
+
+    int unknown00;
+    Mission* mission;                       // +4
+};
+
+class GS3DStuff {
+public:
+    static void tearDown();
+    static void setPerformanceType(const char* renderer);
+    static void loadPerformanceProfile(const char* path);
+
+    static int s_perfConfig;
+};
+
+class SaveGame {
+public:
+    SaveGame();
+    ~SaveGame();
+
+    static const char* GetDefaultFilename();
+    void SampleAndSave(const char* filename);
+
+private:
+    int unknown00[2];
+};
+
+class Vehicle {
+public:
+    static void RegisterCarSoundsCallbacks();
+    static void UnRegisterCarSoundsCallbacks();
+};
+
+class SceneAnimationSet {
+public:
+    static void destroyColladaDatabase();
+};
+
+class CControlManager {
+public:
+    CControlManager();
+    ~CControlManager();
+
+private:
+    unsigned char storage[40];
+};
+
+// The movie player at +0x179d8 is deleted without a virtual destructor.
+class MoviePlayer {
+public:
+    virtual void open(const char* movie);
+};
+
+class FileSystemGlf {
+public:
+    FileSystemGlf();
+    virtual ~FileSystemGlf();
+};
+
+class AccelerometerGlf : public IUpdatable {
+public:
+    AccelerometerGlf(glf::InputManager& input);
+
+private:
+    unsigned char storage[76];
+};
+
+class TouchScreenGlf : public IUpdatable {
+public:
+    TouchScreenGlf(glf::InputManager& input);
+
+private:
+    unsigned char storage[476];
+};
+
+class FileSystemBase {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual const char* getResourcesPath(); // +0x0c
+
+    static FileSystemBase* s_fileSystemBase;
+};
+
+struct Matrix4 {
+    float m[16];
+    bool definitelyIdentity;
+};
+
+class ASprite {
+public:
+    static Matrix4 s_global_transform;
+};
+
+namespace Menus {
+class OptionGameSettings {
+public:
+    static int GetOrientation();
+    static void SetOrientation(int orientation);
+};
+}
+
+class FileManager {
+public:
+    static void Destroy();
+    const char* _GetDvdName(int index);
+
+    static FileManager* s_mgr;
+};
+
+// The tweak pages (glitch::debugger::CTweakable, 124 bytes each).
+// Stands in for CTweakable::setRangeDesc(name, range, desc), which GCC specialised in
+// retail into a local IPA clone for the constant empty description; its body
+// reproduces the clone's code (find the variable, then set its range and description).
+void tweakableSetRangeDesc(glitch::debugger::CTweakable* tweakable, const char* name, const char* range);
+
+// The constructors are header inlines (retail binds C1 WEAK, with no C2) that retail
+// calls from PostInit without inlining them; noinline keeps that. A key function
+// declared here and defined elsewhere keeps each vtable out of this file; `used` emits
+// the inline destructors that retail reaches through those vtables.
+class GlobalTweaks : public glitch::debugger::CTweakable {
+public:
+    __attribute__((noinline)) GlobalTweaks();
+    virtual __attribute__((used)) ~GlobalTweaks() {}
+    virtual void keyFunction();
+
+    // Spawns the selected debug metatype when the "gDebugSpawn" tweak is set.
+    virtual __attribute__((used)) void onSetValue(const std::string& name)
+    {
+        if (name == kDebugSpawn && gDebugSpawn && gDebugMetatype > 0)
+            SpawnPoint::spawn(gDebugMetatype);
+    }
+};
+
+class PlayerDebugs : public glitch::debugger::CTweakable {
+public:
+    __attribute__((noinline)) PlayerDebugs();
+    virtual __attribute__((used)) ~PlayerDebugs() {}
+    virtual void keyFunction();
+};
+
+class NPCDebugs : public glitch::debugger::CTweakable {
+public:
+    NPCDebugs();
+    virtual __attribute__((used)) ~NPCDebugs() {}
+    virtual void keyFunction();
+};
+
+class OptimTweaks : public glitch::debugger::CTweakable {
+public:
+    OptimTweaks();
+    virtual __attribute__((used)) ~OptimTweaks() {}
+    virtual void keyFunction();
+    virtual void onSetValue(const std::string& name);
+};
+
+extern glitch::core::stringc gDebugPlayerBehavior;
+
+extern GlobalTweaks* gGlobalTweaks;
+extern PlayerDebugs* gPlayerDebugs;
+extern NPCDebugs* gNPCDebugs;
+extern OptimTweaks* gOptimTweaks;
+
+class StringManager {
+public:
+    StringManager();
+    virtual ~StringManager();
+
+    static const char* LANGUAGES[];
+
+    int language;                           // +4
+    unsigned char unknown008[424 - 8];
+};
+
+class MyProfilerScope {
+public:
+    MyProfilerScope(const char* name, const char* file, const char* function, unsigned int line);
+    ~MyProfilerScope();
+
+private:
+    const char* name;                       // +0
+    const char* file;                       // +4
+    const char* function;                   // +8
+    unsigned int line;                      // +12
+};
+
+// STLport-style list with the custom allocator: only the sentinel node is stored in
+// the object, and push_back is inlined.
+struct ListNodeBase {
+    ListNodeBase* next;
+    ListNodeBase* prev;
+};
+
+template <class T>
+struct ListNode : ListNodeBase {
+    T value;                                // +8
+};
+
+template <class T>
+struct ListIterator {
+    ListNodeBase* node;
+
+    explicit ListIterator(ListNodeBase* n) : node(n) {}
+    T operator*() const { return static_cast<ListNode<T>*>(node)->value; }
+    ListIterator& operator++()
+    {
+        node = node->next;
+        return *this;
+    }
+    bool operator==(const ListIterator& other) const { return node == other.node; }
+    bool operator!=(const ListIterator& other) const { return !(*this == other); }
+};
+
+template <class T>
+class AppList {
+public:
+    AppList()
+    {
+        node.next = &node;
+        node.prev = &node;
+    }
+
+    ~AppList() { clear(); }
+
+    ListIterator<T> begin() { return ListIterator<T>(node.next); }
+    ListIterator<T> end() { return ListIterator<T>(&node); }
+
+    void push_back(T value)
+    {
+        ListNode<T>* added = static_cast<ListNode<T>*>(CustomAlloc(sizeof(ListNode<T>)));
+        added->value = value;
+        ListNodeBase* previous = node.prev;
+        added->next = &node;
+        added->prev = previous;
+        previous->next = added;
+        node.prev = added;
+    }
+
+    ListIterator<T> erase(ListIterator<T> position)
+    {
+        ListNodeBase* next = position.node->next;
+        ListNodeBase* previous = position.node->prev;
+        previous->next = next;
+        next->prev = previous;
+        CustomFree(position.node, 0);
+        return ListIterator<T>(next);
+    }
+
+    void clear()
+    {
+        ListNodeBase* end = &node;
+        ListNodeBase* current = end->next;
+        while (current != end) {
+            ListNodeBase* temp = current;
+            current = current->next;
+            CustomFree(temp, 0);
+        }
+        node.next = end;
+        node.prev = end;
+    }
+
+    ListNodeBase node;
+};
+
+class Application : public glf::App, public glitch::IEventReceiver {
+public:
+    Application();
+    // Declared first and not defined here: HandleEvent is the key function.
+    virtual void HandleEvent(glf::Event event, const void* data);
+    virtual void Init(glf::CreationSettings& settings);
+    virtual void Destroy();
+    virtual void Update();
+    virtual void BeginProfilerEvent(const char* name);
+    virtual void EndProfilerEvent();
+    virtual void DeviceKeyPress(int key);
+    virtual void IntterruptPause();
+    virtual void ResumeFromInterrupt();
+    virtual void InternalInterrupt(bool resume);
+    virtual void SetOrientation(glf::Orientation orientation);
+    virtual bool onEvent(const glitch::SEvent& event);
+    virtual ~Application();
+
+    static Application* GetInstance();
+
+    void Init(glitch::IDevice* device);
+    void InitWin32(glitch::IDevice* device);
+    void InitIPhone(glitch::IDevice* device, float unknown0, float unknown1, float unknown2, float unknown3);
+    void InitIPhoneFileSystem();
+    void PostInit();
+    void PostPostInit(glitch::IDevice* device);
+    void UpdateAfterMovie();
+    void _Update(int dt);
+    void Quit();
+    void Pause();
+    void ExitApplication();
+    void startSoundThread();
+    void stopSoundThread();
+    void suspendGame();
+    void resumeGame();
+    int IGPGLLIVELanguageSwitch(int unknown, bool allowExtended);
+    void GetScreenDimensions(int& width, int& height) const;
+    void GetScreenScaleFactors(float& scaleX, float& scaleY) const;
+    void getScreenCenter(glitch::core::position2d<int>& center) const;
+    void SetDrawAll(bool drawAll);
+    void RegisterForUpdate(IUpdatable* updatable);
+    void RegisterForIrrlichtEvents(glitch::IEventReceiver* receiver);
+    void RegisterForDrawingInScene(IDrawable* drawable);
+    void UnRegisterForIrrlichtEvents(glitch::IEventReceiver* receiver);
+    void UnRegisterForDrawingOnHUD(IDrawable* drawable);
+    void UnRegisterForDrawingInScene(IDrawable* drawable);
+    void UnRegisterForUpdate(IUpdatable* updatable);
+
+    static bool s_isInIGP;
+
+    AppList<IUpdatable*> updatables;                    // +0x1799c
+    AppList<IDrawable*> sceneDrawables;                 // +0x179a4
+    AppList<IDrawable*> hudDrawables;                   // +0x179ac
+    AppList<glitch::IEventReceiver*> eventReceivers;    // +0x179b4
+    glitch::IDevice* device;                            // +0x179bc
+    int unknown179c0[3];
+    FileSystemGlf* fileSystem;                          // +0x179cc
+    TouchScreenGlf* touchScreen;                        // +0x179d0
+    AccelerometerGlf* accelerometer;                    // +0x179d4
+    MoviePlayer* moviePlayer;                           // +0x179d8
+    StateMachine* stateMachine;                         // +0x179dc
+    StringManager* stringManager;                       // +0x179e0
+    CControlManager* controlManager;                    // +0x179e4
+    bool flag179e8;                                     // +0x179e8
+    int unknown179ec[3];
+    float value179f8;                                   // +0x179f8
+    int value179fc;                                     // +0x179fc
+    bool drawAll;                                       // +0x17a00
+    bool soundNeedsInit;                                // +0x17a01
+    bool flag17a02;                                     // +0x17a02
+    glitch::IReferenceCounted* object17a04;             // +0x17a04
+    bool soundThreadRunning;                            // +0x17a08
+    int resumeData;                                     // +0x17a0c
+};
+
+// The iPhone initialisation path is stubbed on Android: it writes through a null state
+// pointer that the Android build never sets up.
+struct IPhoneState {
+    bool initialised;
+};
+
+// Returned by value; the Android build reports no preferred languages.
+struct PreferredLanguages {
+    int unknown0;
+    int unknown4;
+    int unknown8;
+};
+
+int isinGLLive()
+{
+    return 0;
+}
+
+void setisinGLLive()
+{
+}
+
+PreferredLanguages GetPreferredLanguages()
+{
+    PreferredLanguages languages;
+    languages.unknown0 = 0;
+    languages.unknown4 = 0;
+    languages.unknown8 = 0;
+    return languages;
+}
+
+void showStatusBar(bool)
+{
+}
+
+void setPromptOrientation(bool)
+{
+}
+
+glitch::video::IVideoDriver* GetVideoDriver()
+{
+    return Application::GetInstance()->device->videoDriver;
+}
+
+glitch::video::CTextureManager* GetTextureManager()
+{
+    return Application::GetInstance()->device->videoDriver->textureManager;
+}
+
+int Application::IGPGLLIVELanguageSwitch(int, bool allowExtended)
+{
+    int language = GetInstance()->stringManager->language;
+    if (language > 5 && !allowExtended) {
+        language = 0;
+    }
+    return language;
+}
+
+void Application::InitIPhoneFileSystem()
+{
+}
+
+void Application::InitIPhone(glitch::IDevice*, float, float, float, float)
+{
+    IPhoneState* state = 0;
+    state->initialised = true;
+}
+
+MyProfilerScope::MyProfilerScope(const char* scopeName, const char* scopeFile, const char* scopeFunction,
+                                 unsigned int scopeLine)
+    : name(scopeName), file(scopeFile), function(scopeFunction), line(scopeLine)
+{
+}
+
+MyProfilerScope::~MyProfilerScope()
+{
+}
+
+void VoxBeginScope(const char*)
+{
+}
+
+void VoxEndScope()
+{
+}
+
+void Application::BeginProfilerEvent(const char*)
+{
+}
+
+void Application::EndProfilerEvent()
+{
+}
+
+// vox file callbacks routed through glitch::io::IReadFile. The file system is reached
+// through the device at +0x179bc, then +52; its open slot is +12.
+void* openWrapper(const char* name, vox::VoxFileAccessMode)
+{
+    return Application::GetInstance()->device->fileSystem->createAndOpenFile(name);
+}
+
+void closeWrapper(void* handle)
+{
+    static_cast<glitch::io::IReadFile*>(handle)->drop();
+}
+
+// Retail forwards the third argument as the byte count.
+int readWrapper(void* destination, int, int count, void* handle)
+{
+    return static_cast<glitch::io::IReadFile*>(handle)->read(destination, count);
+}
+
+int seekWrapper(void* handle, int offset, vox::VoxFileSeekOrigin origin)
+{
+    glitch::io::IReadFile* file = static_cast<glitch::io::IReadFile*>(handle);
+    switch (origin) {
+    case vox::VoxFileSeekSet:
+        return file->seek(offset, false);
+    case vox::VoxFileSeekCurrent:
+        return file->seek(offset, true);
+    case vox::VoxFileSeekEnd:
+        return file->seek(file->getSize(), false);
+    default:
+        return file->seek(offset, false);
+    }
+}
+
+int tellWrapper(void* handle)
+{
+    return static_cast<glitch::io::IReadFile*>(handle)->getPos();
+}
+
+void Application::GetScreenDimensions(int& width, int& height) const
+{
+    // The size is copied by value, as with WCH's getScreenSize() result.
+    const glitch::video::ScreenSize size = device->videoDriver->targetsEnd[-1]->size;
+    width = size.Width;
+    height = size.Height;
+}
+
+// The screen scale factors relative to the 480x320 reference resolution.
+void Application::GetScreenScaleFactors(float& scaleX, float& scaleY) const
+{
+    int width;
+    int height;
+    GetScreenDimensions(width, height);
+    scaleX = width / 480.0f;
+    scaleY = height / 320.0f;
+}
+
+void Application::getScreenCenter(glitch::core::position2d<int>& center) const
+{
+    int width;
+    int height;
+    GetScreenDimensions(width, height);
+    center.X = width >> 1;
+    center.Y = height >> 1;
+}
+
+void Application::SetDrawAll(bool value)
+{
+    drawAll = value;
+}
+
+void Application::SetOrientation(glf::Orientation)
+{
+}
+
+// The first value seen is only recorded; later changes go to Application::HandleEvent
+// (vtable byte offset 0x48) with an empty string.
+void SetOrientation(glf::Event orientation)
+{
+    if (!prevOrientation) {
+        prevOrientation = orientation;
+        return;
+    }
+    if (prevOrientation == orientation)
+        return;
+    prevOrientation = orientation;
+    Application::GetInstance()->HandleEvent(orientation, "");
+}
+
+void Application::suspendGame()
+{
+    gIsSuspended = true;
+}
+
+void Application::resumeGame()
+{
+    gIsSuspended = false;
+}
+
+// AndroidGetSoundFielName (sic, retail spelling).
+const char* AndroidGetSoundFielName(int index)
+{
+    return FileManager::s_mgr->_GetDvdName(index);
+}
+
+// Reports which PowerVR family the GL renderer string names.
+const char* GetRendererName()
+{
+    const char* renderer = reinterpret_cast<const char*>(glGetString(0x1F01));
+    if (strncmp(rendererMBX, renderer, 11) == 0)
+        return rendererMBX;
+    return rendererSGX;
+}
+
+// Language code to StringManager language index.
+int Str2Lang(const char* code)
+{
+    int language = 0;
+    for (int i = 0; StringManager::LANGUAGES[i]; i++) {
+        if (strcasecmp(code, StringManager::LANGUAGES[i]) == 0) {
+            language = i;
+            break;
+        }
+    }
+    return language;
+}
+
+void Application::Init(glf::CreationSettings& settings)
+{
+    strcpy(settings.name, &kGameName[0]);
+    settings.unknown10 = true;
+    settings.unknown20 = 16;
+    settings.unknown21 = 16;
+    settings.unknown14 = false;
+    settings.unknown13 = false;
+    settings.unknown11 = false;
+    settings.unknown15 = false;
+    settings.width = nativegetDeviceWidth();
+    settings.height = 480;
+
+    char* text = new char[200];
+    sprintf(text, kScreenWidthFormat, settings.width);
+    appDebugLog(logTag, text);
+    delete text;
+
+    GetInputMgr()->EmulateGamepadWin32((glf::GamepadType)5);
+    glf::App::Init(settings);
+}
+
+// Pauses the current state, with an autosave when a game is loaded.
+void Application::Pause()
+{
+    stateMachine->pause();
+    if (GSLoading::isGameLoaded()) {
+        SaveGame save;
+        save.SampleAndSave(SaveGame::GetDefaultFilename());
+    }
+}
+
+void Application::stopSoundThread()
+{
+    if (soundThreadRunning) {
+        SoundManager::getInstance()->stopLowFpsMusic();
+        soundThreadRunning = false;
+    }
+}
+
+// Forwards glitch input events to the registered receivers, the debug console and the
+// game event manager.
+bool Application::onEvent(const glitch::SEvent& event)
+{
+    bool handled = false;
+    for (ListIterator<glitch::IEventReceiver*> it = eventReceivers.begin(); it != eventReceivers.end(); ++it)
+        handled |= (*it)->onEvent(event);
+
+    if (event.EventType == 2) {
+        DebugConsole::getInstance()->onKeyboardEvent(event.KeyInput);
+        if (event.KeyInput.Key == 98 && event.KeyInput.PressedDown) {
+            glitch::video::IVideoDriver* driver = device->videoDriver;
+            driver->setTextureCreationFlag(256, !((driver->features >> 8) & 1));
+        }
+        EventManager::s_eventManager->raise(EvKeyboard(event.KeyInput.Key, event.KeyInput.Char,
+                                                       event.KeyInput.PressedDown, event.KeyInput.Shift,
+                                                       event.KeyInput.Control));
+        handled = true;
+    } else if (event.EventType == 1) {
+        switch (event.MouseInput.Event) {
+        case 2:
+        case 5:
+            EventManager::s_eventManager->raise(
+                EvMouseButton(1, event.MouseInput.Event == 2, event.MouseInput.X, event.MouseInput.Y));
+            break;
+        case 7:
+            EventManager::s_eventManager->raise(EvMouseWheel((int)event.MouseInput.Wheel));
+            break;
+        }
+        handled = true;
+    }
+    return handled;
+}
+
+void Application::UnRegisterForIrrlichtEvents(glitch::IEventReceiver* receiver)
+{
+    if (receiver) {
+        ListIterator<glitch::IEventReceiver*> it = eventReceivers.begin();
+        while (eventReceivers.end() != it) {
+            ListIterator<glitch::IEventReceiver*> next = it;
+            ++next;
+            if (receiver == *it)
+                eventReceivers.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::UnRegisterForDrawingOnHUD(IDrawable* drawable)
+{
+    if (drawable) {
+        ListIterator<IDrawable*> it = hudDrawables.begin();
+        while (hudDrawables.end() != it) {
+            ListIterator<IDrawable*> next = it;
+            ++next;
+            if (drawable == *it)
+                hudDrawables.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::UnRegisterForDrawingInScene(IDrawable* drawable)
+{
+    if (drawable) {
+        ListIterator<IDrawable*> it = sceneDrawables.begin();
+        while (sceneDrawables.end() != it) {
+            ListIterator<IDrawable*> next = it;
+            ++next;
+            if (drawable == *it)
+                sceneDrawables.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::UnRegisterForUpdate(IUpdatable* updatable)
+{
+    if (updatable) {
+        ListIterator<IUpdatable*> it = updatables.begin();
+        while (updatables.end() != it) {
+            ListIterator<IUpdatable*> next = it;
+            ++next;
+            if (updatable == *it)
+                updatables.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::RegisterForIrrlichtEvents(glitch::IEventReceiver* receiver)
+{
+    if (receiver)
+        eventReceivers.push_back(receiver);
+}
+
+// Retail walks to the end of the list before linking the new node there.
+void Application::RegisterForUpdate(IUpdatable* updatable)
+{
+    if (updatable) {
+        ListIterator<IUpdatable*> it(updatables.node.next);
+        ListIterator<IUpdatable*> end = updatables.end();
+        while (end != it)
+            ++it;
+        ListNode<IUpdatable*>* added =
+            static_cast<ListNode<IUpdatable*>*>(CustomAlloc(sizeof(ListNode<IUpdatable*>)));
+        added->value = updatable;
+        ListNodeBase* previous = updatables.node.prev;
+        added->next = it.node;
+        added->prev = previous;
+        previous->next = added;
+        updatables.node.prev = added;
+    }
+}
+
+// Initialises the sound manager on first use and marks the sound thread as running.
+void Application::startSoundThread()
+{
+    if (soundNeedsInit) {
+        SoundManager::getInstance()->init();
+        RegisterForUpdate(SoundManager::getInstance());
+        Vehicle::RegisterCarSoundsCallbacks();
+        soundNeedsInit = false;
+    }
+    if (!soundThreadRunning) {
+        soundThreadRunning = true;
+    }
+}
+
+// Ticks the registered updatables, the state machine and the menus, and keeps the
+// periodic FPS and memory statistics timers.
+void Application::_Update(int dt)
+{
+    unsigned int start = glitch::os::Timer::getMicroSeconds();
+    for (ListIterator<IUpdatable*> it = updatables.begin(); it != updatables.end(); ++it)
+        (*it)->update(dt);
+    stateMachine->update(dt);
+    MenuManager::getInstance()->update(stateMachine);
+
+    glitch::video::IVideoDriver* driver = device->videoDriver;
+
+    static int fps_time = device->timer->getTime();
+    int now = device->timer->getTime();
+    if (now - fps_time > 2000) {
+        fps_time = now;
+        if (g_printFps) {
+            driver->getFPS();
+            driver->getPrimitiveCountDrawn(0);
+            driver->getDrawCallCount();
+            driver->getDrawCall2DCount();
+        }
+    }
+
+    static int mem_time = device->timer->getTime();
+    now = device->timer->getTime();
+    if (now - mem_time > 4000) {
+        mem_time = now;
+        if (g_printMem)
+            PrintMemStats();
+    }
+
+    gUpdateTime += glitch::os::Timer::getMicroSeconds() - start;
+
+    char* text = new char[100];
+    sprintf(text, kFpsFormat, driver->getFPS());
+    delete text;
+}
+
+// Saves when needed and tears the game down.
+void Application::Quit()
+{
+    if (GSLoading::isGameLoaded() && StoryManager::getInstance()->mission->getState() != 4) {
+        SaveGame save;
+        save.SampleAndSave(SaveGame::GetDefaultFilename());
+    }
+
+    stopSoundThread();
+    SoundManager::getInstance()->unInit();
+    AchievementManager::s_achievementManager->clear();
+
+    if (stateMachine) {
+        while (stateMachine->getStackSize() > 0)
+            stateMachine->popState();
+    }
+
+    WeaponManager::s_weaponManager->clean();
+    StoryManager::tearDown();
+    GS3DStuff::tearDown();
+
+    if (moviePlayer)
+        delete moviePlayer;
+    moviePlayer = 0;
+    delete accelerometer;
+    accelerometer = 0;
+    delete touchScreen;
+    touchScreen = 0;
+    delete fileSystem;
+    fileSystem = 0;
+    delete controlManager;
+    controlManager = 0;
+    delete stringManager;
+    stringManager = 0;
+
+    Vehicle::UnRegisterCarSoundsCallbacks();
+    SceneAnimationSet::destroyColladaDatabase();
+}
+
+void Application::Destroy()
+{
+    Quit();
+    delete this;
+}
+
+void Application::ExitApplication()
+{
+    SoundManager::getInstance()->stopAllSounds(0);
+    appDestroy();
+}
+
+void Application::RegisterForDrawingInScene(IDrawable* drawable)
+{
+    if (drawable)
+        sceneDrawables.push_back(drawable);
+}
+
+// Handles Android-internal interruptions: resumes the low-FPS music or pauses into the
+// in-game menu.
+void Application::InternalInterrupt(bool resume)
+{
+    if (gFirstFrame)
+        return;
+
+    appDebugLog(logTag, kInternalInterruptResume);
+    if (resume) {
+        if (StateMachine::getInstance()->getCurrentState()->isA(3) || StateMachine::getInstance()->getCurrentState()->isA(2)
+            || StateMachine::getInstance()->getCurrentState()->isA(4)) {
+            appDebugLog(logTag, kInternalInterruptResume1);
+            SoundManager::getInstance()->playLowFpsMusic(13, true);
+        }
+        return;
+    }
+
+    SoundManager::getInstance()->BlockSounds(true);
+    SoundManager::getInstance()->stopAllSounds(2);
+    SoundManager::getInstance()->paused = true;
+    if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+        && !StateMachine::getInstance()->getCurrentState()->isA(2) && !StateMachine::getInstance()->getCurrentState()->isA(3)
+        && !StateMachine::getInstance()->getCurrentState()->isA(4) && !StateMachine::getInstance()->getCurrentState()->isA(0)
+        && !StateMachine::getInstance()->getCurrentState()->isA(5) && !bIsInCutScene
+        && !ScriptManager::getInstance()->isSkipButtonVisible())
+        Application::GetInstance()->stateMachine->pushState<GSInGameMenu>();
+    SoundManager::getInstance()->BlockSounds(false);
+}
+
+// Restores sounds and the in-game menu after an OS interruption.
+void ResumeStateFromInterrupt()
+{
+    if (gFirstFrame)
+        return;
+
+    SoundManager::getInstance()->resumeAllSounds();
+    SoundManager::getInstance()->BlockSounds(false);
+
+    if (InGameMenuA) {
+        Application::GetInstance()->stateMachine->pushState<GSInGameMenu>();
+        InGameMenuA = false;
+        SoundManager::getInstance()->stopAllSounds(0);
+        SoundManager::getInstance()->playLowFpsMusic(13, true);
+    } else if (StateMachine::getInstance()->getCurrentState()->isA(3)) {
+        if (MenuManager::getInstance()->getDepth() > 1)
+            MenuManager::getInstance()->pop(false);
+        SoundManager::getInstance()->playLowFpsMusic(13, true);
+    }
+
+    gSkipSplash = true;
+    if (isInIgp)
+        IGP_Start();
+}
+
+// Parses the "-option" command-line switches for texture streaming, memory tracking,
+// the batch files, the bdae file, rotation, the performance profile and the language,
+// then creates the Application.
+Application* NewApp(int argc, char** argv)
+{
+    g_loadBatch = true;
+    bool trackMem = false;
+    for (int i = 0; i < argc; ++i) {
+        if (*reinterpret_cast<const signed char*>(argv[i]) != '-')
+            continue;
+        const char* option = argv[i] + 1;
+        if (!strcasecmp(option, textureStreamingOption)) {
+            gUseTextureStreaming = true;
+        } else if (!strcasecmp(option, kTrackMem)) {
+            trackMem = true;
+            gTrackMem = true;
+        } else if (!strcasecmp(option, saveBatchOption)) {
+            g_saveBatch = true;
+            g_loadBatch = false;
+            g_batchFileName = argv[++i];
+        } else if (!strcasecmp(option, loadBatchOption)) {
+            g_loadBatch = true;
+            g_saveBatch = false;
+            if (i + 1 < argc && *reinterpret_cast<const signed char*>(argv[i + 1]) != '-')
+                g_batchFileName = argv[++i];
+        } else if (!strcasecmp(option, loadBdaeOption)) {
+            g_loadBdaeFileName = argv[++i];
+        } else if (!strcasecmp(option, rotateOption)) {
+            gUseRotatedScreen = true;
+        } else if (!strcasecmp(option, highOption)) {
+            gIsHighRes = true;
+            g_perfConfig = 2;
+        } else if (!strcasecmp(option, lowOption)) {
+            gIsHighRes = false;
+            g_perfConfig = 0;
+        } else if (!strcasecmp(option, langOption)) {
+            if (i + 1 < argc && *reinterpret_cast<const signed char*>(argv[i + 1]) != '-')
+                gLang = Str2Lang(argv[i + 1]);
+        }
+    }
+    if (!trackMem)
+        gTrackMem = false;
+    return new (kApplicationSource, 3428, 1) Application;
+}
+
+Application::~Application()
+{
+    delete gGlobalTweaks;
+    gGlobalTweaks = 0;
+    delete gPlayerDebugs;
+    gPlayerDebugs = 0;
+    delete gNPCDebugs;
+    gNPCDebugs = 0;
+    delete gOptimTweaks;
+    gOptimTweaks = 0;
+    device->drop();
+    FileManager::Destroy();
+    gOptimTweaks = 0;
+    gNPCDebugs = 0;
+    if (object17a04)
+        object17a04->drop();
+}
+
+// Miami moves the file system to the resources path. With g_saveBatch set it only
+// builds the batch mesh and exits. Otherwise it sets up the video driver, logging and
+// the sprite transform, then creates the control and string managers. PostPostInit and
+// the vox engine follow before GSMoviePlayer starts.
+void Application::Init(glitch::IDevice* newDevice)
+{
+    device = newDevice;
+    newDevice->fileSystem->changeWorkingDirectoryTo(FileSystemBase::s_fileSystemBase->getResourcesPath());
+    if (g_saveBatch) {
+        buildBatchMesh();
+        exit(0);
+    }
+    glitch::video::IVideoDriver* driver = GetVideoDriver();
+    driver->flags &= ~4u;
+    driver->setTextureCreationFlag(16, true);
+    glitch::os::Printer::setLogLevel(static_cast<glitch::ELOG_LEVEL>(1));
+    newDevice->setEventReceiver(this);
+
+    Matrix4 transform;
+    memset(transform.m, 0, sizeof(transform.m));
+    transform.m[0] = 1.0f;
+    transform.m[5] = 1.0f;
+    transform.m[10] = 1.0f;
+    transform.m[15] = 1.0f;
+    transform.definitelyIdentity = false;
+    transform.m[12] = -0.375f;
+    transform.m[13] = -0.375f;
+    memcpy(&ASprite::s_global_transform, &transform, 65);
+
+    controlManager = new (kApplicationSource, 898, 1) CControlManager;
+    stateMachine = StateMachine::getInstance();
+    stringManager = new (kApplicationSource, 900, 1) StringManager;
+    PostPostInit(newDevice);
+    vox::VoxEngine::GetVoxEngine()->Initialize();
+    stateMachine->switchState<GSMoviePlayer>();
+}
+
+void Application::InitWin32(glitch::IDevice* device)
+{
+    Init(device);
+}
+
+void tweakableSetRangeDesc(glitch::debugger::CTweakable* tweakable, const char* name, const char* range)
+{
+    stlp_priv::_Rb_tree_node_base* node = tweakable->mappings._M_find(name);
+    if (node != &tweakable->mappings._M_header) {
+        glitch::debugger::CTweakable::MappingNode* found =
+            static_cast<glitch::debugger::CTweakable::MappingNode*>(node);
+        found->mapping.range = range;
+        found->mapping.desc = "";
+    }
+}
+
+// The "Player" tweak page: the player debug switches, the behaviour filter string and
+// the auto-destination cancel tunables with their range descriptions.
+inline PlayerDebugs::PlayerDebugs()
+    : CTweakable(Application::GetInstance()->device)
+{
+    pageName = kPlayerName;
+    registerVariable(kDebugPlayer, gDebugPlayer);
+    registerVariable(kDebugTestRay, gDebugTestRay);
+    registerVariable(kDebugPathFinding, gDebugPathFinding);
+    registerVariable(kDebugPlayerCover, gDebugPlayerCover);
+    registerVariable(kDebugPlayerAI, gDebugPlayerAI);
+    registerVariable(kDebugPlayerBehavior, gDebugPlayerBehavior);
+    registerVariable(kDebugPlayerAnimation, gDebugPlayerAnimation);
+    registerVariable(kDebugAutoDestination, gAutoDestinationCancelDebug);
+    registerVariable(kCancelDotName, gAutoDestinationCancelDot);
+    tweakableSetRangeDesc(this, kCancelDotName, kCancelDotRange);
+    registerVariable(kCancelTimerName, gAutoDestinationCancelTimer);
+    tweakableSetRangeDesc(this, kCancelTimerName, kCancelTimerRange);
+}
+
+// A header inline: re-applies the profiler toggle when the "profile" tweak changes.
+inline __attribute__((used)) void OptimTweaks::onSetValue(const std::string& name)
+{
+    if (name == kProfile)
+        Application::GetInstance()->EnableProfilerEvents(g_useProfilerScope);
+}
+
+// The "globals" tweak page: the debug globals, with range descriptions for the two
+// integer tweaks.
+inline GlobalTweaks::GlobalTweaks()
+    : CTweakable(Application::GetInstance()->device)
+{
+    pageName = kGlobalsPage;
+    registerVariable(kCollisionFrontDistance, g_collisionFrontDistance);
+    registerVariable(kCollisionUpperDistance, g_collisionUpperDistance);
+    registerVariable(kAddSleepTime, gAddSleepTime);
+    registerVariable(kTrackMem, gTrackMem);
+    registerVariable(kDebugBoundingBoxes, gDebugBoundingBoxes);
+    registerVariable(kDebugCollision, gDebugCollision);
+    registerVariable(kShowPath, g_showPath);
+    registerVariable(kPrintFps, g_printFps);
+    registerVariable(kPrintMem, g_printMem);
+    registerVariable(kPrintSpawnInfo, g_printSpawnInfo);
+    registerVariable(kUseLightings, g_useLightings);
+    registerVariable(kTexLODBias, g_texLODBias);
+    registerVariable(kMaxDynamicBatchSegmentSize, gMaxDynamicBatchSegmentSize);
+    tweakableSetRangeDesc(this, kMaxDynamicBatchSegmentSize, kMaxDynamicBatchSegmentRange);
+    registerVariable(kTweakWantedLevel, g_tweakWantedLevel);
+    registerVariable(kWantedLevel, g_tweakedWantedLevel);
+    registerVariable(kTweakPlayerHealth, g_tweakPlayerHealth);
+    registerVariable(kTweakedPlayerHealth, g_tweakedPlayerHealth);
+    tweakableSetRangeDesc(this, kTweakedPlayerHealth, kTweakedPlayerHealthRange);
+    registerVariable(kDebugMetatype, gDebugMetatype);
+    registerVariable(kDebugSpawn, gDebugSpawn);
+    registerVariable(kPrintPlayingSounds, gPrintPlayingSounds);
+    registerVariable(kDisplaySpriteFps, gDebugSpriteFps);
+}
+
+// Creates the glf file system, accelerometer and touch screen and registers the latter
+// two for updates. Then it creates the glitch device, installs the vox file wrappers,
+// sets the orientation, loads the performance profile and creates the tweak objects.
+void Application::PostInit()
+{
+    glf::InputManager& input = *GetInputMgr();
+    fileSystem = new (kApplicationSource, 3255, 1) FileSystemGlf;
+    accelerometer = new (kApplicationSource, 3256, 1) AccelerometerGlf(input);
+    touchScreen = new (kApplicationSource, 3257, 1) TouchScreenGlf(input);
+    RegisterForUpdate(accelerometer);
+    RegisterForUpdate(touchScreen);
+
+    glitch::IDevice* device = glitch::createDeviceEx(this);
+    device->videoDriver->setTextureCreationFlag(16, false);
+    vox::FileSystemInterface::GetInstance();
+    vox::FileSystemInterface::m_IOFunc.open = openWrapper;
+    vox::FileSystemInterface::m_IOFunc.close = closeWrapper;
+    vox::FileSystemInterface::m_IOFunc.read = readWrapper;
+    vox::FileSystemInterface::m_IOFunc.seek = seekWrapper;
+    vox::FileSystemInterface::m_IOFunc.tell = tellWrapper;
+    InitWin32(device);
+
+    if (gUseRotatedScreen)
+        GetVideoDriver()->setOrientation(static_cast<glitch::video::E_ORIENTATION>(3));
+    else
+        GetVideoDriver()->setOrientation(static_cast<glitch::video::E_ORIENTATION>(0));
+    Menus::OptionGameSettings::SetOrientation(Menus::OptionGameSettings::GetOrientation());
+    gUseTextureStreaming = true;
+    GS3DStuff::setPerformanceType(GetRendererName());
+    GS3DStuff::loadPerformanceProfile(performanceProfilePath);
+    g_perfConfig = GS3DStuff::s_perfConfig;
+
+    gGlobalTweaks = new (kApplicationSource, 3317, 1) GlobalTweaks;
+    gPlayerDebugs = new (kApplicationSource, 3318, 1) PlayerDebugs;
+    gNPCDebugs = new (kApplicationSource, 3319, 1) NPCDebugs;
+    gOptimTweaks = new (kApplicationSource, 3320, 1) OptimTweaks;
+    glitch::collada::CAnimationStreamingManager* streaming = glitch::collada::CAnimationStreamingManager::Instance;
+    streaming->memoryBudget = 0x60000;
+    streaming->checkMemoryUsage();
+    device->setResizable(true);
+}
+
+// One frame of the first-frame and reload state handling.
+void Application::Update()
+{
+    if (!gIsVoxLoaded)
+        gIsVoxLoaded = true;
+
+    if (gReload) {
+        GetInstance()->stateMachine->switchState<GSLoading>();
+        CHudManager::s_hudManager->disable();
+        gReload = false;
+        s_isInIGP = false;
+        return;
+    }
+
+    if (gFirstFrame) {
+        PostInit();
+        gFirstFrame = false;
+    }
+    UpdateAfterMovie();
+}
