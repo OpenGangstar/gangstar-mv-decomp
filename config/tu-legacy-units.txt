@@ -2,8 +2,6 @@
 achievements-localization
 actor-exit-climb-setup
 all-in-one-mesh-info
-analog-stick-draw2d
-analogstick-state
 android-get-sound-file-name
 android-jni-forwarders
 android-platform-stubs
@@ -142,7 +140,6 @@ helicopter-point-in-poly
 helicopter-reset-body-position
 helicopter-setup-scene-node
 helicopter-stop-driving
-hud-element-draw-thunk
 hud-element-flags
 hud-gauge-bars
 hud-manager-blink
@@ -157,7 +154,6 @@ info-about-update
 info-achievements-lost-focus
 info-achievements-on-fs-command
 info-statistics-on-fs-command
-input-analog-stick-update
 iscriptcommand-hooks
 item-accessors
 item-drop-animation-callback

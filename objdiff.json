@@ -19,11 +19,6 @@
       "base_path": "build/android-arm/base/menu-manager-repair-cost.o"
     },
     {
-      "name": "analogstick-state",
-      "target_path": "build/android-arm/target/analogstick-state.o",
-      "base_path": "build/android-arm/base/analogstick-state.o"
-    },
-    {
       "name": "application-instance",
       "target_path": "build/android-arm/target/application-instance.o",
       "base_path": "build/android-arm/base/application-instance.objdiff.elf"
@@ -332,11 +327,6 @@
       "name": "menu-widget-lookup-focus-void",
       "target_path": "build/android-arm/target/menu-widget-lookup-focus-void.o",
       "base_path": "build/android-arm/base/menu-widget-lookup-focus-void.objdiff.elf"
-    },
-    {
-      "name": "analog-stick-draw2d",
-      "target_path": "build/android-arm/target/analog-stick-draw2d.o",
-      "base_path": "build/android-arm/base/analog-stick-draw2d.objdiff.elf"
     },
     {
       "name": "sound-manager-members",
@@ -682,11 +672,6 @@
       "name": "lock-animate",
       "target_path": "build/android-arm/target/lock-animate.o",
       "base_path": "build/android-arm/base/lock-animate.elf"
-    },
-    {
-      "name": "hud-element-draw-thunk",
-      "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
-      "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
     },
     {
       "name": "helicopter-destructors",
@@ -1527,11 +1512,6 @@
       "name": "helicopter-setup-scene-node",
       "target_path": "build/android-arm/target/helicopter-setup-scene-node.o",
       "base_path": "build/android-arm/base/helicopter-setup-scene-node.objdiff.elf"
-    },
-    {
-      "name": "input-analog-stick-update",
-      "target_path": "build/android-arm/target/input-analog-stick-update.o",
-      "base_path": "build/android-arm/base/input-analog-stick-update.objdiff.elf"
     },
     {
       "name": "vehicles-helicopter-spin-wheels",

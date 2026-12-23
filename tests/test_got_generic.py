@@ -753,7 +753,7 @@ THUNK_BYTES = bytes.fromhex("08c09fe50cc08fe0040040e21cff2fe1050000007047c046")
 
 
 def thunk_unit():
-    return {"source": "src/game/hud/HudElementDrawThunk.cpp", "verification_mode": g.MODE,
+    return {"source": "src/game/hud/AnalogStick.cpp", "verification_mode": g.MODE,
             "flags": ["-O2", "-mthumb", "-fpic"],
             "symbols": {THUNK: {"kind": "code", "address": "0x2b8358"},
                         DRAW: {"kind": "code", "address": "0x2b836d"}}}
