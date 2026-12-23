@@ -29,8 +29,8 @@
 // bytes); a miami_tu_v1 source may not name it, so the constructor calls a same-size
 // local stand-in mapped to it (local_extras, uncredited).
 //
-// Not reconstructed here yet: onKeyboardEvent, the DP_Default and DP_Bike
-// onKeyboardInput bodies, the clone body and the static initializer.
+// Not reconstructed here yet: the DP_Default and DP_Bike onKeyboardInput bodies, the clone body
+// and the static initializer.
 
 // Unnamed vtable slots that keep later ones at their retail offsets.
 #define VSLOT(n) virtual void slot##n();
@@ -635,6 +635,7 @@ public:
     ~DebugConsole();
     static DebugConsole* getInstance();
     void activateProfile(int index);
+    void onKeyboardEvent(glitch::SEvent::SKeyInput input);
     void draw2D();
     void draw();
 
@@ -661,6 +662,36 @@ void DebugConsole::activateProfile(int index)
             profile->activate();
             s_currentActiveProfile = index;
         }
+    }
+}
+
+// Tab shows the active profile's help, F2 to F12 toggle a profile, and any other key goes to
+// the active profile and to the default one. Both help arms index with the active value.
+void DebugConsole::onKeyboardEvent(glitch::SEvent::SKeyInput input)
+{
+    bool released = !input.PressedDown;
+    switch (input.Key) {
+    case '\t':
+        if (released) {
+            int current = s_currentActiveProfile;
+            if (current > 0 && (unsigned int)current < s_profiles.size())
+                s_profiles[current]->showHelp();
+            else
+                s_profiles[current]->showHelp();
+        }
+        break;
+    case 0x71: case 0x72: case 0x73: case 0x74: case 0x75: case 0x76:   // F2 to F12
+    case 0x77: case 0x78: case 0x79: case 0x7a: case 0x7b:
+        if (released)
+            activateProfile(input.Key - 0x70);
+        break;
+    default: {
+        int current = s_currentActiveProfile;
+        if (current > 0 && (unsigned int)current < s_profiles.size())
+            s_profiles[current]->onKeyboardInput(input);
+        s_profiles[0]->onKeyboardInput(input);
+        break;
+    }
     }
 }
 

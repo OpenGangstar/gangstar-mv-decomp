@@ -36242,6 +36242,10 @@
           "kind": "code",
           "address": "0x371579"
         },
+        "_ZN12DebugConsole15onKeyboardEventEN6glitch6SEvent9SKeyInputE": {
+          "kind": "code",
+          "address": "0x3715c9"
+        },
         "_ZN12DebugConsole6draw2DEv": {
           "kind": "code",
           "address": "0x371691"
