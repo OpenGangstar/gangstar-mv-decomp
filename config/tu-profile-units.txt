@@ -19,7 +19,6 @@ item-setup-scene-node	profile	profile
 menu-focus-family	profile	profile
 menu-manager-constructors	profile	profile
 mission-condition-be-quick-destructors	profile	profile
-mission-condition-protect-car-destructors	profile	profile
 objective-update-localization	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
 statistics-constructors	profile	profile

@@ -3,15 +3,10 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/missions/MissionConditionProtectCar.cpp and IMissionCondition.h.
 // See src/game/world/WCH-LICENSE.txt. Partial Miami ABI views only.
-// The destructor is the key function and is declared only here, so the
-// vtable stays external. The destructors stay in their bespoke-profile unit
-// mission-condition-protect-car-destructors. Not matched yet: the static
-// initializer and the constructors. The constructors (target(target),
-// failureCause(failureCause), then
-// CHudManager::s_hudManager->useDriveBadBGInSpyGauge()) compile to the right
-// size, but retail stores target after loading the s_hudManager GOT slot,
-// while GCC stores it earlier. Assignment order, body assignments and a
-// local hud pointer did not change this.
+// The destructor is the key function, so the vtable is emitted here.
+// Not matched yet: the static initializer and the constructors. The
+// constructors are a near miss, store scheduling only; see
+// nonmatching/missions/MissionConditionProtectCarCtor.md.
 
 class LevelObject;
 
@@ -35,6 +30,12 @@ public:
 private:
     unsigned char unknown4[0x1c9 - 0x4];
     bool explosionFlag; // +457
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    void useSpyBGInSpyGauge();
 };
 
 class IMissionCondition {
@@ -69,4 +70,9 @@ void MissionConditionProtectCar::draw()
 int MissionConditionProtectCar::cause() const
 {
     return failureCause;
+}
+
+MissionConditionProtectCar::~MissionConditionProtectCar()
+{
+    CHudManager::s_hudManager->useSpyBGInSpyGauge();
 }

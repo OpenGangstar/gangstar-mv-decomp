@@ -262,7 +262,6 @@ menus-splash-ctor
 mission-condition-be-quick-destructors
 mission-condition-be-quick-evaluate
 mission-condition-evaluate
-mission-condition-protect-car-destructors
 mission-trivial
 objective-update-localization
 option-game-settings-got-focus
