@@ -133,39 +133,6 @@
         }
       }
     },
-    "structs-world-descriptor": {
-      "source": "src/game/core/StructsWorldDescriptor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN7Structs15WorldDescriptor4ReadER10DataStream": {
-          "address": "0x2b4605",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN10DataStream7ReadIntEv": {
-          "address": "0x369665",
-          "size": 62,
-          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
-        },
-        "_ZN10DataStream21ReadAndAllocateStringEv": {
-          "address": "0x3698d5",
-          "size": 72,
-          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
-        }
-      }
-    },
     "application-instance": {
       "source": "src/game/app/ApplicationGetInstance.cpp",
       "flags": [
@@ -4259,65 +4226,6 @@
           "size": 12,
           "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
           "plt_got": "0x673d7c"
-        }
-      }
-    },
-    "world-descriptor-constructors": {
-      "source": "src/game/world/WorldDescriptorConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN15WorldDescriptorC2Ev": {
-          "address": "0x2b45e1",
-          "kind": "code"
-        },
-        "_ZN15WorldDescriptorC1Ev": {
-          "address": "0x2b45e5",
-          "kind": "code"
-        }
-      }
-    },
-    "world-descriptor-destructors": {
-      "source": "src/game/world/WorldDescriptorDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN15WorldDescriptorD1Ev": {
-          "address": "0x2b4825",
-          "kind": "code"
-        },
-        "_ZN15WorldDescriptorD2Ev": {
-          "address": "0x2b4865",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         }
       }
     },
@@ -71250,6 +71158,137 @@
       "local_data": {
         ".bss._ZN6glitch2psL5vHalfE": {
           "address": "0xaa5354",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      }
+    },
+    "tu-world-descriptor": {
+      "source": "src/game/world/WorldDescriptor.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_ZN15WorldDescriptorC2Ev": {
+          "kind": "code",
+          "address": "0x2b45e1"
+        },
+        "_ZN15WorldDescriptorC1Ev": {
+          "kind": "code",
+          "address": "0x2b45e5"
+        },
+        "_ZN7Structs15WorldDescriptor4ReadER10DataStream": {
+          "kind": "code",
+          "address": "0x2b4605"
+        },
+        "_ZN15WorldDescriptorC1EPKc": {
+          "kind": "code",
+          "address": "0x2b463d"
+        },
+        "_ZN15WorldDescriptorC2EPKc": {
+          "kind": "code",
+          "address": "0x2b46b9"
+        },
+        "_ZN15WorldDescriptorC1Ei": {
+          "kind": "code",
+          "address": "0x2b4735"
+        },
+        "_ZN15WorldDescriptorC2Ei": {
+          "kind": "code",
+          "address": "0x2b47ad"
+        },
+        "_ZN15WorldDescriptorD1Ev": {
+          "kind": "code",
+          "address": "0x2b4825"
+        },
+        "_ZN15WorldDescriptorD2Ev": {
+          "kind": "code",
+          "address": "0x2b4865"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "WorldDescriptor.cpp",
+        "file_symbol_index": 2773
+      },
+      "external_functions": {
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
+        },
+        "_ZN10DataStream7ReadIntEv": {
+          "address": "0x369665",
+          "size": 62,
+          "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+        },
+        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+          "address": "0x36994d",
+          "size": 68,
+          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+        },
+        "_ZN9ResStreamC1EPKci": {
+          "address": "0x369ef5",
+          "size": 72,
+          "sha256": "3d359b004d4e8eb6513260727397e6e358e611d6c21bb9962d3282c8308c9bb5"
+        },
+        "_ZN9ResStreamC1Ei": {
+          "address": "0x369e75",
+          "size": 32,
+          "sha256": "21924f3389d745307fd49f3d80a58fba5f4dbe3a6f50a5af1b2b92c7d525e43c"
+        },
+        "_ZN9ResStreamD1Ev": {
+          "address": "0x369fc1",
+          "size": 60,
+          "sha256": "4c25fbf1448a6d109da1be9841983c82b21ca48b3222e9e2ddef458048e2fd37"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        }
+      },
+      "external_globals": {
+        "_ZTV6Stream": {
+          "got_slot": "0x675ed0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
+        }
+      },
+      "static_initializer": {
+        "address": "0x2b45e9",
+        "size": 28,
+        "sha256": "bd6860d8c96a4e1834d1423672eba97e481c89555e25d7ba6db545e280fc7506"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa4e70",
           "size": 12,
           "kind": "bss",
           "objects": [

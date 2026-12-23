@@ -376,7 +376,6 @@ str2lang
 stream-reader-read-as
 stream-texture-accessors
 structs-car-rental-read
-structs-world-descriptor
 teleport-accessors
 teleport-destructors
 teleport-load
@@ -397,5 +396,3 @@ vehicles-helicopter-start-driving
 vox-file-wrappers
 vox-seek-wrapper
 warmup-family
-world-descriptor-constructors
-world-descriptor-destructors

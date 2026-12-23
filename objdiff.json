@@ -24,11 +24,6 @@
       "base_path": "build/android-arm/base/analogstick-state.o"
     },
     {
-      "name": "structs-world-descriptor",
-      "target_path": "build/android-arm/target/structs-world-descriptor.o",
-      "base_path": "build/android-arm/base/structs-world-descriptor.elf"
-    },
-    {
       "name": "application-instance",
       "target_path": "build/android-arm/target/application-instance.o",
       "base_path": "build/android-arm/base/application-instance.objdiff.elf"
@@ -362,16 +357,6 @@
       "name": "analog-stick-draw2d",
       "target_path": "build/android-arm/target/analog-stick-draw2d.o",
       "base_path": "build/android-arm/base/analog-stick-draw2d.objdiff.elf"
-    },
-    {
-      "name": "world-descriptor-constructors",
-      "base_path": "build/android-arm/base/world-descriptor-constructors.o",
-      "target_path": "build/android-arm/target/world-descriptor-constructors.o"
-    },
-    {
-      "name": "world-descriptor-destructors",
-      "base_path": "build/android-arm/base/world-descriptor-destructors.elf",
-      "target_path": "build/android-arm/target/world-descriptor-destructors.o"
     },
     {
       "name": "teleport-accessors",
@@ -2857,6 +2842,11 @@
       "name": "tu-behavior-manager",
       "target_path": "build/android-arm/target/tu-behavior-manager.o",
       "base_path": "build/android-arm/base/tu-behavior-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-world-descriptor",
+      "target_path": "build/android-arm/target/tu-world-descriptor.o",
+      "base_path": "build/android-arm/base/tu-world-descriptor.objdiff.elf"
     }
   ]
 }
