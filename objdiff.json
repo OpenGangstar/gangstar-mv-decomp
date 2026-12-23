@@ -1759,11 +1759,6 @@
       "base_path": "build/android-arm/base/item-accessors.o"
     },
     {
-      "name": "race-accessors",
-      "target_path": "build/android-arm/target/race-accessors.o",
-      "base_path": "build/android-arm/base/race-accessors.o"
-    },
-    {
       "name": "structs-car-rental-read",
       "target_path": "build/android-arm/target/structs-car-rental-read.o",
       "base_path": "build/android-arm/base/structs-car-rental-read.elf"
@@ -1802,11 +1797,6 @@
       "name": "camera-facing",
       "target_path": "build/android-arm/target/camera-facing.o",
       "base_path": "build/android-arm/base/camera-facing.elf"
-    },
-    {
-      "name": "race-add-opponent",
-      "target_path": "build/android-arm/target/race-add-opponent.o",
-      "base_path": "build/android-arm/base/race-add-opponent.elf"
     },
     {
       "name": "lock-set-target",
@@ -4827,6 +4817,11 @@
       "name": "tu-game-object-list",
       "target_path": "build/android-arm/target/tu-game-object-list.o",
       "base_path": "build/android-arm/base/tu-game-object-list.objdiff.elf"
+    },
+    {
+      "name": "tu-race",
+      "target_path": "build/android-arm/target/tu-race.o",
+      "base_path": "build/android-arm/base/tu-race.objdiff.elf"
     }
   ]
 }

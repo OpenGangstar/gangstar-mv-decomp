@@ -1,9 +1,13 @@
 // Reconstructed from Miami retail assembly; names follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984. See src/game/world/WCH-LICENSE.txt.
-// Layout matches src/game/meta/RaceReset.cpp. The opponent's vehicle is
-// flagged, given a km/h speed limit converted to m/s, highlighted and
-// shown on the minimap before the opponent starts following the path.
+// Retail translation unit Race.cpp (file symbol 6521), merged from the former
+// race-accessors and race-add-opponent units. Race::reset stays in the
+// bespoke race-reset unit (src/game/meta/RaceReset.cpp, same layout).
+// addOpponent: the opponent's vehicle is flagged, given a km/h speed limit
+// converted to m/s, highlighted and shown on the minimap before the opponent
+// starts following the path.
 
+class Checkpoint;
 class Path;
 
 class LevelObject {
@@ -48,18 +52,42 @@ public:
     static void displayOnMinimap(LevelObject*, bool, bool);
 };
 
+// Retail vtable _ZTV4Race: D1, D0.
 class Race {
 public:
+    Race();
     virtual ~Race();
+    bool isPlayerWinner() const;
+    int getState() const;
+    void ready();
+    void go();
+    Checkpoint* getCheckpoint() const;
     bool addOpponent(Character* opponent, const Path* path, float speedKmh);
 
-    LevelObject* marker4;
-    LevelObject* marker8;
+    Checkpoint* currentCheckpoint;  // +0x04
+    Checkpoint* finishCheckpoint;   // +0x08
     int opponentCount;              // +0x0c
-    int rank;
+    int playerRank;                 // +0x10
     int state;                      // +0x14
     Character* opponents[3];        // +0x18
 };
+
+Race::~Race()
+{
+}
+
+bool Race::isPlayerWinner() const { return playerRank == 1; }
+
+int Race::getState() const { return state; }
+
+void Race::ready() { state = 1; }
+
+void Race::go() { state = 2; }
+
+Checkpoint* Race::getCheckpoint() const
+{
+    return currentCheckpoint ? currentCheckpoint : finishCheckpoint;
+}
 
 bool Race::addOpponent(Character* opponent, const Path* path, float speedKmh)
 {
@@ -77,4 +105,16 @@ bool Race::addOpponent(Character* opponent, const Path* path, float speedKmh)
     opponent->setDriveRecklessly(true);
     state = 2;
     return true;
+}
+
+Race::Race()
+{
+    currentCheckpoint = 0;
+    finishCheckpoint = 0;
+    opponentCount = 0;
+    playerRank = 0;
+    state = 0;
+    opponents[0] = 0;
+    opponents[1] = 0;
+    opponents[2] = 0;
 }

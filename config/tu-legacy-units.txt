@@ -633,8 +633,6 @@ preferences-default-filename
 preferences-exist
 preferences-get-orientation
 preferences-sample-and-save
-race-accessors
-race-add-opponent
 race-reset
 radio-lifetime
 radio-members
