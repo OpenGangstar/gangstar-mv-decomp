@@ -73,7 +73,6 @@ car-morphing-mesh-set-weights
 car-morphing-mesh-weights
 car-reset-body-position
 car-setup-scene-node
-car-sounds-unregister
 cash-add-virtual-button-set-frame
 cash-draw2d-thunk
 ccustom-scene-manager-low-res-city
@@ -541,7 +540,6 @@ sound-manager-reset-frequencies
 sound-manager-source-setters
 sound-manager-update
 sound-manager-volume-setters
-soundfade-clean
 ssegment-ext-alloc
 ssegment-ext-destructors
 ssegment-ext-hit

@@ -154,11 +154,6 @@
       "base_path": "build/android-arm/base/warmup-family.objdiff.elf"
     },
     {
-      "name": "car-sounds-unregister",
-      "target_path": "build/android-arm/target/car-sounds-unregister.o",
-      "base_path": "build/android-arm/base/car-sounds-unregister.objdiff.elf"
-    },
-    {
       "name": "character-free-blood-objects",
       "target_path": "build/android-arm/target/character-free-blood-objects.o",
       "base_path": "build/android-arm/base/character-free-blood-objects.objdiff.elf"
@@ -237,11 +232,6 @@
       "name": "mission-condition-protect-car-destructors",
       "target_path": "build/android-arm/target/mission-condition-protect-car-destructors.o",
       "base_path": "build/android-arm/base/mission-condition-protect-car-destructors.objdiff.elf"
-    },
-    {
-      "name": "soundfade-clean",
-      "target_path": "build/android-arm/target/soundfade-clean.o",
-      "base_path": "build/android-arm/base/soundfade-clean.objdiff.elf"
     },
     {
       "name": "character-remove-collisions",

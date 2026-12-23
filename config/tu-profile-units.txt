@@ -9,7 +9,6 @@ application-instance	profile	profile
 buffer-stream-constructors	profile	profile
 buffer-stream-read-string	profile	profile
 buffer-stream-reserve-buffer	profile	profile
-car-sounds-unregister	profile	profile
 cash-draw2d-thunk	residual	verified thunk whose target Cash::draw2d is unmatched; a TU unit cannot emit the thunk without defining draw2d (rendering)
 character-blood-puddle-objects	profile	profile
 character-free-blood-objects	profile	profile
@@ -30,6 +29,5 @@ mission-condition-protect-car-destructors	profile	profile
 objective-update-localization	profile	profile
 scene-node-manager-get-pool-id	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
-soundfade-clean	profile	profile
 statistics-constructors	profile	profile
 warmup-family	profile	profile

@@ -1679,82 +1679,6 @@
       "context": "config/android-arm-warmup-family-context.json",
       "context_sha256": "6b33462dd9712b56457c74d135fbdb9dc31d1f4c11e5ac2b59229239f54ec4d0"
     },
-    "car-sounds-unregister": {
-      "source": "src/game/audio/CarSoundsUnregisterCallbacks.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9CarSounds19UnregisterCallbacksEv": {
-          "kind": "code",
-          "address": "0x36a3dd"
-        }
-      },
-      "external_functions": {
-        "_ZN17CarSoundCallbacksC1Ev": {
-          "address": "0x36a245",
-          "size": 60,
-          "sha256": "5e8a5edbddfa25566d4abdb97133cf80d058ac9302b84c1a0fa54b15eab2897c"
-        },
-        "_ZN17CarSoundCallbacksaSERKS_": {
-          "address": "0x36a289",
-          "size": 22,
-          "sha256": "15ae22b0cadbe3fd92b0254b9128134423b7c6be87e152c47b523173b4dc72b8"
-        },
-        "_ZN17CarSoundCallbacksD1Ev": {
-          "address": "0x36a285",
-          "size": 2,
-          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
-        }
-      },
-      "external_globals": {
-        "_ZN9CarSounds16s_SoundCallbacksE": {
-          "address": "0xaa9454",
-          "size": 20,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_index": 16,
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_alignment": 4,
-            "symbol_offset": "0x428404",
-            "program_header_index": 2,
-            "program_header_words": [
-              1,
-              6536156,
-              6540252,
-              6540252,
-              279668,
-              4873252,
-              6,
-              4096
-            ],
-            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-          }
-        }
-      },
-      "verification_mode": "miami_car_sounds_unregister_v1",
-      "context": "config/android-arm-car-sounds-unregister-context.json",
-      "context_sha256": "304957a098875acd2f7b5f9305dcdc916660576d9a1616d2a7607ae3fb8b2b70"
-    },
     "character-free-blood-objects": {
       "source": "src/game/characters/CharacterFreeBloodObjects.cpp",
       "flags": [
@@ -3079,72 +3003,6 @@
         }
       },
       "external_globals": {}
-    },
-    "soundfade-clean": {
-      "source": "src/game/audio/SoundFadeClean.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN9SoundFade5CleanEv": {
-          "address": "0x36b315",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      },
-      "external_globals": {
-        "_ZN9SoundFade11s_fadeGainsE": {
-          "address": "0xaa944c",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_index": 16,
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_alignment": 4,
-            "symbol_offset": "0x4283fc",
-            "program_header_index": 2,
-            "program_header_words": [
-              1,
-              6536156,
-              6540252,
-              6540252,
-              279668,
-              4873252,
-              6,
-              4096
-            ],
-            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-          }
-        }
-      },
-      "verification_mode": "miami_soundfade_clean_v1",
-      "context": "config/android-arm-soundfade-clean-context.json",
-      "context_sha256": "911c074e59be730a0b1a3a5fb83b5f8aac7a3db373db7ff90f41b2cbdf35a9e1"
     },
     "character-remove-collisions": {
       "source": "src/game/characters/CharacterCollisions.cpp",
@@ -73818,6 +73676,10 @@
           "kind": "code",
           "address": "0x36a3c1"
         },
+        "_ZN9CarSounds19UnregisterCallbacksEv": {
+          "kind": "code",
+          "address": "0x36a3dd"
+        },
         "_ZN9CarSounds17RemoveTurboSoundsEP18TurboSoundSettings": {
           "kind": "code",
           "address": "0x36a409"
@@ -73845,6 +73707,10 @@
         "_ZN9CarSounds24SetRPMFilterCoefficientsEf": {
           "kind": "code",
           "address": "0x36b089"
+        },
+        "_ZN9SoundFade5CleanEv": {
+          "kind": "code",
+          "address": "0x36b315"
         },
         "_ZN9CarSounds5CleanEv": {
           "kind": "code",
@@ -73909,11 +73775,6 @@
           "size": 524,
           "sha256": "7fc4b5b15b4d7dbf58740fb353a42a8a5f4b32116070ae31e4fff864d33e9f8e"
         },
-        "_ZN9CarSounds19UnregisterCallbacksEv": {
-          "address": "0x36a3dd",
-          "size": 44,
-          "sha256": "ff28d5c233d2441de1632db3c3274881c376b9b27d30958d4ff607c7bf0798f6"
-        },
         "_ZN9CarSounds20UpdateOnEngineSoundsEv": {
           "address": "0x36a8b1",
           "size": 576,
@@ -73923,11 +73784,6 @@
           "address": "0x36a651",
           "size": 608,
           "sha256": "753ec9bb86c2d1d4a9f67766b84fb1b747bee6d7fa61882dc786271f8d186158"
-        },
-        "_ZN9SoundFade5CleanEv": {
-          "address": "0x36b315",
-          "size": 36,
-          "sha256": "82dd1bcdde050c798ee1f3c2aeb4fcadf6b21fb143fdf1afb1eda72a0eb74db0"
         },
         "_ZdaPv": {
           "address": "0x281419",

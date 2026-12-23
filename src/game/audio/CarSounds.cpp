@@ -13,9 +13,10 @@
 // layout differs from WCH: the fades are owned objects and the turbo arrays live past
 // offset 550. Other bodies follow the Miami listing alone.
 //
-// Not defined here: CarSounds::UnregisterCallbacks and SoundFade::Clean (closed
-// verification profiles of their own), the open CarSounds update and turbo methods,
-// and the static storage, whose constructor (_GLOBAL__I_) remains open.
+// CarSounds::UnregisterCallbacks and SoundFade::Clean were retired into this unit
+// from their closed profiles (car-sounds-unregister, soundfade-clean). Not defined
+// here: the open CarSounds update and turbo methods, and the static storage, whose
+// constructor (_GLOBAL__I_) remains open.
 //
 // Offsets are those of the retail loads and stores; gaps are unobserved padding.
 // Only consumed members are declared; no complete object size is claimed.
@@ -453,6 +454,12 @@ void CarSounds::RegisterCallbacks(const CarSoundCallbacks& callbacks)
     s_SoundCallbacks = callbacks;
 }
 
+void CarSounds::UnregisterCallbacks()
+{
+    CarSoundCallbacks callbacks;
+    s_SoundCallbacks = callbacks;
+}
+
 void CarSounds::RemoveTurboSounds(TurboSoundSettings*)
 {
     turboEnabled = false;
@@ -556,6 +563,12 @@ void CarSounds::SetRPMFilterCoefficients(float frequency)
     rpmFeedbackCoefficient = sqrtf(factor * factor - 1.0f) - factor;
     rpmInputCoefficient = rpmFeedbackCoefficient + 1.0f;
     filteredRpm = 0.0f;
+}
+
+void SoundFade::Clean()
+{
+    delete[] s_fadeGains;
+    s_fadeGains = 0;
 }
 
 void CarSounds::Clean()
