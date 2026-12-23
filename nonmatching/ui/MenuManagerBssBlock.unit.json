@@ -327,6 +327,10 @@
       "_ZN11MenuManager5setupEv": {
         "kind": "code",
         "address": "0x356dd1"
+      },
+      "_ZN11MenuManager13drawLowMemoryEv": {
+        "kind": "code",
+        "address": "0x356a1d"
       }
     },
     "verification_mode": "miami_tu_v1",
@@ -952,20 +956,17 @@
           [
             2664,
             4,
-            "_ZGVZN11MenuManager13drawLowMemoryEvE13gLowMemoryMat",
-            "foreign"
+            "_ZGVZN11MenuManager13drawLowMemoryEvE13gLowMemoryMat"
           ],
           [
             2668,
             4,
-            "_ZZN11MenuManager13drawLowMemoryEvE13gLowMemoryMat",
-            "foreign"
+            "_ZZN11MenuManager13drawLowMemoryEvE13gLowMemoryMat"
           ],
           [
             2672,
             4,
-            "_ZZN11MenuManager13drawLowMemoryEvE6gTimer",
-            "foreign"
+            "_ZZN11MenuManager13drawLowMemoryEvE6gTimer"
           ],
           [
             2676,
