@@ -22,3 +22,36 @@ use.
 Field notes: +0x650 lockedTarget, +0x66a aimBlocked, +0x678 lockWithoutAim,
 +0x679 manualLock, +0x67a stickyLock, +0x688 weaponDrawTime. Character
 base is at +4. Player vtable: +20 isBusy, +72 getWeapon, +136 isDead.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Two differences remain.
+
+1. Position of the `delockTarget()` block. It has frequency 195, and the chain that starts with the second
+   `isInAVehicle` block has 122. Retail needs the chain to be the hotter one. With 50% instead of 29% on the
+   `manualLock` test the chain's frequencies rise by a factor of 1.73, and the simulation gives retail's order. An
+   inline accessor `locked || locking` would give 50% there.
+2. The last test. Retail's `bne; b` needs less than 50% on the edge to the `aim(true)` path; the saved form has
+   exactly 50%. A `return !(a || b)` in an inline member adds the early return predictor and gives 39%.
+
+Both together give retail's order and branch in the simulation.
+
+Proposed change to the saved form (accessor names invented):
+
+```cpp
+    bool isLocked() const { return stickyLock || manualLock; }
+    bool canAimOnFoot() { return !(character.isInAVehicle() || isBusy()); }
+
+    // first section
+        if (!isLocked()) { /* as saved */ }
+    // last statement
+    character.aim(canAimOnFoot());
+```
+
+Prediction: covers both differences. Confidence: about 45%. No verified code has either accessor. The simulation holds
+only with the measured frequencies; when it recomputes all frequencies it does not even give the order of the saved
+form. The evidence for item 2 is a snippet that is close to the tail of this function.

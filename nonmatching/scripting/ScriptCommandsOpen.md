@@ -11,7 +11,6 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
-| Data::StoryWaitCheckpointVehicle::read | 0x306474 | 484/484 | 8 | two registers swapped; the unit source holds this body, uncredited |
 | Dialog::update | 0x2fca38 | 376/376 | 221 | block order |
 | UpdateCheckpoint | 0x2fcf58 | 648/648 | 297 | block order and one register |
 | StoryWaitEscape::hasEscapedFrom | 0x2f9ff8 | 280/264 | 197 | GCC sinks the three subtractions |
@@ -82,7 +81,6 @@ allows named objects as parts of a shared `.rodata`.
 | Function | Forms so far | Basis |
 |---|---|---|
 | UpdateCheckpoint | 5 of 6 | the five forms listed above; the ledger had no row |
-| StoryWaitCheckpointVehicle::read | 3 of 6, all three identical | macros, `always_inline` templates, and a plain inline byte-reversal template; see below |
 | StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
 | ActorDriveBad::update | 6 of 6 | see above |
 | Dialog::update | at least 5 | not established |
@@ -111,32 +109,30 @@ Retail also sets the message in each of the cases 44 and 57 (0x2fd096, 0x2fd0b6)
 from the metatype. The last two points and the message per case are easy to write, but no form was found that
 explains the first. The remaining attempt was therefore not used.
 
-## StoryWaitCheckpointVehicle::read: why r8 and sl are swapped
+## StoryWaitCheckpointVehicle::read: matched with the fifth form
 
-Forms: 1, the macros in the unit source; 2, the same readers as `always_inline` function templates. Both give
-484 bytes with the same 8 differing bytes. All other selected functions of the unit stay equal in form 2.
+The offset of the source path string goes to sl, as in retail, when the byte-reversal branch is estimated at
+61% instead of 50% for all fields between the two strings. That needs an inline helper that contains both the
+`readAs` call and the reversal, and that only the late inliner copies. GCC then keeps the helper's own estimate
+(the branch around the reversal goes to the return block).
 
-The IRA dump of form 1 explains the swap. The offset of the source path string lives from the first
-CustomAlloc to the second and conflicts with the three field pointers between them. GCC pushes the pointers
-first (priority 266), then the string offset (352, and about 271 before the pointers are gone), so the
-offset is coloured first and takes r8. Retail has the offset in sl, so there it was pushed before the pointers. One
-more conflict for the offset (about 252), or an estimate above about 54% (now 50%) for the byte-swap
-branch, would do that. This is the only record with three fields between two strings, so the other
-readers do not show the difference. The line numbers 2556 and 2574 agree with two plain fields between
-the strings (10 lines per string, 4 per field).
+Form 4 used the helper in this record only and still had the 8 differing bytes. The helper for `unsigned int`
+had just two callers there, so the early inliner took it (removing the function pays for two copies) and its
+branch went back to 50%. In form 5 the neighbouring StoryWait records use the same helper. With more
+callers it is left to the late inliner, and the function is exact.
 
-Form 3 (worker r13-regs): the byte reversal as a plain `inline` template `fromLittleEndian(T&)`, called after
-`readAs` in this record only. Again 484 bytes with the same 8 differing bytes, and the other 2,605
-selections stay equal. Three forms with the same bytes reach the stop limit, so nothing more was compiled.
+## UpdateCheckpoint: reading of the whole listing (r19-less)
 
-What form 3 was meant to do, and why it did not:
+The draft in the patch was recompiled unchanged with the current source (648 bytes, retail 648; 5 of 6 attempts
+used). Three differences in control flow explain the block order:
 
-- The pointers cost 8 * f * (2 + p), with f the entry frequency and p the probability of the byte reversal.
-  The offset costs 8 * f * 3. With 11 and 13 conflicts the offset is pushed first, as in retail, when p is above 53.8%.
-- In a function that ends after the reversal, the branch around it goes to the return block. GCC then
-  gives the reversal 61% (early return). The last field of this record already has that value. A helper
-  whose own estimate survives would therefore give retail's order for all three pointers.
-- The estimate only survives if the late inliner copies the helper. The einline2 dump shows
-  that the early inliner took this one, before the caller's probabilities are guessed, which gives 50% again.
-- Untested: a helper that the early inliner leaves alone, for instance one that also contains the `readAs`
-  call or the whole string read. That needs the coordinator's decision, as the limit has been reached.
+- Retail tests the message once, after displayOnMinimap (`adds r2, r7, #1`, 0x2fd0ca), for all five ways to set it.
+  In the draft jump threading resolves this test for each constant, and displayOnMinimap appears twice.
+- Metatypes 44 and 57 have their own tests of the vehicle state and set 12314 and 12315 there. The draft joins
+  the two tests and computes the message from the metatype afterwards.
+- When `complete` is false, retail returns true directly. The draft tests `complete` again.
+
+The last two are plain source changes: set the message in each case, and `return true`. A form with a message set
+in each case was already tried. What keeps retail's message test from being threaded is not known, so no form
+explains every difference, and the last attempt is unused. Nested `if` statements do not bear on it, since no
+condition here joins calls. West Coast Hustle has no counterpart.

@@ -1,38 +1,44 @@
 # GS3DStuff::flushBufferedLines (0x293a54, 288 B), nonmatching
 
-Source: `GS3DStuffFlushBufferedLines.cpp`. This would be a GOT unit. It
-uses:
-- the three `GS3DStuff::BufferedLine*` vectors through the GOT;
-- an asm-label binding to the local clone
-  `IVideoDriver::setMaterial(...).clone.5` (0x2911a8);
-- calls to CMaterialRendererManager::createMaterialRenderer and
-  getMaterialInstance, plus the weak `intrusive_ptr<CMaterial>` destructor.
+Status: 6 attempts, at the limit. The best form is `GS3DStuffFlushBufferedLines.patch`, which applies to
+`src/game/rendering/GS3DStuff.cpp`. It compiles to 284 bytes. The blocks, their order and nearly all
+instructions are those of retail. With the patch, `GS3DStuff::draw` compiles to the same listing as before.
 
-The harness was not run. Local opcode diff: 125 against 125 instructions
-with a 110-line diff. The instruction shapes and order match, but
-register allocation differs throughout:
-- retail keeps the driver, and later the colour count, in sl;
-- retail keeps the colour-vector GOT offset in r5;
-- ours permutes these registers.
+## What is left
 
-Variants tried (all worse or no better):
-- `clear()` written as a size-checked erase;
-- signed `size()`;
-- a named material local for the clone call.
+| value | retail | patch |
+|---|---|---|
+| number of queued colors, read again after the drawing block | sl | ip |
+| the constant 0xaaaaaaab of the position count | ip | sl |
+| end pointer of the color vector | r0 | r1 |
+| start pointer of the position vector | r1 | r0 |
 
-## Attempt 5 (5 of 6 used)
+The two bytes that this saves twice and the literal offsets follow from the first two rows.
 
-The saved source measures the same way with `-finline-limit=80`: 288 B, the same
-blocks, other registers. A listing diff marks 108 lines.
+## The sixth form: a helper used by two functions
 
-Attempt 5 gave `resize` the layering of STLport: a default value, `erase` that
-returns an iterator, and an `insert` arm. It is worse (154 lines, frame 0x10). With
-that arm `resize` is too large for the early inliner, so when the branches are
-predicted the test of the colour count is followed only by calls and the return.
-GCC then expects it to be true (61%) and puts the drawing block in line, while
-retail has it at the end. `resize` must therefore stay small enough to be inlined
-early. In return, attempt 5 has the material manager in r7 and loads the position
-vector's GOT offset into r7, as retail does. The saved source is unchanged.
+Retail calls createMaterialRenderer from two functions of this unit, `draw` and flushBufferedLines, and both use
+the same sequence as engine functions elsewhere (test the stored id against 0xffff, create the renderer, get
+the material). In the patch this sequence is an inline member of CMaterialRendererManager. Its name is inferred.
 
-The asm label in the saved source is not allowed in a unit. `GS3DStuff.cpp` now has
-`setDriverMaterial`, a verified copy of the same clone, to call instead.
+With two callers GCC's early inliner refuses it ("code size would grow by 17 insns"), so it is still a call
+when branches are predicted. The block after the color test then contains a call, and GCC gives it 29%
+instead of 50%. That lowers the weight of the driver pointer, and the allocator hands out the registers as in
+retail: color offset r5, manager and position offset r7, index offset r8, driver sl. A helper that returns
+only the renderer id is small enough to be inlined early, and has no effect.
+
+The remaining swap of r0 and r1 depends on the weights of the two pointers. The end pointer is ahead of the
+start pointer as long as the drawing block has more than about 21%. So retail's block may be rarer than 29%.
+A second predictor of 39% on the same branch would give 20.7%, but no source for one is known. Whether this
+also moves the color count to sl was not worked out.
+
+## Earlier forms
+
+- Forms 1 to 4: the sequence written out, with `clear()` as a size-checked erase, a signed `size()`, or a
+  named material local. All have other registers.
+- Form 5 gave `resize` the layering of STLport: a default value, `erase` that returns an iterator, and an
+  `insert` arm. `resize` is then too large for the early inliner, the color test is followed only by calls
+  and the return, and GCC expects it to be true (61%). It puts the drawing block in line, while retail has it at
+  the end. Forms 5 and 6 were not combined.
+
+West Coast Hustle has no counterpart.

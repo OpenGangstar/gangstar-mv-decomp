@@ -986,6 +986,7 @@ public:
     boost::intrusive_ptr<glitch::video::CMaterial>& getMaterial(unsigned int index);
     unsigned int getMaterialCount() const;
     void setSunColor(glitch::video::SColor color);
+    void setCityColor(glitch::video::SColor color);
     void setTex(const char* textureFile);
     glitch::scene::ISceneNode* clone(glitch::scene::ISceneNode* newParent,
                                              glitch::scene::CSceneManager* newManager);
@@ -1205,6 +1206,25 @@ void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* positio
     StlAllocator<Height>::release(vector->start, vector->endOfStorage - vector->start);
     vector->set(start, finish, start + length);
 }
+}
+
+// Writes the colour into every vertex of the city mesh's first mesh buffer.
+// The read-only stream holder releases without a second null test, as in retail.
+void CustomSkyBoxSceneNode::setCityColor(glitch::video::SColor color)
+{
+    using namespace glitch;
+    if (!cityNode)
+        return;
+    boost::intrusive_ptr<scene::IMesh> mesh = cityNode->getMesh();
+    boost::intrusive_ptr<scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+    boost::intrusive_ptr<const video::CVertexStreams> streams = buffer->getConstVertexStreams();
+    video::SVertexStream* stream = streams->findStream(video::EVA_COLOR0);
+    unsigned char* data =
+        static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
+    for (unsigned int i = 0; i < buffer->getConstVertexStreams()->getVertexCount(); ++i)
+        *reinterpret_cast<video::SColor*>(data + i * stream->stride) = color;
+    if (data)
+        stream->buffer->unmap();
 }
 
 // Loads the sky dome scene, groups the dome's vertices by the third component of their

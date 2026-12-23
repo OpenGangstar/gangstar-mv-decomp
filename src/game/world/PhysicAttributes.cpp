@@ -558,6 +558,19 @@ public:
     PhysicAttributes* physics;      // +0x18
     unsigned char unknown1c[0x2a4 - 0x1c];
     int sensorContactCount;         // +0x2a4 (vehicles)
+    // Contact state of characters. The physics code reaches it through the base pointer.
+    unsigned char unknown2a8[0x3d4 - 0x2a8];
+    bool contactFlag3d4;            // +0x3d4
+    unsigned char unknown3d5[2];
+    bool contactFlag3d7;            // +0x3d7
+    bool contactFlag3d8;            // +0x3d8
+    bool contactFlag3d9;            // +0x3d9
+    unsigned char unknown3da[2];
+    int contactState;               // +0x3dc
+    int contactIndex;               // +0x3e0
+    float contactAmount;            // +0x3e4
+    unsigned char unknown3e8[0x42c - 0x3e8];
+    int contactTarget;              // +0x42c
 };
 
 class Helicopter : public LevelObject {
@@ -572,9 +585,9 @@ public:
     static bool isHelicopter(LevelObject* object);
 };
 
-// Box2D callback adapters. The first declared virtual of each is not defined here, so
-// this file emits none of their vtables; `used` emits the inline destructors, which retail
-// keeps as WEAK copies here (kept_weak). Each inlines its Box2D base destructor, so only the
+// Box2D callback adapters. The first declared virtual of the contact listener and filter is not
+// defined here, so this file emits only the vtable of DestructionListener; `used` emits the inline
+// destructors, which retail keeps as WEAK copies here (kept_weak). Each inlines its Box2D base destructor, so only the
 // base vtable store survives.
 class ContactListener : public b2ContactListener {
 public:
@@ -641,8 +654,8 @@ public:
 
 extern bool gDebugCollision;
 
-// Two cleared words at +0/+4, two vectors at +16, the segment index at +40, a table of
-// 200 vectors and its cleared count at +0x98c.
+// A cleared word, the tracked shape at +4, two vectors at +16, the segment index at +40, a
+// table of 200 vectors and its cleared count at +0x98c.
 class DestructibleInfo {
 public:
     DestructibleInfo();
@@ -650,9 +663,9 @@ public:
     void Init();
     void Deinit();
     void Hit();
-private:
+
     int unknown0;                 // +0
-    int unknown4;                 // +4
+    b2Shape* shape;               // +4
     int unknown8[2];
     vector3df unknown16;          // +16
     vector3df unknown28;          // +28
@@ -661,8 +674,13 @@ private:
     int count;                    // +0x98c
 };
 
+struct PairNode;
+
 struct ManagedPairList {
     ManagedPairList() : next(this), prev(this) {}
+    PairNode* end() { return reinterpret_cast<PairNode*>(this); }
+    PairNode* begin();
+    PairNode* erase(PairNode* node);
     ManagedPairList* next;
     ManagedPairList* prev;
 };
@@ -703,13 +721,11 @@ struct GroundBody {
     Box2DUserInfo* heights;
 };
 
-// Partial view: body +12, vertices +88, count +184.
-class b2PolygonShape {
+// Partial view: vertices +88, count +184.
+class b2PolygonShape : public b2Shape {
 public:
     const b2Vec2* getVertices() const { return vertices; }
-    unsigned char before0c[12];
-    GroundBody* body;
-    unsigned char before58[88 - 16];
+    unsigned char before58[88 - 44];
     b2Vec2 vertices[12];
     int vertexCount;
 };
@@ -724,15 +740,34 @@ public:
     bool isIntersecting2D();
     float PointCollisionDistance(vector3df point);
     vector3df GetStaticCollisionNormal();
-private:
-    b2Shape* shapeA;    // +0
-    b2Shape* shapeB;    // +4
+
+    b2PolygonShape* shapeA; // +0
+    b2PolygonShape* shapeB; // +4
     aabbox3df boxA;     // +8
     aabbox3df boxB;     // +32
     bool flagA;         // +56
     bool flagC;         // +57
     bool flagB;         // +58
 };
+
+struct PairNode {
+    PairNode* next;
+    PairNode* prev;
+    ManagedBroadPhasePair pair;
+};
+
+inline PairNode* ManagedPairList::begin() { return reinterpret_cast<PairNode*>(this)->next; }
+
+inline PairNode* ManagedPairList::erase(PairNode* node)
+{
+    PairNode* next = node->next;
+    PairNode* prev = node->prev;
+    prev->next = next;
+    next->prev = prev;
+    node->pair.~ManagedBroadPhasePair();
+    CustomFree(node, 0);
+    return next;
+}
 
 namespace glitch {
 namespace video {
@@ -1146,9 +1181,9 @@ bool CappingCollisionManager::shouldCollide(b2Shape*, b2Shape*)
 ManagedBroadPhasePair::ManagedBroadPhasePair(b2Shape* a, aabbox3df aBox, b2Shape* b, aabbox3df bBox,
                                              bool first, bool second, bool third)
 {
-    shapeA = a;
+    shapeA = static_cast<b2PolygonShape*>(a);
     boxA = aBox;
-    shapeB = b;
+    shapeB = static_cast<b2PolygonShape*>(b);
     boxB = bBox;
     flagA = first;
     flagB = second;
@@ -1196,12 +1231,12 @@ bool ManagedBroadPhasePair::isIntersecting2D()
 void DestructibleInfo::Init()
 {
     unknown0 = 0;
-    unknown4 = 0;
+    shape = 0;
     segmentIndex = -1;
     count = 0;
 }
 
-DestructibleInfo::DestructibleInfo() : unknown0(0), unknown4(0), segmentIndex(-1), count(0)
+DestructibleInfo::DestructibleInfo() : unknown0(0), shape(0), segmentIndex(-1), count(0)
 {
     Init();
 }
@@ -1595,10 +1630,56 @@ bool CappingCollisionManager::isGoodPair(b2Shape* first, b2Shape* second)
     return arranged.first != 0 && arranged.second != 0;
 }
 
+// Drops every managed pair that references a dying shape. The body of the pair's second shape
+// may belong to a character, whose contact state is reset first. A destructible slot that
+// tracks the shape is cleared.
+void DestructionListener::SayGoodbye(b2Shape* shape)
+{
+    PairNode* node = PhysicAttributes::s_managedBroadPhasePairList->begin();
+    while (node != PhysicAttributes::s_managedBroadPhasePairList->end()) {
+        if (shape == node->pair.shapeA || shape == node->pair.shapeB) {
+            LevelObject** owner = static_cast<LevelObject**>(node->pair.shapeB->body->userData);
+            if (owner) {
+                LevelObject* object = *owner;
+                if (object) {
+                    if (GameObjectManager::isCharacter(object)) {
+                        object->contactFlag3d4 = false;
+                        object->contactFlag3d7 = true;
+                        object->contactFlag3d8 = false;
+                        object->contactFlag3d9 = false;
+                        object->contactState = 4;
+                        object->contactIndex = -1;
+                        object->contactAmount = 0.0f;
+                        object->contactTarget = 0;
+                    }
+                    if (object->physics)
+                        object->physics->ClearBroadPhasePairs();
+                }
+            }
+            node = PhysicAttributes::s_managedBroadPhasePairList->erase(node);
+        } else {
+            node = node->next;
+        }
+    }
+
+    for (int i = 0; i < 5; ++i) {
+        if (PhysicAttributes::s_destructibleInfos[i].shape == shape) {
+            DestructibleInfo& info = PhysicAttributes::s_destructibleInfos[i];
+            info.count = 0;
+            info.segmentIndex = -1;
+            info.unknown28.X = 0.0f;
+            info.unknown28.Y = 0.0f;
+            info.unknown28.Z = 0.0f;
+            info.shape = 0;
+            break;
+        }
+    }
+}
+
 vector3df ManagedBroadPhasePair::GetStaticCollisionNormal()
 {
-    b2PolygonShape* ground = reinterpret_cast<b2PolygonShape*>(shapeA);
-    Box2DUserInfo* heights = ground->body->heights;
+    b2PolygonShape* ground = shapeA;
+    Box2DUserInfo* heights = reinterpret_cast<GroundBody*>(ground->body)->heights;
     const b2Vec2* vertices = ground->getVertices();
     float average;
     if (ground->vertexCount > 3)
@@ -1622,8 +1703,8 @@ static inline vector3df raisedPoint(const vector3df& corner, const vector3df& ce
 // Signed distance from a point to the plane of the static polygon, in world units.
 float ManagedBroadPhasePair::PointCollisionDistance(vector3df point)
 {
-    b2PolygonShape* ground = reinterpret_cast<b2PolygonShape*>(shapeA);
-    GroundBody* body = ground->body;
+    b2PolygonShape* ground = shapeA;
+    GroundBody* body = reinterpret_cast<GroundBody*>(ground->body);
     Box2DUserInfo* heights = body->heights;
     const b2Vec2* vertices = ground->getVertices();
     float average;
@@ -1827,7 +1908,7 @@ bool PhysicAttributes::IntersectRayCapping(const vector3df& origin, const vector
                                            vector3df* point, vector3df* normal)
 {
     const int count = shape->vertexCount;
-    const vector3df center(shape->body->position.x * 100.0f, shape->body->position.y * 100.0f, 0.0f);
+    const vector3df center(shape->body->xf.position.x * 100.0f, shape->body->xf.position.y * 100.0f, 0.0f);
     const b2Vec2* vertices = shape->getVertices();
     const vector3df v0(vertices[0].x * 100.0f, vertices[0].y * 100.0f, info->first);
     const vector3df v1(vertices[1].x * 100.0f, vertices[1].y * 100.0f, info->second);

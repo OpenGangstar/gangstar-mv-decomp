@@ -37,7 +37,7 @@ v3.7.6 item C).
 
 ## Not selected
 
-- `GetMetatypeFromName`, `Load(char*)`: open.
+- `Load(char*)`: open.
 
 ## Source notes
 

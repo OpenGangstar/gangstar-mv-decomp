@@ -13,3 +13,18 @@ These had no effect, or made it worse:
 - Writing the volume as a ternary in either order, or as an if-assignment.
 - Using a single volume variable.
 - An early return after `play`.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Retail has the playing branch before the `InterpolateLinear` block; the saved form has them the other way round. The
+simulation gives retail's order when the `InterpolateLinear` edge has at most 21% (29% now). It also does so with
+29% there if the two range tests of `rpm` do not both have 39% on the exit edge (29%, 50% and 61% work), as long as
+the `isSoundPlaying` test stays at or below 47%.
+
+The positive form of West Coast Hustle's Apple branch, with `stop` in a final `else`, changes the range tests to
+values that work. In a snippet, however, the two-armed test then gets 50%, and the simulation fails with that.
+No proposal.

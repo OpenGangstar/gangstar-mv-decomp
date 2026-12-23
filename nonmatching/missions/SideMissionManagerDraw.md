@@ -18,3 +18,45 @@ Six forms were tried:
 4. The inverted condition: same bytes as form 1.
 5. `__builtin_expect` on the combined first two tests: same as form 1.
 6. Nested if/else with no early returns: same as form 1.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Recompiled unchanged with `-fstack-protector`. The simulation gives retail's order when `isInSideMission()` has 50%
+and `timer >= 0` has 80% or more, with the menu test at 50% or less. The saved form has 29% and 73%.
+
+Separate `else` branches that each clear the text would do this: a call in both arms cancels the call predictor
+(50%), and the call in the `else` of the timer test raises that test to about 87%. GCC merges the equal copies later.
+West Coast Hustle's Apple branch has separate copies for the first two tests.
+
+```cpp
+void SideMissionManager::draw()
+{
+    if (!s_currentMission)
+        return;
+    if (StoryManager::getInstance()->mission->getState() == 4)
+        return;
+    if (isInSideMission()) {
+        const int timer = s_currentMission->getTimer();
+        if (timer >= 0) {
+            if (!ScriptManager::s_isInMenu) {
+                char text[12];
+                sprintf(text, "%02d:%02d.%02d", timer / 60000, (timer / 1000) % 60, (timer % 1000) / 10);
+                MenuManager::getInstance()->setText(MenuManager::MissionTimerText, text, 0);
+            } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+                MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+            }
+        } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+            MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+        }
+    } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+        MenuManager::getInstance()->setText(MenuManager::MissionTimerText, 0, 0);
+    }
+}
+```
+
+Prediction: covers the block order if the three copies are merged completely and before block reordering, which was
+not tested. Confidence: about 35%.

@@ -21,3 +21,10 @@ Five forms were tried:
 5. if/else in place of the ternary.
 
 Forms 2 to 5 give identical bytes.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+Allocation order in the ira dump: the position pointers (priorities 1546 and 1392) come first and take r8, then
+dx (870) sl and dy (803) r9, and `elapsed` (500, cost 12000) comes near the end and gets fp. In retail `elapsed` has
+r8, so it was allocated before all of them. Its priority would have to be about three times as high. The five forms
+in this note do not change it. There is no proposal.

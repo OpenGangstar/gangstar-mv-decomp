@@ -55,3 +55,10 @@ the inner loop at 10000 because each of its two exits is predicted at 4.5%. The 
 predicted at 95.5%. All of these come from the loop exit heuristic, which overrides the pointer and null return
 heuristics, so changing the conditions inside the loop does not change them. No form was found that lowers
 the loop's weight and keeps retail's blocks, so the last attempt is unused.
+
+Worker r19-less read the listing, the saved form and the West Coast Hustle counterpart (0x3eed69, the base of form 1)
+again, recompiled form 5 unchanged and compiled nothing new. An inner loop in an inline helper that only the late
+inliner takes keeps its own branch estimates. The code outside would then run at about 8800 to 9550 against 10000,
+which could give retail's colouring. But the block after the name's end (`end = nameEnd`) would then be capped at
+10000 and block reordering would place it in line. Retail has it out of line, which needs less than 4250. So this
+form is ruled out by calculation. Still 5 of 6.

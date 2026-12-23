@@ -8,7 +8,7 @@
 // It also absorbs the former bespoke-profile units (got-tools v3.7.7): LoadMetatypes,
 // CreateGameObjectFromMetatype, spawnNPC at a position, LoadSpawnPoints,
 // Structs::SpawnPoint::Read and Structs::Vehicle::Read. Not defined here: the open
-// GetMetatypeFromName and Load, declared and called as external functions where used.
+// Load, declared and called as an external function where used.
 //
 // Retail built this TU without -fdata-sections: the three kind-check switch tables share
 // one section anchor, and _ZTV17GameObjectManager sits in plain .data.rel.ro.
@@ -32,6 +32,7 @@
 typedef unsigned int size_t;
 
 extern "C" long lrand48();
+extern "C" int strncasecmp(const char* left, const char* right, unsigned int size);
 
 static inline int rand()
 {
@@ -165,6 +166,7 @@ public:
     virtual void Seek(int offset, int origin);
     virtual int Tell() const;
     virtual void Write(Stream& source, int size);
+    const char* GetPtr() const;
 
 private:
     char localBuffer[1024];
@@ -1329,6 +1331,27 @@ LevelObject* GameObjectManager::GetGameObjectByName(const char* name, bool respa
     if (object)
         return object;
     return list1.GetGameObjectByName(name, true, respawnDead);
+}
+
+// Finds the metatype whose name is the longest prefix of the given name, ignoring case.
+// Returns its index, or -1 if there is none.
+int GameObjectManager::GetMetatypeFromName(const char* name)
+{
+    int result = -1;
+    int bestLength = 0;
+    for (int i = 0; i < metatypeCount; i++) {
+        BufferStream bufferStream(1, metatypeSizes[i], metatypeData[i]);
+        DataStream dataStream(bufferStream, DataStream::LittleEndian);
+        if (dataStream.ReadInt() != -1) {
+            int length = dataStream.ReadInt();
+            const char* metatypeName = bufferStream.GetPtr();
+            if (length > bestLength && !strncasecmp(name, metatypeName, length)) {
+                bestLength = length;
+                result = i;
+            }
+        }
+    }
+    return result;
 }
 
 void GameObjectManager::LoadMetatypes()

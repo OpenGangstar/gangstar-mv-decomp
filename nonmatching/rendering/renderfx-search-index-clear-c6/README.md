@@ -1,6 +1,13 @@
 # RenderFX::SearchIndex::Clear checkpoint (C8)
 
-Status: 8 attempts, the 7th and 8th by the user's exceptions of 2026-12-24. The limit is reached.
+**Matched on 2026-12-24 with attempt 9** (one extra attempt approved by the user) and selected in
+`tu-menufx`. It is the body of form 7 defined as `inline __attribute__((noinline))`. GCC then emits a
+WEAK COMDAT copy, as in retail, and both ~RenderFX variants (D1 and D2) keep calling it. Without the
+attribute (form 8) GCC inlines the function into them and emits no copy. `Player::SetSpeed` has the
+same solution. The unit has the external `gameswf::destruct<array<Entry>>` (0x3b1d61) in place of the
+external Clear. The rest of this file is the history of forms 1 to 8.
+
+Status before attempt 9: 8 attempts, the 7th and 8th by the user's exceptions of 2026-12-24. The limit is reached.
 `RenderFXSearchIndexClear-7.patch` (`git apply`, unit `tu-menufx`) compiles to all 118 retail
 bytes apart from the two unresolved calls: every instruction, register and branch agrees.
 It is not selected, because retail has the function as a WEAK (COMDAT) symbol and this form

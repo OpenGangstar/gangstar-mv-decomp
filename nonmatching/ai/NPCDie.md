@@ -29,3 +29,19 @@ tag bit, and on `!drop`.
 
 The plain form, the hint on the weapon flag, the isUnderVehicle-first branch and the three hints
 listed last.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Remaining difference: the kill-tag block and the copied tail come after the drop chain instead of after the epilogue.
+
+Cause: the `!drop` test. The simulation gives retail's order, including the copy of the isCritter test and the
+equipWeapon call, when the exit edge has 71%, and not at 70% or below. The saved form has 61%: the call predictor
+gives 71% and the early return predictor lowers it. So retail had the call predictor alone. With 71% the hint on the
+weapon flag is no longer needed for the order; 39% or more is enough there.
+
+Not explained: which source form removes the early return predictor from this test. In the snippets it applied to
+every test that branches directly to the return. No proposal.

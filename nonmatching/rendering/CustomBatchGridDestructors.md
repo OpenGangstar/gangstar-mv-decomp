@@ -49,3 +49,25 @@ same 4-line diff:
 A do-while with a reloaded bound is worse (34 lines). The hand-written
 variants are kept only in build scratch; the committed source keeps
 `delete[] cells`.
+
+## D1 as an open extra (got-tools v3.7.17): refused
+
+The saved source was compiled unchanged as a temporary replacement of `tu-batch-grid`. D1 has its
+retail size (312 bytes), but GCC puts it in one COMDAT section with its two thunks. The refusals:
+
+- D0 and its two thunks selected, D1 an open extra, the D1 thunks plain extras:
+  "_ZN25CCustomBatchGridSceneNodeD1Ev: an open extra must be a function alone in its section,
+  compiled at its retail size".
+- The same without the `open_extras` entry: "extra-only bindings are allowed only on legacy units,
+  not in miami_tu_v1: ..." with eleven names (GlitchFree, operator delete[], the CBatchSceneNode D2, the
+  STLport deallocator, the four vector destructors, the vtable, the VTT and the IViewCallback vtable).
+- The D1 thunks selected as well: "_ZTv0_n24_N25CCustomBatchGridSceneNodeD1Ev: expected its own
+  function section (selected symbols must tile their section from offset 0)".
+
+Needed for D0 and its thunks (50 bytes): `check_open_extras` would have to accept an open extra that is a
+member of a shared code section, with the other members plain extras of retail size, as
+`check_shared_code_group` already proves. The two D1 thunks (32 bytes) would also need a
+selection that shares its section with an unselected function. The later checks were not reached.
+
+The extra flag is no obstacle: the committed `tu-batch-grid` with `-finline-limit=200` still gives 25 of
+25 EXACT and exit code 0.

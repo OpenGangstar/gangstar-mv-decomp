@@ -666,6 +666,7 @@ class CameraManager {
 public:
     static CameraManager* getInstance();
     void goToSide(bool left);
+    void goBehind(LevelObject* object);
     void updateUpVector(float angle);
 };
 
@@ -903,6 +904,7 @@ public:
     bool wantToMeleeHit() const;
     void removeSubAnimation(int blend);
     void drawWeapon();
+    void lowerWeapon(bool immediate);
     void resetCollisions();
     void getOutOfVehicle(bool first, bool second);
     void goToIdle();
@@ -1168,6 +1170,7 @@ public:
     void ResetPlayerTest(bool);
     void switchContext(eContext context, bool save);
     void stopDriving(bool exitImmediately);
+    void initDriving(bool value);
     void onTargetReached();
     void setLastUsedVehicle(Vehicle* vehicle);
     void onObjectKilled(LevelObject* object);
@@ -2313,6 +2316,39 @@ void Player::stopDrive()
         CHudManager::s_hudManager->deactivateScreen();
     }
     _SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+}
+
+// The null vehicle case comes first and the flag is tested through hasFlag; both give retail's
+// block order.
+void Player::initDriving(bool value)
+{
+    lowerWeapon(true);
+    if (coverRange == 1)
+        coverRange = 4;
+    if (isCovered())
+        leaveCover();
+    unknown715 = value;
+    if (ScriptManager::getInstance()->isInCinematic() && value)
+        return;
+    setNextAnimation(-1, 1, false, 6);
+    _SetTarget(0, true);
+    delockTarget();
+    if (!moveTarget) {
+        aiSetVehicle(stealVehicle);
+        aiSetIntention(2);
+        moveTarget = stealVehicle;
+        justStoleCar(moveTarget);
+        if (!ScriptManager::getInstance()->isInCinematic()) {
+            CameraManager::getInstance()->goBehind(moveTarget);
+            CHudManager::s_hudManager->deactivateScreen();
+        }
+    } else if (!hasFlag(0x10000)) {
+        if (!ScriptManager::getInstance()->isInCinematic())
+            CHudManager::s_hudManager->activateScreen();
+        setAnimation2(83, 1.0f, false, 6, 125, 0);
+        justStoleCar(stealVehicle);
+        stopStealingVehicle();
+    }
 }
 
 void Player::leaveCombat()

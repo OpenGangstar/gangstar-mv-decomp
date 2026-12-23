@@ -26,7 +26,7 @@ Measured on the object file, not linked: 1960 bytes against 1984, 903 instructio
 - Ghidra gave the control flow, the calls and the constants correctly. It shifted the
   arguments of the calls that return a structure through a hidden pointer.
 
-## Attempts (5)
+## Attempts (5 of 6)
 
 1. List operations written out by hand: 2092 bytes, similarity 0.23.
 2. Named search keys and a loop with break: 1922 bytes, 0.495, frame as retail.
@@ -35,17 +35,49 @@ Measured on the object file, not linked: 1960 bytes against 1984, 903 instructio
    then agrees.
 5. `while (found == -1 && open.size() != 0)`: 1960 bytes, 0.660.
 
+The patch was later repaired for the current source, which now names the `AStarNode` fields
+and declares `FindLowerCostNode`. The body is still form 5: recompiled, it gives the same 0.66
+similarity. The sixth attempt is unused, because no prediction explains all differences below.
+
 ## Remaining differences
 
-- The registers of `this`, the index, zero and the closed list from the prologue on.
+With a known cause in the compiler dumps of form 5:
+
 - Retail indexes the goal search and the parent search with a byte offset (`[base + offset]`,
-  offset += 24). This source gets a moving pointer: the offset candidate costs more in the
-  ivopts dump.
-- Retail places the goal search loop out of line at the end of the function.
-- Forms 2 to 5 also change 109 bytes of `CollisionMesh::intersectLine`, which is exact
-  without the patch. That has to be solved before the function can be selected.
+  offset from 24, += 24); this source gets a moving pointer. In both loops `i * 24` has a
+  single use, the element address, so ivopts gives the pointer candidate use cost 0. In the
+  open-list search inside the edge loop `i * 24` stays live after the loop, the offset
+  candidate wins, and the code agrees with retail. Retail must have had a second use in the
+  other two loops, but no trace of one is left in its code.
+- Retail places the goal search loop out of line at the end of the function (0x2af7ae), so
+  its estimated frequency is lower than here. Here the loop comes from the inlined `find`
+  helper, with frequencies scaled from the helper's own profile. A loop written directly in the
+  `while` body would be estimated in place. This is a hypothesis, not tested.
+
+Without a known cause:
+
+- Registers from the prologue on: retail has `this` in sl, the index in r7, zero in r6 and the
+  closed list in fp; ours r6, sl, r8 and r7.
+- Stack slots: the second centre, the goal address and `this` are at sp+64, +68 and +108 in
+  retail, at +68, +64 and +96 here.
+- In the edge loop retail loads the region of the current node before its surface. The order
+  of the node field stores and of the goal's region and surface loads differs too.
+- After the edge loop retail loads the start of the open list before its finish, and the
+  parent search keeps start in r0 and finish in r9. Ours is the other way round in both.
+
+Ruled out:
+
+- Live range shrinking (`128t.lrs`) skips every region of form 5; the largest block has 21
+  statements against a minimum of 39.
+- Partial redundancy elimination of `step * 24` over the path walk as the second use: retail
+  computes the product again at 0x2af4f2.
+- A reload of the list start inside the loops: it is removed before ivopts.
+- An effect on other functions. Earlier forms changed 109 bytes of
+  `CollisionMesh::intersectLine`. On the current source the object code of `intersectLine` and
+  of all other functions of the unit is the same with and without the patch.
 
 ## Next hypothesis
 
-One more use of `i * 24` in the two searches (for example `list[i]` through `operator[]` after
-the search, or an iterator difference) would make the byte offset the cheaper candidate.
+Find a natural source form that uses `i * 24` a second time in the goal and parent searches,
+with the goal search written directly in the `while` body. It also has to explain the prologue
+registers before the last attempt is worth using.

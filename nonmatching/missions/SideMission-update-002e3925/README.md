@@ -71,3 +71,12 @@ whose operator- returns through a non-inlined path, a `Position` taken
 by value into an inline helper, or `from`/`to` held as references to
 temporaries. A `-fdump-rtl-sched2` diagnostic compile through the harness
 would confirm the dependence directly.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+The sched2 table confirms that the spill store (insn 50) and the next `to.Y` load (55) are independent and tied at
+priority 242. The load has more dependents, so it goes first. The second pair (57 and 62) is the same case. Both
+memory references carry a declaration (`%sfp` and `to`), which fits the idea above that GCC can tell them apart.
+If the `to` operand were read through a pointer that GCC does not resolve to the local, the store would have to come
+first. That is an inference from how the alias test works; the dump does not show it. No source form is known that
+does this and keeps retail's stack copy of the position. There is no proposal.

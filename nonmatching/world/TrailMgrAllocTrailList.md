@@ -20,3 +20,8 @@ To reproduce the archived candidate with ARM GCC 4.4.0, run from the Miami check
 mkdir -p build/nonmatching
 arm-eabi-gcc -O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing -c nonmatching/world/TrailMgrAllocTrailList.cpp -o build/nonmatching/trail-mgr-alloc-list.o
 ~~~
+
+## Attempt count: 6 (limit 6)
+
+C1 and C2 are above. The ledger records four more attempts by worker misc-2, without the forms ("same 198B/reload
+issue"). It is not certain that those four exclude C1 and C2, so the higher count is used.

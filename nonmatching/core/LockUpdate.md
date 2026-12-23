@@ -28,3 +28,24 @@ The rest of the function is settled:
 ## Attempt count: 7 (limit 6)
 
 Six structures and the flat chain (184 bytes) are recorded above.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+The simulation gives retail's order for the saved form when `now < blinkStart + 750` has 71% to 78% instead of 50%,
+with the other two tests unchanged. Other combinations that work:
+
+| `now < +750` | `now < +1000`, false colour | `now < +1000`, true colour |
+| --- | --- | --- |
+| 61% | 61% to 85% | up to 15% |
+| 71% | 50% to 61% | up to 27% |
+| 73% | 50% to 61% | up to 29% |
+| 85% | 61% to 73% | up to 39% |
+
+Comparisons of two unsigned values get no prediction of their own. The West Coast Hustle chain
+(`>= 750 && < 1000`, then `< 1000`, then the reset) should give 50%, 50% and 29%, which is not in the table.
+
+What is missing is a reason for more than 70% on the first test. No proposal.

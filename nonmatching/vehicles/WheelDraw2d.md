@@ -16,3 +16,21 @@
   - Identity stores in chain, separate and flag-first order.
   - setTranslation flag-first and flag-last.
   - An explicit component vector vs operator+.
+
+## The thunk as a selection beside an open extra (not possible yet)
+
+The thunk calls only `Wheel::draw2d`. Since got-tools v3.7.17 an unmatched function may be compiled
+in its unit as an `open_extras` entry, but only at its retail size. The saved form does not have it:
+its symbol is 516 bytes (one more instruction and a padding `nop` before the literal words), and retail
+has 512. Ported unchanged into `src/game/vehicles/Wheel.cpp` with the flags of `tu-wheel`, draw2d has
+the same object code as the saved file, and the other 14 selections keep all bytes outside relocation
+fields (object comparison only). The port is not kept.
+
+Retail materialises the zero for PaintFrame's stack argument again (`movs r2, #0`); the saved form
+copies the flag's zero through `sl`, which costs one more instruction, and the `nop` follows from that.
+Six older drafts of the
+vehicles worker were compiled again unchanged: the four with the translation written as an explicit
+component vector have 508 bytes, the two with `operator+` have 516. One of the latter has the same code as
+the saved source. Together that is seven source variants with four different outputs, so the limit
+of 6 is used up. A form of draw2d with 512 bytes would release
+the thunk even if the registers still differ.

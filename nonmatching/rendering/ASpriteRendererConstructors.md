@@ -29,3 +29,10 @@ Variants tried, all still 66 lines or worse:
 This is IRA tie-breaking between the PIC pseudo and the temporaries.
 Next: try reordering the local declarations, or moving the
 material/texture block into an inline helper.
+
+## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
+
+The description above is incomplete. Besides the r6/r7 swap, the two far tail blocks at +0x212 and +0x220 are in the
+opposite order: the branches at +0x10a and +0x11c go to +0x220 and +0x212 in retail, and to +0x212 and +0x220 in
+ours. A form that only swaps the registers would therefore not match. The cause of either difference was not found.
+There is no proposal.

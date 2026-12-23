@@ -1,7 +1,7 @@
 # Application::_Draw (0x28d5f8, 1584 bytes) and Application::UpdateAfterMovie (0x28dc28, 736 bytes)
 
 `ApplicationFrame.patch` holds both functions; `ApplicationPostPostInit.md` says how to apply
-it. Object-level result (`tryunit --measure`); the 104 functions selected in the unit besides
+it and to which source. Object-level result (`tryunit --measure`); the 104 functions selected in the unit besides
 the static initializer keep `non_reloc_diff=0`. Nothing was linked and no credit is claimed.
 
 ## UpdateAfterMovie: finished, waits for _Draw

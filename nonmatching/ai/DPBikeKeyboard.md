@@ -1,0 +1,32 @@
+# DP_Bike::onKeyboardInput (0x37221c, 0x130 bytes, WEAK)
+
+Source: `DPBikeKeyboard.cpp` (inline + `used`, so the function-local
+statics `v`/`h` are WEAK objects reached through the GOT, as in retail).
+
+Status: near match. The instructions match retail; only the placement of two
+case blocks differs (23 diff lines, ignoring literal words).
+
+- Retail block order after the jump table: 104, common tail, '3'/'4'
+  (spawn 75), 66 (toggle +0x450), 98, '1' (spawn 66), '2' (spawn 137), 101.
+- Compiled order: 104, tail, '1', '2', '3'/'4', 66, 98, 101 (case-value order).
+- Source case order has no effect: all 7 tried orders give the same object.
+  `__builtin_expect` on the '1'/'2' or 66 conditions, an explicit `default`,
+  an `int` released flag, separate '3'/'4' labels and `!input.PressedDown`
+  per case also did not help (or made it worse).
+
+Decoded behaviour: key 49/50/51-52 spawn spawn points 66/137/75 on key
+release; key 66 on key press toggles the bool at +0x450 of the object that the
+player's primary vtable slot 17 (+68) returns; keys 104/98 add/subtract 0.05f
+to `v`, clamp to +/-1.0f and store it at `Player::s_player`+0x44c; key 101 calls
+Character vtable slot 98 (+392) with (156, 1.0f, 0, 6, 125, 0), zeroes `v`
+and `h`, then calls `Character::lean(156, 0, 0)`.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Every case edge has the same probability (12.5%) and frequency (1250), so the order of the case blocks is decided by
+ties. Lowering the edges of '1' and '2', or giving the inner tests 50%, did not give retail's order in the simulation.
+With changed probabilities it also moved the block of case 104, so it says little here. No proposal.
