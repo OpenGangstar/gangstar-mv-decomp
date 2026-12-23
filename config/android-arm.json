@@ -28275,10 +28275,6 @@
           "address": "0x2e62cd",
           "kind": "code"
         },
-        "_ZN25MissionConditionSneakFrom4drawEv": {
-          "address": "0x2e65e5",
-          "kind": "code"
-        },
         "_ZNK26MissionConditionProtectCar5causeEv": {
           "address": "0x2e62d1",
           "kind": "code"
@@ -28309,10 +28305,6 @@
         },
         "_ZN15TaxiSideMission14getObj2MessageEv": {
           "address": "0x2e4819",
-          "kind": "code"
-        },
-        "_ZNK25MissionConditionSneakFrom5causeEv": {
-          "address": "0x2e6671",
           "kind": "code"
         }
       },
@@ -75362,6 +75354,99 @@
               "_ZN6glitch2psL5vHalfE"
             ]
           ]
+        }
+      }
+    },
+    "tu-mission-condition-sneak-from": {
+      "source": "src/game/missions/MissionConditionSneakFrom.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN25MissionConditionSneakFrom4drawEv": {
+          "address": "0x2e65e5",
+          "kind": "code"
+        },
+        "_ZN25MissionConditionSneakFrom8evaluateEi": {
+          "kind": "code",
+          "address": "0x2e65e9"
+        },
+        "_ZNK25MissionConditionSneakFrom5causeEv": {
+          "address": "0x2e6671",
+          "kind": "code"
+        },
+        "_ZN25MissionConditionSneakFromD1Ev": {
+          "kind": "code",
+          "address": "0x2e66bd"
+        },
+        "_ZN25MissionConditionSneakFromD0Ev": {
+          "kind": "code",
+          "address": "0x2e66f9"
+        },
+        "_ZN25MissionConditionSneakFromD2Ev": {
+          "kind": "code",
+          "address": "0x2e670d"
+        },
+        "_ZN25MissionConditionSneakFromC1EP9Characterb": {
+          "kind": "code",
+          "address": "0x2e6749"
+        },
+        "_ZN25MissionConditionSneakFromC2EP9Characterb": {
+          "kind": "code",
+          "address": "0x2e6791"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN11CHudManager16displayOnMinimapEP11LevelObjectbb": {
+          "address": "0x2b693d",
+          "size": 84,
+          "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+        },
+        "_ZN11LevelObject13showHighlightEi": {
+          "address": "0x2a1cd1",
+          "size": 292,
+          "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZTV17IMissionCondition": {
+          "got_slot": "0x675aa4"
+        },
+        "_ZTV25MissionConditionSneakFrom": {
+          "got_slot": "0x676d98"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV25MissionConditionSneakFrom"
+      ],
+      "tu": {
+        "name": "MissionConditionSneakFrom.cpp",
+        "file_symbol_index": 6427
+      },
+      "comdat_referrers": {
+        "_ZTV25MissionConditionSneakFrom": {
+          "relocations_sha256": "3afbb187de30ebc8bed31013873861bbbc97ac2503b65975715001f7e33a555a",
+          "sha256": "c98f2344c11d9a4ad5687d9d74a74b2a9153cd7814ec1c34c86486836331df42"
         }
       }
     }

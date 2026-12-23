@@ -3727,6 +3727,11 @@
       "name": "tu-behavior-state",
       "target_path": "build/android-arm/target/tu-behavior-state.o",
       "base_path": "build/android-arm/base/tu-behavior-state.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-sneak-from",
+      "target_path": "build/android-arm/target/tu-mission-condition-sneak-from.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-sneak-from.objdiff.elf"
     }
   ]
 }

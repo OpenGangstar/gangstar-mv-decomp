@@ -42,16 +42,6 @@ int MissionConditionProtectCar::cause() const
     return failCause;
 }
 
-class MissionConditionSneakFrom {
-public:
-    // Retail exports this empty body WEAK: it was an inline (header) body.
-    __attribute__((used)) void draw() {}
-    int cause() const;
-};
-
-int MissionConditionSneakFrom::cause() const
-{
-    return 0x305e;
 }
 
 }
