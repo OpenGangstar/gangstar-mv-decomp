@@ -50888,6 +50888,14 @@
           "kind": "code",
           "address": "0x2bb6f5"
         },
+        "_ZThn4_N16MissionObjectiveD1Ev": {
+          "kind": "code",
+          "address": "0x2bb738"
+        },
+        "_ZN16MissionObjectiveD1Ev": {
+          "kind": "code",
+          "address": "0x2bb74d"
+        },
         "_ZN7MessageC1EP7ASpriteN11MenuManager5eTextEii": {
           "kind": "code",
           "address": "0x2bb779"
@@ -50895,6 +50903,22 @@
         "_ZN7MessageC2EP7ASpriteN11MenuManager5eTextEii": {
           "kind": "code",
           "address": "0x2bb805"
+        },
+        "_ZN16MissionObjectiveC1EP7ASpriteN11MenuManager5eTextEii": {
+          "kind": "code",
+          "address": "0x2bb891"
+        },
+        "_ZN16MissionObjectiveC2EP7ASpriteN11MenuManager5eTextEii": {
+          "kind": "code",
+          "address": "0x2bb8c5"
+        },
+        "_ZThn4_N16MissionObjectiveD0Ev": {
+          "kind": "code",
+          "address": "0x2bb8f8"
+        },
+        "_ZN16MissionObjectiveD0Ev": {
+          "kind": "code",
+          "address": "0x2bb90d"
         },
         "_ZThn4_N7MessageD1Ev": {
           "kind": "code",
@@ -50977,6 +51001,9 @@
         }
       },
       "external_globals": {
+        "_ZTV16MissionObjective": {
+          "got_slot": "0x674a14"
+        },
         "_ZTV7Message": {
           "got_slot": "0x6760e4"
         }
@@ -50987,7 +51014,16 @@
           "size": 68,
           "sha256": "46167ec474292d3f17372b2798f3f96258765fd8c6a8de2ee40a888134a514f9"
         }
-      }
+      },
+      "discarded_definitions": [
+        "_ZN16MissionObjectiveD2Ev"
+      ],
+      "kept_weak": [
+        "_ZN16MissionObjectiveD0Ev",
+        "_ZN16MissionObjectiveD1Ev",
+        "_ZThn4_N16MissionObjectiveD0Ev",
+        "_ZThn4_N16MissionObjectiveD1Ev"
+      ]
     },
     "tu-radio-station-controller": {
       "source": "src/game/audio/RadioStationController.cpp",
