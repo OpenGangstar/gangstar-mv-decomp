@@ -10,7 +10,8 @@
 // Partial Miami ABI views. EnvZone derives from the 44-byte LevelObject: bounding box
 // +44..+64, colours +68/+72/+76, current and requested ambient tracks +80/+84, ambient
 // sound handles +88/+92 and the owned sound +96. EnvZone::slot0 is an undefined key
-// function so EnvZone's vtable stays external. EnvZoneMgr holds the current zone +0, the
+// function so EnvZone's vtable stays external. EnvZoneTweak's destructor is folded in from
+// the world pool worker (EnvZoneTweakDestructors.cpp). EnvZoneMgr holds the current zone +0, the
 // ambient zone +4, a flag +16, the STLport zone vector (GameAllocator) +20 and three
 // floats +32.
 
@@ -22,7 +23,17 @@ inline void* operator new(unsigned int size, const char* file, int line)
     return CustomAlloc(size, file, line, 1);
 }
 
+namespace std {
+template<class C> struct char_traits;
+template<class T> class allocator;
+template<class C, class Tr, class A> class basic_string;
+typedef basic_string<char, char_traits<char>, allocator<char> > string;
+} // namespace std
+
 namespace glitch {
+namespace io {
+class IWriteFile;
+} // namespace io
 namespace core {
 template<class T> struct vector3d {
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
@@ -38,6 +49,11 @@ namespace debugger {
 class CTweakable {
 public:
     virtual ~CTweakable();
+    // Return types are not observed; no code here calls these.
+    virtual const char* getInstanceName() const;
+    virtual const char* getXML() const;
+    virtual void writeValues(io::IWriteFile* file);
+    virtual void onSetValue(const std::string& name);
 };
 } // namespace debugger
 } // namespace glitch
@@ -143,7 +159,9 @@ private:
 class EnvZoneTweak : public glitch::debugger::CTweakable {
 public:
     EnvZoneTweak();
-    virtual ~EnvZoneTweak() {}
+    // The unmatched constructor is the only code here that needs the vtable, so the
+    // destructor is marked used until that is folded in.
+    __attribute__((used)) virtual ~EnvZoneTweak() {}
 
     unsigned char unknown4[120];
 };
