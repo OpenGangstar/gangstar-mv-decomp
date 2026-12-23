@@ -21,6 +21,7 @@
 // +36 rectangles, +40 frames, +44 frame modules, +48 animations, +52 animation frames.
 
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
+extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" char* strstr(const char* haystack, const char* needle);
 extern "C" char* strncpy(char* destination, const char* source, unsigned int size);
 extern "C" char* strcat(char* destination, const char* source);
@@ -65,9 +66,26 @@ template<class T> struct vector2d {
     T X, Y;
 };
 template<class T> struct vector3d {
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d& operator=(const vector3d& other) { X = other.X; Y = other.Y; Z = other.Z; return *this; }
     void set(T nx, T ny, T nz) { X = nx; Y = ny; Z = nz; }
     T X, Y, Z;
+};
+// Column-major 4x4 matrix; it is constructed as the identity.
+template<class T> class CMatrix4 {
+public:
+    CMatrix4() { makeIdentity(); }
+    void makeIdentity()
+    {
+        memset(M, 0, sizeof(M));
+        M[15] = M[10] = M[5] = M[0] = T(1);
+        definitelyIdentityMatrix = true;
+    }
+
+private:
+    T M[16];
+    bool definitelyIdentityMatrix;          // +64
 };
 } // namespace core
 
@@ -106,6 +124,13 @@ inline void intrusive_ptr_release(CVertexStreams* streams)
 
 } // namespace video
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace boost {
 
@@ -375,6 +400,7 @@ public:
     void _erasePtr();
 
     static Renderer* s_renderer;
+    static glitch::core::CMatrix4<float> s_global_transform;
 
 private:
     ASpriteData* data;                                          // +4
@@ -732,3 +758,5 @@ void ASprite::CreateRenderer(boost::intrusive_ptr<glitch::video::ITexture> textu
 {
     s_renderer = new ("..\\..\\..\\project_vs2008/..\\sources\\Data\\ASprite\\ASprite.cpp", 27, 1) Renderer(texture);
 }
+
+glitch::core::CMatrix4<float> ASprite::s_global_transform;

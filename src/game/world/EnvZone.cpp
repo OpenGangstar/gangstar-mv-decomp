@@ -42,7 +42,15 @@ template<class T> struct vector3d {
 } // namespace core
 namespace video {
 struct SColor {
-    unsigned int color;
+    SColor() {}
+    SColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : r(r), g(g), b(b), a(a) {}
+
+    union {
+        struct {
+            unsigned char r, g, b, a;
+        };
+        unsigned int color;
+    };
 };
 } // namespace video
 namespace debugger {
@@ -57,6 +65,13 @@ public:
 };
 } // namespace debugger
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 namespace std {
 struct __true_type {};
@@ -330,3 +345,8 @@ EnvZoneMgr::EnvZoneMgr()
         EnvZoneTweak();
     unknown16 = false;
 }
+
+// Sky gradient colours, set by the static initializer.
+glitch::video::SColor gTopColor(255, 255, 255, 255);
+glitch::video::SColor gMiddleColor(255, 255, 255, 255);
+glitch::video::SColor gBottomColor(255, 255, 255, 255);

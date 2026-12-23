@@ -16,11 +16,23 @@
 // StopAllSounds, UpdateTurboSounds and AddTurboSounds are folded in from the legacy-b
 // pool worker. CarSounds::UnregisterCallbacks and SoundFade::Clean were retired into this unit
 // from their closed profiles (car-sounds-unregister, soundfade-clean). Not defined
-// here: the open CarSounds update methods, and the static storage, whose
-// constructor (_GLOBAL__I_) remains open.
+// here: the open CarSounds update methods.
 //
 // Offsets are those of the retail loads and stores; gaps are unobserved padding.
 // Only consumed members are declared; no complete object size is claimed.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 extern "C" float sinf(float value);
 extern "C" float cosf(float value);
@@ -946,3 +958,5 @@ CarSounds::~CarSounds()
         SafeDeleteArray(auxiliaryTurboThresholds);
     }
 }
+
+CarSoundCallbacks CarSounds::s_SoundCallbacks;

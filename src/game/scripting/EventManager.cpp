@@ -16,6 +16,19 @@
 // constructor, a const_iterator is trivially copyable, and comparisons take a const_iterator
 // by value. The compare operand order and the jump threading in retail depend on it.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int type);
 
@@ -356,6 +369,7 @@ public:
     virtual void update(double dt);
 
     static EventManager* setup();
+    static EventManager* s_eventManager;
     void _trace(const char* text) const;
     void raiseAsync(const IEvent* event) const;
     bool detach(int eventID, IEventReceiver* receiver);
@@ -497,3 +511,5 @@ EventManager::~EventManager()
 {
     queuedEvents.clear();
 }
+
+EventManager* EventManager::s_eventManager = EventManager::setup();

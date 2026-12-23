@@ -23,9 +23,53 @@
 // - init stores each achievement's one-based index at +24, then gives stat 36 the flags 0x5aa3.
 // - The Android build has no trophy service, so uploadTrophy is empty.
 //
-// Not matched yet: evaluateRule, clear and the static initializer. updateRule and
+// Not matched yet: evaluateRule and clear. updateRule and
 // updateStat come from the former bespoke units (AchievementUpdateRule.cpp,
 // AchievementUpdateStat.cpp).
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 extern "C" char* strcpy(char* destination, const char* source);
 extern "C" int sprintf(char* buffer, const char* format, ...);
@@ -215,9 +259,12 @@ struct GameIntVector {
     int* endOfStorage;
 };
 
-// ABI view of the STLport list<Achievement*, GameAllocator>.
-template<class T>
-struct GameList {
+template<class T> class GameAllocator;
+
+// ABI view of the STLport list; its destructor is library code.
+namespace std {
+template<class T, class Allocator>
+struct list {
     struct NodeBase {
         NodeBase* next;
         NodeBase* prev;
@@ -237,6 +284,13 @@ struct GameList {
 
         NodeBase* node;
     };
+
+    list()
+    {
+        head.next = &head;
+        head.prev = &head;
+    }
+    ~list();
 
     NodeBase head;
 
@@ -274,6 +328,7 @@ struct GameList {
         head.prev = &head;
     }
 };
+}
 
 // The Stat and AchievementRule destructors are retail WEAK and called only by clear, which is not
 // matched yet. They are marked used so this file emits them (kept_weak); GCC then also emits their
@@ -411,10 +466,12 @@ public:
     static Stat* s_stats;
     static AchievementRule* s_rules;
     static Achievement* s_achievements;
-    static GameList<Achievement*> s_completedAchievements;
+    static std::list<const Achievement*, GameAllocator<const Achievement*> > s_completedAchievements;
+    static AchievementManager* s_achievementManager;
 };
 
-typedef GameList<AchievementManager::Achievement*> CompletedList;
+typedef std::list<const AchievementManager::Achievement*,
+                  GameAllocator<const AchievementManager::Achievement*> > CompletedList;
 
 void uploadTrophy(int trophy)
 {
@@ -499,7 +556,7 @@ AchievementManager::Achievement* AchievementManager::popCompletedAchievement()
     CompletedList::NodeBase* node = s_completedAchievements.head.next;
     Achievement* achievement = 0;
     if (node != &s_completedAchievements.head) {
-        achievement = static_cast<CompletedList::Node*>(node)->data;
+        achievement = const_cast<Achievement*>(static_cast<CompletedList::Node*>(node)->data);
         CompletedList::NodeBase* next = node->next;
         CompletedList::NodeBase* previous = node->prev;
         previous->next = next;
@@ -513,7 +570,7 @@ void AchievementManager::pushCompletedAchievement(const Achievement* achievement
 {
     CompletedList::NodeBase* first = s_completedAchievements.head.next;
     CompletedList::Node* node = static_cast<CompletedList::Node*>(CustomAlloc(sizeof(CompletedList::Node)));
-    node->data = const_cast<Achievement*>(achievement);
+    node->data = achievement;
     CompletedList::NodeBase* previous = first->prev;
     node->next = first;
     node->prev = previous;
@@ -794,6 +851,29 @@ void AchievementManager::recordDeath(Character& character)
 
 #define ACHIEVEMENTS_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Achievements\\Achievements.cpp"
 
+// Defined ahead of its retail place, so that GCC emits its strings after those of load.
+char* AchievementManager::Stat::formatString(char* buffer) const
+{
+    switch (format) {
+    case 0: case 1: {
+        StringManager* strings = Application::GetInstance()->GetStringManager();
+        strcpy(buffer, strings->formatAmount(getValue(), true, format == 1));
+        break;
+    }
+    case 2:
+        sprintf(buffer, "%i%", getValue() <= 0);
+        break;
+    case 3: {
+        int total = getValue();
+        int minutes = total / 60;
+        int hours = minutes / 60;
+        sprintf(buffer, "%02i:%02i:%02i", hours, minutes % 60, total % 60);
+        break;
+    }
+    }
+    return buffer;
+}
+
 void AchievementManager::load(const char* name)
 {
     ResStream resource(name, 1);
@@ -810,30 +890,6 @@ void AchievementManager::load(const char* name)
     s_stats = new (ACHIEVEMENTS_SOURCE, 100, 2) Stat[s_statCount];
     for (int i = 0; i < s_statCount; ++i)
         reinterpret_cast<Structs::Stat*>(&s_stats[i])->Read(stream);
-}
-
-char* AchievementManager::Stat::formatString(char* buffer) const
-{
-    static const char percentFormat[] = "%i%";
-    static const char timeFormat[] = "%02i:%02i:%02i";
-    switch (format) {
-    case 0: case 1: {
-        StringManager* strings = Application::GetInstance()->GetStringManager();
-        strcpy(buffer, strings->formatAmount(getValue(), true, format == 1));
-        break;
-    }
-    case 2:
-        sprintf(buffer, percentFormat, getValue() <= 0);
-        break;
-    case 3: {
-        int total = getValue();
-        int minutes = total / 60;
-        int hours = minutes / 60;
-        sprintf(buffer, timeFormat, hours, minutes % 60, total % 60);
-        break;
-    }
-    }
-    return buffer;
 }
 
 static inline void* copyTrivial(const void* first, const void* last, void* result)
@@ -888,3 +944,12 @@ void AchievementManager::init()
     s_stats[36].value |= 0x5aa3;
     updateStat(36);
 }
+
+int AchievementManager::s_statCount;
+int AchievementManager::s_ruleCount;
+int AchievementManager::s_achievementCount;
+AchievementManager::Stat* AchievementManager::s_stats;
+AchievementManager::AchievementRule* AchievementManager::s_rules;
+AchievementManager::Achievement* AchievementManager::s_achievements;
+CompletedList AchievementManager::s_completedAchievements;
+AchievementManager* AchievementManager::s_achievementManager = AchievementManager::setup();
