@@ -8,7 +8,6 @@ android-touch-event
 application-instance
 blood-splash-anim-callback
 cash-draw2d-thunk
-ccustom-scene-manager-low-res-city
 character-accessors
 character-aim
 character-blood-puddle-objects
@@ -74,10 +73,6 @@ character-vehicle-moves
 character-visibility
 character-world-queries
 confirm-payment-ctor
-custom-scene-manager-ctor
-custom-scene-manager-dtor
-custom-scene-manager-set-low-res-city
-custom-scene-manager-set-ocean
 data-finalize-a
 data-finalize-arrays-a
 data-finalize-arrays-b
@@ -87,7 +82,6 @@ data-finalize-arrays-e
 data-finalize-b
 file-manager-constructors
 file-manager-names
-get-low-res-far-plane
 hud-manager-blink
 hud-spy-gauge-draw2d-thunk
 hud-wanted-meter-draw2d-thunk
@@ -103,8 +97,6 @@ launch-twitter
 level-object-node-pool-ids
 libpng-probe
 lock-animate
-lowres-city-destructors
-lowres-city-scene-manager-ctor
 main-menu-update
 menu-dialog-got-focus
 menu-focus-family

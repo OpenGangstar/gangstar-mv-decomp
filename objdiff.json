@@ -479,11 +479,6 @@
       "base_path": "build/android-arm/base/character-particles-fx.objdiff.elf"
     },
     {
-      "name": "ccustom-scene-manager-low-res-city",
-      "target_path": "build/android-arm/target/ccustom-scene-manager-low-res-city.o",
-      "base_path": "build/android-arm/base/ccustom-scene-manager-low-res-city.objdiff.elf"
-    },
-    {
       "name": "scene-node-stubs",
       "target_path": "build/android-arm/target/scene-node-stubs.o",
       "base_path": "build/android-arm/base/scene-node-stubs.objdiff.elf"
@@ -982,41 +977,6 @@
       "name": "all-in-one-mesh-info",
       "base_path": "build/android-arm/base/all-in-one-mesh-info.elf",
       "target_path": "build/android-arm/target/all-in-one-mesh-info.o"
-    },
-    {
-      "name": "custom-scene-manager-dtor",
-      "target_path": "build/android-arm/target/custom-scene-manager-dtor.o",
-      "base_path": "build/android-arm/base/custom-scene-manager-dtor.objdiff.elf"
-    },
-    {
-      "name": "custom-scene-manager-ctor",
-      "target_path": "build/android-arm/target/custom-scene-manager-ctor.o",
-      "base_path": "build/android-arm/base/custom-scene-manager-ctor.objdiff.elf"
-    },
-    {
-      "name": "lowres-city-scene-manager-ctor",
-      "target_path": "build/android-arm/target/lowres-city-scene-manager-ctor.o",
-      "base_path": "build/android-arm/base/lowres-city-scene-manager-ctor.objdiff.elf"
-    },
-    {
-      "name": "custom-scene-manager-set-ocean",
-      "target_path": "build/android-arm/target/custom-scene-manager-set-ocean.o",
-      "base_path": "build/android-arm/base/custom-scene-manager-set-ocean.objdiff.elf"
-    },
-    {
-      "name": "get-low-res-far-plane",
-      "target_path": "build/android-arm/target/get-low-res-far-plane.o",
-      "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
-    },
-    {
-      "name": "lowres-city-destructors",
-      "target_path": "build/android-arm/target/lowres-city-destructors.o",
-      "base_path": "build/android-arm/base/lowres-city-destructors.objdiff.elf"
-    },
-    {
-      "name": "custom-scene-manager-set-low-res-city",
-      "target_path": "build/android-arm/target/custom-scene-manager-set-low-res-city.o",
-      "base_path": "build/android-arm/base/custom-scene-manager-set-low-res-city.objdiff.elf"
     },
     {
       "name": "info-about-notify",
@@ -2207,6 +2167,11 @@
       "name": "tu-sound-manager",
       "target_path": "build/android-arm/target/tu-sound-manager.o",
       "base_path": "build/android-arm/base/tu-sound-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-ccustom-scene-manager",
+      "target_path": "build/android-arm/target/tu-ccustom-scene-manager.o",
+      "base_path": "build/android-arm/base/tu-ccustom-scene-manager.objdiff.elf"
     }
   ]
 }
