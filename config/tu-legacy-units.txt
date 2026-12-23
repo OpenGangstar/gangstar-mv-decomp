@@ -471,7 +471,6 @@ input-vehicle-control-activation
 input-vehicle-control-events
 input-vehicle-radio-attack
 iscriptcommand-hooks
-isleepable-destructor
 item-accessors
 item-drop-animation-callback
 item-grab-scene-node
@@ -884,9 +883,6 @@ ssegment-ext-hit
 ssegment-ext-pool
 ssegment-ext-restore
 state-base-defaults
-state-machine
-state-machine-queries
-state-machine-thunks
 statebase-is-drawable
 statistics-constructors
 str2lang

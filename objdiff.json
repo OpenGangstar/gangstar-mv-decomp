@@ -1454,11 +1454,6 @@
       "base_path": "build/android-arm/base/molotov-timer.o"
     },
     {
-      "name": "state-machine-queries",
-      "target_path": "build/android-arm/target/state-machine-queries.o",
-      "base_path": "build/android-arm/base/state-machine-queries.o"
-    },
-    {
       "name": "state-base-defaults",
       "target_path": "build/android-arm/target/state-base-defaults.o",
       "base_path": "build/android-arm/base/state-base-defaults.o"
@@ -2039,11 +2034,6 @@
       "base_path": "build/android-arm/base/script-commands-object-forwarders.elf"
     },
     {
-      "name": "state-machine",
-      "target_path": "build/android-arm/target/state-machine.o",
-      "base_path": "build/android-arm/base/state-machine.elf"
-    },
-    {
       "name": "npc-scene-and-state",
       "target_path": "build/android-arm/target/npc-scene-and-state.o",
       "base_path": "build/android-arm/base/npc-scene-and-state.elf"
@@ -2182,11 +2172,6 @@
       "name": "rocket-launch",
       "target_path": "build/android-arm/target/rocket-launch.o",
       "base_path": "build/android-arm/base/rocket-launch.objdiff.elf"
-    },
-    {
-      "name": "state-machine-thunks",
-      "target_path": "build/android-arm/target/state-machine-thunks.o",
-      "base_path": "build/android-arm/base/state-machine-thunks.objdiff.elf"
     },
     {
       "name": "hud-element-draw2d-thunk",
@@ -3002,11 +2987,6 @@
       "name": "app-update",
       "target_path": "build/android-arm/target/app-update.o",
       "base_path": "build/android-arm/base/app-update.o"
-    },
-    {
-      "name": "isleepable-destructor",
-      "target_path": "build/android-arm/target/isleepable-destructor.o",
-      "base_path": "build/android-arm/base/isleepable-destructor.o"
     },
     {
       "name": "ievent-destructor",
@@ -5242,6 +5222,11 @@
       "name": "tu-accelerometer-base",
       "target_path": "build/android-arm/target/tu-accelerometer-base.o",
       "base_path": "build/android-arm/base/tu-accelerometer-base.objdiff.elf"
+    },
+    {
+      "name": "tu-state-machine",
+      "target_path": "build/android-arm/target/tu-state-machine.o",
+      "base_path": "build/android-arm/base/tu-state-machine.objdiff.elf"
     }
   ]
 }

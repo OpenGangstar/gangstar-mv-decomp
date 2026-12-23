@@ -50,3 +50,27 @@ equal to retail except the PC-relative literal. The default linked-code
 verifier rejects them ("linked-code mode requires an in-bounds Thumb
 function"); they need a dedicated verification mode such as the one used by
 `hit-warning-destructors`.
+
+## TU merge attempts (2026-12-23, misc-2)
+
+The StateMachine.cpp TU unit (`tu-state-machine`) now verifies every other
+function of the file, including the Miami `update` (main-menu path), the
+constructors, destructors and the IUpdatable/IDrawable/ISleepable COMDATs.
+`wakeup` is emitted there as an uncredited extra (its thunk needs it);
+`_pushState` is not defined there, because its CustomAlloc/memmove imports
+would be extra-only bindings, which miami_tu_v1 rejects.
+
+`wakeup`, further forms (all still 1 byte, or worse):
+4. `while (it != last) { ...; ++it; }`: same bytes as attempt 1.
+5. `last != it` in the TU source: same bytes as attempt 1.
+6. Index loop `states[i]`: 23-line diff.
+7. Forward iterator struct with inline `operator!=`: 9-line diff.
+8. `it < last`: 7-line diff.
+
+`_pushState` growth clamp, further forms (none removes the clamp difference):
+4. `count < one ? one : count` with a local `one`: 9-line diff.
+5. `count != 0 ? count : 1`: same as attempt 1.
+6. `grow = 1; if (count) grow = count;`: same as attempt 1.
+7. `maxOf(count, 1u)`: 9-line diff.
+8. STLport-style `_M_compute_next_size(size, 1)` helper: 9-line diff.
+9. `(count ? count : 1) + count`: same as attempt 1.

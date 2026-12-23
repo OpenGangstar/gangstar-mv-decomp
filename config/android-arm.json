@@ -14811,36 +14811,6 @@
         }
       }
     },
-    "state-machine-queries": {
-      "source": "src/game/ai/StateMachineQueries.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK12StateMachine6_traceEPKc": {
-          "kind": "code",
-          "address": "0x28e091"
-        },
-        "_ZNK12StateMachine12getTimeStampEv": {
-          "kind": "code",
-          "address": "0x28e095"
-        },
-        "_ZNK12StateMachine15getDrawingLayerEv": {
-          "kind": "code",
-          "address": "0x28e1e9"
-        }
-      }
-    },
     "state-base-defaults": {
       "source": "src/game/ai/StateBaseDefaults.cpp",
       "flags": [
@@ -22883,64 +22853,6 @@
         }
       }
     },
-    "state-machine": {
-      "source": "src/game/ai/StateMachine.cpp",
-      "symbols": {
-        "_ZNK12StateMachine11recurseDrawEv": {
-          "address": "0x28e09d",
-          "kind": "code"
-        },
-        "_ZN12StateMachine10isDrawableEv": {
-          "address": "0x28e0e1",
-          "kind": "code"
-        },
-        "_ZNK12StateMachine4drawEv": {
-          "address": "0x28e171",
-          "kind": "code"
-        },
-        "_ZNK12StateMachine6draw2dEv": {
-          "address": "0x28e1ad",
-          "kind": "code"
-        },
-        "_ZN12StateMachine5sleepEv": {
-          "address": "0x28e205",
-          "kind": "code"
-        },
-        "_ZN12StateMachine8popStateEv": {
-          "address": "0x28e275",
-          "kind": "code"
-        },
-        "_ZN12StateMachine12_switchStateEP9StateBase": {
-          "address": "0x28e4e1",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_Z24ResumeStateFromInterruptv": {
-          "address": "0x287281",
-          "size": 192,
-          "sha256": "63c1989c15b46effdae28943202b520e1ac4d8846e11be1bdbe9b3b2ca956d00"
-        },
-        "_ZN12StateMachine10_pushStateEP9StateBase": {
-          "address": "0x28e451",
-          "size": 142,
-          "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
     "npc-scene-and-state": {
       "source": "src/game/ai/NPCSceneAndState.cpp",
       "symbols": {
@@ -24400,52 +24312,6 @@
         "_ZN11b2CircleDefD1Ev",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef"
-      ]
-    },
-    "state-machine-thunks": {
-      "source": "src/game/ai/StateMachineThunks.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZThn4_NK12StateMachine4drawEv": {
-          "kind": "code",
-          "address": "0x28e15c"
-        },
-        "_ZThn4_NK12StateMachine6draw2dEv": {
-          "kind": "code",
-          "address": "0x28e198"
-        },
-        "_ZThn4_NK12StateMachine15getDrawingLayerEv": {
-          "kind": "code",
-          "address": "0x28e1d4"
-        },
-        "_ZThn8_N12StateMachine5sleepEv": {
-          "kind": "code",
-          "address": "0x28e1f0"
-        },
-        "_ZThn8_N12StateMachine6wakeupEv": {
-          "kind": "code",
-          "address": "0x28e224"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "extra_definitions": [
-        "_ZN12StateMachine5sleepEv",
-        "_ZN12StateMachine6wakeupEv",
-        "_ZNK12StateMachine15getDrawingLayerEv",
-        "_ZNK12StateMachine4drawEv",
-        "_ZNK12StateMachine6draw2dEv"
       ]
     },
     "hud-element-draw2d-thunk": {
@@ -38512,48 +38378,6 @@
           "address": "0x5c5b98",
           "size": 12,
           "sha256": "6341d3d1ee510e112c52d0a02cef48bc5e2e38c34dfd88032b69cf9a1a7b9b8f"
-        }
-      }
-    },
-    "isleepable-destructor": {
-      "source": "src/game/app/ISleepableDestructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10ISleepableD1Ev": {
-          "kind": "code",
-          "address": "0x28dfe9"
-        },
-        "_ZN10ISleepableD0Ev": {
-          "kind": "code",
-          "address": "0x28e3b5"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "discarded_definitions": [
-        "_ZN10ISleepableD2Ev"
-      ],
-      "external_functions": {
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV10ISleepable": {
-          "got_slot": "0x676ffc"
         }
       }
     },
@@ -80340,6 +80164,216 @@
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
         }
       }
+    },
+    "tu-state-machine": {
+      "source": "src/game/ai/StateMachine.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10IUpdatableD1Ev": {
+          "address": "0x28dfb9",
+          "kind": "code"
+        },
+        "_ZN9IDrawableD1Ev": {
+          "address": "0x28dfd1",
+          "kind": "code"
+        },
+        "_ZN10ISleepableD1Ev": {
+          "kind": "code",
+          "address": "0x28dfe9"
+        },
+        "_ZN12StateMachineC2Ev": {
+          "address": "0x28e001",
+          "kind": "code"
+        },
+        "_ZN12StateMachineC1Ev": {
+          "address": "0x28e049",
+          "kind": "code"
+        },
+        "_ZNK12StateMachine6_traceEPKc": {
+          "kind": "code",
+          "address": "0x28e091"
+        },
+        "_ZNK12StateMachine12getTimeStampEv": {
+          "kind": "code",
+          "address": "0x28e095"
+        },
+        "_ZNK12StateMachine11recurseDrawEv": {
+          "address": "0x28e09d",
+          "kind": "code"
+        },
+        "_ZN12StateMachine10isDrawableEv": {
+          "address": "0x28e0e1",
+          "kind": "code"
+        },
+        "_ZN12StateMachine6updateEd": {
+          "address": "0x28e101",
+          "kind": "code"
+        },
+        "_ZThn4_NK12StateMachine4drawEv": {
+          "kind": "code",
+          "address": "0x28e15c"
+        },
+        "_ZNK12StateMachine4drawEv": {
+          "address": "0x28e171",
+          "kind": "code"
+        },
+        "_ZThn4_NK12StateMachine6draw2dEv": {
+          "kind": "code",
+          "address": "0x28e198"
+        },
+        "_ZNK12StateMachine6draw2dEv": {
+          "address": "0x28e1ad",
+          "kind": "code"
+        },
+        "_ZThn4_NK12StateMachine15getDrawingLayerEv": {
+          "kind": "code",
+          "address": "0x28e1d4"
+        },
+        "_ZNK12StateMachine15getDrawingLayerEv": {
+          "kind": "code",
+          "address": "0x28e1e9"
+        },
+        "_ZThn8_N12StateMachine5sleepEv": {
+          "kind": "code",
+          "address": "0x28e1f0"
+        },
+        "_ZN12StateMachine5sleepEv": {
+          "address": "0x28e205",
+          "kind": "code"
+        },
+        "_ZThn8_N12StateMachine6wakeupEv": {
+          "kind": "code",
+          "address": "0x28e224"
+        },
+        "_ZN12StateMachine8popStateEv": {
+          "address": "0x28e275",
+          "kind": "code"
+        },
+        "_ZThn8_N12StateMachineD1Ev": {
+          "address": "0x28e2dc",
+          "kind": "code"
+        },
+        "_ZThn4_N12StateMachineD1Ev": {
+          "address": "0x28e2f0",
+          "kind": "code"
+        },
+        "_ZN12StateMachineD1Ev": {
+          "address": "0x28e305",
+          "kind": "code"
+        },
+        "_ZN12StateMachineD2Ev": {
+          "address": "0x28e35d",
+          "kind": "code"
+        },
+        "_ZN10ISleepableD0Ev": {
+          "kind": "code",
+          "address": "0x28e3b5"
+        },
+        "_ZN9IDrawableD0Ev": {
+          "address": "0x28e3d5",
+          "kind": "code"
+        },
+        "_ZThn8_N12StateMachineD0Ev": {
+          "address": "0x28e3f4",
+          "kind": "code"
+        },
+        "_ZThn4_N12StateMachineD0Ev": {
+          "address": "0x28e408",
+          "kind": "code"
+        },
+        "_ZN12StateMachineD0Ev": {
+          "address": "0x28e41d",
+          "kind": "code"
+        },
+        "_ZN10IUpdatableD0Ev": {
+          "address": "0x28e431",
+          "kind": "code"
+        },
+        "_ZN12StateMachine12_switchStateEP9StateBase": {
+          "address": "0x28e4e1",
+          "kind": "code"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "StateMachine.cpp",
+        "file_symbol_index": 1004
+      },
+      "comdat_referrers": {
+        "_ZTV10ISleepable": {
+          "sha256": "e2a6f7443599cc61d37c5bae9d78bbf547bb0702209093ffdb58e4a0f4ed917b",
+          "relocations_sha256": "963feb9bf1adcc65755bd9cf25640482cca02d63fb570b40c902befaccdc7647"
+        },
+        "_ZTV10IUpdatable": {
+          "sha256": "229448e4fc0027ac2381a592e8ac0cd236e15cbb4baf4f72c9384a87b731bd6b",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
+        },
+        "_ZTV9IDrawable": {
+          "sha256": "37eda34815f7b295dc364ad811f2a4c68f575d98d23ba2eee6da1eec6c588cd0",
+          "relocations_sha256": "9ab1e8be947142b8cf648cd911d243cb864fd1e7345a3683272775ef02046a69"
+        }
+      },
+      "external_functions": {
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z24ResumeStateFromInterruptv": {
+          "address": "0x287281",
+          "size": 192,
+          "sha256": "63c1989c15b46effdae28943202b520e1ac4d8846e11be1bdbe9b3b2ca956d00"
+        },
+        "_ZN12StateMachine10_pushStateEP9StateBase": {
+          "address": "0x28e451",
+          "size": 142,
+          "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN12StateMachine14s_isInMainMenuE": {
+          "got_slot": "0x676ecc"
+        },
+        "_ZTV10ISleepable": {
+          "got_slot": "0x676ffc"
+        },
+        "_ZTV10IUpdatable": {
+          "got_slot": "0x67588c"
+        },
+        "_ZTV12StateMachine": {
+          "got_slot": "0x674470"
+        },
+        "_ZTV9IDrawable": {
+          "got_slot": "0x675fa8"
+        }
+      },
+      "extra_definitions": [
+        "_ZN12StateMachine14s_isInMainMenuE",
+        "_ZN12StateMachine6wakeupEv",
+        "_ZN9StateBase14s_musicPlayingE",
+        "_ZTV10ISleepable",
+        "_ZTV10IUpdatable",
+        "_ZTV12StateMachine",
+        "_ZTV9IDrawable"
+      ]
     }
   }
 }
