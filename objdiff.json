@@ -6307,6 +6307,11 @@
       "name": "tu-vox",
       "target_path": "build/android-arm/target/tu-vox.o",
       "base_path": "build/android-arm/base/tu-vox.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-protect-npc",
+      "target_path": "build/android-arm/target/tu-mission-condition-protect-npc.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-protect-npc.objdiff.elf"
     }
   ]
 }

@@ -1,7 +1,9 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/missions/MissionConditionProtectCar.cpp:29,
 // MissionConditionProtectNPC.cpp:32 and MissionConditionSetUsUpTheBomb.cpp:30.
+// src/game/missions/MissionConditionSetUsUpTheBomb.cpp:30.
 // See src/game/world/WCH-LICENSE.txt. Partial Miami ABI views only.
+// The ProtectCar and ProtectNPC evaluate functions are in their own TU sources.
 
 class LevelObject;
 
@@ -41,14 +43,6 @@ private:
     Vehicle* target; // +4
 };
 
-class MissionConditionProtectNPC : public IMissionCondition {
-public:
-    bool evaluate(int);
-
-private:
-    LevelObject* target; // +4
-};
-
 class MissionConditionBeQuick : public IMissionCondition {
 public:
     bool evaluate(int elapsed);
@@ -68,11 +62,6 @@ private:
 bool MissionConditionProtectCar::evaluate(int)
 {
     return !target->isDead() || !target->hasExplosionFlag();
-}
-
-bool MissionConditionProtectNPC::evaluate(int)
-{
-    return !target->isDead();
 }
 
 bool MissionConditionSetUsUpTheBomb::evaluate(int elapsed)

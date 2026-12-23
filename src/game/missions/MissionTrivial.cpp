@@ -106,25 +106,6 @@ int MissionConditionProtectCar::cause() const
     return failCause;
 }
 
-class MissionConditionProtectNPC {
-public:
-    void draw();
-    int cause() const;
-
-private:
-    unsigned char unknown0[8];
-    int failCause; // +8
-};
-
-void MissionConditionProtectNPC::draw()
-{
-}
-
-int MissionConditionProtectNPC::cause() const
-{
-    return failCause;
-}
-
 class MissionConditionSneakFrom {
 public:
     // Retail exports this empty body WEAK: it was an inline (header) body.

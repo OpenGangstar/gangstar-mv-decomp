@@ -22064,10 +22064,6 @@
           "address": "0x2e62a1",
           "kind": "code"
         },
-        "_ZN26MissionConditionProtectNPC8evaluateEi": {
-          "address": "0x2e6465",
-          "kind": "code"
-        },
         "_ZN30MissionConditionSetUsUpTheBomb8evaluateEi": {
           "address": "0x2e6529",
           "kind": "code"
@@ -50052,10 +50048,6 @@
           "address": "0x2e62cd",
           "kind": "code"
         },
-        "_ZN26MissionConditionProtectNPC4drawEv": {
-          "address": "0x2e647d",
-          "kind": "code"
-        },
         "_ZN25MissionConditionSneakFrom4drawEv": {
           "address": "0x2e65e5",
           "kind": "code"
@@ -50082,10 +50074,6 @@
         },
         "_ZNK26MissionConditionProtectCar5causeEv": {
           "address": "0x2e62d1",
-          "kind": "code"
-        },
-        "_ZNK26MissionConditionProtectNPC5causeEv": {
-          "address": "0x2e6481",
           "kind": "code"
         },
         "_ZNK27MissionConditionStayBetween5causeEv": {
@@ -84698,6 +84686,80 @@
           "plt_got": "0x673e44"
         }
       }
+    },
+    "tu-mission-condition-protect-npc": {
+      "source": "src/game/missions/MissionConditionProtectNPC.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN26MissionConditionProtectNPCC2EP3NPCi": {
+          "kind": "code",
+          "address": "0x2e63fd"
+        },
+        "_ZN26MissionConditionProtectNPCC1EP3NPCi": {
+          "kind": "code",
+          "address": "0x2e6419"
+        },
+        "_ZN26MissionConditionProtectNPCD2Ev": {
+          "kind": "code",
+          "address": "0x2e6435"
+        },
+        "_ZN26MissionConditionProtectNPCD1Ev": {
+          "kind": "code",
+          "address": "0x2e644d"
+        },
+        "_ZN26MissionConditionProtectNPC8evaluateEi": {
+          "kind": "code",
+          "address": "0x2e6465"
+        },
+        "_ZN26MissionConditionProtectNPC4drawEv": {
+          "kind": "code",
+          "address": "0x2e647d"
+        },
+        "_ZNK26MissionConditionProtectNPC5causeEv": {
+          "kind": "code",
+          "address": "0x2e6481"
+        },
+        "_ZN26MissionConditionProtectNPCD0Ev": {
+          "kind": "code",
+          "address": "0x2e64c9"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "MissionConditionProtectNPC.cpp",
+        "file_symbol_index": 6374
+      },
+      "external_functions": {
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV17IMissionCondition": {
+          "got_slot": "0x675aa4"
+        },
+        "_ZTV26MissionConditionProtectNPC": {
+          "got_slot": "0x6758b8"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV26MissionConditionProtectNPC"
+      ]
     }
   }
 }
