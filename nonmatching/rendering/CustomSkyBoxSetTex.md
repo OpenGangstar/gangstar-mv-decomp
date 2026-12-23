@@ -9,35 +9,37 @@ Source: `CustomSkyBoxSetTex.cpp`. Externals:
 - IMaterialParameters::setParameter<SColor/float/intrusive_ptr<ITexture>>
 - IReferenceCounted::drop
 
-Status: nonmatching. The kept attempt (3) compiles to 356 B against
-retail's 364; attempt 2 was the same size (364 B).
+Status: nonmatching, 6 of 6 attempts used. The kept attempt (6) compiles to 364 B with every
+instruction, constant and branch in retail's place. The only difference is two exchanged registers in
+the texture wrap resets (0x110 to 0x146): retail keeps the texture pointer in r3 and the flags word in
+r2, ours the pointer in r2 and the flags in r3. This is an unlinked object comparison.
 
-Matches: everything up to the texture wrap resets. That covers the name
-check and assignment, texture load, `material = node->getMaterial(0)`
-(slot 33) copy-and-swap, and the parameter sets with 6/5 colours,
-2 texture and 10 float 0.5.
+## Attempts
 
-Remaining differences, all in the two inline texture wrap resets (u32 at
-+0x3c, bits 18-20 and 21-23, dirty u16 at +0x44 |= 0x10 / 0x20):
-- Retail tests the second field as `lsrs #21; tst #7`. Ours extracts it
-  as `lsls #8; lsrs #29`.
-- Retail zero-extends the second dirty value before `strh`.
-- Retail places the shared epilogue right after the early-exit checks.
-  Ours places it at the end, which makes the early exits long branches.
+1. Unsigned-int and enum bitfields: byte access, where retail uses word access.
+2. Explicit u32 masks through the intrusive_ptr: 364 B.
+3. The same through a raw pointer: 356 B.
+4. A third setter: 364 B. See below.
+5. `if (skyNode && textureName != name) { ... }`: same bytes as 4.
+6. Two separate early returns, and `__builtin_expect(px != 0, 0)` in the texture pointer's
+   destructor: retail's block order, with the epilogue after the early exits.
 
-Tried: unsigned-int bitfields and enum bitfields (both use byte access;
-retail uses word access), explicit u32 masks through the intrusive_ptr,
-and the same through a raw pointer (kept).
+## The third setter
 
-## Comparison with Map::setMap (retail listing only, nothing compiled)
+`Map::setMap` (0x2bb218, `nonmatching/hud/MapSetMap.md`) calls the same setters with 2. The listing
+there has a third store, to bits 24-26 with dirty bit 0x40, behind a test of bits 21-23. That test
+fits a third setter that checks the second setter's field:
 
-`Map::setMap` (0x2bb218, `nonmatching/hud/MapSetMap.md`) changes the same two fields, there
-to 2 instead of 0, so they are more likely the two texture filters than wrap modes. Its second
-field shows the same two traits as here: `lsrs #21` with a separate mask by 7, and a dirty
-value that is zero-extended before `strh`. In `setMap` both come from a later test of the same
-field, which uses the shifted word and the dirty value a second time (0x2bb2ba).
+    if (((flags >> 21) & 7) != value) { ...bits 24-26 = value; dirty |= 0x40; }
 
-So the setter behind both functions probably reads the field and the dirty bits again after
-the store, and in `setTex` GCC removed that code after the shift was already shared. The
-condition is open: `setMap` runs the extra block when the field is zero, but `setTex` stores
-zero and has no such block. A source form has to explain both functions.
+With 0, as here, GCC removes the block after the shift and the dirty value have already been shared.
+That gives retail's `lsrs #21; tst #7` and the zero-extended dirty value, which no two-setter form
+produced.
+
+## Register swap
+
+In the IRA dump of attempt 5 the flags word (`prephitmp`) is taken from the colouring stack just before
+the texture pointer, so it gets r3. Retail needs the opposite order. The cause was not found.
+
+Recompiled unchanged with `-finline-limit=72` (see `MyBillboardDestructors.md`), attempts 4 and 6 give
+the same instruction counts as without it.

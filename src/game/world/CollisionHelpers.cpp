@@ -2,10 +2,12 @@
 // Reconstructed from Miami retail assembly. The circle and segment shape
 // classes have weak single-slot vtables (getType: circle 1, segment 2),
 // emitted here through the inline constructors. b2Vec2 operators follow
-// Box2D, written with member stores (x, then y) as retail evaluates them.
+// Box2D, written with member stores (x, then y) as retail evaluates them. The empty
+// default constructor of their result also splits the basic block, so values computed before
+// it keep their place (classify and the circle against segment test need this).
 // getClosestPoint is folded in from the misc-2 pool worker.
-// Not matched yet: Segment2D::getClosestPoint and classify,
-// the other intersect and canGoToPoint overloads and the static initializer.
+// Not matched yet: Segment2D::getClosestPoint, the segment against segment intersect, the
+// capsule against capsule canGoToPoint and the static initializer.
 // Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
 // through unmatched code. They are kept_weak, emitted here as `used` inline
 // virtuals.
@@ -34,6 +36,7 @@ struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
     float Normalize();
+    float LengthSquared() const { return x * x + y * y; }
     float x;
     float y;
 };
@@ -80,6 +83,8 @@ class Segment2D {
 public:
     Segment2D(const b2Vec2& start, const b2Vec2& end) : start(start), end(end) {}
     virtual int getType() { return 2; }
+    b2Vec2 getClosestPoint(const b2Vec2& point, float& t) const;
+    float classify(const b2Vec2& point) const;
     b2Vec2 start;    // +4
     b2Vec2 end;      // +12
 };
@@ -92,8 +97,10 @@ public:
     float radius;    // +20
 };
 
+bool intersect(const Segment2D& a, const Segment2D& b, float& ta, float& tb, b2Vec2& point);
 bool intersect(const Circle2D& circle, const Segment2D& segment, float& t, b2Vec2& normal);
 bool intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal);
+bool intersect(const Capsule2D& a, const Capsule2D& b, float& ta, float& tb, b2Vec2& point);
 bool canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& destination);
 }
 
@@ -120,6 +127,24 @@ vector3df CollisionHelpers::getClosestPoint(const line3df& line, const vector3df
     return line.start + direction * (projection / lengthSq);
 }
 
+// Side of the segment on which a point lies: the cross product of the segment's direction and
+// the vector from the point to the segment's start.
+float CollisionHelpers::Segment2D::classify(const b2Vec2& point) const
+{
+    b2Vec2 offset = start - point;
+    b2Vec2 direction = end - start;
+    return offset.y * direction.x - offset.x * direction.y;
+}
+
+// Tests whether a segment passes through a circle and returns the point closest to its centre.
+bool CollisionHelpers::intersect(const Circle2D& circle, const Segment2D& segment, float& t, b2Vec2& closest)
+{
+    closest = segment.getClosestPoint(circle.center, t);
+    const float radiusSq = circle.radius * circle.radius;
+    b2Vec2 offset = closest - circle.center;
+    return radiusSq > offset.LengthSquared();
+}
+
 // Reduces a circle against capsule test to a circle against segment test:
 // the circle is grown by the capsule radius, and the capsule's axis becomes
 // a temporary Segment2D.
@@ -127,6 +152,43 @@ bool CollisionHelpers::intersect(const Circle2D& circle, const Capsule2D& capsul
 {
     return intersect(Circle2D(circle.center, capsule.radius + circle.radius), Segment2D(capsule.start, capsule.end),
                      t, normal);
+}
+
+// Intersects two capsules: first their axes, then each end point of one against the other's
+// axis, within the summed radius. Reports the segment parameters, -1 when there is no contact.
+bool CollisionHelpers::intersect(const Capsule2D& a, const Capsule2D& b, float& ta, float& tb, b2Vec2& point)
+{
+    tb = -1.0f;
+    point = b2Vec2(0.0f, 0.0f);
+    const float radiusA = a.radius, radiusB = b.radius;
+    Segment2D segmentA(a.start, a.end);
+    Segment2D segmentB(b.start, b.end);
+    if (intersect(segmentA, segmentB, ta, tb, point))
+        return true;
+    b2Vec2 closestStart = segmentA.getClosestPoint(b.start, ta);
+    const float radiusSq = (radiusA + radiusB) * (radiusA + radiusB);
+    if (radiusSq > (closestStart - b.start).LengthSquared()) {
+        tb = 0.0f;
+        return true;
+    }
+    b2Vec2 closestEnd = segmentA.getClosestPoint(b.end, ta);
+    if (radiusSq > (closestEnd - b.end).LengthSquared()) {
+        tb = 1.0f;
+        return true;
+    }
+    closestStart = segmentB.getClosestPoint(a.start, tb);
+    if (radiusSq > (closestStart - a.start).LengthSquared()) {
+        ta = 0.0f;
+        return true;
+    }
+    closestEnd = segmentB.getClosestPoint(a.end, tb);
+    if (radiusSq > (closestEnd - a.end).LengthSquared()) {
+        ta = 1.0f;
+        return true;
+    }
+    tb = -1.0f;
+    ta = -1.0f;
+    return false;
 }
 
 // Tests whether a circle can move along a capsule's axis. It sweeps the

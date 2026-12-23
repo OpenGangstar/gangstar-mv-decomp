@@ -32,6 +32,16 @@ Flags: default Miami set. Externals:
    - `cmp r2, r3` in the `count - 1 == next` test; ours is `cmp r3, r2`.
    - `adds r3, r3, r1` in the advance `to` computation; ours is `adds r3, r1, r3`.
 
+## Re-measurement in `tu-metro` (r8-app)
+
+The kept source compiled in the unit, with the unit's flags, gives the same two differences. By
+mistake it was first transcribed with a signed `direction` and a signed waypoint count
+(`int getSize() const`), which is a seventh form and one more than the limit allows. That form
+leaves a single differing byte, the operand order at 0x323a10 (`cmp r2, r3` in retail,
+`cmp r3, r2` here), so both values are signed in the original. `MetroManager::updatePrePhysics`,
+`MetroPath::init` and `MetroPath::updatePostPhysics` are exact with the signed members.
+
 ## Next hypothesis
 
-Revert the attempt-4 source swaps (`next == count - 1`, `from + direction`) now that `operator=` has changed SSA numbering. Or move the `closest` declaration back after `segment`.
+With signed members, write the test as `next == path->getSize() - 1`, or make `next` an `int`.
+No attempt is left, so this needs a decision from the coordinator.

@@ -402,7 +402,11 @@ static inline float clampCosine(float value)
 // objects and the marker that shows where the followed object faces.
 void MiniMap::draw2d() const
 {
-    if (followedObject && (flags & 1)) {
+    if (!followedObject)
+        return;
+    if (!(flags & 1))
+        return;
+    {
         const float worldX = followedObject->GetPosition().X;
         const float worldY = followedObject->GetPosition().Y;
         const glitch::core::rect<float> bounds = Map::getInstance()->bounds;
@@ -457,10 +461,14 @@ void MiniMap::draw2d() const
             if (object->isType(22))
                 continue;
             bool special = false;
-            if (object->isType(24) && static_cast<Item*>(object)->kind == 5) {
-                if (WantedLevelManager::getInstance()->getWantedLevel() <= 0 || !static_cast<Item*>(object)->unlocked())
-                    continue;
-                special = true;
+            if (object->isType(24)) {
+                if (static_cast<Item*>(object)->kind == 5) {
+                    if (WantedLevelManager::getInstance()->getWantedLevel() <= 0)
+                        continue;
+                    if (!static_cast<Item*>(object)->unlocked())
+                        continue;
+                    special = true;
+                }
             }
             if (!object->sceneNode && GameObjectManager::isVehicle(object))
                 continue;

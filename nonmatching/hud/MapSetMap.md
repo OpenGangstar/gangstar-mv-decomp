@@ -17,4 +17,9 @@ Attempts (worker r4-ui, 4):
 4. The test for a zero filter moved after the block instead of nested in it: same bytes as 2. This is
    the source in the folder.
 
-Next idea: find the original glitch ITexture filter setter in another function that inlines it.
+Next idea (from `CustomSkyBoxSceneNode::setTex`, nothing compiled for `setMap`): the block that sets
+bits 24-26 is probably a third setter, called with 2 like the others, whose test reads the second
+field by mistake: `if (((samplerState >> 21) & 7) != filter)`. Right after the second store only bit 1
+of that field can be set, so combine turns `!= 2` into the `== 0` test in the listing. The same three
+setters called with 0 reproduce the matching part of `setTex` (see
+`nonmatching/rendering/CustomSkyBoxSetTex.md`).

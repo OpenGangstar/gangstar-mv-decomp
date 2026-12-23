@@ -5,7 +5,7 @@
 // address order.
 //
 // The constructors are folded in from the misc-2 pool worker.
-// Not selected here: Update and PairUpTeleports.
+// Not selected here: Update.
 //
 // The teleport list is an STLport vector. Its resize, _M_insert_overflow and
 // _M_fill_insert_aux are only ever called on s_teleports, so GCC specialises each into
@@ -17,6 +17,8 @@
 
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* memory, int hint);
+extern "C" unsigned int strlen(const char* text);
+extern "C" int memcmp(const void* left, const void* right, unsigned int size);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 namespace glitch {
@@ -251,6 +253,8 @@ public:
     unsigned short flags;  // +4
     char unknown6[10];
     void* sceneNode;       // +16
+    char unknown20[8];
+    const char* name;      // +28
 };
 
 class Checkpoint : public LevelObject {
@@ -259,7 +263,7 @@ public:
     virtual ~Checkpoint();
     void Load(const Structs::Checkpoint& data);
 
-    char unknown20[56];
+    char unknown32[44];
     int target;            // +76
 };
 
@@ -330,6 +334,8 @@ public:
     vector() : start(0), finish(0), endOfStorage(0) {}
     // Library code; the static initializer takes its address.
     ~vector();
+    T* begin() { return start; }
+    T* end() { return finish; }
     unsigned int size() const { return static_cast<unsigned int>(finish - start); }
     void push_back(const T& value)
     {
@@ -428,6 +434,7 @@ public:
     virtual void Update(int time);
     virtual ~Teleport();
 
+    static void PairUpTeleports();
     bool unlocked() const;
     void trigger(bool value);
     bool triggered() const;
@@ -487,6 +494,27 @@ void Teleport::lock()
     if (miniMap)
         miniMap->deregisterForMapTracking(this);
     slot43();
+}
+
+// Pairs teleports whose names have the same length and share all but the last two or three
+// characters: the partner is stored on the first one. The named start keeps the loaded
+// vector start apart from the iterator, as retail does.
+void Teleport::PairUpTeleports()
+{
+    Teleport** const first = s_teleports.begin();
+    for (Teleport** it = first; it != s_teleports.end(); ++it) {
+        for (Teleport** other = s_teleports.begin(); other != s_teleports.end(); ++other) {
+            Teleport* teleport = *it;
+            Teleport* candidate = *other;
+            const char* name = teleport->name;
+            const char* otherName = candidate->name;
+            int length = strlen(name);
+            int otherLength = strlen(otherName);
+            if (length == otherLength && memcmp(name, otherName, length - 3) == 0 &&
+                memcmp(name, otherName, length - 2) != 0)
+                teleport->partner = candidate;
+        }
+    }
 }
 
 // Loads the checkpoint data and target, registers with the minimap and attaches the

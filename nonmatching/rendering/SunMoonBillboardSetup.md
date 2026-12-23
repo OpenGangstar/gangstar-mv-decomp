@@ -35,3 +35,11 @@ Tried with no gain:
 - reversed SColor member order;
 - default colour arguments on the CBillboardSceneNode or MyBillboard
   constructor.
+
+## Inside the unit
+
+`MyBillboardDestructors.patch` contains this function in `CustomSkyBoxSceneNode.cpp` as an uncredited
+extra definition, with the unit's types and `-finline-limit=72`. There it is 324 B like retail and 142 of
+144 instructions align: the first difference above is gone. What is left is the position of two
+instructions near 0x30: `str r7, [sp, #24]` comes later than in retail, after `mov sl, r2`. No further
+form was tried, because the function is at its attempt limit.

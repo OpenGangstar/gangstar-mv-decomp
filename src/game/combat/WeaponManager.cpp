@@ -271,6 +271,7 @@ public:
     void initWeapons(WeaponInfos& infos);
     WeaponInfos* getWeaponInfos();
     void unlockAllWeapons(WeaponInfos& infos);
+    int unlockWeapon(int index, WeaponInfos& infos, bool giveAmmo);
     void lockWeapon(int index, WeaponInfos& infos);
     void lockAllWeapons(WeaponInfos& infos);
     static WeaponManager* setup();
@@ -543,6 +544,43 @@ void WeaponManager::unlockAllWeapons(WeaponInfos& infos)
             infos.showSelector = true;
         }
     }
+}
+
+// Unlocks a weapon. When it is unlocked already, slots 3 and 7 unlock their second weapon.
+// Returns the type of the weapon concerned.
+int WeaponManager::unlockWeapon(int index, WeaponInfos& infos, bool giveAmmo)
+{
+    Weapon* weapon = getWeaponInList(index, infos);
+    int type = weapon->getWeaponType();
+    Weapon* extra = 0;
+    if (!weapon->isLocked()) {
+        switch (index) {
+        case 3:
+            extra = getWeaponInList(5, infos);
+            break;
+        case 7:
+            extra = getWeaponInList(8, infos);
+            break;
+        }
+        if (extra) {
+            if (extra->isLocked()) {
+                extra->unlock();
+                if (type != 1)
+                    infos.showSelector = true;
+            }
+            type = extra->getWeaponType();
+        }
+    } else {
+        weapon->unlock();
+        if (type != 1)
+            infos.showSelector = true;
+    }
+    if (giveAmmo) {
+        int ammo = getAmmo(weapon->getAmmoType(), infos);
+        int clip = extra ? extra->getClipSize() : weapon->getClipSize() * 2;
+        setAmmo(weapon->getAmmoType(), clip + ammo, infos);
+    }
+    return type;
 }
 
 void WeaponManager::lockWeapon(int index, WeaponInfos& infos)

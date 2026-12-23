@@ -12,15 +12,27 @@ counter is incremented), otherwise it is the distance itself. When there is no
 stop the counter is reset. The result is multiplied by 0.01, written to the
 car body's linear velocity (+0x40) and angular velocity (+0x48) is cleared.
 
-Status: nonmatching after 4 attempts. The archived form compiles to the same
-instruction sequence and size class but differs by:
+Status: nonmatching after 6 attempts (limit reached). Candidate: `MetroVelocitySoundPos.patch`,
+which adds this function and `Metro::updateSoundPos` to `src/game/world/Metro.cpp` and to
+`tu-metro` in the configuration.
 
-- prologue scheduling of the two `path` loads around `adds r7, r1, #0`;
-- `cmp r7, r2` versus `cmp r2, r7` for the in-loop `from` comparison
-  (writing `from == stops[i]` did not change it);
-- register allocation of the copied stop point (retail keeps Y in fp and Z in
-  sl, the dx/dy products in r7/r8; the compiled form swaps these).
+Best form (attempt 6): 436 bytes against 424. Every instruction equals retail, but the block that
+multiplies the speed by the factor (`mov r0,r9; adds r1,r6,#0; __aeabi_fmul; mov r9,r0; b`) is
+emitted twice. Retail emits it once, after the `factor = 1.0f` block at 0x3238e0, and the
+`stopCounter` path branches to it. The extra copy and one alignment halfword are the 12 bytes.
 
-Tried: pointer-walk loop (worse), vector-like `StopList` with `operator[]`
-(fixed the index loop), `operator-=` delta (no change), selecting a stop
-pointer then copying (worse).
+What fixed the earlier register differences:
+
+- the stop list is the `vector<int>` at +40 and its elements are compared with the unsigned
+  parameters, which gives the operand order of both comparisons;
+- the position is the unnamed result of `GetPosition()`;
+- one variable holds the distance and the factor. With two variables (attempt 5) the result is
+  432 bytes with 65 differing bytes.
+
+The copy comes from bb-reorder. Our dump starts a trace at the shared multiply block, joins it to
+the `stopCounter` path and duplicates it for the `factor = 1.0f` block. In retail the 1.0 block
+and the multiply block are one trace, so the 1.0 block must have a higher estimated frequency than
+it has here (39% of the near-stop path, from the early-return heuristic).
+
+Earlier attempts 1 to 4: pointer-walk loop (worse), vector-like `StopList` with `operator[]`,
+`operator-=` delta (no change), selecting a stop pointer and copying it afterwards (worse).

@@ -2,7 +2,7 @@
 // (STT_FILE #4649), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former
 // wanted-level-manager unit (this file) and WantedLevelManagerCtor.cpp. Reconstructed from
 // Miami retail assembly; functions appear in retail address order. Unmatched functions of the
-// TU (CleanInstance, incrementMayhemPoints, update) are only declared. resetWantedLevel,
+// TU (CleanInstance, update) are only declared. resetWantedLevel,
 // restoreWantedLevel, the destructors and pushState<GSBlockingTutorial> are folded in from the
 // legacy-a pool worker, Structs::MayhemAction::Read from misc-2.
 //
@@ -150,9 +150,25 @@ static const char stateMachineHeader[] __attribute__((section(".rodata._ZL18stat
 class StateBase {
 };
 
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+
+    unsigned int flags; // +0, bit 0: tutorials are shown
+};
+
+class MenuManager {
+public:
+    static MenuManager* getInstance();
+    void setTutorialIds(int title, int text);
+    int getDepth() const;
+    void popAll(bool animate);
+};
+
 class StateMachine {
 public:
-    template<class T> T* pushState();
+    static StateMachine* getInstance();
+    template<class T> __attribute__((noinline)) T* pushState();
     void _pushState(StateBase* state);
 };
 
@@ -194,7 +210,9 @@ public:
     void lock(int level);
     void unlock();
     void setWantedLevelMin(int level);
-    void incrementMayhemPoints(int points);
+    void incrementMayhemPoints(int action);
+
+    static bool s_bTutoWantedLevel;
 
 private:
     int wantedLevel;                 // +4
@@ -273,8 +291,45 @@ void WantedLevelManager::setWantedLevelMin(int level)
     minimumLevel = level;
 }
 
-// incrementMayhemPoints, the caller, is not matched; the instantiation keeps retail's copy.
-template GSBlockingTutorial* StateMachine::pushState<GSBlockingTutorial>();
+// Adds the points of an action at the current wanted level. A new level starts at its own
+// hundred points; the first one ever shows the tutorial.
+void WantedLevelManager::incrementMayhemPoints(int action)
+{
+    if (wantedLevel > 4 || locked)
+        return;
+    wantedPoints += actions[action]->pointsPerLevel[wantedLevel];
+    // Read after the points are stored: otherwise GCC knows that it is below 5.
+    const int oldLevel = wantedLevel;
+    if (wantedPoints >= 0) {
+        int level;
+        if (__builtin_expect(wantedPoints > 499, 1)) {
+            wantedPoints = 500;
+            level = 5;
+        } else {
+            if (wantedPoints < 100) {
+                decayTimer = 0.0;
+                return;
+            }
+            level = wantedPoints / 100;
+        }
+        wantedLevel = level;
+        if (level != oldLevel) {
+            if (!s_bTutoWantedLevel && (StoryManager::getInstance()->flags & 1)) {
+                MenuManager::getInstance()->setTutorialIds(0x3097, 0x3098);
+                if (MenuManager::getInstance()->getDepth() > 0)
+                    MenuManager::getInstance()->popAll(false);
+                StateMachine::getInstance()->pushState<GSBlockingTutorial>();
+                s_bTutoWantedLevel = true;
+            }
+            wantedPoints = wantedLevel * 100;
+            decayTimer = 0.0;
+            return;
+        }
+    } else {
+        wantedPoints = 0;
+    }
+    decayTimer = 0.0;
+}
 
 WantedLevelManager::~WantedLevelManager()
 {

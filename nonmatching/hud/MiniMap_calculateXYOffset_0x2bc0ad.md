@@ -1,6 +1,6 @@
 # MiniMap::_calculateXYOffset at `0x2bc0ad`
 
-**Parked after three of six attempts.** The archived C2 source reproduces
+**Five of six attempts used** (see the last section for C4 and C5). The archived C2 source reproduces
 the best measured layout. C3 produced the same 5,288-byte object. The
 function, helper and dependencies remain uncredited. These are unlinked
 object comparisons. The later raw diagnostic covers C2 only. Runtime behavior remains unverified.
@@ -176,3 +176,28 @@ print(raw)
 print(fixed)
 '@ | python -B - $object $retail
 ```
+
+## Attempts C4 and C5
+
+Source: `MiniMap_calculateXYOffset_attempt5.cpp` (C5). Both replace the asm-labelled helper with the
+real inline member `rotateXYBy(90.0, ...)` that `Character.cpp` uses, use the clamp template, and store
+the truncated radius in a `const float`. Aligned instructions, of 762 in retail:
+
+| Attempt | Selected bytes | Aligned | Change |
+| --- | ---: | ---: | --- |
+| C2, measured the same way | 1,856 | 645 | |
+| C4 | 1,880 | 589 | `-finline-limit=72`: GCC inlines the rotation instead of cloning it. |
+| C5 | 1,876 | 643 | `rotateXYBy` is `noinline`: a call with all arguments, because GCC does not clone a `noinline` function. |
+
+The radius variable fixes the comparison: `distance < radius` with two variables gives retail's
+`__aeabi_fcmplt`. With a converted expression on the right, GCC swaps the operands.
+
+What is left:
+
+- The quarter- and half-pi checks still come before the nonzero displacement block. In the C2
+  basic-block dump, the block that tests for quarter-pi has frequency 3080 of 10000. It therefore
+  starts a trace in round 2 (limit 2000), ahead of the displacement block (1949). Retail's order needs
+  it below 1949. No source form that lowers it was found.
+- The registers of self and result, and four stack slots, are exchanged.
+- The rotation has to become GCC's own clone. That needs an inline limit below the size of
+  `rotateXYBy` and no `noinline`.

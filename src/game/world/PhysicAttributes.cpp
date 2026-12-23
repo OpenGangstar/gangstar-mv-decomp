@@ -81,6 +81,7 @@ public:
     }
     vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    vector3d<T> operator/(T scale) const { T i = (T)1.0 / scale; return vector3d<T>(X * i, Y * i, Z * i); }
     T& operator[](unsigned int i) { return *(&X + i); }
     const T& operator[](unsigned int i) const { return *(&X + i); }
     T dotProduct(const vector3d<T>& o) const { return X * o.X + Y * o.Y + Z * o.Z; }
@@ -351,6 +352,8 @@ template <class T, class A> class vector {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
     ~vector();
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
     T* start;
     T* finish;
     T* endOfStorage;
@@ -492,6 +495,7 @@ public:
 class b2World {
 public:
     b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
+    ~b2World();
     void SetContactListener(b2ContactListener* listener);
     void SetContactFilter(b2ContactFilter* filter);
     void SetDestructionListener(b2DestructionListener* listener);
@@ -787,10 +791,22 @@ template <class T> struct PodVector {
     T* endOfStorage;
 };
 
+// Path search node.
 struct AStarNode {
+    AStarNode()
+        : surface(0xffff), region(0xffff), parentSurface(0xffff), parentRegion(0xffff), cost(0.0f),
+          pathCost(0.0f), unknown16(0), unknown18(0), unknown20(0xffff)
+    {
+    }
     unsigned short surface;       // +0
     unsigned short region;        // +2
-    unsigned char unknown4[20];
+    unsigned short parentSurface; // +4
+    unsigned short parentRegion;  // +6
+    float cost;                   // +8: path cost plus the estimate
+    float pathCost;               // +12
+    unsigned short unknown16;
+    unsigned short unknown18;
+    unsigned short unknown20;     // +20
 };
 
 class PhysicAttributes {
@@ -825,12 +841,18 @@ public:
     static void Clean();
     static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
     void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
+    void AddCollisionShapes(int index, unsigned short neighbor);
+    AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
+                                int* index);
+    static void CleanWorld();
     void UpdateEdgesCollisions(int index);
     static vector3df GetTriCenter(unsigned short material, unsigned short triangle);
     static vector3df GetRandomDestination(unsigned short material, unsigned short& surface,
                                           const vector3df& origin, float minimum, float maximum);
     void Init(unsigned short region, unsigned short surface, const vector3df& position);
     vector3df GetPathPos(int index);
+    float GetHeight(int slot, const vector3df& position, bool crossing, bool exact);
+    void SetHeightAttributes(const vector3df& position, PhysicInfo& info);
     float GetHeight(const vector3df& position, float range, int slot, bool exact);
     float GetHeightFrom(int source, float range, const vector3df& position, int slot);
     void AddDynamicCollisionShapes(unsigned short key);
@@ -853,7 +875,7 @@ public:
     static int MATERIAL_TYPE_WATER;
     static int MATERIAL_TYPE_DEATH_WATER;
     static unsigned short s_currentUsed;
-    static unsigned char s_PoolID[50];
+    static unsigned char s_PoolID[50] __attribute__((aligned(4)));
     static b2World* s_world;
     static ContactListener* s_contactListener;
     static ContactFilter* s_contactFilter;
@@ -1247,6 +1269,44 @@ void PhysicAttributes::ResetPhysicInfo()
         m_infos[i].onGround = first;
         m_infos[i].wasOnGround = first;
     }
+}
+
+// Returns the open node with the lowest cost and its index.
+AStarNode PhysicAttributes::FindLowerCostNode(
+    std::vector<AStarNode, GameAllocator<AStarNode> >* nodes, int* index)
+{
+    AStarNode best;
+    int lowestCost = 999999999;
+    int bestIndex = 0;
+    for (int i = 0; static_cast<unsigned int>(i) < nodes->size(); ++i) {
+        if ((*nodes)[i].cost < lowestCost) {
+            best = (*nodes)[i];
+            lowestCost = (int)(*nodes)[i].cost;
+            bestIndex = i;
+        }
+    }
+    *index = bestIndex;
+    return best;
+}
+
+void PhysicAttributes::CleanWorld()
+{
+    delete s_contactListener;
+    s_contactListener = 0;
+    delete s_contactFilter;
+    s_contactFilter = 0;
+    delete s_destructionListener;
+    s_destructionListener = 0;
+    if (s_world) {
+        delete s_world;
+        s_world = 0;
+    }
+    __builtin_memset(s_PoolID, 0, sizeof(s_PoolID));
+    s_destructibleInfos[0].Deinit();
+    s_destructibleInfos[1].Deinit();
+    s_destructibleInfos[2].Deinit();
+    s_destructibleInfos[3].Deinit();
+    s_destructibleInfos[4].Deinit();
 }
 
 void PhysicAttributes::InitWorld()
@@ -1679,6 +1739,135 @@ void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIn
     m_maxHeight = other.m_maxHeight;
     m_up = other.m_up;
 }
+
+// Unpacks a heightmap vertex; X and Y are stored in quarter units.
+static inline vector3df unpackVertex(const HeightmapVertex& vertex)
+{
+    return vector3df(vertex.x * 4, vertex.y * 4, vertex.z);
+}
+
+static inline vector3df packedVertex(int region, int index)
+{
+    return unpackVertex(
+        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]]);
+}
+
+// Crosses edge `edge` of the current triangle: walks to the neighbour behind it, or to an
+// overlapping triangle that contains or is cut by the way from the last position. The centre
+// of the triangle is computed and not used.
+#define CROSS_HEIGHTMAP_EDGE(edge)                                                                    \
+    {                                                                                                 \
+        unsigned short* const* const neighbors = s_neighbors[info.region];                            \
+        const unsigned short index = info.surface / 3;                                                \
+        const unsigned short link = neighbors[edge][index];                                           \
+        const unsigned short next = (link & 0x1fff) * 3;                                              \
+        const unsigned short region = info.region;                                                    \
+        const unsigned short surface = info.surface;                                                  \
+        if (next != kNoSurface) {                                                                     \
+            const unsigned short nextRegion = link >> 13;                                             \
+            const unsigned short flags =                                                              \
+                s_neighbors[nextRegion][3][static_cast<unsigned short>(next / 3)];                    \
+            if ((flags & 3) != 1)                                                                     \
+            if ((flags & 3) != 2)                                                                     \
+            if ((flags & 0xfffc) != s_currentUsed)                                                    \
+                goto cross##edge;                                                                     \
+        }                                                                                             \
+        {                                                                                             \
+            const int count = s_overlappingCnt[region][index];                                        \
+            for (int i = 0; i < count; ++i) {                                                         \
+                info.region = s_overlapping[region][index][i] >> 13;                                  \
+                info.surface = (s_overlapping[region][index][i] & 0x1fff) * 3;                        \
+                const unsigned short flags =                                                          \
+                    s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];       \
+                if ((flags & 3) == 1 || (flags & 3) == 2)                                             \
+                    continue;                                                                         \
+                if ((flags & 0xfffc) == s_currentUsed)                                                \
+                    continue;                                                                         \
+                const vector3df p0 = packedVertex(info.region, info.surface);                         \
+                info.vertex0 = p0;                                                                    \
+                const vector3df p1 = packedVertex(info.region, info.surface + 1);                     \
+                info.vertex1 = p1;                                                                    \
+                const vector3df p2 = packedVertex(info.region, info.surface + 2);                     \
+                info.vertex2 = p2;                                                                    \
+                pa = position - info.vertex0;                                                         \
+                pb = position - info.vertex1;                                                         \
+                pc = position - info.vertex2;                                                         \
+                ab = info.vertex1 - info.vertex0;                                                     \
+                bc = info.vertex2 - info.vertex1;                                                     \
+                ca = info.vertex0 - info.vertex2;                                                     \
+                if (SegmentsIntersect(info.position, position, info.vertex0, info.vertex1)            \
+                    || SegmentsIntersect(info.position, position, info.vertex1, info.vertex2)         \
+                    || SegmentsIntersect(info.position, position, info.vertex2, info.vertex0))        \
+                    return GetHeight(slot, position, true, false);                                    \
+                if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f && pb.Y * bc.X - pb.X * bc.Y >= 0.0f            \
+                    && pc.Y * ca.X - pc.X * ca.Y >= 0.0f)                                             \
+                    return GetHeight(slot, position, false, false);                                   \
+            }                                                                                         \
+            if (slot == 0) {                                                                          \
+                const vector3df center = (GetHeightmapPosition(region, surface)                       \
+                    + GetHeightmapPosition(region, surface + 1)                                       \
+                    + GetHeightmapPosition(region, surface + 2)) / 3.0f;                              \
+                SetHeightAttributes(position, info);                                                  \
+            }                                                                                         \
+        }                                                                                             \
+        goto done##edge;                                                                              \
+    cross##edge: {                                                                                    \
+            info.region = static_cast<unsigned short>(link >> 13);                                    \
+            info.surface = next;                                                                      \
+            info.vertex0 = GetHeightmapPosition(info.region, info.surface);                           \
+            info.vertex1 = GetHeightmapPosition(info.region, info.surface + 1);                       \
+            info.vertex2 = GetHeightmapPosition(info.region, info.surface + 2);                       \
+            const vector3df back = info.vertex0 - info.vertex1;                                       \
+            info.normal = (info.vertex2 - info.vertex1).crossProduct(back).normalize();               \
+            info.active = true;                                                                       \
+            return GetHeight(slot, position, crossing, false);                                        \
+        }                                                                                             \
+    }                                                                                                 \
+    done##edge:
+
+// Height of the ground under `position`, starting from the triangle in `slot`. The walk
+// leaves the triangle through the first edge that has the position on its outer side.
+float PhysicAttributes::GetHeight(int slot, const vector3df& position, bool crossing, bool exact)
+{
+    PhysicInfo& info = m_infos[slot];
+    vector3df pa = position - info.vertex0;
+    vector3df pb = position - info.vertex1;
+    vector3df pc = position - info.vertex2;
+    vector3df ab = info.vertex1 - info.vertex0;
+    vector3df bc = info.vertex2 - info.vertex1;
+    vector3df ca = info.vertex0 - info.vertex2;
+
+    unsigned short& visited =
+        s_neighbors[info.region][3][static_cast<unsigned short>(info.surface / 3)];
+    visited = s_currentUsed | (visited & 3);
+
+    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f
+        && (!crossing || SegmentsIntersect(info.position, position, info.vertex0, info.vertex1)))
+        CROSS_HEIGHTMAP_EDGE(0)
+    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f
+        && (!crossing || SegmentsIntersect(info.position, position, info.vertex1, info.vertex2)))
+        CROSS_HEIGHTMAP_EDGE(1)
+    if (pc.Y * ca.X - pc.X * ca.Y < 0.0f
+        && (!crossing || SegmentsIntersect(info.position, position, info.vertex2, info.vertex0)))
+        CROSS_HEIGHTMAP_EDGE(2)
+
+    if (info.active || (info.onGround && !info.wasOnGround))
+        UpdateEdgesCollisions(slot);
+    const float inverse = 1.0f / (ab.X * -ca.Y + ab.Y * ca.X);
+    const float u = ((position.X - info.vertex1.X) * (info.vertex1.Y - info.vertex2.Y)
+        - (info.vertex1.X - info.vertex2.X) * (position.Y - info.vertex1.Y)) * inverse;
+    const float v = ((position.X - info.vertex2.X) * (info.vertex2.Y - info.vertex0.Y)
+        - (info.vertex2.X - info.vertex0.X) * (position.Y - info.vertex2.Y)) * inverse;
+    const float w = 1.0f - v - u;
+    if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
+        if (slot == 0 || !exact)
+            SetHeightAttributes(position, info);
+        return 999999.0f;
+    }
+    return ab.Z * v + info.vertex0.Z - w * ca.Z;
+}
+
+#undef CROSS_HEIGHTMAP_EDGE
 
 // Copies the ground sample `source` into `slot`, then refreshes it for `position`.
 float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df& position, int slot)

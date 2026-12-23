@@ -64,7 +64,7 @@ KEYS = {"source", "flags", "symbols", "verification_mode", "external_functions",
         "external_globals", "local_rodata", "extra_definitions", "discarded_definitions",
         "local_data", "static_initializer", "jump_tables", "local_extras",
         "oversize_bounds", "section_companions", "tu", "comdat_referrers", "foreign_comdats",
-        "kept_weak"}
+        "kept_weak", "library_comdats"}
 # Compiler-generated switch-conversion tables (GCC tree-switch-conversion) are the only named
 # objects a local_rodata span may contain; they are matched by (offset, size), never by name.
 CSWTCH = re.compile(r"CSWTCH\.\d+\Z")
@@ -221,6 +221,12 @@ def foreign_comdats_of(spec):
     """got-tools-v3.7.6, miami_tu_v1: WEAK COMDAT extras whose retail copy the linker kept from
     another TU, {name: {"sha256", "relocations_sha256"}}; uncredited for either TU."""
     return {name: dict(entry) for name, entry in spec.get("foreign_comdats", {}).items()}
+
+
+def library_comdats_of(spec):
+    """got-tools-v3.7.14, miami_tu_v1: WEAK library functions (no tu.tsv row) whose retail copy the
+    linker kept from this TU's object, {name: {"sha256", "relocations_sha256"}}; never credited."""
+    return {name: dict(entry) for name, entry in spec.get("library_comdats", {}).items()}
 
 
 def merged_foreign_rodata(spec):
@@ -751,6 +757,7 @@ def validate_tu_key(spec):
     require(tu_mode or "comdat_referrers" not in spec, f"comdat_referrers is allowed only in {TU_MODE}")
     require(tu_mode or "foreign_comdats" not in spec, f"foreign_comdats is allowed only in {TU_MODE}")
     require(tu_mode or "kept_weak" not in spec, f"kept_weak is allowed only in {TU_MODE}")
+    require(tu_mode or "library_comdats" not in spec, f"library_comdats is allowed only in {TU_MODE}")
     require(tu_mode or not any("merged_foreign" in entry for entry in spec.get("local_rodata", {}).values()
                                if isinstance(entry, dict)),
             f"merged_foreign local_rodata is allowed only in {TU_MODE}")
@@ -772,7 +779,8 @@ def validate_spec(spec, root=ROOT):
             "generic GOT units require a source path and position-independent flags")
     check_flags(spec["flags"])
     check_source(spec, root)
-    require(isinstance(spec["symbols"], dict) and spec["symbols"], "selected symbols must be a nonempty mapping")
+    require(isinstance(spec["symbols"], dict) and (spec["symbols"] or isinstance(spec, ProofSpec)),
+            "selected symbols must be a nonempty mapping")
     spec = proof_spec(spec)  # v3.7.11: a credited static initializer is proven as static_initializer
     symbols = spec["symbols"]
     for name, entry in symbols.items():
@@ -875,6 +883,16 @@ def validate_spec(spec, root=ROOT):
                 and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
                 f"{name}: a foreign COMDAT must be a retail-WEAK extra_definitions entry with sha256 and "
                 "relocations_sha256")
+    library = spec.get("library_comdats", {})
+    require(isinstance(library, dict) and ("library_comdats" not in spec or library)
+            and list(library) == sorted(library), "library_comdats must be a sorted nonempty mapping")
+    for name, entry in library.items():
+        require(name in extras and name not in foreign and defined[name][3:5] == [2, 2]
+                and int(defined[name][1], 16) & 1 and isinstance(entry, dict)
+                and set(entry) == {"sha256", "relocations_sha256"}
+                and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
+                f"{name}: a library COMDAT must be a retail-WEAK Thumb function in extra_definitions (and not "
+                "in foreign_comdats) with sha256 and relocations_sha256")
     validate_local_extras(spec, root)
     validate_oversize_bounds(spec)
     validate_companions(spec, root)
@@ -898,6 +916,9 @@ def validate_spec(spec, root=ROOT):
     require(not set(rodata) & set(spec.get("local_data", {})), "a section is both local_rodata and local_data")
     static_initializer_of(spec)
     tables = jump_tables_of(spec)
+    require(not any(part.get("kind") == "named" and part["object"] in declared
+                    for entry in tables.values() for part in entry.get("parts", ())),
+            ".rodata: a named part has the name of a retail global")
     names = [*rodata, *spec.get("local_data", {}), *tables]
     require(len(names) == len(set(names)), "a section may appear in only one of local_rodata, local_data and "
                                            "jump_tables")
@@ -1027,7 +1048,7 @@ def jump_tables_of(spec):
     return tables
 
 
-def jump_table_layout(compiled, spec, selected):
+def jump_table_layout(compiled, spec, selected, sinit=None):
     """{table section index: description} for each declared jump table, proven in the object.
 
     The section is `.rodata.<fn>` of the declared size: read-only PROGBITS holding only `$d`,
@@ -1041,7 +1062,7 @@ def jump_table_layout(compiled, spec, selected):
     owners = {s.name: (index, s) for index, row in selected.items() for s in row[3]}
     for name, entry in jump_tables_of(spec).items():
         if name == ".rodata":
-            result.update(shared_jump_table_layout(compiled, spec, entry, owners, table))
+            result.update(shared_jump_table_layout(compiled, spec, entry, owners, table, sinit))
             continue
         fn = name[len(".rodata."):]
         matches = [s for s in compiled.sections if s.name == name]
@@ -1111,7 +1132,10 @@ def shared_rodata_parts(spec, entry):
     -fno-data-sections, where GCC puts every jump table and CSWTCH table of the TU in one plain
     .rodata): {"address", "size", "sha256", "parts": [{"offset", "size", "function"} (a jump table
     of a selected function) or {"offset", "size", "object"} (a compiler LOCAL object such as
-    CSWTCH.N)]}, in offset order, 4-aligned, tiling the section with gaps under 4 bytes."""
+    CSWTCH.N)]}, in offset order, 4-aligned, tiling the section with gaps under 4 bytes.
+    got-tools-v3.7.15: {"offset", "size", "object", "kind"} is a file-scope or function-local
+    constant that retail's symbol table names: kind "named" with its exact symbol name, or "C.N"
+    with `_ZZ<f>E`, as in local_objects."""
     require(spec.get("verification_mode") == TU_MODE and NO_DATA_SECTIONS in spec.get("flags", ())
             and isinstance(entry, dict) and set(entry) == {"address", "size", "sha256", "parts"}
             and type(entry["size"]) is int and entry["size"] > 0
@@ -1123,10 +1147,13 @@ def shared_rodata_parts(spec, entry):
     cursor = 0
     for part in entry["parts"]:
         kind = "function" if isinstance(part, dict) and "function" in part else "object"
-        require(isinstance(part, dict) and set(part) == {"offset", "size", kind}
+        listed = isinstance(part, dict) and "kind" in part
+        require(isinstance(part, dict) and set(part) == {"offset", "size", kind, *(["kind"] if listed else [])}
                 and type(part["offset"]) is int and type(part["size"]) is int and part["size"] > 0
                 and part["offset"] % 4 == 0 and 0 <= part["offset"] - cursor < 4
-                and (kind == "function" or re.fullmatch(r"CSWTCH\.\d+", str(part["object"])) is not None)
+                and (kind == "function" or listed or re.fullmatch(r"CSWTCH\.\d+", str(part["object"])) is not None)
+                and (not listed or (kind == "object" and part["kind"] in ("named", "C.N")
+                                    and object_row_ok((part["offset"], part["size"], part["object"], part["kind"]))))
                 and (kind == "object" or (part["size"] % 4 == 0 and part["function"] in spec["symbols"]))
                 and isinstance(part[kind], str) and NAME.fullmatch(part[kind]) is not None,
                 f".rodata: part {part!r} must be a 4-aligned jump table (of a selected function, 4n bytes) or "
@@ -1134,6 +1161,22 @@ def shared_rodata_parts(spec, entry):
         cursor = part["offset"] + part["size"]
     require(0 <= entry["size"] - cursor < 4, ".rodata: the parts do not tile the shared section")
     return entry["parts"]
+
+
+def shared_part_key(part, stem=False):
+    """(offset, size, name, kind) of an object part. A CSWTCH part has kind "CSWTCH", and with *stem*
+    the name without its number."""
+    kind = part.get("kind", "CSWTCH")
+    return (part["offset"], part["size"],
+            generated_stem(part["object"]) if stem and kind == "CSWTCH" else part["object"], kind)
+
+
+def shared_symbol_key(symbol, start=0, stem=False):
+    """shared_part_key of the part that *symbol*, an ELF object of the section at *start*, can be."""
+    head, key = (symbol.st_value - start, symbol.st_size), generated_name_key(symbol.name)
+    if key == ("CSWTCH",):
+        return head + (generated_stem(symbol.name) if stem else symbol.name, "CSWTCH")
+    return head + (key if key is not None else (symbol.name, "named"))
 
 
 def check_jump_words(compiled, label, section, lo, hi, owner_index, function, sites, table):
@@ -1158,7 +1201,7 @@ def check_jump_words(compiled, label, section, lo, hi, owner_index, function, si
                 f"{label}+{site.location - lo:#x}: jump table case {case:#x} lies outside {function.name}")
 
 
-def shared_jump_table_layout(compiled, spec, entry, owners, table):
+def shared_jump_table_layout(compiled, spec, entry, owners, table, sinit=None):
     """got-tools-v3.7.8: the shared plain `.rodata` of a -fno-data-sections TU unit, proven part by
     part. The section has the declared size and is in no section group. Its symbols are the section
     symbol, `$d`, `.L*` labels and each declared CSWTCH object (LOCAL OBJECT, declared offset and
@@ -1166,7 +1209,11 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
     selected owner's section, cases inside the owner) and its start is addressed by a GOTOFF literal
     of the owner and of no other function. Object parts and the gaps carry no relocation; the gaps
     are zero. Every reference into the section is a GOTOFF literal of a selected function that
-    addresses a part start. The linked section is compared with retail (sha256) like any table."""
+    addresses a part start. The linked section is compared with retail (sha256) like any table.
+    got-tools-v3.7.15: a part with a kind is a compiled LOCAL object of that name (or `C.N` prefix),
+    offset and size. A GOTOFF literal may address any byte inside it, because GCC reaches objects
+    from shared section anchors; for the same reason it needs no reference of its own. The static
+    initializer (*sinit*) may address only such parts."""
     matches = [s for s in compiled.sections if s.name == ".rodata"]
     require(len(matches) == 1 and matches[0].sh_type == SHT_PROGBITS and matches[0].is_alloc
             and not matches[0].is_exec and not matches[0].sh_flags & 1 and matches[0].sh_size == entry["size"],
@@ -1175,16 +1222,16 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
     for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
         require(section.index not in set(_group_members(compiled, group)), ".rodata: the shared section is grouped")
     parts = entry["parts"]
-    objects = {(p["offset"], p["size"], p["object"]) for p in parts if "object" in p}
+    objects = [shared_part_key(p) for p in parts if "object" in p]
     members = [s for s in table if s.st_shndx == section.index]
     for s in members:
         require(s.st_bind == 0 and (s.st_type == 3 or (s.st_type == 0 and (s.name == "$d" or s.name.startswith(".L")
                                                                            or (MAPPING_SYMBOL.fullmatch(s.name)
                                                                                and s.name.startswith("$d"))))
-                                    or (s.st_type == 1 and (s.st_value, s.st_size, s.name) in objects)),
+                                    or (s.st_type == 1 and shared_symbol_key(s) in objects)),
                 f".rodata: shared jump table section holds an undeclared symbol {s.name}")
-    found = {(s.st_value, s.st_size, s.name) for s in members if s.st_type == 1}
-    require(objects <= found, ".rodata: a declared shared object is not a compiled LOCAL object at its offset")
+    found = sorted(shared_symbol_key(s) for s in members if s.st_type == 1)
+    require(found == objects, ".rodata: a declared shared object is not a compiled LOCAL object at its offset")
     sites = [r for r in relocations(compiled) if r.type_id and r.target_section == section.index]
     data = compiled.data[section.sh_offset:section.sh_offset + section.sh_size]
     covered, cursor = set(), 0
@@ -1203,9 +1250,12 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
         cursor = hi
     require(all(r.location in covered for r in sites), ".rodata: a relocation lies outside the shared jump tables")
     starts = {p["offset"]: p for p in parts}
+    named = [p for p in parts if "kind" in p]
     labels = {s.st_value for s in members if s.name.startswith(".L")}
     referenced = {}
     by_section = {index: s for index, s in owners.values()}
+    if sinit is not None:
+        by_section[sinit["index"]] = sinit["symbol"]
     for site in relocations(compiled):
         if not (site.type_id and site.target_section != section.index and site.symbol_table == ".symtab"
                 and table[site.symbol_index].st_shndx == section.index):
@@ -1217,13 +1267,17 @@ def shared_jump_table_layout(compiled, spec, entry, owners, table):
         literal = site.location - (function.st_value & ~1)
         require(0 <= literal and literal + 4 <= len(body), ".rodata: a GOTOFF literal lies outside its function")
         offset = table[site.symbol_index].st_value + struct.unpack_from("<i", body, literal)[0]
+        if any(p["offset"] <= offset < p["offset"] + p["size"] for p in named):
+            continue
+        require(sinit is None or site.target_section != sinit["index"],
+                f".rodata: the static initializer addresses {offset:#x}, which is not in a named or C.N part")
         part = starts.get(offset)
         require(part is not None, f".rodata: GOTOFF from {function.name}+{literal:#x} does not address a part start")
         require("object" in part or part["function"] == function.name,
                 f".rodata: the jump table of {part.get('function')} is addressed by {function.name}")
         referenced.setdefault(offset, set()).add(function.name)
     for part in parts:
-        require(part["offset"] in referenced, f".rodata: part at {part['offset']:#x} is not referenced by a "
+        require("kind" in part or part["offset"] in referenced, f".rodata: part at {part['offset']:#x} is not referenced by a "
                                                "selected function")
     return {section.index: {"name": ".rodata", "function": None, "address": int(entry["address"], 16),
                             "labels": labels}}
@@ -1241,14 +1295,23 @@ def validate_retail_jump_table(retail, spec, name, entry):
     require(not retail_got.normalize_relocations(retail, start, size), f"{name}: retail jump table carries relocations")
     inside = [s for s in retail.symbols if s.name and s.st_shndx
               and s.st_value < start + size and start < s.st_value + max(s.st_size, 1)]
-    objects = ({(start + p["offset"], p["size"], generated_stem(p["object"])) for p in entry["parts"] if "object" in p}
-               if name == ".rodata" else set())
+    objects = [shared_part_key(p, stem=True) for p in entry.get("parts", ()) if "object" in p]
     # v3.7.8: a shared section's declared objects (CSWTCH.N) are retail LOCAL objects at their
     # offsets, of the declared size, with the same GCC-generated stem (the numbers differ).
+    # v3.7.15: one to one, so the retail symbol table proves the extent of every object part. The
+    # named and C.N ones also lie in the .symtab file group of the unit's TU.
     require(all(s.name == "$d" or (MAPPING_SYMBOL.fullmatch(s.name) and s.name.startswith("$d"))
                 or (s.table == ".symtab" and s.st_bind == 0 and s.st_type == 1
-                    and (s.st_value, s.st_size, generated_stem(s.name)) in objects) for s in inside),
+                    and shared_symbol_key(s, start, stem=True) in objects) for s in inside),
             f"{name}: retail jump table span holds named symbols")
+    require(sorted(shared_symbol_key(s, start, stem=True) for s in inside if s.st_type == 1) == objects,
+            f"{name}: retail has no object at a declared part, or two")
+    if objects:
+        from .tu_rules import unit_tu
+        groups = {id(s): group for s, group in file_groups(retail)}
+        require(all(groups.get(id(s)) == unit_tu(spec) for s in inside
+                    if s.st_type == 1 and generated_name_key(s.name) != ("CSWTCH",)),
+                f"{name}: a named or C.N part is not a retail object of the unit's TU")
     if name == ".rodata":
         for part in entry["parts"]:
             if "function" in part:
@@ -1355,13 +1418,20 @@ def input_path_name(path):
     return re.sub(r"[^A-Za-z0-9_.$]", "_", path)
 
 
+class ProofSpec(dict):
+    """got-tools-v3.7.15: a unit without its credited static initializer. Only proof_spec makes one,
+    after credited_initializer accepted the entry, so it is the one unit whose `symbols` may be
+    empty: the initializer is then the unit's only selection. A plain copy is an ordinary unit."""
+
+
 def proof_spec(spec):
     """The unit without its credited static initializer, which is not proven as a `.text.<name>`
     selection but by the complete static_initializer checks (one body, one proof)."""
     credited = credited_initializer(spec)
     if credited is None:
         return spec
-    return {**spec, "symbols": {name: entry for name, entry in spec["symbols"].items() if name != credited}}
+    return ProofSpec({**spec, "symbols": {name: entry for name, entry in spec["symbols"].items()
+                                          if name != credited}})
 
 
 def object_symbol_name(image, spec, name):
@@ -1378,6 +1448,15 @@ def object_symbol_name(image, spec, name):
                                  or found[0].endswith("_" + source)),
             f"{name}: the image needs exactly one static initializer, named after {spec['source']}; found {found}")
     return found[0]
+
+
+def linked_initializer_row(linked, spec, name):
+    """got-tools-v3.7.15: the credited initializer *name* as selected code of the context proof: its
+    linked symbol, and the retail address, size, LOCAL binding and digest that got_context._selected
+    requires of it. The proof also keeps dynamic relocations and other selected code out of it."""
+    entry = spec["static_initializer"]
+    return select(linked, object_symbol_name(linked, spec, name), kind="code"), {
+        "address": int(entry["address"], 16), "size": entry["size"], "binding": 0, "sha256": entry["sha256"]}
 
 
 def validate_retail_credited_initializer(retail, spec):
@@ -1615,6 +1694,8 @@ def record_fields(spec):
         fields["foreign_comdats"] = foreign_comdats_of(spec)
     if spec.get("kept_weak"):
         fields["kept_weak"] = list(spec["kept_weak"])
+    if library_comdats_of(spec):
+        fields["library_comdats"] = library_comdats_of(spec)
     return fields
 
 
@@ -1779,6 +1860,16 @@ def validate_retail(retail, spec, root=ROOT):
 
 def _symbol_table(elf):
     return [s for s in elf.symbols if s.table == ".symtab"]
+
+
+def file_groups(elf):
+    """[(symbol, (file name, index) or None)] of .symtab: the last STT_FILE symbol before each one."""
+    rows, group = [], None
+    for index, symbol in enumerate(s for s in getattr(elf, "symbols", ()) if s.table == ".symtab"):
+        if symbol.st_type == 4:
+            group = (symbol.name, str(index))
+        rows.append((symbol, group))
+    return rows
 
 
 def selected_layout(compiled, spec):
@@ -2318,7 +2409,7 @@ def analyze_object(compiled, spec, root=ROOT):
     sinit = static_initializer_layout(compiled, spec)
     if sinit is not None:
         starts = {**starts, STATIC_INIT_KEY: sinit["address"]}
-    tables = jump_table_layout(compiled, spec, selected)
+    tables = jump_table_layout(compiled, spec, selected, sinit)
     retail_names = frozenset(row[0] for row in full_rows(load_base(root)))
     custom_sections = check_section_names(compiled, spec)
     check_tu_section_attributes(compiled, spec, custom_sections)
@@ -2454,6 +2545,10 @@ def analyze_object(compiled, spec, root=ROOT):
                     or section.index in discarded_sections
                     or (sinit is not None and section.index in (sinit["index"], sinit["array"])),
                     f"object allocates undeclared section {section.name}")
+    # got-tools-v3.7.14: a library COMDAT's relocations are classified and proven like a selection's.
+    libraries = {index: [s for s in all_definitions if s.name == extra["name"]][0]
+                 for index, extra in extra_sections.items() if extra["name"] in library_comdats_of(spec)}
+    starts = {**starts, **{symbol.name: extra_sections[index]["address"] for index, symbol in libraries.items()}}
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
     extra_called, extra_got, oversize_sites = set(), set(), []
     verified_called = set()  # got-tools-v3.7.7: bindings reached from verified local extras
@@ -2470,7 +2565,7 @@ def analyze_object(compiled, spec, root=ROOT):
             continue  # proven by jump_table_layout; the linked bytes are compared with retail
         if site.target_section in relro_sections:
             continue  # proven by check_relro_relocations; linked bytes and RELATIVE sites match retail
-        if site.target_section in extra_sections:
+        if site.target_section in extra_sections and site.target_section not in libraries:
             # Unselected, uncredited code/data: GNU ld resolves it against the same context; its
             # effects are bounded by the complete GOT/import/dynamic-relocation proofs.
             require(site.symbol_table == ".symtab" and site.addend is None, "extra definition relocation is not REL")
@@ -2488,24 +2583,33 @@ def analyze_object(compiled, spec, root=ROOT):
                                                           selected, extra_sections))
             continue
         initializer = sinit is not None and site.target_section == sinit["index"]
-        require((site.target_section in selected or initializer) and site.symbol_table == ".symtab"
+        library = libraries.get(site.target_section)
+        require((site.target_section in selected or initializer or library) and site.symbol_table == ".symtab"
                 and site.addend is None and site.overlap_width == 4,
                 "relocation outside selected code or not canonical REL")
-        owner = sinit["symbol"] if initializer else selected_owner(selected, site.target_section, site.location)
+        owner = sinit["symbol"] if initializer else library or selected_owner(selected, site.target_section,
+                                                                              site.location)
         companion = owner.name in companions
         before_functions, before_globals = set(used_functions), set(used_globals)
         function = STATIC_INIT_KEY if initializer else owner.name
         offset = site.location - address(owner)
         require(offset <= owner.st_size - 4, f"{function}: relocation crosses its extent")
         target = table[site.symbol_index]
+        if library:
+            check_extra_tail_reference(tail_pools, target, owner.name)
         word = struct.unpack_from("<I", symbol_bytes(compiled, owner), offset)[0]
         row = {"function": function, "offset": offset, "type": site.type_id,
                "symbol": target.name, "implicit": word}
-        # The static initializer may only call declared bindings and (v3.7.11) selected functions of
-        # its own TU, and never uses REL32.
+        # The static initializer may only call declared bindings, (v3.7.11) selected functions of its
+        # own TU and (v3.7.15) verified local extras, whose bytes are compared with the retail clone.
+        # It never uses REL32.
         require(not initializer or site.type_id != R_ARM_REL32,
                 f"{function}+{offset:#x}: REL32 is not allowed in the static initializer")
-        if site.type_id == R_ARM_THM_CALL and initializer and (target.is_undefined
+        if (site.type_id == R_ARM_THM_CALL and initializer and not target.is_undefined
+                and "verified" in local_extras.get(target.name, {})):
+            require(site.location % 2 == 0, f"{function}: misaligned Thumb call")
+            row["kind"] = "extra"
+        elif site.type_id == R_ARM_THM_CALL and initializer and (target.is_undefined
                                                                or target.name not in spec["symbols"]):
             require(site.location % 2 == 0 and target.is_undefined and target.st_bind == 1 and target.name in bindings,
                     f"{function}+{offset:#x}: static initializer call to undeclared {target.name or '<local>'}")
@@ -2569,11 +2673,15 @@ def analyze_object(compiled, spec, root=ROOT):
                     tail_pools[target.st_shndx], target.st_value, word, f"{function}+{site.location:#x}")
         else:
             raise ValueError(f"generic GOT: {function}+{site.location:#x}: unsupported relocation type {site.type_id}")
-        if companion:
+        if companion or library:
             # Uncredited companion code: its bindings are extra-only, never selected coverage.
-            row["companion"] = True
+            row["library" if library else "companion"] = True
             extra_called |= used_functions - before_functions
             extra_got |= used_globals - before_globals
+            if library:
+                # Compared with retail after the link, so a declared binding only it uses is proven.
+                verified_called |= (used_functions - before_functions) | (used_globals - before_globals)
+                extra_imports |= (used_functions - before_functions) | (used_globals - before_globals)
             used_functions.intersection_update(before_functions)
             used_globals.intersection_update(before_globals)
         sites.append(row)
@@ -3076,6 +3184,12 @@ def uncredited_objects(spec):
             rows.append({"span": name, "address": hex(int(entry["address"], 16) + row[0]), "size": row[1],
                          "name": row[2], "binding": "global" if global_ else "local",
                          "kind": row[3] if len(row) == 4 else entry["kind"], "credit": 0})
+    for name, entry in jump_tables_of(spec).items():
+        for part in entry.get("parts", ()):
+            if "object" in part:
+                rows.append({"span": name, "address": hex(int(entry["address"], 16) + part["offset"]),
+                             "size": part["size"], "name": generated_stem(part["object"]), "binding": "local",
+                             "kind": part.get("kind", "generated"), "credit": 0})
     return rows
 
 
@@ -3217,7 +3331,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     from .race_reset_context import validate_seed_objects
     obj, output = Path(obj).absolute(), Path(output).absolute()
     compiled = ElfFile.load(str(obj))
-    credited, spec = credited_initializer(spec), proof_spec(spec)
+    unit, credited, spec = spec, credited_initializer(spec), proof_spec(spec)
     locals_ = local_bindings(spec, load_base(root))
     analysis = analyze_object(compiled, spec, root)
     check_oversize_overrun(spec, analysis["extras"], retail)
@@ -3243,7 +3357,8 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     base = load_base(root)
     rows, removed = context_rows(base, analysis["definitions"], spec)
     comdat = check_comdat_emission(compiled, spec, removed, analysis["extras"], root)
-    foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root)
+    foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root, retail)
+    check_library_comdats(compiled, spec, analysis["extras"], root, retail)
     check_spans(compiled, spec, analysis)
     locals_selected = local_selections(spec)
     for name in spec["symbols"]:
@@ -3327,6 +3442,10 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
                  # Byte equality with retail is enforced by build.verify immediately after this
                  # proof (with a first-differing-byte report), so the context proof pins actual bytes.
                  "sha256": digest(symbol_bytes(linked, s))} for s in selected}}
+    if credited is not None:
+        placed, row = linked_initializer_row(linked, unit, credited)
+        profile["selected"][placed.name] = row
+        selected = [*selected, placed]
     extras = analysis["extras"]
     got_context._validate_linked_context(linked, context, selected, profile=profile,
                                          extra_definitions=frozenset([*(e["name"] for e in extras),
@@ -3344,6 +3463,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     referrer_proof = check_comdat_referrers(linked, compiled, spec, extras, comdat, retail)
     local_extra_proof = check_verified_local_extras(linked, spec, extras, retail)
     foreign_proof = check_foreign_comdats_linked(linked, spec, extras, retail)
+    library_proof = check_library_comdats_linked(linked, spec, extras, retail)
     companion_rows = validate_linked_companions(linked, analysis.get("companions", ()), retail)
     validate_linked_unit_globals(linked, spec)
     evidence = validate_linked_sites(linked, analysis, spec, placements)
@@ -3354,6 +3474,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "verified_local_extras": local_extra_proof,
         "foreign_comdats": {name: {**foreign_proof[name], "referenced_from": foreign_callers[name], "credit": 0}
                             for name in foreign_proof},
+        "library_comdats": {name: {**proof, "credit": 0} for name, proof in library_proof.items()},
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
@@ -3423,11 +3544,12 @@ def verified_call_site(extra, local_extras, site):
 
 def check_extra_only_bindings(spec, extra_only, verified_called):
     """got-tools-v3.7.7: in miami_tu_v1 a binding no selected function uses is refused, unless a
-    verified local extra (a real clone body compared with retail) calls it."""
+    verified local extra (a real clone body compared with retail) calls it, or (v3.7.14) a library
+    COMDAT, which is compared with retail too."""
     refused = sorted(set(extra_only) - set(verified_called))
     require(not refused or spec["verification_mode"] != TU_MODE,
             f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(refused)
-            + " (a binding used only by a verified local extra is allowed)")
+            + " (a binding used only by a verified local extra or a library COMDAT is allowed)")
 
 
 def check_verified_local_extras(linked, spec, extras, retail=None):
@@ -3513,7 +3635,7 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
             f"{section.name}: a shared code section mixes foreign COMDATs with other members: "
             f"{', '.join(sorted(names - foreign))} must be a plain extra function or, like the rest, in "
             "foreign_comdats (all members or none)")
-    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec))
+    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec)) | set(library_comdats_of(spec))
     for member in members:
         row = defined_rows[member.name]
         require(member.name not in special and member.st_type == 2 == row[4] and member.st_bind == row[3]
@@ -3946,7 +4068,24 @@ def retail_string_start(retail, owner, start, ends):
     return start
 
 
-def check_linker_tail_choice(retail, section, owner, start, text):
+def foreign_string_tables(retail, spec):
+    """got-tools-v3.7.15: [(start, end)] of the retail .rodata objects that cannot hold a string
+    ld's merging placed for this unit. Each is a sized, named LOCAL .symtab object, in the file group
+    (the last STT_FILE symbol before it) of another TU, with a NUL between two of its nonzero bytes.
+    Such an object is several strings, or no string at all. GCC puts a variable into a mergeable
+    string section only if it is one string without an inner NUL (varasm.c, mergeable_string_section),
+    so its input section is never merged and no literal shares its bytes."""
+    from .tu_rules import unit_tu
+    own = unit_tu(spec)
+    if own is None:
+        return []
+    return [(s.st_value, s.st_value + s.st_size) for s, group in file_groups(retail)
+            if s.name and s.st_type == 1 and s.st_bind == 0 and group not in (None, own)
+            and 0 < s.st_shndx < len(retail.sections) and retail.sections[s.st_shndx].name == ".rodata"
+            and b"\0" in retail.read_at(s.st_value, s.st_size).strip(b"\0")]
+
+
+def check_linker_tail_choice(retail, section, owner, start, text, spec):
     """got-tools-v3.7.13: retail *start* is the one address GNU ld gives a 4-aligned string *text*
     (NUL included) that it merges into the tail of a longer one. ld (bfd/merge.c: strrevcmp_align,
     merge_strings) sorts the strings by their length modulo the alignment, then by their bytes read
@@ -3957,15 +4096,17 @@ def check_linker_tail_choice(retail, section, owner, start, text):
     start 4-aligned; ld sorts a group with an unaligned string without the length step, which is not
     covered. A 4-aligned occurrence whose string does not itself start 4-aligned is ambiguous and
     refused. So is a containing string that a named retail symbol starts or a sized one covers: ld
-    never merges into a named object. Returns the start of the containing string."""
+    never merges into a named object. An occurrence inside another TU's table of strings
+    (foreign_string_tables, v3.7.15) is no candidate. Returns the start of the containing string."""
     require(len(text) > 1 and start % STRING_ALIGNMENT == 0, f"{section}: not a 4-aligned nonempty tail")
-    ends = rodata_object_ends(retail)
+    ends, tables = rodata_object_ends(retail), foreign_string_tables(retail, spec)
     image = retail.read_at(owner.sh_addr, owner.sh_size)
     found, at = [], image.find(text)
     while at >= 0:
         place = owner.sh_addr + at
         first = retail_string_start(retail, owner, place, ends)
-        if first < place and place % STRING_ALIGNMENT == 0:
+        inside = any(low <= place and place + len(text) <= high for low, high in tables)
+        if not inside and first < place and place % STRING_ALIGNMENT == 0:
             require(first % STRING_ALIGNMENT == 0,
                     f"{section}: a possible container of the string at {place:#x} starts unaligned at {first:#x}")
             found.append((image[first - owner.sh_addr:at + len(text) - 1][::-1], place, first))
@@ -4012,7 +4153,7 @@ def check_tail_merged_retail(retail, spec, pools, root=ROOT):
         for compiled_offset, container in entry["tail_merged"]:
             place, first = (pools[section][o] for o in (compiled_offset, container))
             require(check_linker_tail_choice(retail, section, owner, start + place,
-                                             data[place:data.index(b"\0", place) + 1]) == start + first,
+                                             data[place:data.index(b"\0", place) + 1], spec) == start + first,
                     f"{section}: the string at {start + place:#x} is not in its declared container")
 
 
@@ -4050,7 +4191,7 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
             require(not any(a < start + size and first < b for a, b in own),
                     f"{section}: the retail string holding the suffix lies in the unit's own TU .rodata")
             if "suffix_alignment" in entry:
-                check_linker_tail_choice(retail, section, owner, start, data[:end + 1])
+                check_linker_tail_choice(retail, section, owner, start, data[:end + 1], spec)
         require(size == end + 1 or (size - (end + 1) < 4 and (start + size) % 4 == 0),
                 f"{section}: merged_foreign size must be the string length or padding to the next "
                 "4-byte boundary")
@@ -4082,43 +4223,107 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
                     at = block.find(text, at + 1)
 
 
-def foreign_comdat_extras(spec, extras):
+def comdat_copy_extras(entries, extras, what):
     analysed = {extra["name"]: extra for extra in extras}
-    for name in foreign_comdats_of(spec):
-        require(name in analysed, f"{name}: declared foreign COMDAT is not an analysed extra definition")
-    return {name: analysed[name] for name in foreign_comdats_of(spec)}
+    for name in entries:
+        require(name in analysed, f"{name}: declared {what} COMDAT is not an analysed extra definition")
+    return {name: analysed[name] for name in entries}
 
 
-def check_foreign_comdats(compiled, spec, extras, root=ROOT):
+def foreign_comdat_extras(spec, extras):
+    return comdat_copy_extras(foreign_comdats_of(spec), extras, "foreign")
+
+
+def grouped_sections(compiled):
+    grouped = set()
+    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
+        grouped.update(_group_members(compiled, group))
+    return grouped
+
+
+def check_comdat_copy(compiled, name, extra, grouped, what):
+    """A foreign or library COMDAT in the object: WEAK, in a section group, of retail's size."""
+    symbol = [s for s in _symbol_table(compiled) if s.name == name and not s.is_undefined]
+    require(len(symbol) == 1 and symbol[0].st_bind == 2 and symbol[0].st_shndx in grouped,
+            f"{name}: a {what} COMDAT must be compiled WEAK in a section group")
+    require(extra["compiled_size"] == extra["retail_size"] <= extra["size"] < extra["retail_size"] + 8
+            and "local" not in extra and "oversize" not in extra and not extra.get("nobits"),
+            f"{name}: a {what} COMDAT's compiled size must equal its retail size")
+    check_referrer_padding(compiled, extra)
+
+
+def retail_text_anchors(retail):
+    """got-tools-v3.7.14: tu_rules.text_anchors of the live image (the catalogue's file groups)."""
+    from .tu_rules import text_anchors
+    text, current, rows = retail.section(".text").index, None, []
+    for index, symbol in enumerate(_symbol_table(retail)):
+        if symbol.st_type == 4:
+            current = str(index)
+        elif symbol.st_bind == 0 and symbol.st_shndx == text and symbol.st_type in (0, 1, 2):
+            rows.append((symbol.st_value & ~1 if symbol.st_type == 2 else symbol.st_value, current, symbol.name))
+    return text_anchors(rows)
+
+
+def committed_text_anchors(root, retail=None):
+    """tu_rules.read_text_anchors of config/symbols.tsv, whose hash is not pinned; live, they must
+    equal the retail image's own (got-tools-v3.7.15)."""
+    from .tu_rules import read_text_anchors
+    anchors = read_text_anchors(Path(root) / "config/symbols.tsv")
+    require(retail is None or anchors == retail_text_anchors(retail),
+            "the .text anchors of config/symbols.tsv differ from the retail image's")
+    return anchors
+
+
+def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
+    """got-tools-v3.7.14, miami_tu_v1: each library COMDAT is compiled WEAK in a section group with
+    its retail size, and its retail copy is a library function (no tu.tsv row) that came from the
+    unit TU's own object (tu_rules.library_location_error), by the committed symbol table, which
+    must agree with a live retail image (committed_text_anchors). No reference is required: retail's
+    caller may not be matched yet, and the mapping symbol at its start proves that this object
+    emitted it. analyze_object checks its relocations like a selection's; validate_linked_sites and
+    check_library_comdats_linked prove the linked result."""
+    from .tu_rules import library_location_error, read_function_rows, read_symbols, read_tu_rows, unit_tu
+    chosen = comdat_copy_extras(library_comdats_of(spec), extras, "library")
+    if not chosen:
+        return
+    config = Path(root) / "config"
+    rows, functions = read_tu_rows(config / "tu.tsv"), read_function_rows(config / "functions.tsv")
+    anchors = committed_text_anchors(root, retail)
+    symbols, grouped = read_symbols(config / "symbols.tsv"), grouped_sections(compiled)
+    for name, extra in chosen.items():
+        check_comdat_copy(compiled, name, extra, grouped, "library")
+        require(list(symbols.get(name, ())) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
+                f"{name}: a library COMDAT needs exactly one retail function at its address")
+        problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
+                                         unit_tu(spec))
+        require(problem is None, f"{name}: a library COMDAT's retail copy must come from the unit TU ({problem})")
+
+
+def check_foreign_comdats(compiled, spec, extras, root=ROOT, retail=None):
     """got-tools-v3.7.6, miami_tu_v1: each foreign COMDAT is compiled WEAK in a section group, with
     its compiled size equal to the retail size (padding as for referrers), its retail copy lies in
-    another TU (or outside the game rows: a library copy), and a selected section of the unit references it, directly or through other
-    accepted foreign COMDATs. Returns {name: [referencing sections]}."""
+    another TU (or outside the game rows: a library copy that the unit's own object did not supply,
+    v3.7.15), and a selected section of the unit references it, directly or through other accepted
+    foreign COMDATs. Returns {name: [referencing sections]}."""
     from .tu_layout import read_data_ranges
     from .tu_rules import foreign_location_error, read_symbols, read_tu_rows, retail_section, unit_tu
     chosen = foreign_comdat_extras(spec, extras)
     if not chosen:
         return {}
     table = _symbol_table(compiled)
-    grouped = set()
-    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
-        grouped.update(_group_members(compiled, group))
+    grouped = grouped_sections(compiled)
     rows = read_tu_rows(Path(root) / "config/tu.tsv")
     ranges = read_data_ranges(Path(root) / "config/tu-data.tsv")
     symbols = read_symbols(Path(root) / "config/symbols.tsv")
+    anchors = committed_text_anchors(root, retail)
     sections = {}
     for name, extra in chosen.items():
-        symbol = [s for s in table if s.name == name and not s.is_undefined]
-        require(len(symbol) == 1 and symbol[0].st_bind == 2 and symbol[0].st_shndx in grouped,
-                f"{name}: a foreign COMDAT must be compiled WEAK in a section group")
-        require(extra["compiled_size"] == extra["retail_size"] <= extra["size"] < extra["retail_size"] + 8
-                and "local" not in extra and "oversize" not in extra and not extra.get("nobits"),
-                f"{name}: a foreign COMDAT's compiled size must equal its retail size")
-        check_referrer_padding(compiled, extra)
+        check_comdat_copy(compiled, name, extra, grouped, "foreign")
         found_rows = symbols.get(name, [])
         require(len(found_rows) == 1, f"{name}: a foreign COMDAT needs exactly one retail global")
         section, value, size, kind = found_rows[0]
-        problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, unit_tu(spec))
+        problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, unit_tu(spec),
+                                         anchors)
         require(problem is None and (value & ~1 if kind == 2 else value) == extra["address"]
                 and size == extra["retail_size"],
                 f"{name}: a foreign COMDAT's retail copy must lie outside the unit TU "
@@ -4208,8 +4413,17 @@ def compare_with_retail(name, linked, retail, start, size, entry):
 def check_foreign_comdats_linked(linked, spec, extras, retail=None):
     """got-tools-v3.7.6: each foreign COMDAT's linked section equals retail (recorded digests in
     replay), padding included, and the retail gap after it is plain zero padding."""
+    return check_comdat_copies_linked(linked, foreign_comdats_of(spec), extras, retail, "foreign")
+
+
+def check_library_comdats_linked(linked, spec, extras, retail=None):
+    """got-tools-v3.7.14: the same proof for each library COMDAT."""
+    return check_comdat_copies_linked(linked, library_comdats_of(spec), extras, retail, "library")
+
+
+def check_comdat_copies_linked(linked, entries, extras, retail, what):
     proof = {}
-    for name, extra in foreign_comdat_extras(spec, extras).items():
+    for name, extra in comdat_copy_extras(entries, extras, what).items():
         start, size = extra["address"], extra["size"]
         if retail is not None and size > extra["retail_size"]:
             gap = start + extra["retail_size"]
@@ -4220,8 +4434,8 @@ def check_foreign_comdats_linked(linked, spec, extras, retail=None):
                                 for site in relocations(retail))
                     and not any(s.name != "$d" and s.st_shndx and gap <= s.st_value < start + size
                                 for s in retail.symbols),
-                    f"{name}: retail padding after the foreign COMDAT is not plain zero padding")
-        proof[name] = compare_with_retail(name, linked, retail, start, size, foreign_comdats_of(spec)[name])
+                    f"{name}: retail padding after the {what} COMDAT is not plain zero padding")
+        proof[name] = compare_with_retail(name, linked, retail, start, size, entries[name])
     return proof
 
 

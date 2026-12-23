@@ -110,8 +110,6 @@ public:
 
     bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
     int nextWeapon(Character& character, WeaponInfos& infos, int step);
-    void addWeapon(Weapon* weapon, WeaponInfos& infos);
-    int unlockWeapon(int index, WeaponInfos& infos, bool giveAmmo);
 };
 
 bool WeaponManager::isWeaponUsableFromVehicle(Character& character, Weapon* weapon)
@@ -140,49 +138,4 @@ int WeaponManager::nextWeapon(Character& character, WeaponInfos& infos, int step
         break;
     } while (i != infos.current);
     return infos.weapons[i]->getWeaponType();
-}
-
-void WeaponManager::addWeapon(Weapon* weapon, WeaponInfos& infos)
-{
-    if (infos.weapons[weapon->getWeaponType()]) {
-        Weapon* existing = infos.weapons[weapon->getWeaponType()];
-        existing->setClipSize(existing->getClipSize() + weapon->getClipSize());
-    } else {
-        infos.weapons[weapon->getWeaponType()] = weapon;
-    }
-}
-
-int WeaponManager::unlockWeapon(int index, WeaponInfos& infos, bool giveAmmo)
-{
-    Weapon* extra;
-    Weapon* weapon = getWeaponInList(index, infos);
-    int type = weapon->getWeaponType();
-    if (weapon->isLocked()) {
-        weapon->unlock();
-        if (type != 1)
-            infos.showSelector = true;
-    }
-    extra = 0;
-    switch (index) {
-    case 3:
-        extra = getWeaponInList(5, infos);
-        break;
-    case 7:
-        extra = getWeaponInList(8, infos);
-        break;
-    }
-    if (extra) {
-        if (extra->isLocked()) {
-            extra->unlock();
-            if (type != 1)
-                infos.showSelector = true;
-        }
-        type = extra->getWeaponType();
-    }
-    if (giveAmmo) {
-        int ammo = getAmmo(weapon->getAmmoType(), infos);
-        int clip = extra ? extra->getClipSize() : weapon->getClipSize() * 2;
-        setAmmo(weapon->getAmmoType(), clip + ammo, infos);
-    }
-    return type;
 }

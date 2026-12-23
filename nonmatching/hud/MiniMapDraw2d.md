@@ -4,8 +4,8 @@ Also covers the thunk `_ZThn4_NK7MiniMap6draw2dEv` at 0x2bc7ec (20 B), which the
 compiler emits with the member and which cannot be credited before it.
 
 `MiniMapDraw2d.cpp` is the whole candidate unit (tu-mini-map flags). It compiles to
-1346 B with every call, constant, stack slot and statement in retail order.
-Attempts: 5 of 6. Forms 4 and 5 compile to the same bytes.
+1332 B, with 548 of retail's 575 instructions aligned (attempt 5: 1346 B and 459).
+Attempts: 6 of 6. Forms 4 and 5 compile to the same bytes. Unlinked object comparison.
 
 What settled each region:
 
@@ -23,20 +23,14 @@ What settled each region:
   (104 B). It needs a `local_extras` entry once the function is selected. A second
   caller, `_calculateXYOffset`, would let GCC create the clone itself.
 
-Remaining differences:
+Attempt 6 replaced the combined entry test with two early returns, and the type 24, kind 5, wanted
+level and unlocked tests with nested single `if` statements. That removed the duplicated `sceneNode`
+block and gave the icon loop retail's registers.
 
-1. The block that tests `object->sceneNode` is duplicated after the unlocked-item test
-   (+6 B). Block reordering copies it because the edge to the isVehicle call has
-   frequency 271, above a tenth of the entry frequency (2569). Retail does not copy it
-   and still places the isVehicle block before the GetFront block (frequency 261). Both
-   hold only if the two entry tests let less than about 34.5% through; ours let 35.1%
-   through (pointer, call and early-return predictors combined).
-2. Register allocation. Retail keeps the GOT pointer in r9 and the first map coordinate in
-   r7; ours has the GOT pointer in r7 and the coordinate in r8. In the loop retail has
-   `this` r8, GOT r9, flag/marker r10 and clip r11 with the direction pointer spilled;
-   ours has GOT r8, flag/marker r9, `this` r10 and direction r11 with the clip pointer
-   spilled. The spill costs of clip (5660) and direction (5760) are very close.
+Remaining differences, all before the loop:
 
-Idea for the last attempt: nest the type 24 and kind 5 tests as two `if` statements. That
-raises the frequency of the projection call enough to reverse the clip/direction choice.
-Combine it with an entry test whose predictors give a lower pass probability.
+1. 0xa8 to 0xc8: the two products `mapX * width` and `mapY * height` pass their operands to
+   `__aeabi_fmul` in the opposite order, and `pixelX` and `pixelY` have exchanged places (retail keeps
+   `pixelX` at sp+8 and `pixelY` in sl).
+2. 0x17e to 0x230: `border` is in r4 where retail has r7, and the clip address and a zero
+   constant are set up at different points. This probably follows from 1.

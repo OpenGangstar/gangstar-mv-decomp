@@ -1,8 +1,6 @@
-diff --git a/src/game/world/Teleport.cpp b/src/game/world/Teleport.cpp
-index c55926bd..fbf4b477 100644
 --- a/src/game/world/Teleport.cpp
 +++ b/src/game/world/Teleport.cpp
-@@ -29,6 +29,10 @@ public:
+@@ -31,6 +31,10 @@ public:
          return vector3d(X - other.X, Y - other.Y, Z - other.Z);
      }
      T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
@@ -13,7 +11,7 @@ index c55926bd..fbf4b477 100644
      T X, Y, Z;
  };
  } // namespace core
-@@ -180,7 +184,7 @@ public:
+@@ -182,7 +186,7 @@ public:
      virtual void slot20();
      virtual void slot21();
      virtual void slot22();
@@ -22,7 +20,7 @@ index c55926bd..fbf4b477 100644
      virtual void addChild(void* node);
  };
  
-@@ -189,9 +193,19 @@ struct SceneManagerHolder {
+@@ -191,9 +195,19 @@ struct SceneManagerHolder {
      SceneRoot* root; // +4
  };
  
@@ -42,15 +40,15 @@ index c55926bd..fbf4b477 100644
  };
  
  class Application {
-@@ -257,6 +271,7 @@ class Checkpoint : public LevelObject {
+@@ -261,6 +275,7 @@ class Checkpoint : public LevelObject {
  public:
      Checkpoint();
      virtual ~Checkpoint();
 +    void Update(int time);
      void Load(const Structs::Checkpoint& data);
  
-     char unknown20[56];
-@@ -418,6 +433,51 @@ void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T&
+     char unknown32[44];
+@@ -424,6 +439,51 @@ void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T&
  } // namespace std
  
  class Teleport;
@@ -71,7 +69,7 @@ index c55926bd..fbf4b477 100644
 +public:
 +    bool isInAVehicle() const;
 +
-+    char unknown20[0x584 - 20];
++    char unknown32[0x584 - 32];
 +    unsigned int state;                 // +0x584, bit 16 blocks teleports
 +    char unknown588[0x724 - 0x588];
 +    Teleport* teleport;                 // +0x724, the destination
@@ -102,8 +100,8 @@ index c55926bd..fbf4b477 100644
  std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
  
  class Teleport : public Checkpoint {
-@@ -489,6 +549,48 @@ void Teleport::lock()
-     slot43();
+@@ -517,6 +577,49 @@ void Teleport::PairUpTeleports()
+     }
  }
  
 +// Attaches the scene node while the camera is within 5000 units. A player on foot who
@@ -113,11 +111,11 @@ index c55926bd..fbf4b477 100644
 +    const float cameraDistance =
 +        (getPosition() - CameraManager::getInstance()->camera->getAbsolutePosition()).getLengthSQ();
 +    if (!(flags & 2)) {
-+        if (cameraDistance <= 25000000.0f) {
++        if (__builtin_expect(cameraDistance <= 25000000.0f, 1)) {
 +            flags |= 2;
 +            Application::GetInstance()->scene->holder->root->slot23(sceneNode);
 +        }
-+    } else if (cameraDistance > 25000000.0f) {
++    } else if (__builtin_expect(cameraDistance > 25000000.0f, 1)) {
 +        flags &= ~2;
 +        Application::GetInstance()->scene->holder->root->addChild(sceneNode);
 +    }
@@ -127,9 +125,10 @@ index c55926bd..fbf4b477 100644
 +    Checkpoint::Update(time);
 +    const int distance = Player::s_player->getPosition().getDistanceFromSQ(getPosition());
 +    if (flags & 2) {
-+        if (distance > 0 && target * target > distance) {
++        const int radius = target;
++        if (distance > 0 && radius * radius > distance) {
 +            partner->enabled = false;
-+            if (enabled && !Player::s_player->isInAVehicle() && !(Player::s_player->state & 0x10000)) {
++            if (enabled && !Player::s_player->isInAVehicle() && static_cast<int>(Player::s_player->state << 15) >= 0) {
 +                s_teleportGateOpen = true;
 +                s_teleportTimer = Application::GetInstance()->scene->clock->getTime();
 +                enabled = false;

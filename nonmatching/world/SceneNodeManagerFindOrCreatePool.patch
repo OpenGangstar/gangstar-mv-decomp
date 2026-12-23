@@ -1,0 +1,203 @@
+diff --git a/src/game/world/SceneNodeManager.cpp b/src/game/world/SceneNodeManager.cpp
+index 4a0d9b4c..e933c5cf 100644
+--- a/src/game/world/SceneNodeManager.cpp
++++ b/src/game/world/SceneNodeManager.cpp
+@@ -74,8 +74,14 @@ struct ISceneManager {
+ } // namespace scene
+ } // namespace glitch
+ 
+-extern "C" void* memset(void* destination, int value, unsigned int size);
++extern "C" {
++void* memset(void* destination, int value, unsigned int size);
++void* memmove(void* destination, const void* source, unsigned int size);
++unsigned int strlen(const char* text);
++char* strcpy(char* destination, const char* source);
++}
+ void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
++void* CustomAlloc(unsigned int size);
+ inline void* operator new(unsigned int size, const char* file, int line)
+ {
+     return CustomAlloc(size, file, line, 1);
+@@ -236,6 +242,7 @@ namespace std {
+ struct __true_type {};
+ template <class T> struct less;
+ template <class First, class Second> struct pair {
++    pair(const First& first, const Second& second) : first(first), second(second) {}
+     First first;
+     Second second;
+ };
+@@ -300,7 +307,38 @@ struct _Rb_tree_node_base {
+     _Rb_tree_node_base* _M_right;  // +12
+ };
+ template <class Pair> struct _Select1st;
+-template <class Pair> struct _MapTraitsT;
++template <class T> struct _MapConstTraitsT;
++template <class T> struct _MapTraitsT {
++    typedef T& reference;
++    typedef _MapConstTraitsT<T> _ConstTraits;
++    typedef _MapTraitsT<T> _NonConstTraits;
++};
++template <class T> struct _MapConstTraitsT {
++    typedef const T& reference;
++    typedef _MapConstTraitsT<T> _ConstTraits;
++    typedef _MapTraitsT<T> _NonConstTraits;
++};
++
++template <class Value> struct _Rb_tree_node : _Rb_tree_node_base {
++    Value _M_value_field; // +16
++};
++struct _Rb_tree_base_iterator {
++    _Rb_tree_base_iterator(_Rb_tree_node_base* node) : _M_node(node) {}
++    _Rb_tree_node_base* _M_node;
++};
++// The user-written copy constructor makes the ABI pass and return it in memory.
++template <class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_iterator {
++    typedef _Rb_tree_iterator<Value, typename Traits::_NonConstTraits> iterator;
++    typedef _Rb_tree_iterator<Value, typename Traits::_ConstTraits> const_iterator;
++
++    explicit _Rb_tree_iterator(_Rb_tree_node_base* node) : _Rb_tree_base_iterator(node) {}
++    _Rb_tree_iterator(const iterator& other) : _Rb_tree_base_iterator(other._M_node) {}
++    typename Traits::reference operator*() const
++    {
++        return static_cast<_Rb_tree_node<Value>*>(_M_node)->_M_value_field;
++    }
++    bool operator==(const_iterator other) const { return _M_node == other._M_node; }
++};
+ 
+ template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+ class _Rb_tree {
+@@ -350,6 +388,27 @@ public:
+     iterator find(const Key& key) const { return iterator(_M_find(key)); }
+     iterator end() const { return iterator(const_cast<_Rb_tree_node_base*>(&_M_header)); }
+ 
++    typedef _Rb_tree_iterator<Value, Traits> insert_iterator;
++    insert_iterator insert_unique(insert_iterator position, const Value& value);
++
++    _Rb_tree_node_base* _M_lower_bound(const Key& key) const
++    {
++        _Rb_tree_node_base* result = const_cast<_Rb_tree_node_base*>(&_M_header);
++        _Rb_tree_node_base* node = _M_header._M_parent;
++        while (node != 0) {
++            if (!(static_cast<_Node*>(node)->_M_value_field.first < key)) {
++                result = node;
++                node = node->_M_left;
++            } else {
++                node = node->_M_right;
++            }
++        }
++        return result;
++    }
++
++    insert_iterator lower_bound(const Key& key) { return insert_iterator(_M_lower_bound(key)); }
++    insert_iterator insert_end() { return insert_iterator(&_M_header); }
++
+     _Rb_tree_node_base _M_header; // +0
+     unsigned int _M_node_count;    // +16
+     unsigned char _M_key_compare[4]; // +20, unobserved
+@@ -381,6 +440,31 @@ struct GameVector {
+             finish = first;
+         return first;
+     }
++    __attribute__((always_inline)) void push_back(const T& value)
++    {
++        if (finish != endOfStorage) {
++            *finish = value;
++            ++finish;
++        } else {
++            insertOverflow(finish, value);
++        }
++    }
++    // Appends one element after moving the others to twice the storage.
++    __attribute__((always_inline)) void insertOverflow(T* position, const T& value)
++    {
++        const unsigned int oldSize = size();
++        const unsigned int newSize = oldSize + (oldSize < 1 ? 1 : oldSize);
++        T* newStart = static_cast<T*>(CustomAlloc(newSize * sizeof(T)));
++        const unsigned int bytes = reinterpret_cast<char*>(position) - reinterpret_cast<char*>(start);
++        T* newFinish = newStart;
++        if (__builtin_expect(bytes != 0, 1))
++            newFinish = reinterpret_cast<T*>(static_cast<char*>(memmove(newStart, start, bytes)) + bytes);
++        *newFinish++ = value;
++        CustomFree(start, 0);
++        start = newStart;
++        finish = newFinish;
++        endOfStorage = newStart + newSize;
++    }
+ 
+     T* start;        // +0
+     T* finish;       // +4
+@@ -412,6 +496,7 @@ public:
+ 
+ class Pool {
+ public:
++    __attribute__((always_inline)) Pool(const char* name, glitch::collada::CColladaFactory* factory);
+     ~Pool();
+     int size() const { return nodes.size(); }
+     // Distance of the last free node from the end of the vector.
+@@ -517,6 +602,24 @@ __attribute__((used)) inline void Pool::extend(int newSize)
+     }
+ }
+ 
++// Copies the name; a factory registered for the name replaces the given one.
++glitch::collada::CColladaFactory* GetFactoryFromName(const char* name);
++
++inline Pool::Pool(const char* name, glitch::collada::CColladaFactory* factory)
++    : fileName(0), factory(factory), unknown8(0),
++      lastExtendTime(Application::GetInstance()->reportOwner->target->getRealTime()),
++      usedCount(0), count(0)
++{
++    char* copy = static_cast<char*>(CustomAlloc(strlen(name) + 1, SCENE_NODE_MANAGER_FILE, 133, 2));
++    fileName = copy;
++    strcpy(copy, name);
++    if (glitch::collada::CColladaFactory* registered = GetFactoryFromName(name))
++        this->factory = registered;
++}
++
++// Makes every pool start empty.
++extern bool gUseZeroSizePools;
++
+ class SceneNodeManager {
+ public:
+     SceneNodeManager();
+@@ -533,6 +636,7 @@ public:
+     bool manage(int poolID, LevelObject* owner, int count);
+     glitch::scene::ISceneNode* grab(int poolID, LevelObject* owner, int parameterCount, void*** parameters);
+     void tearDown();
++    int findOrCreatePool(const char* name, int size, glitch::collada::CColladaFactory* factory);
+ 
+ private:
+     PoolIndex poolIndex;            // +0
+@@ -679,6 +783,33 @@ int SceneNodeManager::getPoolID(const char* path) const
+     return getPoolID(key);
+ }
+ 
++// Returns the pool of a scene file, created on first use, with at least size nodes.
++int SceneNodeManager::findOrCreatePool(const char* name, int size, glitch::collada::CColladaFactory* factory)
++{
++    if (gUseZeroSizePools)
++        size = 0;
++    glitch::FileSystemReference fileSystem(Application::GetInstance()->reportOwner->getFileSystem());
++    glitch::io::FilePath path = fileSystem->getAbsolutePath(name);
++    const int key = crc(path.c_str());
++    int poolID = getPoolID(key);
++    Pool* pool;
++    if (poolID == -1) {
++        poolID = pools.size();
++        pool = new (SCENE_NODE_MANAGER_FILE, 292) Pool(path.c_str(), factory);
++        pools.push_back(pool);
++        // std::map::operator[] written out.
++        PoolIndex::insert_iterator position = poolIndex.lower_bound(key);
++        if (position == poolIndex.insert_end() || key < (*position).first)
++            position = poolIndex.insert_unique(position, PoolIndexValue(key, int()));
++        (*position).second = poolID;
++    } else {
++        pool = pools[poolID];
++    }
++    if (pool->count < size)
++        pool->extend(size);
++    return poolID;
++}
++
+ // Takes a free scene node from a pool, loading another instance when none is left.
+ glitch::scene::ISceneNode* SceneNodeManager::grab(int poolID, LevelObject* owner, int parameterCount,
+                                                   void*** parameters)

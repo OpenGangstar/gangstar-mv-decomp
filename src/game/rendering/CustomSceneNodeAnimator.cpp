@@ -24,8 +24,8 @@
 //
 // Field offsets are those of the retail loads and stores; gaps are unobserved padding.
 // SnapShot::CaptureFrame is folded in from the legacy-c pool worker.
-// Not defined here: SnapShot::computeAnimationValues,
-// Set::applyAnimationValues and Filter::createFilter. The filter storage and its exit-time
+// Not defined here: SnapShot::computeAnimationValues and
+// Set::applyAnimationValues. The filter storage and its exit-time
 // destructor (__tcf_0) are folded in from the rendering pool worker.
 
 void* memcpy(void* destination, const void* source, unsigned int size);
@@ -59,6 +59,26 @@ struct GameVector : VectorView<T> {
     }
 };
 
+template <class T> class GameAllocator;
+
+namespace std {
+template <class T, class A>
+class vector {
+public:
+    ~vector();
+    unsigned int size() const { return _M_finish - _M_start; }
+    T& operator[](unsigned int index) { return _M_start[index]; }
+    void resize(unsigned int count, const T& value);   // out of line in retail
+
+private:
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
+}
+
+extern "C" char* strstr(const char* text, const char* pattern);
+
 // STLport vector storage of the filter tables.
 template <class T>
 struct FilterList {
@@ -70,6 +90,11 @@ struct FilterList {
     }
 
     unsigned int size() const { return _M_finish - _M_start; }
+    bool empty() const { return _M_start == _M_finish; }
+    void resize(unsigned int count, const T& value)
+    {
+        reinterpret_cast<std::vector<T, GameAllocator<T> >*>(this)->resize(count, value);
+    }
     void clear()
     {
         if (_M_start != _M_finish)
@@ -80,8 +105,6 @@ struct FilterList {
     T* _M_finish;
     T* _M_end_of_storage;
 };
-
-namespace std { template <class T, class A> class vector; }
 
 namespace glitch {
 struct SEvent;
@@ -362,6 +385,8 @@ public:
     void setFilter(int filterSet, int filterMask, bool invert);
     bool isFiltered(int index) const;
     static void destroyFilters();
+    static void createFilter(glitch::collada::ISceneNodeAnimator* animator, int filterSet,
+                             std::vector<const char*, GameAllocator<const char*> > names, int mask);
 
     static FilterList<int> s_filter[2];
 
@@ -621,4 +646,19 @@ void CustomSceneNodeAnimatorFilter::destroyFilters()
 {
     s_filter[0].clear();
     s_filter[1].clear();
+}
+
+// Sets mask in the filter entry of every target whose bind URI contains one of the names.
+void CustomSceneNodeAnimatorFilter::createFilter(glitch::collada::ISceneNodeAnimator* animator, int filterSet,
+                                                 std::vector<const char*, GameAllocator<const char*> > names,
+                                                 int mask)
+{
+    if (s_filter[filterSet].empty())
+        s_filter[filterSet].resize(animator->getTargetCount(), 0);
+    for (int i = 0; (unsigned int)i < s_filter[filterSet].size(); ++i) {
+        for (int j = 0; (unsigned int)j < names.size(); ++j) {
+            if (strstr(animator->getBindURI(i), names[j]))
+                s_filter[filterSet]._M_start[i] |= mask;
+        }
+    }
 }

@@ -4,8 +4,8 @@
 // EnvZoneMgrDestructors.cpp, EnvZoneMgrZones.cpp, EnvZoneMixContains.cpp) and the
 // unintegrated EnvZoneMgrGet.cpp, EnvZoneSwitchAmbientSound.cpp and
 // EnvZoneMgrConstructor.cpp. Reconstructed from Miami retail assembly; functions appear in
-// retail address order. Unmatched functions of the TU (Activate, Load, EnvZoneMgr::Update,
-// the EnvZoneTweak constructor and the zone-vector helpers) are only declared.
+// retail address order. Unmatched functions of the TU (Activate, Load, EnvZoneMgr::Update
+// and the zone-vector helpers) are only declared.
 //
 // Partial Miami ABI views. EnvZone derives from the 44-byte LevelObject: bounding box
 // +44..+64, colours +68/+72/+76, current and requested ambient tracks +80/+84, ambient
@@ -23,16 +23,48 @@ inline void* operator new(unsigned int size, const char* file, int line)
     return CustomAlloc(size, file, line, 1);
 }
 
+// STLport strings and maps, as far as glitch's CTweakable uses them.
+namespace stlp_priv {
+template<class C, class A> class _String_base {
+public:
+    ~_String_base() { _M_deallocate_block(); }
+
+protected:
+    void _M_deallocate_block();
+
+    C staticBuffer[16];
+    C* finish;
+    C* startOfStorage;
+};
+} // namespace stlp_priv
+
 namespace std {
 template<class C> struct char_traits;
 template<class T> class allocator;
-template<class C, class Tr, class A> class basic_string;
+template<class T> struct less;
+template<class First, class Second> struct pair;
+
+template<class C, class Tr, class A> class basic_string : protected stlp_priv::_String_base<C, A> {
+public:
+    basic_string& operator=(const C* text) { return _M_assign(text, text + __builtin_strlen(text)); }
+    basic_string& _M_assign(const C* first, const C* last);
+};
 typedef basic_string<char, char_traits<char>, allocator<char> > string;
+
+template<class K, class V, class Compare, class A> class map {
+public:
+    template<class KT> V& operator[](const KT& key);
+
+private:
+    unsigned char tree[24];
+};
 } // namespace std
 
 namespace glitch {
+class IDevice;
 namespace io {
 class IWriteFile;
+enum E_ATTRIBUTE_TYPE { EAT_INT = 0, EAT_BOOL = 3 };
 } // namespace io
 namespace core {
 template<class T> struct vector3d {
@@ -56,12 +88,45 @@ struct SColor {
 namespace debugger {
 class CTweakable {
 public:
+    struct SMapping {
+        SMapping(io::E_ATTRIBUTE_TYPE type, void* value);
+        SMapping& operator=(const SMapping& other);
+
+        io::E_ATTRIBUTE_TYPE type;
+        void* value;
+        std::string range;
+        std::string desc;
+    };
+
+    CTweakable(IDevice* device);
     virtual ~CTweakable();
     // Return types are not observed; no code here calls these.
     virtual const char* getInstanceName() const;
     virtual const char* getXML() const;
     virtual void writeValues(io::IWriteFile* file);
     virtual void onSetValue(const std::string& name);
+
+    // The overloads used once are inlined here, as in retail; the others are called.
+    void registerVariable(const char* name, int& value)
+    {
+        registerVariableName(name);
+        mappings[name] = SMapping(io::EAT_INT, &value);
+    }
+    void registerVariable(const char* name, bool& value)
+    {
+        registerVariableName(name);
+        mappings[name] = SMapping(io::EAT_BOOL, &value);
+    }
+    void registerVariable(const char* name, float& value);
+    void registerVariable(const char* name, video::SColor& value);
+
+protected:
+    void registerVariableName(const char* name);
+
+    std::map<std::string, SMapping, std::less<std::string>,
+             std::allocator<std::pair<const std::string, SMapping> > > mappings; // +4
+    unsigned char unknown1c[0x54 - 0x1c];
+    std::string pageName;                                                        // +0x54
 };
 } // namespace debugger
 } // namespace glitch
@@ -174,11 +239,9 @@ private:
 class EnvZoneTweak : public glitch::debugger::CTweakable {
 public:
     EnvZoneTweak();
-    // The unmatched constructor is the only code here that needs the vtable, so the
-    // destructor is marked used until that is folded in.
-    __attribute__((used)) virtual ~EnvZoneTweak() {}
+    virtual ~EnvZoneTweak() {}
 
-    unsigned char unknown4[120];
+    unsigned char unknown6c[124 - 0x6c];
 };
 
 typedef char EnvZoneTweakSize[sizeof(EnvZoneTweak) == 124 ? 1 : -1];
@@ -206,6 +269,21 @@ private:
 extern EnvZoneMgr* gEnvZoneMgr;
 extern EnvZoneTweak* gEnvZoneTweaks;
 extern int gEnvZoneTransitionTime;
+extern float gEnvZoneNightStart;
+extern float gEnvZoneDayStart;
+extern bool gEnvZoneOverride;
+extern float gTopBottomRatio;
+extern glitch::video::SColor gTopColor;
+extern glitch::video::SColor gMiddleColor;
+extern glitch::video::SColor gBottomColor;
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unknown0[0x179bc];
+    glitch::IDevice* device; // +0x179bc
+};
 
 bool EnvZone::Contains(const glitch::core::vector3d<float>& point)
 {
@@ -327,6 +405,25 @@ EnvZone::EnvZone()
     ambientSound = -1;
     ambientChannel = -1;
     sound = 0;
+}
+
+// Retail keeps this string in another translation unit's pool.
+static const char kTop[] = "top";
+
+// The "envZone" tweak page: the transition and night times and the override colours. The
+// constructor is WEAK in retail, without a C2; the manager's constructor calls it.
+inline __attribute__((noinline)) EnvZoneTweak::EnvZoneTweak()
+    : CTweakable(Application::GetInstance()->device)
+{
+    pageName = "envZone";
+    registerVariable("transitionTimeInMs", gEnvZoneTransitionTime);
+    registerVariable("nightStart", gEnvZoneNightStart);
+    registerVariable("dayStart", gEnvZoneDayStart);
+    registerVariable("overrideColors", gEnvZoneOverride);
+    registerVariable("topBottomRatio", gTopBottomRatio);
+    registerVariable(kTop, gTopColor);
+    registerVariable("middle", gMiddleColor);
+    registerVariable("bottom", gBottomColor);
 }
 
 // The environment-zone manager registers itself globally, resets and creates the zone

@@ -19,3 +19,7 @@ block layout. Remaining differences:
 A named `closest` local (attempt 6) moves the result to a different slot.
 Needed: vector3d with a user copy constructor, `current + step`, and the
 `!=` form with an empty then-branch for the block layout.
+
+Re-measured unchanged in `tu-metro` with the unit's flags (r8-app): 190 bytes, the same differences.
+The neighbouring `updatePostPhysics` is exact with a named `closest` that is assigned from
+`getClosestPoint` through a user `operator=`, and a named `const line3d segment`.

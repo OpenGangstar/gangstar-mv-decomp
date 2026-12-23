@@ -8,9 +8,8 @@
 // from the misc-2 pool worker). Reconstructed from Miami retail assembly; functions appear in
 // retail address order. Unmatched functions of the TU are only declared.
 //
-// Metro::getBody, Metro::setPathPos, Data::MetroPath's finalize and destructor and MetroPath's copy
-// constructor and destructor are retail WEAK (COMDAT) functions whose callers in this TU
-// are not matched yet. This unit emits them through __attribute__((used)) and lists them
+// Metro::getBody, Metro::setPathPos and MetroPath's copy constructor are retail WEAK
+// (COMDAT) functions whose callers in this TU are not matched yet. This unit emits them through __attribute__((used)) and lists them
 // in kept_weak (got-tools v3.7.6, item E) until a matched caller emits them here.
 //
 // vector3d follows WCH core/Vector3.h (altered Irrlicht 1.4.2 excerpt with the fork's
@@ -20,18 +19,25 @@
 //
 // Partial Miami ABI views. Metro derives from the 44-byte LevelObject (scene node +16,
 // physics attributes +24); Metro holds the Box2D body +44, path endpoints +84/+96 and the
-// path index +108. Unnamed virtual slots are placeholders, and the position of the virtual
-// destructor in LevelObject's table is provisional. Metro::slot0 is an undefined key
+// path index +108. Unnamed virtual slots are placeholders. Metro::slot29 is an undefined key
 // function so Metro's vtable stays external.
 
 extern "C" float atan2f(float, float);
 extern "C" double sin(double);
 extern "C" double cos(double);
+extern "C" void* memmove(void* destination, const void* source, unsigned int count);
+extern "C" unsigned int strlen(const char* text);
 
 void CustomFree(void* pointer, int hint);
+void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 
 inline void* operator new(unsigned int size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
+inline void* operator new[](unsigned int size, const char* file, int line, int category)
 {
     return CustomAlloc(size, file, line, category);
 }
@@ -56,6 +62,7 @@ public:
         return *this;
     }
     vector3d<T> operator-(const vector3d<T>& other) const { return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z); }
+    bool operator==(const vector3d<T>& other) const { return X == other.X && Y == other.Y && Z == other.Z; }
     vector3d<T> crossProduct(const vector3d<T>& other) const
     {
         return vector3d<T>(-other.Y * Z + other.Z * Y,
@@ -69,6 +76,12 @@ public:
     vector3d<T>& normalize();
 };
 typedef vector3d<float> vector3df;
+
+template<class T> struct line3d {
+    line3d(const vector3d<T>& s, const vector3d<T>& e) : start(s), end(e) {}
+    vector3d<T> start;
+    vector3d<T> end;
+};
 
 template<class T> struct aabbox3d {
     vector3d<T> MinEdge;
@@ -153,13 +166,80 @@ public:
 } // namespace scene
 } // namespace glitch
 
-template<class T> class GameAllocator {};
+namespace glitch {
+namespace video {
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : b(blue), g(green), r(red), a(alpha) {}
+
+    unsigned char b, g, r, a;
+};
+} // namespace video
+} // namespace glitch
+
+extern bool g_showPath;
+
+class GS3DStuff {
+public:
+    static void draw3DLineBuffered(const glitch::core::vector3df& from, const glitch::core::vector3df& to,
+                                   glitch::video::SColor color);
+};
+
+class Path {
+public:
+    bool getWaypoint(int index, glitch::core::vector3df& position) const;
+    int getSize() const { return waypointsEnd - waypointsBegin; }
+
+private:
+    unsigned char unknown0[104];
+    glitch::core::vector3df* waypointsBegin; // +104
+    glitch::core::vector3df* waypointsEnd;   // +108
+};
+
+template<class T> class GameAllocator {
+public:
+    T* allocate(unsigned int count, unsigned int& allocated)
+    {
+        T* result = static_cast<T*>(CustomAlloc(count * sizeof(T)));
+        allocated = count;
+        return result;
+    }
+    void deallocate(T* pointer, unsigned int) { CustomFree(pointer, 0); }
+};
+
+// STLport 5.1 string and vector excerpts.
+namespace stlp_priv {
+template<class C, class A> class _String_base {
+public:
+    void _M_allocate_block(unsigned int size);
+
+    union {
+        C* start;
+        C staticBuffer[16];
+    } buffer;         // +0
+    C* finish;        // +16
+    C* endOfStorage;  // +20
+};
+} // namespace stlp_priv
 
 namespace std {
 template<class T> struct char_traits {};
 
-template<class C, class Tr, class A> class basic_string {
+template<class C, class Tr, class A> class basic_string : public stlp_priv::_String_base<C, A> {
+    typedef stlp_priv::_String_base<C, A> Base;
+    using Base::buffer;
+    using Base::finish;
+    using Base::endOfStorage;
+
 public:
+    basic_string()
+    {
+        finish = buffer.staticBuffer;
+        endOfStorage = buffer.staticBuffer + 16;
+        this->_M_allocate_block(16);
+        *finish = C();
+    }
     basic_string(const basic_string& other)
     {
         endOfStorage = buffer.staticBuffer + 16;
@@ -178,15 +258,23 @@ public:
         return endOfStorage == buffer.staticBuffer + 16 ? buffer.staticBuffer : buffer.start;
     }
 
-    void _M_range_initialize(const C* first, const C* last);
+    const C* c_str() const { return begin(); }
+    basic_string& operator=(const C* text) { return _M_assign(text, text + strlen(text)); }
 
-    union {
-        C* start;
-        C staticBuffer[16];
-    } buffer;         // +0
-    C* finish;        // +16
-    C* endOfStorage;  // +20
+    basic_string& _M_assign(const C* first, const C* last);
+    void _M_range_initialize(const C* first, const C* last);
 };
+
+struct __true_type {};
+
+template<class T> inline const T& (max)(const T& a, const T& b) { return a < b ? b : a; }
+
+template<class T> inline T* __ucopy_trivial(const T* first, const T* last, T* result)
+{
+    const unsigned int count = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return count == 0 ? result
+        : reinterpret_cast<T*>(static_cast<char*>(memmove(result, first, count)) + count);
+}
 
 // The vector destructor is inline only for the int vector of a path; the path vector's
 // destructor is emitted elsewhere and called out of line.
@@ -198,6 +286,17 @@ public:
 
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int n) { return start[n]; }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int fillLength,
+                            bool atEnd);
 
     T* start;
     T* finish;
@@ -209,9 +308,34 @@ template<> inline vector<int, GameAllocator<int> >::~vector()
     if (start)
         CustomFree(start, 0);
 }
+
+// Growth of a vector of trivial elements. It is not inline, so GCC still sees a call when it
+// estimates the branch probabilities of push_back and moves the growth path out of line.
+template<class T, class A>
+void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&,
+                                      unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + (max)(oldSize, fillLength);
+    T* newStart = A().allocate(length, length);
+    T* newFinish = __ucopy_trivial(start, position, newStart);
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = __ucopy_trivial(position, finish, newFinish);
+    A().deallocate(start, endOfStorage - start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
 } // namespace std
 
 class LevelObject;
+
+namespace CollisionHelpers {
+glitch::core::vector3df getClosestPoint(const glitch::core::line3d<float>& line,
+                                        const glitch::core::vector3df& point);
+}
 
 // The Box2D views are altered excerpts of Box2D 2.0 (zlib licence, Erin Catto), as in
 // CoverObject.cpp.
@@ -369,8 +493,8 @@ class LevelObject {
 public:
     LevelObject();
     virtual void* grabSceneNode(int id, void*** parameters); // +0
-    virtual void slot1(); virtual void slot2(); virtual void slot3();
-    virtual void release();                                  // +16
+    virtual void slot1(); virtual void slot2();
+    virtual ~LevelObject();                                  // +12, +16
     virtual void slot5(); virtual void slot6(); virtual void slot7();
     virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
@@ -380,10 +504,10 @@ public:
     virtual const glitch::core::quaternion& GetRotation() const; // +96
     virtual glitch::core::vector3df getDirection() const;     // +100
     virtual glitch::core::vector3df getForward() const;       // +104
-    virtual ~LevelObject();
+    virtual void SetPosition(const glitch::core::vector3d<float>& position); // +108
+    virtual void slot28();
 
     void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
-    void SetPosition(const glitch::core::vector3d<float>& position);
     void Update(int elapsed);
 
 protected:
@@ -397,20 +521,27 @@ protected:
 class Metro : public LevelObject {
 public:
     Metro();
-    virtual void slot0();
+    virtual void slot29();
     virtual ~Metro();
 
-    b2Body* getBody() const;
-    void setPathPos(const glitch::core::vector3d<float>& start,
-                    const glitch::core::vector3d<float>& end);
-    void updatePostPhysics();
-    void updateSoundPos();
-    bool turnToward(glitch::core::vector3df target);
     void Load(const Structs::Metro& data);
-    void clean();
-    void init();
-    void SetPosition(const glitch::core::vector3d<float>& position);
-    bool turnToward(glitch::core::vector3df target, float speed);
+    virtual void SetPosition(const glitch::core::vector3d<float>& position);
+    virtual void slot30();
+    virtual b2Body* getBody() const; // +124
+    virtual void slot32(); virtual void slot33();
+    virtual void slot34(); virtual void slot35(); virtual void slot36(); virtual void slot37();
+    virtual void slot38(); virtual void slot39(); virtual void slot40(); virtual void slot41();
+    virtual void slot42(); virtual void slot43();
+    virtual void init(); // +176
+    virtual void clean();
+    virtual void slot46(); virtual void slot47(); virtual void slot48(); virtual void slot49();
+    virtual void slot50(); virtual void slot51();
+    virtual bool turnToward(glitch::core::vector3df target, float speed); // +208
+    virtual bool turnToward(glitch::core::vector3df target);
+    virtual void updatePostPhysics();
+    virtual void setPathPos(const glitch::core::vector3d<float>& start,
+                            const glitch::core::vector3d<float>& end);
+    virtual void updateSoundPos();
 
 private:
     // The constructor's float zero for +64..+104 stays apart from the pointer zero of
@@ -431,24 +562,31 @@ public:
     // vector (+40) and three words (+52..+60).
     class MetroPath {
     public:
+        MetroPath() {}
         __attribute__((used)) MetroPath(const MetroPath& other);
-        __attribute__((used)) ~MetroPath();
+        __attribute__((noinline)) ~MetroPath() {}
+        void init();
         void updatePostPhysics();
+        void updatePrePhysics();
+        void updateVelocity(const unsigned int& from, const unsigned int& to);
+        void callibrate();
 
         Metro* metro; // +0
-        int unknown4;
-        int unknown8;
-        int unknown12;
+        const Path* path; // +4
+        int direction;    // +8, 1 or -1
+        float speed;      // +12, centimetres per second
         std::basic_string<char, std::char_traits<char>, GameAllocator<char> > name; // +16
         std::vector<int, GameAllocator<int> > nodes; // +40
-        int unknown52;
+        int waitTime;     // +52
         int unknown56;
-        int unknown60;
+        unsigned int waypoint; // +60
     };
 
     MetroManager();
     ~MetroManager();
+    bool init();
     void updatePostPhysics();
+    void updatePrePhysics();
 
     static MetroManager* getInstance();
     static MetroManager* m_instance;
@@ -458,14 +596,80 @@ private:
     bool active;                                             // +12
 };
 
-class IStreamBase;
+namespace std {
+template<> void vector<MetroManager::MetroPath, GameAllocator<MetroManager::MetroPath> >::push_back(
+    const MetroManager::MetroPath& value);
+} // namespace std
+
+class IStreamBase {
+public:
+    virtual ~IStreamBase() {}
+    virtual unsigned long long size() const = 0;
+    virtual bool canRead() const = 0;
+    virtual bool canWrite() const = 0;
+    virtual unsigned long long read(unsigned char* destination, unsigned long long size) = 0;
+};
+
+class StreamReader {
+public:
+    template<class T> static void readAs(IStreamBase* stream, T* value);
+    static bool readStringEx(IStreamBase* stream, char* text, unsigned long long length);
+};
+
+template<class T> inline void FromLittleEndian(T& value)
+{
+    int probe = 1;
+    if (*reinterpret_cast<unsigned char*>(&probe) == 0) {
+        unsigned char* first = reinterpret_cast<unsigned char*>(&value);
+        unsigned char* last = first + sizeof(T) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
+    }
+}
+
+// The generated record reader (strct/MetroPath_pystruct_read.h) reads its counts through the
+// stream and its integers through StreamReader.
+#define METRO_PATH_READ_FILE \
+    "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/MetroPath_pystruct_read.h"
+
+#define READ_COUNT(stream, field)                                                   \
+    stream->read(reinterpret_cast<unsigned char*>(&field), sizeof(field));          \
+    FromLittleEndian(field)
+
+#define READ_INT(stream, field)               \
+    StreamReader::readAs(stream, &field);     \
+    FromLittleEndian(field)
+
+class FileSystemBase {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4();
+    virtual void close(IStreamBase*& stream);        // +20
+    virtual void slot6();
+    virtual IStreamBase* open(const char* filename); // +28
+
+    static FileSystemBase* s_fileSystemBase;
+};
+
+class GameObjectManager {
+public:
+    void* GetGameObjectByName(const char* name, bool respawnDead) const;
+    void* CreateGameObjectFromMetatype(int metatype);
+
+    static GameObjectManager* s_gom;
+};
 
 namespace Data {
 class MetroPath {
 public:
-    // read is not matched yet; declared here, it is the key function and keeps the vtable
-    // external. Retail's D0 calls D1, hence noinline.
-    virtual __attribute__((used, noinline)) ~MetroPath()
+    MetroPath() : name(0), points(0) {}
+    // Every member is inline, so the vtable is COMDAT here.
+    virtual ~MetroPath()
     {
         if (name)
             delete[] name;
@@ -475,12 +679,12 @@ public:
     virtual void finalize();
     virtual void read(IStreamBase* stream);
 
-private:
-    int nameCount;     // +4
-    char* name;        // +8
-    int unknown12;
-    int pointCount;    // +16
-    float* points;     // +20
+    unsigned int nameCount;  // +4
+    char* name;              // +8
+    int speed;               // +12, kilometres per hour
+    unsigned int pointCount; // +16
+    int* points;             // +20
+    int unknown24;
 };
 } // namespace Data
 
@@ -506,6 +710,29 @@ MetroManager::MetroManager() : active(false)
     m_instance = this;
 }
 
+// Projects the train back onto its segment after the physics step.
+void MetroManager::MetroPath::updatePostPhysics()
+{
+    if (metro && metro->getBody()) {
+        glitch::core::vector3df from;
+        glitch::core::vector3df to;
+        glitch::core::vector3df closest;
+        unsigned int current = waypoint;
+        unsigned int next = waypoint + direction;
+        path->getWaypoint(current, from);
+        path->getWaypoint(next, to);
+        const glitch::core::line3d<float> segment(from, to);
+        closest = CollisionHelpers::getClosestPoint(segment, metro->GetPosition());
+        if (closest == to)
+            callibrate();
+        else
+            updateVelocity(current, next);
+        metro->setPathPos(closest, closest);
+        metro->updateSoundPos();
+        metro->updatePostPhysics();
+    }
+}
+
 void Metro::updatePostPhysics()
 {
     Update(0);
@@ -525,20 +752,65 @@ void MetroManager::updatePostPhysics()
         paths[i].updatePostPhysics();
 }
 
-inline MetroManager::MetroPath::~MetroPath() {}
+
+// Places the train on the first waypoint, projects it onto the first segment, starts it
+// moving and turns it towards the next waypoint.
+void MetroManager::MetroPath::init()
+{
+    glitch::core::vector3df first;
+    path->getWaypoint(0, first);
+    metro->SetPosition(first);
+    direction = 1;
+    waypoint = 0;
+    if (metro->getBody()) {
+        glitch::core::vector3df from;
+        glitch::core::vector3df to;
+        glitch::core::vector3df closest;
+        path->getWaypoint(waypoint, from);
+        path->getWaypoint(waypoint + direction, to);
+        const glitch::core::line3d<float> segment(from, to);
+        closest = CollisionHelpers::getClosestPoint(segment, metro->GetPosition());
+        if (closest == to)
+            callibrate();
+        updateVelocity(waypoint, waypoint + direction);
+        metro->setPathPos(closest, closest);
+        path->getWaypoint(waypoint + direction, to);
+        metro->turnToward(to);
+    }
+}
+
+// Draws the paths when the "show path" tweak is on, then moves every train.
+void MetroManager::updatePrePhysics()
+{
+    if (g_showPath) {
+        for (unsigned int i = 0; i < paths.size(); ++i) {
+            if (paths[i].path) {
+                for (int j = 0; j < paths[i].path->getSize() - 1; ++j) {
+                    glitch::core::vector3df from(0, 0, 0);
+                    glitch::core::vector3df to(0, 0, 0);
+                    paths[i].path->getWaypoint(j, from);
+                    paths[i].path->getWaypoint(j + 1, to);
+                    GS3DStuff::draw3DLineBuffered(from, to, glitch::video::SColor(0, 255, 0, 0));
+                }
+            }
+        }
+    }
+    for (unsigned int i = 0; i < paths.size(); ++i)
+        paths[i].updatePrePhysics();
+}
 
 MetroManager::~MetroManager()
 {
     for (int i = 0; i < paths.size(); ++i) {
         MetroPath& path = paths[i];
         if (path.metro)
-            path.metro->release();
+            delete path.metro;
         path.metro = 0;
     }
     m_instance = 0;
 }
 
-inline __attribute__((used)) void Data::MetroPath::finalize()
+inline void Data::MetroPath::finalize()
 {
     if (name) {
         delete[] name;
@@ -552,10 +824,31 @@ inline __attribute__((used)) void Data::MetroPath::finalize()
     }
 }
 
+inline void Data::MetroPath::read(IStreamBase* stream)
+{
+    READ_COUNT(stream, nameCount);
+    if (name)
+        delete[] name;
+    name = static_cast<char*>(CustomAlloc(nameCount + 1, METRO_PATH_READ_FILE, 17, 2));
+    StreamReader::readStringEx(stream, name, nameCount);
+    name[nameCount] = 0;
+    READ_INT(stream, speed);
+    READ_COUNT(stream, pointCount);
+    if (points)
+        delete[] points;
+    if (pointCount > 0 && pointCount < 0xffffffff) {
+        points = new (METRO_PATH_READ_FILE, 33, 2) int[pointCount];
+        for (unsigned int i = 0; i < pointCount; ++i) {
+            READ_INT(stream, points[i]);
+        }
+    }
+    READ_INT(stream, unknown24);
+}
+
 inline MetroManager::MetroPath::MetroPath(const MetroPath& other)
-    : metro(other.metro), unknown4(other.unknown4), unknown8(other.unknown8),
-      unknown12(other.unknown12), name(other.name), nodes(other.nodes),
-      unknown52(other.unknown52), unknown56(other.unknown56), unknown60(other.unknown60)
+    : metro(other.metro), path(other.path), direction(other.direction),
+      speed(other.speed), name(other.name), nodes(other.nodes),
+      waitTime(other.waitTime), unknown56(other.unknown56), waypoint(other.waypoint)
 {
 }
 
@@ -686,4 +979,35 @@ bool Metro::turnToward(glitch::core::vector3df target, float speed)
     sceneNode->setRotation(sceneNode->getRotation()
         * glitch::core::quaternion(0.0f, 0.0f, sign * speed * -glitch::core::DEGTORAD));
     return getForward().dotProduct(target) < -0.99f;
+}
+
+// Reads the metro paths and creates one train for each of them.
+bool MetroManager::init()
+{
+    if (active)
+        return active;
+
+    IStreamBase* stream = FileSystemBase::s_fileSystemBase->open("./MetroPath.pyarray");
+    int count;
+    READ_INT(stream, count);
+    Data::MetroPath data;
+    for (int i = 0; i < count; ++i) {
+        MetroPath path;
+        data.read(stream);
+        path.name = data.name;
+        path.path = static_cast<Path*>(
+            GameObjectManager::s_gom->GetGameObjectByName(path.name.c_str(), false));
+        path.speed = data.speed * (100000.0f / 3600.0f);
+        path.waitTime = 300;
+        path.unknown56 = 0;
+        for (int j = 0; j < data.pointCount; ++j)
+            path.nodes.push_back(data.points[j]);
+        path.metro = static_cast<Metro*>(GameObjectManager::s_gom->CreateGameObjectFromMetatype(156));
+        path.metro->init();
+        path.init();
+        paths.push_back(path);
+    }
+    FileSystemBase::s_fileSystemBase->close(stream);
+    active = true;
+    return true;
 }

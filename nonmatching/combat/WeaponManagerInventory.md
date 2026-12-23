@@ -1,10 +1,9 @@
 # WeaponManager inventory helpers (nonmatching)
 
-The source holds four functions. `addWeapon` matches EXACT and is built from
-src/game/combat/WeaponManagerInventory.cpp, unit `weapon-manager-inventory`.
-The other three below are near matches. Each needs only externals: the Weapon
-predicates/getters, WeaponManager getAmmo/setAmmo/getWeaponInList/isWeaponUsable,
-and LevelObject::GetMetatype. Flags are the standard Thumb set.
+Two near matches. `addWeapon` and `unlockWeapon`, which used to be here, match and are in
+src/game/combat/WeaponManager.cpp, unit `tu-weapon-manager`. Each needs only externals: the
+Weapon predicates, WeaponManager::isWeaponUsable and LevelObject::GetMetatype. Flags are the
+standard Thumb set.
 
 ## isWeaponUsableFromVehicle, 0x2c7b78, 112 bytes, 3 attempts
 The instructions are identical to retail, but GCC lays out the blocks
@@ -17,20 +16,14 @@ differently:
 Attempts: separate early returns; an `&&` chain; `!isGun() || ...` with
 `return !isProjectile()`. All three gave identical output.
 
-## nextWeapon, 0x2c7c0c, 94 bytes (compiled 94 plus padding), 3 attempts
-Same instructions; the loop layout differs:
-- Retail enters with `b header` and tests `i == current` as `beq exit` placed
-  directly before the header.
-- The compiled version puts the header first and tests with `bne header`.
+## nextWeapon, 0x2c7c0c, 94 bytes (compiled 94), 5 attempts
+Same calls and tests; the loop layout differs, 68 bytes outside relocations:
+- Retail enters with `b` to the step and tests `i == current` with `beq exit`
+  directly before the step.
+- The compiled version falls into the step and tests with `bne` back to it.
 
 Attempts: for(;;) with breaks; do/while with separate wrap ifs; inverted
-found-test with continue.
-
-## unlockWeapon, 0x2c7f48, 228 bytes vs 220 compiled, 3 attempts
-Register allocation differs:
-- Retail: weapon r4, extra r5, infos r6, this r7, index/ammo r8, giveAmmo r9,
-  type sl.
-- Retail also tail-duplicates the giveAmmo test after
-  `type = extra->getWeaponType()`, which accounts for the 8 missing bytes.
-
-Attempts: if/else-if; switch on index; declaring `extra` first.
+found-test with continue; in `tu-weapon-manager`, `while (true)` with
+`else if (i <= 0)` for the second wrap and a break at the end; the same with a
+`done` flag as the loop condition. The last two give identical bytes, and all
+five have the layout above. No explanation for the retail layout is known.
