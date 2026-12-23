@@ -47,20 +47,6 @@ GSFailure::GSFailure() : animation(0), timer(0), unknown12(0) {}
 
 GSFailure::~GSFailure() {}
 
-class GSGameloftLogo : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSGameloftLogo();
-    virtual ~GSGameloftLogo();
-
-private:
-    int unknown4;
-};
-
-GSGameloftLogo::GSGameloftLogo() : unknown4(0) {}
-
-GSGameloftLogo::~GSGameloftLogo() {}
-
 class GSIGP : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

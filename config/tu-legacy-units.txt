@@ -379,7 +379,6 @@ game-state-hooks
 game-state-iskindof
 game-state-structors
 game-state-stubs
-gameloft-logo-cleanup
 gauge-subclass-structors
 get-frame-module-rect
 get-low-res-far-plane

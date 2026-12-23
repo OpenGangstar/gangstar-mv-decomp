@@ -94,11 +94,6 @@
       "base_path": "build/android-arm/base/stream-write-char.o"
     },
     {
-      "name": "gameloft-logo-cleanup",
-      "target_path": "build/android-arm/target/gameloft-logo-cleanup.o",
-      "base_path": "build/android-arm/base/gameloft-logo-cleanup.o"
-    },
-    {
       "name": "accelerometer-base-clear",
       "target_path": "build/android-arm/target/accelerometer-base-clear.o",
       "base_path": "build/android-arm/base/accelerometer-base-clear.o"
@@ -5582,6 +5577,11 @@
       "name": "tu-camera",
       "target_path": "build/android-arm/target/tu-camera.o",
       "base_path": "build/android-arm/base/tu-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-gameloft-logo",
+      "target_path": "build/android-arm/target/tu-gs-gameloft-logo.o",
+      "base_path": "build/android-arm/base/tu-gs-gameloft-logo.objdiff.elf"
     }
   ]
 }
