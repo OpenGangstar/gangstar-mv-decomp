@@ -21337,6 +21337,14 @@
         "_ZN14AnimatedButton6updateEd": {
           "kind": "code",
           "address": "0x2b8ff1"
+        },
+        "_ZN14AnimatedButtonC1EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
+          "kind": "code",
+          "address": "0x2b9011"
+        },
+        "_ZN14AnimatedButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
+          "kind": "code",
+          "address": "0x2b9115"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -21347,6 +21355,11 @@
         }
       },
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
         "_ZN10AnimObject11UpdateFrameEf": {
           "address": "0x36329d",
           "size": 140,
@@ -21361,6 +21374,11 @@
           "address": "0x3630ed",
           "size": 40,
           "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+        },
+        "_ZN10AnimObjectC1Ev": {
+          "address": "0x363041",
+          "size": 44,
+          "sha256": "5116d88311100b0d94c488b058c605939f46cfc7922f0e0791066fbe21e726fb"
         },
         "_ZN10AnimObjectD1Ev": {
           "address": "0x3630b9",
@@ -21377,6 +21395,11 @@
           "size": 176,
           "sha256": "89e3e27a161080a819ede5e53f185126868ba71e5bcdb5da84579730b3a6bbd5"
         },
+        "_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
+          "address": "0x2bfc69",
+          "size": 208,
+          "sha256": "0ef9537f58ecc9ce8b0507142b0f6f0f9c813248811ee083cb4c1f5a2b6b42a8"
+        },
         "_ZNK10HudElement10resetAlphaEv": {
           "address": "0x2ba909",
           "size": 24,
@@ -21386,6 +21409,26 @@
           "address": "0x2ba98d",
           "size": 456,
           "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
+        },
+        "_ZNK7ASprite10GetFModuleEi": {
+          "address": "0x3634a9",
+          "size": 12,
+          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
+        },
+        "_ZNK7ASprite18GetFrameFromAFrameEii": {
+          "address": "0x363631",
+          "size": 50,
+          "sha256": "5245e83971ba4199601adae64fe77b1ac214d3ceacd8185ae7eba1a8b2af4fe8"
+        },
+        "_ZNK7ASprite8GetFrameEi": {
+          "address": "0x363499",
+          "size": 16,
+          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
+        },
+        "_ZNK7ASprite9GetModuleEi": {
+          "address": "0x3634b5",
+          "size": 16,
+          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -21397,6 +21440,18 @@
           "size": 12,
           "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
           "plt_got": "0x673e2c"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_i2f": {
+          "address": "0x27ed90",
+          "size": 12,
+          "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
+          "plt_got": "0x673ed0"
         }
       },
       "external_globals": {
@@ -21413,6 +21468,13 @@
       "tu": {
         "name": "AnimatedButton.cpp",
         "file_symbol_index": 3135
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5b9910",
+          "size": 72,
+          "sha256": "4a5d9e59e2f4a6dd3d8ba0fa9f8928e7c6c3cb7f71309540922716f24f15bcd5"
+        }
       }
     },
     "tu-gs-side-mission-menu": {
