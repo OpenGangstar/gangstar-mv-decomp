@@ -8573,7 +8573,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN7ASprite15DestroyRendererEv": {
@@ -8712,6 +8713,18 @@
           "kind": "code",
           "address": "0x363edd"
         },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "kind": "code"
+        },
+        "_ZN7ASpriteC2EPKc": {
+          "kind": "code",
+          "address": "0x364871"
+        },
+        "_ZN7ASpriteC1EPKc": {
+          "kind": "code",
+          "address": "0x364b29"
+        },
         "_ZN7ASprite8RendererD1Ev": {
           "kind": "code",
           "address": "0x364e99"
@@ -8727,10 +8740,6 @@
         "_ZN7ASprite14CreateRendererEN5boost13intrusive_ptrIN6glitch5video8ITextureEEE": {
           "kind": "code",
           "address": "0x3651a1"
-        },
-        "_ZNK7ASprite10PaintFrameEiiii": {
-          "address": "0x3647c5",
-          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -8750,6 +8759,16 @@
           "size": 1066,
           "sha256": "d7dbf8c5dcd140cb627f8c916465c7dce7a16e27e3337d9964d795b649a27c4d"
         },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEEaSERKS4_": {
+          "address": "0x363e25",
+          "size": 32,
+          "sha256": "d089108b7261b51bc37b3e2c6a3e5bc867a73de0f262823fb330a5c145812740"
+        },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
           "size": 36,
@@ -8759,6 +8778,11 @@
           "address": "0x42aaed",
           "size": 34,
           "sha256": "59e055b42044a151ec5034978d731b2c2a9ed546e6a3c9696b7a86e115c11b68"
+        },
+        "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
+          "address": "0x448bdd",
+          "size": 264,
+          "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
         },
         "_ZN6glitch5video15CTextureManager13removeTextureERN5boost13intrusive_ptrINS0_8ITextureEEE": {
           "address": "0x2baced",
@@ -8812,11 +8836,41 @@
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
         },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
         "memcpy": {
           "address": "0x27ecac",
           "size": 12,
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
+        },
+        "strcspn": {
+          "address": "0x27ec7c",
+          "size": 12,
+          "sha256": "53fe687b262541890840097b250e5323d75730766f1de0c493ab84c4bec53079",
+          "plt_got": "0x673e74"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
+        },
+        "strncpy": {
+          "address": "0x27e46c",
+          "size": 12,
+          "sha256": "9239e5c91932e428b289e7d07217b083195a1238ab1a4a03764652a3bf0bb150",
+          "plt_got": "0x673bc4"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
         }
       },
       "external_globals": {
@@ -8828,6 +8882,9 @@
         },
         "_ZTVN7ASprite8RendererE": {
           "got_slot": "0x6754e4"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "extra_definitions": [
@@ -8837,8 +8894,22 @@
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5c4c50",
-          "size": 60,
-          "sha256": "0e868299a8c51d20af244ee87db781ec715d060516064785db6194dc5f810b8e"
+          "size": 72,
+          "sha256": "8ba42f74d2d172084b50b1551f318fc158b31df7c8bc628052ee6dcc260acf87"
+        },
+        ".rodata._ZL15spriteExtension": {
+          "address": "0x5bca98",
+          "size": 12,
+          "sha256": "851b9d617b9bcc85198df878edfa16dbed75c2e4eee9f5dc7072b41d8022c0f6",
+          "merged_foreign": true,
+          "suffix": true
+        },
+        ".rodata._ZL18extensionSeparator": {
+          "address": "0x5c80c4",
+          "size": 4,
+          "sha256": "c245aff91259378234ae88c46d0e6a690a75034a5fc42bd61f2e3d03c9158b33",
+          "merged_foreign": true,
+          "suffix": true
         }
       },
       "tu": {

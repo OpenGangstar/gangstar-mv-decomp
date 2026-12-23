@@ -1,7 +1,8 @@
 # ASprite::PaintModule(int, int, int, int) const (0x363f34, 1868 B) - nonmatching
 
 `ASprite.cpp.patch` applies to `src/game/rendering/ASprite.cpp` (unit
-`tu-asprite`, standard flags). It is attempt 5: 1868/1868 bytes,
+`tu-asprite`, standard flags) as of commit 2915c62, before the constructors from
+a name were added. It is attempt 5: 1868/1868 bytes,
 non_reloc_diff 171, and every other function of the unit stays clean.
 
 The instructions agree. What differs is one spill slot (the application pointer
