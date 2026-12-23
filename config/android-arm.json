@@ -4218,6 +4218,10 @@
           "kind": "code",
           "address": "0x32d075"
         },
+        "_ZN10SpawnPoint5spawnEi": {
+          "kind": "code",
+          "address": "0x32d77d"
+        },
         "_ZN9SpawnZone14_initRoadBlockERK14SpawnPointInfoi": {
           "kind": "code",
           "address": "0x32d881"
@@ -4307,6 +4311,11 @@
           "address": "0x2aea35",
           "size": 732,
           "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
+        },
+        "_ZN17GameObjectManager15SpawnGameObjectEi": {
+          "address": "0x29ee51",
+          "size": 42,
+          "sha256": "fc476feb4b524567f041d94ff37f9954b2e88d32780895ba1fe88f070cfa9578"
         },
         "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
           "address": "0x29d8a9",
@@ -4535,6 +4544,9 @@
         },
         "_ZN10SpawnPoint23s_outterCenterParkedCarE": {
           "got_slot": "0x675dfc"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
         },
         "_ZN16PhysicAttributes19s_neighborsWrongWayE": {
           "got_slot": "0x675b10"

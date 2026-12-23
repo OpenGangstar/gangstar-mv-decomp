@@ -301,10 +301,10 @@ public:
     virtual void slot18();
     virtual void setType(int type);                                // +76
     virtual int getObjectType();                                   // +80
-    virtual void slot21();
-    virtual void slot22();
+    virtual unsigned short getPhysicsType();                       // +84
+    virtual unsigned short getPhysicsFlags();                      // +88
     virtual vector3df getPosition();                               // +92
-    virtual void slot24();
+    virtual const glitch::core::quaternion& getRotation();         // +96
     virtual void slot25();
     virtual vector3df getForward();                                // +104
     virtual void setPosition(const vector3df& position);           // +108
@@ -323,6 +323,9 @@ public:
 
     int GetMetatype();
     int getFrameActions() const;
+    int getKind() const { return s_type[objectType]; }
+
+    static const signed char s_type[];
 
     unsigned short flags;           // +4
     unsigned char unknown6[10];
@@ -330,7 +333,9 @@ public:
     unsigned char unknown20[4];
     PhysicAttributes* physics;      // +24
     char* name;                     // +28
-    unsigned char unknown32[288];
+    unsigned char unknown32[4];
+    unsigned char objectType;       // +36
+    unsigned char unknown37[283];
     bool placed;                    // +320
     unsigned char unknown321[303];
     ISpawnSceneNode* node;          // +624
@@ -339,6 +344,7 @@ public:
 class GameObjectManager {
 public:
     void AddGameObjectOfType(int type);
+    LevelObject* SpawnGameObject(int metatype);
     void RemoveGameObjectOfType(int type);
     void Add(LevelObject* object, int list);
     static bool isCop(LevelObject* object);
@@ -490,6 +496,7 @@ public:
     void resetSpawnTime(int minimum, int maximum);
     void _initRoadBlock();
     static LevelObject* getSpawnObject(int metatype);
+    static LevelObject* spawn(int metatype);
     static void releaseSpawnObject(LevelObject* object);
     static void UpdateSpawnCenters(unsigned int elapsed);
 
@@ -847,6 +854,32 @@ void SpawnPoint::UpdateSpawnCenters(unsigned int elapsed)
     s_outterCenterParkedCar.Z = height;
     s_innerCenterCiv.Z = height;
     s_outterCenterCiv.Z = height;
+}
+
+// Spawns one object of the metatype at the player's place.
+LevelObject* SpawnPoint::spawn(int metatype)
+{
+    Player* player = Player::s_player;
+    const vector3df origin = player->getPosition();
+    const glitch::core::quaternion turn = player->getRotation();
+    const unsigned short type = player->getPhysicsType();
+    const unsigned short flags = player->getPhysicsFlags();
+    const vector3df place(origin);
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    LevelObject* object = gom->SpawnGameObject(metatype);
+    if (object) {
+        gom->AddGameObjectOfType(object->getKind());
+        object->setType(object->getKind());
+        object->activate();
+        object->setRotation(turn);
+        object->setPosition(place);
+        object->physics->Init(type, flags, object->getPosition());
+        object->GetMetatype();
+        if (object->name)
+            delete[] object->name;
+        object->name = 0;
+    }
+    return object;
 }
 
 // Places the spawn object for `index` as a road block at the spawn point:
