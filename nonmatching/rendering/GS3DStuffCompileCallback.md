@@ -1,7 +1,8 @@
 # SCustomBatchCompileCallback::operator() (0x296b0c, 2656 B), nonmatching
 
 Source and class view: `GS3DStuffCompileCallback.cpp`. Measured inside
-`tu-gs3dstuff`, never linked. 5 of 6 attempts used.
+`tu-gs3dstuff`, not selected. 6 of 6 attempts used.
+The last one is byte-exact; selecting it waits for got-tools v3.7.13 on this branch.
 
 | Attempt | Flags | Size | non_reloc_diff | Change |
 |---|---|---|---|---|
@@ -12,6 +13,7 @@ Source and class view: `GS3DStuffCompileCallback.cpp`. Measured inside
 | 3 | `-finline-limit=100` | 2660 | 399 | same source |
 | 4 | `-finline-limit=100` | 2660 | 405 | the neon link in a static helper: `targetName` moves from sp + 0x28 to sp + 0x20 |
 | 5 | `-finline-limit=100` | 2660 | 402 | nested `if`s in the neon link: the second `||` chain loses its retail place |
+| 6 | `-finline-limit=80` | 2656 | 0 | the test of `targetName` stands after the `if` around the child loop, not inside it |
 
 ## The inline limit
 
@@ -31,32 +33,31 @@ matches (504 of 556 B). The unit configuration is unchanged so far. Other near
 misses of this unit were measured without the flag and are worth measuring
 again with it.
 
-## What is left
+Any value from 76 to 95 suits the near misses: the callback measures the same at
+80, 90 and 100, and `GS3DStuff::update` has 44 differing bytes from 76 to 95 but
+2280 at 100. 80 is the value used below. All 130 selections keep their bytes with it.
 
-With the flag, every instruction, register and stack slot up to the loop over
-the children agrees; only branch distances differ. One block group is in the
-wrong place. Retail puts `if (targetName) g_neonSourceTarget[...]` (0x97e to
-the end) behind the block that finds the prop child (0x972), as the last trace
-of the function. Ours follows the exit of the child loop directly, which costs
-4 bytes of long branches.
+## What attempt 6 changed
 
-This is the seed order in basic-block reordering (`-fdump-rtl-bbro-details`).
-Our block has a frequency of 0.88, rounded to 1, so it starts a trace before
-the found block, whose frequency rounds to 0. In retail it has to round to 0
-too, so the path to it must be colder by a factor below 0.57. The second `||`
-chain of the neon link (0x8f4) and the type 8 block (0x934) must stay at 1 or
-above, since retail places them before the block at 0x93a. The missing factor
-is therefore either between the neon test and the child loop, or a scale
-between 0.45 and 0.57 on the whole neon branch. Nesting the conditions
-(attempt 5) is not it: that makes the path slightly hotter.
+Attempts 1 to 5 differed from retail in the place of one block group,
+`if (targetName) g_neonSourceTarget[...]`. Replaying the trace seeds of
+`-fdump-rtl-bbro-details` with changed keys showed that retail's order needs a
+frequency of 0 for that group only. With the test after the enclosing `if`,
+the object code agrees in every byte outside relocations.
 
 ## Selecting it
 
-The function's strings run from 0x5b851c to 0x5b85d4 in
-`.rodata.str1.4`. The unit's pool row ends at 0x5b8508, and the 20 bytes
-between hold "Circle" and "circle" of the unmatched CreateStaticBodies, so
-that gap needs named arrays. "prop", "Cover", "plane", "mesh" and "-mesh" are
-merged with other files' strings. The function replaces the uncredited
-key-function stand-in. With the view of attempts 1 to 3 and 5,
-`GS3DStuff::TestSegment` showed 11 differing bytes in attempts 3 and 5 but none
-in 1, 2 and 4; check it before selecting.
+`GS3DStuffCompileCallback.patch` holds the complete change against this branch:
+the source, the flag, the symbol, the named string arrays and the context rows.
+The function's strings run from 0x5b851c to 0x5b85d4, behind "Circle" and
+"circle" of the unmatched CreateStaticBodies, so they are named arrays.
+
+The got-tools v3.7.8 of this branch refuse it: "mesh" (0x5bb594) and "-mesh"
+(0x5c21cc) are tails of strings of other files, and the unit's own "shadow-mesh"
+also ends with them, though not at a multiple of 4. The rule for this,
+`"suffix_alignment": 4`, came with v3.7.13 (commit 9a910c76). The patch uses it.
+With the tools, configuration and sources of that commit in a scratch
+directory and this unit's source and configuration on top, tryunit reported
+all 131 functions of `tu-gs3dstuff` EXACT, this one with sha256
+1b163aaa9f3c280106ad20d8ae88fad8911cae3d0cc5c0a4d7bc3e965c92fc10.
+No credit is claimed until that is repeated on a branch with those tools.

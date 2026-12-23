@@ -417,9 +417,9 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh* mesh, vo
                             break;
                         }
                     }
-                    if (targetName)
-                        g_neonSourceTarget[targetName] = sourceName;
                 }
+                if (targetName)
+                    g_neonSourceTarget[targetName] = sourceName;
             }
         }
     } else {
