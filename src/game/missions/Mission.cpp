@@ -195,7 +195,7 @@ class AnimObject {
 public:
     ~AnimObject();
 
-    unsigned char unobserved00[0x2c];
+    unsigned int unobserved00[0x2c / 4];  // word aligned: the intro member sits at +36
 };
 
 class IMissionCondition {
