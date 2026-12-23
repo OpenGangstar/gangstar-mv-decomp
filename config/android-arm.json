@@ -13302,28 +13302,6 @@
         }
       }
     },
-    "explosion-anim-callback": {
-      "source": "src/game/combat/ExplosionAnimCallback.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z21ExplosionAnimCallbackPN6glitch5scene19ITimelineControllerEPv": {
-          "kind": "code",
-          "address": "0x2c35c5"
-        }
-      }
-    },
     "grenade-accessors": {
       "source": "src/game/combat/GrenadeAccessors.cpp",
       "flags": [
@@ -40785,82 +40763,6 @@
           "address": "0x5ba3c8",
           "size": 60,
           "sha256": "25d4cbb4c9c047aca8b587e8bd0b3c0e4ea1f07a40d3c3e26442caf7fa321590"
-        }
-      }
-    },
-    "combat-explosion-load": {
-      "source": "src/game/combat/CombatExplosionLoad.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fstack-protector"
-      ],
-      "symbols": {
-        "_ZN9Explosion13loadExplosionEi": {
-          "kind": "code",
-          "address": "0x2c3a9d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcbPNS0_15CColladaFactoryE": {
-          "address": "0x475a4d",
-          "size": 140,
-          "sha256": "624761af68a183110ad7a2628654e23c02f528f25bda4d3a58c355fbac39be0d"
-        },
-        "__aeabi_idivmod": {
-          "address": "0x27ed30",
-          "size": 12,
-          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
-          "plt_got": "0x673eb0"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        },
-        "sprintf": {
-          "address": "0x27eee0",
-          "size": 12,
-          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
-          "plt_got": "0x673f40"
-        }
-      },
-      "external_globals": {
-        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
-          "got_slot": "0x676e98"
-        },
-        "_ZN9Explosion11s_explosionE": {
-          "got_slot": "0x675100"
-        },
-        "_ZN9Explosion14s_curExplosionE": {
-          "got_slot": "0x674aa0"
-        },
-        "__stack_chk_guard": {
-          "got_slot": "0x676a50"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5ba374",
-          "size": 24,
-          "sha256": "d7a652b332b11da427bf768fc65d866dc2889ce664ecc44f6b455eec09a53116"
         }
       }
     },
@@ -79613,6 +79515,90 @@
       "extra_definitions": [
         "_ZTV11SceneCamera"
       ]
+    },
+    "tu-explosion": {
+      "source": "src/game/combat/Explosion.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fstack-protector"
+      ],
+      "symbols": {
+        "_Z21ExplosionAnimCallbackPN6glitch5scene19ITimelineControllerEPv": {
+          "kind": "code",
+          "address": "0x2c35c5"
+        },
+        "_ZN9Explosion13loadExplosionEi": {
+          "kind": "code",
+          "address": "0x2c3a9d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Explosion.cpp",
+        "file_symbol_index": 4235
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN6glitch7collada16CColladaDatabase14constructSceneEPNS_5video12IVideoDriverEPKcbPNS0_15CColladaFactoryE": {
+          "address": "0x475a4d",
+          "size": 140,
+          "sha256": "624761af68a183110ad7a2628654e23c02f528f25bda4d3a58c355fbac39be0d"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
+        },
+        "sprintf": {
+          "address": "0x27eee0",
+          "size": 12,
+          "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+          "plt_got": "0x673f40"
+        }
+      },
+      "external_globals": {
+        "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
+          "got_slot": "0x676e98"
+        },
+        "_ZN9Explosion11s_explosionE": {
+          "got_slot": "0x675100"
+        },
+        "_ZN9Explosion14s_curExplosionE": {
+          "got_slot": "0x674aa0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5ba374",
+          "size": 24,
+          "sha256": "d7a652b332b11da427bf768fc65d866dc2889ce664ecc44f6b455eec09a53116"
+        }
+      }
     }
   }
 }

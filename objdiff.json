@@ -1254,11 +1254,6 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "explosion-anim-callback",
-      "target_path": "build/android-arm/target/explosion-anim-callback.o",
-      "base_path": "build/android-arm/base/explosion-anim-callback.o"
-    },
-    {
       "name": "grenade-accessors",
       "target_path": "build/android-arm/target/grenade-accessors.o",
       "base_path": "build/android-arm/base/grenade-accessors.o"
@@ -3027,11 +3022,6 @@
       "name": "combat-molotov-load",
       "target_path": "build/android-arm/target/combat-molotov-load.o",
       "base_path": "build/android-arm/base/combat-molotov-load.objdiff.elf"
-    },
-    {
-      "name": "combat-explosion-load",
-      "target_path": "build/android-arm/target/combat-explosion-load.o",
-      "base_path": "build/android-arm/base/combat-explosion-load.objdiff.elf"
     },
     {
       "name": "character-deleting-destructor",
@@ -4857,6 +4847,11 @@
       "name": "tu-scene-camera",
       "target_path": "build/android-arm/target/tu-scene-camera.o",
       "base_path": "build/android-arm/base/tu-scene-camera.objdiff.elf"
+    },
+    {
+      "name": "tu-explosion",
+      "target_path": "build/android-arm/target/tu-explosion.o",
+      "base_path": "build/android-arm/base/tu-explosion.objdiff.elf"
     }
   ]
 }

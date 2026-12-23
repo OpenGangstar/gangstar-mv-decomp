@@ -208,7 +208,6 @@ collision-callback-destroy
 collision-can-go-to-point
 collision-intersect-capsule
 combat-ev-npc-attacked
-combat-explosion-load
 combat-grenade-load
 combat-molotov-load
 confirm-payment-ctor
@@ -267,7 +266,6 @@ env-zone-mix-contains
 event-accessors
 event-manager-destructor
 event-manager-queues
-explosion-anim-callback
 file-manager-constructors
 file-manager-names
 file-stream-composite-operators
