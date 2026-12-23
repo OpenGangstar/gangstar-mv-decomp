@@ -189,6 +189,19 @@ class TuRuleTests(unittest.TestCase):
                 errors = self.check(rows)
                 self.assertTrue(any(message in error for error in errors), errors)
 
+    def test_a_longer_file_name_with_the_same_ending_is_another_tu(self):
+        # The only such retail pair: the initializer name also ends in "_Map.cpp", so only the
+        # tu.tsv owner keeps Map.cpp from claiming MenuManager_Map.cpp's initializer.
+        name = "_GLOBAL__I_.._sources_Game_Menus_MenuManager_Map.cpp"
+        entry = {"kind": "code", "address": "0x357b4d", "binding": "local"}
+        spec = unit(tu={"name": "Map.cpp", "file_symbol_index": 3416}, symbols={name: entry},
+                    static_initializer={"address": "0x357b4d", "size": 68, "sha256": SHA})
+        rows = {0x357b4c: {"symbol": name, "tu": "MenuManager_Map.cpp", "file_symbol_index": "14916",
+                           "status": "anchor_only",
+                           "evidence": f"anchor:start@0x357b4c[$t,{name}]=MenuManager_Map.cpp#14916; scope:-"}}
+        errors = self.check(rows, spec)
+        self.assertTrue(any("belongs to MenuManager_Map.cpp#14916" in error for error in errors), errors)
+
 
 RETAIL_PATH = Path(os.environ.get("MIAMI_RETAIL_SO", "baselib/libGangster2.so"))
 

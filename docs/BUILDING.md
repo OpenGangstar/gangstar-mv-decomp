@@ -475,8 +475,8 @@ one init-like section: a 4-byte `.init_array` holding addend 0 with one
 may refer to the function. Its relocations go through the selected-code
 allowlist (GOTPC; GOTOFF only into declared `local_rodata`/`local_data`;
 GOT_BREL only to `external_globals`; THM_CALL only to declared
-`external_functions`; no REL32) and count toward the "all declared externals are
-used" checks. The live check requires, by address, an `STB_LOCAL` `.symtab` FUNC
+`external_functions` or, from v3.7.11, a selected function of its own unit; no
+REL32) and count toward the "all declared externals are used" checks. The live check requires, by address, an `STB_LOCAL` `.symtab` FUNC
 in retail `.text` of that size and SHA-256 that is not exported, named exactly
 once by the retail `.init_array` (whose entries are all `R_ARM_RELATIVE` words),
 with no other entry pointing into it. The link places it in its own output
