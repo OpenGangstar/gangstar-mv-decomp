@@ -36,3 +36,13 @@ What remains is problem 2 alone:
 - the r5/r6 swap: GOT base and pool data pointer;
 - the scheduling of the zero stores to desc (+0, +4, +8): retail uses r3
   late, ours uses r7 early with an extra spill to sp+12.
+
+## Attempt count (2026-12-24)
+
+At least 7 forms: the first one, the five variants above and the form with the two hints. That is over the limit
+of 6, and no new form was compiled. The saved source, unchanged, compiled with the flags of
+`tu-c-stream-texture-manager`: 316 of 316 bytes, 78 differ outside relocated fields.
+
+Retail zeroes the new entry from r3 and loads a second zero into r0 for the description after the call to
+`Application::GetInstance`. Ours keeps one zero in r7 for both. An untested idea is a constructor for
+`STextureDesc` or `SPoolTexture` that leaves a label, so that the two zeros are not shared.

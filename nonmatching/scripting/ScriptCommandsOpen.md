@@ -86,3 +86,51 @@ The function is now selected and exact after linking, with the saved sixth form 
 table (0x5bc680, 48 bytes) is directly before the three vehicle transition tables (0x5bc6b0, 240 bytes),
 and all four are in one plain `.rodata`. The verifier accepts that section since got-tools v3.7.15, which
 allows named objects as parts of a shared `.rodata`.
+
+## Attempt counts (2026-12-24)
+
+| Function | Forms so far | Basis |
+|---|---|---|
+| UpdateCheckpoint | 5 of 6 | the five forms listed above; the ledger had no row |
+| StoryWaitCheckpointVehicle::read | 2 of 6 | the generated form (macros) and the inline-template form below |
+| StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
+| ActorDriveBad::update | 6 of 6 | see above |
+| Dialog::update | at least 5 | not established |
+| ActorSetWeapon::setWeapon | at least 5 | not established: the note names variants without saying how they were combined |
+| RaceStart::update | at least 5 | not established, for the same reason |
+
+No new form was compiled for the functions whose count is not established or is at the limit.
+
+## UpdateCheckpoint: what the listing and the dumps show
+
+The saved draft was recompiled unchanged, alone on the current source: 648 of 648 bytes, 297 differ, as
+before. Three facts separate it from retail:
+
+- Retail has one copy of the block that shows the checkpoint and then tests the message
+  (`displayOnMinimap(checkpoint, true, true); if (text != -1)`, 0x2fd0be), and every path goes through the
+  test, also those where the message is a constant. In the draft the first VRP pass threads the
+  `!result` test, so that block gets several predecessors, and the first dominator pass then threads the
+  message test and copies the block. A correct form must keep that test unthreaded to the end.
+- After the `!complete` branch retail returns 1 directly, and after a completed checkpoint it goes straight to
+  the code that clears the objective. The draft tests `complete` again on both paths, because VRP joins the
+  two `result = true` edges in one block. A `return true` in the `!complete` branch should remove the join.
+- Retail places the `!complete` branch in line and the wanted-level block at the end. Both have a call, so
+  GCC gives them 50% each, and the order probably follows the source: `if (!complete)` first.
+
+Retail also sets the message in each of the cases 44 and 57 (0x2fd096, 0x2fd0b6), where the draft computes it
+from the metatype. The last two points and the message per case are easy to write, but no form was found that
+explains the first. The remaining attempt was therefore not used.
+
+## StoryWaitCheckpointVehicle::read: why r8 and sl are swapped
+
+Forms: 1, the macros in the unit source; 2, the same readers as `always_inline` function templates. Both give
+484 bytes with the same 8 differing bytes. All other selected functions of the unit stay equal in form 2.
+
+The IRA dump of form 1 explains the swap. The offset of the source path string lives from the first
+CustomAlloc to the second and conflicts with the three field pointers between them. GCC pushes the pointers
+first (priority 266), then the string offset (352, and about 271 before the pointers are gone), so the
+offset is coloured first and takes r8. Retail has the offset in sl, so there it was pushed before the pointers. One
+more conflict for the offset (about 252), or an estimate above about 54% (now 50%) for the byte-swap
+branch, would do that. This is the only record with three fields between two strings, so the other
+readers do not show the difference. The line numbers 2556 and 2574 agree with two plain fields between
+the strings (10 lines per string, 4 per field).

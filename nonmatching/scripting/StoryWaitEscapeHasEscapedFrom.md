@@ -24,3 +24,6 @@ Tried:
 - `operator-` plus getLengthSQ (284 B);
 - the ternary with `operator-=` (288 B);
 - a POD ternary with explicit floats (280 B).
+
+Attempts: 6 of 6. The five forms above, and the `Vector3` form with `operator-` and `getLengthSQ` in
+`ScriptCommandsOpen.patch` (280 B, 197 bytes differ).
