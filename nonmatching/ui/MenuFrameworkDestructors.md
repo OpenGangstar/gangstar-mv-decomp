@@ -8,7 +8,7 @@ are EXACT with this exact gameswf::array model).
 | --- | --- | --- | --- |
 | `_ZN11MenuManagerD1Ev` / `D2Ev` | 0x35697c / 0x357938 | 92 | 96 B, or 92 B with `-fno-ivopts` (16 bytes differ) |
 | `_ZN9MenuStateD1Ev` / `D2Ev` | 0x35cc7c / 0x35c190 | 124 | 128 B, or 124 B with `-fno-ivopts` (46 bytes differ) |
-| `_ZN5Menus18OptionGameSettingsD1Ev` / `D2Ev` | 0x35c5ac / 0x35c658 | 152 | now EXACT (D0/D1/D2) in `src/game/ui/MenusOptionGameSettingsDtor.cpp` |
+| `_ZN5Menus18OptionGameSettingsD1Ev` / `D2Ev` | 0x35c5ac / 0x35c658 | 152 | now EXACT (D0/D1/D2) in `src/game/ui/MenuState.cpp` |
 | `D0` of each class | 0x3569d8, 0x35ccf8, 0x35c644 | 18 | not measured separately: the tool needs D1 selected or absent |
 
 ## MenuManager and MenuState
@@ -26,7 +26,7 @@ destructor is MenuManager's only virtual function.
 ## OptionGameSettings
 
 Resolved: reading the bound through `static inline int GameSettingCount()` gives retail's
-`cmp r4, r8; blt` (misc-2 compare-order recipe). Unit `menus-option-game-settings-dtor` is EXACT
+`cmp r4, r8; blt` (misc-2 compare-order recipe). It is EXACT in unit `tu-menu-state`
 for D1, D0 and D2. The history below is kept for reference.
 
 

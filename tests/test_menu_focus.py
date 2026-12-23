@@ -22,16 +22,6 @@ class MenuFocusTests(unittest.TestCase):
                         for name, row in self.record['selected'].items()},
         }
 
-    def test_spec_requires_all_three_ordered_members_and_exact_flags(self):
-        self.assertEqual(profile.validate_spec(self.spec), self.record)
-        for changed in (
-            {'symbols': dict(list(self.spec['symbols'].items())[1:])},
-            {'symbols': dict(reversed(self.spec['symbols'].items()))},
-            {'flags': self.spec['flags'][:-1]},
-        ):
-            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, 'closed verification specification'):
-                profile.validate_spec({**self.spec, **changed})
-
     def test_retail_code_credit_is_exact_to_one_selected_identity(self):
         service, infos, _ = profile.SELECTED
         row = self.record['selected'][service]

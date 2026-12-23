@@ -15,8 +15,8 @@ of r4), places the null path out of line (`movs r5,#0; movs r4,#0; b`) and moves
 to r6.
 
 Resolved siblings: InfoAchievements::GotFocus and ServiceCorruption::GotFocus now match
-in `src/game/ui/MenuWidgetLookupFocusVoid.cpp` (unit menu-widget-lookup-focus-void). They
-use a `void*` lookup and WCH-style free-function declarations for the widget methods.
+in `src/game/ui/MenuState.cpp` (unit tu-menu-state). They
+first matched with a `void*` lookup and WCH-style free-function declarations for the widget methods.
 
 Attempts on Show: 4. The first three were typed forms: a static_cast local, a template
 with a ternary, and a template with if-assign. The fourth was the void* free-function form
