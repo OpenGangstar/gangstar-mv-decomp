@@ -1,8 +1,6 @@
 // Reconstructed from Miami retail assembly.
-// Android platform hooks that the Miami build leaves as constant stubs.
-
-typedef struct JNIEnv JNIEnv;
-typedef void* jobject;
+// Android platform hooks that the Miami build leaves as constant stubs. ExecCommand moved
+// to the Android.cpp TU unit.
 
 // Returned by value; the Android build reports no preferred languages.
 struct PreferredLanguages {
@@ -45,34 +43,8 @@ void openBrowser(const char*)
 {
 }
 
-int ExecCommand(const char*)
-{
-    return -1;
-}
-
-bool isAcceptingInteractionEvents()
-{
-    return true;
-}
+// appTrackBall is defined in Android_app.cpp (its retail TU).
 
 extern "C" {
-
-void appTrackBall(int)
-{
-}
-
-int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSounds(JNIEnv*, jobject)
-{
-    return 1736;
-}
-
-int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoundsOfSameInstance(JNIEnv*, jobject)
-{
-    return 1;
-}
-
-void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeSetStopOnMusic(JNIEnv*, jobject)
-{
-}
 
 }

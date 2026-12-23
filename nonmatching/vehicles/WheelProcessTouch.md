@@ -2,7 +2,7 @@
 
 - Symbol: `_ZN5Wheel12processTouchEl`, retail 0x2c0a34 (Thumb), 220 bytes, GLOBAL.
 - Thunk: `_ZThn8_N5Wheel12processTouchEl`, 0x2c0a20 (ARM), 20 bytes. Its compiled bytes are exact, but it is not credited because its target does not match.
-- Source: `WheelProcessTouch.cpp` (a snapshot of unit `wheel-hud`, `src/game/vehicles/WheelHud.cpp`). There the function is compiled as an extra definition but not selected.
+- Source: `WheelProcessTouch.cpp`, a snapshot of the former unit `wheel-hud` (`src/game/vehicles/WheelHud.cpp`), which compiled the function as an extra definition without selecting it. The unit was removed when the rest of Wheel.cpp, including the EvWheelTurn destructors, joined `tu-wheel`.
 - Result: compiled size 220/220. Everything is identical except the register allocation of the final
   `if (m_flags & 1) m_flags |= 2;` tail.
   - Retail: `ldr r2,[r5,#12]; lsls r3,r2,#31; bpl; movs r3,#2; orrs r3,r2; str r3,[r5,#12]`

@@ -30,3 +30,12 @@ The walk now uses misc-2's form: an inline `empty()` guard, the walk written as
 `--measure`, the remaining differences are 12 bytes in loadGatlingFlash and 9 in
 loadWeaponFlash, all from the r5/r6 swap of `file` and `flash`. No further
 attempts are budgeted.
+
+## 2026-12-23: matched in the Weapon.cpp TU (misc-2)
+
+Both loaders are EXACT in the merged `src/game/combat/Weapon.cpp` (unit
+tu-weapon). The missing piece was the empty-name test: retail loads the first
+byte as a signed char (`movs r3, #0; ldrsb r3, [r1, r3]`), written as
+`*reinterpret_cast<const signed char*>(file) == 0`. In loadWeaponFlash the
+`parent` argument is used; loadGatlingFlash ignores it and uses the player's
+weapon node, as drawMuzzleFlash does.

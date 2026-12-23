@@ -21,23 +21,23 @@ come from the pinned retail library and the repository's attribution rules.
 <!-- progress:start -->
 | Area | Functions | Code bytes | Matched |
 | --- | ---: | ---: | ---: |
-| ai | 180 | 19,748 | 15.46% |
-| app | 273 | 28,402 | 30.27% |
+| ai | 180 | 19,748 | 28.50% |
+| app | 273 | 28,402 | 37.71% |
 | audio | 201 | 24,516 | 56.97% |
-| characters | 626 | 135,374 | 23.48% |
-| combat | 165 | 23,710 | 34.64% |
-| core | 281 | 32,168 | 50.23% |
-| hud | 342 | 33,890 | 54.15% |
-| input | 293 | 19,322 | 63.19% |
-| meta | 136 | 11,284 | 14.82% |
-| missions | 278 | 21,470 | 30.04% |
-| persistence | 295 | 21,750 | 45.77% |
-| rendering | 534 | 118,732 | 34.55% |
-| scripting | 2,746 | 144,144 | 49.34% |
-| ui | 798 | 78,286 | 49.15% |
-| vehicles | 389 | 107,950 | 34.73% |
-| world | 508 | 97,996 | 20.27% |
-| **total** | **8,045** | **918,742** | **36.83%** |
+| characters | 626 | 135,374 | 26.63% |
+| combat | 165 | 23,710 | 37.39% |
+| core | 281 | 32,168 | 68.38% |
+| hud | 342 | 33,890 | 56.88% |
+| input | 293 | 19,322 | 64.58% |
+| meta | 136 | 11,284 | 42.73% |
+| missions | 278 | 21,470 | 53.44% |
+| persistence | 295 | 21,750 | 57.78% |
+| rendering | 534 | 118,732 | 35.84% |
+| scripting | 2,746 | 144,144 | 51.23% |
+| ui | 798 | 78,286 | 53.64% |
+| vehicles | 389 | 107,950 | 34.99% |
+| world | 508 | 97,996 | 25.68% |
+| **total** | **8,045** | **918,742** | **41.27%** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with

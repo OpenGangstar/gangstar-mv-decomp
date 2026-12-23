@@ -1,5 +1,5 @@
-// Constructors and destructors of the Miami Gauge subclasses, plus the
-// Gauge and HudScreen destructors.
+// SpyGauge constructor and destructors. The other Gauge subclasses are in
+// their own TU sources.
 // Adapted from gangstar-wch-decomp 69988911, src/game/hud/ArmorBar.cpp:43 and
 // the Gauge/HudElement headers. See src/game/world/WCH-LICENSE.txt.
 // HudElement derives from IUpdatable, IDrawable and ITouchable; its primary
@@ -66,61 +66,6 @@ protected:
     unsigned char unobserved60[84];
 };
 
-Gauge::~Gauge() {}
-
-// HudScreen shares HudElement's vtable layout; its own members are not
-// touched by the destructor.
-class HudScreen : public HudElement {
-public:
-    virtual void update(double elapsed);
-    HudScreen();
-    virtual ~HudScreen();
-};
-
-HudScreen::~HudScreen() {}
-
-class ArmorBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    ArmorBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~ArmorBar();
-};
-
-ArmorBar::~ArmorBar() {}
-
-ArmorBar::ArmorBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-}
-
-class CarBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    CarBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~CarBar();
-};
-
-CarBar::~CarBar() {}
-
-CarBar::CarBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-}
-
-class HealthBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    HealthBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~HealthBar();
-};
-
-HealthBar::~HealthBar() {}
-
-HealthBar::HealthBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-}
-
 class SpyGauge : public Gauge {
 public:
     virtual void update(double elapsed);
@@ -138,19 +83,4 @@ SpyGauge::~SpyGauge() {}
 SpyGauge::SpyGauge(ASprite* sprite, int frame, int fillFrame, int overlayFrame, int marker, int offset)
     : Gauge(sprite, frame, fillFrame, overlayFrame), markerFrame(marker), markerOffset(offset), baseFrame(fillFrame)
 {
-}
-
-class ThrowBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    ThrowBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~ThrowBar();
-};
-
-ThrowBar::~ThrowBar() {}
-
-ThrowBar::ThrowBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-    fillWidth = 0;
 }

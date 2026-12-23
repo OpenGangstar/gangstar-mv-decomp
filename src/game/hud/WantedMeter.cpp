@@ -1,19 +1,73 @@
-// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/missions/WantedMeter.cpp:64-95. See src/game/world/WCH-LICENSE.txt.
-// Miami reads the star count at WantedLevelManager+4, selects the alternate
-// animation block from the meter byte at +112 and passes the elapsed time to
-// AnimObject::UpdateFrame(float).
+// WantedMeter.cpp: one source for the retail translation unit WantedMeter.cpp
+// (STT_FILE #3854, Game/HUD/Elements), verified in per-TU mode (miami_tu_v1). It merges the
+// former units WantedMeter.cpp (update) and WantedMeterDestructors.cpp on one class view.
+// Functions appear in retail address order.
+// Not reconstructed here yet: the static initializer and draw2d. draw2d is a near match
+// (nonmatching/hud/WantedMeterDraw2d.cpp); its non-virtual thunk, emitted only with it,
+// stays verified in the legacy unit hud-wanted-meter-draw2d-thunk until draw2d matches.
+//
+// Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/hud/HudElement.h, WantedMeter.h and src/game/missions/WantedMeter.cpp:64-95. See
+// src/game/world/WCH-LICENSE.txt. Miami's meter owns five AnimObject stars starting at +88,
+// selects the alternate animation block from the meter byte at +112 and passes the elapsed time to AnimObject::UpdateFrame(float).
+// draw2d is declared as the key function, so this file emits no vtable; the constructors
+// and destructors reach _ZTV11WantedMeter through the GOT.
+
+class ASprite;
 
 class AnimObject {
 public:
-    void SetAnim(int anim);
+    AnimObject();
+    ~AnimObject();
+    void SetAnim(int animation);
     void UpdateFrame(float elapsed);
+private:
+    unsigned char unknown0[40];
+public:
+    ASprite* sprite;  // +40
 };
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int flags);
+
+inline void* operator new(unsigned int size, const char* file, int line, int flags)
+{
+    return CustomAlloc(size, file, line, flags);
+}
+
+#define WANTED_METER_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\Elements\\WantedMeter.cpp"
+
+// Sprite tables are unaligned, so their halfwords are read bytewise.
+struct SpriteFrame {
+    unsigned char unknown0[20];
+    short firstFModule;  // +20
+} __attribute__((packed));
+
+struct SpriteFModule {
+    unsigned short module;  // +0
+    short x;                // +2
+    short y;                // +4
+} __attribute__((packed));
+
+struct SpriteModule {
+    unsigned char unknown0[6];
+    short width;   // +6
+    short height;  // +8
+} __attribute__((packed));
+
+class ASprite {
+public:
+    int GetFrameFromAFrame(int animation, int aframe) const;
+    const SpriteFrame* GetFrame(int frame) const;
+    const SpriteFModule* GetFModule(int fmodule) const;
+    const SpriteModule* GetModule(int module) const;
+};
+
+class ASprite;
 
 class IUpdatable {
 public:
     virtual ~IUpdatable() {}
-    virtual void update(double) = 0;
+    virtual void update(double elapsed) = 0;
 };
 
 class IDrawable {
@@ -26,33 +80,92 @@ public:
 
 class ITouchable {
 public:
-    virtual void processTouch(long) = 0;
+    virtual void processTouch(long touch) = 0;
     virtual void processTouchRelease() = 0;
     virtual bool isUsed() const = 0;
 };
 
+// irr::core::vector2d<f32> / rect<f32> shapes for the touch region.
+struct vector2df {
+    vector2df(float x, float y) : X(x), Y(y) {}
+    vector2df(const vector2df& other) : X(other.X), Y(other.Y) {}
+    vector2df& operator=(const vector2df& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    float X;
+    float Y;
+};
+
+struct dimension2df {
+    dimension2df(float width, float height) : Width(width), Height(height) {}
+    float Width;
+    float Height;
+};
+
+struct HudTouchRegion {
+    HudTouchRegion(float x, float y, float x2, float y2) : UpperLeftCorner(x, y), LowerRightCorner(x2, y2) {}
+    HudTouchRegion(const vector2df& position, const dimension2df& size)
+        : UpperLeftCorner(position), LowerRightCorner(position.X + size.Width, position.Y + size.Height) {}
+    vector2df UpperLeftCorner;
+    vector2df LowerRightCorner;
+};
+
 class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
-    virtual ~HudElement();
+    HudElement(ASprite* sprite, int frame, bool hand);
+        virtual ~HudElement();
+    virtual void update(double elapsed);
+    virtual void hide();
+    virtual void show();
+    virtual bool isVisible() const;
+    virtual bool isBlinking() const;
+    virtual HudTouchRegion getTouchRegion() const;
+    virtual void reset();
+    virtual void setHand(bool hand);
+    virtual void processTouch(long touch);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+    virtual void setUsed(bool used);
+    virtual void draw() const;
+    virtual void draw2d() const;
+    virtual int getDrawingLayer() const;
 
 protected:
-    unsigned int flags;  // +12, bit 0 = visible
-    unsigned char unobserved16[32];
-    int frame;           // +48
-    unsigned char unobserved52[36];
+    unsigned int flags;          // +12
+    HudTouchRegion touchRegion;  // +16
+    float unknown32;
+    float unknown36;
+    bool wasInRegionLastFrame;   // +40
+    ASprite* sprite;             // +44
+    int frame;                   // +48
+    int unknown52;
+    int unknown56;
+    int unknown60;
+    int unknown64;
+    unsigned char unobserved68[20];
+
 };
 
 class WantedMeter : public HudElement {
 public:
-    virtual ~WantedMeter();
-    virtual void update(double elapsed);
+    WantedMeter(ASprite* sprite, int animation);
+    // draw2d, defined outside this unit for now, is declared first so that it is the key
+    // function: this file then emits no vtable that would reference it.
     virtual void draw2d() const;
+    virtual void update(double elapsed);
+    virtual ~WantedMeter();
 
 private:
-    AnimObject* stars[5]; // +88
-    unsigned char unobserved108[4];
-    bool alternate;       // +112
+    AnimObject* stars[5];  // +88
+    int unknown108;
+    bool alternate;        // +112
 };
+
+// ---------------------------------------------------------------------------
+// Bodies, retail address order.
 
 void WantedMeter::update(double elapsed)
 {
@@ -67,4 +180,31 @@ void WantedMeter::update(double elapsed)
         stars[i]->SetAnim(firstAnimation + i);
         stars[i]->UpdateFrame(static_cast<float>(elapsed));
     }
+}
+
+WantedMeter::~WantedMeter()
+{
+    for (int i = 0; i < 5; ++i) {
+        delete stars[i];
+    }
+}
+
+WantedMeter::WantedMeter(ASprite* sprite, int animation)
+    : HudElement(sprite, animation, true), unknown108(0), alternate(false)
+{
+    for (int i = 0; i < 5; ++i) {
+        stars[i] = new (WANTED_METER_SOURCE, 27, 1) AnimObject();
+        stars[i]->sprite = sprite;
+        stars[i]->SetAnim(animation + i);
+    }
+
+    int frameIndex = this->sprite->GetFrameFromAFrame(animation, 0);
+    const SpriteFrame* frameData = this->sprite->GetFrame(frameIndex);
+    const SpriteFModule* first = this->sprite->GetFModule(frameData->firstFModule);
+    frameIndex = this->sprite->GetFrameFromAFrame(animation + 4, 0);
+    frameData = this->sprite->GetFrame(frameIndex);
+    const SpriteFModule* last = this->sprite->GetFModule(frameData->firstFModule);
+    const SpriteModule* module = this->sprite->GetModule(last->module);
+    touchRegion = HudTouchRegion(vector2df(first->x, first->y),
+                                 dimension2df(last->x + module->width - first->x, module->height));
 }

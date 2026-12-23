@@ -1,0 +1,1763 @@
+// Player.cpp: one source for the retail translation unit Player.cpp (STT_FILE #12779),
+// verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the bodies of the former
+// per-function units (PlayerCashAndStatus.cpp ... PlayerWeaponsAndDisable.cpp, the Player
+// halves of CharacterPhysicTargetCar.cpp and CharacterVisibility.cpp, and the unintegrated
+// legacy-b Player units) on one class view. Functions appear in retail address order.
+// Not reconstructed here yet: the constructors, Update, move, debug, canDetect, Respawn,
+// the context and weapon switches, the static initializer and the other open functions.
+//
+// Reconstructed from Miami retail assembly. The LevelObject and ISceneNode declarations
+// follow the infra-got view used by VehicleDestructors.cpp, which adapts gangstar-wch-decomp
+// 69988911f45f44aa0abe5305ed57be7161e1d984; the WCH MIT notice is retained at
+// src/game/world/WCH-LICENSE.txt. The Player bodies have no WCH counterpart and follow the
+// Miami listing alone.
+//
+// Class view: one LevelObject (44 bytes, retail 52-slot vtable), one Character
+// (LevelObject + unrecovered prefix data + the event-listener base at +0x3d0; its own
+// slots 52..101 in retail order) and one Player (MarkerInterface primary + Character at
+// +4; its primary slots in retail _ZTV6Player order). Offsets are those of the retail loads
+// and stores; gaps are unobserved padding. Only consumed members are declared; no complete
+// object size is claimed. ~Player, the key function, is defined here, so this file emits
+// _ZTV6Player; it is declared as an uncredited data extra that justifies the four retail-WEAK
+// inline selections (comdat_referrers).
+
+extern "C" int printf(const char* format, ...);
+
+void CustomFree(void* pointer, int pool);
+
+namespace glitch {
+class IReferenceCounted {
+public:
+    bool drop() const;
+
+private:
+    int referenceCount;
+};
+
+namespace core {
+template<class T> class vector3d {
+public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
+    vector3d<T>& normalize();
+
+    T X, Y, Z;
+};
+template<class T> class CMatrix4;
+class quaternion;
+}
+namespace video { class IVideoDriver; }
+namespace io { class IAttributes; class SAttributeReadWriteOptions; }
+namespace collada { class CColladaFactory; }
+namespace scene {
+
+// The retail virtual-base adjustment of drop() reads the vbase offset at vptr-12.
+class ISceneNode : public virtual IReferenceCounted {
+public:
+    virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
+    virtual ~ISceneNode();
+    virtual void onRegisterSceneNode();
+    virtual void onAnimate(unsigned);
+    virtual void onUpdateTime(unsigned);
+    virtual void render(void*);
+    virtual unsigned getRenderVertexCount(void*) const;
+    virtual const char* getName() const;
+    virtual void setName(const char*);
+    virtual void setName(const void*);
+    virtual const void* getBoundingBox() const;
+    virtual const void* getTransformedBoundingBox() const;
+    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;
+    virtual void setAbsoluteTransformation(core::CMatrix4<float>&);
+    virtual core::CMatrix4<float> getRelativeTransformation() const;
+    virtual void setRelativeTransformation(const core::CMatrix4<float>&);
+    virtual void setVisible(bool);                                  // 18 (+0x48)
+    virtual int getID() const;
+    virtual void setID(int);
+    virtual const char* getUID() const;
+    virtual unsigned getScopeID() const;
+    virtual void addChild(ISceneNode*);
+    virtual bool removeChild(ISceneNode*);
+    virtual void removeAll();
+    virtual void remove();                                          // 26 (+0x68)
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void setRotation(const core::vector3d<float>& rotation); // 39 (+0x9c)
+};
+
+}
+}
+
+typedef glitch::core::vector3d<float> Vector3;
+
+// ---------------------------------------------------------------------------
+// Physics.
+
+struct b2Vec2 {
+    b2Vec2(float x, float y) : x(x), y(y) {}
+
+    float x, y;
+};
+
+struct b2FilterData {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    unsigned short groupIndex;
+};
+
+struct b2Shape {
+    unsigned char unobserved0[8];
+    b2Shape* m_next;                                // +0x08
+    unsigned char unobservedc[0x22 - 0xc];
+    b2FilterData m_filter;                          // +0x22
+};
+
+class b2Body {
+public:
+    void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
+    void SetAngularVelocity(float velocity) { angularVelocity = velocity; }
+
+    unsigned char unobserved0[0x40];
+    b2Vec2 linearVelocity;                          // +0x40
+    float angularVelocity;                          // +0x48
+    unsigned char unobserved4c[0x64 - 0x4c];
+    b2Shape* m_shapeList;                           // +0x64
+    unsigned char unobserved68[0x90 - 0x68];
+    void* userData;                                 // +0x90
+};
+
+class b2World {
+public:
+    void DestroyBody(b2Body* body);
+    void Refilter(b2Shape* shape);
+};
+
+class Box2DUserInfo {
+public:
+    ~Box2DUserInfo();
+    static void Free(void* storage);
+};
+
+class PhysicAttributes {
+public:
+    ~PhysicAttributes();
+    void Init(unsigned short matID, unsigned short triID, const Vector3& position);
+    void ResetPlaneGrounds();
+
+    static b2World* s_world;
+};
+
+// ---------------------------------------------------------------------------
+// Game data and managers (partial interfaces).
+
+class LevelObject;
+class Character;
+class Vehicle;
+class Player;
+class Weapon;
+class WeaponInfos;
+class IEvent;
+class EventManager;
+
+template <class T>
+class CustomVector {
+public:
+    ~CustomVector()
+    {
+        if (start)
+            CustomFree(start, 0);
+    }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+namespace Data {
+struct AnimationSet {
+    AnimationSet& operator=(const AnimationSet& other);
+    int unknown0;
+};
+}
+
+namespace Structs {
+struct GameObjectBasic {
+    unsigned char unobserved0[0x44];
+};
+struct Player : GameObjectBasic {
+    int animationSet;                               // +0x44
+    int unknown48;
+    int unknown4c;                                  // +0x4c
+    unsigned char unobserved50[0x58 - 0x50];
+    int unknown58;                                  // +0x58
+    int unknown5c;
+    int unknown60;
+    int unknown64;
+    int unknown68;
+    int unknown6c;                                  // +0x6c
+};
+}
+
+class AnimationManager {
+public:
+    struct Clip;
+
+    static AnimationManager* getInstance();
+    const Data::AnimationSet& getAnimationSet(int id) const;
+    void* getCombatAnimList(Character& character, const Weapon& weapon) const;
+};
+
+typedef bool (*AnimationEndCallback)(Character*, AnimationManager::Clip);
+
+class CharacterAnimator {
+public:
+    bool isCurrentMainAnimation(int animation) const;
+    bool isCurrentSubAnimation(int animation) const;
+    bool updateAnimation(int time);
+
+    Data::AnimationSet animationSet;                // +0x00
+};
+
+class Weapon {
+public:
+    void hide();
+    void show();
+    int getWeaponType() const;
+    Character* getTargetPointedByWeapon(Character* owner);
+};
+
+class WeaponManager {
+public:
+    bool hasUnlockedGun(WeaponInfos& infos);
+    Weapon* getCurrentWeapon(WeaponInfos& infos) const;
+    void showWeaponSelector(WeaponInfos& infos);
+    bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
+    int getBestUnlockedMeleeWeapon(WeaponInfos& infos);
+    int getBestUnlockedWeapon(WeaponInfos& infos);
+    void releaseWeaponInfos(WeaponInfos* infos) const;
+    void unlimitedAmmo(WeaponInfos& infos, bool enable);
+
+    static WeaponManager* s_weaponManager;
+};
+
+struct HudWidget {
+    unsigned char unobserved0[0x60];
+    bool visible;                                   // +0x60
+};
+
+struct HudButton {
+    unsigned char unobserved0[0x74];
+    unsigned int flags;                             // +0x74
+};
+
+struct HudSpeedometer {
+    unsigned char unobserved0[0x64];
+    union {
+        Vehicle* vehicle;                           // +0x64
+        Character* owner;
+    };
+};
+
+class CHudManager {
+public:
+    void pokeArmorBar(bool);
+    void pokeHealthBar(bool critical);
+    void addCash(int);
+    void subCash(int);
+    void activateScreen();
+    void deactivateScreen();
+    bool isInSniperHud() const;
+    bool isInCameraHud() const;
+
+    static CHudManager* s_hudManager;
+
+    unsigned char unobserved0[0x74];
+    HudWidget* radio;                               // +0x74
+    HudButton* radioButton;                         // +0x78
+    unsigned char unobserved7c[0x9c - 0x7c];
+    HudSpeedometer* speedometer;                    // +0x9c
+};
+
+class AchievementManager {
+public:
+    void recordCashSpent(int);
+    void recordJump(int);
+    void recordDrift(int);
+    void recordAllCar(int car);
+    void recordCarStolen(int car);
+    void recordDistanceOnFoot();
+    void recordDistanceByCarBike();
+    void recordDistanceByChopper();
+    void recordDistanceByBoat();
+
+    static AchievementManager* s_achievementManager;
+};
+
+class CControlManager {
+public:
+    void lock();
+    void exitSniping(bool animate, bool instant);
+    void enterVehicle(Character* character, Vehicle* vehicle, bool animate);
+    void exitVehicle(bool animate);
+};
+
+class ITimer {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual unsigned int getTime();                 // 4 (+0x10)
+};
+
+// The application object exposes a resource owner through an unrecovered pointer chain.
+class ResourceOwner {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void release(void* resource);           // 24 (+0x60)
+};
+
+struct ResourceHolder {
+    unsigned char unobserved0[4];
+    ResourceOwner* owner;                           // +0x04
+};
+
+struct Device {
+    unsigned char unobserved0[0x1c];
+    ResourceHolder* holder;                         // +0x1c
+    ITimer* timer;                                  // +0x20
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unobserved0[0x179bc];
+    Device* device;                                 // +0x179bc
+    unsigned char unobserved179c0[0x179e4 - 0x179c0];
+    CControlManager* controlManager;                // +0x179e4
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+    bool areBlockingCommandsSkipped() const;
+    void playerDrives(Vehicle* vehicle);
+};
+
+class EnvZoneMgr {
+public:
+    static EnvZoneMgr* Get();
+    void StopAmbientSounds();
+    void StartAmbientSound();
+};
+
+class GameObjectManager {
+public:
+    static bool isVehicle(const LevelObject* object);
+    static bool isBoat(LevelObject* object);
+    static bool isCharacter(const LevelObject* object);
+    static bool isCop(const Character* character);
+    static bool isCop(LevelObject* object);
+    static bool isCritter(LevelObject* object);
+    void AddGameObjectOfType(int type);
+    void RemoveGameObjectOfType(int type);
+
+    static GameObjectManager* s_gom;
+};
+
+class FactionsManager {
+public:
+    static FactionsManager* getInstance();
+    int getReputationLevel(int first, int second);
+    bool isFriendly(int a, int b);
+};
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    void incrementMayhemPoints(int points);
+};
+
+class Lock {
+public:
+    static Lock* getInstance();
+    void setTarget(LevelObject* target);
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    void goToSide(bool left);
+};
+
+class SpawnPoint {
+public:
+    static void IgnoreIgnoreSpawnRadius(float seconds);
+};
+
+class Explosion {
+public:
+    static float s_cameraShakeTimer;
+};
+
+class Shop {
+public:
+    void trigger(bool enabled);
+};
+
+class NPC {
+public:
+    void notifyTargeted(bool targeted, Character* by);
+};
+
+// ---------------------------------------------------------------------------
+// LevelObject: retail 52-slot vtable.
+
+class LevelObject {
+public:
+    virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);       // 0
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);                               // 5
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);                          // 7 (+0x1c)
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;                             // 10
+    virtual void aiSetVehicle(LevelObject*);                              // 11 (+0x2c)
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vector3 getTargetingOffset() const;                           // 15
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);                                       // 19 (+0x4c)
+    virtual int getSpawnType();                                           // 20 (+0x50)
+    virtual unsigned short GetMatID() const;                              // 21 (+0x54)
+    virtual unsigned short GetTriID() const;                              // 22 (+0x58)
+    virtual Vector3 GetPosition() const;                                  // 23 (+0x5c)
+    // Retail returns the rotation by reference; teleportTo hands it to ISceneNode::setRotation.
+    virtual const Vector3& GetRotation() const;                           // 24 (+0x60)
+    virtual Vector3 GetRight() const;                                     // 25
+    virtual Vector3 GetFront() const;                                     // 26 (+0x68)
+    virtual void SetPosition(const Vector3&);                             // 27 (+0x6c)
+    virtual void SetRotation(const Vector3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                    // 30
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                       // 35 (+0x8c)
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;                                      // 37 (+0x94)
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                             // 40
+    virtual void Stop();                                                  // 41 (+0xa4)
+    virtual void enable();
+    virtual void disable();
+    virtual void init();                                                  // 44 (+0xb0)
+    virtual void clean();                                                 // 45
+    virtual int applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                     // 50
+    virtual void playSFX(int);                                            // 51 (+0xcc)
+
+    bool isEnabled() const;
+
+    static signed char s_type[];
+
+    unsigned short flags4;                          // +0x04
+    unsigned char unobserved6[0x10 - 0x06];
+    glitch::scene::ISceneNode* sceneNode;           // +0x10
+    unsigned char unobserved14[0x18 - 0x14];
+    PhysicAttributes* physics;                      // +0x18
+    int mayhemDisabled;                             // +0x1c
+    unsigned char unobserved20[0x24 - 0x20];
+    unsigned char objectType;                       // +0x24, index into s_type
+    unsigned char unobserved25[0x2c - 0x25];
+};
+
+// ---------------------------------------------------------------------------
+// Character: LevelObject, unrecovered prefix data, and the event-listener base at +0x3d0.
+
+struct CharacterPrefixFields {
+    CharacterAnimator animator;                     // Character +0x2c
+    unsigned char unobserved30[0x2e0 - 0x30];
+    int animationSetId;                             // Character +0x2e0
+    unsigned char unobserved2e4[0x2f0 - 0x2e4];
+    glitch::scene::ISceneNode* shadowNode;          // Character +0x2f0
+    unsigned char unobserved2f4[0x3d0 - 0x2f4];
+};
+
+class EventListener {
+public:
+    virtual ~EventListener();
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
+};
+
+class Character : public LevelObject, public CharacterPrefixFields, public EventListener {
+public:
+    virtual ~Character();
+    // LevelObject slots that retail Character overrides.
+    virtual void aiSetSource(LevelObject*);
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vector3 getTargetingOffset() const;
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual Vector3 GetPosition() const;
+    virtual void SetPosition(const Vector3&);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
+    virtual Vector3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Stop();
+    virtual void enable();
+    virtual void disable();
+    virtual void init();
+    virtual void clean();
+    virtual int applyDamage(int, int, LevelObject*);
+    virtual void playSFX(int);
+
+    // Character's own slots, retail order from 52 (+0xd0).
+    virtual void Load(const Structs::GameObjectBasic&, glitch::collada::CColladaFactory*); // 52
+    virtual void aiSetIntention(int);                                     // 53 (+0xd4)
+    virtual void finishedStopDriving();
+    virtual bool hasMeleeToken() const;                                   // 55
+    virtual void accelerate(float);
+    virtual void brake(float);
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;                      // 60
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void render();                                                // 65
+    virtual void setVehicle(Vehicle*);
+    virtual Vehicle* getVehicle() const;
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover();                                             // 70
+    virtual void leaveCover();
+    virtual void setLockTarget(Character*);
+    virtual Character* getLockTarget() const;
+    virtual void setCameraOffset(const Vector3&);
+    virtual Vector3 getCameraOffset() const;                              // 75
+    virtual void leaveCombat();
+    virtual void fall();
+    virtual void land();
+    virtual Weapon* getWeapon() const;
+    virtual WeaponInfos* getWeaponInfos() const;                          // 80
+    virtual void teleportTo(const LevelObject*);
+    virtual void orientTowards(Vector3&);
+    virtual void moveOutOfVehicle(bool);
+    virtual void startDriving();
+    virtual void drive();                                                 // 85
+    virtual void stopDrive();
+    virtual void show(bool);
+    virtual void hide();
+    virtual void damageArmor(int);
+    virtual void onEvent(const IEvent*, const EventManager*);             // 90
+    virtual void* getAIController() const;
+    virtual bool hasGun() const;
+    virtual bool isInSnipingHUD();
+    virtual void AOEDamage(LevelObject*, Vector3, Vector3, float, float, int);
+    virtual void move(float, float);                                      // 95
+    virtual void setNextAnimation(int, int, bool, int);
+    virtual void setAnimation(int, float, bool, int, int, AnimationEndCallback);   // 97 (+0x184)
+    virtual void setAnimation2(int, float, bool, int, int, AnimationEndCallback);  // 98 (+0x188)
+    virtual bool isTargetable();
+    virtual bool canDetect(Character*);                                   // 100
+    virtual float getThreatFactor(Character*);                            // 101
+
+    bool isCurrentPlayer() const;
+    bool isPlayer() const;
+    bool isInAVehicle() const;
+    bool isDown() const;
+    bool isKnockedOut() const;
+    bool wantToMeleeHit() const;
+    void removeSubAnimation(int blend);
+    void drawWeapon();
+    void resetCollisions();
+    void getOutOfVehicle(bool first, bool second);
+    void goToIdle();
+    void teleportShapeToVehicle();
+    void initAsPassenger();
+    Vector3 getCoverDestination() const;
+    void setDestination(const Vector3& destination, int mode);
+    void cleanPhysic();
+    Character* getTarget() const { return reinterpret_cast<Character*>(target); }
+
+    unsigned char unobserved3d4[0x450 - 0x3d4];
+    bool coverFlag;                                 // +0x450
+    unsigned char unobserved451[0x453 - 0x451];
+    bool enteringVehicle;                           // +0x453
+    unsigned char unobserved454;
+    bool stopFlag455;                               // +0x455
+    bool stopFlag456;
+    bool stopFlag457;
+    bool stopFlag458;
+    bool stopFlag459;                               // +0x459
+    unsigned char unobserved45a[0x460 - 0x45a];
+    unsigned int stateFlags;                        // +0x460
+    int loaded464;                                  // +0x464
+    unsigned char unobserved468[0x484 - 0x468];
+    int coverObject;                                // +0x484
+    unsigned char unobserved488[0x4ec - 0x488];
+    int loaded4ec;                                  // +0x4ec
+    unsigned char unobserved4f0[0x4f4 - 0x4f0];
+    b2FilterData collisionFilter;                   // +0x4f4
+    unsigned char unobserved4fa[0x550 - 0x4fa];
+    b2Body* body;                                   // +0x550
+    unsigned char unobserved554[0x558 - 0x554];
+    Vehicle* vehicle;                               // +0x558
+    unsigned char unobserved55c[0x574 - 0x55c];
+    int maxHealth;                                  // +0x574
+    int health;                                     // +0x578
+    int armor;                                      // +0x57c
+    unsigned char unobserved580[0x584 - 0x580];
+    unsigned int movementFlags;                     // +0x584
+    int loaded588;                                  // +0x588
+    unsigned char unobserved58c[0x598 - 0x58c];
+    int faction;                                    // +0x598
+    unsigned char unobserved59c[0x5bc - 0x59c];
+    int loaded5bc;                                  // +0x5bc
+    unsigned char unobserved5c0[0x5d8 - 0x5c0];
+    int loaded5d8;                                  // +0x5d8
+    unsigned char unobserved5dc[0x649 - 0x5dc];
+    bool drivingInput;                              // +0x649
+    unsigned char unobserved64a[0x64c - 0x64a];
+    LevelObject* target;                            // +0x64c
+};
+
+// Primary base of Player (and secondary base of Vehicle) holding only getMarkerType. Its
+// real name is not recovered.
+class MarkerInterface {
+public:
+    virtual int getMarkerType() = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Vehicle (partial): LevelObject overrides and own slots in retail _ZTV7Vehicle order.
+
+class Vehicle : public LevelObject, public MarkerInterface {
+public:
+    virtual ~Vehicle();
+    virtual void SetPosition(const Vector3&);
+    virtual float getSpeed() const;
+    virtual float getHeight() const;
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual void Stop();
+
+    virtual void UpdateCarSounds();                         // 52
+    virtual int getSmallImpactSound();
+    virtual int getMediumImpactSound();
+    virtual int getHardImpactSound();                       // 55
+    virtual void menuCleanup();
+    virtual void Load(const void*);
+    virtual void loadExtraNodeElements();
+    virtual int getClosestEntryPoint(const Character&);
+    virtual void startDriving();                            // 60 (+0xf0)
+    virtual void stopDriving();
+    virtual void playDriveSfx(unsigned int);
+    virtual int getLeftEnterAnimation() const = 0;
+    virtual int getRightEnterAnimation() const = 0;
+    virtual int getLeftExitAnimation() const = 0;           // 65
+    virtual int getRightExitAnimation() const = 0;
+    virtual void spinWheels(float);
+    virtual void turn(bool left, float amount);
+    virtual void motionPitch(float);
+    virtual void step();                                    // 70
+    virtual void stepPhysic();
+    virtual void CreateWheels(Box2DUserInfo*);
+    virtual void DestroyWheels();
+    virtual void ResetBodyPosition();
+    virtual bool isDoorClear(bool leftDoor, b2Body* body);  // 75
+    virtual void cleanTargets();
+    virtual bool hasDoors() const = 0;
+    virtual bool hasWheels() const;
+    virtual bool shouldOverrideCharacterTurn() const;
+    virtual bool shouldOverrideCharacterLean() const;       // 80
+    virtual float getTurnIntensity() const;
+    virtual bool turningRight() const;
+    virtual void _processAccel(int);
+    virtual void _processBrake(int time);
+    virtual void _processReverse(int);                      // 85
+    virtual void _applyStopCondition();
+    virtual void _handleDestruction(int);
+    virtual void _setFire(int);
+    virtual void loadExplosion() = 0;
+    virtual void UpdatePhysic(float) = 0;                   // 90
+    virtual void UpdateCarTireTrails(int, int);
+    virtual void* getTrails() const;
+    virtual void* getTireSmoke() const;
+    virtual int getMarkerType();
+    virtual bool isDoorOpened(bool left) const;             // 95
+    virtual bool isDoorOpening(bool left) const;
+    virtual void collision(Vector3, int, Vehicle*);
+    virtual int getImpactSound(float force, int material, Vehicle* other);
+    virtual void respondToCollision(const Vector3&, float) = 0;
+    virtual float getMaxSpeed() const;                      // 100 (+0x190)
+
+    static bool s_radioOn;
+
+    bool isAirborne() const;
+    bool isOnWater() const;
+    void rent(bool rented);
+    int getcarAchievementID();
+    bool getHasBeenStolen();
+    void setHasBeenStolen();
+    void resetPreviousPos();
+    void addPassenger(Character* passenger);
+    glitch::scene::ISceneNode* getNearestDoorDummy(Vector3 position);
+    bool isLeftDoor(const glitch::scene::ISceneNode* door) const;
+
+    unsigned char unobserved30[0x124 - 0x30];
+    bool boatFlag;                                  // +0x124, suppresses the camera side switch
+    unsigned char unobserved125[0x180 - 0x125];
+    unsigned int flags;                             // +0x180
+    unsigned char unobserved184[0x280 - 0x184];
+    Character* driver;                              // +0x280
+    unsigned char unobserved284[0x29c - 0x284];
+    float targetSpeed29c;                           // +0x29c
+};
+
+// ---------------------------------------------------------------------------
+// Player: MarkerInterface primary, Character at +4 (its listener base at +980).
+
+struct PlayerResourceSlot {
+    void* resource;
+    unsigned char unobserved4[24];
+};
+
+class Player : public MarkerInterface, public Character {
+public:
+    // Primary slots in retail _ZTV6Player order.
+    // Retail WEAK (header inline): getMarkerType, getWeaponInfos, isTargetable and
+    // hasFinishedEnteringVehicle, kept by the vtable this file emits.
+    virtual int getMarkerType() { return -1; }                            // 0
+    virtual ~Player();
+    virtual void Load(const Structs::Player&, glitch::collada::CColladaFactory*); // 3
+    virtual void enable();
+    virtual bool isInSnipingHUD();                                        // 5 (+0x14)
+    virtual void leaveCombat();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void setVehicle(Vehicle*);                                    // 9 (+0x24)
+    virtual void move(float, float);                                      // 10
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual void show(bool);                                              // 13 (+0x34)
+    virtual void hide();
+    virtual int applyDamage(int, int, LevelObject*);                      // 15
+    virtual void startDriving();
+    virtual Vehicle* getVehicle() const;                                  // 17 (+0x44)
+    virtual Weapon* getWeapon() const;                                    // 18 (+0x48)
+    virtual void disable();
+    virtual void teleportTo(const LevelObject*);                          // 20 (+0x50)
+    virtual void finishedStopDriving();                                   // 21 (+0x54)
+    virtual void drive();                                                 // 22 (+0x58)
+    virtual void stopDrive();                                             // 23 (+0x5c)
+    virtual void moveOutOfVehicle(bool);                                  // 24 (+0x60)
+    virtual void moveTo(LevelObject*);                                    // 25
+    virtual void die(bool, bool);
+    virtual void damageArmor(int);
+    virtual void debug(glitch::video::IVideoDriver*);
+    virtual void setWeapon(int);
+    virtual void pollForCover();                                          // 30
+    virtual void toggleInCover();
+    virtual void takeCover();
+    virtual void leaveCover();                                            // 33 (+0x84)
+    virtual bool isCovered() const;                                       // 34 (+0x88)
+    virtual bool inCoverRange() const;                                    // 35
+    virtual WeaponInfos* getWeaponInfos() const { return weaponInfos; }   // 36 (+0x90)
+    virtual bool isTargetable() { return true; }
+    virtual bool canDetect(Character*);
+    virtual float getThreatFactor(Character*);
+    virtual bool hasFinishedEnteringVehicle() const                       // 40
+    {
+        return (movementFlags & 0x1000) != 0;
+    }
+    virtual bool hasGun() const;                                          // 41
+
+    enum eContext { CONTEXT_0 };
+
+    static void DeletePlayer();
+    LevelObject* _GetTarget();
+    void _SetTarget(LevelObject* target, bool force);
+    void initMoveTo(const Vehicle* vehicle);
+    void richAsCroesus(bool rich);
+    bool isRichAsCroesus() const;
+    void cleanDriving();
+    void stopStealingVehicle();
+    void setCash(int value);
+    void addCurrentDriftDistance(float distance);
+    void addCurrentJumpDistance(float distance);
+    void lockSwitchWeapon();
+    void unlockSwitchWeapon();
+    void toggleCoverControl();
+    void storePosition();
+    void restorePosition();
+    void setCollisionMask(int mask);
+    void equipBestMeleeWeapon();
+    void equipBestWeapon();
+    void showWeaponSelector();
+    void onTargetCancelled();
+    void onTargetDie();
+    void clearPhotoTargets();
+    void justStoleCar(Vehicle* car);
+    void jumpFinished();
+    void driftFinished();
+    void addDistanceTravelled(float distance, int mode);
+    void addArmor(int armor);
+    void addHealth(int health);
+    void subCash(int amount);
+    void addCash(int amount, int reason);
+    void setClosestShop(Shop* shop);
+    bool isFacingTarget();
+    void switchWeapon(int direction, bool instant);
+    void updateAnim(float time);
+    void ResetPlayerTest(bool);
+    void switchContext(eContext context, bool force);
+    void stopDriving(bool exitImmediately);
+    void onTargetReached();
+    void setLastUsedVehicle(Vehicle* vehicle);
+    void onObjectKilled(LevelObject* object);
+    Character* getTargetInSniperScope();
+    void lockTarget(LevelObject* target, bool force);
+    void delockTarget();
+
+    static Player* s_player;
+    static Player* s_defaultPlayer;
+
+    unsigned char unobserved654[0x674 - 0x654];
+    int drivingState;                               // +0x674
+    bool canLock;                                   // +0x678
+    bool locking;                                   // +0x679
+    bool locked;                                    // +0x67a
+    unsigned char unobserved67b[0x688 - 0x67b];
+    unsigned int lockTime;                          // +0x688
+    int coverRequest;                               // +0x68c
+    unsigned int coverTime;                         // +0x690
+    unsigned char unobserved694[0x698 - 0x694];
+    unsigned int delockTime;                        // +0x698
+    unsigned char unobserved69c[0x6cc - 0x69c];
+    int loaded6cc;                                  // +0x6cc
+    int loaded6d0;                                  // +0x6d0
+    unsigned char unobserved6d4[0x6e4 - 0x6d4];
+    int pendingAnimation;                           // +0x6e4
+    unsigned char unobserved6e8[0x704 - 0x6e8];
+    Vehicle* stealVehicle;                          // +0x704
+    Vehicle* lastUsedVehicle;                       // +0x708
+    Shop* closestShop;                              // +0x70c
+    Vehicle* moveTarget;                            // +0x710
+    bool cinematicVehicle;                          // +0x714
+    unsigned char unobserved715;
+    bool invulnerable;                              // +0x716
+    unsigned char unobserved717[0x71c - 0x717];
+    bool stopFlag71c;                               // +0x71c
+    unsigned char unobserved71d[0x748 - 0x71d];
+    bool rich;                                      // +0x748
+    unsigned char unobserved749[0x74c - 0x749];
+    int cash;                                       // +0x74c
+    unsigned char unobserved750[0x754 - 0x750];
+    int skippedSlot;                                // +0x754, slot index the destructor leaves alone
+    glitch::scene::ISceneNode* resourceNodes[2];    // +0x758
+    unsigned char unobserved760[0x768 - 0x760];
+    union {
+        PlayerResourceSlot resourceSlots[2];        // +0x768 (only .resource is read)
+        struct {
+            unsigned char unobserved768[0x798 - 0x768];
+            int coverControl;                       // +0x798
+            int coverRange;                         // +0x79c (4: leaving cover)
+        };
+    };
+    int distanceOnFoot;                             // +0x7a0
+    int distanceByCarBike;                          // +0x7a4
+    int distanceByChopper;                          // +0x7a8
+    int distanceByBoat;                             // +0x7ac
+    int driftDistance;                              // +0x7b0
+    int jumpDistance;                               // +0x7b4
+    unsigned char unobserved7b8[0x7c8 - 0x7b8];
+    bool restorePending;                            // +0x7c8
+    Vector3 savedPosition;                          // +0x7cc
+    unsigned short savedMatID;                      // +0x7d8
+    unsigned short savedTriID;                      // +0x7da
+    CustomVector<LevelObject*> photoTargets;        // +0x7dc
+    bool switchWeaponLocked;                        // +0x7e8
+    unsigned char unobserved7e9[0x7ec - 0x7e9];
+    WeaponInfos* weaponInfos;                       // +0x7ec
+};
+
+enum { PLAYER_MAX_ARMOR = 200 };
+
+// ---------------------------------------------------------------------------
+// Player bodies, retail address order. GCC emits the ARM _ZThn4_ thunk of each override of
+// a Character virtual immediately before its Thumb body.
+
+void Player::DeletePlayer()
+{
+    delete s_player;
+    s_player = 0;
+    s_defaultPlayer = 0;
+}
+
+void Player::cleanDriving()
+{
+    drivingInput = false;
+    enteringVehicle = false;
+}
+
+void Player::hide()
+{
+    movementFlags |= 0x800;
+    shadowNode->setVisible(false);
+    sceneNode->setVisible(false);
+}
+
+void Player::show(bool)
+{
+    movementFlags &= ~0x800u;
+    shadowNode->setVisible(true);
+    sceneNode->setVisible(true);
+}
+
+LevelObject* Player::_GetTarget()
+{
+    return target;
+}
+
+void Player::initMoveTo(const Vehicle* vehicle)
+{
+    moveTarget = const_cast<Vehicle*>(vehicle);
+}
+
+void Player::stopStealingVehicle()
+{
+    if (stealVehicle && stealVehicle->driver)
+        stealVehicle->driver->movementFlags |= 0x800000;
+    moveTarget = 0;
+    stealVehicle = 0;
+    aiSetVehicle(0);
+    setVehicle(0);
+    stateFlags &= ~2u;
+    aiSetDestination(0);
+}
+
+void Player::richAsCroesus(bool value)
+{
+    rich = value;
+}
+
+bool Player::isRichAsCroesus() const
+{
+    return rich;
+}
+
+void Player::setCash(int value)
+{
+    if (!rich || cash < value)
+        cash = value;
+}
+
+void Player::addCurrentDriftDistance(float distance)
+{
+    driftDistance = static_cast<int>(driftDistance + distance);
+}
+
+void Player::addCurrentJumpDistance(float distance)
+{
+    jumpDistance = static_cast<int>(jumpDistance + distance);
+}
+
+void Player::lockSwitchWeapon()
+{
+    switchWeaponLocked = true;
+}
+
+void Player::unlockSwitchWeapon()
+{
+    switchWeaponLocked = false;
+}
+
+void Player::toggleCoverControl()
+{
+    if (coverControl == 1)
+        coverControl = 0;
+    else
+        coverControl = 1;
+}
+
+bool Player::inCoverRange() const
+{
+    return coverRange != 4;
+}
+
+void Player::storePosition()
+{
+    savedPosition = GetPosition();
+    savedMatID = GetMatID();
+    savedTriID = GetTriID();
+    printf("storePosition: (% f, % f, % f)\n", savedPosition.X, savedPosition.Y,
+        savedPosition.Z);
+    restorePending = true;
+}
+
+void Player::restorePosition()
+{
+    if (!restorePending)
+        return;
+    printf("restorePosition: (% f, % f, % f)\n", savedPosition.X, savedPosition.Y, savedPosition.Z);
+    if (isInAVehicle()) {
+        Vehicle* car = getVehicle();
+        car->SetPosition(Vector3(savedPosition.X + 0.0f, savedPosition.Y + 0.0f, savedPosition.Z + 500.0f));
+        getVehicle()->physics->Init(savedMatID, savedTriID, getVehicle()->GetPosition());
+        getVehicle()->physics->ResetPlaneGrounds();
+    } else {
+        SetPosition(savedPosition);
+        physics->Init(savedMatID, savedTriID, GetPosition());
+        physics->ResetPlaneGrounds();
+    }
+    restorePending = false;
+}
+
+void Player::setCollisionMask(int mask)
+{
+    if (!body)
+        return;
+    for (b2Shape* shape = body->m_shapeList; shape; shape = shape->m_next) {
+        if (shape->m_filter.maskBits != mask) {
+            b2FilterData filter = collisionFilter;
+            filter.maskBits = mask;
+            shape->m_filter = filter;
+            PhysicAttributes::s_world->Refilter(shape);
+        }
+    }
+}
+
+void Player::equipBestMeleeWeapon()
+{
+    setWeapon(WeaponManager::s_weaponManager->getBestUnlockedMeleeWeapon(*getWeaponInfos()));
+}
+
+void Player::equipBestWeapon()
+{
+    setWeapon(WeaponManager::s_weaponManager->getBestUnlockedWeapon(*getWeaponInfos()));
+}
+
+bool Player::hasGun() const
+{
+    return WeaponManager::s_weaponManager->hasUnlockedGun(*getWeaponInfos());
+}
+
+void Player::showWeaponSelector()
+{
+    if (isInAVehicle())
+        WeaponManager::s_weaponManager->isWeaponUsableFromVehicle(*this, getWeapon());
+    else
+        WeaponManager::s_weaponManager->showWeaponSelector(*getWeaponInfos());
+}
+
+float Player::getThreatFactor(Character* other)
+{
+    float factor = !other->isInAVehicle() ? 1.0f : 0.5f;
+    if (other->faction == 2)
+        return 2.0f;
+    if (other == getTarget())
+        factor *= 1.5f;
+    if (other->getTarget() == this)
+        factor *= 1.5f;
+    if (other->isDown())
+        factor *= 0.25f;
+    if (other->isKnockedOut())
+        factor *= 0.0f;
+    if (other->faction == 1)
+        factor *= 0.0f;
+    else
+        factor *= 1.5f;
+    return (float)-FactionsManager::getInstance()->getReputationLevel(faction, other->faction) + factor;
+}
+
+bool Player::isCovered() const
+{
+    return Character::isCovered();
+}
+
+void Player::leaveCover()
+{
+    if (isCurrentPlayer())
+        coverRange = 4;
+    if (coverObject)
+        setCollisionMask(0xffff);
+    Character::leaveCover();
+}
+
+void Player::takeCover()
+{
+    if (isCurrentPlayer()) {
+        if (coverControl == 1) {
+            if (coverRange == 3) {
+                if (isInSnipingHUD())
+                    return;
+                const unsigned int now = Application::GetInstance()->device->timer->getTime();
+                if (__builtin_expect(now < coverTime + 300, 1))
+                    return;
+            } else {
+                if (coverRange != 1 && coverRange != 2)
+                    coverRange = 0;
+                return;
+            }
+        } else {
+            const unsigned int now = Application::GetInstance()->device->timer->getTime();
+            if (__builtin_expect(now >= coverTime + 300, 0))
+                coverRange = 3;
+            else
+                return;
+        }
+    }
+    setCollisionMask(0xfffb);
+    Character::takeCover();
+}
+
+void Player::onTargetCancelled()
+{
+    Stop();
+    CHudManager::s_hudManager->activateScreen();
+    stopStealingVehicle();
+}
+
+void Player::toggleInCover()
+{
+    switch (coverRange) {
+    case 0:
+        if (__builtin_expect((stateFlags & 2) && !(movementFlags & 0x10000), 0)) {
+            CHudManager::s_hudManager->activateScreen();
+            stopStealingVehicle();
+        }
+        movementFlags |= 0x400000;
+        aiSetDestination(0);
+        setDestination(getCoverDestination(), 31);
+        coverRange = 1;
+        break;
+    case 1:
+        coverFlag = false;
+        coverRange = 4;
+        break;
+    case 2:
+        coverTime = 0;
+        coverRange = 3;
+        setCollisionMask(0xfffb);
+        Character::takeCover();
+        break;
+    case 3:
+        coverRange = 4;
+        setCollisionMask(0xffff);
+        Character::leaveCover();
+        break;
+    }
+}
+
+void Player::pollForCover()
+{
+    if (!isCurrentPlayer() || coverControl || coverRequest) {
+        Character::pollForCover();
+        return;
+    }
+    if (!coverObject)
+        return;
+    Character::pollForCover();
+}
+
+void Player::onTargetDie()
+{
+    removeSubAnimation(0);
+    drawWeapon();
+    lockTime = Application::GetInstance()->device->timer->getTime();
+}
+
+void Player::clearPhotoTargets()
+{
+    if (photoTargets.start != photoTargets.finish)
+        photoTargets.finish = photoTargets.start;
+}
+
+void Player::justStoleCar(Vehicle* car)
+{
+    if (!car)
+        return;
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    achievements->recordAllCar(car->getcarAchievementID());
+    if (!car->getHasBeenStolen() && !(car->flags & 0x10000))
+        achievements->recordCarStolen(car->getcarAchievementID());
+    car->setHasBeenStolen();
+    car->resetPreviousPos();
+    Character* carDriver = car->driver;
+    if (carDriver && !(carDriver->movementFlags & 4))
+        carDriver->movementFlags &= ~0x800000;
+}
+
+void Player::jumpFinished()
+{
+    int jump = jumpDistance / 100;
+    if (jump > 0)
+        AchievementManager::s_achievementManager->recordJump(jump);
+    jumpDistance = 0;
+}
+
+void Player::driftFinished()
+{
+    if (driftDistance >= 100)
+        AchievementManager::s_achievementManager->recordDrift(driftDistance / 100);
+    driftDistance = 0;
+}
+
+void Player::addDistanceTravelled(float distance, int mode)
+{
+    switch (mode) {
+    case 0:
+        distanceOnFoot = (int)((float)distanceOnFoot + distance);
+        if (distanceOnFoot > 99999) {
+            distanceOnFoot = 0;
+            AchievementManager::s_achievementManager->recordDistanceOnFoot();
+        }
+        break;
+    case 1:
+        distanceByCarBike = (int)((float)distanceByCarBike + distance);
+        if (distanceByCarBike > 99999) {
+            distanceByCarBike = 0;
+            AchievementManager::s_achievementManager->recordDistanceByCarBike();
+        }
+        break;
+    case 2:
+        distanceByChopper = (int)((float)distanceByChopper + distance);
+        if (distanceByChopper > 99999) {
+            distanceByChopper = 0;
+            AchievementManager::s_achievementManager->recordDistanceByChopper();
+        }
+        break;
+    case 3:
+        distanceByBoat = (int)((float)distanceByBoat + distance);
+        if (distanceByBoat > 99999) {
+            distanceByBoat = 0;
+            AchievementManager::s_achievementManager->recordDistanceByBoat();
+        }
+        break;
+    }
+}
+
+void Player::addArmor(int amount)
+{
+    CHudManager::s_hudManager->pokeArmorBar(true);
+    armor += amount;
+    if (armor > PLAYER_MAX_ARMOR)
+        armor = PLAYER_MAX_ARMOR;
+}
+
+void Player::damageArmor(int amount)
+{
+    CHudManager::s_hudManager->pokeArmorBar(false);
+    Character::damageArmor(amount);
+}
+
+void Player::addHealth(int amount)
+{
+    CHudManager::s_hudManager->pokeHealthBar(true);
+    health += amount;
+    if (health > maxHealth)
+        health = maxHealth;
+}
+
+void Player::subCash(int amount)
+{
+    if (rich && amount >= 0)
+        return;
+    if (amount > cash)
+        amount = cash;
+    cash -= amount;
+    AchievementManager::s_achievementManager->recordCashSpent(amount);
+    CHudManager::s_hudManager->subCash(amount);
+}
+
+void Player::addCash(int amount, int)
+{
+    if (rich && amount <= 0)
+        return;
+    cash += amount;
+    CHudManager::s_hudManager->addCash(amount);
+}
+
+void Player::setClosestShop(Shop* shop)
+{
+    if (closestShop && closestShop != shop)
+        closestShop->trigger(false);
+    closestShop = shop;
+}
+
+bool Player::isInSnipingHUD()
+{
+    CHudManager* hud = CHudManager::s_hudManager;
+    return hud->isInSniperHud() || hud->isInCameraHud();
+}
+
+bool Player::isFacingTarget()
+{
+    LevelObject* object = _GetTarget();
+    Vector3 direction = object->GetPosition() - GetPosition();
+    direction.Z = 0.0f;
+    direction.normalize();
+    Vector3 forward = GetFront();
+    forward.Z = 0.0f;
+    forward.normalize();
+    return forward.dotProduct(direction) > 0.9f;
+}
+
+Weapon* Player::getWeapon() const
+{
+    return WeaponManager::s_weaponManager->getCurrentWeapon(*getWeaponInfos());
+}
+
+void Player::updateAnim(float time)
+{
+    if (!animator.isCurrentMainAnimation(-1) && animator.updateAnimation(time)
+        && pendingAnimation != -1) {
+        setAnimation(pendingAnimation, 1.0f, true, 7, 125, 0);
+        pendingAnimation = -1;
+    }
+}
+
+void Player::setProperty(int property, int value)
+{
+    Character::setProperty(property, value);
+}
+
+int Player::getProperty(int property) const
+{
+    return Character::getProperty(property);
+}
+
+Player::~Player()
+{
+    WeaponManager::s_weaponManager->releaseWeaponInfos(weaponInfos);
+    weaponInfos = 0;
+    cleanPhysic();
+    ResourceOwner* owner = Application::GetInstance()->device->holder->owner;
+    for (int i = 0; i < 2; ++i) {
+        if (i != skippedSlot) {
+            if (resourceNodes[i]) {
+                resourceNodes[i]->remove();
+                resourceNodes[i]->drop();
+            }
+            if (resourceSlots[i].resource)
+                owner->release(resourceSlots[i].resource);
+        }
+    }
+    Character::clean();
+    delete physics;
+    physics = 0;
+    if (body) {
+        Box2DUserInfo* info = static_cast<Box2DUserInfo*>(body->userData);
+        if (info) {
+            info->~Box2DUserInfo();
+            Box2DUserInfo::Free(info);
+        }
+        PhysicAttributes::s_world->DestroyBody(body);
+        body = 0;
+    }
+}
+
+void Player::enable()
+{
+    if (!isCurrentPlayer()) {
+        resetCollisions();
+        Character::enable();
+        show(false);
+    }
+}
+
+void Player::Load(const Structs::Player& data, glitch::collada::CColladaFactory*)
+{
+    loaded4ec = data.unknown4c;
+    loaded588 = data.unknown64;
+    Character::Load(data, 0);
+    loaded464 = data.unknown5c;
+    animationSetId = data.animationSet;
+    animator.animationSet = AnimationManager::getInstance()->getAnimationSet(animationSetId);
+    loaded6cc = data.unknown68;
+    loaded6d0 = data.unknown60;
+    switchContext(CONTEXT_0, false);
+    AnimationManager::getInstance()->getCombatAnimList(*this, *getWeapon());
+    loaded5d8 = data.unknown6c;
+    init();
+    loaded5bc = data.unknown58;
+    WeaponManager::s_weaponManager->unlimitedAmmo(*getWeaponInfos(), true);
+}
+
+int Player::applyDamage(int damage, int type, LevelObject* source)
+{
+    if (source) {
+        Character* attacker = reinterpret_cast<Character*>(source);
+        if (!attacker->isPlayer() && GameObjectManager::isCharacter(source)
+            && FactionsManager::getInstance()->isFriendly(faction, attacker->faction))
+            return 0;
+    }
+    if (__builtin_expect(isCurrentPlayer(), 0) && CHudManager::s_hudManager->isInSniperHud()) {
+        if (type)
+            Application::GetInstance()->controlManager->exitSniping(
+                !ScriptManager::getInstance()->isInCinematic(), false);
+        else
+            Explosion::s_cameraShakeTimer = 500.0f;
+    }
+    if (__builtin_expect(!invulnerable, 0)) {
+        CHudManager::s_hudManager->pokeHealthBar(false);
+        return Character::applyDamage(damage, type, source);
+    }
+    return 0;
+}
+
+void Player::drive()
+{
+    Character::drive();
+    aiSetVehicle(0);
+    moveTarget = 0;
+    if (isCurrentPlayer()) {
+        Application::GetInstance()->controlManager->enterVehicle(this, vehicle,
+            !ScriptManager::getInstance()->isInCinematic());
+        CHudManager* hud = CHudManager::s_hudManager;
+        getVehicle();
+        if (Vehicle::s_radioOn) {
+            hud->radio->visible = true;
+            hud->radioButton->flags &= ~1u;
+        } else {
+            hud->radio->visible = false;
+            hud->radioButton->flags |= 1;
+        }
+        hud = CHudManager::s_hudManager;
+        Vehicle* car = getVehicle();
+        if (hud->speedometer)
+            hud->speedometer->vehicle = car;
+    }
+    switchWeapon(1, false);
+}
+
+Vehicle* Player::getVehicle() const
+{
+    if (ScriptManager::getInstance()->isInCinematic() && !cinematicVehicle
+        && !ScriptManager::getInstance()->areBlockingCommandsSkipped())
+        return 0;
+    return vehicle;
+}
+
+void Player::stopDriving(bool exitImmediately)
+{
+    stopDrive();
+    aiSetVehicle(vehicle);
+    if (vehicle->getSpeed() > 18.0f
+        || (vehicle->isAirborne() && vehicle->getHeight() >= 300.0f)
+        || (vehicle->isOnWater() && !GameObjectManager::isBoat(vehicle)))
+        aiSetIntention(8);
+    else
+        aiSetIntention(4);
+    if (exitImmediately)
+        drivingState = 1;
+    else
+        drivingState = 2;
+    teleportShapeToVehicle();
+    Application* application = Application::GetInstance();
+    if (isCurrentPlayer())
+        application->controlManager->lock();
+    show(false);
+    EnvZoneMgr::Get()->StartAmbientSound();
+}
+
+void Player::teleportTo(const LevelObject* destination)
+{
+    if (isInAVehicle()) {
+        stopDriving(true);
+        if (getVehicle())
+            getVehicle()->Stop();
+        setAnimation2(83, 1.0f, false, 6, 125, 0);
+        Application::GetInstance()->controlManager->exitVehicle(
+            !ScriptManager::getInstance()->isInCinematic());
+        if (CHudManager::s_hudManager->speedometer)
+            CHudManager::s_hudManager->speedometer->owner = this;
+        getWeapon()->show();
+        setVehicle(0);
+    }
+    ResetPlayerTest(false);
+    sceneNode->setRotation(destination->GetRotation());
+    SetPosition(destination->GetPosition());
+    physics->Init(destination->GetMatID(), destination->GetTriID(), GetPosition());
+}
+
+void Player::startDriving()
+{
+    Character::startDriving();
+    vehicle->startDriving();
+    vehicle->flags &= ~0x20000000;
+    Vehicle* car = vehicle;
+    float speed = car->getMaxSpeed();
+    if (!(car->flags & 0x20000000))
+        car->targetSpeed29c = speed;
+    drivingState = 1;
+    if (isCurrentPlayer()) {
+        EnvZoneMgr::Get()->StopAmbientSounds();
+        CHudManager::s_hudManager->activateScreen();
+        ScriptManager::getInstance()->playerDrives(vehicle);
+    }
+}
+
+void Player::onTargetReached()
+{
+    getWeapon()->hide();
+    justStoleCar(moveTarget);
+    moveTarget = 0;
+}
+
+void Player::_SetTarget(LevelObject* newTarget, bool)
+{
+    if (target && LevelObject::s_type[target->objectType] == 8)
+        reinterpret_cast<NPC*>(target)->notifyTargeted(false, this);
+    target = newTarget;
+    locked = newTarget != 0;
+    if (locked && __builtin_expect(LevelObject::s_type[newTarget->objectType] == 8, 0))
+        reinterpret_cast<NPC*>(newTarget)->notifyTargeted(true, this);
+    Lock::getInstance()->setTarget(target);
+}
+
+void Player::setLastUsedVehicle(Vehicle* car)
+{
+    if (lastUsedVehicle && (lastUsedVehicle->flags & 0x10000))
+        lastUsedVehicle->rent(false);
+    lastUsedVehicle = car;
+}
+
+void Player::setVehicle(Vehicle* car)
+{
+    Character::setVehicle(car);
+    if (car) {
+        if (lastUsedVehicle != car) {
+            GameObjectManager::s_gom->RemoveGameObjectOfType(vehicle->getSpawnType());
+            GameObjectManager::s_gom->AddGameObjectOfType(17);
+            vehicle->setSpawnType(17);
+        }
+        setLastUsedVehicle(car);
+    }
+}
+
+void Player::Stop()
+{
+    stopFlag71c = false;
+    stopFlag457 = false;
+    stopFlag458 = false;
+    stopFlag459 = false;
+    stopFlag456 = false;
+    stopFlag455 = false;
+    if (!isCovered())
+        Character::Stop();
+    if (vehicle)
+        vehicle->Stop();
+    body->SetLinearVelocity(b2Vec2(0.0f, 0.0f));
+    body->SetAngularVelocity(0.0f);
+}
+
+void Player::onObjectKilled(LevelObject* object)
+{
+    if (LevelObject::s_type[object->objectType] == 8) {
+        if (!(object->flags4 & 0x80))
+            return;
+        if (mayhemDisabled)
+            return;
+        if (GameObjectManager::isCop((const Character*)object))
+            WantedLevelManager::getInstance()->incrementMayhemPoints(9);
+        else if (!GameObjectManager::isCritter(object))
+            WantedLevelManager::getInstance()->incrementMayhemPoints(8);
+    } else if (GameObjectManager::isVehicle(object)) {
+        if (__builtin_expect(!(object->flags4 & 0x80), 1))
+            return;
+        if (mayhemDisabled)
+            return;
+        if (GameObjectManager::isCop(object))
+            WantedLevelManager::getInstance()->incrementMayhemPoints(2);
+        else
+            WantedLevelManager::getInstance()->incrementMayhemPoints(1);
+    }
+}
+
+Character* Player::getTargetInSniperScope()
+{
+    if (!isInSnipingHUD())
+        return 0;
+    if (getWeapon()->getWeaponType() != 14)
+        return 0;
+    return getWeapon()->getTargetPointedByWeapon(this);
+}
+
+void Player::lockTarget(LevelObject* newTarget, bool force)
+{
+    if (force) {
+        _SetTarget(newTarget, true);
+        return;
+    }
+    if (!lockTime && !isCovered() && !wantToMeleeHit())
+        return;
+    const unsigned int now = Application::GetInstance()->device->timer->getTime();
+    if (__builtin_expect(now >= delockTime + 500, 0)) {
+        locking = true;
+        target = newTarget;
+        if (isCurrentPlayer())
+            Lock::getInstance()->setTarget(newTarget);
+    }
+}
+
+void Player::delockTarget()
+{
+    if (locking) {
+        ITimer* timer = Application::GetInstance()->device->timer;
+        unsigned int now = timer->getTime();
+        delockTime = now;
+        lockTime = now;
+        if (isCovered()) {
+            lockTime = 0;
+        } else {
+            if (!animator.isCurrentSubAnimation(121))
+                removeSubAnimation(125);
+            drawWeapon();
+            ITimer* clock = Application::GetInstance()->device->timer;
+            lockTime = clock->getTime();
+        }
+    }
+    locked = false;
+    locking = false;
+    if (isCurrentPlayer())
+        Lock::getInstance()->setTarget(0);
+    target = 0;
+    if (!lockTime)
+        canLock = true;
+}
+
+void Player::stopDrive()
+{
+    if (!isCurrentPlayer())
+        return;
+    delockTarget();
+    Vehicle* car = vehicle;
+    bool left = car->isLeftDoor(car->getNearestDoorDummy(GetPosition()));
+    if (!ScriptManager::getInstance()->isInCinematic() && !vehicle->boatFlag) {
+        CameraManager::getInstance()->goToSide(left);
+        CHudManager::s_hudManager->deactivateScreen();
+    }
+    _SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+}
+
+void Player::leaveCombat()
+{
+    delockTarget();
+    Character::leaveCombat();
+}
+
+void Player::moveTo(LevelObject* destination)
+{
+    if (isInAVehicle())
+        moveOutOfVehicle(true);
+    if (GameObjectManager::isVehicle(destination)) {
+        Vehicle* car = static_cast<Vehicle*>(destination);
+        setVehicle(car);
+        stealVehicle = car;
+        enteringVehicle = true;
+        if (isCurrentPlayer() || !car->driver) {
+            if (isCurrentPlayer() && car->driver) {
+                car->addPassenger(car->driver);
+                car->driver->initAsPassenger();
+            }
+            drive();
+            movementFlags |= 0x800000;
+            getVehicle()->startDriving();
+        } else {
+            initAsPassenger();
+            car->addPassenger(this);
+            switchWeapon(1, false);
+        }
+    } else {
+        teleportTo(destination);
+    }
+    if (isCurrentPlayer())
+        SpawnPoint::IgnoreIgnoreSpawnRadius(0.25f);
+    physics->Init(destination->GetMatID(), destination->GetTriID(), GetPosition());
+}
+
+void Player::moveOutOfVehicle(bool animated)
+{
+    stopDriving(true);
+    getOutOfVehicle(true, animated);
+    finishedStopDriving();
+    cleanDriving();
+    stateFlags &= ~4u;
+    drivingState = 0;
+    resetCollisions();
+    stateFlags = 0;
+    goToIdle();
+    show(false);
+}
+
+void Player::disable()
+{
+    if (!isEnabled() || this == s_player)
+        return;
+    if (getVehicle())
+        moveOutOfVehicle(false);
+    hide();
+    Character::disable();
+    setWeapon(1);
+}

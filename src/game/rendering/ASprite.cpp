@@ -1,0 +1,591 @@
+// ASprite.cpp: one source for the retail translation unit ASprite.cpp (STT_FILE #15833),
+// verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the bodies of the
+// former per-function units ASpriteAFrameRecords.cpp ... ASpriteStubs.cpp (ASprite
+// functions only), the ASprite::Renderer parts of SceneNodeStubs.cpp and
+// BatchGridRegisterAndSpriteRenderer.cpp, plus unintegrated exact work from the Claude
+// pool worker legacy-c (ASpriteConstructors.cpp, ASpriteCreateRenderer.cpp), on one
+// class view. Functions appear in retail address order.
+//
+// Reconstructed from Miami retail assembly. Where an operation matches, names and
+// shapes follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
+// (src/game/rendering/ASprite.cpp, src/game/rendering/ASpriteData.cpp and
+// src/game/core/ASprite{,Data}.h); the WCH MIT notice is retained at
+// src/game/world/WCH-LICENSE.txt.
+//
+// Class view: ASprite (52 bytes; vtable holds only the destructor) and
+// ASprite::Renderer (28 bytes; vtable holds only the destructor). Both destructors are
+// defined here, so _ZTV7ASprite and _ZTVN7ASprite8RendererE are emitted (uncredited
+// extras). Offsets are those of the retail loads and stores; gaps are unobserved.
+// Miami reads every 16-bit serialized record field with byte loads, so the record
+// views are packed. Section offsets of the ASpriteData blob: +32 modules,
+// +36 rectangles, +40 frames, +44 frame modules, +48 animations, +52 animation frames.
+
+extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
+
+void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+
+inline void* operator new(unsigned int size, const char* filename, int line, int category)
+{
+    return CustomAlloc(size, filename, line, category);
+}
+
+void operator delete(void*) throw();
+
+// ---------------------------------------------------------------------------
+// glitch and boost views
+
+namespace glitch {
+
+class IReferenceCounted {
+public:
+    void grab() const { ++ReferenceCounter; }
+    bool drop() const;
+
+private:
+    void* vtable;
+    mutable int ReferenceCounter;           // +4
+};
+
+inline void intrusive_ptr_add_ref(const IReferenceCounted* object) { object->grab(); }
+inline void intrusive_ptr_release(const IReferenceCounted* object) { object->drop(); }
+
+namespace core {
+template<class T> struct position2d { T X, Y; };
+template<class T> struct rect {
+    position2d<T> UpperLeftCorner;
+    position2d<T> LowerRightCorner;
+};
+template<class T> struct vector2d {
+    vector2d& operator=(const vector2d& other) { X = other.X; Y = other.Y; return *this; }
+    void set(T nx, T ny) { X = nx; Y = ny; }
+    T X, Y;
+};
+template<class T> struct vector3d {
+    vector3d& operator=(const vector3d& other) { X = other.X; Y = other.Y; Z = other.Z; return *this; }
+    void set(T nx, T ny, T nz) { X = nx; Y = ny; Z = nz; }
+    T X, Y, Z;
+};
+} // namespace core
+
+namespace video {
+
+struct SColor {
+    unsigned char r, g, b, a;
+};
+
+enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 4 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    void* map(E_BUFFER_MAP_ACCESS access);
+};
+
+class ITexture : public IReferenceCounted {
+};
+
+class CMaterial;
+
+class CVertexStreams {
+public:
+    ~CVertexStreams();
+
+    int referenceCounter;                   // +0
+    unsigned char unknown4[16];
+    IBuffer* buffer;                        // +20
+};
+
+inline void intrusive_ptr_release(CVertexStreams* streams)
+{
+    if (__builtin_expect(--streams->referenceCounter == 0, 0))
+        delete streams;
+}
+
+} // namespace video
+} // namespace glitch
+
+namespace boost {
+
+template<class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr(T* p) : px(p)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+
+    intrusive_ptr& operator=(T* rhs)
+    {
+        T* old = px;
+        px = rhs;
+        if (old != 0)
+            intrusive_ptr_release(old);
+        return *this;
+    }
+
+    operator bool() const { return px != 0; }
+    T* operator->() const { return px; }
+    T* get() const { return px; }
+
+private:
+    T* px;
+};
+
+// Out of line in retail (another TU).
+template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+
+} // namespace boost
+
+namespace glitch {
+namespace video {
+
+namespace detail {
+template<class AccessType, AccessType Access>
+class SMapBufferBase {
+public:
+    explicit SMapBufferBase(const boost::intrusive_ptr<IBuffer>& buffer)
+        : Buffer(buffer), Data(buffer->map(Access))
+    {
+    }
+    ~SMapBufferBase();
+    void* get() const { return Data; }
+
+private:
+    boost::intrusive_ptr<IBuffer> Buffer;
+    void* Data;
+};
+} // namespace detail
+
+template<class AccessType, AccessType Access>
+class SMapBuffer : public detail::SMapBufferBase<AccessType, Access> {
+public:
+    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+        : detail::SMapBufferBase<AccessType, Access>(buffer)
+    {
+    }
+};
+
+class CTextureManager {
+public:
+    void removeTexture(boost::intrusive_ptr<ITexture>& texture);
+};
+
+} // namespace video
+} // namespace glitch
+
+glitch::video::CTextureManager* GetTextureManager();
+
+// ---------------------------------------------------------------------------
+// Serialized sprite data
+
+struct SpriteBounds { int left, right, top, bottom; };
+
+class ASpriteData {
+public:
+    // 28-byte frame record; firstModule at +20, first rectangle at +22.
+    struct __attribute__((packed)) Frame {
+        short moduleCount, unknown2;
+        SpriteBounds bounds;                // +4
+        short firstModule, firstRect;       // +20
+        unsigned int nameOffset;            // +24
+    };
+    // Aligned view of a frame record's head; the bounding rectangle is returned by
+    // reference, which a packed field cannot bind.
+    struct FrameHead {
+        short moduleCount, unknown2;
+        SpriteBounds bounds;                // +4
+    };
+    // 12-byte animation record; firstFrame at +2.
+    struct __attribute__((packed)) Anim {
+        short count, firstFrame;
+        unsigned int unknown4, nameOffset;
+    };
+    // 10-byte module record; kind at +0.
+    struct Module {
+        unsigned char kind, unknown1;
+        short unknown2, unknown4, width, height;
+    };
+    // 8-byte frame-module record; module index at +0.
+    struct __attribute__((packed)) FModule {
+        unsigned short module;
+        short x, y;
+        unsigned char unknown6, flags;
+    };
+    // 9-byte animation-frame record: frame at +0, time at +2, flags at +8.
+    struct __attribute__((packed)) AFrame {
+        unsigned short frame, time, unknown4, unknown6;
+        unsigned char flags;
+    };
+
+    void Swap();
+
+    int imageCount, moduleCount, rectangleCount, frameCount;       // +0..+12
+    int frameModuleCount, animationCount, animationFrameCount;     // +16..+24
+    unsigned int images, modules, rectangles, frames;              // +28..+40
+    unsigned int frameModules, animations, animationFrames;        // +44..+52
+};
+
+namespace {
+// Serialized record address: the element offset is applied to the blob
+// base first and the section offset second, as in every Miami record read.
+template<class T>
+inline const T* sectionRecord(const ASpriteData* blob, unsigned int section, int index)
+{
+    const char* element = reinterpret_cast<const char*>(blob) + index * static_cast<int>(sizeof(T));
+    return reinterpret_cast<const T*>(element + section);
+}
+} // namespace
+
+// IFileStream slot numbers come from the retail call offsets; the 64-bit size, seek and
+// tell match the register pairs in retail. Unused slots are placeholders.
+class IFileStream {
+public:
+    virtual ~IFileStream();
+    virtual unsigned long long size();
+    virtual void slot3();
+    virtual void slot4();
+    virtual int read(void* buffer, unsigned long long count);
+    virtual void slot6();
+    virtual void seek(unsigned long long position);
+    virtual unsigned long long tell();
+};
+
+// ---------------------------------------------------------------------------
+// ASprite
+
+class ASprite {
+public:
+    class Renderer {
+    public:
+        Renderer(boost::intrusive_ptr<glitch::video::ITexture> texture);
+        virtual ~Renderer();
+        void Begin();
+        void Clear();
+        void AppendQuad(const glitch::core::rect<int>& destination,
+                        const glitch::core::rect<int>& source,
+                        const glitch::video::SColor& color);
+
+    private:
+        boost::intrusive_ptr<glitch::video::ITexture> m_texture;        // +4
+        boost::intrusive_ptr<glitch::video::CMaterial> m_material;      // +8
+        float m_scaleU;                                                 // +12
+        float m_scaleV;                                                 // +16
+        boost::intrusive_ptr<glitch::video::CVertexStreams> m_streams;  // +20
+        int m_vertexCount;                                              // +24
+    };
+
+    ASprite();
+    ASprite(const ASprite& other);
+    ASprite(unsigned char* bytes);
+    ASprite(IFileStream* stream);
+    virtual ~ASprite();
+
+    static void DestroyRenderer();
+    static void CreateRenderer(boost::intrusive_ptr<glitch::video::ITexture> texture);
+    static int GetTransformFromFlags(unsigned int flags);
+
+    void _trace(const char* text) const;
+    const ASpriteData::Anim* GetAnim(int index) const;
+    const unsigned char* GetAFrame(int index) const;
+    const ASpriteData::Frame* GetFrame(int index) const;
+    const ASpriteData::FModule* GetFModule(int index) const;
+    const ASpriteData::Module* GetModule(int index) const;
+    const SpriteBounds* GetFrameRect(int frame, int rectangle) const;
+    int GetNumberOfFrameMarkers(int frame) const;
+    void GetFrameMarkers(int frame, int* output) const;
+    int GetModuleFromAFrame(int frame, int module) const;
+    int GetFrameFromAFrame(int animation, int frame) const;
+    const SpriteBounds& GetFrameBoundingRect(int frame) const;
+    const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
+    int GetAFrameTime(int animation, int frame) const;
+    int GetModuleIdx(const char* name);
+    void MakeImage(int image, unsigned int flags);
+    void _setPtr(unsigned char* bytes);
+    void _erasePtr();
+
+    static Renderer* s_renderer;
+
+private:
+    ASpriteData* data;                                          // +4
+    bool ownsData;                                              // +8
+    boost::intrusive_ptr<glitch::video::ITexture> texture;      // +12
+    unsigned char unknown16[16];
+    bool unknown32;                                             // +32
+    bool unknown33;                                             // +33
+    int unknown36;                                              // +36
+    int unknown40;                                              // +40
+    int unknown44;                                              // +44
+    int unknown48;                                              // +48
+};
+
+void ASprite::DestroyRenderer()
+{
+    if (s_renderer)
+        delete s_renderer;
+    s_renderer = 0;
+}
+
+void ASprite::Renderer::Begin()
+{
+    m_vertexCount = 0;
+}
+
+void ASprite::Renderer::Clear()
+{
+    delete this;
+}
+
+int ASprite::GetTransformFromFlags(unsigned int flags)
+{
+    if (flags & 16) {
+        if (flags & 32)
+            return 2;
+        return 1;
+    }
+    if (flags & 32)
+        return 3;
+    return 0;
+}
+
+ASprite::ASprite()
+    : data(0), ownsData(false), texture(0), unknown32(false), unknown33(true),
+      unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
+{
+}
+
+ASprite::ASprite(const ASprite& other)
+    : data(0), ownsData(false), texture(0), unknown32(false), unknown33(true),
+      unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
+{
+    data = other.data;
+}
+
+void ASprite::_trace(const char*) const {}
+
+const ASpriteData::Anim* ASprite::GetAnim(int index) const
+{
+    const ASpriteData::Anim* animations = reinterpret_cast<const ASpriteData::Anim*>(
+        reinterpret_cast<const unsigned char*>(data) + data->animations);
+    return animations + index;
+}
+
+const unsigned char* ASprite::GetAFrame(int index) const
+{
+    // Opaque array view records the actual nine-byte serialized stride.
+    typedef unsigned char FrameBytes[9];
+    const FrameBytes* frames = reinterpret_cast<const FrameBytes*>(
+        reinterpret_cast<const unsigned char*>(data) + data->animationFrames);
+    return reinterpret_cast<const unsigned char*>(frames + index);
+}
+
+const ASpriteData::Frame* ASprite::GetFrame(int index) const
+{
+    const ASpriteData::Frame* frames = reinterpret_cast<const ASpriteData::Frame*>(
+        reinterpret_cast<const char*>(data) + data->frames);
+    return frames + index;
+}
+
+const ASpriteData::FModule* ASprite::GetFModule(int index) const
+{
+    const ASpriteData::FModule* modules = reinterpret_cast<const ASpriteData::FModule*>(
+        reinterpret_cast<const unsigned char*>(data) + data->frameModules);
+    return modules + index;
+}
+
+const ASpriteData::Module* ASprite::GetModule(int index) const
+{
+    const ASpriteData::Module* modules = reinterpret_cast<const ASpriteData::Module*>(
+        reinterpret_cast<const unsigned char*>(data) + data->modules);
+    return modules + index;
+}
+
+const SpriteBounds* ASprite::GetFrameRect(int frameIndex, int rectangle) const
+{
+    const ASpriteData::Frame* frame = GetFrame(frameIndex);
+    int index = frame->firstRect + rectangle;
+    const SpriteBounds* rectangles = reinterpret_cast<const SpriteBounds*>(
+        reinterpret_cast<const unsigned char*>(data) + data->rectangles);
+    return rectangles + index;
+}
+
+// A frame module whose flags carry bit 3 references a nested frame; module kind 5
+// marks a marker module.
+int ASprite::GetNumberOfFrameMarkers(int frame) const
+{
+    const ASpriteData::Frame* entry = GetFrame(frame);
+    int count = 0;
+    for (int i = 0; i < entry->moduleCount; ++i) {
+        const ASpriteData::FModule* record = GetFModule(entry->firstModule + i);
+        if (!(((record->flags & 15) << 4) & 0x80) && GetModule(record->module)->kind == 5)
+            ++count;
+    }
+    return count;
+}
+
+void ASprite::GetFrameMarkers(int frame, int* output) const
+{
+    const ASpriteData::Frame* entry = GetFrame(frame);
+    if (entry->moduleCount <= 0)
+        return;
+    int* cursor = output;
+    for (int i = 0; i < entry->moduleCount; ++i) {
+        const ASpriteData::FModule* record = GetFModule(entry->firstModule + i);
+        if (!(((record->flags & 15) << 4) & 0x80) && GetModule(record->module)->kind == 5) {
+            *cursor++ = record->x;
+            *cursor++ = record->y;
+        }
+    }
+}
+
+int ASprite::GetModuleFromAFrame(int frame, int module) const
+{
+    const ASpriteData::Frame* entry = sectionRecord<ASpriteData::Frame>(data, data->frames, frame);
+    int index = entry->firstModule + module;
+    return sectionRecord<ASpriteData::FModule>(data, data->frameModules, index)->module;
+}
+
+int ASprite::GetFrameFromAFrame(int animation, int frame) const
+{
+    const ASpriteData::Anim* entry = sectionRecord<ASpriteData::Anim>(data, data->animations, animation);
+    int index = entry->firstFrame + frame;
+    return sectionRecord<ASpriteData::AFrame>(data, data->animationFrames, index)->frame;
+}
+
+const SpriteBounds& ASprite::GetFrameBoundingRect(int frame) const
+{
+    return reinterpret_cast<const ASpriteData::FrameHead*>(GetFrame(frame))->bounds;
+}
+
+const SpriteBounds& ASprite::GetAnimFrameBoundingRect(int animation, int frame) const
+{
+    return GetFrameBoundingRect(GetFrameFromAFrame(animation, frame));
+}
+
+int ASprite::GetAFrameTime(int animation, int frame) const
+{
+    const ASpriteData::Anim* entry = sectionRecord<ASpriteData::Anim>(data, data->animations, animation);
+    int index = entry->firstFrame + frame;
+    return sectionRecord<ASpriteData::AFrame>(data, data->animationFrames, index)->time;
+}
+
+int ASprite::GetModuleIdx(const char*) { return -1; }
+
+void ASprite::MakeImage(int, unsigned int) {}
+
+// Miami additionally byte-swaps the attached data in place.
+void ASprite::_setPtr(unsigned char* bytes)
+{
+    data = reinterpret_cast<ASpriteData*>(bytes);
+    if (data)
+        data->Swap();
+}
+
+ASprite::ASprite(unsigned char* bytes)
+    : data(0), ownsData(false), texture(0), unknown32(false), unknown33(true),
+      unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
+{
+    _setPtr(bytes);
+}
+
+void ASprite::_erasePtr()
+{
+    if (ownsData) {
+        delete[] reinterpret_cast<unsigned char*>(data);
+        data = 0;
+        ownsData = false;
+    }
+    data = 0;
+}
+
+// The constructor saves the stream position, rewinds, reads the whole stream into a
+// CustomAlloc buffer (source line 347), restores the position and attaches the buffer.
+ASprite::ASprite(IFileStream* stream)
+    : data(0), ownsData(true), texture(0), unknown32(false), unknown33(true),
+      unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
+{
+    unsigned long long savedPosition = stream->tell();
+    stream->seek(0);
+    unsigned char* bytes = static_cast<unsigned char*>(CustomAlloc(
+        static_cast<unsigned int>(stream->size()),
+        "..\\..\\..\\project_vs2008/..\\sources\\Data\\ASprite\\ASprite.cpp", 347, 2));
+    stream->read(bytes, stream->size());
+    stream->seek(savedPosition);
+    _setPtr(bytes);
+}
+
+// Maps the renderer's vertex buffer for writing and appends two triangles (six 24-byte
+// vertices) for a destination rectangle, with texture coordinates scaled from the
+// source rectangle. Vertex 3 repeats vertex 2 field by field, reusing the converted
+// left edge.
+namespace {
+struct QuadVertex {
+    glitch::core::vector3d<float> Pos;
+    glitch::core::vector2d<float> TCoords;
+    unsigned int Color;
+};
+} // namespace
+
+void ASprite::Renderer::AppendQuad(const glitch::core::rect<int>& destination,
+                                   const glitch::core::rect<int>& source,
+                                   const glitch::video::SColor& color)
+{
+    const float u0 = source.UpperLeftCorner.X * m_scaleU;
+    const float v0 = source.UpperLeftCorner.Y * m_scaleV;
+    const float u1 = source.LowerRightCorner.X * m_scaleU;
+    const float v1 = source.LowerRightCorner.Y * m_scaleV;
+
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer(m_streams->buffer);
+    glitch::video::SMapBuffer<glitch::video::E_BUFFER_MAP_ACCESS,
+                              glitch::video::EBMA_WRITE> map(buffer);
+    QuadVertex* vertices = static_cast<QuadVertex*>(map.get()) + m_vertexCount;
+    m_vertexCount += 6;
+
+    vertices[0].Pos.set(destination.LowerRightCorner.X, destination.LowerRightCorner.Y, 0);
+    vertices[0].TCoords.set(u1, v1);
+    memcpy(&vertices[0].Color, &color, sizeof(color));
+    vertices[1].Pos.set(destination.LowerRightCorner.X, destination.UpperLeftCorner.Y, 0);
+    vertices[1].TCoords.set(u1, v0);
+    memcpy(&vertices[1].Color, &color, sizeof(color));
+    const float left = destination.UpperLeftCorner.X;
+    vertices[2].Pos.set(left, destination.LowerRightCorner.Y, 0);
+    vertices[2].TCoords.set(u0, v1);
+    memcpy(&vertices[2].Color, &color, sizeof(color));
+    vertices[3].Pos.X = left;
+    vertices[3].Pos.Y = vertices[2].Pos.Y;
+    vertices[3].Pos.Z = vertices[2].Pos.Z;
+    vertices[3].TCoords = vertices[2].TCoords;
+    vertices[3].Color = vertices[2].Color;
+    vertices[4] = vertices[1];
+    vertices[5].Pos.set(destination.UpperLeftCorner.X, destination.UpperLeftCorner.Y, 0);
+    vertices[5].TCoords.set(u0, v0);
+    memcpy(&vertices[5].Color, &color, sizeof(color));
+}
+
+ASprite::~ASprite()
+{
+    if (texture) {
+        GetTextureManager()->removeTexture(texture);
+        texture = 0;
+    }
+    _erasePtr();
+}
+
+ASprite::Renderer::~Renderer()
+{
+    s_renderer = 0;
+}
+
+void ASprite::CreateRenderer(boost::intrusive_ptr<glitch::video::ITexture> texture)
+{
+    s_renderer = new ("..\\..\\..\\project_vs2008/..\\sources\\Data\\ASprite\\ASprite.cpp", 27, 1) Renderer(texture);
+}

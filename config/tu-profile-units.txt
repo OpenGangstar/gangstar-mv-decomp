@@ -3,51 +3,24 @@
 # profile; it must keep a bespoke mode. kind "residual": a default/generic-mode unit that cannot join its TU unit,
 # for the reason given (e.g. flags the TU unit cannot take). Shrink-only: remove a line when the unit joins its TU unit.
 # Every unit listed must exist and stay legacy; no TU unit may select its symbols.
-achievement-update-rule	profile	profile
-achievement-update-stat	profile	profile
 achievements-localization	profile	profile
-animobject-constructors	profile	profile
+android-touch-event	residual	AndroidTouchEvent needs -fno-data-sections for its anchored .bss statics; the app.cpp TU unit needs -fdata-sections for its named .rodata arrays (legacy-a)
 application-instance	profile	profile
-buffer-stream-constructors	profile	profile
-buffer-stream-read-string	profile	profile
-buffer-stream-reserve-buffer	profile	profile
-camera-init	profile	profile
-camera-manager-update	profile	profile
-car-sounds-unregister	profile	profile
+cash-draw2d-thunk	residual	verified thunk whose target Cash::draw2d is unmatched; a TU unit cannot emit the thunk without defining draw2d (rendering)
 character-blood-puddle-objects	profile	profile
 character-free-blood-objects	profile	profile
 character-onspawn	profile	profile
 character-remove-collisions	profile	profile
-driving-hud-show	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
-file-stream-exists	profile	profile
-file-stream-load	profile	profile
-follow-camera-update	profile	profile
-game-object-manager-create-from-metatype	profile	profile
-game-object-manager-load-metatypes	profile	profile
-game-object-manager-load-spawn-points	profile	profile
-hit-warning-constructors	profile	profile
-hit-warning-destructors	profile	profile
-hud-element-destructors	profile	profile
 hud-manager-blink	profile	profile
 hud-wanted-meter-draw2d-thunk	residual	verified thunk whose target WantedMeter::draw2d is unmatched (near miss); a TU unit cannot emit the thunk without defining draw2d (rendering)
 item-setup-scene-node	profile	profile
-level-object-drop-scene-node	profile	profile
 menu-focus-family	profile	profile
 menu-manager-constructors	profile	profile
 mission-condition-be-quick-destructors	profile	profile
 mission-condition-protect-car-destructors	profile	profile
 objective-update-localization	profile	profile
-race-reset	profile	profile
-scene-node-manager-get-pool-id	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
-side-mission-next-timer	profile	profile
-soundfade-clean	profile	profile
-spawn-npc	profile	profile
 statistics-constructors	profile	profile
-stream-write-stream	profile	profile
-structs-spawnpoint-read	profile	profile
-structs-vehicle-read	profile	profile
 warmup-family	profile	profile
-weapon-destructors	profile	profile

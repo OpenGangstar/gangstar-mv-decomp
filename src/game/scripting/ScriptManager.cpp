@@ -1,0 +1,1646 @@
+// ScriptManager.cpp: one source for the retail translation unit ScriptManager.cpp
+// (STT_FILE #11462), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges
+// the bodies of the former per-function units ScriptManagerChapterIDs.cpp ...
+// ScriptManagerWanted.cpp, DataPropDestructors.cpp, DataPropMetroPathFinalize.cpp
+// (Data::Prop::finalize), DataPropRead.cpp and PropStrings.cpp, plus unintegrated
+// exact work from the Claude pool workers misc-1 and legacy-a, on one class view.
+// Functions appear in retail address order.
+//
+// Reconstructed from Miami retail assembly. Where an operation matches, names and
+// shapes follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
+// (src/game/scripting/ScriptManager.cpp, src/game/world/GameObjectManager.h,
+// ResStream.h, src/game/persistence/{BufferStream.h,DataStream.h,Stream.h}); the WCH
+// MIT notice is retained at src/game/world/WCH-LICENSE.txt. Most bodies follow the
+// Miami listing alone.
+//
+// Class view: ScriptManager is an IEventReceiver (vtable D1, D0, onEvent; retail object
+// 1028 bytes). Offsets are those of the retail loads and stores; gaps are unobserved
+// padding. Only consumed members are declared. Every other class is a partial view
+// whose virtual slots that are not observed here are placeholders.
+// IEventReceiver::onEvent is declared but not defined here, so this file does not emit
+// the WEAK _ZTV14IEventReceiver of another TU. The ScriptManager destructor is defined
+// here, so _ZTV13ScriptManager is emitted (an uncredited extra). Data::Prop is wholly
+// inline, as in retail (WEAK D1, D0, finalize, read and vtable).
+//
+// The literals sit in separate places in retail (the TU's string block interleaves
+// strings of functions not matched yet), so each is a named array; "Player" is merged
+// with another TU's copy and stays a plain literal (.rodata.str1.4).
+//
+// Flags: one set for the whole TU. -fstack-protector guards
+// loadChapterStartupScriptIDs (its stream objects hold char buffers) and changes no
+// other function here. -finline-limit=100 keeps the Data::Prop destructor and read out
+// of loadProps and the deleting destructor while the small header helpers still
+// inline; any limit from 72 to 116 gives the same object. Retail's exact inliner
+// state is not known; this is the narrowest flag that reproduces it.
+// Not selected: Data::Prop's base-object destructor is never emitted; the
+// StateMachine::pushState<GSFailure> copy is called only by ScriptManager::update,
+// which is not matched, so no unit section can justify the COMDAT selection yet.
+
+extern "C" int strcmp(const char*, const char*);
+extern "C" char* strdup(const char* text);
+extern "C" long lrand48();
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+
+void* CustomAlloc(unsigned int size);
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+void CustomFree(void* pointer, int flags);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+inline void* operator new[](unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+#define UNOBSERVED_SLOT(n) virtual void unobservedSlot##n();
+#define UNOBSERVED_SLOTS10(t)                                                   \
+    UNOBSERVED_SLOT(t##0) UNOBSERVED_SLOT(t##1) UNOBSERVED_SLOT(t##2)           \
+    UNOBSERVED_SLOT(t##3) UNOBSERVED_SLOT(t##4) UNOBSERVED_SLOT(t##5)           \
+    UNOBSERVED_SLOT(t##6) UNOBSERVED_SLOT(t##7) UNOBSERVED_SLOT(t##8)           \
+    UNOBSERVED_SLOT(t##9)
+
+static const char scriptManagerFile[] =
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\ScriptManager.cpp";
+static const char chapterStartupFile[] = "./ScriptChapterStartup.array";
+static const char scriptFindMe[] = "Me";
+static const char propReadFile[] =
+    "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/Prop_pystruct_read.h";
+static const char allScriptsFile[] = "./allscripts_pyarray.bin";
+static const char aiScriptsFile[] = "./AIScripts_pyarray.bin";
+static const char unlockedScriptsFile[] = "./UnlockedScripts_pyarray.bin";
+static const char cinematicsHudFile[] = "./cinematics_hud.bsprite";
+static const char propsFile[] = "./Props.pyarray";
+
+// ---------------------------------------------------------------------------
+// glitch views
+
+namespace glitch {
+namespace core {
+
+template<class T> struct vector3d;
+
+template<class T> struct rect {
+    rect(T left, T top, T right, T bottom) : left(left), top(top), right(right), bottom(bottom) {}
+
+    T left;
+    T top;
+    T right;
+    T bottom;
+};
+
+} // namespace core
+
+namespace video {
+
+class IVideoDriver;
+
+struct SColor {
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : blue(blue), green(green), red(red), alpha(alpha)
+    {
+    }
+
+    unsigned char blue;
+    unsigned char green;
+    unsigned char red;
+    unsigned char alpha;
+};
+
+class C2DDriver {
+public:
+    void draw2DRectangle(SColor color, const core::rect<int>& position, const core::rect<int>* clip);
+};
+
+} // namespace video
+
+namespace scene {
+class ISceneNode;
+} // namespace scene
+
+namespace collada {
+class CColladaFactory;
+class CColladaDatabase {
+public:
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* file,
+                                             CColladaFactory* factory);
+};
+} // namespace collada
+
+} // namespace glitch
+
+// ---------------------------------------------------------------------------
+// Streams
+
+class IStreamBase {
+public:
+    virtual ~IStreamBase() {}
+    virtual unsigned long long size() const = 0;
+    virtual bool canRead() const = 0;
+    virtual bool canWrite() const = 0;
+    virtual unsigned long long read(unsigned char* destination, unsigned long long size) = 0;
+};
+
+class StreamReader {
+public:
+    template<class T> static void readAs(IStreamBase* stream, T* value);
+    static bool readStringEx(IStreamBase* stream, char* text, unsigned long long length);
+};
+
+template<class T> inline void FromLittleEndian(T& value)
+{
+    int probe = 1;
+    if (*reinterpret_cast<unsigned char*>(&probe) == 0) {
+        unsigned char* first = reinterpret_cast<unsigned char*>(&value);
+        unsigned char* last = first + sizeof(T) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
+    }
+}
+
+template<class T> inline void ReadField(IStreamBase* stream, T& value)
+{
+    StreamReader::readAs(stream, &value);
+    FromLittleEndian(value);
+}
+
+// Generated pydata reader helper (strct/Prop_pystruct_read.h).
+template<class T> inline void readPyValue(IStreamBase* stream, T& value)
+{
+    stream->read(reinterpret_cast<unsigned char*>(&value), sizeof(T));
+    int one = 1;
+    if (*reinterpret_cast<char*>(&one) == 0) {
+        char* low = reinterpret_cast<char*>(&value);
+        char* high = low + sizeof(T) - 1;
+        while (low < high) {
+            *low ^= *high;
+            *high ^= *low;
+            *low ^= *high;
+            ++low;
+            --high;
+        }
+    }
+}
+
+#define PY_READ_STRING(length, text, line)                                        \
+    readPyValue(stream, length);                                                  \
+    if (text)                                                                     \
+        delete[] text;                                                            \
+    text = static_cast<char*>(CustomAlloc(length + 1, propReadFile, line, 2));    \
+    StreamReader::readStringEx(stream, text, length);                             \
+    text[length] = 0
+
+class FileSystemBase {
+public:
+    static FileSystemBase* s_fileSystemBase;
+
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void close(IStreamBase*& stream);           // +20
+    virtual void unknownSlot6();
+    virtual IStreamBase* open(const char* filename);    // +28
+};
+
+class Stream {
+public:
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* destination, int size) = 0;
+    virtual int Write(const void* source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* destination, int size);
+
+protected:
+    bool isOpen;
+};
+
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream& source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char* data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char* filename, int mode);
+    virtual ~ResStream();
+
+private:
+    bool unknown1053;
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    int ReadInt();
+    int Peek4();
+
+private:
+    Stream* stream;
+    bool swapBytes;
+};
+
+// ---------------------------------------------------------------------------
+// STLport vector view (trivially copyable values). push_back is inline; the
+// reallocation path is a file-local helper with a single caller, which GCC inlines
+// as a function called once.
+
+template<class T> class GameAllocator {
+public:
+    T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T* pointer) { CustomFree(pointer, 0); }
+};
+
+namespace std {
+template<class T, class Alloc> class vector;
+} // namespace std
+
+template<class T, class Alloc>
+static void insertOverflow(std::vector<T, Alloc>& vector, T* position, const T& value);
+
+namespace std {
+
+template<class T, class Alloc> class vector {
+public:
+    unsigned int size() const { return static_cast<unsigned int>(_M_finish - _M_start); }
+
+    void push_back(const T& value)
+    {
+        if (_M_finish != _M_end_of_storage) {
+            *_M_finish = value;
+            ++_M_finish;
+        } else {
+            insertOverflow(*this, _M_finish, value);
+        }
+    }
+
+    T* _M_start;
+    T* _M_finish;
+    T* _M_end_of_storage;
+};
+
+} // namespace std
+
+template<class T, class Alloc>
+static void insertOverflow(std::vector<T, Alloc>& vector, T* position, const T& value)
+{
+    const unsigned int oldSize = vector.size();
+    const unsigned int length = oldSize + (oldSize < 1 ? 1 : oldSize);
+    Alloc allocator;
+    T* newStart = allocator.allocate(length);
+    T* newFinish = newStart;
+    unsigned int bytes = (char*)position - (char*)vector._M_start;
+    if (__builtin_expect(bytes != 0, 0))
+        newFinish = (T*)((char*)memmove(newStart, vector._M_start, bytes) + bytes);
+    *newFinish = value;
+    ++newFinish;
+    allocator.deallocate(vector._M_start);
+    vector._M_start = newStart;
+    vector._M_finish = newFinish;
+    vector._M_end_of_storage = newStart + length;
+}
+
+// ---------------------------------------------------------------------------
+// Application, input, rendering helpers
+
+struct GraphicsDevice {
+    unsigned char unobserved00[0x10];
+    glitch::video::IVideoDriver* driver;    // +0x10
+    glitch::video::C2DDriver* driver2D;     // +0x14
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    void GetScreenDimensions(int& width, int& height) const;
+
+    unsigned char unobserved00[0x179bc];
+    GraphicsDevice* device;                 // +0x179bc
+};
+
+class TouchScreenBase {
+public:
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5) UNOBSERVED_SLOT(6) UNOBSERVED_SLOT(7)
+    UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+    UNOBSERVED_SLOT(12)
+    virtual bool isPressedIn(const glitch::core::rect<float>& area); // +52
+
+    void clear();
+
+    static TouchScreenBase* s_touchScreenBase;
+};
+
+class CLightFactory {
+public:
+    static glitch::collada::CColladaFactory* getInstance();
+};
+
+class GS3DStuff {
+public:
+    static void streamingInit();
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void fireAndForget(int id, const glitch::core::vector3d<float>* position, bool loop, int unknown);
+};
+
+class StateMachine {
+public:
+    static bool s_isInMainMenu;
+};
+
+// ---------------------------------------------------------------------------
+// Sprites, HUD and menus
+
+class ASprite {
+public:
+    ASprite(const char* filename);
+    virtual ~ASprite();
+    void MakeImage(int module, unsigned int flags);
+
+    unsigned char unknown04[29];
+    bool cached;                            // +33
+    unsigned char unknown22[52 - 34];
+};
+
+class AnimObject {
+public:
+    AnimObject();
+    ~AnimObject();
+    void Draw();
+    void SetAnim(int animation);
+    void SetPosition(float x, float y, float z);
+
+    unsigned char unknown00[16];
+    int animation;                          // +16
+    unsigned char unknown14[40 - 20];
+    ASprite* sprite;                        // +40
+};
+
+class CHudManager {
+public:
+    static CHudManager* s_hudManager;
+    static void displayOnMinimap(class LevelObject* object, bool show, bool unknown);
+
+    unsigned char unknown00[36];
+    ASprite* sprite;                        // +36
+};
+
+namespace EvVButton {
+struct ButtonType {
+    enum Type {
+        Skip = 23,
+        T_FORCE_32BIT = 0x7fffffff
+    };
+};
+} // namespace EvVButton
+
+class VirtualButton {
+public:
+    VirtualButton(ASprite* sprite, int frame, EvVButton::ButtonType::Type type, bool toggle);
+    virtual ~VirtualButton();
+    virtual void unknownSlot2();
+    virtual void hide();                    // +12
+    virtual void show();                    // +16
+    virtual bool isVisible() const;         // +20
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void unknownSlot10();
+    virtual void unknownSlot11();
+    virtual void unknownSlot12();
+    virtual void unknownSlot13();
+    virtual void unknownSlot14();
+    virtual void draw();                    // +60
+
+    unsigned char unknown04[92 - 4];
+};
+
+class MenuWidget {
+public:
+    virtual ~MenuWidget();
+    virtual void Hide(bool hidden);         // +8
+};
+
+class MenuManager {
+public:
+    enum eText {
+        TextCarName = 0,
+        TextSkipButton = 3,
+        TextLoading = 22,
+        ET_FORCE_32BIT = 0x7fffffff
+    };
+
+    static MenuManager* getInstance();
+    void setText(eText text, int id, int* arguments);
+
+    MenuWidget* getWidgetByIndex(int index) const
+    {
+        return index < widgetCount ? widgets[index] : 0;
+    }
+
+private:
+    unsigned char unobservedPrefix[488];
+    MenuWidget** widgets;                   // +488
+    int widgetCount;                        // +492
+};
+
+// ---------------------------------------------------------------------------
+// Events
+
+class IEvent {
+public:
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual int getType() const;            // +8
+
+    int unknown4;
+    int unknown8;                           // +8
+    int unknown12;                          // +12
+};
+
+class EventManager;
+
+class IEventReceiver {
+public:
+    virtual ~IEventReceiver() {}
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
+};
+
+class EventManager {
+public:
+    static EventManager* s_eventManager;
+    void attach(int event, IEventReceiver* receiver);
+    void detach(int event, IEventReceiver* receiver);
+};
+
+// ---------------------------------------------------------------------------
+// Game objects
+
+namespace Data {
+class AnimationSet {
+    unsigned char unobserved00[4];
+};
+} // namespace Data
+
+class CharacterAnimator {
+public:
+    bool isAnimationEnded(bool mainOnly) const;
+
+    Data::AnimationSet animationSet;        // +0
+};
+
+class LevelObject {
+public:
+    UNOBSERVED_SLOTS10()
+    UNOBSERVED_SLOTS10(1)
+    UNOBSERVED_SLOTS10(2)
+    UNOBSERVED_SLOTS10(3)
+    UNOBSERVED_SLOTS10(4)
+    UNOBSERVED_SLOTS10(5)
+    UNOBSERVED_SLOTS10(6)
+    UNOBSERVED_SLOTS10(7)
+    UNOBSERVED_SLOTS10(8)
+    UNOBSERVED_SLOT(90) UNOBSERVED_SLOT(91) UNOBSERVED_SLOT(92) UNOBSERVED_SLOT(93)
+    UNOBSERVED_SLOT(94) UNOBSERVED_SLOT(95) UNOBSERVED_SLOT(96) UNOBSERVED_SLOT(97)
+
+    void showHighlight(int colour);
+
+    unsigned char unobserved04[0xc - 4];
+    LevelObject* next;                      // +0xc
+};
+
+class Character : public LevelObject {
+public:
+    virtual void playAnimation(int animation, float speed, int start, int layer, int blendTime,
+                               int flags); // +392
+
+    unsigned char unobserved10[0x1c - 0x10];
+    const char* name;                       // +0x1c
+    unsigned char unobserved20[0x2c - 0x20];
+    CharacterAnimator animator;             // +0x2c
+};
+
+class SavePositionInterface {
+public:
+    virtual void unobservedSlot0();
+};
+
+class Player : public SavePositionInterface, public Character {
+public:
+    enum eContext {
+        AnyContext = -1,
+        EAC_FORCE_32BIT = 0x7fffffff
+    };
+
+    static Player* s_player;
+    static Player* s_defaultPlayer;
+    static void switchPlayer(Player* player);
+    void Respawn();
+
+    unsigned char unknown034[0x754 - 0x34];
+    int context;                            // +0x754
+};
+
+class Vehicle : public LevelObject {
+public:
+    unsigned char unknown010[460 - 0x10];
+    int vehicleIndex;                       // +460
+};
+
+class GameObjectManager {
+public:
+    static GameObjectManager* s_gom;
+
+    LevelObject* GetGameObjectByName(const char* name, bool respawnDead) const;
+    LevelObject* GetFirst(int list);
+    static bool isCharacter(const LevelObject* object);
+    static bool isBoat(LevelObject* object);
+    static bool isMoto(LevelObject* object);
+    static bool isHelicopter(LevelObject* object);
+};
+
+class AnimationManager {
+public:
+    static AnimationManager* getInstance();
+    static bool isSubAnimation(int animation);
+    int getAnimation(const Data::AnimationSet& set, int index) const;
+};
+
+struct WantedLevelLock {
+    int level;                              // +0
+    int previousLevel;                      // +4
+    int unknown08;
+    int duration;                           // +12
+    bool expired;                           // +16
+    bool keepAfterMission;                  // +17
+    bool active;                            // +18
+};
+
+extern WantedLevelLock wll;
+
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+
+    void* unknown00;
+    int level;                              // +4
+};
+
+// ---------------------------------------------------------------------------
+// Scripts, missions and story
+
+class IScriptCommand {
+public:
+    virtual void unobservedSlot0();
+    virtual void unobservedSlot1();
+    virtual void unobservedSlot2();
+    virtual void unobservedSlot3();
+    virtual void unobservedSlot4();
+    virtual void unobservedSlot5();
+    virtual void unobservedSlot6();
+    virtual int getType() const;            // +28
+};
+
+class Script {
+public:
+    enum eType {
+        Normal = 0,
+        AI = 1,
+        TypeCount = 2,
+        ET_FORCE_32BIT = 0x7fffffff
+    };
+    enum eState {
+        Idle = 0,
+        Frozen = 1,
+        Running = 2,
+        Suspended = 4,
+        ES_FORCE_32BIT = 0x7fffffff
+    };
+
+    ~Script();
+    int getState() const;
+    void setState(eState state, Player::eContext context);
+    void freeze(int reason);
+    void run();
+    void rewindTo(int opcode);
+    void suspend();
+    void resume();
+    IScriptCommand* peekCommand(int offset) const;
+    int getMissionID() const;
+    LevelObject* getSource() const { return source; }
+
+    unsigned char unknown00[0x14];
+    LevelObject* source;                    // +0x14
+    unsigned char unknown18[32 - 0x18];
+    int context;                            // +32
+    bool cinematic;                         // +36
+};
+
+class Mission {
+public:
+    void message(int id);
+    void update(int elapsed);
+    void draw();
+    int getLastObjectiveText() const;
+
+    int unknown00;
+    int id;                                 // +4
+};
+
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+    void missionObjective(int id, bool completed);
+
+    int unknown00;
+    Mission* mission;                       // +4
+};
+
+struct ECinematics_hud {
+    // The ARM EABI toolchain uses short enums; the stores are word-sized.
+    enum EAnim { AnimNone, AnimForceWord = 0x7fffffff };
+};
+
+struct RandomAnimationEntry {
+    Character* character;                   // +0
+    int firstAnimation;                     // +4
+    int animationCount;                     // +8
+    int animation;                          // +0xc
+};
+
+typedef IScriptCommand* (*CommandCreator)(Script*);
+typedef std::vector<Script*, GameAllocator<Script*> > ScriptVector;
+
+// ---------------------------------------------------------------------------
+// Props
+
+namespace Data {
+
+class Prop {
+public:
+    Prop() : name(0), file(0), parent(0) {}
+
+    virtual ~Prop()
+    {
+        delete[] name;
+        delete[] file;
+        delete[] parent;
+    }
+
+    virtual void finalize()
+    {
+        if (name) {
+            delete[] name;
+            name = 0;
+            nameLength = 0;
+        }
+        if (file) {
+            delete[] file;
+            file = 0;
+            fileLength = 0;
+        }
+        if (parent) {
+            delete[] parent;
+            parent = 0;
+            parentLength = 0;
+        }
+    }
+
+    virtual void read(IStreamBase* stream)
+    {
+        PY_READ_STRING(nameLength, name, 17);
+        PY_READ_STRING(fileLength, file, 27);
+        PY_READ_STRING(parentLength, parent, 37);
+    }
+
+    unsigned int nameLength;                // +4
+    char* name;                             // +8
+    unsigned int fileLength;                // +12
+    char* file;                             // +16
+    unsigned int parentLength;              // +20
+    char* parent;                           // +24
+};
+
+} // namespace Data
+
+class Prop {
+public:
+    Prop() : node(0), name(0), group(0) {}
+    Prop(glitch::scene::ISceneNode* node, const char* name, const char* group);
+    // User-declared and empty: delete[] keeps the ARM EABI array cookie.
+    ~Prop() {}
+    Prop& operator=(const Prop& other);
+
+    glitch::scene::ISceneNode* node;        // +0
+    char* name;                             // +4
+    char* group;                            // +8
+};
+
+// ---------------------------------------------------------------------------
+// ScriptManager
+
+class ScriptManager : public IEventReceiver {
+public:
+    enum {
+        COMMAND_CREATOR_COUNT = 168,
+        RANDOM_ANIMATION_COUNT = 8,
+        ANIM_IDLE = 91,
+        SCRIPT_STORY_START = 61,
+        SOUND_SKIP = 96
+    };
+    enum {
+        STRING_RETURN_TO_CAR = 0x3067,
+        STRING_RETURN_TO_BOAT = 0x3068,
+        STRING_RETURN_TO_HELICOPTER = 0x3069,
+        STRING_RETURN_TO_MOTO = 0x306a
+    };
+
+    static ScriptManager* getInstance();
+    static LevelObject* s_me;
+    static int s_fadeTime;
+    static int s_fadeIntensity;
+    static int s_failure;
+    static int s_failureTime;
+
+    virtual ~ScriptManager();
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
+
+    bool registerCommandCreator(int id, CommandCreator creator);
+    Prop* getProp(int index) const;
+    int getDialogSound(int dialogId) const;
+    void taggedKilled();
+    void resume();
+    bool addScript(Script* script, Script::eType type);
+    Script* getScript(int id, Script::eType type) const;
+    void skipBlockingCommands();
+    bool areBlockingCommandsSkipped() const;
+    bool isInCinematic() const;
+    bool isSkipButtonVisible() const;
+    void setAnimBarsDown(ECinematics_hud::EAnim anim);
+    void setAnimBarsUp(ECinematics_hud::EAnim anim);
+    static int getFailureCause();
+    ASprite* getCinematicsHudSprite() const;
+    IScriptCommand* getCurrentDialog() const;
+    void setCurrentDialog(IScriptCommand* dialog);
+    bool canSkipDialog() const;
+    void setCanSkipDialog(bool canSkip);
+    void removeRandomAnimation(Character* character);
+    void clearRandomAnimations();
+    const Script* getSaveOnScriptEnd() const;
+    void setSaveOnScriptEnd(const Script* script);
+    void setLockedVehicle(Vehicle* vehicle);
+    bool isChapterStartup(const Script* script) const;
+    void disable();
+    void WaitForStreaming(bool wait);
+    void enableCinematicCombat(bool enabled) const;
+    void loadChapterStartupScriptIDs();
+    void unlockStoryScripts();
+    void lockWantedLevel(int level, int duration, bool keepAfterMission);
+    int getVehicleReturnStringID(Vehicle* vehicle) const;
+    void setRandomAnimation(RandomAnimationEntry& entry, int index);
+    void addRandomAnimation(Character* character, int anim, int mode);
+    void updateRandomAnimations();
+    void pause();
+    void hideCarName();
+    void playerDrives(Vehicle* vehicle);
+    void hideLoading();
+    void showLoading();
+    void hideSkipButton();
+    void showSkipButton();
+    LevelObject* getVehicleToSteal() const;
+    LevelObject* getFirstAvailableCheckpoint() const;
+    void clearProps();
+    void rewindToCineStart();
+    void unlockFrozenScripts();
+    void resumeScripts();
+    void suspendScripts();
+    void freezeRunningScripts(const Script* except, Player::eContext context, int reason);
+    bool checkScreenPress();
+    void drawFade() const;
+    void drawCinematicBars() const;
+    void resumeBlockingCommands();
+    void draw();
+    static LevelObject* findObject(const char* name);
+    void skipCutscene();
+    void message(int id);
+    void handleMissionFail(int flags);
+    void returnedToVehicle(Vehicle& vehicle);
+    void returnToVehicle(Vehicle& vehicle);
+    void loadScriptFile(const char* filename, Script::eType type);
+    void loadScripts();
+    void unload();
+    void setup();
+    void loadProps();
+    int getAvailableMissionScripts(ScriptVector& result, bool includeCurrent) const;
+    void tearDown();
+
+private:
+    int savedObjective;                     // +4
+    unsigned char unknown008[4];
+    int cinematicState;                     // +12
+    int commandCursor;                      // +16
+    Script* currentScript;                  // +20
+    bool screenPressed;                     // +24
+    unsigned char unknown019[3];
+    ASprite* cinematicsHudSprite;           // +28
+    ASprite* introSprite;                   // +32
+    AnimObject* cinematicBars;              // +36
+    AnimObject* carNameAnimation;           // +40
+    VirtualButton* skipButton;              // +44
+    bool paused;                            // +48
+    bool cineSkipped;                       // +49
+    unsigned char unknown032[2];
+    int carNameTimer;                       // +52
+    ECinematics_hud::EAnim animBarsUp;      // +56
+    ECinematics_hud::EAnim animBarsDown;    // +60
+    int taggedRemaining;                    // +64
+    int carNameVisible;                     // +68
+    CommandCreator creators[COMMAND_CREATOR_COUNT]; // +72
+    Script** scripts[Script::TypeCount];    // +744
+    int scriptCapacity[Script::TypeCount];  // +752
+    int scriptCount[Script::TypeCount];     // +760
+    int unlockedCount;                      // +768
+    int* unlockedIDs;                       // +772
+    unsigned char unknown308[4];
+    int* dialogSounds;                      // +780
+    int dialogCount;                        // +784
+    int* dialogIds;                         // +788
+    IScriptCommand* currentDialog;          // +792
+    bool skipDialog;                        // +796
+    unsigned char unknown31d[3];
+    const Script* saveOnScriptEnd;          // +800
+    Prop* props;                            // +804
+    Vehicle* lockedVehicle;                 // +808
+    bool lockedVehicleFlag;                 // +812, role not established
+    unsigned char unknown32d[3];
+    RandomAnimationEntry randomAnimations[RANDOM_ANIMATION_COUNT]; // +816
+    int chapterStartupCount;                // +944
+    int* chapterStartupIDs;                 // +948
+    bool waitForStreaming;                  // +952
+    unsigned char unknown3b9[1024 - 953];
+    int storyUnlocked;                      // +1024
+};
+
+template<class T> static inline void SafeDelete(T*& pointer)
+{
+    if (pointer)
+        delete pointer;
+    pointer = 0;
+}
+
+// The destructor body is empty; only the inline IEventReceiver base vtable store
+// remains.
+ScriptManager::~ScriptManager()
+{
+}
+
+bool ScriptManager::registerCommandCreator(int id, CommandCreator creator)
+{
+    if (static_cast<unsigned int>(id) < COMMAND_CREATOR_COUNT && creators[id] == 0) {
+        creators[id] = creator;
+        return true;
+    }
+    return false;
+}
+
+Prop* ScriptManager::getProp(int index) const
+{
+    return &props[index];
+}
+
+int ScriptManager::getDialogSound(int dialogId) const
+{
+    for (int i = 0; i < dialogCount; ++i) {
+        if (dialogIds[i] == dialogId) {
+            return dialogSounds[i];
+        }
+    }
+    return -1;
+}
+
+void ScriptManager::taggedKilled()
+{
+    if (taggedRemaining > 0)
+        --taggedRemaining;
+}
+
+void ScriptManager::resume()
+{
+    paused = false;
+}
+
+bool ScriptManager::addScript(Script* script, Script::eType type)
+{
+    int count = scriptCount[type];
+    if (count < scriptCapacity[type]) {
+        scripts[type][count++] = script;
+        scriptCount[type] = count;
+        return true;
+    }
+    return false;
+}
+
+Script* ScriptManager::getScript(int id, Script::eType type) const
+{
+    if (id < 0 || id >= scriptCount[type]) {
+        return 0;
+    }
+    return scripts[type][id];
+}
+
+void ScriptManager::skipBlockingCommands()
+{
+    ++commandCursor;
+}
+
+bool ScriptManager::areBlockingCommandsSkipped() const
+{
+    return commandCursor > 0;
+}
+
+bool ScriptManager::isInCinematic() const
+{
+    return cinematicState == 1 || cinematicState == 3 || cinematicState == 2 ||
+           cinematicState == 4 || cinematicState == 6 || cinematicState == 5;
+}
+
+bool ScriptManager::isSkipButtonVisible() const
+{
+    return skipButton && skipButton->isVisible();
+}
+
+void ScriptManager::setAnimBarsDown(ECinematics_hud::EAnim anim)
+{
+    animBarsDown = anim;
+}
+
+void ScriptManager::setAnimBarsUp(ECinematics_hud::EAnim anim)
+{
+    animBarsUp = anim;
+}
+
+int ScriptManager::getFailureCause()
+{
+    return s_failure;
+}
+
+ASprite* ScriptManager::getCinematicsHudSprite() const
+{
+    return cinematicsHudSprite;
+}
+
+IScriptCommand* ScriptManager::getCurrentDialog() const
+{
+    return currentDialog;
+}
+
+void ScriptManager::setCurrentDialog(IScriptCommand* dialog)
+{
+    currentDialog = dialog;
+}
+
+bool ScriptManager::canSkipDialog() const
+{
+    return skipDialog;
+}
+
+void ScriptManager::setCanSkipDialog(bool canSkip)
+{
+    skipDialog = canSkip;
+}
+
+void ScriptManager::removeRandomAnimation(Character* character)
+{
+    for (int i = 0; i < RANDOM_ANIMATION_COUNT; ++i) {
+        if (randomAnimations[i].character == character) {
+            character->playAnimation(ANIM_IDLE, 1.0f, 0, 7, 125, 0);
+            randomAnimations[i].character = 0;
+            return;
+        }
+    }
+}
+
+void ScriptManager::clearRandomAnimations()
+{
+    for (int i = 0; i < RANDOM_ANIMATION_COUNT; ++i) {
+        if (randomAnimations[i].character) {
+            randomAnimations[i].character->playAnimation(ANIM_IDLE, 1.0f, 0, 7, 0, 0);
+            randomAnimations[i].character = 0;
+        }
+    }
+}
+
+const Script* ScriptManager::getSaveOnScriptEnd() const
+{
+    return saveOnScriptEnd;
+}
+
+void ScriptManager::setSaveOnScriptEnd(const Script* script)
+{
+    saveOnScriptEnd = script;
+}
+
+void ScriptManager::setLockedVehicle(Vehicle* vehicle)
+{
+    lockedVehicle = vehicle;
+    lockedVehicleFlag = false;
+}
+
+bool ScriptManager::isChapterStartup(const Script* script) const
+{
+    int index;
+    for (index = 0; index < scriptCount[Script::Normal]; ++index) {
+        if (scripts[Script::Normal][index] == script) {
+            break;
+        }
+    }
+    for (int i = 0; i < chapterStartupCount; ++i) {
+        if (chapterStartupIDs[i] == index) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ScriptManager::disable()
+{
+}
+
+void ScriptManager::WaitForStreaming(bool wait)
+{
+    waitForStreaming = wait;
+    GS3DStuff::streamingInit();
+}
+
+void ScriptManager::enableCinematicCombat(bool enabled) const
+{
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        if (GameObjectManager::isCharacter(object))
+            reinterpret_cast<bool*>(object)[0x45e] = enabled;
+    }
+}
+
+void ScriptManager::loadChapterStartupScriptIDs()
+{
+    ResStream buffer(chapterStartupFile, 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    chapterStartupCount = stream.ReadInt();
+    chapterStartupIDs = (int*)CustomAlloc(chapterStartupCount * sizeof(int),
+        scriptManagerFile, 1835, 2);
+    for (int i = 0; i < chapterStartupCount; ++i)
+        chapterStartupIDs[i] = stream.ReadInt();
+    stream.Close();
+}
+
+void ScriptManager::unlockStoryScripts()
+{
+    if (storyUnlocked) {
+        getScript(SCRIPT_STORY_START, Script::Normal)->run();
+    } else {
+        if (unlockedCount > 0) {
+            for (int i = 0; i < unlockedCount; ++i) {
+                scripts[Script::Normal][unlockedIDs[i]]->run();
+            }
+        }
+    }
+}
+
+void ScriptManager::lockWantedLevel(int level, int duration, bool keepAfterMission)
+{
+    wll.level = level;
+    wll.previousLevel = WantedLevelManager::getInstance()->level;
+    wll.duration = duration;
+    wll.keepAfterMission = keepAfterMission;
+    wll.active = true;
+    wll.expired = false;
+}
+
+int ScriptManager::getVehicleReturnStringID(Vehicle* vehicle) const
+{
+    if (GameObjectManager::isBoat(vehicle)) {
+        return STRING_RETURN_TO_BOAT;
+    }
+    if (GameObjectManager::isMoto(vehicle)) {
+        return STRING_RETURN_TO_MOTO;
+    }
+    if (GameObjectManager::isHelicopter(vehicle)) {
+        return STRING_RETURN_TO_HELICOPTER;
+    }
+    return STRING_RETURN_TO_CAR;
+}
+
+void ScriptManager::setRandomAnimation(RandomAnimationEntry& entry, int index)
+{
+    Character* object = entry.character;
+    for (int i = 2; i >= 0; --i)
+        entry.animation = lrand48() % entry.animationCount + entry.firstAnimation;
+    object->playAnimation(entry.animation, 1.0f, 0, 6, 300, 0);
+}
+
+void ScriptManager::addRandomAnimation(Character* character, int anim, int mode)
+{
+    for (int i = 0; i < RANDOM_ANIMATION_COUNT; ++i) {
+        if (!randomAnimations[i].character) {
+            removeRandomAnimation(character);
+            randomAnimations[i].character = character;
+            randomAnimations[i].firstAnimation = anim;
+            randomAnimations[i].animationCount = mode;
+            setRandomAnimation(randomAnimations[i], -1);
+            return;
+        }
+    }
+}
+
+void ScriptManager::updateRandomAnimations()
+{
+    AnimationManager* animations = AnimationManager::getInstance();
+    for (int i = 0; i < RANDOM_ANIMATION_COUNT; ++i) {
+        RandomAnimationEntry& entry = randomAnimations[i];
+        if (!entry.character)
+            continue;
+        CharacterAnimator& animator = entry.character->animator;
+        int animation = animations->getAnimation(animator.animationSet, entry.animation);
+        if (animator.isAnimationEnded(!AnimationManager::isSubAnimation(animation)))
+            setRandomAnimation(entry, -1);
+    }
+}
+
+void ScriptManager::pause()
+{
+    paused = true;
+    if (carNameVisible) {
+        carNameVisible = 0;
+        MenuManager::getInstance()->getWidgetByIndex(10)->Hide(true);
+    }
+}
+
+void ScriptManager::hideCarName()
+{
+    carNameAnimation->SetAnim(-1);
+    MenuManager::getInstance()->setText(MenuManager::TextCarName, -1, 0);
+}
+
+// Miami calls hideCarName where WCH inlines the equivalent reset.
+void ScriptManager::playerDrives(Vehicle* vehicle)
+{
+    if (!vehicle || isInCinematic()) {
+        hideCarName();
+        carNameTimer = 0;
+    } else if (vehicle->vehicleIndex != -1) {
+        carNameAnimation->SetAnim(25);
+        carNameTimer = 3000;
+    }
+}
+
+void ScriptManager::hideLoading()
+{
+    MenuManager::getInstance()->setText(MenuManager::TextLoading, -1, 0);
+}
+
+void ScriptManager::showLoading()
+{
+    if (!StateMachine::s_isInMainMenu)
+        MenuManager::getInstance()->setText(MenuManager::TextLoading, 0x6000, 0);
+}
+
+void ScriptManager::hideSkipButton()
+{
+    if (skipButton) {
+        skipButton->hide();
+        MenuManager::getInstance()->setText(MenuManager::TextSkipButton, -1, 0);
+    }
+}
+
+void ScriptManager::showSkipButton()
+{
+    if (skipButton) {
+        skipButton->show();
+        MenuManager::getInstance()->setText(MenuManager::TextSkipButton, 4141, 0);
+    }
+}
+
+LevelObject* ScriptManager::getVehicleToSteal() const
+{
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        Script* script = scripts[Script::Normal][i];
+        if (script->getState() == Script::Running) {
+            IScriptCommand* command = script->peekCommand(0);
+            if (command && command->getType() == 146) {
+                return script->source;
+            }
+        }
+    }
+    return 0;
+}
+
+// WCH tests opcodes 64 and 105 on a plain command record; Miami asks the command
+// object for its type through a virtual call and tests 142 and 143.
+LevelObject* ScriptManager::getFirstAvailableCheckpoint() const
+{
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        Script* script = scripts[Script::Normal][i];
+        if (script->getState() != Script::Running)
+            continue;
+        // Retail tests the second type even when the command is null.
+        IScriptCommand* command = script->peekCommand(0);
+        if ((command && command->getType() == 142) || command->getType() == 143)
+            return script->getSource();
+    }
+    return 0;
+}
+
+void ScriptManager::clearProps()
+{
+    delete[] props;
+    props = 0;
+}
+
+void ScriptManager::rewindToCineStart()
+{
+    s_fadeTime = -999;
+    s_fadeIntensity = -999;
+    int context = Player::s_player->context;
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i]->context == context && scripts[Script::Normal][i]->cinematic &&
+            scripts[Script::Normal][i]->getState() == 2)
+            scripts[Script::Normal][i]->rewindTo(88);
+    }
+}
+
+void ScriptManager::unlockFrozenScripts()
+{
+    int context = Player::s_player->context;
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i]->getState() == Script::Frozen &&
+            scripts[Script::Normal][i]->context == context)
+            scripts[Script::Normal][i]->setState(Script::Running, Player::AnyContext);
+    }
+}
+
+void ScriptManager::resumeScripts()
+{
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i]->getState() == Script::Suspended) {
+            scripts[Script::Normal][i]->resume();
+        }
+    }
+}
+
+void ScriptManager::suspendScripts()
+{
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i]->getState() == Script::Running) {
+            scripts[Script::Normal][i]->suspend();
+        }
+    }
+}
+
+void ScriptManager::freezeRunningScripts(const Script* except, Player::eContext context, int reason)
+{
+    if (Player* player = Player::s_player) {
+        if (context == Player::AnyContext)
+            context = (Player::eContext)player->context;
+    }
+
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i] != except &&
+            scripts[Script::Normal][i]->getState() == Script::Running &&
+            scripts[Script::Normal][i]->context == context)
+            scripts[Script::Normal][i]->freeze(reason);
+    }
+}
+
+bool ScriptManager::checkScreenPress()
+{
+    int width;
+    int height;
+    Application* application = Application::GetInstance();
+    TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
+    application->GetScreenDimensions(width, height);
+    glitch::core::rect<float> area(0, 0, width, height);
+    screenPressed = touchScreen->isPressedIn(area);
+    touchScreen->clear();
+    return screenPressed;
+}
+
+void ScriptManager::drawFade() const
+{
+    int width;
+    int height;
+    Application* application = Application::GetInstance();
+    glitch::video::C2DDriver* driver = application->device->driver2D;
+    application->GetScreenDimensions(width, height);
+    driver->draw2DRectangle(glitch::video::SColor((unsigned char)s_fadeIntensity, 0, 0, 0),
+                            glitch::core::rect<int>(0, 0, width, height), 0);
+}
+
+void ScriptManager::drawCinematicBars() const
+{
+    cinematicBars->Draw();
+}
+
+// Miami's resumeBlockingCommands reaches the mission through StoryManager.
+void ScriptManager::resumeBlockingCommands()
+{
+    if (commandCursor > 0) {
+        if (commandCursor == 1)
+            StoryManager::getInstance()->mission->update(0);
+        --commandCursor;
+    }
+}
+
+void ScriptManager::draw()
+{
+    if (paused)
+        return;
+
+    int width, height;
+    Application::GetInstance()->GetScreenDimensions(width, height);
+    if (isInCinematic())
+        drawCinematicBars();
+    if (s_fadeIntensity != -999) {
+        if (s_fadeIntensity > 255)
+            s_fadeIntensity = 255;
+        else if (s_fadeIntensity < 0)
+            s_fadeIntensity = 0;
+        drawFade();
+    }
+    if (carNameAnimation->animation != -1)
+        carNameAnimation->Draw();
+    if (StoryManager::getInstance())
+        StoryManager::getInstance()->mission->draw();
+    if (skipButton->isVisible())
+        skipButton->draw();
+}
+
+// Miami's findObject is static. It resolves "Player" and "Me", then asks the
+// game-object manager, and finally matches the default and the current player by
+// name. It returns the Character part (+4) of a player.
+LevelObject* ScriptManager::findObject(const char* name)
+{
+    if (strcmp(name, "Player") == 0)
+        return Player::s_player;
+    if (strcmp(name, scriptFindMe) == 0)
+        return s_me;
+
+    LevelObject* object = GameObjectManager::s_gom->GetGameObjectByName(name, false);
+    if (object)
+        return object;
+    Player* player = Player::s_defaultPlayer;
+    if (strcmp(player->name, name) == 0)
+        return static_cast<Character*>(player);
+    player = Player::s_player;
+    if (strcmp(player->name, name) == 0)
+        return static_cast<Character*>(player);
+    return object;
+}
+
+void ScriptManager::skipCutscene()
+{
+    bool skipped = cineSkipped;
+    if (skipped || cinematicState != 2) {
+        return;
+    }
+    SoundManager::getInstance()->fireAndForget(SOUND_SKIP, 0, false, skipped);
+    hideSkipButton();
+    rewindToCineStart();
+    skipBlockingCommands();
+    cineSkipped = true;
+    StoryManager::getInstance()->mission->update(0);
+    GS3DStuff::streamingInit();
+}
+
+void ScriptManager::onEvent(const IEvent* event, const EventManager*)
+{
+    if (event->getType() == 13 && event->unknown12 == 23 && event->unknown8 == 2) {
+        skipCutscene();
+        screenPressed = false;
+    }
+}
+
+void ScriptManager::message(int id)
+{
+    StoryManager::getInstance()->mission->message(id);
+}
+
+void ScriptManager::handleMissionFail(int flags)
+{
+    if (isChapterStartup(currentScript)) {
+        Player::switchPlayer(Player::s_defaultPlayer);
+        if (flags & 4)
+            Player::s_player->Respawn();
+        return;
+    }
+
+    Script* script;
+    if (flags & 4) {
+        Player::s_player->Respawn();
+        script = getInstance()->getScript(103, Script::Normal);
+    } else if (flags & 2) {
+        Player::s_player->Respawn();
+        script = getInstance()->getScript(102, Script::Normal);
+    } else {
+        script = getInstance()->getScript(104, Script::Normal);
+    }
+    script->run();
+    getInstance()->freezeRunningScripts(script, Player::AnyContext, -1);
+}
+
+void ScriptManager::returnedToVehicle(Vehicle& vehicle)
+{
+    StoryManager::getInstance()->missionObjective(getInstance()->savedObjective, false);
+    vehicle.showHighlight(-1);
+    CHudManager::displayOnMinimap(&vehicle, false, true);
+}
+
+void ScriptManager::returnToVehicle(Vehicle& vehicle)
+{
+    ScriptManager* manager = getInstance();
+    manager->savedObjective = StoryManager::getInstance()->mission->getLastObjectiveText();
+    StoryManager* story = StoryManager::getInstance();
+    story->missionObjective(getInstance()->getVehicleReturnStringID(&vehicle), false);
+    vehicle.showHighlight(1);
+    CHudManager::displayOnMinimap(&vehicle, true, true);
+}
+
+void ScriptManager::loadScripts()
+{
+    loadScriptFile(allScriptsFile, Script::Normal);
+    loadScriptFile(aiScriptsFile, Script::AI);
+
+    IStreamBase* stream = FileSystemBase::s_fileSystemBase->open(unlockedScriptsFile);
+    ReadField(stream, unlockedCount);
+    if (unlockedCount) {
+        unlockedIDs = (int*)CustomAlloc(unlockedCount * sizeof(int), scriptManagerFile, 522, 2);
+        for (int i = 0; i < unlockedCount; ++i) {
+            StreamReader::readAs(stream, &unlockedIDs[i]);
+            FromLittleEndian(unlockedIDs[i]);
+        }
+    }
+    FileSystemBase::s_fileSystemBase->close(stream);
+}
+
+// Miami keeps two script arrays (normal and AI) with their capacities and counts.
+void ScriptManager::unload()
+{
+    clearProps();
+    carNameAnimation->SetAnim(-1);
+    cinematicBars->SetAnim(-1);
+    for (int type = 0; type < Script::TypeCount; ++type) {
+        if (scripts[type]) {
+            for (int i = 0; i < scriptCount[type]; ++i)
+                SafeDelete(scripts[type][i]);
+            if (scripts[type])
+                delete[] scripts[type];
+            scripts[type] = 0;
+        }
+        scriptCapacity[type] = 0;
+        scriptCount[type] = 0;
+    }
+    if (chapterStartupIDs)
+        delete[] chapterStartupIDs;
+    chapterStartupIDs = 0;
+    s_me = 0;
+    s_fadeIntensity = -999;
+    s_fadeTime = -999;
+    s_failure = 0;
+    s_failureTime = 0;
+}
+
+// Retail source lines of the original allocations.
+#define GAME_NEW(line) new (scriptManagerFile, line, 1)
+
+void ScriptManager::setup()
+{
+    carNameAnimation = GAME_NEW(353) AnimObject();
+    carNameAnimation->sprite = CHudManager::s_hudManager->sprite;
+    carNameAnimation->SetPosition(0, 0, 0);
+
+    cinematicsHudSprite = GAME_NEW(357) ASprite(cinematicsHudFile);
+    cinematicsHudSprite->MakeImage(0, 0);
+    cinematicsHudSprite->cached = false;
+
+    cinematicBars = GAME_NEW(361) AnimObject();
+    cinematicBars->sprite = cinematicsHudSprite;
+    cinematicBars->SetPosition(0, 0, 0);
+
+    skipButton = GAME_NEW(378) VirtualButton(cinematicsHudSprite, 1, EvVButton::ButtonType::Skip, false);
+    skipButton->hide();
+    EventManager::s_eventManager->attach(13, this);
+}
+
+Prop& Prop::operator=(const Prop& other)
+{
+    if (this != &other) {
+        node = other.node;
+        name = strdup(other.name);
+        group = strdup(other.group);
+    }
+    return *this;
+}
+
+Prop::Prop(glitch::scene::ISceneNode* sceneNode, const char* propName, const char* propGroup)
+{
+    node = sceneNode;
+    name = strdup(propName);
+    group = strdup(propGroup);
+}
+
+void ScriptManager::loadProps()
+{
+    glitch::video::IVideoDriver* driver = Application::GetInstance()->device->driver;
+    Data::Prop data;
+    IStreamBase* stream = FileSystemBase::s_fileSystemBase->open(propsFile);
+    int count;
+    ReadField(stream, count);
+    props = new (scriptManagerFile, 575, 2) Prop[count];
+    for (int i = 0; i < count; ++i) {
+        data.read(stream);
+        glitch::scene::ISceneNode* node = glitch::collada::CColladaDatabase::constructScene(
+            driver, data.file, CLightFactory::getInstance());
+        props[i] = Prop(node, data.name, data.parent);
+    }
+    FileSystemBase::s_fileSystemBase->close(stream);
+}
+
+int ScriptManager::getAvailableMissionScripts(ScriptVector& result, bool includeCurrent) const
+{
+    Mission* current = StoryManager::getInstance()->mission;
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i]->getState() != 2)
+            continue;
+        IScriptCommand* command = scripts[Script::Normal][i]->peekCommand(0);
+        int missionID = scripts[Script::Normal][i]->getMissionID();
+        bool available = false;
+        if (missionID != -1 && missionID != current->id) {
+            if (command && (command->getType() == 142 || command->getType() == 128))
+                available = true;
+        }
+        if (!available && includeCurrent && missionID != -1 && missionID == current->id)
+            available = true;
+        if (available)
+            result.push_back(scripts[Script::Normal][i]);
+    }
+    return result.size();
+}
+
+void ScriptManager::tearDown()
+{
+    unload();
+    delete skipButton;
+    skipButton = 0;
+    SafeDelete(carNameAnimation);
+    SafeDelete(cinematicBars);
+    delete cinematicsHudSprite;
+    cinematicsHudSprite = 0;
+    delete introSprite;
+    introSprite = 0;
+    for (int type = 0; type < Script::TypeCount; ++type) {
+        if (scripts[type]) {
+            for (int i = 0; i < scriptCount[type]; ++i)
+                SafeDelete(scripts[type][i]);
+            if (scripts[type])
+                delete[] scripts[type];
+            scripts[type] = 0;
+        }
+    }
+    EventManager::s_eventManager->detach(13, this);
+}

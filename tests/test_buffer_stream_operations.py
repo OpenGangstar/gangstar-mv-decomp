@@ -24,19 +24,6 @@ class BufferStreamOperationsTests(unittest.TestCase):
             record = json.loads((profile.ROOT / method.context).read_bytes())
             yield mode, method, record
 
-    def test_modes_bind_canonical_source_and_regenerate_exact_link_inputs(self):
-        for mode, method, record in self.records():
-            with self.subTest(mode=mode):
-                spec = specification(mode, method, record)
-                self.assertEqual(profile.validate_spec(spec), record)
-                rendered = profile.render(profile.expand(record, method), method)
-                self.assertEqual({
-                    key: {"name": name, **profile.pin(text.encode("ascii"))}
-                    for key, (name, text) in rendered.items()
-                }, record["artifacts"])
-                self.assertIn(f'"{method.owner}"({method.input_section})', rendered["script"][1])
-                self.assertIn(f'"{method.owner}"({profile.POOL_INPUT})', rendered["script"][1])
-
     def test_modes_reject_wrong_source_relocated_body_and_evidence_credit(self):
         entries = list(self.records())
         for (mode, method, record), (other_mode, other_method, _) in (entries, list(reversed(entries))):

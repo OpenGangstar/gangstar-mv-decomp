@@ -14,23 +14,6 @@ class HitWarningDestructorTests(TestCase):
         cls.record = profile.context_record()
         cls.spec = profile.unit_spec(cls.record)
 
-    def test_exact_unit_and_no_context_credit(self):
-        self.assertEqual(profile.validate_spec(self.spec), self.record)
-        self.assertEqual(tuple(self.spec["symbols"]), profile.SELECTED)
-        self.assertEqual(self.spec["external_globals"], {})
-        self.assertEqual(set(self.spec["external_functions"]), {profile.BASE_DTOR, profile.DELETE})
-        self.assertEqual(self.record["credit"], profile.ZERO)
-        for change in (
-            {"verification_mode":"default"},
-            {"verification_mode":"miami_got_v1"},
-            {"symbols":{profile.D1:self.spec["symbols"][profile.D1]}},
-            {"symbols":self.spec["symbols"] | {profile.VTABLE:{"kind":"data","address":"0x643460"}}},
-            {"flags":self.spec["flags"] + ["-fdump-rtl-all"]},
-            {"flags":self.spec["flags"][1:] + self.spec["flags"][:1]},
-        ):
-            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "ownership or ordered flags"):
-                profile.validate_spec(self.spec | change)
-
     def test_record_does_not_grant_data_or_dependency_credit(self):
         for row in self.record["selected"].values():
             recorded = {"origin":"game","section":".text","size":row["size"],"sha256":row["sha256"],

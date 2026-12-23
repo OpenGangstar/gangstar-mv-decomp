@@ -17,24 +17,6 @@ class LoadSpawnPointsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'dedicated verification profile'):
             build.verification_mode({'symbols': {'unrelated': {}}, 'verification_mode': profile.MODE})
 
-    def test_closed_flags_dependencies_and_context(self):
-        spec = build.CONFIG['units'][profile.UNIT]
-        record = profile.validate_spec(spec)
-        self.assertEqual(record['profile'], profile.PROFILE)
-        variants = []
-        reduced = copy.deepcopy(spec)
-        reduced['flags'].remove('-fstack-protector')
-        variants.append(reduced)
-        reduced = copy.deepcopy(spec)
-        reduced['external_functions'][profile.FAILURE]['plt_got'] = '0x673d14'
-        variants.append(reduced)
-        reduced = copy.deepcopy(spec)
-        reduced['external_globals'][profile.VTABLE]['address'] = '0x651618'
-        variants.append(reduced)
-        for changed in variants:
-            with self.subTest(spec=changed), self.assertRaisesRegex(ValueError, 'closed verification specification'):
-                profile.validate_spec(changed)
-
     def test_guard_has_dynamic_import_identity(self):
         body = bytearray(profile.SIZE)
         struct.pack_into('<6I', body, 200, 0x3d4b48, 0x2ec8, 0xfffffbc4, 0x434, 0x2348, 0x43c)

@@ -116,15 +116,3 @@ void SoundManager::setVolumeCallback(int sound, int channel, float volume)
     if (gUseSounds && channel >= 0)
         getInstance()->setVolume(sound, channel, volume * 0.01f * getInstance()->getSfxVolume());
 }
-
-class AdpcmState {
-public:
-    ~AdpcmState();
-
-    short sample;
-    unsigned char index;
-};
-
-AdpcmState::~AdpcmState()
-{
-}

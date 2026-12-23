@@ -39,3 +39,9 @@ got-tools-v1 rejects for `local_rodata`.
 
 The tool needs to accept `local_rodata` spans whose only named symbols are
 compiler-local `CSWTCH.*` objects. The code is ready as is.
+
+## 2026-12-23: resolved in tu-game-object-manager
+
+All three functions are selected in `tu-game-object-manager` with this switch form, built with
+`-fno-data-sections` for the whole TU. The vtable that needed `-fdata-sections` is accepted in
+plain `.data.rel.ro` by got-tools v3.7.6 (item C). This checkpoint is kept for history.

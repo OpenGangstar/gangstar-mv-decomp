@@ -188,9 +188,11 @@ class ApplicationInstanceModeTests(unittest.TestCase):
         for mode, path, profile, semantic in profiles:
             manifest = json.loads((ROOT / path).read_text())
             self.assertEqual(retail_got.context_digest(manifest, profile=profile), semantic)
-            spec, = [s for s in CONFIG['units'].values() if s.get('verification_mode') == mode]
-            with patch.object(build, 'ROOT', ROOT):
-                self.assertEqual(build.got_manifest(spec), manifest)
+            # The two local-string profiles retired into tu-game-object-manager; their
+            # context manifests stay pinned while no unit uses them.
+            for spec in [s for s in CONFIG['units'].values() if s.get('verification_mode') == mode]:
+                with patch.object(build, 'ROOT', ROOT):
+                    self.assertEqual(build.got_manifest(spec), manifest)
             for entry in manifest['external_globals'].values():
                 self.assertIn('sha256', entry)
                 self.assertNotIn('storage', entry)

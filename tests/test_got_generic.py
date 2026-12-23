@@ -14,12 +14,15 @@ from tools.project import Relocation, digest
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "car-sounds-init"
+# The former per-function unit, frozen as a fixture after CarSounds::Init moved into tu-car-sounds
+# (its source now points at the TU file that holds Init).
+UNIT_SPEC = json.loads((ROOT / "tests/fixtures/got-generic-car-sounds-init.json").read_bytes())
 SELECTED = "_ZN9CarSounds4InitEP16CarSoundSettings"
 CONFIG = json.loads((ROOT / "config/android-arm.json").read_bytes())
 
 
 def spec():
-    return deepcopy(CONFIG["units"][UNIT])
+    return deepcopy(UNIT_SPEC)
 
 
 def bl(place, target, exchange=False):
@@ -63,9 +66,7 @@ def rel(location, kind, symbol_index, target=1):
 class GenericGotSpecTests(unittest.TestCase):
     def test_existing_units_keep_their_modes(self):
         modes = {name: build.verification_mode(unit) for name, unit in CONFIG["units"].items()}
-        self.assertEqual(modes[UNIT], g.MODE)
-        if "animobject-constructors" in modes:  # v3.7.8: absent once absorbed into tu-anim-object
-            self.assertEqual(modes["animobject-constructors"], build.GOT_MODE)
+        self.assertEqual(build.verification_mode(spec()), g.MODE)
         self.assertIn(g.MODE, build.CONTEXT_MODES)
 
     def test_evidence_records_for_existing_units_still_validate(self):
@@ -479,7 +480,7 @@ D2 = "_ZN14TransformationD2Ev"
 
 
 def destructor_unit():
-    return {"source": "src/game/characters/TransformationDestructors.cpp", "verification_mode": g.MODE,
+    return {"source": "src/game/characters/Transformation.cpp", "verification_mode": g.MODE,
             "flags": ["-O2", "-mthumb", "-fPIC"], "symbols": {D0: {"kind": "code", "address": "0x32fc75"}},
             "external_functions": {"_ZdlPv": {"address": "0x281425", "size": 10, "sha256": "1" * 64}},
             "extra_definitions": [D1, D2]}

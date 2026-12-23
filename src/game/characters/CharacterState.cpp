@@ -69,7 +69,6 @@ public:
     bool isInDeepWater() const;
     bool canClimb();
     bool isStopped() const;
-    bool isInAVehicle() const;
     void onAttacked();
     float calculateScale(float height);
     bool isBehindCover() const;
@@ -141,13 +140,6 @@ bool Character::isStopped() const
     if (getVehicle())
         return getVehicle()->isStopped();
     return animator.isCurrentMainAnimation(83);
-}
-
-bool Character::isInAVehicle() const
-{
-    if ((movementFlags & 0x400) && getVehicle())
-        return true;
-    return (movementFlags & 0x2000000) && getVehicle();
 }
 
 void Character::onAttacked()

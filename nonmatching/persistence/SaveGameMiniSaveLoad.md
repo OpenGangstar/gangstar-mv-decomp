@@ -1,7 +1,7 @@
 # SaveGame::MiniSaveLoad (0x2cb650, 124 B), nonmatching
 
 Source: `SaveGameMiniSaveLoad.cpp`, which also contains the matched
-MiniSaveSave (unit `savegame-minisave-save`).
+MiniSaveSave (now in unit `tu-save-game`, src/game/persistence/SaveGame.cpp).
 - Globals: `minisave` (GOT 0x675a4c) and `Player::s_player`.
 
 Best result (local opcode diff only; the harness was not run): 51 against

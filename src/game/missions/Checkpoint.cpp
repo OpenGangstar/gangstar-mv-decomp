@@ -1,10 +1,19 @@
+// Translation unit Game/Gangstar/Checkpoint.cpp (Checkpoint.cpp#12250), in
+// retail address order.
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/missions/Checkpoint.cpp:90. See src/game/world/WCH-LICENSE.txt.
-// Partial Miami ABI views only. Miami Load passes the CLightFactory
-// instance, copies different record offsets and its enable() only forwards
-// to LevelObject; isDead has no WCH counterpart and is reconstructed from
-// the Miami retail assembly at 0x31dbbc. Checkpoint::Update and grabSceneNode are kept
-// under nonmatching/missions/.
+// Partial Miami ABI views only; LevelObject's 52 virtual slots follow its
+// retail vtable. Miami Load passes the CLightFactory instance and copies
+// different record offsets, and its enable() only forwards to LevelObject.
+// The constructors, destructors and show are reconstructed from Miami
+// retail assembly.
+//
+// Checkpoint's first declared virtual, grabSceneNode, is not matched yet and
+// is not defined here, so this file does not emit _ZTV10Checkpoint. The
+// retail-WEAK isDead, which only that vtable references, is kept_weak
+// (emitted with the used attribute); it has no WCH counterpart and is
+// reconstructed from the Miami retail assembly at 0x31dbbc. Update, hide and
+// grabSceneNode are kept under nonmatching/missions/.
 
 namespace glitch {
 namespace core {
@@ -24,9 +33,12 @@ public:
     }
 };
 
+class quaternion;
+
 } // namespace core
 
 namespace collada { class CColladaFactory {}; }
+namespace video { class IVideoDriver; }
 
 namespace scene {
 class ITimelineController;
@@ -134,60 +146,149 @@ struct Checkpoint : Marker {
 };
 }
 
-class Checkpoint;
+typedef glitch::core::vector3d<float> Vec3;
+typedef void (*SceneNodeCleanup)(void*, glitch::scene::ISceneNode*, int, char*);
 
-// Miami Checkpoint vtable slots used here.
-struct CheckpointDispatch {
-    void* unknown0[23];
-    glitch::core::vector3d<float> (*GetPosition)(const Checkpoint*); // +92
-    void* unknown96[28];
-    void (*show)(Checkpoint*); // +208
-    void (*hide)(Checkpoint*); // +212
+class LevelObject;
+
+class SceneNode {
+public:
+    virtual void unobservedSlot0();
+    virtual void unobservedSlot1();
+    virtual void unobservedSlot2();
+    virtual void removeObject(LevelObject* object); // +12
+};
+
+class GameObjectManager {
+public:
+    void Add(LevelObject* object, int layer);
+
+    static GameObjectManager* s_gom;
 };
 
 class LevelObject {
 public:
-    void enable();
+    virtual void* grabSceneNode(int, void***);                        // 0
+    virtual void dropSceneNode();
+    virtual SceneNodeCleanup setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);                           // 5
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;                         // 10
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual Vec3 getTargetingOffset() const;                          // 15
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();                                       // 20
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vec3 GetPosition() const;                                 // 23 (+0x5c)
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vec3 GetRight() const;                                    // 25
+    virtual Vec3 GetFront() const;
+    virtual void SetPosition(const Vec3&);
+    virtual void SetRotation(const Vec3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);                                // 30
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;                                 // 32 (+0x80)
+    virtual int getHealth() const;                                    // 33 (+0x84)
+    virtual bool isDead() const;
+    virtual float getSpeed() const;                                   // 35
+    virtual Vec3 getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual glitch::scene::ISceneNode* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);                                         // 40
+    virtual void Stop();
+    virtual void enable();                                            // 42 (+0xa8)
+    virtual void disable();                                           // 43 (+0xac)
+    virtual void init();
+    virtual void clean();                                             // 45
+    virtual int applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);                 // 50
+    virtual void playSFX(int);
 
-    const CheckpointDispatch* dispatch;
-    unsigned short unknown4; // +4, bit 1: shown
+    static unsigned char s_nodePoolID[];
+
+    enum {
+        FLAG_VISIBLE = 2
+    };
+
+    unsigned short flags;                 // +4, bit 1: shown
     unsigned char unknown6[0x10 - 0x6];
     glitch::scene::ISceneNode* sceneNode; // +16
-    unsigned char unknown20[0x2c - 0x14];
+    unsigned char unknown14[0x20 - 0x14];
+    SceneNode* node;                      // +0x20
+    unsigned char typeId;                 // +0x24
+    unsigned char unknown25[0x2c - 0x25];
 };
 
 class Transformation : public LevelObject {
 public:
-    glitch::scene::ISceneNode* grabSceneNode(int id, void*** parameters);
-    void SetPosition(const glitch::core::vector3d<float>& value);
+    Transformation();
+    virtual void dropSceneNode();
+    virtual ~Transformation();
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual Vec3 GetPosition() const;
+    virtual const glitch::core::quaternion& GetRotation() const;
+    virtual Vec3 GetRight() const;
+    virtual Vec3 GetFront() const;
+    virtual void SetPosition(const Vec3& value);
+    virtual void SetRotation(const Vec3&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+
     void Load(const Structs::Marker& data, glitch::collada::CColladaFactory* factory);
 
 private:
-    unsigned char unknown44[0x4c - 0x2c];
+    unsigned char unknown2c[0x4c - 0x2c];
 };
 
 class Checkpoint : public Transformation {
 public:
-    bool isDead() const;
-    void SetPosition(const glitch::core::vector3d<float>& position);
-    void enable();
-    void Update(int elapsed);
+    Checkpoint();
+    virtual void* grabSceneNode(int id, void*** parameters);
+    virtual ~Checkpoint();
+    virtual void SetPosition(const Vec3& position);
+    // Retail WEAK; only the vtable (not emitted here) references it, so it
+    // is kept_weak.
+    __attribute__((used)) virtual bool isDead() const { return false; }
+    virtual void Update(int elapsed);
+    virtual void enable();
+    virtual void show();                                              // 52
+    virtual void hide();
+
     void Load(const Structs::Checkpoint& data);
-    glitch::scene::ISceneNode* grabSceneNode(int id, void*** parameters);
 
 private:
-    int unknown76;
-    int unknown80;
-    int radius; // +84
-    bool unknown88;
+    int unknown4c;   // +0x4c
+    int unknown50;   // +0x50
+    int radius;      // +0x54
+    bool unknown58;  // +0x58
 };
 
-bool Checkpoint::isDead() const
+void Checkpoint::show()
 {
-    return false;
+    if (s_nodePoolID[typeId] != 255)
+        grabSceneNode(0, 0);
+    flags |= FLAG_VISIBLE;
+    node->removeObject(this);
+    GameObjectManager::s_gom->Add(this, 0);
 }
 
-void Checkpoint::SetPosition(const glitch::core::vector3d<float>& position)
+void Checkpoint::SetPosition(const Vec3& position)
 {
     Transformation::SetPosition(position);
     glitch::scene::ISceneNode* node = sceneNode;
@@ -205,8 +306,17 @@ void Checkpoint::enable()
 void Checkpoint::Load(const Structs::Checkpoint& data)
 {
     Transformation::Load(data, CLightFactory::getInstance());
-    unknown76 = data.unknown80;
-    unknown80 = data.unknown76;
+    unknown4c = data.unknown80;
+    unknown50 = data.unknown76;
     radius = data.unknown72;
-    unknown88 = data.unknown84;
+    unknown58 = data.unknown84;
+}
+
+Checkpoint::~Checkpoint()
+{
+}
+
+Checkpoint::Checkpoint()
+    : unknown4c(0), unknown50(-1), radius(-1), unknown58(false)
+{
 }

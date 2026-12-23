@@ -29,39 +29,3 @@ void AnimatorTreeSelector::resetAnimators()
     animators[4] = 0;
 }
 
-class CharacterAnimator {
-public:
-    bool isMainAnimationEnded() const;
-    bool isSubAnimationEnded() const;
-
-private:
-    unsigned char unknown0[0x2fa];
-    bool mainAnimationEnded;   // +762
-    unsigned char unknown763[0x31a - 0x2fb];
-    bool subAnimationEnded;    // +794
-};
-
-bool CharacterAnimator::isMainAnimationEnded() const
-{
-    return mainAnimationEnded;
-}
-
-bool CharacterAnimator::isSubAnimationEnded() const
-{
-    return subAnimationEnded;
-}
-
-class PhysicAttributes {
-public:
-    void Update(int elapsed);
-
-private:
-    unsigned char unknown0[0x38];
-    int timer; // +56
-};
-
-void PhysicAttributes::Update(int elapsed)
-{
-    if (timer > 0)
-        timer -= elapsed;
-}

@@ -1,6 +1,6 @@
 // Reconstructed from Miami retail assembly.
 // NONMATCHING: Wheel::processTouch(long) 0x2c0a34; see WheelProcessTouch.md.
-// Snapshot of src/game/vehicles/WheelHud.cpp, where the function is compiled but not selected.
+// Snapshot of the former unit wheel-hud (src/game/vehicles/WheelHud.cpp, removed when Wheel.cpp became tu-wheel).
 
 class ASprite;
 

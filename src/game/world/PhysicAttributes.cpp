@@ -1,0 +1,1299 @@
+// PhysicAttributes.cpp: one source for the retail translation unit PhysicAttributes.cpp
+// (STT_FILE #2366), verified in per-TU mode (miami_tu_v1). It merges the bodies of the
+// former per-function units on one class view; functions appear in retail address order.
+//
+// Reconstructed from Miami retail assembly. Where an operation matches, names and shapes
+// follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984
+// (src/game/characters/PhysicAttributes.cpp and PhysicInfo.h); the WCH MIT notice is
+// retained at src/game/world/WCH-LICENSE.txt. Box2D declarations are partial ABI views of
+// Box2D 2.0 (zlib licence, Erin Catto). Most bodies have no WCH counterpart and follow the
+// Miami listing alone.
+//
+// Class views are partial: offsets are those of the retail loads and stores, gaps are
+// unobserved padding, and names describe observed use only.
+//
+// Copyright (C) 2002-2008 Nikolaus Gebhardt
+// Altered excerpts of Irrlicht 1.4.2 vector3d, aabbox3d, line3d and matrix4 interfaces:
+// partial value interfaces only, in the Miami glitch namespace.
+// This software is provided 'as-is', without any express or implied
+// warranty. In no event will the authors be held liable for any damages
+// arising from the use of this software.
+// Permission is granted to anyone to use this software for any purpose,
+// including commercial applications, and to alter it and redistribute it
+// freely, subject to the following restrictions:
+// 1. The origin of this software must not be misrepresented; you must not
+// claim that you wrote the original software. If you use this software
+// in a product, an acknowledgement in the product documentation would be
+// appreciated but is not required.
+// 2. Altered source versions must be clearly marked as such, and must not be
+// misrepresented as being the original software.
+// 3. This notice may not be removed or altered from any source distribution.
+
+extern "C" long lrand48();
+extern "C" float fmodf(float x, float y);
+extern "C" float sinf(float x);
+
+typedef unsigned int size_t;
+
+void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
+void CustomFree(void* pointer, int hint);
+
+inline void* operator new(unsigned int size, const char* filename, int line, int category)
+{
+    return CustomAlloc(size, filename, line, category);
+}
+
+inline void* operator new[](unsigned int size, const char* filename, int line, int category)
+{
+    return CustomAlloc(size, filename, line, category);
+}
+
+#define PHYSIC_ATTRIBUTES_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\World\\PhysicAttributes.cpp"
+
+// ---------------------------------------------------------------------------
+// glitch value types
+
+namespace glitch {
+namespace core {
+
+template <class T> class vector3d {
+public:
+    T X, Y, Z;
+    vector3d() : X(0), Y(0), Z(0) {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    // The user copy constructor makes by-value boxes travel by reference.
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
+    T& operator[](unsigned int i) { return *(&X + i); }
+    const T& operator[](unsigned int i) const { return *(&X + i); }
+    T dotProduct(const vector3d<T>& o) const { return X * o.X + Y * o.Y + Z * o.Z; }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
+    T getDistanceFromSQ(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z).getLengthSQ();
+    }
+    // The Miami fork's cross product operand order.
+    vector3d<T> crossProduct(const vector3d<T>& other) const
+    {
+        return vector3d<T>(-other.Y * Z + other.Z * Y,
+                           -other.Z * X + Z * other.X,
+                           Y * -other.X + other.Y * X);
+    }
+    vector3d<T>& normalize();
+};
+
+class quaternion {
+public:
+    float X, Y, Z, W;
+};
+
+template <class T> class CMatrix4 {
+public:
+    void transformVect(vector3d<T>& out, const vector3d<T>& in) const
+    {
+        out.X = in.X * M[0] + in.Y * M[4] + in.Z * M[8] + M[12];
+        out.Y = in.X * M[1] + in.Y * M[5] + in.Z * M[9] + M[13];
+        out.Z = in.X * M[2] + in.Y * M[6] + in.Z * M[10] + M[14];
+    }
+    T M[16];
+};
+
+template <class T> struct line3d {
+    vector3d<T> start;
+    vector3d<T> end;
+};
+
+template <class T> struct aabbox3d {
+    aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
+    aabbox3d(const vector3d<T>& min, const vector3d<T>& max) : MinEdge(min), MaxEdge(max) {}
+    void addInternalPoint(const vector3d<T>& p) { addInternalPoint(p.X, p.Y, p.Z); }
+    void addInternalPoint(T x, T y, T z)
+    {
+        if (x > MaxEdge.X) MaxEdge.X = x;
+        if (y > MaxEdge.Y) MaxEdge.Y = y;
+        if (z > MaxEdge.Z) MaxEdge.Z = z;
+        if (x < MinEdge.X) MinEdge.X = x;
+        if (y < MinEdge.Y) MinEdge.Y = y;
+        if (z < MinEdge.Z) MinEdge.Z = z;
+    }
+    bool intersectsWithSegment(const line3d<T>& line, T& tNear, T& tFar) const;
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
+
+} // namespace core
+
+class IReferenceCounted {
+public:
+    void grab() const { ++ReferenceCounter; }
+    bool drop() const;
+private:
+    void* vtable;
+    mutable int ReferenceCounter; // +4
+};
+
+namespace scene {
+
+class CBatchMesh {
+public:
+    struct SSegment;
+};
+
+struct ListHook {
+    ListHook* next;
+    ListHook* prev;
+};
+
+class ISceneNodeBase {
+public:
+    virtual void unknown0();
+    virtual void unknown4();
+    virtual void unknown8();
+    virtual void unknown12();
+    virtual void unknown16();
+    virtual void unknown20();
+    virtual void unknown24();
+    virtual void unknown28();
+    virtual void unknown32();
+    virtual void unknown36();
+    virtual void unknown40();
+    virtual void unknown44();
+    virtual void unknown48();
+    virtual void unknown52();
+    virtual void unknown56();
+    virtual void unknown60();
+    virtual void unknown64();
+    virtual void unknown68();
+    virtual void unknown72();
+    virtual int getID() const; // +76
+};
+
+class ISceneNode;
+
+struct ChildIterator {
+    ListHook* hook;
+    ChildIterator(ListHook* h) : hook(h) {}
+    bool operator!=(const ChildIterator& other) const { return hook != other.hook; }
+    ChildIterator& operator++()
+    {
+        hook = hook->next;
+        return *this;
+    }
+    ISceneNode* operator*() const;
+};
+
+// Scene nodes carry their sibling hook at +4 and the child list sentinel at +244.
+class ISceneNode : public ISceneNodeBase, public ListHook {
+public:
+    ChildIterator childrenBegin() { return ChildIterator(children.next); }
+    ChildIterator childrenEnd() { return ChildIterator(&children); }
+    unsigned char unknown12[0xf4 - 0xc];
+    ListHook children; // +244
+};
+
+inline ISceneNode* ChildIterator::operator*() const { return static_cast<ISceneNode*>(hook); }
+
+} // namespace scene
+} // namespace glitch
+
+typedef glitch::core::vector3d<float> vector3df;
+typedef glitch::core::aabbox3d<float> aabbox3df;
+typedef glitch::core::line3d<float> line3df;
+
+// line3d stays an aggregate: a user constructor changes intersectLine's register choice.
+static inline line3df makeLine(float xa, float ya, float za, float xb, float yb, float zb)
+{
+    line3df line;
+    line.start = vector3df(xa, ya, za);
+    line.end = vector3df(xb, yb, zb);
+    return line;
+}
+
+namespace std {
+template <class A, class B> struct pair {
+    pair(const A& a, const B& b) : first(a), second(b) {}
+    pair& operator=(const pair& other)
+    {
+        first = other.first;
+        second = other.second;
+        return *this;
+    }
+    A first;
+    B second;
+};
+template <class T> struct less {};
+template <class T> class allocator {};
+} // namespace std
+
+namespace stlp_priv {
+template <class P> struct _Select1st {};
+template <class P> struct _MapTraitsT {};
+template <class K, class C, class V, class KoV, class Tr, class A> class _Rb_tree {
+public:
+    unsigned int erase_unique(const K& key);
+    int header[4];
+    unsigned int count;
+};
+} // namespace stlp_priv
+
+namespace std {
+template <class K, class T, class C = less<K>, class A = allocator<pair<const K, T> > >
+class map {
+public:
+    typedef pair<const K, T> value_type;
+    template <class KT> T& operator[](const KT& key);
+    unsigned int erase(const K& key) { return _M_t.erase_unique(key); }
+    stlp_priv::_Rb_tree<K, C, value_type, stlp_priv::_Select1st<value_type>,
+                        stlp_priv::_MapTraitsT<value_type>, A> _M_t;
+};
+} // namespace std
+
+template <class T> class GameAllocator {
+public:
+    void deallocate(T* pointer, unsigned int)
+    {
+        if (pointer)
+            CustomFree(pointer, 0);
+    }
+};
+
+template <class It> class ReverseIterator {
+public:
+    explicit ReverseIterator(It it) : current(it) {}
+    It base() const { return current; }
+    ReverseIterator& operator++()
+    {
+        --current;
+        return *this;
+    }
+    It current;
+};
+
+template <class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIterator<T*> last)
+{
+    for (; first.current != last.current; ++first) {
+        T* p = first.current - 1;
+        p->~T();
+    }
+}
+
+// STLport vector<T, GameAllocator<T> > with the members this file uses.
+template <class T> class GameVectorBase : private GameAllocator<T> {
+public:
+    GameVectorBase() : start(0), finish(0), endOfStorage(0) {}
+    ~GameVectorBase()
+    {
+        if (start != 0)
+            this->deallocate(start, endOfStorage - start);
+    }
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+template <class T> class GameVector : public GameVectorBase<T> {
+public:
+    ~GameVector()
+    {
+        destroyRange(ReverseIterator<T*>(this->finish), ReverseIterator<T*>(this->start));
+    }
+    size_t size() const { return this->finish - this->start; }
+    T& operator[](size_t i) { return this->start[i]; }
+    const T& operator[](size_t i) const { return this->start[i]; }
+};
+
+// ---------------------------------------------------------------------------
+// Box2D views
+
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    float x, y;
+};
+
+struct b2AABB {
+    b2Vec2 lowerBound, upperBound;
+};
+
+struct b2XForm {
+    b2Vec2 position;
+    float R[4];
+};
+
+struct b2Joint;
+struct b2ContactResult;
+
+class LevelObject;
+
+struct PhysicsBodyData {
+    LevelObject* owner;
+};
+
+class b2Body {
+public:
+    void* GetUserData() const { return userData; }
+    const b2XForm& GetXForm() const { return xf; }
+    void* vtable;
+    b2XForm xf;                     // +0x04
+    unsigned char unknown28[144 - 28];
+    void* userData;                 // +0x90
+};
+
+class b2Shape {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void ComputeAABB(b2AABB* aabb, const b2XForm& xf) const;  // +0x08
+    int GetType() const { return type; }
+    b2Body* GetBody() const { return body; }
+    bool IsSensor() const { return isSensor; }
+    int type;                       // +0x04, 0 = circle
+    b2Shape* next;
+    b2Body* body;                   // +0x0c
+    unsigned char unknown16[24];
+    bool isSensor;                  // +0x28
+};
+
+struct b2ContactPoint {
+    b2Shape* shape1;
+    b2Shape* shape2;
+};
+
+class b2ContactListener {
+public:
+    virtual ~b2ContactListener();
+};
+
+class b2ContactFilter {
+public:
+    virtual ~b2ContactFilter();
+};
+
+class b2DestructionListener {
+public:
+    virtual ~b2DestructionListener();
+};
+
+class b2World {
+public:
+    b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
+    void SetContactListener(b2ContactListener* listener);
+    void SetContactFilter(b2ContactFilter* filter);
+    void SetDestructionListener(b2DestructionListener* listener);
+    void SetPositionCorrection(bool flag) { m_positionCorrection = flag; }
+    void SetContinuousPhysics(bool flag) { m_continuousPhysics = flag; }
+    b2Body* GetGroundBody() { return m_groundBody; }
+    unsigned char unknown0[0x19254];
+    b2Body* m_groundBody;                    // 0x19254
+    unsigned char unknown19258[0x19275 - 0x19258];
+    bool m_positionCorrection;               // 0x19275
+    bool m_continuousPhysics;                // 0x19276
+    unsigned char unknown19277[1];
+};
+
+// ---------------------------------------------------------------------------
+// Game classes
+
+class LevelObject {
+public:
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15();
+    virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23();
+    virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27();
+    virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31();
+    virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35();
+    virtual void v36(); virtual void v37(); virtual void v38();
+    virtual const aabbox3df& getBoundingBox();      // +0x9c
+    unsigned char unknown4[0x2a4 - 4];
+    int sensorContactCount;         // +0x2a4 (vehicles)
+};
+
+class Helicopter : public LevelObject {
+public:
+    void cleanupRotorCollision();
+};
+
+class GameObjectManager {
+public:
+    static bool isVehicle(const LevelObject* object);
+    static bool isCharacter(const LevelObject* object);
+    static bool isHelicopter(LevelObject* object);
+};
+
+// Box2D callback adapters. The first declared virtual of each is not defined here, so
+// this file emits none of their vtables.
+class ContactListener : public b2ContactListener {
+public:
+    virtual void Add(const b2ContactPoint* point);
+    virtual void Persist(const b2ContactPoint* point);
+    virtual void Remove(const b2ContactPoint* point);
+    virtual void Result(const b2ContactResult* result);
+};
+
+class ContactFilter : public b2ContactFilter {
+public:
+    virtual bool ShouldCollide(b2Shape* first, b2Shape* second);
+};
+
+class DestructionListener : public b2DestructionListener {
+public:
+    virtual void SayGoodbye(b2Shape* shape);
+    virtual void SayGoodbye(b2Joint* joint);
+};
+
+class SSegmentExt {
+public:
+    void Hit();
+};
+
+class BatchMesh : public glitch::IReferenceCounted {
+public:
+    char* segments; // +8
+    char unknown12[100];
+    int segmentStride; // +112
+};
+
+template <class T> class intrusive_ptr {
+public:
+    intrusive_ptr(const intrusive_ptr& other) : p(other.p)
+    {
+        if (p)
+            p->grab();
+    }
+    ~intrusive_ptr()
+    {
+        if (p)
+            p->drop();
+    }
+    T* operator->() const { return p; }
+private:
+    T* p;
+};
+
+class GS3DStuff {
+public:
+    static intrusive_ptr<BatchMesh> s_batchMesh;
+};
+
+// Two cleared words at +0/+4, the segment index at +40 and a cleared count at +0x98c.
+class DestructibleInfo {
+public:
+    ~DestructibleInfo();
+    void Init();
+    void Deinit();
+    void Hit();
+private:
+    int unknown0;                 // +0
+    int unknown4;                 // +4
+    unsigned char unknown8[32];
+    int segmentIndex;             // +40
+    unsigned char unknown44[0x98c - 44];
+    int count;                    // +0x98c
+};
+
+struct ManagedPairList {
+    ManagedPairList() : next(this), prev(this) {}
+    ManagedPairList* next;
+    ManagedPairList* prev;
+};
+
+typedef std::pair<b2Shape*, b2Shape*> ShapePair;
+
+// The manager starts with an STLport map<pair<b2Shape*, b2Shape*>, pair<...> >.
+class CappingCollisionManager {
+public:
+    bool pairExist(b2Shape* first, b2Shape* second);
+    bool shouldCollide(b2Shape* first, b2Shape* second);
+    void removePair(b2Shape* first, b2Shape* second);
+    void addPair(b2Shape* first, b2Shape* second);
+    bool isGoodPair(b2Shape* first, b2Shape* second);
+    std::pair<b2Shape*, b2Shape*> arrange(b2Shape* first, b2Shape* second);
+private:
+    std::map<ShapePair, ShapePair> pairs; // +0
+};
+
+// The polygon shape a static pair holds: owner body +12, vertices +88, count +184.
+struct GroundHeights {
+    unsigned char before0c[12];
+    float first;
+    float second;
+    unsigned char before1c[28 - 20];
+    float third;
+    float fourth;
+};
+
+struct GroundBody {
+    unsigned char before90[144];
+    GroundHeights* heights;
+};
+
+struct GroundPair {
+    const b2Vec2* getVertices() const { return vertices; }
+    unsigned char before0c[12];
+    GroundBody* body;
+    unsigned char before58[88 - 16];
+    b2Vec2 vertices[12];
+    int vertexCount;
+};
+
+// Shapes +0/+4, boxes +8/+32, flags +56..+58.
+class ManagedBroadPhasePair {
+public:
+    ManagedBroadPhasePair(b2Shape* shapeA, aabbox3df boxA, b2Shape* shapeB, aabbox3df boxB,
+                          bool flagA, bool flagB, bool flagC);
+    ~ManagedBroadPhasePair();
+    void updateAABB();
+    vector3df GetStaticCollisionNormal();
+private:
+    b2Shape* shapeA;    // +0
+    b2Shape* shapeB;    // +4
+    aabbox3df boxA;     // +8
+    aabbox3df boxB;     // +32
+    bool flagA;         // +56
+    bool flagC;         // +57
+    bool flagB;         // +58
+};
+
+// Three GameAllocator vectors of 12-byte elements (+0, +12, +24) and the bounding box
+// (+36 minimum, +48 maximum). The element type has a trivial user destructor, so the
+// vector destructors keep their element loops; it is read as a vector3d.
+struct CollisionVertex {
+    ~CollisionVertex() {}
+    vector3df& value() { return *reinterpret_cast<vector3df*>(this); }
+    float X, Y, Z;
+};
+
+class CollisionMesh {
+public:
+    CollisionMesh();
+    ~CollisionMesh();
+    const aabbox3df& getAABB() const;
+    void transform(const glitch::core::CMatrix4<float>& matrix);
+    bool intersectRayTriangle(const vector3df& origin, const vector3df& direction,
+                              unsigned int triangle, float& t, vector3df& hit) const;
+    bool intersectLine(const line3df& line, float& outT, vector3df& outPoint) const;
+private:
+    GameVector<CollisionVertex> vertices;      // +0x00
+    GameVector<CollisionVertex> transformed;   // +0x0c
+    GameVector<CollisionVertex> triangles;     // +0x18
+    aabbox3df box;                       // +0x24
+};
+
+class Vehicle {
+public:
+    unsigned char pad[0x344];
+    void* m_collision;              // +0x344
+    CollisionMesh m_collisionMesh;  // +0x348
+};
+
+struct HeightmapVertex {
+    short x, y, z;
+};
+
+// 208-byte per-slot physics record.
+class PhysicInfo {
+public:
+    // Header inline; retail keeps the WEAK out-of-line copy at 0x2a51a0 that the
+    // PhysicAttributes constructor's array new calls (-finline-limit=72 keeps it
+    // out of line, as in retail).
+    PhysicInfo()
+    {
+        lowSentinel = -999999.0f;
+        position.Z = 999999.0f;
+        for (int i = 0; i < 12; ++i)
+            bodies[i] = 0;
+        Reset(0);
+    }
+    ~PhysicInfo();
+    void Reset(b2World* world);
+    unsigned short region;     // +0
+    unsigned short surface;    // +2
+    vector3df vertex0;         // +4
+    vector3df vertex1;         // +16
+    vector3df vertex2;         // +28
+    vector3df normal;          // +40
+    bool active;               // +52
+    vector3df position;        // +56: Z (+64) is the 999999 height sentinel
+    vector3df lastPosition;    // +68
+    unsigned short unknown80[4];
+    bool unknown88;            // +88
+    b2Body* bodies[12];        // +92
+    bool onGround;             // +140
+    bool wasOnGround;          // +141
+    float minHeight;           // +144
+    float maxHeight;           // +148
+    vector3df offset;          // +152
+    vector3df planeNormal;     // +164
+    vector3df vector176;       // +176
+    vector3df vector188;       // +188
+    bool unknown200;           // +200
+    float lowSentinel;         // +204
+};
+
+struct IntTriple {
+    int a, b, c;
+    IntTriple() : a(0), b(0), c(0) {}
+};
+
+class PhysicAttributes {
+public:
+    PhysicAttributes(int count, b2Body* body, bool pooled);
+    // Header inline; retail keeps a WEAK copy at 0x2a2ff0. Its callers GetPathPos,
+    // GetHeight and IntersectSegmentWithHeightMap are not matched here, so it is
+    // kept by `used` and listed in the unit's kept_weak.
+    __attribute__((used)) static vector3df GetHeightmapPosition(int row, int column)
+    {
+        const short* position =
+            &reinterpret_cast<const short*>(s_heightmapPosition)[s_heightmapIndex[row][column] * 3];
+        return vector3df(position[0] * 4, position[1] * 4, position[2]);
+    }
+    void ResetPlaneGrounds();
+    void ClearBroadPhasePairs();
+    glitch::scene::ISceneNode* GetSceneNodeFromID(glitch::scene::ISceneNode* node, int id);
+    static bool SegmentsIntersect(const vector3df& a, const vector3df& b,
+                                  const vector3df& c, const vector3df& d);
+    void Update(int elapsed);
+    void StartIntersectionTimer();
+    void SetIsOnGround(int slot, bool value);
+    int GetPhysicInfoCount();
+    void ResetPhysicInfo();
+    static void InitWorld();
+    float GetWaterHeight(const vector3df& position);
+    static void Clean();
+    static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
+    void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
+    void UpdateEdgesCollisions(int index);
+    static vector3df GetTriCenter(unsigned short material, unsigned short triangle);
+    static vector3df GetRandomDestination(unsigned short material, unsigned short& surface,
+                                          const vector3df& origin, float minimum, float maximum);
+    void Init(unsigned short region, unsigned short surface, const vector3df& position);
+
+    static unsigned char s_PoolID[50];
+    static b2World* s_world;
+    static ContactListener* s_contactListener;
+    static ContactFilter* s_contactFilter;
+    static DestructionListener* s_destructionListener;
+    static b2Body* s_groundBody;
+    static DestructibleInfo s_destructibleInfos[5];
+    static ManagedPairList* s_managedBroadPhasePairList;
+    static float s_waterDt;
+    static int s_meshBufferCnt;
+    static unsigned short*** s_neighbors;
+    static unsigned short*** s_overlapping;
+    static unsigned short** s_overlappingCnt;
+    static unsigned char** s_neighborsWrongWay;
+    static unsigned short* s_neighborsCnt;
+    static unsigned short* s_cliffVertexKeyMap;
+    static unsigned short* s_cliffTriMap;
+    static unsigned short** s_heightmapIndex;
+    static HeightmapVertex* s_heightmapPosition;
+    static float** s_nodeCost;
+
+    int m_poolId;               // +0x00
+    b2Body* m_body;             // +0x04
+    float m_waterLevel;         // +0x08: also the ground height
+    float m_minHeight;          // +0x0c
+    float m_maxHeight;          // +0x10
+    vector3df m_up;             // +0x14
+    IntTriple m_cell;           // +0x20
+    bool m_dirty;               // +0x2c
+    PhysicInfo* m_infos;        // +0x30
+    int m_infoCount;            // +0x34
+    int m_timer;                // +0x38: also the plane ground index
+    IntTriple m_lastCell;       // +0x3c
+    vector3df m_velocity;       // +0x48
+    int m_unknown54;            // +0x54
+};
+
+vector3df GetCenterPos(int triangleList, int first);
+
+static inline float absoluteValue(float value) { return __builtin_fabsf(value); }
+
+template <class T> static inline void cleanPhysicArray(T*& array)
+{
+    if (array)
+        delete[] array;
+    array = 0;
+}
+
+static inline vector3df heightmapVertex(int region, int index)
+{
+    const HeightmapVertex& vertex =
+        PhysicAttributes::s_heightmapPosition[PhysicAttributes::s_heightmapIndex[region][index]];
+    vector3df result;
+    result.Y = vertex.y * 4;
+    result.Z = vertex.z;
+    result.X = vertex.x * 4;
+    return result;
+}
+
+static inline LevelObject* ShapeOwner(const b2Shape* shape)
+{
+    const PhysicsBodyData* data = static_cast<const PhysicsBodyData*>(shape->GetBody()->GetUserData());
+    return data ? data->owner : 0;
+}
+
+// ---------------------------------------------------------------------------
+// Functions, in retail address order
+
+bool CappingCollisionManager::shouldCollide(b2Shape*, b2Shape*)
+{
+    return true;
+}
+
+ManagedBroadPhasePair::ManagedBroadPhasePair(b2Shape* a, aabbox3df aBox, b2Shape* b, aabbox3df bBox,
+                                             bool first, bool second, bool third)
+{
+    shapeA = a;
+    boxA = aBox;
+    shapeB = b;
+    boxB = bBox;
+    flagA = first;
+    flagB = second;
+    flagC = third;
+}
+
+ManagedBroadPhasePair::~ManagedBroadPhasePair() {}
+
+// Each pair member's Box2D AABB is converted to world units (x100) and grown by a
+// 10-unit margin; the Z range comes from the owner's own bounding box.
+void ManagedBroadPhasePair::updateAABB()
+{
+    const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(shapeA->GetBody()->GetUserData());
+    const PhysicsBodyData* data2 = static_cast<const PhysicsBodyData*>(shapeB->GetBody()->GetUserData());
+    if (data1->owner) {
+        const aabbox3df& bounds = data1->owner->getBoundingBox();
+        const float minZ = bounds.MinEdge.Z;
+        const float maxZ = bounds.MaxEdge.Z;
+        b2AABB aabb;
+        shapeA->ComputeAABB(&aabb, shapeA->GetBody()->GetXForm());
+        boxA = aabbox3df(
+            vector3df(aabb.lowerBound.x * 100.0f - 10.0f, aabb.lowerBound.y * 100.0f - 10.0f, minZ),
+            vector3df(aabb.upperBound.x * 100.0f + 10.0f, aabb.upperBound.y * 100.0f + 10.0f, maxZ));
+    }
+    if (data2->owner) {
+        const aabbox3df& bounds = data2->owner->getBoundingBox();
+        const float minZ = bounds.MinEdge.Z;
+        const float maxZ = bounds.MaxEdge.Z;
+        b2AABB aabb;
+        shapeB->ComputeAABB(&aabb, shapeB->GetBody()->GetXForm());
+        boxB = aabbox3df(
+            vector3df(aabb.lowerBound.x * 100.0f - 10.0f, aabb.lowerBound.y * 100.0f - 10.0f, minZ),
+            vector3df(aabb.upperBound.x * 100.0f + 10.0f, aabb.upperBound.y * 100.0f + 10.0f, maxZ));
+    }
+}
+
+void DestructibleInfo::Init()
+{
+    unknown0 = 0;
+    unknown4 = 0;
+    segmentIndex = -1;
+    count = 0;
+}
+
+void DestructibleInfo::Deinit() {}
+
+DestructibleInfo::~DestructibleInfo()
+{
+    Deinit();
+}
+
+void ContactListener::Result(const b2ContactResult*) {}
+
+void DestructionListener::SayGoodbye(b2Joint*) {}
+
+void PhysicAttributes::ClearBroadPhasePairs()
+{
+    for (int i = 0; i < m_infoCount; ++i) {
+        PhysicInfo& plane = m_infos[i];
+        plane.planeNormal.X = 0.0f;
+        plane.planeNormal.Y = 0.0f;
+        plane.planeNormal.Z = 0.0f;
+    }
+}
+
+void PhysicAttributes::ResetPlaneGrounds()
+{
+    for (int i = 0; i < m_infoCount; ++i) {
+        m_infos[i].minHeight = -999999.0f;
+        m_infos[i].maxHeight = 999999.0f;
+        PhysicInfo& plane = m_infos[i];
+        plane.planeNormal.X = 0.0f;
+        plane.planeNormal.Y = 0.0f;
+        plane.planeNormal.Z = 0.0f;
+    }
+    m_minHeight = -999999.0f;
+    m_maxHeight = 999999.0f;
+    m_up.X = 0.0f;
+    m_up.Y = 0.0f;
+    m_up.Z = 1.0f;
+    m_waterLevel = 0.0f;
+}
+
+glitch::scene::ISceneNode* PhysicAttributes::GetSceneNodeFromID(glitch::scene::ISceneNode* node, int id)
+{
+    glitch::scene::ChildIterator child = node->childrenBegin();
+    if (node->getID() == id)
+        return node;
+    for (; child != node->childrenEnd(); ++child) {
+        glitch::scene::ISceneNode* found = GetSceneNodeFromID(*child, id);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+
+bool PhysicAttributes::SegmentsIntersect(const vector3df& a, const vector3df& b,
+                                         const vector3df& c, const vector3df& d)
+{
+    if (a.X == b.X && a.Y == b.Y)
+        return false;
+    if (c.X == d.X && c.Y == d.Y)
+        return false;
+    const float denominator = (d.Y - c.Y) * (b.X - a.X) - (d.X - c.X) * (b.Y - a.Y);
+    const float numeratorA = (d.X - c.X) * (a.Y - c.Y) - (d.Y - c.Y) * (a.X - c.X);
+    const float numeratorB = (b.X - a.X) * (a.Y - c.Y) - (b.Y - a.Y) * (a.X - c.X);
+    if (denominator == 0.0f)
+        return !(numeratorA != 0.0f || numeratorB != 0.0f);
+    const float u = numeratorA / denominator;
+    const float v = numeratorB / denominator;
+    return u >= 0.0f && u <= 1.0f && v >= 0.0f && v <= 1.0f;
+}
+
+void PhysicAttributes::Update(int elapsed)
+{
+    if (m_timer > 0)
+        m_timer -= elapsed;
+}
+
+void PhysicAttributes::StartIntersectionTimer()
+{
+}
+
+void PhysicAttributes::SetIsOnGround(int slot, bool value)
+{
+    m_infos[slot].wasOnGround = m_infos[slot].onGround;
+    m_infos[slot].onGround = value;
+}
+
+int PhysicAttributes::GetPhysicInfoCount()
+{
+    return m_infoCount;
+}
+
+CollisionMesh::CollisionMesh()
+{
+    box.MinEdge.X = 3.40282347e+38f;
+    box.MinEdge.Y = 3.40282347e+38f;
+    box.MinEdge.Z = 3.40282347e+38f;
+    box.MaxEdge.X = -3.40282347e+38f;
+    box.MaxEdge.Y = -3.40282347e+38f;
+    box.MaxEdge.Z = -3.40282347e+38f;
+}
+
+// Transforms every local vertex into the world-space vertex array and rebuilds the
+// bounding box from the transformed points.
+void CollisionMesh::transform(const glitch::core::CMatrix4<float>& matrix)
+{
+    box.MinEdge.X = 3.40282347e+38f;
+    box.MinEdge.Y = 3.40282347e+38f;
+    box.MinEdge.Z = 3.40282347e+38f;
+    box.MaxEdge.X = -3.40282347e+38f;
+    box.MaxEdge.Y = -3.40282347e+38f;
+    box.MaxEdge.Z = -3.40282347e+38f;
+    for (unsigned int i = 0; i < vertices.size(); ++i) {
+        matrix.transformVect(transformed[i].value(), vertices[i].value());
+        box.addInternalPoint(transformed[i].value());
+    }
+}
+
+const aabbox3df& CollisionMesh::getAABB() const
+{
+    return box;
+}
+
+// Plane/box overlap test of the Akenine-Moller triangle/box algorithm: the box corners
+// nearest to and farthest from the plane are found per axis.
+bool planeBoxOverlap(const vector3df& normal, const vector3df& vert, const vector3df& maxbox)
+{
+    vector3df vmin;
+    vector3df vmax;
+    for (int q = 0; q < 3; ++q) {
+        const float v = vert[q];
+        if (normal[q] > 0.0f) {
+            vmin[q] = -maxbox[q] - v;
+            vmax[q] = maxbox[q] - v;
+        } else {
+            vmin[q] = maxbox[q] - v;
+            vmax[q] = -maxbox[q] - v;
+        }
+    }
+    if (normal.dotProduct(vmin) > 0.0f)
+        return false;
+    if (normal.dotProduct(vmax) >= 0.0f)
+        return true;
+    return false;
+}
+
+void PhysicAttributes::ResetPhysicInfo()
+{
+    for (int i = 0; i < m_infoCount; ++i) {
+        m_infos[i].Reset(s_world);
+        bool first = i == 0;
+        m_infos[i].onGround = first;
+        m_infos[i].wasOnGround = first;
+    }
+}
+
+void PhysicAttributes::InitWorld()
+{
+    b2AABB bounds;
+    bounds.lowerBound.x = -2000.0f;
+    bounds.lowerBound.y = -2000.0f;
+    bounds.upperBound.x = 2000.0f;
+    bounds.upperBound.y = 2000.0f;
+    const b2Vec2 gravity(0.0f, 0.0f);
+    s_world = new (PHYSIC_ATTRIBUTES_FILE, 3295, 1) b2World(bounds, gravity, true);
+    s_world->SetPositionCorrection(true);
+    s_world->SetContinuousPhysics(false);
+    s_contactListener = new (PHYSIC_ATTRIBUTES_FILE, 3300, 1) ContactListener;
+    s_contactFilter = new (PHYSIC_ATTRIBUTES_FILE, 3301, 1) ContactFilter;
+    s_destructionListener = new (PHYSIC_ATTRIBUTES_FILE, 3302, 1) DestructionListener;
+    s_world->SetContactListener(s_contactListener);
+    s_world->SetContactFilter(s_contactFilter);
+    s_world->SetDestructionListener(s_destructionListener);
+    s_groundBody = s_world->GetGroundBody();
+    for (int i = 0; i < 5; ++i)
+        s_destructibleInfos[i].Init();
+    s_managedBroadPhasePairList = new (PHYSIC_ATTRIBUTES_FILE, 3317, 1) ManagedPairList;
+}
+
+// The surface follows a sine wave of amplitude 15 over 2500 units along |X|, cycling every
+// 6 seconds of s_waterDt; +0x8 is the base water level.
+float PhysicAttributes::GetWaterHeight(const vector3df& position)
+{
+    return sinf(fmodf((float)((unsigned int)(s_waterDt * 1000.0f) % 6000) / 6000.0f * 2500.0f
+                   + __builtin_fabsf(position.X), 2500.0f)
+               / 2500.0f * 6.28318548f)
+        * 15.0f
+        + m_waterLevel;
+}
+
+// Releases rotor sensors first, then decrements a vehicle's sensor contact count only when
+// the other body is a vehicle or a character.
+void ContactListener::Remove(const b2ContactPoint* point)
+{
+    LevelObject* first = ShapeOwner(point->shape1);
+    LevelObject* second = ShapeOwner(point->shape2);
+    if (point->shape1->IsSensor() && point->shape1->GetType() == 0
+        && GameObjectManager::isHelicopter(first)) {
+        if (!point->shape2->IsSensor())
+            static_cast<Helicopter*>(first)->cleanupRotorCollision();
+        return;
+    }
+    if (point->shape2->IsSensor() && point->shape2->GetType() == 0
+        && GameObjectManager::isHelicopter(second)) {
+        if (!point->shape1->IsSensor())
+            static_cast<Helicopter*>(second)->cleanupRotorCollision();
+        return;
+    }
+    if (point->shape1->IsSensor() && first && GameObjectManager::isVehicle(first) && second) {
+        if (!point->shape2->IsSensor()
+            && (GameObjectManager::isVehicle(second) || GameObjectManager::isCharacter(second)))
+            --first->sensorContactCount;
+        return;
+    }
+    if (point->shape2->IsSensor() && second && GameObjectManager::isVehicle(second) && first) {
+        if (!point->shape1->IsSensor()
+            && (GameObjectManager::isVehicle(first) || GameObjectManager::isCharacter(first)))
+            --second->sensorContactCount;
+    }
+}
+
+void CappingCollisionManager::removePair(b2Shape* first, b2Shape* second)
+{
+    ShapePair key(first, second);
+    if (!pairExist(first, second))
+        pairs.erase(key);
+}
+
+void CappingCollisionManager::addPair(b2Shape* first, b2Shape* second)
+{
+    ShapePair key(first, second);
+    if (!pairExist(first, second))
+        pairs[key] = key;
+}
+
+// The batch mesh is held by an intrusive pointer for the duration of the hit.
+void DestructibleInfo::Hit()
+{
+    intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+    (*reinterpret_cast<SSegmentExt**>(mesh->segments + mesh->segmentStride * segmentIndex + 44))
+        ->Hit();
+}
+
+bool CappingCollisionManager::isGoodPair(b2Shape* first, b2Shape* second)
+{
+    std::pair<b2Shape*, b2Shape*> arranged = arrange(first, second);
+    return arranged.first != 0 && arranged.second != 0;
+}
+
+vector3df ManagedBroadPhasePair::GetStaticCollisionNormal()
+{
+    GroundPair* ground = reinterpret_cast<GroundPair*>(shapeA);
+    GroundHeights* heights = ground->body->heights;
+    const b2Vec2* vertices = ground->getVertices();
+    float average;
+    if (ground->vertexCount > 3)
+        average = (heights->first + heights->second + heights->third + heights->fourth) * 0.25f;
+    else
+        average = (heights->first + heights->second + heights->third) / 3.0f;
+    vector3df a(vertices[0].x * 100.0f, vertices[0].y * 100.0f, heights->first - average);
+    vector3df b(vertices[1].x * 100.0f, vertices[1].y * 100.0f, heights->second - average);
+    vector3df c(vertices[2].x * 100.0f, vertices[2].y * 100.0f, heights->third - average);
+    vector3df normal = (b - a).crossProduct(c - a);
+    return normal.normalize();
+}
+
+PhysicAttributes::PhysicAttributes(int count, b2Body* body, bool pooled)
+    : m_waterLevel(0)
+{
+    m_infoCount = count;
+    m_infos = new (PHYSIC_ATTRIBUTES_FILE, 1943, 2) PhysicInfo[count];
+    m_unknown54 = 0;
+    m_velocity = vector3df(0, 0, 0);
+    m_body = body;
+    if (pooled) {
+        for (int i = 0; i < 50; ++i) {
+            if (!s_PoolID[i]) {
+                m_poolId = i;
+                s_PoolID[i] = 1;
+                break;
+            }
+        }
+    }
+    m_minHeight = -999999.0f;
+    m_maxHeight = 999999.0f;
+    m_up = vector3df(0, 0, 1.0f);
+    m_dirty = false;
+}
+
+// Iterates a stored mesh-buffer count instead of the heightmap node, keeps four neighbour
+// tables per buffer, frees overlapping lists through their per-triangle counts, and also
+// releases the packed heightmap index and position tables.
+void PhysicAttributes::Clean()
+{
+    for (int i = 0; i < s_meshBufferCnt; ++i) {
+        for (int j = 0; j < 4; ++j)
+            cleanPhysicArray(s_neighbors[i][j]);
+        cleanPhysicArray(s_neighbors[i]);
+        cleanPhysicArray(s_neighborsWrongWay[i]);
+        for (int j = 0; j < static_cast<unsigned short>(s_neighborsCnt[i] / 3); ++j) {
+            if (s_overlappingCnt[i][j])
+                cleanPhysicArray(s_overlapping[i][j]);
+        }
+        cleanPhysicArray(s_overlapping[i]);
+        cleanPhysicArray(s_overlappingCnt[i]);
+        cleanPhysicArray(s_heightmapIndex[i]);
+    }
+    cleanPhysicArray(s_neighbors);
+    cleanPhysicArray(s_neighborsWrongWay);
+    cleanPhysicArray(s_neighborsCnt);
+    cleanPhysicArray(s_cliffVertexKeyMap);
+    cleanPhysicArray(s_cliffTriMap);
+    cleanPhysicArray(s_overlapping);
+    cleanPhysicArray(s_overlappingCnt);
+    cleanPhysicArray(s_heightmapPosition);
+    cleanPhysicArray(s_heightmapIndex);
+    if (s_nodeCost) {
+        for (int i = 0; i < 2; ++i)
+            cleanPhysicArray(s_nodeCost[i]);
+        cleanPhysicArray(s_nodeCost);
+    }
+}
+
+CollisionMesh::~CollisionMesh() {}
+
+// After a bounding-box rejection test, the segment is cast as a ray against every
+// triangle; the nearest hit in front of the start inside the segment wins.
+bool CollisionMesh::intersectLine(const line3df& line, float& outT, vector3df& outPoint) const
+{
+    float t = 3.40282347e+38f;
+    outT = 1.0f;
+    float tNear;
+    float tFar;
+    bool found = false;
+    if (box.intersectsWithSegment(line, tNear, tFar)) {
+        const vector3df direction = line.end - line.start;
+        vector3df hit;
+        for (unsigned int i = 0; i < triangles.size(); ++i) {
+            if (intersectRayTriangle(line.start, direction, i, t, hit) && t > 0.0f && t < outT) {
+                outT = t;
+                outPoint = hit;
+                found = true;
+            }
+        }
+    }
+    return found;
+}
+
+// Casts a vertical line against a vehicle's collision mesh (+0x348, valid when +0x344 is set).
+float PhysicAttributes::getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom)
+{
+    if (vehicle->m_collision) {
+        CollisionMesh* mesh = &vehicle->m_collisionMesh;
+        const aabbox3df& box = mesh->getAABB();
+        const float minY = box.MinEdge.Y;
+        const float maxY = box.MaxEdge.Y;
+        const float minX = box.MinEdge.X;
+        const float maxX = box.MaxEdge.X;
+        const float x = position.X;
+        if (x > maxX || x < minX)
+            return -999999.0f;
+        const float y = position.Y;
+        if (y > maxY || y < minY)
+            return -999999.0f;
+        const line3df line = makeLine(x, y, top, x, y, bottom - 100.0f);
+        float distance;
+        vector3df point(0.0f, 0.0f, 0.0f);
+        if (mesh->intersectLine(line, distance, point) && point.Z > -999999.0f)
+            return point.Z;
+    }
+    return -999999.0f;
+}
+
+// Copies one 208-byte record between attribute sets, refreshes its edge collisions, and
+// copies the shared header fields at +0xc..+0x1c.
+void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex)
+{
+    const PhysicInfo& source = other.m_infos[sourceIndex];
+    m_infos[targetIndex].vertex0 = source.vertex0;
+    m_infos[targetIndex].vertex1 = source.vertex1;
+    m_infos[targetIndex].vertex2 = source.vertex2;
+    m_infos[targetIndex].region = source.region;
+    m_infos[targetIndex].surface = source.surface;
+    m_infos[targetIndex].normal = source.normal;
+    m_infos[targetIndex].active = true;
+    m_infos[targetIndex].position = source.position;
+    m_infos[targetIndex].minHeight = source.minHeight;
+    m_infos[targetIndex].maxHeight = source.maxHeight;
+    m_infos[targetIndex].offset = source.offset;
+    UpdateEdgesCollisions(targetIndex);
+    m_minHeight = other.m_minHeight;
+    m_maxHeight = other.m_maxHeight;
+    m_up = other.m_up;
+}
+
+// Centre of a heightmap triangle. Positions are stored as shorts; X and Y are in quarter units.
+vector3df GetCenterPos(int triangleList, int first)
+{
+    const short* positions = reinterpret_cast<const short*>(PhysicAttributes::s_heightmapPosition);
+    const unsigned short* index = PhysicAttributes::s_heightmapIndex[triangleList];
+    const short* p0 = &positions[index[first] * 3];
+    const short* p1 = &positions[index[first + 1] * 3];
+    const short* p2 = &positions[index[first + 2] * 3];
+    float y = ((float)(p0[1] * 4) + (float)(p1[1] * 4) + (float)(p2[1] * 4)) * (1.0f / 3.0f);
+    float z = ((float)p0[2] + (float)p1[2] + (float)p2[2]) * (1.0f / 3.0f);
+    float x = ((float)(p0[0] * 4) + (float)(p1[0] * 4) + (float)(p2[0] * 4)) * (1.0f / 3.0f);
+    return vector3df(x, y, z);
+}
+
+// Averages the three heightmap vertices of a triangle; X and Y are stored in quarter units.
+vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short index)
+{
+    const HeightmapVertex* positions = s_heightmapPosition;
+    const unsigned short* indices = s_heightmapIndex[mesh];
+    const HeightmapVertex& a = positions[indices[index]];
+    const HeightmapVertex& b = positions[indices[index + 1]];
+    const HeightmapVertex& c = positions[indices[index + 2]];
+    const float y = ((float)(a.y * 4) + (float)(b.y * 4) + (float)(c.y * 4)) * (1.0f / 3.0f);
+    const float z = ((float)a.z + (float)b.z + (float)c.z) * (1.0f / 3.0f);
+    const float x = ((float)(a.x * 4) + (float)(b.x * 4) + (float)(c.x * 4)) * (1.0f / 3.0f);
+    return vector3df(x, y, z);
+}
+
+// Walks the triangles of one navigation material from a random start and returns the first
+// triangle centre whose squared distance from the origin lies in [minimum^2, maximum^2],
+// otherwise the centre closest to the middle of that band.
+vector3df PhysicAttributes::GetRandomDestination(unsigned short material, unsigned short& surface,
+                                                 const vector3df& origin, float minimum, float maximum)
+{
+    const int start = static_cast<int>(lrand48() % s_neighborsCnt[material]) / 3;
+    minimum *= minimum;
+    maximum *= maximum;
+    const float middle = (minimum + maximum) * 0.5f;
+    vector3df best(0.0f, 0.0f, 0.0f);
+    vector3df center;
+    float bestDistance = 1.0e9f;
+    if (start > 1) {
+        for (int i = start; i != start - 1; ++i) {
+            if (i >= static_cast<unsigned short>(s_neighborsCnt[material] / 3))
+                i = 0;
+            const unsigned short triangle = i * 3;
+            center = GetTriCenter(material, triangle);
+            const float distance = center.getDistanceFromSQ(origin);
+            if (minimum <= distance && maximum >= distance) {
+                surface = triangle;
+                return center;
+            }
+            if (absoluteValue(distance - middle) < bestDistance) {
+                surface = triangle;
+                bestDistance = absoluteValue(distance - middle);
+                best = center;
+            }
+        }
+    } else {
+        for (int i = 0; i < static_cast<unsigned short>(s_neighborsCnt[material] / 3); ++i) {
+            const unsigned short triangle = i * 3;
+            center = GetTriCenter(material, triangle);
+            const float distance = center.getDistanceFromSQ(origin);
+            if (minimum <= distance && maximum >= distance) {
+                surface = triangle;
+                return center;
+            }
+            if (absoluteValue(distance - middle) < bestDistance) {
+                surface = triangle;
+                bestDistance = absoluteValue(distance - middle);
+                best = center;
+            }
+        }
+    }
+    return best;
+}
+
+// Reads packed heightmap vertices through the global index tables, stores the position
+// twice and resets the plane grounds after updating edge collisions.
+void PhysicAttributes::Init(unsigned short region, unsigned short surface, const vector3df& position)
+{
+    m_infos->region = region;
+    m_infos->surface = surface;
+    m_infos->vertex0 = heightmapVertex(m_infos->region, m_infos->surface);
+    m_infos->vertex1 = heightmapVertex(m_infos->region, m_infos->surface + 1);
+    m_infos->vertex2 = heightmapVertex(m_infos->region, m_infos->surface + 2);
+    vector3df first = m_infos->vertex0 - m_infos->vertex1;
+    vector3df second = m_infos->vertex2 - m_infos->vertex1;
+    const vector3df negated = -first;
+    m_infos->normal = vector3df(
+        second.Z * negated.Y + first.Z * second.Y,
+        second.X * negated.Z + first.X * second.Z,
+        second.Y * negated.X + first.Y * second.X).normalize();
+    m_infos->position = position;
+    m_infos->lastPosition = position;
+    UpdateEdgesCollisions(0);
+    ResetPlaneGrounds();
+    m_timer = -1;
+}
