@@ -2,8 +2,8 @@
 // in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the former per-function units
 // (PathDebug.cpp, PathDestructors.cpp, PathGetWaypoint.cpp, PathLoad.cpp) and the unintegrated
 // PathGetPointAtLength.cpp, PathGetClosestSegment.cpp and PathConstructor.cpp. Functions
-// appear in retail address order; find_range and Path::addWaypoint are not matched yet and
-// are only declared.
+// appear in retail address order; find_range is not matched yet and is only
+// declared.
 //
 // Adapted in part from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/world/Path.cpp:80,97, Path.h and ObjectData.h. MIT notice in
@@ -37,6 +37,9 @@
 
 typedef unsigned int size_t;
 
+extern "C" double sqrt(double);
+extern "C" void* memmove(void* destination, const void* source, unsigned int count);
+
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int hint);
 
@@ -61,6 +64,13 @@ public:
     vector3d operator+(const vector3d& o) const { return vector3d(X + o.X, Y + o.Y, Z + o.Z); }
     vector3d operator-(const vector3d& o) const { return vector3d(X - o.X, Y - o.Y, Z - o.Z); }
     vector3d operator*(const T v) const { return vector3d(X * v, Y * v, Z * v); }
+    T getDistanceFrom(const vector3d& other) const
+    {
+        const T dx = X - other.X;
+        const T dy = Y - other.Y;
+        const T dz = Z - other.Z;
+        return static_cast<T>(sqrt(static_cast<double>(dx * dx + dy * dy + dz * dz)));
+    }
 };
 template<class T> struct line3d {
     line3d(const vector3d<T>& s, const vector3d<T>& e) : start(s), end(e) {}
@@ -123,6 +133,54 @@ template<class T> inline void destroyRange(ReverseIterator<T*> first, ReverseIte
     }
 }
 
+inline void destroyRange(ReverseIterator<float*>, ReverseIterator<float*>) {}
+
+inline void* operator new(unsigned int, void* place) { return place; }
+
+template<class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+// STLport's uninitialized copy: element by element for vector3d, memmove for float.
+template<class T> inline void copyConstruct(T* place, const T& value)
+{
+    new (place) T(value);
+}
+
+template<class T> inline T* copyElements(T* first, T* last, T* result)
+{
+    T* current = result;
+    for (int n = last - first; n > 0; --n) {
+        copyConstruct(current, *first);
+        ++first;
+        ++current;
+    }
+    return current;
+}
+
+template<class T> inline T* fillElements(T* first, unsigned int count, const T& value)
+{
+    T* last = first + count;
+    for (int n = last - first; n > 0; --n, ++first)
+        copyConstruct(first, value);
+    return last;
+}
+
+inline float* copyElements(float* first, float* last, float* result)
+{
+    const unsigned int bytes = reinterpret_cast<const char*>(last) - reinterpret_cast<const char*>(first);
+    return bytes == 0 ? result
+        : reinterpret_cast<float*>(static_cast<char*>(memmove(result, first, bytes)) + bytes);
+}
+
+inline float* fillElements(float* first, unsigned int count, const float& value)
+{
+    for (; count > 0; --count, ++first)
+        *first = value;
+    return first;
+}
+
 namespace std {
 // The STLport-style reverse destroy loop over the non-trivial vector3d leaves the retail
 // pointer arithmetic in Path's destructor.
@@ -140,12 +198,82 @@ public:
     size_t size() const { return finish - start; }
     const T& operator[](size_t i) const { return start[i]; }
 
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            new (finish) T(value);
+            ++finish;
+        } else {
+            insertOverflow(finish, value, 1, true);
+        }
+    }
+
+    void insertTrivialOverflow(T* position, const T& value, size_t fillLength, bool atEnd);
+
+    // The growth path for elements that are copied one by one (STLport's _M_insert_overflow
+    // with a __false_type tag).
+    void insertOverflow(T* position, const T& value, size_t fillLength, bool atEnd)
+    {
+        const size_t oldSize = size();
+        const size_t length = oldSize + maxOf(oldSize, fillLength);
+        T* newStart = static_cast<T*>(CustomAlloc(length * sizeof(T)));
+        T* newFinish = copyElements(start, position, newStart);
+        if (fillLength == 1) {
+            copyConstruct(newFinish, value);
+            ++newFinish;
+        } else {
+            newFinish = fillElements(newFinish, fillLength, value);
+        }
+        if (!atEnd)
+            newFinish = copyElements(position, finish, newFinish);
+        destroyRange(ReverseIterator<T*>(finish), ReverseIterator<T*>(start));
+        CustomFree(start, 0);
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newStart + length;
+    }
+
     T* start;
     T* finish;
     T* endOfStorage;
 };
 
+// The same for trivial elements (the __true_type overload). It is defined outside the class and
+// not declared inline. The unit's -fno-inline-small-functions keeps it a call until its IPA
+// clone is inlined, so GCC lays it out as the rarer path. The flag is inferred from this layout.
+template<class T, class A>
+void vector<T, A>::insertTrivialOverflow(T* position, const T& value, size_t fillLength, bool atEnd)
+{
+    const size_t oldSize = size();
+    const size_t length = oldSize + maxOf(oldSize, fillLength);
+    T* newStart = static_cast<T*>(CustomAlloc(length * sizeof(T)));
+    T* newFinish = copyElements(start, position, newStart);
+    if (fillLength == 1) {
+        copyConstruct(newFinish, value);
+        ++newFinish;
+    } else {
+        newFinish = fillElements(newFinish, fillLength, value);
+    }
+    if (!atEnd)
+        newFinish = copyElements(position, finish, newFinish);
+    destroyRange(ReverseIterator<T*>(finish), ReverseIterator<T*>(start));
+    CustomFree(start, 0);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+
 typedef vector<float, GameAllocator<float> > FloatList;
+
+template<> inline void FloatList::push_back(const float& value)
+{
+    if (finish != endOfStorage) {
+        new (finish) float(value);
+        ++finish;
+    } else {
+        insertTrivialOverflow(finish, value, 1, true);
+    }
+}
 
 template<> inline FloatList::~vector()
 {
@@ -336,6 +464,17 @@ Path::Path()
     : unknown4c(0.0f), unknown50(0.0f), unknown54(0.0f), unknown58(0.0f), unknown5c(0.0f),
       unknown60(0.0f), scale(1.0f), lengths(0)
 {
+}
+
+// Appends a waypoint and the path length up to it.
+void Path::addWaypoint(vector3df point)
+{
+    float length = 0.0f;
+    const size_t count = waypoints.size();
+    if (count != 0)
+        length = lengths[lengths.size() - 1] + point.getDistanceFrom(waypoints[count - 1]);
+    lengths.push_back(length);
+    waypoints.push_back(point);
 }
 
 // The selected method accesses serialized input fields rather than Path storage.

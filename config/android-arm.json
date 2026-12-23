@@ -35248,7 +35248,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fno-inline-small-functions"
       ],
       "symbols": {
         "_ZNK4Path11getWaypointEiRN6glitch4core8vector3dIfEE": {
@@ -35295,6 +35296,10 @@
         "_ZN4Path4LoadERKN7Structs4PathEPN6glitch7collada15CColladaFactoryE": {
           "address": "0x327455",
           "kind": "code"
+        },
+        "_ZN4Path11addWaypointEN6glitch4core8vector3dIfEE": {
+          "address": "0x327299",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -35334,11 +35339,6 @@
           "size": 348,
           "sha256": "da58cbb6bbce0a8d71daf1180c8dce3bfa0279d41164ff6543f3c8865eeb2935"
         },
-        "_ZN4Path11addWaypointEN6glitch4core8vector3dIfEE": {
-          "address": "0x327299",
-          "size": 444,
-          "sha256": "e9a52d92f46921ba77df6cde1a4421be379bb40bd96305d4120bd4b01dc4d2b7"
-        },
         "_ZN9GS3DStuff10drawCircleERKN6glitch4core8vector3dIfEEfjRKNS0_5video6SColorE": {
           "address": "0x293019",
           "size": 944,
@@ -35353,6 +35353,18 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_f2d": {
+          "address": "0x27ecdc",
+          "size": 12,
+          "sha256": "d8d41cd0c23998ee18fd10536e8e2ee098ef275cb8808858c91bf2b63c51f92a",
+          "plt_got": "0x673e94"
         },
         "__aeabi_fadd": {
           "address": "0x27efdc",
@@ -35395,6 +35407,18 @@
           "size": 12,
           "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
           "plt_got": "0x673cf4"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
+        "sqrt": {
+          "address": "0x27e730",
+          "size": 12,
+          "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
+          "plt_got": "0x673cb0"
         }
       },
       "external_globals": {
