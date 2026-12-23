@@ -1,6 +1,6 @@
 // NONMATCHING. MenuManager::update, retail 0x355724: 1648 bytes, retail 1628.
 // The seventh and last form tried, kept as a record. It replaces the function of the same
-// name in MenuManagerBssBlock.cpp, whose form 6 is closer (1628 bytes, 16 bytes differ).
+// name in src/game/ui/MenuManager.cpp, whose form 6 is closer (1628 bytes, 16 bytes differ).
 // See MenuManagerBssBlock.md.
 
 void MenuManager::update(StateMachine* machine)

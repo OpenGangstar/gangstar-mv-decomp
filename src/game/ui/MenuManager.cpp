@@ -19,9 +19,11 @@ typedef __builtin_va_list va_list;
 #define va_start(list, last) __builtin_va_start(list, last)
 #define va_end(list) __builtin_va_end(list)
 
+extern "C" int sprintf(char* destination, const char* format, ...);
 extern "C" int strcmp(const char* left, const char* right);
 extern "C" void* memset(void*, int, __SIZE_TYPE__);
 extern "C" __SIZE_TYPE__ strlen(const char* text);
+extern "C" const char* strstr(const char* text, const char* pattern);
 extern "C" char* strcat(char* destination, const char* source);
 extern "C" const short* _tolower_tab_;
 
@@ -34,15 +36,75 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
     return CustomAlloc(size, file, line, hint);
 }
 
+inline void* operator new[](unsigned int size, const char* file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
+
+template<class T> inline void SafeDeleteArray(T*& pointer)
+{
+    delete[] pointer;
+    pointer = 0;
+}
+
 namespace glitch {
 namespace core {
-template<class T> class vector3d;
+template<class T> class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+
+    T X, Y, Z;
+};
+
+template<class T> class dimension2d {
+public:
+    dimension2d(T width, T height) : Width(width), Height(height) {}
+
+    T Width, Height;
+};
+
+}
+
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 
 class IReferenceCounted {
 public:
+    virtual ~IReferenceCounted();
+
+    void grab() const { ++referenceCount; }
     bool drop() const;
+
+private:
+    mutable int referenceCount; // +4
 };
+
+namespace video {
+class ITexture : public IReferenceCounted {
+public:
+    // STLport string: the text lives in the object until it outgrows the buffer.
+    const char* getName() const
+    {
+        return nameStorage == reinterpret_cast<const char*>(&nameFinish) ? localName : heapName;
+    }
+
+private:
+    int unknown8;
+    union {
+        const char* heapName;
+        char localName[16];
+    };                       // +12
+    char* nameFinish;        // +28
+    const char* nameStorage; // +32
+
+public:
+    const core::dimension2d<int>& getSize() const { return size; }
+
+private:
+    core::dimension2d<int> size; // +36
+};
+} // namespace video
 
 namespace io {
 // Partial read-file interface. Only Miami-observed vtable offsets are named.
@@ -67,6 +129,313 @@ public:
 };
 } // namespace io
 } // namespace glitch
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+} // namespace ai
+} // namespace gameloft
+
+namespace boost {
+
+template<class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            px->grab();
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            px->drop();
+    }
+
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+
+    void swap(intrusive_ptr& other)
+    {
+        T* temporary = px;
+        px = other.px;
+        other.px = temporary;
+    }
+
+    // Boost's "safe bool": a pointer to a data member that is null when px is null.
+    typedef T* intrusive_ptr::*unspecified_bool_type;
+    operator unspecified_bool_type() const { return px == 0 ? 0 : &intrusive_ptr::px; }
+    bool operator!() const { return px == 0; }
+    T* operator->() const { return px; }
+    T* get() const { return px; }
+
+private:
+    T* px;
+};
+
+} // namespace boost
+
+void* CustomAlloc(unsigned int size);
+void CustomFree(void* pointer, int hint);
+
+template<class T> class GameAllocator {
+public:
+    static T* allocate(__SIZE_TYPE__ count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    static void deallocate(T* pointer) { CustomFree(pointer, 0); }
+};
+
+namespace std {
+
+template<class T> inline const T& max(const T& a, const T& b) { return a < b ? b : a; }
+
+// STLport destroys a range through these. An inlined constructor leaves a label on this
+// ABI, so the blocks after it are not merged with the block before it.
+template<class T>
+class reverse_iterator {
+public:
+    explicit reverse_iterator(T* pointer) : current(pointer) {}
+
+    T& operator*() const
+    {
+        T* element = current;
+        return *--element;
+    }
+    reverse_iterator& operator++()
+    {
+        --current;
+        return *this;
+    }
+    bool operator!=(const reverse_iterator& other) const { return current != other.current; }
+
+private:
+    T* current;
+};
+
+// STLport vector; the destructor stays out of line in retail.
+template<class T, class Allocator>
+class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector();
+
+    __SIZE_TYPE__ size() const { return finish - start; }
+    T& operator[](__SIZE_TYPE__ index) { return start[index]; }
+
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            new (finish) T(value);
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, 1, true);
+        }
+    }
+
+    void clear() { erase(start, finish); }
+
+    void erase(T* first, T* last)
+    {
+        if (first != last)
+            _M_erase(first, last);
+    }
+
+private:
+    static T* copyRange(T* first, T* last, T* result)
+    {
+        for (__PTRDIFF_TYPE__ count = last - first; count > 0; --count) {
+            *result = *first;
+            ++first;
+            ++result;
+        }
+        return result;
+    }
+
+    // A function of its own, as in STLport: the call in erase sets the branch prediction
+    // that decides tearDown's registers.
+    void _M_erase(T* first, T* last)
+    {
+        T* newFinish = copyRange(last, finish, first);
+        destroyRange(newFinish, finish);
+        finish = newFinish;
+    }
+
+    static void destroyRange(T* first, T* last)
+    {
+        for (; first != last; ++first)
+            first->~T();
+    }
+
+    reverse_iterator<T> rbegin() { return reverse_iterator<T>(finish); }
+    reverse_iterator<T> rend() { return reverse_iterator<T>(start); }
+
+    static void destroyReversed(reverse_iterator<T> first, reverse_iterator<T> last)
+    {
+        for (; first != last; ++first)
+            (&*first)->~T();
+    }
+
+    // STLport's shape. push_back always passes one element at the end; the tests on
+    // fillLength and atEnd fold away but still set the block frequencies.
+    void _M_insert_overflow(T* position, const T& value, __SIZE_TYPE__ fillLength, bool atEnd)
+    {
+        const __SIZE_TYPE__ oldSize = size();
+        const __SIZE_TYPE__ length = oldSize + max(oldSize, fillLength);
+        T* newStart = Allocator::allocate(length);
+        T* newFinish = newStart;
+        T* source = start;
+        for (__PTRDIFF_TYPE__ count = position - source; count > 0; --count) {
+            new (newFinish) T(*source);
+            ++source;
+            ++newFinish;
+        }
+        if (fillLength == 1) {
+            new (newFinish) T(value);
+            ++newFinish;
+        } else {
+            for (; fillLength > 0; --fillLength) {
+                new (newFinish) T(value);
+                ++newFinish;
+            }
+        }
+        if (!atEnd) {
+            for (__PTRDIFF_TYPE__ count = finish - position; count > 0; --count) {
+                new (newFinish) T(*position);
+                ++position;
+                ++newFinish;
+            }
+        }
+        destroyReversed(rbegin(), rend());
+        Allocator::deallocate(start);
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newStart + length;
+    }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+} // namespace std
+
+namespace glitch {
+namespace core {
+template<class T> class CMatrix4 {
+public:
+    CMatrix4()
+    {
+        memset(M, 0, sizeof(M));
+        M[0] = static_cast<T>(1);
+        M[5] = static_cast<T>(1);
+        M[10] = static_cast<T>(1);
+        M[15] = static_cast<T>(1);
+        definitelyIdentity = true;
+    }
+
+    T M[16];
+    bool definitelyIdentity; // +64
+};
+
+template<class T> class position2d {
+public:
+    position2d(T x, T y) : X(x), Y(y) {}
+
+    T X, Y;
+};
+
+template<class T> class rect {
+public:
+    rect(T left, T top, T right, T bottom)
+        : UpperLeftCorner(left, top), LowerRightCorner(right, bottom) {}
+
+    position2d<T> UpperLeftCorner;
+    position2d<T> LowerRightCorner;
+};
+} // namespace core
+
+namespace video {
+
+enum E_TRANSFORMATION_STATE { ETS_VIEW, ETS_WORLD };
+enum E_MATERIAL_TYPE { EMT_TYPE_11 = 11 };
+
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : b(blue), g(green), r(red), a(alpha) {}
+
+    unsigned char b, g, r, a;
+};
+
+class CVertexAttributeMap;
+
+class CMaterial {
+public:
+    void grab() const { ++referenceCount; }
+    void drop() const;
+    unsigned char getTechnique() const;
+
+private:
+    mutable int referenceCount; // +0
+};
+
+class C2DDriver {
+public:
+    void draw2DRectangle(const core::rect<int>& destination, const core::rect<int>& source,
+                         const SColor* colors, const core::rect<int>* clip);
+};
+
+class CTextureManager {
+public:
+    boost::intrusive_ptr<ITexture> getTexture(const char* name, const char* path);
+    void removeTexture(ITexture* texture);
+    void removeTexture(boost::intrusive_ptr<ITexture>& texture);
+};
+
+} // namespace video
+} // namespace glitch
+
+glitch::video::CTextureManager* GetTextureManager();
+
+typedef boost::intrusive_ptr<glitch::video::ITexture> TexturePtr;
+typedef boost::intrusive_ptr<glitch::video::CMaterial> MaterialPtr;
+
+// Retail calls the material pointer's destructor out of line.
+namespace boost {
+template<> intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}
+
+namespace GS3DStuff {
+MaterialPtr CreateMaterial(const char* texture, glitch::video::E_MATERIAL_TYPE type);
+}
 
 namespace gameswf {
 struct render_state;
@@ -151,13 +520,16 @@ public:
 
 template<class T> class array {
 public:
+    array() : m_buffer(0), m_size(0), m_buffer_size(0) {}
+
+    void reserve(int new_capacity);
     void resize(int new_size)
     {
         int old_size = m_size;
-        if (new_size < old_size) {
-            for (int i = new_size; i < old_size; i++)
-                (m_buffer + i)->~T();
-        }
+        for (int i = new_size; i < old_size; i++)
+            (m_buffer + i)->~T();
+        if (new_size != 0 && new_size > m_buffer_size)
+            reserve(new_size + (new_size >> 1));
         for (int i = old_size; i < new_size; i++)
             new (m_buffer + i) T();
         m_size = new_size;
@@ -174,12 +546,16 @@ public:
 enum orientation_mode {
     ORIENTATION_0 = 0
 };
+
+void register_as_native_function(const char* name, void (*function)(const fn_call& call));
 } // namespace gameswf
 
 extern bool bIsInCutScene;
 
 class StateMachine {
 public:
+    double getTimeStamp() const;
+
     static bool s_isInMainMenu;
 };
 
@@ -194,10 +570,66 @@ public:
     bool paused; // +28, name provisional
 };
 
-class DataStream {
+class Stream {
 public:
-    char* ReadAndAllocateString();
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* destination, int size) = 0;
+    virtual int Write(const void* source, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* destination, int size);
+
+protected:
+    bool isOpen;
+};
+
+class BufferStream : public Stream {
+public:
+    virtual ~BufferStream();
+    virtual void Close();
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    virtual void Write(Stream& source, int size);
+
+private:
+    char localBuffer[1024];
+    int mode;
+    char* data;
+    int size;
+    int capacity;
+    int position;
+    bool ownsBuffer;
+};
+
+class ResStream : public BufferStream {
+public:
+    ResStream(const char* filename, int mode);
+    virtual ~ResStream();
+
+private:
+    bool unknown1053;
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* destination, int size);
+    virtual int Write(const void* source, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     int ReadInt();
+    char* ReadAndAllocateString();
+
+private:
+    Stream* stream;
+    bool swapBytes;
 };
 
 namespace Structs {
@@ -205,10 +637,9 @@ struct CarRental {
     char* name;    // +0x00
     int fields[3]; // +0x04
 
-    // Retail keeps this header-inline reader as a WEAK copy here. Its only
-    // caller, MenuManager::setup, is not matched, so `used` emits it and the
-    // unit lists it in kept_weak.
-    __attribute__((used)) void Read(DataStream& stream)
+    // Retail keeps this header-inline reader as a WEAK copy here; the unit lists
+    // it in kept_weak. Its only caller is MenuManager::setup.
+    void Read(DataStream& stream)
     {
         name = stream.ReadAndAllocateString();
         fields[0] = stream.ReadInt();
@@ -230,6 +661,9 @@ public:
 };
 
 struct ViewportRect {
+    int getWidth() const { return right - left; }
+    int getHeight() const { return bottom - top; }
+
     int left;
     int top;
     int right;
@@ -241,7 +675,9 @@ struct RenderTarget {
     ViewportRect viewport;
 };
 
-class VideoDriver {
+namespace glitch {
+namespace video {
+class IVideoDriver {
 public:
     virtual void unknown0();
     virtual void unknown1();
@@ -250,21 +686,47 @@ public:
     virtual void unknown4();
     virtual void beginScene2D();
     virtual void endScene2D();
+    virtual void unknown7();
+    virtual void unknown8();
+    virtual void unknown9();
+    virtual void unknown10();
+    virtual void unknown11();
+    virtual void unknown12();
+    virtual void unknown13();
+    virtual void unknown14();
+    virtual void unknown15();
+    virtual void unknown16();
+    virtual void unknown17();
+    virtual void unknown18();
+    virtual void setTransform(glitch::video::E_TRANSFORMATION_STATE state,
+                              const glitch::core::CMatrix4<float>& matrix); // +76
+
+    void setMaterial(const MaterialPtr& material, unsigned char technique,
+                     const boost::intrusive_ptr<glitch::video::CVertexAttributeMap>* attributeMap);
 
     const ViewportRect& getViewPort() const { return targetsEnd[-1]->viewport; }
+    glitch::video::CTextureManager* getTextureManager() const { return textureManager; }
 
 private:
     unsigned char unknownFields[204 - 4];
-    RenderTarget** targetsEnd;
+    RenderTarget** targetsEnd;                      // +204
+    unsigned char unknown208[224 - 208];
+    glitch::video::CTextureManager* textureManager; // +224
 };
+} // namespace video
+} // namespace glitch
+
+typedef glitch::video::IVideoDriver VideoDriver;
 
 class Device {
 public:
     VideoDriver* getVideoDriver() const { return driver; }
+    glitch::video::C2DDriver* get2DDriver() const { return driver2D; }
 
 private:
     unsigned char unknown0[16];
-    VideoDriver* driver;
+    VideoDriver* driver;                // +16
+    glitch::video::C2DDriver* driver2D; // +20
 };
 
 class Application {
@@ -283,11 +745,98 @@ private:
 class Map {
 public:
     static Map* getInstance();
+    static Map* getGMapInstance();
     void draw();
+};
+
+class MiniMap {
+public:
+    unsigned char unknown0[44];
+    int unknown44;
+};
+
+class CHudManager {
+public:
+    unsigned char unknown0[156];
+    MiniMap* miniMap; // +156
+
+    static CHudManager* s_hudManager;
+};
+
+// One rectangle of the cheat sequence, in screen coordinates.
+struct TouchRegion {
+    TouchRegion() : left(0), top(0), right(0), bottom(0) {}
+    TouchRegion(float left, float top, float right, float bottom)
+        : left(left), top(top), right(right), bottom(bottom) {}
+    TouchRegion(const TouchRegion& other)
+        : left(other.left), top(other.top), right(other.right), bottom(other.bottom) {}
+
+    float left;
+    float top;
+    float right;
+    float bottom;
+};
+
+struct TouchPoint {
+    unsigned char unknown0[4];
+    short x; // +4
+    short y; // +6
+};
+
+class TouchScreenBase {
+public:
+    virtual void unknown00();
+    virtual void unknown04();
+    virtual void unknown08();
+    virtual void unknown0c();
+    virtual void unknown10();
+    virtual void unknown14();
+    virtual void unknown18();
+    virtual void unknown1c();
+    virtual void unknown20();
+    virtual void unknown24();
+    virtual void unknown28();
+    virtual void unknown2c();
+    virtual void unknown30();
+    virtual bool isRegionPressed(const TouchRegion& region); // +0x34
+    virtual void unknown38();
+    virtual void unknown3c();
+    virtual const TouchPoint* getTouchPoint(long id); // +0x40
+
+    int getTouchIDList(long* ids, unsigned int capacity) const;
+    void clear();
+
+    static TouchScreenBase* s_touchScreenBase;
+};
+
+extern int gTempCursorID;
+
+class MenuWidget;
+
+class MenuWidgetListener {
+public:
+    virtual void unknown00();
+    virtual void unknown04();
+    virtual void unknown08();
+    virtual void unknown0c();
+    virtual void unknown10();
+    virtual void unknown14();
+    virtual void unknown18();
+    virtual void unknown1c();
+    virtual void unknown20();
+    virtual void unknown24();
+    virtual void unknown28();
+    virtual void unknown2c();
+    virtual void unknown30();
+    virtual void unknown34();
+    virtual void unknown38();
+    virtual void Notify(MenuWidget* widget, int event); // +0x3c
 };
 
 class MenuWidget {
 public:
+    explicit MenuWidget(const char* name);
+    ~MenuWidget();
     virtual void unknownSlot0();
     virtual void unknownSlot1();
     virtual void unknownSlot2();
@@ -296,24 +845,278 @@ public:
     virtual void unknownSlot5();
     virtual void UpdateLocalization(); // +24
     bool IsVisible() const;
+    MenuWidgetListener* GetListener();
+
+private:
+    unsigned char unknown4[16];
 };
 
+// Class sizes are the retail allocation sizes.
 namespace Widgets {
-class Arrows {
+class MainMenu : public MenuWidget {
 public:
-    void ResetCurrentPage();
+    MainMenu();
+
+private:
+    unsigned char unknown20[36];
 };
 
-class Volumes {
+class IGMenu : public MenuWidget {
 public:
+    IGMenu();
+
+private:
+    unsigned char unknown20[56];
+};
+
+class Objective : public MenuWidget {
+public:
+    Objective();
+
+private:
+    unsigned char unknown20[8];
+};
+
+class Shop : public MenuWidget {
+public:
+    Shop();
+
+private:
+    unsigned char unknown20[56];
+};
+
+class MapLegend : public MenuWidget {
+public:
+    MapLegend();
+
+private:
+    unsigned char unknown20[36];
+};
+
+class Corruption : public MenuWidget {
+public:
+    Corruption();
+
+private:
+    unsigned char unknown20[4];
+};
+
+class Mission : public MenuWidget {
+public:
+    Mission();
+
+private:
+    unsigned char unknown20[12];
+};
+
+class Volumes : public MenuWidget {
+public:
+    Volumes();
+
     static int s_playlist;
+
+private:
+    unsigned char unknown20[4];
+};
+
+class Controls : public MenuWidget {
+public:
+    Controls();
+
+private:
+    unsigned char unknown20[8];
+};
+
+class Language : public MenuWidget {
+public:
+    Language();
+
+private:
+    unsigned char unknown20[4];
+};
+
+class Achievement : public MenuWidget {
+public:
+    Achievement();
+
+private:
+    unsigned char unknown20[4];
+};
+
+class Achievements : public MenuWidget {
+public:
+    Achievements();
+
+private:
+    unsigned char unknown20[124];
+};
+
+class Statistics : public MenuWidget {
+public:
+    Statistics();
+
+private:
+    unsigned char unknown20[336];
+};
+
+class Help : public MenuWidget {
+public:
+    Help();
+
+private:
+    unsigned char unknown20[4];
+};
+
+class About : public MenuWidget {
+public:
+    About();
+
+private:
+    unsigned char unknown20[132];
+};
+
+class Title : public MenuWidget {
+public:
+    Title();
+
+private:
+    unsigned char unknown20[4];
+};
+
+class Money : public MenuWidget {
+public:
+    Money();
+};
+
+class ContentBox : public MenuWidget {
+public:
+    ContentBox();
+};
+
+class Arrows : public MenuWidget {
+public:
+    Arrows();
+    void ResetCurrentPage();
+    void SetCurrentPage(bool next);
+
+private:
+    unsigned char unknown20[8];
+};
+
+class BackgroundInGame : public MenuWidget {
+public:
+    BackgroundInGame();
+};
+
+class BlackTopBar : public MenuWidget {
+public:
+    BlackTopBar();
+};
+
+class BackgroundMainMenu : public MenuWidget {
+public:
+    BackgroundMainMenu();
+};
+
+class Confirm : public MenuWidget {
+public:
+    Confirm(const char* name);
+
+private:
+    unsigned char unknown20[8];
+};
+
+class Tutorial : public MenuWidget {
+public:
+    Tutorial(const char* name);
+    bool IsCursorPressed() const;
+
+private:
+    unsigned char unknown20[24];
+};
+
+class BlockingTutorial : public MenuWidget {
+public:
+    BlockingTutorial();
+
+private:
+    unsigned char unknown20[24];
+};
+
+class GameSetting : public MenuWidget {
+public:
+    GameSetting();
+
+private:
+    unsigned char unknown20[8];
+};
+
+class BlackBox : public MenuWidget {
+public:
+    BlackBox();
+
+private:
+    unsigned char unknown20[4];
+};
+
+class ConfirmPayment : public MenuWidget {
+public:
+    ConfirmPayment();
+
+private:
+    unsigned char unknown20[12];
+};
+
+class DemoBuy : public MenuWidget {
+public:
+    DemoBuy();
+};
+
+class BackgroundDemoBuy : public MenuWidget {
+public:
+    BackgroundDemoBuy();
 };
 } // namespace Widgets
 
 class RenderFX {
 public:
     struct Event;
-    struct Cursor;
+    struct Cursor {
+        Cursor();
+
+        float x;
+        float y;
+        float z;
+        int pressed;
+    };
+
+    class EventListener {
+    public:
+        virtual void OnEvent(Event& event) = 0;
+        virtual void OnFSCommand(const char* command, const char* args) = 0;
+        virtual bool CanHandleEvent(Event&) { return true; }
+    };
+
+    struct InitializationParameters {
+        InitializationParameters()
+            : driver(0), textureLoader(0), outlineWidth(0), outlineHeight(0),
+              bitmapWidth(0), bitmapHeight(0), unknown24(0), glyphOption(true), scale(1.0f)
+        {
+        }
+
+        VideoDriver* driver;                                                                 // +0
+        glitch::video::ITexture* (*textureLoader)(const char* name, int width, int height); // +4
+        int outlineWidth;
+        int outlineHeight;
+        int bitmapWidth;
+        int bitmapHeight;
+        int unknown24;
+        bool glyphOption;
+        float scale;
+    };
+
+    static void Initialize(InitializationParameters& parameters);
+    static void Finalize();
 
     virtual ~RenderFX();
     virtual bool Load(const char* file, gameswf::player_context* context);
@@ -325,18 +1128,32 @@ public:
     void SetFocus(gameswf::character* character, int controller);
     void SetVisible(const char* characterName, bool visible);
     void InvokeASCallback(const char* target, const char* method, const gameswf::as_value* args, int argCount);
+    void SetText(gameswf::character* character, const char* text, bool html);
+    void ReplaceTexture(const char* name, glitch::video::ITexture* texture);
     void SetTextBufferingEnabled(bool enabled);
     void SetOrientation(gameswf::orientation_mode mode);
     void SetViewport(int x, int y, int width, int height);
     void Render();
     void FormatText(gameswf::character* character, const char* format, ...);
     void FormatHTML(gameswf::character* character, const char* format, ...);
+    void SetInputBehavior(int behavior);
+    gameswf::character* GetFlashRoot() const;
+    gameswf::root* GetRoot() const;
+    gameswf::array<gameswf::character*>& FindCharacters(gameswf::character* parent, const char* name, int flags);
+    void RegisterDisplayCallback(gameswf::character* character,
+                                 void (*callback)(gameswf::render_state& state, void* user), void* user);
+
+private:
+    unsigned char unknown4[252];
 };
 
 class MenuState;
 
-class MenuFX : public RenderFX {
+class MenuFX : public RenderFX, public RenderFX::EventListener {
 public:
+    MenuFX();
+    virtual ~MenuFX();
+
     // Miami State vtable through UpdateLocalization (slot 14, +56).
     class State {
     public:
@@ -362,6 +1179,8 @@ public:
         char name[64]; // +8
     };
 
+    virtual void Unload();
+    virtual void Update(int elapsed, bool force);
     virtual void OnEvent(Event& event);
     virtual void OnFSCommand(const char* command, const char* args);
     virtual bool CanHandleEvent(Event& event);
@@ -372,11 +1191,12 @@ public:
 
     MenuState* GetState(const char* name);
     MenuState* GetCurrentState();
+    void RegisterState(State* state, const char* name);
 
-    unsigned char unknown4[256];
     gameswf::array<State*> m_registeredStates; // +260
     unsigned char unknown272[8];
     int depth; // +280
+    unsigned char unknown284[8];
 };
 
 class MenuState : public MenuFX::State {
@@ -384,7 +1204,187 @@ public:
     static bool s_isAnimatedHide;
 
     int GetDepth() const;
+
+private:
+    unsigned char unknown72[40];
 };
+
+namespace Menus {
+class MainMenu : public MenuState {
+public:
+    MainMenu();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class Map : public MenuState {
+public:
+    Map();
+
+private:
+    unsigned char unknown112[8];
+};
+
+class ServiceMissions : public MenuState {
+public:
+    ServiceMissions();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class ServiceWeaponShop : public MenuState {
+public:
+    ServiceWeaponShop(const char* name);
+
+private:
+    unsigned char unknown112[12];
+};
+
+class ServiceCarRental : public MenuState {
+public:
+    ServiceCarRental(const char* name);
+
+private:
+    unsigned char unknown112[8];
+};
+
+class ServiceCorruption : public MenuState {
+public:
+    ServiceCorruption();
+};
+
+class OptionVolumes : public MenuState {
+public:
+    OptionVolumes();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class OptionControls : public MenuState {
+public:
+    OptionControls();
+};
+
+class OptionLanguage : public MenuState {
+public:
+    OptionLanguage();
+};
+
+class OptionGameSettings : public MenuState {
+public:
+    OptionGameSettings();
+    void Refresh();
+
+private:
+    unsigned char unknown112[52];
+};
+
+class InfoHelp : public MenuState {
+public:
+    InfoHelp();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class InfoAbout : public MenuState {
+public:
+    InfoAbout();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class InfoAchievements : public MenuState {
+public:
+    InfoAchievements();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class InfoStatistics : public MenuState {
+public:
+    InfoStatistics();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class Confirm : public MenuState {
+public:
+    Confirm(const char* name);
+
+private:
+    unsigned char unknown112[8];
+};
+
+class Achievement : public MenuState {
+public:
+    Achievement();
+
+private:
+    unsigned char unknown112[4];
+};
+
+class BlockingTutorial : public MenuState {
+public:
+    BlockingTutorial();
+};
+
+class Tutorial : public MenuState {
+public:
+    Tutorial(const char* name);
+};
+
+class InGameWeaponShop : public MenuState {
+public:
+    InGameWeaponShop();
+
+private:
+    unsigned char unknown112[12];
+};
+
+class InGameCarRental : public MenuState {
+public:
+    InGameCarRental();
+
+private:
+    unsigned char unknown112[8];
+};
+
+class CarRepair : public MenuState {
+public:
+    CarRepair();
+
+private:
+    unsigned char unknown112[8];
+};
+
+class CopBribe : public MenuState {
+public:
+    CopBribe();
+
+private:
+    unsigned char unknown112[8];
+};
+
+class Minisave : public MenuState {
+public:
+    Minisave();
+
+private:
+    unsigned char unknown112[8];
+};
+
+class Splash : public MenuState {
+public:
+    Splash();
+};
+} // namespace Menus
 
 class MyMenuFX : public MenuFX {
 public:
@@ -401,8 +1401,12 @@ public:
     MenuManager();
     virtual ~MenuManager();
 
+    void setup();
+    void tearDown();
+    void cleanupMap();
+
     static MenuManager* getInstance();
-    static void resetSwipe();
+    void resetSwipe();
 
     void resetWidgetVisibility();
     void setTutorialIds(int id, int textId);
@@ -452,19 +1456,25 @@ public:
     void showTutorial();
     void popAll(bool silent);
     void updateLocalization();
+    bool updateWidgetVisibility();
+    void initMap();
+    void update(StateMachine* machine);
     void draw(const StateMachine* machine);
+    void drawLowMemory();
     void _drawMap() const;
     void switchTo(const char* name, bool silent);
     void clearFocus();
     void swapTexture(bool restore);
+    static void freeTexture(const char* name);
     void showChapterIntro(int chapter, int part, int count, int titleId, int subtitleId, int style);
 
     MenuWidget* getWidgetByIndex(int index) const
     {
-        return index < widgets.size ? widgets.elements[index] : 0;
+        return index < widgets.size() ? widgets.m_buffer[index] : 0;
     }
 
     friend void chapterIntroEndCallback(const gameswf::fn_call&);
+    friend glitch::video::ITexture* SwfTextureLoader(const char*, int, int);
 
     static int s_currentSequenceId;
     static int s_swipeDistance;
@@ -472,6 +1482,16 @@ public:
     static int s_swipeCycles;
     static int s_swipeLastPosition;
     static int s_swipeLastPositionY;
+    static int s_screenWidth;
+    static int s_screenHeight;
+    static bool s_swipeAction;
+    static bool s_clickAction;
+    static bool s_waitForRelease;
+    static bool s_canRelease;
+    static TouchRegion s_cheatActivationZones[2];
+    static const int s_cheatActivationSequence[8];
+    static Structs::CarRental** s_CarRentalData;
+    static int s_CarRentalDataCount;
 
 private:
     struct OwnedBuffer {
@@ -480,23 +1500,6 @@ private:
         void* data;
         int unknown4;
         int unknown8;
-    };
-
-    struct Entry {
-        Entry();
-
-        float unknown0;
-        float unknown4;
-        float unknown8;
-        int unknown12;
-    };
-
-    struct WidgetStorage {
-        WidgetStorage();
-
-        MenuWidget** elements;
-        int size;
-        int capacity;
     };
 
     int unknown4;
@@ -518,9 +1521,9 @@ private:
     int tutorialTextId;  // +76
     int repairCost;      // +80
     OwnedBuffer buffer;  // +84
-    Entry entries[4];    // +96
-    int unknown160[4];
-    int unknown176;
+    RenderFX::Cursor cursors[4]; // +96
+    int touchIds[4];     // +160, -1 for a free slot
+    int touchCount;      // +176
     MyMenuFX* menuFX;    // +180
     int transitionTimer; // +184
     bool transitionPending; // +188, cleared by resetWidgetVisibility
@@ -536,7 +1539,7 @@ private:
     bool tutorialActive; // +476
     unsigned int consumedCursorCount; // +480
     int unknown484;
-    WidgetStorage widgets; // +488
+    gameswf::array<MenuWidget*> widgets; // +488
     bool unknown500;
     unsigned char unknown501[3];
     bool unknown504;
@@ -548,7 +1551,11 @@ private:
 
 enum {
     SOUND_MENU_SWITCH = 97,
+    SOUND_CHEATS_UNLOCKED = 105,
     WIDGET_ARROWS = 18,
+    WIDGET_TUTORIAL = 23,
+    CHEAT_SEQUENCE_LENGTH = 8,
+    MAX_TOUCHES = 64,
 };
 
 // The unit is built with -fno-data-sections, because retail reaches the chapter texture
@@ -564,8 +1571,8 @@ static const char hideChapterIntroMethod[]
     __attribute__((section(".rodata._ZL22hideChapterIntroMethod"))) = "hideChapterIntro";
 static const char menuFXSmallFontOpen[]
     __attribute__((section(".rodata._ZL19menuFXSmallFontOpen"))) = "<font size=\"90%%\">";
-static const char menuFXSmallFontClose[]
-    __attribute__((section(".rodata._ZL20menuFXSmallFontClose"))) = "</font>";
+static const char optionGameSettingsStateName[]
+    __attribute__((section(".rodata._ZL27optionGameSettingsStateName"))) = "OptionGameSettings";
 static const char dialogArrowName[]
     __attribute__((section(".rodata._ZL15dialogArrowName"))) = "dialogArrow";
 static const char textsName[]
@@ -574,8 +1581,70 @@ static const char textWidthMember[]
     __attribute__((section(".rodata._ZL15textWidthMember"))) = "textWidth";
 static const char menuManagerSourcePath[]
     __attribute__((section(".rodata._ZL21menuManagerSourcePath"))) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
+static const char emptyTexturePath[]
+    __attribute__((section(".rodata._ZL16emptyTexturePath"))) = "./1x1.bmp";
+static const char splashTexturePath[]
+    __attribute__((section(".rodata._ZL17splashTexturePath"))) = "./splash.bmp";
+static const char chapterTwoTexturePath[]
+    __attribute__((section(".rodata._ZL21chapterTwoTexturePath"))) = "./chapter2-2.bmp";
 static const char tutorialStateName[]
     __attribute__((section(".rodata._ZL17tutorialStateName"))) = "Tutorial";
+static const char rentalFilePath[]
+    __attribute__((section(".rodata._ZL14rentalFilePath"))) = "./CarRentals.gmap";
+static const char chapterTexturesPath[]
+    __attribute__((section(".rodata._ZL19chapterTexturesPath"))) = "./ChapterTextures.array";
+static const char newMenuPath[]
+    __attribute__((section(".rodata._ZL11newMenuPath"))) = "./newmenu.fua";
+static const char confirmWidgetName[]
+    __attribute__((section(".rodata._ZL17confirmWidgetName"))) = "widgetConfirm";
+static const char carRepairWidgetName[]
+    __attribute__((section(".rodata._ZL19carRepairWidgetName"))) = "widgetCarRepair";
+static const char tutorialWidgetName[]
+    __attribute__((section(".rodata._ZL18tutorialWidgetName"))) = "widgetTutorial";
+static const char splashKoreanWidgetName[]
+    __attribute__((section(".rodata._ZL22splashKoreanWidgetName"))) = "widgetSplashKorean";
+static const char splashJapaneseWidgetName[]
+    __attribute__((section(".rodata._ZL24splashJapaneseWidgetName"))) = "widgetSplashJapanese";
+static const char splashWidgetName[]
+    __attribute__((section(".rodata._ZL16splashWidgetName"))) = "widgetSplash";
+static const char retroEffectWidgetName[]
+    __attribute__((section(".rodata._ZL21retroEffectWidgetName"))) = "widgetRetroEffect";
+static const char unusedStateName[]
+    __attribute__((section(".rodata._ZL15unusedStateName"))) = "dummy";
+static const char weaponShopStateName[]
+    __attribute__((section(".rodata._ZL19weaponShopStateName"))) = "ServiceWeaponShop";
+static const char carRentalStateName[]
+    __attribute__((section(".rodata._ZL18carRentalStateName"))) = "ServiceCarRental";
+static const char confirmStateName[]
+    __attribute__((section(".rodata._ZL16confirmStateName"))) = "Confirm";
+static const char flushTextName[]
+    __attribute__((section(".rodata._ZL13flushTextName"))) = "flush_text";
+static const char chapterIntroEndName[]
+    __attribute__((section(".rodata._ZL19chapterIntroEndName"))) = "chapterIntroEndCallback";
+
+static int s_chapterTexturesCount;
+static const char** s_chapterTexturesNames;
+
+// Textures loaded for the SWF, and the textures shown for each chapter.
+static std::vector<TexturePtr, GameAllocator<TexturePtr> > s_textures;
+static glitch::video::ITexture** s_chapterTextures;
+
+// The cheat zones at 480x320; update scales them to the viewport.
+static TouchRegion s_cheatActivationZonesReference[2] = {
+    TouchRegion(0.0f, 0.0f, 100.0f, 50.0f),
+    TouchRegion(380.0f, 0.0f, 480.0f, 50.0f),
+};
+
+int MenuManager::s_screenWidth;
+int MenuManager::s_screenHeight;
+bool MenuManager::s_swipeAction;
+bool MenuManager::s_clickAction;
+bool MenuManager::s_waitForRelease;
+bool MenuManager::s_canRelease;
+TouchRegion MenuManager::s_cheatActivationZones[2];
+Structs::CarRental** MenuManager::s_CarRentalData;
+int MenuManager::s_CarRentalDataCount;
+int MenuManager::s_currentSequenceId;
 
 void MenuManager::resetSwipe()
 {
@@ -743,19 +1812,6 @@ void MenuManager::hideChapterIntro()
     menuFX->InvokeASCallback(chapterIntroTarget, hideChapterIntroMethod, 0, 0);
 }
 
-// Set by code that is not matched yet, so `used` keeps GCC from folding them to zero.
-static int s_chapterTexturesCount __attribute__((used));
-static const char** s_chapterTexturesNames __attribute__((used));
-
-bool isChapterTexture(const char* name)
-{
-    for (int i = 0; i < s_chapterTexturesCount; ++i) {
-        if (strcmp(name, s_chapterTexturesNames[i]) == 0)
-            return true;
-    }
-    return false;
-}
-
 // In-place lower-casing through bionic's tolower table.
 static inline int ToLower(int c)
 {
@@ -768,23 +1824,6 @@ char* StrToLower(char* text)
     for (int i = 0; i < length; ++i)
         text[i] = ToLower((signed char)text[i]);
     return text;
-}
-
-void MenuManager::formatMenuFXText(gameswf::character* character, const char* format, ...)
-{
-    static char buffer[1024];
-    va_list args;
-    va_start(args, format);
-    if (asianFont) {
-        buffer[0] = 0;
-        strcat(buffer, menuFXSmallFontOpen);
-        strcat(buffer, format);
-        strcat(buffer, menuFXSmallFontClose);
-        menuFX->FormatHTML(character, buffer, args);
-    } else {
-        menuFX->FormatText(character, format, args);
-    }
-    va_end(args);
 }
 
 void MenuManager::formatMenuFXText(const char* name, const char* format, ...)
@@ -867,8 +1906,6 @@ bool MenuManager::isCurrentState(const char* name) const
     MenuState* state = menuFX->GetState(name);
     return state == menuFX->GetCurrentState();
 }
-
-MenuState* MenuManager::getState(const char* name) const { return menuFX->GetState(name); }
 
 void MenuManager::pop(bool silent)
 {
@@ -994,24 +2031,19 @@ inline MenuManager::OwnedBuffer::OwnedBuffer()
 {
 }
 
-inline MenuManager::WidgetStorage::WidgetStorage()
-    : elements(0), size(0), capacity(0)
+inline RenderFX::Cursor::Cursor()
 {
-}
-
-inline MenuManager::Entry::Entry()
-{
-    unknown4 = 0.0f;
-    unknown0 = 0.0f;
-    unknown8 = 0.0f;
-    unknown12 = 0;
+    y = 0.0f;
+    x = 0.0f;
+    z = 0.0f;
+    pressed = 0;
 }
 
 MenuManager::MenuManager()
     : unknown4(0), unknown8(0), unknown12(0), unknown16(0), unknown20(0), unknown24(0),
       unknown40(5e-1f), unknown44(0), unknown48(0), unknown52(0), unknown56(0),
       mapMode(0), unknown64(1e-2f), mapDepth(0), tutorialId(-1), tutorialTextId(-1),
-      repairCost(0), unknown176(0), menuFX(0), transitionTimer(0), transitionPending(false),
+      repairCost(0), touchCount(0), menuFX(0), transitionTimer(0), transitionPending(false),
       clearingFocus(false), transitionStep(23), asianFont(false), animsEnabled(true),
       cheatsUnlocked(true), cheatsUnlockAllowed(true), tutorialActive(false),
       consumedCursorCount(0), unknown484(-1), unknown500(false), unknown504(false),
@@ -1020,7 +2052,13 @@ MenuManager::MenuManager()
     memset(textClips, 0, sizeof(textClips));
     memset(textIds, -2, sizeof(textIds));
     memset(texts, 0, sizeof(texts));
-    memset(unknown160, -1, sizeof(unknown160));
+    memset(touchIds, -1, sizeof(touchIds));
+}
+
+MenuManager* MenuManager::getInstance()
+{
+    static MenuManager mgr;
+    return &mgr;
 }
 
 void MenuManager::switchTo(const char* name, bool silent)
@@ -1028,7 +2066,7 @@ void MenuManager::switchTo(const char* name, bool silent)
     if (getDepth() <= 0 && !silent)
         SoundManager::getInstance()->fireAndForget(SOUND_MENU_SWITCH, 0, false, 0);
     Widgets::Arrows* arrows =
-        reinterpret_cast<Widgets::Arrows*>(MenuManager::getInstance()->getWidgetByIndex(WIDGET_ARROWS));
+        static_cast<Widgets::Arrows*>(MenuManager::getInstance()->getWidgetByIndex(WIDGET_ARROWS));
     if (arrows)
         arrows->ResetCurrentPage();
     menuFX->SwitchMenu(name);
@@ -1051,6 +2089,259 @@ void MenuManager::clearFocus()
     clearingFocus = true;
     menuFX->ClearFocus();
     clearingFocus = false;
+}
+
+void MenuManager::freeTexture(const char* name)
+{
+    int count = s_textures.size();
+    for (int index = 0; index < count; ++index) {
+        if (strstr(s_textures[index]->getName(), name)) {
+            GetTextureManager()->removeTexture(s_textures[index]);
+            --count;
+            s_textures[index] = s_textures[count];
+            --index;
+        }
+    }
+}
+
+bool isChapterTexture(const char* name);
+void chapterIntroEndCallback(const gameswf::fn_call&);
+
+// The SWF loads its textures through this. Before a chapter is chosen its chapter textures
+// get the empty placeholder, which is not kept in the list.
+glitch::video::ITexture* SwfTextureLoader(const char* name, int, int)
+{
+    TexturePtr texture;
+    if (isChapterTexture(name) && MenuManager::getInstance()->chapter == 0) {
+        texture = GetTextureManager()->getTexture(emptyTexturePath, 0);
+        return texture.get();
+    }
+    texture = GetTextureManager()->getTexture(name, 0);
+    if (texture)
+        s_textures.push_back(texture);
+    return texture.get();
+}
+
+// Reproduces the retail clone of IVideoDriver::setMaterial(material, 0): set the material with
+// its current technique and no attribute map.
+static __attribute__((noinline)) void setDriverMaterial(VideoDriver* driver, const MaterialPtr& material)
+{
+    driver->setMaterial(material, material ? material->getTechnique() : 0xff, 0);
+}
+
+// Blinks the splash texture near the corner of the screen, 16 frames on and 16 frames off.
+void MenuManager::drawLowMemory()
+{
+    using glitch::core::rect;
+    using glitch::video::SColor;
+
+    VideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    glitch::video::C2DDriver* driver2D = Application::GetInstance()->GetDevice()->get2DDriver();
+    static MaterialPtr gLowMemoryMat;
+    static int gTimer;
+
+    if (!gLowMemoryMat)
+        gLowMemoryMat = GS3DStuff::CreateMaterial(splashTexturePath, glitch::video::EMT_TYPE_11);
+    if ((gTimer & 16) == 0) {
+        TexturePtr texture = driver->getTextureManager()->getTexture(splashTexturePath, 0);
+        if (!texture || !gLowMemoryMat)
+            return;
+        driver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
+        const rect<int> source(0, 0, texture->getSize().Width, texture->getSize().Height);
+        const rect<int> destination(16, 16, 32, 32);
+        const SColor colors[4] = {
+            SColor(255, 0, 0, 0), SColor(255, 0, 0, 0), SColor(255, 0, 0, 0), SColor(255, 255, 255, 255),
+        };
+        setDriverMaterial(driver, gLowMemoryMat);
+        driver2D->draw2DRectangle(destination, source, colors, 0);
+        setDriverMaterial(driver, MaterialPtr());
+    }
+    ++gTimer;
+}
+
+void MenuManager::tearDown()
+{
+    if (s_CarRentalData) {
+        for (int index = 0; s_CarRentalData[index]; ++index) {
+            delete[] s_CarRentalData[index]->name;
+            delete s_CarRentalData[index];
+        }
+        SafeDeleteArray(s_CarRentalData);
+    }
+    for (int index = 0; index < s_chapterTexturesCount; ++index) {
+        SafeDeleteArray(s_chapterTexturesNames[index]);
+        if (s_chapterTextures[index])
+            GetTextureManager()->removeTexture(s_chapterTextures[index]);
+    }
+    SafeDeleteArray(s_chapterTextures);
+    SafeDeleteArray(s_chapterTexturesNames);
+
+    menuFX->ClearStates();
+    for (int index = 0; index < widgets.size(); ++index)
+        delete widgets.m_buffer[index];
+    widgets.resize(0);
+    delete menuFX;
+    menuFX = 0;
+    RenderFX::Finalize();
+
+    for (int index = 0; index < s_textures.size(); ++index)
+        GetTextureManager()->removeTexture(s_textures[index]);
+    s_textures.clear();
+    cleanupMap();
+}
+
+// Loads the rental table and the chapter texture names, starts RenderFX with the menu file
+// and creates every widget and menu state.
+void MenuManager::setup()
+{
+    ResStream rentalFile(rentalFilePath, 1);
+    DataStream rentals(rentalFile, DataStream::LittleEndian);
+    s_CarRentalDataCount = rentals.ReadInt();
+    if (s_CarRentalDataCount > 0) {
+        s_CarRentalData = new (menuManagerSourcePath, 415, 2) Structs::CarRental*[s_CarRentalDataCount + 1];
+        memset(s_CarRentalData, 0, (s_CarRentalDataCount + 1) * sizeof(Structs::CarRental*));
+        for (int index = 0; index < s_CarRentalDataCount; ++index) {
+            Structs::CarRental* rental = new (menuManagerSourcePath, 419, 1) Structs::CarRental();
+            rental->Read(rentals);
+            s_CarRentalData[index] = rental;
+        }
+    }
+
+    ResStream textureFile(chapterTexturesPath, 1);
+    DataStream textures(textureFile, DataStream::LittleEndian);
+    s_chapterTexturesCount = textures.ReadInt();
+    s_chapterTexturesNames = new (menuManagerSourcePath, 428, 2) const char*[s_chapterTexturesCount];
+    s_chapterTextures = new (menuManagerSourcePath, 429, 2) glitch::video::ITexture*[s_chapterTexturesCount];
+    for (int index = 0; index < s_chapterTexturesCount; ++index) {
+        s_chapterTexturesNames[index] = textures.ReadAndAllocateString();
+        s_chapterTextures[index] = 0;
+    }
+    textures.Close();
+    textureFile.Close();
+
+    unknown44 = CHudManager::s_hudManager->miniMap->unknown44;
+    for (int index = 0; index < 4; ++index) {
+        cursors[index].y = -1.0f;
+        cursors[index].x = -1.0f;
+        cursors[index].pressed = 0;
+    }
+
+    RenderFX::InitializationParameters parameters;
+    parameters.driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    parameters.outlineHeight = 512;
+    parameters.bitmapWidth = 512;
+    parameters.glyphOption = true;
+    parameters.textureLoader = SwfTextureLoader;
+    RenderFX::Initialize(parameters);
+
+    menuFX = new (menuManagerSourcePath, 459, 1) MyMenuFX();
+    menuFX->Load(newMenuPath, 0);
+    menuFX->SetInputBehavior(0x84);
+
+    widgets.resize(35);
+    widgets.m_buffer[0] = new (menuManagerSourcePath, 467, 1) Widgets::MainMenu();
+    widgets.m_buffer[1] = new (menuManagerSourcePath, 468, 1) Widgets::IGMenu();
+    widgets.m_buffer[2] = new (menuManagerSourcePath, 469, 1) Widgets::Objective();
+    widgets.m_buffer[3] = new (menuManagerSourcePath, 470, 1) Widgets::Shop();
+    widgets.m_buffer[4] = new (menuManagerSourcePath, 471, 1) Widgets::MapLegend();
+    widgets.m_buffer[5] = new (menuManagerSourcePath, 472, 1) Widgets::Corruption();
+    widgets.m_buffer[6] = new (menuManagerSourcePath, 473, 1) Widgets::Mission();
+    widgets.m_buffer[7] = new (menuManagerSourcePath, 474, 1) Widgets::Volumes();
+    widgets.m_buffer[8] = new (menuManagerSourcePath, 475, 1) Widgets::Controls();
+    widgets.m_buffer[9] = new (menuManagerSourcePath, 476, 1) Widgets::Language();
+    widgets.m_buffer[10] = new (menuManagerSourcePath, 477, 1) Widgets::Achievement();
+    widgets.m_buffer[11] = new (menuManagerSourcePath, 478, 1) Widgets::Achievements();
+    widgets.m_buffer[12] = new (menuManagerSourcePath, 479, 1) Widgets::Statistics();
+    widgets.m_buffer[13] = new (menuManagerSourcePath, 480, 1) Widgets::Help();
+    widgets.m_buffer[14] = new (menuManagerSourcePath, 481, 1) Widgets::About();
+    widgets.m_buffer[15] = new (menuManagerSourcePath, 482, 1) Widgets::Title();
+    widgets.m_buffer[16] = new (menuManagerSourcePath, 483, 1) Widgets::Money();
+    widgets.m_buffer[17] = new (menuManagerSourcePath, 484, 1) Widgets::ContentBox();
+    widgets.m_buffer[18] = new (menuManagerSourcePath, 485, 1) Widgets::Arrows();
+    widgets.m_buffer[19] = new (menuManagerSourcePath, 486, 1) Widgets::BackgroundInGame();
+    widgets.m_buffer[32] = new (menuManagerSourcePath, 487, 1) Widgets::BlackTopBar();
+    widgets.m_buffer[20] = new (menuManagerSourcePath, 488, 1) Widgets::BackgroundMainMenu();
+    widgets.m_buffer[21] = new (menuManagerSourcePath, 489, 1) Widgets::Confirm(confirmWidgetName);
+    widgets.m_buffer[22] = new (menuManagerSourcePath, 490, 1) MenuWidget(carRepairWidgetName);
+    widgets.m_buffer[23] = new (menuManagerSourcePath, 491, 1) Widgets::Tutorial(tutorialWidgetName);
+    widgets.m_buffer[24] = new (menuManagerSourcePath, 492, 1) Widgets::BlockingTutorial();
+    widgets.m_buffer[26] = new (menuManagerSourcePath, 493, 1) MenuWidget(splashKoreanWidgetName);
+    widgets.m_buffer[27] = new (menuManagerSourcePath, 494, 1) MenuWidget(splashJapaneseWidgetName);
+    widgets.m_buffer[25] = new (menuManagerSourcePath, 495, 1) MenuWidget(splashWidgetName);
+    widgets.m_buffer[31] = new (menuManagerSourcePath, 496, 1) MenuWidget(retroEffectWidgetName);
+    widgets.m_buffer[28] = new (menuManagerSourcePath, 497, 1) Widgets::GameSetting();
+    widgets.m_buffer[29] = new (menuManagerSourcePath, 498, 1) Widgets::BlackBox();
+    widgets.m_buffer[30] = new (menuManagerSourcePath, 499, 1) Widgets::ConfirmPayment();
+    widgets.m_buffer[33] = new (menuManagerSourcePath, 501, 1) Widgets::DemoBuy();
+    widgets.m_buffer[34] = new (menuManagerSourcePath, 502, 1) Widgets::BackgroundDemoBuy();
+
+    menuFX->RegisterState(new (menuManagerSourcePath, 506, 1) Menus::MainMenu(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 508, 1) Menus::Map(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 510, 1) Menus::ServiceMissions(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 511, 1) Menus::ServiceWeaponShop(weaponShopStateName), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 512, 1) Menus::ServiceCarRental(carRentalStateName), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 513, 1) Menus::ServiceCorruption(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 515, 1) Menus::OptionVolumes(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 516, 1) Menus::OptionControls(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 517, 1) Menus::OptionLanguage(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 518, 1) Menus::OptionGameSettings(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 520, 1) Menus::InfoHelp(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 521, 1) Menus::InfoAbout(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 522, 1) Menus::InfoAchievements(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 523, 1) Menus::InfoStatistics(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 524, 1) Menus::Confirm(confirmStateName), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 525, 1) Menus::Achievement(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 526, 1) Menus::BlockingTutorial(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 527, 1) Menus::Tutorial(tutorialStateName), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 528, 1) Menus::InGameWeaponShop(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 529, 1) Menus::InGameCarRental(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 530, 1) Menus::CarRepair(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 531, 1) Menus::CopBribe(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 532, 1) Menus::Minisave(), unusedStateName);
+    menuFX->RegisterState(new (menuManagerSourcePath, 533, 1) Menus::Splash(), unusedStateName);
+
+    for (int index = 0; index < TextCount; ++index)
+        setText(static_cast<eText>(index), -1, 0);
+
+    RenderFX* renderFX = menuFX;
+    gameswf::array<gameswf::character*>& flushTexts =
+        renderFX->FindCharacters(renderFX->GetFlashRoot(), flushTextName, 0);
+    for (int index = 0; index < flushTexts.size(); ++index)
+        menuFX->RegisterDisplayCallback(flushTexts[index], FlushTextCallback, menuFX->GetRoot());
+    hideDialogArrow();
+    gameswf::register_as_native_function(chapterIntroEndName, chapterIntroEndCallback);
+    MenuManager::getInstance()->chapterIntroState = 3;
+}
+
+// Loads the texture of the current chapter over its placeholder in the SWF, or puts
+// the placeholder back and frees every chapter texture.
+void MenuManager::swapTexture(bool restore)
+{
+    if (restore) {
+        TexturePtr emptyTexture = Application::GetInstance()->GetDevice()->getVideoDriver()->getTextureManager()->getTexture(emptyTexturePath, 0);
+        glitch::video::ITexture* texture = emptyTexture.get();
+        if (texture) {
+            for (int index = 0; index < s_chapterTexturesCount; ++index) {
+                menuFX->ReplaceTexture(s_chapterTexturesNames[index], texture);
+                if (s_chapterTextures[index]) {
+                    GetTextureManager()->removeTexture(s_chapterTextures[index]);
+                    s_chapterTextures[index] = 0;
+                }
+            }
+        }
+        chapter = 0;
+    } else {
+        glitch::video::ITexture* texture = Application::GetInstance()->GetDevice()->getVideoDriver()->getTextureManager()->getTexture(
+            s_chapterTexturesNames[chapter - 1], 0).get();
+        menuFX->ReplaceTexture(s_chapterTexturesNames[chapter - 1], texture);
+        s_chapterTextures[chapter - 1] = texture;
+        if (chapter == 2 && part > 3) {
+            texture = Application::GetInstance()->GetDevice()->getVideoDriver()->getTextureManager()->getTexture(
+                chapterTwoTexturePath, 0).get();
+            menuFX->ReplaceTexture(chapterTwoTexturePath, texture);
+            s_chapterTextures[0] = texture;
+        }
+    }
 }
 
 // Passes the chapter numbers and two localized lines to the SWF
@@ -1093,4 +2384,199 @@ glitch::io::CGlfReadFile* fs_open_func(const char* name, const char*)
 {
     return new (menuManagerSourcePath, 1436, 1)
         glitch::io::CGlfReadFile(name);
+}
+
+// GCC emits functions that call other units in reverse source order, and an anchored static
+// takes its place in .bss when the first function that uses it is emitted. These five stand
+// last, in reverse, so that .bss starts with their statics in retail order.
+MenuState* MenuManager::getState(const char* name) const { return menuFX->GetState(name); }
+
+// NONMATCHING, uncredited (open extra; 16 bytes differ, same size). It has to be here: it is the
+// only function that places s_cheatActivationZonesReference at its retail offset in .bss. See
+// nonmatching/ui/MenuManagerBssBlock.md.
+void MenuManager::update(StateMachine* machine)
+{
+    if (s_screenWidth != Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth()
+        || s_screenHeight != Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight()) {
+        if (Map::getGMapInstance()) {
+            initMap();
+            s_screenWidth = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth();
+            s_screenHeight = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight();
+        }
+    }
+
+    consumedCursorCount = 0;
+    if (getDepth() > 0) {
+        transitionTimer += machine->getTimeStamp();
+        TouchScreenBase* touch = TouchScreenBase::s_touchScreenBase;
+        for (int i = 0; i < touchCount; ++i)
+            cursors[i].pressed = 0;
+
+        long ids[MAX_TOUCHES];
+        int count = touch->getTouchIDList(ids, MAX_TOUCHES);
+        if (isCheatsUnlockAllowed() && !cheatsUnlocked && count != 0) {
+            const float width = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getWidth();
+            const float height = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort().getHeight();
+            const float scaleX = width / 480.0f;
+            const float scaleY = height / 320.0f;
+            for (int i = 0; i < 2; ++i) {
+                const TouchRegion zone = s_cheatActivationZonesReference[i];
+                s_cheatActivationZones[i].left = zone.left * scaleX;
+                s_cheatActivationZones[i].top = zone.top * scaleY;
+                s_cheatActivationZones[i].right = zone.right * scaleX;
+                s_cheatActivationZones[i].bottom = zone.bottom * scaleY;
+            }
+            if (touch->isRegionPressed(s_cheatActivationZones[s_cheatActivationSequence[s_currentSequenceId]])) {
+                ++s_currentSequenceId;
+                cheatsUnlocked = s_currentSequenceId == CHEAT_SEQUENCE_LENGTH;
+                touch->clear();
+                count = touch->getTouchIDList(ids, MAX_TOUCHES);
+                if (cheatsUnlocked) {
+                    Menus::OptionGameSettings* state =
+                        static_cast<Menus::OptionGameSettings*>(getState(optionGameSettingsStateName));
+                    if (getDepth() == state->GetDepth())
+                        state->Refresh();
+                    SoundManager::getInstance()->fireAndForget(SOUND_CHEATS_UNLOCKED, 0, false, 0);
+                }
+            } else {
+                s_currentSequenceId = 0;
+            }
+        }
+
+        for (unsigned int i = 0; i < static_cast<unsigned int>(count); ++i) {
+            int slot;
+            for (slot = 0; slot < touchCount; ++slot) {
+                if (touchIds[slot] == -1 || touchIds[slot] == ids[i])
+                    break;
+            }
+            if (slot < 4) {
+                if (touchIds[slot] == -1) {
+                    ++touchCount;
+                    touchIds[slot] = ids[i];
+                }
+                const TouchPoint* point = touch->getTouchPoint(touchIds[slot]);
+                cursors[slot].pressed = 1;
+                cursors[slot].x = point->x;
+                cursors[slot].y = point->y;
+                if (s_swipeLastPosition == -1) {
+                    ++s_swipeCycles;
+                    s_swipeLastPosition = point->x;
+                    s_swipeLastPositionY = point->y;
+                } else {
+                    ++s_swipeCycles;
+                    s_swipeDistance += point->x - s_swipeLastPosition;
+                    s_swipeDistanceY += point->y - s_swipeLastPositionY;
+                    s_swipeLastPosition = point->x;
+                    s_swipeLastPositionY = point->y;
+                }
+            }
+        }
+
+        // Retail keeps both calls; their results are unused.
+        Application::GetInstance();
+        Application::GetInstance();
+        const unsigned int pressedCount = count;
+        if (pressedCount == 0) {
+            if (s_swipeAction)
+                s_swipeAction = false;
+            if (s_swipeCycles > 0 && s_swipeCycles < 30
+                && (s_swipeDistance < -40 || s_swipeDistance > 40)
+                && (s_swipeDistanceY > -60 && s_swipeDistanceY < 60)) {
+                Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(getWidgetByIndex(WIDGET_ARROWS));
+                if (arrows->GetListener()) {
+                    s_swipeAction = true;
+                    if (s_swipeDistance > 0)
+                        arrows->SetCurrentPage(true);
+                    else
+                        arrows->SetCurrentPage(false);
+                    arrows->UpdateLocalization();
+                    arrows->GetListener()->Notify(arrows, 1);
+                }
+            }
+            resetSwipe();
+        } else if (pressedCount > 1) {
+            if (s_swipeAction)
+                s_swipeAction = false;
+            resetSwipe();
+        }
+
+        if (!s_waitForRelease) {
+            for (int i = 0; i < touchCount; ++i) {
+                menuFX->UpdateCursor(cursors[i], i);
+                if (s_waitForRelease)
+                    gTempCursorID = i;
+            }
+        } else {
+            menuFX->UpdateCursor(cursors[gTempCursorID], gTempCursorID);
+            if (s_canRelease) {
+                s_waitForRelease = false;
+                s_canRelease = false;
+                gTempCursorID = -1;
+            }
+        }
+
+        if (touchCount > 0) {
+            int i = 0;
+            do {
+                if (cursors[i].pressed == 0) {
+                    if (i < gTempCursorID)
+                        --gTempCursorID;
+                    cursors[i] = cursors[touchCount - 1];
+                    touchIds[i] = touchIds[touchCount - 1];
+                    touchIds[touchCount - 1] = -1;
+                    --touchCount;
+                    --i;
+                }
+            } while (++i < touchCount);
+        }
+
+        MenuWidget* tutorial = getWidgetByIndex(WIDGET_TUTORIAL);
+        if (consumedCursorCount == 0 && tutorial->IsVisible()
+            && static_cast<Widgets::Tutorial*>(tutorial)->IsCursorPressed())
+            consumeCursor();
+    }
+
+    if (!transitionPending)
+        transitionPending = updateWidgetVisibility();
+    if (!transitionPending || transitionStep != 0 || chapter != 0)
+        menuFX->Update(static_cast<int>(machine->getTimeStamp()), false);
+}
+
+// The linker merges formatMenuFXText's "</font>" into the end of the format string here, so
+// both are plain literals and not named arrays.
+void MenuManager::setMenuFXText(gameswf::character* character, const char* text, bool html, bool resize)
+{
+    static char buffer[1024];
+    if (asianFont && resize) {
+        sprintf(buffer, "<font size=\"90%%\">%s</font>", text);
+        menuFX->SetText(character, buffer, html);
+    } else {
+        menuFX->SetText(character, text, html);
+    }
+}
+
+void MenuManager::formatMenuFXText(gameswf::character* character, const char* format, ...)
+{
+    static char buffer[1024];
+    va_list args;
+    va_start(args, format);
+    if (asianFont) {
+        buffer[0] = 0;
+        strcat(buffer, menuFXSmallFontOpen);
+        strcat(buffer, format);
+        strcat(buffer, "</font>");
+        menuFX->FormatHTML(character, buffer, args);
+    } else {
+        menuFX->FormatText(character, format, args);
+    }
+    va_end(args);
+}
+
+bool isChapterTexture(const char* name)
+{
+    for (int i = 0; i < s_chapterTexturesCount; ++i) {
+        if (strcmp(name, s_chapterTexturesNames[i]) == 0)
+            return true;
+    }
+    return false;
 }

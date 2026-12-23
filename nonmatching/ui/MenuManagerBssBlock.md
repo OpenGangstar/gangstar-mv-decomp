@@ -1,54 +1,44 @@
-# MenuManager.cpp and its anchored .bss block (0xaa7f3c, 0xaac B): nonmatching
+# MenuManager.cpp and its anchored .bss block (0xaa7f3c, 0xaac B)
 
-`MenuManagerBssBlock.cpp` is the complete translation unit and can replace
-`src/game/ui/MenuManager.cpp`. `MenuManagerBssBlock.unit.json` is the matching
-`tu-menu-manager` entry (flags gain `-finline-limit=72`). They are kept here because
-the unit cannot be accepted while one function in it differs.
-
-Compiled code against the retail listing, relocated words masked:
+`src/game/ui/MenuManager.cpp` (unit `tu-menu-manager`) is the complete translation unit for this block.
+Only `MenuManager::update` in it does not match. The unit compiles it as an uncredited open extra
+(tools v3.7.17, docs/BUILDING.md), and the functions that wait for the block are selected:
 
 | Function | Address | Ours / retail | State | Forms used |
 | --- | --- | --- | --- | --- |
-| `MenuManager::update` | 0x355724 | 1628 / 1628 | 16 bytes differ | 7 (6, and one approved extra) |
-| `MenuManager::setup` | 0x356dd0 | 2920 / 2920 | equal | 3 of 6 |
-| `MenuManager::tearDown` | 0x356bd8 | 504 / 504 | equal | 6 of 6 |
-| `SwfTextureLoader` | 0x356828 | 340 / 340 | equal | 6 of 6 |
-| `MenuManager::swapTexture` | 0x3564cc | 376 / 376 | equal | 2 |
-| static initializer | 0x35631c | 172 / 172 | equal | 2 |
-| `MenuManager::freeTexture` | 0x356448 | 132 / 132 | equal | 2 |
-| `setMenuFXText(character*, ...)` | 0x354c20 | 92 / 92 | equal | 2 |
-| `MenuManager::getInstance` | 0x355edc | 84 / 84 | equal | 2 |
-| `MenuManager::drawLowMemory` | 0x356a1c | 444 / 444 | equal | 3 of 6 |
+| `MenuManager::update` | 0x355724 | 1628 / 1628 | 16 bytes differ, not credited | 7 (6, and one approved extra) |
+| `MenuManager::setup` | 0x356dd0 | 2920 / 2920 | exact | 3 of 6 |
+| `MenuManager::tearDown` | 0x356bd8 | 504 / 504 | exact | 6 of 6 |
+| `MenuManager::drawLowMemory` | 0x356a1c | 444 / 444 | exact | 3 of 6 |
+| `MenuManager::swapTexture` | 0x3564cc | 376 / 376 | exact | 2 |
+| `SwfTextureLoader` | 0x356828 | 340 / 340 | exact | 6 of 6 |
+| static initializer | 0x35631c | 172 / 172 | exact | 2 |
+| `MenuManager::freeTexture` | 0x356448 | 132 / 132 | exact | 2 |
+| `setMenuFXText(character*, ...)` | 0x354c20 | 92 / 92 | exact | 2 |
+| `MenuManager::getInstance` | 0x355edc | 84 / 84 | exact | 2 |
+| `MyMenuFX::~MyMenuFX` (D0) | 0x3563e8 | 48 / 48 | exact | - |
+| `MyMenuFX::~MyMenuFX` (D1) | 0x356100 | 44 / 44 | exact | - |
 
-"Equal" is a comparison of the compiled object with the relocated words left out. None
-of these has been linked or credited. The compiled `.bss` has every object at its retail
-offset, including `drawLowMemory`'s guard, material and counter (+0xa68, +0xa6c, +0xa70). `update` is the only function
-in the unit that differs.
+"Exact" is the comparison of the linked bytes with retail.
 
-`MyMenuFX`'s vtable and its two weak destructors (0x356100, 44 B and 0x3563e8, 48 B) now
-come out of this unit, because `setup` constructs the class. The destructors are equal to
-retail in the same sense. The unit entry does not list them or the vtable yet.
+The two destructors come out of this unit because `setup` constructs the class. The vtable that refers to
+them is a declared COMDAT referrer. Its slots at +0x14 and +0x18 are `MenuFX::Unload` and
+`MenuFX::Update`, so the class view of `MenuFX` declares both.
 
-`MyMenuFX::ClearStates` (0x354884, 84 B), which the accepted unit already has, inlines the
-changed `resize` and stays equal.
-
-## Why nothing can be selected yet
+## Why update has to be in the unit
 
 - `update` is the only function that places `s_cheatActivationZonesReference` between the
   `setMenuFXText` buffer and the `getInstance` guard. Without it the rest of the block moves.
 - `SwfTextureLoader` must be in the file, or `freeTexture` and `swapTexture` are emitted
   before the initializer and `s_textures` moves ahead of `vHalf`.
-- Declaring the two as `extra_definitions` was tried. tryunit refuses it: "extra-only
-  bindings are allowed only on legacy units, not in miami_tu_v1".
 
-`tearDown`, `setup` and `drawLowMemory` use the same block and also wait for `update`.
+Once `update` matches, select it and remove the `open_extras` entry.
 
 ## drawLowMemory
 
 The function shows `./splash.bmp` for 16 of every 32 calls. Its three statics are at 0xaa89a4 to
 0xaa89af, the last local objects of the block, and it reaches them at +104, +108 and +112 from the
-anchor at +0xa00. It can only be linked with everything before them in place, so it cannot go into the
-accepted unit, whose `.bss` ends at +0x408.
+anchor at +0xa00. It can only be linked with everything before them in place.
 
 Forms (a first version that did not compile is not counted):
 
@@ -60,10 +50,7 @@ Forms (a first version that did not compile is not counted):
 3. Four separate assignments in the `CMatrix4` constructor, as in GS3DStuff.cpp (kept): equal.
 
 `setDriverMaterial` stands in for the retail clone `IVideoDriver::setMaterial(...).clone.1` (0x3563c8,
-32 B) and has the same instructions. The unit entry lists the function and its three statics. It does not
-yet have the `.rodata` row for "./splash.bmp" (0x5c336c), the clone stand-in, or the entries for the
-callees that `drawLowMemory` adds (setMaterial, getTechnique, draw2DRectangle, CreateMaterial and the material
-pointer's destructor).
+32 B). The unit verifies it as a local extra.
 
 ## What fixes the block order
 
@@ -145,6 +132,6 @@ the allocation sizes, and the padding in those classes is not understood.
 Every offset, constant, size and symbol name above is from the retail listing and
 symbol table. Ghidra's decompilation (read only) was used as a guide to the control flow of
 SwfTextureLoader, swapTexture, tearDown, setup and drawLowMemory. The statement shapes of setup
-and tearDown follow the WCH source named at the top of the .cpp. The fill length and the at-end flag of
+and tearDown follow the WCH source named at the top of MenuManager.cpp. The fill length and the at-end flag of
 `_M_insert_overflow` are visible in retail symbols of other vectors (names ending in `jb`);
 the rest of the STLport shapes is general knowledge of that library, tested by compiling.
