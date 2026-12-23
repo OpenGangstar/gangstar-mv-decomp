@@ -1005,9 +1005,6 @@ teleport-accessors
 teleport-destructors
 teleport-load
 teleport-unlock
-toggle-button-ctor
-toggle-button-process-touch-release
-toggle-button-touch-draw
 touch-screen-base-accessors
 touch-screen-base-state
 touch-screen-base-update

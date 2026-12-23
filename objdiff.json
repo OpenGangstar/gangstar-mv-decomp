@@ -974,11 +974,6 @@
       "base_path": "build/android-arm/base/menu-manager-text-accessors.o"
     },
     {
-      "name": "toggle-button-process-touch-release",
-      "target_path": "build/android-arm/target/toggle-button-process-touch-release.o",
-      "base_path": "build/android-arm/base/toggle-button-process-touch-release.objdiff.elf"
-    },
-    {
       "name": "slide-control-reset",
       "target_path": "build/android-arm/target/slide-control-reset.o",
       "base_path": "build/android-arm/base/slide-control-reset.o"
@@ -1047,11 +1042,6 @@
       "name": "menu-manager-set-menufx-text-by-name",
       "target_path": "build/android-arm/target/menu-manager-set-menufx-text-by-name.o",
       "base_path": "build/android-arm/base/menu-manager-set-menufx-text-by-name.objdiff.elf"
-    },
-    {
-      "name": "toggle-button-touch-draw",
-      "target_path": "build/android-arm/target/toggle-button-touch-draw.o",
-      "base_path": "build/android-arm/base/toggle-button-touch-draw.objdiff.elf"
     },
     {
       "name": "menu-ingame-shop-got-focus",
@@ -4974,11 +4964,6 @@
       "base_path": "build/android-arm/base/menus-in-game-menu-got-focus.objdiff.elf"
     },
     {
-      "name": "toggle-button-ctor",
-      "target_path": "build/android-arm/target/toggle-button-ctor.o",
-      "base_path": "build/android-arm/base/toggle-button-ctor.objdiff.elf"
-    },
-    {
       "name": "menus-map-enable-confirmation",
       "target_path": "build/android-arm/target/menus-map-enable-confirmation.o",
       "base_path": "build/android-arm/base/menus-map-enable-confirmation.objdiff.elf"
@@ -5602,6 +5587,11 @@
       "name": "tu-achievements",
       "target_path": "build/android-arm/target/tu-achievements.o",
       "base_path": "build/android-arm/base/tu-achievements.objdiff.elf"
+    },
+    {
+      "name": "tu-toggle-button",
+      "target_path": "build/android-arm/target/tu-toggle-button.o",
+      "base_path": "build/android-arm/base/tu-toggle-button.objdiff.elf"
     }
   ]
 }

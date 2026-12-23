@@ -10226,40 +10226,6 @@
         }
       }
     },
-    "toggle-button-process-touch-release": {
-      "source": "src/game/ui/ToggleButtonProcessTouchRelease.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12ToggleButton19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2bf855"
-        },
-        "_ZThn8_N12ToggleButton19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2bf840"
-        }
-      },
-      "external_functions": {
-        "_ZN13VirtualButton19processTouchReleaseEv": {
-          "address": "0x2bfa8d",
-          "size": 132,
-          "sha256": "efb7dc525df8540bc0c1f41c1799dedd5fd9f4c3f35da62e9656cd37253081c2"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1"
-    },
     "slide-control-reset": {
       "source": "src/game/ui/SlideControlReset.cpp",
       "flags": [
@@ -10882,58 +10848,6 @@
           "sha256": "e91e7b063c24ee6a537403152e7e3fa2bb275b6e9a5f5485bbbfe6b0d4015ee9"
         }
       }
-    },
-    "toggle-button-touch-draw": {
-      "source": "src/game/ui/ToggleButtonTouchDraw.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12ToggleButton12processTouchEl": {
-          "kind": "code",
-          "address": "0x2bf815"
-        },
-        "_ZNK12ToggleButton6draw2dEv": {
-          "kind": "code",
-          "address": "0x2bf7d5"
-        },
-        "_ZThn4_NK12ToggleButton6draw2dEv": {
-          "kind": "code",
-          "address": "0x2bf7c0"
-        },
-        "_ZThn8_N12ToggleButton12processTouchEl": {
-          "kind": "code",
-          "address": "0x2bf800"
-        }
-      },
-      "external_functions": {
-        "_ZN13VirtualButton12processTouchEl": {
-          "address": "0x2bfb25",
-          "size": 116,
-          "sha256": "994f5102097fb1bf622cd49fc323d260d8da0523742b0367cdf82d388239ed0a"
-        },
-        "_ZNK10HudElement6draw2dEv": {
-          "address": "0x2bab69",
-          "size": 40,
-          "sha256": "da5d8c7cfb44febc2ea06bf4449c5eefcd57e0bc411ccd68f2acb7681ba6aaff"
-        },
-        "_ZNK7ASprite10PaintFrameEiiii": {
-          "address": "0x3647c5",
-          "size": 94,
-          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1"
     },
     "menu-ingame-shop-got-focus": {
       "source": "src/game/ui/MenuInGameShopGotFocus.cpp",
@@ -64354,46 +64268,6 @@
         }
       }
     },
-    "toggle-button-ctor": {
-      "source": "src/game/ui/ToggleButtonCtor.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12ToggleButtonC1EP7ASpriteii": {
-          "kind": "code",
-          "address": "0x2bf865"
-        },
-        "_ZN12ToggleButtonC2EP7ASpriteii": {
-          "kind": "code",
-          "address": "0x2bf8a9"
-        }
-      },
-      "external_functions": {
-        "_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
-          "address": "0x2bfc69",
-          "size": 208,
-          "sha256": "0ef9537f58ecc9ce8b0507142b0f6f0f9c813248811ee083cb4c1f5a2b6b42a8"
-        }
-      },
-      "external_globals": {
-        "_ZTV12ToggleButton": {
-          "got_slot": "0x674f8c"
-        }
-      }
-    },
     "menus-map-enable-confirmation": {
       "source": "src/game/ui/MenusMapEnableConfirmation.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -81455,6 +81329,132 @@
       "tu": {
         "name": "Achievements.cpp",
         "file_symbol_index": 4869
+      }
+    },
+    "tu-toggle-button": {
+      "source": "src/game/ui/ToggleButton.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZThn4_N12ToggleButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2bf780"
+        },
+        "_ZN12ToggleButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2bf795"
+        },
+        "_ZThn4_NK12ToggleButton6draw2dEv": {
+          "kind": "code",
+          "address": "0x2bf7c0"
+        },
+        "_ZNK12ToggleButton6draw2dEv": {
+          "kind": "code",
+          "address": "0x2bf7d5"
+        },
+        "_ZThn8_N12ToggleButton12processTouchEl": {
+          "kind": "code",
+          "address": "0x2bf800"
+        },
+        "_ZN12ToggleButton12processTouchEl": {
+          "kind": "code",
+          "address": "0x2bf815"
+        },
+        "_ZThn8_N12ToggleButton19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2bf840"
+        },
+        "_ZN12ToggleButton19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2bf855"
+        },
+        "_ZN12ToggleButtonC1EP7ASpriteii": {
+          "kind": "code",
+          "address": "0x2bf865"
+        },
+        "_ZN12ToggleButtonC2EP7ASpriteii": {
+          "kind": "code",
+          "address": "0x2bf8a9"
+        },
+        "_ZThn4_N12ToggleButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2bf8ec"
+        },
+        "_ZN12ToggleButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2bf901"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN13VirtualButton12processTouchEl": {
+          "address": "0x2bfb25",
+          "size": 116,
+          "sha256": "994f5102097fb1bf622cd49fc323d260d8da0523742b0367cdf82d388239ed0a"
+        },
+        "_ZN13VirtualButton19processTouchReleaseEv": {
+          "address": "0x2bfa8d",
+          "size": 132,
+          "sha256": "efb7dc525df8540bc0c1f41c1799dedd5fd9f4c3f35da62e9656cd37253081c2"
+        },
+        "_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb": {
+          "address": "0x2bfc69",
+          "size": 208,
+          "sha256": "0ef9537f58ecc9ce8b0507142b0f6f0f9c813248811ee083cb4c1f5a2b6b42a8"
+        },
+        "_ZNK10HudElement6draw2dEv": {
+          "address": "0x2bab69",
+          "size": 40,
+          "sha256": "da5d8c7cfb44febc2ea06bf4449c5eefcd57e0bc411ccd68f2acb7681ba6aaff"
+        },
+        "_ZNK7ASprite10PaintFrameEiiii": {
+          "address": "0x3647c5",
+          "size": 94,
+          "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV12ToggleButton": {
+          "got_slot": "0x674f8c"
+        },
+        "_ZTV13VirtualButton": {
+          "got_slot": "0x676e24"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV12ToggleButton"
+      ],
+      "comdat_referrers": {
+        "_ZTV12ToggleButton": {
+          "sha256": "c0178ea17aca7478d617764a129cf8b7d6f2a248dfe0d9e147f40894da524073",
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
+      },
+      "tu": {
+        "name": "ToggleButton.cpp",
+        "file_symbol_index": 3789
       }
     }
   }
