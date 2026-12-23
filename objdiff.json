@@ -5759,11 +5759,6 @@
       "base_path": "build/android-arm/base/swipe-button-touch-release-thunk.objdiff.elf"
     },
     {
-      "name": "hud-car-bar-draw2d-thunk",
-      "target_path": "build/android-arm/target/hud-car-bar-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/hud-car-bar-draw2d-thunk.objdiff.elf"
-    },
-    {
       "name": "hud-wanted-meter-draw2d-thunk",
       "target_path": "build/android-arm/target/hud-wanted-meter-draw2d-thunk.o",
       "base_path": "build/android-arm/base/hud-wanted-meter-draw2d-thunk.objdiff.elf"
@@ -6307,6 +6302,11 @@
       "name": "tu-trail",
       "target_path": "build/android-arm/target/tu-trail.o",
       "base_path": "build/android-arm/base/tu-trail.objdiff.elf"
+    },
+    {
+      "name": "tu-car-bar",
+      "target_path": "build/android-arm/target/tu-car-bar.o",
+      "base_path": "build/android-arm/base/tu-car-bar.objdiff.elf"
     }
   ]
 }

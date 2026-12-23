@@ -519,7 +519,6 @@ hit-warning-constructors
 hit-warning-destructors
 hit-warning-update
 hud-bar-updates
-hud-car-bar-draw2d-thunk
 hud-driving-show-cash
 hud-element-constructors
 hud-element-destructors

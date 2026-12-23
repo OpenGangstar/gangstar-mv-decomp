@@ -1,6 +1,6 @@
 // Reconstructed from Miami retail assembly.
-// CarBar shows the player's vehicle health (flashing below 30%) and
-// ThrowBar the grenade throw charge; both then run Gauge::update.
+// ThrowBar shows the grenade throw charge, then runs Gauge::update.
+// CarBar::update is in CarBar.cpp.
 
 class Weapon {
 public:
@@ -191,31 +191,10 @@ public:
     int m_value100;      // +100
 };
 
-class CarBar : public Gauge {
-public:
-    void update(double elapsed);
-};
-
 class ThrowBar : public Gauge {
 public:
     void update(double elapsed);
 };
-
-void CarBar::update(double elapsed)
-{
-    Player* player = Player::s_player;
-    if (!player)
-        return;
-    if ((player->stateFlags & 0x400) && player->isInVehicle()) {
-        int health = player->getVehicle()->getHealth();
-        int maxHealth = player->getVehicle()->getMaxHealth();
-        if ((float)health / (float)maxHealth < 0.3)
-            triggerFlash(250, -1);
-        int maximum = m_maximum;
-        m_value96 = maximum - maximum * player->getVehicle()->getHealth() / player->getVehicle()->getMaxHealth();
-    }
-    Gauge::update(elapsed);
-}
 
 void ThrowBar::update(double elapsed)
 {

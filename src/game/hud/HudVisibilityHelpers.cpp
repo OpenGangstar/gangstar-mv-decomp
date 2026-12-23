@@ -1,7 +1,6 @@
 // Reconstructed from Miami retail assembly.
-// HUD visibility helpers. Player has its LevelObject base at +4; CarBar's
-// draw2d keeps retail's inverted null test, which GCC folds into a call
-// on the constant-null player.
+// HUD visibility helpers: CHudManager::sniping. CarBar::draw2d is in
+// CarBar.cpp and WeaponSelector::isVisible in WeaponSelector.cpp.
 
 class Weapon {
 public:
@@ -134,30 +133,6 @@ public:
     unsigned char unobserved0[12];
     unsigned int flags;  // +12
 };
-
-class Gauge : public HudElement {
-public:
-    void draw2d() const;
-};
-
-class CarBar : public Gauge {
-public:
-    void draw2d() const;
-};
-
-void CarBar::draw2d() const
-{
-    Player* player = Player::s_player;
-    if (!(flags & 1))
-        return;
-    if (player == 0) {
-        if (!(player->stateFlags & 0x400))
-            return;
-        if (!player->isInVehicle())
-            return;
-    }
-    Gauge::draw2d();
-}
 
 void CHudManager::sniping()
 {

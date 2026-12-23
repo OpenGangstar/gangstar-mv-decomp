@@ -93,20 +93,6 @@ ArmorBar::ArmorBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
 {
 }
 
-class CarBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    CarBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~CarBar();
-};
-
-CarBar::~CarBar() {}
-
-CarBar::CarBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-}
-
 class HealthBar : public Gauge {
 public:
     virtual void update(double elapsed);
