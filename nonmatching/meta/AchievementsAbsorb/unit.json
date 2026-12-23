@@ -1,0 +1,548 @@
+{
+  "tu-achievements": {
+    "source": "src/game/meta/Achievements.cpp",
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-rtti",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing",
+      "-fstack-protector"
+    ],
+    "symbols": {
+      "_Z12uploadTrophyi": {
+        "kind": "code",
+        "address": "0x2ccbf5"
+      },
+      "_ZNK18AchievementManager4Stat8getValueEv": {
+        "address": "0x2ccbf9",
+        "kind": "code"
+      },
+      "_ZNK18AchievementManager20getAchievementFromIDEi": {
+        "kind": "code",
+        "address": "0x2ccbfd"
+      },
+      "_ZNK18AchievementManager24getAchievementRuleFromIDEi": {
+        "kind": "code",
+        "address": "0x2ccc19"
+      },
+      "_ZNK18AchievementManager13getStatFromIDEi": {
+        "kind": "code",
+        "address": "0x2ccc35"
+      },
+      "_ZN18AchievementManager22IsAchievementCompletedEi": {
+        "kind": "code",
+        "address": "0x2cccfd"
+      },
+      "_ZN18AchievementManager26GetNumAchievementCompletedEv": {
+        "kind": "code",
+        "address": "0x2ccd21"
+      },
+      "_ZN18AchievementManager27hasNewCompletedAchievementsEv": {
+        "kind": "code",
+        "address": "0x2ccd71"
+      },
+      "_ZN18AchievementManager18updateProgressStatEv": {
+        "kind": "code",
+        "address": "0x2ccda1"
+      },
+      "_ZN18AchievementManager19resetNumMissionStatEv": {
+        "kind": "code",
+        "address": "0x2cce31"
+      },
+      "_ZN18AchievementManager5resetEv": {
+        "kind": "code",
+        "address": "0x2cce7d"
+      },
+      "_ZN18AchievementManager23popCompletedAchievementEv": {
+        "kind": "code",
+        "address": "0x2ccf3d"
+      },
+      "_ZN18AchievementManager24pushCompletedAchievementEPKNS_11AchievementE": {
+        "kind": "code",
+        "address": "0x2ccf6d"
+      },
+      "_ZN18AchievementManager23addCompletedAchievementEPNS_11AchievementE": {
+        "kind": "code",
+        "address": "0x2ccf99"
+      },
+      "_ZN18AchievementManager19completeAchievementEi": {
+        "kind": "code",
+        "address": "0x2ccfed"
+      },
+      "_ZN18AchievementManager29setNextAchievementAsCompletedEv": {
+        "kind": "code",
+        "address": "0x2cd021"
+      },
+      "_ZNK18AchievementManager8evaluateERNS_11AchievementE": {
+        "kind": "code",
+        "address": "0x2cd069"
+      },
+      "_ZN18AchievementManager16checkAchievementEi": {
+        "kind": "code",
+        "address": "0x2cd0f5"
+      },
+      "_ZN18AchievementManager10updateRuleEi": {
+        "kind": "code",
+        "address": "0x2cd139"
+      },
+      "_ZN18AchievementManager10updateStatEi": {
+        "kind": "code",
+        "address": "0x2cd1a1"
+      },
+      "_ZN18AchievementManager10setMaxStatEii": {
+        "kind": "code",
+        "address": "0x2cd1f9"
+      },
+      "_ZN18AchievementManager10recordJumpEi": {
+        "address": "0x2cd23d",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager11recordDriftEi": {
+        "address": "0x2cd249",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager12recordDamageEi": {
+        "kind": "code",
+        "address": "0x2cd255"
+      },
+      "_ZN18AchievementManager18recordVehicleSpeedEi": {
+        "address": "0x2cd28d",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager13recordStoppieEi": {
+        "address": "0x2cd299",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager13recordWheelieEi": {
+        "address": "0x2cd2a5",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager14updateMaskStatEii": {
+        "kind": "code",
+        "address": "0x2cd2b1"
+      },
+      "_ZN18AchievementManager19recordShopCarRentalEi": {
+        "address": "0x2cd2e1",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager16recordShopWeaponEi": {
+        "address": "0x2cd2ed",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager21recordBoatCollectibleERK4Item": {
+        "address": "0x2cd2f9",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager20recordCarCollectibleERK4Item": {
+        "address": "0x2cd311",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager12recordWeaponEib": {
+        "kind": "code",
+        "address": "0x2cd329"
+      },
+      "_ZN18AchievementManager17recordWantedLevelEi": {
+        "kind": "code",
+        "address": "0x2cd375"
+      },
+      "_ZN18AchievementManager12recordAllCarEi": {
+        "kind": "code",
+        "address": "0x2cd399"
+      },
+      "_ZN18AchievementManager9clearStatEi": {
+        "kind": "code",
+        "address": "0x2cd3cd"
+      },
+      "_ZN18AchievementManager24clearDeliverySideMissionEv": {
+        "address": "0x2cd3f5",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager25clearAmbulanceSideMissionEv": {
+        "address": "0x2cd401",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager20clearTaxiSideMissionEv": {
+        "address": "0x2cd40d",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager13incrementStatEii": {
+        "kind": "code",
+        "address": "0x2cd419"
+      },
+      "_ZN18AchievementManager18recordMissionEndedEv": {
+        "kind": "code",
+        "address": "0x2cd441"
+      },
+      "_ZN18AchievementManager25recordDeliverySideMissionEv": {
+        "address": "0x2cd455",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager26recordAmbulanceSideMissionEv": {
+        "address": "0x2cd461",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager21recordTaxiSideMissionEv": {
+        "address": "0x2cd46d",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager16recordEndChapterEi": {
+        "address": "0x2cd479",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager16recordRanOverPedEv": {
+        "address": "0x2cd4c5",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager19recordBadgesEscapedEi": {
+        "address": "0x2cd4d1",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager15recordNbArrestsEv": {
+        "address": "0x2cd4dd",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager15recordCarStolenEi": {
+        "address": "0x2cd4e9",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager12recordRepairEi": {
+        "kind": "code",
+        "address": "0x2cd4f5"
+      },
+      "_ZN18AchievementManager22recordDestroyedVehicleERK7Vehicle": {
+        "kind": "code",
+        "address": "0x2cd511"
+      },
+      "_ZN18AchievementManager15recordCashSpentEi": {
+        "address": "0x2cd539",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager11recordArmorERK4Item": {
+        "kind": "code",
+        "address": "0x2cd545"
+      },
+      "_ZN18AchievementManager16recordHealthPackERK4Item": {
+        "kind": "code",
+        "address": "0x2cd565"
+      },
+      "_ZN18AchievementManager17recordMissionCashEi": {
+        "kind": "code",
+        "address": "0x2cd585"
+      },
+      "_ZN18AchievementManager17recordDroppedCashEi": {
+        "kind": "code",
+        "address": "0x2cd5a1"
+      },
+      "_ZN18AchievementManager17recordTimeInCoverEi": {
+        "address": "0x2cd5bd",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager17recordFallToDeathEv": {
+        "address": "0x2cd5c9",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager20recordDistanceByBoatEv": {
+        "address": "0x2cd5d5",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager23recordDistanceByChopperEv": {
+        "address": "0x2cd5e1",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager23recordDistanceByCarBikeEv": {
+        "address": "0x2cd5ed",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager20recordDistanceOnFootEv": {
+        "address": "0x2cd5f9",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager21recordNumPplBurntStatEv": {
+        "address": "0x2cd605",
+        "kind": "code"
+      },
+      "_ZN18AchievementManager11recordDeathER9Character": {
+        "kind": "code",
+        "address": "0x2cd611"
+      },
+      "_ZN18AchievementManager4StatD1Ev": {
+        "kind": "code",
+        "address": "0x2cd6b5"
+      },
+      "_ZN18AchievementManager15AchievementRuleD1Ev": {
+        "kind": "code",
+        "address": "0x2cd6d5"
+      },
+      "_ZN7Structs15AchievementRule4ReadER10DataStream": {
+        "kind": "code",
+        "address": "0x2cd6f5"
+      },
+      "_ZN7Structs4Stat4ReadER10DataStream": {
+        "kind": "code",
+        "address": "0x2cd715"
+      },
+      "_ZN7Structs11Achievement4ReadER10DataStream": {
+        "kind": "code",
+        "address": "0x2cd735"
+      },
+      "_ZN18AchievementManager4loadEPKc": {
+        "kind": "code",
+        "address": "0x2cd799"
+      },
+      "_ZNK18AchievementManager4Stat12formatStringEPc": {
+        "kind": "code",
+        "address": "0x2cd9ad"
+      },
+      "_ZN18AchievementManager4initEv": {
+        "kind": "code",
+        "address": "0x2cdc0d"
+      }
+    },
+    "verification_mode": "miami_tu_v1",
+    "external_functions": {
+      "_Z10CustomFreePvi": {
+        "address": "0x2813b9",
+        "size": 96,
+        "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+      },
+      "_Z11CustomAllocj": {
+        "address": "0x2816a9",
+        "size": 32,
+        "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+      },
+      "_Z11CustomAllocjPKcii": {
+        "address": "0x281521",
+        "size": 72,
+        "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+      },
+      "_ZN10DataStream7ReadIntEv": {
+        "address": "0x369665",
+        "size": 62,
+        "sha256": "f8f89ac30a827f652a271bb4ffbf49c023bf9193fcc5156956efc796f577d809"
+      },
+      "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+        "address": "0x36994d",
+        "size": 68,
+        "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+      },
+      "_ZN11Application11GetInstanceEv": {
+        "address": "0x282409",
+        "size": 20,
+        "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+      },
+      "_ZN11LevelObject11GetMetatypeEv": {
+        "address": "0x2a1ca1",
+        "size": 48,
+        "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+      },
+      "_ZN13ScriptManager11getInstanceEv": {
+        "address": "0x308d89",
+        "size": 84,
+        "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+      },
+      "_ZN18AchievementManager10updateStatEi": {
+        "address": "0x2cd1a1",
+        "size": 88,
+        "sha256": "4c8e6f88441d0e784328a7ec4c8687677514ee59080d33f3ba73cdbbfc8239ce"
+      },
+      "_ZN6Script3runEv": {
+        "address": "0x2e7be1",
+        "size": 14,
+        "sha256": "7d107cd2cb9c2ad7e208c9cb436faa177cbdece62393e58977ce17986238772c"
+      },
+      "_ZN8SaveGame13SampleAndSaveEPKc": {
+        "address": "0x2cb725",
+        "size": 1744,
+        "sha256": "3549c68a2438571ab0203c625473d6d9bb09fed4545e8656536493d72f433a64"
+      },
+      "_ZN8SaveGame18GetDefaultFilenameEv": {
+        "address": "0x2cb1fd",
+        "size": 20,
+        "sha256": "1a476454c4c02f93e6ef1aee86ad37d09aea2bc1a66492ba083b3e798022be69"
+      },
+      "_ZN8SaveGameC1Ev": {
+        "address": "0x2cbe49",
+        "size": 32,
+        "sha256": "7b5c170f76c5ae23f4099dcc7687ed45929d90b701f14fba75f350c52b8690c3"
+      },
+      "_ZN8SaveGameD1Ev": {
+        "address": "0x2cbdf5",
+        "size": 32,
+        "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
+      },
+      "_ZN9GSLoading12isGameLoadedEv": {
+        "address": "0x29adb5",
+        "size": 20,
+        "sha256": "0cefb6198ceb85d9db643ff03ffade85487e6b59b262ca88dcc4c337f9393c2c"
+      },
+      "_ZN9ResStreamC1EPKci": {
+        "address": "0x369ef5",
+        "size": 72,
+        "sha256": "3d359b004d4e8eb6513260727397e6e358e611d6c21bb9962d3282c8308c9bb5"
+      },
+      "_ZN9ResStreamD1Ev": {
+        "address": "0x369fc1",
+        "size": 60,
+        "sha256": "4c25fbf1448a6d109da1be9841983c82b21ca48b3222e9e2ddef458048e2fd37"
+      },
+      "_ZNK13ScriptManager9getScriptEiN6Script5eTypeE": {
+        "address": "0x306d25",
+        "size": 32,
+        "sha256": "59e42d0d2309d6b6ddb009056d1f8571d5f841168950ddc37afb3d95cd54e3de"
+      },
+      "_ZNK13StringManager12formatAmountEibb": {
+        "address": "0x365f79",
+        "size": 452,
+        "sha256": "d82581340006d328d6b7da430e76527a6b1dfbb09e7f332f0143ab10b52b8bf8"
+      },
+      "_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE": {
+        "address": "0x2ccc51",
+        "size": 172,
+        "sha256": "e1ad8e5b110bedadcb0fa5e16c6e410994643287d8dd5848fc6b54d84434aaee"
+      },
+      "_ZNK4Item5getIdEv": {
+        "address": "0x321fdd",
+        "size": 4,
+        "sha256": "50156184ef94371053d0f7f77015d129cb2b727641175aead072cffe1fdd1f0e"
+      },
+      "_ZNK9Character15isCurrentPlayerEv": {
+        "address": "0x30c471",
+        "size": 36,
+        "sha256": "e57996644e390aec972c6a869797a715d793be32fa6a37c5779f28c536cd0e93"
+      },
+      "__aeabi_d2f": {
+        "address": "0x27eba4",
+        "size": 12,
+        "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+        "plt_got": "0x673e2c"
+      },
+      "__aeabi_ddiv": {
+        "address": "0x27e868",
+        "size": 12,
+        "sha256": "d796f0499948db2754f419330a345235615453057adbb0cddb84d83a335c541d",
+        "plt_got": "0x673d18"
+      },
+      "__aeabi_f2iz": {
+        "address": "0x27e994",
+        "size": 12,
+        "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+        "plt_got": "0x673d7c"
+      },
+      "__aeabi_fadd": {
+        "address": "0x27efdc",
+        "size": 12,
+        "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+        "plt_got": "0x673f94"
+      },
+      "__aeabi_i2d": {
+        "address": "0x27f150",
+        "size": 12,
+        "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+        "plt_got": "0x674010"
+      },
+      "__aeabi_idiv": {
+        "address": "0x27e7fc",
+        "size": 12,
+        "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+        "plt_got": "0x673cf4"
+      },
+      "__aeabi_idivmod": {
+        "address": "0x27ed30",
+        "size": 12,
+        "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+        "plt_got": "0x673eb0"
+      },
+      "__stack_chk_fail": {
+        "address": "0x27e850",
+        "size": 12,
+        "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+        "plt_got": "0x673d10"
+      },
+      "sprintf": {
+        "address": "0x27eee0",
+        "size": 12,
+        "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
+        "plt_got": "0x673f40"
+      },
+      "strcpy": {
+        "address": "0x27ea00",
+        "size": 12,
+        "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+        "plt_got": "0x673da0"
+      }
+    },
+    "external_globals": {
+      "_ZN18AchievementManager11s_ruleCountE": {
+        "got_slot": "0x674f2c"
+      },
+      "_ZN18AchievementManager11s_statCountE": {
+        "got_slot": "0x677088"
+      },
+      "_ZN18AchievementManager14s_achievementsE": {
+        "got_slot": "0x676750"
+      },
+      "_ZN18AchievementManager18s_achievementCountE": {
+        "got_slot": "0x67566c"
+      },
+      "_ZN18AchievementManager23s_completedAchievementsE": {
+        "got_slot": "0x67670c"
+      },
+      "_ZN18AchievementManager7s_rulesE": {
+        "got_slot": "0x675760"
+      },
+      "_ZN18AchievementManager7s_statsE": {
+        "got_slot": "0x6756a4"
+      },
+      "_ZTV6Stream": {
+        "got_slot": "0x675ed0"
+      },
+      "__stack_chk_guard": {
+        "got_slot": "0x676a50"
+      }
+    },
+    "local_rodata": {
+      ".rodata.str1.4": {
+        "address": "0x5bad7c",
+        "size": 144,
+        "sha256": "2ddfb167dd9998c68c9bb93083b21a2c6ae29c247e64902b8117995527578b88"
+      },
+      ".rodata._ZZNK18AchievementManager4Stat12formatStringEPcE10timeFormat": {
+        "address": "0x5bae10",
+        "size": 16,
+        "sha256": "c532bc997e728396071d32ae1ebfa23f4a6e31aec5a52a5c2e1dfce8e9e182d8"
+      },
+      ".rodata._ZZNK18AchievementManager4Stat12formatStringEPcE13percentFormat": {
+        "address": "0x5bae0c",
+        "size": 4,
+        "sha256": "f38d5eca65e20e4a7ae6cd6ca4c1aedfc1f37fa60030a8f7631bc71b56a04de1"
+      }
+    },
+    "local_extras": {
+      "_Z34achievementIntVectorInsertOverflowP13GameIntVectorPiRKi": {
+        "retail_name": "_ZNSt6vectorIi13GameAllocatorIiEE18_M_insert_overflowEPiRKiRKSt11__true_typejb.clone.4",
+        "address": "0x2cdbb5",
+        "size": 88
+      }
+    },
+    "discarded_definitions": [
+      "_ZN18AchievementManager15AchievementRuleD2Ev",
+      "_ZN18AchievementManager4StatD2Ev"
+    ],
+    "kept_weak": [
+      "_ZN18AchievementManager15AchievementRuleD1Ev",
+      "_ZN18AchievementManager4StatD1Ev"
+    ],
+    "tu": {
+      "name": "Achievements.cpp",
+      "file_symbol_index": 4869
+    }
+  }
+}
