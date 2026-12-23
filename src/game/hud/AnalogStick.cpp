@@ -10,7 +10,7 @@
 // copies; _ZTV11AnalogStick is their only referrer here.
 //
 // Not defined here: processTouch and processTouchRelease (open, with their thunks), the
-// constructors (open), the six stick-event destructors (reached only from the open functions),
+// six stick-event destructors (reached only from the open functions),
 // and the static initializer. Point2D<short>, whose destructors are also reached only from the
 // open functions, is instantiated explicitly (folded in from the misc-2 pool worker).
 // (reached only from the open functions).
@@ -47,11 +47,33 @@ struct Point2D {
 
 template struct Point2D<short>;
 
-struct TouchRegion {
-    float left;
-    float top;
-    float right;
-    float bottom;
+// irr::core::vector2d<f32> / dimension2d<f32> / rect<f32> shapes for the element's region.
+struct vector2df {
+    vector2df() {}
+    vector2df(float x, float y) : X(x), Y(y) {}
+    vector2df(const vector2df& other) : X(other.X), Y(other.Y) {}
+    vector2df& operator=(const vector2df& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        return *this;
+    }
+    float X;
+    float Y;
+};
+
+struct dimension2df {
+    dimension2df(float width, float height) : Width(width), Height(height) {}
+    float Width;
+    float Height;
+};
+
+struct HudTouchRegion {
+    HudTouchRegion() {}
+    HudTouchRegion(const vector2df& position, const dimension2df& size)
+        : UpperLeftCorner(position), LowerRightCorner(position.X + size.Width, position.Y + size.Height) {}
+    vector2df UpperLeftCorner;
+    vector2df LowerRightCorner;
 };
 
 class TouchScreenBase {
@@ -71,15 +93,34 @@ public:
     virtual void unknownTouchScreenSlot11();
     virtual void unknownTouchScreenSlot12();
     virtual void unknownTouchScreenSlot13();
-    virtual long getTouchIDInitiatedInRegion(const TouchRegion& region); // slot 14 (+56)
+    virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region); // slot 14 (+56)
 };
+
+// Sprite tables are unaligned, so their halfwords are read bytewise.
+struct SpriteFrame {
+    unsigned char unknown0[20];
+    short firstFModule;  // +20
+} __attribute__((packed));
+
+struct SpriteFModule {
+    unsigned short module;  // +0
+    short x;                // +2
+    short y;                // +4
+} __attribute__((packed));
+
+struct SpriteModule {
+    unsigned char unknown0[6];
+    short width;   // +6
+    short height;  // +8
+} __attribute__((packed));
 
 class ASprite {
 public:
+    const SpriteFrame* GetFrame(int frame) const;
+    const SpriteFModule* GetFModule(int fmodule) const;
+    const SpriteModule* GetModule(int module) const;
     void PaintFrame(int frame, int x, int y, int flags) const;
 };
-
-struct HudTouchRegion;
 
 class IUpdatable {
 public:
@@ -104,6 +145,7 @@ public:
 
 class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
+    HudElement(ASprite* sprite, int frame, bool hand);
     virtual ~HudElement();
     virtual void update(double);
     virtual void hide()
@@ -138,9 +180,9 @@ public:
 
 protected:
     unsigned int flags;        // +12
-    TouchRegion touch;         // +16
-    unsigned int unknown32;    // +32
-    unsigned int unknown36;    // +36
+    HudTouchRegion touch;      // +16
+    float positionX;           // +32
+    float positionY;           // +36
     bool wasInRegionLastFrame; // +40
     ASprite* sprite;           // +44
     int baseFrame;             // +48
@@ -153,6 +195,7 @@ class AnalogStick : public HudElement {
 public:
     enum Mode { Mode0, Mode1, Mode2, ModeForceWidth = 0x7fffffff };
 
+    AnalogStick(ASprite* sprite, int baseFrame, int knobFrame);
     virtual ~AnalogStick() {}
     virtual void update(double elapsed);
     virtual void reset();
@@ -162,7 +205,8 @@ public:
     void switchMode(Mode value);
 
 private:
-    unsigned char unobserved88[96 - 88];
+    unsigned char unobserved88[92 - 88];
+    int stickRadius;                        // +92
     float displacement;                     // +96
     bool releasedHorizontal;                // +100
     bool releasedVertical;                  // +101
@@ -170,7 +214,7 @@ private:
     float displacementX;                    // +104
     float knobX;                            // +108
     float knobY;                            // +112
-    float drawOriginX, drawOriginY;         // +116
+    float knobCenterX, knobCenterY;         // +116
     float drawPositionX, drawPositionY;     // +124
     Mode mode;                              // +132
     int knobFrame;                          // +136
@@ -211,14 +255,43 @@ void AnalogStick::update(double)
     TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
     const float& x = scaleX;
     const float& y = scaleY;
-    TouchRegion region;
-    region.left = x * touch.left;
-    region.top = y * touch.top;
-    region.right = x * touch.right;
-    region.bottom = y * touch.bottom;
+    HudTouchRegion region;
+    region.UpperLeftCorner.X = x * touch.UpperLeftCorner.X;
+    region.UpperLeftCorner.Y = y * touch.UpperLeftCorner.Y;
+    region.LowerRightCorner.X = x * touch.LowerRightCorner.X;
+    region.LowerRightCorner.Y = y * touch.LowerRightCorner.Y;
     long id = screen->getTouchIDInitiatedInRegion(region);
     if (id != -1)
         processTouch(id);
     else
         processTouchRelease();
+}
+
+// Reads the base and knob placement from the sprite. The touch region is a 140-unit
+// square around the centre of the base.
+AnalogStick::AnalogStick(ASprite* sprite, int baseFrame, int knobFrame)
+    : HudElement(sprite, baseFrame, true), displacement(0.0f), releasedHorizontal(false), releasedVertical(false),
+      displacementX(0.0f), knobX(0.0f), knobY(0.0f), knobCenterX(0.0f), knobCenterY(0.0f),
+      drawPositionX(0.0f), drawPositionY(0.0f), mode(Mode2), knobFrame(knobFrame)
+{
+    const SpriteFrame* baseSpriteFrame = this->sprite->GetFrame(this->baseFrame);
+    const SpriteFModule* base = this->sprite->GetFModule(baseSpriteFrame->firstFModule);
+    const float baseY = base->y;
+    const float baseX = base->x;
+    positionX = baseX;
+    positionY = baseY;
+    const SpriteModule* baseModule = this->sprite->GetModule(base->module);
+    touch = HudTouchRegion(vector2df(base->x - 70 + baseModule->width / 2, base->y - 70 + baseModule->height / 2),
+                           dimension2df(140.0f, 140.0f));
+
+    const SpriteFrame* knobSpriteFrame = this->sprite->GetFrame(this->knobFrame);
+    const SpriteFModule* knob = this->sprite->GetFModule(knobSpriteFrame->firstFModule);
+    knobX = 0.0f;
+    knobY = 0.0f;
+    const SpriteModule* knobModule = this->sprite->GetModule(knob->module);
+    const float centerY = (knobModule->height >> 1) + knob->y;
+    const float centerX = (knobModule->width >> 1) + knob->x;
+    knobCenterX = centerX;
+    knobCenterY = centerY;
+    stickRadius = static_cast<int>(((baseModule->width >> 1) - (knobModule->width >> 1)) + 30.0f);
 }
