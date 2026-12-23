@@ -5860,28 +5860,6 @@
         }
       }
     },
-    "file-system-base-trace": {
-      "source": "src/game/persistence/FileSystemBaseTrace.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14FileSystemBase6_traceEPKc": {
-          "address": "0x368c05",
-          "kind": "code"
-        }
-      }
-    },
     "vox-file-wrappers": {
       "source": "src/game/persistence/VoxFileWrappers.cpp",
       "flags": [
@@ -5953,52 +5931,6 @@
         }
       }
     },
-    "file-stream-glf": {
-      "source": "src/game/persistence/FileStreamGlf.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14IFileStreamGlf4sizeEv": {
-          "address": "0x368c41",
-          "kind": "code"
-        },
-        "_ZNK14IFileStreamGlf7canReadEv": {
-          "address": "0x368c51",
-          "kind": "code"
-        },
-        "_ZN14IFileStreamGlf4readEPhy": {
-          "address": "0x368c59",
-          "kind": "code"
-        },
-        "_ZN14IFileStreamGlf5writeEPKhy": {
-          "address": "0x368c69",
-          "kind": "code"
-        },
-        "_ZN14IFileStreamGlf4seekEy": {
-          "address": "0x368c71",
-          "kind": "code"
-        },
-        "_ZNK14IFileStreamGlf4tellEv": {
-          "address": "0x368c81",
-          "kind": "code"
-        },
-        "_ZN13FileSystemGlf9closeFileERP11IFileStream": {
-          "address": "0x368d51",
-          "kind": "code"
-        }
-      }
-    },
     "stream-reader-read-as": {
       "source": "src/game/persistence/StreamReaderReadAs.cpp",
       "flags": [
@@ -6025,32 +5957,6 @@
         },
         "_ZN12StreamReader6readAsIbEEvP11IStreamBasePT_": {
           "address": "0x2eb281",
-          "kind": "code"
-        }
-      }
-    },
-    "file-stream-glf-queries": {
-      "source": "src/game/persistence/FileStreamGlfQueries.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14IFileStreamGlf8canWriteEv": {
-          "address": "0x368c55",
-          "kind": "code"
-        },
-        "_ZNK13FileSystemGlf15isFileNewerThanEPKcS1_": {
-          "address": "0x368d11",
           "kind": "code"
         }
       }
@@ -29011,86 +28917,6 @@
         }
       }
     },
-    "filesystemglf-open": {
-      "source": "src/game/persistence/FileSystemGlfOpen.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13FileSystemGlf12openResourceEPKc": {
-          "kind": "code",
-          "address": "0x368e5d"
-        },
-        "_ZN13FileSystemGlf8openFileEPKc": {
-          "kind": "code",
-          "address": "0x368ef5"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN14IFileStreamGlf4OpenEPKc": {
-          "address": "0x368ded",
-          "size": 52,
-          "sha256": "a1044ca95996b979965605c66c43381070f7a2d3ecf326fa98aafd5d04a995a9"
-        },
-        "_Znaj": {
-          "address": "0x2816c9",
-          "size": 8,
-          "sha256": "ee6d43856618000e9916b1bea3361cad28e5de9385d6c88717121bd21a18f095"
-        },
-        "strcat": {
-          "address": "0x27f198",
-          "size": 12,
-          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
-          "plt_got": "0x674028"
-        },
-        "strcpy": {
-          "address": "0x27ea00",
-          "size": 12,
-          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
-          "plt_got": "0x673da0"
-        },
-        "strstr": {
-          "address": "0x27f00c",
-          "size": 12,
-          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
-          "plt_got": "0x673fa4"
-        }
-      },
-      "external_globals": {
-        "_ZTV14IFileStreamGlf": {
-          "got_slot": "0x67517c"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c4f40",
-          "size": 68,
-          "sha256": "8a966ddc922b635240274b087c1c1773cbbb04bb204ab9f346e5378ad967e316"
-        }
-      }
-    },
     "menumanager-fs-open-func": {
       "source": "src/game/persistence/MenuManagerFsOpenFunc.cpp",
       "flags": [
@@ -29131,54 +28957,6 @@
           "address": "0x5c332c",
           "size": 64,
           "sha256": "40aa7536979803395d05a0ee92a1a3eb9bd927d23b010753f8ef8a1467d39f1d"
-        }
-      }
-    },
-    "filesystemglf-open-savefile": {
-      "source": "src/game/persistence/FileSystemGlfOpenSavefile.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13FileSystemGlf12openSavefileEPKc": {
-          "kind": "code",
-          "address": "0x368e21"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN14IFileStreamGlf4OpenEPKc": {
-          "address": "0x368ded",
-          "size": 52,
-          "sha256": "a1044ca95996b979965605c66c43381070f7a2d3ecf326fa98aafd5d04a995a9"
-        }
-      },
-      "external_globals": {
-        "_ZTV14IFileStreamGlf": {
-          "got_slot": "0x67517c"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5c4f40",
-          "size": 68,
-          "sha256": "8a966ddc922b635240274b087c1c1773cbbb04bb204ab9f346e5378ad967e316"
         }
       }
     },
@@ -72954,6 +72732,284 @@
         "_ZN16CollisionHelpers6Base2D7getTypeEv",
         "_ZN16CollisionHelpers9Capsule2D7getTypeEv"
       ]
+    },
+    "tu-file-system-base": {
+      "source": "src/game/persistence/FileSystemBase.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN11IStreamBaseD1Ev": {
+          "kind": "code",
+          "address": "0x368b4d"
+        },
+        "_ZN11IFileStreamD1Ev": {
+          "kind": "code",
+          "address": "0x368b65"
+        },
+        "_ZN14FileSystemBaseC2Ev": {
+          "kind": "code",
+          "address": "0x368b7d"
+        },
+        "_ZN14FileSystemBaseC1Ev": {
+          "kind": "code",
+          "address": "0x368b9d"
+        },
+        "_ZN14FileSystemBaseD2Ev": {
+          "kind": "code",
+          "address": "0x368bbd"
+        },
+        "_ZN14FileSystemBaseD1Ev": {
+          "kind": "code",
+          "address": "0x368be1"
+        },
+        "_ZNK14FileSystemBase6_traceEPKc": {
+          "kind": "code",
+          "address": "0x368c05"
+        },
+        "_ZN14IFileStreamGlfD1Ev": {
+          "kind": "code",
+          "address": "0x368c09"
+        },
+        "_ZNK14IFileStreamGlf4sizeEv": {
+          "kind": "code",
+          "address": "0x368c41"
+        },
+        "_ZNK14IFileStreamGlf7canReadEv": {
+          "kind": "code",
+          "address": "0x368c51"
+        },
+        "_ZNK14IFileStreamGlf8canWriteEv": {
+          "kind": "code",
+          "address": "0x368c55"
+        },
+        "_ZN14IFileStreamGlf4readEPhy": {
+          "kind": "code",
+          "address": "0x368c59"
+        },
+        "_ZN14IFileStreamGlf5writeEPKhy": {
+          "kind": "code",
+          "address": "0x368c69"
+        },
+        "_ZN14IFileStreamGlf4seekEy": {
+          "kind": "code",
+          "address": "0x368c71"
+        },
+        "_ZNK14IFileStreamGlf4tellEv": {
+          "kind": "code",
+          "address": "0x368c81"
+        },
+        "_ZN13FileSystemGlfC2Ev": {
+          "kind": "code",
+          "address": "0x368c91"
+        },
+        "_ZN13FileSystemGlfC1Ev": {
+          "kind": "code",
+          "address": "0x368cb1"
+        },
+        "_ZN13FileSystemGlfD2Ev": {
+          "kind": "code",
+          "address": "0x368cd1"
+        },
+        "_ZN13FileSystemGlfD1Ev": {
+          "kind": "code",
+          "address": "0x368cf1"
+        },
+        "_ZNK13FileSystemGlf15isFileNewerThanEPKcS1_": {
+          "kind": "code",
+          "address": "0x368d11"
+        },
+        "_ZNK13FileSystemGlf11getRootPathEv": {
+          "kind": "code",
+          "address": "0x368d15"
+        },
+        "_ZNK13FileSystemGlf16getResourcesPathEv": {
+          "kind": "code",
+          "address": "0x368d29"
+        },
+        "_ZNK13FileSystemGlf16getSaveFilesPathEv": {
+          "kind": "code",
+          "address": "0x368d3d"
+        },
+        "_ZN13FileSystemGlf9closeFileERP11IFileStream": {
+          "kind": "code",
+          "address": "0x368d51"
+        },
+        "_ZN11IFileStreamD0Ev": {
+          "kind": "code",
+          "address": "0x368d85"
+        },
+        "_ZN11IStreamBaseD0Ev": {
+          "kind": "code",
+          "address": "0x368da5"
+        },
+        "_ZN14FileSystemBaseD0Ev": {
+          "kind": "code",
+          "address": "0x368dc5"
+        },
+        "_ZN13FileSystemGlfD0Ev": {
+          "kind": "code",
+          "address": "0x368dd9"
+        },
+        "_ZN14IFileStreamGlf4OpenEPKc": {
+          "kind": "code",
+          "address": "0x368ded"
+        },
+        "_ZN13FileSystemGlf12openSavefileEPKc": {
+          "kind": "code",
+          "address": "0x368e21"
+        },
+        "_ZN13FileSystemGlf12openResourceEPKc": {
+          "kind": "code",
+          "address": "0x368e5d"
+        },
+        "_ZN13FileSystemGlf8openFileEPKc": {
+          "kind": "code",
+          "address": "0x368ef5"
+        },
+        "_ZN14IFileStreamGlfD0Ev": {
+          "kind": "code",
+          "address": "0x368f8d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "FileSystemBase.cpp",
+        "file_symbol_index": 16321
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN6glitch2io12CGlfReadFileC1EPKc": {
+          "address": "0x400d11",
+          "size": 60,
+          "sha256": "80bd7f0ca047985d60c6096892d3fecb9ca5f8360b1ce1fd1de10afc752d0620"
+        },
+        "_ZNK6glitch17IReferenceCounted4dropEv": {
+          "address": "0x2820ed",
+          "size": 36,
+          "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "_Znaj": {
+          "address": "0x2816c9",
+          "size": 8,
+          "sha256": "ee6d43856618000e9916b1bea3361cad28e5de9385d6c88717121bd21a18f095"
+        },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
+        }
+      },
+      "external_globals": {
+        "_ZN14FileSystemBase16s_fileSystemBaseE": {
+          "got_slot": "0x674634"
+        },
+        "_ZTV11IStreamBase": {
+          "got_slot": "0x675ca4"
+        },
+        "_ZTV13FileSystemGlf": {
+          "got_slot": "0x6751b4"
+        },
+        "_ZTV14FileSystemBase": {
+          "got_slot": "0x675d60"
+        },
+        "_ZTV14IFileStreamGlf": {
+          "got_slot": "0x67517c"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL7k_empty": {
+          "address": "0x5fb19c",
+          "size": 4,
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true,
+          "suffix": true
+        },
+        ".rodata.str1.4": {
+          "address": "0x5c4f40",
+          "size": 68,
+          "sha256": "8a966ddc922b635240274b087c1c1773cbbb04bb204ab9f346e5378ad967e316"
+        }
+      },
+      "extra_definitions": [
+        "_ZN14FileSystemBase16s_fileSystemBaseE",
+        "_ZTV11IFileStream",
+        "_ZTV11IStreamBase",
+        "_ZTV13FileSystemGlf",
+        "_ZTV14FileSystemBase",
+        "_ZTV14IFileStreamGlf"
+      ],
+      "static_initializer": {
+        "address": "0x368d69",
+        "size": 28,
+        "sha256": "e4abd92c4f5cbf12d3a06696761c5832783f8ecf5cb7f743b0e11508f2e39d9c"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa93f0",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV11IFileStream": {
+          "sha256": "e31915c80b2c39eca0281e3a93c45ed66247a3bee49fac3d9968ec5f566996c9",
+          "relocations_sha256": "70136942a6872d48ece3f07d302acae2f97841e3012a940c1bb77a32294eb34b"
+        },
+        "_ZTV11IStreamBase": {
+          "sha256": "6b6f1b08130a325ac129a74d3a46b51c3fb735d19507b75684c5b3288d749689",
+          "relocations_sha256": "eea039e0b8f3c280bb99dc8e2bfaa55e9920f18d06958dcc1da30c8c5183b01d"
+        },
+        "_ZTV14IFileStreamGlf": {
+          "sha256": "f52d7d056183bd1b2061867a7c98a141867b5f92b70ec8b75f65a154f82939a0",
+          "relocations_sha256": "e11bed239193651ca8f962004871ba19bcd709fa7ea07885512dd040f5c40ca8"
+        }
+      }
     }
   }
 }

@@ -156,11 +156,6 @@ data-prop-metro-path-finalize
 event-accessors
 file-manager-constructors
 file-manager-names
-file-stream-glf
-file-stream-glf-queries
-file-system-base-trace
-filesystemglf-open
-filesystemglf-open-savefile
 game-billboard-factory-dtors
 game-factory-dtors
 game-menu-state-structors

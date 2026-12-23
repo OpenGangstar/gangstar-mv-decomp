@@ -599,11 +599,6 @@
       "base_path": "build/android-arm/base/menu-file-callback-stubs.o"
     },
     {
-      "name": "file-system-base-trace",
-      "target_path": "build/android-arm/target/file-system-base-trace.o",
-      "base_path": "build/android-arm/base/file-system-base-trace.o"
-    },
-    {
       "name": "vox-file-wrappers",
       "target_path": "build/android-arm/target/vox-file-wrappers.o",
       "base_path": "build/android-arm/base/vox-file-wrappers.elf"
@@ -614,19 +609,9 @@
       "base_path": "build/android-arm/base/vox-seek-wrapper.o"
     },
     {
-      "name": "file-stream-glf",
-      "target_path": "build/android-arm/target/file-stream-glf.o",
-      "base_path": "build/android-arm/base/file-stream-glf.o"
-    },
-    {
       "name": "stream-reader-read-as",
       "target_path": "build/android-arm/target/stream-reader-read-as.o",
       "base_path": "build/android-arm/base/stream-reader-read-as.o"
-    },
-    {
-      "name": "file-stream-glf-queries",
-      "target_path": "build/android-arm/target/file-stream-glf-queries.o",
-      "base_path": "build/android-arm/base/file-stream-glf-queries.o"
     },
     {
       "name": "batch-grid-visit-sets",
@@ -1984,19 +1969,9 @@
       "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
     },
     {
-      "name": "filesystemglf-open",
-      "target_path": "build/android-arm/target/filesystemglf-open.o",
-      "base_path": "build/android-arm/base/filesystemglf-open.objdiff.elf"
-    },
-    {
       "name": "menumanager-fs-open-func",
       "target_path": "build/android-arm/target/menumanager-fs-open-func.o",
       "base_path": "build/android-arm/base/menumanager-fs-open-func.objdiff.elf"
-    },
-    {
-      "name": "filesystemglf-open-savefile",
-      "target_path": "build/android-arm/target/filesystemglf-open-savefile.o",
-      "base_path": "build/android-arm/base/filesystemglf-open-savefile.objdiff.elf"
     },
     {
       "name": "lowres-city-destructors",
@@ -3227,6 +3202,11 @@
       "name": "tu-collision-helpers",
       "target_path": "build/android-arm/target/tu-collision-helpers.o",
       "base_path": "build/android-arm/base/tu-collision-helpers.objdiff.elf"
+    },
+    {
+      "name": "tu-file-system-base",
+      "target_path": "build/android-arm/target/tu-file-system-base.o",
+      "base_path": "build/android-arm/base/tu-file-system-base.objdiff.elf"
     }
   ]
 }
