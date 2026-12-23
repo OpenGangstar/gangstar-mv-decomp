@@ -1,4 +1,8 @@
-# Grenade::Update (nonmatching)
+# Grenade::Update (matched)
+
+Matched on 2026-12-23 in `src/game/combat/Grenade.cpp` (unit `tu-grenade`), form 5: the reflected speed has its own
+local, so GCC keeps `bounce` as the first operand of the product.
+The rest of this note describes the earlier forms.
 
 - Symbol: `_ZN7Grenade6UpdateEi`
 - Address 0x2c3d0c, retail size 432 (compiled 432).

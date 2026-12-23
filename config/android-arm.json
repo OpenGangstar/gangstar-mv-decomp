@@ -30563,6 +30563,10 @@
           "kind": "code",
           "address": "0x2c3c21",
           "binding": "local"
+        },
+        "_ZN7Grenade6UpdateEi": {
+          "kind": "code",
+          "address": "0x2c3d0d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -30626,6 +30630,16 @@
           "address": "0x2ad4c1",
           "size": 196,
           "sha256": "4c4c4349a12c04289f129e9f11ed253162fdf2bb01e6b0ee6d283a9bd17ed00d"
+        },
+        "_ZN16PhysicAttributes17ResetPlaneGroundsEv": {
+          "address": "0x2a35d5",
+          "size": 116,
+          "sha256": "c61ccef8fb3ed041eb184f613bfbfd723d9ea3a54a6a3ca238ca1642c92fd0ef"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
         },
         "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
           "address": "0x2a85f1",
@@ -30738,6 +30752,12 @@
           "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
           "plt_got": "0x674024"
         },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
         "__aeabi_i2f": {
           "address": "0x27ed90",
           "size": 12,
@@ -30791,7 +30811,8 @@
         "_ZN11b2CircleDefD0Ev",
         "_ZN11b2CircleDefD1Ev",
         "_ZTV10b2ShapeDef",
-        "_ZTV11b2CircleDef"
+        "_ZTV11b2CircleDef",
+        "_ZTV7Grenade"
       ],
       "foreign_comdats": {
         "_ZN10b2ShapeDefD0Ev": {
@@ -41170,6 +41191,10 @@
           "kind": "code",
           "address": "0x2c44b5",
           "binding": "local"
+        },
+        "_ZN7Molotov6UpdateEi": {
+          "kind": "code",
+          "address": "0x2c45a5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -41233,6 +41258,16 @@
           "address": "0x2ad4c1",
           "size": 196,
           "sha256": "4c4c4349a12c04289f129e9f11ed253162fdf2bb01e6b0ee6d283a9bd17ed00d"
+        },
+        "_ZN16PhysicAttributes17ResetPlaneGroundsEv": {
+          "address": "0x2a35d5",
+          "size": 116,
+          "sha256": "c61ccef8fb3ed041eb184f613bfbfd723d9ea3a54a6a3ca238ca1642c92fd0ef"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
         },
         "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
           "address": "0x2a85f1",
