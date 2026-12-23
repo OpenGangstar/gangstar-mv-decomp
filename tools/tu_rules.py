@@ -481,6 +481,27 @@ def residual_growth_errors(line, config, base_config, base_lines, rows):
     return None
 
 
+def residual_growth_check(root, config, base_ref):
+    """The residual_growth callable of check_lists_against_base for the repository at *root*."""
+    base_text = previous_text(root, "config/android-arm.json", base_ref)
+    base_config = json.loads(base_text) if base_text is not None else None
+    tu_rows = read_tu_rows(Path(root) / "config/tu.tsv")
+    return lambda line, base_lines: residual_growth_errors(line, config, base_config, base_lines, tu_rows)
+
+
+def profile_list_errors(root, config, lines, base_ref):
+    """got-tools-v3.7.7.1: the committed coexist list checked by the rules, not compared with the
+    seed. Lines may leave PROFILE_SEED (guard retirement); a line outside the seed must be a
+    residual line, and the list must pass the shrink-or-residual-growth check against *base_ref*."""
+    _, errors = parse_coexist(lines)
+    for line in sorted(set(lines) - PROFILE_SEED):
+        fields = line.split("\t")
+        if len(fields) != 3 or fields[1] != "residual":
+            errors.append(f"{PROFILE_LIST}: {fields[0]}: only a residual line may be added beyond the seed")
+    return errors + check_lists_against_base(root, base_ref, False, {PROFILE_LIST: lines},
+                                             residual_growth_check(root, config, base_ref))
+
+
 def check_lists_against_base(root, base_ref, bootstrap, current, residual_growth=None):
     """got-tools-v3.7.1 shrink-only lists. *current* maps each list path to its entries.
 
@@ -580,14 +601,10 @@ def check_repository(root, config, base_ref="origin/main", bootstrap=False):
     profile = read_list((root / PROFILE_LIST).read_text(encoding="utf-8"))
     coexist, problems = parse_coexist(profile)
     errors += problems
-    base_text = previous_text(root, "config/android-arm.json", base_ref)
-    base_config = json.loads(base_text) if base_text is not None else None
-    tu_rows = read_tu_rows(root / "config/tu.tsv")
     errors += check_lists_against_base(root, base_ref, bootstrap,
                                        {LEGACY_LIST: legacy, EXCEPTION_LIST: exception_lines,
                                         PROFILE_LIST: profile},
-                                       lambda line, base_lines: residual_growth_errors(
-                                           line, config, base_config, base_lines, tu_rows))
+                                       residual_growth_check(root, config, base_ref))
     exceptions = {tuple(line.split("\t", 1)) for line in exception_lines}
     errors += check_units(config["units"], read_tu_rows(root / "config/tu.tsv"),
                           read_data_ranges(root / "config/tu-data.tsv"), read_symbols(root / "config/symbols.tsv"),

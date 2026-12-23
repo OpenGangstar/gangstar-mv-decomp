@@ -162,6 +162,9 @@ class VerifiedLocalExtraTests(unittest.TestCase):
                 g.validate_local_extras(spec_)
         g.validate_local_extras({**spec, "verification_mode": r.TU_MODE,
                                  "local_extras": {"_Z9standInv": {**entry, "verified": digests}}})
+        # v3.7.7.1: verified with padding (combat's SpawnPoint stand-in, padding c046).
+        g.validate_local_extras({**spec, "verification_mode": r.TU_MODE,
+                                 "local_extras": {"_Z9standInv": {**entry, "padding": "c046", "verified": digests}}})
 
     def test_linked_clone_is_compared_with_retail(self):
         class Code:
@@ -184,6 +187,13 @@ class VerifiedLocalExtraTests(unittest.TestCase):
                 g.check_verified_local_extras(Code(body), spec, [extra], Code(bytes(8)))
             with self.assertRaisesRegex(ValueError, "must compile to its retail clone's size"):
                 g.check_verified_local_extras(Code(body), spec, [{**extra, "compiled_size": 6}], None)
+            # Padding: the digests cover the body (retail clone size); the padding is checked apart.
+            padded = {**extra, "size": 10, "padding": "c046"}
+            self.assertEqual(g.check_verified_local_extras(Code(body + b"\xc0\x46"), spec, [padded],
+                                                           Code(body + b"\xff\xff")), {"_Z9standInv": entry})
+            for bad in ({**padded, "size": 12}, {**padded, "compiled_size": 6}):
+                with self.assertRaisesRegex(ValueError, "must compile to its retail clone's size"):
+                    g.check_verified_local_extras(Code(body), spec, [bad], None)
 
 
 class TuExtraSectionAttributeTests(unittest.TestCase):
@@ -363,6 +373,33 @@ class ResidualGrowthTests(unittest.TestCase):
                 root, "HEAD", False, {**lists, r.PROFILE_LIST: [base_line, self.LINE]})[0])
             # Removing a line (a unit absorbed into its TU unit) is ordinary shrinking.
             self.assertEqual(r.check_lists_against_base(root, "HEAD", False, {**lists, r.PROFILE_LIST: []}, allow), [])
+
+    def test_committed_list_checked_by_the_rules(self):
+        """v3.7.7.1: the committed list is checked by the rules, not compared with PROFILE_SEED."""
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(r, "read_tu_rows", return_value=self.ROWS):
+            root = Path(directory)
+            git(root, "init", "-q")
+            (root / "config").mkdir()
+            seed = sorted(r.PROFILE_SEED)
+            (root / r.PROFILE_LIST).write_text("\n".join(seed) + "\n", encoding="utf-8")
+            base = {"units": {"android-touch-event": self.LEGACY}}
+            (root / "config/android-arm.json").write_text(json.dumps(base), encoding="utf-8")
+            git(root, "add", ".")
+            git(root, "commit", "-q", "-m", "base")
+            current = {"units": {"android-touch-event": self.LEGACY, "tu-app": self.TU}}
+            retired = [line for line in seed if line.split("\t")[1] == "profile"][0]
+            kept = [line for line in seed if line != retired]
+            # A seed line removed (guard retirement) and a residual added with its TU unit.
+            self.assertEqual(r.profile_list_errors(root, current, kept + [self.LINE], "HEAD"), [])
+            self.assertEqual(r.profile_list_errors(root, current, kept, "HEAD"), [])
+            # A residual whose TU unit is not new here is refused by the growth rule.
+            self.assertIn("cannot add android-touch-event",
+                          " ".join(r.profile_list_errors(root, base, seed + [self.LINE], "HEAD")))
+            # A non-residual added line still fails.
+            errors = r.profile_list_errors(root, current, seed + ["android-touch-event\tprofile\tprofile"], "HEAD")
+            self.assertIn(f"{r.PROFILE_LIST}: android-touch-event: only a residual line may be added beyond "
+                          "the seed", errors)
 
 
 if __name__ == "__main__":
