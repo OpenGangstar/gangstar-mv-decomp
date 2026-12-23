@@ -75390,7 +75390,8 @@
         ".rodata._ZL18widgetButtonPrefix": {
           "address": "0x5c3a74",
           "size": 4,
-          "sha256": "ab68adc85311edb646c2f51f9501c41f61bbd35dab9992cf5cc4fa8e17efcb3a"
+          "sha256": "ab68adc85311edb646c2f51f9501c41f61bbd35dab9992cf5cc4fa8e17efcb3a",
+          "merged_foreign": true
         },
         ".rodata._ZL20deprecatedGlyphCache": {
           "address": "0x5c7f90",
@@ -75415,22 +75416,27 @@
         ".rodata._ZL12fileOpenMode": {
           "address": "0x5b7864",
           "size": 4,
-          "sha256": "8fb67be66dd281f38ecb8898ddc299ff3f2a1cb4d5c6e1dd48415f92c61f5594"
+          "sha256": "8fb67be66dd281f38ecb8898ddc299ff3f2a1cb4d5c6e1dd48415f92c61f5594",
+          "merged_foreign": true
         },
         ".rodata._ZL9emptyText": {
           "address": "0x5fb19c",
           "size": 4,
-          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata._ZL17disabledAnimation": {
           "address": "0x5c4ab4",
           "size": 12,
-          "sha256": "c32368f4f40dec51b2f1f8e3651b9ebd8cb297ef198fc72ea4a6852ed9692179"
+          "sha256": "c32368f4f40dec51b2f1f8e3651b9ebd8cb297ef198fc72ea4a6852ed9692179",
+          "merged_foreign": true
         },
         ".rodata._ZL17activateAnimation": {
           "address": "0x5c4ac0",
           "size": 12,
-          "sha256": "7e1a2c015b3f4dafe61cf0a8662bbb6191cf6849673084d4e52856bd5bc5bae7"
+          "sha256": "7e1a2c015b3f4dafe61cf0a8662bbb6191cf6849673084d4e52856bd5bc5bae7",
+          "merged_foreign": true
         },
         ".rodata._ZL17focusOutAnimation": {
           "address": "0x5c8158",
@@ -75440,12 +75446,14 @@
         ".rodata._ZL16sendEventDragOut": {
           "address": "0x5c7444",
           "size": 12,
-          "sha256": "4f81f025bc4d84e061134c52222a226bc7ae0bf6c7b1dd3c71696b57da837a04"
+          "sha256": "4f81f025bc4d84e061134c52222a226bc7ae0bf6c7b1dd3c71696b57da837a04",
+          "merged_foreign": true
         },
         ".rodata._ZL17sendEventDragOver": {
           "address": "0x5c7438",
           "size": 12,
-          "sha256": "8bd56074af92dc2d5703fd64ef6dd53923504b40d1c2ee359e6be88e25317560"
+          "sha256": "8bd56074af92dc2d5703fd64ef6dd53923504b40d1c2ee359e6be88e25317560",
+          "merged_foreign": true
         },
         ".rodata._ZL16sendEventRollOut": {
           "address": "0x5c8198",
@@ -75460,17 +75468,20 @@
         ".rodata._ZL23sendEventReleaseOutside": {
           "address": "0x5c7458",
           "size": 20,
-          "sha256": "51b95f4c8cafcdc7af357865d032edb5078d0bcc942994c52a58ea39e2baeac8"
+          "sha256": "51b95f4c8cafcdc7af357865d032edb5078d0bcc942994c52a58ea39e2baeac8",
+          "merged_foreign": true
         },
         ".rodata._ZL16sendEventRelease": {
           "address": "0x5c742c",
           "size": 12,
-          "sha256": "7ce40d8f7bff0cc76b80a3e02c9d8881e7f180c5092e9ed380bf256d7f657dcb"
+          "sha256": "7ce40d8f7bff0cc76b80a3e02c9d8881e7f180c5092e9ed380bf256d7f657dcb",
+          "merged_foreign": true
         },
         ".rodata._ZL14sendEventPress": {
           "address": "0x5c7450",
           "size": 8,
-          "sha256": "c81bbfeba5dab06dcaa80ec21166239d931bb0b89642811f4a3a2468b054d964"
+          "sha256": "c81bbfeba5dab06dcaa80ec21166239d931bb0b89642811f4a3a2468b054d964",
+          "merged_foreign": true
         },
         ".rodata._ZL16sendEventClicked": {
           "address": "0x5c8180",
