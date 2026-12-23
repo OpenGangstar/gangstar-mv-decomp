@@ -25360,6 +25360,10 @@
         "_ZN16PhysicAttributes17FindLowerCostNodeEPSt6vectorI9AStarNode13GameAllocatorIS1_EEPi": {
           "kind": "code",
           "address": "0x2a55b1"
+        },
+        "_ZN13CollisionMesh7setMeshEN5boost13intrusive_ptrIN6glitch5scene5IMeshEEE": {
+          "kind": "code",
+          "address": "0x2a5b6d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -25463,6 +25467,11 @@
           "size": 78,
           "sha256": "6e964befbac78bece30ea90506fc078855507fc553a599ea22eae512f6a29c8a"
         },
+        "_ZN5boost13intrusive_ptrIKN6glitch5video14CVertexStreamsEED1Ev": {
+          "address": "0x28fbed",
+          "size": 36,
+          "sha256": "0b8cbfe1f8ccb7b048e3b6141eb66e5e6094258a0d7d56cb153b37401425d724"
+        },
         "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
           "address": "0x2a8979",
           "size": 584,
@@ -25537,6 +25546,26 @@
           "address": "0x2a657d",
           "size": 122,
           "sha256": "28106e31fcc0c0a62180de1556ffa9920d99402ceb5f73f1c2d9de7ed048c7c5"
+        },
+        "_ZNSt6vectorIN13CollisionMesh8TriangleE13GameAllocatorIS1_EE14_M_fill_insertEPS1_jRKS1_": {
+          "address": "0x2a4fdd",
+          "size": 56,
+          "sha256": "beebb089491e57d54e6aee60814b6704b567a959ef89018a28c3b4e6a9bfe946"
+        },
+        "_ZNSt6vectorIN13CollisionMesh8TriangleE13GameAllocatorIS1_EE22_M_insert_overflow_auxEPS1_RKS1_RKSt12__false_typejb": {
+          "address": "0x2a4e5d",
+          "size": 384,
+          "sha256": "c307793f46b923e382b4a80b2afb77bcd24d09c3f24945fe6332fd0fc6797ee3"
+        },
+        "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE14_M_fill_insertEPS3_jRKS3_": {
+          "address": "0x2a4e25",
+          "size": 56,
+          "sha256": "f4d1795ae29a979f4e10c61530d5a28496dbc53ee19768be1c33998598411a47"
+        },
+        "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE22_M_insert_overflow_auxEPS3_RKS3_RKSt12__false_typejb": {
+          "address": "0x2a4ced",
+          "size": 312,
+          "sha256": "778bc4ef9185169d1c13e3b9a903292fefb1d62abc98bd32984f440c835d3834"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -26082,6 +26111,17 @@
               "global"
             ]
           ]
+        }
+      },
+      "local_extras": {
+        "_Z18resizePointsToZeroP10GameVectorI15CollisionVertexERKN6glitch4core8vector3dIfEE": {
+          "retail_name": "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EE6resizeEjRKS3_.clone.3",
+          "address": "0x2a5b45",
+          "size": 40,
+          "verified": {
+            "sha256": "25540ba6c3575472bcdaa3437e3b8e0518ee927be773d54562ed8ae020740c45",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       }
     },
