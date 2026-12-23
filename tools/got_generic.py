@@ -821,7 +821,8 @@ def validate_spec(spec, root=ROOT):
     for section, entry in rodata.items():
         require(isinstance(section, str) and section.startswith(".rodata") and NAME.fullmatch(section)
                 and isinstance(entry, dict) and {"address", "size", "sha256"} <= set(entry)
-                <= {"address", "size", "sha256", "local_objects", "merged_foreign", "suffix"}
+                <= {"address", "size", "sha256", "local_objects", "merged_foreign", "suffix",
+                    "suffix_alignment", "tail_merged"}
                 and type(entry["size"]) is int and entry["size"] > 0
                 and isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]),
                 f"{section}: local_rodata requires address, size and sha256")
@@ -834,6 +835,7 @@ def validate_spec(spec, root=ROOT):
         require("suffix" not in entry or "merged_foreign" in entry,
                 f"{section}: suffix is allowed only on a merged_foreign span")
         start = _hex(entry["address"], f"{section} address")
+        validate_string_merge_keys(spec, section, entry, start)
         require(not any(len(r) == 4 and r[3] in ("named", "foreign") and r[2] in declared
                         for r in local_objects(section, entry)),
                 f"{section}: a named or foreign local object cannot carry a retail global's name")
@@ -899,6 +901,111 @@ def validate_spec(spec, root=ROOT):
     require(len(names) == len(set(names)), "a section may appear in only one of local_rodata, local_data and "
                                            "jump_tables")
     return bindings, globals_, rodata
+
+
+# got-tools-v3.7.13: the only mergeable string section whose tail merging is modelled. GCC -O2 puts
+# every string literal there at a 4-byte boundary (SHF_MERGE | SHF_STRINGS, entsize 1, align 4).
+TAIL_MERGED_SECTION = ".rodata.str1.4"
+STRING_ALIGNMENT = 4
+
+
+def validate_string_merge_keys(spec, section, entry, start):
+    """got-tools-v3.7.13 schema of `suffix_alignment` (a merged_foreign suffix) and `tail_merged`
+    (the unit's own `.rodata.str1.4`), both miami_tu_v1 only."""
+    if "suffix_alignment" in entry:
+        require(spec["verification_mode"] == TU_MODE and entry.get("suffix") is True
+                and type(entry["suffix_alignment"]) is int and entry["suffix_alignment"] == STRING_ALIGNMENT
+                and start % STRING_ALIGNMENT == 0,
+                f"{section}: suffix_alignment must be 4 on a 4-aligned {TU_MODE} merged_foreign suffix")
+    if "tail_merged" in entry:
+        rows = entry["tail_merged"]
+        require(spec["verification_mode"] == TU_MODE and section == TAIL_MERGED_SECTION
+                and set(entry) == {"address", "size", "sha256", "tail_merged"} and start % STRING_ALIGNMENT == 0
+                and isinstance(rows, list) and rows
+                and all(isinstance(row, list) and len(row) == 2
+                        and all(type(v) is int and v >= 0 and v % STRING_ALIGNMENT == 0 for v in row)
+                        and row[0] != row[1] for row in rows)
+                and all(a[0] < b[0] for a, b in zip(rows, rows[1:])),
+                f"{section}: tail_merged is a sorted nonempty list of [string offset, containing string offset] "
+                f"(4-aligned compiled offsets) on a {TU_MODE} {TAIL_MERGED_SECTION} span")
+
+
+def tail_merge_model(raw, label):
+    """got-tools-v3.7.13: what GNU ld 2.19's SEC_MERGE|SEC_STRINGS pass (bfd/merge.c) makes of one
+    `.rodata.str1.4` input section: ([[offset, container offset]], {compiled offset: linked offset},
+    linked bytes). A string is dropped when it is the tail (NUL included) of a longer string and
+    the length difference is a multiple of the 4-byte alignment; the others keep their order, each
+    at the next 4-byte boundary. Refused: an empty or repeated string, a string that is not
+    4-aligned, nonzero padding, or a string with more than one possible surviving container."""
+    strings, offset = {}, 0
+    while offset < len(raw):
+        end = raw.find(b"\0", offset)
+        require(end > offset, f"{label}: the pool holds an empty or unterminated string at {offset:#x}")
+        text = raw[offset:end + 1]
+        require(text not in strings.values(), f"{label}: the pool repeats the string at {offset:#x}")
+        strings[offset] = text
+        following = min((end + STRING_ALIGNMENT) & -STRING_ALIGNMENT, len(raw))
+        require(not any(raw[end + 1:following]), f"{label}: the pool's padding at {end + 1:#x} is not zero")
+        offset = following
+    containers = {o: [c for c, longer in strings.items() if len(longer) > len(text) and longer.endswith(text)
+                      and (len(longer) - len(text)) % STRING_ALIGNMENT == 0] for o, text in strings.items()}
+    rows, linked, image = [], {}, b""
+    for o, text in strings.items():
+        if not containers[o]:
+            image += bytes(-len(image) % STRING_ALIGNMENT)
+            linked[o] = len(image)
+            image += text
+    for o, found in containers.items():
+        if found:
+            kept = [c for c in found if c in linked and not containers[c]]
+            require(len(kept) == 1, f"{label}: the string at {o:#x} has several possible containers")
+            rows.append([o, kept[0]])
+    for o, c in rows:
+        linked[o] = linked[c] + len(strings[c]) - len(strings[o])
+    return rows, linked, image
+
+
+def tail_merged_pool(compiled, section, name, entry):
+    """got-tools-v3.7.13: prove a `tail_merged` pool in the object; {compiled offset: linked offset}.
+    The declared rows are exactly the merges ld makes and the declared size and sha256 are those
+    of the merged pool. The link is still ld's own, and its section size, bytes and every literal
+    are compared afterwards."""
+    require(section.sh_flags & (SHF_MERGE | SHF_STRINGS) == SHF_MERGE | SHF_STRINGS and section.sh_entsize == 1
+            and section.sh_addralign == STRING_ALIGNMENT,
+            f"{name}: a tail_merged pool must be a mergeable string section with 4-byte alignment")
+    rows, linked, image = tail_merge_model(
+        compiled.data[section.sh_offset:section.sh_offset + section.sh_size], name)
+    require(rows == entry["tail_merged"], f"{name}: the pool's tail merges {rows} differ from tail_merged")
+    # The assembler pads the pool's end to its alignment.
+    image += bytes(-len(image) % STRING_ALIGNMENT)
+    require(len(image) == entry["size"] and digest(image) == entry["sha256"],
+            f"{name}: the tail-merged pool ({len(image)} bytes, sha256 {digest(image)}) differs from its declaration")
+    return linked
+
+
+def tail_pool_target(pool, value, word, label):
+    """got-tools-v3.7.13: (compiled string offset, symbol offset in the merged pool) of a GOTOFF
+    literal with symbol value *value* and addend *word*; it must address a whole string."""
+    place = value + word
+    require(place in pool, f"{label}: GOTOFF does not address a string start of a tail_merged pool")
+    return place, pool[place] - word
+
+
+def check_extra_tail_reference(tail_pools, target, name):
+    """got-tools-v3.7.13: only selections, whose bytes are compared, may address a tail_merged pool."""
+    require(target.is_undefined or target.st_shndx not in tail_pools,
+            f"{name}: an extra definition addresses a tail_merged pool")
+
+
+def check_tail_merged_uses(analysis_sites, rodata):
+    """got-tools-v3.7.13: every string of a `tail_merged` row is addressed by a selected function,
+    so a retail literal word proves its address."""
+    used = {(row["section"], row["compiled_offset"]) for row in analysis_sites
+            if "compiled_offset" in row and "companion" not in row and row["function"] != STATIC_INIT_KEY}
+    for name, entry in rodata.items():
+        for offset, _ in entry.get("tail_merged", ()):
+            require((name, offset) in used,
+                    f"{name}: no selected function addresses the tail-merged string at {offset:#x}")
 
 
 def jump_tables_of(spec):
@@ -2142,13 +2249,18 @@ def analyze_object(compiled, spec, root=ROOT):
     check_tu_section_attributes(compiled, spec, custom_sections)
     placeholders = []
     rodata_sections = {index: (row["name"], row["address"]) for index, row in tables.items()}
+    tail_pools = {}  # got-tools-v3.7.13: section index -> {compiled string offset: linked offset}
     for name, entry in rodata.items():
         matches = [s for s in compiled.sections if s.name == name]
         require(len(matches) == 1 and matches[0].is_alloc and not matches[0].is_exec
                 and not matches[0].sh_flags & 1 and matches[0].sh_type == SHT_PROGBITS
-                and matches[0].sh_size == entry["size"]
+                and (matches[0].sh_size == entry["size"] or "tail_merged" in entry)
                 and int(entry["address"], 16) % max(matches[0].sh_addralign, 1) == 0,
                 f"{name}: compiled local read-only section differs from its declaration or alignment")
+        require("suffix_alignment" not in entry or matches[0].sh_addralign == entry["suffix_alignment"],
+                f"{name}: the compiled string's alignment differs from suffix_alignment")
+        if "tail_merged" in entry:
+            tail_pools[matches[0].index] = tail_merged_pool(compiled, matches[0], name, entry)
         check_compiled_span_symbols(table, matches[0].index, name, entry, retail_names)
         check_foreign_unreferenced(compiled, matches[0].index, local_objects(name, entry), name)
         foreign_rows = {(r[0], r[1]) for r in local_objects(name, entry) if len(r) == 4 and r[3] == "foreign"}
@@ -2293,6 +2405,7 @@ def analyze_object(compiled, spec, root=ROOT):
                 (extra_got if site.type_id == R_ARM_GOT_BREL else extra_called).add(target.name)
                 if verified_call_site(extra_sections[site.target_section], local_extras, site):
                     verified_called.add(target.name)
+            check_extra_tail_reference(tail_pools, target, extra_sections[site.target_section]["name"])
             extra_relocations += 1
             if "oversize" in extra_sections[site.target_section]:
                 oversize_sites.append(check_oversize_site(compiled, extra_sections[site.target_section], site,
@@ -2373,6 +2486,10 @@ def analyze_object(compiled, spec, root=ROOT):
             row["kind"] = "gotoff"
             row["section"], row["section_address"] = rodata_sections[target.st_shndx]
             row["target_offset"] = target.st_value
+            if target.st_shndx in tail_pools:
+                # got-tools-v3.7.13: a whole string only; ld moves the reference to its merged place.
+                row["compiled_offset"], row["target_offset"] = tail_pool_target(
+                    tail_pools[target.st_shndx], target.st_value, word, f"{function}+{site.location:#x}")
         else:
             raise ValueError(f"generic GOT: {function}+{site.location:#x}: unsupported relocation type {site.type_id}")
         if companion:
@@ -2383,6 +2500,7 @@ def analyze_object(compiled, spec, root=ROOT):
             used_functions.intersection_update(before_functions)
             used_globals.intersection_update(before_globals)
         sites.append(row)
+    check_tail_merged_uses(sites, rodata)
     for index in rodata_sections:
         require(index in tables or index in relro_sections
                 or not any(s.type_id and s.target_section == index for s in relocations(compiled)),
@@ -2412,6 +2530,7 @@ def analyze_object(compiled, spec, root=ROOT):
             "jump_tables": sorted(row_["name"] for row_ in tables.values()),
             "custom_data_sections": custom_sections,
             "foreign_placeholders": sorted(placeholders),
+            "tail_merged_pools": {compiled.sections[index].name: pool for index, pool in tail_pools.items()},
             "extra_only_bindings": extra_only,
             "companions": [{"name": name, "address": starts[name], "size": retail_definition_rows(root)[name][2]}
                            for name in companions],
@@ -2559,7 +2678,10 @@ def validate_linked_unit_sections(linked, compiled, placements, rodata, extras=(
         outputs = linked.sections_named(name)
         require(len(inputs) == 1 and len(outputs) == 1,
                 f"{name}: unit output section is missing or ambiguous")
-        require((outputs[0].sh_addr, outputs[0].sh_size) == (address_, inputs[0].sh_size),
+        # got-tools-v3.7.13: ld shortens a tail_merged pool to its declared (proven) size.
+        size = (rodata[section]["size"] if name.startswith(".lro") and "tail_merged" in rodata[section]
+                else inputs[0].sh_size)
+        require((outputs[0].sh_addr, outputs[0].sh_size) == (address_, size),
                 f"{name}: unit output section differs from {section} at {address_:#x}")
         require(not name.startswith(".lda") or outputs[0].sh_type == inputs[0].sh_type
                 or (inputs[0].sh_type == SHT_NOBITS and not any(
@@ -3025,6 +3147,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     require(placements == analysis["sections"], "linker placements differ from the selected retail addresses")
     if retail is not None:
         validate_retail(retail, spec, root)
+        check_tail_merged_retail(retail, spec, analysis["tail_merged_pools"], root)
         check_retail_gotoff_code(retail, analysis["sites"], analysis["starts"], spec, root)
         for place, fill in selected_padding(compiled, spec, analysis):
             require(retail.read_at(place, len(fill)) == fill,
@@ -3180,6 +3303,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     return ElfFile.load(str(output))
 
 
+SHF_MERGE = 0x10
 SHF_STRINGS = 0x20
 
 
@@ -3735,6 +3859,75 @@ def follows_retail_jump_table(retail, start):
     return name
 
 
+def retail_string_start(retail, owner, start, ends):
+    """The first byte of the retail string holding *start*: the byte after the previous NUL or
+    after a sized retail data object."""
+    while start > owner.sh_addr and retail.read_at(start - 1, 1) != b"\0" and start not in ends:
+        start -= 1
+    return start
+
+
+def check_linker_tail_choice(retail, section, owner, start, text):
+    """got-tools-v3.7.13: retail *start* is the one address GNU ld gives a 4-aligned string *text*
+    (NUL included) that it merges into the tail of a longer one. ld (bfd/merge.c: strrevcmp_align,
+    merge_strings) sorts the strings by their bytes read backwards, compared unsigned, a shorter one
+    first, and merges a string into the next longer one that ends with it at a multiple of the
+    alignment. So of all retail .rodata strings with *text* at a 4-aligned tail, the one holding
+    *start* must come first in that order. A 4-aligned occurrence whose string does not itself
+    start 4-aligned is ambiguous and refused. Returns the start of the containing string."""
+    require(len(text) > 1 and start % STRING_ALIGNMENT == 0, f"{section}: not a 4-aligned nonempty tail")
+    ends = rodata_object_ends(retail)
+    image = retail.read_at(owner.sh_addr, owner.sh_size)
+    found, at = [], image.find(text)
+    while at >= 0:
+        place = owner.sh_addr + at
+        first = retail_string_start(retail, owner, place, ends)
+        if first < place and place % STRING_ALIGNMENT == 0:
+            require(first % STRING_ALIGNMENT == 0,
+                    f"{section}: a possible container of the string at {place:#x} starts unaligned at {first:#x}")
+            found.append((image[first - owner.sh_addr:at + len(text) - 1][::-1], place, first))
+        at = image.find(text, at + 1)
+    chosen = [row for row in found if row[1] == start]
+    require(len(chosen) == 1, f"{section}: {start:#x} is not the 4-aligned tail of a longer 4-aligned string")
+    best = min(row[0] for row in found)
+    require(chosen[0][0] == best and sum(row[0] == best for row in found) == 1,
+            f"{section}: ld would merge the string into another string than the one at {chosen[0][2]:#x}")
+    return chosen[0][2]
+
+
+def check_tail_merged_retail(retail, spec, pools, root=ROOT):
+    """got-tools-v3.7.13: a tail_merged pool lies wholly in one of the unit's own TU .rodata runs, on
+    a retail string boundary, and is nothing but 4-aligned text strings with NUL padding: no
+    retail symbol but `$d` anywhere in it. Its bytes equal sha256 like every local_rodata span.
+    Each merged string sits where ld's own choice over the whole retail .rodata puts it. *pools*
+    is analyze_object's {section: {compiled string offset: linked offset}}."""
+    for section, entry in spec.get("local_rodata", {}).items():
+        if "tail_merged" not in entry:
+            continue
+        start, size = int(entry["address"], 16), entry["size"]
+        owner = retail.section_for_address(start)
+        require(owner is not None and owner.name == ".rodata"
+                and any(a <= start and start + size <= b for a, b in own_rodata_ranges(spec, root)),
+                f"{section}: tail_merged pool is not inside one of the unit's own TU .rodata runs")
+        data = retail.read_at(start, size)
+        require(digest(data) == entry["sha256"], f"{section}: tail_merged retail bytes differ")
+        require(start == owner.sh_addr or retail.read_at(start - 1, 1) == b"\0"
+                or follows_retail_object(retail, start) or follows_retail_jump_table(retail, start) is not None,
+                f"{section}: tail_merged pool does not start on a retail string boundary")
+        require(not any(s.name != "$d" and s.st_shndx and start <= s.st_value < start + size
+                        for s in getattr(retail, "symbols", ())),
+                f"{section}: a retail symbol lies inside the tail_merged pool")
+        rows, strings, _ = tail_merge_model(data, section)
+        require(not rows, f"{section}: the retail pool still holds an unmerged tail")
+        for offset in strings:
+            check_retail_string_span(retail, section, start + offset, start + data.index(b"\0", offset))
+        for compiled_offset, container in entry["tail_merged"]:
+            place, first = (pools[section][o] for o in (compiled_offset, container))
+            require(check_linker_tail_choice(retail, section, owner, start + place,
+                                             data[place:data.index(b"\0", place) + 1]) == start + first,
+                    f"{section}: the string at {start + place:#x} is not in its declared container")
+
+
 def check_merged_foreign_retail(retail, spec, root=ROOT):
     """got-tools-v3.7.6: a merged_foreign span is one whole NUL-terminated string (NUL padding
     after it; "" is all NULs) starting on a retail string boundary, in retail .rodata outside the
@@ -3761,15 +3954,15 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
             # v3.7.7.1: the walk back also stops after a sized retail object (IGPUpdater's 4-byte
             # "\r\n\r\n" arrays end where the "GET %s ..." string holding emptyText begins).
             ends = rodata_object_ends(retail)
-            first = start
-            while first > owner.sh_addr and retail.read_at(first - 1, 1) != b"\0" and first not in ends:
-                first -= 1
+            first = retail_string_start(retail, owner, start, ends)
             # got-tools-v3.7.7.1: the walked-back span is one retail string: text bytes only
             # (printable ASCII, tab, CR, LF or valid UTF-8), no retail symbol after its first
             # byte and no relocation in it. Jump-table words before a string are not a string.
             check_retail_string_span(retail, section, first, start + end)
             require(not any(a < start + size and first < b for a, b in own),
                     f"{section}: the retail string holding the suffix lies in the unit's own TU .rodata")
+            if "suffix_alignment" in entry:
+                check_linker_tail_choice(retail, section, owner, start, data[:end + 1])
         require(size == end + 1 or (size - (end + 1) < 4 and (start + size) % 4 == 0),
                 f"{section}: merged_foreign size must be the string length or padding to the next "
                 "4-byte boundary")
@@ -3788,7 +3981,15 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
                 at = block.find(text)
                 while at >= 0:
                     previous = block[at - 1] if at else (retail.read_at(a - 1, 1)[0] if a > owner.sh_addr else 0)
-                    require(previous != 0 and not suffix,
+                    # got-tools-v3.7.13: with suffix_alignment, an own text string that merely ends
+                    # with the text is no copy: check_linker_tail_choice proved ld's choice over it.
+                    longer = False
+                    if previous != 0 and "suffix_alignment" in entry:
+                        first = retail_string_start(retail, owner, a + at, ends)
+                        longer = a <= first < a + at
+                        if longer:
+                            check_retail_string_span(retail, section, first, a + at + end)
+                    require(previous != 0 and (not suffix or longer),
                             f"{section}: the unit's own TU .rodata also carries this string at {a + at:#x}")
                     at = block.find(text, at + 1)
 
@@ -4019,6 +4220,23 @@ def merged_string_report(compiled, literal_targets):
     return lines
 
 
+def suggest_tail_merged(compiled, section, targets, retail, spec):
+    """got-tools-v3.7.13: the tail_merged entry of a literal pool whose retail addresses are those
+    ld's own tail merging gives it, or None. validate and analyze prove it."""
+    if section.name != TAIL_MERGED_SECTION or spec["verification_mode"] != TU_MODE:
+        return None
+    try:
+        rows, linked, image = tail_merge_model(
+            compiled.data[section.sh_offset:section.sh_offset + section.sh_size], section.name)
+    except ValueError:
+        return None
+    starts = {address_ - linked.get(offset, -1) for offset, address_ in targets.items()}
+    if not rows or len(starts) != 1 or not set(targets) <= set(linked):
+        return None
+    start, size = starts.pop(), (len(image) + STRING_ALIGNMENT - 1) & -STRING_ALIGNMENT
+    return {"address": hex(start), "size": size, "sha256": digest(retail.read_at(start, size)), "tail_merged": rows}
+
+
 def suggest(spec, compiled, retail, root=ROOT):
     """Derive the config entries for a measured object from retail (no native tools)."""
     unit = {**spec, "verification_mode": spec.get("verification_mode") if spec.get("verification_mode") in MODES
@@ -4217,6 +4435,11 @@ def suggest(spec, compiled, retail, root=ROOT):
                     entry["padding"] = compiled.data[section.sh_offset + found[0].st_size:
                                                      section.sh_offset + section.sh_size].hex()
             unit["local_extras"][name] = entry
+    for index, targets in literal_targets.items():
+        entry = suggest_tail_merged(compiled, compiled.sections[index], targets, retail, unit)
+        if entry is not None:
+            rodata[compiled.sections[index].name] = entry
+            literal_targets[index] = {}
     for line in merged_string_report(compiled, literal_targets):
         print(line, file=sys.stderr)
     if rodata:

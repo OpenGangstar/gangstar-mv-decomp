@@ -756,9 +756,11 @@ address read from the retail literal word. The fix is a named array per string
 size and sha256 and never credited (SoundManager::init is EXACT this way). A
 `local_rodata` retail address must be a multiple of the compiled section's
 alignment, as for `local_data`. A string folded into the tail of another (such as
-NPCDebugs' "Animation" inside "debugNPCAnimation") is not supported: GNU ld
-2.19 warns that a NOLOAD section placed inside another "overlaps previous
-sections", so nested spans were dropped.
+NPCDebugs' "Animation" inside "debugNPCAnimation") cannot be a nested span: GNU
+ld 2.19 warns that a NOLOAD section placed inside another "overlaps previous
+sections". In `miami_tu_v1` the tail of another TU's string is a `merged_foreign`
+`suffix` row, and a tail inside the unit's own pool is a `tail_merged` pool
+(got-tools v3.7.13); see "Per-translation-unit units".
 
 Several non-adjacent strings: write them as file-scope named arrays
 (`static const char widgetArrowsText[] = "widgetArrows.text";`) instead of
@@ -1178,6 +1180,15 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
       - Retail places the thunk directly after it, with under 4 bytes of padding and no other `tu.tsv` function between them.
       - The compiled object holds both, WEAK, in the COMDAT section `.text._Z<f>`, the function at offset 0 and the thunk at the retail distance, with their retail sizes.
       - The compiled body is GCC's 16-byte Thumb thunk for the offset `k` in the name, and its `bl`, without a relocation, reaches `_Z<f>`. The rule refuses 20-byte thunks (0x48bb4c, 0x48bb9c) and thunks of local classes (0x48e7f8, 0x491110); none of them has a `tu.tsv` row.
+- Tail-merged strings (v3.7.13, `miami_tu_v1` only, uncredited). GCC `-O2` puts string literals in `.rodata.str1.4`, each at a 4-byte boundary. GNU ld 2.19 (`bfd/merge.c`, `strrevcmp_align` and `merge_strings`) sorts all of them by their bytes read backwards, unsigned, a shorter string first. It drops a string that is the tail, NUL included, of the next longer one, if it starts there at a multiple of 4. So one address is possible, not any address where the text happens to occur. On the pinned library this order gives the address the code uses for all 14 nonempty tails checked when the rule was written.
+  - The choice check (live). Of all retail `.rodata` strings that hold the text at a 4-aligned tail, the one at the declared address must come first in ld's order. Equal strings, a 4-aligned occurrence in a string that does not itself start 4-aligned, and the empty string are refused.
+  - `"suffix_alignment": 4` on a `merged_foreign` `suffix` row (another TU's string). The address is a multiple of 4, the compiled section has 4-byte alignment, and the choice check holds. Only then may the unit's own TU `.rodata` contain the text inside a longer own string: StringManager's "es" is in Application.cpp's "perfFarHighRes", and its own "tunes" ends in "es" off the alignment. The longer own string must begin inside the own run and be one text string. A whole own copy, also one right after a sized object, is still refused, and so is a containing string in the own TU. Without the key the older rule applies unchanged.
+  - `"tail_merged": [[offset, container], ...]` on the unit's own `.rodata.str1.4`, in compiled offsets (Script.cpp: "Vehicle" in "FollowTargetVehicle"). The real linker does the merge, so `address`, `size` and `sha256` describe the merged pool, not the compiled section. No other key may be combined with it. All of this holds:
+    - The object: the section is mergeable (`SHF_MERGE`, `SHF_STRINGS`, entry size 1, alignment 4). The merges computed from its bytes are exactly the declared rows, and the computed pool has the declared size and digest. A pool with an empty or repeated string, nonzero padding, or a string with more than one possible container is refused.
+    - The references: every literal into the pool addresses the start of a string, and a selected function addresses every merged string, so a compared retail literal proves its address. An extra definition may not address the pool.
+    - The link: ld's output section has the merged size, its bytes have the digest, and every literal resolves to the computed address.
+    - Retail (live): the pool lies inside one of the unit's own TU `.rodata` runs and starts on a string boundary. It holds only text strings and zero padding, with no relocation and no symbol but `$d`, never inside a string. The choice check gives each merged string its declared container.
+  - `suggest` proposes `tail_merged` when the retail literals show exactly the computed layout. It never proposes `merged_foreign`, `suffix` or `suffix_alignment`.
 - Large units (v3.7.12): GNU ld assigns GOT slots by walking its symbol hash table, which is rehashed as it grows. A retail global that the unit defines therefore keeps its place in the early context object as an undefined reference, in a non-allocated `.unit_names` section that the context script discards. Without it, a unit with over two thousand definitions moves a rehash and swaps other files' GOT slots. Names with a GOT slot are left out, because the seed object references them. The complete `.got` must still equal retail.
 - The committed list is checked by these rules, not compared with `PROFILE_SEED` (v3.7.7.1, `tu_rules.profile_list_errors`): seed lines may be removed, and a line outside the seed must be a residual line accepted by the growth rule against `TU_BASE_REF`.
 - Residual growth (v3.7.7): a `residual` line may be added to `config/tu-profile-units.txt` only in the change that adds the TU unit of its TU, for a unit that exists on `TU_BASE_REF` as a legacy unit with exactly the same selections, is not on the base list in any form, and whose selections all lie in that one TU (tu.tsv). No other line can be added after the seed.
