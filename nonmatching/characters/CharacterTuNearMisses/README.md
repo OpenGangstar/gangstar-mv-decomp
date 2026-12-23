@@ -190,6 +190,17 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
 
+## Three effects that decided matches in these units
+
+- `hasFlag(mask)` compares `(flags & mask) == mask` after inlining. GCC 4.4 expects such a comparison to be
+  false 72% of the time. Together with the 29% for a guarded call, `if (!hasFlag(mask)) call();` gets about 51%, so
+  the call stays in the main path. The written-out `flags & mask` gets 29% and moves away. The helper also keeps
+  the sign-bit test (`lsls`, `bmi`) when the value was just stored. See `Player::finishedStopDriving`.
+- When both sides of a branch are equally likely, or their blocks are, the order of the source branches decides the
+  block order. See `Character::nextWaypoint` and `Character::enterVehicle`.
+- Reload takes its registers in rotation, in the block order before block reordering. Swapping the two source
+  branches therefore changes registers in later code while the final layout stays the same. See `Player::switchContext`.
+
 ## Other results in the merged unit, without a new source here
 
 - `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
