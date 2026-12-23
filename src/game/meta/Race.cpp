@@ -29,6 +29,44 @@ public:
 }
 }
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
 typedef glitch::core::vector3d<float> Vector3;
 
 class Path {
@@ -225,8 +263,10 @@ bool Race::addOpponent(Character* opponent, const Path* path, float speedKmh)
     return true;
 }
 
-static const char checkpointDummy[] = "CheckpointRace_dummy";
-static const char checkpointEndDummy[] = "CheckpointRaceEnd_dummy";
+// This unit is built without per-object data sections, as in retail, so the default section name of
+// a string that has its own .rodata row is spelled out.
+static const char checkpointDummy[] __attribute__((section(".rodata._ZL15checkpointDummy"))) = "CheckpointRace_dummy";
+static const char checkpointEndDummy[] __attribute__((section(".rodata._ZL18checkpointEndDummy"))) = "CheckpointRaceEnd_dummy";
 
 void Race::setPlayerPath(const Path* path)
 {
