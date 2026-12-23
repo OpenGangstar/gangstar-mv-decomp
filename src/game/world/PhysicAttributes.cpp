@@ -352,6 +352,8 @@ template <class T, class A> class vector {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
     ~vector();
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
     T* start;
     T* finish;
     T* endOfStorage;
@@ -493,6 +495,7 @@ public:
 class b2World {
 public:
     b2World(const b2AABB& worldAABB, const b2Vec2& gravity, bool doSleep);
+    ~b2World();
     void SetContactListener(b2ContactListener* listener);
     void SetContactFilter(b2ContactFilter* filter);
     void SetDestructionListener(b2DestructionListener* listener);
@@ -788,10 +791,22 @@ template <class T> struct PodVector {
     T* endOfStorage;
 };
 
+// Path search node.
 struct AStarNode {
+    AStarNode()
+        : surface(0xffff), region(0xffff), parentSurface(0xffff), parentRegion(0xffff), cost(0.0f),
+          pathCost(0.0f), unknown16(0), unknown18(0), unknown20(0xffff)
+    {
+    }
     unsigned short surface;       // +0
     unsigned short region;        // +2
-    unsigned char unknown4[20];
+    unsigned short parentSurface; // +4
+    unsigned short parentRegion;  // +6
+    float cost;                   // +8: path cost plus the estimate
+    float pathCost;               // +12
+    unsigned short unknown16;
+    unsigned short unknown18;
+    unsigned short unknown20;     // +20
 };
 
 class PhysicAttributes {
@@ -827,7 +842,9 @@ public:
     static float getCarHeight(const vector3df& position, float top, Vehicle* vehicle, float bottom);
     void SetPhysicInfo(const PhysicAttributes& other, int sourceIndex, int targetIndex);
     void AddCollisionShapes(int index, unsigned short neighbor);
-    void CleanWorld();
+    AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes,
+                                int* index);
+    static void CleanWorld();
     void UpdateEdgesCollisions(int index);
     static vector3df GetTriCenter(unsigned short material, unsigned short triangle);
     static vector3df GetRandomDestination(unsigned short material, unsigned short& surface,
@@ -858,7 +875,7 @@ public:
     static int MATERIAL_TYPE_WATER;
     static int MATERIAL_TYPE_DEATH_WATER;
     static unsigned short s_currentUsed;
-    static unsigned char s_PoolID[50];
+    static unsigned char s_PoolID[50] __attribute__((aligned(4)));
     static b2World* s_world;
     static ContactListener* s_contactListener;
     static ContactFilter* s_contactFilter;
@@ -1252,6 +1269,44 @@ void PhysicAttributes::ResetPhysicInfo()
         m_infos[i].onGround = first;
         m_infos[i].wasOnGround = first;
     }
+}
+
+// Returns the open node with the lowest cost and its index.
+AStarNode PhysicAttributes::FindLowerCostNode(
+    std::vector<AStarNode, GameAllocator<AStarNode> >* nodes, int* index)
+{
+    AStarNode best;
+    int lowestCost = 999999999;
+    int bestIndex = 0;
+    for (int i = 0; static_cast<unsigned int>(i) < nodes->size(); ++i) {
+        if ((*nodes)[i].cost < lowestCost) {
+            best = (*nodes)[i];
+            lowestCost = (int)(*nodes)[i].cost;
+            bestIndex = i;
+        }
+    }
+    *index = bestIndex;
+    return best;
+}
+
+void PhysicAttributes::CleanWorld()
+{
+    delete s_contactListener;
+    s_contactListener = 0;
+    delete s_contactFilter;
+    s_contactFilter = 0;
+    delete s_destructionListener;
+    s_destructionListener = 0;
+    if (s_world) {
+        delete s_world;
+        s_world = 0;
+    }
+    __builtin_memset(s_PoolID, 0, sizeof(s_PoolID));
+    s_destructibleInfos[0].Deinit();
+    s_destructibleInfos[1].Deinit();
+    s_destructibleInfos[2].Deinit();
+    s_destructibleInfos[3].Deinit();
+    s_destructibleInfos[4].Deinit();
 }
 
 void PhysicAttributes::InitWorld()
