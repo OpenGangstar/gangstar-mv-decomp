@@ -57551,6 +57551,18 @@
           "kind": "code",
           "address": "0x2b836d"
         },
+        "_ZN11EvStickMoveD1Ev": {
+          "address": "0x2b8371",
+          "kind": "code"
+        },
+        "_ZN20EvLeftRightStickMoveD1Ev": {
+          "address": "0x2b83a1",
+          "kind": "code"
+        },
+        "_ZN17EvUpDownStickMoveD1Ev": {
+          "address": "0x2b83d1",
+          "kind": "code"
+        },
         "_ZN11AnalogStick10switchModeENS_4ModeE": {
           "kind": "code",
           "address": "0x2b8401"
@@ -57562,6 +57574,23 @@
         "_ZN7Point2DIsED1Ev": {
           "kind": "code",
           "address": "0x2b841d"
+        },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_AnalogStick.cpp": {
+          "kind": "code",
+          "address": "0x2b8435",
+          "binding": "local"
+        },
+        "_ZN20EvLeftRightStickMoveD0Ev": {
+          "address": "0x2b84b1",
+          "kind": "code"
+        },
+        "_ZN17EvUpDownStickMoveD0Ev": {
+          "address": "0x2b84d1",
+          "kind": "code"
+        },
+        "_ZN11EvStickMoveD0Ev": {
+          "address": "0x2b84f1",
+          "kind": "code"
         },
         "_ZN7Point2DIsED0Ev": {
           "kind": "code",
@@ -57587,6 +57616,14 @@
           "kind": "code",
           "address": "0x2b85d1"
         },
+        "_ZThn8_N11AnalogStick12processTouchEl": {
+          "address": "0x2b8734",
+          "kind": "code"
+        },
+        "_ZN11AnalogStick12processTouchEl": {
+          "address": "0x2b8749",
+          "kind": "code"
+        },
         "_ZN11AnalogStickC1EP7ASpriteii": {
           "kind": "code",
           "address": "0x2b8aed"
@@ -57602,11 +57639,6 @@
         "_ZN11AnalogStickD0Ev": {
           "kind": "code",
           "address": "0x2b8ea9"
-        },
-        "_GLOBAL__I_.._sources_Game_HUD_Elements_AnalogStick.cpp": {
-          "kind": "code",
-          "address": "0x2b8435",
-          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -57615,6 +57647,11 @@
         "file_symbol_index": 3053
       },
       "external_functions": {
+        "_ZN10HudElementC2EP7ASpriteib": {
+          "address": "0x2ba7ad",
+          "size": 76,
+          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
+        },
         "_ZN10HudElementD2Ev": {
           "address": "0x2ba845",
           "size": 48,
@@ -57624,6 +57661,11 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "address": "0x370ffd",
+          "size": 110,
+          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
         },
         "_ZNK10HudElement10resetAlphaEv": {
           "address": "0x2ba909",
@@ -57640,10 +57682,25 @@
           "size": 56,
           "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
         },
+        "_ZNK7ASprite10GetFModuleEi": {
+          "address": "0x3634a9",
+          "size": 12,
+          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
+        },
         "_ZNK7ASprite10PaintFrameEiiii": {
           "address": "0x3647c5",
           "size": 94,
           "sha256": "1bd241b449ea8db480a33ba6a8b758791d297a1abee53a3606e3521b59a11cc4"
+        },
+        "_ZNK7ASprite8GetFrameEi": {
+          "address": "0x363499",
+          "size": 16,
+          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
+        },
+        "_ZNK7ASprite9GetModuleEi": {
+          "address": "0x3634b5",
+          "size": 16,
+          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -57656,51 +57713,76 @@
           "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
           "plt_got": "0x673d7c"
         },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "_ZN10HudElementC2EP7ASpriteib": {
-          "address": "0x2ba7ad",
-          "size": 76,
-          "sha256": "116116dad1f29161e401156a4dcc3bf8b82f7e8a932979f9e76c0bae746bd1b9"
-        },
-        "_ZNK7ASprite10GetFModuleEi": {
-          "address": "0x3634a9",
-          "size": 12,
-          "sha256": "ff5e6be32491389799a2a81cc0d87dee86a4adf1d4f1a61758e8240e2fe816fe"
-        },
-        "_ZNK7ASprite8GetFrameEi": {
-          "address": "0x363499",
-          "size": 16,
-          "sha256": "c92fa865c0277174251ad3b0555bb17b6622b634399a155bea80bd2a486923e2"
-        },
-        "_ZNK7ASprite9GetModuleEi": {
-          "address": "0x3634b5",
-          "size": 16,
-          "sha256": "ffc1173151b92c8f03d0fefb9f87a8685b5abc6c257034ebf12a152b9b179ebe"
-        },
         "__aeabi_fadd": {
           "address": "0x27efdc",
           "size": 12,
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
         },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
         "__aeabi_i2f": {
           "address": "0x27ed90",
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "atan2f": {
+          "address": "0x27e418",
+          "size": 12,
+          "sha256": "ff90fa46c5c146e96569f10ce6ca3bdcf007afbaef6c8ecaf189b959c12422c9",
+          "plt_got": "0x673ba8"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         }
       },
       "external_globals": {
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
+        },
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
         },
         "_ZTV11AnalogStick": {
           "got_slot": "0x6745bc"
+        },
+        "_ZTV11EvStickMove": {
+          "got_slot": "0x677164"
+        },
+        "_ZTV17EvUpDownStickMove": {
+          "got_slot": "0x6765c8"
+        },
+        "_ZTV20EvLeftRightStickMove": {
+          "got_slot": "0x674f4c"
+        },
+        "_ZTV6IEvent": {
+          "got_slot": "0x6744b4"
         },
         "_ZTV7Point2DIsE": {
           "got_slot": "0x6754c8"
@@ -57708,12 +57790,27 @@
       },
       "extra_definitions": [
         "_ZTV11AnalogStick",
+        "_ZTV11EvStickMove",
+        "_ZTV17EvUpDownStickMove",
+        "_ZTV20EvLeftRightStickMove",
         "_ZTV7Point2DIsE"
       ],
       "comdat_referrers": {
         "_ZTV11AnalogStick": {
           "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971",
           "sha256": "b1c5515d24e6f1897c93e9d024a86f10dc5a48e9ea0e436e9e9b745b1fa8aeeb"
+        },
+        "_ZTV11EvStickMove": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "54e5da5361a5dda30c4582e1b914f3aa6e83867cce4547cf1d131a88644bdce2"
+        },
+        "_ZTV17EvUpDownStickMove": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "8540dae945e385607a00feb48ec2a24edb5b8491e0b36dc6f6252a901e4d53a7"
+        },
+        "_ZTV20EvLeftRightStickMove": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "dfd967fd76103ceb29dae82fe2a426181e2da1be1eb60033cc1cb53dc8267163"
         },
         "_ZTV7Point2DIsE": {
           "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",

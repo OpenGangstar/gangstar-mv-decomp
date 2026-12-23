@@ -9,11 +9,9 @@
 // HudElement's flag accessors and draw() are inline in its header, so this TU emits WEAK
 // copies; _ZTV11AnalogStick is their only referrer here.
 //
-// Not defined here: processTouch and processTouchRelease (open, with their thunks), the
-// six stick-event destructors (reached only from the open functions),
-// and the static initializer. Point2D<short>, whose destructors are also reached only from the
-// open functions, is instantiated explicitly (folded in from the misc-2 pool worker).
-// (reached only from the open functions).
+// Not defined here: processTouchRelease (open, with its thunk) and the six destructors of the
+// stick-released events, which are reached only from that function. Point2D<short> is
+// instantiated explicitly (folded in from the misc-2 pool worker).
 //
 // Class views are partial: offsets are those of the retail loads and stores; gaps are
 // unobserved padding. HudElement's layout follows the verified HudElement.cpp unit.
@@ -30,6 +28,57 @@ namespace ps {
 static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
+
+extern "C" float sqrtf(float value);
+extern "C" float atan2f(float y, float x);
+
+// getEventID is IEvent's key function and is declared only: retail keeps the
+// weak IEvent vtable and members in Application.cpp.
+class IEvent {
+public:
+    explicit IEvent(int eventId) : id(eventId) {}
+    virtual ~IEvent() {}
+    virtual int getEventID() const;
+
+private:
+    int id;  // +4
+};
+
+class EventManager {
+public:
+    static EventManager* s_eventManager;
+    void raise(const IEvent& event);
+};
+
+class EvStickMove : public IEvent {
+public:
+    EvStickMove(float value, float offset) : IEvent(7), displacement(value), displacementX(offset) {}
+    virtual ~EvStickMove() {}
+
+private:
+    float displacement;   // +8
+    float displacementX;  // +12
+};
+
+class EvLeftRightStickMove : public IEvent {
+public:
+    EvLeftRightStickMove(bool value, float offset) : IEvent(9), released(value), displacementX(offset) {}
+    virtual ~EvLeftRightStickMove() {}
+
+private:
+    bool released;        // +8
+    float displacementX;  // +12
+};
+
+class EvUpDownStickMove : public IEvent {
+public:
+    EvUpDownStickMove(bool value, float offset) : IEvent(11), released(value), displacementX(offset) {}
+    virtual ~EvUpDownStickMove() {}
+
+private:
+    bool released;        // +8
+    float displacementX;  // +12
+};
 
 class Application {
 public:
@@ -94,6 +143,11 @@ public:
     virtual void unknownTouchScreenSlot12();
     virtual void unknownTouchScreenSlot13();
     virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region); // slot 14 (+56)
+    virtual void unknownTouchScreenSlot15();
+    virtual const Point2D<short>* getTouchPoint(long id) const;       // slot 16 (+64)
+    virtual const Point2D<short>* getFirstTouchPoint(long id) const;  // slot 17 (+68)
+    virtual void unknownTouchScreenSlot18();
+    virtual Point2D<short> getTouchDisplacement(long id) const;       // slot 19 (+76)
 };
 
 // Sprite tables are unaligned, so their halfwords are read bytewise.
@@ -265,6 +319,101 @@ void AnalogStick::update(double)
         processTouch(id);
     else
         processTouchRelease();
+}
+
+// Moves the knob to the touch, clamped to the stick's radius, and raises the move event of
+// the current mode. The final flag test is outside the guarded block: a hidden stick reaches
+// it too. Mode0 only moves horizontally and Mode1 only vertically. As in the
+// reference project, the drawing position's Y is offset by the first touch's x.
+void AnalogStick::processTouch(long id)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0.0f;
+    float scaleY = 0.0f;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    if (flags & 1) {
+        TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
+        const Point2D<short>* current = screen->getTouchPoint(id);
+        if (!current)
+            return;
+        Point2D<short> touchDisplacement = screen->getTouchDisplacement(id);
+        const Point2D<short>* first = screen->getFirstTouchPoint(id);
+        if (!first)
+            first = current;
+
+        const float positionY = static_cast<float>(current->y - first->x) + knobCenterY;
+        drawPositionX = knobCenterX + static_cast<float>(current->x - first->x);
+        drawPositionY = positionY;
+
+        int dy = static_cast<int>(static_cast<float>(first->y - current->y) / scaleX);
+        int dx = static_cast<int>(static_cast<float>(current->x - first->x) / scaleY);
+        if (mode == Mode0)
+            dy = 0;
+        else if (mode == Mode1)
+            dx = 0;
+        releasedHorizontal = dx > 0;
+        releasedVertical = dy > 0;
+        if (dx == 0 && dy == 0)
+            return;
+
+        if (dy == 0 && dx != 0) {
+            const int radius = stickRadius;
+            const int length = dx < 0 ? -dx : dx;
+            if (radius < length) {
+                const float sign = releasedHorizontal ? 1.0f : -1.0f;
+                dx = static_cast<int>(sign * static_cast<float>(radius));
+                displacementX = 1.0f;
+            } else {
+                const float offset = static_cast<float>(dx);
+                const float extent = static_cast<float>(radius);
+                const float fraction = offset / extent;
+                displacementX = fraction > 0.0f ? fraction : -offset / extent;
+            }
+            displacement = dx > 0 ? -1.5707964f : 1.5707964f;
+        } else if (dx == 0 && dy != 0) {
+            const int radius = stickRadius;
+            const int length = dy < 0 ? -dy : dy;
+            if (radius < length) {
+                const float sign = releasedVertical ? 1.0f : -1.0f;
+                dy = static_cast<int>(sign * static_cast<float>(radius));
+                displacementX = 1.0f;
+            } else {
+                const float offset = static_cast<float>(dy);
+                const float extent = static_cast<float>(radius);
+                const float fraction = offset / extent;
+                displacementX = fraction > 0.0f ? fraction : -offset / extent;
+            }
+            displacement = dy > 0 ? 0.0f : 3.1415927f;
+        } else {
+            const float radius = static_cast<float>(stickRadius);
+            const float offsetY = static_cast<float>(dy);
+            float squares = offsetY * offsetY;
+            const float offsetX = static_cast<float>(dx);
+            const float squareX = offsetX * offsetX;
+            squares += squareX;
+            const float length = sqrtf(squares);
+            if (radius < length) {
+                const float scale = radius / length;
+                displacementX = 1.0f;
+                dy = static_cast<int>(offsetY * scale);
+                dx = static_cast<int>(offsetX * scale);
+            } else {
+                displacementX = length / radius;
+            }
+            displacement = -atan2f(static_cast<float>(dx), static_cast<float>(dy));
+        }
+
+        if (mode == Mode0)
+            EventManager::s_eventManager->raise(EvLeftRightStickMove(releasedHorizontal, displacementX));
+        else if (mode == Mode1)
+            EventManager::s_eventManager->raise(EvUpDownStickMove(releasedVertical, displacementX));
+        else
+            EventManager::s_eventManager->raise(EvStickMove(displacement, displacementX));
+        knobX = static_cast<float>(dx);
+        knobY = static_cast<float>(-dy);
+    }
+    if (flags & 1)
+        flags |= 2;
 }
 
 // Reads the base and knob placement from the sprite. The touch region is a 140-unit
