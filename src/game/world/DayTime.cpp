@@ -3,8 +3,7 @@
 // merges the former per-function units DayTimeLerpByteColor.cpp ... DayTimeSetAmbientLightName.cpp
 // and the pool units DayTimeInit.cpp, DayTimeDestructor.cpp and DayTimeDeinit.cpp on one class
 // view. Functions appear in retail address order. UpdateNeonObjects,
-// ParseSceneNodeList, adjustTime, UpdateSkyEntity, UpdateInfo and the static initializer are
-// not matched yet.
+// ParseSceneNodeList, adjustTime, UpdateSkyEntity and UpdateInfo are not matched yet.
 //
 // Reconstructed from Miami retail assembly. FromHexa follows gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984; the WCH MIT notice is retained at
@@ -12,6 +11,54 @@
 // object size is claimed.
 
 extern "C" int sprintf(char* buffer, const char* format, ...);
+
+namespace glitch {
+namespace core {
+template <class T> class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 namespace glitch {
 namespace memory {
@@ -220,6 +267,14 @@ public:
 
     static DayTime s_dayTime;
     static float StartTime;
+    static int DawnStart;
+    static int DawnDuration;
+    static int DuskStart;
+    static int DuskDuration;
+    static int DayStart;
+    static int DayDuration;
+    static int NightStart;
+    static int NightDuration;
 
 private:
     int state;                              // +4
@@ -246,7 +301,21 @@ private:
     glitch::video::SColorf previousColor;   // +280
 };
 
-static const char ambientLightUidFormat[] = "%s-light";
+// This unit is built without per-object data sections, as in retail, so the default section name of
+// a string that has its own .rodata row is spelled out.
+static const char ambientLightUidFormat[] __attribute__((section(".rodata._ZL21ambientLightUidFormat"))) = "%s-light";
+
+// The start and duration of each state, in retail .bss order before s_dayTime, whose constructor
+// and exit-time destructor the static initializer registers.
+int DayTime::DawnStart;
+int DayTime::DawnDuration;
+int DayTime::DuskStart;
+int DayTime::DuskDuration;
+int DayTime::DayStart;
+int DayTime::DayDuration;
+int DayTime::NightStart;
+int DayTime::NightDuration;
+DayTime DayTime::s_dayTime;
 
 // Byte channels: (unsigned char)(from + t * (to - from)) via soft float.
 static inline unsigned char lerpByte(unsigned char from, unsigned char to, float t)
