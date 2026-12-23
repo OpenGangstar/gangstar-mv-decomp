@@ -17,3 +17,10 @@ that unit (no `-fdata-sections`).
   counters. Earlier variants are in `PVRTDecompressTwiddleUV.md`.
 - `PVRTCDecompress` has the frame 8 bytes larger, and most stack slots move
   with it. Two forms were tried in all (this one and a separate one earlier).
+
+## Attempt count: 4 (limit 6)
+
+PVRTCDecompress: one form is in the ledger, two are in this note (with and without noinline).
+The fourth uses `-finline-limit=72` without noinline and gives 1572 of 1224 bytes, because
+TwiddleUV is still inlined. Two attempts are left. The function also needs TwiddleUV, which is
+unmatched and at its limit.

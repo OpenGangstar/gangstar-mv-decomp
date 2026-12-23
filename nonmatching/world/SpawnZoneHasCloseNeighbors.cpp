@@ -23,7 +23,7 @@ bool SpawnZone::hasCloseNeighbors(const SpawnPointInfo& info) const
     for (; object; object = object->next) {
         if (LevelObject::s_type[object->objectType] == 9)
             continue;
-        if (!(object->flags & 1))
+        if (__builtin_expect(!(object->flags & 1), 0))
             continue;
         vector3df objectPosition = object->getPosition();
         vector3df center = info.position;

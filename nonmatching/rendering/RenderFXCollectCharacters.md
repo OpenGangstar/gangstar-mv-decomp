@@ -28,3 +28,7 @@ Remaining differences:
 
 Tried: nested ifs for the name filter, and a plain `char` size byte with
 `-fsigned-char` (worse, 6 more instructions).
+
+## Attempt count: at least 7 (limit 6)
+
+RenderFX-collect-characters-research.md has four forms and this note implies at least three.

@@ -44,3 +44,9 @@
   `.clone.0` appears.
 - The stand-in is uncredited. The clone itself stays open: its numbering and its
   rotated loop entry still differ from retail.
+
+## Attempt count: 6 (limit 6)
+
+For the setupRenderLayer clone 0x344098: the first form, the COMDAT wrapper, three forms of the
+whole unit and the stand-in. The body is not the problem; GCC numbers the clone .0 where retail
+has .1.

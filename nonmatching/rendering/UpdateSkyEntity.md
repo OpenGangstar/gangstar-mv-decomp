@@ -27,3 +27,7 @@ Tried:
 - reading the +0xe4 node inside the if (size change)
 - `node` declared before the if (no change)
 - an explicit Irrlicht-style vector3d::operator= (size change)
+
+## Attempt count: 6 (limit 6)
+
+The status above gives six attempts.

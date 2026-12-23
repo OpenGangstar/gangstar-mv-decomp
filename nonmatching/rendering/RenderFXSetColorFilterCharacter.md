@@ -21,3 +21,8 @@ Remaining differences:
 
 Tried: `||` combined `if`, the WCH `!character || filter < 0` order, nested
 positive conditions, `||` vs else-if vs switch on the filter type.
+
+## Attempt count: 6 (limit 6)
+
+The forms named above: if/else-if, switch, combined `||`, combined if, the WCH test order and
+the nested positive test.

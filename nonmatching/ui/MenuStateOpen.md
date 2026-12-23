@@ -46,3 +46,10 @@ block layout of this function, of `MenuFX::State::~State` and of the `weak_ptr` 
 Array forms tried, all with the same 2-byte difference: `operator[]` in the construction loop,
 a `clear()` wrapper, a `construct(i)` helper, a reference to the pointer, and a separate
 `reserve(0)` with a fourth field (which also breaks other functions).
+
+## Attempt count: 9 (limit 6)
+
+~MenuState (0x35c190 and 0x35cc7c): three forms are in MenuFrameworkDestructors.md; the current
+form and five array forms are above, all with the same 2-byte difference. The deleting
+destructor 0x35ccf8 follows 0x35cc7c. Untried idea: read `elements` through an opaque array
+pointer.

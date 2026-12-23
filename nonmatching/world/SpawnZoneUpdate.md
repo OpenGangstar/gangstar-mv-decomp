@@ -1,20 +1,35 @@
-# SpawnZone::Update (nonmatching)
+# SpawnZone::Update (0x32f200, 212 B), nonmatching
 
-- Symbol: `_ZN9SpawnZone6UpdateEi`, retail 0x32f200, 212 bytes, area world.
-- Mode: miami_got_generic_v1 (GOT `g_printSpawnInfo`, `s_metatypesSpawnCst`).
-- Control flow, layout and calls are reconstructed in SpawnZoneUpdate.cpp.
-  - Visible points vector at +76; delay short at +36; zone type at +40;
-    metatype byte at +44.
-  - Without a free slot, only occupants of type 204 or 205 are retried.
-- Best result: 208 vs 212 bytes (empty first base, so there is no upcast
-  null check); diff 151, first_non_reloc_diff=0x8. A polymorphic first base
-  at +4 gives 224 bytes, with a branchless `p ? p+4 : 0` select.
-- Open problems:
-  1. Retail reads the occupant type through a branchy null check:
-     `p ? ldrb [p+44] : ldrb [44]` (the constant 44 is kept in sl). This
-     looks like a zero-offset base conversion that GCC did not fold. The
-     source form is unknown.
-  2. Registers: retail keeps this in r4, the GOT base in r6, hasFreeSlot in
-     r8 and 44 in sl. It saves {r3-r7, r8, sl}; the compiled code also saves r9.
-- Splitting the 204/205 tests into separate ifs keeps the two compares, as
-  in retail (otherwise they fold into a range check).
+Source: [SpawnZoneUpdate.cpp](SpawnZoneUpdate.cpp), a fragment for `src/game/world/SpawnPoint.cpp`.
+Measured in a copy of that file with the flags of `tu-spawn-point`, on the object only.
+
+Best form (5): 216 of 212 bytes, 152 bytes different. The loop body has retail's instructions
+apart from register names.
+
+- The visible point vector is at +76, the delay short at +36, the zone kind at +40 and the
+  metatype byte at +44.
+- Retail reads the owner's type through `p ? ldrb [p+44] : ldrb [44]`. This is no base
+  conversion: the null test covers only the test for 204, as in
+  `(owner && owner->metatype == 204) || owner->metatype == 205`.
+- Separate tests for 204 and 205 keep the two compares. Otherwise they fold into a range check.
+
+What is left:
+
+- Retail lays out `kind == 17` as the fall-through path. Here the opcode and early-return
+  heuristics give it 37.8 percent, and it needs at least 50.
+- Retail gives the GOT base r6, before the point (r7) and the free-slot flag (r8). Here the loop
+  frequency is higher, so the loop values are allocated first.
+
+## Attempt count: 6 (limit 6)
+
+| Form | Size | Bytes different | Change |
+| --- | ---: | ---: | --- |
+| 1 | 208 | 151 | worker world: empty first base of the owner |
+| 2 | 224 | not recorded | worker world: polymorphic first base |
+| 3 | not recorded | not recorded | worker world: separate tests for 204 and 205 |
+| 4 | 224 | 173 | early return for a full zone |
+| 5 | 216 | 152 | null test only for 204, positive nesting; saved |
+| 6 | 220 | 158 | `switch (kind)` for the full zone, separate delay test |
+
+Form 6 places the `kind == 17` path as retail does, but GCC then tests the inverted free-slot flag
+with three extra instructions, and this and the counter swap registers.

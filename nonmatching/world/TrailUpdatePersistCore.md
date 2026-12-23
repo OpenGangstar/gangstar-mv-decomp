@@ -23,3 +23,7 @@ Needed to reach this point:
 
 Tried, without effect: `__builtin_expect` either way on the index-count
 test and on the loop condition (worse), and an early-return form.
+
+## Attempt count: at least 10 (limit 6)
+
+Trail-Update-research.md lists six candidates and this note implies at least four more.
