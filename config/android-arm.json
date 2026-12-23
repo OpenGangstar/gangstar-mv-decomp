@@ -30415,11 +30415,6 @@
       },
       "verification_mode": "miami_got_generic_v1",
       "external_functions": {
-        "_ZN10HudElementD2Ev": {
-          "address": "0x2ba845",
-          "size": 48,
-          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
-        },
         "_ZN5GaugeC2EP7ASpriteiii": {
           "address": "0x2ba1e9",
           "size": 196,
