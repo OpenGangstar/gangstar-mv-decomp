@@ -6,12 +6,14 @@
 // excerpt (Irrlicht zlib notice: Copyright (C) 2002-2008 Nikolaus Gebhardt,
 // provided 'as-is', altered versions marked as such, notice retained).
 // The class views are partial: only the fields and virtual slots that the
-// matched functions use. SpawnPoint and SpawnZone declare an undefined first
-// virtual (slot0, slot1) as key function, so their vtables stay external.
+// matched functions use. The destructors are the only virtuals of SpawnPoint and
+// SpawnZone, so both vtables are emitted here.
 
 typedef unsigned int size_t;
 
 extern "C" float sqrtf(float value);
+
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 void CustomFree(void* pointer, int hint);
 
@@ -74,6 +76,7 @@ typedef glitch::core::vector3d<float> vector3df;
 
 namespace std {
 struct __true_type {};
+struct random_access_iterator_tag {};
 
 template <class T> class allocator {};
 
@@ -97,6 +100,16 @@ public:
     }
     void _M_insert_overflow(T* position, const T& value, const __true_type& trivial,
                             unsigned int count, bool atEnd);
+    T* erase(T* position)
+    {
+        if (position + 1 != finish) {
+            unsigned int size = (char*)finish - (char*)(position + 1);
+            if (size != 0)
+                memmove(position, position + 1, size);
+        }
+        --finish;
+        return position;
+    }
 
 private:
     T* start;
@@ -119,6 +132,10 @@ public:
 void stringAllocateDefaultBlock(void* base);
 
 namespace stlp_priv {
+template <class RandomAccessIter, class T>
+RandomAccessIter __find(RandomAccessIter first, RandomAccessIter last, const T& value,
+                        const std::random_access_iterator_tag&);
+
 template <class C, class A> class _String_base {
 public:
     _String_base()
@@ -283,6 +300,7 @@ public:
     virtual const glitch::core::aabbox3d<float>* getBoundingBox(); // +156
 
     int GetMetatype();
+    int getFrameActions() const;
 
     unsigned short flags;           // +4
     unsigned char unknown6[18];
@@ -298,6 +316,7 @@ class GameObjectManager {
 public:
     void AddGameObjectOfType(int type);
     void RemoveGameObjectOfType(int type);
+    void Add(LevelObject* object, int list);
     static bool isCop(LevelObject* object);
 
     static GameObjectManager* s_gom;
@@ -319,6 +338,12 @@ struct SpawnInfo {
 
 class SpawnPoint;
 class SpawnZone;
+
+namespace Structs {
+struct SpawnZone;
+}
+
+typedef std::vector<SpawnZone*, GameAllocator<SpawnZone*> > SpawnZoneVector;
 
 extern MetatypeSpawnConstants* s_metatypesSpawnCst[];
 extern unsigned char* s_spawnMetatypes[];
@@ -358,11 +383,11 @@ class SpawnPoint {
 public:
     SpawnPoint();
     SpawnPoint(bool isZone);
-    virtual void slot0();
     virtual ~SpawnPoint();
 
     const vector3df& GetInnerSpawnCenter() const;
     const vector3df& GetOutterSpawnCenter() const;
+    static void IgnoreIgnoreSpawnRadius(float seconds);
     void resetSpawnTime(int minimum, int maximum);
     void _initRoadBlock();
     static LevelObject* getSpawnObject(int metatype);
@@ -389,13 +414,14 @@ public:
 class SpawnZone : public SpawnPoint {
 public:
     SpawnZone();
-    virtual void slot1();
     virtual ~SpawnZone();
+    virtual void Load(const Structs::SpawnZone& data);
 
     static void EnableSpawns(bool enabled);
     static void SetChasedVehicle(Vehicle* vehicle);
     static Vehicle* GetChasedVehicle();
     static void Add(SpawnZone* zone);
+    static void Remove(SpawnZone* zone);
     static void PostLoadAll();
     void PostLoad();
     void PostLoad2();
@@ -421,7 +447,18 @@ bool IsForceRespawn()
     return gForceRespawnTime > 0;
 }
 
+// Suspends the spawn-radius check for the given number of seconds (stored in
+// milliseconds).
+void SpawnPoint::IgnoreIgnoreSpawnRadius(float seconds)
+{
+    gForceRespawnTime = (int)(seconds * 1000.0f);
+}
+
 SpawnPoint::SpawnPoint(bool)
+{
+}
+
+SpawnPoint::~SpawnPoint()
 {
 }
 
@@ -479,6 +516,40 @@ bool IsPointInsideTriangle(const vector3df& point, const vector3df& a, const vec
     float u = (dot11 * dot02 - dot01 * dot12) * invDenom;
     float v = (dot00 * dot12 - dot01 * dot02) * invDenom;
     return (u > 0.0f) && (v > 0.0f) && (u + v < 1.0f);
+}
+
+static inline float MinOf(float a, float b)
+{
+    return a > b ? b : a;
+}
+
+static inline float MaxOf(float a, float b)
+{
+    return a < b ? b : a;
+}
+
+static inline float ClampTo(float value, float low, float high)
+{
+    if (value > high)
+        return high;
+    if (value < low)
+        return low;
+    return value;
+}
+
+// Tests a circle in the XY plane against an axis-aligned box: the centre is
+// clamped to the box rectangle and the squared distance compared to r^2.
+bool Intersect(const vector3df& centre, float radius, const glitch::core::aabbox3d<float>& box)
+{
+    const float minX = MinOf(box.MinEdge.X, box.MaxEdge.X);
+    const float maxX = MaxOf(box.MinEdge.X, box.MaxEdge.X);
+    const float minY = MinOf(box.MinEdge.Y, box.MaxEdge.Y);
+    const float maxY = MaxOf(box.MinEdge.Y, box.MaxEdge.Y);
+    const float x = ClampTo(centre.X, minX, maxX);
+    const float y = ClampTo(centre.Y, minY, maxY);
+    const float dx = centre.X - x;
+    const float dy = centre.Y - y;
+    return radius * radius > dx * dx + dy * dy;
 }
 
 bool SpawnZone::IsVisible() const
@@ -541,6 +612,26 @@ void SpawnPoint::releaseSpawnObject(LevelObject* object)
             return;
         }
     }
+}
+
+// Takes a pooled object of the requested metatype out of the spawn pool and
+// hands it back to the game-object manager.
+LevelObject* SpawnPoint::getSpawnObject(int metatype)
+{
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    LevelObject* object = 0;
+    for (int i = 0; i < 256; ++i) {
+        if (s_spawnPool[i] && s_spawnPool[i]->GetMetatype() == metatype) {
+            object = s_spawnPool[i];
+            s_spawnPool[i] = 0;
+            if (GameObjectManager::isCop(object))
+                ++s_spawnedCops;
+            if (object)
+                gom->Add(object, object->getFrameActions());
+            break;
+        }
+    }
+    return object;
 }
 
 // Places the spawn object for `index` as a road block at the spawn point:
@@ -644,6 +735,41 @@ void SpawnPoint::_initRoadBlock()
 SpawnPoint::SpawnPoint()
 {
     gSpawnPoints.push_back(this);
+}
+
+// Erases a zone from the global spawn-zone vector.
+void SpawnZone::Remove(SpawnZone* zone)
+{
+    SpawnZone** it = stlp_priv::__find(gSpawnZones.begin(), gSpawnZones.end(), zone,
+                                       std::random_access_iterator_tag());
+    if (it == gSpawnZones.end())
+        return;
+    gSpawnZones.erase(it);
+}
+
+// Uncredited stand-in for the local IPA clone GCC made of the spawn-zone vector's
+// growth path (retail 0x32e859, 86 bytes): same call shape, no body. See
+// nonmatching/world/SpawnZoneInsertOverflow.md for the near match.
+void insertSpawnZoneOverflow(SpawnZoneVector*, SpawnZone**, SpawnZone* const&)
+{
+}
+
+namespace std {
+template <> inline void SpawnZoneVector::push_back(SpawnZone* const& value)
+{
+    if (finish != endOfStorage) {
+        *finish = value;
+        ++finish;
+    } else {
+        insertSpawnZoneOverflow(this, finish, value);
+    }
+}
+} // namespace std
+
+// Registers a spawn zone in the global list.
+void SpawnZone::Add(SpawnZone* zone)
+{
+    gSpawnZones.push_back(zone);
 }
 
 SpawnZone::SpawnZone() : SpawnPoint(true), box(-1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f)

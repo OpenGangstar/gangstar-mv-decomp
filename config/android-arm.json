@@ -16105,6 +16105,10 @@
           "kind": "code",
           "address": "0x32bf35"
         },
+        "_ZN10SpawnPoint23IgnoreIgnoreSpawnRadiusEf": {
+          "kind": "code",
+          "address": "0x32bf51"
+        },
         "_ZN10SpawnPointC2Eb": {
           "kind": "code",
           "address": "0x32bf75"
@@ -16112,6 +16116,14 @@
         "_ZN10SpawnPointC1Eb": {
           "kind": "code",
           "address": "0x32bfa1"
+        },
+        "_ZN10SpawnPointD2Ev": {
+          "kind": "code",
+          "address": "0x32bfcd"
+        },
+        "_ZN10SpawnPointD1Ev": {
+          "kind": "code",
+          "address": "0x32bfe5"
         },
         "_ZNK10SpawnPoint19GetInnerSpawnCenterEv": {
           "kind": "code",
@@ -16132,6 +16144,10 @@
         "_Z21IsPointInsideTriangleRKN6glitch4core8vector3dIfEES4_S4_S4_": {
           "kind": "code",
           "address": "0x32c0d9"
+        },
+        "_Z9IntersectRKN6glitch4core8vector3dIfEEfRKNS0_8aabbox3dIfEE": {
+          "kind": "code",
+          "address": "0x32c2f5"
         },
         "_ZNK9SpawnZone9IsVisibleEv": {
           "kind": "code",
@@ -16173,6 +16189,10 @@
           "kind": "code",
           "address": "0x32ced1"
         },
+        "_ZN10SpawnPointD0Ev": {
+          "kind": "code",
+          "address": "0x32cf49"
+        },
         "_ZN9SpawnZoneD0Ev": {
           "kind": "code",
           "address": "0x32cf5d"
@@ -16180,6 +16200,10 @@
         "_ZN10SpawnPoint18releaseSpawnObjectEP11LevelObject": {
           "kind": "code",
           "address": "0x32cf71"
+        },
+        "_ZN10SpawnPoint14getSpawnObjectEi": {
+          "kind": "code",
+          "address": "0x32cfdd"
         },
         "_ZN9SpawnZone14_initRoadBlockERK14SpawnPointInfoi": {
           "kind": "code",
@@ -16196,6 +16220,14 @@
         "_ZN10SpawnPointC1Ev": {
           "kind": "code",
           "address": "0x32e551"
+        },
+        "_ZN9SpawnZone6RemoveEPS_": {
+          "kind": "code",
+          "address": "0x32e6e5"
+        },
+        "_ZN9SpawnZone3AddEPS_": {
+          "kind": "code",
+          "address": "0x32e8b1"
         },
         "_ZN9SpawnZoneC1Ev": {
           "kind": "code",
@@ -16221,6 +16253,11 @@
           "address": "0x32d559",
           "size": 2,
           "padding": "c046"
+        },
+        "_Z23insertSpawnZoneOverflowPSt6vectorIP9SpawnZone13GameAllocatorIS1_EEPS1_RKS1_": {
+          "retail_name": "_ZNSt6vectorIP9SpawnZone13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb.clone.6",
+          "address": "0x32e859",
+          "size": 86
         }
       },
       "external_functions": {
@@ -16228,21 +16265,6 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_Z9IntersectRKN6glitch4core8vector3dIfEEfRKNS0_8aabbox3dIfEE": {
-          "address": "0x32c2f5",
-          "size": 240,
-          "sha256": "22695205f63ffd75b4efd9ff30b3495d136abad524416a395e8c4c8b3ba77ca3"
-        },
-        "_ZN10SpawnPoint14getSpawnObjectEi": {
-          "address": "0x32cfdd",
-          "size": 152,
-          "sha256": "ee0c62c46dc76a9d1c6f5a482e3c15c3f16c796a3b02c28e8402a82090b8baa7"
-        },
-        "_ZN10SpawnPointD2Ev": {
-          "address": "0x32bfcd",
-          "size": 24,
-          "sha256": "ce149047885d23ea1c9ee817a696902988a267e15758461d216096e3ef33dee6"
         },
         "_ZN11LevelObject11GetMetatypeEv": {
           "address": "0x2a1ca1",
@@ -16269,6 +16291,11 @@
           "size": 20,
           "sha256": "b674945de52d4906e201bca66d37adf63e93ac2ba126519fdf60d496639903e6"
         },
+        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+          "address": "0x29da91",
+          "size": 56,
+          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+        },
         "_ZN17GameObjectManager5isCopEP11LevelObject": {
           "address": "0x29e581",
           "size": 22,
@@ -16284,11 +16311,6 @@
           "size": 400,
           "sha256": "6fc91868cd7cddd4f3f764a170c26b6d9ac215f9baac560fc839f933dc20dce9"
         },
-        "_ZN9SpawnZone3AddEPS_": {
-          "address": "0x32e8b1",
-          "size": 52,
-          "sha256": "7415955bd3df3ea33d35f542834b6ccb4c24efc003d63adaef8eb0d25581b3f8"
-        },
         "_ZN9SpawnZone8PostLoadEv": {
           "address": "0x32ed19",
           "size": 712,
@@ -16298,6 +16320,16 @@
           "address": "0x283be9",
           "size": 36,
           "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
+        },
+        "_ZN9stlp_priv6__findIPP9SpawnZoneS2_EET_S4_S4_RKT0_RKSt26random_access_iterator_tag": {
+          "address": "0x32c4ad",
+          "size": 144,
+          "sha256": "620f7a19d02ff4bdf9492c7a4681759738de41480c83d2a9f15b9f007bf49b06"
+        },
+        "_ZNK11LevelObject15getFrameActionsEv": {
+          "address": "0x29f589",
+          "size": 18,
+          "sha256": "c414d7056a34bbeb37e907f82a26a493545b9718b74209654e16557770e8060f"
         },
         "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
           "address": "0x2a5af1",
@@ -16323,6 +16355,12 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
         },
         "__aeabi_fadd": {
           "address": "0x27efdc",
@@ -16365,6 +16403,12 @@
           "size": 12,
           "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
           "plt_got": "0x673eb0"
+        },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
         },
         "sqrtf": {
           "address": "0x27e6b8",
@@ -16431,7 +16475,11 @@
         "s_spawnPool": {
           "got_slot": "0x675bf8"
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZTV10SpawnPoint",
+        "_ZTV9SpawnZone"
+      ]
     },
     "tu-fps-camera": {
       "source": "src/game/core/FPSCamera.cpp",
