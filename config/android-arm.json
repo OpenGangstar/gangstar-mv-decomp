@@ -32325,6 +32325,10 @@
         "_ZN5Metro10turnTowardEN6glitch4core8vector3dIfEEf": {
           "kind": "code",
           "address": "0x324e51"
+        },
+        "_ZN12MetroManager16updatePrePhysicsEv": {
+          "kind": "code",
+          "address": "0x323e5d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32338,6 +32342,11 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
         "_ZN11LevelObject11SetPositionERKN6glitch4core8vector3dIfEE": {
           "address": "0x29f7c9",
@@ -32364,15 +32373,50 @@
           "size": 136,
           "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
         },
+        "_ZN12MetroManager9MetroPath16updatePrePhysicsEv": {
+          "address": "0x323c6d",
+          "size": 190,
+          "sha256": "7132b121210ef89308934a0e720bdb27478b06465126f07a6a0206712d1c06b1"
+        },
         "_ZN12MetroManager9MetroPath17updatePostPhysicsEv": {
           "address": "0x323b49",
           "size": 246,
           "sha256": "3c8ed5d60e2820b1fe8d81c723d80d898b77e85b8681504b40d4ca9f70c2c97e"
         },
+        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
+          "address": "0x28e7bd",
+          "size": 36,
+          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
+          "address": "0x2a3841",
+          "size": 28,
+          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
+        },
+        "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
+          "address": "0x2a85f1",
+          "size": 216,
+          "sha256": "c4e191d5a8683076fa5d6bcce5aec47c14a815aae564ae3d51b18f5a300d327c"
+        },
         "_ZN16PhysicAttributesD1Ev": {
           "address": "0x2ac2fd",
           "size": 296,
           "sha256": "6842c4f7bd88875625990cc5a2d612c98770be8bb90b23e3e52cbb9864bcf1fa"
+        },
+        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
+          "address": "0x567a29",
+          "size": 76,
+          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
+        },
+        "_ZN6b2Body17SetMassFromShapesEv": {
+          "address": "0x567691",
+          "size": 520,
+          "sha256": "c0ccc5725865a7b7cfa765fbcf37545340a2b4743765a55753ff78e74203971d"
+        },
+        "_ZN6b2Body7SetMassEPK10b2MassData": {
+          "address": "0x567899",
+          "size": 304,
+          "sha256": "41d32a1d29762c4a5eee3202ab646096dfd0ed068a971ac1a8c583b958aec88e"
         },
         "_ZN6b2Body8SetXFormERK6b2Vec2f": {
           "address": "0x567565",
@@ -32394,10 +32438,30 @@
           "size": 116,
           "sha256": "f4f64b6a8ee8aad002e83d344a01a943537c2e25a9cf4482d5b7c39d8c57b3f2"
         },
+        "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
+          "address": "0x56cc2d",
+          "size": 76,
+          "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
+        },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
           "size": 204,
           "sha256": "935c66a2a467bcd081f19939c0e6988c28749c0298a4932591b9af404ed3ecc7"
+        },
+        "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+          "address": "0x29275d",
+          "size": 280,
+          "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
+        },
+        "_ZNK4Path11getWaypointEiRN6glitch4core8vector3dIfEE": {
+          "address": "0x326d99",
+          "size": 48,
+          "sha256": "d0522d479e1f6e129bd3cfedc0e9aea2de227761d3bf7799a9a84c5afec93362"
+        },
+        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
+          "address": "0x2a5af1",
+          "size": 82,
+          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
         },
         "_ZNK6glitch4core10quaternionmlERKS1_": {
           "address": "0x30be21",
@@ -32512,51 +32576,6 @@
           "size": 12,
           "sha256": "af2f7a9e2f6937863c69a580f3aa01663130d921cb97d29a48c095bf6cab61e9",
           "plt_got": "0x673c40"
-        },
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
-          "address": "0x28e7bd",
-          "size": 36,
-          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
-        },
-        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
-          "address": "0x2a3841",
-          "size": 28,
-          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
-        },
-        "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
-          "address": "0x2a85f1",
-          "size": 216,
-          "sha256": "c4e191d5a8683076fa5d6bcce5aec47c14a815aae564ae3d51b18f5a300d327c"
-        },
-        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
-          "address": "0x567a29",
-          "size": 76,
-          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
-        },
-        "_ZN6b2Body17SetMassFromShapesEv": {
-          "address": "0x567691",
-          "size": 520,
-          "sha256": "c0ccc5725865a7b7cfa765fbcf37545340a2b4743765a55753ff78e74203971d"
-        },
-        "_ZN6b2Body7SetMassEPK10b2MassData": {
-          "address": "0x567899",
-          "size": 304,
-          "sha256": "41d32a1d29762c4a5eee3202ab646096dfd0ed068a971ac1a8c583b958aec88e"
-        },
-        "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
-          "address": "0x56cc2d",
-          "size": 76,
-          "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
-        },
-        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
-          "address": "0x2a5af1",
-          "size": 82,
-          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
         }
       },
       "external_globals": {
@@ -32566,17 +32585,20 @@
         "_ZN16PhysicAttributes7s_worldE": {
           "got_slot": "0x674e34"
         },
+        "_ZTV11b2CircleDef": {
+          "got_slot": "0x676874"
+        },
+        "_ZTV12b2PolygonDef": {
+          "got_slot": "0x677134"
+        },
         "_ZTV5Metro": {
           "got_slot": "0x674544"
         },
         "_ZTVN4Data9MetroPathE": {
           "got_slot": "0x6764e4"
         },
-        "_ZTV11b2CircleDef": {
-          "got_slot": "0x676874"
-        },
-        "_ZTV12b2PolygonDef": {
-          "got_slot": "0x677134"
+        "g_showPath": {
+          "got_slot": "0x674898"
         }
       },
       "kept_weak": [

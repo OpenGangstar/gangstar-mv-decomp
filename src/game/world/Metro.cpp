@@ -153,6 +153,37 @@ public:
 } // namespace scene
 } // namespace glitch
 
+namespace glitch {
+namespace video {
+class SColor {
+public:
+    SColor(unsigned int alpha, unsigned int red, unsigned int green, unsigned int blue)
+        : b(blue), g(green), r(red), a(alpha) {}
+
+    unsigned char b, g, r, a;
+};
+} // namespace video
+} // namespace glitch
+
+extern bool g_showPath;
+
+class GS3DStuff {
+public:
+    static void draw3DLineBuffered(const glitch::core::vector3df& from, const glitch::core::vector3df& to,
+                                   glitch::video::SColor color);
+};
+
+class Path {
+public:
+    bool getWaypoint(int index, glitch::core::vector3df& position) const;
+    int getSize() const { return waypointsEnd - waypointsBegin; }
+
+private:
+    unsigned char unknown0[104];
+    glitch::core::vector3df* waypointsBegin; // +104
+    glitch::core::vector3df* waypointsEnd;   // +108
+};
+
 template<class T> class GameAllocator {};
 
 namespace std {
@@ -434,9 +465,10 @@ public:
         __attribute__((used)) MetroPath(const MetroPath& other);
         __attribute__((used)) ~MetroPath();
         void updatePostPhysics();
+        void updatePrePhysics();
 
         Metro* metro; // +0
-        int unknown4;
+        const Path* path; // +4
         int unknown8;
         int unknown12;
         std::basic_string<char, std::char_traits<char>, GameAllocator<char> > name; // +16
@@ -449,6 +481,7 @@ public:
     MetroManager();
     ~MetroManager();
     void updatePostPhysics();
+    void updatePrePhysics();
 
     static MetroManager* getInstance();
     static MetroManager* m_instance;
@@ -527,6 +560,26 @@ void MetroManager::updatePostPhysics()
 
 inline MetroManager::MetroPath::~MetroPath() {}
 
+// Draws the paths when the "show path" tweak is on, then moves every train.
+void MetroManager::updatePrePhysics()
+{
+    if (g_showPath) {
+        for (unsigned int i = 0; i < paths.size(); ++i) {
+            if (paths[i].path) {
+                for (int j = 0; j < paths[i].path->getSize() - 1; ++j) {
+                    glitch::core::vector3df from(0, 0, 0);
+                    glitch::core::vector3df to(0, 0, 0);
+                    paths[i].path->getWaypoint(j, from);
+                    paths[i].path->getWaypoint(j + 1, to);
+                    GS3DStuff::draw3DLineBuffered(from, to, glitch::video::SColor(0, 255, 0, 0));
+                }
+            }
+        }
+    }
+    for (unsigned int i = 0; i < paths.size(); ++i)
+        paths[i].updatePrePhysics();
+}
+
 MetroManager::~MetroManager()
 {
     for (int i = 0; i < paths.size(); ++i) {
@@ -553,7 +606,7 @@ inline __attribute__((used)) void Data::MetroPath::finalize()
 }
 
 inline MetroManager::MetroPath::MetroPath(const MetroPath& other)
-    : metro(other.metro), unknown4(other.unknown4), unknown8(other.unknown8),
+    : metro(other.metro), path(other.path), unknown8(other.unknown8),
       unknown12(other.unknown12), name(other.name), nodes(other.nodes),
       unknown52(other.unknown52), unknown56(other.unknown56), unknown60(other.unknown60)
 {

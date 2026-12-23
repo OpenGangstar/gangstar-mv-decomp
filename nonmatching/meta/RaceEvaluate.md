@@ -3,7 +3,7 @@
 - Symbol: `_ZN4Race8evaluateEv`, retail 0x2e73e0, 1384 bytes, unit tu-race.
 - Source: `RaceEvaluate.cpp`, the whole translation unit. It needs `-fstack-protector` in the unit's
   flags; the other selections of tu-race still measured non_reloc_diff=0 with it.
-- Status: 3 of 6 attempts used. 1384/1384 bytes, same instruction sequence throughout. The one
+- Status: 4 of 6 attempts used. 1384/1384 bytes, same instruction sequence throughout. The one
   difference is that r5 and r6 are swapped: retail keeps the GOT pointer (and the loop counters
   that share its register) in r5 and `this` in r6, ours the other way round. Not linked.
 
@@ -14,6 +14,7 @@
 | 1. Player fields through the `characterContext()` cast, trivially copyable vector | 1372 |
 | 2. `Player : SavePrimaryInterface, Character`; vector3d with a user copy constructor; path test split into two arms | 1384, operand orders and the second loop differ |
 | 3. Inline accessors for the compared fields; the `== getSize()` arm written first (this file) | 1384, only r5/r6 swapped |
+| 4. Form 3 with `opponents[2]` and a separate pointer at +0x20 | 1384, r4, r5 and r6 rotate (GOT r4, `this` r5, loop counter r6); worse |
 
 ## Findings
 
@@ -24,6 +25,15 @@
 - The register swap comes from the allocation order. In the IRA dump the GOT pointer (r214) is
   pushed before `this` (r213), so `this` is popped first and takes r5. Estimated from the block
   frequencies, `this` has about 2300 weighted references and the GOT pointer about 1980.
+
+- The last three allocnos (GOT pointer, `this`, the first loop's counter) are pushed when all of them
+  are colourable, lowest reference frequency first, so the most frequent one gets r4. Retail needs
+  counter > GOT pointer > `this`. Form 3 gives counter > `this` > GOT pointer. The array bound sets
+  the guessed loop probability (75% for three elements, 67% for two), and with two elements the
+  order becomes GOT pointer > `this` > counter. Three elements is therefore right.
+- `this` has to lose about 320 of its 2300 weighted references. The position arm of the first loop
+  holds about 650 of them. A probability near 14% for that arm (now 29%, the call heuristic alone)
+  would be enough.
 
 ## Next hypothesis
 
