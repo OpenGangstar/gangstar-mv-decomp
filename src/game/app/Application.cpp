@@ -77,6 +77,7 @@ extern bool g_useProfilerScope;
 extern bool isInIgp;
 extern bool g_printFps;
 extern bool g_printMem;
+extern int TotalInterruptCount;
 extern int gUpdateTime;
 extern int prevOrientation;
 extern bool g_saveBatch;
@@ -132,6 +133,9 @@ static const char kApplicationSource[] STRING_SECTION(_ZL18kApplicationSource) =
     "..\\..\\..\\project_vs2008/..\\sources\\Core\\Application.cpp";
 static const char kStateMachineHeader[] STRING_SECTION(_ZL19kStateMachineHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
+static const char kInterruptPause1[] STRING_SECTION(_ZL16kInterruptPause1) = "---------------IntterruptPause 1";
+static const char kOptionVolumes[] STRING_SECTION(_ZL14kOptionVolumes) = "OptionVolumes";
+static const char kMapMenu[] STRING_SECTION(_ZL8kMapMenu) = "Map";
 static const char kProfile[] STRING_SECTION(_ZL8kProfile) = "profile";
 static const char kWantedLevelManagerHeader[] STRING_SECTION(_ZL25kWantedLevelManagerHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/Game/AI/WantedLevelManager.h";
@@ -374,7 +378,11 @@ template <class T> struct position2d {
 
 namespace video {
 
-class CTextureManager;
+class CTextureManager {
+public:
+    int unloadAllTexture() const;
+};
+
 enum E_ORIENTATION {};
 
 struct ScreenSize {
@@ -831,10 +839,13 @@ public:
     void _switchState(StateBase* state);
     void popState();
 
+    static bool s_isInMainMenu;
+
     virtual void slot03();
     virtual void slot04();
     virtual void slot05();
     virtual void pause();                   // +0x18
+    virtual void resume();                  // +0x1c
 
     int getStackSize() const { return stackEnd - stackBegin; }
     GameState* getCurrentState() const { return stackEnd[-1]; }
@@ -846,8 +857,7 @@ private:
     unsigned char unknown14[40 - 20];       // sizeof(StateMachine) == 40
 };
 
-// Retail callers of these two are not matched yet.
-template GSMainMenu* StateMachine::switchState<GSMainMenu>();
+// Its retail caller is not matched yet.
 template GSInterruptLoading* StateMachine::pushState<GSInterruptLoading>();
 
 class MenuManager {
@@ -855,7 +865,10 @@ public:
     static MenuManager* getInstance();
     void update(StateMachine* stateMachine);
     int getDepth() const;
+    bool isInGameMenu() const;
     void pop(bool animate);
+    void popTo(const char* name, bool animate, bool unknown);
+    void push(const char* name, bool animate);
 };
 
 class SoundManager : public IUpdatable {
@@ -889,6 +902,8 @@ public:
 class CHudManager {
 public:
     void disable();
+    bool isLocked() const;
+    bool isMinimapVisible();
 
     static CHudManager* s_hudManager;
 
@@ -991,7 +1006,12 @@ private:
     unsigned char storage[76];
 };
 
-class TouchScreenGlf : public IUpdatable {
+class TouchScreenBase : public IUpdatable {
+public:
+    void clear();
+};
+
+class TouchScreenGlf : public TouchScreenBase {
 public:
     TouchScreenGlf(glf::InputManager& input);
 
@@ -1012,6 +1032,34 @@ public:
 struct Matrix4 {
     float m[16];
     bool definitelyIdentity;
+};
+
+class ResumeManager {
+public:
+    void DeleteBOBuffers();
+};
+
+extern ResumeManager CResumeManager;
+
+// Only the members Application reads; Character is the second base (+4).
+class Player {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void Stop();                    // +0x20
+
+    static Player* s_player;
+
+    unsigned char unknown004[0x588 - 4];
+    unsigned int flags588;                  // +0x588
+
+    bool hasFlag588(unsigned int flag) const { return (flags588 & flag) == flag; }
 };
 
 class ASprite {
@@ -1219,6 +1267,7 @@ public:
     void _Update(int dt);
     void Quit();
     void Pause();
+    void Resume();
     void ExitApplication();
     void startSoundThread();
     void stopSoundThread();
@@ -1253,7 +1302,8 @@ public:
     StringManager* stringManager;                       // +0x179e0
     CControlManager* controlManager;                    // +0x179e4
     bool flag179e8;                                     // +0x179e8
-    int unknown179ec[3];
+    int unknown179ec[2];
+    unsigned int resumeTime;                            // +0x179f4
     float value179f8;                                   // +0x179f8
     int value179fc;                                     // +0x179fc
     bool drawAll;                                       // +0x17a00
@@ -1504,6 +1554,41 @@ void Application::Init(glf::CreationSettings& settings)
 
     GetInputMgr()->EmulateGamepadWin32((glf::GamepadType)5);
     glf::App::Init(settings);
+}
+
+// Counts the interruption, silences the game and leaves a state to come back to: menus
+// close, and an ordinary game state asks for the in-game menu on resume.
+void Application::IntterruptPause()
+{
+    ++TotalInterruptCount;
+    appDebugLog(logTag, kInterruptPause1);
+    if (gFirstFrame)
+        return;
+
+    SoundManager::getInstance()->stopAllSounds(2);
+    SoundManager::getInstance()->BlockSounds(true);
+    if (StateMachine::getInstance()->getCurrentState()->isA(4) && !StateMachine::getInstance()->getCurrentState()->isA(1)
+        && !StateMachine::getInstance()->getCurrentState()->isA(5)) {
+        while (MenuManager::getInstance()->getDepth() > 0)
+            MenuManager::getInstance()->pop(false);
+        InGameMenuA = true;
+    } else if (!bIsInCutScene) {
+        if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+            && !StateMachine::getInstance()->getCurrentState()->isA(2) && !StateMachine::getInstance()->getCurrentState()->isA(3)
+            && !StateMachine::getInstance()->getCurrentState()->isA(4) && !StateMachine::getInstance()->getCurrentState()->isA(5)
+            && !StateMachine::getInstance()->getCurrentState()->isA(0)) {
+            InGameMenuA = true;
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(3)) {
+            while (MenuManager::getInstance()->getDepth() > 1)
+                MenuManager::getInstance()->pop(false);
+            MenuManager::getInstance()->push(kOptionVolumes, false);
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(5)) {
+            StateMachine::getInstance()->popState();
+        }
+    }
+    resumeData = device->videoDriver->textureManager->unloadAllTexture();
+    CResumeManager.DeleteBOBuffers();
+    suspendGame();
 }
 
 // Pauses the current state, with an autosave when a game is loaded.
@@ -1801,6 +1886,22 @@ void ResumeStateFromInterrupt()
     gSkipSplash = true;
     if (isInIgp)
         IGP_Start();
+}
+
+void Application::Resume()
+{
+    if (Player::s_player && !Player::s_player->hasFlag588(1) && !CHudManager::s_hudManager->isLocked())
+        Player::s_player->Stop();
+    resumeTime = device->timer->getTime();
+    touchScreen->clear();
+    stateMachine->resume();
+    CHudManager* hud = CHudManager::s_hudManager;
+    if (hud->isMinimapVisible() && !hud->isLocked())
+        stateMachine->pushState<GSInGameMenu>();
+    else if (MenuManager::getInstance()->isInGameMenu())
+        MenuManager::getInstance()->popTo(kMapMenu, false, true);
+    else if (StateMachine::s_isInMainMenu)
+        StateMachine::getInstance()->switchState<GSMainMenu>();
 }
 
 // Parses the "-option" command-line switches for texture streaming, memory tracking,
