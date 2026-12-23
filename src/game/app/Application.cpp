@@ -744,11 +744,11 @@ class WantedLevelManager {
 public:
     virtual ~WantedLevelManager();
 
-    // A header inline (WEAK in retail; the allocation names WantedLevelManager.h line 111).
     void setWantedLevel(int level);
     void forceWantedLevel(int level);
 
-    static __attribute__((used)) WantedLevelManager* getInstance()
+    // A header inline (WEAK in retail; the allocation names WantedLevelManager.h line 111).
+    static WantedLevelManager* getInstance()
     {
         if (!sWlm)
             sWlm = new (kWantedLevelManagerHeader, 111, 1) WantedLevelManager();

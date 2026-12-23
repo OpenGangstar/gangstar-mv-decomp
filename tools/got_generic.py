@@ -3274,7 +3274,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     base = load_base(root)
     rows, removed = context_rows(base, analysis["definitions"], spec)
     comdat = check_comdat_emission(compiled, spec, removed, analysis["extras"], root)
-    foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root)
+    foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root, retail)
     check_library_comdats(compiled, spec, analysis["extras"], root, retail)
     check_spans(compiled, spec, analysis)
     locals_selected = local_selections(spec)
@@ -4158,40 +4158,47 @@ def retail_text_anchors(retail):
     return text_anchors(rows)
 
 
+def committed_text_anchors(root, retail=None):
+    """tu_rules.read_text_anchors of config/symbols.tsv, whose hash is not pinned; live, they must
+    equal the retail image's own (got-tools-v3.7.15)."""
+    from .tu_rules import read_text_anchors
+    anchors = read_text_anchors(Path(root) / "config/symbols.tsv")
+    require(retail is None or anchors == retail_text_anchors(retail),
+            "the .text anchors of config/symbols.tsv differ from the retail image's")
+    return anchors
+
+
 def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
     """got-tools-v3.7.14, miami_tu_v1: each library COMDAT is compiled WEAK in a section group with
     its retail size, and its retail copy is a library function (no tu.tsv row) that came from the
-    unit TU's own object (tu_rules.library_location_error), by the committed symbol table and, live,
-    by the retail image's. No reference is required: retail's caller may not be matched yet, and
-    the mapping symbol at its start proves that this object emitted it. analyze_object checks its
-    relocations like a selection's; validate_linked_sites and check_library_comdats_linked prove
-    the linked result."""
-    from .tu_rules import (library_location_error, read_function_rows, read_symbols, read_text_anchors,
-                           read_tu_rows, unit_tu)
+    unit TU's own object (tu_rules.library_location_error), by the committed symbol table, which
+    must agree with a live retail image (committed_text_anchors). No reference is required: retail's
+    caller may not be matched yet, and the mapping symbol at its start proves that this object
+    emitted it. analyze_object checks its relocations like a selection's; validate_linked_sites and
+    check_library_comdats_linked prove the linked result."""
+    from .tu_rules import library_location_error, read_function_rows, read_symbols, read_tu_rows, unit_tu
     chosen = comdat_copy_extras(library_comdats_of(spec), extras, "library")
     if not chosen:
         return
     config = Path(root) / "config"
     rows, functions = read_tu_rows(config / "tu.tsv"), read_function_rows(config / "functions.tsv")
-    tables = [read_text_anchors(config / "symbols.tsv")]
-    if retail is not None:
-        tables.append(retail_text_anchors(retail))
+    anchors = committed_text_anchors(root, retail)
     symbols, grouped = read_symbols(config / "symbols.tsv"), grouped_sections(compiled)
     for name, extra in chosen.items():
         check_comdat_copy(compiled, name, extra, grouped, "library")
         require(list(symbols.get(name, ())) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
                 f"{name}: a library COMDAT needs exactly one retail function at its address")
-        for anchors in tables:
-            problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
-                                             unit_tu(spec))
-            require(problem is None, f"{name}: a library COMDAT's retail copy must come from the unit TU ({problem})")
+        problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
+                                         unit_tu(spec))
+        require(problem is None, f"{name}: a library COMDAT's retail copy must come from the unit TU ({problem})")
 
 
-def check_foreign_comdats(compiled, spec, extras, root=ROOT):
+def check_foreign_comdats(compiled, spec, extras, root=ROOT, retail=None):
     """got-tools-v3.7.6, miami_tu_v1: each foreign COMDAT is compiled WEAK in a section group, with
     its compiled size equal to the retail size (padding as for referrers), its retail copy lies in
-    another TU (or outside the game rows: a library copy), and a selected section of the unit references it, directly or through other
-    accepted foreign COMDATs. Returns {name: [referencing sections]}."""
+    another TU (or outside the game rows: a library copy that the unit's own object did not supply,
+    v3.7.15), and a selected section of the unit references it, directly or through other accepted
+    foreign COMDATs. Returns {name: [referencing sections]}."""
     from .tu_layout import read_data_ranges
     from .tu_rules import foreign_location_error, read_symbols, read_tu_rows, retail_section, unit_tu
     chosen = foreign_comdat_extras(spec, extras)
@@ -4202,13 +4209,15 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT):
     rows = read_tu_rows(Path(root) / "config/tu.tsv")
     ranges = read_data_ranges(Path(root) / "config/tu-data.tsv")
     symbols = read_symbols(Path(root) / "config/symbols.tsv")
+    anchors = committed_text_anchors(root, retail)
     sections = {}
     for name, extra in chosen.items():
         check_comdat_copy(compiled, name, extra, grouped, "foreign")
         found_rows = symbols.get(name, [])
         require(len(found_rows) == 1, f"{name}: a foreign COMDAT needs exactly one retail global")
         section, value, size, kind = found_rows[0]
-        problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, unit_tu(spec))
+        problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, unit_tu(spec),
+                                         anchors)
         require(problem is None and (value & ~1 if kind == 2 else value) == extra["address"]
                 and size == extra["retail_size"],
                 f"{name}: a foreign COMDAT's retail copy must lie outside the unit TU "

@@ -45,7 +45,10 @@ Rules:
    .symtab file group and both tu.tsv neighbours belong to the unit TU.
 10. got-tools-v3.7.14: a ``library_comdats`` extra is a WEAK library function with no tu.tsv row
    whose retail copy came from the unit TU's object (library_location_error); it never uses the
-   exception list. got_generic proves its bytes against retail; it is never credited.
+   exception list. got_generic proves its bytes against retail; it is never credited. A
+   ``foreign_comdats`` function with such a retail copy is refused. Both rules read
+   ``config/functions.tsv`` and ``config/symbols.tsv``, whose hashes are not pinned: a live build
+   compares the anchors of ``symbols.tsv`` with the retail image, but replay relies on the two files.
 """
 
 from __future__ import annotations
@@ -268,7 +271,11 @@ def library_location_error(rows, functions, anchors, value, size, key):
     the function's own start names the object that supplied this copy. Every local symbol there
     must belong to the TU's .symtab file group. The nearest addresses with local symbols below the
     start and from the end on, and every one inside the function, must belong to it alone too, so
-    the copy lies inside the TU's code range and not at its edge."""
+    the copy lies inside the TU's code range and not at its edge.
+
+    The local symbols of an object without an STT_FILE symbol fall into the file group before them,
+    so a copy from such an object could pass for that group's TU; that would misattribute it, but its
+    bytes are still compared with retail and it is never credited."""
     start, end, owner = value & ~1, (value & ~1) + size, {key[1]}
     if start in rows:
         return "it is a game function in config/tu.tsv"
@@ -320,13 +327,17 @@ def initializer_error(rows, name, address, key):
     return None
 
 
-def foreign_location_error(rows, ranges, section, value, size, kind, key):
+def foreign_location_error(rows, ranges, section, value, size, kind, key, anchors):
     """got-tools-v3.7.6: why a retail copy is not foreign to TU *key*, or None. Code must be a
     resolved tu.tsv row of another TU, or not a game function at all (a library copy); data must
-    not touch the TU's own runs of its section (another TU's or an unowned run is fine)."""
+    not touch the TU's own runs of its section (another TU's or an unowned run is fine).
+    got-tools-v3.7.15: a library copy whose start is marked by the unit TU's local symbols alone
+    (*anchors*, see text_anchors) came from the unit's own object, so it is not foreign."""
     if kind == STT_FUNC:
         row = rows.get(value & ~1)
         if row is None:
+            if anchors.get(value & ~1, (set(), set()))[0] == {key[1]}:
+                return "the unit TU's object supplied this library function: declare it in library_comdats"
             return None
         if not row["tu"]:
             return f"{value & ~1:#x} is unresolved in config/tu.tsv"
@@ -486,7 +497,8 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
             if name in spec.get("foreign_comdats", {}):
                 # v3.7.6: a WEAK COMDAT copy the linker kept from another TU (or a library
                 # copy outside the game rows); never waived by the exception list.
-                problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, key)
+                problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, key,
+                                                 anchors or {})
                 if problem:
                     errors.append(f"{unit}: foreign COMDAT {name} must lie outside the unit TU ({problem})")
                 continue
@@ -536,7 +548,7 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
                     # v3.7.6: a string pooled into another TU's or an unowned .rodata run;
                     # never inside the unit's own TU runs (got_generic checks the rest live).
                     if foreign_location_error(rows, ranges, ".rodata", int(entry["address"], 16),
-                                              entry["size"], STT_OBJECT, key):
+                                              entry["size"], STT_OBJECT, key, {}):
                         errors.append(f"{unit}: merged_foreign {section} lies in the unit's own TU .rodata")
                     continue
                 found, reason = data_tu(ranges, retail_section(section), int(entry["address"], 16), entry["size"])

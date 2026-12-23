@@ -2,6 +2,7 @@
 own code range (Application.cpp's glitch::core::fast_atof_move, 0x2843c4), proven and uncredited."""
 
 from contextlib import ExitStack
+import os
 from pathlib import Path
 import struct
 import tempfile
@@ -181,6 +182,27 @@ class AnchorReaderTests(unittest.TestCase):
         self.assertEqual(g.retail_text_anchors(image), self.EXPECTED)
 
 
+class ForeignLocationTests(unittest.TestCase):
+    """v3.7.15: a library copy that the unit's own object supplied is not foreign."""
+
+    def error(self, owners, rows=(), key=("A.cpp", "5")):
+        anchors = {0x100: (owners, {"$t"})} if owners else {0xF0: ({"5"}, {"$t"})}
+        return r.foreign_location_error(dict(rows), [], ".text", 0x101, 32, 2, key, anchors)
+
+    def test_own_library_copy(self):
+        self.assertIn("declare it in library_comdats", self.error({"5"}))
+
+    def test_other_library_copies_stay_foreign(self):
+        for owners in ({"6"}, {"5", "6"}, {"5", None}, {None}, set()):
+            with self.subTest(owners=owners):
+                self.assertIsNone(self.error(owners))
+
+    def test_a_game_row_decides_alone(self):
+        other = {0x100: {"tu": "B.cpp", "file_symbol_index": "6"}}
+        self.assertIsNone(self.error({"5"}, other))
+        self.assertEqual(self.error({"6"}, {0x100: {"tu": "A.cpp", "file_symbol_index": "5"}}), "it lies in the unit TU")
+
+
 class RepositoryRuleTests(unittest.TestCase):
     def errors(self, unit, exceptions=(), **tables):
         config = g.ROOT / "config"
@@ -207,12 +229,23 @@ class RepositoryRuleTests(unittest.TestCase):
             with self.subTest(row=row), patch.object(r, "read_symbols", return_value={ATOF: [row]}):
                 self.assertIn("(it is not a function)", self.errors(spec())[0])
 
+    def test_a_foreign_declaration_of_an_own_library_copy(self):
+        entry = {"library_comdats": None, "foreign_comdats": {ATOF: DIGESTS}}
+        for exceptions in ((), {("u", ATOF)}):
+            error, = self.errors(spec(**entry), exceptions)
+            self.assertIn("must lie outside the unit TU (the unit TU's object supplied", error)
+        self.assertEqual(self.errors(spec(tu={"name": "Vehicle.cpp", "file_symbol_index": 14083}, **entry)), [])
+
     def test_check_repository_passes_the_tables(self):
-        def errors(tu):
-            found, _ = r.check_repository(g.ROOT, {"units": {"u": spec(tu=tu)}}, "HEAD")
-            return [error for error in found if "library COMDAT" in error]
+        def errors(tu, **change):
+            found, _ = r.check_repository(g.ROOT, {"units": {"u": spec(tu=tu, **change)}}, "HEAD")
+            return [error for error in found if "COMDAT " + ATOF in error]
+        vehicle = {"name": "Vehicle.cpp", "file_symbol_index": 14083}
         self.assertEqual(errors(APP), [])
-        self.assertEqual(len(errors({"name": "Vehicle.cpp", "file_symbol_index": 14083})), 1)
+        self.assertEqual(len(errors(vehicle)), 1)
+        entry = {"library_comdats": None, "foreign_comdats": {ATOF: DIGESTS}}
+        self.assertEqual(len(errors(APP, **entry)), 1)
+        self.assertEqual(errors(vehicle, **entry), [])
 
 
 class AnalyzeObjectTests(unittest.TestCase):
@@ -302,8 +335,10 @@ class Retail:
 
 
 class ObjectProofTests(unittest.TestCase):
-    def check(self, compiled=None, extra=None, retail=None, unit=None):
-        with patch.object(g, "relocations", return_value=[]):
+    def check(self, compiled=None, extra=None, retail=None, unit=None, committed=None):
+        """*committed* stands in for config/symbols.tsv; the stub retail image holds few anchors."""
+        anchors = g.retail_text_anchors(committed) if committed else r.read_text_anchors(g.ROOT / "config/symbols.tsv")
+        with patch.object(g, "relocations", return_value=[]), patch.object(r, "read_text_anchors", return_value=anchors):
             g.check_library_comdats(compiled or unit_object(), unit or spec(), [extra or extra_row()], g.ROOT, retail)
 
     def refuse(self, message, **kwargs):
@@ -313,7 +348,7 @@ class ObjectProofTests(unittest.TestCase):
     def test_proven(self):
         self.check()
         self.check(unit_object(tail=bytes(4)), extra_row(size=SIZE + 4))
-        self.check(retail=Retail())
+        self.check(retail=Retail(), committed=Retail())
 
     def test_units_without_the_key_are_untouched(self):
         self.assertIsNone(g.check_library_comdats(None, {}, [], None))
@@ -343,12 +378,39 @@ class ObjectProofTests(unittest.TestCase):
                     unit=spec(tu={"name": "Vehicle.cpp", "file_symbol_index": 14083}))
 
     def test_live_location(self):
-        self.refuse("must come from the unit TU .no Thumb mapping", retail=SimpleNamespace(
-            symbols=Retail().symbols[:258], section=Retail().section))
+        cut = SimpleNamespace(symbols=Retail().symbols[:258], section=Retail().section)
+        self.refuse("must come from the unit TU .no Thumb mapping", retail=cut, committed=cut)
         for move, message in ((0x2843C4, "not the unit TU's alone"), (0x284518, "does not lie inside|holds a local"),
                               (0x284524, "does not lie inside")):
             with self.subTest(move=hex(move)):
-                self.refuse(message, retail=Retail(move))
+                self.refuse(message, retail=Retail(move), committed=Retail(move))
+
+    def test_committed_anchors_must_equal_the_live_image(self):
+        message = "anchors of config/symbols.tsv differ from the retail image's"
+        self.refuse(message, retail=Retail())
+        self.refuse(message, retail=Retail(), committed=Retail(0x2843C4))
+        self.refuse(message, retail=Retail(0x2843C4), committed=Retail())
+
+    def test_wrong_committed_anchor_without_a_live_image(self):
+        self.refuse("not the unit TU's alone", committed=Retail(0x2843C4))
+
+    def test_foreign_declaration(self):
+        def foreign(tu, **change):
+            unit = spec(tu=tu, library_comdats=None, foreign_comdats={ATOF: DIGESTS})
+            with patch.object(g, "relocations", return_value=[]):
+                g.check_foreign_comdats(unit_object(), unit, [extra_row()], g.ROOT, **change)
+        with self.assertRaisesRegex(ValueError, "supplied this library function: declare it in library_comdats"):
+            foreign(APP)
+        vehicle = {"name": "Vehicle.cpp", "file_symbol_index": 14083}
+        with self.assertRaisesRegex(ValueError, "a foreign COMDAT is not referenced"):
+            foreign(vehicle)
+        with self.assertRaisesRegex(ValueError, "anchors of config/symbols.tsv differ"):
+            foreign(vehicle, retail=Retail())
+
+    @unittest.skipUnless(Path(os.environ.get("MIAMI_RETAIL_SO", "")).is_file(), "MIAMI_RETAIL_SO not set")
+    def test_the_committed_anchors_are_the_retail_images(self):
+        retail = ElfFile.load(os.environ["MIAMI_RETAIL_SO"])
+        self.assertIn(PLACE, g.committed_text_anchors(g.ROOT, retail))
 
     def test_not_analysed(self):
         with self.assertRaisesRegex(ValueError, "declared library COMDAT is not an analysed extra"):
@@ -452,13 +514,13 @@ class BuildContextTests(unittest.TestCase):
 
     def test_both_proofs_run(self):
         for retail in (None, MagicMock()):
-            for name in ("check_library_comdats", "check_library_comdats_linked"):
+            for name in ("check_library_comdats", "check_foreign_comdats", "check_library_comdats_linked"):
                 stub = MagicMock(side_effect=Reached)
                 with self.subTest(name=name, live=retail is not None), tempfile.TemporaryDirectory() as directory, \
                         self.assertRaises(Reached):
                     self.build(retail, Path(directory), **{name: stub})
                 self.assertIs(stub.call_args.args[-1], retail)
-                self.assertEqual(stub.call_args.args[-3 if name == "check_library_comdats" else -2], [extra_row()])
+                self.assertEqual(stub.call_args.args[-2 if name.endswith("_linked") else -3], [extra_row()])
 
 
 if __name__ == "__main__":
