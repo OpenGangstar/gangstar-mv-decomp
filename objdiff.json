@@ -204,11 +204,6 @@
       "base_path": "build/android-arm/base/script-command-read-value.elf"
     },
     {
-      "name": "android-platform-stubs",
-      "target_path": "build/android-arm/target/android-platform-stubs.o",
-      "base_path": "build/android-arm/base/android-platform-stubs.o"
-    },
-    {
       "name": "script-state-forwarders",
       "target_path": "build/android-arm/target/script-state-forwarders.o",
       "base_path": "build/android-arm/base/script-state-forwarders.elf"

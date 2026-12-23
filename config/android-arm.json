@@ -4783,23 +4783,6 @@
         }
       }
     },
-    "android-platform-stubs": {
-      "source": "src/game/app/AndroidPlatformStubs.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {}
-    },
     "script-state-forwarders": {
       "source": "src/game/scripting/ScriptStateForwarders.cpp",
       "flags": [
