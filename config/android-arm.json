@@ -13216,14 +13216,6 @@
         "_ZN9SoundFadeD1Ev": {
           "kind": "code",
           "address": "0x36a2b5"
-        },
-        "_ZN10AdpcmStateC2Ev": {
-          "kind": "code",
-          "address": "0x564091"
-        },
-        "_ZN10AdpcmStateC1Ev": {
-          "kind": "code",
-          "address": "0x56409d"
         }
       }
     },
@@ -39810,14 +39802,6 @@
         "_ZN12SoundManager12useIPodRadioEv": {
           "kind": "code",
           "address": "0x36e299"
-        },
-        "_ZN10AdpcmStateD2Ev": {
-          "kind": "code",
-          "address": "0x5640a9"
-        },
-        "_ZN10AdpcmStateD1Ev": {
-          "kind": "code",
-          "address": "0x5640ad"
         }
       },
       "verification_mode": "miami_got_generic_v1",
@@ -80871,6 +80855,46 @@
         },
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
+        }
+      }
+    },
+    "tu-adpcm-state": {
+      "source": "src/game/audio/AdpcmState.cpp",
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "AdpcmState.cpp",
+        "file_symbol_index": 42756
+      },
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10AdpcmStateC2Ev": {
+          "kind": "code",
+          "address": "0x564091"
+        },
+        "_ZN10AdpcmStateC1Ev": {
+          "kind": "code",
+          "address": "0x56409d"
+        },
+        "_ZN10AdpcmStateD2Ev": {
+          "kind": "code",
+          "address": "0x5640a9"
+        },
+        "_ZN10AdpcmStateD1Ev": {
+          "kind": "code",
+          "address": "0x5640ad"
         }
       }
     }

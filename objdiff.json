@@ -5387,6 +5387,11 @@
       "name": "tu-custom-billboard",
       "target_path": "build/android-arm/target/tu-custom-billboard.o",
       "base_path": "build/android-arm/base/tu-custom-billboard.objdiff.elf"
+    },
+    {
+      "name": "tu-adpcm-state",
+      "target_path": "build/android-arm/target/tu-adpcm-state.o",
+      "base_path": "build/android-arm/base/tu-adpcm-state.objdiff.elf"
     }
   ]
 }
