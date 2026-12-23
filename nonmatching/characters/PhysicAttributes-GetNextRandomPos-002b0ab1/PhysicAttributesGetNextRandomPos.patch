@@ -1,0 +1,200 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index 6f16828e..07cf2121 100644
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -768,8 +768,11 @@ public:
+     bool active;               // +52
+     vector3df position;        // +56: Z (+64) is the 999999 height sentinel
+     vector3df lastPosition;    // +68
+-    unsigned short unknown80[4];
+-    bool unknown88;            // +88
++    unsigned short pathEdge;   // +80, 0xffff without a path
++    unsigned short pathSurface; // +82
++    unsigned short pathRegion; // +84
++    unsigned short lane;       // +86, counted from 1
++    bool enteringIntersection; // +88
+     b2Body* bodies[12];        // +92
+     bool onGround;             // +140
+     bool wasOnGround;          // +141
+@@ -855,6 +858,7 @@ public:
+     void SetHeightAttributes(const vector3df& position, PhysicInfo& info);
+     float GetHeight(const vector3df& position, float range, int slot, bool exact);
+     float GetHeightFrom(int source, float range, const vector3df& position, int slot);
++    vector3df GetNextRandomPos(int slot, int mode, vector3df position);
+     void AddDynamicCollisionShapes(unsigned short key);
+     void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
+                             unsigned short a, unsigned short b, unsigned short c);
+@@ -1878,9 +1882,9 @@ float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df&
+         m_infos[slot].vertex0 = m_infos[source].vertex0;
+         m_infos[slot].vertex1 = m_infos[source].vertex1;
+         m_infos[slot].vertex2 = m_infos[source].vertex2;
+-        m_infos[slot].unknown80[0] = m_infos[source].unknown80[0];
+-        m_infos[slot].unknown80[1] = m_infos[source].unknown80[1];
+-        m_infos[slot].unknown80[2] = m_infos[source].unknown80[2];
++        m_infos[slot].pathEdge = m_infos[source].pathEdge;
++        m_infos[slot].pathSurface = m_infos[source].pathSurface;
++        m_infos[slot].pathRegion = m_infos[source].pathRegion;
+         m_infos[slot].position = m_infos[source].position;
+         m_infos[slot].minHeight = m_infos[source].minHeight;
+         m_infos[slot].maxHeight = m_infos[source].maxHeight;
+@@ -2058,6 +2062,147 @@ void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
+     }
+ }
+ 
++// Whether `edge` is one of the two wrong-way edges recorded in `flags`.
++static inline bool isWrongWay(unsigned char flags, int edge)
++{
++    return (flags & 3) == edge + 1 || ((flags >> 2) & 3) == edge + 1;
++}
++
++// The same test with the edge number evaluated before the table load.
++static inline bool isWrongWayAt(int edge, unsigned char* const* table, unsigned int region, unsigned int triangle)
++{
++    return edge + 1 == (table[region][triangle] & 3)
++        || edge + 1 == ((table[region][triangle] >> 2) & 3);
++}
++
++// Next waypoint of a walker (mode 0) or a vehicle (mode 1). The record keeps the triangle and the
++// edge it leaves by; the point lies on that edge, moved to the walker's lane.
++vector3df PhysicAttributes::GetNextRandomPos(int slot, int mode, vector3df position)
++{
++    PhysicInfo& info = m_infos[slot];
++    if (info.surface == kNoSurface)
++        return position;
++    const unsigned short region = info.pathRegion;
++    const int previous = info.pathSurface;
++    const unsigned short side = info.pathEdge;
++    if (side == 0xffff) {
++        int i;
++        float best = 9999999.0f;
++        int bestEdge = 0;
++        for (i = 0; i < 3; ++i) {
++            const unsigned short triangle = info.surface / 3;
++            const unsigned short link = s_neighbors[info.region][i][triangle];
++            const unsigned short next = (link & 0x1fff) * 3;
++            const unsigned short neighbor = link >> 13;
++            if (next == kNoSurface || s_nodeCost[mode][neighbor] == 999.0f)
++                continue;
++            if (mode == 1) {
++                if (isWrongWay(s_neighborsWrongWay[info.region][triangle], i))
++                    continue;
++            }
++            const vector3df a = packedVertex(info.region, info.surface + i);
++            const vector3df b = packedVertex(info.region, (i + 1) % 3 + info.surface);
++            const vector3df middle = (a + b) * 0.5f;
++            const float distance = middle.getDistanceFromSQ(position);
++            if (distance < best) {
++                best = distance;
++                bestEdge = i;
++            }
++        }
++        info.pathEdge = bestEdge;
++        info.pathSurface = info.surface;
++        info.pathRegion = info.region;
++    } else {
++        const int sideOffset = side * 4;
++        const int triangle = previous / 3;
++        info.pathSurface = ((*reinterpret_cast<unsigned short**>(
++            reinterpret_cast<char*>(s_neighbors[region]) + sideOffset))[triangle] & 0x1fff) * 3;
++        info.pathRegion = static_cast<unsigned int>((*reinterpret_cast<unsigned short**>(
++            reinterpret_cast<char*>(s_neighbors[region]) + sideOffset))[triangle]) >> 13;
++    }
++
++    // Tries each edge once from a random start. The way back is kept as the last resort.
++    const int start = lrand48() % 3;
++    bool wrapped = false;
++    int chosen = -1;
++    for (int i = start; !(wrapped && i == start); ++i) {
++        if (i > 2) {
++            i = 0;
++            wrapped = true;
++            if (i == start)
++                break;
++        }
++        const unsigned short triangle = info.pathSurface / 3;
++        const unsigned short link = s_neighbors[info.pathRegion][i][triangle];
++        const unsigned short next = (link & 0x1fff) * 3;
++        const unsigned short neighbor = link >> 13;
++        if (next == kNoSurface || s_nodeCost[mode][neighbor] == 999.0f)
++            continue;
++        if (next == previous) {
++            chosen = i;
++            continue;
++        }
++        if (mode == 1) {
++            if (isWrongWayAt(i, s_neighborsWrongWay, info.pathRegion, triangle))
++                continue;
++        }
++        chosen = i;
++        break;
++    }
++
++    int edge = chosen;
++    if (mode != 1 && chosen == -1) {
++        unsigned short surface;
++        const vector3df destination =
++            GetRandomDestination(MATERIAL_TYPE_SIDEWALK, surface, position, 0.0f, 0.0f);
++        info.pathRegion = MATERIAL_TYPE_SIDEWALK;
++        info.pathSurface = surface;
++        info.pathEdge = 0xffff;
++        return destination;
++    }
++    if (chosen == -1)
++        edge = 0;
++    if (mode == 1
++        && edge + 1
++            == ((s_neighborsWrongWay[info.pathRegion][(unsigned short)(info.pathSurface / 3)] >> 4) & 3)) {
++        const unsigned int oldSurface = info.pathSurface;
++        const int oldRegion = info.pathRegion;
++        const unsigned short triangle = oldSurface / 3;
++        info.pathSurface = (s_neighbors[oldRegion][edge][triangle] & 0x1fff) * 3;
++        info.pathRegion = s_neighbors[oldRegion][edge][triangle] >> 13;
++        const unsigned short nextTriangle = info.pathSurface / 3;
++        for (int j = 0; j < 3; ++j) {
++            const unsigned short link = s_neighbors[info.pathRegion][j][nextTriangle];
++            const unsigned short next = (link & 0x1fff) * 3;
++            const unsigned short neighbor = link >> 13;
++            if (next == oldSurface && neighbor == oldRegion) {
++                info.pathEdge = (j + 1) % 3;
++                break;
++            }
++        }
++    } else {
++        info.pathEdge = edge;
++    }
++    if (info.pathRegion == MATERIAL_TYPE_ROAD
++        && s_neighbors[info.pathRegion][info.pathEdge][(unsigned short)(info.pathSurface / 3)] >> 13
++            == MATERIAL_TYPE_INTERSECTION
++        && m_timer <= 0) {
++        info.enteringIntersection = true;
++        m_timer = 5000;
++    }
++
++    const vector3df direction =
++        packedVertex(info.pathRegion, (info.pathEdge + 1) % 3 + info.pathSurface)
++        - packedVertex(info.pathRegion, info.pathEdge + info.pathSurface);
++    int lanes = (s_neighborsWrongWay[info.pathRegion][(unsigned short)(info.pathSurface / 3)] & 0xc0) >> 6;
++    if (lanes < 1)
++        lanes = 1;
++    if (info.lane > lanes)
++        info.lane = lanes;
++    return packedVertex(info.pathRegion, info.pathEdge + info.pathSurface)
++        + direction * (info.lane * 2.0f - 1.0f) / (lanes * 2.0f);
++}
++
+ // Walks the heightmap from the current triangle along the vertical plane through the
+ // segment. Returns the hit distance as a fraction of the segment length, or 1.
+ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, const vector3df& end,
+@@ -2075,9 +2220,9 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
+     info.vertex0 = m_infos->vertex0;
+     info.vertex1 = m_infos->vertex1;
+     info.vertex2 = m_infos->vertex2;
+-    info.unknown80[0] = m_infos->unknown80[0];
+-    info.unknown80[1] = m_infos->unknown80[1];
+-    info.unknown80[2] = m_infos->unknown80[2];
++    info.pathEdge = m_infos->pathEdge;
++    info.pathSurface = m_infos->pathSurface;
++    info.pathRegion = m_infos->pathRegion;
+     s_currentUsed += 4;
+     if (IntersectSegmentWithHeightMap(info, plane, start, end, point, normal) && point) {
+         float fraction = (*point - start).getLength();
