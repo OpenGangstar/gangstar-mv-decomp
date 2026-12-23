@@ -3,17 +3,9 @@
 namespace glitch {
 namespace video { struct SColor { unsigned char r, g, b, a; }; }
 namespace scene {
-class ISceneNode;
 class CSceneManager {
 public:
     void update(float time, bool force);
-};
-}
-namespace collada {
-class CColladaDatabase;
-class CColladaFactory {
-public:
-    glitch::scene::ISceneNode* createScene(const CColladaDatabase& database);
 };
 }
 }
@@ -26,16 +18,6 @@ public:
 void CCustomSceneManager::update(float time, bool force)
 {
     glitch::scene::CSceneManager::update(time, force);
-}
-
-class CLightFactory : public glitch::collada::CColladaFactory {
-public:
-    glitch::scene::ISceneNode* createScene(const glitch::collada::CColladaDatabase& database);
-};
-
-glitch::scene::ISceneNode* CLightFactory::createScene(const glitch::collada::CColladaDatabase& database)
-{
-    return glitch::collada::CColladaFactory::createScene(database);
 }
 
 class CLowResCitySceneManager {

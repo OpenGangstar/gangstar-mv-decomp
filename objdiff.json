@@ -499,11 +499,6 @@
       "base_path": "build/android-arm/base/character-particles-fx.objdiff.elf"
     },
     {
-      "name": "clight-factory-create-morph",
-      "target_path": "build/android-arm/target/clight-factory-create-morph.o",
-      "base_path": "build/android-arm/base/clight-factory-create-morph.objdiff.elf"
-    },
-    {
       "name": "ccustom-scene-manager-low-res-city",
       "target_path": "build/android-arm/target/ccustom-scene-manager-low-res-city.o",
       "base_path": "build/android-arm/base/ccustom-scene-manager-low-res-city.objdiff.elf"
@@ -514,24 +509,9 @@
       "base_path": "build/android-arm/base/scene-node-stubs.objdiff.elf"
     },
     {
-      "name": "light-factory-lifetime",
-      "target_path": "build/android-arm/target/light-factory-lifetime.o",
-      "base_path": "build/android-arm/base/light-factory-lifetime.objdiff.elf"
-    },
-    {
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
-    },
-    {
-      "name": "clear-map-tex-mat",
-      "target_path": "build/android-arm/target/clear-map-tex-mat.o",
-      "base_path": "build/android-arm/base/clear-map-tex-mat.objdiff.elf"
-    },
-    {
-      "name": "set-param-if-present-color",
-      "target_path": "build/android-arm/target/set-param-if-present-color.o",
-      "base_path": "build/android-arm/base/set-param-if-present-color.objdiff.elf"
     },
     {
       "name": "menus-dtors-part1",
@@ -744,34 +724,9 @@
       "base_path": "build/android-arm/base/script-commands-ctors-i.objdiff.elf"
     },
     {
-      "name": "car-morphing-mesh-weights",
-      "target_path": "build/android-arm/target/car-morphing-mesh-weights.o",
-      "base_path": "build/android-arm/base/car-morphing-mesh-weights.o"
-    },
-    {
-      "name": "car-morphing-mesh-add-front",
-      "target_path": "build/android-arm/target/car-morphing-mesh-add-front.o",
-      "base_path": "build/android-arm/base/car-morphing-mesh-add-front.o"
-    },
-    {
       "name": "vehicle-chase-sounds",
       "target_path": "build/android-arm/target/vehicle-chase-sounds.o",
       "base_path": "build/android-arm/base/vehicle-chase-sounds.o"
-    },
-    {
-      "name": "car-morphing-mesh-set-weights",
-      "target_path": "build/android-arm/target/car-morphing-mesh-set-weights.o",
-      "base_path": "build/android-arm/base/car-morphing-mesh-set-weights.o"
-    },
-    {
-      "name": "car-morphing-mesh-add-back",
-      "target_path": "build/android-arm/target/car-morphing-mesh-add-back.o",
-      "base_path": "build/android-arm/base/car-morphing-mesh-add-back.o"
-    },
-    {
-      "name": "car-morphing-mesh-set-back",
-      "target_path": "build/android-arm/target/car-morphing-mesh-set-back.o",
-      "base_path": "build/android-arm/base/car-morphing-mesh-set-back.o"
     },
     {
       "name": "character-shoot",
@@ -1104,11 +1059,6 @@
       "base_path": "build/android-arm/base/character-die.objdiff.elf"
     },
     {
-      "name": "car-morphing-mesh-ctors",
-      "target_path": "build/android-arm/target/car-morphing-mesh-ctors.o",
-      "base_path": "build/android-arm/base/car-morphing-mesh-ctors.objdiff.elf"
-    },
-    {
       "name": "vehicle-quick-fix",
       "target_path": "build/android-arm/target/vehicle-quick-fix.o",
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"
@@ -1152,11 +1102,6 @@
       "name": "custom-scene-manager-set-low-res-city",
       "target_path": "build/android-arm/target/custom-scene-manager-set-low-res-city.o",
       "base_path": "build/android-arm/base/custom-scene-manager-set-low-res-city.objdiff.elf"
-    },
-    {
-      "name": "light-factory-create-material",
-      "target_path": "build/android-arm/target/light-factory-create-material.o",
-      "base_path": "build/android-arm/base/light-factory-create-material.objdiff.elf"
     },
     {
       "name": "info-about-notify",
@@ -2342,6 +2287,11 @@
       "name": "tu-application",
       "target_path": "build/android-arm/target/tu-application.o",
       "base_path": "build/android-arm/base/tu-application.objdiff.elf"
+    },
+    {
+      "name": "tu-cgame-factory",
+      "target_path": "build/android-arm/target/tu-cgame-factory.o",
+      "base_path": "build/android-arm/base/tu-cgame-factory.objdiff.elf"
     }
   ]
 }
