@@ -23,6 +23,8 @@
 
 extern "C" int printf(const char* format, ...);
 
+extern bool gDebugTestRay;
+
 void CustomFree(void* pointer, int pool);
 
 namespace glitch {
@@ -51,6 +53,11 @@ public:
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     vector3d<T>& normalize();
 
@@ -59,7 +66,22 @@ public:
 template<class T> class CMatrix4;
 class quaternion;
 }
-namespace video { class IVideoDriver; }
+namespace video {
+class IVideoDriver;
+
+class SColor {
+public:
+    SColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
+    {
+        this->b = b;
+        this->g = g;
+        this->r = r;
+        this->a = a;
+    }
+
+    unsigned char b, g, r, a;
+};
+}
 namespace io { class IAttributes; class SAttributeReadWriteOptions; }
 namespace collada { class CColladaFactory; }
 namespace scene {
@@ -420,6 +442,12 @@ public:
     void goToSide(bool left);
 };
 
+class GS3DStuff {
+public:
+    static void draw3DLineBuffered(const Vector3& from, const Vector3& to,
+                                   glitch::video::SColor color);
+};
+
 class SpawnPoint {
 public:
     static void IgnoreIgnoreSpawnRadius(float seconds);
@@ -499,6 +527,8 @@ public:
     virtual void playSFX(int);                                            // 51 (+0xcc)
 
     bool isEnabled() const;
+    bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
+                 Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
 
     static signed char s_type[];
 
@@ -608,6 +638,7 @@ public:
     virtual void show(bool);
     virtual void hide();
     virtual void damageArmor(int);
+    virtual void debug(glitch::video::IVideoDriver*);
     virtual void onEvent(const IEvent*, const EventManager*);             // 90
     virtual void* getAIController() const;
     virtual bool hasGun() const;
@@ -658,7 +689,9 @@ public:
     int loaded4ec;                                  // +0x4ec
     unsigned char unobserved4f0[0x4f4 - 0x4f0];
     b2FilterData collisionFilter;                   // +0x4f4
-    unsigned char unobserved4fa[0x550 - 0x4fa];
+    unsigned char unobserved4fa[0x514 - 0x4fa];
+    Vector3 destination;                            // +0x514
+    unsigned char unobserved520[0x550 - 0x520];
     b2Body* body;                                   // +0x550
     unsigned char unobserved554[0x558 - 0x554];
     Vehicle* vehicle;                               // +0x558
@@ -906,9 +939,12 @@ public:
     bool cinematicVehicle;                          // +0x714
     unsigned char unobserved715;
     bool invulnerable;                              // +0x716
-    unsigned char unobserved717[0x71c - 0x717];
-    bool stopFlag71c;                               // +0x71c
-    unsigned char unobserved71d[0x748 - 0x71d];
+    unsigned char unobserved717[0x718 - 0x717];
+    float moveX;                                    // +0x718, last sideways move input
+    bool stopFlag71c;                               // +0x71c, move input is fully forward
+    unsigned char unobserved71d[0x720 - 0x71d];
+    unsigned int destinationCancelTime;             // +0x720
+    unsigned char unobserved724[0x748 - 0x724];
     bool rich;                                      // +0x748
     unsigned char unobserved749[0x74c - 0x749];
     int cash;                                       // +0x74c
@@ -1366,6 +1402,28 @@ bool Player::isFacingTarget()
 Weapon* Player::getWeapon() const
 {
     return WeaponManager::s_weaponManager->getCurrentWeapon(*getWeaponInfos());
+}
+
+// Draws a ray from the chest along the facing direction, and the surface normal where it hits.
+void Player::debug(glitch::video::IVideoDriver* driver)
+{
+    Character::debug(driver);
+    if (gDebugTestRay) {
+        Vector3 hit(0.0f, 0.0f, 0.0f);
+        Vector3 normal(0.0f, 0.0f, 0.0f);
+        if (!TestRay(GetPosition() + Vector3(0.0f, 0.0f, 50.0f), GetFront() * 2000.0f, true, true,
+                     false, &hit, &normal, 0, 0)) {
+            GS3DStuff::draw3DLineBuffered(GetPosition() + Vector3(0.0f, 0.0f, 50.0f), hit,
+                                          glitch::video::SColor(255, 255, 255, 255));
+            GS3DStuff::draw3DLineBuffered(hit, hit + normal * 300.0f,
+                                          glitch::video::SColor(255, 255, 255, 255));
+        } else {
+            GS3DStuff::draw3DLineBuffered(
+                GetPosition() + Vector3(0.0f, 0.0f, 50.0f),
+                GetPosition() + Vector3(0.0f, 0.0f, 50.0f) + GetFront() * 2000.0f,
+                glitch::video::SColor(255, 255, 255, 255));
+        }
+    }
 }
 
 void Player::updateAnim(float time)
