@@ -6,10 +6,8 @@
 // units CharacterAnimatorSetMainAnimation.cpp and CharacterAnimatorSetAnimationClip.cpp, on
 // one class view. Functions appear in retail address order.
 // Not reconstructed here yet: updateMotion (draft in
-// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), updateAnimation,
-// setSubAnimation and the static initializer.
-// Not reconstructed here yet: updateMotion, updateAnimation, setSubAnimation and
-// isCurrentMainAnimation.
+// nonmatching/characters/CharacterAnimatorUpdateMotion.cpp), updateAnimation and
+// setSubAnimation.
 //
 // Reconstructed from Miami retail assembly (no West Coast Hustle counterpart for most
 // bodies). Partial Miami ABI views only; field names are provisional.
@@ -19,19 +17,6 @@
 // at +0x2b8, the animation tree at +0x2d0 and its selector at +0x2d4, then five 32-byte
 // animation clips from +0x2d8: +0x2f8 is the main clip and +0x318 the sub clip, which
 // starts at animation -2. GCC 4.4 emits identical complete (C1) and base (C2) bodies.
-
-// Shared header static; its dynamic initialisation is the TU's static initializer.
-namespace glitch {
-namespace core {
-template <class T> struct vector3d {
-    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
-    T X, Y, Z;
-};
-}
-namespace ps {
-static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
-}
-}
 
 namespace glitch {
 namespace core {
@@ -56,6 +41,10 @@ struct vector3d {
     T Y;
     T Z;
 };
+}
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 namespace scene {
 class ISceneNode;
