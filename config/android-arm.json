@@ -14639,6 +14639,10 @@
           "kind": "code",
           "address": "0x3452dd"
         },
+        "_ZN4Moto10spinWheelsEf": {
+          "kind": "code",
+          "address": "0x34541d"
+        },
         "_ZN4Moto17ResetBodyPositionEv": {
           "kind": "code",
           "address": "0x345871"
@@ -14903,6 +14907,33 @@
           "size": 12,
           "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
           "plt_got": "0x674038"
+        },
+        "_ZN6glitch4core10quaternion13fromAngleAxisEfRKNS0_8vector3dIfEE": {
+          "address": "0x2a5085",
+          "size": 66,
+          "sha256": "4464cc8c262a1301c2f81215b9bb06964e5c39c925df32b3fa99cf0895d11276"
+        },
+        "_ZN6glitch4core10quaternion3setEfff": {
+          "address": "0x29f929",
+          "size": 400,
+          "sha256": "6fc91868cd7cddd4f3f764a170c26b6d9ac215f9baac560fc839f933dc20dce9"
+        },
+        "_ZNK6glitch4core10quaternionmlERKS1_": {
+          "address": "0x30be21",
+          "size": 282,
+          "sha256": "1d8e033de109a17b3cd0731dca40f6ca2787fd8dd72df26c61818f9f37e203ad"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
+        "sqrtf": {
+          "address": "0x27e6b8",
+          "size": 12,
+          "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
+          "plt_got": "0x673c88"
         }
       },
       "external_globals": {

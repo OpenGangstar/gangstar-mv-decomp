@@ -14,6 +14,7 @@ void* CustomAlloc(unsigned int size, const char* file, int line, int category);
 inline void* operator new[](unsigned int, void* where) { return where; }
 
 extern "C" long lrand48();
+extern "C" float sqrtf(float value);
 
 // Bionic's rand() is lrand48().
 static inline int rand()
@@ -61,6 +62,13 @@ public:
         Z = other.Z;
         return *this;
     }
+    vector3d& operator*=(const T v)
+    {
+        X *= v;
+        Y *= v;
+        Z *= v;
+        return *this;
+    }
     vector3d operator+(const vector3d& other) const
     {
         return vector3d(X + other.X, Y + other.Y, Z + other.Z);
@@ -74,12 +82,26 @@ public:
     {
         return X * other.X + Y * other.Y + Z * other.Z;
     }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
 };
 typedef vector3d<float> vector3df;
 
+const float DEGTORAD = 3.14159265359f / 180.0f;
+
 class quaternion {
 public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion(const vector3df& vec) { set(vec.X, vec.Y, vec.Z); }
+    quaternion operator*(const quaternion& other) const;
+    quaternion& set(float x, float y, float z);
+    quaternion& fromAngleAxis(float angle, const vector3df& axis);
     void toEulerDegree(vector3df& euler) const;
+
+    float X;
+    float Y;
+    float Z;
+    float W;
 };
 }  // namespace core
 
@@ -132,7 +154,9 @@ public:
     VSLOT(19) VSLOT(20) VSLOT(21) VSLOT(22)
     virtual void addChild(ISceneNode* child);         // +0x5c
     VSLOT(24) VSLOT(25) VSLOT(26) VSLOT(27) VSLOT(28) VSLOT(29)
-    VSLOT10(3)
+    VSLOT(30) VSLOT(31) VSLOT(32) VSLOT(33) VSLOT(34) VSLOT(35) VSLOT(36) VSLOT(37)
+    virtual const core::quaternion& getRotation() const;         // +0x98
+    virtual void setRotation(const core::quaternion& rotation);  // +0x9c
     virtual const core::vector3df& getPosition() const;          // +0xa0
     virtual void setPosition(const core::vector3df& position);   // +0xa4
     VSLOT(42) VSLOT(43) VSLOT(44) VSLOT(45)
@@ -163,9 +187,35 @@ typedef glitch::core::vector3df Vector3;
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x_, float y_) : x(x_), y(y_) {}
+    void Set(float x_, float y_)
+    {
+        x = x_;
+        y = y_;
+    }
+    float Length() const { return sqrtf(x * x + y * y); }
     float x;
     float y;
 };
+
+// The Box2D 2.0 operators: each fills a local through Set and returns it.
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
+}
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x - b.x, a.y - b.y);
+    return v;
+}
+inline b2Vec2 b2Cross(float s, const b2Vec2& a)
+{
+    b2Vec2 v;
+    v.Set(-s * a.y, s * a.x);
+    return v;
+}
 
 class b2Body {
 public:
@@ -176,9 +226,18 @@ public:
         m_flags &= ~e_sleepFlag;
         m_sleepTime = 0.0f;
     }
+    b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2& worldPoint) const
+    {
+        return m_linearVelocity + b2Cross(m_angularVelocity, worldPoint - m_center);
+    }
 
     unsigned short m_flags;
-    unsigned char pad[140 - 2];
+    unsigned char unobserved2[44 - 2];
+    b2Vec2 m_center;             // +44, m_sweep.c
+    unsigned char unobserved52[64 - 52];
+    b2Vec2 m_linearVelocity;     // +64
+    float m_angularVelocity;     // +72
+    unsigned char unobserved76[140 - 76];
     float m_sleepTime;
 };
 
@@ -454,6 +513,7 @@ public:
     virtual void respondToCollision(const Vector3&, float);
     virtual float getMaxSpeed() const;
 
+    Character* getDriver() const { return driver; }
     void loadExplosion(const char* animation);
     void enableBackfaceCulling(bool enabled);
     void CreateBody();
@@ -471,7 +531,10 @@ public:
     float brakeReverseForce;                    // +0x94
     unsigned char unknown98[0xfc - 0x98];
     unsigned int wheelSpacing;                  // +0xfc
-    unsigned char unknown100[0x180 - 0x100];
+    unsigned char unknown100[0x128 - 0x100];
+    glitch::core::vector3df previousVelocity;   // +0x128
+    glitch::core::vector3df velocity;           // +0x134
+    unsigned char unknown140[0x180 - 0x140];
     unsigned int flags;                         // +0x180
     unsigned char unknown184[0x190 - 0x184];
     float brakeScale;                           // +0x190
@@ -487,13 +550,18 @@ public:
     glitch::core::vector3df wheelCentre;        // +0x238
     unsigned char unknown244[0x250 - 0x244];
     b2Body* body;                               // +0x250
-    unsigned char unknown254[0x278 - 0x254];
+    unsigned char unknown254[0x268 - 0x254];
+    float steeringAngle;                        // +0x268
+    unsigned char unknown26c[0x278 - 0x26c];
     glitch::scene::ISceneNode* bodyMorpher;     // +0x278
     unsigned char unknown27c[0x280 - 0x27c];
     Character* driver;                          // +0x280
-    unsigned char unknown284[0x3d4 - 0x284];
+    float distanceSQ;                           // +0x284
+    float accelerationSQ;                       // +0x288
+    unsigned char unknown28c[0x3d4 - 0x28c];
     float unknown3d4;                           // +0x3d4
-    unsigned char unknown3d8[0x3fc - 0x3d8];
+    float spinAngle;                            // +0x3d8
+    unsigned char unknown3dc[0x3fc - 0x3dc];
     float resetDistance;                        // +0x3fc
     unsigned char unknown400[0x41c - 0x400];
 };
@@ -840,6 +908,41 @@ Moto::Moto()
         "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Vehicle\\Moto.cpp", 62, 2)) WheelInfo[wheelCount];
     for (int i = 0; i < wheelCount; i++)
         wheels[i].reset();
+}
+
+// Turns both wheel nodes by the distance their contact points covered. During a burnout only the
+// back wheel spins and the front wheel keeps the steering rotation. A wheel turns with the speed of
+// the body at its contact point, reversed unless the control mode is 3.
+void Moto::spinWheels(float dt)
+{
+    distanceSQ += velocity.getLengthSQ();
+    accelerationSQ += velocity.getLengthSQ() - previousVelocity.getLengthSQ();
+
+    Vector3 euler;
+    wheels[1].node->getRotation().toEulerDegree(euler);
+    euler *= glitch::core::DEGTORAD;
+    if (unknown450)
+        wheels[1].node->setRotation(glitch::core::quaternion(euler + Vector3(dt * 50.0f, 0.0f, 0.0f)));
+    else
+        wheels[1].node->setRotation(glitch::core::quaternion(euler + Vector3(
+            (controlMode != 3 ? -1.0f : 1.0f)
+                * body->GetLinearVelocityFromWorldPoint(b2Vec2(wheels[1].f0c / 100.0f, wheels[1].f10 / 100.0f)).Length()
+                / 25.0f * dt / 16.666666f,
+            0.0f, 0.0f)));
+    spinAngle += (controlMode != 3 ? -1.0f : 1.0f)
+        * body->GetLinearVelocityFromWorldPoint(b2Vec2(wheels[0].f0c / 100.0f, wheels[0].f10 / 100.0f)).Length()
+        / 25.0f * dt / 16.666666f;
+
+    glitch::core::quaternion steering;
+    glitch::core::quaternion spin;
+    steering.fromAngleAxis(-steeringAngle, Vector3(0.0f, 0.0f, 1.0f));
+    spin.fromAngleAxis(spinAngle, Vector3(1.0f, 0.0f, 0.0f));
+    if (unknown450)
+        wheels[0].node->setRotation(steering);
+    else if (velocity.getLengthSQ() > 0.0f || getDriver() == Player::s_player)
+        wheels[0].node->setRotation(steering * spin);
+    else
+        wheels[0].node->setRotation(spin);
 }
 
 void Moto::ResetBodyPosition()
