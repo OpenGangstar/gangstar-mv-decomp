@@ -32857,7 +32857,8 @@
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fsigned-char"
       ],
       "symbols": {
         "_ZNK13StringManager11getFontNameEv": {
@@ -32888,6 +32889,10 @@
           "kind": "code",
           "address": "0x365e75"
         },
+        "_ZN13StringManager9formatURLEPKcPc": {
+          "kind": "code",
+          "address": "0x365ea9"
+        },
         "_ZN13StringManager5isURLEPKc": {
           "kind": "code",
           "address": "0x365ee9"
@@ -32895,6 +32900,10 @@
         "_Z6strRevPc": {
           "kind": "code",
           "address": "0x365f05"
+        },
+        "_Z7strchrsPcPKc": {
+          "kind": "code",
+          "address": "0x365f29"
         },
         "_ZN13StringManagerC1Ev": {
           "kind": "code",
@@ -32958,11 +32967,23 @@
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
         "memset": {
           "address": "0x27e958",
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
         },
         "strcpy": {
           "address": "0x27ea00",
@@ -33008,6 +33029,18 @@
           "address": "0x5c4ce4",
           "size": 20,
           "sha256": "3affdf65152f5d53d0d746949709f0c3198b80cc37e30ea17b3af8e3c7af491e"
+        },
+        ".rodata._ZL12kUrlFontOpen": {
+          "address": "0x5c4cf8",
+          "size": 24,
+          "sha256": "feaba321e39a9b2a3892d9611c6078596d9ef93b68004ccf93ead01a8f5f006b"
+        },
+        ".rodata._ZL10kFontClose": {
+          "address": "0x5c3074",
+          "size": 8,
+          "sha256": "dfc91f7e8abb70a724862883965bdb5e8140bde1a3a0af94fefd6b65091800b0",
+          "merged_foreign": true,
+          "suffix": true
         },
         ".rodata._ZL5kHttp": {
           "address": "0x5c4d10",
