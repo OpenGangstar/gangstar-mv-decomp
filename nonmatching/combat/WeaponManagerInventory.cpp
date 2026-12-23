@@ -108,34 +108,26 @@ public:
     Weapon* getWeaponInList(int index, WeaponInfos& infos);
     bool isWeaponUsable(Character& character, Weapon* weapon);
 
-    bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
     int nextWeapon(Character& character, WeaponInfos& infos, int step);
 };
-
-bool WeaponManager::isWeaponUsableFromVehicle(Character& character, Weapon* weapon)
-{
-    if (character.getVehicle()->GetMetatype() == 62 && weapon->GetMetatype() == 117)
-        return true;
-    if (character.getVehicle()->GetMetatype() == 62)
-        return false;
-    if (!weapon->isGun() || weapon->isTwoHanded() || weapon->isDouble())
-        return false;
-    return !weapon->isProjectile();
-}
 
 int WeaponManager::nextWeapon(Character& character, WeaponInfos& infos, int step)
 {
     int i = infos.current;
-    do {
+    for (;;) {
         i += step;
         if (i > 15)
             i = 1;
         if (i < 1)
             i = 15;
-        if (infos.weapons[i]->isLocked() || !isWeaponUsable(character, infos.weapons[i]))
-            continue;
-        infos.current = i;
-        break;
-    } while (i != infos.current);
+        if (!infos.weapons[i]->isLocked()) {
+            if (isWeaponUsable(character, infos.weapons[i])) {
+                infos.current = i;
+                break;
+            }
+        }
+        if (i == infos.current)
+            break;
+    }
     return infos.weapons[i]->getWeaponType();
 }

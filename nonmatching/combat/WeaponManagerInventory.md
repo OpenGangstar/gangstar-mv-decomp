@@ -1,29 +1,40 @@
-# WeaponManager inventory helpers (nonmatching)
+# WeaponManager::nextWeapon (nonmatching)
 
-Two near matches. `addWeapon` and `unlockWeapon`, which used to be here, match and are in
-src/game/combat/WeaponManager.cpp, unit `tu-weapon-manager`. Each needs only externals: the
-Weapon predicates, WeaponManager::isWeaponUsable and LevelObject::GetMetatype. Flags are the
-standard Thumb set.
+0x2c7c0c, 94 bytes (compiled 94), 6 attempts, at the limit. The saved form differs from retail in one
+instruction: `cmp r3, r4` where retail has `cmp r4, r3` (+0x24, the test of `i` against `infos.current`).
 
-## isWeaponUsableFromVehicle, 0x2c7b78, 112 bytes, 3 attempts
-The instructions are identical to retail, but GCC lays out the blocks
-differently:
-- Retail places the `weapon->GetMetatype() == 117` block (vehicle metatype 62)
-  directly after the `return false` epilogue, and the isTwoHanded/isDouble/
-  isProjectile chain last.
-- The compiled version places the chain first and the 117 block last.
+`addWeapon`, `unlockWeapon` and `isWeaponUsableFromVehicle`, which used to be here, match and are in
+src/game/combat/WeaponManager.cpp, unit `tu-weapon-manager`. The function needs only externals: the
+Weapon predicates and WeaponManager::isWeaponUsable. Flags are those of the unit.
 
-Attempts: separate early returns; an `&&` chain; `!isGun() || ...` with
-`return !isProjectile()`. All three gave identical output.
+## The layout, solved by attempt 6
 
-## nextWeapon, 0x2c7c0c, 94 bytes (compiled 94), 5 attempts
-Same calls and tests; the loop layout differs, 68 bytes outside relocations:
-- Retail enters with `b` to the step and tests `i == current` with `beq exit`
-  directly before the step.
-- The compiled version falls into the step and tests with `bne` back to it.
+Attempts 1 to 5 (for(;;) with breaks; do/while with separate wrap ifs; inverted found-test with continue;
+`while (true)` with `else if (i <= 0)` for the second wrap and a break at the end; a `done` flag as the loop
+condition) all tested `isLocked() || !isWeaponUsable()` in one condition. With calls in the operands GCC 4.4
+stores that condition in a temporary and tests it once more. Jump threading removes the second test, but
+the compare block at the end of the loop keeps the frequency 1450 of 10000. Block reordering rotates a loop
+only when its back edge has more than 4/5 of the header's frequency, so it did not rotate this one.
 
-Attempts: for(;;) with breaks; do/while with separate wrap ifs; inverted
-found-test with continue; in `tu-weapon-manager`, `while (true)` with
-`else if (i <= 0)` for the second wrap and a break at the end; the same with a
-`done` flag as the loop condition. The last two give identical bytes, and all
-five have the layout above. No explanation for the retail layout is known.
+Two nested `if` statements have no temporary. The compare block then has frequency 9869, the back edge
+8490, and the loop is rotated so that the step is its last block. That is the retail layout.
+
+## The next form
+
+The compare is the only difference left. In `if (i == infos.current) break;` the front end puts the
+member first. The `do { ... } while (i != infos.current);` of the earlier forms gave `cmp r4, r3`. The same
+nested tests inside that `do`/`while` have the same control flow, so they should give retail's bytes:
+
+    do {
+        ... wrap i, then the two nested ifs with the store and break ...
+    } while (i != infos.current);
+
+It would be the seventh form, so it was not compiled.
+
+## isWeaponUsableFromVehicle (0x2c7b78), matched with the fourth form
+
+The cause was the same. `a && b` with calls gets a temporary, so the call after it is not seen as a block that the
+first test guards. The first test then gets 13.7% (constant compare and guarded call), and the block of the
+second test has frequency 1371. As nested `if` statements both successors of the first test contain a guarded
+call, the two predictions cancel, and the block gets 2800. Block reordering takes it one round earlier,
+before the `isTwoHanded` chain, as in retail.

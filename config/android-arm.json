@@ -21802,6 +21802,10 @@
           "kind": "code",
           "address": "0x2c7b51"
         },
+        "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
+          "kind": "code",
+          "address": "0x2c7b79"
+        },
         "_ZN13WeaponManager14isWeaponUsableER9CharacterP6Weapon": {
           "kind": "code",
           "address": "0x2c7be9"
@@ -21883,11 +21887,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
-          "address": "0x2c7b79",
-          "size": 112,
-          "sha256": "b9a14de1faae084a198b51c59e2ec9b248cff248ec2cb4779b1877fa88e55e8c"
         },
         "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
           "address": "0x29d8a9",
@@ -22002,6 +22001,16 @@
           "address": "0x2c5589",
           "size": 8,
           "sha256": "a9abcd5d87d3f60ec36d4ca35a25b176b7bf046cde6902b4bb911b1589617e58"
+        },
+        "_ZNK6Weapon12isProjectileEv": {
+          "address": "0x2c55e1",
+          "size": 16,
+          "sha256": "5d1dd5d89ec3857896026e6bc18924e6672b1ccb75d5179cc9af75e9767f793b"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
         }
       },
       "external_globals": {

@@ -414,6 +414,19 @@ void WeaponManager::releaseWeaponInfos(WeaponInfos* infos) const
     }
 }
 
+bool WeaponManager::isWeaponUsableFromVehicle(Character& character, Weapon* weapon)
+{
+    if (character.getVehicle()->GetMetatype() == 62) {
+        if (weapon->GetMetatype() == 117)
+            return true;
+    }
+    if (character.getVehicle()->GetMetatype() == 62)
+        return false;
+    if (!weapon->isGun() || weapon->isTwoHanded() || weapon->isDouble())
+        return false;
+    return !weapon->isProjectile();
+}
+
 bool WeaponManager::isWeaponUsable(Character& character, Weapon* weapon)
 {
     if (!character.isInAVehicle())
