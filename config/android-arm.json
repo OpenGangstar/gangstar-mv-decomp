@@ -66650,6 +66650,81 @@
       "extra_definitions": [
         "_ZTV9ResStream"
       ]
+    },
+    "tu-mini-map": {
+      "source": "src/game/hud/MiniMap.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fno-zero-initialized-in-bss"
+      ],
+      "verification_mode": "miami_tu_v1",
+      "symbols": {
+        "_ZN12TargetMarker11getInstanceEv": {
+          "kind": "code",
+          "address": "0x2bba91"
+        }
+      },
+      "external_functions": {
+        "_ZN12TargetMarkerC1Ev": {
+          "address": "0x2bf039",
+          "size": 18,
+          "sha256": "ef0b0055f26e70be40c010b622a168fe6d9162c0fbfff328dceb6513877036bf"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
+        }
+      },
+      "external_globals": {
+        "_ZGVZN12TargetMarker11getInstanceEvE3map": {
+          "got_slot": "0x675268"
+        },
+        "_ZN12TargetMarkerD1Ev": {
+          "got_slot": "0x675414"
+        },
+        "_ZZN12TargetMarker11getInstanceEvE3map": {
+          "got_slot": "0x674794"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
+        }
+      },
+      "extra_definitions": [
+        "_ZGVZN12TargetMarker11getInstanceEvE3map",
+        "_ZZN12TargetMarker11getInstanceEvE3map"
+      ],
+      "tu": {
+        "name": "MiniMap.cpp",
+        "file_symbol_index": 3493
+      },
+      "kept_weak": [
+        "_ZN12TargetMarker11getInstanceEv"
+      ]
     }
   }
 }

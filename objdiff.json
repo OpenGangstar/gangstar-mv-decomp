@@ -1467,6 +1467,11 @@
       "name": "tu-res-stream",
       "target_path": "build/android-arm/target/tu-res-stream.o",
       "base_path": "build/android-arm/base/tu-res-stream.objdiff.elf"
+    },
+    {
+      "name": "tu-mini-map",
+      "target_path": "build/android-arm/target/tu-mini-map.o",
+      "base_path": "build/android-arm/base/tu-mini-map.objdiff.elf"
     }
   ]
 }
