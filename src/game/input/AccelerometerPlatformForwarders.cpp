@@ -3,6 +3,8 @@
 // MIT notice retained in ../world/WCH-LICENSE.txt. AccelerometerBase::update moved to the
 // AccelerometerBase.cpp TU unit and AccelerometerAndroid::moved to the
 // AccelerometerAndroid.cpp TU unit.
+// reconstructed from Miami retail assembly (same body as the iPhone variant,
+// now in AccelerometerIPhone.cpp).
 
 class AccelerometerBase {
 public:
@@ -11,12 +13,3 @@ public:
     void moved(float x, float y, float z);
 };
 
-class AccelerometerIPhone : public AccelerometerBase {
-public:
-    void moved(float x, float y, float z);
-};
-
-void AccelerometerIPhone::moved(float x, float y, float z)
-{
-    AccelerometerBase::moved(-x, -y, -z);
-}

@@ -3492,6 +3492,11 @@
       "name": "tu-cover-object",
       "target_path": "build/android-arm/target/tu-cover-object.o",
       "base_path": "build/android-arm/base/tu-cover-object.objdiff.elf"
+    },
+    {
+      "name": "tu-accelerometer-iphone",
+      "target_path": "build/android-arm/target/tu-accelerometer-iphone.o",
+      "base_path": "build/android-arm/base/tu-accelerometer-iphone.objdiff.elf"
     }
   ]
 }

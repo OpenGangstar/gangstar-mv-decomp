@@ -6,6 +6,8 @@
 // assembly. The AccelerometerBase, AccelerometerGlf and EvAcceleration members
 // moved to the AccelerometerBase.cpp TU unit, the AccelerometerAndroid ones to
 // AccelerometerAndroid.cpp.
+// The Android and Glf accelerometer structors are reconstructed from Miami
+// retail assembly.
 // Reference license retained in ../rendering/WCH-LICENSE.txt.
 
 class IUpdatable {
@@ -45,18 +47,6 @@ private:
 
 // Platform accelerometers. update() is declared ahead of each destructor so
 // the class vtables stay external to this translation unit.
-class AccelerometerIPhone : public AccelerometerBase {
-public:
-    AccelerometerIPhone();
-    virtual void update(double elapsed);
-    virtual ~AccelerometerIPhone();
-};
-
-AccelerometerIPhone::~AccelerometerIPhone()
-{
-}
-
-AccelerometerIPhone::AccelerometerIPhone()
 {
 }
 
