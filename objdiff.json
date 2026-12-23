@@ -3232,6 +3232,11 @@
       "name": "tu-gs3dstuff",
       "target_path": "build/android-arm/target/tu-gs3dstuff.o",
       "base_path": "build/android-arm/base/tu-gs3dstuff.objdiff.elf"
+    },
+    {
+      "name": "tu-wheel",
+      "target_path": "build/android-arm/target/tu-wheel.o",
+      "base_path": "build/android-arm/base/tu-wheel.objdiff.elf"
     }
   ]
 }

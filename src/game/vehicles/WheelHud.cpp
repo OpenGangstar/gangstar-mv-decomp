@@ -1,4 +1,7 @@
 // Reconstructed from Miami retail assembly.
+// EvWheelTurn's retail-WEAK destructors, emitted through Wheel::processTouch
+// (a near miss compiled here as an uncredited extra). The rest of Wheel.cpp
+// is in tu-wheel.
 
 class ASprite;
 
@@ -17,16 +20,6 @@ class EvWheelTurn : public IEvent
 public:
     EvWheelTurn(bool direction, float amount)
         : IEvent(14), m_direction(direction), m_amount(amount) {}
-
-    bool m_direction;
-    float m_amount;
-};
-
-class EvWheelReleased : public IEvent
-{
-public:
-    EvWheelReleased(bool direction, float amount)
-        : IEvent(15), m_direction(direction), m_amount(amount) {}
 
     bool m_direction;
     float m_amount;
@@ -154,42 +147,6 @@ public:
     char m_pad60[0x68 - 0x60];
     unsigned int m_range;   // 0x68
 };
-
-void Wheel::update(double dt)
-{
-    Application* application = Application::GetInstance();
-    float scaleX = 0.0f;
-    float scaleY = 0.0f;
-    application->GetScreenScaleFactors(scaleX, scaleY);
-    if (isEnabled())
-    {
-        TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
-        const float& sx = scaleX;
-        const float& sy = scaleY;
-        HudTouchRegion rect;
-        rect.x = sx * m_rect.x;
-        rect.y = sy * m_rect.y;
-        rect.w = sx * m_rect.w;
-        rect.h = sy * m_rect.h;
-        int id = touchScreen->getTouchInRect(&rect);
-        if (id == -1)
-            processTouchRelease();
-        else
-            processTouch(id);
-    }
-}
-
-void Wheel::processTouchRelease()
-{
-    if ((m_flags & 1) && (m_flags & 2))
-        EventManager::s_eventManager->raise(EvWheelReleased(m_direction, m_amount));
-    if (m_flags & 1)
-    {
-        m_flags &= ~2;
-        m_touchId = 0;
-        m_alpha = 255;
-    }
-}
 
 void Wheel::processTouch(long id)
 {

@@ -1,5 +1,5 @@
-// Reconstructed from Miami retail assembly. Simple Vehicle (and Wheel)
-// members: empty hooks, constant answers and field accessors.
+// Reconstructed from Miami retail assembly. Simple Vehicle members
+// (Wheel::setHand is in Wheel.cpp): empty hooks, constant answers and field accessors.
 // Vehicle offsets used here:
 //   +0x126 low-vehicle flag, +0x150 left door node, +0x160 skin mesh,
 //   +0x174 turning-right flag, +0x178 turn intensity, +0x17c motion pitch,
@@ -15,13 +15,6 @@ class ITimelineController;
 class LevelObject;
 class Character;
 class b2Body;
-
-class Wheel {
-public:
-    void setHand(bool hand);
-};
-
-void Wheel::setHand(bool) {}
 
 class Vehicle {
 public:

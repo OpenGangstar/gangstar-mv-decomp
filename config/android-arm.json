@@ -19164,12 +19164,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN5Wheel7setHandEb": {
-          "kind": "code",
-          "address": "0x2c0881"
-        }
-      }
+      "symbols": {}
     },
     "car-morphing-mesh-weights": {
       "source": "src/game/vehicles/CarMorphingMeshWeights.cpp",
@@ -27449,34 +27444,6 @@
         "-fno-rtti"
       ],
       "symbols": {
-        "_ZN5Wheel6updateEd": {
-          "kind": "code",
-          "address": "0x2c0921"
-        },
-        "_ZN5Wheel19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2c09c5"
-        },
-        "_ZThn8_N5Wheel19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2c09b0"
-        },
-        "_ZN5WheelD1Ev": {
-          "kind": "code",
-          "address": "0x2c08f5"
-        },
-        "_ZN5WheelD0Ev": {
-          "kind": "code",
-          "address": "0x2c0dd5"
-        },
-        "_ZThn4_N5WheelD1Ev": {
-          "kind": "code",
-          "address": "0x2c08e0"
-        },
-        "_ZThn4_N5WheelD0Ev": {
-          "kind": "code",
-          "address": "0x2c0dc0"
-        },
         "_ZN11EvWheelTurnD1Ev": {
           "kind": "code",
           "address": "0x2c0851"
@@ -27484,47 +27451,18 @@
         "_ZN11EvWheelTurnD0Ev": {
           "kind": "code",
           "address": "0x2c08c1"
-        },
-        "_ZN15EvWheelReleasedD1Ev": {
-          "kind": "code",
-          "address": "0x2c0869"
-        },
-        "_ZN15EvWheelReleasedD0Ev": {
-          "kind": "code",
-          "address": "0x2c08a1"
         }
       },
       "external_functions": {
-        "_ZN10HudElementD2Ev": {
-          "address": "0x2ba845",
-          "size": 48,
-          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
-        },
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
         "_ZN12EventManager5raiseERK6IEvent": {
           "address": "0x370ffd",
           "size": 110,
           "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
         },
-        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
-          "address": "0x2836e9",
-          "size": 56,
-          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
-        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
         }
       },
       "external_globals": {
@@ -27533,12 +27471,6 @@
         },
         "_ZN15TouchScreenBase17s_touchScreenBaseE": {
           "got_slot": "0x6740dc"
-        },
-        "_ZTV15EvWheelReleased": {
-          "got_slot": "0x676460"
-        },
-        "_ZTV5Wheel": {
-          "got_slot": "0x674804"
         },
         "_ZTV6IEvent": {
           "got_slot": "0x6744b4"
@@ -27550,8 +27482,6 @@
         "_ZN6IEventD1Ev",
         "_ZNK6IEvent10getEventIDEv",
         "_ZTV11EvWheelTurn",
-        "_ZTV15EvWheelReleased",
-        "_ZTV5Wheel",
         "_ZTV6IEvent",
         "_ZThn8_N5Wheel12processTouchEl"
       ]
@@ -72972,6 +72902,134 @@
         "_ZN11CHudManager21isAnyMessageDisplayedEv",
         "_ZNK9Character12isInAVehicleEv"
       ]
+    },
+    "tu-wheel": {
+      "source": "src/game/vehicles/Wheel.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN15EvWheelReleasedD1Ev": {
+          "kind": "code",
+          "address": "0x2c0869"
+        },
+        "_ZN5Wheel7setHandEb": {
+          "kind": "code",
+          "address": "0x2c0881"
+        },
+        "_ZN15EvWheelReleasedD0Ev": {
+          "kind": "code",
+          "address": "0x2c08a1"
+        },
+        "_ZThn4_N5WheelD1Ev": {
+          "kind": "code",
+          "address": "0x2c08e0"
+        },
+        "_ZN5WheelD1Ev": {
+          "kind": "code",
+          "address": "0x2c08f5"
+        },
+        "_ZN5Wheel6updateEd": {
+          "kind": "code",
+          "address": "0x2c0921"
+        },
+        "_ZThn8_N5Wheel19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2c09b0"
+        },
+        "_ZN5Wheel19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2c09c5"
+        },
+        "_ZThn4_N5WheelD0Ev": {
+          "kind": "code",
+          "address": "0x2c0dc0"
+        },
+        "_ZN5WheelD0Ev": {
+          "kind": "code",
+          "address": "0x2c0dd5"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Wheel.cpp",
+        "file_symbol_index": 3925
+      },
+      "external_functions": {
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "address": "0x370ffd",
+          "size": 110,
+          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        }
+      },
+      "external_globals": {
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
+        },
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
+        },
+        "_ZTV15EvWheelReleased": {
+          "got_slot": "0x676460"
+        },
+        "_ZTV5Wheel": {
+          "got_slot": "0x674804"
+        },
+        "_ZTV6IEvent": {
+          "got_slot": "0x6744b4"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV15EvWheelReleased",
+        "_ZTV5Wheel"
+      ],
+      "comdat_referrers": {
+        "_ZTV15EvWheelReleased": {
+          "sha256": "fea8d1784554dda6cf4bd6f0f9245501ceaff78d18e305ea131d599ac26e1cfa",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        },
+        "_ZTV5Wheel": {
+          "sha256": "07fbd20057e7cba4fbe4b2b089b52283e4a90fff1be27f4214e880ea7ce18b5e",
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
+      }
     }
   }
 }
