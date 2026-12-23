@@ -71,3 +71,20 @@ can print the real ones.
   checkForDespawn, checkPickableProximity, CleanNode, FindAMesh,
   setPerformanceType, SCustomBatchCompileCallback::operator() and
   CreateStaticBodies.
+
+## Static initializer and .bss (round 8)
+
+The unit now selects `_GLOBAL__I_` (0x291020, 392 bytes) and defines the whole
+.bss of the file, 0x681500 to 0x9ed66c. Every address, size and name comes from
+the retail symbol table; the constructors and their order come from the listing.
+
+- The function-local statics of `updateStreaming` and `streamingUpdate` come
+  first because GCC now emits the initializer after those functions. It does so
+  once the initializer contains inlined constructors (vectors, maps, the
+  `s_batchMesh` pointer). With only the four header statics it is emitted first,
+  which moved them ahead of the function statics.
+- `load`'s statics (`sAlreadyLoaded`, `sStoryBuffer`) are reserved with two
+  `used` placeholders, declared `foreign`, until `load` is selected.
+- The map header must set `_M_parent` before `_M_color`. The other order gives
+  392 bytes with the two stores swapped.
+- 4 forms were compiled for the initializer; the fourth is exact.

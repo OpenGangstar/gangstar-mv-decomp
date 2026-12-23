@@ -51089,6 +51089,11 @@
         "_ZN27SCustomBatchCompileCallbackclEPN6glitch5scene10CBatchMeshEPvRKNS1_12SCompileInfoE": {
           "kind": "code",
           "address": "0x296b0d"
+        },
+        "_GLOBAL__I_.._sources_Game_States_GS3DStuff.cpp": {
+          "kind": "code",
+          "address": "0x291021",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -51677,6 +51682,12 @@
           "size": 544,
           "sha256": "4eece2fef2543924cbf7d2a44d1d7324d3d67ed48a191cc3764c8609a7f11b8b"
         },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
         "__aeabi_fadd": {
           "address": "0x27efdc",
           "size": 12,
@@ -51839,6 +51850,9 @@
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
         },
+        "_ZN5boost13intrusive_ptrI19CCustomBatchMeshExtED1Ev": {
+          "got_slot": "0x67703c"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
         },
@@ -51856,6 +51870,9 @@
         },
         "_ZN9GS3DStuff10s_lastTimeE": {
           "got_slot": "0x6757c8"
+        },
+        "_ZN9GS3DStuff10s_vehiclesE": {
+          "got_slot": "0x6760d4"
         },
         "_ZN9GS3DStuff11lightsNodesE": {
           "got_slot": "0x676aec"
@@ -51890,20 +51907,32 @@
         "_ZN9GS3DStuff16s_streamingTimerE": {
           "got_slot": "0x6766ec"
         },
+        "_ZN9GS3DStuff17BufferedLineColorE": {
+          "got_slot": "0x675334"
+        },
         "_ZN9GS3DStuff18s_customResFactoryE": {
           "got_slot": "0x676808"
         },
         "_ZN9GS3DStuff18s_streamingElapsedE": {
           "got_slot": "0x6749d0"
         },
+        "_ZN9GS3DStuff19BufferedLineIndexesE": {
+          "got_slot": "0x6746d4"
+        },
         "_ZN9GS3DStuff19s_streamingDurationE": {
           "got_slot": "0x675dcc"
+        },
+        "_ZN9GS3DStuff21BufferedLinePositionsE": {
+          "got_slot": "0x674b68"
         },
         "_ZN9GS3DStuff3gomE": {
           "got_slot": "0x6756f4"
         },
         "_ZN9GS3DStuff4cityE": {
           "got_slot": "0x675d24"
+        },
+        "_ZN9GS3DStuff6s_npcsE": {
+          "got_slot": "0x674998"
         },
         "_ZN9GS3DStuff6skyBoxE": {
           "got_slot": "0x67405c"
@@ -51922,6 +51951,39 @@
         },
         "_ZN9GS3DStuff9lightNodeE": {
           "got_slot": "0x674784"
+        },
+        "_ZN9GS3DStuff9s_playersE": {
+          "got_slot": "0x6765e0"
+        },
+        "_ZNSt3mapISsSsSt4lessISsESaISt4pairIKSsSsEEED1Ev": {
+          "got_slot": "0x6747d8"
+        },
+        "_ZNSt3mapISsjSt4lessISsESaISt4pairIKSsjEEED1Ev": {
+          "got_slot": "0x67549c"
+        },
+        "_ZNSt6vectorIN6glitch4core8vector3dIfEE13GameAllocatorIS3_EED1Ev": {
+          "got_slot": "0x674820"
+        },
+        "_ZNSt6vectorIN6glitch5video6SColorE13GameAllocatorIS2_EED1Ev": {
+          "got_slot": "0x675440"
+        },
+        "_ZNSt6vectorIP3NPC13GameAllocatorIS1_EED1Ev": {
+          "got_slot": "0x674d28"
+        },
+        "_ZNSt6vectorIP6Player13GameAllocatorIS1_EED1Ev": {
+          "got_slot": "0x676c24"
+        },
+        "_ZNSt6vectorIP7Vehicle13GameAllocatorIS1_EED1Ev": {
+          "got_slot": "0x674a24"
+        },
+        "_ZNSt6vectorIP9SpawnZone13GameAllocatorIS1_EED1Ev": {
+          "got_slot": "0x6763f8"
+        },
+        "_ZNSt6vectorIPN6glitch5scene10ISceneNodeE13GameAllocatorIS3_EED1Ev": {
+          "got_slot": "0x6755ac"
+        },
+        "_ZNSt6vectorIt13GameAllocatorItEED1Ev": {
+          "got_slot": "0x674fb4"
         },
         "_ZTV11b2CircleDef": {
           "got_slot": "0x676874"
@@ -51952,6 +52014,9 @@
         },
         "_ZTVN6glitch5scene23ISegmentCompileCallbackE": {
           "got_slot": "0x675094"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
@@ -52036,6 +52101,31 @@
         }
       },
       "local_rodata": {
+        ".rodata": {
+          "address": "0x5b821c",
+          "size": 240,
+          "sha256": "337eb514434746ab46d45caca0c8cf5fc9bbdbd1f15659df5a561774bf6a41cb",
+          "local_objects": [
+            [
+              0,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              36,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              168,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
+            ]
+          ]
+        },
         ".rodata._ZL10meshSuffix": {
           "address": "0x5c21cc",
           "size": 8,
@@ -52218,7 +52308,7 @@
       "local_data": {
         ".bss": {
           "address": "0x681500",
-          "size": 20,
+          "size": 3588460,
           "kind": "bss",
           "objects": [
             [
@@ -52245,6 +52335,494 @@
               16,
               4,
               "_ZZN9GS3DStuff15streamingUpdateEiE10frameCount"
+            ],
+            [
+              20,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              32,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              40,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              48,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              56,
+              1,
+              "_ZZN9GS3DStuff4loadEiRiE14sAlreadyLoaded",
+              "foreign"
+            ],
+            [
+              60,
+              768000,
+              "_ZZN9GS3DStuff4loadEiRiE12sStoryBuffer",
+              "foreign"
+            ],
+            [
+              768060,
+              1,
+              "gUseCustomLights",
+              "global"
+            ],
+            [
+              768061,
+              1,
+              "gDebugCharacter",
+              "global"
+            ],
+            [
+              768062,
+              1,
+              "gDebugPlayer",
+              "global"
+            ],
+            [
+              768063,
+              1,
+              "gDebugTestRay",
+              "global"
+            ],
+            [
+              768064,
+              1,
+              "gDebugPathFinding",
+              "global"
+            ],
+            [
+              768065,
+              1,
+              "gDebugNPCAttackRange",
+              "global"
+            ],
+            [
+              768066,
+              1,
+              "gDebugGuard",
+              "global"
+            ],
+            [
+              768067,
+              1,
+              "gDebugPlayerCover",
+              "global"
+            ],
+            [
+              768068,
+              1,
+              "gDebugNPCCover",
+              "global"
+            ],
+            [
+              768069,
+              1,
+              "gDebugCollision",
+              "global"
+            ],
+            [
+              768070,
+              1,
+              "gDebugBoundingBoxes",
+              "global"
+            ],
+            [
+              768072,
+              4,
+              "_ZN9GS3DStuff15s_bulletManagerE",
+              "global"
+            ],
+            [
+              768076,
+              4,
+              "_ZN9GS3DStuff10s_TrailMgrE",
+              "global"
+            ],
+            [
+              768080,
+              4,
+              "_ZN9GS3DStuff3gomE",
+              "global"
+            ],
+            [
+              768084,
+              4,
+              "_ZN9GS3DStuff10s_lastTimeE",
+              "global"
+            ],
+            [
+              768088,
+              4,
+              "_ZN9GS3DStuff4s_dtE",
+              "global"
+            ],
+            [
+              768092,
+              4,
+              "_ZN9GS3DStuff7sunGlowE",
+              "global"
+            ],
+            [
+              768096,
+              4,
+              "_ZN9GS3DStuff8moonGlowE",
+              "global"
+            ],
+            [
+              768100,
+              4,
+              "_ZN9GS3DStuff7sunNodeE",
+              "global"
+            ],
+            [
+              768104,
+              4,
+              "_ZN9GS3DStuff8moonNodeE",
+              "global"
+            ],
+            [
+              768108,
+              4,
+              "_ZN9GS3DStuff9lightNodeE",
+              "global"
+            ],
+            [
+              768112,
+              4,
+              "_ZN9GS3DStuff13usedLightNodeE",
+              "global"
+            ],
+            [
+              768116,
+              4,
+              "_ZN9GS3DStuff6skyBoxE",
+              "global"
+            ],
+            [
+              768120,
+              4,
+              "_ZN9GS3DStuff13skyBoxTextureE",
+              "global"
+            ],
+            [
+              768124,
+              12,
+              "_ZN9GS3DStuff11lightsNodesE",
+              "global"
+            ],
+            [
+              768136,
+              12,
+              "_ZN9GS3DStuff21BufferedLinePositionsE",
+              "global"
+            ],
+            [
+              768148,
+              12,
+              "_ZN9GS3DStuff17BufferedLineColorE",
+              "global"
+            ],
+            [
+              768160,
+              12,
+              "_ZN9GS3DStuff19BufferedLineIndexesE",
+              "global"
+            ],
+            [
+              768172,
+              4,
+              "_ZN9GS3DStuff4cityE",
+              "global"
+            ],
+            [
+              768176,
+              4,
+              "gWaterScene",
+              "global"
+            ],
+            [
+              768180,
+              4,
+              "gOceanScene",
+              "global"
+            ],
+            [
+              768184,
+              4,
+              "gOceanScene2",
+              "global"
+            ],
+            [
+              768188,
+              4,
+              "_ZN9GS3DStuff11s_cityPartsE",
+              "global"
+            ],
+            [
+              768192,
+              4,
+              "_ZN9GS3DStuff13s_curCityPartE",
+              "global"
+            ],
+            [
+              768196,
+              4,
+              "_ZN9GS3DStuff14s_cityPartsNumE",
+              "global"
+            ],
+            [
+              768200,
+              4,
+              "_ZN9GS3DStuff13s_curCityStepE",
+              "global"
+            ],
+            [
+              768204,
+              4,
+              "_ZN9GS3DStuff12s_perfConfigE",
+              "global"
+            ],
+            [
+              768208,
+              1,
+              "_ZN9GS3DStuff28s_streamingDoneAlreadyCalledE",
+              "global"
+            ],
+            [
+              768212,
+              4,
+              "gTimeAccumulator",
+              "global"
+            ],
+            [
+              768216,
+              4,
+              "gNumPhysicIteration",
+              "global"
+            ],
+            [
+              768220,
+              44,
+              "gPhonePerf",
+              "global"
+            ],
+            [
+              768264,
+              1,
+              "_ZN9GS3DStuff11b_isAutoOriE",
+              "global"
+            ],
+            [
+              768268,
+              4,
+              "_ZN9GS3DStuff11s_batchMeshE",
+              "global"
+            ],
+            [
+              768272,
+              4,
+              "_ZN9GS3DStuff16s_batchSceneNodeE",
+              "global"
+            ],
+            [
+              768276,
+              4,
+              "_ZN9GS3DStuff18s_customResFactoryE",
+              "global"
+            ],
+            [
+              768280,
+              12,
+              "_ZN9GS3DStuff10s_vehiclesE",
+              "global"
+            ],
+            [
+              768292,
+              12,
+              "_ZN9GS3DStuff6s_npcsE",
+              "global"
+            ],
+            [
+              768304,
+              12,
+              "_ZN9GS3DStuff9s_playersE",
+              "global"
+            ],
+            [
+              768316,
+              4,
+              "gMiamiAnimScene",
+              "global"
+            ],
+            [
+              768320,
+              24,
+              "g_neonNameMap",
+              "global"
+            ],
+            [
+              768344,
+              24,
+              "g_neonSourceTarget",
+              "global"
+            ],
+            [
+              768368,
+              4,
+              "_ZN9GS3DStuff10m_metroMgrE",
+              "global"
+            ],
+            [
+              768372,
+              4,
+              "_ZN9GS3DStuff12m_envZoneMgrE",
+              "global"
+            ],
+            [
+              768376,
+              4,
+              "_ZN9GS3DStuff16s_streamingStateE",
+              "global"
+            ],
+            [
+              768380,
+              4,
+              "_ZN9GS3DStuff16s_streamingTimerE",
+              "global"
+            ],
+            [
+              768384,
+              4,
+              "_ZN9GS3DStuff19s_streamingDurationE",
+              "global"
+            ],
+            [
+              768388,
+              4,
+              "_ZN9GS3DStuff18s_streamingElapsedE",
+              "global"
+            ],
+            [
+              768392,
+              4,
+              "_ZN13Box2DUserInfo7sOffsetE",
+              "global"
+            ],
+            [
+              768396,
+              4,
+              "_ZN13Box2DUserInfo10sWatermarkE",
+              "global"
+            ],
+            [
+              768400,
+              540000,
+              "_ZN13Box2DUserInfo7sBufferE",
+              "global"
+            ],
+            [
+              1308400,
+              4,
+              "_ZN16CollisionBodyDef7sOffsetE",
+              "global"
+            ],
+            [
+              1308404,
+              4,
+              "_ZN16CollisionBodyDef10sWatermarkE",
+              "global"
+            ],
+            [
+              1308408,
+              1920000,
+              "_ZN16CollisionBodyDef7sBufferE",
+              "global"
+            ],
+            [
+              3228408,
+              4,
+              "_ZN11SSegmentExt7sOffsetE",
+              "global"
+            ],
+            [
+              3228412,
+              4,
+              "_ZN11SSegmentExt10sWatermarkE",
+              "global"
+            ],
+            [
+              3228416,
+              360000,
+              "_ZN11SSegmentExt7sBufferE",
+              "global"
+            ],
+            [
+              3588416,
+              4,
+              "gNumCallAllStreamingDone",
+              "global"
+            ],
+            [
+              3588420,
+              1,
+              "g_isLoadingBatch",
+              "global"
+            ],
+            [
+              3588421,
+              1,
+              "gPayFine",
+              "global"
+            ],
+            [
+              3588424,
+              12,
+              "gVisibleSpawnZones",
+              "global"
+            ],
+            [
+              3588436,
+              4,
+              "g_numCapping",
+              "global"
+            ],
+            [
+              3588440,
+              4,
+              "g_numSavedCapping",
+              "global"
+            ],
+            [
+              3588444,
+              4,
+              "g_numLoadedCapping",
+              "global"
+            ],
+            [
+              3588448,
+              4,
+              "gSegmentUid",
+              "global"
+            ],
+            [
+              3588452,
+              4,
+              "gNumSegments",
+              "global"
+            ],
+            [
+              3588456,
+              4,
+              "gMaxTarget",
+              "global"
             ]
           ]
         }
@@ -52315,7 +52893,12 @@
         "_ZN11CHudManager21isAnyMessageDisplayedEv",
         "_ZN12StateMachine9pushStateI12GSBustedMenuEEPT_v",
         "_ZNK9Character12isInAVehicleEv"
-      ]
+      ],
+      "static_initializer": {
+        "address": "0x291021",
+        "size": 392,
+        "sha256": "20e4f2dcb9f72618662847306229f44a3e39c0f15ba190ad10638debd4b512a5"
+      }
     },
     "tu-wheel": {
       "source": "src/game/vehicles/Wheel.cpp",

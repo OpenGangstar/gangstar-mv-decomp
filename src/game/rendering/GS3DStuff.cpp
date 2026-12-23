@@ -90,6 +90,12 @@ public:
         if (px)
             intrusive_ptr_release(px);
     }
+    T* detach()
+    {
+        T* pointer = px;
+        px = 0;
+        return pointer;
+    }
     T* operator->() const { return px; }
     T* get() const { return px; }
     operator bool() const { return px != 0; }
@@ -644,6 +650,45 @@ public:
 
 glitch::video::IVideoDriver* GetVideoDriver();
 
+// Shared header static; its dynamic initialisation is part of the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+
 namespace std { template <class T, class A> class vector; }
 typedef std::vector<glitch::scene::ISceneNode*, GameAllocator<glitch::scene::ISceneNode*> > NodeVector;
 
@@ -656,11 +701,19 @@ namespace std {
 template <class T, class A>
 class vector {
 public:
+    vector() : _M_start(0), _M_finish(0), _M_end_of_storage(0) {}
+    // Library code; the static initializer takes its address.
+    ~vector();
     unsigned int size() const { return _M_finish - _M_start; }
     T& operator[](unsigned int index) { return _M_start[index]; }
     void clear()
     {
         if (size() != 0 && _M_start != _M_finish)
+            _M_finish = _M_start;
+    }
+    void eraseAll()
+    {
+        if (_M_start != _M_finish)
             _M_finish = _M_start;
     }
     void push_back(const T& value)
@@ -1067,19 +1120,6 @@ template <class T> void DropZ(T*& node)
         node = 0;
     }
 }
-class SceneNodeList {
-public:
-    unsigned int size() const { return end - begin; }
-    glitch::scene::ISceneNode*& operator[](unsigned int index) { return begin[index]; }
-    void clear()
-    {
-        if (begin != end)
-            end = begin;
-    }
-    glitch::scene::ISceneNode** begin;
-    glitch::scene::ISceneNode** end;
-    glitch::scene::ISceneNode** capacityEnd;
-};
 class Positioned {
 public:
     virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
@@ -1628,6 +1668,12 @@ extern glitch::scene::ISceneNode* gWaterScene;
 extern glitch::scene::ISceneNode* gOceanScene;
 extern glitch::scene::ISceneNode* gOceanScene2;
 
+// The release at exit is library code; the static initializer takes its address.
+namespace boost {
+template <> intrusive_ptr<CCustomBatchMeshExt>::~intrusive_ptr();
+}
+
+class NPC;
 class GS3DStuff : public StateBase, public IEventReceiver {
 public:
     enum eColorType { COLOR_DIFFUSE };
@@ -1713,7 +1759,7 @@ public:
     static unsigned int s_lastTime;
     static int s_perfConfig;
     static CCustomBatchGridSceneNode* s_batchSceneNode;
-    static SceneNodeList lightsNodes;
+    static NodeVector lightsNodes;
     static glitch::scene::ISceneNode* sunNode;
     static glitch::scene::ISceneNode* moonNode;
     static glitch::scene::CBillboardSceneNode* sunGlow;
@@ -1721,7 +1767,7 @@ public:
     static glitch::scene::ISceneNode* skyBox;
     static glitch::video::ITexture* skyBoxTexture;
     static glitch::scene::ISceneNode* city;
-    static glitch::scene::CBatchMesh* s_batchMesh;
+    static boost::intrusive_ptr<CCustomBatchMeshExt> s_batchMesh;
     static glitch::scene::ISceneNode* usedLightNode;
     static glitch::scene::ISceneNode* lightNode;
     static MetroManager* m_metroMgr;
@@ -1729,6 +1775,20 @@ public:
     static BulletTraceManager* s_bulletManager;
     static CustomResFactory* s_customResFactory;
     static EnvZoneMgr* m_envZoneMgr;
+    static int s_dt;
+    static char** s_cityParts;
+    static int s_curCityPart;
+    static int s_cityPartsNum;
+    static int s_curCityStep;
+    static bool s_streamingDoneAlreadyCalled;
+    static bool b_isAutoOri;
+    static std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > >
+        BufferedLinePositions;
+    static std::vector<glitch::video::SColor, GameAllocator<glitch::video::SColor> > BufferedLineColor;
+    static std::vector<unsigned short, GameAllocator<unsigned short> > BufferedLineIndexes;
+    static std::vector<Vehicle*, GameAllocator<Vehicle*> > s_vehicles;
+    static std::vector<NPC*, GameAllocator<NPC*> > s_npcs;
+    static std::vector<Player*, GameAllocator<Player*> > s_players;
 
 private:
     unsigned char unknown8[8];
@@ -1821,7 +1881,7 @@ template <class T> struct _MapConstTraitsT {
     typedef _MapTraitsT<T> _NonConstTraits;
 };
 struct _Rb_tree_node_base {
-    int _M_color;
+    bool _M_color;
     _Rb_tree_node_base* _M_parent;
     _Rb_tree_node_base* _M_left;
     _Rb_tree_node_base* _M_right;
@@ -1848,6 +1908,14 @@ template <class Value, class Traits> struct _Rb_tree_iterator : _Rb_tree_base_it
 template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
 class _Rb_tree {
 public:
+    _Rb_tree()
+    {
+        _M_header._M_parent = 0;
+        _M_header._M_color = false;
+        _M_header._M_left = &_M_header;
+        _M_header._M_right = &_M_header;
+        _M_node_count = 0;
+    }
     typedef _Rb_tree_iterator<Value, Traits> iterator;
     template <class KT> iterator lower_bound(const KT& key) { return iterator(_M_lower_bound(key)); }
     iterator end() { return iterator(&_M_header); }
@@ -1872,6 +1940,9 @@ public:
                                 stlp_priv::_MapTraitsT<value_type>, Alloc> Tree;
     typedef typename Tree::iterator iterator;
 
+    map() {}
+    // Library code; the static initializer takes its address.
+    ~map();
     iterator end() { return _M_t.end(); }
     Compare key_comp() const { return _M_t.key_comp(); }
     template <class KT> iterator lower_bound(const KT& key) { return _M_t.lower_bound(key); }
@@ -2469,9 +2540,11 @@ void GS3DStuff::tearDown()
     DayTime::deinit();
     WantedLevelManager::CleanInstance();
 
-    for (int index = 0; static_cast<unsigned int>(index) < static_cast<unsigned int>(lightsNodes.end - lightsNodes.begin); ++index)
+    for (int index = 0; static_cast<unsigned int>(index)
+                        < static_cast<unsigned int>(lightsNodes._M_finish - lightsNodes._M_start);
+         ++index)
         lightsNodes[index]->remove();
-    lightsNodes.clear();
+    lightsNodes.eraseAll();
 
     Application::GetInstance();
     DropZ(sunNode);
@@ -2480,8 +2553,7 @@ void GS3DStuff::tearDown()
     DropZ(moonGlow);
     RemoveAndDrop(skyBox);
     DropZ(gWaterScene);
-    glitch::scene::IMesh* batchMesh = s_batchMesh;
-    s_batchMesh = 0;
+    glitch::scene::IMesh* batchMesh = s_batchMesh.detach();
     if (batchMesh)
         batchMesh->drop();
     RemoveAndDrop(usedLightNode);
@@ -2614,7 +2686,7 @@ void SSegmentExt::Hit()
     flags |= 16;
     if (target) {
         target->active = false;
-        boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(GS3DStuff::s_batchMesh);
+        boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(reinterpret_cast<glitch::scene::CBatchMesh* const&>(GS3DStuff::s_batchMesh));
         SSegmentExt* twin = *reinterpret_cast<SSegmentExt**>(
             mesh->segments + mesh->segmentStride * target->index + 44);
         twin->flags |= 16;
@@ -2628,7 +2700,7 @@ void SSegmentExt::Restore()
     flags &= ~16;
     int state = DayTime::s_dayTime.state;
     if (target) {
-        boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(GS3DStuff::s_batchMesh);
+        boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(reinterpret_cast<glitch::scene::CBatchMesh* const&>(GS3DStuff::s_batchMesh));
         SSegmentExt* twin = *reinterpret_cast<SSegmentExt**>(
             mesh->segments + mesh->segmentStride * target->index + 44);
         twin->flags &= ~16;
@@ -2725,7 +2797,7 @@ WriteFileStream& operator<<(WriteFileStream& stream, const CollisionBodyDef& def
 template <>
 WriteFileStream& operator<<(WriteFileStream& stream, const SSegmentExt& segment)
 {
-    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(GS3DStuff::s_batchMesh);
+    boost::intrusive_ptr<glitch::scene::CBatchMesh> mesh(reinterpret_cast<glitch::scene::CBatchMesh* const&>(GS3DStuff::s_batchMesh));
     unsigned short type = segment.type;
     if (segment.type == 9 || segment.type == 6 || segment.type == 10)
         ++g_numSavedCapping;
@@ -3440,3 +3512,90 @@ void GS3DStuff::setPerformanceType(const char* phone)
     stream.Close();
     buffer.Close();
 }
+
+// ---------------------------------------------------------------------------
+// Data of this file, in retail .bss order. Its initialised data (.data) stays declared only.
+// Types of variables that no function here uses are taken from their size.
+
+// Reserve the retail place of load's function-local statics (sAlreadyLoaded and
+// sStoryBuffer); that function is not reconstructed here.
+static bool loadFlagReserved __attribute__((used));
+static char loadBufferReserved[768000] __attribute__((used));
+
+bool gUseCustomLights;
+bool gDebugCharacter;
+bool gDebugPlayer;
+bool gDebugTestRay;
+bool gDebugPathFinding;
+bool gDebugNPCAttackRange;
+bool gDebugGuard;
+bool gDebugPlayerCover;
+bool gDebugNPCCover;
+bool gDebugCollision;
+bool gDebugBoundingBoxes;
+BulletTraceManager* GS3DStuff::s_bulletManager;
+TrailMgr* GS3DStuff::s_TrailMgr;
+GameObjectManager* GS3DStuff::gom;
+unsigned int GS3DStuff::s_lastTime;
+int GS3DStuff::s_dt;
+glitch::scene::CBillboardSceneNode* GS3DStuff::sunGlow;
+glitch::scene::CBillboardSceneNode* GS3DStuff::moonGlow;
+glitch::scene::ISceneNode* GS3DStuff::sunNode;
+glitch::scene::ISceneNode* GS3DStuff::moonNode;
+glitch::scene::ISceneNode* GS3DStuff::lightNode;
+glitch::scene::ISceneNode* GS3DStuff::usedLightNode;
+glitch::scene::ISceneNode* GS3DStuff::skyBox;
+glitch::video::ITexture* GS3DStuff::skyBoxTexture;
+NodeVector GS3DStuff::lightsNodes;
+std::vector<glitch::core::vector3d<float>, GameAllocator<glitch::core::vector3d<float> > >
+    GS3DStuff::BufferedLinePositions;
+std::vector<glitch::video::SColor, GameAllocator<glitch::video::SColor> > GS3DStuff::BufferedLineColor;
+std::vector<unsigned short, GameAllocator<unsigned short> > GS3DStuff::BufferedLineIndexes;
+glitch::scene::ISceneNode* GS3DStuff::city;
+glitch::scene::ISceneNode* gWaterScene;
+glitch::scene::ISceneNode* gOceanScene;
+glitch::scene::ISceneNode* gOceanScene2;
+char** GS3DStuff::s_cityParts;
+int GS3DStuff::s_curCityPart;
+int GS3DStuff::s_cityPartsNum;
+int GS3DStuff::s_curCityStep;
+int GS3DStuff::s_perfConfig;
+bool GS3DStuff::s_streamingDoneAlreadyCalled;
+int gTimeAccumulator;
+int gNumPhysicIteration;
+PhonePerf gPhonePerf;
+bool GS3DStuff::b_isAutoOri;
+boost::intrusive_ptr<CCustomBatchMeshExt> GS3DStuff::s_batchMesh;
+CCustomBatchGridSceneNode* GS3DStuff::s_batchSceneNode;
+CustomResFactory* GS3DStuff::s_customResFactory;
+std::vector<Vehicle*, GameAllocator<Vehicle*> > GS3DStuff::s_vehicles;
+std::vector<NPC*, GameAllocator<NPC*> > GS3DStuff::s_npcs;
+std::vector<Player*, GameAllocator<Player*> > GS3DStuff::s_players;
+glitch::scene::ISceneNode* gMiamiAnimScene;
+std::map<std::string, unsigned int> g_neonNameMap;
+std::map<std::string, std::string> g_neonSourceTarget;
+MetroManager* GS3DStuff::m_metroMgr;
+EnvZoneMgr* GS3DStuff::m_envZoneMgr;
+int GS3DStuff::s_streamingState;
+int GS3DStuff::s_streamingTimer;
+int GS3DStuff::s_streamingDuration;
+int GS3DStuff::s_streamingElapsed;
+int Box2DUserInfo::sOffset;
+int Box2DUserInfo::sWatermark;
+char Box2DUserInfo::sBuffer[15000 * sizeof(Box2DUserInfo)];
+int CollisionBodyDef::sOffset;
+int CollisionBodyDef::sWatermark;
+char CollisionBodyDef::sBuffer[15000 * sizeof(CollisionBodyDef)];
+int SSegmentExt::sOffset;
+int SSegmentExt::sWatermark;
+char SSegmentExt::sBuffer[15000 * sizeof(SSegmentExt)];
+int gNumCallAllStreamingDone;
+bool g_isLoadingBatch;
+bool gPayFine;
+std::vector<SpawnZone*, GameAllocator<SpawnZone*> > gVisibleSpawnZones;
+int g_numCapping;
+int g_numSavedCapping;
+int g_numLoadedCapping;
+int gSegmentUid;
+int gNumSegments;
+int gMaxTarget;
