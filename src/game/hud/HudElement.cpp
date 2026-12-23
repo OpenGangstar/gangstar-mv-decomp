@@ -155,6 +155,8 @@ void HudElement::blink(bool enabled, bool force)
 {
     if ((isVisible() || force) && enabled) flags |= 16;
     else flags &= ~16u;
+}
+
 void HudElement::setWasInRegionLastFrame(bool value)
 {
     wasInRegionLastFrame = value;

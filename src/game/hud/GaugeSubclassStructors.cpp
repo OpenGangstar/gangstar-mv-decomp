@@ -66,11 +66,6 @@ protected:
     unsigned char unobserved60[84];
 };
 
-
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-}
-
 class SpyGauge : public Gauge {
 public:
     virtual void update(double elapsed);

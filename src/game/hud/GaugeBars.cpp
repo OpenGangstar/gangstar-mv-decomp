@@ -1,5 +1,5 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/hud/ArmorBar.cpp, HealthBar.cpp and SpyGauge.cpp.
+// src/game/hud/SpyGauge.cpp.
 // See src/game/world/WCH-LICENSE.txt. Virtual dispatch is outside these bodies, so the classes
 // are declared without vtables.
 
@@ -10,7 +10,6 @@ public:
 protected:
     unsigned char unobserved0[12];
     unsigned int flags; // +12, bit 0 visible
-    void draw2d() const;
 };
 
 class SpyGauge : public Gauge {
