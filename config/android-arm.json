@@ -59218,6 +59218,11 @@
           "kind": "code",
           "address": "0x3409cd",
           "binding": "local"
+        },
+        "_ZN12SoundManager4playEibib.clone.1": {
+          "address": "0x340b2d",
+          "kind": "code",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -59800,17 +59805,6 @@
               "named"
             ]
           ]
-        }
-      },
-      "local_extras": {
-        "_ZN12SoundManager4playEibib.clone.1": {
-          "retail_name": "_ZN12SoundManager4playEibib.clone.1",
-          "address": "0x340b2d",
-          "size": 48,
-          "verified": {
-            "sha256": "2b248daf4a93685074d7ab87e5262af3fd7bf6ffab7a2d4048c47774e7c2e18e",
-            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-          }
         }
       },
       "tu": {
