@@ -13,20 +13,6 @@ public:
     virtual void ctor(const StateMachine*);
 };
 
-class GSBlockingTutorial : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSBlockingTutorial();
-    virtual ~GSBlockingTutorial();
-
-private:
-    int unknown4;
-};
-
-GSBlockingTutorial::GSBlockingTutorial() : unknown4(0) {}
-
-GSBlockingTutorial::~GSBlockingTutorial() {}
-
 class GSBustedMenu : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

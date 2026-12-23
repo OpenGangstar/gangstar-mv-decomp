@@ -5429,11 +5429,6 @@
       "base_path": "build/android-arm/base/gs-side-mission-menu-update.objdiff.elf"
     },
     {
-      "name": "gs-blocking-tutorial-ctor",
-      "target_path": "build/android-arm/target/gs-blocking-tutorial-ctor.o",
-      "base_path": "build/android-arm/base/gs-blocking-tutorial-ctor.objdiff.elf"
-    },
-    {
       "name": "igmenu-buttons-visibility",
       "target_path": "build/android-arm/target/igmenu-buttons-visibility.o",
       "base_path": "build/android-arm/base/igmenu-buttons-visibility.objdiff.elf"
@@ -6307,6 +6302,11 @@
       "name": "tu-delivery-side-mission",
       "target_path": "build/android-arm/target/tu-delivery-side-mission.o",
       "base_path": "build/android-arm/base/tu-delivery-side-mission.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-blocking-tutorial",
+      "target_path": "build/android-arm/target/tu-gs-blocking-tutorial.o",
+      "base_path": "build/android-arm/base/tu-gs-blocking-tutorial.objdiff.elf"
     }
   ]
 }
