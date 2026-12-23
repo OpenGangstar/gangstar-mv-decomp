@@ -134,16 +134,6 @@
       "base_path": "build/android-arm/base/blood-splash-anim-callback.elf"
     },
     {
-      "name": "application-render-getters",
-      "target_path": "build/android-arm/target/application-render-getters.o",
-      "base_path": "build/android-arm/base/application-render-getters.elf"
-    },
-    {
-      "name": "idrawable-comp",
-      "target_path": "build/android-arm/target/idrawable-comp.o",
-      "base_path": "build/android-arm/base/idrawable-comp.elf"
-    },
-    {
       "name": "option-volumes-notify",
       "target_path": "build/android-arm/target/option-volumes-notify.o",
       "base_path": "build/android-arm/base/option-volumes-notify.objdiff.elf"
@@ -244,11 +234,6 @@
       "base_path": "build/android-arm/base/sound-manager-radio-track.elf"
     },
     {
-      "name": "audio-stubs",
-      "target_path": "build/android-arm/target/audio-stubs.o",
-      "base_path": "build/android-arm/base/audio-stubs.o"
-    },
-    {
       "name": "character-eject-from-vehicle",
       "target_path": "build/android-arm/target/character-eject-from-vehicle.o",
       "base_path": "build/android-arm/base/character-eject-from-vehicle.elf"
@@ -272,16 +257,6 @@
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
-    },
-    {
-      "name": "vox-file-wrappers",
-      "target_path": "build/android-arm/target/vox-file-wrappers.o",
-      "base_path": "build/android-arm/base/vox-file-wrappers.elf"
-    },
-    {
-      "name": "vox-seek-wrapper",
-      "target_path": "build/android-arm/target/vox-seek-wrapper.o",
-      "base_path": "build/android-arm/base/vox-seek-wrapper.o"
     },
     {
       "name": "stream-reader-read-as",
@@ -334,29 +309,9 @@
       "base_path": "build/android-arm/base/character-hurdle.elf"
     },
     {
-      "name": "application-registration",
-      "target_path": "build/android-arm/target/application-registration.o",
-      "base_path": "build/android-arm/base/application-registration.elf"
-    },
-    {
-      "name": "event-accessors",
-      "target_path": "build/android-arm/target/event-accessors.o",
-      "base_path": "build/android-arm/base/event-accessors.o"
-    },
-    {
-      "name": "application-accessors",
-      "target_path": "build/android-arm/target/application-accessors.o",
-      "base_path": "build/android-arm/base/application-accessors.o"
-    },
-    {
       "name": "iscriptcommand-hooks",
       "target_path": "build/android-arm/target/iscriptcommand-hooks.o",
       "base_path": "build/android-arm/base/iscriptcommand-hooks.o"
-    },
-    {
-      "name": "game-state-stubs",
-      "target_path": "build/android-arm/target/game-state-stubs.o",
-      "base_path": "build/android-arm/base/game-state-stubs.o"
     },
     {
       "name": "data-finalize-a",
@@ -479,11 +434,6 @@
       "base_path": "build/android-arm/base/android-jni-forwarders.elf"
     },
     {
-      "name": "application-forwarders",
-      "target_path": "build/android-arm/target/application-forwarders.o",
-      "base_path": "build/android-arm/base/application-forwarders.elf"
-    },
-    {
       "name": "script-state-forwarders",
       "target_path": "build/android-arm/target/script-state-forwarders.o",
       "base_path": "build/android-arm/base/script-state-forwarders.elf"
@@ -549,16 +499,6 @@
       "base_path": "build/android-arm/base/character-particles-fx.objdiff.elf"
     },
     {
-      "name": "application-set-orientation",
-      "target_path": "build/android-arm/target/application-set-orientation.o",
-      "base_path": "build/android-arm/base/application-set-orientation.objdiff.elf"
-    },
-    {
-      "name": "get-renderer-name",
-      "target_path": "build/android-arm/target/get-renderer-name.o",
-      "base_path": "build/android-arm/base/get-renderer-name.objdiff.elf"
-    },
-    {
       "name": "clight-factory-create-morph",
       "target_path": "build/android-arm/target/clight-factory-create-morph.o",
       "base_path": "build/android-arm/base/clight-factory-create-morph.objdiff.elf"
@@ -589,19 +529,9 @@
       "base_path": "build/android-arm/base/clear-map-tex-mat.objdiff.elf"
     },
     {
-      "name": "game-factory-dtors",
-      "target_path": "build/android-arm/target/game-factory-dtors.o",
-      "base_path": "build/android-arm/base/game-factory-dtors.objdiff.elf"
-    },
-    {
       "name": "set-param-if-present-color",
       "target_path": "build/android-arm/target/set-param-if-present-color.o",
       "base_path": "build/android-arm/base/set-param-if-present-color.objdiff.elf"
-    },
-    {
-      "name": "light-factory-dtors",
-      "target_path": "build/android-arm/target/light-factory-dtors.o",
-      "base_path": "build/android-arm/base/light-factory-dtors.objdiff.elf"
     },
     {
       "name": "menus-dtors-part1",
@@ -919,29 +849,14 @@
       "base_path": "build/android-arm/base/sound-manager-native-wrappers.o"
     },
     {
-      "name": "application-suspend",
-      "target_path": "build/android-arm/target/application-suspend.o",
-      "base_path": "build/android-arm/base/application-suspend.o"
-    },
-    {
       "name": "launch-twitter",
       "target_path": "build/android-arm/target/launch-twitter.o",
       "base_path": "build/android-arm/base/launch-twitter.o"
     },
     {
-      "name": "android-get-sound-file-name",
-      "target_path": "build/android-arm/target/android-get-sound-file-name.o",
-      "base_path": "build/android-arm/base/android-get-sound-file-name.o"
-    },
-    {
       "name": "sound-manager-controls",
       "target_path": "build/android-arm/target/sound-manager-controls.o",
       "base_path": "build/android-arm/base/sound-manager-controls.o"
-    },
-    {
-      "name": "str2lang",
-      "target_path": "build/android-arm/target/str2lang.o",
-      "base_path": "build/android-arm/base/str2lang.o"
     },
     {
       "name": "sound-manager-source-setters",
@@ -962,11 +877,6 @@
       "name": "sound-manager-playlist",
       "target_path": "build/android-arm/target/sound-manager-playlist.o",
       "base_path": "build/android-arm/base/sound-manager-playlist.o"
-    },
-    {
-      "name": "ievent-destructor",
-      "target_path": "build/android-arm/target/ievent-destructor.o",
-      "base_path": "build/android-arm/base/ievent-destructor.o"
     },
     {
       "name": "sound-manager-volume-setters",
@@ -999,36 +909,6 @@
       "base_path": "build/android-arm/base/android-touch-event.o"
     },
     {
-      "name": "application-update-init",
-      "target_path": "build/android-arm/target/application-update-init.o",
-      "base_path": "build/android-arm/base/application-update-init.o"
-    },
-    {
-      "name": "application-quit",
-      "target_path": "build/android-arm/target/application-quit.o",
-      "base_path": "build/android-arm/base/application-quit.o"
-    },
-    {
-      "name": "application-lifetime",
-      "target_path": "build/android-arm/target/application-lifetime.o",
-      "base_path": "build/android-arm/base/application-lifetime.o"
-    },
-    {
-      "name": "resume-state-from-interrupt",
-      "target_path": "build/android-arm/target/resume-state-from-interrupt.o",
-      "base_path": "build/android-arm/base/resume-state-from-interrupt.o"
-    },
-    {
-      "name": "application-internal-interrupt",
-      "target_path": "build/android-arm/target/application-internal-interrupt.o",
-      "base_path": "build/android-arm/base/application-internal-interrupt.o"
-    },
-    {
-      "name": "application-on-event",
-      "target_path": "build/android-arm/target/application-on-event.o",
-      "base_path": "build/android-arm/base/application-on-event.o"
-    },
-    {
       "name": "sound-manager-get-data-handle",
       "target_path": "build/android-arm/target/sound-manager-get-data-handle.o",
       "base_path": "build/android-arm/base/sound-manager-get-data-handle.o"
@@ -1037,11 +917,6 @@
       "name": "sound-manager-update",
       "target_path": "build/android-arm/target/sound-manager-update.o",
       "base_path": "build/android-arm/base/sound-manager-update.o"
-    },
-    {
-      "name": "application-update-tick",
-      "target_path": "build/android-arm/target/application-update-tick.o",
-      "base_path": "build/android-arm/base/application-update-tick.o"
     },
     {
       "name": "character-accessors",
@@ -1219,11 +1094,6 @@
       "base_path": "build/android-arm/base/character-change-weapon.objdiff.elf"
     },
     {
-      "name": "sound-manager-get-instance",
-      "target_path": "build/android-arm/target/sound-manager-get-instance.o",
-      "base_path": "build/android-arm/base/sound-manager-get-instance.objdiff.elf"
-    },
-    {
       "name": "sound-manager-play-priority-audio",
       "target_path": "build/android-arm/target/sound-manager-play-priority-audio.o",
       "base_path": "build/android-arm/base/sound-manager-play-priority-audio.objdiff.elf"
@@ -1287,11 +1157,6 @@
       "name": "light-factory-create-material",
       "target_path": "build/android-arm/target/light-factory-create-material.o",
       "base_path": "build/android-arm/base/light-factory-create-material.objdiff.elf"
-    },
-    {
-      "name": "global-tweaks-ctor",
-      "target_path": "build/android-arm/target/global-tweaks-ctor.o",
-      "base_path": "build/android-arm/base/global-tweaks-ctor.objdiff.elf"
     },
     {
       "name": "info-about-notify",
@@ -1487,11 +1352,6 @@
       "name": "cash-draw2d-thunk",
       "target_path": "build/android-arm/target/cash-draw2d-thunk.o",
       "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
-    },
-    {
-      "name": "core-trivial-family",
-      "target_path": "build/android-arm/target/core-trivial-family.o",
-      "base_path": "build/android-arm/base/core-trivial-family.o"
     },
     {
       "name": "safe-delete-array",
@@ -2477,6 +2337,11 @@
       "name": "tu-item",
       "target_path": "build/android-arm/target/tu-item.o",
       "base_path": "build/android-arm/base/tu-item.objdiff.elf"
+    },
+    {
+      "name": "tu-application",
+      "target_path": "build/android-arm/target/tu-application.o",
+      "base_path": "build/android-arm/base/tu-application.objdiff.elf"
     }
   ]
 }
