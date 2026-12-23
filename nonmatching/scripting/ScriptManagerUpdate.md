@@ -5,7 +5,7 @@ that adds it. It adds the body, the declarations it needs, and definitions of th
 With `update` in the file, GCC places all of the TU's .bss objects at the retail offsets
 (0xaa5a68, 1,112 B, `g_currentAchievement` at +1068).
 
-Four forms were compiled. In the best one the instruction listing ends at +2132 (retail +2136).
+Five forms were compiled. In the best one the instruction listing ends at +2132 (retail +2136).
 Every call, constant and field access agrees with retail, and the code between the moved blocks
 differs only in the registers named below.
 
@@ -34,6 +34,10 @@ differs only in the registers named below.
   `isInCinematic`. They are 47.5% and 52.5% now.
 
 These two points are inferences from the dumps, not verified by a compiled form.
+
+The fifth form tested `hasMovementFlag(0x40000000)` for the locked vehicle and compared the
+StoryManager flag bit with 1. It is 2,136 bytes against 2,140, and the three blocks stay in the draft's
+places. The patch holds the earlier form. One attempt is left.
 
 ## What was settled
 
