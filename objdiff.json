@@ -449,11 +449,6 @@
       "base_path": "build/android-arm/base/hud-manager-blink.objdiff.elf"
     },
     {
-      "name": "file-stream-load",
-      "target_path": "build/android-arm/target/file-stream-load.o",
-      "base_path": "build/android-arm/base/file-stream-load.objdiff.elf"
-    },
-    {
       "name": "file-manager-constructors",
       "target_path": "build/android-arm/target/file-manager-constructors.o",
       "base_path": "build/android-arm/base/file-manager-constructors.objdiff.elf"
@@ -477,11 +472,6 @@
       "name": "hit-warning-constructors",
       "target_path": "build/android-arm/target/hit-warning-constructors.o",
       "base_path": "build/android-arm/base/hit-warning-constructors.objdiff.elf"
-    },
-    {
-      "name": "file-stream-exists",
-      "target_path": "build/android-arm/target/file-stream-exists.o",
-      "base_path": "build/android-arm/base/file-stream-exists.objdiff.elf"
     },
     {
       "name": "hit-warning-destructors",

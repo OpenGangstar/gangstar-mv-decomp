@@ -268,10 +268,8 @@ event-manager-queues
 file-manager-constructors
 file-manager-names
 file-stream-composite-operators
-file-stream-exists
 file-stream-glf
 file-stream-glf-queries
-file-stream-load
 file-stream-operators
 file-system-base-trace
 filestream-segment-ext-write

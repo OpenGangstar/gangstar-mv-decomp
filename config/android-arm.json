@@ -4838,74 +4838,6 @@
       "context": "config/android-arm-hud-blink-context.json",
       "context_sha256": "5f1861eb6188120c66824ec48b631c240ee962b50e60715040c664a23475e2f4"
     },
-    "file-stream-load": {
-      "source": "src/game/persistence/FileStreamLoad.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fpic",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fstack-protector",
-        "-x",
-        "c++"
-      ],
-      "symbols": {
-        "_ZN10FileStream4LoadEPKcPi": {
-          "kind": "code",
-          "address": "0x369cd1"
-        }
-      },
-      "external_functions": {
-        "_ZN10FileStreamC1EPKci": {
-          "address": "0x369c99",
-          "size": 56,
-          "sha256": "7bd22a6f662a36c1fb07021587e5cad2659cbc3a7477fe4fe9cd95dd76759861"
-        },
-        "_ZN10FileStream4SizeEv": {
-          "address": "0x3699fd",
-          "size": 30,
-          "sha256": "7f01051ee5fe7d3fb5b5696fc00becc4634506e01179822a61d055116ae30d37"
-        },
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_ZN10FileStream4ReadEPvi": {
-          "address": "0x369af1",
-          "size": 30,
-          "sha256": "5d784b108985ac68934b40e978cd0b34dd4bd3056f70442c19c1506829960441"
-        },
-        "_ZN10FileStream5CloseEv": {
-          "address": "0x369b11",
-          "size": 42,
-          "sha256": "2d4dfff3550f8784cc4a2e3f185bdd8d39dc7642b2aec2e22e6f3a563fa6ef21"
-        },
-        "_ZN10FileStreamD1Ev": {
-          "address": "0x369c1d",
-          "size": 52,
-          "sha256": "fa459df7d9e7e21471b842ede261a9c0756026a8543c46122196f6eda369f6d5"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        }
-      },
-      "external_globals": {},
-      "verification_mode": "miami_file_stream_load_v1",
-      "context": "config/android-arm-file-stream-load-context.json",
-      "context_sha256": "5a223fca423247822b3ec9e85191bf946064061ee4d8ca6a943d7693e3f98291"
-    },
     "file-manager-constructors": {
       "source": "src/game/persistence/FileManagerConstructors.cpp",
       "flags": [
@@ -5472,65 +5404,6 @@
       "verification_mode": "miami_hit_warning_ctors_v1",
       "context": "config/android-arm-hit-warning-constructors-context.json",
       "context_sha256": "124ca8f4f888c04de7a483c310655253d4c73c0ba9446b78d3d95f9bf25b25e2"
-    },
-    "file-stream-exists": {
-      "source": "src/game/persistence/FileStreamExists.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fpic",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fstack-protector",
-        "-fno-short-enums",
-        "-x",
-        "c++"
-      ],
-      "symbols": {
-        "_ZN10FileStream5ExistEPKc": {
-          "kind": "code",
-          "address": "0x369dc5"
-        }
-      },
-      "external_functions": {
-        "_ZN10FileStreamC1Ev": {
-          "address": "0x369d9d",
-          "size": 40,
-          "sha256": "462cbcd4fefe18f6c777aac326465a2b2380392751fc229e531175d570784098"
-        },
-        "_ZN10FileStream4OpenEPKci": {
-          "address": "0x369b3d",
-          "size": 192,
-          "sha256": "05502e4fd5685ad7086a8ac69ec1db775c1ed2dc84c65f7e572ebffd057ca9c3"
-        },
-        "_ZN10FileStream5CloseEv": {
-          "address": "0x369b11",
-          "size": 42,
-          "sha256": "2d4dfff3550f8784cc4a2e3f185bdd8d39dc7642b2aec2e22e6f3a563fa6ef21"
-        },
-        "_ZN10FileStreamD1Ev": {
-          "address": "0x369c1d",
-          "size": 52,
-          "sha256": "fa459df7d9e7e21471b842ede261a9c0756026a8543c46122196f6eda369f6d5"
-        },
-        "__stack_chk_fail": {
-          "address": "0x27e850",
-          "size": 12,
-          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
-          "plt_got": "0x673d10"
-        }
-      },
-      "external_globals": {},
-      "verification_mode": "miami_file_stream_exists_v1",
-      "context": "config/android-arm-file-stream-exists-context.json",
-      "context_sha256": "ddd33d721881d876c47f579ddb5ce524055db65bcfa4b9437595a483b6c11bd9"
     },
     "hit-warning-destructors": {
       "source": "src/game/hud/HitWarningDestructors.cpp",
@@ -79012,6 +78885,10 @@
           "kind": "code",
           "address": "0x369c99"
         },
+        "_ZN10FileStream4LoadEPKcPi": {
+          "kind": "code",
+          "address": "0x369cd1"
+        },
         "_ZN10FileStreamC2EPKci": {
           "kind": "code",
           "address": "0x369d65"
@@ -79019,6 +78896,10 @@
         "_ZN10FileStreamC1Ev": {
           "kind": "code",
           "address": "0x369d9d"
+        },
+        "_ZN10FileStream5ExistEPKc": {
+          "kind": "code",
+          "address": "0x369dc5"
         },
         "_ZN10FileStreamC2Ev": {
           "kind": "code",
@@ -79035,6 +78916,11 @@
           "address": "0x2813b9",
           "size": 96,
           "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
         "_ZN10FileStream4OpenEPKci": {
           "address": "0x369b3d",
@@ -79095,6 +78981,12 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__stack_chk_fail": {
+          "address": "0x27e850",
+          "size": 12,
+          "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
+          "plt_got": "0x673d10"
         }
       },
       "external_globals": {
@@ -79103,6 +78995,9 @@
         },
         "_ZTV6Stream": {
           "got_slot": "0x675ed0"
+        },
+        "__stack_chk_guard": {
+          "got_slot": "0x676a50"
         }
       },
       "extra_definitions": [

@@ -1,13 +1,13 @@
 // FileStream.cpp: one source for the retail translation unit FileStream.cpp
 // (STT_FILE #16478), verified in miami_tu_v1. It merges the bodies of the former
-// per-function units (FileStreamAccess.cpp and FileStreamUnload.cpp) and pool work
-// (the FileStream constructors and destructors) on one class view. Functions appear
-// in retail address order. Load and Exist stay in their bespoke-profile units
-// (FileStreamLoad.cpp, FileStreamExists.cpp) until config/tu-profile-units.txt lands.
-// Not defined here yet: Delete, Seek (nonmatching/persistence/FileStreamSeek.cpp) and
+// per-function units (FileStreamAccess.cpp, FileStreamUnload.cpp, FileStreamLoad.cpp
+// and FileStreamExists.cpp) and pool work (the FileStream constructors and
+// destructors) on one class view. Functions appear in retail address order. Not
+// defined here yet: Delete, Seek (nonmatching/persistence/FileStreamSeek.cpp) and
 // Open (nonmatching/persistence/FileStreamOpen-369b3d). ~FileStream is the key
 // function, so the FileStream vtable is emitted here, as in retail; the Stream
-// destructor is inline. -fstack-protector is retail's flag for this file.
+// destructor is inline. Load and Exist hold the 0x574-byte object on the stack, so
+// -fstack-protector (retail's flag for this file) guards their frames.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/persistence/FileStream.cpp and FileStream.h. MIT notice retained in
@@ -15,6 +15,7 @@
 // embedded glf::FileStream (+8) and an optional glitch read-file override (+0x570),
 // and frees through CustomFree(void*, int) instead of operator delete.
 
+void* CustomAlloc(unsigned int size, const char* name, int line, int category);
 void CustomFree(void* memory, int pool);
 
 namespace glf {
@@ -112,6 +113,8 @@ public:
     bool IsValid() const;
     bool Open(const char* name, int flags);
     bool Create(const char* name);
+    static void* Load(const char* name, int* size);
+    static bool Exist(const char* name);
 
 private:
     glf::FileStream file;                 // +8
@@ -185,6 +188,27 @@ FileStream::FileStream(const char* name, int flags)
     Open(name, flags);
 }
 
+void* FileStream::Load(const char* name, int* size)
+{
+    FileStream file(name, 1);
+    const int length = file.Size();
+    void* memory = CustomAlloc(static_cast<unsigned int>(length), name, 0, 0);
+    file.FileStream::Read(memory, length);
+    file.FileStream::Close();
+    if (size)
+        *size = length;
+    return memory;
+}
+
 FileStream::FileStream()
 {
+}
+
+bool FileStream::Exist(const char* name)
+{
+    FileStream file;
+    if (!file.Open(name, 1))
+        return false;
+    file.FileStream::Close();
+    return true;
 }

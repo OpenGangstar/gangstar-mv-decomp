@@ -17,8 +17,6 @@ character-remove-collisions	profile	profile
 driving-hud-show	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
-file-stream-exists	profile	profile
-file-stream-load	profile	profile
 follow-camera-update	profile	profile
 game-object-manager-create-from-metatype	profile	profile
 game-object-manager-load-metatypes	profile	profile
