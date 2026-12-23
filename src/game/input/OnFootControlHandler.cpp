@@ -12,9 +12,9 @@
 // destructor clears the character before it deactivates the handler.
 // handleAcceleration turns a shake (or a cover/roll animation) into the
 // character's action request.
-// IControlHandler::setTarget is declared here without its inline body so
-// the base vtable stays external, as it is in retail; its body is a weak
-// copy owned by DrivingControlHandler.cpp.
+// IEventReceiver::onEvent and IControlHandler::setTarget are declared here
+// without bodies so the base vtables stay external; retail's copies are weak
+// and owned by GS3DStuff.cpp and DrivingControlHandler.cpp.
 // Partial Miami ABI views; slot and field names are placeholders.
 
 namespace glitch {
@@ -267,7 +267,7 @@ public:
 class IEventReceiver {
 public:
     virtual ~IEventReceiver() {}
-    virtual void onEvent(const IEvent* event, const EventManager* manager) = 0;
+    virtual void onEvent(const IEvent* event, const EventManager* manager);
 };
 
 class IControlHandler : public IEventReceiver {

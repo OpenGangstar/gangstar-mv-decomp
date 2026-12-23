@@ -80723,9 +80723,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN14IEventReceiverD0Ev",
-        "_ZN14IEventReceiverD1Ev",
-        "_ZTV14IEventReceiver",
         "_ZTV20OnFootControlHandler"
       ],
       "static_initializer": {
@@ -80745,20 +80742,6 @@
               "_ZN6glitch2psL5vHalfE"
             ]
           ]
-        }
-      },
-      "foreign_comdats": {
-        "_ZN14IEventReceiverD0Ev": {
-          "sha256": "6a9c64fc372f533de6c9b2d2275bce263f47071f4f7ec78b505787f45db159b4",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN14IEventReceiverD1Ev": {
-          "sha256": "97f292280b8d4f4275421e4e47dd32fd9cfe0f4e06eb691be2c0ade1a69f3476",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZTV14IEventReceiver": {
-          "sha256": "8e3477b37bc1f5fdaf561e1439d6bf1a174cf491e11c59d58d3b9e8560545803",
-          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
       }
     }
