@@ -6,8 +6,8 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 `loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
 of the file that has `InitAllInOnes`. `declarations-3.patch` adds the declarations for `getProperty`.
 Place `getProperty` with its inline helper just before `Character::onEvent`. `declarations-4.patch` adds the
-declarations for `pollForCover`, which was compiled just before `Character::leaveCover`. It applies to the
-selected file, not on top of the other patches. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
+declarations for `pollForCover`, which was compiled just before `Character::leaveCover`. `declarations-5.patch` does the
+same for `Update`. Each of the two applies to the selected file, not on top of the other patches. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
 declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
@@ -29,6 +29,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
 | `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
 | `pollForCover()` | 0x311734 | 2696 / 2616 | register allocation, block order | 5 |
+| `Update(int)` | 0x3199d4 | 3656 / 3656 | block order, registers | 5 |
 | `AllInOneInfo::Construct` | 0x3149f0 | 360 / 360 | one block, 9 instructions | at least 7 |
 
 ## Remaining differences
@@ -146,6 +147,32 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     The remaining low value comes from the call heuristic (29%) on the height test and on the result of `canUseAsCover`.
   - The helper form of `canUseAsCover` is closer than the same code written in the loop.
   Next idea: find a form of the height test that does not get the call heuristic. One attempt is left.
+- `Update`: the size and the stack frame are the same as in retail, and about 90% of the instruction sequence
+  agrees when registers are ignored. The preserved source is the third of five forms.
+  What still differs:
+  - Retail places the `coverLocked` block (`isReadyToShoot`, `shoot(false)`) in the main path. Ours is far away,
+    because the compiler expects a branch to a block with a call to be taken only 29% of the time.
+  - In the fade code, retail places the test against 254 far away. Ours follows the test against zero.
+  - In the distance test for cover, retail keeps the result of `isCurrentPlayer()` in r6 and also uses it as the
+    zero in the block that leaves cover. Ours spills it, because that block has a low estimated frequency.
+  - The order of several blocks at the end, the load of `s_weaponManager`, and a few reload registers. Some of these
+    follow from the points above. With the r6 allocation in place, the first `setAnimation2` call is identical.
+  Findings (the control flow and call arguments were cross-checked with the Ghidra decompiler; offsets, constants,
+  stack slots and block order come from the listing, the rest from compiler dumps):
+  - The four tests of `0x4000`, `0x2000` and `isInSnipingHUD()` must be one inline helper that returns `bool`.
+    The same holds for the two shadow tests and for the weapon types 14 and 15. Written out, the blocks move.
+  - The fade value needs `if (alpha < 0) ... else if (alpha >= 255)`. A nested conditional folds to a minimum and loses
+    the test. `core::clamp` with literal arguments leaves the literals in memory.
+  - The zero vector for `canSeeLevelObject` is a named local in `Update`, and it shares its slot with `position` in the
+    cover test. This works only when `targetPosition` is a compiler temporary, here bound to a const reference.
+    The original source for that is not known.
+  - `__builtin_expect` around the whole `coverLocked && isReadyToShoot()` has no effect. On each operand it moves the block
+    into the main path, but the preceding `canSeeLevelObject` block then moves away.
+  - `__builtin_expect` on the distance test gives the bool r6 as in retail, but moves the leave block into the main
+    path. Retail has it at the end of the function. A likelihood between 29% and 99% seems to be needed for both tests.
+  - Limiting the fade value through nested conditionals that return `const T&` was compiled in the fifth form.
+    It was not isolated from the other two changes.
+  One attempt is left.
 - `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
   `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
   `SceneNodeIterator` with a `static_cast` from a list hook base class of `ISceneNode`. This was not
