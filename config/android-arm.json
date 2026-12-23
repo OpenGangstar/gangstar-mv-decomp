@@ -66120,6 +66120,10 @@
         "_ZN9Character12nextWaypointERN6glitch4core8vector3dIfEE": {
           "kind": "code",
           "address": "0x3122c5"
+        },
+        "_ZN9Character12enterVehicleEbbb": {
+          "kind": "code",
+          "address": "0x3176fd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -67155,6 +67159,11 @@
           "address": "0x30cce5",
           "size": 24,
           "sha256": "3e83edd30f1a50c5aa22d3575e825f09e3c070c98b0439eee90e0595f3c37ffb"
+        },
+        "_ZN7Vehicle19getNearestDoorDummyEN6glitch4core8vector3dIfEE": {
+          "address": "0x346d89",
+          "size": 260,
+          "sha256": "662d35961db6367da00130b53e03693d7f5a7aca83d2988fac62a2be0b5e170c"
         }
       },
       "external_globals": {

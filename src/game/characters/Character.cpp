@@ -5661,6 +5661,27 @@ void Character::Load(const Structs::GameObjectBasic& basic, glitch::collada::CCo
     }
 }
 
+// Moves to the door of the vehicle, then opens the door or gets in.
+void Character::enterVehicle(bool left, bool getIn, bool)
+{
+    meleeCombo = -1;
+    meleeTarget = -1;
+    m_flinchVariant = -1;
+    if (!GameObjectManager::isBoat(vehicle)) {
+        Vehicle* target = vehicle;
+        reparentNodeAndInheritOrientation(target->getNearestDoorDummy(GetPosition()), sceneNode);
+    }
+    AnimationManager::getInstance()->getDrivingAnimList(*this, *vehicle);
+    if (!vehicle->hasDoors()) {
+        if (getIn)
+            getInVehicle(*vehicle);
+    } else if (vehicle->isDoorClosed(left)) {
+        openVehicleDoor(left);
+    } else if (getIn) {
+        getInVehicle(*vehicle);
+    }
+}
+
 void Character::aim(float first, float second)
 {
     if (isInAVehicle() && (GameObjectManager::isBoat(vehicle__f39) || GameObjectManager::isMoto(vehicle__f39))) {

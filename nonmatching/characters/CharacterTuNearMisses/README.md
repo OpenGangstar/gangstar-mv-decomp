@@ -195,7 +195,6 @@ These functions, except `getAttackableTarget`, use declarations that are already
 - `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
 - `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted).
 - `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).
-- `enterVehicle`: 164 / 164, 45 differing (the getIn block is placed last).
 - `parkVehicle`: 200 / 200, 10 differing.
 - `throwOutDriver`: 432 / 436, 330 differing. Retail places the path for `!left` first.
   Four forms were compiled, plus a small test file with three variants of its branch shape, so the
