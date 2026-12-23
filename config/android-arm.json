@@ -20770,6 +20770,10 @@
         "_ZN6Weapon4LoadERKN7Structs6WeaponE": {
           "address": "0x2c74bd",
           "kind": "code"
+        },
+        "_ZN6Weapon24getTargetPointedByWeaponEP9Character": {
+          "kind": "code",
+          "address": "0x2c5b4d"
         }
       },
       "verification_mode": "miami_tu_v1",

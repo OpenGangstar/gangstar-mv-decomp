@@ -43,6 +43,10 @@ public:
     T dotProduct(const vector3d& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
 };
+template<class T> inline vector3d<T> operator*(T scale, const vector3d<T>& v)
+{
+    return vector3d<T>(scale * v.X, scale * v.Y, scale * v.Z);
+}
 template<class T> class CMatrix4 {
 public:
     T M[16];
@@ -600,6 +604,7 @@ public:
     void reloadRocket(WeaponInfos* infos);
     bool hasAmmo(WeaponInfos* infos) const;
     Vector3 getSecondWeaponPosition() const;
+    Character* getTargetPointedByWeapon(Character* character);
     void playStartShootSound(Vector3 position) const;
     void startGrenadeTimer();
     void stopShootSound();
@@ -843,6 +848,22 @@ bool Weapon::hasAmmo(WeaponInfos* infos) const
 Vector3 Weapon::getSecondWeaponPosition() const
 {
     return secondNode->getAbsolutePosition();
+}
+
+// Casts a ray from the camera along the view direction over the weapon's range.
+// The result is held as a LevelObject and converted at the return; this gives retail's block order.
+Character* Weapon::getTargetPointedByWeapon(Character* character)
+{
+    Vector3 start = CameraManager::getInstance()->getPosition();
+    Vector3 direction = CameraManager::getInstance()->getLookAt() - start;
+    direction.normalize();
+    Vector3 hitPoint(0.0f, 0.0f, 0.0f);
+    Vector3 hitNormal(0.0f, 0.0f, 0.0f);
+    b2Shape* shape = 0;
+    character->TestRay(start, static_cast<float>(getRange()) * direction, false, true, false,
+                       &hitPoint, &hitNormal, &shape, 0);
+    LevelObject* object = shape && shape->body->userData ? *shape->body->userData : 0;
+    return static_cast<Character*>(object);
 }
 
 void Weapon::debug(glitch::video::IVideoDriver*)
