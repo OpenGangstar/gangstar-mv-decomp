@@ -24,3 +24,9 @@ Tried: `delete this` with a class operator delete plus a smart_ptr proxy
 ## Attempt count: 6 (limit 6)
 
 Three forms are in the research document (218, 216 and 214 bytes) and three belong to this note.
+
+## Next hypothesis (not compiled; needs a higher attempt limit)
+
+`MenuManager::topSetVisible` had the same difference and matches with the weak pointer read of
+`menufx.cpp` (`get_ptr_inline`): the test for a dead object is marked unlikely, and the proxy's
+`operator delete` tests for null. The null test disappears early but keeps `free_internal` in line.
