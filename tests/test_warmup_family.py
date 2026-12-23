@@ -166,7 +166,7 @@ class WarmUpFamilyTests(unittest.TestCase):
                     key = fn["address"], fn["size"]
                     self.assertNotIn(key, result)
                     result[key] = (fn["name"], unit["name"], unit["area"], unit.get("source_path"), matched)
-            self.assertEqual(len(result), 8045)
+            self.assertEqual(len(result), 8026)
             return result
 
         before = owners(previous, baseline)

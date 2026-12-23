@@ -169,23 +169,23 @@ establish original compilation-unit ownership.
 | Area or component | Functions | Code bytes |
 | --- | ---: | ---: |
 | `ai` | 180 | 19,748 |
-| `app` | 273 | 28,402 |
-| `audio` | 201 | 24,516 |
+| `app` | 272 | 28,392 |
+| `audio` | 197 | 24,488 |
 | `boost` | 52 | 3,378 |
 | `box2d` | 330 | 71,508 |
 | `c-runtime` | 14 | 2,478 |
 | `characters` | 626 | 135,374 |
 | `combat` | 165 | 23,710 |
 | `compiler-runtime` | 1 | 84 |
-| `core` | 281 | 32,168 |
+| `core` | 272 | 31,880 |
 | `dlmalloc` | 51 | 15,354 |
 | `freetype` | 854 | 205,834 |
-| `gameswf` | 2,419 | 354,762 |
-| `glf` | 387 | 21,598 |
+| `gameswf` | 2,423 | 354,794 |
+| `glf` | 388 | 21,662 |
 | `glitch` | 8,450 | 1,058,350 |
 | `glu-tessellator` | 100 | 22,002 |
 | `hud` | 342 | 33,890 |
-| `igp` | 519 | 109,098 |
+| `igp` | 521 | 109,170 |
 | `input` | 293 | 19,322 |
 | `libjpeg` | 260 | 64,318 |
 | `libpng` | 544 | 131,046 |
@@ -193,13 +193,14 @@ establish original compilation-unit ownership.
 | `missions` | 278 | 21,470 |
 | `musepack` | 52 | 20,328 |
 | `persistence` | 295 | 21,750 |
-| `rendering` | 534 | 118,732 |
+| `powervr` | 5 | 1,910 |
+| `rendering` | 529 | 116,822 |
 | `scripting` | 2,746 | 144,144 |
 | `stb-vorbis` | 76 | 25,544 |
 | `stlport` | 1,929 | 227,172 |
 | `ui` | 798 | 78,286 |
 | `vehicles` | 389 | 107,950 |
-| `vox` | 812 | 69,472 |
+| `vox` | 819 | 69,630 |
 | `world` | 508 | 97,996 |
 | `zlib` | 91 | 41,766 |
 
@@ -208,7 +209,7 @@ __aeabi_f2uiz and __fixunssfsi, which alias the same 84-byte routine.
 Explicit compiler-runtime API evidence now overrides the allocator
 source hint. Both aliases are excluded from game scope.
 
-Current game data coverage includes 67,236 classified file-backed
+Current game data coverage includes 67,204 classified file-backed
 object bytes. There are 151,873 stored bytes outside all named object
 extents in the selected data sections. This includes unnamed data and
 possible padding, with ownership unresolved. BSS placement is outside

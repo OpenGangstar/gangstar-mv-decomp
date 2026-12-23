@@ -13,8 +13,8 @@ code contributes to game progress.
 
 ## Progress
 
-The current classified scope contains **8,045 game functions** and
-**918,742 code bytes** across sixteen gameplay areas. This table reflects
+The current classified scope contains **8,026 game functions** and
+**916,506 code bytes** across sixteen gameplay areas. This table reflects
 the verification units committed on `main`. Counts and subsystem labels
 come from the pinned retail library and the repository's attribution rules.
 
@@ -40,7 +40,7 @@ come from the pinned retail library and the repository's attribution rules.
 | **total** | **8,045** | **918,742** | **67.02%** |
 <!-- progress:end -->
 
-Classified file-backed game data currently covers **67,236 bytes**, with
+Classified file-backed game data currently covers **67,204 bytes**, with
 **256 matched and linked game-data bytes**. This is a provisional denominator.
 Another **151,873 stored bytes** lie outside all named object extents in the
 selected data sections. Their ownership remains unresolved. BSS placement
