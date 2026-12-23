@@ -1,4 +1,4 @@
-// Reconstructed from Miami retail assembly (StoryManager.cpp, 0x2ce338 and
+// Reconstructed from Miami retail assembly (StoryManager.cpp,
 // 0x2ce5b0). West Coast Hustle has no StoryManager; partial Miami ABI view
 // only. Vehicle and LevelObject field meanings are provisional.
 
@@ -110,7 +110,6 @@ struct TargetEntry {
 
 class StoryManager {
 public:
-    void updateHitList(bool keepKnockedOut);
     void addHitTarget(LevelObject* object);
 
 private:
@@ -123,35 +122,6 @@ private:
     bool detected;                          // +48
     int failureStringID;                    // +52
 };
-
-void StoryManager::updateHitList(bool keepKnockedOut)
-{
-    LevelObject** it = hitTargets.start;
-    while (hitTargets.finish != it) {
-        LevelObject* target = *it;
-        bool remove;
-        if (!target->isEnabled()) {
-            remove = true;
-        } else if (GameObjectManager::isVehicle(target)) {
-            Vehicle* vehicle = static_cast<Vehicle*>(target);
-            remove = vehicle->unknown901 ||
-                     (GameObjectManager::isBoat(target) && target->dispatch->isInState(target, 149)) ||
-                     vehicle->unknown292;
-        } else {
-            remove = target->dispatch->isDead(target) ||
-                     (GameObjectManager::isCharacter(target) && !keepKnockedOut &&
-                      static_cast<Character*>(target)->isKnockedOut());
-        }
-
-        if (remove) {
-            target->showHighlight(-1);
-            CHudManager::displayOnMinimap(target, false, true);
-            hitTargets.erase(it);
-        } else {
-            ++it;
-        }
-    }
-}
 
 void StoryManager::addHitTarget(LevelObject* object)
 {

@@ -1,0 +1,126 @@
+diff --git a/src/game/missions/StoryManager.cpp b/src/game/missions/StoryManager.cpp
+index 92aa07bc..f7c4f4b0 100644
+--- a/src/game/missions/StoryManager.cpp
++++ b/src/game/missions/StoryManager.cpp
+@@ -75,11 +75,24 @@ public:
+     virtual void setVisible(bool visible);  // +72
+ };
+ 
++class LevelObject;
++
++// LevelObject's virtual table; only the observed slots are typed.
++struct LevelObjectDispatch {
++    void* unknown0[13];
++    bool (*isInState)(LevelObject*, int); // +52
++    void* unknown56[20];
++    bool (*isDead)(LevelObject*); // +136
++};
++
+ class LevelObject {
+ public:
+     static signed char s_type[];
+ 
+-    void* vtable;
++    bool isEnabled() const;
++    void showHighlight(int mode);
++
++    const LevelObjectDispatch* dispatch;
+     unsigned char unknown4[8];
+     LevelObject* next;              // +12
+     ISceneNode* sceneNode;          // +16
+@@ -87,6 +100,14 @@ public:
+     unsigned char type;             // +36
+ };
+ 
++class Vehicle : public LevelObject {
++public:
++    unsigned char unknown40[0x124 - 40];
++    bool unknown292; // +292
++    unsigned char unknown293[0x385 - 0x125];
++    bool unknown901; // +901
++};
++
+ class Shop : public LevelObject {
+ public:
+     void lock();
+@@ -95,6 +116,9 @@ public:
+ class GameObjectManager {
+ public:
+     LevelObject* GetFirst(int list);
++    static bool isVehicle(const LevelObject* object);
++    static bool isCharacter(const LevelObject* object);
++    static bool isBoat(LevelObject* object);
+ 
+     static GameObjectManager* s_gom;
+ };
+@@ -151,6 +175,8 @@ public:
+     UNOBSERVED_SLOT(28) UNOBSERVED_SLOT(29) UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31)
+     virtual int getMaxHealth() const;   // +128
+ 
++    bool isKnockedOut() const;
++
+     unsigned char unknown4[1400 - 4];
+     int health;                         // +1400
+     int armor;                          // +1404
+@@ -277,6 +303,19 @@ public:
+         --finish;
+     }
+ 
++    // The same for a loop that goes on at position. The reference decides the operand order of
++    // the loop's comparison with finish.
++    void eraseAt(T* const& position)
++    {
++        T* next = position + 1;
++        if (next != finish) {
++            const int bytes = reinterpret_cast<char*>(finish) - reinterpret_cast<char*>(next);
++            if (__builtin_expect(bytes != 0, 1))
++                memmove(position, next, bytes);
++        }
++        --finish;
++    }
++
+     T* start;
+     T* finish;
+     T* endOfStorage;
+@@ -321,6 +360,7 @@ public:
+     void removeProtectTarget(LevelObject* object);
+     void removeEscapeTarget(const LevelObject* object);
+     void removeHitTarget(LevelObject* object);
++    void updateHitList(bool keepKnockedOut);
+ 
+     static int s_bribeTimer;
+     static StoryManager* s_instance;
+@@ -565,3 +605,33 @@ void StoryManager::removeHitTarget(LevelObject* object)
+         }
+     }
+ }
++
++// Drops the targets that are gone, dead or, unless they are to be kept, knocked out.
++void StoryManager::updateHitList(bool keepKnockedOut)
++{
++    LevelObject** it = hitTargets.start;
++    while (hitTargets.finish != it) {
++        LevelObject* target = *it;
++        bool remove;
++        if (!target->isEnabled()) {
++            remove = true;
++        } else if (GameObjectManager::isVehicle(target)) {
++            Vehicle* vehicle = static_cast<Vehicle*>(target);
++            remove = vehicle->unknown901
++                || (GameObjectManager::isBoat(target) && target->dispatch->isInState(target, 149))
++                || vehicle->unknown292;
++        } else {
++            remove = target->dispatch->isDead(target)
++                || (GameObjectManager::isCharacter(target) && !keepKnockedOut
++                    && reinterpret_cast<Character*>(target)->isKnockedOut());
++        }
++
++        if (remove) {
++            target->showHighlight(-1);
++            CHudManager::displayOnMinimap(target, false, true);
++            hitTargets.eraseAt(it);
++        } else {
++            ++it;
++        }
++    }
++}

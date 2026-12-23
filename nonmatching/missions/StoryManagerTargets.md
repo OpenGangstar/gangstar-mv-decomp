@@ -7,13 +7,20 @@ Flags: usual Thumb set (-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fd
 LevelObject::isEnabled/showHighlight, GameObjectManager::isVehicle/isCharacter/isBoat,
 Character::isKnockedOut, CHudManager::displayOnMinimap.
 
-## updateHitList (3 attempts)
-Control flow, constants and calls match. Remaining: the erase tail. Retail keeps `finish` in r3
-and places the memmove call inline (`cmp next,finish; beq L; n=finish-next; cmp n,0; beq L;
-memmove; reload finish; L: finish-=4`). Ours (same erase as the matched remove*Target functions)
-keeps the new finish in r1 (`mov r1,r3`) and places memmove out of line (+2 bytes branch).
-Varied: erase return value used/unused, loop comparison operand order - no change.
-Next: an erase whose copy returns a pointer that is ignored, or erase(first,last) form.
+## updateHitList (6 of 6 attempts)
+`StoryManagerUpdateHitList.patch` applies to `src/game/missions/StoryManager.cpp` (`git apply`),
+unit `tu-story-manager`. Object level: 208 of 208 bytes, 2 bytes differ, the other functions of the
+unit keep their bytes. Retail compares `cmp r3, r5` (finish, position) at the loop test and after
+the erase; ours has the operands the other way round.
+
+Attempts 1 to 3 kept the memmove call out of line; the return value of erase and the order of the
+operands in the source made no difference. 4: `__builtin_expect(bytes != 0, 1)` puts the call in
+line and fixes the registers, but the other lists need the plain test, so the loop has its own
+erase. 5 (saved): that erase takes the position by reference. The comparison then has retail's
+order until the tree pass `pre` gives finish a new name, and `copyprop4` swaps the operands.
+6: a local that holds finish in the loop: 212 bytes, 160 differ, the loop is rotated.
+
+Next: a loop in which `pre` does not rename finish.
 
 ## addHitTarget (6 attempts)
 STLport push_back with inlined _M_insert_overflow. With `length = 1; if (oldSize) length = oldSize;
