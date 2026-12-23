@@ -39621,6 +39621,10 @@
           "kind": "code",
           "address": "0x29906d"
         },
+        "_ZN12GSBustedMenu4dtorEPK12StateMachine": {
+          "kind": "code",
+          "address": "0x299155"
+        },
         "_ZN12GSBustedMenu4ctorEPK12StateMachine": {
           "kind": "code",
           "address": "0x299181"
@@ -39637,6 +39641,11 @@
           "size": 66,
           "sha256": "40a6982486a91682c1b84308ee27848d201b8417c3d0c1d32876a27eab0a3bd1"
         },
+        "_ZN11CHudManager4showEv": {
+          "address": "0x2b56cd",
+          "size": 40,
+          "sha256": "3da2fb285b506117f5c158fd5293fc3c45d941f766f6897ae48aede8837b42f8"
+        },
         "_ZN11MenuManager11getInstanceEv": {
           "address": "0x355edd",
           "size": 84,
@@ -39651,6 +39660,11 @@
           "address": "0x354da9",
           "size": 32,
           "sha256": "8ab93697c0a9f9ef7aa8a9d1335855be5811f39755c113578b1481434d50d307"
+        },
+        "_ZN11MenuManager9showTextsEv": {
+          "address": "0x354d89",
+          "size": 32,
+          "sha256": "e17fa3f6aa06960361ce048aee51508ecfcca99aa2ac745ff3690b42299d20d7"
         },
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
@@ -39681,6 +39695,11 @@
           "address": "0x307439",
           "size": 68,
           "sha256": "5b1fed6bb89f2c914fba6cfc57d308aff7b705ec3efac5ebc1eb1bf39ad0b569"
+        },
+        "_ZN13ScriptManager6resumeEv": {
+          "address": "0x306cf1",
+          "size": 8,
+          "sha256": "bfb5b12c3c36872f237c997a4e5b78d9571825cf44dcb17199d086a331a3a023"
         },
         "_ZN13WeaponManager12unlockWeaponEiR11WeaponInfosb": {
           "address": "0x2c7f49",
