@@ -181,6 +181,11 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
     path. Retail has it at the end of the function. A likelihood between 29% and 99% seems to be needed for both tests.
   - Limiting the fade value through nested conditionals that return `const T&` was compiled in the fifth form.
     It was not isolated from the other two changes.
+  - Not tried here: a `switch` on the bool with a single case. GCC gives switch edges even probabilities, so the call
+    heuristic does not apply. `WeaponManager::swapWeapon` matched with `switch (weapon->isDouble())`, which keeps a block
+    with a call in the main path without `__builtin_expect`. That is within the 29% to 99% range needed for the
+    `coverLocked` and distance tests. It does not explain the block order at the end or the reload registers. The saved
+    source was not recompiled to check this.
   One attempt is left.
 - `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
   `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
