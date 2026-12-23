@@ -77222,7 +77222,11 @@
         "_ZL23constructEmptyFloatListPSt6vectorIf13GameAllocatorIfEE": {
           "retail_name": "_ZNSt6vectorIf13GameAllocatorIfEEC1Ej.clone.1",
           "address": "0x3271f5",
-          "size": 28
+          "size": 28,
+          "verified": {
+            "sha256": "b4b3996b369387c7509dd288716f16163ba7cdc85dac46372ae16be8c333bd20",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       },
       "tu": {
