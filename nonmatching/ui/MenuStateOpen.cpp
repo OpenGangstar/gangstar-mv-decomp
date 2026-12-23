@@ -3,10 +3,6 @@
 
 #include "../../src/game/ui/MenuState.cpp"
 
-MenuState::~MenuState()
-{
-}
-
 namespace Menus {
 
 ServiceWeaponShop::ServiceWeaponShop(const char* name)
