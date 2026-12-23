@@ -12169,6 +12169,14 @@
         "_ZN7Widgets10Statistics4ShowEv": {
           "kind": "code",
           "address": "0x36229d"
+        },
+        "_ZN7Widgets12Achievements7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x35f1f5"
+        },
+        "_ZN7Widgets5About18UpdateLocalizationEv": {
+          "kind": "code",
+          "address": "0x360679"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -12535,6 +12543,28 @@
           "address": "0x2ccbfd",
           "size": 28,
           "sha256": "82f2ec7454ba155c3e030cb42e17b298c52f59f276e920c87dd0069b96a5d5df"
+        },
+        "_ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb": {
+          "address": "0x354c21",
+          "size": 92,
+          "sha256": "e91e7b063c24ee6a537403152e7e3fa2bb275b6e9a5f5485bbbfe6b0d4015ee9"
+        },
+        "_ZN13StringManager5isURLEPKc": {
+          "address": "0x365ee9",
+          "size": 28,
+          "sha256": "7c78fdc5358950e362987324baf17cdbcb2cc5a9f87db20b7c65f05ab8c7b907"
+        },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
+        },
+        "strcpy": {
+          "address": "0x27ea00",
+          "size": 12,
+          "sha256": "e9d5b5d6e80005c7f759f8600000a640af2c2a0814b1f8367fc0a1c195735ef6",
+          "plt_got": "0x673da0"
         }
       },
       "external_globals": {
@@ -13461,6 +13491,21 @@
               64
             ]
           ]
+        },
+        ".rodata._ZL16scrollButtonName": {
+          "address": "0x5c3f94",
+          "size": 12,
+          "sha256": "0b323d63cda889017d5ac0b558e0f26bbc4ae617eb2610adf307e75a266888d3"
+        },
+        ".rodata._ZL17aboutVersionToken": {
+          "address": "0x5c436c",
+          "size": 4,
+          "sha256": "742307db98b7c9fc8413750df3568ffbeda23c62feaa0ad7dcfe0acceb5c624d"
+        },
+        ".rodata._ZL18aboutVersionFormat": {
+          "address": "0x5c4370",
+          "size": 12,
+          "sha256": "ae53fdfdc39fff7e4b9f37f40be8921667d31fc3f76cb36382a2745bd4fe8dd8"
         }
       },
       "tu": {

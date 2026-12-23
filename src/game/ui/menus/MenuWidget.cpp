@@ -26,6 +26,8 @@ extern "C" {
 int sprintf(char* buffer, const char* format, ...);
 int strcmp(const char* left, const char* right);
 char* strstr(const char* haystack, const char* needle);
+char* strcpy(char* destination, const char* source);
+char* strcat(char* destination, const char* source);
 }
 
 namespace glitch {
@@ -219,6 +221,7 @@ public:
     void pop(bool animate);
     void updateLocalization();
     void setMenuFXText(const char* name, const char* text, bool localize, bool html);
+    void setMenuFXText(gameswf::character* character, const char* text, bool html, bool fit);
     void getTutorialIds(int& title, int& body) const;
     void clearFocus();
 
@@ -251,6 +254,7 @@ public:
 class StringManager {
 public:
     const char* getString(int id) const;
+    static bool isURL(const char* text);
     const char* formatAmount(int amount, bool currency, bool separators) const;
 
     int unknown0;
@@ -692,8 +696,8 @@ public:
 
 private:
     int page;                       // +20
-    int unknown24;                  // +24
-    int unknown28;                  // +28
+    int dragFrame;                  // +24
+    int dragPage;                   // +28
     int frame;                      // +32
     int category;                   // +36
     gameswf::character* animation;  // +40
@@ -880,6 +884,7 @@ static const char gameSettingLeftButton[] = "widgetGameSetting.btnLeft";        
 static const char gameSettingRightButton[] = "widgetGameSetting.btnRight";                // 0x5c3f28
 static const char gameSettingSelectionBackground[] = "widgetGameSetting.selectionBackground";  // 0x5c3f44
 static const char statisticsEntryFormat[] = "widgetStatistics.anim.btnScroll.entry%d";    // 0x5c3f6c
+static const char scrollButtonName[] = "btnScroll";                                       // 0x5c3f94
 static const char igMenuBackTextPath[] = "widgetIGMenu.btnBack.text";                     // 0x5c3fcc
 static const char widgetMainMenuName[] = "widgetMainMenu";                                // 0x5c3fe8
 static const char widgetMainMenuTwitterName[] = "widgetMainMenu.btnTwitter";              // 0x5c3ff8
@@ -913,6 +918,8 @@ static const char helpIconPath[] = "widgetHelp.icon";                           
 static const char shopItemIconFormat[] = "widgetShop.btnItem%d.icon";                     // 0x5c41ec
 static const char igMenuButtonGroupPath[] = "widgetIGMenu.groupBoutons";                  // 0x5c4208
 static const char achievementIconPath[] = "widgetAchievement.anim.icon";                  // 0x5c4224
+static const char aboutVersionToken[] = "%v";                                             // 0x5c436c
+static const char aboutVersionFormat[] = "%i.%i.%i";                                      // 0x5c4370
 static const char aboutTextButtonName[] = "btnTexts";                                     // 0x5c437c
 static const char leftButtonName[] = "btnLeft";                                           // 0x5c4388
 static const char rightButtonName[] = "btnRight";                                         // 0x5c4390
@@ -1549,6 +1556,57 @@ void Widgets::Statistics::UpdateLocalization()
     }
 }
 
+void Widgets::Achievements::OnEvent(RenderFX::Event& event)
+{
+    if (strcmp(event.characterName, scrollButtonName) != 0)
+        return;
+    MenuManager::s_waitForRelease = true;
+    switch (event.type) {
+    case 5: {
+        const gameswf::matrix matrix = event.character->get_world_matrix();
+        const float x = event.position.x;
+        const float y = event.position.y;
+        const gameswf::point input(x, y);
+        gameswf::point point;
+        matrix.transform(&point, input);
+        if (dragFrame == -1) {
+            const int currentFrame = animation->get_current_frame();
+            dragFrame = static_cast<int>(point.y / 20.0f + currentFrame);
+            dragPage = page - 1;
+        }
+        const int frameOffset = static_cast<int>(dragFrame + point.y / -20.0f);
+        int pageOffset = frameOffset / 70;
+        if (frameOffset < 0)
+            --pageOffset;
+        const int newPage = count ? (dragPage + pageOffset) % (count + 2) : 0;
+        if (page != newPage) {
+            page = newPage;
+            if (newPage < 0)
+                page = (count + 2) + newPage;
+            UpdateLocalization();
+        }
+        if (frameOffset < 0) {
+            const int remainder = frameOffset % 70;
+            frame = 69 - (remainder < 0 ? -remainder : remainder);
+        } else {
+            frame = frameOffset % 70;
+        }
+        renderFX->GotoFrame(animation, frame, false);
+        break;
+    }
+    case 6:
+        MenuManager::getInstance()->clearFocus();
+    case 1:
+        if (animation->get_play_state() != 0)
+            renderFX->GotoFrame(animation, frame, true);
+        dragFrame = -1;
+        page = count ? (page + (event.type != 6)) % (count + 2) : 0;
+        MenuManager::s_canRelease = true;
+        break;
+    }
+    event.consumed = true;
+}
+
 MenuWidget::MenuWidget(const char* name)
     : character(0), renderFX(MenuManager::getInstance()->renderFX), listener(0),
       visible(false), enabled(true)
@@ -1694,8 +1752,8 @@ Widgets::BackgroundInGame::BackgroundInGame() : MenuWidget(widgetBGName)
 }
 
 Widgets::Achievements::Achievements()
-    : MenuWidget(widgetAchievementsName), page(0), unknown24(-1),
-      unknown28(0), frame(0), category(-1), animation(0), count(0)
+    : MenuWidget(widgetAchievementsName), page(0), dragFrame(-1),
+      dragPage(0), frame(0), category(-1), animation(0), count(0)
 {
     animation = renderFX->Find(widgetAchievementsAnimation);
     renderFX->GotoFrame(animation, 0, false);
@@ -1752,6 +1810,34 @@ void Widgets::IGMenu::GoToFrame(const char* label)
 void Widgets::Achievement::SetIcon(const char* icon)
 {
     renderFX->GotoFrame(achievementIconPath, icon, false);
+}
+
+void Widgets::About::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    MenuManager* menu = MenuManager::getInstance();
+    for (int i = 0; i < 12; ++i) {
+        char buffer[512];
+        const int pageCount = endPage - firstPage;
+        int index = (page + i) % pageCount;
+        if (index < 0)
+            index += pageCount;
+        const char* text = strings->getString(firstPage + index);
+        if (StringManager::isURL(text)) {
+            buffer[0] = 0;
+        } else {
+            textValues[i] = 0;
+            strcpy(buffer, text);
+        }
+        char* token = strstr(buffer, aboutVersionToken);
+        if (token) {
+            buffer[token - buffer] = 0;
+            char version[16];
+            sprintf(version, aboutVersionFormat, 3, 1, 6);
+            strcat(buffer, version);
+        }
+        menu->setMenuFXText(texts[i], buffer, true, false);
+    }
 }
 
 void Widgets::About::OnEvent(RenderFX::Event& event)
