@@ -54193,6 +54193,10 @@
           "kind": "code",
           "address": "0x29c635"
         },
+        "_ZN16CollisionHelpers15getClosestPointERKN6glitch4core6line3dIfEERKNS1_8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x29c639"
+        },
         "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
           "kind": "code",
           "address": "0x29cc49"
@@ -54223,6 +54227,24 @@
           "size": 12,
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
+        },
+        "__aeabi_fcmpgt": {
+          "address": "0x27e838",
+          "size": 12,
+          "sha256": "f7128957d2aeabd6bf43c14b8d3390aed94be523f5dce6da91ddf4f1ca114c55",
+          "plt_got": "0x673d08"
+        },
+        "__aeabi_fcmplt": {
+          "address": "0x27ebe0",
+          "size": 12,
+          "sha256": "f816cca4731647a7307ff3add873dd302ce5c988cad3906ba0bf0c5a0feb3753",
+          "plt_got": "0x673e40"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
         },
         "__aeabi_fmul": {
           "address": "0x27f18c",

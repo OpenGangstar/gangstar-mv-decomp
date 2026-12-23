@@ -3,11 +3,32 @@
 // classes have weak single-slot vtables (getType: circle 1, segment 2),
 // emitted here through the inline constructors. b2Vec2 operators follow
 // Box2D, written with member stores (x, then y) as retail evaluates them.
-// Not matched yet: getClosestPoint, Segment2D::getClosestPoint and classify,
+// getClosestPoint is folded in from the misc-2 pool worker.
+// Not matched yet: Segment2D::getClosestPoint and classify,
 // the other intersect and canGoToPoint overloads and the static initializer.
 // Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
 // through unmatched code. They are kept_weak, emitted here as `used` inline
 // virtuals.
+
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& o) : X(o.X), Y(o.Y), Z(o.Z) {}
+    vector3d operator+(const vector3d& o) const { return vector3d(X + o.X, Y + o.Y, Z + o.Z); }
+    vector3d operator-(const vector3d& o) const { return vector3d(X - o.X, Y - o.Y, Z - o.Z); }
+    vector3d operator*(const T v) const { return vector3d(X * v, Y * v, Z * v); }
+    T dotProduct(const vector3d& o) const { return X * o.X + Y * o.Y + Z * o.Z; }
+    T X, Y, Z;
+};
+template <class T> struct line3d {
+    vector3d<T> start;
+    vector3d<T> end;
+};
+}
+}
+typedef glitch::core::vector3d<float> vector3df;
+typedef glitch::core::line3d<float> line3df;
 
 struct b2Vec2 {
     b2Vec2() {}
@@ -40,6 +61,8 @@ inline b2Vec2 operator*(float s, const b2Vec2& a)
 }
 
 namespace CollisionHelpers {
+vector3df getClosestPoint(const line3df& line, const vector3df& point);
+
 class Base2D {
 public:
     virtual __attribute__((used)) int getType() { return 0; }
@@ -72,6 +95,29 @@ public:
 bool intersect(const Circle2D& circle, const Segment2D& segment, float& t, b2Vec2& normal);
 bool intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal);
 bool canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& destination);
+}
+
+// Closest point on a segment by projection onto the segment direction. The
+// clamp tests compare the unnormalised projection with the squared length,
+// so the comparisons flip when the length is not positive.
+vector3df CollisionHelpers::getClosestPoint(const line3df& line, const vector3df& point)
+{
+    const vector3df offset = point - line.start;
+    const vector3df direction = line.end - line.start;
+    const float lengthSq = direction.dotProduct(direction);
+    const float projection = offset.dotProduct(direction);
+    if (lengthSq > 0.0f) {
+        if (projection < 0.0f)
+            return line.start;
+        if (lengthSq < projection)
+            return line.end;
+    } else {
+        if (projection > 0.0f)
+            return line.start;
+        if (lengthSq > projection)
+            return line.end;
+    }
+    return line.start + direction * (projection / lengthSq);
 }
 
 // Reduces a circle against capsule test to a circle against segment test:
