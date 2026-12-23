@@ -31658,6 +31658,10 @@
           "kind": "code",
           "address": "0x3248cd"
         },
+        "_ZN5Metro4initEv": {
+          "kind": "code",
+          "address": "0x324915"
+        },
         "_ZN5Metro11SetPositionERKN6glitch4core8vector3dIfEE": {
           "address": "0x324c61",
           "kind": "code"
@@ -31872,6 +31876,51 @@
           "size": 12,
           "sha256": "af2f7a9e2f6937863c69a580f3aa01663130d921cb97d29a48c095bf6cab61e9",
           "plt_got": "0x673c40"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
+          "address": "0x28e7bd",
+          "size": 36,
+          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
+          "address": "0x2a3841",
+          "size": 28,
+          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
+        },
+        "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
+          "address": "0x2a85f1",
+          "size": 216,
+          "sha256": "c4e191d5a8683076fa5d6bcce5aec47c14a815aae564ae3d51b18f5a300d327c"
+        },
+        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
+          "address": "0x567a29",
+          "size": 76,
+          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
+        },
+        "_ZN6b2Body17SetMassFromShapesEv": {
+          "address": "0x567691",
+          "size": 520,
+          "sha256": "c0ccc5725865a7b7cfa765fbcf37545340a2b4743765a55753ff78e74203971d"
+        },
+        "_ZN6b2Body7SetMassEPK10b2MassData": {
+          "address": "0x567899",
+          "size": 304,
+          "sha256": "41d32a1d29762c4a5eee3202ab646096dfd0ed068a971ac1a8c583b958aec88e"
+        },
+        "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
+          "address": "0x56cc2d",
+          "size": 76,
+          "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
+        },
+        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
+          "address": "0x2a5af1",
+          "size": 82,
+          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
         }
       },
       "external_globals": {
@@ -31886,6 +31935,12 @@
         },
         "_ZTVN4Data9MetroPathE": {
           "got_slot": "0x6764e4"
+        },
+        "_ZTV11b2CircleDef": {
+          "got_slot": "0x676874"
+        },
+        "_ZTV12b2PolygonDef": {
+          "got_slot": "0x677134"
         }
       },
       "kept_weak": [
@@ -31899,6 +31954,13 @@
       "tu": {
         "name": "Metro.cpp",
         "file_symbol_index": 12582
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5bdd08",
+          "size": 60,
+          "sha256": "d0a7948b13a9b7db4d75bb6f4853f5f07530b60e781d8266bf6c269e15cbee1a"
+        }
       }
     },
     "tu-ccontrol-manager": {
