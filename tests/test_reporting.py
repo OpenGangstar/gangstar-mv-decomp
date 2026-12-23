@@ -64,7 +64,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(pending_owners["_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE"],
                              "rendering/CCustomSceneManager.cpp")
             self.assertEqual(pending_owners["_ZN31CustomSceneNodeAnimatorSnapShot12CaptureFrameEv"],
-                             "rendering/CustomSceneNodeAnimator.cpp")
+                             "rendering/CustomSceneNodeAnimator.cpp (retail)")
             self.assertNotIn("rendering/<unresolved-source>", pending_owners.values())
             for unit in report["units"]:
                 self.assertEqual(len(unit["functions"]), unit["measures"]["total_functions"])
@@ -88,12 +88,12 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(len(units), len(report["units"]))
             world = units["world/World.cpp"]
             self.assertEqual(world["metadata"]["source_path"], "src/game/world/World.cpp")
-            self.assertEqual(world["measures"]["total_code"], 4)
-            self.assertEqual(world["measures"]["matched_code"], 4)
+            self.assertEqual(world["measures"]["total_code"], 296)
+            self.assertEqual(world["measures"]["matched_code"], 296)
             retail_world = units["world/World.cpp (retail)"]
             self.assertNotIn("source_path", retail_world["metadata"])
             self.assertEqual(retail_world["measures"]["matched_code"], 0)
-            self.assertEqual(len(retail_world["functions"]), 5)
+            self.assertEqual(len(retail_world["functions"]), 1)
             inventory = evidence["inventory"]["game"]["units"]
             self.assertEqual(
                 Counter((f["metadata"]["virtual_address"], f["size"])
@@ -160,14 +160,16 @@ class ReportingTests(unittest.TestCase):
             self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
 
             manager = units["world/GameObjectManager.cpp"]
-            self.assertEqual(manager["measures"]["total_functions"], 10)
-            self.assertNotIn("source_path", manager["metadata"])
-            self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
-            self.assertNotIn("characters/GameObjectManager.cpp", units)
-            vector = units["core/StructsSVector3.cpp"]
-            self.assertEqual(vector["metadata"]["source_path"], "src/game/core/StructsSVector3.cpp")
-            reader, = vector["functions"]
-            self.assertEqual(reader["name"], "_ZN7Structs8SVector34ReadER10DataStream")
+            self.assertEqual(manager["measures"]["total_functions"], 40)
+            self.assertEqual(manager["metadata"]["source_path"], "src/game/world/GameObjectManager.cpp")
+            self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 21)
+            self.assertEqual(units["characters/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
+            pending_manager = units["world/GameObjectManager.cpp (retail)"]
+            self.assertEqual(pending_manager["measures"]["total_functions"], 3)
+            self.assertNotIn("source_path", pending_manager["metadata"])
+            # Structs::SVector3::Read is verified in GameObjectManager.cpp's TU unit, core share.
+            reader, = [f for f in units["core/GameObjectManager.cpp"]["functions"]
+                       if f["name"] == "_ZN7Structs8SVector34ReadER10DataStream"]
             self.assertEqual(reader["fuzzy_match_percent"], 100.0)
 
     def test_pending_source_fragments_keep_their_inventory_categories(self):
