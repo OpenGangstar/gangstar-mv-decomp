@@ -209,11 +209,6 @@
       "base_path": "build/android-arm/base/gom-spawn-game-object.elf"
     },
     {
-      "name": "race-reset",
-      "target_path": "build/android-arm/target/race-reset.o",
-      "base_path": "build/android-arm/base/race-reset.objdiff.elf"
-    },
-    {
       "name": "follow-camera-position",
       "target_path": "build/android-arm/target/follow-camera-position.o",
       "base_path": "build/android-arm/base/follow-camera-position.elf"

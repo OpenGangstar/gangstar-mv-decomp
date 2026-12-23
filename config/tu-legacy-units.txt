@@ -630,7 +630,6 @@ preferences-default-filename
 preferences-exist
 preferences-get-orientation
 preferences-sample-and-save
-race-reset
 radio-lifetime
 radio-members
 radio-station-controller-members
