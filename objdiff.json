@@ -34,16 +34,6 @@
       "base_path": "build/android-arm/base/application-instance.objdiff.elf"
     },
     {
-      "name": "camera-sniper-hud-hide",
-      "target_path": "build/android-arm/target/camera-sniper-hud-hide.o",
-      "base_path": "build/android-arm/base/camera-sniper-hud-hide.o"
-    },
-    {
-      "name": "camera-sniper-hud-show",
-      "target_path": "build/android-arm/target/camera-sniper-hud-show.o",
-      "base_path": "build/android-arm/base/camera-sniper-hud-show.o"
-    },
-    {
       "name": "character-turn-toward",
       "target_path": "build/android-arm/target/character-turn-toward.o",
       "base_path": "build/android-arm/base/character-turn-toward.elf"
@@ -319,11 +309,6 @@
       "base_path": "build/android-arm/base/menu-state-show-sounds.objdiff.elf"
     },
     {
-      "name": "gs-menu-depth-updates",
-      "target_path": "build/android-arm/target/gs-menu-depth-updates.o",
-      "base_path": "build/android-arm/base/gs-menu-depth-updates.objdiff.elf"
-    },
-    {
       "name": "menu-dialog-got-focus",
       "target_path": "build/android-arm/target/menu-dialog-got-focus.o",
       "base_path": "build/android-arm/base/menu-dialog-got-focus.objdiff.elf"
@@ -364,16 +349,6 @@
       "base_path": "build/android-arm/base/menu-manager-tutorial-flags.objdiff.elf"
     },
     {
-      "name": "gs-menu-is-kind-of",
-      "target_path": "build/android-arm/target/gs-menu-is-kind-of.o",
-      "base_path": "build/android-arm/base/gs-menu-is-kind-of.o"
-    },
-    {
-      "name": "cash-add-virtual-button-set-frame",
-      "target_path": "build/android-arm/target/cash-add-virtual-button-set-frame.o",
-      "base_path": "build/android-arm/base/cash-add-virtual-button-set-frame.o"
-    },
-    {
       "name": "menu-callbacks",
       "target_path": "build/android-arm/target/menu-callbacks.o",
       "base_path": "build/android-arm/base/menu-callbacks.objdiff.elf"
@@ -384,44 +359,9 @@
       "base_path": "build/android-arm/base/menu-widget-lookup-focus-void.objdiff.elf"
     },
     {
-      "name": "touchscreen-platform-forwarders",
-      "target_path": "build/android-arm/target/touchscreen-platform-forwarders.o",
-      "base_path": "build/android-arm/base/touchscreen-platform-forwarders.objdiff.elf"
-    },
-    {
-      "name": "accelerometer-platform-forwarders",
-      "target_path": "build/android-arm/target/accelerometer-platform-forwarders.o",
-      "base_path": "build/android-arm/base/accelerometer-platform-forwarders.objdiff.elf"
-    },
-    {
-      "name": "control-handler-buttons",
-      "target_path": "build/android-arm/target/control-handler-buttons.o",
-      "base_path": "build/android-arm/base/control-handler-buttons.objdiff.elf"
-    },
-    {
-      "name": "control-handler-enter",
-      "target_path": "build/android-arm/target/control-handler-enter.o",
-      "base_path": "build/android-arm/base/control-handler-enter.objdiff.elf"
-    },
-    {
-      "name": "control-handler-minimap",
-      "target_path": "build/android-arm/target/control-handler-minimap.o",
-      "base_path": "build/android-arm/base/control-handler-minimap.objdiff.elf"
-    },
-    {
-      "name": "control-handler-stick-move",
-      "target_path": "build/android-arm/target/control-handler-stick-move.o",
-      "base_path": "build/android-arm/base/control-handler-stick-move.objdiff.elf"
-    },
-    {
       "name": "analog-stick-draw2d",
       "target_path": "build/android-arm/target/analog-stick-draw2d.o",
       "base_path": "build/android-arm/base/analog-stick-draw2d.objdiff.elf"
-    },
-    {
-      "name": "asprite-stubs",
-      "target_path": "build/android-arm/target/asprite-stubs.o",
-      "base_path": "build/android-arm/base/asprite-stubs.o"
     },
     {
       "name": "world-descriptor-constructors",
@@ -434,24 +374,9 @@
       "target_path": "build/android-arm/target/world-descriptor-destructors.o"
     },
     {
-      "name": "trail-accessors",
-      "base_path": "build/android-arm/base/trail-accessors.o",
-      "target_path": "build/android-arm/target/trail-accessors.o"
-    },
-    {
       "name": "teleport-accessors",
       "base_path": "build/android-arm/base/teleport-accessors.o",
       "target_path": "build/android-arm/target/teleport-accessors.o"
-    },
-    {
-      "name": "world-physics-stubs",
-      "base_path": "build/android-arm/base/world-physics-stubs.o",
-      "target_path": "build/android-arm/target/world-physics-stubs.o"
-    },
-    {
-      "name": "world-misc-accessors",
-      "base_path": "build/android-arm/base/world-misc-accessors.o",
-      "target_path": "build/android-arm/target/world-misc-accessors.o"
     },
     {
       "name": "sound-manager-members",
@@ -469,11 +394,6 @@
       "base_path": "build/android-arm/base/sound-manager-radio-track.elf"
     },
     {
-      "name": "audio-trivial-members",
-      "target_path": "build/android-arm/target/audio-trivial-members.o",
-      "base_path": "build/android-arm/base/audio-trivial-members.o"
-    },
-    {
       "name": "audio-stubs",
       "target_path": "build/android-arm/target/audio-stubs.o",
       "base_path": "build/android-arm/base/audio-stubs.o"
@@ -484,29 +404,9 @@
       "base_path": "build/android-arm/base/character-eject-from-vehicle.elf"
     },
     {
-      "name": "hud-manager-show",
-      "target_path": "build/android-arm/target/hud-manager-show.o",
-      "base_path": "build/android-arm/base/hud-manager-show.elf"
-    },
-    {
-      "name": "hud-type-queries",
-      "target_path": "build/android-arm/target/hud-type-queries.o",
-      "base_path": "build/android-arm/base/hud-type-queries.o"
-    },
-    {
-      "name": "hud-visibility-toggles",
-      "target_path": "build/android-arm/target/hud-visibility-toggles.o",
-      "base_path": "build/android-arm/base/hud-visibility-toggles.o"
-    },
-    {
       "name": "hud-spy-gauge-background",
       "target_path": "build/android-arm/target/hud-spy-gauge-background.o",
       "base_path": "build/android-arm/base/hud-spy-gauge-background.o"
-    },
-    {
-      "name": "hud-element-touch",
-      "target_path": "build/android-arm/target/hud-element-touch.o",
-      "base_path": "build/android-arm/base/hud-element-touch.elf"
     },
     {
       "name": "hud-gauge-bars",
@@ -514,29 +414,14 @@
       "base_path": "build/android-arm/base/hud-gauge-bars.elf"
     },
     {
-      "name": "hud-visibility-queries",
-      "target_path": "build/android-arm/target/hud-visibility-queries.o",
-      "base_path": "build/android-arm/base/hud-visibility-queries.o"
-    },
-    {
       "name": "ui-menu-state-stubs",
       "target_path": "build/android-arm/target/ui-menu-state-stubs.o",
       "base_path": "build/android-arm/base/ui-menu-state-stubs.o"
     },
     {
-      "name": "ui-gs-menu-stubs",
-      "target_path": "build/android-arm/target/ui-gs-menu-stubs.o",
-      "base_path": "build/android-arm/base/ui-gs-menu-stubs.o"
-    },
-    {
       "name": "ui-menu-manager-accessors",
       "target_path": "build/android-arm/target/ui-menu-manager-accessors.o",
       "base_path": "build/android-arm/base/ui-menu-manager-accessors.elf"
-    },
-    {
-      "name": "ui-hud-widget-accessors",
-      "target_path": "build/android-arm/target/ui-hud-widget-accessors.o",
-      "base_path": "build/android-arm/base/ui-hud-widget-accessors.elf"
     },
     {
       "name": "ui-widgets-accessors-more",
@@ -574,11 +459,6 @@
       "base_path": "build/android-arm/base/behavior-manager-unload.o"
     },
     {
-      "name": "grenade-molotov-explode",
-      "target_path": "build/android-arm/target/grenade-molotov-explode.o",
-      "base_path": "build/android-arm/base/grenade-molotov-explode.o"
-    },
-    {
       "name": "file-manager-names",
       "target_path": "build/android-arm/target/file-manager-names.o",
       "base_path": "build/android-arm/base/file-manager-names.o"
@@ -612,11 +492,6 @@
       "name": "stream-texture-mat-lookup",
       "target_path": "build/android-arm/target/stream-texture-mat-lookup.o",
       "base_path": "build/android-arm/base/stream-texture-mat-lookup.elf"
-    },
-    {
-      "name": "side-mission-cleanup",
-      "target_path": "build/android-arm/target/side-mission-cleanup.o",
-      "base_path": "build/android-arm/base/side-mission-cleanup.elf"
     },
     {
       "name": "mission-condition-evaluate",
@@ -684,19 +559,9 @@
       "base_path": "build/android-arm/base/application-accessors.o"
     },
     {
-      "name": "game-state-hooks",
-      "target_path": "build/android-arm/target/game-state-hooks.o",
-      "base_path": "build/android-arm/base/game-state-hooks.o"
-    },
-    {
       "name": "iscriptcommand-hooks",
       "target_path": "build/android-arm/target/iscriptcommand-hooks.o",
       "base_path": "build/android-arm/base/iscriptcommand-hooks.o"
-    },
-    {
-      "name": "control-handler-hooks",
-      "target_path": "build/android-arm/target/control-handler-hooks.o",
-      "base_path": "build/android-arm/base/control-handler-hooks.o"
     },
     {
       "name": "game-state-stubs",
@@ -737,11 +602,6 @@
       "name": "game-state-iskindof",
       "target_path": "build/android-arm/target/game-state-iskindof.o",
       "base_path": "build/android-arm/base/game-state-iskindof.o"
-    },
-    {
-      "name": "control-handler-camera",
-      "target_path": "build/android-arm/target/control-handler-camera.o",
-      "base_path": "build/android-arm/base/control-handler-camera.elf"
     },
     {
       "name": "script-command-gettype-d",
@@ -894,26 +754,6 @@
       "base_path": "build/android-arm/base/lock-animate.elf"
     },
     {
-      "name": "camera-enters",
-      "target_path": "build/android-arm/target/camera-enters.o",
-      "base_path": "build/android-arm/base/camera-enters.elf"
-    },
-    {
-      "name": "camera-zoom",
-      "target_path": "build/android-arm/target/camera-zoom.o",
-      "base_path": "build/android-arm/base/camera-zoom.elf"
-    },
-    {
-      "name": "camera-facing",
-      "target_path": "build/android-arm/target/camera-facing.o",
-      "base_path": "build/android-arm/base/camera-facing.elf"
-    },
-    {
-      "name": "memory-front-ends",
-      "target_path": "build/android-arm/target/memory-front-ends.o",
-      "base_path": "build/android-arm/base/memory-front-ends.elf"
-    },
-    {
       "name": "hud-element-draw-thunk",
       "target_path": "build/android-arm/target/hud-element-draw-thunk.o",
       "base_path": "build/android-arm/base/hud-element-draw-thunk.objdiff.elf"
@@ -1007,16 +847,6 @@
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
-    },
-    {
-      "name": "batchgrid-register-sprite-renderer",
-      "target_path": "build/android-arm/target/batchgrid-register-sprite-renderer.o",
-      "base_path": "build/android-arm/base/batchgrid-register-sprite-renderer.objdiff.elf"
-    },
-    {
-      "name": "rendering-misc-globals",
-      "target_path": "build/android-arm/target/rendering-misc-globals.o",
-      "base_path": "build/android-arm/base/rendering-misc-globals.objdiff.elf"
     },
     {
       "name": "clear-map-tex-mat",
@@ -1257,11 +1087,6 @@
       "name": "script-commands-ctors-i",
       "target_path": "build/android-arm/target/script-commands-ctors-i.o",
       "base_path": "build/android-arm/base/script-commands-ctors-i.objdiff.elf"
-    },
-    {
-      "name": "vehicle-simple-queries",
-      "target_path": "build/android-arm/target/vehicle-simple-queries.o",
-      "base_path": "build/android-arm/base/vehicle-simple-queries.o"
     },
     {
       "name": "car-morphing-mesh-weights",
@@ -1544,19 +1369,9 @@
       "base_path": "build/android-arm/base/mission-trivial.objdiff.elf"
     },
     {
-      "name": "physic-attributes-trivial",
-      "target_path": "build/android-arm/target/physic-attributes-trivial.o",
-      "base_path": "build/android-arm/base/physic-attributes-trivial.o"
-    },
-    {
       "name": "typed-animator-tree-node",
       "target_path": "build/android-arm/target/typed-animator-tree-node.o",
       "base_path": "build/android-arm/base/typed-animator-tree-node.o"
-    },
-    {
-      "name": "mission-forwarders",
-      "target_path": "build/android-arm/target/mission-forwarders.o",
-      "base_path": "build/android-arm/base/mission-forwarders.elf"
     },
     {
       "name": "character-misc",
@@ -1572,11 +1387,6 @@
       "name": "character-shout",
       "target_path": "build/android-arm/target/character-shout.o",
       "base_path": "build/android-arm/base/character-shout.elf"
-    },
-    {
-      "name": "animation-trivial-ctors",
-      "target_path": "build/android-arm/target/animation-trivial-ctors.o",
-      "base_path": "build/android-arm/base/animation-trivial-ctors.o"
     },
     {
       "name": "character-melee-callbacks",
@@ -1769,11 +1579,6 @@
       "base_path": "build/android-arm/base/vehicle-subclass-load-explosion.objdiff.elf"
     },
     {
-      "name": "vehicle-impact-sounds",
-      "target_path": "build/android-arm/target/vehicle-impact-sounds.o",
-      "base_path": "build/android-arm/base/vehicle-impact-sounds.objdiff.elf"
-    },
-    {
       "name": "vehicle-subclass-warmup",
       "target_path": "build/android-arm/target/vehicle-subclass-warmup.o",
       "base_path": "build/android-arm/base/vehicle-subclass-warmup.objdiff.elf"
@@ -1809,44 +1614,9 @@
       "base_path": "build/android-arm/base/helicopter-setup-scene-node.objdiff.elf"
     },
     {
-      "name": "input-vehicle-control-events",
-      "target_path": "build/android-arm/target/input-vehicle-control-events.o",
-      "base_path": "build/android-arm/base/input-vehicle-control-events.objdiff.elf"
-    },
-    {
-      "name": "input-onfoot-sniper-activation",
-      "target_path": "build/android-arm/target/input-onfoot-sniper-activation.o",
-      "base_path": "build/android-arm/base/input-onfoot-sniper-activation.objdiff.elf"
-    },
-    {
       "name": "input-analog-stick-update",
       "target_path": "build/android-arm/target/input-analog-stick-update.o",
       "base_path": "build/android-arm/base/input-analog-stick-update.objdiff.elf"
-    },
-    {
-      "name": "hud-visibility-helpers",
-      "target_path": "build/android-arm/target/hud-visibility-helpers.o",
-      "base_path": "build/android-arm/base/hud-visibility-helpers.objdiff.elf"
-    },
-    {
-      "name": "input-vehicle-control-activation",
-      "target_path": "build/android-arm/target/input-vehicle-control-activation.o",
-      "base_path": "build/android-arm/base/input-vehicle-control-activation.objdiff.elf"
-    },
-    {
-      "name": "input-vehicle-radio-attack",
-      "target_path": "build/android-arm/target/input-vehicle-radio-attack.o",
-      "base_path": "build/android-arm/base/input-vehicle-radio-attack.objdiff.elf"
-    },
-    {
-      "name": "input-onfoot-sniper-events",
-      "target_path": "build/android-arm/target/input-onfoot-sniper-events.o",
-      "base_path": "build/android-arm/base/input-onfoot-sniper-events.objdiff.elf"
-    },
-    {
-      "name": "hud-bar-updates",
-      "target_path": "build/android-arm/target/hud-bar-updates.o",
-      "base_path": "build/android-arm/base/hud-bar-updates.objdiff.elf"
     },
     {
       "name": "vehicles-helicopter-spin-wheels",
@@ -1859,19 +1629,9 @@
       "base_path": "build/android-arm/base/vehicles-helicopter-start-driving.objdiff.elf"
     },
     {
-      "name": "data-prop-metro-path-finalize",
-      "base_path": "build/android-arm/base/data-prop-metro-path-finalize.elf",
-      "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
-    },
-    {
       "name": "all-in-one-mesh-info",
       "base_path": "build/android-arm/base/all-in-one-mesh-info.elf",
       "target_path": "build/android-arm/target/all-in-one-mesh-info.o"
-    },
-    {
-      "name": "world-free-stubs",
-      "base_path": "build/android-arm/base/world-free-stubs.elf",
-      "target_path": "build/android-arm/target/world-free-stubs.o"
     },
     {
       "name": "teleport-load",
@@ -1887,11 +1647,6 @@
       "name": "teleport-destructors",
       "target_path": "build/android-arm/target/teleport-destructors.o",
       "base_path": "build/android-arm/base/teleport-destructors.objdiff.elf"
-    },
-    {
-      "name": "custom-animator-set-ctor",
-      "target_path": "build/android-arm/target/custom-animator-set-ctor.o",
-      "base_path": "build/android-arm/base/custom-animator-set-ctor.objdiff.elf"
     },
     {
       "name": "custom-scene-manager-dtor",
@@ -2139,11 +1894,6 @@
       "base_path": "build/android-arm/base/slide-control-process-touch.objdiff.elf"
     },
     {
-      "name": "hud-gauge-thunks",
-      "target_path": "build/android-arm/target/hud-gauge-thunks.o",
-      "base_path": "build/android-arm/base/hud-gauge-thunks.objdiff.elf"
-    },
-    {
       "name": "hud-wanted-meter-draw2d-thunk",
       "target_path": "build/android-arm/target/hud-wanted-meter-draw2d-thunk.o",
       "base_path": "build/android-arm/base/hud-wanted-meter-draw2d-thunk.objdiff.elf"
@@ -2169,11 +1919,6 @@
       "base_path": "build/android-arm/base/core-trivial-family.o"
     },
     {
-      "name": "pinch-camera-zoom",
-      "target_path": "build/android-arm/target/pinch-camera-zoom.o",
-      "base_path": "build/android-arm/base/pinch-camera-zoom.objdiff.elf"
-    },
-    {
       "name": "safe-delete-array",
       "target_path": "build/android-arm/target/safe-delete-array.o",
       "base_path": "build/android-arm/base/safe-delete-array.objdiff.elf"
@@ -2184,34 +1929,9 @@
       "base_path": "build/android-arm/base/game-state-structors.objdiff.elf"
     },
     {
-      "name": "hud-mode-structors",
-      "target_path": "build/android-arm/target/hud-mode-structors.o",
-      "base_path": "build/android-arm/base/hud-mode-structors.objdiff.elf"
-    },
-    {
       "name": "gauge-subclass-structors",
       "target_path": "build/android-arm/target/gauge-subclass-structors.o",
       "base_path": "build/android-arm/base/gauge-subclass-structors.objdiff.elf"
-    },
-    {
-      "name": "input-structors",
-      "target_path": "build/android-arm/target/input-structors.o",
-      "base_path": "build/android-arm/base/input-structors.objdiff.elf"
-    },
-    {
-      "name": "game-menu-state-structors",
-      "target_path": "build/android-arm/target/game-menu-state-structors.o",
-      "base_path": "build/android-arm/base/game-menu-state-structors.objdiff.elf"
-    },
-    {
-      "name": "touch-screen-structors",
-      "target_path": "build/android-arm/target/touch-screen-structors.o",
-      "base_path": "build/android-arm/base/touch-screen-structors.objdiff.elf"
-    },
-    {
-      "name": "ui-hud-element-structors",
-      "target_path": "build/android-arm/target/ui-hud-element-structors.o",
-      "base_path": "build/android-arm/base/ui-hud-element-structors.objdiff.elf"
     },
     {
       "name": "menu-manager-texts",
