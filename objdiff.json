@@ -489,11 +489,6 @@
       "base_path": "build/android-arm/base/stream-reader-read-as.o"
     },
     {
-      "name": "stream-texture-mat-lookup",
-      "target_path": "build/android-arm/target/stream-texture-mat-lookup.o",
-      "base_path": "build/android-arm/base/stream-texture-mat-lookup.elf"
-    },
-    {
       "name": "mission-condition-evaluate",
       "target_path": "build/android-arm/target/mission-condition-evaluate.o",
       "base_path": "build/android-arm/base/mission-condition-evaluate.elf"
@@ -839,11 +834,6 @@
       "base_path": "build/android-arm/base/light-factory-lifetime.objdiff.elf"
     },
     {
-      "name": "stream-texture-manager-dtor",
-      "target_path": "build/android-arm/target/stream-texture-manager-dtor.o",
-      "base_path": "build/android-arm/base/stream-texture-manager-dtor.objdiff.elf"
-    },
-    {
       "name": "setup-render-layer",
       "target_path": "build/android-arm/target/setup-render-layer.o",
       "base_path": "build/android-arm/base/setup-render-layer.objdiff.elf"
@@ -852,11 +842,6 @@
       "name": "clear-map-tex-mat",
       "target_path": "build/android-arm/target/clear-map-tex-mat.o",
       "base_path": "build/android-arm/base/clear-map-tex-mat.objdiff.elf"
-    },
-    {
-      "name": "stream-texture-manager-ctor",
-      "target_path": "build/android-arm/target/stream-texture-manager-ctor.o",
-      "base_path": "build/android-arm/base/stream-texture-manager-ctor.objdiff.elf"
     },
     {
       "name": "game-factory-dtors",
@@ -1682,11 +1667,6 @@
       "name": "lowres-city-destructors",
       "target_path": "build/android-arm/target/lowres-city-destructors.o",
       "base_path": "build/android-arm/base/lowres-city-destructors.objdiff.elf"
-    },
-    {
-      "name": "stream-texture-manager-get",
-      "target_path": "build/android-arm/target/stream-texture-manager-get.o",
-      "base_path": "build/android-arm/base/stream-texture-manager-get.objdiff.elf"
     },
     {
       "name": "custom-scene-manager-set-low-res-city",
@@ -2882,6 +2862,11 @@
       "name": "tu-batch-grid",
       "target_path": "build/android-arm/target/tu-batch-grid.o",
       "base_path": "build/android-arm/base/tu-batch-grid.objdiff.elf"
+    },
+    {
+      "name": "tu-c-stream-texture-manager",
+      "target_path": "build/android-arm/target/tu-c-stream-texture-manager.o",
+      "base_path": "build/android-arm/base/tu-c-stream-texture-manager.objdiff.elf"
     }
   ]
 }

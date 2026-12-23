@@ -378,10 +378,6 @@ statistics-constructors
 str2lang
 stream-reader-read-as
 stream-texture-accessors
-stream-texture-manager-ctor
-stream-texture-manager-dtor
-stream-texture-manager-get
-stream-texture-mat-lookup
 structs-car-rental-read
 structs-world-descriptor
 teleport-accessors
