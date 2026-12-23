@@ -39961,6 +39961,10 @@
         "_ZThn4_N6Player6UpdateEi": {
           "kind": "code",
           "address": "0x32acc4"
+        },
+        "_ZN6Player11initDrivingEb": {
+          "kind": "code",
+          "address": "0x32aa05"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -40992,6 +40996,16 @@
           "size": 12,
           "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
           "plt_got": "0x673cb0"
+        },
+        "_ZN9Character11lowerWeaponEb": {
+          "address": "0x317395",
+          "size": 308,
+          "sha256": "69fe771f5fae41266c158ed049e977fde7f530649344cb27f4036ab734c14eba"
+        },
+        "_ZN13CameraManager8goBehindEP11LevelObject": {
+          "address": "0x3508f5",
+          "size": 180,
+          "sha256": "1e2695527e7fc23cbbfd75053cf3ea7056d4e2899c83b93a3a6ef81aec93d7d5"
         }
       },
       "external_globals": {
