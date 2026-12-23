@@ -13,7 +13,8 @@
 // in src/game/rendering/WCH-LICENSE.txt. Miami differences are reconstructed from
 // Miami retail assembly: the ctor hook hides the Korean rating clips, and the dtor
 // hook clears menu text slot 18 and stops the movie player. Field roles are
-// inferred from the retail bodies.
+// inferred from the retail bodies. The clip names are plain literals, as in WCH:
+// retail pooled them into another TU's string data.
 
 class StateMachine;
 
@@ -105,11 +106,8 @@ void GSMoviePlayer::dtor(const StateMachine*)
     movie = 0;
 }
 
-static const char koreanRatingClip[] = "KoreanRating";
-static const char koreanChartClip[] = "KoreanChart";
-
 void GSMoviePlayer::ctor(const StateMachine*)
 {
-    MenuManager::getInstance()->getMenuFX()->SetVisible(koreanRatingClip, false);
-    MenuManager::getInstance()->getMenuFX()->SetVisible(koreanChartClip, false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("KoreanRating", false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("KoreanChart", false);
 }

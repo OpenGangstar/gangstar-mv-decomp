@@ -79606,15 +79606,10 @@
         }
       },
       "local_rodata": {
-        ".rodata._ZL16koreanRatingClip": {
+        ".rodata.str1.4": {
           "address": "0x5b8e38",
-          "size": 16,
-          "sha256": "11ec9811637f9c148db19972eda19af8c4e18b9039bff274d8ad7c59ec5447c3"
-        },
-        ".rodata._ZL15koreanChartClip": {
-          "address": "0x5b8e48",
-          "size": 12,
-          "sha256": "2d36ab63945c2193fbcdadd706d53a3cb913e6f7d96547a9ca8057731e181a2d"
+          "size": 28,
+          "sha256": "314f53e7ccb6f5d7ea4a9562ca8ecc6a3917952171c53afcc677e1791c05ea51"
         }
       },
       "extra_definitions": [
