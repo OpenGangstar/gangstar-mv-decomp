@@ -15869,6 +15869,11 @@
           "kind": "code",
           "address": "0x29a10d"
         },
+        "_GLOBAL__I_.._sources_Game_States_GSGameloftLogo.cpp": {
+          "kind": "code",
+          "address": "0x29a111",
+          "binding": "local"
+        },
         "_ZN14GSGameloftLogo4ctorEPK12StateMachine": {
           "kind": "code",
           "address": "0x29a12d"
@@ -17977,6 +17982,11 @@
         "_ZN20OnFootControlHandler18handleSprintButtonEPK15EvVirtualButton": {
           "kind": "code",
           "address": "0x2c2bed"
+        },
+        "_GLOBAL__I_.._sources_Game_ControlHandlers_OnFootControlHandler.cpp": {
+          "kind": "code",
+          "address": "0x2c2c0d",
+          "binding": "local"
         },
         "_ZN20OnFootControlHandler20handleMiniSaveButtonEPK15EvVirtualButton": {
           "kind": "code",
@@ -41288,6 +41298,11 @@
           "kind": "code",
           "address": "0x2dcaf1"
         },
+        "_GLOBAL__I_.._sources_Game_GLitchExtensions_CustomSceneNodeAnimator.cpp": {
+          "kind": "code",
+          "address": "0x2dcbf9",
+          "binding": "local"
+        },
         "_ZThn88_N26CustomSceneNodeAnimatorSetD0Ev": {
           "kind": "code",
           "address": "0x2dce08"
@@ -42497,6 +42512,11 @@
         "_ZN9GSLoadingD1Ev": {
           "kind": "code",
           "address": "0x29ae25"
+        },
+        "_GLOBAL__I_.._sources_Game_States_GSLoading.cpp": {
+          "kind": "code",
+          "address": "0x29ae3d",
+          "binding": "local"
         },
         "_ZN9GSLoading4drawEPK12StateMachine": {
           "kind": "code",
@@ -45190,6 +45210,11 @@
         "_ZNK16SceneNodeManager9getPoolIDEi": {
           "address": "0x2b33d9",
           "kind": "code"
+        },
+        "_GLOBAL__I_.._sources_Game_World_SceneNodeManager.cpp": {
+          "kind": "code",
+          "address": "0x2b341d",
+          "binding": "local"
         },
         "_ZNK16SceneNodeManager6reportEv": {
           "address": "0x2b3439",
@@ -50729,6 +50754,11 @@
         "_ZN4Data8Behavior8finalizeEv": {
           "kind": "code",
           "address": "0x2c9a49"
+        },
+        "_GLOBAL__I_.._sources_Game_AI_BehaviorManager.cpp": {
+          "kind": "code",
+          "address": "0x2c9081",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -54144,6 +54174,11 @@
         "_Z23onDropAnimationFinishedPN6glitch5scene19ITimelineControllerEPv": {
           "kind": "code",
           "address": "0x322d01"
+        },
+        "_GLOBAL__I_.._sources_Game_Gangstar_Item.cpp": {
+          "kind": "code",
+          "address": "0x322d29",
+          "binding": "local"
         },
         "_ZN21CGameBillboardFactoryD0Ev": {
           "kind": "code",
