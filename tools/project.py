@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import operator
 import struct
 from collections import defaultdict
 from dataclasses import dataclass
@@ -55,10 +56,25 @@ def address(symbol):
     return symbol.st_value & ~1 if symbol.is_func else symbol.st_value
 
 
+def named_symbols(elf, name):
+    """Symbols of *elf* called *name*, from an index that is rebuilt when the symbol list changes.
+
+    Replace a Symbol in the list to rename it: assigning ``symbol.name`` in place is not seen."""
+    if not name:
+        return []
+    snapshot, index = elf.__dict__.get("_named_symbols", ((), {}))
+    if len(snapshot) != len(elf.symbols) or not all(map(operator.is_, snapshot, elf.symbols)):
+        index = {}
+        for symbol in elf.symbols:
+            index.setdefault(symbol.name, []).append(symbol)
+        elf.__dict__["_named_symbols"] = tuple(elf.symbols), index
+    return [symbol for symbol in index.get(name, ()) if symbol.name == name]
+
+
 def select(elf, name, value=None, *, kind=None):
     matches = {}
-    for symbol in elf.defined_symbols(".symtab"):
-        if symbol.name != name or not 0 < symbol.st_shndx < len(elf.sections):
+    for symbol in named_symbols(elf, name):
+        if symbol.is_undefined or symbol.table != ".symtab" or not 0 < symbol.st_shndx < len(elf.sections):
             continue
         if value is not None and value != symbol.st_value:
             continue

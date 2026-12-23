@@ -1,6 +1,7 @@
 import json
 import unittest
 
+from tools.evidence import load_evidence
 from tools.project import CONFIG, ROOT
 
 
@@ -28,7 +29,7 @@ class VehicleDoorQueriesTests(unittest.TestCase):
             self.assertEqual(spec["symbols"][name], {"address": address, "kind": "code"})
 
     def test_complete_retail_extents(self):
-        evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_bytes())
+        evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
         symbols = evidence["symbols"][self.unit]
         self.assertNotIn("vehicle-door-queries", evidence["symbols"])
         for name, (_, size, digest) in self.expected.items():
