@@ -384,6 +384,9 @@ public:
     void show();
     int getWeaponType() const;
     Character* getTargetPointedByWeapon(Character* owner);
+
+    unsigned char unobserved0[0x8c];
+    glitch::scene::ISceneNode* sceneNode;           // +0x8c
 };
 
 class WeaponManager {
@@ -397,8 +400,14 @@ public:
     WeaponInfos* getWeaponInfos();
     void releaseWeaponInfos(WeaponInfos* infos) const;
     void unlimitedAmmo(WeaponInfos& infos, bool enable);
+    void swapWeapon(Character& character, int index, WeaponInfos& infos);
+    int nextWeapon(Character& character, WeaponInfos& infos, int direction);
+    void lockWeapon(int index, WeaponInfos& infos);
 
-    static WeaponManager* s_weaponManager;
+    // Const, though WeaponManager.cpp initializes it at run time: retail code keeps the loaded
+    // pointer in a stack slot across calls instead of in a callee-saved register, which GCC
+    // does only when the memory it was loaded from is read-only.
+    static WeaponManager* const s_weaponManager;
 };
 
 struct HudWidget {
@@ -427,6 +436,8 @@ public:
     void subCash(int);
     void activateScreen();
     void deactivateScreen();
+    void setHUDWeapon(Weapon* weapon);
+    void hide();
     bool isInSniperHud() const;
     bool isInCameraHud() const;
 
@@ -550,6 +561,12 @@ class Lock {
 public:
     static Lock* getInstance();
     void setTarget(LevelObject* target);
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void fireAndForget(int sound, const Vector3* position, bool loop, int flags);
 };
 
 class CameraManager {
@@ -780,6 +797,7 @@ public:
     void resetCollisions();
     void getOutOfVehicle(bool first, bool second);
     void goToIdle();
+    void changeWeapon(int index);
     void teleportShapeToVehicle();
     void initAsPassenger();
     Vector3 getCoverDestination() const;
@@ -1575,6 +1593,30 @@ int Player::getProperty(int property) const
     return Character::getProperty(property);
 }
 
+void Player::setWeapon(int weapon)
+{
+    WeaponManager::s_weaponManager->swapWeapon(*this, weapon, *getWeaponInfos());
+    if (isCurrentPlayer())
+        CHudManager::s_hudManager->setHUDWeapon(getWeapon());
+    changeWeapon(weapon);
+}
+
+void Player::switchWeapon(int direction, bool playSound)
+{
+    const bool locked = switchWeaponLocked;
+    if (locked)
+        return;
+    const int currentType = getWeapon()->getWeaponType();
+    const int next = WeaponManager::s_weaponManager->nextWeapon(*this, *getWeaponInfos(), direction);
+    if (playSound && currentType != next)
+        SoundManager::getInstance()->fireAndForget(95, 0, false, locked);
+    setWeapon(next);
+    if (getWeapon()->sceneNode)
+        getWeapon()->sceneNode->setVisible(false);
+    if (target && LevelObject::s_type[target->objectType] == 8)
+        reinterpret_cast<NPC*>(target)->notifyTargeted(true, this);
+}
+
 void Player::ResetPlayerTest(bool)
 {
     setCameraOffset(Vector3(0.0f, 1.0f, 0.0f));
@@ -2022,4 +2064,16 @@ void Player::disable()
     hide();
     Character::disable();
     setWeapon(1);
+}
+
+void Player::die(bool first, bool second)
+{
+    WeaponManager::s_weaponManager->lockWeapon(4, *s_player->getWeaponInfos());
+    Stop();
+    leaveCombat();
+    if (isInSnipingHUD())
+        Application::GetInstance()->controlManager->exitSniping(true, false);
+    Character::die(first, second);
+    if (isCurrentPlayer())
+        CHudManager::s_hudManager->hide();
 }

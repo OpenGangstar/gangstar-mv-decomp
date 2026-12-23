@@ -37906,6 +37906,18 @@
           "kind": "code",
           "address": "0x3284e1"
         },
+        "_ZThn4_N6Player9setWeaponEi": {
+          "kind": "code",
+          "address": "0x328508"
+        },
+        "_ZN6Player9setWeaponEi": {
+          "kind": "code",
+          "address": "0x32851d"
+        },
+        "_ZN6Player12switchWeaponEib": {
+          "kind": "code",
+          "address": "0x328581"
+        },
         "_ZThn4_N6Player5debugEPN6glitch5video12IVideoDriverE": {
           "kind": "code",
           "address": "0x328654"
@@ -37933,6 +37945,10 @@
         "_ZNK6Player11getPropertyEi": {
           "kind": "code",
           "address": "0x328969"
+        },
+        "_ZN6Player15ResetPlayerTestEb": {
+          "kind": "code",
+          "address": "0x328975"
         },
         "_ZThn980_N6PlayerD1Ev": {
           "kind": "code",
@@ -38110,13 +38126,17 @@
           "kind": "code",
           "address": "0x32b555"
         },
+        "_ZThn4_N6Player3dieEbb": {
+          "kind": "code",
+          "address": "0x32b5ac"
+        },
+        "_ZN6Player3dieEbb": {
+          "kind": "code",
+          "address": "0x32b5c1"
+        },
         "_ZN6PlayerD2Ev": {
           "kind": "code",
           "address": "0x32b6d5"
-        },
-        "_ZN6Player15ResetPlayerTestEb": {
-          "kind": "code",
-          "address": "0x328975"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -38165,6 +38185,11 @@
           "size": 32,
           "sha256": "cbc88514f6d01bf6abd9957906aedd9304e4e74ff2504e0a2014d69f68cbf163"
         },
+        "_ZN11CHudManager12setHUDWeaponEP6Weapon": {
+          "address": "0x2b62bd",
+          "size": 12,
+          "sha256": "ef9c99b74147a074279c7fcca19e49f3f9cd5d7bff965a3c8fbe480d8dc467c7"
+        },
         "_ZN11CHudManager13pokeHealthBarEb": {
           "address": "0x2b5bb1",
           "size": 32,
@@ -38179,6 +38204,11 @@
           "address": "0x2b5841",
           "size": 12,
           "sha256": "e15b5014ee2ec5adaa8eb5a9f873af26c84ca7086457dbd548ac2e215067e6b9"
+        },
+        "_ZN11CHudManager4hideEv": {
+          "address": "0x2b56f5",
+          "size": 66,
+          "sha256": "40a6982486a91682c1b84308ee27848d201b8417c3d0c1d32876a27eab0a3bd1"
         },
         "_ZN11CHudManager7addCashEi": {
           "address": "0x2b5b09",
@@ -38199,6 +38229,16 @@
           "address": "0x2c816d",
           "size": 4,
           "sha256": "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750"
+        },
+        "_ZN12SoundManager11getInstanceEv": {
+          "address": "0x284f9d",
+          "size": 60,
+          "sha256": "e0683c1f2ca81f06aebb5dc8da518a5cee4c43a45e6668071df143b41f35ae25"
+        },
+        "_ZN12SoundManager13fireAndForgetEiPKN6glitch4core8vector3dIfEEbi": {
+          "address": "0x36e92d",
+          "size": 40,
+          "sha256": "9491130e3c24d2113660299ff2ebd907ec72881b73b84d28b5f7a4f39ad0eb40"
         },
         "_ZN13Box2DUserInfo4FreeEPv": {
           "address": "0x28f5b9",
@@ -38229,6 +38269,21 @@
           "address": "0x30749d",
           "size": 56,
           "sha256": "f40985cdd2b4e4dac5d125ab3f4d3c3dfce293cf34dbfb66f08db574ab04ff00"
+        },
+        "_ZN13WeaponManager10lockWeaponEiR11WeaponInfos": {
+          "address": "0x2c802d",
+          "size": 60,
+          "sha256": "d098812f3c6721f9c7df562eac07d80fe4fd5161e03921575cb3b704f98ff483"
+        },
+        "_ZN13WeaponManager10nextWeaponER9CharacterR11WeaponInfosi": {
+          "address": "0x2c7c0d",
+          "size": 94,
+          "sha256": "c73d0f58add6189b492612cfd17dd5945fb118031cca657f618d07ae2d53489a"
+        },
+        "_ZN13WeaponManager10swapWeaponER9CharacteriR11WeaponInfos": {
+          "address": "0x2c7e4d",
+          "size": 12,
+          "sha256": "18f8c6f3872c5ece1c5f936d74281d5165ff5e8a29defa8347809de9c55c51de"
         },
         "_ZN13WeaponManager13unlimitedAmmoER11WeaponInfosb": {
           "address": "0x2c7905",
@@ -38455,11 +38510,6 @@
           "size": 300,
           "sha256": "d977f9b4ff847b4cea30d8741759801099ae7d960adc052815d84f1108ac3e10"
         },
-        "_ZN6Player12switchWeaponEib": {
-          "address": "0x328581",
-          "size": 212,
-          "sha256": "f6a278569aa44a6b728f955fd165c37f0f02c06f618cd0962950555018cff106"
-        },
         "_ZN6Player13switchContextENS_8eContextEb": {
           "address": "0x3289c1",
           "size": 580,
@@ -38590,6 +38640,11 @@
           "size": 1420,
           "sha256": "d99735b98b69a539d7e189dc37ea51f2bff15581f77c243e0b40d5153be07522"
         },
+        "_ZN9Character12changeWeaponEi": {
+          "address": "0x3174dd",
+          "size": 360,
+          "sha256": "61b35669e58b826d32bca142b02c5fa121816afe7cd09dbd7a88c7be8d3fa990"
+        },
         "_ZN9Character12pollForCoverEv": {
           "address": "0x311735",
           "size": 2616,
@@ -38629,6 +38684,11 @@
           "address": "0x30deb1",
           "size": 100,
           "sha256": "cb785300415a2109a5fc9038d6c922053c0bf3cea3fef60783f2b4c2d28beda7"
+        },
+        "_ZN9Character3dieEbb": {
+          "address": "0x319691",
+          "size": 640,
+          "sha256": "55cbedbdfd32325988a2ae19c1631be4efc80c89b118b83dcb697b55f25d7662"
         },
         "_ZN9Character4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
           "address": "0x312335",
