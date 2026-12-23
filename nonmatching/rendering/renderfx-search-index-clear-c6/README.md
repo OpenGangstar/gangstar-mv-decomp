@@ -1,15 +1,20 @@
-# RenderFX::SearchIndex::Clear checkpoint (C7)
+# RenderFX::SearchIndex::Clear checkpoint (C8)
 
-Status: 7 attempts, the 7th by the user's exception of 2026-12-24. The limit is reached.
+Status: 8 attempts, the 7th and 8th by the user's exceptions of 2026-12-24. The limit is reached.
 `RenderFXSearchIndexClear-7.patch` (`git apply`, unit `tu-menufx`) compiles to all 118 retail
 bytes apart from the two unresolved calls: every instruction, register and branch agrees.
 It is not selected, because retail has the function as a WEAK (COMDAT) symbol and this form
 defines it as a normal member function. tryunit answers "retail WEAK (COMDAT) selection must be
 a compiler-emitted COMDAT definition in a section group, not a hand-written one".
 
-What is left is one word, not compiled: `inline` in front of the definition of Clear (the
-destructor of SearchIndex calls it). The unit also needs the selection at 0x3b2649 instead of
-the external Clear, and the external `_ZN7gameswf8destructINS_5arrayIN8RenderFX11SearchIndex5EntryEEEEEvPKT_`
+Attempt 8 is form 7 with `inline` in front of the definition. GCC then inlines Clear into both
+RenderFX destructors (D1 0x3b2b75, D2 0x3b2c25) and emits no copy of its own, so tryunit finds no
+symbol to compare. Retail calls Clear from both destructors and from `SearchIndex::Init`
+(0x3b4ddd, not matched). A matching form must therefore be a COMDAT that GCC emits but does not
+inline there. That is not solved, and no further form was compiled.
+
+For a selection, the unit needs 0x3b2649 instead of the external Clear, and the external
+`_ZN7gameswf8destructINS_5arrayIN8RenderFX11SearchIndex5EntryEEEEEvPKT_`
 (0x3b1d61, 70 bytes, sha256 f67d7f7866b59c9cd65fc83cf6a196cf9356b65d09ec278610481b947dd45708).
 
 Why form 7 fixes the compare: GCC puts the lower SSA version first. With the scan of begin()
