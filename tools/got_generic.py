@@ -338,7 +338,8 @@ def validate_local_extras(spec, root=ROOT):
     for name, entry in entries.items():
         require(isinstance(name, str) and NAME.fullmatch(name) and "$" not in name and name not in defined
                 and name not in taken and isinstance(entry, dict)
-                and {"retail_name", "address", "size"} <= set(entry) <= {"retail_name", "address", "size", "padding"},
+                and {"retail_name", "address", "size"} <= set(entry)
+                <= {"retail_name", "address", "size", "padding", "verified"},
                 f"{name}: a local extra is an unselected name that is no retail global, with retail_name/address/size"
                 " (and optional padding)")
         require("padding" not in entry or (isinstance(entry["padding"], str)
@@ -349,6 +350,15 @@ def validate_local_extras(spec, root=ROOT):
         _hex(entry["address"], f"{name} address")
         require(int(entry["address"], 16) & 1 and isinstance(entry["size"], int) and entry["size"] > 0,
                 f"{name}: local extra must be a Thumb function with a positive retail size")
+        if "verified" in entry:
+            # got-tools-v3.7.7: a real clone body, compared with the retail clone; the bindings
+            # only it calls count as used in miami_tu_v1 (still uncredited, still proven live).
+            verified = entry["verified"]
+            require(spec.get("verification_mode") == TU_MODE and isinstance(verified, dict)
+                    and set(verified) == {"sha256", "relocations_sha256"} and "padding" not in entry
+                    and all(isinstance(v, str) and SHA.fullmatch(v) for v in verified.values()),
+                    f"{name}: verified (sha256, relocations_sha256) is allowed only on a {TU_MODE} local "
+                    "extra without padding")
 
 
 def live_rows(retail, base):
@@ -1961,6 +1971,7 @@ def analyze_object(compiled, spec, root=ROOT):
     tables = jump_table_layout(compiled, spec, selected)
     retail_names = frozenset(row[0] for row in full_rows(load_base(root)))
     custom_sections = check_section_names(compiled, spec)
+    check_tu_section_attributes(compiled, spec, custom_sections)
     placeholders = []
     rodata_sections = {index: (row["name"], row["address"]) for index, row in tables.items()}
     for name, entry in rodata.items():
@@ -2024,10 +2035,13 @@ def analyze_object(compiled, spec, root=ROOT):
         defined_rows[name] = [entry["retail_name"], entry["address"], entry["size"], local_symbols[name].st_bind, 2,
                               0, False]
     extra_sections, oversize = {}, {}
+    shared = shared_relro_groups(compiled, spec, extras, all_definitions)
     for name in [*extras, *local_extras]:
         symbol = local_symbols[name] if name in local_symbols else [s for s in all_definitions if s.name == name][0]
         section = compiled.sections[symbol.st_shndx]
         row = defined_rows[name]
+        if section.index in shared:
+            continue  # got-tools-v3.7.7 (C2): placed below, by symbol, with the whole section
         owners = [s for s in all_definitions if s.st_shndx == section.index and s.name not in discarded]
         if symbol.st_bind == 0:
             # A compiled LOCAL: no global and no other named function may share its section.
@@ -2072,6 +2086,11 @@ def analyze_object(compiled, spec, root=ROOT):
             extra_sections[section.index]["compiled_local"] = symbol.st_bind == 0
         if section.index in oversize:
             extra_sections[section.index]["oversize"] = oversize[section.index]
+    for index, members in shared.items():
+        require(index not in selected and index not in rodata_sections and index not in extra_sections,
+                f"{compiled.sections[index].name}: a shared relro section is also placed otherwise")
+        extra_sections[index] = check_shared_relro_group(compiled, spec, compiled.sections[index], members,
+                                                         defined_rows)
     for section in compiled.sections:
         if section.is_alloc and section.sh_size:
             require(section.index in selected or section.index in rodata_sections or section.index in extra_sections
@@ -2080,6 +2099,7 @@ def analyze_object(compiled, spec, root=ROOT):
                     f"object allocates undeclared section {section.name}")
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
     extra_called, extra_got, oversize_sites = set(), set(), []
+    verified_called = set()  # got-tools-v3.7.7: bindings reached from verified local extras
     # Uncredited, unverified bodies removed by /DISCARD/: their imports must already be bound and
     # they never count toward the "all declared externals are used" checks below.
     discarded_imports = (discarded_relocations(compiled, discarded_sections, set(bindings) | set(globals_))
@@ -2101,6 +2121,8 @@ def analyze_object(compiled, spec, root=ROOT):
             if target.is_undefined and target.st_bind:
                 extra_imports.add(target.name)
                 (extra_got if site.type_id == R_ARM_GOT_BREL else extra_called).add(target.name)
+                if "verified" in local_extras.get(extra_sections[site.target_section]["name"], {}):
+                    verified_called.add(target.name)
             extra_relocations += 1
             if "oversize" in extra_sections[site.target_section]:
                 oversize_sites.append(check_oversize_site(compiled, extra_sections[site.target_section], site,
@@ -2207,15 +2229,15 @@ def analyze_object(compiled, spec, root=ROOT):
     require(used_globals | others_globals == set(globals_), "declared external_globals are not all GOT-referenced: "
             + ", ".join(sorted(set(globals_) - used_globals - others_globals)))
     extra_only = sorted((set(bindings) - used_functions) | (set(globals_) - used_globals))
-    require(not extra_only or spec["verification_mode"] != TU_MODE,
-            f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(extra_only))
+    check_extra_only_bindings(spec, extra_only, verified_called)
     imports = {s.name for s in table if s.st_bind > 0 and s.is_undefined}
     require(imports <= used_functions | used_globals | extra_imports | discarded_imports | {"_GLOBAL_OFFSET_TABLE_"},
             "object imports unused or undeclared symbols")
     return {"definitions": [s.name for s in definitions], "sites": sites,
             "discarded": [{"name": name, "section": compiled.sections[index].name}
                           for index, name in sorted(discarded_sections.items(), key=lambda x: x[1])],
-            "extras": sorted(extra_sections.values(), key=lambda e: e["address"]),
+            "extras": sorted((member for extra in extra_sections.values() for member in extra.get("members", [extra])),
+                             key=lambda e: e["address"]),
             "extra_relocations": extra_relocations, "starts": starts,
             "jump_tables": sorted(row_["name"] for row_ in tables.values()),
             "custom_data_sections": custom_sections,
@@ -2256,7 +2278,11 @@ def unit_sections(placements, rodata, extras=(), sinit=None):
     rows += [(f".lro{i}", int(entry["address"], 16), name) for i, (name, entry) in enumerate(constant)]
     rows += [(f".lda{i}", int(entry["address"], 16), name) for i, (name, entry) in enumerate(writable)]
     rows += [(f".jt{i}", int(entry["address"], 16), name) for i, (name, entry) in enumerate(tables)]
-    rows += [(f".ext{i}", extra["address"], extra["section"]) for i, extra in enumerate(extras)]
+    # got-tools-v3.7.7 (C2): the members of a shared relro section place it once, at its base.
+    placed_extras = {}
+    for extra in extras:
+        placed_extras.setdefault(extra["section"], extra.get("shared", {}).get("section_address", extra["address"]))
+    rows += [(f".ext{i}", address_, section) for i, (section, address_) in enumerate(placed_extras.items())]
     if sinit is not None:
         require(NAME.fullmatch(sinit["section"]) is not None, "static initializer section name is not plain")
         rows.append((".sinit", sinit["address"], sinit["section"]))
@@ -2477,7 +2503,9 @@ def validate_linked_extras(linked, extras):
                 and matches[0].st_type == row[4] and matches[0].st_shndx != SHN_ABS,
                 f"{extra['name']}: extra definition is not linked at its retail address")
         section = linked.sections[matches[0].st_shndx]
-        require(section.sh_addr == extra["address"] and section.sh_size == extra["size"],
+        shared = extra.get("shared")
+        require((section.sh_addr, section.sh_size) == ((shared["section_address"], shared["section_size"]) if shared
+                                                        else (extra["address"], extra["size"])),
                 f"{extra['name']}: extra output section placement differs")
         if extra.get("nobits"):
             require(section.sh_type == SHT_NOBITS or (section.sh_type == SHT_PROGBITS and not any(
@@ -2909,6 +2937,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     validate_linked_extras(linked, extras)
     validate_linked_extra_dynsym(linked, extras)
     referrer_proof = check_comdat_referrers(linked, compiled, spec, extras, comdat, retail)
+    local_extra_proof = check_verified_local_extras(linked, spec, extras, retail)
     foreign_proof = check_foreign_comdats_linked(linked, spec, extras, retail)
     companion_rows = validate_linked_companions(linked, analysis.get("companions", ()), retail)
     validate_linked_unit_globals(linked, spec)
@@ -2917,6 +2946,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "profile": PROFILE, "verification_mode": spec["verification_mode"], "tu": tu_of(spec),
         "comdat_callers": comdat,
         "comdat_referrers": referrer_proof,
+        "verified_local_extras": local_extra_proof,
         "foreign_comdats": {name: {**foreign_proof[name], "referenced_from": foreign_callers[name], "credit": 0}
                             for name in foreign_proof},
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
@@ -2933,8 +2963,10 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "uncredited_companions": companion_rows,
         "uncredited_local_extras": [{"name": e["name"], "retail_name": e["local"], "address": hex(e["address"]),
                                      "retail_size": e["retail_size"], "compiled_size": e["compiled_size"],
-                                     # A local extra's bytes are never compared with retail: always a stand-in.
-                                     "stand_in": True, "credit": 0}
+                                     # A plain local extra's bytes are never compared with retail: a
+                                     # stand-in. v3.7.7: a verified one is compared (local_extra_proof).
+                                     "stand_in": "verified" not in local_extras_of(spec).get(e["name"], {}),
+                                     "credit": 0}
                                     for e in extras if "local" in e],
         "oversize_relocations": analysis.get("oversize_relocations", []),
         "local_bindings": sorted(locals_),
@@ -2959,15 +2991,122 @@ def check_referrer_padding(compiled, extra):
     zero, carries no relocation and no symbol of any binding starts in it, so nothing compiled
     there (a LOCAL static placed into the section, say) can justify a COMDAT."""
     name, section = extra["name"], compiled.section(extra["section"])
-    start, end = extra["retail_size"], extra["size"]
-    require(section is not None and section.sh_size == end, f"{name}: COMDAT referrer section differs")
+    shared = extra.get("shared", {})
+    offset = shared.get("offset", 0)
+    start, end = offset + extra["retail_size"], offset + extra["size"]
+    require(section is not None and section.sh_size == shared.get("section_size", end),
+            f"{name}: COMDAT referrer section differs")
     padding = compiled.data[section.sh_offset + start:section.sh_offset + end]
     require(not any(padding), f"{name}: COMDAT referrer padding is not zero")
     require(not any(site.type_id and site.target_section == section.index and site.location + 4 > start
-                    for site in relocations(compiled)),
+                    and site.location < end for site in relocations(compiled)),
             f"{name}: COMDAT referrer padding carries a relocation")
     require(not any(s.st_shndx == section.index and start <= s.st_value < end for s in _symbol_table(compiled)),
             f"{name}: a symbol starts in the COMDAT referrer padding")
+
+
+def check_extra_only_bindings(spec, extra_only, verified_called):
+    """got-tools-v3.7.7: in miami_tu_v1 a binding no selected function uses is refused, unless a
+    verified local extra (a real clone body compared with retail) calls it."""
+    refused = sorted(set(extra_only) - set(verified_called))
+    require(not refused or spec["verification_mode"] != TU_MODE,
+            f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(refused)
+            + " (a binding used only by a verified local extra is allowed)")
+
+
+def check_verified_local_extras(linked, spec, extras, retail=None):
+    """got-tools-v3.7.7: a local extra with "verified" is a real clone body. Its compiled size
+    equals the retail clone's, and its linked bytes and dynamic relocations equal the retail clone
+    word for word (live) and the recorded digests (replay). It is never credited."""
+    proof = {}
+    for extra in extras:
+        entry = local_extras_of(spec).get(extra["name"], {})
+        if "verified" not in entry:
+            continue
+        require(extra["compiled_size"] == extra["retail_size"] == extra["size"],
+                f"{extra['name']}: a verified local extra must compile to its retail clone's size")
+        proof[extra["name"]] = compare_with_retail(extra["name"], linked, retail, extra["address"],
+                                                   extra["retail_size"], entry["verified"])
+    return proof
+
+
+def check_tu_section_attributes(compiled, spec, custom_sections):
+    """got-tools-v3.7.7: in miami_tu_v1 a section attribute on data may only name GCC's default
+    -fdata-sections section for its object (`.rodata.<symbol>` and the like), and such a section
+    holds that one object. Legacy units keep the v3.4 provenance-only rule."""
+    if spec.get("verification_mode") != TU_MODE:
+        return
+    require(not custom_sections, f"{', '.join(custom_sections)}: a section attribute in {TU_MODE} must use GCC's "
+                                 "default name for its object (.rodata.<symbol>)")
+    table = _symbol_table(compiled)
+    for section in compiled.sections:
+        stem = next((p for p in (".data.rel.ro.local.", ".data.rel.ro.", ".rodata.", ".data.", ".bss.")
+                     if section.name.startswith(p)), None)
+        if stem is None or not section.is_alloc or section.is_exec or DEFAULT_DATA_SECTION.fullmatch(section.name):
+            continue
+        objects = [s for s in table if s.st_shndx == section.index and s.st_type == 1]
+        if any(s.name == section.name[len(stem):] for s in objects):
+            require(len(objects) == 1, f"{section.name}: a named data section holds more than one object")
+
+
+def shared_relro_groups(compiled, spec, extras, all_definitions):
+    """got-tools-v3.7.7 (C2): under -fno-data-sections in miami_tu_v1, a plain .data.rel.ro(.local)
+    section holding more than one extra definition: {section index: [member symbols by offset]}."""
+    if spec.get("verification_mode") != TU_MODE or NO_DATA_SECTIONS not in spec.get("flags", ()):
+        return {}
+    groups = {}
+    for symbol in all_definitions:
+        if symbol.name in extras and 0 < symbol.st_shndx < len(compiled.sections) \
+                and compiled.sections[symbol.st_shndx].name in PLAIN_RELRO:
+            groups.setdefault(symbol.st_shndx, []).append(symbol)
+    return {index: sorted(members, key=lambda s: s.st_value) for index, members in groups.items() if len(members) > 1}
+
+
+def check_shared_relro_group(compiled, spec, section, members, defined_rows):
+    """got-tools-v3.7.7 (C2): extras placed by symbol inside one shared plain relro section. Every
+    member is a declared comdat_referrers data object whose compiled size equals its retail size;
+    the members tile the section from offset 0 in retail order at one base (retail address minus
+    offset is the same for all); each gap after a member (to the next member or the section end)
+    is under 8 bytes, all zero, with no relocation and no symbol; and nothing else is defined in the
+    section. Each member's own range and relocations are then compared with retail like any
+    referrer (check_comdat_referrers), so the whole section is proven and nothing is credited."""
+    table = _symbol_table(compiled)
+    names = {m.name for m in members}
+    require(section.is_alloc and not section.is_exec and section.sh_type == SHT_PROGBITS,
+            f"{section.name}: a shared relro section must be allocated PROGBITS data")
+    for member in members:
+        row = defined_rows[member.name]
+        require(member.name in comdat_referrers_of(spec) and member.st_type == 1 == row[4]
+                and member.st_bind == row[3] and member.st_size == row[2] > 0,
+                f"{member.name}: a member of shared {section.name} must be a declared comdat_referrers object "
+                "whose compiled size equals its retail size")
+    others = [s.name for s in table if s.st_shndx == section.index and s.st_type in (1, 2) and s.name not in names]
+    require(not others, f"{section.name}: a shared relro section defines undeclared symbols: {', '.join(others)}")
+    require(members[0].st_value == 0, f"{section.name}: the first shared relro member must start at offset 0")
+    bases = {int(defined_rows[m.name][1], 16) - m.st_value for m in members}
+    require(len(bases) == 1, f"{section.name}: shared relro members are not at one retail base in compiled order")
+    base = bases.pop()
+    records = []
+    for member, after in zip(members, [*members[1:], None]):
+        end = member.st_value + member.st_size
+        stop = after.st_value if after is not None else section.sh_size
+        require(0 <= stop - end < 8 and (stop - member.st_value) % 4 == 0,
+                f"{member.name}: the gap after a shared relro member must be alignment padding (under 8 bytes)")
+        gap = compiled.data[section.sh_offset + end:section.sh_offset + stop]
+        require(not any(gap) and not any(site.type_id and site.target_section == section.index
+                                         and site.location + 4 > end and site.location < stop
+                                         for site in relocations(compiled))
+                and not any(s.st_shndx == section.index and end <= s.st_value < stop and s.name != "$d"
+                            for s in table),
+                f"{member.name}: the gap after a shared relro member is not plain zero padding")
+        records.append({"name": member.name, "section": section.name, "address": base + member.st_value,
+                        "size": stop - member.st_value, "retail_size": member.st_size,
+                        "compiled_size": member.st_size, "nobits": False,
+                        "shared": {"section_address": base, "section_size": section.sh_size,
+                                   "offset": member.st_value}})
+    return {"name": members[0].name, "section": section.name, "address": base, "size": section.sh_size,
+            "retail_size": section.sh_size, "compiled_size": section.sh_size, "nobits": False,
+            "members": records}
 
 
 def check_plain_relro_extra(spec, name, section, custom_sections=()):
@@ -2982,6 +3121,13 @@ def check_plain_relro_extra(spec, name, section, custom_sections=()):
                 "comdat_referrers, so its bytes and relocations are compared with retail")
         return
     check_extra_section_name(section, name, custom_sections)
+    # got-tools-v3.7.7: the TU section-attribute rule covers extras too. Only GCC's own names
+    # (the default per-object section, or a plain section under -fno-data-sections) are allowed.
+    require(spec.get("verification_mode") != TU_MODE or section.is_exec
+            or any(section.name == prefix + name for prefix in EXTRA_DEFAULT_PREFIXES)
+            or DEFAULT_DATA_SECTION.fullmatch(section.name) is not None,
+            f"{name}: a section attribute in {TU_MODE} must use GCC's default name for its object "
+            f"(.rodata.<symbol>), not {section.name}")
 
 
 def check_referrer_static(spec, extra, root=ROOT, compiled=None):
@@ -3340,18 +3486,27 @@ def check_comdat_referrers(linked, compiled, spec, extras, comdat, retail=None):
     table = _symbol_table(compiled)
     for selection, callers in comdat.items():
         target = int(spec["symbols"][selection]["address"], 16)
+        by_section = {}
         for name, extra in analysed.items():
-            if name not in referrers or extra["section"] not in callers:
-                continue
-            section = compiled.section(extra["section"])
+            if name in referrers and extra["section"] in callers:
+                by_section.setdefault(extra["section"], []).append(extra)
+        for section_name, members in by_section.items():
+            section = compiled.section(section_name)
             slots = [site.location for site in relocations(compiled)
                      if site.type_id and site.target_section == section.index
                      and table[site.symbol_index].name == selection]
-            words = resolved_words(linked, extra["address"], extra["size"])
-            require(slots and all(offset + 4 <= extra["retail_size"] and words[offset // 4] == ("address", target)
-                                  for offset in slots),
-                    f"{selection}: a slot of COMDAT referrer {name} does not resolve to its retail address "
-                    f"{target:#x}")
+            # got-tools-v3.7.7 (C2): in a shared relro section every slot lies in one member's own
+            # retail range and resolves there; a single referrer is the offset-0 case.
+            for location in slots:
+                owner = [m for m in members if m.get("shared", {}).get("offset", 0) <= location
+                         < m.get("shared", {}).get("offset", 0) + m["size"]]
+                offset = location - (owner[0].get("shared", {}).get("offset", 0) if owner else 0)
+                words = resolved_words(linked, owner[0]["address"], owner[0]["size"]) if owner else []
+                require(owner and offset + 4 <= owner[0]["retail_size"]
+                        and words[offset // 4] == ("address", target),
+                        f"{selection}: a slot of COMDAT referrer {owner[0]['name'] if owner else section_name} "
+                        f"does not resolve to its retail address {target:#x}")
+            require(slots, f"{selection}: COMDAT referrer section {section_name} has no slot for it")
     return proof
 
 
