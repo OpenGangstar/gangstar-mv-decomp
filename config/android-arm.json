@@ -79113,12 +79113,14 @@
         ".rodata._ZL22customIrrFactoryHeader": {
           "address": "0x5bb0ac",
           "size": 80,
-          "sha256": "50880f61961cf58f37bcc1db9009212c94d51e52f4988caf94e4251a67c2f5b1"
+          "sha256": "50880f61961cf58f37bcc1db9009212c94d51e52f4988caf94e4251a67c2f5b1",
+          "merged_foreign": true
         },
         ".rodata._ZL10kLowSuffix": {
           "address": "0x5bb054",
           "size": 4,
-          "sha256": "74176bd0c44d481bf0aa62828c2939ee821cef319cc29fd3b1da0d03ea3a599b"
+          "sha256": "74176bd0c44d481bf0aa62828c2939ee821cef319cc29fd3b1da0d03ea3a599b",
+          "merged_foreign": true
         },
         ".rodata.str1.4": {
           "address": "0x5bb0fc",
@@ -79128,12 +79130,14 @@
         ".rodata._ZL6kAtlas": {
           "address": "0x5bb04c",
           "size": 8,
-          "sha256": "20561db210257458578da3bfa53e95416abbfa0fadecda5d2026d62261c17acc"
+          "sha256": "20561db210257458578da3bfa53e95416abbfa0fadecda5d2026d62261c17acc",
+          "merged_foreign": true
         },
         ".rodata._ZL11kHighSuffix": {
           "address": "0x5bb058",
           "size": 4,
-          "sha256": "7670e5d199b2f3c8fd3737925ea6b34c30a14603ff207b5a4758f66b86d1d7e2"
+          "sha256": "7670e5d199b2f3c8fd3737925ea6b34c30a14603ff207b5a4758f66b86d1d7e2",
+          "merged_foreign": true
         }
       },
       "extra_definitions": [
