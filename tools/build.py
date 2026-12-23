@@ -73,15 +73,16 @@ def verification_mode(spec):
     mode = spec.get("verification_mode", "default")
     from .statistics_constructor_calls import SELECTED as STATISTICS_SYMBOLS
     owned = set(spec.get("symbols", ())) & set(STATISTICS_SYMBOLS)
-    if (owned and mode != STATISTICS_CONSTRUCTORS_MODE) or (mode == STATISTICS_CONSTRUCTORS_MODE and owned != set(STATISTICS_SYMBOLS)):
+    if (owned and mode not in (STATISTICS_CONSTRUCTORS_MODE, TU_MODE)) or (mode == STATISTICS_CONSTRUCTORS_MODE and owned != set(STATISTICS_SYMBOLS)):
         raise ValueError("Statistics constructors require their complete dedicated verification profile")
     owns_achievement = ACHIEVEMENT_UPDATE_RULE in spec.get("symbols", ())
-    if owns_achievement != (mode == ACHIEVEMENT_UPDATE_RULE_MODE):
+    if owns_achievement != (mode == ACHIEVEMENT_UPDATE_RULE_MODE) and not (owns_achievement and mode == TU_MODE):
         raise ValueError("Achievement updateRule requires its dedicated verification profile")
     owns_stat = ACHIEVEMENT_UPDATE_STAT in spec.get("symbols", ())
-    if owns_stat != (mode == ACHIEVEMENT_UPDATE_STAT_MODE):
+    if owns_stat != (mode == ACHIEVEMENT_UPDATE_STAT_MODE) and not (owns_stat and mode == TU_MODE):
         raise ValueError("Achievement updateStat requires its dedicated verification profile")
-    if (LOAD_SPAWN_POINTS in spec.get("symbols", ())) != (mode == LOAD_SPAWN_POINTS_MODE):
+    if ((LOAD_SPAWN_POINTS in spec.get("symbols", ())) != (mode == LOAD_SPAWN_POINTS_MODE)
+            and not (LOAD_SPAWN_POINTS in spec.get("symbols", ()) and mode == TU_MODE)):
         raise ValueError("LoadSpawnPoints requires its dedicated verification profile")
     # got-tools-v3.7.3: Item/NPC WarmUp stay in the closed family profile, whose selection must be a
     # pinned variant. Vehicle::WarmUp may leave it, but only for a per-TU (miami_tu_v1) unit.
@@ -92,44 +93,49 @@ def verification_mode(spec):
         raise ValueError("The WarmUp family methods require their complete dedicated verification profile "
                          "(Vehicle::WarmUp may instead be selected by a miami_tu_v1 unit)")
     selected_symbols = set(spec.get("symbols", ()))
+    # got-tools-v3.7.7: a guarded bespoke profile retires into a miami_tu_v1 unit. The guards yield
+    # to TU mode only when the TU unit selects the whole family (check_absorbed_families); the
+    # repository rules refuse the TU unit while the profile unit still exists (duplicate selections,
+    # and tu_rules' coexist check), so the profile unit and its coexist line go in the same change.
+    check_absorbed_families(selected_symbols, mode)
     owns_file_manager_ctors = selected_symbols & set(FILE_MANAGER_CONSTRUCTORS)
-    if ((owns_file_manager_ctors and mode != FILE_MANAGER_CTORS_MODE)
+    if ((owns_file_manager_ctors and mode not in (FILE_MANAGER_CTORS_MODE, TU_MODE))
             or (mode == FILE_MANAGER_CTORS_MODE and selected_symbols != set(FILE_MANAGER_CONSTRUCTORS))):
         raise ValueError("FileManager constructors require their complete dedicated verification profile")
-    if ((REMOVE_COLLISIONS in selected_symbols and mode != REMOVE_COLLISIONS_MODE)
+    if ((REMOVE_COLLISIONS in selected_symbols and mode not in (REMOVE_COLLISIONS_MODE, TU_MODE))
             or (mode == REMOVE_COLLISIONS_MODE and selected_symbols != {REMOVE_COLLISIONS})):
         raise ValueError("Character::removeCollisions requires its dedicated single-symbol GOT context")
     owns_character_blood_puddle = selected_symbols & set(CHARACTER_BLOOD_PUDDLE_SYMBOLS)
-    if ((owns_character_blood_puddle and mode != CHARACTER_BLOOD_PUDDLE_MODE)
+    if ((owns_character_blood_puddle and mode not in (CHARACTER_BLOOD_PUDDLE_MODE, TU_MODE))
             or (mode == CHARACTER_BLOOD_PUDDLE_MODE and selected_symbols != set(CHARACTER_BLOOD_PUDDLE_SYMBOLS))):
         raise ValueError("Character blood-puddle helpers require their complete dedicated verification profile")
     owns_hit_warning_ctors = selected_symbols & set(HIT_WARNING_CONSTRUCTORS)
-    if ((owns_hit_warning_ctors and mode != HIT_WARNING_CTORS_MODE)
+    if ((owns_hit_warning_ctors and mode not in (HIT_WARNING_CTORS_MODE, TU_MODE))
             or (mode == HIT_WARNING_CTORS_MODE and selected_symbols != set(HIT_WARNING_CONSTRUCTORS))):
         raise ValueError("HitWarning constructors require their complete dedicated verification profile")
     owns_hit_warning_dtors = selected_symbols & set(HIT_WARNING_DESTRUCTORS)
-    if ((owns_hit_warning_dtors and mode != HIT_WARNING_DTORS_MODE)
+    if ((owns_hit_warning_dtors and mode not in (HIT_WARNING_DTORS_MODE, TU_MODE))
             or (mode == HIT_WARNING_DTORS_MODE and selected_symbols != set(HIT_WARNING_DESTRUCTORS))):
         raise ValueError("HitWarning destructors require their complete dedicated verification profile")
     owns_hud_element_dtors = selected_symbols & set(HUD_ELEMENT_DESTRUCTORS)
-    if ((owns_hud_element_dtors and mode != HUD_ELEMENT_DTORS_MODE)
+    if ((owns_hud_element_dtors and mode not in (HUD_ELEMENT_DTORS_MODE, TU_MODE))
             or (mode == HUD_ELEMENT_DTORS_MODE and selected_symbols != set(HUD_ELEMENT_DESTRUCTORS))):
         raise ValueError("HudElement destructors require their complete dedicated verification profile")
     owns_be_quick = selected_symbols & set(BE_QUICK_DESTRUCTORS)
-    if (owns_be_quick and mode != BE_QUICK_DTORS_MODE) or (mode == BE_QUICK_DTORS_MODE and selected_symbols != set(BE_QUICK_DESTRUCTORS)):
+    if (owns_be_quick and mode not in (BE_QUICK_DTORS_MODE, TU_MODE)) or (mode == BE_QUICK_DTORS_MODE and selected_symbols != set(BE_QUICK_DESTRUCTORS)):
         raise ValueError("BeQuick destructors require their complete dedicated verification profile")
     if WEAPON_DTOR_TABLE in selected_symbols:
         raise ValueError("Weapon table is uncredited link context")
     owns_weapon = selected_symbols & set(WEAPON_DESTRUCTORS)
-    if (owns_weapon and mode != WEAPON_DTORS_MODE) or (mode == WEAPON_DTORS_MODE and selected_symbols != set(WEAPON_DESTRUCTORS)):
+    if (owns_weapon and mode not in (WEAPON_DTORS_MODE, TU_MODE)) or (mode == WEAPON_DTORS_MODE and selected_symbols != set(WEAPON_DESTRUCTORS)):
         raise ValueError("Weapon destructors require their complete dedicated verification profile")
     if PROTECT_CAR_DTOR_TABLE in selected_symbols:
         raise ValueError("ProtectCar table is uncredited link context")
     owns_protect_car = selected_symbols & set(PROTECT_CAR_DESTRUCTORS)
-    if (owns_protect_car and mode != PROTECT_CAR_DTORS_MODE) or (mode == PROTECT_CAR_DTORS_MODE and selected_symbols != set(PROTECT_CAR_DESTRUCTORS)):
+    if (owns_protect_car and mode not in (PROTECT_CAR_DTORS_MODE, TU_MODE)) or (mode == PROTECT_CAR_DTORS_MODE and selected_symbols != set(PROTECT_CAR_DESTRUCTORS)):
         raise ValueError("ProtectCar destructors require their complete dedicated verification profile")
     owns_menu_focus = selected_symbols & set(MENU_FOCUS_FAMILY)
-    if ((owns_menu_focus and mode != MENU_FOCUS_MODE)
+    if ((owns_menu_focus and mode not in (MENU_FOCUS_MODE, TU_MODE))
             or (mode == MENU_FOCUS_MODE and selected_symbols != set(MENU_FOCUS_FAMILY))):
         raise ValueError("Menu focus methods require their complete dedicated verification profile")
     for symbol, dedicated_mode, label in (
@@ -149,7 +155,7 @@ def verification_mode(spec):
             (FILE_STREAM_EXISTS, FILE_STREAM_EXISTS_MODE, "FileStream Exist"),
             (ITEM_SETUP_SCENE_NODE, ITEM_SETUP_SCENE_NODE_MODE, "Item setupSceneNode"),
             (ACHIEVEMENTS_LOCALIZATION, ACHIEVEMENTS_LOCALIZATION_MODE, "Achievements UpdateLocalization")):
-        if ((symbol in selected_symbols and mode != dedicated_mode)
+        if ((symbol in selected_symbols and mode not in (dedicated_mode, TU_MODE))
                 or (mode == dedicated_mode and selected_symbols != {symbol})):
             raise ValueError(f"{label} requires its dedicated verification profile")
     if mode not in ("default", *CONTEXT_MODES):
@@ -161,6 +167,58 @@ def verification_mode(spec):
             ("context", "context_sha256", "external_globals", "local_strings")):
         raise ValueError("GOT context requires its explicit verification mode")
     return mode
+
+
+def guarded_families():
+    """got-tools-v3.7.7: every guarded bespoke profile family, (label, symbols, dedicated mode)."""
+    from .statistics_constructor_calls import SELECTED as STATISTICS_SYMBOLS
+    families = [("Statistics constructors", STATISTICS_SYMBOLS, STATISTICS_CONSTRUCTORS_MODE),
+                ("Achievement updateRule", (ACHIEVEMENT_UPDATE_RULE,), ACHIEVEMENT_UPDATE_RULE_MODE),
+                ("Achievement updateStat", (ACHIEVEMENT_UPDATE_STAT,), ACHIEVEMENT_UPDATE_STAT_MODE),
+                ("LoadSpawnPoints", (LOAD_SPAWN_POINTS,), LOAD_SPAWN_POINTS_MODE),
+                ("FileManager constructors", FILE_MANAGER_CONSTRUCTORS, FILE_MANAGER_CTORS_MODE),
+                ("Character::removeCollisions", (REMOVE_COLLISIONS,), REMOVE_COLLISIONS_MODE),
+                ("Character blood-puddle helpers", CHARACTER_BLOOD_PUDDLE_SYMBOLS, CHARACTER_BLOOD_PUDDLE_MODE),
+                ("HitWarning constructors", HIT_WARNING_CONSTRUCTORS, HIT_WARNING_CTORS_MODE),
+                ("HitWarning destructors", HIT_WARNING_DESTRUCTORS, HIT_WARNING_DTORS_MODE),
+                ("HudElement destructors", HUD_ELEMENT_DESTRUCTORS, HUD_ELEMENT_DTORS_MODE),
+                ("BeQuick destructors", BE_QUICK_DESTRUCTORS, BE_QUICK_DTORS_MODE),
+                ("Weapon destructors", WEAPON_DESTRUCTORS, WEAPON_DTORS_MODE),
+                ("ProtectCar destructors", PROTECT_CAR_DESTRUCTORS, PROTECT_CAR_DTORS_MODE),
+                ("Menu focus methods", MENU_FOCUS_FAMILY, MENU_FOCUS_MODE)]
+    families += [(label, (symbol,), dedicated) for symbol, dedicated, label in SINGLE_SYMBOL_PROFILES()]
+    return [(label, frozenset(symbols), dedicated) for label, symbols, dedicated in families]
+
+
+def SINGLE_SYMBOL_PROFILES():
+    return ((SOUNDFADE_CLEAN, SOUNDFADE_CLEAN_MODE, "SoundFade Clean"),
+            (CAR_SOUNDS_UNREGISTER, CAR_SOUNDS_UNREGISTER_MODE, "CarSounds UnregisterCallbacks"),
+            (CHARACTER_FREE_BLOOD, CHARACTER_FREE_BLOOD_MODE, "Character freeBloodObjects"),
+            (SIDE_MISSION_NEXT_TIMER, SIDE_MISSION_NEXT_TIMER_MODE, "SideMission next timer"),
+            (METATYPE_FACTORY, METATYPE_FACTORY_MODE, "GameObject metatype factory"),
+            (STREAM_WRITE_STREAM, STREAM_WRITE_STREAM_MODE, "Stream copy"),
+            (LOAD_METATYPES, LOAD_METATYPES_MODE, "LoadMetatypes"),
+            (SPAWN_NPC_POSITION, SPAWN_NPC_POSITION_MODE, "Positional NPC spawn"),
+            (SCENE_NODE_POOL_NAME, SCENE_NODE_POOL_NAME_MODE, "Scene-node pool-name lookup"),
+            (BUFFER_STREAM_OPERATION_SYMBOLS[BUFFER_STREAM_RESERVE_MODE], BUFFER_STREAM_RESERVE_MODE,
+             "BufferStream ReserveBuffer"),
+            (BUFFER_STREAM_OPERATION_SYMBOLS[BUFFER_STREAM_READ_STRING_MODE], BUFFER_STREAM_READ_STRING_MODE,
+             "BufferStream ReadString"),
+            (HUD_BLINK, HUD_BLINK_MODE, "HUD blink"),
+            (FILE_STREAM_LOAD, FILE_STREAM_LOAD_MODE, "FileStream Load"),
+            (FILE_STREAM_EXISTS, FILE_STREAM_EXISTS_MODE, "FileStream Exist"),
+            (ITEM_SETUP_SCENE_NODE, ITEM_SETUP_SCENE_NODE_MODE, "Item setupSceneNode"),
+            (ACHIEVEMENTS_LOCALIZATION, ACHIEVEMENTS_LOCALIZATION_MODE, "Achievements UpdateLocalization"))
+
+
+def check_absorbed_families(selected_symbols, mode):
+    """A miami_tu_v1 unit that selects any symbol of a guarded family selects all of it."""
+    if mode != TU_MODE:
+        return
+    for label, symbols, _ in guarded_families():
+        if selected_symbols & symbols and not symbols <= selected_symbols:
+            raise ValueError(f"{label}: a miami_tu_v1 unit absorbing a guarded profile must select all of it; "
+                             f"missing {', '.join(sorted(symbols - selected_symbols)[:5])}")
 
 
 PARAM_VALUE = re.compile(r"[a-z][a-z0-9-]*=[0-9]+")
