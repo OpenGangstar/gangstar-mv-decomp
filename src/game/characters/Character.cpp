@@ -273,6 +273,7 @@ struct AnimationDescriptor__f39;
 struct LevelObjectDispatch__f40;
 class FactionsManager;
 class CameraManager;
+class CameraController;
 struct CharacterDispatch__f40;
 struct LevelObjectDispatch__f41;
 struct CharacterDispatch__f41;
@@ -300,6 +301,7 @@ class CControlManager;
 struct CoverMarker;
 struct CoverSlot;
 struct CoverInfo;
+class b2PolygonShape;
 class Camera;
 struct b2MassData;
 struct b2BodyDef;
@@ -941,6 +943,7 @@ public:
     bool isCurrentSubAnimation(int animation) const;
     bool isCurrentAnimation(int animation, bool main) const;
     bool isSubAnimationEnded() const;
+    bool isAnimationEnded(bool main) const;
     bool setAnimationClip(const AnimationManager::Clip& clip, int blend);
     union {
         struct { Data::AnimationSet animationSet; };  // +0x2c character-change-weapon
@@ -1993,9 +1996,40 @@ struct SceneHolder__f87 {
     SceneRoot__f87* root;
 };
 
+namespace glitch {
+namespace core {
+template<class T> class position2d {
+public:
+    position2d() {}
+    position2d(T x, T y) : X(x), Y(y) {}
+    position2d(const position2d& other) : X(other.X), Y(other.Y) {}
+    T X, Y;
+};
+
+template<class T> class line3d {
+public:
+    vector3d<T> start;
+    vector3d<T> end;
+};
+}
+namespace scene {
+class ISceneCollisionManager {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual core::line3d<float> getRayFromScreenCoordinates(core::position2d<int> position, const Camera* camera);  // slot 5
+};
+}
+}
+
 struct SceneRoot__f92 {
     int unknown0;
     glitch::scene::ISceneNode* root; 
+    int unknown8[9];
+    glitch::scene::ISceneCollisionManager* collisionManager;  // +0x2c character-aim
 };
 
 struct SceneHolder__f92 {
@@ -2574,6 +2608,7 @@ public:
 class Application {
 public:
     static Application* GetInstance();
+    void getScreenCenter(glitch::core::position2d<int>& center) const;
     unsigned char unknown0[0x179bc];  // +0x0 character-reparent-to-world
     union {
         struct { ApplicationSubsystem* subsystem; };  // +0x179bc character-on-melee-hit-animation-end
@@ -2597,6 +2632,34 @@ public:
     CControlManager* controls;  // +0x179e4 character-melee-attack
 };
 
+struct b2Mat22 {
+    b2Vec2 col1;
+    b2Vec2 col2;
+};
+
+struct b2XForm {
+    b2Vec2 position;
+    b2Mat22 R;
+};
+
+struct b2OBB {
+    b2Mat22 R;
+    b2Vec2 center;
+    b2Vec2 extents;
+};
+
+inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
+{
+    b2Vec2 u;
+    u.Set(v.x * A.col1.x + A.col2.x * v.y, v.x * A.col1.y + A.col2.y * v.y);
+    return u;
+}
+
+inline float b2Dot(const b2Vec2& a, const b2Vec2& b)
+{
+    return a.x * b.x + a.y * b.y;
+}
+
 class b2Body {
 public:
     void SetXForm(const b2Vec2& position, float angle);
@@ -2605,7 +2668,9 @@ public:
     void* CreateShape(b2ShapeDef* def);
     void SetMassFromShapes();
     float GetAngle() const { return m_angle; }
-    unsigned char _g38[0x38 - S_b2Body];
+    unsigned char _g4[0x4 - S_b2Body];
+    b2XForm m_xf;  // +0x4 character-move-covered
+    unsigned char _g1c[0x1c];
     float m_angle;  // +0x38 character-set-position
     unsigned char _g40[0x4];
     b2Vec2 linearVelocity;  // +0x40 character-body
@@ -3006,6 +3071,7 @@ public:
     void attachProp(const Prop* prop);
     const void* dispatch__f37() const { return *reinterpret_cast<const void* const*>(this); }
     void aim(float first, float second);
+    bool aim(bool force);
     const void* dispatch__f39() const { return *reinterpret_cast<const void* const*>(this); }
     unsigned char* unknown44__nv() { return reinterpret_cast<unsigned char*>(reinterpret_cast<char*>(this) + 0x2c); }
     const unsigned char* unknown44__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
@@ -3104,6 +3170,7 @@ public:
     union {
         struct { CoverInfo* cover; };  // +0x42c character-take-cover
         struct { CoverNode* m_coverNode; };  // +0x42c character-leave-cover
+        struct { b2PolygonShape* m_coverShape; };  // +0x42c character-move-covered
         struct { unsigned char _pz42c[0x4]; };
     };
     union {
@@ -3500,6 +3567,7 @@ public:
             bool unknown1708;  // +0x6ac
             bool coverPending;  // +0x6ad character-take-cover
         };
+        struct { bool m_weaponOffsetValid; };  // +0x6ac character-use-weapon
         struct { unsigned char _p190[0x1]; bool coverShotPending; };  // +0x6ad character-shoot
         struct { unsigned char _p191[0x1]; bool m_aimReady; };  // +0x6ad character-is-ready-to-shoot
         struct { unsigned char _pz6ac[0x4]; };
@@ -3791,7 +3859,8 @@ public:
 
 class b2Shape {
 public:
-    unsigned char _g8[0x8 - S_b2Shape];
+    unsigned char _g4[0x4 - S_b2Shape];
+    int m_type;  // +0x4 character-move-covered
     b2Shape* m_next;  // +0x8 character-collisions-splash-kick
     b2Body* m_body;  // +0xc character-aoe-damage
     unsigned char _g20[0x10];
@@ -3800,6 +3869,12 @@ public:
         struct { unsigned char _p236[0x2]; b2FilterData__f47 m_filter__f47; };  // +0x22 character-visibility
         struct { unsigned char _pz20[0x8]; };
     };
+};
+
+class b2PolygonShape : public b2Shape {
+public:
+    unsigned char _g28[0x10];
+    b2OBB m_obb;  // +0x38 character-move-covered
 };
 
 struct b2AABB {
@@ -3840,11 +3915,25 @@ public:
     int getReputationLevel(int first, int second);
 };
 
+class CameraController {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual Vector3 getRight() const;  // slot 5
+};
+
 class CameraManager {
 public:
     static CameraManager* getInstance();
+    const Vector3& getLookAt() const;
+    const Vector3& getPosition() const;
     void enterMode(int mode, LevelObject* target, float blend, int flags);
     Camera* camera;  // +0x0 character-update-cover-movement-direction
+    int unknown4;
+    CameraController* controller;  // +0x8 character-use-weapon
 };
 
 class NPC {
@@ -3880,6 +3969,7 @@ public:
     bool isLocked() const;
     void lock();
     void unlock();
+    void enterSniping(bool animated);
 };
 
 struct b2BodyDef {
@@ -5556,6 +5646,85 @@ void Character::lowerWeapon(bool resetCombat)
     weaponRaised = false;
     if (resetCombat)
         lastCombatTime = 0;
+}
+
+void Character::moveCovered(float angle, float speed)
+{
+    if (Application::GetInstance()->subsystem->timer->getTime() < lastShotTime + 300)
+        return;
+    if (isCurrentMainAnimation(121))
+        return;
+
+    float scale = calculateScale(speed);
+    int animation;
+    if (isCurrentMainAnimation(1)) {
+        animation = coverCrouched ? 84 : 86;
+        scale = 1.0f;
+        coverRequested = true;
+    } else {
+        if (speed >= 1.0f) {
+            glitch::core::quaternion rotation;
+            Vector3 direction;
+            rotation.fromAngleAxis(-(angle - glitch::core::PI), Vector3(0.0f, 0.0f, 1.0f));
+            direction = rotation * cameraDirection;
+            direction.Z = 0.0f;
+            direction.normalize();
+            const Vector3 forward(movementNormal);
+            const float facing = forward.dotProduct(direction);
+            if (facing > 0.9396926f) {
+                Vector3 look;
+                look = rotation.fromAngleAxis(angle, Vector3(0.0f, 0.0f, 1.0f))
+                    * (CameraManager::getInstance()->getLookAt() - CameraManager::getInstance()->getPosition()).normalize();
+                if (isCurrentPlayer() && -forward.X * look.X + -forward.Y * look.Y + -forward.Z * look.Z > 0.707f && !hurdling && !m_climbing
+                    && !isCurrentMainAnimation(121) && m_coverShape->m_type == 1) {
+                    Box2DUserInfo* info = static_cast<Box2DUserInfo*>(m_coverShape->m_body->GetUserData());
+                    if (info->height - GetPosition().Z <= 110.0f && info->height - GetPosition().Z >= 40.0f) {
+                        const b2Vec2 size = m_coverShape->m_obb.extents;
+                        const b2Mat22 orientation = m_coverShape->m_obb.R;
+                        const b2Vec2 normal(movementNormal.X, movementNormal.Y);
+                        const b2Vec2 extents = b2Mul(m_coverShape->m_body->m_xf.R, b2Mul(orientation, size));
+                        const float thickness = __builtin_fabsf(b2Dot(normal, extents)) * 2.0f;
+                        if (thickness > 0.15f) {
+                            Vector3 hit;
+                            if (!Player::s_player->TestRay(Player::s_player->GetPosition() + Vector3(0.0f, 0.0f, 120.0f),
+                                    -movementNormal * 160.0f, false, true, false, &hit, 0, 0, 0)) {
+                                if ((Player::s_player->GetPosition() + Vector3(0.0f, 0.0f, 120.0f) - hit).getLengthSQ()
+                                    > 6400.0f) {
+                                    leaveCover();
+                                    climb(info, movementNormal);
+                                }
+                            } else {
+                                leaveCover();
+                                if (info->height - GetPosition().Z >= 90.0f && thickness <= 1.1f
+                                    && !Player::s_player->TestRay(Player::s_player->GetPosition()
+                                                + Vector3(0.0f, 0.0f, 60.0f) - movementNormal * 160.0f,
+                                        Vector3(30.0f, 0.0f, -120.0f), false, true, false, 0, 0, 0, 0))
+                                    hurdle(movementNormal);
+                                else
+                                    climb(info, movementNormal);
+                            }
+                            return;
+                        }
+                    }
+                }
+                speed = 0.0f;
+            } else if (facing < -0.9396927f) {
+                if (isCurrentPlayer())
+                    static_cast<Player*>(this)->unobservedSlot31();
+                speed = 0.0f;
+            }
+        }
+        if (speed > 0.0f) {
+            if (isCurrentPlayer())
+                updateCoverMovementDirection(angle);
+            animation = coverCrouched ? 166 : 168;
+        } else {
+            animation = coverCrouched ? 84 : 86;
+            coverMoving = true;
+            scale = 1.0f;
+        }
+    }
+    setAnimation2(animation, scale, true, 1, 125, 0);
 }
 
 void Character::takeCover()

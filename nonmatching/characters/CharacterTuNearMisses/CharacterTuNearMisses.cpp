@@ -846,3 +846,208 @@ Character* Character::getAttackableTarget()
     }
     return best;
 }
+
+// 0x31783c, 1444 bytes. Uses position2d, line3d and ISceneCollisionManager from Character.cpp.
+bool Character::aim(bool force)
+{
+    bool turning = false;
+    if (isCurrentSubAnimation(121))
+        return turning;
+
+    Vector3 delta;
+    glitch::core::position2d<int> center;
+    if (target) {
+        delta = target->GetPosition() - GetPosition();
+        if (GameObjectManager::isCritter(target))
+            delta.Z -= 500.0f;
+    } else if (isCurrentPlayer()) {
+        center = glitch::core::position2d<int>(0, 0);
+        Application::GetInstance()->getScreenCenter(center);
+        delta = Application::GetInstance()->sceneHolder->scene->collisionManager->getRayFromScreenCoordinates(
+                    center, CameraManager::getInstance()->camera).end - GetPosition();
+    }
+
+    Vector3 direction(delta.X, delta.Y, 0.0f);
+    direction.normalize();
+    const glitch::core::CMatrix4<float>& transform = mountNode->getAbsoluteTransformation();
+    const Vector3 forward(transform.M[4], transform.M[5], transform.M[6]);
+    const float facing = (-forward).dotProduct(direction);
+    const float facingAngle = acosf(glitch::core::clamp(facing, -1.0f, 1.0f)) * 57.295776f;
+    float horizontal = (90.0f - facingAngle) / 90.0f;
+    const float front = glitch::core::clamp(GetFront().dotProduct(direction), -1.0f, 1.0f);
+    const float right = glitch::core::clamp(GetRight().dotProduct(direction), -1.0f, 1.0f);
+    const float frontAngle = acosf(front);
+    const float rightAngle = acosf(right);
+
+    if (!unknown1664) {
+        const float sideAngle = rightAngle * 57.295776f;
+        const float side = (90.0f - sideAngle) / 90.0f;
+        turning = side < -1.0f || side > 1.0f || frontAngle * 57.295776f > 95.0f;
+        if (turning && force) {
+            if (stateFlags & 1) {
+                m_rotateDirection = !m_rotateDirection;
+                rotate(180.0f, 1.0f);
+                horizontal = -horizontal;
+            } else {
+                unknown1664 = Application::GetInstance()->subsystem->timer->getTime();
+                unknown1656 = horizontal < 0.0f;
+                unknown1660 = 0.0f;
+            }
+            turning = false;
+        }
+    }
+    if (unknown1664) {
+        const unsigned int now = Application::GetInstance()->subsystem->timer->getTime();
+        const unsigned int elapsed = now - unknown1664;
+        unknown1664 = now;
+        float step = elapsed * 0.36f;
+        unknown1660 += step;
+        if (unknown1660 >= 180.0f) {
+            m_rotateDirection = !m_rotateDirection;
+            unknown1664 = 0;
+        } else {
+            if (unknown1656)
+                step = -step;
+            rotate(step, 1.0f);
+        }
+        turning = false;
+    }
+
+    delta.normalize();
+    const glitch::core::CMatrix4<float>& orientation = m_node->getAbsoluteTransformation();
+    const float upAngle = acosf(delta.X * orientation.M[8] + delta.Y * orientation.M[9] + delta.Z * orientation.M[10])
+        * 57.295776f;
+    float vertical;
+    if (target)
+        vertical = (90.0f - upAngle) / 45.0f;
+    else if (isCurrentPlayer())
+        vertical = (98.0f - upAngle) / 22.0f;
+
+    if (!isInAVehicle()) {
+        aim(horizontal, vertical);
+    } else {
+        const Vector3 toTarget = (target->GetPosition() - GetPosition()).normalize();
+        const float angle = acosf(toTarget.dotProduct(GetFront())) * 57.295776f;
+        const Vector3 heading = GetFront();
+        aim(angle, -toTarget.X * heading.Y + toTarget.Y * heading.X);
+    }
+    turnPending = turning && !unknown1664;
+    return turning;
+}
+
+// 0x317fe0, 2384 bytes. CameraController::getRight() is slot 5 of the object at CameraManager+8.
+// The cross product of the reversed right vector and the Z axis.
+inline Vector3 getForwardFromRight(const Vector3& right)
+{
+    const float y = -right.Y;
+    const float z = -right.Z;
+    const float x = -right.X;
+    return Vector3(y + right.Z * 0.0f, z * 0.0f + right.X, x * 0.0f + right.Y * 0.0f);
+}
+
+void Character::useWeapon(bool held)
+{
+    if (getWeapon()->getWeaponType() == 10)
+        shootingStopped = false;
+    coverLocked = false;
+    if (isCurrentPlayer() && !isInSnipingHUD() && !hurdling && !m_climbing && !state__f62
+        && (getWeapon()->getWeaponType() == 14 || getWeapon()->getWeaponType() == 15)) {
+        if (!isCurrentAnimation(121, isCovered()) || isAnimationEnded(isCovered())) {
+            if (target) {
+                turnToward(target->GetPosition(), false);
+                aim(0.0f, 0.0f);
+            } else if (isCovered()) {
+                turnToward(GetPosition()
+                        - getForwardFromRight(CameraManager::getInstance()->controller->getRight()),
+                    false);
+            }
+            if (isCovered())
+                coverLocked = true;
+            else
+                Application::GetInstance()->controls->enterSniping(true);
+            lastShotTime = Application::GetInstance()->subsystem->timer->getTime() + 300;
+        }
+    } else if (isInSnipingHUD()) {
+        shoot(false);
+    } else if (isCovered()) {
+        if (!isCurrentAnimation(121, true) || isAnimationEnded(true)) {
+            if (target)
+                turnToward(target->GetPosition(), false);
+            else
+                turnToward(GetPosition()
+                        - getForwardFromRight(CameraManager::getInstance()->controller->getRight()),
+                    false);
+            coverLocked = true;
+        }
+    } else if (isVisible()) {
+        if (!isCurrentSubAnimation(1)) {
+            if (isInAVehicle() && isCurrentMainAnimation(2)) {
+                if (isMainAnimationEnded())
+                    coverLocked = true;
+            } else if (isInAVehicle()
+                && (GameObjectManager::isBoat(vehicle__f39) || GameObjectManager::isMoto(vehicle__f39))
+                && (isCurrentMainAnimation(159) || isCurrentMainAnimation(156))) {
+                if (isMainAnimationEnded())
+                    setAnimation2(2, 1.0f, false, 6, 125, 0);
+            }
+        } else if (isSubAnimationEnded()) {
+            coverLocked = true;
+        }
+    } else {
+        shoot(false);
+    }
+
+    lastCombatTime = Application::GetInstance()->subsystem->timer->getTime();
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        coverLocked = false;
+        if (held) {
+            setAnimation2(127, 1.0f, false, 6, 125, 0);
+            if (!isCovered()) {
+                if (isLocked())
+                    setNextAnimation2(1, 1.0f, true, 1, 125);
+                else
+                    setNextAnimation2(91, 1.0f, true, 1, 125);
+            }
+            if (target || isCurrentPlayer()) {
+                Vector3 delta;
+                glitch::core::position2d<int> center;
+                if (target) {
+                    delta = target->GetPosition() - GetPosition();
+                } else if (isCurrentPlayer()) {
+                    center = glitch::core::position2d<int>(0, 0);
+                    Application::GetInstance()->getScreenCenter(center);
+                    delta = Application::GetInstance()->sceneHolder->scene->collisionManager->getRayFromScreenCoordinates(
+                                center, CameraManager::getInstance()->camera).end - GetPosition();
+                }
+
+                Vector3 direction(delta);
+                direction.Z = 0.0f;
+                direction.normalize();
+                const glitch::core::CMatrix4<float>& transform = mountNode->getAbsoluteTransformation();
+                const Vector3 side(transform.M[0], transform.M[1], transform.M[2]);
+                const Vector3 forward(transform.M[4], transform.M[5], transform.M[6]);
+                const Vector3 backward = -forward;
+                const float sideCosine = glitch::core::clamp(side.dotProduct(direction), -1.0f, 1.0f);
+                const float forwardCosine = glitch::core::clamp(backward.dotProduct(direction), -1.0f, 1.0f);
+                const float sideAngle = acosf(sideCosine) * 57.295776f;
+                const float forwardAngle = acosf(forwardCosine) * 57.295776f;
+                const float horizontal = (90.0f - forwardAngle) / 90.0f;
+                const float front = glitch::core::clamp(GetFront().dotProduct(direction), -1.0f, 1.0f);
+                const float right = glitch::core::clamp(GetRight().dotProduct(direction), -1.0f, 1.0f);
+                const float frontAngle = acosf(front) * 57.295776f;
+                const float rightAngle = acosf(right) * 57.295776f;
+
+                delta.normalize();
+                const glitch::core::CMatrix4<float>& orientation = m_node->getAbsoluteTransformation();
+                const float upAngle = acosf(delta.X * orientation.M[8] + delta.Y * orientation.M[9]
+                        + delta.Z * orientation.M[10])
+                    * 57.295776f;
+                treeSelector->setBlend9Weights(
+                    AnimationManager::getInstance()->getAnimation(animationSetRef(), 127), horizontal,
+                    (90.0f - upAngle) / 45.0f);
+            }
+            unknown1472 = reinterpret_cast<LevelObject*>(getWeapon())->GetPosition() - GetPosition();
+            m_weaponOffsetValid = true;
+        }
+    }
+}

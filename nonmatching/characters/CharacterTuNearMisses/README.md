@@ -16,6 +16,8 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 | `onAnimationEnd(Character*, Clip)` | 0x318930 | 1380 / 1384 | see below | 5, three forms identical |
 | `setProperty(int, int)` | 0x31d630 | 1412 / 1420 | see below | 5, three forms identical |
 | `getAttackableTarget()` | 0x313c78 | 804 / 804 | see below | 6 |
+| `aim(bool)` | 0x31783c | 1448 / 1444 | block order | 6 |
+| `useWeapon(bool)` | 0x317fe0 | 2388 / 2384 | 6 instructions | 6 |
 
 ## Remaining differences
 
@@ -51,6 +53,14 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
   r3; and the zeroed loop index and best pointer have r6 and r7 exchanged. Dividing in a separate
   statement (`proximity /= ...`) is needed to convert the weapon range before the first call. The
   vector overflow helper stands in for the retail local clone at 0x313c20 and has its size (86).
+- `aim(bool)`: block order only. In the test of `stateFlags & 1` retail keeps the `rotate(180, 1)`
+  block inline and places the timer block last; ours does the opposite, which also moves the clamp
+  blocks. Assigning `turning` from the whole condition gives retail's `tst r3, r6` and its registers.
+  Next idea: write the test as `!(stateFlags & 1)` with the two blocks exchanged.
+- `useWeapon`: one operand order, inlined twice from `getForwardFromRight`. Retail adds
+  `(-right.Z * 0) + right.X` with the product as first operand and loads `right.X` before the
+  negation; ours passes `right.X` first. Everything else is equal. Next idea: write the sum as
+  `z * 0.0f - x`, with `x = -right.X`.
 
 These functions, except `getAttackableTarget`, use declarations that are already in `Character.cpp`, except that `updatePhysic` needs
 `m_fallState` as a second name of `state__f62` in an anonymous union.
