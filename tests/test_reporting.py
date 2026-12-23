@@ -38,9 +38,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 335796)
+            self.assertEqual(progress["linked_code_bytes"], 338382)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 5234)
+            self.assertEqual(report["measures"]["matched_functions"], 5286)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -56,7 +56,7 @@ class ReportingTests(unittest.TestCase):
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
             self.assertEqual(pending_owners["_ZNK16AnimationManager17getCombatAnimListER9CharacterRK6Weapon"],
-                             "characters/AnimationManager.cpp")
+                             "characters/AnimationManager.cpp (retail)")
             self.assertEqual(pending_owners["_ZN7Vehicle6UpdateEi"],
                              "vehicles/Vehicle.cpp (retail)")
             self.assertEqual(pending_owners["_GLOBAL__I_.._sources_IO_TouchScreen_TouchScreenGlf.cpp"],
