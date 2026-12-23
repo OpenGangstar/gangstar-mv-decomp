@@ -33151,6 +33151,10 @@
           "kind": "code",
           "address": "0x2e3ee1"
         },
+        "_ZN11SideMission14getCheckpointsEiRSt6vectorIP10CheckpointSaIS2_EE": {
+          "kind": "code",
+          "address": "0x2e3f39"
+        },
         "_ZN11SideMission19isInCheckpointRangeEN6glitch4core8vector3dIfEEP10Checkpoint": {
           "kind": "code",
           "address": "0x2e401d"
@@ -33183,6 +33187,11 @@
           "address": "0x2b693d",
           "size": 84,
           "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
+        },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
         },
         "_ZN11MenuManager11getInstanceEv": {
           "address": "0x355edd",
@@ -33234,6 +33243,11 @@
           "size": 56,
           "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
         },
+        "_ZN17GameObjectManager8GetFirstEi": {
+          "address": "0x29da61",
+          "size": 48,
+          "sha256": "299832cf9af409b6e2444545960c44e6fed80979b0949ff980f0d389349c223d"
+        },
         "_ZN17GameObjectManager8spawnNPCEiiN6glitch4core8vector3dIfEEtt": {
           "address": "0x29ef9d",
           "size": 140,
@@ -33273,6 +33287,16 @@
           "address": "0x335649",
           "size": 18,
           "sha256": "1361d26b4d926ddc4abf534ebd9928ef0b8b7c06d29df0714aae49bb47368e72"
+        },
+        "_ZNSaIP10CheckpointE10deallocateEPS0_j": {
+          "address": "0x2e3229",
+          "size": 24,
+          "sha256": "ef536736de69fea867c0b3495911fe21cfc3b506d5ca89d137916f561e9c6138"
+        },
+        "_ZNSaIP10CheckpointE8allocateEjRj": {
+          "address": "0x2e3e91",
+          "size": 80,
+          "sha256": "5bf44e0014de8f6cb8c6d2499f8fa827eb8cee68e447d87cf0df08743bad816a"
         },
         "__aeabi_d2f": {
           "address": "0x27eba4",
@@ -33340,6 +33364,12 @@
           "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
           "plt_got": "0x673cf4"
         },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
         "sqrt": {
           "address": "0x27e730",
           "size": 12,
@@ -33350,6 +33380,9 @@
       "external_globals": {
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
+        },
+        "_ZN11LevelObject6s_typeE": {
+          "got_slot": "0x67412c"
         },
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
