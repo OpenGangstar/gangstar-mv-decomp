@@ -79,11 +79,6 @@
       "base_path": "build/android-arm/base/character-free-blood-objects.objdiff.elf"
     },
     {
-      "name": "item-grab-scene-node",
-      "target_path": "build/android-arm/target/item-grab-scene-node.o",
-      "base_path": "build/android-arm/base/item-grab-scene-node.elf"
-    },
-    {
       "name": "hud-manager-blink",
       "target_path": "build/android-arm/target/hud-manager-blink.o",
       "base_path": "build/android-arm/base/hud-manager-blink.objdiff.elf"
@@ -92,11 +87,6 @@
       "name": "file-manager-constructors",
       "target_path": "build/android-arm/target/file-manager-constructors.o",
       "base_path": "build/android-arm/base/file-manager-constructors.objdiff.elf"
-    },
-    {
-      "name": "item-setup-scene-node",
-      "base_path": "build/android-arm/base/item-setup-scene-node.objdiff.elf",
-      "target_path": "build/android-arm/target/item-setup-scene-node.o"
     },
     {
       "name": "achievements-localization",
@@ -152,11 +142,6 @@
       "name": "idrawable-comp",
       "target_path": "build/android-arm/target/idrawable-comp.o",
       "base_path": "build/android-arm/base/idrawable-comp.elf"
-    },
-    {
-      "name": "item-drop-animation-callback",
-      "target_path": "build/android-arm/target/item-drop-animation-callback.o",
-      "base_path": "build/android-arm/base/item-drop-animation-callback.elf"
     },
     {
       "name": "option-volumes-notify",
@@ -529,21 +514,6 @@
       "base_path": "build/android-arm/base/script-commands-object-forwarders.elf"
     },
     {
-      "name": "item-unlocked",
-      "target_path": "build/android-arm/target/item-unlocked.o",
-      "base_path": "build/android-arm/base/item-unlocked.o"
-    },
-    {
-      "name": "item-scene-and-pickup",
-      "target_path": "build/android-arm/target/item-scene-and-pickup.o",
-      "base_path": "build/android-arm/base/item-scene-and-pickup.elf"
-    },
-    {
-      "name": "item-accessors",
-      "target_path": "build/android-arm/target/item-accessors.o",
-      "base_path": "build/android-arm/base/item-accessors.o"
-    },
-    {
       "name": "lock-animate",
       "target_path": "build/android-arm/target/lock-animate.o",
       "base_path": "build/android-arm/base/lock-animate.elf"
@@ -584,11 +554,6 @@
       "base_path": "build/android-arm/base/application-set-orientation.objdiff.elf"
     },
     {
-      "name": "cgame-billboard-factory-create-scene",
-      "target_path": "build/android-arm/target/cgame-billboard-factory-create-scene.o",
-      "base_path": "build/android-arm/base/cgame-billboard-factory-create-scene.objdiff.elf"
-    },
-    {
       "name": "get-renderer-name",
       "target_path": "build/android-arm/target/get-renderer-name.o",
       "base_path": "build/android-arm/base/get-renderer-name.objdiff.elf"
@@ -627,11 +592,6 @@
       "name": "game-factory-dtors",
       "target_path": "build/android-arm/target/game-factory-dtors.o",
       "base_path": "build/android-arm/base/game-factory-dtors.objdiff.elf"
-    },
-    {
-      "name": "game-billboard-factory-dtors",
-      "target_path": "build/android-arm/target/game-billboard-factory-dtors.o",
-      "base_path": "build/android-arm/base/game-billboard-factory-dtors.objdiff.elf"
     },
     {
       "name": "set-param-if-present-color",
@@ -2512,6 +2472,11 @@
       "name": "tu-gs-splash",
       "target_path": "build/android-arm/target/tu-gs-splash.o",
       "base_path": "build/android-arm/base/tu-gs-splash.objdiff.elf"
+    },
+    {
+      "name": "tu-item",
+      "target_path": "build/android-arm/target/tu-item.o",
+      "base_path": "build/android-arm/base/tu-item.objdiff.elf"
     }
   ]
 }

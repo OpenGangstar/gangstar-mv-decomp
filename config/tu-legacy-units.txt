@@ -29,7 +29,6 @@ car-morphing-mesh-set-weights
 car-morphing-mesh-weights
 cash-draw2d-thunk
 ccustom-scene-manager-low-res-city
-cgame-billboard-factory-create-scene
 character-accessors
 character-aim
 character-blood-puddle-objects
@@ -112,7 +111,6 @@ data-finalize-b
 event-accessors
 file-manager-constructors
 file-manager-names
-game-billboard-factory-dtors
 game-factory-dtors
 game-state-stubs
 get-low-res-far-plane
@@ -131,12 +129,6 @@ info-achievements-lost-focus
 info-achievements-on-fs-command
 info-statistics-on-fs-command
 iscriptcommand-hooks
-item-accessors
-item-drop-animation-callback
-item-grab-scene-node
-item-scene-and-pickup
-item-setup-scene-node
-item-unlocked
 launch-twitter
 level-object-node-pool-ids
 libpng-probe
