@@ -1051,8 +1051,23 @@ private:
     Weight* lastWeight;         // +0x28
 };
 
+class Trail {
+public:
+    void SetColor(unsigned char alpha)
+    {
+        color[3] = alpha;
+        color[0] = color[1] = color[2] = 0;
+    }
+    void Update(Vector3& position, Vector3& up, bool restart);
+
+private:
+    unsigned char unobserved0[0x40];
+    unsigned char color[4];     // +0x40, alpha last
+};
+
 class TrailMgr {
 public:
+    Trail* AllocTrail();
     void SetSegmentWidth(float width);
     void FreeTrail(Trail* trail);
 };
@@ -3171,6 +3186,30 @@ void Vehicle::Stop()
     _adjustEnginePitch(0);
     field3dc = 0.0f;
     field3e0 = 0.0f;
+}
+
+// Leaves a trail behind every wheel on the ground while the vehicle skids or brakes. Adapted
+// from the WCH Vehicle.cpp and Trail.h (gangstar-wch-decomp 69988911, see
+// src/game/world/WCH-LICENSE.txt).
+void Vehicle::UpdateCarTireTrails(int, int alpha)
+{
+    if (!hasWheels())
+        return;
+
+    for (int i = 0; i < wheelCount; i++) {
+        if (wheels[i].onGround && (field264 > 0.0f || ((flags & 2u) && driveState == 1))) {
+            if (!wheels[i].trail) {
+                wheels[i].trail = GS3DStuff::GetTrailMgr()->AllocTrail();
+                if (!wheels[i].trail)
+                    continue;
+            }
+            const unsigned char shade = static_cast<unsigned char>(alpha);
+            Vector3 up(0.0f, 0.0f, 1.0f);
+            wheels[i].trail->SetColor(shade);
+            Vector3 position = wheels[i].position + Vector3(0.0f, 0.0f, 3.0f);
+            wheels[i].trail->Update(position, up, false);
+        }
+    }
 }
 
 void Vehicle::startDriving()

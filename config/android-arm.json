@@ -2177,6 +2177,10 @@
         "_ZN7Vehicle5SetUvEb": {
           "address": "0x34e0f9",
           "kind": "code"
+        },
+        "_ZN7Vehicle19UpdateCarTireTrailsEii": {
+          "address": "0x3487d1",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -2904,6 +2908,16 @@
           "plt_got": "0x673f64",
           "sha256": "5d9cce2e105848a5494dccf1d172df29073c88aa7760c7e0e1365d99b66173a8",
           "size": 12
+        },
+        "_ZN5Trail6UpdateERN6glitch4core8vector3dIfEES4_b": {
+          "address": "0x2e2355",
+          "size": 218,
+          "sha256": "402e698498ed07ae20bfc0a0ce9a4e80bf7ec0f8283f44ed61b617f83f14d7a7"
+        },
+        "_ZN8TrailMgr10AllocTrailEv": {
+          "address": "0x2e2ac5",
+          "size": 70,
+          "sha256": "038cabbb7e84fe7727924c7b63559f51cf705d7e950bf7afe39d869ccc10d101"
         }
       },
       "external_globals": {
@@ -3257,7 +3271,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.144": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.146": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3265,7 +3279,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.144"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.146"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
