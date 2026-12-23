@@ -4,7 +4,8 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
 `CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
 `loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
-of the file that has `InitAllInOnes`. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
+of the file that has `InitAllInOnes`. `declarations-3.patch` adds the declarations for `getProperty`.
+Place `getProperty` with its inline helper just before `Character::onEvent`. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
 declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
@@ -24,6 +25,7 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
 | `meleeHit()` | 0x31704c | 840 / 840 | 20 instructions | 6 |
 | `loadAnimationFiles()` | 0x31ca7c | 2996 / 2996 | 12 stack slots | 5, last two identical |
 | `grabAllInOne(const char*)` | 0x314b58 | 324 / 332 | registers | 6 |
+| `getProperty(int) const` | 0x31a81c | 6384 / 6392 | order of 5 tail blocks | 6 |
 | `AllInOneInfo::Construct` | 0x3149f0 | 360 / 360 | one block, 9 instructions | at least 7 |
 
 ## Remaining differences
@@ -101,6 +103,28 @@ declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave 
   idea: the test `size ? memmove(...) + size : result` needs a higher predicted probability. The
   out-of-line `const char*` copy at 0x314718 has the same first `memmove` inline and its second one
   out of line, so it is a good place to study the source form of `__copy_trivial`.
+- `getProperty`: jump table (0x5bcd3c, 172 entries), all case blocks before case 44 and their order are
+  equal. After the case 44 tests retail and ours have the same blocks, but five groups are placed in
+  another order: the three tests of case 171, the `isInAVehicle` and `isInDeepWater` calls, the vehicle
+  distance blocks of cases 33 and 34, and the zero block of case 22. The changed distances turn
+  `beq` + `b` pairs into single branches, which is the size difference of 8 bytes, and shift the scratch
+  register (r2 or r3) in the distance blocks of cases 24 and 42. The other 243 selected functions and
+  `meleeKick` keep their bytes with this definition in the unit.
+  Findings that gave the current form:
+  - The order of the blocks comes from the Fibonacci heap in `bb-reorder.c`. All cases have the same key,
+    so the order depends only on the sequence of insertions and removals. A simulation of the last
+    round, checked against the `-fdump-rtl-bbro-details` log, reproduced the order of all cases. It showed
+    that case 31 must not have a zero block of its own. Its helper therefore returns `int`; as `bool` it
+    gets a private zero block, and case 48 moves.
+  - `value = x ? expr : 0` with an `int` expression shares the common zero block. `value = x && expr`
+    gets a private one.
+  - Case 36 needs the flag test as `(movementFlags & flag) == flag` in an inline helper. Every form with
+    `movementFlags & 0x10000` becomes a shift and `bic` where retail has `and`, `neg`, `adc`.
+  - Casting `LevelObject*` directly to `const Character*` selects the non-const `isDriving()`. Case 30
+    needs the cast through `Character*`.
+  - Calling `currentTime()` here exceeds the inline growth limit of the unit and breaks `meleeKick`.
+  Next idea: extend the heap simulation to the tail blocks and look for the one edge that differs. The
+  zero block of case 22 is the first candidate.
 - `dropAllInOne` and `bindAnimation` (notes in their own files): the loop over the children in
   `AllInOneInfo::Construct` has the retail shape, without a copied loop test. It uses
   `SceneNodeIterator` with a `static_cast` from a list hook base class of `ISceneNode`. This was not
