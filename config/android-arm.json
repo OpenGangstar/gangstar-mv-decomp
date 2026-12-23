@@ -78891,6 +78891,726 @@
           ]
         }
       }
+    },
+    "tu-float": {
+      "source": "src/game/core/Float.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Utils_Float.cpp": {
+          "kind": "code",
+          "address": "0x280fb5",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Float.cpp",
+        "file_symbol_index": 93
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x681080",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x280fb5",
+        "size": 28,
+        "sha256": "be744a4fb239d293dbd3960405fc895a0d577e044c46c8e78e8ae7b4ddbdd3b0"
+      }
+    },
+    "tu-lod-scene-node": {
+      "source": "src/game/rendering/LODSceneNode.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Utils_LODSceneNode.cpp": {
+          "kind": "code",
+          "address": "0x280fd1",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "LODSceneNode.cpp",
+        "file_symbol_index": 101
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x68108c",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x280fd1",
+        "size": 28,
+        "sha256": "7c4c5a682dca75971da9cc2e8fe6178e6f5757bf7e698bfa80ef436630c9ddb6"
+      }
+    },
+    "tu-perfs": {
+      "source": "src/game/core/Perfs.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Utils_Perfs.cpp": {
+          "kind": "code",
+          "address": "0x2817c9",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Perfs.cpp",
+        "file_symbol_index": 180
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x681310",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2817c9",
+        "size": 28,
+        "sha256": "6ef773e6176470a0580ba226918625528d12aa9597caa7ff4d42ff4fd56b1cc1"
+      }
+    },
+    "tu-unit-heap": {
+      "source": "src/game/core/UnitHeap.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Utils_UnitHeap.cpp": {
+          "kind": "code",
+          "address": "0x2818c9",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "UnitHeap.cpp",
+        "file_symbol_index": 199
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x681328",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2818c9",
+        "size": 28,
+        "sha256": "61f1a869b0b9d0387aff16fcee3b535af3f2a60e3401eb8aa1b5fe4ab0638525"
+      }
+    },
+    "tu-media-player-iphone": {
+      "source": "src/game/app/MediaPlayerIPhone.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_MediaPlayer_MediaPlayerIPhone.cpp": {
+          "kind": "code",
+          "address": "0x2820b9",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "MediaPlayerIPhone.cpp",
+        "file_symbol_index": 248
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x681344",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2820b9",
+        "size": 28,
+        "sha256": "2f9760d31f5a898154276984f6f941e1cd149707b3fcda68d7ddad7202ecc218"
+      }
+    },
+    "tu-std-afx": {
+      "source": "src/game/core/StdAfx.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Game_StdAfx.cpp": {
+          "kind": "code",
+          "address": "0x28e529",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "StdAfx.cpp",
+        "file_symbol_index": 1068
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x6814f4",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x28e529",
+        "size": 28,
+        "sha256": "34ae2c6bde2edc63a8bc937e3604379174d61d9b9bec40e741e5254c80c426bd"
+      }
+    },
+    "tu-custom-skinned-mesh-scene-node": {
+      "source": "src/game/rendering/CustomSkinnedMeshSceneNode.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Game_GLitchExtensions_CustomSkinnedMeshSceneNode.cpp": {
+          "kind": "code",
+          "address": "0x2dceb5",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "CustomSkinnedMeshSceneNode.cpp",
+        "file_symbol_index": 5672
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5728",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2dceb5",
+        "size": 28,
+        "sha256": "56a7ccb77d6ea3964d58d6379e19817032ad4c66c714f6691a62ca8382c511bd"
+      }
+    },
+    "tu-iphone": {
+      "source": "src/game/app/IPhone.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_PlatformSpecifics_IPhone.cpp": {
+          "kind": "code",
+          "address": "0x362fbd",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "IPhone.cpp",
+        "file_symbol_index": 15782
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa8a50",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x362fbd",
+        "size": 28,
+        "sha256": "f9aacff3c3ef96a6cd597a6c32ea889b1c53646d91a1c6d2a43f10faf047064e"
+      }
+    },
+    "tu-win32": {
+      "source": "src/game/app/Win32.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_PlatformSpecifics_Win32.cpp": {
+          "kind": "code",
+          "address": "0x362fd9",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Win32.cpp",
+        "file_symbol_index": 15790
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa8a5c",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x362fd9",
+        "size": 28,
+        "sha256": "23bef35218bde5c9e5c2822f68845be3b1cf23d948ded7431fd45ada932a9868"
+      }
+    },
+    "tu-py-data-arrays": {
+      "source": "src/game/world/PyDataArrays.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Data_PyData_PyDataArrays.cpp": {
+          "kind": "code",
+          "address": "0x3669f5",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "PyDataArrays.cpp",
+        "file_symbol_index": 16009
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9348",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x3669f5",
+        "size": 28,
+        "sha256": "153bc7a2c159e688c56a567b10d65235d3a8b246dd19cd62cf08193c746a859f"
+      }
+    },
+    "tu-py-data-constants": {
+      "source": "src/game/world/PyDataConstants.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Data_PyData_PyDataConstants.cpp": {
+          "kind": "code",
+          "address": "0x366a11",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "PyDataConstants.cpp",
+        "file_symbol_index": 16017
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9354",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x366a11",
+        "size": 28,
+        "sha256": "6dd980e4d6a7fc431205104e7ef72d292d76cea429bbbc0462e032b864d9e574"
+      }
+    },
+    "tu-py-data-reloader": {
+      "source": "src/game/world/PyDataReloader.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Data_PyData_PyDataReloader.cpp": {
+          "kind": "code",
+          "address": "0x366a2d",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "PyDataReloader.cpp",
+        "file_symbol_index": 16025
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9360",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x366a2d",
+        "size": 28,
+        "sha256": "5a52a2edec38ba5257dfc76004ed5e36d72685d1b591b1312bee0005bba989f7"
+      }
+    },
+    "tu-touch-screen-glf": {
+      "source": "src/game/input/TouchScreenGlf.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_IO_TouchScreen_TouchScreenGlf.cpp": {
+          "kind": "code",
+          "address": "0x367fdd",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "TouchScreenGlf.cpp",
+        "file_symbol_index": 16165
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa9398",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x367fdd",
+        "size": 28,
+        "sha256": "34818ef7f3cdd8facece7191a1ddae5f41aa93898bf31fc1edc4afe9dc494283"
+      }
+    },
+    "tu-accelerometer-glf": {
+      "source": "src/game/input/AccelerometerGlf.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_IO_Accelerometer_AccelerometerGlf.cpp": {
+          "kind": "code",
+          "address": "0x368a6d",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "AccelerometerGlf.cpp",
+        "file_symbol_index": 16295
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa93d8",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x368a6d",
+        "size": 28,
+        "sha256": "9a7ebbe25a11b71d8d392788aef226bb337bfe21b596cbf94e7df2e10d5ff315"
+      }
+    },
+    "tu-predicate": {
+      "source": "src/game/ai/Predicate.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_GLOBAL__I_.._sources_Game_AI_Predicate.cpp": {
+          "kind": "code",
+          "address": "0x2c9af5",
+          "binding": "local"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Predicate.cpp",
+        "file_symbol_index": 4638
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5384",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2c9af5",
+        "size": 28,
+        "sha256": "e5fe8771d9aad0a281a79722ed7f492e56035c1383615e5c202d2be05dc78fed"
+      }
     }
   }
 }
