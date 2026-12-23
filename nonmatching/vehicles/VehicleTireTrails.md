@@ -15,16 +15,26 @@ Vehicle+0x88, count +0x84; wheel position +0x0c, onGround +0x34, trail +0x44;
 skid float +0x264; flags +0x180 bit 1 with int +0x64 == 1; Trail color bytes
 +0x40..+0x43 (alpha at +0x43); position gets +3.0f Z; up = (0,0,1).
 
-Attempts (4): continue-based loop with a wheel reference; hoisted
-`unsigned char` alpha local; nested-if form; nested-if without the reference.
-All produce the same 300-byte function with a 52-byte frame (retail 44).
+Attempts: 6 of 6, the limit. The current source is form 6: 300 of 300 bytes, 142 of 142 instructions, 82 changed
+lines in the normalised diff. No credit.
 
-Remaining diff: GCC keeps the constant 52 (onGround offset) in `sl`, `&up` in
-`fp` and spills `&position` to the stack. Retail rematerializes 52 per
-iteration, keeps 0.0f in `sl`, `&position` in `fp`, `&up` in `r9`, and its
-frame stores 612 (the skid offset) at sp+0, the converted alpha byte at sp+12
-and the Y/Z sums at sp+4/sp+8.
+Forms 1 to 4: continue-based loop with a wheel reference; hoisted `unsigned char` alpha local; nested-if form;
+nested-if without the reference. All had a 52-byte frame, retail has 44.
 
-Next hypothesis: a different source shape for the onGround/skid predicate
-(an inline Wheel accessor or a per-wheel bool computed before the trail
-code) that stops the 52 offset from being treated as loop invariant.
+Form 5 repeats the null test of the trail inside the branch that allocates it and leaves the iteration there. This
+raises the frequency of the block that updates the trail (2204 of 9100 before). The register allocator then gives `&position` a
+register instead of the constant 52, and frame, stack slots and most register homes agree with retail.
+
+Form 6 moves the conversion of alpha to `unsigned char` from before the loop to the top of the loop body.
+The compiler then computes it in the loop preheader, after the test of `wheelCount`, as retail does.
+
+Remaining difference: retail computes the conversion after it has loaded 612 (`movs r0, #153`); ours does it before.
+Otherwise the instructions agree, but the scratch registers of the loop are shifted by one step (r0, r1, r2 in
+retail, r1, r2, r3 in ours), the alpha register is r5 instead of r7, and the scheduler orders a few
+neighbouring instructions differently.
+
+Next step, not compiled because of the limit: the value has to be converted inside the loop when the RTL loop
+pass runs, so that this pass moves it out after the constant 612. Declare `const unsigned char shade` in the block that
+updates the trail, before `up`, so that its definition and the store in the inlined `SetColor` are in different basic
+blocks. In the same block the conversion is merged into the store, as in form 4. That is an inference
+from the dumps of form 4 and from the listing.
