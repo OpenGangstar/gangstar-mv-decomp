@@ -12,18 +12,6 @@ class MissionConditionProtectCarDestructorsTest(unittest.TestCase):
         self.record = p.context_record()
         self.spec = p.unit_spec(self.record)
 
-    def test_registered_family_and_credit_boundary(self):
-        self.assertEqual(build.CONFIG["units"][p.UNIT], self.spec)
-        self.assertEqual(build.got_manifest(self.spec), self.record)
-        self.assertEqual(tuple(self.spec["symbols"]), p.SELECTED)
-        self.assertEqual(sum(row["size"] for row in self.record["selected"].values()), 130)
-        self.assertEqual(sum(row["allocated_bytes"] for row in self.record["allocations"]), 164)
-        self.assertEqual(self.record["credit"], p.ZERO)
-        project = json.loads((p.ROOT / "objdiff.json").read_bytes())
-        routes = [u for u in project["units"] if u["name"] == p.UNIT]
-        self.assertEqual(routes, [{"name": p.UNIT, "base_path": "build/android-arm/base/mission-condition-protect-car-destructors.objdiff.elf",
-                                   "target_path": "build/android-arm/target/mission-condition-protect-car-destructors.o"}])
-
     def test_cannot_detach_a_destructor_or_claim_table(self):
         for name in p.ALLOCATIONS:
             with self.subTest(name=name), self.assertRaises(ValueError):
@@ -74,17 +62,6 @@ class MissionConditionProtectCarDestructorsTest(unittest.TestCase):
             bad["allocations"][index]["file_tail"] = ""
             with self.assertRaises(ValueError):
                 p.validate_ownership(bad)
-
-    def test_recorded_replay_cannot_expand_d0_or_count_data(self):
-        row = self.record["selected"][p.D0]
-        proof = dict(origin="game", section=".text", size=18, sha256=row["sha256"],
-                     verification="got_linked_code", external_functions=self.spec["external_functions"],
-                     external_globals={}, context_profile=p.PROFILE, context_sha256=p.CONTEXT_SHA)
-        self.assertEqual(build.validate_unit_record(self.spec, proof), self.spec["external_functions"])
-        for field, value in (("size", 20), ("size", True), ("context_profile", "other"),
-                             ("external_functions", {}), ("sha256", self.record["allocations"][3]["sha256"])):
-            with self.subTest(field=field), self.assertRaises(ValueError):
-                build.validate_unit_record(self.spec, {**proof, field: value})
 
     def test_context_regeneration_and_exclusions(self):
         context = p.expand(self.record)

@@ -3115,3 +3115,9 @@ slots plus a Boat.cpp thunk. The repository reaches 5,286/8,045 functions and
 units into one source and one `miami_tu_v1` unit each, retiring 898 legacy
 units. The repository reaches 5,771/8,045 functions and 379,170/918,742 code
 bytes.
+
+### TU rollout batch 3
+
+[tu-batch-3.md](docs/matches/tu-batch-3.md) merges 12 more retail translation
+units, retiring 85 legacy units. The repository reaches 5,796/8,045 functions
+and 380,548/918,742 code bytes.

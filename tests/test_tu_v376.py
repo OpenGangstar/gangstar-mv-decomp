@@ -129,7 +129,7 @@ class MergedForeignTests(unittest.TestCase):
             g.check_merged_foreign_retail(image2, spec)
         with self.assertRaisesRegex(ValueError, "merged_foreign must be true"):
             spec = json.loads((g.ROOT / "config/android-arm.json").read_text(encoding="utf-8"))["units"][
-                "helicopter-setup-scene-node"]
+                "tu-helicopter"]
             spec.update({"verification_mode": r.TU_MODE, "tu": {"name": "Helicopter.cpp", "file_symbol_index": 13840},
                          "local_rodata": merged(0x5c1b5c, b"ab\0", suffix=False)})
             g.validate_spec(spec)
@@ -160,7 +160,7 @@ class MergedForeignTests(unittest.TestCase):
             self.assertEqual(r.check_units({"tu-a": spec}, ROWS, RANGES, SYMBOLS, set(), set(), lambda p: ""), [])
         for entry in ({"merged_foreign": 1}, {"local_objects": [[0, 4]]}):
             rodata = merged(0x1110, b"ab\0\0", **entry)
-            spec = json.loads((g.ROOT / "config/android-arm.json").read_text(encoding="utf-8"))["units"]["helicopter-setup-scene-node"]
+            spec = json.loads((g.ROOT / "config/android-arm.json").read_text(encoding="utf-8"))["units"]["tu-helicopter"]
             spec.update({"verification_mode": r.TU_MODE, "tu": {"name": "Helicopter.cpp",
                          "file_symbol_index": 13840}, "local_rodata": rodata})
             with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "merged_foreign must be true"):
@@ -338,9 +338,9 @@ class KeptWeakTests(unittest.TestCase):
 
     def test_only_retail_weak_selections(self):
         spec = json.loads((g.ROOT / "config/android-arm.json").read_text(encoding="utf-8"))["units"][
-            "helicopter-setup-scene-node"]
+            "tu-helicopter"]
         spec.update({"verification_mode": r.TU_MODE, "tu": {"name": "Helicopter.cpp", "file_symbol_index": 13840},
-                     "kept_weak": list(spec["symbols"])})  # a GLOBAL (not WEAK) function
+                     "kept_weak": ["_ZN10Helicopter14setupSceneNodeEiPN6glitch5scene10ISceneNodeEiPPv"]})  # GLOBAL, not WEAK
         with self.assertRaisesRegex(ValueError, "kept_weak lists only retail-WEAK selections"):
             g.validate_spec(spec)
 
