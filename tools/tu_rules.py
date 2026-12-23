@@ -226,6 +226,16 @@ def foreign_location_error(rows, ranges, section, value, size, kind, key):
     return "it lies in the unit TU" if own else None
 
 
+def selected_sibling(name, selected):
+    """got-tools-v3.7.7: the selected D1/C1 of a discarded D2/C2, or None."""
+    from .got_generic import discarded_sibling
+    try:
+        sibling = discarded_sibling(name, set(selected))
+    except ValueError:
+        return None
+    return sibling if sibling in selected else None
+
+
 def check_shrink(current, previous, label):
     """Entries added since the previous committed list (None: the list is new)."""
     if previous is None:
@@ -377,8 +387,14 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
         for name in spec.get("discarded_definitions", []):
             twin = discarded_twin(name, spec["symbols"])
             if twin is None:
-                expect(None, "no selected C2/D2 twin", f"discarded {name}", (unit, name) in exceptions)
-                continue
+                # got-tools-v3.7.7: a base-object variant (D2/C2) GCC emits beside its selected
+                # complete-object sibling (D1/C1), absent from retail (got_generic proves the
+                # absence and the sibling); attributed through the sibling's tu.tsv row.
+                twin = selected_sibling(name, spec["symbols"])
+                if twin is None or name in symbols:
+                    expect(None, "no selected C2/D2 twin or D1/C1 sibling (or it exists in retail)",
+                           f"discarded {name}", (unit, name) in exceptions)
+                    continue
             found, reason = code_tu(rows, int(spec["symbols"][twin]["address"], 16))
             expect(found, reason, f"discarded {name} (twin {twin})", (unit, name) in exceptions)
         for key_name in ("local_rodata", "jump_tables", "local_data"):
@@ -430,7 +446,42 @@ def previous_text(root, path, ref):
         return None
 
 
-def check_lists_against_base(root, base_ref, bootstrap, current):
+def residual_growth_errors(line, config, base_config, base_lines, rows):
+    """got-tools-v3.7.7: why the coexist line *line*, new against the base, may not be added, or
+    None. A line may be added only as `unit<TAB>residual<TAB>reason`, for a unit that
+    - is not on the base list at all (not even with another kind or reason),
+    - exists on the base config as a legacy unit with exactly the same selections (names and
+      addresses), and is still a legacy unit with those selections here,
+    - whose selections all lie, per config/tu.tsv, in one TU, and
+    - that TU's TU unit is added by this change: it exists here and no unit of the base config
+      has that "tu" key.
+    Nothing else can add a line; a profile line is never added after the seed."""
+    fields = line.split("\t")
+    if len(fields) != 3 or fields[1] != "residual":
+        return "only a residual line can be added after the seed"
+    unit = fields[0]
+    if any(old.split("\t")[0] == unit for old in base_lines):
+        return f"{unit} is already on the base list"
+    base_units, units = (base_config or {}).get("units", {}), config.get("units", {})
+    old, new = base_units.get(unit), units.get(unit)
+    if old is None or new is None or "tu" in old or "tu" in new:
+        return f"{unit} must be a legacy unit both on the base and here"
+    selections = lambda spec: {n: int(e["address"], 16) & ~1 for n, e in spec.get("symbols", {}).items()}
+    if not selections(old) or selections(old) != selections(new):
+        return f"{unit} must keep exactly its base selections"
+    keys = {(rows[a]["tu"], rows[a]["file_symbol_index"]) if a in rows and rows[a]["tu"] else None
+            for a in selections(new).values()}
+    if len(keys) != 1 or None in keys:
+        return f"{unit}'s selections do not lie in one resolved TU in config/tu.tsv"
+    key = keys.pop()
+    if not any(unit_tu(spec) == key for spec in units.values() if "tu" in spec):
+        return f"no TU unit for {key[0]}#{key[1]} exists in this change"
+    if any(unit_tu(spec) == key for spec in base_units.values() if "tu" in spec):
+        return f"the TU unit for {key[0]}#{key[1]} already exists on the base; a residual is added only with it"
+    return None
+
+
+def check_lists_against_base(root, base_ref, bootstrap, current, residual_growth=None):
     """got-tools-v3.7.1 shrink-only lists. *current* maps each list path to its entries.
 
     An unresolvable base ref is an error, so a shallow CI checkout cannot skip the check. If the
@@ -448,6 +499,20 @@ def check_lists_against_base(root, base_ref, bootstrap, current):
                  f"already exist at {base_ref}"] if present else [])
     errors = []
     for path, entries in current.items():
+        if path == PROFILE_LIST and residual_growth is not None:
+            # v3.7.7: a residual line may be added together with its TU unit (residual_growth_errors).
+            base_lines = read_list(previous[path]) if previous[path] is not None else []
+            known = set(base_lines) if previous[path] is not None else PROFILE_SEED
+            kept = []
+            for entry in entries:
+                problem = residual_growth(entry, base_lines) if entry not in known else None
+                if entry in known or problem is None:
+                    continue
+                kept.append(entry)
+                errors.append(f"{path}: cannot add {entry.split(chr(9))[0]}: {problem}")
+            entries = [e for e in entries if e in known or e in kept]
+            if kept:
+                continue
         if previous[path] is None and path == PROFILE_LIST:
             # v3.7.6: created after the other lists; its first version is bounded by the seed.
             extra = sorted(set(entries) - PROFILE_SEED)
@@ -515,9 +580,14 @@ def check_repository(root, config, base_ref="origin/main", bootstrap=False):
     profile = read_list((root / PROFILE_LIST).read_text(encoding="utf-8"))
     coexist, problems = parse_coexist(profile)
     errors += problems
+    base_text = previous_text(root, "config/android-arm.json", base_ref)
+    base_config = json.loads(base_text) if base_text is not None else None
+    tu_rows = read_tu_rows(root / "config/tu.tsv")
     errors += check_lists_against_base(root, base_ref, bootstrap,
                                        {LEGACY_LIST: legacy, EXCEPTION_LIST: exception_lines,
-                                        PROFILE_LIST: profile})
+                                        PROFILE_LIST: profile},
+                                       lambda line, base_lines: residual_growth_errors(
+                                           line, config, base_config, base_lines, tu_rows))
     exceptions = {tuple(line.split("\t", 1)) for line in exception_lines}
     errors += check_units(config["units"], read_tu_rows(root / "config/tu.tsv"),
                           read_data_ranges(root / "config/tu-data.tsv"), read_symbols(root / "config/symbols.tsv"),

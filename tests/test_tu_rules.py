@@ -115,7 +115,7 @@ class UnitRuleTests(unittest.TestCase):
                     local_data={".bss": {"address": "0x2010", "size": 4}},
                     jump_tables={".rodata.t": {"address": "0x1110", "size": 4}})
         errors = check({"tu-a": spec})
-        self.assertEqual(errors[0], "tu-a: discarded _ZN1BC1Ev: no selected C2/D2 twin")
+        self.assertEqual(errors[0], "tu-a: discarded _ZN1BC1Ev: no selected C2/D2 twin or D1/C1 sibling (or it exists in retail)")
         self.assertIn("crosses an anchor of another object at 0x1100", errors[1])
         self.assertEqual(errors[2], "tu-a: jump_tables .rodata.t belongs to B.cpp#9, not A.cpp#5")
         self.assertIn("several owners", errors[3])
