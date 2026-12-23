@@ -4,7 +4,7 @@
 // CDrivingHudShowSpyGauge.cpp, CDrivingHudShowCash.cpp, HudTypeQueries.cpp,
 // HudVisibilityToggles.cpp, HudModeStructors.cpp and ActivateAccelerometer.cpp on one
 // class view. Functions appear in retail address order.
-// Not reconstructed here yet: toggleAttackButton and the static initializer.
+// Not reconstructed here yet: the static initializer.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/IHud.h, CDrivingHud.h and CDrivingHud.cpp. MIT notice retained in
@@ -123,6 +123,12 @@ static inline HudElement* component(CHudManager* manager, unsigned int offset)
     return *reinterpret_cast<HudElement**>(reinterpret_cast<unsigned char*>(manager) + offset);
 }
 
+// CHudManager's current throttle mode, set by setThrottleMode.
+static inline int throttleMode(CHudManager* manager)
+{
+    return *reinterpret_cast<int*>(reinterpret_cast<unsigned char*>(manager) + 32);
+}
+
 // ---------------------------------------------------------------------------
 // Bodies, retail address order.
 
@@ -195,6 +201,43 @@ void CDrivingHud::showCash(bool show)
         visibilityBits |= 0x2000ULL;
     else
         visibilityBits &= ~0x2000ULL;
+}
+
+void CDrivingHud::toggleAttackButton(bool show)
+{
+    if (!visible)
+        return;
+    if (show) {
+        switch (throttleMode(manager)) {
+        case 0x70000:
+            visibilityBits |= 0x10000ULL;
+            component(manager, 96)->show();
+            break;
+        case 0x300008:
+            visibilityBits |= 0x100000ULL;
+            component(manager, 104)->show();
+            break;
+        case 0xc004:
+            visibilityBits |= 0x4000ULL;
+            component(manager, 52)->show();
+            break;
+        }
+    } else {
+        switch (throttleMode(manager)) {
+        case 0x70000:
+            visibilityBits &= ~0x10000ULL;
+            component(manager, 96)->hide();
+            break;
+        case 0x300008:
+            visibilityBits &= ~0x100000ULL;
+            component(manager, 104)->hide();
+            break;
+        case 0xc004:
+            visibilityBits &= ~0x4000ULL;
+            component(manager, 52)->hide();
+            break;
+        }
+    }
 }
 
 void activateAccelerometer(bool enable)

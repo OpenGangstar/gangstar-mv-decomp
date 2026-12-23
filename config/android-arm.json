@@ -44376,6 +44376,10 @@
           "kind": "code",
           "address": "0x2b4df1"
         },
+        "_ZN11CDrivingHud18toggleAttackButtonEb": {
+          "kind": "code",
+          "address": "0x2b4e11"
+        },
         "_Z21activateAccelerometerb": {
           "kind": "code",
           "address": "0x2b4f19"
