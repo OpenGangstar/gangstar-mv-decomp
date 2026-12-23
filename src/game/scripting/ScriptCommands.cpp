@@ -386,7 +386,7 @@ public:
     bool getNextWaypoint(Vector3& waypoint);
     bool hasReachedDestination() const;
     bool isStopped() const;
-    void moveTo(Vector3 position);
+    bool moveTo(Vector3 position);
     bool nextWaypoint(Vector3& waypoint);
     void parkVehicle(const Vector3& position, bool instant);
     void reparentToWorld();
@@ -7801,6 +7801,15 @@ IScriptCommand* ActorWaitGetOut::create(Script* owner)
 
 ActorWaitStop::ActorWaitStop(Script* owner) : ScriptCommand<Data::ActorWaitStop>(owner)
 {
+}
+
+void ActorWaitStop::skip()
+{
+    Character* actor = static_cast<Character*>(script->target);
+    if (actor->aiGetDestination()) {
+        actor->moveTo(actor->aiGetDestination()->GetPosition());
+        actor->aiSetDestination(0);
+    }
 }
 
 void ActorWaitStop::setup()

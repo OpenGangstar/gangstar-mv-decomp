@@ -10,7 +10,6 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
 | ActorFollowPath::skip | 0x2f46c4 | 104/104 | 0 | matches in the patched file; see below |
-| ActorWaitStop::skip | 0x2f3d3c | 62/62 | 2 | order of two argument moves |
 | ActorWaitGetIn::update | 0x2fd8c4 | 76/76 | 3 | operand order of two compares, and which equal register is read |
 | StoryWaitPhoto::update | 0x2f2530 | 312/312 | 8 | order of the out-of-line setText blocks |
 | Data::StoryWaitCheckpointVehicle::read | 0x306474 | 484/484 | 8 | two registers swapped; the unit source holds this body, uncredited |
@@ -34,12 +33,10 @@ _ZN9Character16checkDestinationEv, ...". Matching ActorGoTo::setup should releas
 RaceStart::update forms tried here: a local for the remaining time, and references instead of
 pointers for the two managers. Neither gave the retail registers.
 
-Dialog::setup and ActorSetAnim2::setup have since been matched. The only change was the return type
-of the callee: `MenuManager::setText` and `Character::setAnimation2` return bool. With an ignored
-return value GCC sets `this` last, as retail does. This is worth checking wherever only the order of
-the argument moves differs. ActorWaitStop::skip has the same pattern at its call of
-`Character::moveTo(vector3d)`, which Character.cpp declares as bool. That form was not compiled,
-because earlier workers had already used six forms on the function.
+Dialog::setup, ActorSetAnim2::setup and ActorWaitStop::skip have since been matched. The only change
+was the return type of the callee: `MenuManager::setText`, `Character::setAnimation2` and
+`Character::moveTo(vector3d)` return bool. With an ignored return value GCC sets `this` last, as
+retail does. This is worth checking wherever only the order of the argument moves differs.
 
 The bool `setText` does not change StoryWaitPhoto::update or Dialog::update: their sizes and block
 order stay the same. With this form StoryWaitPhoto::update has had five forms, and Dialog::update has

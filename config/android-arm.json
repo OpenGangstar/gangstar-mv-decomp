@@ -73126,6 +73126,10 @@
         "_ZN14ScriptCommands6Dialog5setupEv": {
           "kind": "code",
           "address": "0x2fcbb1"
+        },
+        "_ZN14ScriptCommands13ActorWaitStop4skipEv": {
+          "kind": "code",
+          "address": "0x2f3d3d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -74078,6 +74082,11 @@
           "address": "0x30d5b1",
           "size": 64,
           "sha256": "216dfb6344c3d354d70118df0ac95afcc0b34f5c2af20446ba95942b46826d6b"
+        },
+        "_ZN9Character6moveToEN6glitch4core8vector3dIfEE": {
+          "address": "0x31c45d",
+          "size": 184,
+          "sha256": "77497e858fa65d9c5bdc2b6977cea0a6c758378f1db751875e7de278e4791389"
         },
         "_ZN9Character7copStopEv": {
           "address": "0x30fc61",

@@ -1,3 +1,5 @@
+diff --git a/src/game/scripting/ScriptCommands.cpp b/src/game/scripting/ScriptCommands.cpp
+index 88e16e1e..8e739284 100644
 --- a/src/game/scripting/ScriptCommands.cpp
 +++ b/src/game/scripting/ScriptCommands.cpp
 @@ -22,6 +22,8 @@ class WeaponInfos;
@@ -90,7 +92,7 @@
      bool hasReachedDestination() const;
 +    bool isProgressingTowardDestination();
      bool isStopped() const;
-     void moveTo(Vector3 position);
+     bool moveTo(Vector3 position);
 +    void setMoveAnimation(float speed, bool loop);
      bool nextWaypoint(Vector3& waypoint);
      void parkVehicle(const Vector3& position, bool instant);
@@ -732,23 +734,7 @@
  void ActorWaitGetIn::setup()
  {
      script->target = script->findObject(actorName);
-@@ -7803,6 +8210,15 @@ ActorWaitStop::ActorWaitStop(Script* owner) : ScriptCommand<Data::ActorWaitStop>
- {
- }
- 
-+void ActorWaitStop::skip()
-+{
-+    Character* actor = static_cast<Character*>(script->target);
-+    if (actor->aiGetDestination()) {
-+        actor->moveTo(actor->aiGetDestination()->GetPosition());
-+        actor->aiSetDestination(0);
-+    }
-+}
-+
- void ActorWaitStop::setup()
- {
-     script->target = script->findObject(actorName);
-@@ -8417,6 +8833,53 @@ void Dialog::setup()
+@@ -8426,6 +8833,53 @@ void Dialog::setup()
      listening = false;
  }
  
@@ -802,7 +788,7 @@
  void Dialog::skip()
  {
      end();
-@@ -9484,6 +9947,20 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
+@@ -9493,6 +9947,20 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
  {
  }
  
@@ -823,7 +809,7 @@
  void StoryWaitEscape::setup()
  {
  }
-@@ -9610,6 +10087,75 @@ void StoryWaitCheckpoint::skip()
+@@ -9619,6 +10087,75 @@ void StoryWaitCheckpoint::skip()
      CHudManager::displayOnMinimap(object, false, true);
  }
  
@@ -899,7 +885,7 @@
  bool StoryWaitCheckpoint::update(int elapsed)
  {
      return UpdateCheckpoint(reinterpret_cast<Checkpoint*>(script->target), true);
-@@ -9778,6 +10324,42 @@ StoryWaitPhoto::StoryWaitPhoto(Script* owner) : ScriptCommand<Data::StoryWaitPho
+@@ -9787,6 +10324,42 @@ StoryWaitPhoto::StoryWaitPhoto(Script* owner) : ScriptCommand<Data::StoryWaitPho
  {
  }
  
@@ -942,7 +928,7 @@
  void StoryWaitPhoto::setup()
  {
      LevelObject* object = script->findObject(targetName);
-@@ -10079,6 +10661,39 @@ RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
+@@ -10088,6 +10661,39 @@ RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
  {
  }
  
