@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from tools import __main__ as cli
 from tools.bytematch import demangled_names, export, member_sources, source_units
+from tools.evidence import load_evidence
 from tools.project import CONFIG, ROOT
 
 
@@ -27,7 +28,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(demangled_names([symbol]), {symbol: symbol})
 
     def test_probe_report_excludes_library_matches_from_game_progress(self):
-        evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_text())
+        evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             with (contextlib.redirect_stdout(io.StringIO()),

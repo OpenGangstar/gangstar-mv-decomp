@@ -11,7 +11,7 @@ current pinned-image tooling.
 | config/files.tsv | Retail STT_FILE marker inventory |
 | config/symbols.tsv | Section-backed defined symbol map with attribution evidence |
 | config/android-arm.json | Fingerprint, source units, flags and addresses |
-| config/android-arm-evidence.json | Recorded hashes and inventory totals |
+| config/android-arm-evidence.json | Recorded hashes and inventory totals; fields shared by a whole unit are stored once under `unit_fields` (read it with `tools/evidence.py`) |
 | config/android-arm-*-context.json | Independently pinned closed GOT-context replay records |
 | config/areas.json | Explicit component and subsystem rules |
 | config/toolchain/ | Checksum-pinned toolchain installer |

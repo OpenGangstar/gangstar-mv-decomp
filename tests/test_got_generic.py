@@ -10,6 +10,7 @@ from unittest.mock import patch
 from tools import build
 from tools import got_generic as g
 from tools.elf import ElfFile, Section, Symbol
+from tools.evidence import load_evidence
 from tools.project import Relocation, digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +71,7 @@ class GenericGotSpecTests(unittest.TestCase):
         self.assertIn(g.MODE, build.CONTEXT_MODES)
 
     def test_evidence_records_for_existing_units_still_validate(self):
-        evidence = json.loads((ROOT / "config/android-arm-evidence.json").read_bytes())
+        evidence = load_evidence(ROOT / "config/android-arm-evidence.json")
         records = evidence.get("symbols", evidence)
         for unit, entries in records.items():
             if unit in CONFIG["units"]:

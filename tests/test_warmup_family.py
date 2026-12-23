@@ -7,6 +7,7 @@ import unittest
 
 from tools import build, warmup_family as warm
 from tools.bytematch import source_units
+from tools.evidence import load_evidence
 from tools.project import ROOT as REPO_ROOT, digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,7 +126,7 @@ class WarmUpFamilyTests(unittest.TestCase):
             source_units(groups, verified)
 
     def test_full_inventory_preserves_all_other_report_owners(self):
-        evidence = json.loads((REPO_ROOT / "config/android-arm-evidence.json").read_bytes())
+        evidence = load_evidence(REPO_ROOT / "config/android-arm-evidence.json")
         config = json.loads((ROOT / "config/android-arm.json").read_bytes())
         observed = evidence["inventory"]["game"]["units"]
         previous = deepcopy(observed)
