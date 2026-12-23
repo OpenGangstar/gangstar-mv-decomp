@@ -7,7 +7,7 @@
 // VehicleSubclassWarmUp.cpp and VehicleExtraNodes.cpp) on one class view. Functions
 // appear in retail address order. setupRenderLayer (retail 0x339a80) stays in its own
 // unit: it matches only with -fno-tree-ch, which the other loops here reject. Not
-// selected here yet: Car::spinWheels, playDriveSfx, stepPhysic, UpdatePhysic, step and
+// selected here yet: Car::playDriveSfx, stepPhysic, UpdatePhysic, step and
 // the file's static initializer.
 //
 // Reconstructed from Miami retail assembly. Car::WarmUp, ResetBodyPosition and
@@ -56,6 +56,8 @@ inline void* operator new[](unsigned int, void* where) { return where; }
 // ---------------------------------------------------------------------------
 // glitch (Miami's Irrlicht derivative): partial value types and node interfaces.
 
+extern "C" float sqrtf(float value);
+
 namespace glitch {
 class IReferenceCounted {
 public:
@@ -93,6 +95,13 @@ public:
         Z = other.Z;
         return *this;
     }
+    vector3d<T>& operator*=(const T v)
+    {
+        X *= v;
+        Y *= v;
+        Z *= v;
+        return *this;
+    }
     vector3d<T> operator+(const vector3d<T>& other) const
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
@@ -110,6 +119,7 @@ public:
     {
         return X * other.X + Y * other.Y + Z * other.Z;
     }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
 
     T X;
     T Y;
@@ -117,9 +127,22 @@ public:
 };
 typedef vector3d<float> vector3df;
 
+const float DEGTORAD = 3.14159265359f / 180.0f;
+
 class quaternion {
 public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion(const vector3df& vec) { set(vec.X, vec.Y, vec.Z); }
+    quaternion operator*(const quaternion& other) const;
+    quaternion& set(float x, float y, float z);
+    quaternion& fromAngleAxis(float angle, const vector3df& axis);
     void toEulerDegree(vector3df& euler) const;
+
+    float X;
+    float Y;
+    float Z;
+    float W;
 };
 } // namespace core
 
@@ -230,8 +253,8 @@ public:
     virtual void slot35();
     virtual void slot36();
     virtual void slot37();
-    virtual void slot38();
-    virtual void slot39();
+    virtual const core::quaternion& getRotation() const;                     // +0x98
+    virtual void setRotation(const core::quaternion& rotation);              // +0x9c
     virtual const core::vector3df& getPosition() const;                      // +0xa0
     virtual void setPosition(const core::vector3df& position);               // +0xa4
     virtual void slot42();
@@ -275,24 +298,74 @@ public:
 struct b2Vec2 {
     b2Vec2() {}
     b2Vec2(float x_, float y_) : x(x_), y(y_) {}
+    void Set(float x_, float y_)
+    {
+        x = x_;
+        y = y_;
+    }
+    float Length() const { return sqrtf(x * x + y * y); }
     float x;
     float y;
 };
 
+// The Box2D 2.0 operators: each fills a local through Set and returns it.
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x + b.x, a.y + b.y);
+    return v;
+}
+inline b2Vec2 operator-(const b2Vec2& a, const b2Vec2& b)
+{
+    b2Vec2 v;
+    v.Set(a.x - b.x, a.y - b.y);
+    return v;
+}
+inline b2Vec2 b2Cross(float s, const b2Vec2& a)
+{
+    b2Vec2 v;
+    v.Set(-s * a.y, s * a.x);
+    return v;
+}
+
 class b2Body {
 public:
     void SetXForm(const b2Vec2& position, float angle);
+    b2Vec2 GetLinearVelocityFromWorldPoint(const b2Vec2& worldPoint) const
+    {
+        return m_linearVelocity + b2Cross(m_angularVelocity, worldPoint - m_center);
+    }
+
+    unsigned char unobserved0[44];
+    b2Vec2 m_center;             // +44, m_sweep.c
+    unsigned char unobserved52[64 - 52];
+    b2Vec2 m_linearVelocity;     // +64
+    float m_angularVelocity;     // +72
 };
 
 // ---------------------------------------------------------------------------
 // Game services (partial interfaces).
 
 class LevelObject;
-class Character;
 class Trail;
 class TireSmoke;
 class Box2DUserInfo;
 namespace Structs { struct Vehicle; }
+
+class Character {
+public:
+    virtual void characterVirtual();
+};
+
+class PlayerBase {
+public:
+    virtual void playerBaseVirtual();
+};
+
+class Player : public PlayerBase, public Character {
+public:
+    static Player* s_player;
+};
 
 class Application {
 public:
@@ -463,7 +536,9 @@ public:
 struct VehicleWheel {
     glitch::scene::ISceneNode* node;            // +0x00, wheel dummy node
     glitch::scene::ISceneNode* tireNode;        // +0x04, pooled wheel / skid node
-    unsigned char unobserved08[0x18 - 0x08];
+    unsigned char unobserved08[0x0c - 0x08];
+    float f0c, f10;                             // +0x0c, body-space point for the spin
+    unsigned char unobserved14[0x18 - 0x14];
     Vector3 offset;                             // +0x18, body-space position
     unsigned char unobserved24[0x30 - 0x24];
     float spin;                                 // +0x30
@@ -596,6 +671,7 @@ public:
     virtual void respondToCollision(const Vector3&, float) = 0;
     virtual float getMaxSpeed() const;                      // 100
 
+    Character* getDriver() const { return driver; }
     void loadExplosion(const char* animation);
     void enableSkinning(bool enabled);
     void enableBackfaceCulling(bool enabled);
@@ -607,27 +683,39 @@ public:
     static const int s_mediumImpactSounds[3];
     static const int s_hardImpactSounds[3];
 
-    unsigned char unobserved30[0x6c - 0x30];
+    unsigned char unobserved30[0x64 - 0x30];
+    int controlMode;                                // +0x64
+    unsigned char unobserved68[0x6c - 0x68];
     bool field6c;                                   // +0x6c, set by Car::Car
     unsigned char unobserved6d[0x84 - 0x6d];
     int wheelCount;                                 // +0x84
     VehicleWheel* wheels;                           // +0x88
     unsigned char unobserved8c[0xfc - 0x8c];
     unsigned int wheelSpacing;                      // +0xfc
-    unsigned char unobserved100[0x160 - 0x100];
+    unsigned char unobserved100[0x128 - 0x100];
+    Vector3 previousVelocity;                       // +0x128
+    Vector3 velocity;                               // +0x134
+    unsigned char unobserved140[0x160 - 0x140];
     glitch::scene::ISceneNode* skinMesh;            // +0x160, body morpher skin
     glitch::scene::ISceneNode* interior;            // +0x164
     unsigned char unobserved168[0x238 - 0x168];
     Vector3 bodyOffset;                             // +0x238
     unsigned char unobserved244[0x250 - 0x244];
     b2Body* body;                                   // +0x250
-    unsigned char unobserved254[0x278 - 0x254];
+    unsigned char unobserved254[0x268 - 0x254];
+    float steeringAngle;                            // +0x268
+    unsigned char unobserved26c[0x278 - 0x26c];
     glitch::scene::ISceneNode* skinNode;            // +0x278, root node
     glitch::scene::ISceneNode* bodyNode;            // +0x27c, pooled light node
-    unsigned char unobserved280[0x344 - 0x280];
+    Character* driver;                              // +0x280
+    float distanceSQ;                               // +0x284
+    float accelerationSQ;                           // +0x288
+    unsigned char unobserved28c[0x344 - 0x28c];
     CollisionMeshSource* collisionSource;           // +0x344
     CollisionMesh collisionMesh;                    // +0x348
-    unsigned char unobserved34c[0x3fc - 0x34c];
+    unsigned char unobserved34c[0x3d8 - 0x34c];
+    float spinAngle;                                // +0x3d8
+    unsigned char unobserved3dc[0x3fc - 0x3dc];
     float resetDistance;                            // +0x3fc
     unsigned char unobserved400[0x41c - 0x400];
 };
@@ -710,6 +798,47 @@ int Car::getLeftExitAnimation() const
 int Car::getRightExitAnimation() const
 {
     return 152;
+}
+
+// Turns the four wheel nodes. Each back wheel follows the speed of the body at its own contact point;
+// the front pair shares the speed at the midpoint and adds the steering rotation. The direction is
+// reversed unless the control mode is 3.
+void Car::spinWheels(float dt)
+{
+    distanceSQ += velocity.getLengthSQ();
+    accelerationSQ += velocity.getLengthSQ() - previousVelocity.getLengthSQ();
+
+    Vector3 euler;
+    wheels[2].node->getRotation().toEulerDegree(euler);
+    euler *= glitch::core::DEGTORAD;
+    wheels[2].node->setRotation(glitch::core::quaternion(euler + Vector3(
+        (controlMode != 3 ? -1.0f : 1.0f)
+            * body->GetLinearVelocityFromWorldPoint(b2Vec2(wheels[2].f0c / 100.0f, wheels[2].f10 / 100.0f)).Length()
+            / 25.0f * dt / 16.666666f,
+        0.0f, 0.0f)));
+    wheels[3].node->getRotation().toEulerDegree(euler);
+    euler *= glitch::core::DEGTORAD;
+    wheels[3].node->setRotation(glitch::core::quaternion(euler + Vector3(
+        (controlMode != 3 ? -1.0f : 1.0f)
+            * body->GetLinearVelocityFromWorldPoint(b2Vec2(wheels[3].f0c / 100.0f, wheels[3].f10 / 100.0f)).Length()
+            / 25.0f * dt / 16.666666f,
+        0.0f, 0.0f)));
+    spinAngle += (controlMode != 3 ? -1.0f : 1.0f)
+        * body->GetLinearVelocityFromWorldPoint(b2Vec2((wheels[0].f0c + wheels[1].f0c) * 0.5f / 100.0f,
+                                                       (wheels[0].f10 + wheels[1].f10) * 0.5f / 100.0f)).Length()
+        / 25.0f * dt / 16.666666f;
+
+    glitch::core::quaternion steering;
+    glitch::core::quaternion spin;
+    steering.fromAngleAxis(-steeringAngle, Vector3(0.0f, 0.0f, 1.0f));
+    spin.fromAngleAxis(spinAngle, Vector3(1.0f, 0.0f, 0.0f));
+    if (velocity.getLengthSQ() > 0.0f || getDriver() == Player::s_player) {
+        wheels[0].node->setRotation(steering * spin);
+        wheels[1].node->setRotation(steering * spin);
+    } else {
+        wheels[0].node->setRotation(spin);
+        wheels[1].node->setRotation(spin);
+    }
 }
 
 void Car::ResetBodyPosition()
