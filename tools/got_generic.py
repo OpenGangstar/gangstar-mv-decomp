@@ -1443,13 +1443,23 @@ def record_fields(spec):
 RECORD_EVIDENCE_KEYS = frozenset({"origin", "section", "size", "sha256"})
 
 
-def check_record(spec, record):
+def record_checker(spec):
+    """check_record for many records of one unit: the fields derive from the unit alone, so
+    they are validated and serialized once instead of once per selected symbol."""
     expected = record_fields(spec)
-    require(set(record) == set(expected) | RECORD_EVIDENCE_KEYS
-            and all(json.dumps(record[key], sort_keys=True) == json.dumps(value, sort_keys=True)
-                    for key, value in expected.items()),
-            "verification record disagrees with configuration/context")
-    return expected["external_functions"]
+    serialized = {key: json.dumps(value, sort_keys=True) for key, value in expected.items()}
+
+    def check(record):
+        require(set(record) == set(expected) | RECORD_EVIDENCE_KEYS
+                and all(json.dumps(record[key], sort_keys=True) == value
+                        for key, value in serialized.items()),
+                "verification record disagrees with configuration/context")
+        return expected["external_functions"]
+    return check
+
+
+def check_record(spec, record):
+    return record_checker(spec)(record)
 
 
 def validate_retail_span_symbols(retail, section, entry):
