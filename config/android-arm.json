@@ -30070,6 +30070,10 @@
           "kind": "code",
           "address": "0x2e7d45"
         },
+        "_ZNK6Script10findObjectEPKc": {
+          "kind": "code",
+          "address": "0x2e7e79"
+        },
         "_ZN6ScriptD1Ev": {
           "kind": "code",
           "address": "0x2e8075"
@@ -30098,6 +30102,11 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_ZN13ScriptManager10findObjectEPKc": {
+          "address": "0x307fa1",
+          "size": 152,
+          "sha256": "b45eaba8e89a088f6f8195561919b04f7f06e2c9dfff07e6ddfa1f0d9ade44d1"
+        },
         "_ZN13ScriptManager11getInstanceEv": {
           "address": "0x308d89",
           "size": 84,
@@ -30122,6 +30131,11 @@
           "address": "0x2f19d5",
           "size": 22,
           "sha256": "1cd071f821111d6823b1dd71a2f3c4294ab20bc831776bdd1bdc324f1e26abec"
+        },
+        "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
+          "address": "0x29d841",
+          "size": 52,
+          "sha256": "dc41db45f968f1991365fafadbc1b39479a7aed503bcdf967001d6a1ee40ab21"
         },
         "_ZN8SaveGame13SampleAndSaveEPKc": {
           "address": "0x2cb725",
@@ -30168,6 +30182,12 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "strcmp": {
+          "address": "0x27e85c",
+          "size": 12,
+          "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
+          "plt_got": "0x673d14"
         }
       },
       "external_globals": {
@@ -30177,9 +30197,37 @@
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5bc644",
-          "size": 60,
-          "sha256": "abb8f3bdee4bb9fd4a401fc7da0486be9246cff8ca198e08adc7b4729ac0f7fa"
+          "address": "0x5bc5e0",
+          "size": 160,
+          "sha256": "6a2c00655c2b0e621b7e894b640a26ffd0b4ac880ff4b61d2258d88c6e85560a",
+          "tail_merged": [
+            [
+              48,
+              56
+            ]
+          ]
+        },
+        ".rodata._ZL7kPlayer": {
+          "address": "0x5b7d1c",
+          "size": 8,
+          "sha256": "3c1ee15fe35dab9921fd6bdea95a50fe4baac6315cac6772b935b56e537d699e",
+          "merged_foreign": true
+        },
+        ".rodata._ZL6kCover": {
+          "address": "0x5b7c64",
+          "size": 8,
+          "sha256": "8c60efeaa60d02cf406aa4181acf441bd76568f738f68b33f8f3c2ea1f361364",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL7kTarget": {
+          "address": "0x5b78a0",
+          "size": 8,
+          "sha256": "3488a9c638a5cbffe33ff91e650bcfce5696133a84b7be8fbb1bdee993016283",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
         }
       }
     },
