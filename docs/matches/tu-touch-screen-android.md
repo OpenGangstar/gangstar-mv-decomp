@@ -24,8 +24,6 @@ Notes:
 
 ## Verification status
 
-Waiting for got-tools v3.7.6: v3.7.5 rejects the `foreign_comdats` key. With the unreleased
-v3.7.6 tools in a scratch tree, `tryunit tu-touch-screen-android touch-screen-structors
+With got-tools v3.7.7, `tryunit tu-touch-screen-android touch-screen-structors
 touchscreen-platform-forwarders android-platform-stubs` prints EXACT for all 56 symbols,
-rc=0, and the v3.7.6 TU rules report no errors. Without `foreign_comdats`, v3.7.5 verifies
-the same 56 symbols EXACT and only the TU rules report the three Point2D extras.
+rc=0, and check_repository passes.
