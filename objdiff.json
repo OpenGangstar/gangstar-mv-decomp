@@ -4439,11 +4439,6 @@
       "base_path": "build/android-arm/base/animator-set-destructors.objdiff.elf"
     },
     {
-      "name": "custom-billboard-destructors",
-      "target_path": "build/android-arm/target/custom-billboard-destructors.o",
-      "base_path": "build/android-arm/base/custom-billboard-destructors.objdiff.elf"
-    },
-    {
       "name": "lowres-city-destructors",
       "target_path": "build/android-arm/target/lowres-city-destructors.o",
       "base_path": "build/android-arm/base/lowres-city-destructors.objdiff.elf"

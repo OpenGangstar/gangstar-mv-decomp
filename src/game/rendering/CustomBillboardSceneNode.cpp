@@ -6,8 +6,8 @@
 // CustomBillboardSceneNodeAnimate on one class view. Functions appear in retail
 // address order.
 //
-// Not selected here: the weak destructors and their thunks (no matched caller; unit
-// custom-billboard-destructors), and the static initializer of glitch::ps::vHalf (the
+// The weak destructors and their thunks have no matched caller; they are selected as
+// kept_weak. Not selected here: the static initializer of glitch::ps::vHalf (the
 // particle headers' file-local vector), which no function of this file uses.
 //
 // Adapted from WCH CustomBillboardSceneNode.cpp at 69988911f45f44aa0abe5305ed57be7161e1d984.
@@ -287,9 +287,9 @@ public:
 
     CustomBillboardSceneNode(const glitch::collada::CColladaDatabase& database, glitch::collada::SNode* node);
     // Header inline in retail: weak D1/D0 and the _ZTv0_n24_ (IAttributeExchangingObject)
-    // and _ZTv0_n12_ (IReferenceCounted) thunks, and no D2. Nothing matched in this file
-    // calls them, so they stay in unit custom-billboard-destructors.
-    virtual ~CustomBillboardSceneNode() {}
+    // and _ZTv0_n12_ (IReferenceCounted) thunks, and no D2 (discarded here). Nothing
+    // matched in this file calls them, so `used` emits them (kept_weak).
+    virtual __attribute__((used)) ~CustomBillboardSceneNode() {}
 
     virtual void setParent(glitch::scene::ISceneNode* parent);
     virtual void onAnimate(unsigned int time);
