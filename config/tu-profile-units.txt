@@ -33,7 +33,6 @@ menu-manager-constructors	profile	profile
 mission-condition-be-quick-destructors	profile	profile
 mission-condition-protect-car-destructors	profile	profile
 objective-update-localization	profile	profile
-race-reset	profile	profile
 scene-node-manager-get-pool-id	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
 soundfade-clean	profile	profile
