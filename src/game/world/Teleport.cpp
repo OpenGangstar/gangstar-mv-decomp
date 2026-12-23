@@ -5,8 +5,7 @@
 // address order.
 //
 // The constructors are folded in from the misc-2 pool worker.
-// Not selected here: Update, PairUpTeleports and the static initializer (not
-// reconstructed yet).
+// Not selected here: Update and PairUpTeleports.
 //
 // The teleport list is an STLport vector. Its resize, _M_insert_overflow and
 // _M_fill_insert_aux are only ever called on s_teleports, so GCC specialises each into
@@ -34,6 +33,44 @@ public:
 };
 } // namespace core
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 namespace Structs {
 struct Checkpoint {
@@ -290,6 +327,9 @@ template <class T> inline void fill(T* first, T* last, const T& value)
 namespace std {
 template <class T, class A> class vector {
 public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    // Library code; the static initializer takes its address.
+    ~vector();
     unsigned int size() const { return static_cast<unsigned int>(finish - start); }
     void push_back(const T& value)
     {
@@ -378,7 +418,7 @@ void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T& 
 } // namespace std
 
 class Teleport;
-extern std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
+std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
 
 class Teleport : public Checkpoint {
 public:

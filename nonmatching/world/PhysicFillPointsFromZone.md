@@ -8,7 +8,7 @@ The block order, the static material tables, the height clamp, the three inside 
 rotation and the park counter follow retail. Open: the evaluation order of the triangle
 centre, and the stack slots that depend on it.
 
-## Attempts (4)
+## Attempts (5)
 
 1. Vector operators for the centre, unsigned counters, by-value range helper: arms in the
    wrong order, both table pointers walked.
@@ -18,6 +18,8 @@ centre, and the stack slots that depend on it.
    the inside tests agree.
 4. **Kept:** signed counters compared with unsigned counts: both loops index as in retail
    (`adds r3, r5` before the back edge). The centre in a helper: loads delayed again.
+5. In the unit, `heightmapCenter` built from three GetHeightmapPosition results: all nine
+   loads are delayed into their sums (X, Y, Z), body 0x384 against retail's 0x3a0.
 
 ## Findings
 
@@ -27,7 +29,15 @@ centre, and the stack slots that depend on it.
   helper parameter should be unsigned.
 - `const vector3df center` from an inline helper gives retail's `fcmple min, center` order.
 
+- Our frame is 124 bytes and retail's 140. The four extra words are the spilled Y and Z
+  values; both frames hold only the 44-byte point and the 16-byte rotation as aggregates, so
+  retail has no stack slot for the centre.
+- GCC 4.4 delays a load (tree-ssa-ter.c) unless a memory store or a block boundary lies
+  between the load and its use. Retail's order therefore needs such a barrier between the X
+  sum and the Y sum, with no stack slot left behind. Its source form is not known. The three
+  reads of the vertex pointer are only a spilled register reloaded from its home.
+
 ## Limits
 
-The function-local statics sit behind the header statics and the LoadArrays buffer in the
-unit's `.bss`, so this function also needs the decision described in PhysicLoadArrays.md.
+The unit now declares its static initializer and places its whole .bss (LoadArrays matched),
+so the function-local statics would replace the zone*Reserved placeholders in the source.

@@ -3,13 +3,26 @@
 // class views are partial: only the fields and virtual slots that the matched
 // functions use. Field names are inferred from use.
 // Not matched yet: both createMaterialRenderer overrides,
-// CGameFactory::createMaterial, CLightFactory::createGeometry and the static
-// initializer. setParamIfPresent<SColor> (called by the unmatched
+// CGameFactory::createMaterial and CLightFactory::createGeometry.
+// setParamIfPresent<SColor> (called by the unmatched
 // CGameFactory::createMaterial) is kept_weak. So are the CGameFactory and
 // CLightFactory D0s, whose vtables are reached only through unmatched key
 // functions: `used` on the inline destructors emits them. The D1s emitted with
 // them are uncredited foreign COMDATs (retail keeps those in Application.cpp),
 // and the D2s, absent from retail, are discarded.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 extern "C" char* strstr(const char* text, const char* pattern);
 
@@ -471,7 +484,9 @@ namespace std {
 template <class T> struct char_traits {};
 template <class T> struct less {};
 template <class T> class allocator {};
-template <class A, class B> struct pair {};
+template <class A, class B> struct pair {
+    typedef A first_type;
+};
 template <class C, class Traits, class Alloc> class basic_string {};
 }
 
@@ -490,6 +505,14 @@ template <class P> struct _MapTraitsT {};
 template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
 class _Rb_tree {
 public:
+    _Rb_tree()
+    {
+        _M_header.parent = 0;
+        _M_header.left = &_M_header;
+        _M_header.right = &_M_header;
+        _M_header.color = 0;
+        _M_node_count = 0;
+    }
     void _M_erase(_Rb_tree_node_base* node);
 
     void clear()
@@ -506,18 +529,34 @@ public:
 private:
     _Rb_tree_node_base _M_header;   // +0
     unsigned int _M_node_count;     // +16
+    Compare _M_key_compare;         // +20
 };
 
+}
+
+namespace std {
+template <class Key, class T, class Compare, class Alloc> class map {
+public:
+    typedef pair<const Key, T> value_type;
+
+    map() {}
+    // Library code; the static initializer takes its address.
+    ~map();
+    void clear() { _M_t.clear(); }
+
+private:
+    stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
+                        stlp_priv::_MapTraitsT<value_type>, Alloc> _M_t;
+};
 }
 
 typedef std::basic_string<char, std::char_traits<char>,
                           glitch::core::SAllocator<char, glitch::memory::EMH_DEFAULT> > MaterialName;
 typedef std::pair<const MaterialName, boost::intrusive_ptr<glitch::video::CMaterial> > MaterialEntry;
-typedef stlp_priv::_Rb_tree<MaterialName, std::less<MaterialName>, MaterialEntry,
-                            stlp_priv::_Select1st<MaterialEntry>, stlp_priv::_MapTraitsT<MaterialEntry>,
-                            std::allocator<MaterialEntry> > MaterialMapTree;
+typedef std::map<MaterialName, boost::intrusive_ptr<glitch::video::CMaterial>, std::less<MaterialName>,
+                 std::allocator<MaterialEntry> > MaterialMap;
 
-extern MaterialMapTree mapTexMat;
+MaterialMap mapTexMat;
 
 void ClearMapTexMat()
 {

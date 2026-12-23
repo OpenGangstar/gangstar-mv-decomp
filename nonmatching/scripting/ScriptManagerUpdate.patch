@@ -1,0 +1,619 @@
+--- a/src/game/scripting/ScriptManager.cpp
++++ b/src/game/scripting/ScriptManager.cpp
+@@ -74,6 +74,8 @@ static const char scriptManagerFile[]
+     "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\ScriptManager.cpp";
+ static const char chapterStartupFile[]
+     __attribute__((section(".rodata._ZL18chapterStartupFile"))) = "./ScriptChapterStartup.array";
++static const char achievementStateName[]
++    __attribute__((section(".rodata._ZL20achievementStateName"))) = "Achievement";
+ static const char scriptFindMe[]
+     __attribute__((section(".rodata._ZL12scriptFindMe"))) = "Me";
+ static const char propReadFile[]
+@@ -408,6 +410,7 @@ class CControlManager {
+ public:
+     void lock();
+     void unlock();
++    void exitSniping(bool animate, bool instant);
+ };
+ 
+ class CameraManager {
+@@ -421,6 +424,7 @@ class Application {
+ public:
+     static Application* GetInstance();
+     void GetScreenDimensions(int& width, int& height) const;
++    void GetScreenScaleFactors(float& scaleX, float& scaleY) const;
+ 
+     unsigned char unobserved00[0x179bc];
+     GraphicsDevice* device;                 // +0x179bc
+@@ -428,6 +432,13 @@ public:
+     CControlManager* controlManager;        // +0x179e4
+ };
+ 
++struct HudTouchRegion {
++    float left;
++    float top;
++    float right;
++    float bottom;
++};
++
+ class TouchScreenBase {
+ public:
+     UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+@@ -435,6 +446,7 @@ public:
+     UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10) UNOBSERVED_SLOT(11)
+     UNOBSERVED_SLOT(12)
+     virtual bool isPressedIn(const glitch::core::rect<float>& area); // +52
++    virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region); // +56
+ 
+     void clear();
+ 
+@@ -450,12 +462,15 @@ class GS3DStuff {
+ public:
+     static void streamingInit();
+     static void forceDespawn(int type);
++    static bool IsAllStreamingDone();
+ };
+ 
+ class SoundManager {
+ public:
+     static SoundManager* getInstance();
+     void fireAndForget(int id, const glitch::core::vector3d<float>* position, bool loop, int unknown);
++    void playRadio(int station);
++    void stopRadio();
+ };
+ 
+ // Retail keeps the StateMachine.h string at 0x5b76dc, in another translation
+@@ -469,7 +484,9 @@ class StateBase {
+ 
+ class StateMachine {
+ public:
+-    template <class T> T* pushState();
++    static StateMachine* getInstance();
++    // Retail keeps the copy out of line although update is its only caller.
++    template <class T> __attribute__((noinline)) T* pushState();
+     void _pushState(StateBase* state);
+ 
+     static bool s_isInMainMenu;
+@@ -490,8 +507,6 @@ private:
+     unsigned char storage[16];
+ };
+ 
+-template GSFailure* StateMachine::pushState<GSFailure>();
+-
+ // ---------------------------------------------------------------------------
+ // Sprites, HUD and menus
+ 
+@@ -510,16 +525,25 @@ class AnimObject {
+ public:
+     AnimObject();
+     ~AnimObject();
++    virtual void Update(int elapsed);       // +0
+     void Draw();
+     void SetAnim(int animation);
++    void SetAnim(int animation, int limit);
++    bool IsAnimOver(float elapsed);
+     void SetPosition(float x, float y, float z);
+ 
+-    unsigned char unknown00[16];
++    unsigned char unknown04[16 - 4];
+     int animation;                          // +16
+     unsigned char unknown14[40 - 20];
+     ASprite* sprite;                        // +40
+ };
+ 
++class ToggleButton {
++public:
++    unsigned char unknown00[96];
++    bool toggled;                           // +96
++};
++
+ class CHudManager {
+ public:
+     static CHudManager* s_hudManager;
+@@ -528,9 +552,13 @@ public:
+     void hide();
+     void activateScreen();
+     void deactivateScreen();
++    bool isAnyMessageDisplayed();
++    void blink(int element);
+ 
+     unsigned char unknown00[36];
+     ASprite* sprite;                        // +36
++    unsigned char unknown28[116 - 40];
++    ToggleButton* radioToggle;              // +116
+ };
+ 
+ namespace EvVButton {
+@@ -546,12 +574,12 @@ class VirtualButton {
+ public:
+     VirtualButton(ASprite* sprite, int frame, EvVButton::ButtonType::Type type, bool toggle);
+     virtual ~VirtualButton();
+-    virtual void unknownSlot2();
++    virtual void update(double elapsed);    // +8
+     virtual void hide();                    // +12
+     virtual void show();                    // +16
+     virtual bool isVisible() const;         // +20
+     virtual void unknownSlot6();
+-    virtual void unknownSlot7();
++    virtual HudTouchRegion getTouchRegion(); // +28
+     virtual void unknownSlot8();
+     virtual void unknownSlot9();
+     virtual void unknownSlot10();
+@@ -566,21 +594,51 @@ public:
+ 
+ class MenuWidget {
+ public:
+-    virtual ~MenuWidget();
++    virtual void unknownSlot0();
++    virtual void Show();                    // +4
+     virtual void Hide(bool hidden);         // +8
++    virtual void unknownSlot3();
++    virtual void unknownSlot4();
++    virtual void unknownSlot5();
++    virtual void UpdateLocalization();      // +24
+ };
+ 
++class AchievementManager {
++public:
++    struct Achievement;
++
++    static AchievementManager* s_achievementManager;
++    bool hasNewCompletedAchievements();
++    Achievement* popCompletedAchievement();
++    void pushCompletedAchievement(const Achievement* achievement);
++};
++
++class MenuState {
++};
++
++namespace Menus {
++class Achievement : public MenuState {
++public:
++    void SetAchievement(const AchievementManager::Achievement* achievement);
++};
++} // namespace Menus
++
+ class MenuManager {
+ public:
+     enum eText {
+         TextCarName = 0,
++        TextObjective = 2,
+         TextSkipButton = 3,
+         TextLoading = 22,
+         ET_FORCE_32BIT = 0x7fffffff
+     };
+ 
+     static MenuManager* getInstance();
+-    void setText(eText text, int id, int* arguments);
++    bool setText(eText text, int id, int* arguments);
++    int getTextId(eText text) const;
++    MenuState* getState(const char* name) const;
++    void hideDialogArrow();
++    void resetWidgetVisibility();
+     void setTutorialIds(int first, int second);
+     int getDepth() const;
+     void popAll(bool immediate);
+@@ -660,7 +718,8 @@ public:
+     UNOBSERVED_SLOTS10(6)
+     UNOBSERVED_SLOTS10(7)
+     UNOBSERVED_SLOTS10(8)
+-    UNOBSERVED_SLOT(90) UNOBSERVED_SLOT(91) UNOBSERVED_SLOT(92) UNOBSERVED_SLOT(93)
++    UNOBSERVED_SLOT(90) UNOBSERVED_SLOT(91) UNOBSERVED_SLOT(92)
++    virtual bool isCharacterInSnipingHUD();     // +372
+     UNOBSERVED_SLOT(94) UNOBSERVED_SLOT(95)
+     virtual void unobservedSlot96(int, int, int, int); // +384, called with (-1, 1, 0, 6)
+     UNOBSERVED_SLOT(97)
+@@ -690,13 +749,19 @@ public:
+ class SavePositionInterface {
+ public:
+     UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+-    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5)
++    UNOBSERVED_SLOT(4)
++    virtual bool isInSnipingHUD();              // +20
+     virtual void unobservedPlayerSlot6();       // +24
+     UNOBSERVED_SLOT(7) UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10)
+-    UNOBSERVED_SLOT(11)
++    virtual int getProperty(int property) const; // +44
+     virtual void unobservedPlayerSlot12(int, int); // +48
+     UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15) UNOBSERVED_SLOT(16)
+     virtual class Vehicle* getVehicle();        // +68
++    UNOBSERVED_SLOT(18) UNOBSERVED_SLOT(19)
++    UNOBSERVED_SLOTS10(2)
++    UNOBSERVED_SLOT(30) UNOBSERVED_SLOT(31) UNOBSERVED_SLOT(32) UNOBSERVED_SLOT(33)
++    UNOBSERVED_SLOT(34) UNOBSERVED_SLOT(35)
++    virtual class WeaponInfos* getWeaponInfos() const; // +144
+ };
+ 
+ class Player : public SavePositionInterface, public Character {
+@@ -708,20 +773,28 @@ public:
+ 
+     static Player* s_player;
+     static Player* s_defaultPlayer;
++    static bool s_weaponTutoPopped;
+     static void switchPlayer(Player* player);
+     void Respawn();
++    bool hasMovementFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
+     void _SetTarget(LevelObject* target, bool unknown);
+ 
+-    unsigned char unknown034[0x708 - 0x34];
++    unsigned char unknown034[0x588 - 0x34];
++    unsigned int movementFlags;             // +0x588
++    unsigned char unknown58c[0x708 - 0x58c];
+     class Vehicle* vehicle;                 // +0x708
+     unsigned char unknown70c[0x715 - 0x70c];
+     bool unknown715;                        // +0x715, cleared when a cinematic ends
+-    unsigned char unknown716[0x754 - 0x716];
++    unsigned char unknown716[0x750 - 0x716];
++    bool unknown750;                        // +0x750, makes update report a mission failure
++    unsigned char unknown751[3];
+     int context;                            // +0x754
+ };
+ 
+ class Vehicle : public LevelObject {
+ public:
++    static bool s_radioOn;
++
+     unsigned char unknown014[460 - 0x14];
+     int vehicleIndex;                       // +460
+     unsigned char unknown1d0[640 - 464];
+@@ -747,6 +820,27 @@ public:
+     int getAnimation(const Data::AnimationSet& set, int index) const;
+ };
+ 
++class SpawnZone {
++public:
++    static void EnableSpawns(bool enabled);
++};
++
++class SideMissionManager {
++public:
++    static void stop(bool failed);
++};
++
++class Explosion {
++public:
++    static float s_cameraShakeTimer;
++};
++
++class WeaponManager {
++public:
++    static WeaponManager* s_weaponManager;
++    bool showWeaponSelector(WeaponInfos& infos);
++};
++
+ struct WantedLevelLock {
+     WantedLevelLock()
+         : level(0), previousLevel(0), remaining(0), duration(0), expired(false),
+@@ -761,11 +855,10 @@ struct WantedLevelLock {
+     bool expired;                           // +16
+     bool keepAfterMission;                  // +17
+     bool active;                            // +18
++    bool isRaised() const { return level > previousLevel; }
+ };
+ 
+ extern WantedLevelLock wll;
+-extern bool bIsInCutScene;
+-extern bool bIsInOnlyCutScene;
+ 
+ class WantedLevelManager {
+ public:
+@@ -775,11 +868,18 @@ public:
+     void restoreWantedLevel();
+     void lock(int level);
+     void unlock();
++    void setWantedLevelMin(int level);
+ 
+     void* unknown00;
+     int level;                              // +4
+ };
+ 
++// The argument is evaluated first, so wll.level is read after getInstance, as in retail.
++static inline bool isAboveWantedLevel(const WantedLevelManager* manager)
++{
++    return wll.level > manager->level;
++}
++
+ // ---------------------------------------------------------------------------
+ // Scripts, missions and story
+ 
+@@ -822,6 +922,7 @@ public:
+     void rewind(int unknown);
+     void lock();
+     void setState(eState state, Player::eContext context);
++    void update(int elapsed);
+     void freeze(int reason);
+     void run();
+     void rewindTo(int opcode);
+@@ -845,7 +946,7 @@ public:
+     void update(int elapsed);
+     void draw();
+     void idle();
+-    int getState() const;
++    int getState() const;                   // 4: running, 6: failed
+     int failureCount() const;
+     int getLastObjectiveText() const;
+ 
+@@ -857,6 +958,9 @@ class StoryManager {
+ public:
+     static StoryManager* getInstance();
+     void missionObjective(int id, bool completed);
++    bool isDetected() const;
++    bool protectFailed();
++    void clearProtectList();
+ 
+     int flags;                              // +0; bit 0 enables the contact tutorial
+     Mission* mission;                       // +4
+@@ -1137,6 +1241,9 @@ public:
+         STRING_RETURN_TO_BOAT = 0x3068,
+         STRING_RETURN_TO_HELICOPTER = 0x3069,
+         STRING_RETURN_TO_MOTO = 0x306a,
++        STRING_LOSE_WANTED_LEVEL = 0x3019,
++        STRING_TUTORIAL_WEAPON_1 = 0x308b,
++        STRING_TUTORIAL_WEAPON_2 = 0x308c,
+         STRING_TUTORIAL_CONTACT_1 = 0x3095,
+         STRING_TUTORIAL_CONTACT_2 = 0x3096
+     };
+@@ -1158,7 +1265,9 @@ public:
+     static int s_fadeIntensity;
+     static int s_failure;
+     static int s_failureTime;
++    static bool s_isInMenu;
+     static bool s_bTutoCallContact;
++    static bool s_useSnipingTransition;
+ 
+     ScriptManager();
+     virtual ~ScriptManager();
+@@ -1175,6 +1284,7 @@ public:
+     void skipBlockingCommands();
+     bool areBlockingCommandsSkipped() const;
+     bool isInCinematic() const;
++    static bool isFadeVisible() { return s_fadeIntensity > 0; }
+     bool isSkipButtonVisible() const;
+     void setAnimBarsDown(ECinematics_hud::EAnim anim);
+     void setAnimBarsUp(ECinematics_hud::EAnim anim);
+@@ -1238,6 +1348,7 @@ public:
+     void loadProps();
+     int getAvailableMissionScripts(ScriptVector& result, bool includeCurrent) const;
+     void tearDown();
++    void update(int elapsed);
+ 
+ private:
+     int savedObjective;                     // +4
+@@ -1287,10 +1398,17 @@ private:
+     int storyFlags[18];                     // +956; the last one (+1024) = story unlocked
+ };
+ 
+-// Retail places the TU's globals after its local .bss objects, with g_currentAchievement
+-// between them. Only update uses that object, and update is not matched yet, so wll has a
+-// section of its own and the other globals of this file stay external for now.
+-WantedLevelLock wll __attribute__((section(".bss.wll")));
++LevelObject* ScriptManager::s_me;
++int ScriptManager::s_failure;
++int ScriptManager::s_failureTime;
++bool ScriptManager::s_isInMenu;
++bool ScriptManager::s_bTutoCallContact;
++WantedLevelLock wll;
++bool bIsInCutScene;
++bool bIsInOnlyCutScene;
++
++// The achievement that the achievement widget shows.
++static const AchievementManager::Achievement* g_currentAchievement;
+ 
+ template<class T> static inline void SafeDelete(T*& pointer)
+ {
+@@ -2155,6 +2273,215 @@ void ScriptManager::returnToVehicle(Vehicle& vehicle)
+     CHudManager::displayOnMinimap(&vehicle, true, true);
+ }
+ 
++// s_failure bits: 1 mission failed, 4 arrested, 2 player lost, 8 protected target lost,
++// 16 player detected. handleMissionFail tests bits 2 and 4.
++void ScriptManager::update(int elapsed)
++{
++    if (paused)
++        return;
++    if (waitForStreaming) {
++        waitForStreaming = !GS3DStuff::IsAllStreamingDone();
++        if (!waitForStreaming)
++            hideLoading();
++        return;
++    }
++
++    if (lockedVehicle) {
++        if (lockedVehicle == Player::s_player->getVehicle() &&
++            !(Player::s_player->movementFlags & 0x40000000) &&
++            !Player::s_player->getProperty(108) && !Player::s_player->getProperty(107)) {
++            if (lockedVehicleFlag) {
++                getInstance()->returnedToVehicle(*lockedVehicle);
++                getInstance()->resumeScripts();
++                lockedVehicleFlag = false;
++            }
++        } else if (!lockedVehicleFlag) {
++            lockedVehicleFlag = true;
++            getInstance()->returnToVehicle(*lockedVehicle);
++            getInstance()->suspendScripts();
++        }
++    }
++
++    if (!lockedVehicleFlag && wll.keepAfterMission) {
++        if (isAboveWantedLevel(WantedLevelManager::getInstance()) && !wll.expired) {
++            wll.expired = true;
++            savedObjective = StoryManager::getInstance()->mission->getLastObjectiveText();
++            StoryManager::getInstance()->missionObjective(STRING_LOSE_WANTED_LEVEL, false);
++            getInstance()->suspendScripts();
++        } else if ((wll.isRaised() || wll.active) &&
++                   !isAboveWantedLevel(WantedLevelManager::getInstance())) {
++            if (wll.active)
++                savedObjective = StoryManager::getInstance()->mission->getLastObjectiveText();
++            WantedLevelManager::getInstance()->setWantedLevelMin(1);
++            wll.remaining = wll.duration;
++        } else if (wll.remaining > 0) {
++            if (wll.remaining == wll.duration) {
++                StoryManager::getInstance()->missionObjective(savedObjective, false);
++                wll.expired = false;
++                getInstance()->resumeScripts();
++            }
++            wll.remaining -= elapsed;
++            if (wll.remaining <= 0)
++                WantedLevelManager::getInstance()->setWantedLevelMin(0);
++        }
++        wll.active = false;
++        wll.previousLevel = WantedLevelManager::getInstance()->level;
++    }
++
++    MenuManager* menu = MenuManager::getInstance();
++    if (carNameAnimation->animation != -1) {
++        carNameTimer -= elapsed;
++        if (carNameTimer <= 0 || isInCinematic() || isFadeVisible()) {
++            menu->setText(MenuManager::TextCarName, -1, 0);
++            carNameTimer = 0;
++            carNameAnimation->SetAnim(-1);
++        } else if (!carNameAnimation->IsAnimOver(elapsed)) {
++            carNameAnimation->Update(elapsed);
++        } else if (menu->getTextId(MenuManager::TextCarName) == -1) {
++            Vehicle* vehicle = Player::s_player->getVehicle();
++            if (vehicle)
++                menu->setText(MenuManager::TextCarName, vehicle->vehicleIndex, 0);
++        }
++    }
++
++    Application* application = Application::GetInstance();
++    float scaleX = 0.0f;
++    float scaleY = 0.0f;
++    application->GetScreenScaleFactors(scaleX, scaleY);
++    if (isInCinematic() && !s_isInMenu) {
++        updateRandomAnimations();
++        skipButton->update(0.0);
++        TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
++        HudTouchRegion region = skipButton->getTouchRegion();
++        region.left *= scaleX;
++        region.top *= scaleY;
++        region.right *= scaleX;
++        region.bottom *= scaleY;
++        if (touchScreen->getTouchIDInitiatedInRegion(region) == -1)
++            checkScreenPress();
++    }
++
++    if (cinematicState == StateStarting) {
++        if (Player::s_player->isInSnipingHUD())
++            Application::GetInstance()->controlManager->exitSniping(s_useSnipingTransition, true);
++        cinematicBars->SetAnim(animBarsDown, 0);
++        if (cinematicBars->IsAnimOver(elapsed))
++            setState(StatePlaying);
++        if (Player::s_player->getVehicle() && CHudManager::s_hudManager->radioToggle->toggled)
++            SoundManager::getInstance()->stopRadio();
++    } else if (cinematicState == StateStopping) {
++        cinematicBars->SetAnim(animBarsUp, 0);
++        if (cinematicBars->IsAnimOver(elapsed)) {
++            setState(StateNone);
++            clearRandomAnimations();
++            SpawnZone::EnableSpawns(true);
++        }
++        if (Player::s_player->getVehicle() && CHudManager::s_hudManager->radioToggle->toggled) {
++            SoundManager::getInstance()->playRadio(-1);
++            Player::s_player->getVehicle()->s_radioOn = true;
++        }
++    } else if (cinematicState == StateStartingBars) {
++        setState(StateFading);
++    } else if (cinematicState == StateStoppingBars) {
++        setState(StateNone);
++    } else if (cinematicState == StatePlaying) {
++        if (cinematicBars->animation != -1 && cinematicBars->animation != animBarsDown)
++            cinematicBars->SetAnim(animBarsDown, 0);
++    }
++
++    if (!cinematicBars->IsAnimOver(elapsed))
++        cinematicBars->Update(elapsed);
++
++    Mission* mission = StoryManager::getInstance()->mission;
++    if (!s_failure) {
++        if (Player::s_player->hasMovementFlag(0x4000) &&
++            !Player::s_player->hasMovementFlag(0x2000) &&
++            !Player::s_player->isCharacterInSnipingHUD())
++            s_failure |= 5;
++        else if (mission->getState() == 6)
++            s_failure |= 1;
++        else if (Player::s_player->unknown750)
++            s_failure |= 2;
++        else if (mission->getState() == 4 && StoryManager::getInstance()->protectFailed())
++            s_failure |= 8;
++        else if (mission->getState() == 4 && StoryManager::getInstance()->isDetected())
++            s_failure |= 16;
++
++        if (s_failure) {
++            StoryManager::getInstance()->clearProtectList();
++            getInstance()->setState(StateNone);
++            SideMissionManager::stop(false);
++            menu->popAll(false);
++            Explosion::s_cameraShakeTimer = 0.0f;
++            menu->setText(MenuManager::TextObjective, -1, 0);
++            menu->hideDialogArrow();
++            hideCarName();
++            if (Player::s_player->isInSnipingHUD())
++                Application::GetInstance()->controlManager->exitSniping(false, true);
++            StateMachine::getInstance()->pushState<GSFailure>();
++        }
++    } else {
++        Player* player = Player::s_player;
++        rewindRunningScripts(130);
++        if (player != Player::s_defaultPlayer) {
++            Player::switchPlayer(player);
++            handleMissionFail(s_failure);
++        }
++        s_failure = 0;
++    }
++
++    if (!s_failure) {
++        StoryManager::getInstance()->mission->update(elapsed);
++        for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
++            // A switch, as in reachRunningCommand: an if would duplicate the loop latch.
++            switch (scripts[Script::Normal][i]->getState()) {
++            case Script::Running:
++                scripts[Script::Normal][i]->update(elapsed);
++                break;
++            default:
++                break;
++            }
++        }
++    }
++
++    AchievementManager* achievements = AchievementManager::s_achievementManager;
++    if (achievements->hasNewCompletedAchievements() && !isInCinematic() && achievementTimer <= 0) {
++        g_currentAchievement = achievements->popCompletedAchievement();
++        MenuWidget* widget = menu->getWidgetByIndex(10);
++        static_cast<Menus::Achievement*>(menu->getState(achievementStateName))
++            ->SetAchievement(g_currentAchievement);
++        widget->Show();
++        widget->UpdateLocalization();
++        SoundManager::getInstance()->fireAndForget(105, 0, false, 0);
++        achievementTimer = 5000;
++        menu->resetWidgetVisibility();
++    }
++    if (achievementTimer > 0) {
++        achievementTimer -= elapsed;
++        if (achievementTimer <= 0 || isInCinematic()) {
++            achievementTimer = 0;
++            menu->getWidgetByIndex(10)->Hide(true);
++            if (isInCinematic() && g_currentAchievement)
++                AchievementManager::s_achievementManager->pushCompletedAchievement(g_currentAchievement);
++            g_currentAchievement = 0;
++        }
++    }
++
++    if ((StoryManager::getInstance()->flags & 1) && menu->getDepth() <= 0 && !isInCinematic() &&
++        (mission->getState() == 0 || mission->getState() == 4) && carNameTimer <= 0) {
++        CHudManager* hud = CHudManager::s_hudManager;
++        if (!hud->isAnyMessageDisplayed() && !Player::s_weaponTutoPopped &&
++            WeaponManager::s_weaponManager->showWeaponSelector(*Player::s_player->getWeaponInfos())) {
++            MenuManager::getInstance()->setTutorialIds(STRING_TUTORIAL_WEAPON_1,
++                                                       STRING_TUTORIAL_WEAPON_2);
++            MenuManager::getInstance()->showTutorial();
++            hud->blink(6);
++            Player::s_weaponTutoPopped = true;
++        }
++    }
++    setCanSkipDialog(true);
++}
++
+ void ScriptManager::resetStoryScripts(bool keepLocked, int id)
+ {
+     int count = getScriptCount(Script::Normal);

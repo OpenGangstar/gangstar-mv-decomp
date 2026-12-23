@@ -16,7 +16,7 @@ TU unit for `Script.cpp` (file symbol 6563, Game/Scripts), source
   - by the legacy-a worker (script-constructors): the C1/C2 constructors.
 
 Open: `update` (208 bytes, checkpoint by the combat worker) and `findObject` (508 bytes).
-`_GLOBAL__I_` (68 bytes) is not selectable.
+`_GLOBAL__I_` (68 bytes) is matched; the TU needs `-fno-data-sections` for it.
 
 Notes:
 

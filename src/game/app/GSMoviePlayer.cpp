@@ -16,6 +16,19 @@
 // inferred from the retail bodies. The clip names are plain literals, as in WCH:
 // retail pooled them into another TU's string data.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 class GSLoading;
 
 class StateMachine {

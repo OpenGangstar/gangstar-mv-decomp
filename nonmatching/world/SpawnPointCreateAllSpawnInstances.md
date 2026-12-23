@@ -45,3 +45,7 @@
     `static_initializer` therefore needs those globals defined in the unit.
     got-tools-v3.2 only covers locals (as in the World::GetInstance
     example), so this probably needs a tool design.
+
+## Update (r6-init)
+The static initializer (0x32d42c, 300 bytes) is matched in `tu-spawn-point`, with the header tables and
+the globals above. The layout no longer blocks this function; the register allocation still does.

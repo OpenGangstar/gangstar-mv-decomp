@@ -11,8 +11,8 @@ TU unit for `GSInterruptLoading.cpp` (file symbol 1781, Game/States), source
 - `ctor` (328 bytes) and `draw` (340 bytes): unintegrated pool work by the legacy-b worker
   (gs-interrupt-loading-ctor, gs-interrupt-loading-draw).
 
-Open: `dtor` (68 bytes) and `update` (152 bytes). `_GLOBAL__I_` (28 bytes) is not
-selectable.
+Open: `dtor` (68 bytes) and `update` (152 bytes). `_GLOBAL__I_` (28 bytes, `vHalf`)
+is matched.
 
 Notes:
 

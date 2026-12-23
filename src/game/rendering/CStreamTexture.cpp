@@ -2,9 +2,20 @@
 // Reconstructed from the Miami retail assembly; the glitch declarations
 // follow GS3DStuffCreateMaterial.cpp. The class views are partial: only the
 // fields that the matched functions use. Member names are inferred from use.
-// The constructors, loadPVRTexture, setPoolMaterial and the static
-// initializer are not matched yet; the globals are declared extern so this
-// unit emits no static initializer.
+// The constructors, loadPVRTexture and setPoolMaterial are not matched yet.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void operator delete(void* pointer);
@@ -236,14 +247,23 @@ struct PhonePerf {
     bool useMipMaps; // +4
 };
 
-template <class T>
-struct StreamTextureVector {
+namespace std {
+template <class T> class allocator;
+
+// STLport vector subset. The destructor is library code; the static initializer takes its address.
+template <class T, class Allocator> class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector();
     unsigned int size() const { return finish - start; }
     T& operator[](unsigned int index) { return start[index]; }
+
+private:
     T* start;
     T* finish;
     T* endOfStorage;
 };
+}
 
 class CStreamTexture;
 
@@ -257,7 +277,7 @@ extern unsigned char* g_buffer;
 extern bool gUsePvrtc;
 extern bool gUseAtc;
 extern bool gUseVRAMPooling;
-extern StreamTextureVector<CStreamTexture*> gStreamedTextures;
+extern std::vector<CStreamTexture*, std::allocator<CStreamTexture*> > gStreamedTextures;
 
 class CStreamTexture {
 public:
@@ -494,3 +514,5 @@ void CStreamTexture::loadAll()
     while (!loadPVRTexture(budget)) {
     }
 }
+
+std::vector<CStreamTexture*, std::allocator<CStreamTexture*> > gStreamedTextures;

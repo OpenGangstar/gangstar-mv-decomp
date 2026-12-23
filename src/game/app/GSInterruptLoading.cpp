@@ -10,6 +10,19 @@
 // and update are reconstructed from Miami retail assembly; _GLOBAL__I_ is not selectable. Names describe observed
 // use only; unnamed vtable slots are placeholders.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 #define VSLOT(n) virtual void slot##n();
 
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);

@@ -25,3 +25,25 @@ the two extra instructions.
 Variants tried:
 - reordered local declarations: 110 lines;
 - the pool loop moved into a separate inline member: 100 lines.
+
+## Inside memory.cpp (r6-init)
+
+`GetMemMgrTranslationUnit.cpp` is the whole `src/game/core/memory.cpp` with GetMemMgr, the header
+static `glitch::ps::vHalf` and the globals of the file. Build it as `tu-memory`, with
+`-fno-data-sections` in place of `-fdata-sections`. Two more forms were tried, so 5 of 6 attempts are
+used:
+
+- a `while` loop with a `min_` helper, and the failed malloc in the `else` branch: 352 bytes;
+- a `do`/`while` loop with `continue` after a failed malloc, divisions in place of reciprocals, and a
+  reference to the new arena (the source here): 352 bytes, the same instructions.
+
+The register differences are those of the table above. Retail also loads the initial zero of the
+reserved total straight into r7. Ours loads it into r2 and copies it to r6.
+
+## Static initializer of memory.cpp (0x2816d0, 84 bytes)
+
+It waits for GetMemMgr. Retail reaches `vHalf` through a section anchor 128 bytes into `.bss`, because
+the guard and `sMemMgr` of GetMemMgr come first in the block. With the source here the object has the
+retail `.bss` order (guard, `sMemMgr`, `vHalf`, `pTemp`, `gNumBlocks`, `gBlocks`, `gCurrentBlock`,
+`gMemoryMutex`, `g_useDlMalloc`), and the initializer has the 84 bytes and
+the instructions of retail. It was not proven in a link.

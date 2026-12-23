@@ -7,6 +7,11 @@
 selected in the unit stay identical outside relocation fields. Nothing was linked and no
 credit is claimed.
 
+`SampleAndSave` was added to the unit after that commit, with its own declarations of `Stream`,
+`DataStream`, `FileStream`, `Player`, `ScriptManager` and other classes, and without
+`-finline-limit=72`. The patch does not apply to the current file as it is. Merge the
+declarations first, and check `SampleAndSave` again if the unit gets the inline limit.
+
 Attempts: 6 of 6 used. Do not compile another form without a new allowance.
 
 What agrees with retail in the sixth form:

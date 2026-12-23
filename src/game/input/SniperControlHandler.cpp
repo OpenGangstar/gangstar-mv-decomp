@@ -4,7 +4,7 @@
 // SniperControlHandler parts of InputStructors.cpp, ControlHandlerHooks.cpp,
 // ControlHandlerStickMove.cpp, ControlHandlerEnter.cpp, ControlHandlerButtons.cpp,
 // OnFootSniperEvents.cpp, OnFootSniperActivation.cpp and ControlHandlerCamera.cpp. Functions
-// appear in retail address order; the static initializer is not matched yet.
+// appear in retail address order.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/IControlHandler.h and COnFootControlHandler.cpp (the WCH MIT notice is
@@ -15,6 +15,19 @@
 // deactivate, setTarget). IControlHandler's inline hooks and the base vtables are weak in
 // retail and attributed to other translation units; the hooks are only declared here, which
 // keeps those copies out of this object (see also IEventReceiver below).
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class LevelObject;
 class WeaponInfos;

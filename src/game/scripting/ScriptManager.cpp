@@ -23,10 +23,13 @@
 // inline, as in retail (WEAK D1, D0, finalize, read and vtable).
 //
 // The literals sit in separate places in retail (the TU's string block interleaves
-// strings of functions not matched yet), so each is a named array; "Player" is merged
-// with another TU's copy and stays a plain literal (.rodata.str1.4).
+// strings of functions not matched yet), so each is a named array in a section of its
+// own; "Player" is merged with another TU's copy and stays a plain literal
+// (.rodata.str1.4).
 //
-// Flags: one set for the whole TU. -fstack-protector guards
+// Flags: one set for the whole TU. -fno-data-sections gives the static initializer and
+// getInstance the section anchor that retail uses for the local .bss objects.
+// -fstack-protector guards
 // loadChapterStartupScriptIDs (its stream objects hold char buffers) and changes no
 // other function here. -finline-limit=100 keeps the Data::Prop destructor and read out
 // of loadProps and the deleting destructor while the small header helpers still
@@ -34,7 +37,8 @@
 // state is not known; this is the narrowest flag that reproduces it.
 // Data::Prop's base-object destructor is never emitted. The
 // StateMachine::pushState<GSFailure> copy is called only by ScriptManager::update,
-// which is not matched, so it is instantiated explicitly (kept_weak).
+// which is not matched, so it is instantiated explicitly (kept_weak). The attempt at
+// update is in nonmatching/scripting/ScriptManagerUpdate.patch.
 
 extern "C" int strcmp(const char*, const char*);
 extern "C" void* memset(void* destination, int value, unsigned int size);
@@ -63,18 +67,28 @@ inline void* operator new[](unsigned int size, const char* file, int line, int t
     UNOBSERVED_SLOT(t##6) UNOBSERVED_SLOT(t##7) UNOBSERVED_SLOT(t##8)           \
     UNOBSERVED_SLOT(t##9)
 
-static const char dialogSoundsFile[] = "./dialogSounds.array";
-static const char scriptManagerFile[] =
+static const char dialogSoundsFile[]
+    __attribute__((section(".rodata._ZL16dialogSoundsFile"))) = "./dialogSounds.array";
+static const char scriptManagerFile[]
+    __attribute__((section(".rodata._ZL17scriptManagerFile"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\ScriptManager.cpp";
-static const char chapterStartupFile[] = "./ScriptChapterStartup.array";
-static const char scriptFindMe[] = "Me";
-static const char propReadFile[] =
+static const char chapterStartupFile[]
+    __attribute__((section(".rodata._ZL18chapterStartupFile"))) = "./ScriptChapterStartup.array";
+static const char scriptFindMe[]
+    __attribute__((section(".rodata._ZL12scriptFindMe"))) = "Me";
+static const char propReadFile[]
+    __attribute__((section(".rodata._ZL12propReadFile"))) =
     "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/Prop_pystruct_read.h";
-static const char allScriptsFile[] = "./allscripts_pyarray.bin";
-static const char aiScriptsFile[] = "./AIScripts_pyarray.bin";
-static const char unlockedScriptsFile[] = "./UnlockedScripts_pyarray.bin";
-static const char cinematicsHudFile[] = "./cinematics_hud.bsprite";
-static const char propsFile[] = "./Props.pyarray";
+static const char allScriptsFile[]
+    __attribute__((section(".rodata._ZL14allScriptsFile"))) = "./allscripts_pyarray.bin";
+static const char aiScriptsFile[]
+    __attribute__((section(".rodata._ZL13aiScriptsFile"))) = "./AIScripts_pyarray.bin";
+static const char unlockedScriptsFile[]
+    __attribute__((section(".rodata._ZL19unlockedScriptsFile"))) = "./UnlockedScripts_pyarray.bin";
+static const char cinematicsHudFile[]
+    __attribute__((section(".rodata._ZL17cinematicsHudFile"))) = "./cinematics_hud.bsprite";
+static const char propsFile[]
+    __attribute__((section(".rodata._ZL9propsFile"))) = "./Props.pyarray";
 
 // ---------------------------------------------------------------------------
 // glitch views
@@ -82,7 +96,12 @@ static const char propsFile[] = "./Props.pyarray";
 namespace glitch {
 namespace core {
 
-template<class T> struct vector3d;
+template<class T> class vector3d {
+public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
 
 template<class T> struct rect {
     rect(T left, T top, T right, T bottom) : left(left), top(top), right(right), bottom(bottom) {}
@@ -132,6 +151,44 @@ public:
 } // namespace collada
 
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is part of the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 // ---------------------------------------------------------------------------
 // Streams
@@ -403,7 +460,8 @@ public:
 
 // Retail keeps the StateMachine.h string at 0x5b76dc, in another translation
 // unit's string run, so it is a named array rather than a literal.
-static const char stateMachineHeader[] =
+static const char stateMachineHeader[]
+    __attribute__((section(".rodata._ZL18stateMachineHeader"))) =
     "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
 
 class StateBase {
@@ -690,9 +748,15 @@ public:
 };
 
 struct WantedLevelLock {
+    WantedLevelLock()
+        : level(0), previousLevel(0), remaining(0), duration(0), expired(false),
+          keepAfterMission(false), active(true)
+    {
+    }
+
     int level;                              // +0
     int previousLevel;                      // +4
-    int unknown08;
+    int remaining;                          // +8
     int duration;                           // +12
     bool expired;                           // +16
     bool keepAfterMission;                  // +17
@@ -1196,7 +1260,7 @@ private:
     ECinematics_hud::EAnim animBarsUp;      // +56
     ECinematics_hud::EAnim animBarsDown;    // +60
     int taggedRemaining;                    // +64
-    int carNameVisible;                     // +68
+    int achievementTimer;                   // +68
     CommandCreator creators[COMMAND_CREATOR_COUNT]; // +72
     Script** scripts[Script::TypeCount];    // +744
     int scriptCapacity[Script::TypeCount];  // +752
@@ -1223,6 +1287,11 @@ private:
     int storyFlags[18];                     // +956; the last one (+1024) = story unlocked
 };
 
+// Retail places the TU's globals after its local .bss objects, with g_currentAchievement
+// between them. Only update uses that object, and update is not matched yet, so wll has a
+// section of its own and the other globals of this file stay external for now.
+WantedLevelLock wll __attribute__((section(".bss.wll")));
+
 template<class T> static inline void SafeDelete(T*& pointer)
 {
     if (pointer)
@@ -1235,7 +1304,7 @@ template<class T> static inline void SafeDelete(T*& pointer)
 ScriptManager::ScriptManager()
     : savedObjective(-1), unknown008(0), cinematicState(0), commandCursor(0), paused(false),
       cineSkipped(false), unknown032(true), animBarsUp((ECinematics_hud::EAnim)1),
-      animBarsDown((ECinematics_hud::EAnim)0), carNameVisible(0), unlockedCount(0), unlockedIDs(0),
+      animBarsDown((ECinematics_hud::EAnim)0), achievementTimer(0), unlockedCount(0), unlockedIDs(0),
       dialogSoundCount(0), dialogSounds(0), dialogCount(0), dialogIds(0), currentDialog(0),
       skipDialog(true), saveOnScriptEnd(0), props(0), chapterStartupCount(8), chapterStartupIDs(0),
       waitForStreaming(false)
@@ -1714,8 +1783,8 @@ void ScriptManager::updateRandomAnimations()
 void ScriptManager::pause()
 {
     paused = true;
-    if (carNameVisible) {
-        carNameVisible = 0;
+    if (achievementTimer) {
+        achievementTimer = 0;
         MenuManager::getInstance()->getWidgetByIndex(10)->Hide(true);
     }
 }
@@ -2038,6 +2107,12 @@ void ScriptManager::onEvent(const IEvent* event, const EventManager*)
 void ScriptManager::message(int id)
 {
     StoryManager::getInstance()->mission->message(id);
+}
+
+ScriptManager* ScriptManager::getInstance()
+{
+    static ScriptManager scrmgr;
+    return &scrmgr;
 }
 
 void ScriptManager::handleMissionFail(int flags)

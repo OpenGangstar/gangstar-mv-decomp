@@ -10,6 +10,8 @@ namespace glitch {
 namespace core {
 template <class T> class vector3d {
 public:
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     T X, Y, Z;
 };
@@ -20,6 +22,13 @@ class Randomizer {
 public:
     static int rand();
 };
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 

@@ -6,7 +6,7 @@
 // SaveGameExists.cpp) and pool work (the mini-save accessors and the SaveGame
 // constructors and destructors) on one class view. Functions appear in retail address
 // order. Not defined here yet: MiniSaveLoad (nonmatching/persistence/
-// SaveGameMiniSaveLoad.cpp), SampleAndSave and LoadAndApply. ~SaveGame and the
+// SaveGameMiniSaveLoad.cpp) and LoadAndApply. ~SaveGame and the
 // block Read functions are key functions, so the four SaveGame vtables are emitted
 // here, as in retail; the block destructors are inline (retail WEAK). The static
 // members and the mini-save record are declared only, so this source emits no static
@@ -14,8 +14,8 @@
 // for this file) guards its frame.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/persistence/SaveGame.cpp, SaveGame.h and Persistence.h. MIT notice
-// retained in src/game/rendering/WCH-LICENSE.txt. Miami differences are
+// src/game/persistence/SaveGame.cpp, SaveGame.h, Persistence.h, Stream.h and
+// DataStream.h. MIT notice retained in src/game/rendering/WCH-LICENSE.txt. Miami differences are
 // reconstructed from Miami retail assembly: the mini save (mission checkpoint)
 // record, the bit-by-bit reset of the collectible switches and the writable
 // "Gangstar2.sav" buffer.
@@ -55,14 +55,42 @@ public:
 
 class LevelObject;
 
-class DataStream {
+class Stream {
 public:
+    Stream();
+    virtual ~Stream() {}
+    virtual void Close();
+    virtual int Read(void* buffer, int size) = 0;
+    virtual int Write(const void* buffer, int size) = 0;
+    virtual void Seek(int offset, int origin) = 0;
+    virtual int Tell() const = 0;
+    virtual void Write(Stream& source, int size);
+    virtual int Peek(void* buffer, int size);
+
+protected:
+    bool isOpen;   // +4
+};
+
+class DataStream : public Stream {
+public:
+    enum endian { LittleEndian, BigEndian };
+
+    DataStream(Stream& stream, endian order);
+    virtual ~DataStream() {}
+    virtual int Read(void* buffer, int size);
+    virtual int Write(const void* buffer, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
     void WriteInt(int value);
     void WriteFloat(float value);
     void WriteByte(int value);
     int ReadInt();
     float ReadFloat();
     signed char ReadByte();
+
+private:
+    Stream* stream;   // +8
+    bool swapBytes;   // +12
 };
 
 // FileStream as in FileStreamExists.cpp: 0x574 bytes, open flag at +4.
@@ -74,15 +102,19 @@ struct NativeFileStorage {
     void* implementation;
 };
 
-class FileStream {
+class FileStream : public Stream {
 public:
     FileStream(const char* name, int flags);
     virtual ~FileStream();
+    virtual void Close();
+    virtual int Read(void* buffer, int size);
+    virtual int Write(const void* buffer, int size);
+    virtual void Seek(int offset, int origin);
+    virtual int Tell() const;
+    bool IsValid() const;
     bool IsOpen() const { return isOpen; }
 
 private:
-    bool isOpen;   // +4
-    unsigned char streamPadding[3];
     NativeFileStorage file;
     void* alternateFile;
 };
@@ -125,19 +157,75 @@ public:
     virtual ~PlayerBase();
 };
 
+class WeaponInfos;
+
 class Player : public PlayerBase, public Character {
 public:
+    virtual void playerSlot2();
+    virtual void playerSlot3();
+    virtual void playerSlot4();
+    virtual void playerSlot5();
+    virtual void playerSlot6();
+    virtual void playerSlot7();
+    virtual void playerSlot8();
+    virtual void playerSlot9();
+    virtual void playerSlot10();
+    virtual void playerSlot11();
+    virtual void playerSlot12();
+    virtual void playerSlot13();
+    virtual void playerSlot14();
+    virtual void playerSlot15();
+    virtual void playerSlot16();
+    virtual void playerSlot17();
+    virtual void playerSlot18();
+    virtual void playerSlot19();
+    virtual void playerSlot20();
+    virtual void playerSlot21();
+    virtual void playerSlot22();
+    virtual void playerSlot23();
+    virtual void playerSlot24();
+    virtual void playerSlot25();
+    virtual void playerSlot26();
+    virtual void playerSlot27();
+    virtual void playerSlot28();
+    virtual void playerSlot29();
+    virtual void playerSlot30();
+    virtual void playerSlot31();
+    virtual void playerSlot32();
+    virtual void playerSlot33();
+    virtual void playerSlot34();
+    virtual void playerSlot35();
+    virtual WeaponInfos* getWeaponInfos() const;   // slot 36 (+0x90)
+
     static Player* s_player;
+    static bool s_weaponTutoPopped;
+    static bool s_minisaveTutoPopped;
+
+    unsigned char unknown8[0x580 - 8];
+    int armor;     // +0x580
+    unsigned char unknown584[0x74c - 0x584];
+    int cash;      // +0x74c
+    unsigned char unknown750[0x754 - 0x750];
+    int context;   // +0x754
 };
 
 class Script {
 public:
+    enum eType { Type0 = 0 };
+
+    Script* getParent() const;
+    int getState() const;
+
     unsigned char unknown0[8];
-    int state;   // +8
+    int state;     // +8
+    unsigned char unknown12[0x20 - 12];
+    int context;   // +0x20
 };
 
 class Mission {
 public:
+    int* getMissionMasks();
+
     int unknown0;
     int state;   // +4
 };
@@ -189,11 +277,145 @@ public:
         int payloadSize; // +8
     };
 
+    struct BlockInt : public Block {
+        virtual ~BlockInt() {}
+        virtual void Read(DataStream* stream);
+        virtual void Write(DataStream* stream) const;
+        virtual int Size() const;
+        int value;   // +12
+    };
+
+    struct BlockIntPair : public Block {
+        virtual ~BlockIntPair() {}
+        virtual void Read(DataStream* stream);
+        virtual void Write(DataStream* stream) const;
+        virtual int Size() const;
+        int first;    // +12
+        int second;   // +16
+    };
+
     Persistence();
     virtual ~Persistence();
+    void SetDataStream(DataStream* stream);
+    bool WriteBlock(const Block& block);
 
 private:
     int stream; // +4
+};
+
+// The begin and end pointers of an STLport vector; the third word is not used here.
+template <class T>
+struct SaveRange {
+    T* begin;
+    T* end;
+    T* endOfStorage;
+    unsigned int size() const { return end - begin; }
+    T* getEnd() const { return end; }
+};
+
+class GSLoading {
+public:
+    static bool isGameLoaded();
+};
+
+class GSFailure {
+public:
+    static bool s_bCutsceneDie;
+    static bool s_bCutsceneBusted;
+    static bool s_bCutsceneMissionFailed;
+};
+
+class CControlManager {
+public:
+    static bool s_cameraTutorial;
+    static bool s_sniperTutorial;
+};
+
+class WantedLevelManager {
+public:
+    static bool s_bTutoWantedLevel;
+};
+
+class Moto {
+public:
+    static bool s_motoTutorial;
+};
+
+class Helicopter {
+public:
+    static bool s_helicopterTutorial;
+};
+
+class StoryManager {
+public:
+    static StoryManager* getInstance();
+
+    unsigned int flags;
+    Mission* mission;   // +4
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    Script* getScript(int index, Script::eType type) const;
+
+    static bool s_bTutoCallContact;
+
+    unsigned char unknown0[0x2f8];
+    int scriptCount;   // +0x2f8
+    unsigned char unknown2fc[0x3b0 - 0x2fc];
+    int maskCount;     // +0x3b0
+};
+
+class AchievementManager {
+public:
+    class Stat {
+    public:
+        int getValue() const;
+
+    private:
+        unsigned int unknown0[7];
+    };
+
+    struct Achievement {
+        unsigned int unknown0[5];
+        unsigned int flags;   // +0x14, bit 1 = unlocked
+    };
+
+    static int getStatCount() { return s_statCount; }
+    static int getAchievementCount() { return s_achievementCount; }
+    Achievement* getAchievementFromID(int id) const;
+
+    static AchievementManager* s_achievementManager;
+    static int s_achievementCount;
+    static int s_statCount;
+    static Stat* s_stats;
+};
+
+class Item {
+public:
+    int getId() const;
+
+    static SaveRange<Item*> s_carCollectibles;
+    static SaveRange<Item*> s_boatCollectibles;
+
+    unsigned char unknown0[0x64];
+    unsigned char field64;   // +0x64
+};
+
+class Weapon {
+public:
+    bool isLocked() const;
+    int getClip() const;
+    int getClipSize() const;
+};
+
+class WeaponManager {
+public:
+    int getAmmo(int type, WeaponInfos& infos);
+    Weapon* getWeaponInList(int id, WeaponInfos& infos);
+
+    static WeaponManager* s_weaponManager;
 };
 
 class SaveGame : public Persistence {
@@ -238,10 +460,15 @@ public:
     void MiniSaveSave(Script* script, Mission* mission);
     void MiniSaveErase();
     static bool Exists();
+    bool SampleAndSave(const char* name);
 
     static BitVector s_carCollectibleSwitch;
     static BitVector s_boatCollectibleSwitch;
+    static SaveRange<int> s_missionInterLockID;
+    static SaveRange<int> s_missionInterLockValue;
 };
+
+static bool s_isEndGame;
 
 void SaveGame::SampleObject(LevelObject*) {}
 
@@ -360,6 +587,200 @@ bool SaveGame::Exists()
 {
     FileStream file(GetDefaultFilename(), 129);
     return file.IsOpen();
+}
+
+// Writes every saved value of the running game as a sequence of blocks.
+bool SaveGame::SampleAndSave(const char* name)
+{
+    s_isEndGame = true;
+    if (!GSLoading::isGameLoaded()) return false;
+
+    FileStream file(name, 0xa0);
+    if (!file.IsValid()) return false;
+    DataStream stream(file, DataStream::LittleEndian);
+    SetDataStream(&stream);
+    WeaponManager* weapons = WeaponManager::s_weaponManager;
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+
+    BlockInt version;
+    version.id = -1;
+    version.value = 0x03010630;
+    WriteBlock(version);
+
+    BlockInt cash;
+    cash.id = 0x43415348; // CASH
+    cash.value = Player::s_player->cash;
+    WriteBlock(cash);
+
+    BlockIntPair armor;
+    armor.id = 0x41524d52; // ARMR
+    armor.first = 0;
+    armor.second = Player::s_player->armor;
+    WriteBlock(armor);
+
+    BlockV3D position;
+    position.id = 0x50504f53; // PPOS
+    glitch::core::vector3d<float> value = Player::s_player->getPosition();
+    position.x = value.X;
+    position.y = value.Y;
+    position.z = value.Z;
+    WriteBlock(position);
+
+    BlockInt contact;
+    contact.id = 0x54434f4e; // TCON
+    contact.value = ScriptManager::s_bTutoCallContact;
+    WriteBlock(contact);
+
+    BlockInt wanted;
+    wanted.id = 0x5457414e; // TWAN
+    wanted.value = WantedLevelManager::s_bTutoWantedLevel;
+    WriteBlock(wanted);
+
+    BlockIntPair stat;
+    stat.id = 0x53544154; // STAT
+    int statCount = AchievementManager::getStatCount();
+    for (int i = 0; i < statCount; ++i) {
+        stat.first = i;
+        stat.second = AchievementManager::s_stats[i].getValue();
+        WriteBlock(stat);
+    }
+
+    BlockInt cutscene;
+    cutscene.id = 0x43444945; // CDIE
+    cutscene.value = GSFailure::s_bCutsceneDie;
+    WriteBlock(cutscene);
+    cutscene.id = 0x43425553; // CBUS
+    cutscene.value = GSFailure::s_bCutsceneBusted;
+    WriteBlock(cutscene);
+    cutscene.id = 0x4346414c; // CFAL
+    cutscene.value = GSFailure::s_bCutsceneMissionFailed;
+    WriteBlock(cutscene);
+
+    BlockInt context;
+    context.id = 0x50434f4e; // PCON
+    context.value = Player::s_player->context;
+    WriteBlock(context);
+
+    BlockInt limited;
+    limited.id = 0x574c494d; // WLIM
+    limited.value = 0;
+    WriteBlock(limited);
+
+    BlockInt weaponTutorial;
+    weaponTutorial.id = 0x54574550; // TWEP
+    weaponTutorial.value = Player::s_weaponTutoPopped;
+    WriteBlock(weaponTutorial);
+
+    BlockInt saveTutorial;
+    saveTutorial.id = 0x54534156; // TSAV
+    saveTutorial.value = Player::s_minisaveTutoPopped;
+    WriteBlock(saveTutorial);
+
+    BlockInt camera;
+    camera.id = 0x5443414d; // TCAM
+    camera.value = CControlManager::s_cameraTutorial;
+    WriteBlock(camera);
+
+    BlockInt sniper;
+    sniper.id = 0x54534e49; // TSNI
+    sniper.value = CControlManager::s_sniperTutorial;
+    WriteBlock(sniper);
+
+    BlockInt moto;
+    moto.id = 0x544d4f54; // TMOT
+    moto.value = Moto::s_motoTutorial;
+    WriteBlock(moto);
+
+    BlockInt helicopter;
+    helicopter.id = 0x5448454c; // THEL
+    helicopter.value = Helicopter::s_helicopterTutorial;
+    WriteBlock(helicopter);
+
+    BlockIntPair mask;
+    mask.id = 0x4d4d534b; // MMSK
+    int* masks = StoryManager::getInstance()->mission->getMissionMasks();
+    for (int i = 0; i < ScriptManager::getInstance()->maskCount; ++i) {
+        mask.first = i;
+        mask.second = masks[i];
+        WriteBlock(mask);
+    }
+
+    BlockIntPair scriptBlock;
+    scriptBlock.id = 0x52555343; // RUSC
+    for (int i = 0; i < ScriptManager::getInstance()->scriptCount; ++i) {
+        Script* script = ScriptManager::getInstance()->getScript(i, Script::Type0);
+        if (script && !script->getParent() && script->getState() != 0) {
+            scriptBlock.first = i;
+            scriptBlock.second = script->context;
+            WriteBlock(scriptBlock);
+        }
+    }
+
+    BlockIntPair interlock;
+    interlock.id = 0x4d494e54; // MINT
+    for (int i = 0; static_cast<unsigned int>(i) < s_missionInterLockID.size(); ++i) {
+        interlock.first = s_missionInterLockID.begin[i];
+        interlock.second = s_missionInterLockValue.begin[i];
+        WriteBlock(interlock);
+    }
+
+    BlockAmmo ammo;
+    ammo.id = 0x414d4d4f; // AMMO
+    BlockWeapon weaponBlock;
+    weaponBlock.id = 0x5745504e; // WEPN
+    for (int type = 0; type < 11; ++type) {
+        ammo.type = type;
+        ammo.context = 0;
+        ammo.count = weapons->getAmmo(type, *Player::s_player->getWeaponInfos());
+        WriteBlock(ammo);
+    }
+    for (int id = 1; id < 16; ++id) {
+        Weapon* weapon = weapons->getWeaponInList(id, *Player::s_player->getWeaponInfos());
+        weaponBlock.locked = weapon->isLocked();
+        weaponBlock.weaponId = id;
+        weaponBlock.context = 0;
+        weaponBlock.clip = weapon->getClip();
+        weaponBlock.clipSize = weapon->getClipSize();
+        WriteBlock(weaponBlock);
+    }
+
+    BlockInt achievement;
+    achievement.id = 0x41434849; // ACHI
+    int achievementCount = AchievementManager::getAchievementCount();
+    for (int i = 0; i < achievementCount; ++i) {
+        if (achievements->getAchievementFromID(i)->flags & 2) {
+            achievement.value = i;
+            WriteBlock(achievement);
+        }
+    }
+
+    BlockInt car;
+    car.id = 0x43434f4c; // CCOL
+    if (Item::s_carCollectibles.size()) {
+        for (Item** it = Item::s_carCollectibles.begin; it != Item::s_carCollectibles.getEnd(); ++it) {
+            int id = (*it)->getId();
+            car.value = (id << 4) + (*it)->field64;
+            WriteBlock(car);
+        }
+    }
+
+    BlockInt boat;
+    boat.id = 0x42434f4c; // BCOL
+    if (Item::s_boatCollectibles.size()) {
+        for (Item** it = Item::s_boatCollectibles.begin; it != Item::s_boatCollectibles.getEnd(); ++it) {
+            int id = (*it)->getId();
+            boat.value = (id << 4) + (*it)->field64;
+            WriteBlock(boat);
+        }
+    }
+
+    BlockInt end;
+    end.id = 0x454e4458; // ENDX
+    end.value = -1;
+    WriteBlock(end);
+    SetDataStream(0);
+    file.Close();
+    return true;
 }
 
 SaveGame::~SaveGame()

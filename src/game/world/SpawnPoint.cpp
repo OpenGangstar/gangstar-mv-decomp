@@ -88,6 +88,44 @@ struct Randomizer {
 } // namespace os
 } // namespace glitch
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
 typedef glitch::core::vector3d<float> vector3df;
 
 namespace std {
@@ -100,6 +138,9 @@ template <class RandomAccessIter> void random_shuffle(RandomAccessIter first, Ra
 
 template <class T, class A> class vector {
 public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    // Library code; the static initializer takes its address.
+    ~vector();
     T* begin() { return start; }
     T* end() { return finish; }
     void clear()
@@ -508,6 +549,9 @@ public:
     static vector3df s_outterCenterCiv;
     static vector3df s_innerCenterBoat;
     static vector3df s_outterCenterBoat;
+    static vector3df s_innerCenterRoadBlock;
+    static vector3df s_outterCenterRoadBlock;
+    static int s_roadblockCount;
     static unsigned char s_spawnedCops;
     static std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> > s_spawnPoints;
 
@@ -1100,3 +1144,24 @@ void SpawnZone::GetVisiblePoints()
     }
     std::random_shuffle(visiblePoints.start, visiblePoints.finish);
 }
+
+bool g_printSpawnInfo;
+vector3df SpawnPoint::s_innerCenterCiv;
+vector3df SpawnPoint::s_outterCenterCiv;
+vector3df SpawnPoint::s_innerCenterCar;
+vector3df SpawnPoint::s_outterCenterCar;
+vector3df SpawnPoint::s_innerCenterParkedCar;
+vector3df SpawnPoint::s_outterCenterParkedCar;
+vector3df SpawnPoint::s_innerCenterBoat;
+vector3df SpawnPoint::s_outterCenterBoat;
+vector3df SpawnPoint::s_innerCenterRoadBlock;
+vector3df SpawnPoint::s_outterCenterRoadBlock;
+int SpawnPoint::s_roadblockCount;
+Vehicle* gChasedVehicle;
+std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> > SpawnPoint::s_spawnPoints;
+LevelObject* s_spawnPool[256];
+int s_spawned[256];     // element type not observed
+unsigned char SpawnPoint::s_spawnedCops;
+int gForceRespawnTime;
+std::vector<SpawnZone*, GameAllocator<SpawnZone*> > gSpawnZones;
+std::vector<SpawnPoint*, GameAllocator<SpawnPoint*> > gSpawnPoints;

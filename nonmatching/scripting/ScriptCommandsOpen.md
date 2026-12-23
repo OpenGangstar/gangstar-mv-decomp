@@ -2,7 +2,7 @@
 
 `ScriptCommandsOpen.patch` applies to `src/game/scripting/ScriptCommands.cpp` as of the commit
 that adds it. It adds the best draft of each open function, plus the declarations they need. The
-patched file compiles with the unit's flags, and all 2,599 selected functions still match at
+patched file compiles with the unit's flags, and all 2,599 functions selected at that time still matched at
 object level. None of the drafts is credited.
 
 Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside relocated fields, in an object comparison.
@@ -10,11 +10,8 @@ Sizes are draft/retail bytes. "Diff" is the number of differing bytes outside re
 | Function | Retail address | Size | Diff | What differs |
 |---|---|---|---|---|
 | ActorFollowPath::skip | 0x2f46c4 | 104/104 | 0 | matches in the patched file; see below |
-| ActorWaitStop::skip | 0x2f3d3c | 62/62 | 2 | order of two argument moves |
 | ActorWaitGetIn::update | 0x2fd8c4 | 76/76 | 3 | operand order of two compares, and which equal register is read |
-| ActorSetAnim2::setup | 0x2f4400 | 82/82 | 4 | order of argument loads |
 | StoryWaitPhoto::update | 0x2f2530 | 312/312 | 8 | order of the out-of-line setText blocks |
-| Dialog::setup | 0x2fcbb0 | 388/388 | 8 | `this` is set last in retail in two setText calls |
 | Data::StoryWaitCheckpointVehicle::read | 0x306474 | 484/484 | 8 | two registers swapped; the unit source holds this body, uncredited |
 | ActorFollowTarget::setup | 0x2f9e08 | 372/372 | 79 | block order |
 | ActorGoTo::setup | 0x2f9ce8 | 228/228 | 82 | block order |
@@ -36,11 +33,27 @@ _ZN9Character16checkDestinationEv, ...". Matching ActorGoTo::setup should releas
 RaceStart::update forms tried here: a local for the remaining time, and references instead of
 pointers for the two managers. Neither gave the retail registers.
 
+Dialog::setup, ActorSetAnim2::setup and ActorWaitStop::skip have since been matched. The only change
+was the return type of the callee: `MenuManager::setText`, `Character::setAnimation2` and
+`Character::moveTo(vector3d)` return bool. With an ignored return value GCC sets `this` last, as
+retail does. This is worth checking wherever only the order of the argument moves differs.
+
+The bool `setText` does not change StoryWaitPhoto::update or Dialog::update: their sizes and block
+order stay the same. With this form StoryWaitPhoto::update has had five forms, and Dialog::update has
+had at least five, so one form or none is left for each.
+
 ActorDriveBad::update has the retail instructions apart from three places. Retail keeps a separate
 register copy of the vehicle pointer in the first compare and in the crash-flag block, and it
 compares `wantedLevel` with `level` in the other operand order. The offsets in the byte count
 follow from those four missing bytes. Declaring `target` as `Vehicle*` fixed the operand order of
 the first compare.
+
+Three more forms of ActorDriveBad::update were compiled (five in all). An inline
+`int getLevel() const { return level; }` on WantedLevelManager, used for the local `level`, gives the
+retail operand order of `wantedLevel < level` and is not in the patch yet. The other two places did
+not change with user locals for `target`, or with `target` as `LevelObject*` and casts. The dumps
+show why the copies are missing: GCC gives the loaded `target` and the PRE phi of its reload one
+variable. Retail keeps them apart, and on the edge where `vehicle == target` the phi takes `vehicle`.
 
 UpdateCheckpoint forms tried: nested conditions per metatype, an `allowed` flag with a separate
 message variable, the same with a `switch`, a message chosen from the metatype, and a message set

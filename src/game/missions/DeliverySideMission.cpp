@@ -7,16 +7,24 @@
 // goes through the out-of-line std::allocator member. Retail side-mission
 // destructors are not virtual, and update is only declared, so no vtable is
 // emitted. begin, the constructors and the destructors are folded in from the
-// legacy-a pool worker. Not matched yet: update and the static initializer.
+// legacy-a pool worker. Not matched yet: update.
 
 namespace glitch {
 namespace core {
 template<class T> class vector3d {
 public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d() {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     T X, Y, Z;
 };
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 

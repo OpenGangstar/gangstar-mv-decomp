@@ -8,6 +8,19 @@
 // the (int, int, void*, bool) constructors were retired into this unit from their
 // profiled units (buffer-stream-read-string, -reserve-buffer, -constructors).
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" void* memcpy(void*, const void*, __SIZE_TYPE__);
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 

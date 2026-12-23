@@ -246,6 +246,91 @@ inline ISceneNode* ChildIterator::operator*() const
 }  // namespace scene
 }  // namespace glitch
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
+
+// Shared header statics: the gearbox profiles (engine pitch range, shift speeds and gear powers).
+namespace gameloft {
+namespace vehicle {
+namespace gear_profiles {
+
+struct GearProfile {
+    GearProfile(unsigned int gearCount, float minPitch, float maxPitch,
+                const float* shiftSpeeds, const float* gearRatios)
+        : gearCount(gearCount), minPitch(minPitch), maxPitch(maxPitch),
+          shiftPitch(minPitch + (maxPitch - minPitch) * 0.2f),
+          shiftSpeeds(shiftSpeeds), gearRatios(gearRatios) {}
+
+    unsigned int gearCount;    // +0
+    float minPitch;            // +4
+    float maxPitch;            // +8
+    float shiftPitch;          // +12
+    const float* shiftSpeeds;  // +16
+    const float* gearRatios;   // +20
+};
+
+static const float car0_gearChangeSpeeds[] = { 0.35f, 0.55f, 0.8f, 0.91f, 1.0f };
+static const float car0_gearPowers[] = { 2.2f, 1.35f, 0.9f, 0.3f, 0.15f };
+static const float car1_gearChangeSpeeds[] = { 0.4f, 0.6f, 0.8f, 0.92f, 1.0f };
+static const float car1_gearPowers[] = { 1.5f, 1.2f, 0.8f, 0.6f, 0.1f };
+static const float car2_gearChangeSpeeds[] = { 0.5f, 0.6f, 0.74f, 0.84f, 0.95f, 1.0f };
+static const float car2_gearPowers[] = { 1.5f, 1.2f, 0.7f, 0.5f, 0.2f, 0.01f };
+static const float truck1_gearChangeSpeeds[] = { 0.34f, 0.47f, 0.65f, 0.85f, 1.0f };
+static const float truck1_gearPowers[] = { 1.5f, 1.3f, 0.9f, 0.5f, 0.15f };
+static const float boat1_gearPowers[] = { 1.0f };
+static const float boat2_gearChangeSpeeds[] = { 0.34f, 0.65f, 1.0f };
+static const float boat2_gearPowers[] = { 1.5f, 1.3f, 0.9f };
+static const float bike2_gearChangeSpeeds[] = { 0.5f, 0.75f, 0.88f, 1.0f };
+static const float bike2_gearPowers[] = { 1.3f, 0.8f, 0.5f, 0.2f };
+
+static const GearProfile car0(5, 0.28f, 1.2f, car0_gearChangeSpeeds, car0_gearPowers);
+static const GearProfile car1(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers);
+static const GearProfile car2(6, 0.28f, 1.0f, car2_gearChangeSpeeds, car2_gearPowers);
+static const GearProfile truck1(5, 0.28f, 1.0f, truck1_gearChangeSpeeds, truck1_gearPowers);
+static const GearProfile boat1(1, 0.28f, 2.0f, 0, boat1_gearPowers);
+static const GearProfile boat2(3, 0.28f, 2.0f, boat2_gearChangeSpeeds, boat2_gearPowers);
+static const GearProfile bike2(4, 0.28f, 1.0f, bike2_gearChangeSpeeds, bike2_gearPowers);
+static const GearProfile profiles[] = { car0, car1, car2, truck1, boat1, boat2, bike2 };
+
+}
+}
+}
+
 typedef glitch::core::vector3df Vector3;
 
 struct b2Vec2 {
@@ -678,13 +763,13 @@ public:
 };
 
 // Retail UID strings that the linker merged into other TUs' string pools.
-static const char k_wheel_front_node[] = "wheel_front-node";
-static const char k_wheel_back_node[] = "wheel_back-node";
-static const char k_car_body_mesh_morpher[] = "car_body-mesh-morpher";
-static const char k_car_body_mesh_morpher_skin[] = "car_body-mesh-morpher-skin";
-static const char k_p_smoke_01[] = "./p_smoke_01.bdae";
-static const char k_car_body_node[] = "car_body-node";
-static const char motoExplosionAnimation[] = "./anim_bike_explode.bdae";
+static const char k_wheel_front_node[] __attribute__((section(".rodata._ZL18k_wheel_front_node"))) = "wheel_front-node";
+static const char k_wheel_back_node[] __attribute__((section(".rodata._ZL17k_wheel_back_node"))) = "wheel_back-node";
+static const char k_car_body_mesh_morpher[] __attribute__((section(".rodata._ZL23k_car_body_mesh_morpher"))) = "car_body-mesh-morpher";
+static const char k_car_body_mesh_morpher_skin[] __attribute__((section(".rodata._ZL28k_car_body_mesh_morpher_skin"))) = "car_body-mesh-morpher-skin";
+static const char k_p_smoke_01[] __attribute__((section(".rodata._ZL12k_p_smoke_01"))) = "./p_smoke_01.bdae";
+static const char k_car_body_node[] __attribute__((section(".rodata._ZL15k_car_body_node"))) = "car_body-node";
+static const char motoExplosionAnimation[] __attribute__((section(".rodata._ZL22motoExplosionAnimation"))) = "./anim_bike_explode.bdae";
 
 class Moto : public Vehicle {
 public:
