@@ -4,16 +4,21 @@
 // TeleportLoad and TeleportDestructors on one class view. Functions appear in retail
 // address order.
 //
-// Not selected here: Update, PairUpTeleports, the constructors and the static
-// initializer (not reconstructed yet).
+// The constructors are folded in from the misc-2 pool worker.
+// Not selected here: Update, PairUpTeleports and the static initializer (not
+// reconstructed yet).
 //
-// The destructor empties the teleport list through a local IPA clone of
-// vector<Teleport*>::resize (the list and the size 0 folded away);
-// teleportsResizeToEmpty stands in for it (a local extra whose linked bytes and
-// relocations are verified equal to the clone's; uncredited).
+// The teleport list is an STLport vector. Its resize, _M_insert_overflow and
+// _M_fill_insert_aux are only ever called on s_teleports, so GCC specialises each into
+// a local IPA clone, as retail does. The clones are local extras (uncredited): resize
+// and _M_insert_overflow are verified equal to retail, _M_fill_insert_aux is not matched.
 //
 // Reconstructed from Miami retail assembly. Class view: offsets are those of the
 // retail loads and stores; gaps are unobserved; uncalled virtuals are placeholders.
+
+void* CustomAlloc(unsigned int size);
+void CustomFree(void* memory, int hint);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 namespace glitch {
 namespace core {
@@ -213,6 +218,7 @@ public:
 
 class Checkpoint : public LevelObject {
 public:
+    Checkpoint();
     virtual ~Checkpoint();
     void Load(const Structs::Checkpoint& data);
 
@@ -222,22 +228,161 @@ public:
 
 class Teleport;
 
-// The teleport list, a vector<Teleport*, GameAllocator<Teleport*> > (start, finish,
-// end of storage).
-struct TeleportList {
-    Teleport** start;
-    Teleport** finish;
-    Teleport** endOfStorage;
+template <class T> class GameAllocator {
+public:
+    T* allocate(unsigned int count) { return static_cast<T*>(CustomAlloc(count * sizeof(T))); }
+    void deallocate(T* pointer) { CustomFree(pointer, 0); }
 };
-extern TeleportList s_teleports;
 
-// Stands in for the retail clone of s_teleports.resize(0, value), GCC's IPA
-// specialisation with the list and the size folded in; its body reproduces the
-// clone's code (resize to 0 is erase(begin(), end())).
-void teleportsResizeToEmpty(Teleport* const& value);
+// STLport vector subset for trivially copyable elements.
+struct __true_type {};
+struct __false_type {};
+
+static inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    return bytes ? static_cast<void*>(static_cast<char*>(memmove(result, first, bytes)) + bytes) : result;
+}
+
+static inline void* uninitializedCopyTrivial(const void* first, const void* last, void* result)
+{
+    // Retail calls memcpy here. The only caller, _M_fill_insert_aux, does not match yet,
+    // and the unit may not import a function that only an unmatched local extra uses.
+    if (last == first)
+        return result;
+    const unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    return static_cast<char*>(memmove(result, first, bytes)) + bytes;
+}
+
+static inline void copyTrivialBackward(const void* first, const void* last, void* result)
+{
+    const int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    if (bytes > 0)
+        memmove(static_cast<char*>(result) - bytes, first, bytes);
+}
+
+template <class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline T* fillN(T* first, unsigned int count, const T& value)
+{
+    for (; count > 0; --count, ++first)
+        *first = value;
+    return first;
+}
+
+template <class T> inline T* uninitializedFillN(T* first, unsigned int count, const T& value)
+{
+    T* last = first + count;
+    for (int n = last - first; n > 0; --n, ++first)
+        *first = value;
+    return last;
+}
+
+template <class T> inline void fill(T* first, T* last, const T& value)
+{
+    for (; first != last; ++first)
+        *first = value;
+}
+
+namespace std {
+template <class T, class A> class vector {
+public:
+    unsigned int size() const { return static_cast<unsigned int>(finish - start); }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            _M_insert_overflow(finish, value, __true_type(), 1, true);
+        }
+    }
+    void resize(unsigned int count, const T& value);
+
+private:
+    bool _M_is_inside(const T& value) const { return &value >= start && &value < finish; }
+    void erase(T* first, T* last)
+    {
+        if (first == last)
+            return;
+        finish = static_cast<T*>(copyTrivial(last, finish, first));
+    }
+    void _M_fill_insert(T* position, unsigned int count, const T& value)
+    {
+        if (count != 0) {
+            if (static_cast<unsigned int>(endOfStorage - finish) >= count)
+                _M_fill_insert_aux(position, count, value, __false_type());
+            else
+                _M_insert_overflow(position, value, __true_type(), count, false);
+        }
+    }
+    void _M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int count, bool atEnd);
+    void _M_fill_insert_aux(T* position, unsigned int count, const T& value, const __false_type&);
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+template <class T, class A>
+void vector<T, A>::resize(unsigned int count, const T& value)
+{
+    if (count < size())
+        erase(start + count, finish);
+    else
+        _M_fill_insert(finish, count - size(), value);
+}
+
+template <class T, class A>
+void vector<T, A>::_M_insert_overflow(T* position, const T& value, const __true_type&, unsigned int count,
+                                      bool atEnd)
+{
+    const unsigned int oldSize = size();
+    unsigned int length = oldSize + maxOf(oldSize, count);
+    T* newStart = A().allocate(length);
+    T* newFinish = static_cast<T*>(copyTrivial(start, position, newStart));
+    newFinish = fillN(newFinish, count, value);
+    if (!atEnd)
+        newFinish = static_cast<T*>(copyTrivial(position, finish, newFinish));
+    A().deallocate(start);
+    start = newStart;
+    finish = newFinish;
+    endOfStorage = newStart + length;
+}
+
+template <class T, class A>
+void vector<T, A>::_M_fill_insert_aux(T* position, unsigned int count, const T& value, const __false_type&)
+{
+    if (_M_is_inside(value)) {
+        T copy = value;
+        _M_fill_insert_aux(position, count, copy, __false_type());
+        return;
+    }
+    const unsigned int elementsAfter = finish - position;
+    T* oldFinish = finish;
+    if (elementsAfter > count) {
+        uninitializedCopyTrivial(oldFinish - count, oldFinish, oldFinish);
+        finish += count;
+        copyTrivialBackward(position, oldFinish - count, oldFinish);
+        fill(position, position + count, value);
+    } else {
+        finish = uninitializedFillN(finish, count - elementsAfter, value);
+        uninitializedCopyTrivial(position, oldFinish, finish);
+        finish += elementsAfter;
+        fill(position, oldFinish, value);
+    }
+}
+} // namespace std
+
+class Teleport;
+extern std::vector<Teleport*, GameAllocator<Teleport*> > s_teleports;
 
 class Teleport : public Checkpoint {
 public:
+    Teleport();
     // Update is defined in this file but not reconstructed; declared first, it is the
     // key function and keeps the Teleport vtable out of this file.
     virtual void Update(int time);
@@ -254,6 +399,8 @@ public:
 private:
     char unknown80[16];
     bool isTriggered;      // +96
+    bool enabled;          // +97
+    Teleport* partner;     // +100
 };
 
 bool Teleport::unlocked() const
@@ -314,15 +461,10 @@ void Teleport::Load(const Structs::CheckpointTeleport& data)
     Application::GetInstance()->scene->holder->root->addChild(sceneNode);
 }
 
-void teleportsResizeToEmpty(Teleport* const&)
+// A teleport starts unpaired and enabled and registers itself in the teleport list.
+Teleport::Teleport() : isTriggered(false), enabled(true), partner(0)
 {
-    Teleport** finish = s_teleports.finish;
-    Teleport** start = s_teleports.start;
-    unsigned int size = finish - start;
-    if (0 < size) {
-        if (finish != start)
-            s_teleports.finish = start;
-    }
+    s_teleports.push_back(this);
 }
 
 // A teleport stops minimap tracking and empties the teleport list.
@@ -331,5 +473,5 @@ Teleport::~Teleport()
     MiniMap* miniMap = CHudManager::s_hudManager->miniMap;
     if (miniMap)
         miniMap->deregisterForMapTracking(this);
-    teleportsResizeToEmpty(0);
+    s_teleports.resize(0, 0);
 }
