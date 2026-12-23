@@ -25773,8 +25773,7 @@
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-mtune=xscale"
       ],
       "symbols": {
         "_ZN27MissionConditionStayBetween4drawEv": {
@@ -25812,6 +25811,14 @@
         "_ZN27MissionConditionStayBetweenD2Ev": {
           "kind": "code",
           "address": "0x2e6a99"
+        },
+        "_ZN27MissionConditionStayBetweenC1EP11LevelObjectff": {
+          "kind": "code",
+          "address": "0x2e6b09"
+        },
+        "_ZN27MissionConditionStayBetweenC2EP11LevelObjectff": {
+          "kind": "code",
+          "address": "0x2e6b79"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -25826,10 +25833,20 @@
           "size": 84,
           "sha256": "587f97f3f719076c45a7af667946dc9727bd8c5d48ccd1fe5d4f25464d557e46"
         },
+        "_ZN11CHudManager18useSpyBGInSpyGaugeEv": {
+          "address": "0x2b5d1d",
+          "size": 12,
+          "sha256": "38f0127ebe789681835a65d2fc161eca0e575f9da9328ba227c45e52de166492"
+        },
         "_ZN11LevelObject13showHighlightEi": {
           "address": "0x2a1cd1",
           "size": 292,
           "sha256": "2578e794abe5802fe0d96ea06dca67392ae35ef98f4d60b04c215c192f88950c"
+        },
+        "_ZN12EventManager6attachEiP14IEventReceiver": {
+          "address": "0x370971",
+          "size": 40,
+          "sha256": "e2fe42d627f5d6131d431087320a8c28777b921e98ab6c26597b952e6a089886"
         },
         "_ZN12EventManager6detachEiP14IEventReceiver": {
           "address": "0x370949",

@@ -3,7 +3,11 @@
 // Game/Scripts/MissionConditionStayBetween.cpp), verified in got-tools-v3.7 per-TU mode
 // (miami_tu_v1). It merges the MissionConditionStayBetween part of MissionTrivial.cpp (draw,
 // onEvent with its thunk, cause) and legacy-a's MissionConditionStayBetweenDestructors.cpp.
-// evaluate, the constructors and the static initializer are not matched yet.
+// evaluate and the static initializer are not matched yet.
+//
+// This unit is compiled without -fno-strict-aliasing. Its other functions compile to the same
+// bytes with or without that flag, but the constructors match only without it. Most of the game's
+// units need the flag, so this may stand in for a source form that has not been found yet.
 //
 // Reconstructed from Miami retail assembly; class shape follows gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984, src/game/missions/IMissionCondition.h (see
@@ -26,6 +30,7 @@ public:
 class CHudManager {
 public:
     void showSpyGauge(bool show);
+    bool useSpyBGInSpyGauge();
     static void displayOnMinimap(LevelObject* object, bool display, bool blink);
 
     static CHudManager* s_hudManager;
@@ -39,6 +44,7 @@ public:
 
 class EventManager {
 public:
+    void attach(int type, IEventReceiver* receiver);
     void detach(int type, IEventReceiver* receiver);
 
     static EventManager* s_eventManager;
@@ -63,8 +69,10 @@ public:
 
 private:
     LevelObject* target;    // +8
-    unsigned char unknown12[8];
+    float minimum;          // +12
+    float maximum;          // +16
     int failCause;          // +20
+    bool outside;           // +24
 };
 
 void MissionConditionStayBetween::draw()
@@ -86,4 +94,15 @@ MissionConditionStayBetween::~MissionConditionStayBetween()
     EventManager::s_eventManager->detach(16, this);
     CHudManager::displayOnMinimap(target, false, true);
     target->showHighlight(-1);
+}
+
+MissionConditionStayBetween::MissionConditionStayBetween(LevelObject* target, float minimum, float maximum)
+    : target(target), minimum(minimum), maximum(maximum), failCause(-1), outside(false)
+{
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->useSpyBGInSpyGauge();
+    hud->showSpyGauge(true);
+    EventManager::s_eventManager->attach(16, this);
+    this->target->showHighlight(0);
+    CHudManager::displayOnMinimap(this->target, true, true);
 }
