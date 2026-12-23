@@ -1234,11 +1234,6 @@
       "target_path": "build/android-arm/target/world-init.o"
     },
     {
-      "name": "mesh-collision-constructors",
-      "base_path": "build/android-arm/base/mesh-collision-constructors.o",
-      "target_path": "build/android-arm/target/mesh-collision-constructors.o"
-    },
-    {
       "name": "trail-accessors",
       "base_path": "build/android-arm/base/trail-accessors.o",
       "target_path": "build/android-arm/target/trail-accessors.o"
@@ -5397,6 +5392,11 @@
       "name": "tu-swipe-button",
       "target_path": "build/android-arm/target/tu-swipe-button.o",
       "base_path": "build/android-arm/base/tu-swipe-button.objdiff.elf"
+    },
+    {
+      "name": "tu-mesh-collision",
+      "target_path": "build/android-arm/target/tu-mesh-collision.o",
+      "base_path": "build/android-arm/base/tu-mesh-collision.objdiff.elf"
     }
   ]
 }

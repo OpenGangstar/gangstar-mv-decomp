@@ -12583,32 +12583,6 @@
         }
       }
     },
-    "mesh-collision-constructors": {
-      "source": "src/game/world/MeshCollisionConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13MeshCollisionC2EPKN6glitch5scene5IMeshEPKNS1_10ISceneNodeE": {
-          "address": "0x2a23ad",
-          "kind": "code"
-        },
-        "_ZN13MeshCollisionC1EPKN6glitch5scene5IMeshEPKNS1_10ISceneNodeE": {
-          "address": "0x2a23bd",
-          "kind": "code"
-        }
-      }
-    },
     "trail-accessors": {
       "source": "src/game/world/TrailAccessors.cpp",
       "flags": [
@@ -80759,6 +80733,57 @@
         "_ZTV11SwipeButton": {
           "sha256": "027ced6ef0c646d24bdd60e4cebf2669aa6c970e7cdc391be67e2ee338b57874",
           "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
+      }
+    },
+    "tu-mesh-collision": {
+      "source": "src/game/world/MeshCollision.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN13MeshCollisionC2EPKN6glitch5scene5IMeshEPKNS1_10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x2a23ad"
+        },
+        "_ZN13MeshCollisionC1EPKN6glitch5scene5IMeshEPKNS1_10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x2a23bd"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "MeshCollision.cpp",
+        "file_symbol_index": 2349
+      },
+      "static_initializer": {
+        "address": "0x2a259d",
+        "size": 28,
+        "sha256": "6a15e986cc2963063b36aa9cb7c796784177eb777cee32040e0f998d01b02b71"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0x9ed95c",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
         }
       }
     }

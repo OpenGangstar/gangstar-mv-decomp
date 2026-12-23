@@ -636,7 +636,6 @@ menus-services-got-focus
 menus-services-notify
 menus-small-members
 menus-splash-ctor
-mesh-collision-constructors
 message-display-family
 message-set-message-id
 message-set-message-text
