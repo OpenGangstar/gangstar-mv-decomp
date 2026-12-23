@@ -574,7 +574,8 @@ static const char textWidthMember[]
     __attribute__((section(".rodata._ZL15textWidthMember"))) = "textWidth";
 static const char menuManagerSourcePath[]
     __attribute__((section(".rodata._ZL21menuManagerSourcePath"))) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
-static const char tutorialStateName[] = "Tutorial";
+static const char tutorialStateName[]
+    __attribute__((section(".rodata._ZL17tutorialStateName"))) = "Tutorial";
 
 void MenuManager::resetSwipe()
 {
