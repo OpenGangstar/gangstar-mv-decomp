@@ -3981,7 +3981,28 @@ def retail_string_start(retail, owner, start, ends):
     return start
 
 
-def check_linker_tail_choice(retail, section, owner, start, text):
+def foreign_string_tables(retail, spec):
+    """got-tools-v3.7.15: [(start, end)] of the retail .rodata objects that cannot hold a string
+    ld's merging placed for this unit. Each is a sized, named LOCAL .symtab object, in the file group
+    (the last STT_FILE symbol before it) of another TU, with a NUL between two of its nonzero bytes.
+    Such an object is several strings, or no string at all. GCC puts a variable into a mergeable
+    string section only if it is one string without an inner NUL (varasm.c, mergeable_string_section),
+    so its input section is never merged and no literal shares its bytes."""
+    from .tu_rules import unit_tu
+    own, group, found = unit_tu(spec), None, []
+    if own is None:
+        return found
+    for index, s in enumerate(s for s in getattr(retail, "symbols", ()) if s.table == ".symtab"):
+        if s.st_type == 4:
+            group = (s.name, str(index))
+        elif (s.name and s.st_type == 1 and s.st_bind == 0 and group not in (None, own)
+              and 0 < s.st_shndx < len(retail.sections) and retail.sections[s.st_shndx].name == ".rodata"
+              and b"\0" in retail.read_at(s.st_value, s.st_size).strip(b"\0")):
+            found.append((s.st_value, s.st_value + s.st_size))
+    return found
+
+
+def check_linker_tail_choice(retail, section, owner, start, text, spec):
     """got-tools-v3.7.13: retail *start* is the one address GNU ld gives a 4-aligned string *text*
     (NUL included) that it merges into the tail of a longer one. ld (bfd/merge.c: strrevcmp_align,
     merge_strings) sorts the strings by their length modulo the alignment, then by their bytes read
@@ -3992,15 +4013,17 @@ def check_linker_tail_choice(retail, section, owner, start, text):
     start 4-aligned; ld sorts a group with an unaligned string without the length step, which is not
     covered. A 4-aligned occurrence whose string does not itself start 4-aligned is ambiguous and
     refused. So is a containing string that a named retail symbol starts or a sized one covers: ld
-    never merges into a named object. Returns the start of the containing string."""
+    never merges into a named object. An occurrence inside another TU's table of strings
+    (foreign_string_tables, v3.7.15) is no candidate. Returns the start of the containing string."""
     require(len(text) > 1 and start % STRING_ALIGNMENT == 0, f"{section}: not a 4-aligned nonempty tail")
-    ends = rodata_object_ends(retail)
+    ends, tables = rodata_object_ends(retail), foreign_string_tables(retail, spec)
     image = retail.read_at(owner.sh_addr, owner.sh_size)
     found, at = [], image.find(text)
     while at >= 0:
         place = owner.sh_addr + at
         first = retail_string_start(retail, owner, place, ends)
-        if first < place and place % STRING_ALIGNMENT == 0:
+        inside = any(low <= place and place + len(text) <= high for low, high in tables)
+        if not inside and first < place and place % STRING_ALIGNMENT == 0:
             require(first % STRING_ALIGNMENT == 0,
                     f"{section}: a possible container of the string at {place:#x} starts unaligned at {first:#x}")
             found.append((image[first - owner.sh_addr:at + len(text) - 1][::-1], place, first))
@@ -4047,7 +4070,7 @@ def check_tail_merged_retail(retail, spec, pools, root=ROOT):
         for compiled_offset, container in entry["tail_merged"]:
             place, first = (pools[section][o] for o in (compiled_offset, container))
             require(check_linker_tail_choice(retail, section, owner, start + place,
-                                             data[place:data.index(b"\0", place) + 1]) == start + first,
+                                             data[place:data.index(b"\0", place) + 1], spec) == start + first,
                     f"{section}: the string at {start + place:#x} is not in its declared container")
 
 
@@ -4085,7 +4108,7 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
             require(not any(a < start + size and first < b for a, b in own),
                     f"{section}: the retail string holding the suffix lies in the unit's own TU .rodata")
             if "suffix_alignment" in entry:
-                check_linker_tail_choice(retail, section, owner, start, data[:end + 1])
+                check_linker_tail_choice(retail, section, owner, start, data[:end + 1], spec)
         require(size == end + 1 or (size - (end + 1) < 4 and (start + size) % 4 == 0),
                 f"{section}: merged_foreign size must be the string length or padding to the next "
                 "4-byte boundary")
