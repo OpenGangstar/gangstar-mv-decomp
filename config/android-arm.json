@@ -18916,6 +18916,10 @@
           "kind": "code",
           "address": "0x281911"
         },
+        "_ZN11FileManager31_Debug_GetLoadedRessourcesCountEv": {
+          "address": "0x28199d",
+          "kind": "code"
+        },
         "_ZN11FileManager26_Debug_GetLoadedRessourcesEPi": {
           "kind": "code",
           "address": "0x2819c5"

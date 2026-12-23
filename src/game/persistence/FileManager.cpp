@@ -96,6 +96,8 @@ public:
 
 private:
     struct MappingIndex {
+        int size() const { return count; }
+
         int count;
         Structs::FileEntry* entries;
     };
@@ -124,6 +126,19 @@ const char* FileManager::_GetDvdName(int id)
 }
 
 const char* FileManager::_GetName(int id) { return index->entries[id].name; }
+
+int FileManager::_Debug_GetLoadedRessourcesCount()
+{
+    int count = 0;
+    if (index->size() > 0) {
+        int i = 0;
+        do {
+            if (resources[i].loaded)
+                ++count;
+        } while (++i != index->size());
+    }
+    return count;
+}
 
 int FileManager::_Debug_GetLoadedRessources(int* ids)
 {
