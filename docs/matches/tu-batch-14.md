@@ -18,7 +18,7 @@ with retail again.
 
 The review also found that two exact functions, the checked placement new of thread.cpp and
 `Destruct<vox::StreamInterface>`, are engine code. They are not selected; see
-[PlacementNewChecked.md](../../nonmatching/core/PlacementNewChecked.md).
+[PlacementNewChecked.md](../../nonmatching/libraries/PlacementNewChecked.md).
 
 ## Functions
 

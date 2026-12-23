@@ -7751,76 +7751,6 @@
         "sha256": "a50cc69a6ae8a8d2e9dcca4e204c54fe40f8e820b1b5e1e9f60f9a784e2b7e3e"
       }
     },
-    "tu-vox": {
-      "source": "src/game/core/vox.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z9GetTimeDTdd": {
-          "kind": "code",
-          "address": "0x5485f9"
-        },
-        "_Z8_GetTimev": {
-          "kind": "code",
-          "address": "0x549471"
-        }
-      },
-      "verification_mode": "miami_tu_v1",
-      "tu": {
-        "name": "vox.cpp",
-        "file_symbol_index": 41124
-      },
-      "external_functions": {
-        "__aeabi_dadd": {
-          "address": "0x27ef64",
-          "size": 12,
-          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
-          "plt_got": "0x673f6c"
-        },
-        "__aeabi_dcmplt": {
-          "address": "0x27ec04",
-          "size": 12,
-          "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
-          "plt_got": "0x673e4c"
-        },
-        "__aeabi_ddiv": {
-          "address": "0x27e868",
-          "size": 12,
-          "sha256": "d796f0499948db2754f419330a345235615453057adbb0cddb84d83a335c541d",
-          "plt_got": "0x673d18"
-        },
-        "__aeabi_dsub": {
-          "address": "0x27ea18",
-          "size": 12,
-          "sha256": "8c61ccb2e83d9a39b51a0d26952a3993b78584ca49258559c83c396739341ce5",
-          "plt_got": "0x673da8"
-        },
-        "__aeabi_i2d": {
-          "address": "0x27f150",
-          "size": 12,
-          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
-          "plt_got": "0x674010"
-        },
-        "gettimeofday": {
-          "address": "0x27ebec",
-          "size": 12,
-          "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
-          "plt_got": "0x673e44"
-        }
-      }
-    },
     "tu-mission-condition-protect-npc": {
       "source": "src/game/missions/MissionConditionProtectNPC.cpp",
       "flags": [
@@ -20554,46 +20484,6 @@
         "sha256": "b35e15da0154f38e2600be10371ca92ee71d01b7fdd5112692ac81787a96c959"
       }
     },
-    "tu-adpcm-state": {
-      "source": "src/game/audio/AdpcmState.cpp",
-      "verification_mode": "miami_tu_v1",
-      "tu": {
-        "name": "AdpcmState.cpp",
-        "file_symbol_index": 42756
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN10AdpcmStateC2Ev": {
-          "kind": "code",
-          "address": "0x564091"
-        },
-        "_ZN10AdpcmStateC1Ev": {
-          "kind": "code",
-          "address": "0x56409d"
-        },
-        "_ZN10AdpcmStateD2Ev": {
-          "kind": "code",
-          "address": "0x5640a9"
-        },
-        "_ZN10AdpcmStateD1Ev": {
-          "kind": "code",
-          "address": "0x5640ad"
-        }
-      }
-    },
     "tu-weapon": {
       "source": "src/game/combat/Weapon.cpp",
       "flags": [
@@ -30076,58 +29966,6 @@
         "address": "0x29c451",
         "size": 28,
         "sha256": "818185bd8dd5453737c58f18d062f3f0e71e91bc61f600dd9fdfcca2d3ff96dd"
-      }
-    },
-    "tu-gameswf-allocator": {
-      "source": "src/game/core/gameswf_allocator.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZnajN3swf7MemHintEPKci": {
-          "kind": "code",
-          "address": "0x377879"
-        },
-        "_ZnwjN3swf7MemHintEPKci": {
-          "kind": "code",
-          "address": "0x377881"
-        },
-        "_ZnajN3swf7MemHintE": {
-          "kind": "code",
-          "address": "0x3778c9"
-        },
-        "_ZnwjN3swf7MemHintE": {
-          "kind": "code",
-          "address": "0x3778d1"
-        }
-      },
-      "verification_mode": "miami_tu_v1",
-      "tu": {
-        "name": "gameswf_allocator.cpp",
-        "file_symbol_index": 17415
-      },
-      "external_functions": {
-        "_ZN7gameswf15malloc_internalEjN3swf7MemHintE": {
-          "address": "0x3778bd",
-          "size": 10,
-          "sha256": "7fd8f426494d144d4d8ef2d8cd5bd2476fa165a52e63b35f442dd22ba9067697"
-        },
-        "_ZN7gameswf15malloc_internalEjN3swf7MemHintEPKci": {
-          "address": "0x37786d",
-          "size": 10,
-          "sha256": "07b565dfd45c7cb9adce7b8dd59bf45512d21ab36139edec5f9af4d3a52aab0e"
-        }
       }
     },
     "tu-debug-profile": {
@@ -86892,10 +86730,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_Z22util_number_is_power_2j": {
-          "kind": "code",
-          "address": "0x4c45dd"
-        },
         "_ZL18InterpolateColoursPKiS0_S0_S0_iiiPi": {
           "kind": "code",
           "address": "0x4c45f5",

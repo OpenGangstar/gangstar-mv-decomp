@@ -158,7 +158,7 @@ They do not establish shared game implementations.
 ## Classified scope
 
 Only Gameloft game code contributes to project progress. The current
-game scope is 8,045 functions and 918,742 code bytes. Library, engine,
+game scope is 8,030 functions and 918,392 code bytes. Library, engine,
 framework and runtime components remain visible for analysis.
 
 The table below counts distinct symbol extents by rule-based area or

@@ -174,11 +174,6 @@
       "base_path": "build/android-arm/base/tu-stream-reader.objdiff.elf"
     },
     {
-      "name": "tu-vox",
-      "target_path": "build/android-arm/target/tu-vox.o",
-      "base_path": "build/android-arm/base/tu-vox.objdiff.elf"
-    },
-    {
       "name": "tu-mission-condition-protect-npc",
       "target_path": "build/android-arm/target/tu-mission-condition-protect-npc.o",
       "base_path": "build/android-arm/base/tu-mission-condition-protect-npc.objdiff.elf"
@@ -359,11 +354,6 @@
       "base_path": "build/android-arm/base/tu-custom-billboard.objdiff.elf"
     },
     {
-      "name": "tu-adpcm-state",
-      "target_path": "build/android-arm/target/tu-adpcm-state.o",
-      "base_path": "build/android-arm/base/tu-adpcm-state.objdiff.elf"
-    },
-    {
       "name": "tu-analog-stick",
       "target_path": "build/android-arm/target/tu-analog-stick.o",
       "base_path": "build/android-arm/base/tu-analog-stick.objdiff.elf"
@@ -517,11 +507,6 @@
       "name": "tu-gs-upsell",
       "target_path": "build/android-arm/target/tu-gs-upsell.o",
       "base_path": "build/android-arm/base/tu-gs-upsell.objdiff.elf"
-    },
-    {
-      "name": "tu-gameswf-allocator",
-      "target_path": "build/android-arm/target/tu-gameswf-allocator.o",
-      "base_path": "build/android-arm/base/tu-gameswf-allocator.objdiff.elf"
     },
     {
       "name": "tu-debug-profile",

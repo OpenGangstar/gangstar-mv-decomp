@@ -8819,12 +8819,12 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x377860	2	thumb	7	69553		libraries	gameswf	gameswf	excluded	
 0x377864	8	thumb	7	64980		libraries	gameswf	gameswf	excluded	
 0x37786c	10	thumb	7	47516		libraries	gameswf	gameswf	excluded	
-0x377878	8	thumb	7	69794		core		game	matched	src/game/core/gameswf_allocator.cpp
-0x377880	8	thumb	7	68656		core		game	matched	src/game/core/gameswf_allocator.cpp
+0x377878	8	thumb	7	69794		libraries	gameswf	gameswf	excluded	
+0x377880	8	thumb	7	68656		libraries	gameswf	gameswf	excluded	
 0x377888	50	thumb	7	49954		libraries	gameswf	gameswf	excluded	
 0x3778bc	10	thumb	7	51338		libraries	gameswf	gameswf	excluded	
-0x3778c8	8	thumb	7	67927		core		game	matched	src/game/core/gameswf_allocator.cpp
-0x3778d0	8	thumb	7	52193		core		game	matched	src/game/core/gameswf_allocator.cpp
+0x3778c8	8	thumb	7	67927		libraries	gameswf	gameswf	excluded	
+0x3778d0	8	thumb	7	52193		libraries	gameswf	gameswf	excluded	
 0x3778d8	46	thumb	7	52471		libraries	gameswf	gameswf	excluded	
 0x377908	20	thumb	7	56788		libraries	gameswf	gameswf	excluded	
 0x37791c	4	thumb	7	72052		libraries	gameswf	gameswf	excluded	
@@ -18773,7 +18773,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x4c3be8	540	thumb	7	60448		libraries	glitch	glitch	excluded	
 0x4c3e04	924	thumb	7	56744		libraries	glitch	glitch	excluded	
 0x4c41a0	1084	thumb	7	66607		libraries	glitch	glitch	excluded	
-0x4c45dc	24	thumb	7	55449		rendering		game	matched	src/game/rendering/PVRTDecompress.cpp
+0x4c45dc	24	thumb	7	55449		libraries	powervr	powervr	excluded	
 0x4c45f4	308	thumb	7	34080	34076	rendering		game	matched	src/game/rendering/PVRTDecompress.cpp
 0x4c4728	284	thumb	7	34082	34076	rendering		game	matched	src/game/rendering/PVRTDecompress.cpp
 0x4c4844	70	thumb	7	34085	34076	rendering		game	pending	
@@ -20949,7 +20949,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x51085c	108	thumb	7	51789		libraries	glf	glf	excluded	
 0x5108c8	52	thumb	7	62663		libraries	glf	glf	excluded	
 0x5108fc	12	thumb	7	53846		libraries	glf	glf	excluded	
-0x510908	64	thumb	7	51038		core		game	pending	
+0x510908	64	thumb	7	51038		libraries	glf	glf	excluded	
 0x510948	18	thumb	7	59906		libraries	glf	glf	excluded	
 0x51095c	32	thumb	7	54745		libraries	glf	glf	excluded	
 0x51097c	32	thumb	7	69287		libraries	glf	glf	excluded	
@@ -22174,7 +22174,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x54838c	56	thumb	7	41118	41105	libraries	freetype	freetype	excluded	
 0x5483c4	212	thumb	7	62810		libraries	freetype	freetype	excluded	
 0x548498	348	thumb	7	41121	41105	libraries	freetype	freetype	excluded	
-0x5485f8	56	thumb	7	72398		core		game	matched	src/game/core/vox.cpp
+0x5485f8	56	thumb	7	72398		libraries	vox	vox	excluded	
 0x548630	2	thumb	7	69252		libraries	vox	vox	excluded	
 0x548634	2	thumb	7	61293		libraries	vox	vox	excluded	
 0x548638	2	thumb	7	53236		libraries	vox	vox	excluded	
@@ -22273,7 +22273,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x5493a0	76	thumb	7	51842		libraries	vox	vox	excluded	
 0x5493f0	44	thumb	7	53297		libraries	vox	vox	excluded	
 0x549420	76	thumb	7	48293		libraries	vox	vox	excluded	
-0x549470	64	thumb	7	47865		core		game	matched	src/game/core/vox.cpp
+0x549470	64	thumb	7	47865		libraries	vox	vox	excluded	
 0x5494b0	120	thumb	7	70219		libraries	vox	vox	excluded	
 0x549528	16	thumb	7	54315		libraries	vox	vox	excluded	
 0x549538	8	thumb	7	51656		libraries	vox	vox	excluded	
@@ -22298,7 +22298,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x549910	4	thumb	7	52777		libraries	vox	vox	excluded	
 0x549914	38	thumb	7	60235		libraries	vox	vox	excluded	
 0x54993c	128	thumb	7	66777		libraries	vox	vox	excluded	
-0x5499bc	10	thumb	7	65101		app		game	pending	
+0x5499bc	10	thumb	7	65101		libraries	vox	vox	excluded	
 0x5499c8	50	thumb	7	52867		libraries	stlport	stlport	excluded	
 0x5499fc	36	thumb	7	53839		libraries	vox	vox	excluded	
 0x549a20	84	thumb	7	72129		libraries	vox	vox	excluded	
@@ -23177,10 +23177,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x563ddc	412	thumb	7	51982		libraries	vox	vox	excluded	
 0x563f78	140	thumb	7	50145		libraries	vox	vox	excluded	
 0x564004	140	thumb	7	72144		libraries	vox	vox	excluded	
-0x564090	12	thumb	7	69509		audio		game	matched	src/game/audio/AdpcmState.cpp
-0x56409c	12	thumb	7	58340		audio		game	matched	src/game/audio/AdpcmState.cpp
-0x5640a8	2	thumb	7	47724		audio		game	matched	src/game/audio/AdpcmState.cpp
-0x5640ac	2	thumb	7	56311		audio		game	matched	src/game/audio/AdpcmState.cpp
+0x564090	12	thumb	7	69509		libraries	vox	vox	excluded	
+0x56409c	12	thumb	7	58340		libraries	vox	vox	excluded	
+0x5640a8	2	thumb	7	47724		libraries	vox	vox	excluded	
+0x5640ac	2	thumb	7	56311		libraries	vox	vox	excluded	
 0x5640b0	68	thumb	7	69785		libraries	vox	vox	excluded	
 0x5640f4	152	thumb	7	50953		libraries	zlib	zlib	excluded	
 0x56418c	90	thumb	7	42775	42772	libraries	musepack	musepack	excluded	
@@ -23641,8 +23641,8 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x57d1b4	4	arm	7	51849		libraries	igp	igp	excluded	
 0x57d1b8	32	arm	7	46617		libraries	igp	igp	excluded	
 0x57d1d8	40	arm	7	56144		libraries	igp	igp	excluded	
-0x57d200	36	arm	7	57460		core		game	pending	
-0x57d224	36	arm	7	64155		core		game	pending	
+0x57d200	36	arm	7	57460		libraries	igp	igp	excluded	
+0x57d224	36	arm	7	64155		libraries	igp	igp	excluded	
 0x57d248	12	arm	7	62174		libraries	libpng	libpng	excluded	
 0x57d254	12	arm	7	68250		libraries	libpng	libpng	excluded	
 0x57d260	28	arm	7	65538		libraries	libpng	libpng	excluded	
