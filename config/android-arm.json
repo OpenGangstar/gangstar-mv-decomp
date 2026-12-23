@@ -26049,6 +26049,10 @@
         "_ZN8RenderFX10SetTextureEPKcPN6glitch5video8ITextureEb": {
           "address": "0x3b54fd",
           "kind": "code"
+        },
+        "_ZN8RenderFX13PreloadGlyphsEPN7gameswf9characterE": {
+          "kind": "code",
+          "address": "0x3b2f59"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -26501,6 +26505,17 @@
           "size": 12,
           "sha256": "b14c491e1168d503ee3d53eec3ef13ceae7cb2e1e46b21b82169c0f8fb825777",
           "plt_got": "0x673cdc"
+        },
+        "_ZN7gameswf10removeHTMLERNS_9tu_stringE": {
+          "address": "0x39d56d",
+          "size": 200,
+          "sha256": "407a70c2bae8194c6a537de0e9b691780b6279410769d9262582d94880c4f039"
+        },
+        "__aeabi_f2iz": {
+          "address": "0x27e994",
+          "size": 12,
+          "sha256": "b41e612fd6a7cf1d8c7942fe7e5c6a37861f5a4cd33c4dbd29e19acc5f4238f0",
+          "plt_got": "0x673d7c"
         }
       },
       "external_globals": {
