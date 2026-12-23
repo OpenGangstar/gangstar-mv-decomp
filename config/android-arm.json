@@ -5107,19 +5107,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN11CHudManager21isAnyMessageDisplayedEv": {
-          "kind": "code",
-          "address": "0x290731"
-        }
-      },
-      "external_functions": {
-        "_ZN7Message11isDisplayedEv": {
-          "address": "0x2bb3a9",
-          "size": 38,
-          "sha256": "b39dcb848b817caa12f7789c718163b1e4a86bf4a24687da7053d4982908b18f"
-        }
-      }
+      "symbols": {}
     },
     "hud-type-queries": {
       "source": "src/game/hud/HudTypeQueries.cpp",
@@ -24709,10 +24697,6 @@
         },
         "_ZNK9Character9isStoppedEv": {
           "address": "0x30db79",
-          "kind": "code"
-        },
-        "_ZNK9Character12isInAVehicleEv": {
-          "address": "0x28e751",
           "kind": "code"
         },
         "_ZN9Character10onAttackedEv": {
@@ -71689,6 +71673,10 @@
           "address": "0x28e74d",
           "kind": "code"
         },
+        "_ZNK9Character12isInAVehicleEv": {
+          "address": "0x28e751",
+          "kind": "code"
+        },
         "_ZN13Box2DUserInfoD2Ev": {
           "address": "0x28e791",
           "kind": "code"
@@ -71980,6 +71968,10 @@
         "_ZN9GS3DStuff6resumeEPK12StateMachine": {
           "kind": "code",
           "address": "0x2906f5"
+        },
+        "_ZN11CHudManager21isAnyMessageDisplayedEv": {
+          "kind": "code",
+          "address": "0x290731"
         },
         "_ZN9GS3DStuff21ChangeMaterialTextureERN5boost13intrusive_ptrIN6glitch5video9CMaterialEEERNS1_INS3_8ITextureEEE": {
           "kind": "code",
@@ -72474,6 +72466,11 @@
           "address": "0x31fa71",
           "size": 136,
           "sha256": "7fc751b7f27c46aa7e2740c9d10b9cf39cc1e38020e6adcfb7b62a0b58661139"
+        },
+        "_ZN7Message11isDisplayedEv": {
+          "address": "0x2bb3a9",
+          "size": 38,
+          "sha256": "b39dcb848b817caa12f7789c718163b1e4a86bf4a24687da7053d4982908b18f"
         },
         "_ZN9CarSounds5CleanEv": {
           "address": "0x36b339",
@@ -72970,7 +72967,11 @@
           "sha256": "6f4d607f47414933cb72a40be61a451bb48388590d272d45eddb6e5ca603c3db",
           "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
-      }
+      },
+      "kept_weak": [
+        "_ZN11CHudManager21isAnyMessageDisplayedEv",
+        "_ZNK9Character12isInAVehicleEv"
+      ]
     }
   }
 }

@@ -7,9 +7,10 @@
 // SunMoonSetup, AddTarget and draw fragments) on one class view, built with
 // -fno-data-sections: retail reaches the updateStreaming statics through one
 // .bss anchor.
-// Not selected here: Character::isInAVehicle and CHudManager::isAnyMessageDisplayed
-// (retail-WEAK copies whose only callers in this TU are unmatched) and
-// pushState<GSBustedMenu> (called only from the open GS3DStuff::update).
+// Character::isInAVehicle and CHudManager::isAnyMessageDisplayed are retail-WEAK
+// copies whose only callers in this TU are unmatched: kept_weak, emitted with
+// __attribute__((used)). Not selected: pushState<GSBustedMenu> (called only from
+// the open GS3DStuff::update).
 //
 // Reconstructed from Miami retail assembly. Several fragments were adapted from
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 (see
@@ -738,11 +739,28 @@ public:
     static TouchScreenBase* s_touchScreenBase;
 };
 
+class Message {
+public:
+    bool isDisplayed();
+};
+
 class CHudManager {
 public:
     void show();
+    inline bool isAnyMessageDisplayed() __attribute__((used));
     static CHudManager* s_hudManager;
+
+private:
+    unsigned char unobserved0[196];
+    Message* message196;          // +196
+    Message* message200;          // +200
+    Message* message204;          // +204
 };
+
+inline bool CHudManager::isAnyMessageDisplayed()
+{
+    return message200->isDisplayed() || message196->isDisplayed() || message204->isDisplayed();
+}
 
 class SoundManager {
 public:
@@ -922,6 +940,40 @@ public:
     virtual glitch::core::vector3d<float> getPosition();   // slot 23
 };
 class Vehicle : public Positioned {};
+// Partial Character view: only the getVehicle slot (+0x10c) and the movement
+// flags word (+0x584) consumed by isInAVehicle.
+class Character {
+public:
+    virtual void c0(); virtual void c1(); virtual void c2(); virtual void c3();
+    virtual void c4(); virtual void c5(); virtual void c6(); virtual void c7();
+    virtual void c8(); virtual void c9(); virtual void c10(); virtual void c11();
+    virtual void c12(); virtual void c13(); virtual void c14(); virtual void c15();
+    virtual void c16(); virtual void c17(); virtual void c18(); virtual void c19();
+    virtual void c20(); virtual void c21(); virtual void c22(); virtual void c23();
+    virtual void c24(); virtual void c25(); virtual void c26(); virtual void c27();
+    virtual void c28(); virtual void c29(); virtual void c30(); virtual void c31();
+    virtual void c32(); virtual void c33(); virtual void c34(); virtual void c35();
+    virtual void c36(); virtual void c37(); virtual void c38(); virtual void c39();
+    virtual void c40(); virtual void c41(); virtual void c42(); virtual void c43();
+    virtual void c44(); virtual void c45(); virtual void c46(); virtual void c47();
+    virtual void c48(); virtual void c49(); virtual void c50(); virtual void c51();
+    virtual void c52(); virtual void c53(); virtual void c54(); virtual void c55();
+    virtual void c56(); virtual void c57(); virtual void c58(); virtual void c59();
+    virtual void c60(); virtual void c61(); virtual void c62(); virtual void c63();
+    virtual void c64(); virtual void c65(); virtual void c66();
+    virtual Vehicle* getVehicle() const;   // +0x10c
+    inline bool isInAVehicle() const __attribute__((used));
+
+    unsigned char unobserved4[0x584 - 4];
+    unsigned int movementFlags;      // +0x584
+};
+
+inline bool Character::isInAVehicle() const
+{
+    if ((movementFlags & 0x400) && getVehicle())
+        return true;
+    return (movementFlags & 0x2000000) && getVehicle();
+}
 class PlayerPrimary {
 public:
     virtual void p0();  virtual void p1();  virtual void p2();  virtual void p3();

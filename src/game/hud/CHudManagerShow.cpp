@@ -2,7 +2,6 @@
 // src/game/hud/CHudManager.cpp:53 and :272. See src/game/world/WCH-LICENSE.txt.
 // Miami show() drops the cutscene global, clears a byte flag (+121) on the
 // three gauges at +160..+168 and clears the manager byte at +233.
-// isAnyMessageDisplayed() checks a third Miami message at +204.
 
 class IHud {
 public:
@@ -24,7 +23,6 @@ public:
 class CHudManager {
 public:
     void show();
-    bool isAnyMessageDisplayed();
 
 private:
     unsigned char unobserved0[4];
@@ -41,7 +39,3 @@ private:
     bool hidden;                     // +233
 };
 
-bool CHudManager::isAnyMessageDisplayed()
-{
-    return message200->isDisplayed() || message196->isDisplayed() || message204->isDisplayed();
-}

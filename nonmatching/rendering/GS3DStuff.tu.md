@@ -1,5 +1,10 @@
 # GS3DStuff.cpp TU unit: blocked on extra vtables in a shared .data.rel.ro
 
+> Resolved on got-tools v3.7.7: shared plain .data.rel.ro referrers (C2),
+> foreign_comdats (B) and kept_weak (E) let tu-gs3dstuff pass tryunit with
+> world-misc-accessors, character-state and hud-manager-show. The notes below
+> record the blocked state before that.
+
 Unit `tu-gs3dstuff` (src/game/rendering/GS3DStuff.cpp, TU `GS3DStuff.cpp`,
 file symbol index 1076) replaces 46 legacy units and trims
 world-misc-accessors (`SSegmentExt::AddTarget`). ui-2 claims it as `blocked`.
