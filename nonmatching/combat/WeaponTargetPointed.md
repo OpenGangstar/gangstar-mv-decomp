@@ -43,3 +43,33 @@ to `__aeabi_fmul`); TestRay gets `(start, ray, false, true, false, &hitPoint,
 early return, `!shape || !userData` return 0, nested ifs with a userData
 local, a ternary, and a result variable initialised before and after the
 ray. Stopped by the six-attempt rule.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Remaining difference: retail falls through into the owner load and puts `return 0` after the epilogue.
+
+Cause: the "null return" predictor. The function returns a PHI with a constant null argument, so GCC gives paths to
+that null 10%. The profile dump shows it on the first test: pointer 85%, null return 10%, combined 38.6%. All recorded
+forms return such a PHI.
+
+In a snippet with unrelated types the predictor disappears when the result is held in a variable of another pointer
+type and converted at the return. A base-to-derived `static_cast` is enough. `Player::getTargetInSniperScope`, which
+is exact, declares this function as returning `Character*`, and `Weapon::shoot` reads the same user data into a
+`LevelObject*`.
+
+Proposed change (return type `Character*`, rest of the body as saved):
+
+```cpp
+    LevelObject* object = shape && shape->body->userData ? shape->body->userData->owner : 0;
+    return static_cast<Character*>(object);
+```
+
+`Character` must be a complete class derived from `LevelObject` at offset 0, as in `Weapon.cpp`; there the user data
+is a `LevelObject**`, so the load is `*shape->body->userData`.
+
+Prediction: both tests get about 90%, and the simulation then gives retail's order. This covers every difference.
+Confidence: about 80%.

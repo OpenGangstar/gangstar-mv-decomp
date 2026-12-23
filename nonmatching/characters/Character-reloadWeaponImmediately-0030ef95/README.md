@@ -29,3 +29,60 @@ GCC 4.4 instead places the no-animation path as the fall-through of the `model` 
 ## Next hypothesis
 
 The layout is insensitive to the shape of the `if`. The retail probabilities may come from something these views lack, such as a noreturn or cold attribute on an inline helper, or a loop or `switch` construct. Another option is that the condition is a non-inlined-looking inline member (for example `hasReloadAnimation()`) that returns `bool` through a temporary. Check other Miami functions that test `model->flags & 1` for the source idiom.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Two differences remain, with separate causes.
+
+1. Block order. The simulation gives retail's complete order when the flag test has 50% instead of 39% and the
+   pointer test 85%. The inline `isVisible()` accessor gives those numbers: it returns
+   `sceneNode && (sceneNode->flags & 1)`, and the profile of `NPC::onEvent` shows 85% and 50% for it. `Character.cpp`
+   has this accessor and `Character::setOnFire`, which is exact, uses it. No recorded attempt used an accessor.
+2. `adds r0, r4, #0` before the call of slot 98. In a snippet with unrelated types, a virtual call returning `bool`
+   instead of `void` moves the r0 copy to retail's position. The saved form declares the slot as `void`; the selected
+   units declare `bool setAnimation2(int, float, bool, int, int, AnimationEndCallback)`.
+
+Proposed change to the saved form: declare slot 98 as in item 2, add the accessor, and use both.
+
+```cpp
+    bool isVisible() const { return model && (model->flags & 1); }
+
+void Character::reloadWeaponImmediately()
+{
+    if (!getWeapon()->hasAmmo(getWeaponInfos()))
+        return;
+
+    if (isVisible()) {
+        if (animator.isCurrentMainAnimation(121))
+            return;
+    } else {
+        getWeapon()->reload(getWeaponInfos());
+        getWeapon()->playReloadSound(this);
+        return;
+    }
+
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        getWeapon()->reload(getWeaponInfos());
+        if (getWeapon()->getWeaponType() == 12)
+            getWeapon()->reloadGrenade(getWeaponInfos());
+        else
+            getWeapon()->reloadMolotov(getWeaponInfos());
+        lastCombatTime = Application::GetInstance()->device->timer->getTime();
+    }
+
+    if (AnimationManager::getInstance()->getAnimation(*reinterpret_cast<const Data::AnimationSet*>(&animator), 121) > 0) {
+        coverRequested = true;
+        setAnimation2(121, 1.0f, false, 6, 125, 0);
+        getWeapon()->playReloadSound(this);
+        if (isMeleeBlocked())
+            coverPending = true;
+    }
+}
+```
+
+Prediction: covers both differences; the other changed lines are branch distances and literal offsets. Confidence:
+about 75%.

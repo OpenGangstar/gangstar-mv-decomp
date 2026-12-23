@@ -48,3 +48,44 @@ Variants tried:
 - an if/else unmap: 2;
 - expect on `count > 1`: 32 or 10;
 - expect on `data`: 32.
+
+## Diagnosis, round 19 (no new attempt)
+
+The block orders below come from a simulation of GCC 4.4's block reordering on the CFG in the `-fdump-rtl-bbro`
+dump of the saved form, recompiled unchanged. The simulation gives the real order of the saved form. The proposed
+form itself has not been compiled.
+
+Remaining difference: 3 bytes at +0x13e, retail `bne skip; b delete`, ours `beq delete; b skip`.
+
+Cause: neither successor follows the block, so GCC inverts the jump when its taken edge is below 50%. `delete streams`
+contains a null test. The block after the count test then has no call of its own, the call predictor does not fire,
+and the delete edge gets 61%. Without the null test the delete edge gets 39% and the jump keeps retail's form. The
+unit's own `intrusive_ptr<const CVertexStreams>` already releases that way.
+
+In the unit, `unmap` is inlined late with its own profile (count test 63.4%, commit call 29%). With those numbers the
+simulation gives retail's order without any hint, so the `__builtin_expect` of the saved form should go.
+
+Proposed form, for `src/game/rendering/CustomSkyBoxSceneNode.cpp` with that unit's flags:
+
+```cpp
+void CustomSkyBoxSceneNode::setCityColor(glitch::video::SColor color)
+{
+    using namespace glitch;
+    if (!cityNode)
+        return;
+    boost::intrusive_ptr<scene::IMesh> mesh = cityNode->getMesh();
+    boost::intrusive_ptr<scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+    boost::intrusive_ptr<const video::CVertexStreams> streams = buffer->getConstVertexStreams();
+    video::SVertexStream* stream = streams->findStream(video::EVA_COLOR0);
+    unsigned char* data =
+        static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
+    for (unsigned int i = 0; i < buffer->getConstVertexStreams()->getVertexCount(); ++i)
+        *reinterpret_cast<video::SColor*>(data + i * stream->stride) = color;
+    if (data)
+        stream->buffer->unmap();
+}
+```
+
+Prediction: covers the difference. Confidence: about 60%. The risk is register allocation and scheduling, since the
+saved form was built outside the unit, with other inlining limits. `setSkyColor` (0x2de2d4) uses the same hints and
+may gain from the same change.

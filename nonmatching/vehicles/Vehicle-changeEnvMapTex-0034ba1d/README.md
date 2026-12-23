@@ -21,3 +21,21 @@ A local `materialCount` breaks the layout (316 B).
 String order was not reached, because the measure step never passed. Watch for the per-string rodata placement issue (see changeWeapon).
 
 Round 14 (one extra attempt under a coordinator ruling): I applied the compare-order recipe by reading the loop bound through `static inline unsigned int MaterialCount(const ISceneNode* node) { return node->getMaterialCount(); }`. The result was unchanged: 320/320 B, 2 non-relocation diffs, at +0x52. The bound here is a virtual call result, not a field load, so the inline accessor adds no fresh SSA versions. The recipe does not apply.
+
+## Diagnosis, round 19 (no new attempt)
+
+The saved form was recompiled unchanged. The one difference is the outer loop compare at +0x52 (literal words were
+not compared).
+
+Cause: the type of the outer index. In a snippet with unrelated types, an unsigned index compared with an unsigned
+virtual call result gives `cmp i, count; bcs`, and a signed index gives `cmp count, i; bls`, which is retail's form.
+Nothing else changed in the snippet. An inline accessor or a `count <= i` test had no effect. All recorded attempts
+used an unsigned index.
+
+Proposed change, and the only one:
+
+```cpp
+for (int i = 0; i < node->getMaterialCount(); ++i)   // getMaterialCount() stays unsigned
+```
+
+Prediction: covers the only difference. Confidence: high, about 85%.
