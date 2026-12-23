@@ -55,10 +55,44 @@ public:
     T Z;
 };
 }  // namespace core
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}  // namespace ps
 namespace video {
 enum E_ORIENTATION { EOO_0, EOO_90, EOO_180, EOO_270 };
 }  // namespace video
 }  // namespace glitch
+
+// Header tables. Their initialisers and vHalf's make up the static initializer.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 namespace gameswf {
 
@@ -1220,6 +1254,8 @@ struct HelpCategory {
     int endPage;
 };
 
+static int s_helpPageCount;
+
 static const HelpCategory s_helpCategories[]
     __attribute__((section(".rodata._ZN5MenusL16s_helpCategoriesE"))) = {
     { 0x106b, 0x106c, 0x106d },
@@ -1482,6 +1518,17 @@ void Menus::OptionVolumes::LostFocus()
 {
     Options::GotFocus();
     getWidgetByIndex(7)->SetListener(0);
+}
+
+void Menus::InfoHelp::GotFocus()
+{
+    Infos::GotFocus();
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    arrows->SetListener(this);
+    arrows->SetPageCount(s_helpPageCount, 0, !unknown112);
+    static_cast<Widgets::IGMenu*>(manager->getWidgetByIndex(1))
+        ->SetActiveButton(Widgets::IGMenu::Button2, true);
 }
 
 void Menus::InfoStatistics::GotFocus()
@@ -2680,6 +2727,19 @@ InfoAbout::InfoAbout()
     unknown114 = true;
     const int ids[] = { 14, 18 };
     widgetIds.append(ids, 2);
+}
+
+InfoHelp::InfoHelp()
+    : Infos(infoHelpName)
+{
+    const int ids[] = { 18, 15, 13 };
+    widgetIds.append(ids, 3);
+    if (s_helpPageCount == 0) {
+        int count = 0;
+        for (unsigned int i = 0; i < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++i)
+            count += s_helpCategories[i].endPage - s_helpCategories[i].firstPage;
+        s_helpPageCount = count;
+    }
 }
 
 InfoAchievements::InfoAchievements()

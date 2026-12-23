@@ -4952,13 +4952,13 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
       ],
       "symbols": {
         "_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE": {
@@ -5068,6 +5068,11 @@
         "_ZN20FlyingControlHandlerD0Ev": {
           "kind": "code",
           "address": "0x2c2aad"
+        },
+        "_GLOBAL__I_.._sources_Game_ControlHandlers_FlyingControlHandler.cpp": {
+          "kind": "code",
+          "address": "0x2c2291",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -5302,20 +5307,85 @@
         }
       },
       "jump_tables": {
-        ".rodata._ZN20FlyingControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+        ".rodata": {
           "address": "0x5ba07c",
-          "size": 48,
-          "sha256": "e9b817dce111de78cdc94e9c82320b35cd9327fe88b2baf31bd6e1c88f9bf9f0"
-        },
-        ".rodata._ZN20FlyingControlHandler7onEventEPK6IEventPK12EventManager": {
-          "address": "0x5ba0ac",
-          "size": 36,
-          "sha256": "74948b97a1eeb554bad3f72068358726f0f2c73dd6c88e29de22139401fde0a4"
+          "size": 324,
+          "sha256": "0188997aec025e6c6a4a6ff99f006d88e408a6d169867a9543edd68123072377",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 48,
+              "function": "_ZN20FlyingControlHandler19handleVirtualButtonEPK15EvVirtualButton"
+            },
+            {
+              "offset": 48,
+              "size": 36,
+              "function": "_ZN20FlyingControlHandler7onEventEPK6IEventPK12EventManager"
+            },
+            {
+              "offset": 84,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 120,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 252,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
         }
       },
       "extra_definitions": [
         "_ZTV20FlyingControlHandler"
-      ]
+      ],
+      "static_initializer": {
+        "address": "0x2c2291",
+        "size": 68,
+        "sha256": "717d981abb6463ce2bf9039bfde1e33127450144c6636d3ebb2395583256c64e"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa51e8",
+          "size": 36,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ]
+          ]
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV20FlyingControlHandler": {
+          "sha256": "70b1b5f57527c0d13fbe34fafe1a99789a2d7badaca3e5900517d0e6002d262d",
+          "relocations_sha256": "92185a7f0b28276f5f38f682c7e52d0cd01433d7fa40b646d85c495c9874c921"
+        }
+      }
     },
     "tu-cstream-texture": {
       "source": "src/game/rendering/CStreamTexture.cpp",
@@ -19484,13 +19554,13 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
       ],
       "symbols": {
         "_ZN15IControlHandler5enterEf": {
@@ -19624,6 +19694,11 @@
         "_ZN21DrivingControlHandler20handleEnterCarButtonEPK15EvVirtualButton": {
           "kind": "code",
           "address": "0x2c18d1"
+        },
+        "_GLOBAL__I_.._sources_Game_ControlHandlers_DrivingControlHandler.cpp": {
+          "kind": "code",
+          "address": "0x2c1789",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -19896,6 +19971,10 @@
         "_ZTV15IControlHandler": {
           "sha256": "7cdb0bf19fc00b470c926148005fabb24165720a6c647ffbcecb2c798faa9b9c",
           "relocations_sha256": "ee441047fdebb489de5c25550afadae4f6c868a8846737621d709114db21b43b"
+        },
+        "_ZTV21DrivingControlHandler": {
+          "sha256": "365d312c47dea6a81bd92f2897552eea26bc55722a57f0b26085a7e0107370c8",
+          "relocations_sha256": "92185a7f0b28276f5f38f682c7e52d0cd01433d7fa40b646d85c495c9874c921"
         }
       },
       "local_rodata": {
@@ -19906,15 +19985,74 @@
         }
       },
       "jump_tables": {
-        ".rodata._ZN21DrivingControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+        ".rodata": {
           "address": "0x5b9f24",
-          "size": 68,
-          "sha256": "3f4e592a04f75c1b2d0033fc8c5175757026fdae075ddca7272149d63e5c6951"
-        },
-        ".rodata._ZN21DrivingControlHandler7onEventEPK6IEventPK12EventManager": {
-          "address": "0x5b9f68",
+          "size": 344,
+          "sha256": "1f7f42789bc80360816acb0bce110b49c2a6fec0b666de85e3340d1e6d4a11f6",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 68,
+              "function": "_ZN21DrivingControlHandler19handleVirtualButtonEPK15EvVirtualButton"
+            },
+            {
+              "offset": 68,
+              "size": 36,
+              "function": "_ZN21DrivingControlHandler7onEventEPK6IEventPK12EventManager"
+            },
+            {
+              "offset": 104,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 140,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 272,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2c1789",
+        "size": 68,
+        "sha256": "78b8c01f32050f72cf02bc33bb3070c649fae38b0d6f33297c073e56857ab848"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa51c4",
           "size": 36,
-          "sha256": "b35ce155d504986a9cba1cb998bca8236a3a6676d96ecfae39762c5c2eb9b6fb"
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ]
+          ]
         }
       }
     },
@@ -22778,13 +22916,13 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
       ],
       "symbols": {
         "_ZN18SideMissionManager7confirmEv": {
@@ -22834,6 +22972,11 @@
         "_ZN18SideMissionManager4initEv": {
           "address": "0x2e473d",
           "kind": "code"
+        },
+        "_GLOBAL__I_.._sources_Game_SideMissions_SideMissionManager.cpp": {
+          "kind": "code",
+          "address": "0x2e4295",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -23043,10 +23186,69 @@
         }
       },
       "jump_tables": {
-        ".rodata._ZN18SideMissionManager6updateEj": {
+        ".rodata": {
           "address": "0x5bb960",
-          "size": 28,
-          "sha256": "c55c0c3f54fbfb0e8ddc8258aadcffee77f6af2a038cc41c92d73c3ede879838"
+          "size": 268,
+          "sha256": "ada3fdd1a582befb017429811b63dd6f7bbd669de690093c20bd35fe355540f9",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 28,
+              "function": "_ZN18SideMissionManager6updateEj"
+            },
+            {
+              "offset": 28,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 64,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 196,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2e4295",
+        "size": 68,
+        "sha256": "d85083c761a003f46e65fc23d798b7b90cded00151f6d4dd6533c902bc5563f4"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa5834",
+          "size": 36,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ]
+          ]
         }
       }
     },
@@ -30355,13 +30557,13 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
-        "-fno-strict-aliasing"
+        "-fno-strict-aliasing",
+        "-fno-data-sections"
       ],
       "symbols": {
         "_ZN15CControlManagerD2Ev": {
@@ -30443,6 +30645,11 @@
         "_ZN15CControlManagerC2Ev": {
           "kind": "code",
           "address": "0x2c15ed"
+        },
+        "_GLOBAL__I_.._sources_Game_ControlHandlers_CControlManager.cpp": {
+          "kind": "code",
+          "address": "0x2c120d",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -30524,10 +30731,69 @@
         "file_symbol_index": 3970
       },
       "jump_tables": {
-        ".rodata._ZN15CControlManager6updateEv": {
+        ".rodata": {
           "address": "0x5b9dcc",
-          "size": 28,
-          "sha256": "6b0479c64c43aed624d5e9a1c1e4c3b48191544f6d7dc40a66b019d74c6ae236"
+          "size": 268,
+          "sha256": "76e705e4fec154ed9ff4f502704ceadd35a09d66b774e6cfab92d40fa7f8db85",
+          "parts": [
+            {
+              "offset": 0,
+              "size": 28,
+              "function": "_ZN15CControlManager6updateEv"
+            },
+            {
+              "offset": 28,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 64,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 196,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
+            }
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x2c120d",
+        "size": 68,
+        "sha256": "2cdd9d309c7bfd438dc51fcec986017da220d8e268ed444836ccee76e0def5ce"
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa5198",
+          "size": 36,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ]
+          ]
         }
       }
     },
@@ -61177,6 +61443,23 @@
         "_ZN5Menus16BlockingTutorialC2Ev": {
           "kind": "code",
           "address": "0x35df85"
+        },
+        "_GLOBAL__I_.._sources_Game_Menus_MenuState.cpp": {
+          "kind": "code",
+          "address": "0x358b59",
+          "binding": "local"
+        },
+        "_ZN5Menus8InfoHelp8GotFocusEv": {
+          "kind": "code",
+          "address": "0x35a929"
+        },
+        "_ZN5Menus8InfoHelpC1Ev": {
+          "kind": "code",
+          "address": "0x35d345"
+        },
+        "_ZN5Menus8InfoHelpC2Ev": {
+          "kind": "code",
+          "address": "0x35d3b9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -62108,6 +62391,9 @@
         },
         "_ZN8SaveGame23s_missionInterLockValueE": {
           "got_slot": "0x675388"
+        },
+        "_ZTVN5Menus8InfoHelpE": {
+          "got_slot": "0x674f08"
         }
       },
       "local_rodata": {
@@ -62366,18 +62652,68 @@
             108,
             116
           ]
+        },
+        ".bss": {
+          "address": "0xaa8a0c",
+          "size": 40,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              20,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              36,
+              4,
+              "_ZN5MenusL15s_helpPageCountE"
+            ]
+          ]
         }
       },
       "jump_tables": {
         ".rodata": {
           "address": "0x5c3778",
-          "size": 20,
-          "sha256": "f094c2a6fb24c48078d9826e50496156089f7c8c7b87d23936f56beda6d62260",
+          "size": 260,
+          "sha256": "018488784d5836a1b5dba4876bf59470e74f46203a51fb500707195a6bdeca08",
           "parts": [
             {
               "offset": 0,
               "size": 20,
               "function": "_ZN5Menus5Infos6NotifyEPK10MenuWidgeti"
+            },
+            {
+              "offset": 20,
+              "size": 36,
+              "object": "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 56,
+              "size": 132,
+              "object": "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "kind": "named"
+            },
+            {
+              "offset": 188,
+              "size": 72,
+              "object": "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "kind": "named"
             }
           ]
         }
@@ -62556,6 +62892,11 @@
             "sha256": "cde30370b3336c2a3e514b406a5a8d79c75d164b830497cfd3e072e328496f12"
           }
         }
+      },
+      "static_initializer": {
+        "address": "0x358b59",
+        "size": 68,
+        "sha256": "31b6deb7f55b600101e6827974f5025f7767e3b3e13e207d7174b4bca610cfce"
       }
     },
     "tu-factions-manager": {

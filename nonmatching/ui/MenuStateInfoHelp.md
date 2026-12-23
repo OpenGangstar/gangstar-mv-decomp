@@ -1,4 +1,8 @@
-# MenuState.cpp: InfoHelp and Service ctors (byte-identical, blocked by tools)
+# MenuState.cpp: InfoHelp and Service ctors (byte-identical, once blocked by tools)
+
+Since got-tools v3.7.15 `InfoHelp::GotFocus`, `InfoHelp` C1/C2 and the static initializer are matched in
+`tu-menu-state`. The four Service constructors are still open; `MenuStateOpen.md` says why. The rest of
+this note describes the earlier state.
 
 Inactive source. No credit. Mode `miami_got_generic_v1` (got-tools-v3.2).
 Flags: base set plus `-fno-data-sections`.
@@ -77,6 +81,5 @@ level, `InfoHelp::GotFocus` with the plain `getWidgetByIndex` and without
   tables then get one section each, so the initializer cannot reach them from
   one anchor.
 
-The missing rule: `parts` that also accept the `named` and `C.N` rows that
-`local_rodata` already accepts, with the same proofs. That would release
-680 bytes.
+v3.7.15 added the missing rule: `parts` also accept named and `C.N` objects. It released 412 bytes. The
+Service constructors (336 bytes) need more than that rule, because of the anchor blocks.
