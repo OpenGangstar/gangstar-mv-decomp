@@ -64,7 +64,7 @@ KEYS = {"source", "flags", "symbols", "verification_mode", "external_functions",
         "external_globals", "local_rodata", "extra_definitions", "discarded_definitions",
         "local_data", "static_initializer", "jump_tables", "local_extras",
         "oversize_bounds", "section_companions", "tu", "comdat_referrers", "foreign_comdats",
-        "kept_weak", "library_comdats", "weak_statics"}
+        "kept_weak", "library_comdats", "weak_statics", "open_extras"}
 # Compiler-generated switch-conversion tables (GCC tree-switch-conversion) are the only named
 # objects a local_rodata span may contain; they are matched by (offset, size), never by name.
 CSWTCH = re.compile(r"CSWTCH\.\d+\Z")
@@ -234,6 +234,13 @@ def weak_statics_of(spec):
     """got-tools-v3.7.16, miami_tu_v1: extra_definitions that are WEAK .bss statics of a selected
     inline function, in a .bss run that no local symbol gives to an object; never credited."""
     return list(spec.get("weak_statics", []))
+
+
+def open_extras_of(spec):
+    """got-tools-v3.7.17, miami_tu_v1: {function: [names]}. A game function of the unit's TU that is
+    compiled at its retail size without matching, and the bindings and data sections that only such
+    functions use. Its bytes are never compared with retail and it is never credited."""
+    return {name: list(bindings) for name, bindings in spec.get("open_extras", {}).items()}
 
 
 def merged_foreign_rodata(spec):
@@ -766,6 +773,7 @@ def validate_tu_key(spec):
     require(tu_mode or "kept_weak" not in spec, f"kept_weak is allowed only in {TU_MODE}")
     require(tu_mode or "library_comdats" not in spec, f"library_comdats is allowed only in {TU_MODE}")
     require(tu_mode or "weak_statics" not in spec, f"weak_statics is allowed only in {TU_MODE}")
+    require(tu_mode or "open_extras" not in spec, f"open_extras is allowed only in {TU_MODE}")
     require(tu_mode or not any("merged_foreign" in entry for entry in spec.get("local_rodata", {}).values()
                                if isinstance(entry, dict)),
             f"merged_foreign local_rodata is allowed only in {TU_MODE}")
@@ -917,6 +925,18 @@ def validate_spec(spec, root=ROOT):
                 and owner in symbols and owner in defined and defined[owner][3] == 2,
                 f"{name}: a weak static must be a retail-WEAK object in extra_definitions (and in no other list), "
                 "the static of a selected retail-WEAK function")
+    opened = spec.get("open_extras", {})
+    require(isinstance(opened, dict) and ("open_extras" not in spec or opened)
+            and list(opened) == sorted(opened), "open_extras must be a sorted nonempty mapping")
+    for name, uses in opened.items():
+        require(name in extras and name not in foreign and name not in library and defined[name][4] == 2,
+                f"{name}: an open extra must be a function in extra_definitions and in no other list")
+        require(isinstance(uses, list) and uses and all(isinstance(use, str) for use in uses)
+                and uses == sorted(set(uses))
+                and all(use in bindings or use in globals_ or use in rodata or use in spec.get("local_data", {})
+                        for use in uses),
+                f"{name}: an open extra lists names, sorted and unique, each one declared in external_functions, "
+                "external_globals, local_rodata or local_data")
     validate_local_extras(spec, root)
     validate_oversize_bounds(spec)
     validate_companions(spec, root)
@@ -1722,6 +1742,8 @@ def record_fields(spec):
         fields["library_comdats"] = library_comdats_of(spec)
     if weak_statics_of(spec):
         fields["weak_statics"] = weak_statics_of(spec)
+    if open_extras_of(spec):
+        fields["open_extras"] = open_extras_of(spec)
     return fields
 
 
@@ -2732,7 +2754,8 @@ def analyze_object(compiled, spec, root=ROOT):
     require(used_globals | others_globals == set(globals_), "declared external_globals are not all GOT-referenced: "
             + ", ".join(sorted(set(globals_) - used_globals - others_globals)))
     extra_only = sorted((set(bindings) - used_functions) | (set(globals_) - used_globals))
-    check_extra_only_bindings(spec, extra_only, verified_called)
+    open_sites = check_open_extras(compiled, spec, extra_sections, extra_only, verified_called, rodata_sections,
+                                   root)
     imports = {s.name for s in table if s.st_bind > 0 and s.is_undefined}
     require(imports <= used_functions | used_globals | extra_imports | discarded_imports | {"_GLOBAL_OFFSET_TABLE_"},
             "object imports unused or undeclared symbols")
@@ -2746,7 +2769,7 @@ def analyze_object(compiled, spec, root=ROOT):
             "custom_data_sections": custom_sections,
             "foreign_placeholders": sorted(placeholders),
             "tail_merged_pools": {compiled.sections[index].name: pool for index, pool in tail_pools.items()},
-            "extra_only_bindings": extra_only,
+            "extra_only_bindings": extra_only, "open_sites": open_sites,
             "companions": [{"name": name, "address": starts[name], "size": retail_definition_rows(root)[name][2]}
                            for name in companions],
             "oversize_relocations": oversize_sites,
@@ -3371,6 +3394,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         validate_retail(retail, spec, root)
         check_tail_merged_retail(retail, spec, analysis["tail_merged_pools"], root)
         check_retail_gotoff_code(retail, analysis["sites"], analysis["starts"], spec, root)
+        check_open_extras_retail(retail, spec, analysis["extras"], analysis.get("open_sites", ()))
         for place, fill in selected_padding(compiled, spec, analysis):
             require(retail.read_at(place, len(fill)) == fill,
                     f"selected-section padding at {place:#x} differs from retail")
@@ -3498,6 +3522,9 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     companion_rows = validate_linked_companions(linked, analysis.get("companions", ()), retail)
     validate_linked_unit_globals(linked, spec)
     evidence = validate_linked_sites(linked, analysis, spec, placements)
+    open_starts = {extra["name"]: extra["address"] for extra in extras if extra["name"] in open_extras_of(spec)}
+    open_evidence = validate_linked_sites(linked, {**analysis, "sites": analysis["open_sites"],
+                                                   "starts": open_starts}, spec, placements) if open_starts else []
     (directory / "provenance.json").write_text(json.dumps({
         "profile": PROFILE, "verification_mode": spec["verification_mode"], "tu": tu_of(spec),
         "comdat_callers": comdat,
@@ -3507,6 +3534,8 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
                             for name in foreign_proof},
         "library_comdats": {name: {**proof, "credit": 0} for name, proof in library_proof.items()},
         "weak_statics": {name: {"function": owner, "credit": 0} for name, owner in static_functions.items()},
+        "open_extras": open_extra_provenance(linked, spec, extras),
+        "open_extra_relocations": open_evidence,
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
@@ -3577,11 +3606,157 @@ def verified_call_site(extra, local_extras, site):
 def check_extra_only_bindings(spec, extra_only, verified_called):
     """got-tools-v3.7.7: in miami_tu_v1 a binding no selected function uses is refused, unless a
     verified local extra (a real clone body compared with retail) calls it, or (v3.7.14) a library
-    COMDAT, which is compared with retail too."""
-    refused = sorted(set(extra_only) - set(verified_called))
+    COMDAT, which is compared with retail too, or (v3.7.17) a declared open extra lists it
+    (check_open_extras)."""
+    listed = {use for uses in open_extras_of(spec).values() for use in uses}
+    refused = sorted(set(extra_only) - set(verified_called) - listed)
     require(not refused or spec["verification_mode"] != TU_MODE,
             f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(refused)
-            + " (a binding used only by a verified local extra or a library COMDAT is allowed)")
+            + " (a binding used only by a verified local extra, a library COMDAT or a declared open extra is "
+            "allowed)")
+
+
+def check_open_extras(compiled, spec, extra_sections, extra_only, verified_called, data_sections, root=ROOT):
+    """got-tools-v3.7.17: the extra-only bindings of a miami_tu_v1 unit. An open extra is a game function of
+    the unit's TU (tu.tsv), alone in its section and compiled at exactly its retail size, and it lists
+    exactly the bindings that it uses and nothing proven does (a selection, the static initializer, a
+    verified local extra or a library COMDAT), and the placed data sections (*data_sections*: {index:
+    (name, address)}) that no other section refers to. So an undeclared extra cannot bring in a binding or
+    a section, and an entry or a name that is not needed is refused. A plain extra function may import
+    nothing undeclared either: the context would resolve the name without any check.
+
+    Returns one row per call, GOT literal and data literal of an open extra, for validate_linked_sites:
+    each must reach the declared retail address or slot in the link."""
+    check_extra_only_bindings(spec, extra_only, verified_called)
+    if spec.get("verification_mode") != TU_MODE:
+        return []
+    from .tu_rules import code_tu, read_tu_rows, unit_tu
+    bindings, globals_ = external_bindings(spec), spec.get("external_globals", {})
+    opened, table = open_extras_of(spec), _symbol_table(compiled)
+    compared = {*foreign_comdats_of(spec), *library_comdats_of(spec), *local_extras_of(spec)}
+    plain = {}
+    for index, extra in extra_sections.items():
+        for member in extra.get("members", [extra]):
+            if member["name"] not in compared and compiled.sections[index].is_exec:
+                plain.setdefault(index, []).append(member)
+    placed = {member["name"]: (index, member) for index, members in plain.items() for member in members}
+    tu_rows = read_tu_rows(Path(root) / "config/tu.tsv") if opened else {}
+    for name in opened:
+        require(name in placed and "shared" not in placed[name][1]
+                and placed[name][1]["compiled_size"] == placed[name][1]["retail_size"],
+                f"{name}: an open extra must be a function alone in its section, compiled at its retail size")
+        owner, reason = code_tu(tu_rows, placed[name][1]["address"])
+        require(owner == unit_tu(spec), f"{name}: an open extra must be a game function of the unit's TU "
+                                        f"({reason or 'it belongs to ' + '#'.join(owner)})")
+    sites = [site for site in relocations(compiled) if site.type_id and site.symbol_table == ".symtab"]
+    stand_ins = {index for index, extra in extra_sections.items()
+                 if "verified" not in local_extras_of(spec).get(extra["name"], {"verified": None})}
+    proven_data = {table[site.symbol_index].st_shndx for site in sites
+                   if site.target_section not in plain and site.target_section not in stand_ins}
+    rows, uses, unproven = [], {name: set() for name in opened}, set(extra_only) - set(verified_called)
+    for site in sites:
+        members = plain.get(site.target_section)
+        if not members:
+            continue
+        name, target = members[0]["name"], table[site.symbol_index]
+        if target.st_shndx in data_sections:
+            section_name, start = data_sections[target.st_shndx]
+            if target.st_shndx not in proven_data:
+                require(name in opened, f"{', '.join(member['name'] for member in members)}: only this extra "
+                                        f"function uses {section_name}; declare it as an open extra")
+                uses[name].add(section_name)
+                unproven.add(section_name)
+            # A global that the unit defines there may also be reached through its GOT slot, which the link
+            # compares with retail's (the complete .got, _validate_linked_context).
+            if name in opened and not (site.type_id == R_ARM_GOT_BREL and target.st_bind
+                                       and target.st_shndx in proven_data):
+                require(site.type_id == R_ARM_GOTOFF32 and site.location % 4 == 0
+                        and site.location + 4 <= placed[name][1]["compiled_size"],
+                        f"{name}+{site.location:#x}: an open extra uses {section_name} in an unsupported way")
+                word = struct.unpack_from("<I", compiled.data,
+                                          compiled.sections[site.target_section].sh_offset + site.location)[0]
+                rows.append({"function": name, "offset": site.location, "type": site.type_id,
+                             "symbol": target.name, "implicit": word, "kind": "gotoff", "section": section_name,
+                             "section_address": start, "target_offset": target.st_value})
+            continue
+        if not target.is_undefined or not target.st_bind or target.name == "_GLOBAL_OFFSET_TABLE_":
+            continue
+        require(target.name in bindings or target.name in globals_,
+                f"{', '.join(member['name'] for member in members)}: an extra function imports the undeclared "
+                f"{target.name}; declare the binding (and, if only the extra uses it, the open extra)")
+        if name not in opened:
+            continue
+        uses[name].add(target.name)
+        extra, section = placed[name][1], compiled.sections[site.target_section]
+        require(site.location % 2 == 0 and site.location + 4 <= extra["compiled_size"],
+                f"{name}+{site.location:#x}: a relocation of an open extra crosses its extent")
+        word = struct.unpack_from("<I", compiled.data, section.sh_offset + site.location)[0]
+        binding = bindings.get(target.name)
+        if site.type_id == R_ARM_THM_CALL and binding is not None:
+            kind = "plt" if "plt_got" in binding else "arm" if "mode" in binding else "thumb"
+        else:
+            require(site.type_id == R_ARM_GOT_BREL and target.name in globals_ and word == 0,
+                    f"{name}+{site.location:#x}: an open extra uses {target.name} in an unsupported way")
+            kind = "got"
+        rows.append({"function": name, "offset": site.location, "type": site.type_id, "symbol": target.name,
+                     "implicit": word, "kind": kind})
+    for name, listed in opened.items():
+        needed = sorted(uses[name] & unproven)
+        require(listed == needed, f"{name}: an open extra must list exactly the names that only open extras "
+                                  f"use: {', '.join(needed) or 'none, so the entry is not needed'}")
+    return rows
+
+
+def retail_references(retail, start, size):
+    """got-tools-v3.7.17: ({(kind, target)}, {literal}) of the retail function [start, start+size): its
+    BL/BLX calls in Thumb code and the aligned words of its literal pools, by the mapping symbols."""
+    marks = {s.st_value: s.name[:2] for s in _symbol_table(retail)
+             if MAPPING_SYMBOL.fullmatch(s.name) and start <= s.st_value < start + size}
+    require(marks.get(start) == "$t", f"{start:#x}: no Thumb mapping symbol marks the retail function")
+    calls, words, state, place = set(), set(), None, start
+    while place < start + size:
+        state = marks.get(place, state)
+        if state == "$d":
+            if place % 4 == 0 and place + 4 <= start + size:
+                words.add(struct.unpack("<I", retail.read_at(place, 4))[0])
+        elif state == "$t" and place + 4 <= start + size:
+            pair = struct.unpack("<HH", retail.read_at(place, 4))
+            if pair[0] & 0xF800 == 0xF000 and pair[1] & 0xE800 == 0xE800:
+                calls.add(_branch(pair, place))
+        place += 2
+    return calls, words
+
+
+def check_open_extras_retail(retail, spec, extras, open_sites):
+    """got-tools-v3.7.17, live: retail's own function refers to every name its open extra lists, by a
+    BL/BLX to the declared address, a literal of the declared GOT slot, or for a data section every
+    GOTOFF literal that the compiled extra has. (validate_retail has proven that the symbol, its bytes, the
+    slot and the section's bytes are what the unit declares.)"""
+    bindings, globals_ = external_bindings(spec), spec.get("external_globals", {})
+    placed = {extra["name"]: extra for extra in extras}
+    for name, uses in open_extras_of(spec).items():
+        calls, words = retail_references(retail, placed[name]["address"], placed[name]["retail_size"])
+        for use in uses:
+            entry = bindings.get(use)
+            if entry is None and use not in globals_:
+                literals = {(row["section_address"] + row["target_offset"] + row["implicit"] - GOT_ORIGIN) & 0xFFFFFFFF
+                            for row in open_sites if row["function"] == name and row.get("section") == use}
+                found = bool(literals) and literals <= words
+            elif entry is None:
+                found = int(globals_[use]["got_slot"], 16) - GOT_ORIGIN in words
+            else:
+                value = int(entry["address"], 0)
+                found = (("bl", value & ~1) if value & 1 else ("blx", value)) in calls
+            require(found, f"{name}: retail's own function does not refer to {use}")
+
+
+def open_extra_provenance(linked, spec, extras):
+    """got-tools-v3.7.17: what each open extra is and that nobody compared it."""
+    placed = {extra["name"]: extra for extra in extras}
+    return {name: {"address": hex(placed[name]["address"]), "size": placed[name]["compiled_size"],
+                   "only_open_uses": uses, "linked_sha256": digest(linked.read_at(placed[name]["address"],
+                                                                             placed[name]["compiled_size"])),
+                   "bytes_compared": False, "credit": 0} for name, uses in open_extras_of(spec).items()}
 
 
 def check_verified_local_extras(linked, spec, extras, retail=None):

@@ -2763,11 +2763,23 @@
           "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
           "plt_got": "0x673e2c"
         },
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
         "__aeabi_dcmplt": {
           "address": "0x27ec04",
           "size": 12,
           "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
           "plt_got": "0x673e4c"
+        },
+        "__aeabi_dmul": {
+          "address": "0x27eeb0",
+          "size": 12,
+          "sha256": "4f0dceb31e9d4653aac9998a4bebd44d41bf0ec5e32616184526e18cbce97983",
+          "plt_got": "0x673f30"
         },
         "__aeabi_f2d": {
           "address": "0x27ecdc",
@@ -3314,6 +3326,12 @@
         "address": "0x3492cd",
         "size": 392,
         "sha256": "b99b063d24a629b8d6511ea232b50186db3e055823b3bc1ee495175595771772"
+      },
+      "open_extras": {
+        "_ZN7Vehicle18_adjustEnginePitchEj": [
+          "__aeabi_dadd",
+          "__aeabi_dmul"
+        ]
       }
     },
     "tu-animation-manager": {
@@ -49216,6 +49234,16 @@
           "size": 194,
           "sha256": "14f0b03e6daf2387c9524d61b556e70fa0f215d4f68dfd29110eb1317cb52578"
         },
+        "_ZN6glitch5scene19CBillboardSceneNode11setMaterialERKN5boost13intrusive_ptrINS_5video9CMaterialEEE": {
+          "address": "0x3e50d1",
+          "size": 42,
+          "sha256": "8c4b756386c517706dc314cc0bd10e831854363c015036af307157f41dda7f59"
+        },
+        "_ZN6glitch5scene19CBillboardSceneNodeC2EPNS_5video12IVideoDriverEiRKNS_4core8vector3dIfEERKNS5_11dimension2dIfEENS2_6SColorESE_": {
+          "address": "0x3e5af1",
+          "size": 604,
+          "sha256": "8298c794c35f16b83ac85fc023921a40a4ccd346d6c22828a852d9df504b6f8d"
+        },
         "_ZN6glitch5video14CVertexStreams9getStreamENS0_18E_VERTEX_ATTRIBUTEEPNS0_13SVertexStreamES4_": {
           "address": "0x42ab75",
           "size": 40,
@@ -49235,6 +49263,11 @@
           "address": "0x4759c5",
           "size": 136,
           "sha256": "c676a5b3ec59e79d19e2293463d23ded6eb4c1e3588ee28926de110d221fc8de"
+        },
+        "_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE": {
+          "address": "0x290d4d",
+          "size": 100,
+          "sha256": "7ff055e4213752a42e85ca788839fcb9f72f17379dfeebb300c6e8ea667d6a45"
         },
         "_ZN9GS3DStuff18ChangeMaterialTypeEPN6glitch7collada14CMeshSceneNodeEij": {
           "address": "0x290a65",
@@ -49677,6 +49710,13 @@
           "sha256": "a96f65c564b1695da724fed5b52761f79d36a4b51c9bb18aedd76eb81d56bef4",
           "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev"
         }
+      },
+      "open_extras": {
+        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc": [
+          "_ZN6glitch5scene19CBillboardSceneNode11setMaterialERKN5boost13intrusive_ptrINS_5video9CMaterialEEE",
+          "_ZN6glitch5scene19CBillboardSceneNodeC2EPNS_5video12IVideoDriverEiRKNS_4core8vector3dIfEERKNS5_11dimension2dIfEENS2_6SColorESE_",
+          "_ZN9GS3DStuff14CreateMaterialEPKcN6glitch5video15E_MATERIAL_TYPEE"
+        ]
       }
     },
     "tu-scene-node-manager": {
