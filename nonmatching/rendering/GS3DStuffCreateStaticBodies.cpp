@@ -227,7 +227,11 @@ CollisionBodyDef* SCustomBatchCompileCallback::CreateStaticBodies(glitch::scene:
         body->bodyDef.position.x = x;
         body->bodyDef.userData = info;
 
-        if (strstr(node->getName(), "Circle") || strstr(node->getName(), "circle")) {
+        // Attempt 4 had the two strstr calls joined by || in the condition.
+        const char* circleName = strstr(node->getName(), "Circle");
+        if (!circleName)
+            circleName = strstr(node->getName(), "circle");
+        if (circleName) {
             b2CircleDef* circle = new (gs3dStuffSource, 4439, 1) b2CircleDef();
             core::vector3d<float> rim(*reinterpret_cast<const core::vector3d<float>*>(positions));
             rim.Z = 0.0f;
