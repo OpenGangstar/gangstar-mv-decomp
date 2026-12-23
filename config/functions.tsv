@@ -18774,10 +18774,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x4c3e04	924	thumb	7	56744		libraries	glitch	glitch	excluded	
 0x4c41a0	1084	thumb	7	66607		libraries	glitch	glitch	excluded	
 0x4c45dc	24	thumb	7	55449		libraries	powervr	powervr	excluded	
-0x4c45f4	308	thumb	7	34080	34076	rendering		game	matched	src/game/rendering/PVRTDecompress.cpp
-0x4c4728	284	thumb	7	34082	34076	rendering		game	matched	src/game/rendering/PVRTDecompress.cpp
-0x4c4844	70	thumb	7	34085	34076	rendering		game	pending	
-0x4c488c	1224	thumb	7	50784		rendering		game	pending	
+0x4c45f4	308	thumb	7	34080	34076	libraries	powervr	powervr	excluded	
+0x4c4728	284	thumb	7	34082	34076	libraries	powervr	powervr	excluded	
+0x4c4844	70	thumb	7	34085	34076	libraries	powervr	powervr	excluded	
+0x4c488c	1224	thumb	7	50784		libraries	powervr	powervr	excluded	
 0x4c4d54	628	thumb	7	51555		libraries	glitch	glitch	excluded	
 0x4c4fc8	28	thumb	7	34098	34093	libraries	glitch	glitch	excluded	
 0x4c4fe4	704	thumb	7	60920		libraries	glitch	glitch	excluded	

@@ -33601,19 +33601,19 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 34077	$t	.text	0x4c45dc	0	0	0		34076				
 34078	$t	.text	0x4c45dc	0	0	0		34076				
 34079	$t	.text	0x4c45f4	0	0	0		34076				
-34080	_ZL18InterpolateColoursPKiS0_S0_S0_iiiPi	.text	0x4c45f5	308	2	0	thumb	34076	rendering		PVRTDecompress.cpp	in-span mapping/local-alias source markers:PVRTDecompress.cpp
+34080	_ZL18InterpolateColoursPKiS0_S0_S0_iiiPi	.text	0x4c45f5	308	2	0	thumb	34076	libraries	powervr	PVRTDecompress.cpp	component scope/prefix/source:InterpolateColours;PVRTDecompress.cpp
 34081	$t	.text	0x4c4728	0	0	0		34076				
-34082	_ZL18GetModulationValueiiiPA16_KiS1_PiS2_	.text	0x4c4729	284	2	0	thumb	34076	rendering		PVRTDecompress.cpp	in-span mapping/local-alias source markers:PVRTDecompress.cpp
+34082	_ZL18GetModulationValueiiiPA16_KiS1_PiS2_	.text	0x4c4729	284	2	0	thumb	34076	libraries	powervr	PVRTDecompress.cpp	component scope/prefix/source:GetModulationValue;PVRTDecompress.cpp
 34083	$d	.text	0x4c483c	0	0	0		34076				
 34084	$t	.text	0x4c4844	0	0	0		34076				
-34085	_ZL9TwiddleUVmmmm	.text	0x4c4845	70	2	0	thumb	34076	rendering		PVRTDecompress.cpp	in-span mapping/local-alias source markers:PVRTDecompress.cpp
+34085	_ZL9TwiddleUVmmmm	.text	0x4c4845	70	2	0	thumb	34076	libraries	powervr	PVRTDecompress.cpp	component scope/prefix/source:TwiddleUV;PVRTDecompress.cpp
 34086	$t	.text	0x4c488c	0	0	0		34076				
 34087	$d	.text	0x4c4c44	0	0	0		34076				
 34088	$t	.text	0x4c4c50	0	0	0		34076				
 34089	$d	.text	0x4c4d50	0	0	0		34076				
-34090	_ZZL18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals0	.rodata	0x5d829c	16	1	0		34076	rendering		PVRTDecompress.cpp	in-span mapping/local-alias source markers:PVRTDecompress.cpp
+34090	_ZZL18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals0	.rodata	0x5d829c	16	1	0		34076	libraries	powervr	PVRTDecompress.cpp	component scope/prefix/source:GetModulationValue;PVRTDecompress.cpp
 34091	$d	.rodata	0x5d829c	0	0	0		34076				
-34092	_ZZL18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals1	.rodata	0x5d82ac	16	1	0		34076	rendering		PVRTDecompress.cpp	in-span mapping/local-alias source markers:PVRTDecompress.cpp
+34092	_ZZL18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals1	.rodata	0x5d82ac	16	1	0		34076	libraries	powervr	PVRTDecompress.cpp	component scope/prefix/source:GetModulationValue;PVRTDecompress.cpp
 34094	$t	.text	0x4c4d54	0	0	0		34093				
 34095	$t	.text	0x4c4d54	0	0	0		34093				
 34096	$d	.text	0x4c4fb4	0	0	0		34093				
@@ -49980,7 +49980,7 @@ index	name	section	value	size	type	binding	isa	preceding_local_file	area	compone
 50781	_ZN6glitch5scene17CTerrainSceneNode19overrideLODDistanceEid	.text	0x4cd50d	56	2	1	thumb		libraries	glitch	CTerrainSceneNode.cpp	component scope/prefix/source:glitch;CTerrainSceneNode.cpp
 50782	_ZN6glitch5scene13CSceneManager25registerSceneNodesCompileERKSt6vectorIPNS0_10ISceneNodeENS_4core10SAllocatorIS4_LNS_6memory13E_MEMORY_HINTE0EEEE	.text	0x3daadd	32	2	1	thumb		libraries	glitch	CSceneManager.cpp	component scope/prefix/source:glitch;CSceneManager.cpp
 50783	_ZN7gameswf19shape_character_defC1EPNS_6playerE	.text	0x392271	92	2	1	thumb		libraries	gameswf	gameswf_shape.cpp	component scope/prefix/source:gameswf;gameswf_shape.cpp
-50784	_Z15PVRTCDecompressPKviiiPh	.text	0x4c488d	1224	2	1	thumb		rendering		PVRTDecompress.cpp	symbol scope:PVRTCDecompress
+50784	_Z15PVRTCDecompressPKviiiPh	.text	0x4c488d	1224	2	1	thumb		libraries	powervr	PVRTDecompress.cpp	component scope/prefix/source:PVRTCDecompress;PVRTDecompress.cpp
 50785	_ZTC25CCustomBatchGridSceneNode0_N6glitch5scene23CBatchGridSceneNodeTmplINS1_15CBatchSceneNodeENS1_10CBatchMeshEEE	.data.rel.ro	0x644ab0	328	1	1			unassigned			no matching rule
 50786	_ZN7gameswf8tu_timer7get_dayEy	.text	0x3bb7f9	18	2	1	thumb		libraries	gameswf	tu_timer.cpp	component scope/prefix/source:gameswf;tu_timer.cpp
 50787	_ZN11CDrivingHud18toggleAttackButtonEb	.text	0x2b4e11	196	2	1	thumb		hud		CDrivingHud.cpp	symbol scope:CDrivingHud

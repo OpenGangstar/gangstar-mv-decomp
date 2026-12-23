@@ -8015,10 +8015,6 @@ address	size	symbol	tu	file_symbol_index	status	evidence
 0x3b54f0	10	_ZN6MenuFX8PushMenuEPKc	menufx.cpp	20050	anchor_only	anchor:start@0x3b54f0[$t]=menufx.cpp#20050; scope:MenuFX
 0x3b54fc	218	_ZN8RenderFX10SetTextureEPKcPN6glitch5video8ITextureEb	menufx.cpp	20050	anchor_only	anchor:start@0x3b54fc[$t]=menufx.cpp#20050; scope:RenderFX
 0x3b55d8	936	_ZN6MenuFX7PopMenuEv	menufx.cpp	20050	anchor_only	anchor:start@0x3b55d8[$t]=menufx.cpp#20050; scope:MenuFX
-0x4c45f4	308	_ZL18InterpolateColoursPKiS0_S0_S0_iiiPi	PVRTDecompress.cpp	34076	anchor_only	anchor:start@0x4c45f4[$t,_ZL18InterpolateColoursPKiS0_S0_S0_iiiPi]=PVRTDecompress.cpp#34076; scope:InterpolateColours
-0x4c4728	284	_ZL18GetModulationValueiiiPA16_KiS1_PiS2_	PVRTDecompress.cpp	34076	anchor_only	anchor:start@0x4c4728[$t,_ZL18GetModulationValueiiiPA16_KiS1_PiS2_]=PVRTDecompress.cpp#34076; scope:GetModulationValue
-0x4c4844	70	_ZL9TwiddleUVmmmm	PVRTDecompress.cpp	34076	anchor_only	anchor:start@0x4c4844[$t,_ZL9TwiddleUVmmmm]=PVRTDecompress.cpp#34076; scope:TwiddleUV
-0x4c488c	1224	_Z15PVRTCDecompressPKviiiPh	PVRTDecompress.cpp	34076	anchor_only	anchor:start@0x4c488c[$t]=PVRTDecompress.cpp#34076; scope:PVRTCDecompress
 0x51501c	28	_Z14AndroidDestroyv	app.cpp	38790	anchor_only	anchor:start@0x51501c[$t]=app.cpp#38790; scope:AndroidDestroy
 0x515038	28	_Z13AndroidUpdatev	app.cpp	38790	anchor_only	anchor:start@0x515038[$t]=app.cpp#38790; scope:AndroidUpdate
 0x515054	32	_Z14DeviceKeyPressi	app.cpp	38790	anchor_only	anchor:start@0x515054[$t]=app.cpp#38790; scope:DeviceKeyPress

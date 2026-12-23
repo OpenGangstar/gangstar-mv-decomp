@@ -7,7 +7,7 @@
 // which reuses cocos2d-x e4b6a5ef8fcdc99a7ebea606312b67fe4c534b9f, cocos/base/pvr.cpp.
 // The exact retail revision of the helper is unknown. In Miami the helpers are file
 // local. Not defined here yet: util_number_is_power_2, TwiddleUV and PVRTCDecompress (draft in
-// nonmatching/rendering/PVRTDecompressFull.cpp), so the helpers they call are marked
+// nonmatching/libraries/PVRTDecompressFull.cpp), so the helpers they call are marked
 // used to keep them in the object.
 
 #define PT_INDEX (2)

@@ -1047,11 +1047,6 @@
       "name": "tu-script-commands",
       "target_path": "build/android-arm/target/tu-script-commands.o",
       "base_path": "build/android-arm/base/tu-script-commands.objdiff.elf"
-    },
-    {
-      "name": "tu-pvrt-decompress",
-      "target_path": "build/android-arm/target/tu-pvrt-decompress.o",
-      "base_path": "build/android-arm/base/tu-pvrt-decompress.objdiff.elf"
     }
   ]
 }

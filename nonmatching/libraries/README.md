@@ -10,8 +10,12 @@ All were relabelled on 2026-12-24 after a review of the files they come from.
 | `vox.cpp` | vox | 2 | 120 | exact |
 | `AdpcmState.cpp` | vox | 4 | 28 | exact |
 | `PlacementNewChecked.cpp` | glf | 1 | 64 | exact |
+| `PVRTDecompress.cpp` | PowerVR SDK | 2 | 592 | exact |
+| `PVRTDecompressFull.cpp` | PowerVR SDK | 3 | 1,318 | 24 bytes exact, two functions open |
 
-Four more have no file here: `util_number_is_power_2` (0x4c45dc, 24 bytes, exact) is in
-`../rendering/PVRTDecompressFull.cpp`; the IGP operators `_ZnajPKc` (0x57d200) and `_ZnwjPKc` (0x57d224)
-were never attempted; `Destruct<vox::StreamInterface>` (0x5499bc) is described in
+Three more have no file here: the IGP operators `_ZnajPKc` (0x57d200) and `_ZnwjPKc` (0x57d224) were
+never attempted, and `Destruct<vox::StreamInterface>` (0x5499bc, exact) is described in
 `PlacementNewChecked.md`.
+
+PVRTDecompress.cpp is the PowerVR SDK texture decompression helper, Copyright (C) 2000-2008 Imagination
+Technologies Limited. Its open functions, `TwiddleUV` and `PVRTCDecompress`, need no more work.
