@@ -8,7 +8,8 @@
 // differences verified from retail assembly:
 // - Stat and AchievementRule own an STLport vector<int, GameAllocator<int> > at +0x10 (WCH used an
 //   irr::core::array). The destructors clear it and release its storage through
-//   CustomFree(pointer, 0). push_back reaches the local _M_insert_overflow IPA clone.
+//   CustomFree(pointer, 0). push_back reaches the local _M_insert_overflow IPA clone (byte-equal,
+//   local_extras verified; needs -finline-limit=72 so the body is cloned, not inlined).
 // - load reads each record directly (no per-record id) and allocates the three tables with new[].
 //   Each 28-byte element has a destructor, so new[] writes a cookie, and its constructor clears
 //   the dynamic fields.
@@ -23,11 +24,12 @@
 // - The Android build has no trophy service, so uploadTrophy is empty.
 //
 // Not matched yet: setup, evaluateRule, clear and the static initializer. updateRule and
-// updateStat keep their bespoke-profile units (AchievementUpdateRule.cpp, AchievementUpdateStat.cpp)
-// and are only declared here.
+// updateStat come from the former bespoke units (AchievementUpdateRule.cpp,
+// AchievementUpdateStat.cpp).
 
 extern "C" char* strcpy(char* destination, const char* source);
 extern "C" int sprintf(char* buffer, const char* format, ...);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
 
 void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
@@ -177,8 +179,9 @@ struct Achievement {
 
 struct GameIntVector;
 
-// Stand-in for the local IPA clone _M_insert_overflow(...).clone.4; see its definition.
-void achievementIntVectorInsertOverflow(GameIntVector* vector, int* position, const int& value);
+// STLport vector<int, GameAllocator<int> >::_M_insert_overflow; see its definition.
+static void achievementIntVectorInsertOverflow(GameIntVector* vector, int* position, const int& value,
+                                               unsigned int fillLength, bool atEnd);
 
 // STLport vector<int, GameAllocator<int> > storage.
 struct GameIntVector {
@@ -193,13 +196,17 @@ struct GameIntVector {
         if (start != finish)
             finish = start;
     }
+    unsigned int size() const
+    {
+        return static_cast<unsigned int>(finish - start);
+    }
     void push_back(const int& value)
     {
         if (finish != endOfStorage) {
             *finish = value;
             ++finish;
         } else {
-            achievementIntVectorInsertOverflow(this, finish, value);
+            achievementIntVectorInsertOverflow(this, finish, value, 1, true);
         }
     }
 
@@ -566,6 +573,22 @@ void AchievementManager::checkAchievement(int id)
     }
 }
 
+void AchievementManager::updateRule(int id)
+{
+    if (evaluateRule(s_rules[id])) {
+        const int count = static_cast<int>(s_rules[id].achievements.size());
+        for (int i = 0; i < count; ++i)
+            checkAchievement(s_rules[id].achievements.start[i]);
+    }
+}
+
+void AchievementManager::updateStat(int id)
+{
+    const int count = static_cast<int>(s_stats[id].rules.size());
+    for (int i = 0; i < count; ++i)
+        updateRule(s_stats[id].rules.start[i]);
+}
+
 void AchievementManager::setMaxStat(int id, int value)
 {
     if (s_stats[id].getValue() < value) {
@@ -807,26 +830,36 @@ char* AchievementManager::Stat::formatString(char* buffer) const
     return buffer;
 }
 
-// Stand-in for the retail local IPA clone
-// vector<int, GameAllocator<int> >::_M_insert_overflow(...).clone.4 at 0x2cdbb5 (88 bytes). It is
-// NOT byte-equal: it ignores the position argument (every caller appends one element at the end, so
-// position is always vector->finish) and copies with a loop. It only fixes the call target of init
-// (local_extras, uncredited). The real STLport body (copyTrivial through memmove, as Item.cpp's
-// byte-equal clone does) cannot be used here: memmove would be reached only from this local extra,
-// and miami_tu_v1 refuses such extra-only bindings ("extra-only bindings are allowed only on legacy
-// units, not in miami_tu_v1: memmove").
-void achievementIntVectorInsertOverflow(GameIntVector* vector, int*, const int& value)
+static inline void* copyTrivial(const void* first, const void* last, void* result)
 {
-    const unsigned int oldSize = static_cast<unsigned int>(vector->finish - vector->start);
-    const unsigned int length = oldSize + (oldSize ? oldSize : 1);
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    if (__builtin_expect(bytes != 0, 0))
+        return static_cast<char*>(memmove(result, first, bytes)) + bytes;
+    return result;
+}
+
+template <class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+// STLport vector<int, GameAllocator<int> >::_M_insert_overflow for trivially copyable elements.
+// Every caller appends one element at the end, so GCC specialises it into a local IPA clone, as
+// retail does (retail .clone.4 at 0x2cdbb5).
+static void achievementIntVectorInsertOverflow(GameIntVector* vector, int* position, const int& value,
+                                               unsigned int fillLength, bool atEnd)
+{
+    const unsigned int oldSize = vector->size();
+    const unsigned int length = oldSize + maxOf(oldSize, fillLength);
     int* newStart = static_cast<int*>(CustomAlloc(length * sizeof(int)));
-    int* newFinish = newStart;
-    for (int* source = vector->start; source != vector->finish; ++source, ++newFinish)
-        *newFinish = *source;
-    *newFinish = value;
+    int* newFinish = static_cast<int*>(copyTrivial(vector->start, position, newStart));
+    for (unsigned int n = fillLength; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<int*>(copyTrivial(position, vector->finish, newFinish));
     CustomFree(vector->start, 0);
     vector->start = newStart;
-    vector->finish = newFinish + 1;
+    vector->finish = newFinish;
     vector->endOfStorage = newStart + length;
 }
 

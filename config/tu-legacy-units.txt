@@ -3,8 +3,6 @@ accelerometer-base-clear
 accelerometer-base-trace
 accelerometer-glf-moved
 accelerometer-platform-forwarders
-achievement-update-rule
-achievement-update-stat
 achievements-localization
 activate-accelerometer
 actor-exit-climb-setup

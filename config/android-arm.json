@@ -4487,63 +4487,6 @@
         }
       }
     },
-    "achievement-update-rule": {
-      "source": "src/game/meta/AchievementUpdateRule.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN18AchievementManager10updateRuleEi": {
-          "kind": "code",
-          "address": "0x2cd139"
-        }
-      },
-      "external_functions": {
-        "_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE": {
-          "address": "0x2ccc51",
-          "size": 172,
-          "sha256": "e1ad8e5b110bedadcb0fa5e16c6e410994643287d8dd5848fc6b54d84434aaee"
-        },
-        "_ZN18AchievementManager16checkAchievementEi": {
-          "address": "0x2cd0f5",
-          "size": 68,
-          "sha256": "47598f43e073397084dd4f2de5b189b50888d0a0c1a694cf158432b1f6382a68"
-        }
-      },
-      "external_globals": {
-        "_ZN18AchievementManager7s_rulesE": {
-          "address": "0xaa54a8",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_offset": "0x424458",
-            "load_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-          }
-        }
-      },
-      "verification_mode": "miami_achievement_update_rule_v1",
-      "context": "config/android-arm-achievement-update-rule-context.json",
-      "context_sha256": "e5ffe4bc37e9da9661a94c5adcabec39a9292166a36774b49febe008a2d7e361"
-    },
     "game-object-manager-load-spawn-points": {
       "source": "src/game/world/GameObjectManagerLoadSpawnPoints.cpp",
       "flags": [
@@ -7317,58 +7260,6 @@
           "sha256": "0606211adee2f17c67ea8192cd40fa5920989970a867a40e19f952de7ff2078d"
         }
       }
-    },
-    "achievement-update-stat": {
-      "source": "src/game/meta/AchievementUpdateStat.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN18AchievementManager10updateStatEi": {
-          "kind": "code",
-          "address": "0x2cd1a1"
-        }
-      },
-      "external_functions": {
-        "_ZN18AchievementManager10updateRuleEi": {
-          "address": "0x2cd139",
-          "size": 104,
-          "sha256": "f411b720613153e56feb625f6c5298c00fc3d2b0c20502f676318b992d764f31"
-        }
-      },
-      "external_globals": {
-        "_ZN18AchievementManager7s_statsE": {
-          "address": "0xaa54a4",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_offset": "0x424454",
-            "load_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-          }
-        }
-      },
-      "verification_mode": "miami_achievement_update_stat_v1",
-      "context": "config/android-arm-achievement-update-stat-context.json",
-      "context_sha256": "8b3eedb6cc068436089b325694faacd1dcc7deb38aa08b2a97bbfea3a80eba66"
     },
     "soundfade-clean": {
       "source": "src/game/audio/SoundFadeClean.cpp",
@@ -80414,6 +80305,7 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
+        "-finline-limit=72",
         "-fstack-protector"
       ],
       "symbols": {
@@ -80488,6 +80380,14 @@
         "_ZN18AchievementManager16checkAchievementEi": {
           "kind": "code",
           "address": "0x2cd0f5"
+        },
+        "_ZN18AchievementManager10updateRuleEi": {
+          "kind": "code",
+          "address": "0x2cd139"
+        },
+        "_ZN18AchievementManager10updateStatEi": {
+          "kind": "code",
+          "address": "0x2cd1a1"
         },
         "_ZN18AchievementManager10setMaxStatEii": {
           "kind": "code",
@@ -80740,11 +80640,6 @@
           "size": 84,
           "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
         },
-        "_ZN18AchievementManager10updateStatEi": {
-          "address": "0x2cd1a1",
-          "size": 88,
-          "sha256": "4c8e6f88441d0e784328a7ec4c8687677514ee59080d33f3ba73cdbbfc8239ce"
-        },
         "_ZN6Script3runEv": {
           "address": "0x2e7be1",
           "size": 14,
@@ -80858,6 +80753,12 @@
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
         },
+        "memmove": {
+          "address": "0x27e538",
+          "size": 12,
+          "sha256": "cb438910d9ce0805c8719499f1f5a5d9ace1e4017c021410627d2e1d8d91e4eb",
+          "plt_got": "0x673c08"
+        },
         "sprintf": {
           "address": "0x27eee0",
           "size": 12,
@@ -80918,10 +80819,14 @@
         }
       },
       "local_extras": {
-        "_Z34achievementIntVectorInsertOverflowP13GameIntVectorPiRKi": {
+        "_ZL34achievementIntVectorInsertOverflowP13GameIntVectorPiRKijb.clone.0": {
           "retail_name": "_ZNSt6vectorIi13GameAllocatorIiEE18_M_insert_overflowEPiRKiRKSt11__true_typejb.clone.4",
           "address": "0x2cdbb5",
-          "size": 88
+          "size": 88,
+          "verified": {
+            "sha256": "f1e0f66196ebadce2aee2f0dad3eb901428e04233f82caaccb0e2341e433693e",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       },
       "discarded_definitions": [

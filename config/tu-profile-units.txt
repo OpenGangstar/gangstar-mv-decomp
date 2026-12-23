@@ -3,8 +3,6 @@
 # profile; it must keep a bespoke mode. kind "residual": a default/generic-mode unit that cannot join its TU unit,
 # for the reason given (e.g. flags the TU unit cannot take). Shrink-only: remove a line when the unit joins its TU unit.
 # Every unit listed must exist and stay legacy; no TU unit may select its symbols.
-achievement-update-rule	profile	profile
-achievement-update-stat	profile	profile
 achievements-localization	profile	profile
 android-touch-event	residual	AndroidTouchEvent needs -fno-data-sections for its anchored .bss statics; the app.cpp TU unit needs -fdata-sections for its named .rodata arrays (legacy-a)
 application-instance	profile	profile
