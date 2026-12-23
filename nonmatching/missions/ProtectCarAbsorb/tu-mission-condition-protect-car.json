@@ -1,0 +1,73 @@
+{
+  "tu-mission-condition-protect-car": {
+    "source": "nonmatching/missions/ProtectCarAbsorb/MissionConditionProtectCar.cpp",
+    "flags": [
+      "-O2",
+      "-march=armv5te",
+      "-mthumb",
+      "-fPIC",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-fno-rtti",
+      "-fno-exceptions",
+      "-fno-unwind-tables",
+      "-fno-asynchronous-unwind-tables",
+      "-mtune=xscale",
+      "-fno-strict-aliasing"
+    ],
+    "symbols": {
+      "_ZN26MissionConditionProtectCar8evaluateEi": {
+        "kind": "code",
+        "address": "0x2e62a1"
+      },
+      "_ZN26MissionConditionProtectCar4drawEv": {
+        "kind": "code",
+        "address": "0x2e62cd"
+      },
+      "_ZNK26MissionConditionProtectCar5causeEv": {
+        "kind": "code",
+        "address": "0x2e62d1"
+      },
+      "_ZN26MissionConditionProtectCarD1Ev": {
+        "kind": "code",
+        "address": "0x2e6319"
+      },
+      "_ZN26MissionConditionProtectCarD0Ev": {
+        "kind": "code",
+        "address": "0x2e6351"
+      },
+      "_ZN26MissionConditionProtectCarD2Ev": {
+        "kind": "code",
+        "address": "0x2e6365"
+      }
+    },
+    "verification_mode": "miami_tu_v1",
+    "tu": {
+      "name": "MissionConditionProtectCar.cpp",
+      "file_symbol_index": 6346
+    },
+    "external_functions": {
+      "_ZN11CHudManager18useSpyBGInSpyGaugeEv": {
+        "address": "0x2b5d1d",
+        "size": 12,
+        "sha256": "38f0127ebe789681835a65d2fc161eca0e575f9da9328ba227c45e52de166492"
+      },
+      "_ZdlPv": {
+        "address": "0x281425",
+        "size": 10,
+        "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+      }
+    },
+    "external_globals": {
+      "_ZN11CHudManager12s_hudManagerE": {
+        "got_slot": "0x67702c"
+      },
+      "_ZTV17IMissionCondition": {
+        "got_slot": "0x675aa4"
+      }
+    },
+    "extra_definitions": [
+      "_ZTV26MissionConditionProtectCar"
+    ]
+  }
+}
