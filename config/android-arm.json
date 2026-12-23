@@ -13791,33 +13791,6 @@
         "_ZN12SlideControl12processTouchEl"
       ]
     },
-    "hud-wanted-meter-draw2d-thunk": {
-      "source": "src/game/hud/WantedMeterDraw2dThunk.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZThn4_NK11WantedMeter6draw2dEv": {
-          "kind": "code",
-          "address": "0x2bfd98"
-        }
-      },
-      "extra_definitions": [
-        "_ZNK11WantedMeter6draw2dEv"
-      ]
-    },
     "cash-draw2d-thunk": {
       "source": "src/game/ui/CashDraw2dThunk.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -44590,6 +44563,14 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZThn4_NK11WantedMeter6draw2dEv": {
+          "kind": "code",
+          "address": "0x2bfd98"
+        },
+        "_ZNK11WantedMeter6draw2dEv": {
+          "kind": "code",
+          "address": "0x2bfdad"
+        },
         "_ZN11WantedMeter6updateEd": {
           "kind": "code",
           "address": "0x2bfdd5"
@@ -44639,6 +44620,11 @@
           "size": 140,
           "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
         },
+        "_ZN10AnimObject4DrawEv": {
+          "address": "0x363201",
+          "size": 84,
+          "sha256": "e497b14a6df7f7473bd74257d5a53257d4486a4d8dc3416c3192c974ee9c544e"
+        },
         "_ZN10AnimObject7SetAnimEi": {
           "address": "0x3630ed",
           "size": 40,
@@ -44663,6 +44649,11 @@
           "address": "0x2ba845",
           "size": 48,
           "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
+        "_ZN18WantedLevelManager11getInstanceEv": {
+          "address": "0x28861d",
+          "size": 56,
+          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
         },
         "_ZNK7ASprite10GetFModuleEi": {
           "address": "0x3634a9",
@@ -44719,7 +44710,10 @@
           "size": 72,
           "sha256": "65b899461d0ba8251559bd45bf0f1fcf8c206a5dfe1c180dd6ebd84f50a0d03d"
         }
-      }
+      },
+      "extra_definitions": [
+        "_ZTV11WantedMeter"
+      ]
     },
     "tu-scene-animation-set": {
       "source": "src/game/characters/SceneAnimationSet.cpp",

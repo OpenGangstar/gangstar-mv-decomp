@@ -504,11 +504,6 @@
       "base_path": "build/android-arm/base/slide-control-process-touch.objdiff.elf"
     },
     {
-      "name": "hud-wanted-meter-draw2d-thunk",
-      "target_path": "build/android-arm/target/hud-wanted-meter-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/hud-wanted-meter-draw2d-thunk.objdiff.elf"
-    },
-    {
       "name": "cash-draw2d-thunk",
       "target_path": "build/android-arm/target/cash-draw2d-thunk.o",
       "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
