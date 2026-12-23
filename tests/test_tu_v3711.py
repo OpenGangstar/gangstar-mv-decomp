@@ -81,6 +81,9 @@ class ObjectTests(unittest.TestCase):
                          "_GLOBAL__I_C__work_dir_src_game_world_World.cpp")
         bare = initializer_object(func_name="_GLOBAL__I_src_game_world_World.cpp")
         self.assertEqual(g.object_symbol_name(bare, unit(), NAME), "_GLOBAL__I_src_game_world_World.cpp")
+        # GCC drops everything up to the last slash, so a Linux host leaves only the file name.
+        short = initializer_object(func_name="_GLOBAL__I_World.cpp")
+        self.assertEqual(g.object_symbol_name(short, unit(), NAME), "_GLOBAL__I_World.cpp")
         # Every other selection keeps its own name.
         self.assertEqual(g.object_symbol_name(obj, unit(), OTHER), OTHER)
 
@@ -88,6 +91,9 @@ class ObjectTests(unittest.TestCase):
         for label, obj in {
                 "another source": initializer_object(func_name="_GLOBAL__I_src_game_world_WorldDescriptor.cpp"),
                 "name tail": initializer_object(func_name="_GLOBAL__I_xsrc_game_world_World.cpp"),
+                "another file name": initializer_object(func_name="_GLOBAL__I_WorldDescriptor.cpp"),
+                "file name tail": initializer_object(func_name="_GLOBAL__I_MyWorld.cpp"),
+                "file name in another directory": initializer_object(func_name="_GLOBAL__I_src_game_other_World.cpp"),
                 "none": initializer_object(func_name="helper"),
                 "two": initializer_object(extra_symbols=[Symbol("_GLOBAL__I_b", 1, 4, 2, 0, 1)])}.items():
             with self.subTest(label), self.assertRaisesRegex(ValueError, "exactly one static initializer"):
