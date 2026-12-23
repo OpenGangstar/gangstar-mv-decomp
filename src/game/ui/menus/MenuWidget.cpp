@@ -717,8 +717,8 @@ public:
 
 private:
     int firstRow;                   // +20
-    int unknown24;                  // +24
-    int unknown28;                  // +28
+    int dragFrame;                  // +24
+    int dragRow;                    // +28
     int frame;                      // +32
     gameswf::character* animation;  // +36
     unsigned char unknown40[56];
@@ -1554,6 +1554,57 @@ void Widgets::Statistics::UpdateLocalization()
             menu->setMenuFXText(name, emptyText, false, false);
         }
     }
+}
+
+void Widgets::Statistics::OnEvent(RenderFX::Event& event)
+{
+    if (strcmp(event.characterName, scrollButtonName) != 0)
+        return;
+    MenuManager::s_waitForRelease = true;
+    switch (event.type) {
+    case 5: {
+        const gameswf::matrix matrix = event.character->get_world_matrix();
+        const float x = event.position.x;
+        const float y = event.position.y;
+        const gameswf::point input(x, y);
+        gameswf::point point;
+        matrix.transform(&point, input);
+        if (dragFrame == -1) {
+            const int currentFrame = animation->get_current_frame();
+            dragFrame = static_cast<int>(point.y / 20.0f + currentFrame);
+            dragRow = firstRow - 1;
+        }
+        const int frameOffset = static_cast<int>(dragFrame + point.y / -20.0f);
+        int rowOffset = frameOffset / 36;
+        if (frameOffset < 0)
+            --rowOffset;
+        const int newRow = statisticCount ? (dragRow + rowOffset) % (statisticCount + 4) : 0;
+        if (firstRow != newRow) {
+            firstRow = newRow;
+            if (newRow < 0)
+                firstRow = (statisticCount + 4) + newRow;
+            UpdateLocalization();
+        }
+        if (frameOffset < 0) {
+            const int remainder = frameOffset % 36;
+            frame = 35 - (remainder < 0 ? -remainder : remainder);
+        } else {
+            frame = frameOffset % 36;
+        }
+        renderFX->GotoFrame(animation, frame, false);
+        break;
+    }
+    case 6:
+        MenuManager::getInstance()->clearFocus();
+    case 1:
+        if (animation->get_play_state() != 0)
+            renderFX->GotoFrame(animation, frame, true);
+        dragFrame = -1;
+        firstRow = statisticCount ? (firstRow + (event.type != 6)) % (statisticCount + 4) : 0;
+        MenuManager::s_canRelease = true;
+        break;
+    }
+    event.consumed = true;
 }
 
 void Widgets::Achievements::OnEvent(RenderFX::Event& event)

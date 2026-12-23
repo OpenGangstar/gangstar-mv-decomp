@@ -12291,6 +12291,10 @@
         "_ZN7Widgets5About18UpdateLocalizationEv": {
           "kind": "code",
           "address": "0x360679"
+        },
+        "_ZN7Widgets10Statistics7OnEventERN8RenderFX5EventE": {
+          "kind": "code",
+          "address": "0x35f04d"
         }
       },
       "verification_mode": "miami_tu_v1",
