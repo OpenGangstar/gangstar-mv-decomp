@@ -39013,6 +39013,10 @@
           "kind": "code",
           "address": "0x2b5d59"
         },
+        "_ZN11CHudManager6updateEd": {
+          "kind": "code",
+          "address": "0x2b5ec5"
+        },
         "_ZN11CHudManager12setHUDWeaponEP6Weapon": {
           "kind": "code",
           "address": "0x2b62bd"
@@ -39399,6 +39403,88 @@
           "size": 12,
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
+        },
+        "_ZN10HudElement23setWasInRegionLastFrameEb": {
+          "address": "0x2ba969",
+          "size": 6,
+          "sha256": "16fedf83bd51f9cd31e16574086ed3a4fc94b2869900a7a3e9a4c96caaac6d07"
+        },
+        "_ZN10HudElement5blinkEbb": {
+          "address": "0x2ba939",
+          "size": 46,
+          "sha256": "f0dba6e29774b398ab529c75128d3503d609cec25e381dadb40352916308172a"
+        },
+        "_ZN11MenuManager11getInstanceEv": {
+          "address": "0x355edd",
+          "size": 84,
+          "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN6Player18showWeaponSelectorEv": {
+          "address": "0x327a75",
+          "size": 80,
+          "sha256": "531cb86c59b9ba98f05f14501e35abedef2dffefd366a1b8b8ff0703c7e3f20b"
+        },
+        "_ZN6Weapon4hideEv": {
+          "address": "0x2c565d",
+          "size": 70,
+          "sha256": "1a51b02947534af5a27798ec033ecc634299c50f087e5ed4f415e5de43a8bcc6"
+        },
+        "_ZN6Weapon4showEv": {
+          "address": "0x2c5611",
+          "size": 76,
+          "sha256": "af627c67c328fba179fad89b6ac11fd13341e688ac55d7d7449b5b6e777b1b30"
+        },
+        "_ZN9Character12stopShootingEv": {
+          "address": "0x30f199",
+          "size": 44,
+          "sha256": "a0ca5d376c175c4ddcaaeb8f6a2d5c904854cefe4796513183dd90fa6c760553"
+        },
+        "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
+          "address": "0x2836e9",
+          "size": 56,
+          "sha256": "d776a07e270a61b7dda06bcff3ca5e1e39df7b4ccb2612f8423c5fd6a09f5ac6"
+        },
+        "_ZNK11MenuManager14isCurrentStateEPKc": {
+          "address": "0x355309",
+          "size": 28,
+          "sha256": "bbdbf8fe6afd865a521f8205bec7b393b88993b29c8e7e7ce62d12cda24692d1"
+        },
+        "_ZNK11MenuManager8getDepthEv": {
+          "address": "0x354979",
+          "size": 12,
+          "sha256": "7d6a07e6f5f36a6bd3b8444411dd0953c228ebb4a3e0851b57e0d539353cc9f6"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "_ZNK15TouchScreenBase14getTouchIDListEPlj": {
+          "address": "0x367a49",
+          "size": 48,
+          "sha256": "be9cc7994dc87c73367084f445b617786109926ac06238c403b41c849ee8d473"
+        },
+        "_ZSt4sortIPlEvT_S1_": {
+          "address": "0x2b5e85",
+          "size": 64,
+          "sha256": "3361576b5edd6ec8309105faf695261c2ece6ad10929b79f05521bd8a1692041"
+        },
+        "__aeabi_d2iz": {
+          "address": "0x27ee44",
+          "size": 12,
+          "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
+          "plt_got": "0x673f0c"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
         }
       },
       "external_globals": {
@@ -39419,9 +39505,21 @@
         },
         "__dso_handle": {
           "got_slot": "0x674da8"
+        },
+        "_ZN10HudElement4s_dtE": {
+          "got_slot": "0x674300"
+        },
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
         }
       },
       "local_rodata": {
+        ".rodata._ZL21blockingTutorialState": {
+          "address": "0x5b8754",
+          "size": 20,
+          "sha256": "10d1021d548c2f734746173273f4eabfc1a56ff141673f165234e41cc4eea82f",
+          "merged_foreign": true
+        },
         ".rodata.str1.4": {
           "address": "0x5b98c4",
           "size": 60,
@@ -39445,6 +39543,15 @@
               "_ZZN11CHudManager5setupEvE6hudman"
             ]
           ]
+        }
+      },
+      "extra_definitions": [
+        "_ZTV11CHudManager"
+      ],
+      "comdat_referrers": {
+        "_ZTV11CHudManager": {
+          "sha256": "781dbecc65d21709907888eec7b3bdbe1ebbc6272a71ac92cb9df68ec88d7d74",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
         }
       }
     },
