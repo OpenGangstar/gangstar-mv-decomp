@@ -153,12 +153,19 @@ public:
     static bool isCharacter(const LevelObject* object);
 };
 
+// The constant pointer is what makes GCC keep the loaded value on the stack in Script::update.
+class EventManager {
+public:
+    static EventManager* const s_eventManager;
+    void refresh();
+};
+
 class IScriptCommand {
 public:
     virtual bool setup();
-    virtual void unknownSlot1();
-    virtual void unknownSlot2();
-    virtual void unknownSlot3();
+    virtual void skip();
+    virtual bool update(int elapsed);
+    virtual void end();
     virtual void revert();
     virtual void suspend();
     virtual void resume();
@@ -258,6 +265,7 @@ public:
     int getMissionID() const;
     void playScript(int id);
     void finalize();
+    void update(int elapsed);
     LevelObject* findObject(const char* name) const;
 
 private:
@@ -270,7 +278,7 @@ private:
     eState state;               // +24
     Script* parent;             // +28
     int context;                // +32
-    bool unknown24;             // +36
+    bool skippable;             // +36
 };
 
 class ScriptManager {
@@ -279,6 +287,7 @@ public:
     static LevelObject* findObject(const char* name);
     Script* getScript(int id, Script::eType type) const;
     const Script* getSaveOnScriptEnd() const;
+    bool areBlockingCommandsSkipped() const;
     void setSaveOnScriptEnd(const Script* script);
 };
 
@@ -450,12 +459,44 @@ void Script::finalize()
     }
 }
 
+void Script::update(int elapsed)
+{
+    EventManager* eventManager = EventManager::s_eventManager;
+    ScriptManager* manager = ScriptManager::getInstance();
+    if (getState() == STATE_RUNNING) {
+        if (!ended()) {
+            if (current == -1)
+                nextCommand();
+        }
+
+        bool advanced = true;
+        while (getState() == STATE_RUNNING && !ended() && advanced) {
+            if (manager->areBlockingCommandsSkipped()) {
+                if (!skippable) {
+                    advanced = false;
+                    continue;
+                }
+                commands[current]->skip();
+            } else {
+                advanced = commands[current]->update(elapsed);
+                if (!advanced)
+                    continue;
+            }
+            commands[current]->end();
+            nextCommand();
+            eventManager->refresh();
+        }
+    }
+    if (ended())
+        finalize();
+}
+
 // The command array is allocated through the tagged allocator and cleared. GCC expands the
 // functions from here on last to first, so the constructor and destructor come before findObject:
 // retail's string pool holds findObject's names before the constructor's path.
 Script::Script(int capacity, eType type)
     : capacity(capacity), count(0), current(-1), type(type), commands(0), target(0),
-      state(STATE_LOCKED), parent(0), context(-1), unknown24(false)
+      state(STATE_LOCKED), parent(0), context(-1), skippable(false)
 {
     if (capacity > 0) {
         commands = static_cast<IScriptCommand**>(CustomAlloc(capacity * sizeof(int), SCRIPT_FILE, 64, 2));

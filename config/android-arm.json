@@ -38669,6 +38669,10 @@
           "kind": "code",
           "address": "0x2e7d45"
         },
+        "_ZN6Script6updateEi": {
+          "kind": "code",
+          "address": "0x2e7da9"
+        },
         "_ZNK6Script10findObjectEPKc": {
           "kind": "code",
           "address": "0x2e7e79"
@@ -38787,11 +38791,24 @@
           "size": 12,
           "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
           "plt_got": "0x673d14"
+        },
+        "_ZNK13ScriptManager26areBlockingCommandsSkippedEv": {
+          "address": "0x306d4d",
+          "size": 10,
+          "sha256": "6df6a909c227ffd61c3709f5f32b4fee93982b275c3eee1d05c781c947916cf4"
+        },
+        "_ZN12EventManager7refreshEv": {
+          "address": "0x370fa5",
+          "size": 86,
+          "sha256": "8be50c611284f194daf84000c81b0a990e8a932a4e5ae3e4009c9c37f0c9a209"
         }
       },
       "external_globals": {
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
+        },
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
         }
       },
       "local_rodata": {
