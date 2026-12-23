@@ -217,3 +217,9 @@ The displacement block would then run at about 2,770 and the quarter-pi test at 
 first block of the `north` arm may not contain a call with side effects, but it has the two `getLength` calls. No
 ordinary source form for this was found. It also would not settle the exchanged registers of self and result
 or the rotation clone, so the last attempt is unused.
+
+## Live range shrinking (worker r18-world, no new attempt)
+
+A dump of the C2 source shows that pass `128t.lrs` skips every region of this function. The largest basic
+block has 34 statements and the pass needs 39. In this form the pass therefore has no part in
+the remaining differences. Five of six attempts remain used.
