@@ -62114,6 +62114,26 @@
         "_ZNK9Character8canBurstEv": {
           "address": "0x3164e5",
           "kind": "code"
+        },
+        "_ZN9Character12getInVehicleER7Vehicle": {
+          "address": "0x310d45",
+          "kind": "code"
+        },
+        "_ZN9Character15getOutOfVehicleEbb": {
+          "address": "0x3159f1",
+          "kind": "code"
+        },
+        "_ZN9Character5driveERKN6glitch4core8vector3dIfEE": {
+          "address": "0x315601",
+          "kind": "code"
+        },
+        "_ZN9Character12correctCrashEv": {
+          "address": "0x313fa1",
+          "kind": "code"
+        },
+        "_ZN9Character18thrownOutOfVehicleEb": {
+          "address": "0x315be9",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -62261,6 +62281,11 @@
           "address": "0x2c12e1",
           "size": 60,
           "sha256": "b966287b45183fdce8f468580ffc958eb75eebc55ed2716ad29afefd881bdc57"
+        },
+        "_ZN15FactionsManager10isFriendlyEii": {
+          "address": "0x321d89",
+          "size": 40,
+          "sha256": "9055b5487076d9a7d9a58998fee65f2b55e399588158182593b8ed6f53004efa"
         },
         "_ZN15FactionsManager11getInstanceEv": {
           "address": "0x2c36fd",
@@ -62577,6 +62602,11 @@
           "size": 24,
           "sha256": "9ddf4cbc475fb577aa9eb0c3a8d8a8474b081ccbb2b8f43fd980f5f3ecd415fe"
         },
+        "_ZN7Vehicle7reverseEf": {
+          "address": "0x345df1",
+          "size": 24,
+          "sha256": "f608aca1d1cc8353dc90772b2f2f4217cdec621fca2f7fa35bbd87c27c5520d3"
+        },
         "_ZN7Vehicle8getWheelEi": {
           "address": "0x3465ad",
           "size": 26,
@@ -62812,6 +62842,11 @@
           "size": 6,
           "sha256": "ccc6a42a13ddebe7707591d9ac480ae781757f9cb3ed8ade6b2a6756ff6cb7b8"
         },
+        "_ZNK7Vehicle10isLeftDoorEi": {
+          "address": "0x346351",
+          "size": 8,
+          "sha256": "87cfae860c84acdc67cbfbf58ee297a484220297bb21245c2943626a4a80fd15"
+        },
         "_ZNK7Vehicle12isDoorClosedEb": {
           "address": "0x34638d",
           "size": 24,
@@ -62842,6 +62877,12 @@
           "size": 12,
           "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
           "plt_got": "0x673e2c"
+        },
+        "__aeabi_dcmplt": {
+          "address": "0x27ec04",
+          "size": 12,
+          "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
+          "plt_got": "0x673e4c"
         },
         "__aeabi_dmul": {
           "address": "0x27eeb0",
@@ -62926,6 +62967,12 @@
           "size": 12,
           "sha256": "9c00517f27e62c5caab694abbca6914dc057df49ccef8c5156128d8cfb2d2e2d",
           "plt_got": "0x673d00"
+        },
+        "acosf": {
+          "address": "0x27e8d4",
+          "size": 12,
+          "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
+          "plt_got": "0x673d3c"
         },
         "lrand48": {
           "address": "0x27f1c8",
@@ -63097,7 +63144,16 @@
           "address": "0x313269",
           "size": 200
         },
-        "_ZN6glitch4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE.clone.0": {
+        "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_.clone.0": {
+          "retail_name": "_ZN6glitch4core8vector3dIfE10rotateXYByEdRKS2_.clone.4",
+          "address": "0x313b85",
+          "size": 104,
+          "verified": {
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "sha256": "142805e561ef748bb769527521a39a4fcb4f41742f3dda30df237e05e4098612"
+          }
+        },
+        "_ZN6glitch4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE.clone.1": {
           "retail_name": "_ZN6glitch4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE.clone.2",
           "address": "0x3139c1",
           "size": 20,

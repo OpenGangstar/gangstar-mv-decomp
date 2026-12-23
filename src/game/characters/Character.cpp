@@ -462,6 +462,7 @@ class Application;
 
 class AnimationManager {
 public:
+    const Data::AnimationSet& getAnimationSet(int id) const;
     struct Clip {
         bool loop;
         bool started;
@@ -602,8 +603,18 @@ public:
     vector3d operator*(T scale) const { return vector3d(X * scale, Y * scale, Z * scale); }
     vector3d& operator*=(T value) { X *= value; Y *= value; Z *= value; return *this; }
     vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    vector3d& set(const T x, const T y, const T z) { X = x; Y = y; Z = z; return *this; }
+    T getLength() const { return (T)sqrt((double)(X*X + Y*Y + Z*Z)); }
+    void rotateXYBy(double degrees, const vector3d& center);
     T X, Y, Z;
 };
+
+template<class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+template<class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+template<class T> inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
 }
 }
 
@@ -2376,7 +2387,10 @@ public:
         struct { PhysicAttributes* physics__f56; };  // +0x18 character-init-physic
         struct { unsigned char _pz18[0x4]; };
     };
-    int unknown28;  // +0x1c character-helpers
+    union {
+        struct { int unknown28; };  // +0x1c character-helpers
+        struct { void* m_collisionBody__f8; };  // +0x1c character-throw-out-driver
+    };
     ObjectRegistry* registry;  // +0x20 character-visibility
     union {
         struct { unsigned char m_type; };  // +0x24 character-on-despawn
@@ -2390,6 +2404,15 @@ public:
 
 class Vehicle : public LevelObject {
 public:
+    int getRightExitAnimation() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[66])(this); }  // slot 66
+    int getLeftExitAnimation() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[65])(this); }  // slot 65
+    void stopDriving() { reinterpret_cast<void (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[61])(this); }  // slot 61
+    int getClosestEntryPoint(const Character& character) { return reinterpret_cast<int (*)(Vehicle*, const Character&)>((*reinterpret_cast<void* const* const*>(this))[59])(this, character); }  // slot 59
+    void openDoorFromInside(bool left);
+    int getFreeRightSeat() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[64])(this); }
+    int getFreeLeftSeat() { return reinterpret_cast<int (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[63])(this); }
+    void reverse(float value);
+    bool isLeftDoor(int door) const;
     Wheel* getWheel(int index);
     void steer(bool left, float amount) { reinterpret_cast<void (*)(Vehicle*, bool, float)>((*reinterpret_cast<void* const* const*>(this))[68])(this, left, amount); }  // slot 68
     bool hasDoors() { return reinterpret_cast<bool (*)(Vehicle*)>((*reinterpret_cast<void* const* const*>(this))[77])(this); }  // slot 77
@@ -2494,7 +2517,10 @@ public:
     Character* tagger;  // +0x114 character-helpers
     unsigned char _g124[0xc];
     bool animationLocked;  // +0x124 character-eject-from-vehicle
-    unsigned char _g150[0x2b];
+    unsigned char _g144[0x1f];
+    int m_animationSetId;  // +0x144 character-throw-out-driver
+    float m_enterAnimationSpeed;  // +0x148 character-get-in-vehicle
+    float m_exitAnimationSpeed;  // +0x14c character-get-out-of-vehicle
     union {
         struct { glitch::scene::ISceneNode* driverDoor; glitch::scene::ISceneNode* passengerDoor; };  // +0x150 character-move-out-of-vehicle
         struct { glitch::scene::ISceneNode* doorNodes[2]; };  // +0x150 character-move-out-of-vehicle
@@ -2512,7 +2538,9 @@ public:
         struct { unsigned int m_flags; };  // +0x180 character-drive
         struct { unsigned char _pz180[0x4]; };
     };
-    unsigned char _g280[0xfc];
+    unsigned char _g198[0x14];
+    glitch::core::vector3d<float> m_front;  // +0x198 character-correct-crash
+    unsigned char _g280[0xdc];
     union {
         struct { Character* driver__f62; };  // +0x280 character-die
         struct { Character* m_driver; };  // +0x280 character-move-to-vehicle
@@ -2646,6 +2674,17 @@ public:
 
 class Character : public LevelObject, public CharacterCore, public IEventReceiver {
 public:
+    bool isInAVehicle__i() const { return (movementFlags & 0x400) && getVehicle(); }
+    bool isHighlighted2() const { if (!m_controller) return false; return m_controller->flags & 1; }
+    void hideHighlight() { if (m_controller && (m_controller->flags & 1)) vehicle->showHighlight(-1); }
+    bool isHighlighted() const { return m_controller && (m_controller->flags & 1); }
+    void playIfAvailable(int animation) { if (AnimationManager::getInstance()->getAnimation(animationSet, animation) > 0) setAnimation2(animation, 1.0f, false, 6, 125, 0); }
+    void getOutOfVehicle(bool left, bool animate);
+    void thrownOutOfVehicle(bool left);
+    void throwOutDriver(bool left);
+    void drive(const vector3df& point);
+    void correctCrash();
+    void getInVehicle(Vehicle& target);
     bool hasFlag(unsigned int flag) const { return (movementFlags & flag) == flag; }
     float boundingHeight() { const BoundingBox* box = static_cast<const BoundingBox*>(getBoundingBox()); return box->maxEdge.Z - box->minEdge.Z; }
     void resetTurning(bool reorient);
@@ -2806,7 +2845,6 @@ public:
     void openVehicleDoorFromInside(bool left);
     void initInVehicle(Vehicle* value);
     void enterVehicle(bool left, bool getIn, bool);
-    void getInVehicle(Vehicle& value);
     void removeCollisions();
     bool isInDeepWater() const;
     LevelObject* asLevelObject() { return reinterpret_cast<LevelObject*>(this); }
@@ -3131,7 +3169,7 @@ public:
     float unknown1160;  // +0x488
     int state__f62;  // +0x48c character-die
     unsigned char _g498[0x8];
-    int unknown1176;  // +0x498
+    int crashSide;  // +0x498
     int maneuver;  // +0x49c character-bump-maneuver
     bool isShutDown;  // +0x4a0 character-scene-objects-and-ai
     bool unknown1185;  // +0x4a1
@@ -3303,6 +3341,7 @@ public:
     union {
         struct { bool closeToDestination; };  // +0x648 character-vehicle-moves
         struct { bool destinationReached; };  // +0x648 character-members
+        struct { unsigned char _q649[0x1]; bool exitingVehicle; };  // +0x649
         struct { unsigned char _pz648[0x4]; };
     };
     union {
@@ -3521,6 +3560,7 @@ const void* dispatch__f18() const { return *reinterpret_cast<const void* const*>
 
 class Player : public SavePositionInterface, public Character {
 public:
+    Vehicle* playerVehicle() { return reinterpret_cast<Vehicle* (*)(Player*)>((*reinterpret_cast<void* const* const*>(this))[17])(this); }  // slot 17 of the Player vtable at +0
     static Player* s_player;
     Attachment* attachment() { return reinterpret_cast<Attachment* (*)(Player*)>((*reinterpret_cast<void* const* const*>(this))[18])(this); }  // slot 18 of the Player vtable at +0
     virtual void unobservedSlot1();  // slot 1
@@ -3654,6 +3694,12 @@ public:
     static const Behavior* SHUTDOWN;
 };
 
+class WantedLevelManager {
+public:
+    static WantedLevelManager* getInstance();
+    void incrementMayhemPoints(int points);
+};
+
 class AIController {
 public:
     void setBehavior(const Behavior* behavior);
@@ -3698,6 +3744,7 @@ public:
 
 class FactionsManager {
 public:
+    bool isFriendly(int first, int second);
     static FactionsManager* getInstance();
     bool isHostile(int first, int second);
     int getReputationLevel(int first, int second);
@@ -3852,6 +3899,20 @@ private:
 
 extern "C" double sin(double);
 extern "C" double cos(double);
+extern "C" float acosf(float);
+
+template<class T> void glitch::core::vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
+{
+    degrees *= 3.14159265358979323846 / 180.0;
+    const T cs = (T)cos(degrees);
+    const T sn = (T)sin(degrees);
+    X -= center.X;
+    Y -= center.Y;
+    set((T)(X * cs - Y * sn), (T)(X * sn + Y * cs), Z);
+    X += center.X;
+    Y += center.Y;
+}
+
 extern "C" void* memcpy(void* destination, const void* source, unsigned int size);
 
 namespace glitch {
@@ -6570,4 +6631,194 @@ void Character::steerTowardDeepWater()
         car->steer(0, right / 250.0f + 1.0f);
     else
         car->steer(1, right / 250.0f + 1.0f);
+}
+
+void Character::getInVehicle(Vehicle& target)
+{
+    int targetDoor = doorIndex;
+    vehicle = &target;
+    bool left = target.isLeftDoor(targetDoor);
+    if (vehicle && !hasFlag(0x10000)) {
+        movementFlags |= 0x10000;
+        removeCollisions();
+        vehicle->immobilize();
+        if (left) {
+            if (!vehicle->m_driver
+                || FactionsManager::getInstance()->isFriendly(faction, vehicle->m_driver->faction)) {
+                if (vehicle->getFreeLeftSeat() != -1) {
+                    AnimationManager::getInstance()->switchAnimation(animationSet, 148, animationSet, 149);
+                    setAnimation2(148, vehicle->m_enterAnimationSpeed, false, 0, 125, 0);
+                } else {
+                    inVehicleTransition = true;
+                }
+            }
+        } else if (vehicle->getFreeRightSeat() != -1) {
+            AnimationManager::getInstance()->switchAnimation(animationSet, 148, animationSet, 150);
+            setAnimation2(148, vehicle->m_enterAnimationSpeed, false, 0, 125, 0);
+        } else {
+            inVehicleTransition = true;
+        }
+    }
+}
+
+void Character::correctCrash()
+{
+    vehicle->reverse(hasFlag(4) ? 1.0f : 0.5f);
+
+    vector3df position = vehicle->GetPosition();
+    vector3df away = destination - position;
+    away.rotateXYBy(90.0, vector3df());
+    float side = away.dotProduct(vehicle->GetFront());
+
+    vector3df toTarget = reachableDestination - vehicle->GetPosition();
+    float dot = toTarget.dotProduct(-vehicle->GetFront());
+    double distanceSQ = toTarget.getLengthSQ();
+    double distance = sqrt(distanceSQ);
+    float cosine = dot / (-vehicle->GetFront().getLength() * (float)distance);
+    float angle = acosf(glitch::core::clamp(cosine, -1.0f, 1.0f));
+    if (distanceSQ < 0.1)
+        angle = 0;
+
+    bool reset;
+    if (side > 0) {
+        if (crashSide == 2) {
+            crashSide = 1;
+            reset = false;
+        } else {
+            reset = crashSide == 0;
+        }
+        vehicle->steer(0, 1.0f);
+    } else {
+        if (crashSide == 2) {
+            crashSide = 0;
+            reset = false;
+        } else {
+            reset = crashSide == 1;
+        }
+        vehicle->steer(1, 1.0f);
+    }
+
+    if (vehicle->m_front.dotProduct(GetFront()) < 0 || angle < 0.2f || reset)
+        vehicle->flags &= ~0x80000u;
+}
+
+void Character::drive(const vector3df& point)
+{
+    if (hasFlag(0x100) && Player::s_player->playerVehicle())
+        vehicle->flags |= 0x10000000u;
+
+    vector3df toTarget = destination - vehicle->GetPosition();
+    vector3df away = toTarget;
+    away.rotateXYBy(90.0, vector3df());
+    float side = away.dotProduct(vehicle->GetFront());
+
+    float angle = 0.0f;
+    double distanceSQ = toTarget.getLengthSQ();
+    if (!(distanceSQ < 0.1)) {
+        float dot = toTarget.dotProduct(-vehicle->GetFront());
+        double distance = sqrt(distanceSQ);
+        float cosine = dot / (-vehicle->GetFront().getLength() * (float)distance);
+        angle = acosf(glitch::core::clamp(cosine, -1.0f, 1.0f));
+    }
+    float amount = angle > 1.57079633f ? 1.0f : angle / 1.57079633f;
+    if (side < 0)
+        vehicle->steer(0, amount);
+    else
+        vehicle->steer(1, amount);
+    if (maneuver != 4)
+        vehicle->accelerate(hasFlag(4) ? 1.0f : 0.5f);
+}
+
+void Character::getOutOfVehicle(bool left, bool animate)
+{
+    if (!vehicle)
+        return;
+
+    if (isHighlighted())
+        vehicle->showHighlight(-1);
+    movementFlags |= 0x10000;
+    vehicle->immobilize();
+    exitingVehicle = true;
+    if (hasFlag(0x2000000)) {
+        vehicle->removePassenger(this);
+        movementFlags &= ~0x2000000u;
+    }
+    movementFlags &= ~0x400u;
+    if (isCurrentPlayer() && getVehicle() && getVehicle()->GetMetatype() == 62)
+        WeaponManager::s_weaponManager->lockWeapon(4, *Player::s_player->getWeaponInfos());
+    if (vehicle->physics)
+        physics->SetPhysicInfo(*vehicle->physics, 0, 0);
+    show(false);
+    removeSubAnimation(0);
+
+    int animation;
+    if (left) {
+        animation = vehicle->getLeftExitAnimation();
+        reparentNodeAndInheritOrientation(vehicle->driverDoor, sceneNode);
+    } else {
+        animation = vehicle->getRightExitAnimation();
+        reparentNodeAndInheritOrientation(vehicle->passengerDoor, sceneNode);
+    }
+    if (animate && animation != -1) {
+        setAnimation2(animation, vehicle->m_exitAnimationSpeed, false, 0, 0, 0);
+    } else {
+        reparentToWorld();
+        inVehicleTransition = false;
+        setAnimation2(83, 1.0f, false, 6, 125, 0);
+        setAnimation2(91, 1.0f, false, 6, 125, 0);
+    }
+
+    if (this == vehicle->getDriver()) {
+        vehicle->stopDriving();
+        vehicle->setDriver(0);
+    }
+}
+
+void Character::thrownOutOfVehicle(bool left)
+{
+    if (!vehicle)
+        return;
+
+    movementFlags |= 0x10000;
+    removeSubAnimation(0);
+
+    int animation;
+    if (left) {
+        if (AnimationManager::getInstance()->getAnimation(animationSet, 145) >= 0)
+            animation = 145;
+        else if (vehicle->hasDoors()
+            && AnimationManager::getInstance()->getAnimation(animationSet, vehicle->getLeftEjectAnimation()) >= 0)
+            animation = vehicle->getLeftEjectAnimation();
+        else
+            animation = -1;
+    } else {
+        animation = AnimationManager::getInstance()->getAnimation(animationSet, 146) >= 0 ? 146 : -1;
+    }
+    if (animation >= 0) {
+        setAnimation2(animation, 1.0f, false, 6, 125, 0);
+    } else {
+        if (left)
+            reparentNodeAndInheritOrientation(vehicle->driverDoor, sceneNode);
+        else
+            reparentNodeAndInheritOrientation(vehicle->passengerDoor, sceneNode);
+        if (isInDeepWater())
+            setAnimation2(134, 1.0f, false, 6, 125, 0);
+        else
+            setAnimation2(73, 1.0f, false, 6, 125, 0);
+        finishThrownOutOfVehicle();
+    }
+    reparentToWorld();
+    glitch::core::CMatrix4<float> transform(sceneNode->getRelativeTransformation__f7());
+    transform[14] = vehicle->GetPosition().Z;
+    if (GameObjectManager::isBoat(vehicle))
+        transform[14] += 50.0f;
+    sceneNode->setRelativeTransformation__f7(transform);
+    physics->SetPhysicInfo(*vehicle->physics, 0, 0);
+
+    if (this == vehicle->getDriver()) {
+        if (isHighlighted())
+            vehicle->showHighlight(-1);
+        vehicle->stopDriving();
+        vehicle->setDriver(0);
+    }
 }
