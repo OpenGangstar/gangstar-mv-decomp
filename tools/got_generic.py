@@ -1366,13 +1366,17 @@ def proof_spec(spec):
 
 def object_symbol_name(image, spec, name):
     """The name *name* has in the unit's compiled or linked image. Only the credited static
-    initializer differs, and only in the input path GCC was given: ours ends in the unit's source."""
+    initializer differs, and only in the input path GCC was given. GCC drops everything up to the
+    last `/`, so ours ends in the unit's source when the host spells the path with backslashes and
+    is the bare file name when it uses slashes."""
     if name != credited_initializer(spec):
         return name
     found = [s.name for s in _symbol_table(image) if s.name.startswith(STATIC_INIT_PREFIX)]
     source = input_path_name(spec["source"])
-    require(len(found) == 1 and (found[0] == STATIC_INIT_PREFIX + source or found[0].endswith("_" + source)),
-            f"{name}: the image needs exactly one static initializer, named after {spec['source']}")
+    basename = input_path_name(spec["source"].rsplit("/", 1)[-1])
+    require(len(found) == 1 and (found[0] in (STATIC_INIT_PREFIX + source, STATIC_INIT_PREFIX + basename)
+                                 or found[0].endswith("_" + source)),
+            f"{name}: the image needs exactly one static initializer, named after {spec['source']}; found {found}")
     return found[0]
 
 
