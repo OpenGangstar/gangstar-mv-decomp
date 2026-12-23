@@ -932,8 +932,8 @@ def validate_string_merge_keys(spec, section, entry, start):
 
 def tail_merge_model(raw, label):
     """got-tools-v3.7.13: what GNU ld 2.19's SEC_MERGE|SEC_STRINGS pass (bfd/merge.c) makes of one
-    `.rodata.str1.4` input section: ([[offset, container offset]], {compiled offset: linked offset},
-    linked bytes). A string is dropped when it is the tail (NUL included) of a longer string and
+    `.rodata.str1.4` input section whose strings all start 4-aligned: ([[offset, container
+    offset]], {compiled offset: linked offset}, linked bytes). A string is dropped when it is the tail (NUL included) of a longer string and
     the length difference is a multiple of the 4-byte alignment; the others keep their order, each
     at the next 4-byte boundary. Refused: an empty or repeated string, a string that is not
     4-aligned, nonzero padding, or a string with more than one possible surviving container."""
@@ -3871,11 +3871,15 @@ def retail_string_start(retail, owner, start, ends):
 def check_linker_tail_choice(retail, section, owner, start, text):
     """got-tools-v3.7.13: retail *start* is the one address GNU ld gives a 4-aligned string *text*
     (NUL included) that it merges into the tail of a longer one. ld (bfd/merge.c: strrevcmp_align,
-    merge_strings) sorts the strings by their bytes read backwards, compared unsigned, a shorter one
-    first, and merges a string into the next longer one that ends with it at a multiple of the
-    alignment. So of all retail .rodata strings with *text* at a 4-aligned tail, the one holding
-    *start* must come first in that order. A 4-aligned occurrence whose string does not itself
-    start 4-aligned is ambiguous and refused. Returns the start of the containing string."""
+    merge_strings) sorts the strings by their length modulo the alignment, then by their bytes read
+    backwards, compared unsigned, a shorter one first. It merges a string into the next surviving
+    string if that one ends with it at a multiple of the alignment. Strings with *text* at a
+    4-aligned tail have equal lengths modulo 4, so of all of them in retail .rodata the one holding
+    *start* must come first by reversed bytes. The model assumes a merge group whose strings all
+    start 4-aligned; ld sorts a group with an unaligned string without the length step, which is not
+    covered. A 4-aligned occurrence whose string does not itself start 4-aligned is ambiguous and
+    refused. So is a containing string that a named retail symbol starts or a sized one covers: ld
+    never merges into a named object. Returns the start of the containing string."""
     require(len(text) > 1 and start % STRING_ALIGNMENT == 0, f"{section}: not a 4-aligned nonempty tail")
     ends = rodata_object_ends(retail)
     image = retail.read_at(owner.sh_addr, owner.sh_size)
@@ -3893,7 +3897,12 @@ def check_linker_tail_choice(retail, section, owner, start, text):
     best = min(row[0] for row in found)
     require(chosen[0][0] == best and sum(row[0] == best for row in found) == 1,
             f"{section}: ld would merge the string into another string than the one at {chosen[0][2]:#x}")
-    return chosen[0][2]
+    first = chosen[0][2]
+    require(not any(s.name and s.st_shndx and s.st_type != 3 and not MAPPING_SYMBOL.fullmatch(s.name)
+                    and s.st_value <= start and first < s.st_value + max(s.st_size, 1)
+                    for s in getattr(retail, "symbols", ())),
+            f"{section}: the containing string at {first:#x} is a named retail object, which ld never merges into")
+    return first
 
 
 def check_tail_merged_retail(retail, spec, pools, root=ROOT):
