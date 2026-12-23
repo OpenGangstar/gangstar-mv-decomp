@@ -30,8 +30,12 @@ private:
 int FileManager::_Debug_GetLoadedRessourcesCount()
 {
     int count = 0;
-    for (int i = 0; i < index->count; ++i) {
-        if (resources[i].loaded) ++count;
+    if (index->count > 0) {
+        int i = 0;
+        do {
+            if (resources[i].loaded)
+                ++count;
+        } while (++i != index->count);
     }
     return count;
 }
