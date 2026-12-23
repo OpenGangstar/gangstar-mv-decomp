@@ -134,6 +134,13 @@ public:
     static bool s_isInMainMenu;
 };
 
+struct ExitInfo;
+
+class PhysicAttributes {
+public:
+    static unsigned short MATERIAL_TYPE_SIDEWALK;
+};
+
 class LevelObject {
 public:
     // Level-object type per type id. handleStickMove reads it signed;
@@ -147,6 +154,82 @@ public:
 
 class Vehicle : public LevelObject {
 public:
+    virtual void unknownVehicleSlot1();
+    virtual void unknownVehicleSlot2();
+    virtual void unknownVehicleSlot3();
+    virtual void unknownVehicleSlot4();
+    virtual void unknownVehicleSlot5();
+    virtual void unknownVehicleSlot6();
+    virtual void unknownVehicleSlot7();
+    virtual void unknownVehicleSlot8();
+    virtual void unknownVehicleSlot9();
+    virtual void unknownVehicleSlot10();
+    virtual void unknownVehicleSlot11();
+    virtual void unknownVehicleSlot12();
+    virtual void unknownVehicleSlot13();
+    virtual void unknownVehicleSlot14();
+    virtual void unknownVehicleSlot15();
+    virtual void unknownVehicleSlot16();
+    virtual void unknownVehicleSlot17();
+    virtual void unknownVehicleSlot18();
+    virtual void unknownVehicleSlot19();
+    virtual void unknownVehicleSlot20();
+    virtual void unknownVehicleSlot21();
+    virtual void unknownVehicleSlot22();
+    virtual void unknownVehicleSlot23();
+    virtual void unknownVehicleSlot24();
+    virtual void unknownVehicleSlot25();
+    virtual void unknownVehicleSlot26();
+    virtual void unknownVehicleSlot27();
+    virtual void unknownVehicleSlot28();
+    virtual void unknownVehicleSlot29();
+    virtual void unknownVehicleSlot30();
+    virtual void unknownVehicleSlot31();
+    virtual void unknownVehicleSlot32();
+    virtual void unknownVehicleSlot33();
+    virtual void unknownVehicleSlot34();
+    virtual void unknownVehicleSlot35();
+    virtual void unknownVehicleSlot36();
+    virtual void unknownVehicleSlot37();
+    virtual void unknownVehicleSlot38();
+    virtual void unknownVehicleSlot39();
+    virtual void unknownVehicleSlot40();
+    virtual void unknownVehicleSlot41();
+    virtual void unknownVehicleSlot42();
+    virtual void unknownVehicleSlot43();
+    virtual void unknownVehicleSlot44();
+    virtual void unknownVehicleSlot45();
+    virtual void unknownVehicleSlot46();
+    virtual void unknownVehicleSlot47();
+    virtual void unknownVehicleSlot48();
+    virtual void unknownVehicleSlot49();
+    virtual void unknownVehicleSlot50();
+    virtual void unknownVehicleSlot51();
+    virtual void unknownVehicleSlot52();
+    virtual void unknownVehicleSlot53();
+    virtual void unknownVehicleSlot54();
+    virtual void unknownVehicleSlot55();
+    virtual void unknownVehicleSlot56();
+    virtual void unknownVehicleSlot57();
+    virtual void unknownVehicleSlot58();
+    virtual void unknownVehicleSlot59();
+    virtual void unknownVehicleSlot60();
+    virtual void unknownVehicleSlot61();
+    virtual void unknownVehicleSlot62();
+    virtual void unknownVehicleSlot63();
+    virtual void unknownVehicleSlot64();
+    virtual void unknownVehicleSlot65();
+    virtual void unknownVehicleSlot66();
+    virtual void unknownVehicleSlot67();
+    virtual void unknownVehicleSlot68();
+    virtual void unknownVehicleSlot69();
+    virtual void unknownVehicleSlot70();
+    virtual void unknownVehicleSlot71();
+    virtual void unknownVehicleSlot72();
+    virtual void unknownVehicleSlot73();
+    virtual void unknownVehicleSlot74();
+    virtual bool releaseOccupant(bool leftSide, const ExitInfo* info);  // slot 75 (+300)
+
     static bool s_radioOn;
 
     unsigned char unobserved37[603];
@@ -206,7 +289,7 @@ public:
     virtual void unknownCharacterSlot28();
     virtual void unknownCharacterSlot29();
     virtual void unknownCharacterSlot30();
-    virtual void unknownCharacterSlot31();
+    virtual const ExitInfo* getExitInfo();          // slot 31 (+124)
     virtual void unknownCharacterSlot32();
     virtual void unknownCharacterSlot33();
     virtual void unknownCharacterSlot34();
@@ -236,6 +319,7 @@ public:
     virtual void steer(bool released, float value); // slot 58 (+232)
 
     void useWeapon(bool secondary);
+    void teleportToNearestTriangle(unsigned short material);
 };
 
 class PlayerPrimary {
@@ -284,6 +368,7 @@ class Player : public PlayerPrimary, public Character {
 public:
     static Player* s_player;
     void switchWeapon(int direction, bool immediate);
+    void stopDriving(bool leftSide);
 
     unsigned char unobserved44[0x588 - 44];
     unsigned int stateFlags; // +0x588; 0x1000 = driving controls
@@ -543,6 +628,21 @@ void FlyingControlHandler::disableAccelerometer()
     if (target)
         target->turn = 0.0f;
     CameraManager::getInstance()->updateUpVector(0.0f);
+}
+
+void FlyingControlHandler::handleEnterCarButton(const EvVirtualButton* button)
+{
+    if (button->type != 2)
+        return;
+    if (__builtin_expect(target->releaseOccupant(true, Player::s_player->getExitInfo()), 0)) {
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        Player::s_player->stopDriving(true);
+    } else if (target->releaseOccupant(false, Player::s_player->getExitInfo())) {
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        Player::s_player->stopDriving(false);
+    } else {
+        target->driver->teleportToNearestTriangle(PhysicAttributes::MATERIAL_TYPE_SIDEWALK);
+    }
 }
 
 void FlyingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)

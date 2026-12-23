@@ -15,9 +15,11 @@
 // at +0x300). Partial private declarations only.
 //
 // onAnimate is declared first in BulletTraceManager, so it is the key function and this file
-// emits the vtable, VTT and construction vtables. PlayBulletTrace, render and the
+// emits the vtable, VTT and construction vtables. PlayBulletTrace and the
 // constructors are still open. The TU also carries glitch::ps::vHalf from the particle headers, whose static
 // initializer precedes the getBoundingBox guard in the TU's .bss.
+
+extern "C" void* memset(void* destination, int value, __SIZE_TYPE__ size);
 
 namespace std {
 template <typename CharT>
@@ -36,12 +38,24 @@ namespace core {
 template <typename T, memory::E_MEMORY_HINT Hint>
 class SAllocator;
 template <typename T>
-class CMatrix4;
+class CMatrix4 {
+public:
+    CMatrix4()
+    {
+        memset(M, 0, 16 * sizeof(T));
+        M[15] = M[10] = M[5] = M[0] = (T)1;
+        definitelyIdentityMatrix = true;
+    }
+
+    T M[16];
+    bool definitelyIdentityMatrix;
+};
 
 template <typename T>
 class vector3d {
 public:
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
     vector3d& operator=(const vector3d& other)
     {
         X = other.X;
@@ -49,6 +63,23 @@ public:
         Z = other.Z;
         return *this;
     }
+    vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    vector3d operator+(const vector3d& other) const
+    {
+        return vector3d(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d operator-(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d& operator*=(T scale)
+    {
+        X *= scale;
+        Y *= scale;
+        Z *= scale;
+        return *this;
+    }
+    vector3d& normalize();
 
     T X;
     T Y;
@@ -65,6 +96,13 @@ public:
     vector3d<T> MaxEdge;
 };
 
+template <typename T>
+inline vector3d<T> lerp(const vector3d<T>& from, const vector3d<T>& to, T t)
+{
+    const vector3d<T> delta = to - from;
+    return vector3d<T>(from.X + t * delta.X, from.Y + t * delta.Y, from.Z + t * delta.Z);
+}
+
 class quaternion {
 public:
     quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
@@ -80,10 +118,11 @@ public:
     // so IReferenceCounted's vtable is not emitted here.
     virtual ~IReferenceCounted() {}
     virtual void onDelete();
+    void grab() const { ++referenceCounter; }
     bool drop() const;
 
 private:
-    int referenceCounter;
+    mutable int referenceCounter;
     const char* debugName;
 };
 
@@ -105,26 +144,200 @@ extern inline __attribute__((gnu_inline)) IAttributeExchangingObject::~IAttribut
 }
 }  // namespace io
 
-namespace video {
-class CMaterial;
+inline void intrusive_ptr_add_ref(const IReferenceCounted* object)
+{
+    object->grab();
+}
+inline void intrusive_ptr_release(const IReferenceCounted* object)
+{
+    object->drop();
+}
 
+namespace video {
+class CMaterial {
+public:
+    unsigned char getTechnique() const;
+};
+class CVertexAttributeMap;
+class CDriverBinding : public IReferenceCounted {
+public:
+    virtual ~CDriverBinding();
+};
+
+enum E_BUFFER_MAP_ACCESS { EBMA_WRITE = 4, EBMA_WRITE_DISCARD = 5 };
+
+class IBuffer : public IReferenceCounted {
+public:
+    virtual ~IBuffer();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void commitMapped();            // +0x24
+
+    void* map(E_BUFFER_MAP_ACCESS access);
+    void unmap()
+    {
+        unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (flags & 0x20)
+            commitMapped();
+        mapState = 0;
+    }
+
+    unsigned char unknown0c[0x16 - 0x0c];
+    unsigned char flags;                    // +0x16
+    unsigned char mapState;                 // +0x17: low 5 bits = map count
+};
+
+class CVertexStreams;
+void intrusive_ptr_add_ref(const CVertexStreams* streams);
+void intrusive_ptr_release(const CVertexStreams* streams);
+}  // namespace video
+}  // namespace glitch
+
+namespace boost {
+template <class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px != 0)
+            intrusive_ptr_add_ref(px);
+    }
+    template <class U>
+    intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
+    {
+        if (px != 0)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px != 0)
+            intrusive_ptr_release(px);
+    }
+    T* get() const { return px; }
+    T* operator->() const { return px; }
+    operator bool() const { return px != 0; }
+
+private:
+    T* px;
+};
+
+// Instantiated (weak) elsewhere in the retail image.
+template <>
+intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}  // namespace boost
+
+namespace glitch {
+namespace video {
 class CVertexStreams {
 public:
     ~CVertexStreams();
-    int referenceCounter;
+
+    mutable int referenceCounter;
+    unsigned char unknown04[0x14 - 4];
+    boost::intrusive_ptr<IBuffer> buffer;   // +0x14: buffer of the first stream
 };
 
+inline void intrusive_ptr_add_ref(const CVertexStreams* streams)
+{
+    ++streams->referenceCounter;
+}
 inline void intrusive_ptr_release(CVertexStreams* streams)
 {
     if (__builtin_expect(--streams->referenceCounter == 0, 0))
         delete streams;
 }
-}  // namespace video
-
-inline void intrusive_ptr_release(IReferenceCounted* object)
+inline void intrusive_ptr_release(const CVertexStreams* streams)
 {
-    object->drop();
+    if (--streams->referenceCounter == 0)
+        delete streams;
 }
+
+// Keeps a buffer mapped for the lifetime of the object.
+template <E_BUFFER_MAP_ACCESS Access>
+class SMapBuffer {
+public:
+    explicit SMapBuffer(const boost::intrusive_ptr<IBuffer>& buffer)
+        : Buffer(buffer), Data(buffer->map(Access)) {}
+    ~SMapBuffer()
+    {
+        if (Data)
+            Buffer->unmap();
+    }
+    void* get() const { return Data; }
+
+private:
+    boost::intrusive_ptr<IBuffer> Buffer;
+    void* Data;
+};
+
+class CPrimitiveStream {
+public:
+    CPrimitiveStream(const boost::intrusive_ptr<IBuffer>& indexBuffer, unsigned int indexOffset,
+                     unsigned int indexCount, unsigned int vertexStart, unsigned int vertexEnd,
+                     unsigned short indexType, unsigned short primitiveType)
+        : IndexBuffer(indexBuffer), IndexOffset(indexOffset), IndexCount(indexCount),
+          VertexStart(vertexStart), VertexEnd(vertexEnd), IndexType(indexType),
+          PrimitiveType(primitiveType) {}
+
+    boost::intrusive_ptr<IBuffer> IndexBuffer;   // +0x00
+    unsigned int IndexOffset;                    // +0x04
+    unsigned int IndexCount;                     // +0x08
+    unsigned int VertexStart;                    // +0x0c
+    unsigned int VertexEnd;                      // +0x10
+    unsigned short IndexType;                    // +0x14, 0xff = none
+    unsigned short PrimitiveType;                // +0x16, 6 = triangles
+};
+
+enum E_TRANSFORMATION_STATE { ETS_VIEW, ETS_WORLD };
+
+class IVideoDriver {
+public:
+    virtual void unknownSlot0();
+    virtual void unknownSlot1();
+    virtual void unknownSlot2();
+    virtual void unknownSlot3();
+    virtual void unknownSlot4();
+    virtual void unknownSlot5();
+    virtual void unknownSlot6();
+    virtual void unknownSlot7();
+    virtual void unknownSlot8();
+    virtual void unknownSlot9();
+    virtual void unknownSlot10();
+    virtual void unknownSlot11();
+    virtual void unknownSlot12();
+    virtual void unknownSlot13();
+    virtual void drawPrimitives(const boost::intrusive_ptr<const CVertexStreams>& streams,
+                                const CPrimitiveStream& primitives, unsigned int flags,
+                                const boost::intrusive_ptr<CDriverBinding>& binding);  // +0x38
+    virtual void unknownSlot15();
+    virtual void unknownSlot16();
+    virtual void unknownSlot17();
+    virtual void unknownSlot18();
+    virtual void setTransform(E_TRANSFORMATION_STATE state,
+                              const core::CMatrix4<float>& matrix);                    // +0x4c
+
+    void draw(const boost::intrusive_ptr<const CVertexStreams>& streams,
+              const CPrimitiveStream& primitives)
+    {
+        drawPrimitives(streams, primitives, 0, boost::intrusive_ptr<CDriverBinding>());
+    }
+    void setMaterial(const boost::intrusive_ptr<CMaterial>& material, unsigned char technique,
+                     const boost::intrusive_ptr<CVertexAttributeMap>* attributeMap);
+    void setMaterial(const boost::intrusive_ptr<CMaterial>& material)
+    {
+        setMaterial(material, material ? material->getTechnique() : 0xff, 0);
+    }
+};
+}  // namespace video
 
 namespace ps {
 static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
@@ -210,6 +423,8 @@ struct AnimatorList {
 
 enum E_CULLING_TYPE { EAC_OFF = 0, EAC_FORCE_32BIT = 0x7fffffff };
 
+class ISceneNode;
+
 class ISceneManager {
 public:
     virtual void unknownSlot0();
@@ -223,6 +438,11 @@ public:
     virtual void unknownSlot8();
     virtual void registerNodeForRendering(void* node, void* data, int pass, int type,
                                           int layer, int order);  // +36
+
+    unsigned char unknown04[0x14 - 4];
+    video::IVideoDriver* videoDriver;       // +0x14
+    unsigned char unknown18[0xe4 - 0x18];
+    ISceneNode* activeCamera;               // +0xe4
 };
 
 // Virtual slots in the order of the retail _ZTV18BulletTraceManager primary vtable
@@ -292,6 +512,7 @@ public:
 
     void setAutomaticCulling(E_CULLING_TYPE state);
     const AnimatorList& getAnimators() const;
+    core::vector3d<float> getAbsolutePosition() const;
 
 protected:
     unsigned char unknown004[0x110 - 4];
@@ -302,25 +523,6 @@ protected:
 }  // namespace scene
 
 }  // namespace glitch
-
-namespace boost {
-template <class T>
-class intrusive_ptr {
-public:
-    ~intrusive_ptr()
-    {
-        if (px != 0)
-            intrusive_ptr_release(px);
-    }
-
-private:
-    T* px;
-};
-
-// Instantiated (weak) elsewhere in the retail image.
-template <>
-intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
-}  // namespace boost
 
 // Finishes an impact flash (defined in Weapon.cpp).
 void WepaonAnimCallback(glitch::scene::ITimelineController* controller, void* data);
@@ -334,6 +536,12 @@ struct BulletTraceRecord {
     float progress;                          // +0x2c
     float rate;                              // +0x30
     float width;                             // +0x34
+};
+
+// One corner of a trace triangle.
+struct BulletTraceVertex {
+    glitch::core::vector3d<float> position;
+    unsigned int color;
 };
 
 class BulletTraceManager : public glitch::scene::ISceneNode {
@@ -410,6 +618,39 @@ void BulletTraceManager::onAnimate(unsigned int)
             --i;
         }
     }
+}
+
+// Draws every trace as one triangle that faces the camera: two corners at the head, the width of
+// the trace apart, and one at the tail.
+void BulletTraceManager::render(void*)
+{
+    boost::intrusive_ptr<glitch::video::IBuffer> buffer(vertexStreams->buffer);
+    glitch::video::SMapBuffer<glitch::video::EBMA_WRITE_DISCARD> map(buffer);
+    BulletTraceVertex* vertices = static_cast<BulletTraceVertex*>(map.get());
+    const glitch::core::vector3d<float> camera = sceneManager->activeCamera->getAbsolutePosition();
+    sceneManager->videoDriver->setMaterial(material);
+    sceneManager->videoDriver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
+    for (int i = 0; i < traceCount; ++i) {
+        glitch::core::vector3d<float> head =
+            glitch::core::lerp(traces[i].start, traces[i].target, traces[i].current);
+        glitch::core::vector3d<float> tail =
+            glitch::core::lerp(traces[i].start, traces[i].target, traces[i].current - traces[i].rate);
+        glitch::core::vector3d<float> view = camera - head;
+        glitch::core::vector3d<float> along = tail - head;
+        glitch::core::vector3d<float> back = -view;
+        glitch::core::vector3d<float> side(along.Z * back.Y + view.Z * along.Y,
+                                           along.X * back.Z + view.X * along.Z,
+                                           along.Y * back.X + view.Y * along.X);
+        const float width = traces[i].width;
+        side.normalize();
+        side *= width;
+        vertices[i * 3].position = head;
+        vertices[i * 3 + 1].position = head + side;
+        vertices[i * 3 + 2].position = tail;
+    }
+    sceneManager->videoDriver->draw(vertexStreams,
+        glitch::video::CPrimitiveStream(boost::intrusive_ptr<glitch::video::IBuffer>(), 0,
+                                        traceCount * 3, 0, traceCount * 3, 0xff, 6));
 }
 
 BulletTraceManager::~BulletTraceManager()
