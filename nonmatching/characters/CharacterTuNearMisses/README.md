@@ -4,7 +4,8 @@ These forms were compiled inside `src/game/characters/Character.cpp` with the fl
 (GCC 4.4.0). To reproduce, apply `declarations.patch` to that file and append
 `CharacterTuNearMisses.cpp`. `declarations-2.patch` adds the declarations for `meleeHit`,
 `loadAnimationFiles`, `grabAllInOne`, `dropAllInOne` and `bindAnimation`; it applies to the version
-of the file that has `InitAllInOnes`. "Differing" counts non-relocation bytes that differ from retail.
+of the file that has `InitAllInOnes`. `Character.cpp` has since gained `meleeKick()`, the two `playMelee...SFX`
+declarations, `b2Body::SetLinearVelocity` and `operator*(float, b2Vec2)`; leave those out of the patches. "Differing" counts non-relocation bytes that differ from retail.
 
 | Function | Address | Size, compiled / retail | Differing | Attempts |
 |---|---|---|---|---|
@@ -110,7 +111,6 @@ These functions, except `getAttackableTarget`, use declarations that are already
 
 ## Other results in the merged unit, without a new source here
 
-- `meleeKick`: 516 / 516, 15 differing (order of the velocity store).
 - `teleportToNearestTriangle`: 274 / 274, 12 differing; three forms gave identical bytes.
 - `moveTo`: 184 / 184, 8 differing (`r0 = 0` is hoisted).
 - `aiSetDestination`: 280 / 280, 107 differing (placement of the isDriving block).

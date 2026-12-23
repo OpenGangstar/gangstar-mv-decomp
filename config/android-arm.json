@@ -61597,6 +61597,10 @@
         "_Z15DeinitAllInOnesv": {
           "address": "0x3148d1",
           "kind": "code"
+        },
+        "_ZN9Character9meleeKickEv": {
+          "address": "0x316e49",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -62600,6 +62604,16 @@
           "address": "0x314719",
           "size": 168,
           "sha256": "f7e587fabcc14e5acb0d7a35f98120bd46a6b06e2019d8d16652c278fa51dab0"
+        },
+        "_ZNK19CharacterSFXManager17playMeleeWooshSFXEP9Characteri": {
+          "address": "0x36bb79",
+          "size": 110,
+          "sha256": "cefbdc2668c8d24c8b4969896253e81d1a40b6a94384421c52388bfb232a2117"
+        },
+        "_ZNK19CharacterSFXManager18playMeleeAttackSFXEP9Characteri": {
+          "address": "0x36cda9",
+          "size": 122,
+          "sha256": "dab479008284e015fc17eb4e4e241f7d9898b295f5b53b061714107554eecf42"
         }
       },
       "external_globals": {
@@ -62716,6 +62730,9 @@
         },
         "gUseAllInOneAnims": {
           "got_slot": "0x67562c"
+        },
+        "_ZN9Character23onMeleeKickAnimationEndEPS_N16AnimationManager4ClipE": {
+          "got_slot": "0x675824"
         }
       },
       "extra_definitions": [
