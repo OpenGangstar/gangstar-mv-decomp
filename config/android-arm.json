@@ -89627,6 +89627,10 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZN9Predicate8evaluateERPiPK11LevelObjectb": {
+          "kind": "code",
+          "address": "0x2c9b11"
+        },
         "_GLOBAL__I_.._sources_Game_AI_Predicate.cpp": {
           "kind": "code",
           "address": "0x2c9af5",
@@ -89656,6 +89660,33 @@
         "address": "0x2c9af5",
         "size": 28,
         "sha256": "e5fe8771d9aad0a281a79722ed7f492e56035c1383615e5c202d2be05dc78fed"
+      },
+      "external_functions": {
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
+        }
+      },
+      "jump_tables": {
+        ".rodata._ZN9Predicate8evaluateERPiPK11LevelObjectb": {
+          "address": "0x5ba8dc",
+          "size": 92,
+          "sha256": "2160ba8e744da48c298c6598a490f9cf0dd1761b5031b94198adc3201da37fac"
+        }
       }
     }
   }
