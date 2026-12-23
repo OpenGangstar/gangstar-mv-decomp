@@ -68,38 +68,6 @@
         }
       }
     },
-    "touchscreen-win32-bounds": {
-      "source": "src/game/input/TouchScreenWin32.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZNK16TouchScreenWin3212getLeftBoundEv": {
-          "address": "0x3682d9",
-          "kind": "code"
-        },
-        "_ZNK16TouchScreenWin3213getRightBoundEv": {
-          "address": "0x3682dd",
-          "kind": "code"
-        },
-        "_ZNK16TouchScreenWin3211getTopBoundEv": {
-          "address": "0x3682e1",
-          "kind": "code"
-        },
-        "_ZNK16TouchScreenWin3214getBottomBoundEv": {
-          "address": "0x3682e5",
-          "kind": "code"
-        }
-      }
-    },
     "hud-element-flags": {
       "source": "src/game/hud/HudElement.cpp",
       "flags": [
@@ -55523,69 +55491,6 @@
         }
       }
     },
-    "input-touchscreen-win32-on-event": {
-      "source": "src/game/input/TouchScreenWin32OnEvent.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fno-data-sections"
-      ],
-      "symbols": {
-        "_ZN16TouchScreenWin327onEventERKN6glitch6SEventE": {
-          "kind": "code",
-          "address": "0x368319"
-        }
-      },
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        }
-      },
-      "external_globals": {
-        "_ZN9GS3DStuff13s_orientationE": {
-          "got_slot": "0x67450c"
-        },
-        "_ZTV7Point2DIsE": {
-          "got_slot": "0x6754c8"
-        }
-      },
-      "local_data": {
-        ".bss": {
-          "address": "0xaa93b0",
-          "size": 16,
-          "kind": "bss",
-          "objects": [
-            [
-              0,
-              12,
-              "_ZN6glitch2psL5vHalfE"
-            ],
-            [
-              12,
-              1,
-              "_ZZN16TouchScreenWin327onEventERKN6glitch6SEventEE6isDown"
-            ]
-          ]
-        }
-      },
-      "static_initializer": {
-        "address": "0x3682e9",
-        "size": 28,
-        "sha256": "8ea9cd290857e0c44bb43775f2f40fa58b1d0b777a991f61aee4bdef68af1c51"
-      }
-    },
     "hud-screen-touch-release": {
       "source": "src/game/hud/HudScreenTouchRelease.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -72749,26 +72654,6 @@
           "kind": "code",
           "address": "0x3672a1"
         },
-        "_ZN16TouchScreenWin32C1Ev": {
-          "kind": "code",
-          "address": "0x368491"
-        },
-        "_ZN16TouchScreenWin32C2Ev": {
-          "kind": "code",
-          "address": "0x3684cd"
-        },
-        "_ZN16TouchScreenWin32D0Ev": {
-          "kind": "code",
-          "address": "0x36844d"
-        },
-        "_ZN16TouchScreenWin32D1Ev": {
-          "kind": "code",
-          "address": "0x368409"
-        },
-        "_ZN16TouchScreenWin32D2Ev": {
-          "kind": "code",
-          "address": "0x368461"
-        },
         "_ZN17TouchScreenIPhoneC1Effff": {
           "kind": "code",
           "address": "0x368209"
@@ -72808,14 +72693,6 @@
         "_ZN18TouchScreenAndroidD2Ev": {
           "kind": "code",
           "address": "0x366f25"
-        },
-        "_ZThn472_N16TouchScreenWin32D0Ev": {
-          "kind": "code",
-          "address": "0x368438"
-        },
-        "_ZThn472_N16TouchScreenWin32D1Ev": {
-          "kind": "code",
-          "address": "0x3683f4"
         },
         "_ZN15TouchScreenBaseC1Ev": {
           "kind": "code",
@@ -72858,9 +72735,6 @@
         "_ZTV15TouchScreenBase": {
           "got_slot": "0x6765b8"
         },
-        "_ZTV16TouchScreenWin32": {
-          "got_slot": "0x6754d8"
-        },
         "_ZTV17TouchScreenIPhone": {
           "got_slot": "0x67509c"
         },
@@ -72869,21 +72743,15 @@
         },
         "_ZTV7Point2DIsE": {
           "got_slot": "0x6754c8"
-        },
-        "_ZTVN6glitch14IEventReceiverE": {
-          "got_slot": "0x6757f8"
         }
       },
       "extra_definitions": [
         "_ZN10IUpdatableD0Ev",
         "_ZN10IUpdatableD1Ev",
-        "_ZN6glitch14IEventReceiverD0Ev",
-        "_ZN6glitch14IEventReceiverD1Ev",
         "_ZN7Point2DIsED0Ev",
         "_ZN7Point2DIsED1Ev",
         "_ZTV10IUpdatable",
-        "_ZTV7Point2DIsE",
-        "_ZTVN6glitch14IEventReceiverE"
+        "_ZTV7Point2DIsE"
       ]
     },
     "ui-hud-element-structors": {
@@ -83647,6 +83515,171 @@
       "tu": {
         "name": "BulletTraceManager.cpp",
         "file_symbol_index": 11620
+      }
+    },
+    "tu-touch-screen-win32": {
+      "source": "src/game/input/TouchScreenWin32.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-data-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK16TouchScreenWin3212getLeftBoundEv": {
+          "kind": "code",
+          "address": "0x3682d9"
+        },
+        "_ZNK16TouchScreenWin3213getRightBoundEv": {
+          "kind": "code",
+          "address": "0x3682dd"
+        },
+        "_ZNK16TouchScreenWin3211getTopBoundEv": {
+          "kind": "code",
+          "address": "0x3682e1"
+        },
+        "_ZNK16TouchScreenWin3214getBottomBoundEv": {
+          "kind": "code",
+          "address": "0x3682e5"
+        },
+        "_ZThn472_N16TouchScreenWin327onEventERKN6glitch6SEventE": {
+          "kind": "code",
+          "address": "0x368304"
+        },
+        "_ZN16TouchScreenWin327onEventERKN6glitch6SEventE": {
+          "kind": "code",
+          "address": "0x368319"
+        },
+        "_ZThn472_N16TouchScreenWin32D1Ev": {
+          "kind": "code",
+          "address": "0x3683f4"
+        },
+        "_ZN16TouchScreenWin32D1Ev": {
+          "kind": "code",
+          "address": "0x368409"
+        },
+        "_ZThn472_N16TouchScreenWin32D0Ev": {
+          "kind": "code",
+          "address": "0x368438"
+        },
+        "_ZN16TouchScreenWin32D0Ev": {
+          "kind": "code",
+          "address": "0x36844d"
+        },
+        "_ZN16TouchScreenWin32D2Ev": {
+          "kind": "code",
+          "address": "0x368461"
+        },
+        "_ZN16TouchScreenWin32C1Ev": {
+          "kind": "code",
+          "address": "0x368491"
+        },
+        "_ZN16TouchScreenWin32C2Ev": {
+          "kind": "code",
+          "address": "0x3684cd"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZN15TouchScreenBaseC2Ev": {
+          "address": "0x367029",
+          "size": 140,
+          "sha256": "1ae88796765b0bd1d35f8037ab5d18f7e173d80bc0c86b1500b0c511fa53583b"
+        },
+        "_ZN15TouchScreenBaseD2Ev": {
+          "address": "0x3672a1",
+          "size": 76,
+          "sha256": "010897b1ba7a0032d396b95db1e27b528e600a567819bbf55f189c52c1c03660"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
+          "got_slot": "0x6740dc"
+        },
+        "_ZN9GS3DStuff13s_orientationE": {
+          "got_slot": "0x67450c"
+        },
+        "_ZTV16TouchScreenWin32": {
+          "got_slot": "0x6754d8"
+        },
+        "_ZTV7Point2DIsE": {
+          "got_slot": "0x6754c8"
+        },
+        "_ZTVN6glitch14IEventReceiverE": {
+          "got_slot": "0x6757f8"
+        }
+      },
+      "extra_definitions": [
+        "_ZN6glitch14IEventReceiverD0Ev",
+        "_ZN6glitch14IEventReceiverD1Ev",
+        "_ZTV16TouchScreenWin32",
+        "_ZTVN6glitch14IEventReceiverE"
+      ],
+      "local_data": {
+        ".bss": {
+          "address": "0xaa93b0",
+          "size": 16,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              1,
+              "_ZZN16TouchScreenWin327onEventERKN6glitch6SEventEE6isDown"
+            ]
+          ]
+        }
+      },
+      "static_initializer": {
+        "address": "0x3682e9",
+        "size": 28,
+        "sha256": "8ea9cd290857e0c44bb43775f2f40fa58b1d0b777a991f61aee4bdef68af1c51"
+      },
+      "tu": {
+        "name": "TouchScreenWin32.cpp",
+        "file_symbol_index": 16204
+      },
+      "comdat_referrers": {
+        "_ZTV16TouchScreenWin32": {
+          "sha256": "3244064c2fe33a200f00b37a5dc9fbec6a65b23c84a4f7afb4f5e4bfcd778ae2",
+          "relocations_sha256": "c9345c2324bd57afb9e873c742f13973d4583cf7cfe0ef54c836e805a5d35084"
+        }
+      },
+      "foreign_comdats": {
+        "_ZN6glitch14IEventReceiverD0Ev": {
+          "sha256": "c6172e48cb21c286c5de238d27c5c9b9df99cbb1c3ece1137221be285b8163d5",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN6glitch14IEventReceiverD1Ev": {
+          "sha256": "26c3f7c4d90ee7578495bb5e33b9db2778df40ab7fea34edf11db83962259507",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZTVN6glitch14IEventReceiverE": {
+          "sha256": "1cc845dbfe759e5bfe4a57a05a9850d76779b40062e74954aac878ed5f0e1dc3",
+          "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
+        }
       }
     }
   }

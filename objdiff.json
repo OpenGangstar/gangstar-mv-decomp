@@ -19,11 +19,6 @@
       "base_path": "build/android-arm/base/world-get-game-object-by-name.o"
     },
     {
-      "name": "touchscreen-win32-bounds",
-      "target_path": "build/android-arm/target/touchscreen-win32-bounds.o",
-      "base_path": "build/android-arm/base/touchscreen-win32-bounds.o"
-    },
-    {
       "name": "hud-element-flags",
       "target_path": "build/android-arm/target/hud-element-flags.o",
       "base_path": "build/android-arm/base/hud-element-flags.o"
@@ -4304,11 +4299,6 @@
       "base_path": "build/android-arm/base/input-touchscreen-glf-update.objdiff.elf"
     },
     {
-      "name": "input-touchscreen-win32-on-event",
-      "target_path": "build/android-arm/target/input-touchscreen-win32-on-event.o",
-      "base_path": "build/android-arm/base/input-touchscreen-win32-on-event.objdiff.elf"
-    },
-    {
       "name": "hud-screen-touch-release",
       "target_path": "build/android-arm/target/hud-screen-touch-release.o",
       "base_path": "build/android-arm/base/hud-screen-touch-release.objdiff.elf"
@@ -6062,6 +6052,11 @@
       "name": "tu-bullet-trace-manager",
       "target_path": "build/android-arm/target/tu-bullet-trace-manager.o",
       "base_path": "build/android-arm/base/tu-bullet-trace-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-touch-screen-win32",
+      "target_path": "build/android-arm/target/tu-touch-screen-win32.o",
+      "base_path": "build/android-arm/base/tu-touch-screen-win32.objdiff.elf"
     }
   ]
 }

@@ -3,7 +3,8 @@
 // TouchScreenWin32.h and src/game/core/Point2D.h.
 // MIT notice retained in ../rendering/WCH-LICENSE.txt.
 // Miami constructors and destructors of the touch screen classes. The
-// Android, Glf and Win32 variants are reconstructed from Miami retail assembly.
+// Android and Glf variants are reconstructed from Miami retail assembly; the
+// Win32 ones moved to the TouchScreenWin32.cpp TU unit.
 // update() is declared ahead of each destructor so that the class vtables
 // stay external to this translation unit.
 
@@ -141,17 +142,6 @@ private:
     short left, right, top, bottom;
 };
 
-class TouchScreenWin32 : public TouchScreenBase, public glitch::IEventReceiver {
-public:
-    TouchScreenWin32();
-    virtual bool OnEvent(const glitch::SEvent& event);
-    virtual ~TouchScreenWin32();
-    virtual short getLeftBound() const;
-    virtual short getRightBound() const;
-    virtual short getTopBound() const;
-    virtual short getBottomBound() const;
-};
-
 TouchScreenAndroid::~TouchScreenAndroid()
 {
 }
@@ -198,14 +188,4 @@ TouchScreenIPhone::TouchScreenIPhone(float left, float top, float right, float b
     this->top = static_cast<short>(top);
     this->bottom = static_cast<short>(bottom);
     s_touchScreenBase = this;
-}
-
-TouchScreenWin32::~TouchScreenWin32()
-{
-}
-
-TouchScreenWin32::TouchScreenWin32()
-{
-    s_touchScreenBase = this;
-    slotCount = 0;
 }

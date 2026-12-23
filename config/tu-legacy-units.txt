@@ -559,7 +559,6 @@ input-onfoot-sniper-activation
 input-onfoot-sniper-events
 input-structors
 input-touchscreen-glf-update
-input-touchscreen-win32-on-event
 input-vehicle-control-activation
 input-vehicle-control-events
 input-vehicle-radio-attack
@@ -1079,7 +1078,6 @@ touchscreen-iphone-touch-events
 touchscreen-platform-forwarders
 touchscreen-touch-id-array
 touchscreen-touch-id-list
-touchscreen-win32-bounds
 trail-accessors
 trail-mgr-constructor
 trail-mgr-destructor
