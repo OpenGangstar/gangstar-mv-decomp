@@ -3189,3 +3189,8 @@ functions and 629,346/915,850 code bytes.
 
 [tu-batch-16.md](docs/matches/tu-batch-16.md) adds the thunk of `Player::Update` and `SoundManager::endCutscene`
 to existing translation units. The repository reaches 7,600/8,016 functions and 629,670/915,850 code bytes.
+
+### TU rollout batch 17
+
+[tu-batch-17.md](docs/matches/tu-batch-17.md) adds 23 functions (5,430 bytes) to 15 existing translation units.
+The repository reaches 7,623/8,016 functions and 635,100/915,850 code bytes.
