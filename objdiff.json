@@ -179,11 +179,6 @@
       "base_path": "build/android-arm/base/menus-confirm-notify.elf"
     },
     {
-      "name": "slide-control-draw2d",
-      "target_path": "build/android-arm/target/slide-control-draw2d.o",
-      "base_path": "build/android-arm/base/slide-control-draw2d.elf"
-    },
-    {
       "name": "helicopter-apply-stop-condition",
       "target_path": "build/android-arm/target/helicopter-apply-stop-condition.o",
       "base_path": "build/android-arm/base/helicopter-apply-stop-condition.elf"
@@ -267,11 +262,6 @@
       "name": "menu-manager-text-accessors",
       "target_path": "build/android-arm/target/menu-manager-text-accessors.o",
       "base_path": "build/android-arm/base/menu-manager-text-accessors.o"
-    },
-    {
-      "name": "slide-control-reset",
-      "target_path": "build/android-arm/target/slide-control-reset.o",
-      "base_path": "build/android-arm/base/slide-control-reset.o"
     },
     {
       "name": "menu-manager-small-family",
@@ -1814,11 +1804,6 @@
       "base_path": "build/android-arm/base/hud-spy-gauge-draw2d-thunk.objdiff.elf"
     },
     {
-      "name": "slide-control-draw2d-thunk",
-      "target_path": "build/android-arm/target/slide-control-draw2d-thunk.o",
-      "base_path": "build/android-arm/base/slide-control-draw2d-thunk.objdiff.elf"
-    },
-    {
       "name": "cash-draw2d-thunk",
       "target_path": "build/android-arm/target/cash-draw2d-thunk.o",
       "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
@@ -2827,6 +2812,11 @@
       "name": "tu-spy-gauge",
       "target_path": "build/android-arm/target/tu-spy-gauge.o",
       "base_path": "build/android-arm/base/tu-spy-gauge.objdiff.elf"
+    },
+    {
+      "name": "tu-slide-control",
+      "target_path": "build/android-arm/target/tu-slide-control.o",
+      "base_path": "build/android-arm/base/tu-slide-control.objdiff.elf"
     }
   ]
 }

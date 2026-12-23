@@ -345,10 +345,7 @@ script-state-forwarders
 service-missions-got-focus
 set-param-if-present-color
 setup-render-layer
-slide-control-draw2d
-slide-control-draw2d-thunk
 slide-control-process-touch
-slide-control-reset
 sound-manager-begin-cutscene
 sound-manager-controls
 sound-manager-get-data-handle
