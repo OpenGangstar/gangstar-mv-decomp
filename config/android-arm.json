@@ -32329,6 +32329,10 @@
         "_ZN12MetroManager16updatePrePhysicsEv": {
           "kind": "code",
           "address": "0x323e5d"
+        },
+        "_ZN4Data9MetroPath4readEP11IStreamBase": {
+          "kind": "code",
+          "address": "0x324149"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -32382,6 +32386,16 @@
           "address": "0x323b49",
           "size": 246,
           "sha256": "3c8ed5d60e2820b1fe8d81c723d80d898b77e85b8681504b40d4ca9f70c2c97e"
+        },
+        "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
+          "address": "0x281889",
+          "size": 34,
+          "sha256": "bd62de353186ccbb2b5359a39e6a7e6578d496bae52a34b241d1ae70342bfe05"
+        },
+        "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_": {
+          "address": "0x2c9061",
+          "size": 14,
+          "sha256": "f6735f9898a2ee67ae356fee1a9d7ad2992ac25b17af0dc6895f37fa3912596f"
         },
         "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
           "address": "0x28e7bd",
@@ -32604,8 +32618,6 @@
       "kept_weak": [
         "_ZN12MetroManager9MetroPathC1ERKS0_",
         "_ZN12MetroManager9MetroPathD1Ev",
-        "_ZN4Data9MetroPath8finalizeEv",
-        "_ZN4Data9MetroPathD0Ev",
         "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_",
         "_ZNK5Metro7getBodyEv"
       ],
@@ -32615,9 +32627,18 @@
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5bdd08",
-          "size": 60,
-          "sha256": "d0a7948b13a9b7db4d75bb6f4853f5f07530b60e781d8266bf6c269e15cbee1a"
+          "address": "0x5bdcb4",
+          "size": 144,
+          "sha256": "d4f5b3cec69a55b1d570e6a6d06c3896e76e735815671bd52180f77b2aed0294"
+        }
+      },
+      "extra_definitions": [
+        "_ZTVN4Data9MetroPathE"
+      ],
+      "comdat_referrers": {
+        "_ZTVN4Data9MetroPathE": {
+          "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
+          "sha256": "5d636cd0073bba2691f4434ef7d504e47249bace59599f14e7618dd5cf145029"
         }
       }
     },

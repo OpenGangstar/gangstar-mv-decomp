@@ -36,6 +36,11 @@ inline void* operator new(unsigned int size, const char* file, int line, int cat
     return CustomAlloc(size, file, line, category);
 }
 
+inline void* operator new[](unsigned int size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
 #define METRO_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Metro.cpp"
 
 namespace glitch {
@@ -491,13 +496,55 @@ private:
     bool active;                                             // +12
 };
 
-class IStreamBase;
+class IStreamBase {
+public:
+    virtual ~IStreamBase() {}
+    virtual unsigned long long size() const = 0;
+    virtual bool canRead() const = 0;
+    virtual bool canWrite() const = 0;
+    virtual unsigned long long read(unsigned char* destination, unsigned long long size) = 0;
+};
+
+class StreamReader {
+public:
+    template<class T> static void readAs(IStreamBase* stream, T* value);
+    static bool readStringEx(IStreamBase* stream, char* text, unsigned long long length);
+};
+
+template<class T> inline void FromLittleEndian(T& value)
+{
+    int probe = 1;
+    if (*reinterpret_cast<unsigned char*>(&probe) == 0) {
+        unsigned char* first = reinterpret_cast<unsigned char*>(&value);
+        unsigned char* last = first + sizeof(T) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
+    }
+}
+
+// The generated record reader (strct/MetroPath_pystruct_read.h) reads its counts through the
+// stream and its integers through StreamReader.
+#define METRO_PATH_READ_FILE \
+    "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/MetroPath_pystruct_read.h"
+
+#define READ_COUNT(stream, field)                                                   \
+    stream->read(reinterpret_cast<unsigned char*>(&field), sizeof(field));          \
+    FromLittleEndian(field)
+
+#define READ_INT(stream, field)               \
+    StreamReader::readAs(stream, &field);     \
+    FromLittleEndian(field)
 
 namespace Data {
 class MetroPath {
 public:
-    // read is not matched yet; declared here, it is the key function and keeps the vtable
-    // external. Retail's D0 calls D1, hence noinline.
+    // Every member is inline, so the vtable is COMDAT here. Retail's D0 calls D1, hence
+    // noinline.
     virtual __attribute__((used, noinline)) ~MetroPath()
     {
         if (name)
@@ -509,11 +556,12 @@ public:
     virtual void read(IStreamBase* stream);
 
 private:
-    int nameCount;     // +4
-    char* name;        // +8
+    unsigned int nameCount;  // +4
+    char* name;              // +8
     int unknown12;
-    int pointCount;    // +16
-    float* points;     // +20
+    unsigned int pointCount; // +16
+    int* points;             // +20
+    int unknown24;
 };
 } // namespace Data
 
@@ -591,7 +639,7 @@ MetroManager::~MetroManager()
     m_instance = 0;
 }
 
-inline __attribute__((used)) void Data::MetroPath::finalize()
+inline void Data::MetroPath::finalize()
 {
     if (name) {
         delete[] name;
@@ -603,6 +651,27 @@ inline __attribute__((used)) void Data::MetroPath::finalize()
         points = 0;
         pointCount = 0;
     }
+}
+
+inline void Data::MetroPath::read(IStreamBase* stream)
+{
+    READ_COUNT(stream, nameCount);
+    if (name)
+        delete[] name;
+    name = static_cast<char*>(CustomAlloc(nameCount + 1, METRO_PATH_READ_FILE, 17, 2));
+    StreamReader::readStringEx(stream, name, nameCount);
+    name[nameCount] = 0;
+    READ_INT(stream, unknown12);
+    READ_COUNT(stream, pointCount);
+    if (points)
+        delete[] points;
+    if (pointCount > 0 && pointCount < 0xffffffff) {
+        points = new (METRO_PATH_READ_FILE, 33, 2) int[pointCount];
+        for (unsigned int i = 0; i < pointCount; ++i) {
+            READ_INT(stream, points[i]);
+        }
+    }
+    READ_INT(stream, unknown24);
 }
 
 inline MetroManager::MetroPath::MetroPath(const MetroPath& other)
