@@ -6445,6 +6445,10 @@
           "kind": "code",
           "address": "0x2e21d9"
         },
+        "_ZN5Trail19CreateMeshSceneNodeEv": {
+          "kind": "code",
+          "address": "0x2e2539"
+        },
         "_ZN5Trail4InitEiiiff": {
           "kind": "code",
           "address": "0x2e29c9"
@@ -6461,6 +6465,11 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_Z14GetVideoDriverv": {
+          "address": "0x28241d",
+          "size": 20,
+          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
         "_ZN11Application11GetInstanceEv": {
           "address": "0x282409",
           "size": 20,
@@ -6471,30 +6480,85 @@
           "size": 776,
           "sha256": "3f34f8d3d20897459268294c98b6fe6f7b90d19fce63ccfaecf2c93254452b11"
         },
-        "_ZN5Trail19CreateMeshSceneNodeEv": {
-          "address": "0x2e2539",
-          "size": 1168,
-          "sha256": "1bd2a625b63202ce6ed1715e3a9e3a2deb97bc9fb7ae598bf31f6a3a8c8498ba"
+        "_ZN5boost13intrusive_ptrIN6glitch5video14CVertexStreamsEED1Ev": {
+          "address": "0x2e1da1",
+          "size": 36,
+          "sha256": "c0596207e3f4fe494c272aef7e3bd11b7ff13b33bb2418d9ce10df4535abdf39"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video27CMaterialVertexAttributeMapEED1Ev": {
+          "address": "0x290a15",
+          "size": 36,
+          "sha256": "c414548ad2d096bf8195539dcbdd81375c914c8f71f5eeb733a98a4d9f3b21cd"
         },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
           "size": 36,
           "sha256": "1d4b31805e733b003bb351786a9a4849ed95f2472bce476a37a8cef3ec99a98c"
         },
-        "_ZN6glitch5video15SMapBufferWriteD1Ev": {
-          "address": "0x2e1e8d",
-          "size": 68,
-          "sha256": "109e9e9f80ff18c335c772db920397fd19fe65a3c0df230456c48a3ff0a6ab2f"
+        "_ZN6glitch5scene10ISceneNode19setAutomaticCullingENS0_14E_CULLING_TYPEE": {
+          "address": "0x3e95b1",
+          "size": 8,
+          "sha256": "24539f128c5260d6f6b667936b3938e697d0fe67ff8a9b98394f72213005b2bc"
+        },
+        "_ZN6glitch5scene14CMeshSceneNodeC1ERKN5boost13intrusive_ptrINS0_5IMeshEEEiRKNS_4core8vector3dIfEERKNS8_10quaternionESC_": {
+          "address": "0x3e8e95",
+          "size": 188,
+          "sha256": "8d897c6ed01416ac67d97cb6851f199e0021c6adcec645b241cba71ddc006956"
+        },
+        "_ZN6glitch5scene5CMesh13addMeshBufferERKN5boost13intrusive_ptrINS0_11CMeshBufferEEERKNS3_INS_5video9CMaterialEEERKNS3_INS8_27CMaterialVertexAttributeMapEEE": {
+          "address": "0x3f4d09",
+          "size": 66,
+          "sha256": "00ced4def7676bea7475c7c0e7b948b263c8cece3b09bd164f4263ad1fd54395"
+        },
+        "_ZN6glitch5scene5CMeshC1Ev": {
+          "address": "0x3f4559",
+          "size": 56,
+          "sha256": "1947a9f5815045efb6303a4010d286583cb5a5c44390782ce5e92efcd9cfe070"
+        },
+        "_ZN6glitch5video14CVertexStreams25updateHomogeneityInternalEb": {
+          "address": "0x42ac29",
+          "size": 60,
+          "sha256": "e8ca20801e96fb2cc46b9baa4d568a90ca7d59a727b0d788913668e500f8a351"
+        },
+        "_ZN6glitch5video14CVertexStreams8allocateEj": {
+          "address": "0x42b141",
+          "size": 92,
+          "sha256": "61ae267d473128e9eda1a64c105d2904fdef6e2171206610ff166f6022b53763"
+        },
+        "_ZN6glitch5video15CTextureManager10getTextureEPKcS3_": {
+          "address": "0x448bdd",
+          "size": 264,
+          "sha256": "92613ee93c3e865eab2f5dd8463d9e431b1c8bf25195f6c3e908196fa357595c"
+        },
+        "_ZN6glitch5video24CMaterialRendererManager22createMaterialInstanceENS0_15E_MATERIAL_TYPEE": {
+          "address": "0x4401c9",
+          "size": 140,
+          "sha256": "79558d88b5ec061b4513e4ada79524ff429609781100eeb0540fbe82217bff32"
+        },
+        "_ZN6glitch5video6detail19IMaterialParametersINS0_9CMaterialENS_24ISharedMemoryBlockHeaderIS3_EEE12setParameterIN5boost13intrusive_ptrINS0_8ITextureEEEEENS8_9enable_ifINS1_36SIsValidSetMaterialParamaterOverloadIT_EEbE4typeEtjRKSE_": {
+          "address": "0x437e5d",
+          "size": 130,
+          "sha256": "134b21fc8d03f9c6e1584fa96f8f2afdd16e3242d02989c0db03ca5c1c9996af"
         },
         "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
           "address": "0x42b531",
           "size": 118,
           "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802"
         },
+        "_ZN6glitch5video7IBuffer5resetEjPvb": {
+          "address": "0x42b6e9",
+          "size": 190,
+          "sha256": "2131821e0340cb269e9c70beb086c04dac73b0d0bd230f85a830c64f4fa3a3ca"
+        },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
+          "address": "0x439319",
+          "size": 52,
+          "sha256": "34a5474a635b2f83c8cb7e1f9f17aaf433e513133629f9411c573de4f557d84e"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -6523,23 +6587,51 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "memset": {
+          "address": "0x27e958",
+          "size": 12,
+          "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
+          "plt_got": "0x673d68"
         }
       },
       "external_globals": {
         "_ZTV5Trail": {
           "got_slot": "0x675208"
+        },
+        "_ZTVN6glitch5scene11CMeshBufferE": {
+          "got_slot": "0x67451c"
         }
       },
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5bb708",
-          "size": 56,
-          "sha256": "2ee475765346be0078ff8acb1fdb3c6381704b92b1395998bd4a0e45a8a6297b"
+          "size": 80,
+          "sha256": "14afcf0061740143d19db688b0f2896c4b3f628bf393679640247c240a26e502"
         }
       },
       "extra_definitions": [
+        "_ZN6glitch5video15SMapBufferWriteD1Ev",
         "_ZTV5Trail"
-      ]
+      ],
+      "local_extras": {
+        "_ZN6glitch5video17setStreamUnforcedEPNS0_14CVertexStreamsEPNS0_13SVertexStreamERKNS0_17SVertexStreamDataE": {
+          "retail_name": "_ZN6glitch5video14CVertexStreams9setStreamEPNS0_13SVertexStreamERKNS0_17SVertexStreamDataEb.clone.2",
+          "address": "0x2e1e51",
+          "size": 58,
+          "padding": "c046",
+          "verified": {
+            "sha256": "0b1ef4583b5409fb0cb670d32b396aee07e0db096db57c495653fd7d23001fbb",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        }
+      },
+      "foreign_comdats": {
+        "_ZN6glitch5video15SMapBufferWriteD1Ev": {
+          "sha256": "109e9e9f80ff18c335c772db920397fd19fe65a3c0df230456c48a3ff0a6ab2f",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
     },
     "tu-car-bar": {
       "source": "src/game/hud/CarBar.cpp",
