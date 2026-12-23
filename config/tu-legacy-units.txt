@@ -26,10 +26,7 @@ android-jni-forwarders
 android-platform-stubs
 android-touch-event
 animatable-vector-update
-animated-button-draw2d
 animated-button-dtor
-animated-button-gray-out
-animated-button-update
 animation-manager-get-instance
 animation-trivial-ctors
 animator-blender-apply

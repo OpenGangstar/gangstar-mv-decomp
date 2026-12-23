@@ -39,7 +39,6 @@ public:
     void setHand(bool);
     void setUsed(bool);
     void hide();
-    void reset();
     void setWasInRegionLastFrame(bool);
     void blink(bool, bool);
     HudTouchRegion getTouchRegion();
@@ -82,11 +81,6 @@ void HudElement::hide()
 {
     flags &= ~3u;
     wasInRegionLastFrame = false;
-}
-
-void HudElement::reset()
-{
-    flags &= ~2u;
 }
 
 void HudElement::setWasInRegionLastFrame(bool value)

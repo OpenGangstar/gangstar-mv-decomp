@@ -111,10 +111,6 @@
           "address": "0x2b82e1",
           "kind": "code"
         },
-        "_ZN10HudElement5resetEv": {
-          "address": "0x2b8ed9",
-          "kind": "code"
-        },
         "_ZN10HudElement23setWasInRegionLastFrameEb": {
           "address": "0x2ba969",
           "kind": "code"
@@ -10710,28 +10706,6 @@
       },
       "verification_mode": "miami_got_generic_v1"
     },
-    "animated-button-gray-out": {
-      "source": "src/game/ui/AnimatedButtonGrayOut.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN14AnimatedButton7grayOutEb": {
-          "kind": "code",
-          "address": "0x2b8ee5"
-        }
-      }
-    },
     "menu-manager-small-family": {
       "source": "src/game/ui/MenuManagerSmallFamily.cpp",
       "flags": [
@@ -11274,50 +11248,6 @@
         }
       }
     },
-    "animated-button-draw2d": {
-      "source": "src/game/ui/AnimatedButtonDraw2d.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK14AnimatedButton6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b8fcd"
-        },
-        "_ZThn4_NK14AnimatedButton6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b8fb8"
-        }
-      },
-      "external_functions": {
-        "_ZNK10HudElement8setAlphaEv": {
-          "address": "0x2ba98d",
-          "size": 456,
-          "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
-        },
-        "_ZN10AnimObject4DrawEv": {
-          "address": "0x363201",
-          "size": 84,
-          "sha256": "e497b14a6df7f7473bd74257d5a53257d4486a4d8dc3416c3192c974ee9c544e"
-        },
-        "_ZNK10HudElement10resetAlphaEv": {
-          "address": "0x2ba909",
-          "size": 24,
-          "sha256": "92614d037fd86ff8cb0e34acc3d771bb4fce4ad00588a7bb75f8c7090044e83d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1"
-    },
     "cash-align": {
       "source": "src/game/ui/CashAlign.cpp",
       "flags": [
@@ -11668,46 +11598,6 @@
           "address": "0x35e031",
           "size": 30,
           "sha256": "ceec6aee2133b865377983c7adaab87084ab610cb742f109b0850b059eea8753"
-        }
-      }
-    },
-    "animated-button-update": {
-      "source": "src/game/ui/AnimatedButtonUpdate.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN14AnimatedButton6updateEd": {
-          "kind": "code",
-          "address": "0x2b8ff1"
-        }
-      },
-      "external_functions": {
-        "_ZN13VirtualButton6updateEd": {
-          "address": "0x2bf9c9",
-          "size": 176,
-          "sha256": "89e3e27a161080a819ede5e53f185126868ba71e5bcdb5da84579730b3a6bbd5"
-        },
-        "_ZN10AnimObject11UpdateFrameEf": {
-          "address": "0x36329d",
-          "size": 140,
-          "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
-        },
-        "__aeabi_d2f": {
-          "address": "0x27eba4",
-          "size": 12,
-          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
-          "plt_got": "0x673e2c"
         }
       }
     },
@@ -16683,10 +16573,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN14AnimatedButton7setAnimEi": {
-          "kind": "code",
-          "address": "0x2b8fad"
-        },
         "_ZN4Cash11SetPositionEii": {
           "kind": "code",
           "address": "0x2b9855"
@@ -16721,11 +16607,6 @@
         }
       },
       "external_functions": {
-        "_ZN10AnimObject7SetAnimEi": {
-          "address": "0x3630ed",
-          "size": 40,
-          "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
-        },
         "_ZN10AnimObject7SetAnimEii": {
           "address": "0x363115",
           "size": 14,
@@ -83728,6 +83609,101 @@
       "tu": {
         "name": "AmbulanceSideMission.cpp",
         "file_symbol_index": 5985
+      }
+    },
+    "tu-animated-button": {
+      "source": "src/game/ui/AnimatedButton.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN10HudElement5resetEv": {
+          "kind": "code",
+          "address": "0x2b8ed9"
+        },
+        "_ZN14AnimatedButton7grayOutEb": {
+          "kind": "code",
+          "address": "0x2b8ee5"
+        },
+        "_ZN14AnimatedButton7setAnimEi": {
+          "kind": "code",
+          "address": "0x2b8fad"
+        },
+        "_ZThn4_NK14AnimatedButton6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b8fb8"
+        },
+        "_ZNK14AnimatedButton6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b8fcd"
+        },
+        "_ZN14AnimatedButton6updateEd": {
+          "kind": "code",
+          "address": "0x2b8ff1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN10AnimObject11UpdateFrameEf": {
+          "address": "0x36329d",
+          "size": 140,
+          "sha256": "eacf41d4acc26cf350290144ad3fb84c4e407c4e406b94df2479db88a6b5fd78"
+        },
+        "_ZN10AnimObject4DrawEv": {
+          "address": "0x363201",
+          "size": 84,
+          "sha256": "e497b14a6df7f7473bd74257d5a53257d4486a4d8dc3416c3192c974ee9c544e"
+        },
+        "_ZN10AnimObject7SetAnimEi": {
+          "address": "0x3630ed",
+          "size": 40,
+          "sha256": "22a620f73e9b54a634c51e4b44971afb488a109eacdd561d5d8d79840c9c6a29"
+        },
+        "_ZN13VirtualButton6updateEd": {
+          "address": "0x2bf9c9",
+          "size": 176,
+          "sha256": "89e3e27a161080a819ede5e53f185126868ba71e5bcdb5da84579730b3a6bbd5"
+        },
+        "_ZNK10HudElement10resetAlphaEv": {
+          "address": "0x2ba909",
+          "size": 24,
+          "sha256": "92614d037fd86ff8cb0e34acc3d771bb4fce4ad00588a7bb75f8c7090044e83d"
+        },
+        "_ZNK10HudElement8setAlphaEv": {
+          "address": "0x2ba98d",
+          "size": 456,
+          "sha256": "e42edfdc2080245b638dbc0521f32a58ffeac5ee8a5acaabc79b2d704174b7a8"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV14AnimatedButton"
+      ],
+      "tu": {
+        "name": "AnimatedButton.cpp",
+        "file_symbol_index": 3135
+      },
+      "comdat_referrers": {
+        "_ZTV14AnimatedButton": {
+          "sha256": "d23cd63b794c3b2d0794c73d4411e85fe6ee50f8e22df6d75ee3435a171ef080",
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
+        }
       }
     }
   }

@@ -9,15 +9,6 @@ public:
     void SetAnim(int anim, int frame);
 };
 
-class AnimatedButton {
-public:
-    void setAnim(int anim);
-
-private:
-    unsigned char unobserved0[92];
-    AnimObject* anim; // +92
-};
-
 class Cash {
 public:
     void SetPosition(int x, int y);
@@ -61,8 +52,6 @@ private:
     int id;               // +92
     bool isTriggered;     // +96
 };
-
-void AnimatedButton::setAnim(int value) { anim->SetAnim(value); }
 
 void Cash::SetPosition(int x, int y)
 {
