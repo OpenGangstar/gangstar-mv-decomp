@@ -49828,6 +49828,10 @@
           "kind": "code",
           "address": "0x2dcf35",
           "binding": "local"
+        },
+        "_ZN21CustomSkyBoxSceneNode12setCityColorEN6glitch5video6SColorE": {
+          "kind": "code",
+          "address": "0x2de8f1"
         }
       },
       "verification_mode": "miami_tu_v1",
