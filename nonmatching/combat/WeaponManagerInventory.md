@@ -1,10 +1,9 @@
 # WeaponManager inventory helpers (nonmatching)
 
-The source holds four functions. `addWeapon` matches EXACT and is built from
-src/game/combat/WeaponManagerInventory.cpp, unit `weapon-manager-inventory`.
-The other three below are near matches. Each needs only externals: the Weapon
-predicates/getters, WeaponManager getAmmo/setAmmo/getWeaponInList/isWeaponUsable,
-and LevelObject::GetMetatype. Flags are the standard Thumb set.
+Two near matches. `addWeapon` and `unlockWeapon`, which used to be here, match and are in
+src/game/combat/WeaponManager.cpp, unit `tu-weapon-manager`. Each needs only externals: the
+Weapon predicates, WeaponManager::isWeaponUsable and LevelObject::GetMetatype. Flags are the
+standard Thumb set.
 
 ## isWeaponUsableFromVehicle, 0x2c7b78, 112 bytes, 3 attempts
 The instructions are identical to retail, but GCC lays out the blocks
@@ -25,12 +24,3 @@ Same instructions; the loop layout differs:
 
 Attempts: for(;;) with breaks; do/while with separate wrap ifs; inverted
 found-test with continue.
-
-## unlockWeapon, 0x2c7f48, 228 bytes vs 220 compiled, 3 attempts
-Register allocation differs:
-- Retail: weapon r4, extra r5, infos r6, this r7, index/ammo r8, giveAmmo r9,
-  type sl.
-- Retail also tail-duplicates the giveAmmo test after
-  `type = extra->getWeaponType()`, which accounts for the 8 missing bytes.
-
-Attempts: if/else-if; switch on index; declaring `extra` first.

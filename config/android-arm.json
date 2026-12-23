@@ -21551,6 +21551,10 @@
           "kind": "code",
           "address": "0x2c7f09"
         },
+        "_ZN13WeaponManager12unlockWeaponEiR11WeaponInfosb": {
+          "kind": "code",
+          "address": "0x2c7f49"
+        },
         "_ZN13WeaponManager10lockWeaponEiR11WeaponInfos": {
           "kind": "code",
           "address": "0x2c802d"
@@ -21624,6 +21628,11 @@
           "address": "0x3ea6f5",
           "size": 72,
           "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+        },
+        "_ZNK6Weapon11getAmmoTypeEv": {
+          "address": "0x2c5529",
+          "size": 4,
+          "sha256": "52d44343277b38f3e42514022978c9a6d5d2878bcad3cf789bd1ca2b57b850a0"
         },
         "_ZNK6Weapon11getClipSizeEv": {
           "address": "0x2c552d",
