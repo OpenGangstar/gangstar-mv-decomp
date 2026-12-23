@@ -8,14 +8,6 @@ class Base2D {
 public:
     int getType();
 };
-class Circle2D {
-public:
-    int getType();
-};
-class Segment2D {
-public:
-    int getType();
-};
 class Capsule2D {
 public:
     int getType();
@@ -23,7 +15,5 @@ public:
 } // namespace CollisionHelpers
 
 int CollisionHelpers::Base2D::getType() { return 0; }
-int CollisionHelpers::Circle2D::getType() { return 1; }
-int CollisionHelpers::Segment2D::getType() { return 2; }
 int CollisionHelpers::Capsule2D::getType() { return 3; }
 

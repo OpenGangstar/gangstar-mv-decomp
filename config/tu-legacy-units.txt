@@ -131,8 +131,6 @@ clear-map-tex-mat
 clight-factory-create-morph
 collision-callback-create
 collision-callback-destroy
-collision-can-go-to-point
-collision-intersect-capsule
 confirm-payment-ctor
 control-handler-buttons
 control-handler-camera

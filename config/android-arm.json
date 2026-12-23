@@ -4740,14 +4740,6 @@
           "address": "0x29c629",
           "kind": "code"
         },
-        "_ZN16CollisionHelpers8Circle2D7getTypeEv": {
-          "address": "0x29c62d",
-          "kind": "code"
-        },
-        "_ZN16CollisionHelpers9Segment2D7getTypeEv": {
-          "address": "0x29c631",
-          "kind": "code"
-        },
         "_ZN16CollisionHelpers9Capsule2D7getTypeEv": {
           "address": "0x29c635",
           "kind": "code"
@@ -29027,125 +29019,6 @@
           "got_slot": "0x674edc"
         }
       }
-    },
-    "collision-intersect-capsule": {
-      "source": "src/game/world/CollisionHelpersIntersectCapsule.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
-          "kind": "code",
-          "address": "0x29cc49"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Segment2DERfR6b2Vec2": {
-          "address": "0x29cbdd",
-          "size": 108,
-          "sha256": "1da3fc3baa52b4d9cb95ef783030b6bebac7da2fab1d430b3402124afbda9e37"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        }
-      },
-      "external_globals": {
-        "_ZTVN16CollisionHelpers8Circle2DE": {
-          "got_slot": "0x6755e0"
-        },
-        "_ZTVN16CollisionHelpers9Segment2DE": {
-          "got_slot": "0x674b98"
-        }
-      },
-      "extra_definitions": [
-        "_ZN16CollisionHelpers8Circle2D7getTypeEv",
-        "_ZN16CollisionHelpers9Segment2D7getTypeEv",
-        "_ZTVN16CollisionHelpers8Circle2DE",
-        "_ZTVN16CollisionHelpers9Segment2DE"
-      ]
-    },
-    "collision-can-go-to-point": {
-      "source": "src/game/world/CollisionHelpersCanGoToPoint.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN16CollisionHelpers12canGoToPointERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
-          "kind": "code",
-          "address": "0x29cf61"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Segment2DERfR6b2Vec2": {
-          "address": "0x29cbdd",
-          "size": 108,
-          "sha256": "1da3fc3baa52b4d9cb95ef783030b6bebac7da2fab1d430b3402124afbda9e37"
-        },
-        "_ZN6b2Vec29NormalizeEv": {
-          "address": "0x29cf05",
-          "size": 90,
-          "sha256": "b3cdcd3c356c3f378d12f71dfd9fa0cfa4033a9f47367d539d57b73212031f10"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        },
-        "__aeabi_fmul": {
-          "address": "0x27f18c",
-          "size": 12,
-          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
-          "plt_got": "0x674024"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
-        }
-      },
-      "external_globals": {
-        "_ZTVN16CollisionHelpers8Circle2DE": {
-          "got_slot": "0x6755e0"
-        },
-        "_ZTVN16CollisionHelpers9Segment2DE": {
-          "got_slot": "0x674b98"
-        }
-      },
-      "extra_definitions": [
-        "_ZN16CollisionHelpers8Circle2D7getTypeEv",
-        "_ZN16CollisionHelpers9Segment2D7getTypeEv",
-        "_ZTVN16CollisionHelpers8Circle2DE",
-        "_ZTVN16CollisionHelpers9Segment2DE"
-      ]
     },
     "filesystemglf-open": {
       "source": "src/game/persistence/FileSystemGlfOpen.cpp",
@@ -72986,6 +72859,98 @@
       "discarded_definitions": [
         "_ZN11EvWheelTurnD2Ev"
       ]
+    },
+    "tu-collision-helpers": {
+      "source": "src/game/world/CollisionHelpers.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN16CollisionHelpers8Circle2D7getTypeEv": {
+          "kind": "code",
+          "address": "0x29c62d"
+        },
+        "_ZN16CollisionHelpers9Segment2D7getTypeEv": {
+          "kind": "code",
+          "address": "0x29c631"
+        },
+        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
+          "kind": "code",
+          "address": "0x29cc49"
+        },
+        "_ZN16CollisionHelpers12canGoToPointERKNS_8Circle2DERKNS_9Capsule2DERfR6b2Vec2": {
+          "kind": "code",
+          "address": "0x29cf61"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "CollisionHelpers.cpp",
+        "file_symbol_index": 2033
+      },
+      "external_functions": {
+        "_ZN16CollisionHelpers9intersectERKNS_8Circle2DERKNS_9Segment2DERfR6b2Vec2": {
+          "address": "0x29cbdd",
+          "size": 108,
+          "sha256": "1da3fc3baa52b4d9cb95ef783030b6bebac7da2fab1d430b3402124afbda9e37"
+        },
+        "_ZN6b2Vec29NormalizeEv": {
+          "address": "0x29cf05",
+          "size": 90,
+          "sha256": "b3cdcd3c356c3f378d12f71dfd9fa0cfa4033a9f47367d539d57b73212031f10"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      },
+      "external_globals": {
+        "_ZTVN16CollisionHelpers8Circle2DE": {
+          "got_slot": "0x6755e0"
+        },
+        "_ZTVN16CollisionHelpers9Segment2DE": {
+          "got_slot": "0x674b98"
+        }
+      },
+      "extra_definitions": [
+        "_ZTVN16CollisionHelpers8Circle2DE",
+        "_ZTVN16CollisionHelpers9Segment2DE"
+      ],
+      "comdat_referrers": {
+        "_ZTVN16CollisionHelpers8Circle2DE": {
+          "sha256": "386a1d51b4f5ea6e72b2bb5f0270c0dbeb1ec8489723aff6f3cd8f4362f517f4",
+          "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
+        },
+        "_ZTVN16CollisionHelpers9Segment2DE": {
+          "sha256": "6371e65e626f90c45d1fd39189041308784e417c74e8c13fec3edd904820c44d",
+          "relocations_sha256": "a2a26a6265376db55f63e94322561940302592aa7cf6b71694200b38ddea21d9"
+        }
+      }
     }
   }
 }

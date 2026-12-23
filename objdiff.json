@@ -1984,16 +1984,6 @@
       "base_path": "build/android-arm/base/get-low-res-far-plane.objdiff.elf"
     },
     {
-      "name": "collision-intersect-capsule",
-      "target_path": "build/android-arm/target/collision-intersect-capsule.o",
-      "base_path": "build/android-arm/base/collision-intersect-capsule.objdiff.elf"
-    },
-    {
-      "name": "collision-can-go-to-point",
-      "target_path": "build/android-arm/target/collision-can-go-to-point.o",
-      "base_path": "build/android-arm/base/collision-can-go-to-point.objdiff.elf"
-    },
-    {
       "name": "filesystemglf-open",
       "target_path": "build/android-arm/target/filesystemglf-open.o",
       "base_path": "build/android-arm/base/filesystemglf-open.objdiff.elf"
@@ -3232,6 +3222,11 @@
       "name": "tu-wheel",
       "target_path": "build/android-arm/target/tu-wheel.o",
       "base_path": "build/android-arm/base/tu-wheel.objdiff.elf"
+    },
+    {
+      "name": "tu-collision-helpers",
+      "target_path": "build/android-arm/target/tu-collision-helpers.o",
+      "base_path": "build/android-arm/base/tu-collision-helpers.objdiff.elf"
     }
   ]
 }

@@ -1,14 +1,12 @@
-// Reconstructed from Miami retail assembly.
-// CollisionHelpers::canGoToPoint tests whether a circle can move along a
-// capsule's axis. It sweeps the circle, grown by the capsule radius plus
-// 0.1, against the axis segment:
-// - no hit: t = 1, the destination is the segment end, and it returns true;
-// - hit: the destination is pushed out from the circle centre along the
-//   sum of the directions to the hit and to the segment start, and it
-//   returns false.
-// Shape classes as in CollisionHelpersIntersectCapsule.cpp; b2Vec2
-// operators follow Box2D, written with member stores (x, then y) as retail
-// evaluates them.
+// CollisionHelpers.cpp: Miami translation unit (retail file symbol index 2033).
+// Reconstructed from Miami retail assembly. The circle and segment shape
+// classes have weak single-slot vtables (getType: circle 1, segment 2),
+// emitted here through the inline constructors. b2Vec2 operators follow
+// Box2D, written with member stores (x, then y) as retail evaluates them.
+// Not matched yet: getClosestPoint, Segment2D::getClosestPoint and classify,
+// the other intersect and canGoToPoint overloads and the static initializer.
+// Base2D::getType and Capsule2D::getType are retail-WEAK copies reached only
+// through unmatched code, so they stay in world-physics-stubs.
 
 struct b2Vec2 {
     b2Vec2() {}
@@ -66,9 +64,25 @@ public:
 };
 
 bool intersect(const Circle2D& circle, const Segment2D& segment, float& t, b2Vec2& normal);
+bool intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal);
 bool canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& destination);
 }
 
+// Reduces a circle against capsule test to a circle against segment test:
+// the circle is grown by the capsule radius, and the capsule's axis becomes
+// a temporary Segment2D.
+bool CollisionHelpers::intersect(const Circle2D& circle, const Capsule2D& capsule, float& t, b2Vec2& normal)
+{
+    return intersect(Circle2D(circle.center, capsule.radius + circle.radius), Segment2D(capsule.start, capsule.end),
+                     t, normal);
+}
+
+// Tests whether a circle can move along a capsule's axis. It sweeps the
+// circle, grown by the capsule radius plus 0.1, against the axis segment:
+// - no hit: t = 1, the destination is the segment end, and it returns true;
+// - hit: the destination is pushed out from the circle centre along the
+//   sum of the directions to the hit and to the segment start, and it
+//   returns false.
 bool CollisionHelpers::canGoToPoint(const Circle2D& circle, const Capsule2D& capsule, float& t,
                                     b2Vec2& destination)
 {
