@@ -699,11 +699,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-draw-point.elf"
     },
     {
-      "name": "checkpoint",
-      "target_path": "build/android-arm/target/checkpoint.o",
-      "base_path": "build/android-arm/base/checkpoint.elf"
-    },
-    {
       "name": "side-mission-cleanup",
       "target_path": "build/android-arm/target/side-mission-cleanup.o",
       "base_path": "build/android-arm/base/side-mission-cleanup.elf"

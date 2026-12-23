@@ -130,7 +130,6 @@ character-vehicle
 character-vehicle-moves
 character-visibility
 character-world-queries
-checkpoint
 clear-map-tex-mat
 clight-factory-create-morph
 collision-body-def-destructor

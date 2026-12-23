@@ -6658,28 +6658,6 @@
         }
       }
     },
-    "checkpoint": {
-      "source": "src/game/missions/CheckpointIsDead.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK10Checkpoint6isDeadEv": {
-          "address": "0x31dbbd",
-          "kind": "code"
-        }
-      }
-    },
     "side-mission-cleanup": {
       "source": "src/game/missions/SideMissionCleanup.cpp",
       "flags": [
@@ -74340,6 +74318,10 @@
         "-fdata-sections"
       ],
       "symbols": {
+        "_ZNK10Checkpoint6isDeadEv": {
+          "address": "0x31dbbd",
+          "kind": "code"
+        },
         "_ZN10Checkpoint4showEv": {
           "kind": "code",
           "address": "0x31dc29"
@@ -74434,7 +74416,10 @@
         "_ZTV10Checkpoint": {
           "got_slot": "0x676ddc"
         }
-      }
+      },
+      "kept_weak": [
+        "_ZNK10Checkpoint6isDeadEv"
+      ]
     }
   }
 }

@@ -9,10 +9,11 @@
 // retail assembly.
 //
 // Checkpoint's first declared virtual, grabSceneNode, is not matched yet and
-// is not defined here, so this file does not emit _ZTV10Checkpoint. For the
-// same reason the retail-WEAK isDead stays in unit checkpoint
-// (CheckpointIsDead.cpp). Update, hide and grabSceneNode are kept under
-// nonmatching/missions/.
+// is not defined here, so this file does not emit _ZTV10Checkpoint. The
+// retail-WEAK isDead, which only that vtable references, is kept_weak
+// (emitted with the used attribute); it has no WCH counterpart and is
+// reconstructed from the Miami retail assembly at 0x31dbbc. Update, hide and
+// grabSceneNode are kept under nonmatching/missions/.
 
 namespace glitch {
 namespace core {
@@ -261,7 +262,9 @@ public:
     virtual void* grabSceneNode(int id, void*** parameters);
     virtual ~Checkpoint();
     virtual void SetPosition(const Vec3& position);
-    virtual bool isDead() const;
+    // Retail WEAK; only the vtable (not emitted here) references it, so it
+    // is kept_weak.
+    __attribute__((used)) virtual bool isDead() const { return false; }
     virtual void Update(int elapsed);
     virtual void enable();
     virtual void show();                                              // 52
