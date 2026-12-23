@@ -1,3 +1,5 @@
+// StreamReader.cpp: Miami translation unit (retail file symbol index 188).
+// Not matched yet: the static initializer.
 // Adapted from OpenGangstar West Coast Hustle, commit
 // 69988911f45f44aa0abe5305ed57be7161e1d984, StreamReader.cpp and headers.
 // See src/game/rendering/WCH-LICENSE.txt for the retained MIT notice.
@@ -22,19 +24,6 @@ public:
     static bool readString(IStreamBase* stream, char* text, unsigned long long capacity);
 };
 
-bool StreamReader::writeString(IStreamBase* stream, const char* text, unsigned long long length)
-{
-    unsigned int prefix = length;
-    stream->write(reinterpret_cast<const unsigned char*>(&prefix), sizeof(prefix));
-    stream->write(reinterpret_cast<const unsigned char*>(text), length);
-    return true;
-}
-
-bool StreamReader::readStringEx(IStreamBase* stream, char* text, unsigned long long length)
-{
-    return stream->read(reinterpret_cast<unsigned char*>(text), length) == length;
-}
-
 template<class T> T StreamReader::readAs(IStreamBase* stream)
 {
     T value;
@@ -50,4 +39,17 @@ bool StreamReader::readString(IStreamBase* stream, char* text, unsigned long lon
     stream->read(reinterpret_cast<unsigned char*>(text), count);
     text[count] = 0;
     return capacity > length;
+}
+
+bool StreamReader::writeString(IStreamBase* stream, const char* text, unsigned long long length)
+{
+    unsigned int prefix = length;
+    stream->write(reinterpret_cast<const unsigned char*>(&prefix), sizeof(prefix));
+    stream->write(reinterpret_cast<const unsigned char*>(text), length);
+    return true;
+}
+
+bool StreamReader::readStringEx(IStreamBase* stream, char* text, unsigned long long length)
+{
+    return stream->read(reinterpret_cast<unsigned char*>(text), length) == length;
 }

@@ -1070,7 +1070,6 @@ str2lang
 stream-close
 stream-peek-read
 stream-reader-read-as
-stream-reader-strings
 stream-texture-accessors
 stream-texture-manager-ctor
 stream-texture-manager-dtor

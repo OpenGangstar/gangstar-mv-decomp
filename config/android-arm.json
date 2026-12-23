@@ -7699,36 +7699,6 @@
       "context": "config/android-arm-hit-warning-constructors-context.json",
       "context_sha256": "124ca8f4f888c04de7a483c310655253d4c73c0ba9446b78d3d95f9bf25b25e2"
     },
-    "stream-reader-strings": {
-      "source": "src/game/persistence/StreamReaderStrings.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12StreamReader10readStringEP11IStreamBasePcy": {
-          "address": "0x2817e5",
-          "kind": "code"
-        },
-        "_ZN12StreamReader11writeStringEP11IStreamBasePKcy": {
-          "address": "0x281855",
-          "kind": "code"
-        },
-        "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
-          "address": "0x281889",
-          "kind": "code"
-        }
-      }
-    },
     "file-stream-exists": {
       "source": "src/game/persistence/FileStreamExists.cpp",
       "flags": [
@@ -84687,6 +84657,42 @@
       "extra_definitions": [
         "_ZTV18GSBlockingTutorial"
       ]
+    },
+    "tu-stream-reader": {
+      "source": "src/game/persistence/StreamReader.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12StreamReader10readStringEP11IStreamBasePcy": {
+          "kind": "code",
+          "address": "0x2817e5"
+        },
+        "_ZN12StreamReader11writeStringEP11IStreamBasePKcy": {
+          "kind": "code",
+          "address": "0x281855"
+        },
+        "_ZN12StreamReader12readStringExEP11IStreamBasePcy": {
+          "kind": "code",
+          "address": "0x281889"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "StreamReader.cpp",
+        "file_symbol_index": 188
+      }
     }
   }
 }

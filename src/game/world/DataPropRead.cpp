@@ -6,7 +6,7 @@
 // - frees the old buffer;
 // - allocates length + 1 bytes;
 // - reads the characters and terminates them.
-// IStreamBase follows StreamReaderStrings.cpp. Field names are
+// IStreamBase follows src/game/persistence/StreamReader.cpp. Field names are
 // placeholders. Retail binds read WEAK (header-defined).
 
 class IStreamBase {

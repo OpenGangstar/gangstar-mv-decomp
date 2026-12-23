@@ -739,11 +739,6 @@
       "base_path": "build/android-arm/base/hit-warning-constructors.objdiff.elf"
     },
     {
-      "name": "stream-reader-strings",
-      "target_path": "build/android-arm/target/stream-reader-strings.o",
-      "base_path": "build/android-arm/base/stream-reader-strings.o"
-    },
-    {
       "name": "file-stream-exists",
       "target_path": "build/android-arm/target/file-stream-exists.o",
       "base_path": "build/android-arm/base/file-stream-exists.objdiff.elf"
@@ -6307,6 +6302,11 @@
       "name": "tu-gs-blocking-tutorial",
       "target_path": "build/android-arm/target/tu-gs-blocking-tutorial.o",
       "base_path": "build/android-arm/base/tu-gs-blocking-tutorial.objdiff.elf"
+    },
+    {
+      "name": "tu-stream-reader",
+      "target_path": "build/android-arm/target/tu-stream-reader.o",
+      "base_path": "build/android-arm/base/tu-stream-reader.objdiff.elf"
     }
   ]
 }
