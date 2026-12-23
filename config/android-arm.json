@@ -7085,7 +7085,7 @@
           }
         }
       },
-      "foreign_comdats": {
+      "library_comdats": {
         "_ZN6glitch5video15SMapBufferWriteD1Ev": {
           "sha256": "109e9e9f80ff18c335c772db920397fd19fe65a3c0df230456c48a3ff0a6ab2f",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
