@@ -78396,6 +78396,10 @@
           "kind": "code",
           "address": "0x2f4681"
         },
+        "_ZN14ScriptCommands15ActorFollowPath4skipEv": {
+          "kind": "code",
+          "address": "0x2f46c5"
+        },
         "_ZN14ScriptCommands8ActorDie5setupEv": {
           "kind": "code",
           "address": "0x2f472d"
@@ -80652,9 +80656,17 @@
           "kind": "code",
           "address": "0x2f9cb1"
         },
+        "_ZN14ScriptCommands9ActorGoTo5setupEv": {
+          "kind": "code",
+          "address": "0x2f9ce9"
+        },
         "_ZN14ScriptCommands13ActorShutdown5setupEv": {
           "kind": "code",
           "address": "0x2f9dcd"
+        },
+        "_ZN14ScriptCommands17ActorFollowTarget5setupEv": {
+          "kind": "code",
+          "address": "0x2f9e09"
         },
         "_ZN4Data17ScriptCommandPure4readEP11IStreamBase": {
           "kind": "code",
@@ -83709,6 +83721,11 @@
           "size": 92,
           "sha256": "83d2e2b3e2b3e4fc1912a234a7d72a9e7d4c241de39aa72ffa01da21471be18e"
         },
+        "_ZN9Character16checkDestinationEv": {
+          "address": "0x31c299",
+          "size": 452,
+          "sha256": "07906c98d4ad05568c8a672617303a31e515b60ea7e63679c32d79488ca9f88b"
+        },
         "_ZN9Character16ejectFromVehicleEb": {
           "address": "0x315459",
           "size": 384,
@@ -83718,6 +83735,11 @@
           "address": "0x310b8d",
           "size": 72,
           "sha256": "7ec7e2e98745b8e2b2bf7bd27f4573e7964ee776a8ed5d4107b774bcfd0bdaf6"
+        },
+        "_ZN9Character16setMoveAnimationEfb": {
+          "address": "0x30ee71",
+          "size": 280,
+          "sha256": "3359c44fe8160387547db4069a8aaae9dae1b464c0aef60408ad69ef520207ce"
         },
         "_ZN9Character16setTaggedVehicleEP7Vehicle": {
           "address": "0x30cc99",
@@ -83778,6 +83800,11 @@
           "address": "0x315dbd",
           "size": 160,
           "sha256": "4cc707970a9a2b3897468525cadb4e518c9585f3a1d9a4606604dc48ee643e98"
+        },
+        "_ZN9Character30isProgressingTowardDestinationEv": {
+          "address": "0x30cb7d",
+          "size": 232,
+          "sha256": "e4258b422e5dc227c9a9e273afc34faf4a0180e878ef8c42660ef4d74053183c"
         },
         "_ZN9Character3aimEb": {
           "address": "0x31783d",
@@ -84018,11 +84045,6 @@
           "address": "0x30ccd9",
           "size": 12,
           "sha256": "92f9c1dd597064993d804736f6bef4d0eb5df3c79a211b70ea52740e6407e6e8"
-        },
-        "_ZNK9Character12isInAVehicleEv": {
-          "address": "0x28e751",
-          "size": 64,
-          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
         },
         "_ZNK9Character14canFightPlayerEv": {
           "address": "0x30c445",
@@ -85589,9 +85611,8 @@
       "extra_definitions": [
         "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_",
         "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_",
-        "_ZN14ScriptCommands17ActorFollowTarget5setupEv",
-        "_ZN14ScriptCommands9ActorGoTo5setupEv",
         "_ZN4Data26StoryWaitCheckpointVehicle4readEP11IStreamBase",
+        "_ZNK9Character12isInAVehicleEv",
         "_ZTV13ScriptCommandIN4Data10ActorDriveEE",
         "_ZTV13ScriptCommandIN4Data10ActorGetInEE",
         "_ZTV13ScriptCommandIN4Data10ActorGuardEE",
@@ -86094,6 +86115,10 @@
         },
         "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_": {
           "sha256": "0c3a470a932ae612fecfcc143f64365412509920b8a8a7251cff15364d78b81e",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZNK9Character12isInAVehicleEv": {
+          "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c",
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
         }
       },

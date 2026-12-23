@@ -2,7 +2,7 @@ diff --git a/src/game/scripting/ScriptCommands.cpp b/src/game/scripting/ScriptCo
 index ee36eb8..81942c5 100644
 --- a/src/game/scripting/ScriptCommands.cpp
 +++ b/src/game/scripting/ScriptCommands.cpp
-@@ -22,6 +22,8 @@ class WeaponInfos;
+@@ -22,6 +22,8 @@
  extern "C" int strcmp(const char*, const char*);
  extern "C" unsigned int strlen(const char*);
  extern "C" double sqrt(double);
@@ -11,7 +11,7 @@ index ee36eb8..81942c5 100644
  extern "C" void* memmove(void*, const void*, unsigned int);
  extern "C" long lrand48();
  
-@@ -75,10 +77,16 @@ public:
+@@ -75,6 +77,7 @@
      }
  
      T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
@@ -19,16 +19,7 @@ index ee36eb8..81942c5 100644
  
      T X, Y, Z;
  };
- 
-+template <class T> inline const T clamp(const T& value, const T& low, const T& high)
-+{
-+    return value < low ? low : high < value ? high : value;
-+}
-+
- class quaternion {
- public:
-     float X, Y, Z, W;
-@@ -203,6 +211,8 @@ class AnimationSet {
+@@ -218,6 +221,8 @@
  class CharacterAnimator : public Data::AnimationSet {
  public:
      bool isCurrentMainAnimation(int animation) const;
@@ -37,7 +28,7 @@ index ee36eb8..81942c5 100644
      bool isMainAnimationEnded() const;
      bool isSubAnimationEnded() const;
  };
-@@ -210,6 +220,8 @@ public:
+@@ -225,6 +230,8 @@
  class AnimationManager {
  public:
      static AnimationManager* getInstance();
@@ -46,7 +37,7 @@ index ee36eb8..81942c5 100644
      const Data::AnimationSet& getAnimationSet(int set) const;
      void switchAnimations(Data::AnimationSet& target, const Data::AnimationSet& source) const;
  };
-@@ -241,6 +253,7 @@ public:
+@@ -256,6 +263,7 @@
      enum Type {
          TYPE_CHARACTER = 8,
          TYPE_PLAYER = 11,
@@ -54,7 +45,7 @@ index ee36eb8..81942c5 100644
          TYPE_CHECKPOINT = 22                // name provisional
      };
  
-@@ -298,6 +311,7 @@ public:
+@@ -313,6 +321,7 @@
      virtual void debug(glitch::video::IVideoDriver* driver);
      virtual void playSFX(int sound);
  
@@ -62,7 +53,7 @@ index ee36eb8..81942c5 100644
      bool isEnabled() const;
      void showHighlight(int mode);
  
-@@ -315,6 +329,8 @@ public:
+@@ -330,6 +339,8 @@
  
  class Weapon {
  public:
@@ -71,7 +62,7 @@ index ee36eb8..81942c5 100644
      int getWeaponType() const;
      int getClip() const;
      void reload(WeaponInfos* infos);
-@@ -324,6 +340,10 @@ class WeaponManager {
+@@ -339,6 +350,10 @@
  public:
      static WeaponManager* s_weaponManager;
      static bool isMeleeWeapon(int weapon);
@@ -82,21 +73,7 @@ index ee36eb8..81942c5 100644
      void lockWeapon(int slot, WeaponInfos& infos);
      void lockAllWeapons(WeaponInfos& infos);
  };
-@@ -382,20 +402,24 @@ public:
-                                bool (*callback)(Character*, int));
- 
-     void aim(bool aiming);
-+    void checkDestination();
-     bool currentWaypoint(Vector3& waypoint);
-     bool getNextWaypoint(Vector3& waypoint);
-     bool hasReachedDestination() const;
-+    bool isProgressingTowardDestination();
-     bool isStopped() const;
-     bool moveTo(Vector3 position);
-+    void setMoveAnimation(float speed, bool loop);
-     bool nextWaypoint(Vector3& waypoint);
-     void parkVehicle(const Vector3& position, bool instant);
-     void reparentToWorld();
+@@ -411,9 +426,10 @@
      void setTurnDirection(Vector3 direction);
      void startTurn(float speed);
      void setNextAnimation2(int animation, float speed, bool loop, int blend, int priority);
@@ -108,18 +85,7 @@ index ee36eb8..81942c5 100644
      void bumpManeuver();
      void changeWeapon(int weapon);
      bool canFightPlayer() const;
-@@ -423,8 +447,9 @@ public:
-     void initInVehicle(Vehicle* vehicle);
-     bool isCurrentPlayer() const;
-     bool hasState(unsigned int state) const { return (stateFlags & state) == state; }
-+    bool isInVehicle() const { return (stateFlags & 0x400) && getVehicle(); }
-     bool isEnteringVehicle() const { return hasState(0x2000000) && getVehicle(); }
--    bool isInAVehicle() const;
-+    bool isInAVehicle() const { return isInVehicle() || isEnteringVehicle(); }
-     bool isDying() const { return stateFlags >> 13 & 1; }
-     bool isMarkedDead() const { return stateFlags >> 14 & 1; }
-     bool isPlayer() const;
-@@ -481,7 +506,8 @@ public:
+@@ -500,7 +516,8 @@
      unsigned char climbLow;                 // +0x458, name provisional
      bool climbHigh;                         // +0x459, name provisional
      bool exitingClimb;                      // +0x45a, name provisional
@@ -129,27 +95,7 @@ index ee36eb8..81942c5 100644
      int vehicleEntryState;                  // +0x460, name provisional
      unsigned char unknown464[0x4c0 - 0x464];
      bool guarding;                          // +0x4c0, name provisional
-@@ -489,7 +515,8 @@ public:
-     LevelObject* followTarget;              // +0x4f0, name provisional
-     unsigned char unknown4f4[0x514 - 0x4f4];
-     Vector3 driveDestination;               // +0x514
--    unsigned char unknown520[0x584 - 0x520];
-+    Vector3 destination;                    // +0x520
-+    unsigned char unknown52c[0x584 - 0x52c];
-     unsigned int stateFlags;                // +0x584
-     unsigned char unknown588[0x598 - 0x588];
-     int faction;                            // +0x598
-@@ -500,7 +527,8 @@ public:
-     unsigned int stunTime;                  // +0x5b0
-     unsigned char unknown5b4[0x5e0 - 0x5b4];
-     int sailPath;                           // +0x5e0, name provisional
--    unsigned char unknown5e4[0x5ec - 0x5e4];
-+    bool followPathPaused;                  // +0x5e4, name provisional
-+    unsigned char unknown5e5[0x5ec - 0x5e5];
-     int followPathIndex;                    // +0x5ec
-     unsigned char unknown5f0[0x63c - 0x5f0];
-     float guardRadius;                      // +0x63c, name provisional
-@@ -591,7 +619,9 @@ public:
+@@ -612,7 +629,9 @@
      void stopDriving(bool instant);
      void storePosition();
  
@@ -160,44 +106,7 @@ index ee36eb8..81942c5 100644
      int previousWeapon;                     // +0x724, name provisional
      unsigned char unknown728[0x749 - 0x728];
      bool targetLocked;                      // +0x749
-@@ -633,8 +663,36 @@ public:
-     virtual void slot75();
-     virtual void slot76();
-     virtual bool canShowHighlight() const;  // +308, name provisional
-+    virtual void slot78();
-+    virtual void slot79();
-+    virtual void slot80();
-+    virtual void slot81();
-+    virtual void slot82();
-+    virtual void slot83();
-+    virtual void slot84();
-+    virtual void slot85();
-+    virtual void slot86();
-+    virtual void slot87();
-+    virtual void slot88();
-+    virtual void slot89();
-+    virtual void slot90();
-+    virtual void slot91();
-+    virtual void slot92();
-+    virtual void slot93();
-+    virtual void slot94();
-+    virtual void slot95();
-+    virtual void slot96();
-+    virtual void slot97();
-+    virtual void slot98();
-+    virtual void slot99();
-+    virtual float getMaxSpeed() const;      // +400
- 
-     void brake(float amount);
-+    void setTargetSpeed(float speed)
-+    {
-+        vehicleFlags |= 0x20000000;
-+        targetSpeed = speed;
-+    }
-     void addPassenger(Character* passenger);
-     void closeAllDoors();
-     void closeDoor(bool left);
-@@ -643,6 +701,7 @@ public:
+@@ -692,6 +711,7 @@
      void openDoor(bool left);
      void removePassenger(Character* passenger);
      void explode(bool damage, bool sound);
@@ -205,7 +114,7 @@ index ee36eb8..81942c5 100644
      VehicleWheel* getWheel(int index);
      int getWheelCount() const { return wheelCount; }
      void mobilize();
-@@ -655,12 +714,18 @@ public:
+@@ -704,12 +724,18 @@
      int wheelCount;                         // +132
      unsigned char unknown088[0x180 - 136];
      unsigned int vehicleFlags;              // +0x180
@@ -225,7 +134,7 @@ index ee36eb8..81942c5 100644
  };
  
  class AIController {
-@@ -794,6 +859,7 @@ public:
+@@ -843,6 +869,7 @@
      bool isPlayerWinner() const;
      void ready();
      void reset();
@@ -233,7 +142,7 @@ index ee36eb8..81942c5 100644
      void setPlayerPath(const Path* path);
  };
  
-@@ -814,6 +880,7 @@ class StoryManager {
+@@ -863,6 +890,7 @@
  public:
      static StoryManager* getInstance();
      static int s_raceTimer;
@@ -241,7 +150,7 @@ index ee36eb8..81942c5 100644
  
      void addEscapeTarget(LevelObject* object, int distance);
      void addHitTarget(LevelObject* object);
-@@ -843,10 +910,17 @@ struct Radio {
+@@ -892,10 +920,17 @@
      bool playing;                           // +96, name provisional
  };
  
@@ -259,7 +168,7 @@ index ee36eb8..81942c5 100644
      void blink(int element);
      void hide();
      void show();
-@@ -856,6 +930,8 @@ public:
+@@ -905,6 +940,8 @@
  
      unsigned char unknown00[116];
      Radio* radio;                           // +116, name provisional
@@ -268,7 +177,7 @@ index ee36eb8..81942c5 100644
  };
  
  class MenuState {
-@@ -883,6 +959,7 @@ public:
+@@ -932,6 +969,7 @@
      void hideDialogArrow();
      void popAll(bool instant);
      bool setText(eText text, int value, int* arguments);
@@ -276,7 +185,7 @@ index ee36eb8..81942c5 100644
      void showDialogArrow();
      void setTutorialIds(int first, int second);
      void showTutorial();
-@@ -1074,6 +1151,22 @@ namespace ECinematics_hud {
+@@ -1123,6 +1161,22 @@
  enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
  }
  
@@ -299,7 +208,7 @@ index ee36eb8..81942c5 100644
  class ScriptManager {
  public:
      enum State {
-@@ -1090,20 +1183,26 @@ public:
+@@ -1139,20 +1193,26 @@
      static bool s_useSnipingTransition;
  
      void WaitForStreaming(bool wait);
@@ -330,7 +239,7 @@ index ee36eb8..81942c5 100644
      void setLockedVehicle(Vehicle* vehicle);
      void setSaveOnScriptEnd(const Script* script);
      void setState(State state);
-@@ -1118,7 +1217,8 @@ public:
+@@ -1167,7 +1227,8 @@
      int state;                              // +12
      int unknown010;
      Script* missionScript;                  // +20, name provisional
@@ -340,85 +249,7 @@ index ee36eb8..81942c5 100644
      int missionStarted;                     // +68, name provisional
      unsigned char unknown048[956 - 72];
      int variables[1];                       // +956
-@@ -6550,6 +6650,20 @@ void ActorFollowPath::revert()
-     static_cast<Character*>(script->findObject(actorName))->followPathIndex = -1;
- }
- 
-+void ActorFollowPath::skip()
-+{
-+    Character* actor = static_cast<Character*>(script->target);
-+    if (actor->followPathPaused)
-+        return;
-+    Vector3 waypoint;
-+    if (!actor->nextWaypoint(waypoint))
-+        return;
-+    if (actor->isInVehicle())
-+        actor->getVehicle()->SetPosition(waypoint);
-+    else
-+        actor->SetPosition(waypoint);
-+}
-+
- IScriptCommand* ActorFollowPath::create(Script* owner)
- {
-     return new (scriptCommandsFile, 258, 1) ActorFollowPath(owner);
-@@ -6559,10 +6673,26 @@ ActorFollowTarget::ActorFollowTarget(Script* owner) : ScriptCommand<Data::ActorF
- {
- }
- 
--// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
--// as retail does. The retail body is not reproduced.
- void ActorFollowTarget::setup()
- {
-+    Character* actor = static_cast<Character*>(script->findObject(actorName));
-+    LevelObject* target = actor->followTarget;
-+    if (actor->getVehicle()) {
-+        if (actor->isEnteringVehicle())
-+            return;
-+        Vehicle* vehicle = actor->getVehicle();
-+        Vector3 destination = target->GetPosition();
-+        actor->setDestination(destination, 100);
-+        Vector3 offset = destination - actor->GetPosition();
-+        float maxSpeed = vehicle->getMaxSpeed();
-+        float factor = glitch::core::clamp((offset.getLengthSQ() - 360000.0f) / 1080000.0f, 0.0f, 1.0f);
-+        if (factor < 0.25f && vehicle->getSpeed() < 2.0f)
-+            vehicle->setTargetSpeed(0.0f);
-+        else
-+            vehicle->setTargetSpeed(factor * maxSpeed);
-+    } else {
-+        actor->aiSetDestination(target);
-+    }
- }
- 
- IScriptCommand* ActorFollowTarget::create(Script* owner)
-@@ -6574,10 +6704,25 @@ ActorGoTo::ActorGoTo(Script* owner) : ScriptCommand<Data::ActorGoTo>(owner)
- {
- }
- 
--// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
--// as retail does. The retail body is not reproduced.
- void ActorGoTo::setup()
- {
-+    Character* actor = static_cast<Character*>(script->findObject(actorName));
-+    actor->checkDestination();
-+    if (actor->isInVehicle())
-+        return;
-+    if (!ScriptManager::getInstance()->isInCinematic()) {
-+        if (!actor->isProgressingTowardDestination())
-+            actor->setProperty(112, 0);
-+        if (actor->isCurrentPlayer() && actor->running)
-+            actor->setMoveAnimation(1.0f, true);
-+    }
-+    actor->turnToward(actor->destination, false);
-+    if (!actor->hasReachedDestination())
-+        return;
-+    actor->Stop();
-+    if (actor->aiGetDestination()
-+        && LevelObject::s_type[actor->aiGetDestination()->typeIndex] == 14)
-+        actor->SetRotation(actor->aiGetDestination()->GetRotation());
- }
- 
- IScriptCommand* ActorGoTo::create(Script* owner)
-@@ -6755,6 +6900,114 @@ ActorDriveBad::ActorDriveBad(Script* owner) : ScriptCommand<Data::ActorDriveBad>
+@@ -6850,6 +6911,114 @@
  {
  }
  
@@ -533,7 +364,7 @@ index ee36eb8..81942c5 100644
  void ActorDriveBad::setup()
  {
      target = 0;
-@@ -7117,6 +7370,31 @@ ActorSetWeapon::ActorSetWeapon(Script* owner) : ScriptCommand<Data::ActorSetWeap
+@@ -7212,6 +7381,31 @@
  {
  }
  
@@ -565,7 +396,7 @@ index ee36eb8..81942c5 100644
  void ActorSetWeapon::setup()
  {
      Character* actor = static_cast<Character*>(script->findObject(actorName));
-@@ -8561,6 +8839,53 @@ void Dialog::setup()
+@@ -8656,6 +8850,53 @@
      listening = false;
  }
  
@@ -619,7 +450,7 @@ index ee36eb8..81942c5 100644
  void Dialog::skip()
  {
      end();
-@@ -9628,6 +9953,20 @@ StoryWaitEscape::StoryWaitEscape(Script* owner) : ScriptCommand<Data::StoryWaitE
+@@ -9723,6 +9964,20 @@
  {
  }
  
@@ -640,7 +471,7 @@ index ee36eb8..81942c5 100644
  void StoryWaitEscape::setup()
  {
  }
-@@ -9754,6 +10093,75 @@ void StoryWaitCheckpoint::skip()
+@@ -9849,6 +10104,75 @@
      CHudManager::displayOnMinimap(object, false, true);
  }
  
@@ -716,7 +547,7 @@ index ee36eb8..81942c5 100644
  bool StoryWaitCheckpoint::update(int elapsed)
  {
      return UpdateCheckpoint(reinterpret_cast<Checkpoint*>(script->target), true);
-@@ -10259,6 +10667,39 @@ RaceStart::RaceStart(Script* owner) : ScriptCommand<Data::RaceStart>(owner)
+@@ -10354,6 +10678,39 @@
  {
  }
  
