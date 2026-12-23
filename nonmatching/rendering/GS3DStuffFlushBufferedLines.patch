@@ -1,0 +1,95 @@
+--- a/src/game/rendering/GS3DStuff.cpp
++++ b/src/game/rendering/GS3DStuff.cpp
+@@ -230,11 +230,15 @@
+ class CMaterial;
+ class CMaterialVertexAttributeMap;
+ class CVertexAttributeMap;
++class SColor;
+ class IVideoDriver {
+ public:
+     virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+     virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+-    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
++    virtual void draw3DLines(const core::vector3d<float>* positions, const unsigned short* indices,
++                             const SColor* colors, unsigned int indexCount,
++                             unsigned int lineCount);                 // slot 8 (+0x20)
++    virtual void slot9(); virtual void slot10(); virtual void slot11();
+     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+     virtual void slot16(); virtual void slot17(); virtual void slot18();
+     virtual void setTransform(E_TRANSFORMATION_STATE state,
+@@ -570,6 +574,14 @@
+     boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
+     unsigned short createMaterialRenderer(E_MATERIAL_TYPE type);
+     boost::intrusive_ptr<CMaterial> getMaterialInstance(unsigned short id, bool shared);
++    // Material of the solid renderer, which is created on first use. The name is inferred.
++    boost::intrusive_ptr<CMaterial> getSolidMaterial(bool shared)
++    {
++        unsigned short id = solidRendererId;
++        if (id == 0xffff)
++            id = createMaterialRenderer(EMT_SOLID);
++        return getMaterialInstance(id, shared);
++    }
+ 
+     unsigned char unknown0[0x18];
+     SMaterialRendererEntry* entriesBegin;   // +0x18
+@@ -715,6 +727,17 @@
+     {
+         if (_M_start != _M_finish)
+             _M_finish = _M_start;
++    }
++    void erase(T* first, T* last)
++    {
++        if (first != last)
++            _M_finish = first + (_M_finish - last);
++    }
++    // Only shrinks: the library's insert arm is not needed by this unit.
++    void resize(unsigned int count)
++    {
++        if (count < size())
++            erase(_M_start + count, _M_finish);
+     }
+     void push_back(const T& value)
+     {
+@@ -1734,6 +1757,7 @@
+                                    unsigned int type);
+     static boost::intrusive_ptr<glitch::video::CMaterial> CreateMaterial(
+         const char* textureName, glitch::video::E_MATERIAL_TYPE type);
++    static void flushBufferedLines();
+     static void draw3DLineBuffered(const glitch::core::vector3d<float>& start,
+                                    const glitch::core::vector3d<float>& end,
+                                    glitch::video::SColor color);
+@@ -2266,6 +2290,22 @@
+     driver->setMaterial(material, material ? material->getTechnique() : 0xff, 0);
+ }
+ 
++// Draws the queued debug lines with the solid material, then empties the three buffers.
++void GS3DStuff::flushBufferedLines()
++{
++    glitch::video::IVideoDriver* driver = Application::GetInstance()->device->driver;
++    if (BufferedLineColor.size() != 0) {
++        glitch::video::CMaterialRendererManager* manager = driver->materialRendererManager;
++        setDriverMaterial(driver, manager->getSolidMaterial(true));
++        driver->draw3DLines(&BufferedLinePositions[0], &BufferedLineIndexes[0],
++                            &BufferedLineColor[0], BufferedLineIndexes.size(),
++                            BufferedLineColor.size() / 2);
++    }
++    BufferedLinePositions.resize(0);
++    BufferedLineColor.resize(0);
++    BufferedLineIndexes.resize(0);
++}
++
+ void GS3DStuff::draw(const StateMachine*)
+ {
+     using glitch::core::aabbox3d;
+@@ -2279,10 +2319,7 @@
+     if (debugAny) {
+         driver = Application::GetInstance()->device->driver;
+         glitch::video::CMaterialRendererManager* manager = driver->materialRendererManager;
+-        unsigned short id = manager->solidRendererId;
+-        if (id == 0xffff)
+-            id = manager->createMaterialRenderer(glitch::video::EMT_SOLID);
+-        setDriverMaterial(driver, manager->getMaterialInstance(id, true));
++        setDriverMaterial(driver, manager->getSolidMaterial(true));
+         driver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
+         driver->setOption(0x200, true);
+     }

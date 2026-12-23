@@ -63,3 +63,20 @@ quad checks, as `break` does in attempts 2 and 4.
 The body was written from the retail listing. Ghidra's decompiler output helped with the
 first half only; it loses the control flow after that, because retail uses `bl` for long
 branches inside the function.
+
+## Reading of the whole listing (r19-less, nothing compiled, still 4 of 6)
+
+- The inner loop leaves with `break`: after the `push_back` at 0x2d23a8 the code goes on to the four sides
+  (0x2d23ac). The test `id != 0xffff` before the `push_back` is only made on the paths where `id = ic`
+  (0x2d2064). Where `id = other` it is already known. The assignments in the saved source agree with this.
+- `i + 1` and the index offset of the next triangle are computed once before the inner loop (0x2d1b5c and
+  0x2d1bde) and in each early `continue`. Every `continue` then goes to one test at 0x2d1a54, also the thin-quad
+  one at 0x2d28ac. That is one unthreaded outer test, whose inputs partial redundancy elimination made
+  available on all edges.
+- For DOM to leave this test alone, the quad checks must still be reachable from a path that skips the inner
+  loop when dom1 runs. So the `break` must not have been threaded past the test of `id` in vrp1. A cause for this
+  was not found. One idea is that the four indices are members of a structure which GCC splits only
+  after vrp1. It is a guess, without support in the listing.
+- Neither the nested `if` nor the late inliner effect applies. The conditions that are joined contain no calls, and
+  a thin-quad helper would be inlined before vrp1 and give the same control flow as `isThin`.
+- West Coast Hustle has no counterpart, by symbol or by source search.

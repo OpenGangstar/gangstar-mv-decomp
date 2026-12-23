@@ -47,3 +47,14 @@ the guard and `sMemMgr` of GetMemMgr come first in the block. With the source he
 retail `.bss` order (guard, `sMemMgr`, `vHalf`, `pTemp`, `gNumBlocks`, `gBlocks`, `gCurrentBlock`,
 `gMemoryMutex`, `g_useDlMalloc`), and the initializer has the 84 bytes and
 the instructions of retail. It was not proven in a link.
+
+## Block frequencies (r19-less, saved form recompiled unchanged, still 5 of 6)
+
+The MemMgr constructor is already copied by the late inliner. The frequencies are 10000 at the entry, 3898 at the
+guard, 1519 in the constructor, 927 before the pool loop and 6620 in the loop. Retail gives the first registers to
+the guard address, the zero, the GOT base and the reserved total, so its loop must weigh less against the
+constructor. A pool loop in its own helper, still a call when branches are predicted, would run at about 4230.
+With one caller the early inliner takes such a helper, which is why the variant above changed nothing. The early
+inliner declines a helper that has two callers and is large enough (see
+`../rendering/GS3DStuffFlushBufferedLines.md`), but no second user of this loop is known. West Coast Hustle has no
+counterpart.

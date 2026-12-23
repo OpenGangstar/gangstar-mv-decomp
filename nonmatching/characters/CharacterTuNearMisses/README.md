@@ -238,3 +238,21 @@ give 3656 and 2696 bytes. No new form was compiled, because no single idea expla
   would explain it. This was not compiled.
 - `resetTurning`: 248 or 256 / 252.
 - `setAnimation2`: 252 / 252, 157 differing; an older candidate had 110.
+
+## getClosestVehicleFrom: reading of the whole listing (r19-less)
+
+The saved form was recompiled unchanged; still 5 of 6 attempts. The blocks and their order agree up to the end of the
+loop. What differs:
+
+- Retail keeps the closest vehicle in sl, 136 in r8, 592 in r7 and 640 in r5, and spills 0x114 at sp+32. Ours
+  spills the closest vehicle at sp+28 and keeps 0x114 in r9.
+- The GOT base moves from r5 to r9 at the loop entry in retail, from r7 to r8 in ours.
+- Retail compares `lastVehicle` and the car in the other operand order (`cmp r4, r3`).
+- After the loop retail returns at once when nothing was found (0x30cf36) and branches to the ray test. Ours branches
+  to a return after the ray test.
+
+The filter joins calls with `&&` and `||`, so GCC evaluates parts of it through temporaries and jump threading
+leaves stale frequencies: the block after the first isDead has 1320, the next one 3177, the distance block 12 and the
+compare with the closest vehicle 1122. Nested `if` statements or an inline member for the availability test would
+change these, and probably the allocation. Neither accounts for the operand order and the early return as well, so
+no form explains every difference and the last attempt is unused. West Coast Hustle has no counterpart.

@@ -24,3 +24,8 @@ on how many successor blocks each processed case pushes. A simulation of libiber
 natural successor counts reproduces the object's order exactly (30 of 30). To get retail's order from
 the same list, 'm' needs a slightly higher block frequency and 'J' a slightly lower one, so the
 unknown is something that changes those two frequencies, probably the shape of case 'J' above.
+
+## Attempt count of onKeyboardInput
+
+The notes, the ledger and the git history do not give a number. They name the variants above, some of them only as
+"the same bytes". At least five forms were compiled. Treat the function as at the limit of six.

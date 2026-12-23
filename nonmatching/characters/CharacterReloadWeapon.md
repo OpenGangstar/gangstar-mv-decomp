@@ -50,3 +50,11 @@ cover, sub-animation, as in retail. What raises the isInAVehicle test above
 1727 is unexplained: neither the visibility test nor the
 isCurrentMainAnimation test gives it in the forms considered. The r5/r6 swap
 is expected to depend on the same frequencies, but that is not shown.
+
+A second reading adds the reason why the isInAVehicle test stays at 1452. Both the branch to the block without a
+model and the return after isCurrentMainAnimation get 61%, from the call and early return heuristics together.
+Without either heuristic on one of the two branches (50%), the test would run at about 1860, inside the range.
+In every form considered both branches lead straight to the return, so both keep the early return heuristic. A
+helper copied by the late inliner makes it worse: its call adds the call heuristic against the path that needs the
+weight. A `model && flags` test in an inline `isVisible` member gives about 1520. So there is still no form to test,
+and two attempts remain. West Coast Hustle has only `Weapon::reload(bool)`.

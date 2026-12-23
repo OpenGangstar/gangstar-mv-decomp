@@ -120,3 +120,19 @@ Form 4 used the helper in this record only and still had the 8 differing bytes. 
 had just two callers there, so the early inliner took it (removing the function pays for two copies) and its
 branch went back to 50%. In form 5 the neighbouring StoryWait records use the same helper. With more
 callers it is left to the late inliner, and the function is exact.
+
+## UpdateCheckpoint: reading of the whole listing (r19-less)
+
+The draft in the patch was recompiled unchanged with the current source (648 bytes, retail 648; 5 of 6 attempts
+used). Three differences in control flow explain the block order:
+
+- Retail tests the message once, after displayOnMinimap (`adds r2, r7, #1`, 0x2fd0ca), for all five ways to set it.
+  In the draft jump threading resolves this test for each constant, and displayOnMinimap appears twice.
+- Metatypes 44 and 57 have their own tests of the vehicle state and set 12314 and 12315 there. The draft joins
+  the two tests and computes the message from the metatype afterwards.
+- When `complete` is false, retail returns true directly. The draft tests `complete` again.
+
+The last two are plain source changes: set the message in each case, and `return true`. A form with a message set
+in each case was already tried. What keeps retail's message test from being threaded is not known, so no form
+explains every difference, and the last attempt is unused. Nested `if` statements do not bear on it, since no
+condition here joins calls. West Coast Hustle has no counterpart.
