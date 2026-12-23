@@ -1,4 +1,8 @@
-# BulletTraceManager::PlayBulletTrace (nonmatching)
+# BulletTraceManager::PlayBulletTrace (matched)
+
+Matched on 2026-12-23 in `src/game/combat/BulletTraceManager.cpp` (unit `tu-bullet-trace-manager`),
+form 4: the record is addressed as `traces[index]` each time, not through a reference, and the
+direction uses Vector3 operators and `getLength()`. The rest of this note describes earlier forms.
 
 - Symbol: `_ZN18BulletTraceManager15PlayBulletTraceERKN6glitch4core8vector3dIfEES5_bS5_`
 - Address 0x30aca0, retail size 532 (0x214).

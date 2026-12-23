@@ -3,7 +3,7 @@
 // bodies of the former per-function units (LevelObject.cpp, LevelObjectAccessors.cpp ...
 // LevelObjectWithinRange.cpp and the unintegrated misc-2 LevelObject units) on one class
 // view. Functions appear in retail address order.
-// Not reconstructed here yet: TestRay, Load, disable and the static
+// Not reconstructed here yet: TestRay, Load and the static
 // initializer. WarmUp is the empty base default.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
@@ -306,13 +306,34 @@ class GameObjectManager {
 public:
     virtual void slot0();
     virtual void slot1();
-    virtual void removeObject(LevelObject* object);                         // +0x08
+    virtual bool Remove(LevelObject* object);                               // +0x08
 
     int GetMetatypeFromName(const char* name);
     void Add(LevelObject* object, int list);
     void AddGameObjectOfType(int type);
+    void RemoveGameObjectOfType(int type);
 
     static GameObjectManager* s_gom;
+};
+
+class Lock {
+public:
+    static Lock* getInstance();
+    void setTarget(LevelObject* target);
+    LevelObject* getTarget() const { return target; }
+
+    int unknown0;
+    LevelObject* target;                            // +0x04
+};
+
+class Player {
+public:
+    LevelObject* getInteractTarget() const { return interactTarget; }
+
+    static Player* s_player;
+
+    unsigned char unobserved0[0x650];
+    LevelObject* interactTarget;                    // +0x650
 };
 
 void dropAllInOne(glitch::scene::ISceneNode* node);
@@ -637,6 +658,30 @@ glitch::scene::ISceneNode* LevelObject::grabSceneNode(int variant, void*** userD
     return sceneNode;
 }
 
+// Takes the object out of the player's and the lock's targets, hides and drops its scene node
+// and moves it to the manager's list 2.
+void LevelObject::disable()
+{
+    if (!isEnabled())
+        return;
+    if (this == Player::s_player->getInteractTarget()) {
+        Player::s_player->interactTarget = 0;
+        if (this == Lock::getInstance()->getTarget())
+            Lock::getInstance()->setTarget(0);
+    }
+    GameObjectManager* gom = GameObjectManager::s_gom;
+    flags &= ~0x803;
+    if (sceneNode) {
+        sceneNode->setVisible(false);
+        if (s_nodePoolID[objectType] != 0xff)
+            dropSceneNode();
+    }
+    gom->Remove(this);
+    gom->Add(this, 2);
+    gom->RemoveGameObjectOfType(getSpawnType());
+    setSpawnType(s_type[objectType]);
+}
+
 void LevelObject::enable()
 {
     flags &= ~0x800;
@@ -648,7 +693,7 @@ void LevelObject::enable()
         grabSceneNode(0, 0);
     if (sceneNode)
         sceneNode->setVisible(true);
-    GameObjectManager::s_gom->removeObject(this);
+    GameObjectManager::s_gom->Remove(this);
     GameObjectManager::s_gom->Add(this, 0);
     gom->AddGameObjectOfType(s_type[objectType]);
 }
