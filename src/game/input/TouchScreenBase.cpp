@@ -4,7 +4,7 @@
 // the TouchScreenBase/TouchScreenGlf parts of TouchScreenStructors.cpp and
 // TouchScreenPlatformForwarders.cpp) on one class view. Functions appear in retail
 // address order. Not defined here yet: getDimension(), isRegionPressed,
-// getTouchIDInitiatedInRegion, getTouchIDInRegion and ConvertCoord.
+// getTouchIDInitiatedInRegion and getTouchIDInRegion.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/TouchScreenBase.{h,cpp}, src/game/core/Point2D.h and
@@ -473,6 +473,78 @@ unsigned int TouchScreenBase::getTouchIDList(long* ids, unsigned int capacity) c
     }
     std::sort(ids, ids + count);
     return count;
+}
+
+// The video driver view that ConvertCoord reads. The engine reports orientation 0 while an
+// off-screen render target is bound (inlined the same way in CCommonGLDriver::setViewportImpl).
+struct RenderTarget {
+    unsigned char unobserved0[20];
+    int left;    // +20
+    int top;     // +24
+    int right;   // +28
+    int bottom;  // +32
+};
+
+struct VideoDriver {
+    unsigned char unobserved0[200];
+    RenderTarget** targetsBegin;  // +200
+    RenderTarget** targetsEnd;    // +204
+    unsigned char unobserved208[100];
+    int orientation;  // +308
+
+    unsigned int targetCount() const { return targetsEnd - targetsBegin; }
+    RenderTarget* currentTarget() const { return targetsEnd[-1]; }
+    int getOrientation() const { return targetCount() > 1 ? 0 : orientation; }
+};
+
+struct Device {
+    unsigned char unobserved0[16];
+    VideoDriver* driver;  // +16
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+
+    unsigned char unobserved0[0x179bc];
+    Device* device;  // +0x179bc
+};
+
+VideoDriver* GetVideoDriver();
+
+static inline int viewportWidth()
+{
+    RenderTarget* target = Application::GetInstance()->device->driver->currentTarget();
+    return target->right - target->left;
+}
+
+static inline int viewportHeight()
+{
+    RenderTarget* target = Application::GetInstance()->device->driver->currentTarget();
+    return target->bottom - target->top;
+}
+
+// Rotates a touch from the panel's axes to those of the current screen orientation.
+void TouchScreenBase::ConvertCoord(Point2D<short>& point)
+{
+    switch (GetVideoDriver()->getOrientation()) {
+    case 1: {
+        const short x = point.x;
+        point.x = viewportWidth() - point.y;
+        point.y = x;
+        break;
+    }
+    case 2:
+        point.x = viewportWidth() - point.x;
+        point.y = viewportHeight() - point.y;
+        break;
+    case 3: {
+        const short x = point.x;
+        point.x = point.y;
+        point.y = viewportHeight() - x;
+        break;
+    }
+    }
 }
 
 // TouchScreenGlf::update drains every glf touch pad of gamepad 0, converts each

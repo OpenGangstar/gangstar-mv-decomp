@@ -26457,6 +26457,10 @@
           "kind": "code",
           "address": "0x367a49"
         },
+        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
+          "kind": "code",
+          "address": "0x367a79"
+        },
         "_ZN14TouchScreenGlf6updateEd": {
           "kind": "code",
           "address": "0x367b25"
@@ -26481,11 +26485,6 @@
           "address": "0x2816a9",
           "size": 32,
           "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
-        },
-        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
-          "address": "0x367a79",
-          "size": 172,
-          "sha256": "b9f6187112080a8eb74458d668227109c80d5e9459b68402a9ea28a9df38f990"
         },
         "_ZN3glf12InputManager10GetGamepadEj": {
           "address": "0x5123b9",
@@ -26528,6 +26527,16 @@
           "size": 12,
           "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
           "plt_got": "0x673e4c"
+        },
+        "_Z14GetVideoDriverv": {
+          "address": "0x28241d",
+          "size": 20,
+          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         }
       },
       "external_globals": {
