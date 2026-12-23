@@ -3887,6 +3887,11 @@
       "name": "tu-render-object",
       "target_path": "build/android-arm/target/tu-render-object.o",
       "base_path": "build/android-arm/base/tu-render-object.objdiff.elf"
+    },
+    {
+      "name": "tu-gsminisave",
+      "target_path": "build/android-arm/target/tu-gsminisave.o",
+      "base_path": "build/android-arm/base/tu-gsminisave.objdiff.elf"
     }
   ]
 }

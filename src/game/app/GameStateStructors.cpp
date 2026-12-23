@@ -25,23 +25,6 @@ GSIGP::GSIGP() {}
 
 GSIGP::~GSIGP() {}
 
-class GSMinisave : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSMinisave();
-    virtual ~GSMinisave();
-
-private:
-    int unknown4;
-    int unknown8;
-    int unknown12;
-    int unknown16;
-};
-
-GSMinisave::GSMinisave() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
-
-GSMinisave::~GSMinisave() {}
-
 // GSMoviePlayer's constructors and destructors are defined in GSMoviePlayer.cpp (its
 // retail TU).
 

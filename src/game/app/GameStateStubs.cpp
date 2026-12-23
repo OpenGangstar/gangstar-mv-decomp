@@ -22,20 +22,6 @@ void GSIGP::draw(const StateMachine*)
 {
 }
 
-class GSMinisave {
-public:
-    void draw(const StateMachine*);
-    void draw2d(const StateMachine*);
-};
-
-void GSMinisave::draw(const StateMachine*)
-{
-}
-
-void GSMinisave::draw2d(const StateMachine*)
-{
-}
-
 class Application {
 public:
     void BeginProfilerEvent(const char* name);
