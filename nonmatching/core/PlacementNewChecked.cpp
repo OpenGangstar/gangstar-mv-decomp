@@ -1,5 +1,4 @@
-// thread.cpp: Miami translation unit (retail file symbol index 38254), verified in
-// per-TU mode (miami_tu_v1). Reconstructed from Miami retail assembly.
+// Reconstructed from Miami retail assembly.
 // glf's checked placement new (iConfig.hpp, header inline, so weak in
 // retail): it asserts that the requested size fits the buffer, once per
 // process unless the assert handler returns 1 ("ignore"), then returns the
