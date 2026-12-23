@@ -20,3 +20,7 @@ Remaining differences:
 
 Tried: `delete this` with a class operator delete plus a smart_ptr proxy
 (`set_ref(NULL)`). That moved the alive test out of line and was worse.
+
+## Attempt count: 6 (limit 6)
+
+Three forms are in the research document (218, 216 and 214 bytes) and three belong to this note.

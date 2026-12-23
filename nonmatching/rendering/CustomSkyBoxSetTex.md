@@ -41,5 +41,5 @@ produced.
 In the IRA dump of attempt 5 the flags word (`prephitmp`) is taken from the colouring stack just before
 the texture pointer, so it gets r3. Retail needs the opposite order. The cause was not found.
 
-Recompiled unchanged with `-finline-limit=72` (see `MyBillboardDestructors.md`), attempts 4 and 6 give
+Recompiled unchanged with `-finline-limit=72` (see `docs/matches/MyBillboard-destructors.md`), attempts 4 and 6 give
 the same instruction counts as without it.

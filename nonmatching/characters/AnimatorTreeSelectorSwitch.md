@@ -21,3 +21,8 @@ group, +24 animation id. ClipControl vtable: +12 setFrame, +16 setClip,
 +44 start frame, +56 getClip, +64 setLoop, +72 setScale; fields +4 frame,
 +16 first frame. selectTree(transition > 0, false) is in unit
 animator-tree-selector-select.
+
+## Attempt count: 4 (limit 6)
+
+The kept form and three variants with identical bytes (a keep flag, a goto to the reset, an
+inverted test).

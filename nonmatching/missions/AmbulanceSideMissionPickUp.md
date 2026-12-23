@@ -1,6 +1,6 @@
 # AmbulanceSideMission::pickUp (0x2e2fac, 340 bytes)
 
-Status: nonmatching (block order only). Source is in
+Status: nonmatching, **6 of 6 attempts used, closed**. The best form is attempt 6: only r5 and r6 are exchanged. Source is in
 AmbulanceSideMissionPickUp.cpp.
 
 Best result: right size, every relocation matches. The instructions inside
@@ -24,3 +24,26 @@ in retail, and the size is 340 against 340. The frame is 80 bytes instead of 72,
 inline `calculateTime`/`calculateMoney` position temporaries get separate stack slots and two of
 their addresses are spilled. Next idea: keep that block order with the position temporaries of
 the source in this folder.
+
+## Attempt 6 (worker r13-regs)
+
+Source: `AmbulanceSideMissionPickUp-attempt6.patch`, against `src/game/missions/AmbulanceSideMission.cpp`.
+The vehicle byte at +0x3fb is set by `immobilize` and cleared by `mobilize`, so it is an "immobilized" flag. It is
+read here through a getter that returns `int`, and tested with `> 0`.
+
+340 bytes against 340, frame 72 as in retail, and all blocks are in retail's order. Of 152 lines of
+disassembly, 26 instructions differ, and only because r5 and r6 are exchanged: retail has the address of `position` in r5
+and the GOT base (later `&s_player`, later the hospital) in r6. The unit was not linked past this mismatch.
+
+Cause, from the dumps:
+
+- `> 0` adds the sign heuristic (73%) to the call heuristic (71%). The pick-up block gets 13.1%, frequency
+  1161, so block reordering leaves it for a later round than with 29% (frequency 2565). This fixes the block order.
+- The allocator gives r5 to the more frequently used of the two registers. The uses of the GOT base are all outside
+  the pick-up block and weigh 48,840. `position` has nine uses inside it and weighs 45,940 at 1161.
+- `position` comes first when the pick-up block's frequency is about 1,490 or more, a probability of
+  at least 16.8%. The block order was only seen correct at 13.1%, and block reordering takes the block earlier from 20%.
+  Retail's probability is therefore probably between 16.8% and 20%.
+- 19.1% lies in that range. It is what GCC computes from the sign heuristic (27%) and the early return
+  heuristic (39%), as for the timer test above. This suggests a sign test whose arm meets the early return
+  heuristic and not the call heuristic. No form that does this was compiled, as no attempts are left.

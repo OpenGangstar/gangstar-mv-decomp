@@ -20,3 +20,9 @@ What was needed to get this close:
 
 These three gave identical bytes: declaration order of the locals, an if
 chain for the count, and a ternary for the count.
+
+## Attempt count: at least 6 (limit 6)
+
+The note names the kept form and three variants with identical bytes. The stages it lists before
+the kept form imply at least two more. The evidence gives no exact number, so this is the number
+it supports.

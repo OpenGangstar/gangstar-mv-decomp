@@ -30,3 +30,11 @@ To reproduce C3 with the pinned ARM GCC 4.4.0 on PATH, run from the repository r
 mkdir -p build/nonmatching
 arm-eabi-gcc -O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing -fno-reorder-blocks -c nonmatching/world/TrailMgrAllocTrail.cpp -o build/nonmatching/trail-mgr-alloc-trail.o
 ~~~
+
+## Attempt count: 6 (limit 6)
+
+C1 to C4 are above. The ledger has one more claim by worker misc-2 without a recorded form; it
+is counted as one. The sixth form uses the member arrays of TrailMgr.cpp and
+`__builtin_expect(!allocated[i], 0)`: 68 of 70 bytes, 53 bytes different, with the step and the
+return block both misplaced. The null-return heuristic gives a free slot 90 percent and the hint
+gives about 0, while retail's layout needs a value in between.

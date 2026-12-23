@@ -92,7 +92,7 @@ allows named objects as parts of a shared `.rodata`.
 | Function | Forms so far | Basis |
 |---|---|---|
 | UpdateCheckpoint | 5 of 6 | the five forms listed above; the ledger had no row |
-| StoryWaitCheckpointVehicle::read | 2 of 6 | the generated form (macros) and the inline-template form below |
+| StoryWaitCheckpointVehicle::read | 3 of 6, all three identical | macros, `always_inline` templates, and a plain inline byte-reversal template; see below |
 | StoryWaitEscape::hasEscapedFrom | 6 of 6 | five in StoryWaitEscapeHasEscapedFrom.md, and the `Vector3` form in the patch |
 | ActorDriveBad::update | 6 of 6 | see above |
 | Dialog::update | at least 5 | not established |
@@ -134,3 +134,19 @@ more conflict for the offset (about 252), or an estimate above about 54% (now 50
 branch, would do that. This is the only record with three fields between two strings, so the other
 readers do not show the difference. The line numbers 2556 and 2574 agree with two plain fields between
 the strings (10 lines per string, 4 per field).
+
+Form 3 (worker r13-regs): the byte reversal as a plain `inline` template `fromLittleEndian(T&)`, called after
+`readAs` in this record only. Again 484 bytes with the same 8 differing bytes, and the other 2,605
+selections stay equal. Three forms with the same bytes reach the stop limit, so nothing more was compiled.
+
+What form 3 was meant to do, and why it did not:
+
+- The pointers cost 8 * f * (2 + p), with f the entry frequency and p the probability of the byte reversal.
+  The offset costs 8 * f * 3. With 11 and 13 conflicts the offset is pushed first, as in retail, when p is above 53.8%.
+- In a function that ends after the reversal, the branch around it goes to the return block. GCC then
+  gives the reversal 61% (early return). The last field of this record already has that value. A helper
+  whose own estimate survives would therefore give retail's order for all three pointers.
+- The estimate only survives if the late inliner copies the helper. The einline2 dump shows
+  that the early inliner took this one, before the caller's probabilities are guessed, which gives 50% again.
+- Untested: a helper that the early inliner leaves alone, for instance one that also contains the `readAs`
+  call or the whole string read. That needs the coordinator's decision, as the limit has been reached.

@@ -20,7 +20,7 @@
 ## Update in the merged SpawnPoint.cpp unit
 
 The source is now written against the class views of src/game/world/SpawnPoint.cpp.
-Best measured diff: 260 code bytes against 260, 38 normalized lines.
+Best measured diff before form 5: 260 code bytes against 260, 38 normalized lines.
 
 - The user copy constructor of `vector3d` keeps the `position.Z = 0` store, and a separate
   difference vector gives retail's order of the radius conversion.
@@ -28,3 +28,21 @@ Best measured diff: 260 code bytes against 260, 38 normalized lines.
   body is predicted more often than here, and it keeps `return true` out of line.
 - `hasFlag` for the flag test (which helps SpawnPoint::hasCloseNeighbors) makes this one
   worse: 256 bytes, 40 lines.
+
+## Attempt count: 6 (limit 6)
+
+One form by worker world and three by r4-world (copy constructor, separate difference vector,
+hasFlag) came before the two below.
+
+- Form 5, now the saved source, adds `__builtin_expect(!(object->flags & 1), 0)`. The block
+  layout is solved: 260 of 264 bytes, 131 bytes different, but only 20 different lines against
+  70 for the earlier source with the same script. What is left: the constants 36 and 1 are
+  loaded again in the loop while 0 gets sl, and the converted radius is in r9 instead of at
+  sp+0.
+- Form 6 declares the center vector before the getPosition call and assigns it afterwards. It
+  gives the same bytes as the earlier saved form (264 bytes, 115 different).
+
+Retail's layout and registers together need a probability of about 50 percent for the flag test.
+The call heuristic gives 29 percent and the hint nearly 100. Untried idea: make the first block
+after the flag test contain a live statement but no call, so that the call heuristic does not
+apply.

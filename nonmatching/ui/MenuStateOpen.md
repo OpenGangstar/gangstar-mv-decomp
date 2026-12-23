@@ -29,6 +29,20 @@ and `C.N` parts in the shared `.rodata`, so the block order is the only obstacle
 - The transition tables in `.rodata.ai_transitions`: exact code, but that name is a stand-in and the
   section cannot share one address range with the rest of `.rodata`.
 
+The old unit `menu-state-info-help` (got-tools v3.4) was exact only through the last form: its transition
+tables were in `section(".rodata.ai_transitions")`, a stand-in name that `miami_tu_v1` refuses.
+
+Retail's order in the file's `.rodata` is: jump table of `Infos::Notify` (0x5c3778, 20 bytes),
+`civ_vehicle_trans`, `cop_vehicle_trans`, `scripted_vehicle_trans` (0x5c378c, 240), `s_helpCategories`
+(0x5c387c, 96), `C.2098` (16), `C.2061` (20). No definition order can give the code: GCC keeps one
+anchor block per section and puts anchors at multiples of 128 bytes from its start. An anchor at
+`s_helpCategories`, 240 bytes after the tables, needs a second block, so a second section. The order of
+the definitions only moves objects inside one block, and an extra definition does not add a block either.
+
+A precompiled header was checked as the origin of the second block (2026-12-24), with an unrelated
+snippet: one constant table in a header, one in the source, with and without an initializer in the
+header. GCC 4.4.0 wrote one block with and without the `.gch`. The tools refuse `.gch` inputs anyway.
+
 The constructors have used up their attempts. A new idea has to give two anchor blocks in retail's
 order without a section attribute.
 
@@ -46,3 +60,10 @@ block layout of this function, of `MenuFX::State::~State` and of the `weak_ptr` 
 Array forms tried, all with the same 2-byte difference: `operator[]` in the construction loop,
 a `clear()` wrapper, a `construct(i)` helper, a reference to the pointer, and a separate
 `reserve(0)` with a fourth field (which also breaks other functions).
+
+## Attempt count: 9 (limit 6)
+
+~MenuState (0x35c190 and 0x35cc7c): three forms are in MenuFrameworkDestructors.md; the current
+form and five array forms are above, all with the same 2-byte difference. The deleting
+destructor 0x35ccf8 follows 0x35cc7c. Untried idea: read `elements` through an opaque array
+pointer.

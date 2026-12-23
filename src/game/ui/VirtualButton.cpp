@@ -25,6 +25,9 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
+// getEventID is IEvent's key function and is declared only: retail keeps the weak IEvent
+// vtable and members in Application.cpp. EvVirtualButton has no key function, so this file
+// emits its weak vtable and both destructors.
 class IEvent {
 public:
     explicit IEvent(int id) : eventID(id) {}
@@ -50,7 +53,6 @@ public:
     {
     }
 
-    virtual int getEventID() const;
     virtual ~EvVirtualButton() {}
 
 private:

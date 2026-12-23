@@ -155,12 +155,15 @@ public:
     unsigned char type;                         // +36
 };
 
+struct WeaponInfos;
+
 class Weapon : public LevelObject {
 public:
     virtual ~Weapon();
 
     int getWeaponType() const;
     int getAmmoType() const;
+    int getClip() const;
     int getClipSize() const;
     void setClipSize(int size);
     bool isLocked() const;
@@ -170,8 +173,11 @@ public:
     bool isProjectile() const;
     void lock();
     void unlock();
+    void reloadRocket(WeaponInfos* infos);
 
-    unsigned char unknown37[0x94 - 37];
+    unsigned char unknown37[0x7c - 37];
+    int reserve;                                // +0x7c
+    unsigned char unknown128[0x94 - 0x80];
     ISceneNode* secondaryNode;                  // +0x94
 };
 
@@ -498,6 +504,28 @@ void WeaponManager::setLHWeapon(Character& character, Weapon* weapon)
 void WeaponManager::setRHWeapon(Character& character, Weapon* weapon)
 {
     rightNode = setWeapon(character, weapon, false);
+}
+
+// Puts the selected weapon in the right hand, reloading an empty rocket launcher, and clears
+// the left hand unless a weapon goes there too. The left hand test is a switch: as an `if`,
+// GCC expects the branch with the calls to be skipped and moves it out of line.
+void WeaponManager::swapWeapon(Character& character, WeaponInfos& infos)
+{
+    Weapon* weapon = infos.weapons[infos.current];
+    setRHWeapon(character, weapon);
+    if (weapon->getWeaponType() == 11) {
+        if (weapon->getClip() == 1 && weapon->reserve == 0)
+            weapon->reloadRocket(&infos);
+    }
+    switch (weapon->isDouble()) {
+    case false:
+        ISceneNode* leftHand = character.sceneNode->getSceneNodeFromUID("l_h_weapon-node");
+        if (leftHand)
+            leftHand->removeAll();
+        break;
+    }
+    if (weapon->isDouble() || weapon->isTwoHanded() || weapon->getWeaponType() == 1)
+        setLHWeapon(character, weapon);
 }
 
 void WeaponManager::swapWeapon(Character& character, int index, WeaponInfos& infos)

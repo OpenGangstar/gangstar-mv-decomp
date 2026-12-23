@@ -33,3 +33,9 @@ Best measured diff: 236 code bytes against 232, 10 normalized lines, one block m
 
 Next hypothesis: a form of the flag, type or pointer tests whose predicted probability lies
 between those of the two flag tests.
+
+## Attempt count: 6 (limit 6)
+
+Two forms by worker world (combined and separate tests) and four by r4-world (copy constructor,
+position order, hasFlag, inline helper). The untried idea in SpawnZoneHasCloseNeighbors.md
+applies here too.

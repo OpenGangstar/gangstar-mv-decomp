@@ -21886,6 +21886,10 @@
           "kind": "code",
           "address": "0x2c7da5"
         },
+        "_ZN13WeaponManager10swapWeaponER9CharacterR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7db5"
+        },
         "_ZN13WeaponManager10swapWeaponER9CharacteriR11WeaponInfos": {
           "kind": "code",
           "address": "0x2c7e4d"
@@ -21943,11 +21947,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN13WeaponManager10swapWeaponER9CharacterR11WeaponInfos": {
-          "address": "0x2c7db5",
-          "size": 152,
-          "sha256": "1b170c10baeb6260ca103752bd0e400c6a8d83d4d32a9e2f61e9f08ea16926c7"
         },
         "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
           "address": "0x2c7b79",
@@ -22052,6 +22051,21 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
+        "_ZN6Weapon12reloadRocketEP11WeaponInfos": {
+          "address": "0x2c59a1",
+          "size": 164,
+          "sha256": "442436df7b12713562a87fbe5a9e0568dda3dc7323bafe8cfc61c3f8a43ebc02"
+        },
+        "_ZNK6Weapon11isTwoHandedEv": {
+          "address": "0x2c5589",
+          "size": 8,
+          "sha256": "a9abcd5d87d3f60ec36d4ca35a25b176b7bf046cde6902b4bb911b1589617e58"
         }
       },
       "external_globals": {
@@ -24063,9 +24077,22 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZN15EvVirtualButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2bf931"
+        },
         "_ZN13VirtualButton8setFrameEi": {
           "kind": "code",
           "address": "0x2bf949"
+        },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_VirtualButton.cpp": {
+          "kind": "code",
+          "address": "0x2bf94d",
+          "binding": "local"
+        },
+        "_ZN15EvVirtualButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2bf969"
         },
         "_ZThn4_N13VirtualButtonD1Ev": {
           "kind": "code",
@@ -24098,11 +24125,6 @@
         "_ZN13VirtualButtonD0Ev": {
           "kind": "code",
           "address": "0x2bfd4d"
-        },
-        "_GLOBAL__I_.._sources_Game_HUD_Elements_VirtualButton.cpp": {
-          "kind": "code",
-          "address": "0x2bf94d",
-          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -24136,6 +24158,9 @@
         },
         "_ZTV15EvVirtualButton": {
           "got_slot": "0x6752ac"
+        },
+        "_ZTV6IEvent": {
+          "got_slot": "0x6744b4"
         }
       },
       "kept_weak": [
@@ -24165,6 +24190,15 @@
         "address": "0x2bf94d",
         "size": 28,
         "sha256": "ab8e9248a4bf2036753e767c04427db510da07f3375de17beb3885cf5931f3b6"
+      },
+      "extra_definitions": [
+        "_ZTV15EvVirtualButton"
+      ],
+      "comdat_referrers": {
+        "_ZTV15EvVirtualButton": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "24ac285be49a78fb510998ffa607930f208003e1ad1163b1b0494f43a27cce71"
+        }
       }
     },
     "tu-mission-condition-photograph-quickly": {
@@ -26437,6 +26471,10 @@
           "kind": "code",
           "address": "0x367a49"
         },
+        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
+          "kind": "code",
+          "address": "0x367a79"
+        },
         "_ZN14TouchScreenGlf6updateEd": {
           "kind": "code",
           "address": "0x367b25"
@@ -26461,11 +26499,6 @@
           "address": "0x2816a9",
           "size": 32,
           "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
-        },
-        "_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE": {
-          "address": "0x367a79",
-          "size": 172,
-          "sha256": "b9f6187112080a8eb74458d668227109c80d5e9459b68402a9ea28a9df38f990"
         },
         "_ZN3glf12InputManager10GetGamepadEj": {
           "address": "0x5123b9",
@@ -26508,6 +26541,16 @@
           "size": 12,
           "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
           "plt_got": "0x673e4c"
+        },
+        "_Z14GetVideoDriverv": {
+          "address": "0x28241d",
+          "size": 20,
+          "sha256": "9e090721d06fddc5e5752a7ec47aced8bd723d0958907dd2f76b19598b6e7b54"
+        },
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         }
       },
       "external_globals": {
@@ -49136,6 +49179,7 @@
       "source": "src/game/rendering/CustomSkyBoxSceneNode.cpp",
       "flags": [
         "-O2",
+        "-finline-limit=72",
         "-march=armv5te",
         "-mthumb",
         "-fPIC",
@@ -49224,6 +49268,38 @@
         "_ZN21CustomSkyBoxSceneNodeC2EPKci": {
           "kind": "code",
           "address": "0x2df1bd"
+        },
+        "_ZThn4_N11MyBillboardD1Ev": {
+          "kind": "code",
+          "address": "0x2de7d8"
+        },
+        "_ZN11MyBillboardD1Ev": {
+          "kind": "code",
+          "address": "0x2de7ed"
+        },
+        "_ZTv0_n24_N11MyBillboardD1Ev": {
+          "kind": "code",
+          "address": "0x2de841"
+        },
+        "_ZTv0_n12_N11MyBillboardD1Ev": {
+          "kind": "code",
+          "address": "0x2de851"
+        },
+        "_ZThn4_N11MyBillboardD0Ev": {
+          "kind": "code",
+          "address": "0x2de860"
+        },
+        "_ZN11MyBillboardD0Ev": {
+          "kind": "code",
+          "address": "0x2de875"
+        },
+        "_ZTv0_n24_N11MyBillboardD0Ev": {
+          "kind": "code",
+          "address": "0x2de8cd"
+        },
+        "_ZTv0_n12_N11MyBillboardD0Ev": {
+          "kind": "code",
+          "address": "0x2de8dd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -49478,14 +49554,35 @@
         "_ZN6glitch7collada16CColladaDatabase14DefaultFactoryE": {
           "got_slot": "0x676e98"
         },
+        "_ZTT11MyBillboard": {
+          "got_slot": "0x674dc0"
+        },
         "_ZTT21CustomSkyBoxSceneNode": {
           "got_slot": "0x675084"
+        },
+        "_ZTTN6glitch5scene19CBillboardSceneNodeE": {
+          "got_slot": "0x674e90"
+        },
+        "_ZTTN6glitch5scene19IBillboardSceneNodeE": {
+          "got_slot": "0x67483c"
+        },
+        "_ZTV11MyBillboard": {
+          "got_slot": "0x674cc0"
         },
         "_ZTV21CustomSkyBoxSceneNode": {
           "got_slot": "0x674914"
         },
         "_ZTVN6glitch17IReferenceCountedE": {
           "got_slot": "0x675ab4"
+        },
+        "_ZTVN6glitch5scene10IBillboardE": {
+          "got_slot": "0x6765f8"
+        },
+        "_ZTVN6glitch5scene19CBillboardSceneNodeE": {
+          "got_slot": "0x6769dc"
+        },
+        "_ZTVN6glitch5scene19IBillboardSceneNodeE": {
+          "got_slot": "0x6768e4"
         },
         "gDrawSkybox": {
           "got_slot": "0x67684c"
@@ -49501,7 +49598,9 @@
         }
       },
       "kept_weak": [
-        "_ZNK21CustomSkyBoxSceneNode7getTypeEv"
+        "_ZNK21CustomSkyBoxSceneNode7getTypeEv",
+        "_ZTv0_n24_N11MyBillboardD0Ev",
+        "_ZTv0_n24_N11MyBillboardD1Ev"
       ],
       "local_extras": {
         "_Z26allocateDefaultStringBlockPv": {
@@ -49533,6 +49632,15 @@
             "sha256": "fd173506dae2551ea476619fc58a73241d30d7aa50fb01bbecfb6b8b517281d6",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
+        },
+        "_ZN6glitch5scene19CBillboardSceneNodeD2Ev.clone.2": {
+          "retail_name": "_ZN6glitch5scene19CBillboardSceneNodeD2Ev.clone.4",
+          "address": "0x2de749",
+          "size": 144,
+          "verified": {
+            "sha256": "432364a7f4b193be1f528a4a81d885d9a7ed6fafe616329f3f0e7327f33724b7",
+            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
         }
       },
       "local_rodata": {
@@ -49543,8 +49651,195 @@
         }
       },
       "extra_definitions": [
-        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc"
-      ]
+        "_Z21SunMoonBillboardSetupPN6glitch5video12IVideoDriverEP21CustomSkyBoxSceneNodePKc",
+        "_ZN6glitch2io26IAttributeExchangingObjectD0Ev",
+        "_ZN6glitch2io26IAttributeExchangingObjectD1Ev",
+        "_ZN6glitch5scene10IBillboardD0Ev",
+        "_ZN6glitch5scene10IBillboardD1Ev",
+        "_ZN6glitch5scene19CBillboardSceneNodeD0Ev",
+        "_ZN6glitch5scene19CBillboardSceneNodeD1Ev",
+        "_ZN6glitch5scene19IBillboardSceneNodeD0Ev",
+        "_ZN6glitch5scene19IBillboardSceneNodeD1Ev",
+        "_ZTC11MyBillboard0_N6glitch5scene19CBillboardSceneNodeE",
+        "_ZTC11MyBillboard0_N6glitch5scene19IBillboardSceneNodeE",
+        "_ZTC11MyBillboard4_N6glitch2io26IAttributeExchangingObjectE",
+        "_ZTC11MyBillboard4_N6glitch5scene10ISceneNodeE",
+        "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE",
+        "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS_2io26IAttributeExchangingObjectE",
+        "_ZTT11MyBillboard",
+        "_ZTTN6glitch5scene19IBillboardSceneNodeE",
+        "_ZTV11MyBillboard",
+        "_ZTVN6glitch5scene10IBillboardE",
+        "_ZTVN6glitch5scene19IBillboardSceneNodeE",
+        "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev",
+        "_ZThn4_N6glitch5scene19CBillboardSceneNodeD1Ev",
+        "_ZThn4_N6glitch5scene19IBillboardSceneNodeD0Ev",
+        "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev",
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD0Ev",
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev",
+        "_ZTv0_n12_N6glitch5scene19CBillboardSceneNodeD0Ev",
+        "_ZTv0_n12_N6glitch5scene19CBillboardSceneNodeD1Ev",
+        "_ZTv0_n12_N6glitch5scene19IBillboardSceneNodeD0Ev",
+        "_ZTv0_n12_N6glitch5scene19IBillboardSceneNodeD1Ev",
+        "_ZTv0_n24_N6glitch5scene19CBillboardSceneNodeD0Ev",
+        "_ZTv0_n24_N6glitch5scene19CBillboardSceneNodeD1Ev",
+        "_ZTv0_n24_N6glitch5scene19IBillboardSceneNodeD0Ev",
+        "_ZTv0_n24_N6glitch5scene19IBillboardSceneNodeD1Ev"
+      ],
+      "foreign_comdats": {
+        "_ZN6glitch2io26IAttributeExchangingObjectD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "03209305b16643478f4dda41ede6a5b1561e071b1b94103c139e1e44625586da"
+        },
+        "_ZN6glitch2io26IAttributeExchangingObjectD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "69d9f3a9e5403c55021206595ef24baf3d9fdb1eeaf9f626141654e5aace0366"
+        },
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "a9b680587618e99dda5bc9d33a32e550fde97b434b26361c7a7f665a9130dad9"
+        },
+        "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "4d5dce3b80be52d615f3cfeeb05a5c9adbd78406cb463cee9b7e69cc9e255e17"
+        }
+      },
+      "comdat_referrers": {
+        "_ZTC11MyBillboard0_N6glitch5scene19CBillboardSceneNodeE": {
+          "relocations_sha256": "376e63b4f36df75dd111de61f9a7bb8099aa57785f6cbe21512237f3afae5fd2",
+          "sha256": "7810d98924667d20caab3a43cc4a547bc851481c2e8f64b84fd32b89ff88fde3"
+        },
+        "_ZTC11MyBillboard0_N6glitch5scene19IBillboardSceneNodeE": {
+          "relocations_sha256": "bcdd777e402d9d2f4d73c26948a0d4bb4453be631e6d4b932cd06e05bfcff69c",
+          "sha256": "e0d67d1430815ac3eeae8052f3ed86d9bb84105b9660de2f89e3d4a595b4d87d"
+        },
+        "_ZTC11MyBillboard4_N6glitch2io26IAttributeExchangingObjectE": {
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9",
+          "sha256": "f8621c06171e70fc42fdca911fbccd69c2d06d79a5444ab49a7f8a89e93c377e"
+        },
+        "_ZTC11MyBillboard4_N6glitch5scene10ISceneNodeE": {
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
+          "sha256": "294a2235eca2443f8e8bbea8036edd5b9bff84c13d02d309d7d636f04615ec17"
+        },
+        "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE": {
+          "relocations_sha256": "ca09a3cab86e65ffb3e45e617980b0a776396d8e70e2e1857ce235db0df0ef0f",
+          "sha256": "2301293a6393e022e83d07d3d21c5bf12093566aba62ed9de866945e0e8a2153"
+        },
+        "_ZTCN6glitch5scene19IBillboardSceneNodeE4_NS_2io26IAttributeExchangingObjectE": {
+          "relocations_sha256": "be01ffa371bad58c64233c02bb2be7e2ba52cfa423685e404d964c5a33aa40c9",
+          "sha256": "bc61fee7167c02f4b9eb772b4da162c270c63bb633ee1bff1f00cb22f521ac4b"
+        },
+        "_ZTT11MyBillboard": {
+          "relocations_sha256": "89d6a0ec7ef114c877dc3ad5edecbe3bb01605c7d400e0bc1bb437e73806bb89",
+          "sha256": "7bf63af627bebaf6b64b9625c89eb1595ef28eb9d53d96860c526cb825adee9b"
+        },
+        "_ZTTN6glitch5scene19IBillboardSceneNodeE": {
+          "relocations_sha256": "2a77d413b138db3beaf9a3ad7334002bcc2ed5321abc64cbd5acd42a1bd74366",
+          "sha256": "e2859e2d9f1d79fb573b36246570bf82ded7a9b8ab6780a0ab8707228ed2a8c6"
+        },
+        "_ZTV11MyBillboard": {
+          "relocations_sha256": "376e63b4f36df75dd111de61f9a7bb8099aa57785f6cbe21512237f3afae5fd2",
+          "sha256": "045fdd7eee4bbc496aca9f88c094360112e34890b2b85dbe3d81861e85a638a5"
+        },
+        "_ZTVN6glitch5scene10IBillboardE": {
+          "relocations_sha256": "eea039e0b8f3c280bb99dc8e2bfaa55e9920f18d06958dcc1da30c8c5183b01d",
+          "sha256": "c9cda800734530783248eda6b8cb262228ab7d87b39d359848ef4424d66c53b5"
+        },
+        "_ZTVN6glitch5scene19IBillboardSceneNodeE": {
+          "relocations_sha256": "bcdd777e402d9d2f4d73c26948a0d4bb4453be631e6d4b932cd06e05bfcff69c",
+          "sha256": "0539e131b192501bbaff67be8d1b22caeb81858a977ef0030e6fbe6342e03d97"
+        }
+      },
+      "library_comdats": {
+        "_ZN6glitch5scene10IBillboardD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "94d181e33113e3584c4a80f5f0a8b67985cee536199a90c6b8da17c51dac7291"
+        },
+        "_ZN6glitch5scene10IBillboardD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "5551f182a744201d8157a67a0cd2dac698ad6bfd0771712851864ee3e8c3cd94"
+        },
+        "_ZN6glitch5scene19CBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "173e11687ed720f7b53a7b8c33b7558065da692325ac01bcea6c51d80da2ac44",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev"
+        },
+        "_ZN6glitch5scene19CBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "bfef857396529a120881864040bbb2233e3b2071ecea5745747af5b2381a5c54",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD1Ev"
+        },
+        "_ZN6glitch5scene19IBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "ac0003b1ca385fc5affb048b9a64cf6260893dc90d5da365449793459973f0c2",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD0Ev"
+        },
+        "_ZN6glitch5scene19IBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "fe9c0538de4f88d8c86552869f19ed5cb2559595596b15a2021d5f5aaaf4561c",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev"
+        },
+        "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev"
+        },
+        "_ZThn4_N6glitch5scene19CBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD1Ev"
+        },
+        "_ZThn4_N6glitch5scene19IBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD0Ev"
+        },
+        "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "046c33998f2a539209cef0a3a9eda134ffac2204b1c1b8d5db01eaba5248334a",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev"
+        },
+        "_ZTv0_n12_N6glitch5scene19CBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "4d5dce3b80be52d615f3cfeeb05a5c9adbd78406cb463cee9b7e69cc9e255e17",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev"
+        },
+        "_ZTv0_n12_N6glitch5scene19CBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "66cb8427bb762173bba96cdb041d2aae7419cf531103b2593d19cc58877c2095",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD1Ev"
+        },
+        "_ZTv0_n12_N6glitch5scene19IBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "5249c0b3e483b77957365378beacad1aeac84a8816f5fc64a6dd604d33e37683",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD0Ev"
+        },
+        "_ZTv0_n12_N6glitch5scene19IBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "a348247d8a49dd215ef5b5a5e494fce88ff41e68da571877965bced4d5a56cf7",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev"
+        },
+        "_ZTv0_n24_N6glitch5scene19CBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "c0bab39bab79409e5ecee3e6cb616ac700ea92beef9410d90e6dbb196ab2a416",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD0Ev"
+        },
+        "_ZTv0_n24_N6glitch5scene19CBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "64093f6cd1bcdda1e8dfe3b50a622afcfa85aa71c1bd692a7fe43f960b9d8712",
+          "shared": "_ZThn4_N6glitch5scene19CBillboardSceneNodeD1Ev"
+        },
+        "_ZTv0_n24_N6glitch5scene19IBillboardSceneNodeD0Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "94d0808dc2eec786d1de5b6ea7319faf33c9f00280908801bd2bab46e20ad9c1",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD0Ev"
+        },
+        "_ZTv0_n24_N6glitch5scene19IBillboardSceneNodeD1Ev": {
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "sha256": "a96f65c564b1695da724fed5b52761f79d36a4b51c9bb18aedd76eb81d56bef4",
+          "shared": "_ZThn4_N6glitch5scene19IBillboardSceneNodeD1Ev"
+        }
+      }
     },
     "tu-scene-node-manager": {
       "source": "src/game/world/SceneNodeManager.cpp",
@@ -59218,6 +59513,11 @@
           "kind": "code",
           "address": "0x3409cd",
           "binding": "local"
+        },
+        "_ZN12SoundManager4playEibib.clone.1": {
+          "address": "0x340b2d",
+          "kind": "code",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -59800,17 +60100,6 @@
               "named"
             ]
           ]
-        }
-      },
-      "local_extras": {
-        "_ZN12SoundManager4playEibib.clone.1": {
-          "retail_name": "_ZN12SoundManager4playEibib.clone.1",
-          "address": "0x340b2d",
-          "size": 48,
-          "verified": {
-            "sha256": "2b248daf4a93685074d7ab87e5262af3fd7bf6ffab7a2d4048c47774e7c2e18e",
-            "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-          }
         }
       },
       "tu": {

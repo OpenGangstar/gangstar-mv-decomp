@@ -14,3 +14,27 @@ Allocation, read from the IRA dump of the current file (no new form): the offset
 main path are coloured in order of memory cost divided by remaining conflicts. Ours gives 0x540 34440 / 9
 and 0x544 27552 / 11, so 0x540 takes r7 and 0x544 takes r8. Retail needs the opposite order. Then
 cornerOffset.X and the Y sum fall into r7 and the first 0x544 into r8, as in retail. One attempt is left.
+
+## Analysis by worker r13-regs (still 5 of 6; nothing new compiled)
+
+The code before register allocation can be the same as retail's. One change of order explains every
+difference: the first load of `cornerOffset.X` must be coloured before the main path's 0x540 offset.
+X then takes r7, 0x540 takes r8, 0x544 takes r7 once X is dead, the Y sum takes r7, and the offsets
+in the assignment path (0x544, 0x548) take r8 and sl. All of these are retail's registers. The swap
+of 0x540 and 0x544 described above follows from this and is not the cause.
+
+With f the frequency of the main path (entry = 10,000), X costs 0.8 * (20,000 + f) over 10 conflicts and
+0x540 costs 0.8 * 5f over 9. X comes first when f is below about 4,400. Our f is 8,615, the sum of the edges
+into the block, and with the direct tests it cannot go below about 6,450.
+
+GCC does leave a lower frequency behind when the comparison is an inline operator whose bool result is
+tested once: jump threading removes the test, but the block keeps the frequency from before.
+`CreateCollisions` in `CCustomBatchGridSceneNode.cpp`, with `d != vector3d(0, 0, 0)`, shows this. It does not
+give a full prediction here, for two reasons:
+
+- The X test then becomes 50/50, and block reordering prefers the successor with the lower frequency. That is the main
+  path, while retail has the Y test directly after the X test (71% in our build).
+- Attempt 5 was such a form with `==` and gave the same bytes as the direct tests.
+
+A form is needed that keeps the X test in favour of the Y test and also lowers the main path below 4,400. None
+was found, so the last attempt is unused.

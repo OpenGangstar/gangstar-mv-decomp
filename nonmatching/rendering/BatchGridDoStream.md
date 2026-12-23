@@ -4,7 +4,7 @@ Source: `BatchGridDoStream.cpp`. Externals:
 - CreateCollisionCallback(int, void*, void*)
 - vector<SSegment*, GameAllocator>::_M_insert_overflow (true_type)
 
-Status: nonmatching after 5 attempts. The kept attempt (3) compiles about
+Status: nonmatching after 6 attempts. The kept attempt (3) compiles about
 8 bytes smaller than retail.
 
 Matches:
@@ -30,3 +30,10 @@ Remaining differences, register allocation only:
 Tried: plain field compares (range-folded), the accessor, the x/y order
 swap, an early return for a null descriptor, and splitting the 8/7 test
 into its own if.
+
+## Attempt count: 6 (limit 6)
+
+Five attempts are recorded above. The sixth replaced the first `getType() == 2` test by a
+switch, to change its predicted probability. It gives 256 of 264 bytes with 201 bytes different,
+against 172 for the kept form, because the type 8/7 callback moves up into the chain. The kept
+source is unchanged.

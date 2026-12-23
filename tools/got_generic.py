@@ -64,7 +64,7 @@ KEYS = {"source", "flags", "symbols", "verification_mode", "external_functions",
         "external_globals", "local_rodata", "extra_definitions", "discarded_definitions",
         "local_data", "static_initializer", "jump_tables", "local_extras",
         "oversize_bounds", "section_companions", "tu", "comdat_referrers", "foreign_comdats",
-        "kept_weak", "library_comdats"}
+        "kept_weak", "library_comdats", "weak_statics"}
 # Compiler-generated switch-conversion tables (GCC tree-switch-conversion) are the only named
 # objects a local_rodata span may contain; they are matched by (offset, size), never by name.
 CSWTCH = re.compile(r"CSWTCH\.\d+\Z")
@@ -225,8 +225,15 @@ def foreign_comdats_of(spec):
 
 def library_comdats_of(spec):
     """got-tools-v3.7.14, miami_tu_v1: WEAK library functions (no tu.tsv row) whose retail copy the
-    linker kept from this TU's object, {name: {"sha256", "relocations_sha256"}}; never credited."""
+    linker kept from this TU's object, {name: {"sha256", "relocations_sha256"}}; never credited.
+    got-tools-v3.7.16: "shared" names the first function of a section that holds several of them."""
     return {name: dict(entry) for name, entry in spec.get("library_comdats", {}).items()}
+
+
+def weak_statics_of(spec):
+    """got-tools-v3.7.16, miami_tu_v1: extra_definitions that are WEAK .bss statics of a selected
+    inline function, in a .bss run that no local symbol gives to an object; never credited."""
+    return list(spec.get("weak_statics", []))
 
 
 def merged_foreign_rodata(spec):
@@ -758,6 +765,7 @@ def validate_tu_key(spec):
     require(tu_mode or "foreign_comdats" not in spec, f"foreign_comdats is allowed only in {TU_MODE}")
     require(tu_mode or "kept_weak" not in spec, f"kept_weak is allowed only in {TU_MODE}")
     require(tu_mode or "library_comdats" not in spec, f"library_comdats is allowed only in {TU_MODE}")
+    require(tu_mode or "weak_statics" not in spec, f"weak_statics is allowed only in {TU_MODE}")
     require(tu_mode or not any("merged_foreign" in entry for entry in spec.get("local_rodata", {}).values()
                                if isinstance(entry, dict)),
             f"merged_foreign local_rodata is allowed only in {TU_MODE}")
@@ -888,11 +896,27 @@ def validate_spec(spec, root=ROOT):
             and list(library) == sorted(library), "library_comdats must be a sorted nonempty mapping")
     for name, entry in library.items():
         require(name in extras and name not in foreign and defined[name][3:5] == [2, 2]
-                and int(defined[name][1], 16) & 1 and isinstance(entry, dict)
-                and set(entry) == {"sha256", "relocations_sha256"}
-                and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
+                and isinstance(entry, dict) and (int(defined[name][1], 16) & 1 or "shared" in entry)
+                and set(entry) - {"shared"} == {"sha256", "relocations_sha256"}
+                and all(isinstance(entry[key], str) and SHA.fullmatch(entry[key])
+                        for key in ("sha256", "relocations_sha256")),
                 f"{name}: a library COMDAT must be a retail-WEAK Thumb function in extra_definitions (and not "
                 "in foreign_comdats) with sha256 and relocations_sha256")
+        require("shared" not in entry or (isinstance(entry["shared"], str) and entry["shared"] in library
+                                          and isinstance(library[entry["shared"]], dict)
+                                          and library[entry["shared"]].get("shared") == entry["shared"]),
+                f"{name}: \"shared\" must name the first library COMDAT of its section, which names itself")
+    statics = spec.get("weak_statics", [])
+    require(isinstance(statics, list) and ("weak_statics" not in spec or statics)
+            and all(isinstance(name, str) for name in statics) and statics == sorted(set(statics)),
+            "weak_statics must be a sorted unique nonempty list")
+    for name in statics:
+        from .tu_rules import static_owner
+        owner = static_owner(name)
+        require(name in extras and name not in foreign and name not in referrers and defined[name][3:5] == [2, 1]
+                and owner in symbols and owner in defined and defined[owner][3] == 2,
+                f"{name}: a weak static must be a retail-WEAK object in extra_definitions (and in no other list), "
+                "the static of a selected retail-WEAK function")
     validate_local_extras(spec, root)
     validate_oversize_bounds(spec)
     validate_companions(spec, root)
@@ -1696,6 +1720,8 @@ def record_fields(spec):
         fields["kept_weak"] = list(spec["kept_weak"])
     if library_comdats_of(spec):
         fields["library_comdats"] = library_comdats_of(spec)
+    if weak_statics_of(spec):
+        fields["weak_statics"] = weak_statics_of(spec)
     return fields
 
 
@@ -2546,9 +2572,12 @@ def analyze_object(compiled, spec, root=ROOT):
                     or (sinit is not None and section.index in (sinit["index"], sinit["array"])),
                     f"object allocates undeclared section {section.name}")
     # got-tools-v3.7.14: a library COMDAT's relocations are classified and proven like a selection's.
-    libraries = {index: [s for s in all_definitions if s.name == extra["name"]][0]
+    # v3.7.16: a shared section holds several, in offset order.
+    libraries = {index: sorted((s for s in all_definitions if s.st_shndx == index
+                                and s.name in library_comdats_of(spec)), key=address)
                  for index, extra in extra_sections.items() if extra["name"] in library_comdats_of(spec)}
-    starts = {**starts, **{symbol.name: extra_sections[index]["address"] for index, symbol in libraries.items()}}
+    starts = {**starts, **{symbol.name: extra_sections[index]["address"] + address(symbol)
+                           for index, symbols_ in libraries.items() for symbol in symbols_}}
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
     extra_called, extra_got, oversize_sites = set(), set(), []
     verified_called = set()  # got-tools-v3.7.7: bindings reached from verified local extras
@@ -2583,7 +2612,8 @@ def analyze_object(compiled, spec, root=ROOT):
                                                           selected, extra_sections))
             continue
         initializer = sinit is not None and site.target_section == sinit["index"]
-        library = libraries.get(site.target_section)
+        library = [s for s in libraries.get(site.target_section, ()) if address(s) <= site.location][-1:]
+        library = library[0] if library else None  # the library COMDAT holding the site
         require((site.target_section in selected or initializer or library) and site.symbol_table == ".symtab"
                 and site.addend is None and site.overlap_width == 4,
                 "relocation outside selected code or not canonical REL")
@@ -3359,6 +3389,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     comdat = check_comdat_emission(compiled, spec, removed, analysis["extras"], root)
     foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root, retail)
     check_library_comdats(compiled, spec, analysis["extras"], root, retail)
+    static_functions = check_weak_statics(compiled, spec, analysis, root, retail)
     check_spans(compiled, spec, analysis)
     locals_selected = local_selections(spec)
     for name in spec["symbols"]:
@@ -3475,6 +3506,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "foreign_comdats": {name: {**foreign_proof[name], "referenced_from": foreign_callers[name], "credit": 0}
                             for name in foreign_proof},
         "library_comdats": {name: {**proof, "credit": 0} for name, proof in library_proof.items()},
+        "weak_statics": {name: {"function": owner, "credit": 0} for name, owner in static_functions.items()},
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
@@ -3617,17 +3649,60 @@ def shared_code_groups(compiled, spec, extras, all_definitions):
     return {index: sorted(members, key=address) for index, members in groups.items() if len(members) > 1}
 
 
+THUNK_ALIAS = re.compile(r"\.LTHUNK\d+\Z")
+NON_VIRTUAL_THUNK = re.compile(r"_ZThn[1-9][0-9]*_(.+)")
+
+
+def check_shared_thunk_alias(compiled, spec, section, alias, members):
+    """got-tools-v3.7.16: the `.LTHUNKn` that GCC 4.4 (config/arm/arm.c) emits with
+    `.thumb_set .LTHUNKn,<function>` as the target of an ARM non-virtual thunk's literal
+    `.word .LTHUNKn-(.LTHUNKPCm+7)`. The assembler keeps the name only because that word has a
+    relocation. Inside a shared code section it is accepted when it is a second name of one declared
+    member and nothing but that member's own `_ZThn` thunk in the section uses it:
+    - LOCAL FUNC, unique in the object, with the member's value (Thumb bit), size and visibility;
+    - its only relocation is the REL32 in the last word of `_ZThn<k>_<f>`, a declared ARM member of
+      the section, for the member `_Z<f>`, with the addend of GCC's expression;
+    - the unit declares the name nowhere, so it can be neither selected nor placed.
+    It adds no bytes: the members alone still tile the section."""
+    where = f"{section.name}: {alias.name}"
+    table = _symbol_table(compiled)
+    require(sum(s.name == alias.name for s in table) == 1, f"{where} is not unique in the object")
+    declared = {name for value in spec.values() if isinstance(value, (dict, list)) for name in value
+                if isinstance(name, str)}
+    require(alias.name not in declared, f"{where}: a compiler alias cannot be declared in the unit")
+    targets = [m for m in members if (m.st_value, m.st_size, m.st_other) ==
+               (alias.st_value, alias.st_size, alias.st_other)]
+    require(alias.st_bind == 0 and alias.st_type == 2 and len(targets) == 1 and targets[0].is_thumb,
+            f"{where} is not a LOCAL alias of a declared Thumb member")
+    sites = [site for site in relocations(compiled)
+             if site.symbol_table == ".symtab" and table[site.symbol_index] is alias]
+    require(len(sites) == 1, f"{where} must be used by exactly one relocation, its thunk's literal")
+    site = sites[0]
+    thunks = [m for m in members if site.target_section == section.index
+              and address(m) + m.st_size - 4 == site.location]
+    thunk = NON_VIRTUAL_THUNK.fullmatch(thunks[0].name) if thunks else None
+    require(thunk is not None and not thunks[0].is_thumb and "_Z" + thunk[1] == targets[0].name
+            and site.type_id == R_ARM_REL32 and site.addend is None
+            and struct.unpack_from("<i", compiled.data, section.sh_offset + site.location)[0]
+            == site.location - (address(thunks[0]) + 4 + 7),
+            f"{where} is used by something other than the literal of the _ZThn thunk of {targets[0].name}")
+
+
 def check_shared_code_group(compiled, spec, section, members, defined_rows):
     """got-tools-v3.7.8: extra functions placed by symbol inside one shared code section. Every
     member is a plain extra (not a foreign COMDAT, referrer or local extra), or (v3.7.10) every
     member is a declared foreign COMDAT, which check_foreign_comdats and check_foreign_comdats_linked
     then prove one by one (each member's bytes, padding and relocations against retail, so the whole
     tiled section). A mix is refused: ld keeps or drops an input section whole, so one part cannot
-    come from the unit TU and another from a foreign TU. Each member's compiled
+    come from the unit TU and another from a foreign TU. (v3.7.16) Or every member is a library
+    COMDAT whose "shared" names the first one, and no other entry does; check_library_comdats and
+    check_library_comdats_linked then prove the owner of the section and each member's bytes, padding
+    and relocations. Each member's compiled
     type, binding, Thumb mode and size equal its retail row; the members tile the section from
     offset 0 in compiled order at one retail base (so retail keeps them contiguous, as one input
     section), with only alignment padding (under 4 bytes, zero or Thumb nop) between them and
-    after the last; and nothing else is defined in the section. Uncredited, like any extra."""
+    after the last; and nothing else is defined in the section, except (v3.7.16) GCC's `.LTHUNKn`
+    alias of a member (check_shared_thunk_alias). Uncredited, like any extra."""
     table = _symbol_table(compiled)
     names = {m.name for m in members}
     foreign = names & set(foreign_comdats_of(spec))
@@ -3635,14 +3710,25 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
             f"{section.name}: a shared code section mixes foreign COMDATs with other members: "
             f"{', '.join(sorted(names - foreign))} must be a plain extra function or, like the rest, in "
             "foreign_comdats (all members or none)")
-    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec)) | set(library_comdats_of(spec))
+    library = library_comdats_of(spec)
+    if names == {name for name, entry in library.items() if entry.get("shared") == members[0].name}:
+        library = {}
+    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec)) | set(library)
     for member in members:
         row = defined_rows[member.name]
         require(member.name not in special and member.st_type == 2 == row[4] and member.st_bind == row[3]
                 and member.is_thumb == bool(int(row[1], 16) & 1) and member.st_size == row[2] > 0,
                 f"{member.name}: a member of shared {section.name} must be a plain extra function "
-                "(or one of an all-foreign COMDAT group) whose compiled size, binding and mode equal retail")
-    others = [s.name for s in table if s.st_shndx == section.index and s.st_type in (1, 2) and s.name not in names]
+                "(or one of an all-foreign COMDAT group, or of the library COMDATs that declare this section "
+                "as \"shared\") whose compiled size, binding and mode equal retail")
+    others = []
+    for symbol in table:
+        if symbol.st_shndx != section.index or symbol.st_type not in (1, 2) or symbol.name in names:
+            continue
+        if THUNK_ALIAS.match(symbol.name):
+            check_shared_thunk_alias(compiled, spec, section, symbol, members)
+        else:
+            others.append(symbol.name)
     require(not others, f"{section.name}: a shared code section defines undeclared symbols: {', '.join(others)}")
     require(address(members[0]) == 0, f"{section.name}: the first shared code member must start at offset 0")
     bases = {(int(defined_rows[m.name][1], 16) & ~1) - address(m) for m in members}
@@ -4281,8 +4367,9 @@ def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
     must agree with a live retail image (committed_text_anchors). No reference is required: retail's
     caller may not be matched yet, and the mapping symbol at its start proves that this object
     emitted it. analyze_object checks its relocations like a selection's; validate_linked_sites and
-    check_library_comdats_linked prove the linked result."""
-    from .tu_rules import library_location_error, read_function_rows, read_symbols, read_tu_rows, unit_tu
+    check_library_comdats_linked prove the linked result. got-tools-v3.7.16: the "shared" entries are
+    exactly those in a shared section of the object (check_shared_code_group compared the members)."""
+    from .tu_rules import library_comdat_error, read_function_rows, read_symbols, read_tu_rows, unit_tu
     chosen = comdat_copy_extras(library_comdats_of(spec), extras, "library")
     if not chosen:
         return
@@ -4292,11 +4379,85 @@ def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
     symbols, grouped = read_symbols(config / "symbols.tsv"), grouped_sections(compiled)
     for name, extra in chosen.items():
         check_comdat_copy(compiled, name, extra, grouped, "library")
-        require(list(symbols.get(name, ())) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
+        value = int(retail_definition_rows(root)[name][1], 16)
+        require(value & ~1 == extra["address"]
+                and list(symbols.get(name, ())) == [(".text", value, extra["retail_size"], 2)],
                 f"{name}: a library COMDAT needs exactly one retail function at its address")
-        problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
-                                         unit_tu(spec))
+        entries = library_comdats_of(spec)
+        require(("shared" in entries[name]) == ("shared" in extra),
+                f"{name}: \"shared\" is declared exactly for a library COMDAT in a shared section")
+        problem = library_comdat_error(name, entries, symbols, rows, functions, anchors, unit_tu(spec))
         require(problem is None, f"{name}: a library COMDAT's retail copy must come from the unit TU ({problem})")
+
+
+def check_weak_statics(compiled, spec, analysis, root=ROOT, retail=None):
+    """got-tools-v3.7.16, miami_tu_v1: each weak static is a NOBITS extra (check_nobits_extra) that is
+    compiled WEAK in a section group and that the selected function `_Z<f>` of its name, and no other
+    selected code, reaches through its GOT slot. Its place fits the unit TU by the committed tables
+    (tu_rules.weak_static_error), whose .bss local symbols must agree with a live retail image, and
+    live nothing in retail but that function uses it. Returns {name: function}."""
+    names = weak_statics_of(spec)
+    if not names:
+        return {}
+    from .tu_layout import read_data_ranges
+    from .tu_rules import read_bss_locals, read_symbols, read_tu_rows, static_owner, unit_tu, weak_static_error
+    config = Path(root) / "config"
+    bss_locals, symbols = read_bss_locals(config / "symbols.tsv"), read_symbols(config / "symbols.tsv")
+    rows, ranges = read_tu_rows(config / "tu.tsv"), read_data_ranges(config / "tu-data.tsv")
+    require(retail is None or bss_locals == retail_bss_locals(retail),
+            "the .bss local symbols of config/symbols.tsv differ from the retail image's")
+    analysed, grouped, found = {e["name"]: e for e in analysis["extras"]}, grouped_sections(compiled), {}
+    for name in names:
+        extra, owner = analysed.get(name), static_owner(name)
+        symbol = [s for s in _symbol_table(compiled) if s.name == name and not s.is_undefined]
+        require(extra is not None and extra.get("nobits") and len(symbol) == 1 and symbol[0].st_bind == 2
+                and symbol[0].st_shndx in grouped, f"{name}: a weak static must be compiled WEAK in .bss, in a section group")
+        uses = [row for row in analysis["sites"] if row["symbol"] == name]
+        require(uses and all(row["function"] == owner and row["kind"] == "got" for row in uses),
+                f"{name}: a weak static must be used by its function {owner}, through the GOT, and by no other")
+        problem = weak_static_error(name, spec["symbols"], symbols, rows, ranges, bss_locals, unit_tu(spec))
+        require(problem is None and symbols[name][0][1:3] == (extra["address"], extra["retail_size"]),
+                f"{name}: a weak static must be one that the unit TU supplied ({problem or 'address differs'})")
+        if retail is not None:
+            start = int(spec["symbols"][owner]["address"], 16) & ~1
+            check_retail_static_uses(retail, name, extra["address"], int(spec["external_globals"][name]["got_slot"], 16),
+                                     start, start + retail_definition_rows(root)[owner][2])
+        found[name] = owner
+    return found
+
+
+def retail_bss_locals(retail):
+    """got-tools-v3.7.16: tu_rules.read_bss_locals of the live image."""
+    bss, rows = retail.section(".bss").index, []
+    for symbol, group in file_groups(retail):
+        if symbol.st_bind == 0 and symbol.st_shndx == bss and symbol.st_type in (0, 1, 2):
+            rows.append((symbol.st_value, symbol.st_size, group[1] if group else ""))
+    return sorted(rows)
+
+
+def check_retail_static_uses(retail, name, value, slot, start, end):
+    """got-tools-v3.7.16: in retail only the function [start, end) uses the WEAK static *name* at
+    *value*. PIC code loads its GOT slot through a 4-aligned literal, the slot's offset from the GOT
+    origin; every such word in executable sections lies in the function, and no literal holds the
+    object's own offset. No dynamic relocation but the slot's refers to the object. So no kept code
+    of another object uses it. A copy of such code that the linker discarded would have a kept twin."""
+    def places(target):
+        word, found = struct.pack("<I", (target - GOT_ORIGIN) & 0xFFFFFFFF), []
+        for section in retail.sections:
+            if section.is_exec and section.sh_size:
+                data, at = retail.read_at(section.sh_addr, section.sh_size), -1
+                while (at := data.find(word, at + 1)) >= 0:
+                    if (section.sh_addr + at) % 4 == 0:
+                        found.append(section.sh_addr + at)
+        return found
+    used = places(slot)
+    require(used and all(start <= place and place + 4 <= end for place in used) and not places(value),
+            f"{name}: retail code other than its own function uses the weak static")
+    dynsym = [s for s in retail.symbols if s.table == ".dynsym"]
+    sites = {site.location for site in relocations(retail) if site.type_id
+             and ((site.symbol_index and dynsym[site.symbol_index].name == name)
+                  or retail.read_at(site.location, 4) == struct.pack("<I", value))}
+    require(sites == {slot}, f"{name}: a retail relocation other than its GOT slot's refers to the weak static")
 
 
 def check_foreign_comdats(compiled, spec, extras, root=ROOT, retail=None):
@@ -4418,7 +4579,9 @@ def check_foreign_comdats_linked(linked, spec, extras, retail=None):
 
 def check_library_comdats_linked(linked, spec, extras, retail=None):
     """got-tools-v3.7.14: the same proof for each library COMDAT."""
-    return check_comdat_copies_linked(linked, library_comdats_of(spec), extras, retail, "library")
+    digests = {name: {key: value for key, value in entry.items() if key != "shared"}
+               for name, entry in library_comdats_of(spec).items()}
+    return check_comdat_copies_linked(linked, digests, extras, retail, "library")
 
 
 def check_comdat_copies_linked(linked, entries, extras, retail, what):

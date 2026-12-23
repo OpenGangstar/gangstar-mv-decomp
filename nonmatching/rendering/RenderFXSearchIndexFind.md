@@ -45,3 +45,13 @@ key to sl, the array to r9, and the guard offset is spilled at sp+4.
 Retail's order suggests that the code outside the loops has a higher
 frequency relative to the inner loop than the 4712 to 10000 here. No source
 form for that was found; one attempt is left.
+
+Worker r13-regs read the dumps of form 5 again (nothing new compiled, still 5 of 6). GCC colours the whole
+function first and then each loop. In the first step our order is part (r4), length (r5), component (r6),
+key address (r7), remaining path (r8), so the three inner-loop values take the registers that retail gives
+to the GOT base, the key and the name. Retail's copies at the loop entry (`mov sl, r4`, `mov r8, r5`,
+`mov r9, r6`) show that there the values used outside the loops were coloured first. The function runs at 4712 and
+the inner loop at 10000 because each of its two exits is predicted at 4.5%. The outer loop's test is
+predicted at 95.5%. All of these come from the loop exit heuristic, which overrides the pointer and null return
+heuristics, so changing the conditions inside the loop does not change them. No form was found that lowers
+the loop's weight and keeps retail's blocks, so the last attempt is unused.

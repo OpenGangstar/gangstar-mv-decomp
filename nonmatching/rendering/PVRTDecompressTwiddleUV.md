@@ -19,3 +19,7 @@ Variants that did not help:
 - an unsigned shift counter (worse);
 - reordered or C89-style declarations;
 - `unsigned int` locals.
+
+## Attempt count: 8 (limit 6)
+
+The base form and seven variants are described above.

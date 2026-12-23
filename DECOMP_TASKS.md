@@ -3174,3 +3174,8 @@ functions and 611,156/918,742 code bytes.
 
 [tu-batch-13.md](docs/matches/tu-batch-13.md) adds 17 functions to 9 existing translation units. The repository reaches 7,549/8,045
 functions and 615,012/918,742 code bytes.
+
+### TU rollout batch 14
+
+[tu-batch-14.md](docs/matches/tu-batch-14.md) adds 13 functions to 5 existing translation units and keeps two exact engine functions out, and uses tools v3.7.16. The repository reaches 7,562/8,045
+functions and 615,716/918,742 code bytes.

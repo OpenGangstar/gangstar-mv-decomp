@@ -42,3 +42,26 @@ A source form with the same code but other branch predictions, so that `this` we
 GOT pointer. The largest contributions of `this` are the position arm of the first loop (predicted
 29%), the two loads at the top and the final `playerRank = 0; state = 3` block. The array bound of
 `opponents` also matters, because it sets the predicted iteration count of both loops.
+
+## Uses of the two registers per block (worker r13-regs, no new form)
+
+Form 3 recompiled unchanged. Weights are uses times REG_FREQ, that is the block frequency / 10.
+
+| Blocks | `this` | GOT pointer |
+| --- | ---: | ---: |
+| entry and loop preheader | 687 | 1437 |
+| position arm of the first loop (frequency 2175 of 10000) | 650 | 0 |
+| after the first loop | 961 | 543 |
+| total | 2298 | 1980 |
+
+- The two uses in `playerRank = 0; state = 3` (frequency 1691) weigh 338. The arm is the join of four
+  failed tests, so changing one of their predictions only moves the weight to other uses of `this`.
+- The position arm therefore has to fall to a frequency near 1070 or below, a probability of 14.7% or less.
+  Two "not taken" predictions together give that: call (29%) with opcode-positive (27%) gives 13.1%, call
+  with call or nonequal about 14%. One alone does not.
+- The branch is a signed register compare (`cmp`, `bge`), so the test itself gets no opcode prediction.
+  A difference compared with zero would get one, but GCC 4.4 does not fold it back to a compare.
+- A redundant second test in the else arm was ruled out on paper: its block keeps the frequency of the
+  first test after the merge, and the block layout would change.
+
+No form that predicts retail in every point was found, so the sixth attempt is unused.
