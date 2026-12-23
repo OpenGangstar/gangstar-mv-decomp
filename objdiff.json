@@ -1334,11 +1334,6 @@
       "base_path": "build/android-arm/base/application-registration.elf"
     },
     {
-      "name": "event-manager-queues",
-      "target_path": "build/android-arm/target/event-manager-queues.o",
-      "base_path": "build/android-arm/base/event-manager-queues.elf"
-    },
-    {
       "name": "script-peek-command",
       "target_path": "build/android-arm/target/script-peek-command.o",
       "base_path": "build/android-arm/base/script-peek-command.o"
@@ -2217,11 +2212,6 @@
       "name": "script-commands-combat-g",
       "target_path": "build/android-arm/target/script-commands-combat-g.o",
       "base_path": "build/android-arm/base/script-commands-combat-g.o"
-    },
-    {
-      "name": "event-manager-destructor",
-      "target_path": "build/android-arm/target/event-manager-destructor.o",
-      "base_path": "build/android-arm/base/event-manager-destructor.o"
     },
     {
       "name": "script-commands-combat-h",
@@ -4422,6 +4412,11 @@
       "name": "tu-gs-busted-menu",
       "target_path": "build/android-arm/target/tu-gs-busted-menu.o",
       "base_path": "build/android-arm/base/tu-gs-busted-menu.objdiff.elf"
+    },
+    {
+      "name": "tu-event-manager",
+      "target_path": "build/android-arm/target/tu-event-manager.o",
+      "base_path": "build/android-arm/base/tu-event-manager.objdiff.elf"
     }
   ]
 }

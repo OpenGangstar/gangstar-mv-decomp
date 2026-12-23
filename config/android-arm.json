@@ -13680,43 +13680,6 @@
         }
       }
     },
-    "event-manager-queues": {
-      "source": "src/game/scripting/EventManagerQueues.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZNK12EventManager10raiseAsyncEPK6IEvent": {
-          "kind": "code",
-          "address": "0x370929"
-        },
-        "_ZN12EventManager6detachEiP14IEventReceiver": {
-          "kind": "code",
-          "address": "0x370949"
-        },
-        "_ZN12EventManager6attachEiP14IEventReceiver": {
-          "kind": "code",
-          "address": "0x370971"
-        }
-      },
-      "external_functions": {
-        "_Z11CustomAllocj": {
-          "address": "0x2816a9",
-          "size": 32,
-          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
-        }
-      }
-    },
     "script-peek-command": {
       "source": "src/game/scripting/ScriptPeekCommand.cpp",
       "flags": [
@@ -13866,10 +13829,6 @@
         "_ZNK6IEvent10getEventIDEv": {
           "kind": "code",
           "address": "0x282365"
-        },
-        "_ZNK12EventManager6_traceEPKc": {
-          "kind": "code",
-          "address": "0x370925"
         }
       }
     },
@@ -17543,10 +17502,6 @@
         "_ZN6Script10addCommandEP14IScriptCommand": {
           "kind": "code",
           "address": "0x2e7a6d"
-        },
-        "_ZN12EventManager5raiseEPK6IEvent": {
-          "kind": "code",
-          "address": "0x37106d"
         }
       },
       "external_functions": {
@@ -17559,11 +17514,6 @@
           "address": "0x2e7b01",
           "size": 64,
           "sha256": "9cb35c60f7dada721626cd21a91e2e5051255959efd7f119ebf69bd86ee5d2ff"
-        },
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
         }
       }
     },
@@ -30461,56 +30411,6 @@
           "got_slot": "0x6763cc"
         }
       }
-    },
-    "event-manager-destructor": {
-      "source": "src/game/scripting/EventManagerDestructor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12EventManagerD1Ev": {
-          "kind": "code",
-          "address": "0x371101"
-        },
-        "_ZN12EventManagerD2Ev": {
-          "kind": "code",
-          "address": "0x3711bd"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_Z10CustomFreePvi": {
-          "address": "0x2813b9",
-          "size": 96,
-          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiSt4listIP14IEventReceiver13GameAllocatorIS7_EEENS_10_Select1stISB_EENS_11_MapTraitsTISB_EESaISB_EE8_M_eraseEPNS_18_Rb_tree_node_baseE": {
-          "address": "0x3710b9",
-          "size": 70,
-          "sha256": "8fb787084aeae4baab183e573160038e0c40b235ca5b974498e52ae314a22fd1"
-        }
-      },
-      "external_globals": {
-        "_ZTV10IUpdatable": {
-          "got_slot": "0x67588c"
-        },
-        "_ZTV12EventManager": {
-          "got_slot": "0x677090"
-        }
-      },
-      "extra_definitions": [
-        "_ZN12EventManagerD0Ev"
-      ]
     },
     "script-commands-combat-h": {
       "source": "src/game/scripting/ScriptCommandsCombatH.cpp",
@@ -77785,6 +77685,97 @@
       "tu": {
         "name": "GSBustedMenu.cpp",
         "file_symbol_index": 1544
+      }
+    },
+    "tu-event-manager": {
+      "source": "src/game/scripting/EventManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK12EventManager6_traceEPKc": {
+          "kind": "code",
+          "address": "0x370925"
+        },
+        "_ZNK12EventManager10raiseAsyncEPK6IEvent": {
+          "kind": "code",
+          "address": "0x370929"
+        },
+        "_ZN12EventManager6detachEiP14IEventReceiver": {
+          "kind": "code",
+          "address": "0x370949"
+        },
+        "_ZN12EventManager6attachEiP14IEventReceiver": {
+          "kind": "code",
+          "address": "0x370971"
+        },
+        "_ZN12EventManager5raiseEPK6IEvent": {
+          "kind": "code",
+          "address": "0x37106d"
+        },
+        "_ZN12EventManagerD1Ev": {
+          "kind": "code",
+          "address": "0x371101"
+        },
+        "_ZN12EventManagerD0Ev": {
+          "kind": "code",
+          "address": "0x3711a9"
+        },
+        "_ZN12EventManagerD2Ev": {
+          "kind": "code",
+          "address": "0x3711bd"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "size": 32,
+          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
+        },
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "address": "0x370ffd",
+          "size": 110,
+          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "_ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiSt4listIP14IEventReceiver13GameAllocatorIS7_EEENS_10_Select1stISB_EENS_11_MapTraitsTISB_EESaISB_EE8_M_eraseEPNS_18_Rb_tree_node_baseE": {
+          "address": "0x3710b9",
+          "size": 70,
+          "sha256": "8fb787084aeae4baab183e573160038e0c40b235ca5b974498e52ae314a22fd1"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV10IUpdatable": {
+          "got_slot": "0x67588c"
+        },
+        "_ZTV12EventManager": {
+          "got_slot": "0x677090"
+        }
+      },
+      "tu": {
+        "name": "EventManager.cpp",
+        "file_symbol_index": 16903
       }
     }
   }

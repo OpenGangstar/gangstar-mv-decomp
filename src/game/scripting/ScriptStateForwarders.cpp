@@ -1,8 +1,8 @@
 // Reconstructed from Miami retail assembly.
 // Script command-list helpers and state transitions, plus small forwarders.
+// EventManager::raise(const IEvent*) moved to the EventManager.cpp TU unit.
 
 class IScriptCommand;
-class IEvent;
 
 class Player {
 public:
@@ -61,17 +61,6 @@ void Script::freeze(int position)
 void Script::run()
 {
     setState(STATE_RUNNING, Player::CONTEXT_ANY);
-}
-
-class EventManager {
-public:
-    void raise(const IEvent& event);
-    void raise(const IEvent* event);
-};
-
-void EventManager::raise(const IEvent* event)
-{
-    raise(*event);
 }
 
 namespace ScriptCommands {

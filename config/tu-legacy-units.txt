@@ -244,8 +244,6 @@ driving-hud-show
 driving-hud-show-spy-gauge
 dropz-templates
 event-accessors
-event-manager-destructor
-event-manager-queues
 file-manager-constructors
 file-manager-names
 file-stream-composite-operators
