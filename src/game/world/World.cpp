@@ -4,12 +4,33 @@
 //
 // Adapted from OpenGangstar/gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/world/World.cpp. License retained in ../rendering/WCH-LICENSE.txt.
-// The constructor, destructors and AddFromDescriptor are reconstructed from Miami retail
-// assembly. Partial Miami ABI view: vptr then four words; the destructor is the only virtual.
-// GetInstance (a function-local singleton) matches only with -fno-data-sections and is
-// not defined here: see nonmatching/world/WorldGetInstance.md.
+// The constructor, destructors, AddFromDescriptor and GetInstance (a function-local
+// singleton) are reconstructed from Miami retail assembly. Partial Miami ABI view: vptr
+// then four words; the destructor is the only virtual. The whole file builds with
+// -fno-data-sections: GetInstance addresses its guard and instance from one .bss anchor.
 
 class GameObject;
+
+namespace glitch {
+namespace core {
+template <class T>
+class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+
+    T X;
+    T Y;
+    T Z;
+};
+typedef vector3d<float> vector3df;
+}
+
+// A header constant of the glitch particle system: every including file gets its own
+// copy, initialised at startup, and it leads this file's .bss block.
+namespace ps {
+static const core::vector3df vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class WorldDescriptor {
 public:
@@ -73,4 +94,10 @@ void World::Init(const WorldDescriptor& descriptor)
 {
     AddFromDescriptor(descriptor, false);
     flags = descriptor.flags;
+}
+
+World* World::GetInstance()
+{
+    static World world;
+    return &world;
 }

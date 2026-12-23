@@ -80256,7 +80256,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -80296,6 +80296,10 @@
         "_ZN5World4InitERK15WorldDescriptor": {
           "address": "0x2b4579",
           "kind": "code"
+        },
+        "_ZN5World11GetInstanceEv": {
+          "kind": "code",
+          "address": "0x2b458d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -80318,19 +80322,78 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_atexit": {
+          "address": "0x27e844",
+          "size": 12,
+          "sha256": "b6d276637bf6f12e35b9245aab793b9b5929a24c17623ad965b6ed2a06ddce25",
+          "plt_got": "0x673d0c"
+        },
+        "__cxa_guard_acquire": {
+          "address": "0x27ec10",
+          "size": 12,
+          "sha256": "269fd5962cffb4b2291e838b53363e88cceb3c94ccb560b46259f6ff7bcdae21",
+          "plt_got": "0x673e50"
+        },
+        "__cxa_guard_release": {
+          "address": "0x27ee50",
+          "size": 12,
+          "sha256": "442bed496579371f0231be530e35c03415505985426ed99d41b984d15b0d91ad",
+          "plt_got": "0x673f10"
         }
       },
       "external_globals": {
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
         },
+        "_ZN5WorldD1Ev": {
+          "got_slot": "0x6759f8"
+        },
         "_ZTV5World": {
           "got_slot": "0x67456c"
+        },
+        "__dso_handle": {
+          "got_slot": "0x674da8"
         }
       },
       "extra_definitions": [
         "_ZTV5World"
-      ]
+      ],
+      "static_initializer": {
+        "address": "0x2b450d",
+        "size": 28,
+        "sha256": "b441bb2118d46dbf79a950de98905d541f46297cdba2da7254a32c92af5831b1"
+      },
+      "comdat_referrers": {
+        "_ZTV5World": {
+          "sha256": "07a89bd8ce64d8e9787ee6ac75bc0307cb60a8ae21b4db62bc158acfad1cbbcb",
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa4e4c",
+          "size": 36,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              12,
+              4,
+              "_ZGVZN5World11GetInstanceEvE5world"
+            ],
+            [
+              16,
+              20,
+              "_ZZN5World11GetInstanceEvE5world"
+            ]
+          ]
+        }
+      }
     },
     "tu-side-mission-manager": {
       "source": "src/game/missions/SideMissionManager.cpp",
