@@ -25411,6 +25411,10 @@
           "kind": "code",
           "address": "0x2a6851"
         },
+        "_ZN19DestructionListener10SayGoodbyeEP7b2Shape": {
+          "kind": "code",
+          "address": "0x2a6879"
+        },
         "_ZN21ManagedBroadPhasePair24GetStaticCollisionNormalEv": {
           "kind": "code",
           "address": "0x2a69c5"
@@ -26032,9 +26036,7 @@
         "_ZN13ContactFilterD0Ev",
         "_ZN13ContactFilterD1Ev",
         "_ZN15ContactListenerD0Ev",
-        "_ZN15ContactListenerD1Ev",
-        "_ZN19DestructionListenerD0Ev",
-        "_ZN19DestructionListenerD1Ev"
+        "_ZN15ContactListenerD1Ev"
       ],
       "discarded_definitions": [
         "_ZN13ContactFilterD2Ev",
@@ -26274,6 +26276,15 @@
             "sha256": "25540ba6c3575472bcdaa3437e3b8e0518ee927be773d54562ed8ae020740c45",
             "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
           }
+        }
+      },
+      "extra_definitions": [
+        "_ZTV19DestructionListener"
+      ],
+      "comdat_referrers": {
+        "_ZTV19DestructionListener": {
+          "sha256": "0b9f801eaf2102939cf1901200d35a21fbed9361b82d9611657ae606868f75c3",
+          "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
         }
       }
     },
