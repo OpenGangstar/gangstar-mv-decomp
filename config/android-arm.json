@@ -34791,6 +34791,10 @@
         "-fstack-protector"
       ],
       "symbols": {
+        "_ZN18WantedLevelManager13CleanInstanceEv": {
+          "kind": "code",
+          "address": "0x2c9e5d"
+        },
         "_ZN18WantedLevelManager5cleanEv": {
           "address": "0x2c9e81",
           "kind": "code"
@@ -34995,6 +34999,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "_ZN18WantedLevelManager4sWlmE": {
+          "got_slot": "0x675b6c"
         }
       },
       "local_rodata": {
