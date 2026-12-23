@@ -23,8 +23,8 @@ order in which it expands the functions. The constructors use the path last, but
 
 The unit therefore defines that function in front of them, as an uncredited extra definition (324 B
 like retail, not exact; see `nonmatching/rendering/SunMoonBillboardSetup.md`). The 128 bytes of the
-pool then equal retail. `MyBillboard` has a key function placeholder, so its vtable and destructors
-are not emitted here yet (`nonmatching/rendering/MyBillboardDestructors.md`).
+pool then equal retail. Its inline `MyBillboard` constructor also makes
+GCC emit that class's vtable and destructors (`docs/matches/MyBillboard-destructors.md`).
 
 As a named array (attempt 7) the path had the right place too, but one compare in C2 had its operands
 exchanged, in the inlined tree iterator (0x2df6a8).

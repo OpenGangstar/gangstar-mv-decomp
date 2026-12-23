@@ -12,7 +12,6 @@
 // references, is kept_weak (emitted with the used attribute). render calls
 // MyBillboard's inline setPositionHack out of line in retail, hence its
 // noinline attribute.
-// MyBillboard's destructors are inline here but not emitted.
 
 namespace std {
 template <typename C> struct char_traits;
@@ -872,9 +871,6 @@ public:
     {
     }
     virtual ~MyBillboard() {}
-    // Key function placeholder, not defined here. Retail emits the vtable and the destructors
-    // in this file; see nonmatching/rendering/MyBillboardDestructors.md.
-    virtual int getID() const;
 
     BillboardFollowTarget* getFollowTarget() const
     {
@@ -1030,7 +1026,8 @@ bool CustomSkyBoxSceneNode::onRegisterSceneNode()
 
 // Not exact and not credited (see nonmatching/rendering/SunMoonBillboardSetup.md). It comes first
 // in the file and uses the source path, so GCC puts that string before those of the constructors,
-// as retail does.
+// as retail does. Its inline MyBillboard constructor makes this file emit MyBillboard's vtable and
+// destructors.
 MyBillboard* SunMoonBillboardSetup(glitch::video::IVideoDriver* driver, CustomSkyBoxSceneNode* skyBox,
                                    const char* texture)
 {
