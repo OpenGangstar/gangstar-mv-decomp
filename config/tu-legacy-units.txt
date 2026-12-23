@@ -840,7 +840,6 @@ shop-load
 shop-unlock
 side-mission-cleanup
 side-mission-members
-side-mission-next-timer
 side-mission-spawn
 side-mission-stop
 sidemission-calculate-time

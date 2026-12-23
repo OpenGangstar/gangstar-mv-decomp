@@ -4646,78 +4646,6 @@
       "context": "config/android-arm-car-sounds-unregister-context.json",
       "context_sha256": "304957a098875acd2f7b5f9305dcdc916660576d9a1616d2a7607ae3fb8b2b70"
     },
-    "side-mission-next-timer": {
-      "source": "src/game/missions/SideMissionManagerNextTimer.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale"
-      ],
-      "symbols": {
-        "_ZN18SideMissionManager19setNextMissionTimerEv": {
-          "kind": "code",
-          "address": "0x2e42d9"
-        }
-      },
-      "external_functions": {
-        "lrand48": {
-          "address": "0x27f1c8",
-          "size": 12,
-          "plt_got": "0x674038",
-          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8"
-        },
-        "__aeabi_idivmod": {
-          "address": "0x27ed30",
-          "size": 12,
-          "plt_got": "0x673eb0",
-          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81"
-        }
-      },
-      "external_globals": {
-        "_ZN18SideMissionManager18s_nextMissionTimerE": {
-          "address": "0xaa586c",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_index": 16,
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_alignment": 4,
-            "symbol_offset": "0x42481c",
-            "program_header_index": 2,
-            "program_header_words": [
-              1,
-              6536156,
-              6540252,
-              6540252,
-              279668,
-              4873252,
-              6,
-              4096
-            ],
-            "program_header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-          }
-        }
-      },
-      "verification_mode": "miami_side_mission_next_timer_v1",
-      "context": "config/android-arm-side-mission-next-timer-context.json",
-      "context_sha256": "f98597308d6160d2a3ded4d9b990feda23d440a296ab831ae34eca33fa4a9e75"
-    },
     "character-free-blood-objects": {
       "source": "src/game/characters/CharacterFreeBloodObjects.cpp",
       "flags": [
@@ -80429,6 +80357,10 @@
           "address": "0x2e4291",
           "kind": "code"
         },
+        "_ZN18SideMissionManager19setNextMissionTimerEv": {
+          "address": "0x2e42d9",
+          "kind": "code"
+        },
         "_ZN18SideMissionManager15isInSideMissionEv": {
           "address": "0x2e4301",
           "kind": "code"
@@ -80568,11 +80500,6 @@
           "size": 26,
           "sha256": "df71e8f53d1f45247df0c8c0ec12ec56b9eefab51b293908cbc6581f9f06982e"
         },
-        "_ZN18SideMissionManager19setNextMissionTimerEv": {
-          "address": "0x2e42d9",
-          "size": 40,
-          "sha256": "b929b66d70d905f3266a0da4eba941e1c4004852dae3c8896ee2399660f0e1ac"
-        },
         "_ZN18SideMissionManager4drawEv": {
           "address": "0x2e4325",
           "size": 240,
@@ -80612,6 +80539,18 @@
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
         }
       },
       "external_globals": {

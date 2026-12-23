@@ -2,7 +2,8 @@
 // (STT_FILE #6114), verified in got-tools per-TU mode (miami_tu_v1). It merges
 // SideMissionManager::debug from mission-trivial with legacy-a's side-mission-manager-flow and
 // side-mission-manager-state and char-mission's side-mission-manager-update.
-// setNextMissionTimer stays in its bespoke unit side-mission-next-timer.
+// setNextMissionTimer is absorbed from the former bespoke unit side-mission-next-timer
+// (adapted from gangstar-wch-decomp, SideMissionManager.cpp).
 //
 // Reconstructed from Miami retail assembly; adapted from gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984
@@ -11,6 +12,7 @@
 // destructors are retail code. Allocation goes through the game's tagged
 // operator new.
 
+extern "C" long lrand48();
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
 inline void* operator new(unsigned int size, const char* file, int line, int type)
@@ -185,6 +187,11 @@ void SideMissionManager::confirm()
 
 void SideMissionManager::debug()
 {
+}
+
+void SideMissionManager::setNextMissionTimer()
+{
+    s_nextMissionTimer = 2000 + lrand48() % 1000;
 }
 
 bool SideMissionManager::isInSideMission()

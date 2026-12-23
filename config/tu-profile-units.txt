@@ -38,7 +38,6 @@ objective-update-localization	profile	profile
 race-reset	profile	profile
 scene-node-manager-get-pool-id	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
-side-mission-next-timer	profile	profile
 soundfade-clean	profile	profile
 spawn-npc	profile	profile
 statistics-constructors	profile	profile
