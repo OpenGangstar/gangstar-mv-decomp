@@ -58896,6 +58896,18 @@
         "_ZN11MenuManager5setupEv": {
           "kind": "code",
           "address": "0x356dd1"
+        },
+        "_ZN11MenuManagerD1Ev": {
+          "kind": "code",
+          "address": "0x35697d"
+        },
+        "_ZN11MenuManagerD0Ev": {
+          "kind": "code",
+          "address": "0x3569d9"
+        },
+        "_ZN11MenuManagerD2Ev": {
+          "kind": "code",
+          "address": "0x357939"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -60110,9 +60122,14 @@
       },
       "extra_definitions": [
         "_ZN11MenuManager6updateEP12StateMachine",
+        "_ZTV11MenuManager",
         "_ZTV8MyMenuFX"
       ],
       "comdat_referrers": {
+        "_ZTV11MenuManager": {
+          "sha256": "c3339c21004808985cb8e782c38eda572ca24415d72fb0d156bd7da497c17cfa",
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        },
         "_ZTV8MyMenuFX": {
           "sha256": "160d1f7ec481d0f6a54aeee0a5703a2f74829c684134b865f8ac2396b3b3cedc",
           "relocations_sha256": "fe610f3cdf5f1edc02f88631d3f47e4200591f61826934055ae7b30f38e7712a"

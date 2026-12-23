@@ -48,4 +48,4 @@ order without a section attribute.
 ## MenuState::~MenuState
 
 Matched in `tu-menu-state` since round 16 (D0, D1 and D2), so `MenuStateOpen.cpp` no longer holds it. The cause of the
-last difference is described in `MenuFrameworkDestructors.md`. `MenuStateOpen.cpp` was not compiled again after that cut.
+last difference is described at `extern template class array<int>;` in `src/game/ui/MenuState.cpp`. `MenuStateOpen.cpp` was not compiled again after that cut.

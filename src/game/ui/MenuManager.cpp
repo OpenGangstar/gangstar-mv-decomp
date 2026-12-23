@@ -437,6 +437,8 @@ namespace GS3DStuff {
 MaterialPtr CreateMaterial(const char* texture, glitch::video::E_MATERIAL_TYPE type);
 }
 
+class MenuWidget;
+
 namespace gameswf {
 struct render_state;
 struct fn_call;
@@ -521,6 +523,11 @@ public:
 template<class T> class array {
 public:
     array() : m_buffer(0), m_size(0), m_buffer_size(0) {}
+    ~array()
+    {
+        resize(0);
+        reserve(0);
+    }
 
     void reserve(int new_capacity);
     void resize(int new_size)
@@ -546,6 +553,9 @@ public:
 enum orientation_mode {
     ORIENTATION_0 = 0
 };
+
+// Inlined late, so that the loop in ~MenuManager keeps the array pointer (see MenuState.cpp).
+extern template class array<MenuWidget*>;
 
 void register_as_native_function(const char* name, void (*function)(const fn_call& call));
 } // namespace gameswf
@@ -1496,6 +1506,11 @@ public:
 private:
     struct OwnedBuffer {
         OwnedBuffer();
+        ~OwnedBuffer()
+        {
+            if (data)
+                CustomFree(data, 0);
+        }
 
         void* data;
         int unknown4;
@@ -2054,6 +2069,8 @@ MenuManager::MenuManager()
     memset(texts, 0, sizeof(texts));
     memset(touchIds, -1, sizeof(touchIds));
 }
+
+MenuManager::~MenuManager() {}
 
 MenuManager* MenuManager::getInstance()
 {
