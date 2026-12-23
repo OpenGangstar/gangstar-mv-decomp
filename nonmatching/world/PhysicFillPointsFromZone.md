@@ -29,5 +29,5 @@ centre, and the stack slots that depend on it.
 
 ## Limits
 
-The function-local statics sit behind the header statics and the LoadArrays buffer in the
-unit's `.bss`, so this function also needs the decision described in PhysicLoadArrays.md.
+The unit now declares its static initializer and places its whole .bss (LoadArrays matched),
+so the function-local statics would replace the zone*Reserved placeholders in the source.
