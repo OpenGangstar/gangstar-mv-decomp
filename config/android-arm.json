@@ -32782,6 +32782,14 @@
           "kind": "code",
           "address": "0x367941"
         },
+        "_ZN3RctIsED1Ev": {
+          "kind": "code",
+          "address": "0x367961"
+        },
+        "_ZN3RctIsED0Ev": {
+          "kind": "code",
+          "address": "0x367a01"
+        },
         "_ZN15TouchScreenBaseD0Ev": {
           "kind": "code",
           "address": "0x367a21"
@@ -32875,6 +32883,9 @@
         "_ZTV15TouchScreenBase": {
           "got_slot": "0x6765b8"
         },
+        "_ZTV3RctIsE": {
+          "got_slot": "0x67680c"
+        },
         "_ZTV7Point2DIsE": {
           "got_slot": "0x6754c8"
         }
@@ -32906,7 +32917,8 @@
         "_ZN10IUpdatableD1Ev",
         "_ZTV10IUpdatable",
         "_ZTV14TouchScreenGlf",
-        "_ZTV15TouchScreenBase"
+        "_ZTV15TouchScreenBase",
+        "_ZTV3RctIsE"
       ],
       "comdat_referrers": {
         "_ZTV14TouchScreenGlf": {
@@ -32916,6 +32928,10 @@
         "_ZTV15TouchScreenBase": {
           "relocations_sha256": "26998770a5e49f28fff252426d7e8bfa5b7890a37dd95d7053306030036d025b",
           "sha256": "3409f85f4d64f3b5d72d00e4f40e93e0af845512b591618b70268ef608fd16e5"
+        },
+        "_ZTV3RctIsE": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "db629a16e5bd10e5d5b857a74af3dd754b20893e5e41f9047ed232bfd7d619d4"
         }
       },
       "foreign_comdats": {
@@ -32931,7 +32947,10 @@
           "sha256": "229448e4fc0027ac2381a592e8ac0cd236e15cbb4baf4f72c9384a87b731bd6b",
           "relocations_sha256": "d204fd88ac27d68a903f63a2cc8fa04694fcf59333c8884d518611a22822c6cd"
         }
-      }
+      },
+      "discarded_definitions": [
+        "_ZN3RctIsED2Ev"
+      ]
     },
     "tu-rocket": {
       "source": "src/game/combat/Rocket.cpp",

@@ -42,13 +42,17 @@ inline IUpdatable::~IUpdatable() {}
 
 template <class Coordinate>
 struct Rct {
-    virtual ~Rct();
+    virtual ~Rct() {}
 
     Coordinate left;
     Coordinate top;
     Coordinate right;
     Coordinate bottom;
 };
+
+// The destructors are reached only from the open functions, so the template is
+// instantiated explicitly (folded in from the misc-2 pool worker).
+template struct Rct<short>;
 
 // STLport list reduced to the inline push_back and sort entry points.
 void* CustomAlloc(unsigned int size);
