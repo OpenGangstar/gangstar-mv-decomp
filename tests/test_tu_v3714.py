@@ -155,6 +155,32 @@ class LocationTests(unittest.TestCase):
         self.assertIn("is a game function", r.library_location_error(*tables, 0x288655, 932, KEY))
 
 
+class AnchorReaderTests(unittest.TestCase):
+    """Only LOCAL symbols of .text count, each with its file group."""
+    EXPECTED = {0x100: ({"5"}, {"$t"}), 0x104: ({"5"}, {"_ZL1fv"}), 0x110: ({None}, {"$t"})}
+
+    def test_committed_table(self):
+        rows = [("$t", ".text", "0x100", 0, 0, 5), ("_ZL1fv", ".text", "0x105", 2, 0, 5),
+                ("$t", ".text", "0x110", 0, 0, ""), ("_Z1gv", ".text", "0x101", 2, 1, ""),
+                ("$d", ".rodata", "0x100", 0, 0, 6), (".text", ".text", "0x100", 3, 0, 6)]
+        text = "name\tsection\tvalue\ttype\tbinding\tpreceding_local_file\n"
+        text += "".join("\t".join(map(str, row)) + "\n" for row in rows)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "symbols.tsv"
+            path.write_text(text, encoding="utf-8")
+            self.assertEqual(r.read_text_anchors(path), self.EXPECTED)
+
+    def test_live_table(self):
+        symbols = [Symbol("$t", 0x110, 0, 0, 0, 7), *[Symbol("", 0, 0, 0, 0, 0)] * 4, Symbol("A.cpp", 0, 0, 4, 0, 0xFFF1),
+                   Symbol("$t", 0x100, 0, 0, 0, 7), Symbol("_ZL1fv", 0x105, 0, 2, 0, 7),
+                   Symbol("B.cpp", 0, 0, 4, 0, 0xFFF1), Symbol("_Z1gv", 0x101, 0, 0x12, 0, 7),
+                   Symbol("$d", 0x100, 0, 0, 0, 8), Symbol(".text", 0x100, 0, 3, 0, 7)]
+        for symbol in symbols:
+            symbol.table = ".symtab"
+        image = SimpleNamespace(symbols=symbols, section=lambda name: SimpleNamespace(index=7))
+        self.assertEqual(g.retail_text_anchors(image), self.EXPECTED)
+
+
 class RepositoryRuleTests(unittest.TestCase):
     def errors(self, unit, exceptions=(), **tables):
         config = g.ROOT / "config"
@@ -177,6 +203,9 @@ class RepositoryRuleTests(unittest.TestCase):
         self.assertIn("must be a library function kept", self.errors(spec(), anchors=None)[0])
         data = spec(extra_definitions=[SCHECK], library_comdats={SCHECK: DIGESTS})
         self.assertIn("(it is not a function)", self.errors(data)[0])
+        for row in ((".data", PLACE | 1, SIZE, 2), (".text", PLACE | 1, SIZE, 1)):
+            with self.subTest(row=row), patch.object(r, "read_symbols", return_value={ATOF: [row]}):
+                self.assertIn("(it is not a function)", self.errors(spec())[0])
 
     def test_check_repository_passes_the_tables(self):
         def errors(tu):
