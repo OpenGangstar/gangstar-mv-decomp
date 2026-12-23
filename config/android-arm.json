@@ -2523,80 +2523,6 @@
         }
       }
     },
-    "camera-init": {
-      "source": "src/game/core/CameraInit.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6Camera4initEP11LevelObjecti": {
-          "kind": "code",
-          "address": "0x350075"
-        }
-      },
-      "external_functions": {
-        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
-          "address": "0x2a3841",
-          "size": 28,
-          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
-        },
-        "_ZN16PhysicAttributes13SetPhysicInfoERKS_ii": {
-          "address": "0x2ad4c1",
-          "size": 196,
-          "sha256": "4c4c4349a12c04289f129e9f11ed253162fdf2bb01e6b0ee6d283a9bd17ed00d"
-        },
-        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
-          "address": "0x2aea35",
-          "size": 732,
-          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
-        }
-      },
-      "verification_mode": "miami_camera_init_v1",
-      "external_globals": {
-        "_ZN6Camera12s_physicAttrE": {
-          "address": "0xaa7e98",
-          "size": 4,
-          "binding": 1,
-          "type": 1,
-          "visibility": 0,
-          "relocations": [],
-          "storage": {
-            "kind": "elf_nobits",
-            "section": ".bss",
-            "section_type": 8,
-            "section_flags": 3,
-            "section_address": "0x681050",
-            "section_size": 4593584,
-            "section_alignment": 8,
-            "symbol_offset": "0x426e48",
-            "load_segment": {
-              "index": 2,
-              "type": 1,
-              "offset": "0x63bbdc",
-              "address": "0x63cbdc",
-              "physical_address": "0x63cbdc",
-              "file_size": "0x44474",
-              "memory_size": "0x4a5c24",
-              "flags": 6,
-              "alignment": "0x1000",
-              "header_sha256": "ddb9a2fc4f7bb2883a1c1274b0fa06932add1702b45cf9e206da95697ea60e81"
-            }
-          }
-        }
-      },
-      "context": "config/android-arm-camera-init-context.json",
-      "context_sha256": "0279ce13785646c9094bdf5554998c5e6f152b43629c0f598e62c2368e67141e"
-    },
     "scene-camera-load": {
       "source": "src/game/core/SceneCameraLoad.cpp",
       "flags": [
@@ -81428,6 +81354,10 @@
           "kind": "code",
           "address": "0x35004d"
         },
+        "_ZN6Camera4initEP11LevelObjecti": {
+          "kind": "code",
+          "address": "0x350075"
+        },
         "_ZN6CameraD1Ev": {
           "kind": "code",
           "address": "0x3500d5"
@@ -81455,6 +81385,16 @@
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN16PhysicAttributes13SetIsOnGroundEib": {
+          "address": "0x2a3841",
+          "size": 28,
+          "sha256": "627f8f5e17e5470ca28a01a9c7b67c47c4bdfb19edae035784d700eb8f83fc9b"
+        },
+        "_ZN16PhysicAttributes13SetPhysicInfoERKS_ii": {
+          "address": "0x2ad4c1",
+          "size": 196,
+          "sha256": "4c4c4349a12c04289f129e9f11ed253162fdf2bb01e6b0ee6d283a9bd17ed00d"
         },
         "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
           "address": "0x2aea35",

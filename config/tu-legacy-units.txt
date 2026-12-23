@@ -100,7 +100,6 @@ buffer-stream-write-stream
 build-texture-mat-id-map
 camera-enters
 camera-facing
-camera-init
 camera-manager-update
 camera-sniper-hud-hide
 camera-sniper-hud-show

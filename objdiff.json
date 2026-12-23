@@ -349,11 +349,6 @@
       "base_path": "build/android-arm/base/follow-camera-update.objdiff.elf"
     },
     {
-      "name": "camera-init",
-      "target_path": "build/android-arm/target/camera-init.o",
-      "base_path": "build/android-arm/base/camera-init.objdiff.elf"
-    },
-    {
       "name": "scene-camera-load",
       "target_path": "build/android-arm/target/scene-camera-load.o",
       "base_path": "build/android-arm/base/scene-camera-load.elf"

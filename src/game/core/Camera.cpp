@@ -1,9 +1,9 @@
 // Camera.cpp: one source for the retail translation unit Camera.cpp (STT_FILE #14454, retail path
 // Game/Camera/Camera.cpp), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges
-// CameraStubs.cpp, CameraAccessors.cpp, Camera::getFacing from CameraFacing.cpp, and misc-2's
-// CameraHeightQueries.cpp, CameraDestructor.cpp, CameraConstructor.cpp and CameraClean.cpp.
-// Camera::init keeps its bespoke-profile unit (CameraInit.cpp) and is only declared here; the
-// static initializer is not matched yet.
+// CameraStubs.cpp, CameraAccessors.cpp, Camera::getFacing from CameraFacing.cpp, misc-2's
+// CameraHeightQueries.cpp, CameraDestructor.cpp, CameraConstructor.cpp and CameraClean.cpp, and
+// Camera::init from the former bespoke camera-init unit (CameraInit.cpp). The static initializer
+// is not matched yet.
 //
 // Reconstructed from Miami retail assembly; names follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (see src/game/world/WCH-LICENSE.txt).
@@ -36,6 +36,7 @@ public:
 };
 }
 namespace video { class IVideoDriver; }
+namespace scene { class ISceneNode; }
 }
 typedef glitch::core::vector3d<float> vector3df;
 
@@ -62,6 +63,8 @@ struct MaterialInfo {
 class PhysicAttributes {
 public:
     PhysicAttributes(int type, b2Body* body, bool dynamic);
+    void SetIsOnGround(int, bool);
+    void SetPhysicInfo(const PhysicAttributes&, int, int);
     ~PhysicAttributes();
     float GetHeight(const vector3df& pos, float range, int flags, bool dynamic);
 
@@ -73,7 +76,37 @@ public:
     static b2World* s_world;
 };
 
-class LevelObject;
+class LevelObject {
+public:
+    virtual glitch::scene::ISceneNode* grabSceneNode(int, void***);
+    virtual void dropSceneNode();
+    virtual void setupSceneNode(int, glitch::scene::ISceneNode*, int, void**);
+    virtual ~LevelObject();
+    virtual void aiSetSource(LevelObject*);
+    virtual LevelObject* aiGetSource() const;
+    virtual void aiSetDestination(LevelObject*);
+    virtual LevelObject* aiGetDestination() const;
+    virtual void aiSetTarget(LevelObject*);
+    virtual LevelObject* aiGetTarget() const;
+    virtual void aiSetVehicle(LevelObject*);
+    virtual LevelObject* aiGetVehicle() const;
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual vector3df getTargetingOffset() const;
+    virtual void WarmUp();
+    virtual void OnSpawn();
+    virtual void OnDespawn();
+    virtual void setSpawnType(int);
+    virtual int getSpawnType();
+    virtual unsigned short GetMatID() const;
+    virtual unsigned short GetTriID() const;
+    virtual vector3df GetPosition() const;
+    // Observed prefix only; original member names and complete layout are unproved.
+    unsigned int unobserved4[3];
+    glitch::scene::ISceneNode* sceneNode16;
+    unsigned int unobserved20;
+    PhysicAttributes* physicsContext24;
+};
 
 class Camera {
 public:
@@ -140,6 +173,19 @@ bool Camera::isOnWater() const
 float Camera::getHeight(vector3df pos) const
 {
     return s_physicAttr->GetHeight(pos, 10.0f, 0, false);
+}
+
+// A pure virtual method may have a qualified-call body; its vtable slot remains pure.
+void Camera::init(LevelObject* owner, int)
+{
+    target = owner;
+    if (s_physicAttr) {
+        s_physicAttr->SetIsOnGround(0, false);
+        if (target) {
+            s_physicAttr->SetPhysicInfo(*owner->physicsContext24, 0, 0);
+            s_physicAttr->GetHeight(owner->GetPosition(), 10.0f, 0, false);
+        }
+    }
 }
 
 Camera::~Camera()
