@@ -60,7 +60,7 @@ public:
 
 class MissionConditionStayBetween : public IMissionCondition, public IEventReceiver {
 public:
-    MissionConditionStayBetween(LevelObject* target, float minimum, float maximum);
+    MissionConditionStayBetween(LevelObject* target, float maximum, float minimum);
     virtual ~MissionConditionStayBetween();
     virtual bool evaluate(int elapsed);
     virtual void draw();
@@ -69,10 +69,10 @@ public:
 
 private:
     LevelObject* target;    // +8
-    float minimum;          // +12
-    float maximum;          // +16
+    float maximum;          // +12
+    float minimum;          // +16
     int failCause;          // +20
-    bool outside;           // +24
+    bool eventReceived;     // +24
 };
 
 void MissionConditionStayBetween::draw()
@@ -96,8 +96,8 @@ MissionConditionStayBetween::~MissionConditionStayBetween()
     target->showHighlight(-1);
 }
 
-MissionConditionStayBetween::MissionConditionStayBetween(LevelObject* target, float minimum, float maximum)
-    : target(target), minimum(minimum), maximum(maximum), failCause(-1), outside(false)
+MissionConditionStayBetween::MissionConditionStayBetween(LevelObject* target, float maximum, float minimum)
+    : target(target), maximum(maximum), minimum(minimum), failCause(-1), eventReceived(false)
 {
     CHudManager* hud = CHudManager::s_hudManager;
     hud->useSpyBGInSpyGauge();
