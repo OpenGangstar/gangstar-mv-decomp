@@ -1,9 +1,13 @@
 # GS3DStuff::load (0x297a44, 5176 B), near miss
 
-5 of 6 attempts used. The preserved source is attempt 4: 5152 of 5176 bytes,
-3539 bytes different, with every branch, constant and callee of the listing
-present. It is `GS3DStuffLoad.patch`, which applies to `GS3DStuff.cpp` after
-the selected `SCustomBatchCompileCallback::operator()`. It is not selected and counts for nothing.
+5 of 6 attempts used. The preserved source is attempt 4, in
+`GS3DStuffLoad.patch`, which applies to the present `GS3DStuff.cpp`. Every
+branch, constant and callee of the listing is present. It is not selected and
+counts for nothing.
+
+Attempt 4 first measured 5152 of 5176 bytes with 3539 different. With the
+static initializer and `.bss` layout of round 8 the same source gives 5160
+bytes with 3502 different, the first at 0xc.
 
 | Attempt | Form | Bytes | Different | Instructions alike |
 |---|---|---|---|---|
@@ -30,33 +34,48 @@ unbroken; 2 and 3 broke `SSegmentExt::Hit` and `Restore`, which need the
   which is how GCC compares three sparse cases. The loop body then agrees with
   retail apart from registers.
 - The frame size (0x204) agrees from attempt 2 on.
+- The `.bss` offsets. `sAlreadyLoaded` is at anchor + 0x38 and `sStoryBuffer`
+  at + 0x3c as in retail, now that the static initializer (0x291020) is
+  reconstructed. The patch replaces the placeholders `loadFlagReserved` and
+  `loadBufferReserved` by the function's own statics.
+- `-fsigned-char` does not matter here. The patched source gives the same
+  bytes for `load` with and without it, and so do the unit's selected
+  functions, so there is no evidence for the flag on this unit.
 
 ## Open
 
-1. **`.bss` offset.** Retail reads `sAlreadyLoaded` at anchor + 0x38, we get
-   + 0x14. In retail four file statics lie between: `vHalf` (+0x14),
-   `civ_vehicle` (+0x20), `cop_vehicle` (+0x28) and `scripted_vehicle`
-   (+0x30). `_GLOBAL__I_` (0x291020) fills them and is emitted before `load`.
-   Written as initialised statics they came first in `.bss`, because our
-   `_GLOBAL__I_` is emitted too early, and broke `updateStreaming` and
-   `streamingUpdate`. Zero statics marked `used` land after the statics of
-   `load`. So `load` cannot become exact until `_GLOBAL__I_` is reconstructed.
-2. **Block order.** Step 12 lies at 0xb68 in retail, among blocks that
+1. **Block order.** Step 12 lies at 0xb68 in retail, among blocks that
    have a frequency of about 50 to 68 in our dump; ours has 174 like every
    other case and stays at 0x1e8. Something in the source lowers it, perhaps a test that
    is folded after the profile pass; the listing shows no such test. Step 5
    should come before steps 4 and 3 (attempt 3 had that), but all cases have
    the same key and their order depends on the state of GCC's heap, so it may
    follow from step 12.
-3. **Segment loop of step 5 (0x11fa).** Registers differ, and retail compares
+   In the block reordering dump, a case is laid out with the others in
+   round 3 at frequency 174, while blocks of 136 and below wait for round 4.
+   So the entry of step 12 must fall below that limit. The loops of step 12
+   agree with retail in instructions and block order, so the listing does not
+   say what the source had. The pair `weapons` and the slot offset 176
+   also exchange r9 and a stack slot there, which would fit other frequencies.
+2. **Segment loop of step 5 (0x11fa).** Registers differ, and retail compares
    the position with the end while we compare the end with the position.
    Swapping the operands or using an iterator object did not change that.
-4. Step 14 sets r0 last before `TrailMgr::Init`; ours sets it first.
+   In the optimized tree dump the entry test has the position first and the
+   test at the loop end has it second. The likely cause is the version
+   numbers of the SSA names, as in item 1 of `GS3DStuffUpdate.md`, so the
+   order would depend on code elsewhere in the function.
+3. Step 14 sets r0 last before `TrailMgr::Init`; ours sets it first. The view
+   here declares `Init` as `void`, while the matched `TrailMgr::Init` in
+   `src/game/world/TrailMgr.cpp` returns `bool`. That should be corrected in
+   the next form; it has not been compiled.
+
+The last attempt is unused. Item 3 has a known correction, but nothing found so
+far explains items 1 and 2, and a form that repairs only item 3 cannot match.
 
 ## Dependencies
 
 The strings of `load` follow those of the callback in the pool, from 0x5b85d4
-on, so the callback has to be selected first. Retail loads the stream's fill
+on. The callback is selected. Retail loads the stream's fill
 character with `ldrsb`. Several other units use `-fsigned-char`; the views here
 write `signed char` instead and leave the unit flags alone.
 

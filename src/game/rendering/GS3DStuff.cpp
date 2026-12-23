@@ -3561,7 +3561,7 @@ int GS3DStuff::s_cityPartsNum;
 int GS3DStuff::s_curCityStep;
 int GS3DStuff::s_perfConfig;
 bool GS3DStuff::s_streamingDoneAlreadyCalled;
-int gTimeAccumulator;
+float gTimeAccumulator;
 int gNumPhysicIteration;
 PhonePerf gPhonePerf;
 bool GS3DStuff::b_isAutoOri;
