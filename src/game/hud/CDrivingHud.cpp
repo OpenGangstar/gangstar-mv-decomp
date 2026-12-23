@@ -4,7 +4,6 @@
 // CDrivingHudShowSpyGauge.cpp, CDrivingHudShowCash.cpp, HudTypeQueries.cpp,
 // HudVisibilityToggles.cpp, HudModeStructors.cpp and ActivateAccelerometer.cpp on one
 // class view. Functions appear in retail address order.
-// Not reconstructed here yet: the static initializer.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/IHud.h, CDrivingHud.h and CDrivingHud.cpp. MIT notice retained in
@@ -16,6 +15,50 @@
 // here, so this file emits _ZTV11CDrivingHud: an uncredited data extra that justifies the
 // class-inline (retail-WEAK) isDrivingHud selection (comdat_referrers). The IHud defaults
 // are declared only; their definitions belong to another unit.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle(scripted_vehicle_trans, 18);
+
+}
+}
 
 class Vehicle;
 namespace Structs { struct Player; }
