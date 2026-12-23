@@ -69,16 +69,6 @@ int MissionConditionSneakFrom::cause() const
     return 0x305e;
 }
 
-class MissionConditionStayWithin {
-public:
-    int cause() const;
-};
-
-int MissionConditionStayWithin::cause() const
-{
-    return 0x305d;
-}
-
 class SideMission {
 public:
     int getTimer();

@@ -5397,6 +5397,11 @@
       "name": "tu-mesh-collision",
       "target_path": "build/android-arm/target/tu-mesh-collision.o",
       "base_path": "build/android-arm/base/tu-mesh-collision.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-stay-within",
+      "target_path": "build/android-arm/target/tu-mission-condition-stay-within.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-stay-within.objdiff.elf"
     }
   ]
 }
