@@ -24187,6 +24187,10 @@
           "kind": "code",
           "address": "0x29ba79"
         },
+        "_ZN13GSMoviePlayer6updateEP12StateMachine": {
+          "kind": "code",
+          "address": "0x29baa9"
+        },
         "_ZN13GSMoviePlayer4ctorEPK12StateMachine": {
           "kind": "code",
           "address": "0x29bb25"
@@ -24222,6 +24226,11 @@
           "size": 6,
           "sha256": "ea8e851832f6f2f7f11cea6efa9d2e5f022bc000d029b9e8cc734465d3d143c4"
         },
+        "_ZN12StateMachine11switchStateI9GSLoadingEEPT_v": {
+          "address": "0x28780d",
+          "size": 48,
+          "sha256": "5bd3794a831e3530d425169b7b5d9dc5000ec740b805b1c72d28988b637d12d9"
+        },
         "_ZN8RenderFX10SetVisibleEPKcb": {
           "address": "0x3b1935",
           "size": 18,
@@ -24234,11 +24243,17 @@
         }
       },
       "external_globals": {
+        "TotalInterruptCount": {
+          "got_slot": "0x6750e4"
+        },
         "_ZTV13GSMoviePlayer": {
           "got_slot": "0x67453c"
         },
         "_ZTV9StateBase": {
           "got_slot": "0x67461c"
+        },
+        "m_timerWarning": {
+          "got_slot": "0x675c0c"
         }
       },
       "local_rodata": {
