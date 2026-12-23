@@ -37,3 +37,7 @@ Four forms give the same bytes:
 
 Next hypothesis: the shop is fetched first, or the fetches are separated by a
 function call in the original.
+
+Later finding (r11-state, not compiled here): in `ServiceCarRental::Notify` an inline cast helper that returns null for a
+null widget reproduces the same kind of second table load. See `MenusServiceCarRentalNotify.md`. This function stays
+stopped at 4 attempts with identical bytes until the user decides.
