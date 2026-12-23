@@ -21550,52 +21550,6 @@
         "-fno-strict-aliasing"
       ]
     },
-    "swf-operator-new": {
-      "source": "src/game/core/SwfOperatorNew.cpp",
-      "symbols": {
-        "_ZnajN3swf7MemHintEPKci": {
-          "address": "0x377879",
-          "kind": "code"
-        },
-        "_ZnwjN3swf7MemHintEPKci": {
-          "address": "0x377881",
-          "kind": "code"
-        },
-        "_ZnajN3swf7MemHintE": {
-          "address": "0x3778c9",
-          "kind": "code"
-        },
-        "_ZnwjN3swf7MemHintE": {
-          "address": "0x3778d1",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN7gameswf15malloc_internalEjN3swf7MemHintEPKci": {
-          "address": "0x37786d",
-          "size": 10,
-          "sha256": "07b565dfd45c7cb9adce7b8dd59bf45512d21ab36139edec5f9af4d3a52aab0e"
-        },
-        "_ZN7gameswf15malloc_internalEjN3swf7MemHintE": {
-          "address": "0x3778bd",
-          "size": 10,
-          "sha256": "7fd8f426494d144d4d8ef2d8cd5bd2476fa165a52e63b35f442dd22ba9067697"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
     "car-sounds-init": {
       "source": "src/game/audio/CarSoundsInit.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -79740,6 +79694,58 @@
       "extra_definitions": [
         "_ZTV8GSUpsell"
       ]
+    },
+    "tu-gameswf-allocator": {
+      "source": "src/game/core/gameswf_allocator.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZnajN3swf7MemHintEPKci": {
+          "kind": "code",
+          "address": "0x377879"
+        },
+        "_ZnwjN3swf7MemHintEPKci": {
+          "kind": "code",
+          "address": "0x377881"
+        },
+        "_ZnajN3swf7MemHintE": {
+          "kind": "code",
+          "address": "0x3778c9"
+        },
+        "_ZnwjN3swf7MemHintE": {
+          "kind": "code",
+          "address": "0x3778d1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "gameswf_allocator.cpp",
+        "file_symbol_index": 17415
+      },
+      "external_functions": {
+        "_ZN7gameswf15malloc_internalEjN3swf7MemHintE": {
+          "address": "0x3778bd",
+          "size": 10,
+          "sha256": "7fd8f426494d144d4d8ef2d8cd5bd2476fa165a52e63b35f442dd22ba9067697"
+        },
+        "_ZN7gameswf15malloc_internalEjN3swf7MemHintEPKci": {
+          "address": "0x37786d",
+          "size": 10,
+          "sha256": "07b565dfd45c7cb9adce7b8dd59bf45512d21ab36139edec5f9af4d3a52aab0e"
+        }
+      }
     }
   }
 }

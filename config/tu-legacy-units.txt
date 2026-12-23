@@ -838,7 +838,6 @@ structs-vehicle-read
 structs-weapon
 structs-world-descriptor
 sun-moon-setup
-swf-operator-new
 target-marker-init
 taxi-side-mission-begin
 teleport-accessors

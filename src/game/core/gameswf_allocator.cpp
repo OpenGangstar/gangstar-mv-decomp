@@ -1,3 +1,7 @@
+// gameswf_allocator.cpp: one source for the retail translation unit
+// gameswf_allocator.cpp (STT_FILE #17415), verified in miami_tu_v1. It holds the
+// bodies of the former unit SwfOperatorNew.cpp: the four functions of the TU.
+//
 // Reconstructed from Miami retail assembly.
 // gameswf allocation operators forward to gameswf::malloc_internal.
 
