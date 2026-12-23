@@ -54,11 +54,6 @@
       "base_path": "build/android-arm/base/character-open-vehicle-door.elf"
     },
     {
-      "name": "sound-manager-playing-count",
-      "base_path": "build/android-arm/base/sound-manager-playing-count.elf",
-      "target_path": "build/android-arm/target/sound-manager-playing-count.o"
-    },
-    {
       "name": "statistics-constructors",
       "target_path": "build/android-arm/target/statistics-constructors.o",
       "base_path": "build/android-arm/base/statistics-constructors.objdiff.elf"
@@ -217,21 +212,6 @@
       "name": "menu-widget-lookup-focus-void",
       "target_path": "build/android-arm/target/menu-widget-lookup-focus-void.o",
       "base_path": "build/android-arm/base/menu-widget-lookup-focus-void.objdiff.elf"
-    },
-    {
-      "name": "sound-manager-members",
-      "target_path": "build/android-arm/target/sound-manager-members.o",
-      "base_path": "build/android-arm/base/sound-manager-members.elf"
-    },
-    {
-      "name": "sound-manager-is-restricted-sfx",
-      "target_path": "build/android-arm/target/sound-manager-is-restricted-sfx.o",
-      "base_path": "build/android-arm/base/sound-manager-is-restricted-sfx.o"
-    },
-    {
-      "name": "sound-manager-radio-track",
-      "target_path": "build/android-arm/target/sound-manager-radio-track.o",
-      "base_path": "build/android-arm/base/sound-manager-radio-track.elf"
     },
     {
       "name": "character-eject-from-vehicle",
@@ -799,59 +779,9 @@
       "base_path": "build/android-arm/base/script-commands-script-assign.o"
     },
     {
-      "name": "sound-manager-native-wrappers",
-      "target_path": "build/android-arm/target/sound-manager-native-wrappers.o",
-      "base_path": "build/android-arm/base/sound-manager-native-wrappers.o"
-    },
-    {
       "name": "launch-twitter",
       "target_path": "build/android-arm/target/launch-twitter.o",
       "base_path": "build/android-arm/base/launch-twitter.o"
-    },
-    {
-      "name": "sound-manager-controls",
-      "target_path": "build/android-arm/target/sound-manager-controls.o",
-      "base_path": "build/android-arm/base/sound-manager-controls.o"
-    },
-    {
-      "name": "sound-manager-source-setters",
-      "target_path": "build/android-arm/target/sound-manager-source-setters.o",
-      "base_path": "build/android-arm/base/sound-manager-source-setters.o"
-    },
-    {
-      "name": "sound-manager-group-volumes",
-      "target_path": "build/android-arm/target/sound-manager-group-volumes.o",
-      "base_path": "build/android-arm/base/sound-manager-group-volumes.o"
-    },
-    {
-      "name": "sound-manager-lifetime",
-      "target_path": "build/android-arm/target/sound-manager-lifetime.o",
-      "base_path": "build/android-arm/base/sound-manager-lifetime.o"
-    },
-    {
-      "name": "sound-manager-playlist",
-      "target_path": "build/android-arm/target/sound-manager-playlist.o",
-      "base_path": "build/android-arm/base/sound-manager-playlist.o"
-    },
-    {
-      "name": "sound-manager-volume-setters",
-      "target_path": "build/android-arm/target/sound-manager-volume-setters.o",
-      "base_path": "build/android-arm/base/sound-manager-volume-setters.o"
-    },
-    {
-      "name": "sound-manager-radio-playback",
-      "target_path": "build/android-arm/target/sound-manager-radio-playback.o",
-      "base_path": "build/android-arm/base/sound-manager-radio-playback.o"
-    },
-    {
-      "name": "sound-manager-begin-cutscene",
-      "target_path": "build/android-arm/target/sound-manager-begin-cutscene.o",
-      "base_path": "build/android-arm/base/sound-manager-begin-cutscene.o"
-    },
-    {
-      "name": "sound-manager-reset-frequencies",
-      "target_path": "build/android-arm/target/sound-manager-reset-frequencies.o",
-      "base_path": "build/android-arm/base/sound-manager-reset-frequencies.o"
     },
     {
       "name": "character-sfx-manager-get-instance",
@@ -862,16 +792,6 @@
       "name": "android-touch-event",
       "target_path": "build/android-arm/target/android-touch-event.o",
       "base_path": "build/android-arm/base/android-touch-event.o"
-    },
-    {
-      "name": "sound-manager-get-data-handle",
-      "target_path": "build/android-arm/target/sound-manager-get-data-handle.o",
-      "base_path": "build/android-arm/base/sound-manager-get-data-handle.o"
-    },
-    {
-      "name": "sound-manager-update",
-      "target_path": "build/android-arm/target/sound-manager-update.o",
-      "base_path": "build/android-arm/base/sound-manager-update.o"
     },
     {
       "name": "character-accessors",
@@ -1047,11 +967,6 @@
       "name": "character-change-weapon",
       "target_path": "build/android-arm/target/character-change-weapon.o",
       "base_path": "build/android-arm/base/character-change-weapon.objdiff.elf"
-    },
-    {
-      "name": "sound-manager-play-priority-audio",
-      "target_path": "build/android-arm/target/sound-manager-play-priority-audio.o",
-      "base_path": "build/android-arm/base/sound-manager-play-priority-audio.objdiff.elf"
     },
     {
       "name": "character-die",
@@ -1297,11 +1212,6 @@
       "name": "cash-draw2d-thunk",
       "target_path": "build/android-arm/target/cash-draw2d-thunk.o",
       "base_path": "build/android-arm/base/cash-draw2d-thunk.objdiff.elf"
-    },
-    {
-      "name": "safe-delete-array",
-      "target_path": "build/android-arm/target/safe-delete-array.o",
-      "base_path": "build/android-arm/base/safe-delete-array.objdiff.elf"
     },
     {
       "name": "menu-manager-tutorial-push",
@@ -2292,6 +2202,11 @@
       "name": "tu-cgame-factory",
       "target_path": "build/android-arm/target/tu-cgame-factory.o",
       "base_path": "build/android-arm/base/tu-cgame-factory.objdiff.elf"
+    },
+    {
+      "name": "tu-sound-manager",
+      "target_path": "build/android-arm/target/tu-sound-manager.o",
+      "base_path": "build/android-arm/base/tu-sound-manager.objdiff.elf"
     }
   ]
 }
