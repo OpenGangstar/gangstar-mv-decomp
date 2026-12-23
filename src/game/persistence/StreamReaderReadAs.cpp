@@ -1,6 +1,7 @@
 // Reconstructed from Miami retail assembly; IStreamBase follows
 // gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/persistence/IStreamBase.h. See src/game/world/WCH-LICENSE.txt.
+// readAs<int> and readAs<unsigned int> moved to tu-behavior-manager (kept_weak).
 
 class IStreamBase {
 public:
@@ -21,6 +22,4 @@ public:
     }
 };
 
-template void StreamReader::readAs<int>(IStreamBase*, int*);
-template void StreamReader::readAs<unsigned int>(IStreamBase*, unsigned int*);
 template void StreamReader::readAs<bool>(IStreamBase*, bool*);

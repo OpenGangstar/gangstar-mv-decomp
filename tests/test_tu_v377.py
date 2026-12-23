@@ -152,7 +152,7 @@ class VerifiedLocalExtraTests(unittest.TestCase):
 
     def test_schema(self):
         spec = json.loads((g.ROOT / "config/android-arm.json").read_text(encoding="utf-8"))["units"][
-            "helicopter-setup-scene-node"]
+            "tu-helicopter"]
         digests = {"sha256": "0" * 64, "relocations_sha256": "0" * 64}
         entry = {"retail_name": "_ZNSt6vectorIf13GameAllocatorIfEEC1Ej.clone.1", "address": "0x3271f5", "size": 40}
         for mode, verified, message in ((g.MODE, digests, "allowed only on a miami_tu_v1"),
