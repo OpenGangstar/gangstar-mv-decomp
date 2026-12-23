@@ -18771,6 +18771,10 @@
           "kind": "code",
           "address": "0x2c631d"
         },
+        "_ZN6Weapon5shootEP9CharacterN6glitch4core8vector3dIfEES5_b": {
+          "kind": "code",
+          "address": "0x2c6641"
+        },
         "_ZN6Weapon14stopShootSoundEv": {
           "kind": "code",
           "address": "0x2c6d59"
@@ -18832,6 +18836,11 @@
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
+        "_ZN11LevelObject11GetMetatypeEv": {
+          "address": "0x2a1ca1",
+          "size": 48,
+          "sha256": "630ecb3490935aee40268e71e9c36eea8e8d1bbf91c64c5603962a8def643bb7"
+        },
         "_ZN11LevelObject17isVisibleOnScreenEv": {
           "address": "0x29fb21",
           "size": 54,
@@ -18877,6 +18886,11 @@
           "size": 24,
           "sha256": "0afd70a42e25e137dba77ad1d19acc928b78dd424de0e8521106cd44d6a567e3"
         },
+        "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
+          "address": "0x29d841",
+          "size": 52,
+          "sha256": "dc41db45f968f1991365fafadbc1b39479a7aed503bcdf967001d6a1ee40ab21"
+        },
         "_ZN17GameObjectManager19AddGameObjectOfTypeEi": {
           "address": "0x29d8a9",
           "size": 20,
@@ -18896,6 +18910,21 @@
           "address": "0x2cd329",
           "size": 76,
           "sha256": "25e6b639ffb6d03c2b1056510cb397a979e7ebebb333de605a2dce4171b687c4"
+        },
+        "_ZN18BulletTraceManager15PlayBulletTraceERKN6glitch4core8vector3dIfEES5_bS5_": {
+          "address": "0x30aca1",
+          "size": 532,
+          "sha256": "ca40240285465e52f1a85a32893fd0778e3b6770390b8446e37d9baf756824a2"
+        },
+        "_ZN6Rocket11setLauncherEP9Character": {
+          "address": "0x2c4f11",
+          "size": 18,
+          "sha256": "f586b8a54a756542cad90dea541e39e1a0adf4eb5b98813f5ff8756058f6299d"
+        },
+        "_ZN6Rocket6launchEN6glitch4core8vector3dIfEE": {
+          "address": "0x2c5235",
+          "size": 700,
+          "sha256": "6b88de3aab5f86d587bee2134747bf4fa92f7a4439e68d9d00353eddc836a35e"
         },
         "_ZN6Weapon14playShootSoundEP9Character": {
           "address": "0x2c6085",
@@ -18921,6 +18950,36 @@
           "address": "0x2c3c3d",
           "size": 28,
           "sha256": "a356a62d7879c3b331ef5e3e55301702300635a96e12b079311cddc87e2a627d"
+        },
+        "_ZN7Grenade11setLauncherEP9Character": {
+          "address": "0x2c3cf9",
+          "size": 18,
+          "sha256": "9abed8d8b260f4e3761ba7ebbec1df477256a6c186b714bd31c7b5eb0a7e7e2b"
+        },
+        "_ZN7Grenade6launchEN6glitch4core8vector3dIfEES3_b": {
+          "address": "0x2c4165",
+          "size": 840,
+          "sha256": "3244f5fdf638bc0795ffb6a74dff4e20267d6dbe2e2b660b483f4bbdefbd9508"
+        },
+        "_ZN7Molotov11setLauncherEP9Character": {
+          "address": "0x2c4591",
+          "size": 18,
+          "sha256": "15bb5b868203d98ca1589b9df1f3210be21c5c84ba2a29ebcbe70ebd965aa07d"
+        },
+        "_ZN7Molotov6launchEN6glitch4core8vector3dIfEES3_b": {
+          "address": "0x2c49bd",
+          "size": 1172,
+          "sha256": "8003f7afa40f1a3f029f8e8881fe20063a1a904b095968351579f0643f9fa0e0"
+        },
+        "_ZN9Character15showBloodSplashERKN6glitch4core8vector3dIfEES5_": {
+          "address": "0x30fd5d",
+          "size": 160,
+          "sha256": "b600e808cd2233c561f999bd65f3e7692a3e72524366716e7cbb2803b7c3bd8c"
+        },
+        "_ZN9GS3DStuff16GetBulletManagerEv": {
+          "address": "0x28e829",
+          "size": 20,
+          "sha256": "6b15764b2cc082388051ae4bc26bcd69d78556d961256d900ebe9324bd6c5d66"
         },
         "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
           "address": "0x29275d",
@@ -18971,6 +19030,11 @@
           "address": "0x28e751",
           "size": 64,
           "sha256": "5d107e5afbee99e11dce96d1970315b9ab9539c507fbea29ef8b7ca98aaf772c"
+        },
+        "_ZNK9Character15isCurrentPlayerEv": {
+          "address": "0x30c471",
+          "size": 36,
+          "sha256": "e57996644e390aec972c6a869797a715d793be32fa6a37c5779f28c536cd0e93"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -19031,6 +19095,12 @@
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
         },
+        "__aeabi_idivmod": {
+          "address": "0x27ed30",
+          "size": 12,
+          "sha256": "0b3c774124b825a140a906d763e0d73f344a4cec17f666d130316e1295ffcf81",
+          "plt_got": "0x673eb0"
+        },
         "__aeabi_ui2f": {
           "address": "0x27e820",
           "size": 12,
@@ -19042,6 +19112,12 @@
           "size": 12,
           "sha256": "2e4ff1f4d11efec99923d80326eddb7713116da0b3cebacd96b2f9145cc19e28",
           "plt_got": "0x673d3c"
+        },
+        "lrand48": {
+          "address": "0x27f1c8",
+          "size": 12,
+          "sha256": "9861f4e1e4d77761e741a56d8a7e873d9057aa98fd41bce8a6f201c6be6e22a8",
+          "plt_got": "0x674038"
         },
         "sqrt": {
           "address": "0x27e730",
@@ -19085,8 +19161,8 @@
       "local_rodata": {
         ".rodata.str1.4": {
           "address": "0x5ba594",
-          "size": 48,
-          "sha256": "0a2387bcea3b1e5029958891b86dfd042d5b14ace23951fd68106979922a0c31"
+          "size": 76,
+          "sha256": "46775ee05e2863080dbf3061f6aa711db3c02931ca9afcd9b0ae40b832d029a3"
         },
         ".rodata._ZL12kMuzzleFlash": {
           "address": "0x5ba5e0",
