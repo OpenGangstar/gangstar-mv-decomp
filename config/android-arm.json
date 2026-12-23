@@ -49266,8 +49266,7 @@
         "-fno-asynchronous-unwind-tables",
         "-mtune=xscale",
         "-fno-strict-aliasing",
-        "-finline-limit=72",
-        "-fno-ivopts"
+        "-finline-limit=72"
       ],
       "symbols": {
         "_ZN15BehaviorManagerC2Ev": {
@@ -49338,6 +49337,14 @@
           "kind": "code",
           "address": "0x2c9229"
         },
+        "_ZN4Data8Behavior4readEP11IStreamBase": {
+          "kind": "code",
+          "address": "0x2c92ed"
+        },
+        "_ZN4Data13BehaviorChild4readEP11IStreamBase": {
+          "kind": "code",
+          "address": "0x2c9635"
+        },
         "_ZN15BehaviorManager12loadBehaviorEP11IFileStream": {
           "kind": "code",
           "address": "0x2c97a9"
@@ -49357,6 +49364,10 @@
         "_ZN4Data13BehaviorChildD0Ev": {
           "kind": "code",
           "address": "0x2c9a1d"
+        },
+        "_ZN4Data8Behavior8finalizeEv": {
+          "kind": "code",
+          "address": "0x2c9a49"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -49379,11 +49390,6 @@
           "address": "0x2c97f9",
           "size": 404,
           "sha256": "52d159b737253c369c63de53ae459bb216c0b67046e953fdc318febf54fe7420"
-        },
-        "_ZN4Data8Behavior4readEP11IStreamBase": {
-          "address": "0x2c92ed",
-          "size": 840,
-          "sha256": "376dae4674c9ecbd7a5997b3bd1ae9dfd00b136cdb4d5cba91e61d4e2e1f1167"
         },
         "_ZN8Behavior14resolveScriptsEv": {
           "address": "0x2c8941",
@@ -49441,24 +49447,24 @@
       },
       "extra_definitions": [
         "_ZN15BehaviorManager10s_instanceE",
+        "_ZTVN4Data13BehaviorChildE",
+        "_ZTVN4Data8BehaviorE",
         "_ZTVN4Data9IBehaviorE"
       ],
-      "kept_weak": [
-        "_ZN4Data13BehaviorChild8finalizeEv",
-        "_ZN4Data13BehaviorChildD0Ev",
-        "_ZN4Data13BehaviorChildD1Ev",
-        "_ZN4Data8BehaviorD0Ev"
-      ],
       "comdat_referrers": {
+        "_ZTVN4Data13BehaviorChildE": {
+          "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
+          "sha256": "0c107f1fe80a1588c0714cb5255b6f1eb41367397f7a4bf2c047f6d205127bb1"
+        },
+        "_ZTVN4Data8BehaviorE": {
+          "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
+          "sha256": "aa007646709695498bf8b16a2e7fc1db0b23d7589d5085498de7b15e362b4104"
+        },
         "_ZTVN4Data9IBehaviorE": {
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce",
           "sha256": "71fc3e04eaa0abc992f1d2cf77457fbe44eae4b8c3940bfc9939664e029d202f"
         }
       },
-      "discarded_definitions": [
-        "_ZN4Data13BehaviorChildD2Ev",
-        "_ZN4Data8BehaviorD2Ev"
-      ],
       "static_initializer": {
         "address": "0x2c9081",
         "size": 28,

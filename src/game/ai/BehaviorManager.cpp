@@ -9,10 +9,8 @@
 // deleted through their virtual deleting destructor (slot 6).
 // The two strings are not adjacent in retail, so each is a named array
 // (one section each). The Data records are header-inline (WEAK in retail).
-// Data::BehaviorChild::read, Data::Behavior::finalize and Data::Behavior::read
-// are not matched yet: declared out of line, they are key functions that keep
-// those two vtables out of this unit, so their other inline members are kept
-// with `used` (kept_weak). Data::IBehavior is complete.
+// Their destructors must test every buffer before delete[]: the number of
+// freed SSA names decides whether GCC keeps the array loop's own variable.
 // The unit also carries glitch::ps::vHalf from the particle headers.
 // Partial Miami ABI views; field names are placeholders.
 
@@ -42,6 +40,10 @@ public:
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int tag);
 inline void* operator new(unsigned int, void* place) { return place; }
+inline void* operator new[](unsigned int size, const char* file, int line, int tag)
+{
+    return CustomAlloc(size, file, line, tag);
+}
 
 template <class T> inline void FromLittleEndian(T& value)
 {
@@ -88,7 +90,11 @@ namespace Data {
 class IBehavior {
 public:
     IBehavior() : name(0) {}
-    virtual ~IBehavior() { delete[] name; }
+    virtual ~IBehavior()
+    {
+        if (name)
+            delete[] name;
+    }
 
     virtual void finalize()
     {
@@ -115,11 +121,34 @@ public:
     char* name;                 // +0x0c
 };
 
+// One little-endian field of a generated record.
+#define READ_FIELD(stream, field)             \
+    StreamReader::readAs(stream, &field);     \
+    FromLittleEndian(field)
+
+// Reads a counted int array: the count, then the values.
+#define READ_INT_ARRAY(stream, count, items, line)                            \
+    READ_FIELD(stream, count);                                                \
+    if (items)                                                                \
+        delete[] items;                                                       \
+    if (count > 0 && count < 0xffffffff) {                                    \
+        items = new (BEHAVIOR_READ_FILE, line, 2) int[count];                 \
+        for (unsigned int i = 0; i < count; ++i) {                            \
+            StreamReader::readAs(stream, &items[i]);                          \
+            FromLittleEndian(items[i]);                                       \
+        }                                                                     \
+    }
+
 class BehaviorChild {
 public:
-    __attribute__((used)) virtual ~BehaviorChild() { delete[] items; }
+    BehaviorChild() : items(0) {}
+    virtual ~BehaviorChild()
+    {
+        if (items)
+            delete[] items;
+    }
 
-    __attribute__((used)) virtual void finalize()
+    virtual void finalize()
     {
         if (items) {
             delete[] items;
@@ -128,13 +157,20 @@ public:
         }
     }
 
-    virtual void read(IStreamBase* stream);
+    virtual void read(IStreamBase* stream)
+    {
+        READ_FIELD(stream, unknown04);
+        READ_INT_ARRAY(stream, count, items, 23)
+        READ_FIELD(stream, unknown10);
+        READ_FIELD(stream, unknown14);
+    }
 
 private:
     int unknown04;
-    int count;      // +0x08
-    int* items;     // +0x0c
-    int unknown10[2];
+    unsigned int count; // +0x08
+    int* items;         // +0x0c
+    int unknown10;
+    int unknown14;
 };
 
 typedef char BehaviorChildExtent[sizeof(BehaviorChild) == 24 ? 1 : -1];
@@ -142,22 +178,63 @@ typedef char BehaviorChildExtent[sizeof(BehaviorChild) == 24 ? 1 : -1];
 class Behavior : public IBehavior {
 public:
     Behavior() : children(0), buffer20(0), buffer28(0) {}
-    __attribute__((used)) virtual ~Behavior()
+    virtual ~Behavior()
     {
-        delete[] children;
-        delete[] buffer20;
-        delete[] buffer28;
+        if (children)
+            delete[] children;
+        if (buffer20)
+            delete[] buffer20;
+        if (buffer28)
+            delete[] buffer28;
     }
-    virtual void finalize();
-    virtual void read(IStreamBase* stream);
+    virtual void finalize()
+    {
+        if (children) {
+            delete[] children;
+            children = 0;
+            childCount = 0;
+        }
+        if (buffer20) {
+            delete[] buffer20;
+            buffer20 = 0;
+            count1c = 0;
+        }
+        if (buffer28) {
+            delete[] buffer28;
+            buffer28 = 0;
+            count24 = 0;
+        }
+        IBehavior::finalize();
+    }
+    virtual void read(IStreamBase* stream)
+    {
+        IBehavior::read(stream);
+        READ_FIELD(stream, childCount);
+        if (children)
+            delete[] children;
+        if (childCount > 0 && childCount < 0xffffffff) {
+            children = new (BEHAVIOR_READ_FILE, 75, 2) BehaviorChild[childCount];
+            for (unsigned int i = 0; i < childCount; ++i)
+                children[i].read(stream);
+        }
+        READ_FIELD(stream, unknown18);
+        READ_INT_ARRAY(stream, count1c, buffer20, 95)
+        READ_INT_ARRAY(stream, count24, buffer28, 112)
+        READ_FIELD(stream, unknown2c);
+        READ_FIELD(stream, unknown30);
+        READ_FIELD(stream, unknown34);
+    }
 
-    int unknown10;
+    unsigned int childCount;    // +0x10
     BehaviorChild* children;    // +0x14
-    int unknown18[2];
+    int unknown18;
+    unsigned int count1c;
     int* buffer20;              // +0x20
-    int unknown24;
+    unsigned int count24;
     int* buffer28;              // +0x28
-    int unknown2c[3];
+    int unknown2c;
+    int unknown30;
+    int unknown34;
 };
 
 typedef char BehaviorExtent[sizeof(Behavior) == 56 ? 1 : -1];
