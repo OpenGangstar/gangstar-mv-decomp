@@ -1,4 +1,4 @@
-// NONMATCHING: Helicopter::UpdatePhysic 0x33eeb4, see HelicopterUpdatePhysic.md. The complete tu-helicopter unit with form 3.
+// NONMATCHING: Helicopter::UpdatePhysic 0x33eeb4, see HelicopterUpdatePhysic.md. The complete tu-helicopter unit with form 6.
 // Helicopter.cpp: one source for the retail translation unit Helicopter.cpp (STT_FILE #13840,
 // retail path Game/Gangstar/Vehicle/Helicopter.cpp), verified in got-tools per-TU mode
 // (miami_tu_v1). It merges the former per-function units Helicopter.cpp (members),
@@ -847,16 +847,16 @@ public:
     virtual void UpdatePhysic(float dt);
 
     // Share of the full rotor speed while the rotor starts (1) or stops (3).
-    __attribute__((always_inline)) bool getSpoolRatio(float& ratio) const
+    void getSpoolRatio(float& ratio) const
     {
-        if (engineState != 3) {
-            if (engineState != 1)
-                return false;
+        switch (engineState) {
+        case 1:
             ratio = rotorSpeed / maxRotorSpeed;
-        } else {
+            break;
+        case 3:
             ratio = 0.0f;
+            break;
         }
-        return true;
     }
     void tipRotorBlades(float pitch, float roll);
     bool isPointInB2Poly(const b2Vec2* vertices, int count, const b2Vec2& point);
@@ -1171,8 +1171,10 @@ void Helicopter::UpdatePhysic(float dt)
             rotorPitch = 0.0f;
         }
     }
-    float ratio;
-    if (getSpoolRatio(ratio)) {
+    const int state = engineState;
+    if (state == 1 || state == 3) {
+        float ratio;
+        getSpoolRatio(ratio);
         turnAmount *= ratio;
         rotorRoll *= ratio;
         accelerationAmount *= ratio;

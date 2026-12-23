@@ -44,3 +44,11 @@ stoppie parts; these were written from the retail listing. Field names are provi
 - `threshold > measure` and a named `slideLimit` give the retail comparison operands.
 - The burnout force is `dt * 5000.0f` along the second body axis after `vector2d::rotateBy(+-90 * turnAmount)`.
 - The trail restart tests only the rear wheel, unlike Car and Boat.
+
+## Checked against Helicopter::UpdatePhysic
+
+Helicopter form 6 showed three effects: two compares of one local joined with `||` are predicted at 50 percent and tested in reverse
+order, a `switch` splits evenly, and a helper with one caller is inlined before the profile. None of them explains the differences
+above. Point 1 needs a probability of 72 percent for `isCurrentPlayer()` (or for its counterpart), which is a call result and
+already has 50 percent, and points 3 and 4 are about pointers and stack slots.
+No form was compiled for this check, so the last attempt is still open.
