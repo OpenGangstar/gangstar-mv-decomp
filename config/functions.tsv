@@ -1917,10 +1917,10 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2bf8a8	68	thumb	7	50467		ui		game	matched	src/game/ui/ToggleButton.cpp
 0x2bf8ec	20	arm	7	60428		ui		game	matched	src/game/ui/ToggleButton.cpp
 0x2bf900	48	thumb	7	69418		ui		game	matched	src/game/ui/ToggleButton.cpp
-0x2bf930	24	thumb	7	57522		input		game	pending	
+0x2bf930	24	thumb	7	57522		input		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf948	4	thumb	7	57429		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf94c	28	thumb	7	3824	3818	ui		game	matched	src/game/ui/VirtualButton.cpp
-0x2bf968	32	thumb	7	62724		input		game	pending	
+0x2bf968	32	thumb	7	62724		input		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf988	20	arm	7	53701		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf99c	44	thumb	7	59136		ui		game	matched	src/game/ui/VirtualButton.cpp
 0x2bf9c8	176	thumb	7	71344		ui		game	pending	
@@ -2248,7 +2248,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2c7d00	148	thumb	7	62191		combat		game	matched	src/game/combat/WeaponManager.cpp
 0x2c7d94	14	thumb	7	52255		combat		game	matched	src/game/combat/WeaponManager.cpp
 0x2c7da4	14	thumb	7	49792		combat		game	matched	src/game/combat/WeaponManager.cpp
-0x2c7db4	152	thumb	7	70434		combat		game	pending	
+0x2c7db4	152	thumb	7	70434		combat		game	matched	src/game/combat/WeaponManager.cpp
 0x2c7e4c	12	thumb	7	59956		combat		game	matched	src/game/combat/WeaponManager.cpp
 0x2c7e58	66	thumb	7	61603		combat		game	matched	src/game/combat/WeaponManager.cpp
 0x2c7e9c	52	thumb	7	57685		combat		game	matched	src/game/combat/WeaponManager.cpp
@@ -2946,14 +2946,14 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x2de2d4	592	thumb	7	56028		rendering		game	pending	
 0x2de524	548	thumb	7	58178		rendering		game	pending	
 0x2de748	144	thumb	7	5757	5680	libraries	glitch	glitch	excluded	
-0x2de7d8	20	arm	7	61658		rendering		game	pending	
-0x2de7ec	84	thumb	7	46383		rendering		game	pending	
-0x2de840	16	thumb	7	57489		rendering		game	pending	
-0x2de850	16	thumb	7	62987		rendering		game	pending	
-0x2de860	20	arm	7	56512		rendering		game	pending	
-0x2de874	88	thumb	7	62135		rendering		game	pending	
-0x2de8cc	16	thumb	7	50069		rendering		game	pending	
-0x2de8dc	16	thumb	7	71655		rendering		game	pending	
+0x2de7d8	20	arm	7	61658		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de7ec	84	thumb	7	46383		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de840	16	thumb	7	57489		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de850	16	thumb	7	62987		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de860	20	arm	7	56512		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de874	88	thumb	7	62135		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de8cc	16	thumb	7	50069		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
+0x2de8dc	16	thumb	7	71655		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
 0x2de8ec	2	thumb	7	5768	5680	libraries	stlport	stlport	excluded	
 0x2de8f0	328	thumb	7	68316		rendering		game	pending	
 0x2dea38	300	thumb	7	60323		rendering		game	matched	src/game/rendering/CustomSkyBoxSceneNode.cpp
@@ -7100,7 +7100,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x340990	18	thumb	7	47321		vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x3409a4	40	thumb	7	50794		vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x3409cc	352	thumb	7	13908	13840	vehicles		game	matched	src/game/vehicles/Helicopter.cpp
-0x340b2c	48	thumb	7	13912	13840	audio		game	pending	
+0x340b2c	48	thumb	7	13912	13840	audio		game	matched	src/game/vehicles/Helicopter.cpp
 0x340b5c	776	thumb	7	55136		vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x340e64	212	thumb	7	47584		vehicles		game	matched	src/game/vehicles/Helicopter.cpp
 0x340f38	180	thumb	7	59936		vehicles		game	matched	src/game/vehicles/Helicopter.cpp
@@ -8224,7 +8224,7 @@ address	size	isa	section_index	symbol_indices	local_file_markers	area	component	
 0x367a20	18	thumb	7	65194		input		game	matched	src/game/input/TouchScreenBase.cpp
 0x367a34	18	thumb	7	70342		input		game	matched	src/game/input/TouchScreenBase.cpp
 0x367a48	48	thumb	7	64915		input		game	matched	src/game/input/TouchScreenBase.cpp
-0x367a78	172	thumb	7	66038		input		game	pending	
+0x367a78	172	thumb	7	66038		input		game	matched	src/game/input/TouchScreenBase.cpp
 0x367b24	248	thumb	7	62921		input		game	matched	src/game/input/TouchScreenBase.cpp
 0x367c1c	890	thumb	7	56496		libraries	stlport	stlport	excluded	
 0x367f98	68	thumb	7	69926		input		game	matched	src/game/input/TouchScreenBase.cpp
