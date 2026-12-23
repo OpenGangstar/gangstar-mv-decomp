@@ -3127,3 +3127,9 @@ and 380,548/918,742 code bytes.
 [tu-batch-4.md](docs/matches/tu-batch-4.md) merges eight large retail
 translation units, retiring 218 legacy units. The repository reaches
 5,900/8,045 functions and 395,106/918,742 code bytes.
+
+### TU rollout batch 5
+
+[tu-batch-5.md](docs/matches/tu-batch-5.md) merges ScriptCommands.cpp and
+integrates functions matched earlier, retiring 84 legacy units. The repository
+reaches 7,095/8,045 functions and 469,634/918,742 code bytes.
