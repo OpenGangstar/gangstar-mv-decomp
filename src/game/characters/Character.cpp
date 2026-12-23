@@ -2716,6 +2716,8 @@ public:
     void show();
     bool isMelee() const;
     void reload(WeaponInfos* infos);
+    bool hasAmmo(WeaponInfos* infos) const;
+    void playReloadSound(Character* character);
     unsigned char _g10[0x10 - S_Weapon];
     glitch::scene::ISceneNode* node;  // +0x10 character-change-weapon
     unsigned char _g6c[0x58];
@@ -2864,7 +2866,7 @@ public:
     virtual void fall();  // slot 77
     virtual void land();  // slot 78
     virtual Weapon* getWeapon() const;  // slot 79
-    virtual const void* getWeaponInfos() const;  // slot 80
+    virtual WeaponInfos* getWeaponInfos() const;  // slot 80
     virtual void teleportTo(LevelObject const*);  // slot 81
     virtual bool orientTowards(glitch::core::vector3d<float>&);  // slot 82
     virtual void moveOutOfVehicle(bool);  // slot 83
@@ -2962,6 +2964,7 @@ public:
     const unsigned char* unknown44__f10__nv() const { return reinterpret_cast<const unsigned char*>(reinterpret_cast<const char*>(this) + 0x2c); }
     void setOnFire();
     void showFireSplash();
+    void reloadWeaponImmediately();
     int shout(int id);
     bool isVisible() const
         {
@@ -5384,7 +5387,7 @@ inline bool Character::hasFinishedEnteringVehicle() const
     return true;
 }
 
-inline const void* Character::getWeaponInfos() const
+inline WeaponInfos* Character::getWeaponInfos() const
 {
     return 0;
 }
@@ -6548,6 +6551,39 @@ void Character::setGuardZone(glitch::core::vector3d<float> position, glitch::cor
     orientation.rotationFromTo(-direction, glitch::core::vector3d<float>(0.0f, 1.0f, 0.0f));
     orientation.normalize();
     setGuardZone(position, orientation);
+}
+
+// Reloads at once, and plays the reload animation when the character is on screen.
+void Character::reloadWeaponImmediately()
+{
+    if (!getWeapon()->hasAmmo(getWeaponInfos()))
+        return;
+
+    if (isVisible()) {
+        if (isCurrentMainAnimation(121))
+            return;
+    } else {
+        getWeapon()->reload(getWeaponInfos());
+        getWeapon()->playReloadSound(this);
+        return;
+    }
+
+    if (getWeapon() && getWeapon()->isGrenade()) {
+        getWeapon()->reload(getWeaponInfos());
+        if (getWeapon()->getWeaponType() == 12)
+            getWeapon()->reloadGrenade(getWeaponInfos());
+        else
+            getWeapon()->reloadMolotov(getWeaponInfos());
+        lastCombatTime = Application::GetInstance()->device__f50->timer->getTime();
+    }
+
+    if (AnimationManager::getInstance()->getAnimation(animationSet, 121) > 0) {
+        coverRequested = true;
+        setAnimation2(121, 1.0f, false, 6, 125, 0);
+        getWeapon()->playReloadSound(this);
+        if (isCovered())
+            coverPending = true;
+    }
 }
 
 bool Character::isReadyToShoot() const

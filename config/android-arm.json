@@ -68789,6 +68789,10 @@
         "_ZN9Character12enterVehicleEbbb": {
           "kind": "code",
           "address": "0x3176fd"
+        },
+        "_ZN9Character23reloadWeaponImmediatelyEv": {
+          "kind": "code",
+          "address": "0x30ef95"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -69829,6 +69833,26 @@
           "address": "0x346d89",
           "size": 260,
           "sha256": "662d35961db6367da00130b53e03693d7f5a7aca83d2988fac62a2be0b5e170c"
+        },
+        "_ZNK6Weapon7hasAmmoEP11WeaponInfos": {
+          "address": "0x2c5a45",
+          "size": 68,
+          "sha256": "4e8a24564125ed979c3689ed86e14c5317a82aee2234618eebcabf9a629e4915"
+        },
+        "_ZN6Weapon13reloadMolotovEP11WeaponInfos": {
+          "address": "0x2c57f9",
+          "size": 212,
+          "sha256": "e5d51289e1b0ef21be9b07cd181317b38d12f113c6babe437b0085396b7bbfe3"
+        },
+        "_ZN6Weapon13reloadGrenadeEP11WeaponInfos": {
+          "address": "0x2c58cd",
+          "size": 212,
+          "sha256": "f3b737c003c8306fa202ba59e7520159912da7664b64c74bb5542a92434d0936"
+        },
+        "_ZN6Weapon15playReloadSoundEP9Character": {
+          "address": "0x2c6e19",
+          "size": 316,
+          "sha256": "388a948f94a43d1387d04e3fea95e8f6abc523a38736b1c63b5d2d986f2a2813"
         }
       },
       "external_globals": {
