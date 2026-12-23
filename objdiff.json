@@ -3497,6 +3497,11 @@
       "name": "tu-accelerometer-iphone",
       "target_path": "build/android-arm/target/tu-accelerometer-iphone.o",
       "base_path": "build/android-arm/base/tu-accelerometer-iphone.objdiff.elf"
+    },
+    {
+      "name": "tu-checkpoint",
+      "target_path": "build/android-arm/target/tu-checkpoint.o",
+      "base_path": "build/android-arm/base/tu-checkpoint.objdiff.elf"
     }
   ]
 }

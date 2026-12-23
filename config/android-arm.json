@@ -6883,7 +6883,7 @@
       }
     },
     "checkpoint": {
-      "source": "src/game/missions/Checkpoint.cpp",
+      "source": "src/game/missions/CheckpointIsDead.cpp",
       "flags": [
         "-O2",
         "-march=armv5te",
@@ -6901,40 +6901,6 @@
         "_ZNK10Checkpoint6isDeadEv": {
           "address": "0x31dbbd",
           "kind": "code"
-        },
-        "_ZN10Checkpoint11SetPositionERKN6glitch4core8vector3dIfEE": {
-          "address": "0x31dc79",
-          "kind": "code"
-        },
-        "_ZN10Checkpoint6enableEv": {
-          "address": "0x31dca5",
-          "kind": "code"
-        },
-        "_ZN10Checkpoint4LoadERKN7Structs10CheckpointE": {
-          "address": "0x31dd71",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN14Transformation11SetPositionERKN6glitch4core8vector3dIfEE": {
-          "address": "0x32faf5",
-          "size": 14,
-          "sha256": "dda238e812aaa2b052e13dc66345aff60385e4ac2fb5f253bad49e6b1d7560b5"
-        },
-        "_ZN11LevelObject6enableEv": {
-          "address": "0x2a1c0d",
-          "size": 148,
-          "sha256": "c5787b0a99bfb25263ac62e5f89cf66261121cc700629c758f1697de44401fe6"
-        },
-        "_ZN13CLightFactory11getInstanceEv": {
-          "address": "0x285821",
-          "size": 88,
-          "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
-        },
-        "_ZN14Transformation4LoadERKN7Structs6MarkerEPN6glitch7collada15CColladaFactoryE": {
-          "address": "0x32fbe5",
-          "size": 26,
-          "sha256": "0c1b2c1980a9854193568c30176784105ea561949f0e7e99b60570ee6ff7e23d"
         }
       }
     },
@@ -74531,6 +74497,119 @@
         "_ZTV19AccelerometerIPhone": {
           "sha256": "62f058eb3c1a2c6bd008b7ccb0753ede2a5c5b448d9c30f11b93ff8fcd094e82",
           "relocations_sha256": "364c849d8303693851e72e0fb286bfff49bb4810f4b6e90bf1c802757682b8ce"
+        }
+      }
+    },
+    "tu-checkpoint": {
+      "source": "src/game/missions/Checkpoint.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-fdata-sections"
+      ],
+      "symbols": {
+        "_ZN10Checkpoint4showEv": {
+          "kind": "code",
+          "address": "0x31dc29"
+        },
+        "_ZN10Checkpoint11SetPositionERKN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x31dc79"
+        },
+        "_ZN10Checkpoint6enableEv": {
+          "kind": "code",
+          "address": "0x31dca5"
+        },
+        "_ZN10Checkpoint4LoadERKN7Structs10CheckpointE": {
+          "kind": "code",
+          "address": "0x31dd71"
+        },
+        "_ZN10CheckpointD1Ev": {
+          "kind": "code",
+          "address": "0x31ddd9"
+        },
+        "_ZN10CheckpointD0Ev": {
+          "kind": "code",
+          "address": "0x31ddf9"
+        },
+        "_ZN10CheckpointD2Ev": {
+          "kind": "code",
+          "address": "0x31de0d"
+        },
+        "_ZN10CheckpointC1Ev": {
+          "kind": "code",
+          "address": "0x31de2d"
+        },
+        "_ZN10CheckpointC2Ev": {
+          "kind": "code",
+          "address": "0x31de5d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "Checkpoint.cpp",
+        "file_symbol_index": 12250
+      },
+      "external_functions": {
+        "_ZN11LevelObject6enableEv": {
+          "address": "0x2a1c0d",
+          "size": 148,
+          "sha256": "c5787b0a99bfb25263ac62e5f89cf66261121cc700629c758f1697de44401fe6"
+        },
+        "_ZN13CLightFactory11getInstanceEv": {
+          "address": "0x285821",
+          "size": 88,
+          "sha256": "70d7684002199e4df1d0665534574d628f4cd8d2b8a3aa5057863a3f2a0a3e46"
+        },
+        "_ZN14Transformation11SetPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x32faf5",
+          "size": 14,
+          "sha256": "dda238e812aaa2b052e13dc66345aff60385e4ac2fb5f253bad49e6b1d7560b5"
+        },
+        "_ZN14Transformation4LoadERKN7Structs6MarkerEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x32fbe5",
+          "size": 26,
+          "sha256": "0c1b2c1980a9854193568c30176784105ea561949f0e7e99b60570ee6ff7e23d"
+        },
+        "_ZN14TransformationC2Ev": {
+          "address": "0x32fcdd",
+          "size": 52,
+          "sha256": "e0d9579263eafbbf018f061e6979d974a05e37d5b63ed231c33c9a79cdd3feda"
+        },
+        "_ZN14TransformationD2Ev": {
+          "address": "0x32fc89",
+          "size": 32,
+          "sha256": "3048570da8f8ff1f11a8cb8a17d677e2168705b48fc5015a1155c571a39fec50"
+        },
+        "_ZN17GameObjectManager3AddEP11LevelObjecti": {
+          "address": "0x29da91",
+          "size": 56,
+          "sha256": "ff7a6a1407e2dc8b18b87b354709bd31057d248308a8c796a4eac799282d190d"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN11LevelObject12s_nodePoolIDE": {
+          "got_slot": "0x6759fc"
+        },
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
+        },
+        "_ZTV10Checkpoint": {
+          "got_slot": "0x676ddc"
         }
       }
     }
