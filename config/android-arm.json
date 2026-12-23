@@ -50226,6 +50226,10 @@
           "kind": "code",
           "address": "0x2bb571"
         },
+        "_ZN7Message6updateEd": {
+          "address": "0x2bb589",
+          "kind": "code"
+        },
         "_ZN7MessageD2Ev": {
           "kind": "code",
           "address": "0x2bb6f5"
@@ -50290,6 +50294,11 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_ZN10AnimObject10IsAnimOverEf": {
+          "address": "0x363141",
+          "size": 128,
+          "sha256": "04728a81866a677c4dfe4f3dfe9108522bac6adad14d65faef3fed59603146a3"
+        },
         "_ZN10AnimObject4DrawEv": {
           "address": "0x363201",
           "size": 84,
@@ -50325,15 +50334,54 @@
           "size": 84,
           "sha256": "d853537d0a422821f2b2c9bfa69b425adbe21c083cfbb2eda7ae770ed906299a"
         },
+        "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
+          "address": "0x354e09",
+          "size": 1132,
+          "sha256": "d4f60eb75b9aa703bee0bcbd8f6af9dd21ccf43f9ddc7f0fa22f3fc2cb5abca1"
+        },
         "_ZN11MenuManager7setTextENS_5eTextEiPi": {
           "address": "0x355275",
           "size": 96,
           "sha256": "b167d074af83352d3fae7b5bdd25cf88bed191c0326675bbd67665abb145ecc7"
         },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_d2f": {
+          "address": "0x27eba4",
+          "size": 12,
+          "sha256": "b65beb5604e6f9a136991d616325ba7fe6635b4158d8102724cc778fa6b32ede",
+          "plt_got": "0x673e2c"
+        },
+        "__aeabi_d2iz": {
+          "address": "0x27ee44",
+          "size": 12,
+          "sha256": "9ab5df97279d12a831c437c623e942c12a0a83ae06416864893fd6c9232dbef6",
+          "plt_got": "0x673f0c"
+        },
+        "__aeabi_dsub": {
+          "address": "0x27ea18",
+          "size": 12,
+          "sha256": "8c61ccb2e83d9a39b51a0d26952a3993b78584ca49258559c83c396739341ce5",
+          "plt_got": "0x673da8"
+        },
+        "__aeabi_i2d": {
+          "address": "0x27f150",
+          "size": 12,
+          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+          "plt_got": "0x674010"
         },
         "strcpy": {
           "address": "0x27ea00",
@@ -50384,7 +50432,10 @@
         "address": "0x2bb3e9",
         "size": 28,
         "sha256": "f756da6125dab88b2706235e796481427108a8e0bbc51d74c06e752e5bd1a716"
-      }
+      },
+      "extra_definitions": [
+        "_ZTV7Message"
+      ]
     },
     "tu-radio-station-controller": {
       "source": "src/game/audio/RadioStationController.cpp",
