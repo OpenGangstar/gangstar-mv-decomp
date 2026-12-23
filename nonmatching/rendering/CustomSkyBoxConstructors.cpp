@@ -1,0 +1,1194 @@
+// Reconstructed from Miami retail assembly.
+// Checkpoint of the whole CustomSkyBoxSceneNode.cpp unit source with both constructors (0x2dec0c,
+// 0x2df1bc). Their code equals retail; only the order of the string literals keeps the unit from
+// linking. See CustomSkyBoxConstructors.md.
+//
+// Translation unit Game/GLitchExtensions/CustomSkyBoxSceneNode.cpp
+// (CustomSkyBoxSceneNode.cpp#5680), in retail address order.
+//
+// glitch::scene::ISceneNode derives virtually from
+// IAttributeExchangingObject, which derives virtually from
+// IReferenceCounted, so the destructors are VTT-driven. Only consumed
+// members are declared; names of virtual slots and members are inferred
+// from use. The undefined s0 override is the class's key function here,
+// so this file does not emit _ZTV21CustomSkyBoxSceneNode (retail emits it
+// in this file). The retail-WEAK getType, which only the vtable
+// references, is kept_weak (emitted with the used attribute). render calls
+// MyBillboard's inline setPositionHack out of line in retail, hence its
+// noinline attribute.
+// MyBillboard's destructors are not defined here.
+
+namespace std { class __node_alloc { public: static void _M_deallocate(void* p, unsigned int n); }; }
+void operator delete(void* pointer);
+extern "C" float atan2f(float y, float x);
+extern "C" double sin(double value);
+extern "C" double cos(double value);
+extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+void* CustomAlloc(unsigned int size, const char* file, int line, int category);
+
+inline void* operator new(unsigned int, void* place)
+{
+    return place;
+}
+
+inline void* operator new(unsigned int size, const char* file, int line, int category)
+{
+    return CustomAlloc(size, file, line, category);
+}
+
+// Stand-in for the local clone GCC made of the STLport string block allocation for the
+// default size (retail 0x2de8ec): the size check is folded away and nothing is left.
+void allocateDefaultStringBlock(void* string);
+
+template <typename T>
+struct StlAllocator {
+    static void deallocate(T* pointer, unsigned int count)
+    {
+        const unsigned int bytes = count * sizeof(T);
+        if (bytes > 128)
+            ::operator delete(pointer);
+        else
+            std::__node_alloc::_M_deallocate(pointer, bytes);
+    }
+    static void release(T* pointer, unsigned int count)
+    {
+        if (pointer != 0)
+            deallocate(pointer, count);
+    }
+};
+
+// STLport keeps the end-of-storage pointer in a proxy derived from the allocator.
+struct CharAllocator {
+    CharAllocator() {}
+};
+
+struct CharAllocatorProxy : public CharAllocator {
+    explicit CharAllocatorProxy(char* pointer) : CharAllocator(), data(pointer) {}
+    char* data;
+};
+
+struct ShortString {
+    ShortString() : finish(staticBuffer), endOfStorage(staticBuffer + 16)
+    {
+        allocateDefaultStringBlock(this);
+        *finish = 0;
+    }
+    ~ShortString()
+    {
+        if (endOfStorage.data != staticBuffer + 16 && start)
+            StlAllocator<char>::deallocate(start, endOfStorage.data - start);
+    }
+    union {
+        char* start;
+        char staticBuffer[16];
+    };
+    char* finish;
+    CharAllocatorProxy endOfStorage;
+};
+
+namespace glitch {
+// onDelete is inline in the engine headers; retail keeps its WEAK copy
+// (and the IReferenceCounted vtable and destructors) in another TU. It is
+// declared out of line here so this file does not emit them.
+struct SReferenceCount {
+    SReferenceCount() : referenceCount(1) {}
+    mutable int referenceCount;
+};
+
+class IReferenceCounted : public SReferenceCount {
+public:
+    virtual ~IReferenceCounted() {}
+    virtual void onDelete();
+    void drop() const;
+};
+
+namespace io {
+class IAttributeExchangingObject : public virtual IReferenceCounted {
+public:
+    IAttributeExchangingObject() {}
+    virtual void serializeAttributes();
+    virtual void deserializeAttributes();
+    virtual ~IAttributeExchangingObject() {}
+};
+}
+
+namespace core {
+template <typename T>
+struct vector2d {
+    vector2d(const vector2d<T>& other) : X(other.X), Y(other.Y) {}
+    T X;
+    T Y;
+};
+
+template <typename T>
+struct vector3d {
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator-(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d<T>& set(T x, T y, T z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+        return *this;
+    }
+    vector3d<T>& normalize();
+    T X;
+    T Y;
+    T Z;
+};
+
+class quaternion {
+public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    // Sets the rotation from Euler angles in radians.
+    void set(float x, float y, float z)
+    {
+        double angle = x * 0.5;
+        const double sr = sin(angle);
+        const double cr = cos(angle);
+        angle = y * 0.5;
+        const double sp = sin(angle);
+        const double cp = cos(angle);
+        angle = z * 0.5;
+        const double sy = sin(angle);
+        const double cy = cos(angle);
+
+        const double cpcy = cp * cy;
+        const double spcy = sp * cy;
+        const double cpsy = cp * sy;
+        const double spsy = sp * sy;
+
+        X = static_cast<float>(sr * cpcy - cr * spsy);
+        Y = static_cast<float>(cr * spcy + sr * cpsy);
+        Z = static_cast<float>(cr * cpsy - sr * spcy);
+        W = static_cast<float>(cr * cpcy + sr * spsy);
+        normalize();
+    }
+    quaternion& normalize();
+
+    float X, Y, Z, W;
+};
+
+template <typename T>
+struct aabbox3d {
+    aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
+    void reset(T x, T y, T z)
+    {
+        MaxEdge.set(x, y, z);
+        MinEdge = MaxEdge;
+    }
+    vector3d<T> MinEdge;
+    vector3d<T> MaxEdge;
+};
+}
+
+namespace video {
+struct SColor {
+    unsigned char c0;
+    unsigned char c1;
+    unsigned char c2;
+    unsigned char alpha;
+};
+
+class CMaterial {
+public:
+    int referenceCount;
+};
+
+enum E_VERTEX_ATTRIBUTE { EVA_TEXCOORD0 = 0, EVA_POSITION = 1, EVA_COLOR0 = 18 };
+enum E_BUFFER_MAP_ACCESS { EBMA_WRITE_DISCARD = 5 };
+
+class IBuffer {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2();
+    virtual void slot3(); virtual void slot4(); virtual void slot5();
+    virtual void slot6(); virtual void slot7(); virtual void slot8();
+    virtual void commitMapped();   // slot 9
+
+    void* map(E_BUFFER_MAP_ACCESS access);
+    void unmap()
+    {
+        unsigned int count = mapState & 0x1f;
+        if (count > 1) {
+            mapState = (mapState & ~0x1f) | (count - 1);
+            return;
+        }
+        if (flags22 & 0x20)
+            commitMapped();
+        mapState = 0;
+    }
+
+    unsigned char unknown4[0x16 - 4];
+    unsigned char flags22;            // +0x16
+    unsigned char mapState;           // +0x17: low 5 bits = map count
+};
+
+struct SVertexStream {
+    IBuffer* buffer;                  // +0
+    unsigned int offset;              // +4
+    unsigned char unknown8[6];
+    unsigned short stride;            // +0xe
+};
+
+class CVertexStreams {
+public:
+    ~CVertexStreams();
+    unsigned int getVertexCount() const { return vertexCount; }
+    SVertexStream* getStream(E_VERTEX_ATTRIBUTE attribute, SVertexStream* begin,
+                             SVertexStream* end);
+    SVertexStream* findStream(E_VERTEX_ATTRIBUTE attribute) const
+    {
+        CVertexStreams* self = const_cast<CVertexStreams*>(this);
+        return self->getStream(attribute, self->streams, self->streamsEnd);
+    }
+
+    int referenceCount;               // +0
+    unsigned int unknown4;
+    unsigned int vertexCount;         // +8
+    unsigned int unknownC;
+    SVertexStream* streamsEnd;        // +0x10
+    SVertexStream streams[1];         // +0x14
+};
+
+inline void intrusive_ptr_add_ref(CVertexStreams* streams)
+{
+    ++streams->referenceCount;
+}
+
+inline void intrusive_ptr_release(CVertexStreams* streams)
+{
+    if (--streams->referenceCount == 0)
+        delete streams;
+}
+
+// Read-only holders destroy the streams without testing the pointer again.
+inline void intrusive_ptr_add_ref(const CVertexStreams* streams)
+{
+    ++const_cast<CVertexStreams*>(streams)->referenceCount;
+}
+
+inline void intrusive_ptr_release(const CVertexStreams* streams)
+{
+    if (--const_cast<CVertexStreams*>(streams)->referenceCount == 0) {
+        streams->~CVertexStreams();
+        ::operator delete(const_cast<CVertexStreams*>(streams));
+    }
+}
+
+class IVideoDriver {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void setOption(unsigned int option, bool enabled);   // slot 32
+    virtual void slot33(); virtual void slot34(); virtual void slot35(); virtual void slot36();
+    virtual void slot37(); virtual void slot38(); virtual void slot39(); virtual void slot40();
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54(); virtual void slot55(); virtual void slot56();
+    virtual void slot57(); virtual void slot58(); virtual void slot59(); virtual void slot60();
+    virtual void slot61(); virtual void slot62();
+    virtual void setDepthRange(float nearValue, float farValue);   // slot 63
+
+    bool getOption(unsigned int option) const { return (options & option) != 0; }
+
+    unsigned char unknown4[0x88 - 4];
+    unsigned int options;             // +0x88
+};
+}
+
+namespace scene {
+class CSceneManager;
+class IMeshBuffer;
+class IMesh;
+}
+
+inline void intrusive_ptr_add_ref(const IReferenceCounted* object)
+{
+    ++object->referenceCount;
+}
+
+inline void intrusive_ptr_release(const IReferenceCounted* object)
+{
+    object->drop();
+}
+}
+
+namespace boost {
+inline void intrusive_ptr_add_ref(glitch::video::CMaterial* material)
+{
+    ++material->referenceCount;
+}
+
+template <class T>
+class intrusive_ptr {
+public:
+    intrusive_ptr() : px(0) {}
+    intrusive_ptr(const intrusive_ptr& other) : px(other.px)
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    template <class U>
+    intrusive_ptr(const intrusive_ptr<U>& other) : px(other.get())
+    {
+        if (px)
+            intrusive_ptr_add_ref(px);
+    }
+    ~intrusive_ptr()
+    {
+        if (px)
+            intrusive_ptr_release(px);
+    }
+    intrusive_ptr& operator=(const intrusive_ptr& other)
+    {
+        intrusive_ptr(other).swap(*this);
+        return *this;
+    }
+    void reset(T* pointer)
+    {
+        if (pointer)
+            intrusive_ptr_add_ref(pointer);
+        T* old = px;
+        px = pointer;
+        if (old)
+            intrusive_ptr_release(old);
+    }
+    void swap(intrusive_ptr& other)
+    {
+        T* temp = px;
+        px = other.px;
+        other.px = temp;
+    }
+    T* operator->() const { return px; }
+    T* get() const { return px; }
+private:
+    T* px;
+};
+
+// The material handle's destructor is the out-of-line retail copy.
+template <>
+intrusive_ptr<glitch::video::CMaterial>::~intrusive_ptr();
+}
+
+namespace std {
+template <class T>
+class allocator {
+public:
+    T* allocate(unsigned int count, unsigned int& allocated);
+};
+
+template <class T, class A = allocator<T> >
+class vector {
+public:
+    vector() : start(0), finish(0), endOfStorage(0) {}
+    ~vector();
+    vector& operator=(const vector& other);
+    unsigned int size() const { return finish - start; }
+    const T& operator[](unsigned int index) const { return start[index]; }
+    void push_back(const T& value)
+    {
+        if (finish != endOfStorage) {
+            new (finish) T(value);
+            ++finish;
+        } else {
+            insertOverflow(this, finish, value);
+        }
+    }
+
+    // Installs a new block.
+    void set(T* newStart, T* newFinish, T* newEndOfStorage)
+    {
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newEndOfStorage;
+    }
+
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+typedef vector<unsigned int> IndexVector;
+
+template <>
+inline IndexVector::~vector()
+{
+    if (start)
+        StlAllocator<unsigned int>::deallocate(start, endOfStorage - start);
+}
+
+typedef vector<glitch::core::vector2d<float> > HeightVector;
+
+// Stand-ins for the local clones GCC made of the two vectors' growth paths for one
+// element at the end (retail 0x2de0f0 and 0x2ddba4).
+void insertOverflow(IndexVector* vector, unsigned int* position, const unsigned int& value);
+void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* position,
+                    const glitch::core::vector2d<float>& value);
+
+template <class T1, class T2>
+struct pair {
+    T1 first;
+    T2 second;
+};
+template <class T> struct less {};
+}
+
+// STLport's red-black tree, as far as the constructor uses it.
+namespace stlp_priv {
+struct _Rb_tree_node_base {
+    static _Rb_tree_node_base* _S_minimum(_Rb_tree_node_base* node)
+    {
+        while (node->_M_left != 0)
+            node = node->_M_left;
+        return node;
+    }
+
+    bool _M_color;
+    _Rb_tree_node_base* _M_parent;
+    _Rb_tree_node_base* _M_left;
+    _Rb_tree_node_base* _M_right;
+};
+
+template <class Value>
+struct _Rb_tree_node : public _Rb_tree_node_base {
+    Value _M_value_field;
+};
+
+inline _Rb_tree_node_base* incrementNode(_Rb_tree_node_base* node)
+{
+    if (node->_M_right != 0) {
+        node = _Rb_tree_node_base::_S_minimum(node->_M_right);
+    } else {
+        _Rb_tree_node_base* parent = node->_M_parent;
+        while (node == parent->_M_right) {
+            node = parent;
+            parent = parent->_M_parent;
+        }
+        if (node->_M_right != parent)
+            node = parent;
+    }
+    return node;
+}
+
+template <class Pair> struct _Select1st {};
+template <class Value> struct _MapTraitsT {};
+
+template <class Key, class Compare, class Value, class KeyOfValue, class Traits, class Alloc>
+class _Rb_tree {
+public:
+    _Rb_tree()
+    {
+        _M_header._M_parent = 0;
+        _M_header._M_color = false;
+        _M_header._M_left = &_M_header;
+        _M_header._M_right = &_M_header;
+        _M_node_count = 0;
+    }
+    ~_Rb_tree() { clear(); }
+    void clear()
+    {
+        if (_M_node_count != 0) {
+            _M_erase(_M_header._M_parent);
+            _M_header._M_left = &_M_header;
+            _M_header._M_parent = 0;
+            _M_header._M_right = &_M_header;
+            _M_node_count = 0;
+        }
+    }
+    void _M_erase(_Rb_tree_node_base* node);
+
+    _Rb_tree_node_base _M_header;
+    unsigned int _M_node_count;
+    Compare _M_key_compare;
+};
+}
+
+namespace std {
+template <class Key, class T, class Compare = less<Key>, class Alloc = allocator<pair<const Key, T> > >
+class map {
+public:
+    typedef pair<const Key, T> value_type;
+    struct iterator {
+        explicit iterator(stlp_priv::_Rb_tree_node_base* node) : _M_node(node) {}
+        value_type* operator->() const
+        {
+            return &static_cast<stlp_priv::_Rb_tree_node<value_type>*>(_M_node)->_M_value_field;
+        }
+        iterator& operator++()
+        {
+            _M_node = stlp_priv::incrementNode(_M_node);
+            return *this;
+        }
+        bool operator!=(const iterator& other) const { return _M_node != other._M_node; }
+        stlp_priv::_Rb_tree_node_base* _M_node;
+    };
+    iterator begin() { return iterator(_M_t._M_header._M_left); }
+    iterator end() { return iterator(&_M_t._M_header); }
+    template <class K> T& operator[](const K& key);
+
+private:
+    stlp_priv::_Rb_tree<Key, Compare, value_type, stlp_priv::_Select1st<value_type>,
+                        stlp_priv::_MapTraitsT<value_type>, Alloc> _M_t;
+};
+}
+
+namespace glitch {
+namespace scene {
+class ISceneNode;
+
+enum E_SCENE_NODE_RENDER_PASS { ESNRP_SKY_BOX = 3 };
+
+class ISceneManager {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();
+    virtual unsigned int registerNodeForRendering(ISceneNode* node,
+                                                  const boost::intrusive_ptr<video::CMaterial>& material,
+                                                  unsigned int technique, E_SCENE_NODE_RENDER_PASS pass,
+                                                  unsigned int userData, int maxDistance);   // +0x24
+};
+
+enum E_CULLING_TYPE { EAC_OFF = 0 };
+
+class ISceneNode : public virtual io::IAttributeExchangingObject {
+public:
+    ISceneNode(int id, const core::vector3d<float>& position, const core::quaternion& rotation,
+               const core::vector3d<float>& scale);
+    virtual ~ISceneNode();
+    virtual void s0();
+    virtual void s1();
+    virtual void s2();
+    virtual void render(void* userData);                  // +0x1c
+    virtual void s4();
+    virtual void s5();
+    virtual void s6();
+    virtual void s7();
+    virtual void s8();
+    virtual void s9();
+    virtual void s10();
+    virtual void s11();
+    virtual void s12();
+    virtual void s13();
+    virtual void setVisible(bool visible);                // +0x48
+    virtual void s15();
+    virtual void s16();
+    virtual void s17();
+    virtual void s18();
+    virtual void s19();
+    virtual void s20();
+    virtual void s21();
+    virtual void s22();
+    virtual void s23();
+    virtual void s24();
+    virtual void s25();
+    virtual void s26();
+    virtual void s27();
+    virtual void s28();
+    virtual void s29();
+    virtual void s30();
+    virtual void s31();
+    virtual void s32();
+    virtual void setScale(const core::vector3d<float>& scale);         // +0x94
+    virtual void s34();
+    virtual void setRotation(const core::quaternion& rotation);        // +0x9c
+    virtual void s36();
+    virtual void setPosition(const core::vector3d<float>& position);   // +0xa4
+    virtual void s38();
+    virtual void s39();
+    virtual void s40();
+    virtual void s41();
+    virtual void updateAbsolutePosition(bool recursive);   // +0xb8
+    virtual void s43();
+    virtual void s44();
+    virtual void s45();
+    virtual void s46();
+    virtual void s47();
+    virtual void s48();
+    virtual void s49();
+    virtual void s50();
+    virtual void s51();
+    virtual void s52();
+    virtual void s53();
+    virtual void s54();
+    virtual void s55();
+    virtual void s56();
+
+    void cloneMembers(ISceneNode* toCopyFrom);
+    void addChild(ISceneNode* child);
+    ISceneNode* getSceneNodeFromUID(const char* uid);
+    void setAutomaticCulling(E_CULLING_TYPE type);
+    core::vector3d<float> getAbsolutePosition() const;
+
+    unsigned char unknown4[0x110 - 4];
+    ISceneManager* sceneManager;                 // +0x110
+    unsigned char unknown114[0x12c - 0x114];
+};
+
+class ISceneNodeView {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25();
+    virtual void remove();   // slot 26
+};
+
+// The slots used here of the active camera.
+class ICameraSceneNodeView {
+public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6();
+    virtual void render(void* userData);                      // slot 7
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual const core::vector3d<float>& getPosition() const;   // slot 40
+    virtual void slot41(); virtual void slot42(); virtual void slot43(); virtual void slot44();
+    virtual void slot45(); virtual void slot46(); virtual void slot47(); virtual void slot48();
+    virtual void slot49(); virtual void slot50(); virtual void slot51(); virtual void slot52();
+    virtual void slot53(); virtual void slot54(); virtual void slot55(); virtual void slot56();
+    virtual void slot57(); virtual void slot58(); virtual void slot59(); virtual void slot60();
+    virtual void slot61(); virtual void slot62(); virtual void slot63(); virtual void slot64();
+    virtual void slot65();
+    virtual const core::vector3d<float>& getTarget() const;     // slot 66
+    virtual void slot67(); virtual void slot68(); virtual void slot69(); virtual void slot70();
+    virtual void slot71(); virtual void slot72();
+    virtual float getAspectRatio() const;                      // slot 73
+    virtual void slot74(); virtual void slot75(); virtual void slot76();
+    virtual void setFarValue(float value);                     // slot 77
+};
+
+class SkyBillboardPrimary {
+public:
+    virtual void primarySlot0(); virtual void primarySlot1(); virtual void primarySlot2();
+    virtual void primarySlot3(); virtual void primarySlot4(); virtual void primarySlot5();
+    virtual void primarySlot6(); virtual void primarySlot7();
+    virtual void render(void* userData);   // slot 8
+};
+
+class SkyBillboardNode : public SkyBillboardPrimary, public ISceneNodeView,
+                         public virtual io::IAttributeExchangingObject {
+};
+
+class IMeshBuffer : public IReferenceCounted {
+public:
+    boost::intrusive_ptr<const video::CVertexStreams> getConstVertexStreams() const { return vertexStreams; }
+    const video::CVertexStreams* getVertexStreamsPointer() const { return vertexStreams.get(); }
+    boost::intrusive_ptr<video::CVertexStreams> getVertexStreams() const { return vertexStreams; }
+private:
+    boost::intrusive_ptr<video::CVertexStreams> vertexStreams;   // +8
+    unsigned char unknownC[0x28 - 0xc];
+
+public:
+    bool flag28;                                                 // +0x28
+};
+
+class IMesh : public IReferenceCounted {
+public:
+    virtual void slot3(); virtual void slot4();
+    virtual boost::intrusive_ptr<IMeshBuffer> getMeshBuffer(unsigned int index) const;   // slot 5
+};
+
+class IMeshSceneNodeView {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void render(void* userData);
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual void slot40(); virtual void slot41(); virtual void slot42(); virtual void slot43();
+    virtual void slot44(); virtual void slot45(); virtual void slot46(); virtual void slot47();
+    virtual void slot48(); virtual void slot49(); virtual void slot50(); virtual void slot51();
+    virtual void slot52(); virtual void slot53(); virtual void slot54(); virtual void slot55();
+    virtual void slot56(); virtual void slot57(); virtual void slot58(); virtual void slot59();
+    virtual void slot60(); virtual void slot61();
+    virtual boost::intrusive_ptr<IMesh> getMesh();   // slot 62
+};
+}
+}
+
+namespace glitch {
+namespace collada {
+class CMeshSceneNode;
+class CColladaFactory;
+
+class CColladaDatabase {
+public:
+    static scene::ISceneNode* constructScene(video::IVideoDriver* driver, const char* filename,
+                                             CColladaFactory* factory = &DefaultFactory);
+    static CColladaFactory DefaultFactory;
+};
+}
+}
+
+class GS3DStuff {
+public:
+    static void ChangeMaterialType(glitch::collada::CMeshSceneNode* node, int type, unsigned int index);
+};
+
+extern bool g_drawSkyBoxTexture;
+
+// MyBillboard::setPositionHack: refresh the followed node's absolute
+// transform, place the billboard at that absolute position plus the stored
+// offset, then refresh the billboard itself. Both virtual calls go through
+// the scene-node subobject at +4: slot 41 (+0xa4) takes the new position,
+// slot 46 (+0xb8) a bool (passed true); slot names are inferred from use.
+// Retail WEAK.
+class MyBillboardNodeView {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void setVisible(bool visible); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual void slot40();
+    virtual void setPosition(const glitch::core::vector3d<float>& position);   // slot 41
+    virtual void slot42(); virtual void slot43(); virtual void slot44(); virtual void slot45();
+    virtual void updateAbsolutePosition(bool recursive);                      // slot 46
+};
+
+struct BillboardFollowTarget {
+    unsigned char unknown0[0xe4];
+    glitch::scene::ISceneNode* node;   // +0xe4
+};
+
+class MyBillboard : public glitch::scene::SkyBillboardPrimary, public MyBillboardNodeView {
+public:
+    __attribute__((noinline)) void setPositionHack()
+    {
+        target->node->updateAbsolutePosition(true);
+        const glitch::core::vector3d<float> absolute = target->node->getAbsolutePosition();
+        const glitch::core::vector3d<float> position = absolute + offset;
+        setPosition(position);
+        updateAbsolutePosition(true);
+    }
+
+    unsigned char unknown8[0x114 - 8];
+    BillboardFollowTarget* target;               // +0x114
+    unsigned char unknown118[0x120 - 0x118];
+    unsigned int flags;                          // +0x120: bit 0 = visible
+    unsigned char unknown124[0x1f0 - 0x124];
+    glitch::core::vector3d<float> offset;        // +0x1f0
+};
+
+glitch::video::IVideoDriver* GetVideoDriver();
+
+struct DeviceView {
+    unsigned char unknown0[16];
+    glitch::video::IVideoDriver* videoDriver;   // +16
+};
+
+class Application {
+public:
+    static Application* GetInstance();
+    glitch::video::IVideoDriver* getVideoDriver() const { return device->videoDriver; }
+
+private:
+    unsigned char unknown0[0x179bc];
+    DeviceView* device;                         // +0x179bc
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    glitch::scene::ICameraSceneNodeView* getActiveCamera() const { return camera; }
+
+private:
+    glitch::scene::ICameraSceneNodeView* camera;
+};
+
+struct PhonePerformance {
+    unsigned char unknown0[12];
+    int farPlane;                               // +12
+};
+
+extern PhonePerformance gPhonePerf;
+extern bool gDrawSkybox;
+extern float g_midZVal;
+
+class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {
+public:
+    virtual void s0();   // key function placeholder, not defined here
+    CustomSkyBoxSceneNode(const char* textureFile, int id);
+    ~CustomSkyBoxSceneNode();
+    // ISceneNode overrides. Their slots are among the s0..s56 placeholders,
+    // at positions not established yet, so they are declared non-virtual.
+    // Retail WEAK; only the vtable references it, so it is kept_weak.
+    __attribute__((used)) int getType() const
+    {
+        return 's' | ('k' << 8) | ('y' << 16) | ('_' << 24);
+    }
+    const glitch::core::aabbox3d<float>& getBoundingBox() const;
+    boost::intrusive_ptr<glitch::video::CMaterial>& getMaterial(unsigned int index);
+    unsigned int getMaterialCount() const;
+    void setSunColor(glitch::video::SColor color);
+    void setTex(const char* textureFile);
+    glitch::scene::ISceneNode* clone(glitch::scene::ISceneNode* newParent,
+                                             glitch::scene::CSceneManager* newManager);
+    bool onRegisterSceneNode();
+    virtual void render(void* userData);
+    virtual void setSkyColor(glitch::video::SColor, glitch::video::SColor,
+                             glitch::video::SColor, glitch::video::SColor);
+    virtual void setNightState(bool night);
+
+    MyBillboard* getSun() const { return reinterpret_cast<MyBillboard*>(sunNode); }
+    MyBillboard* getMoon() const { return reinterpret_cast<MyBillboard*>(moonNode); }
+
+    glitch::scene::SkyBillboardNode* sunNode;    // +0x12c
+    glitch::scene::SkyBillboardNode* moonNode;   // +0x130
+    std::vector<unsigned int>* cells[256];            // +0x134
+    std::vector<glitch::core::vector2d<float> > cityVertexHeights;   // +0x534
+    glitch::core::aabbox3d<float> box;                              // +0x540
+    boost::intrusive_ptr<glitch::video::CMaterial> nightMaterial;   // +0x558
+    boost::intrusive_ptr<glitch::video::CMaterial> material;        // +0x55c
+    glitch::scene::ISceneNode* skyNode;                             // +0x560
+    glitch::scene::IMeshSceneNodeView* cityNode;                    // +0x564
+    float unknown568;                                               // +0x568
+    float unknown56c;                                               // +0x56c
+    bool nightState;                                                // +0x570
+    ShortString textureName;                                        // +0x574
+};
+
+const glitch::core::aabbox3d<float>& CustomSkyBoxSceneNode::getBoundingBox() const
+{
+    return box;
+}
+
+// Index 0 selects the main material (+0x55c); any other index selects
+// the night material (+0x558).
+boost::intrusive_ptr<glitch::video::CMaterial>& CustomSkyBoxSceneNode::getMaterial(unsigned int index)
+{
+    if (index == 0)
+        return material;
+    return nightMaterial;
+}
+
+unsigned int CustomSkyBoxSceneNode::getMaterialCount() const
+{
+    return 2;
+}
+
+void CustomSkyBoxSceneNode::setSunColor(glitch::video::SColor)
+{
+}
+
+// Retail never allocates the clone: the new node pointer is a constant
+// null, so cloneMembers, both material copies and the final drop() all
+// address null-based storage, and the function returns null. That shape
+// is reproduced literally here.
+glitch::scene::ISceneNode* CustomSkyBoxSceneNode::clone(glitch::scene::ISceneNode*,
+                                                        glitch::scene::CSceneManager*)
+{
+    CustomSkyBoxSceneNode* node = 0;
+    node->cloneMembers(this);
+    node->material = material;
+    node->nightMaterial = nightMaterial;
+    node->drop();
+    return node;
+}
+
+// Registers the node for the sky-box pass, without a material.
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/rendering/CustomSkyBoxSceneNode.cpp. See src/game/world/WCH-LICENSE.txt.
+bool CustomSkyBoxSceneNode::onRegisterSceneNode()
+{
+    sceneManager->registerNodeForRendering(this, boost::intrusive_ptr<glitch::video::CMaterial>(), 0,
+                                           glitch::scene::ESNRP_SKY_BOX, 0, 0x7fffffff);
+    return true;
+}
+
+// Draws the sky, the city silhouette, the sun and the moon around the camera with a far
+// plane of their own and the far half of the depth range, then restores both. Without
+// gDrawSkybox only the camera and the depth range are set.
+void CustomSkyBoxSceneNode::render(void*)
+{
+    using namespace glitch;
+    video::IVideoDriver* driver = Application::GetInstance()->getVideoDriver();
+    scene::ICameraSceneNodeView* camera = CameraManager::getInstance()->getActiveCamera();
+    driver->setOption(256, false);
+    if (!camera)
+        return;
+
+    if (!gDrawSkybox) {
+        camera->setFarValue(gPhonePerf.farPlane);
+        camera->render(0);
+        // Always true, and the compiler removes the test. It is inferred from the block
+        // order of retail, which needs a conditional in this branch.
+        if (driver)
+            driver->setDepthRange(0.0f, g_midZVal);
+    } else {
+        driver->setDepthRange(g_midZVal, 1.0f);
+        setVisible(true);
+        camera->setFarValue(153000.0f);
+        camera->render(0);
+
+        core::vector3d<float> position = camera->getPosition();
+        position.Z = 0.0f;
+        core::vector3d<float> target = camera->getTarget();
+        target.Z = 0.0f;
+        const core::vector3d<float> direction = (target - position).normalize();
+        skyNode->setRotation(core::quaternion(0.0f, 0.0f, -atan2f(direction.Y, direction.X)));
+        setPosition(position);
+        const float aspect = camera->getAspectRatio();
+        setScale(core::vector3d<float>(60000.0f, 60000.0f, 60000.0f * aspect));
+
+        if (sunNode) {
+            getSun()->setVisible(getSun()->offset.Z > -50.0f);
+            getSun()->setPositionHack();
+        }
+        if (moonNode) {
+            getMoon()->setPositionHack();
+            getMoon()->setVisible(getMoon()->offset.Z > -50.0f);
+        }
+        updateAbsolutePosition(true);
+
+        void* const visiblePass = reinterpret_cast<void*>(1);
+        skyNode->render(visiblePass);
+        if (cityNode)
+            cityNode->render(visiblePass);
+        if (sunNode && (getSun()->flags & 1))
+            getSun()->render(visiblePass);
+        if (moonNode && (getMoon()->flags & 1))
+            getMoon()->render(visiblePass);
+
+        camera->setFarValue(gPhonePerf.farPlane);
+        camera->render(0);
+        driver->setDepthRange(0.0f, g_midZVal);
+        setVisible(false);
+        if (sunNode)
+            getSun()->setVisible(false);
+        if (moonNode)
+            getMoon()->setVisible(false);
+
+        // Maps the city vertices and unmaps them again without a change.
+        if (cityNode) {
+            boost::intrusive_ptr<const scene::IMesh> mesh = cityNode->getMesh();
+            boost::intrusive_ptr<const scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+            boost::intrusive_ptr<video::CVertexStreams> streams = buffer->getVertexStreams();
+            video::SVertexStream* stream =
+                streams->getStream(video::EVA_POSITION, streams->streams, streams->streamsEnd);
+            unsigned char* data =
+                static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
+            if (data)
+                stream->buffer->unmap();
+        }
+    }
+}
+
+void allocateDefaultStringBlock(void*)
+{
+}
+
+namespace std {
+void insertOverflow(IndexVector* vector, unsigned int* position, const unsigned int& value)
+{
+    const unsigned int size = vector->size();
+    unsigned int length = size + (size != 0 ? size : 1);
+    unsigned int* const start =
+        reinterpret_cast<allocator<unsigned int>*>(&vector->endOfStorage)->allocate(length, length);
+    unsigned int* finish = start;
+    const unsigned int bytes =
+        reinterpret_cast<char*>(position) - reinterpret_cast<char*>(vector->start);
+    if (bytes != 0)
+        finish = reinterpret_cast<unsigned int*>(static_cast<char*>(memmove(start, vector->start, bytes)) + bytes);
+    *finish++ = value;
+    StlAllocator<unsigned int>::release(vector->start, vector->endOfStorage - vector->start);
+    vector->set(start, finish, start + length);
+}
+
+void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* position,
+                    const glitch::core::vector2d<float>& value)
+{
+    typedef glitch::core::vector2d<float> Height;
+    const unsigned int size = vector->size();
+    unsigned int length = size + (size != 0 ? size : 1);
+    Height* const start =
+        reinterpret_cast<allocator<Height>*>(&vector->endOfStorage)->allocate(length, length);
+    Height* finish = start;
+    const Height* first = vector->start;
+    for (int count = position - first; count > 0; --count) {
+        new (finish) Height(*first);
+        ++first;
+        ++finish;
+    }
+    new (finish) Height(value);
+    ++finish;
+    // The heights have no destructor, so the backward walk over the old range does nothing.
+    Height* last = vector->finish;
+    Height* const end = vector->start;
+    for (; last != end; --last) {
+    }
+    StlAllocator<Height>::release(vector->start, vector->endOfStorage - vector->start);
+    vector->set(start, finish, start + length);
+}
+}
+
+// Loads the sky dome scene, groups the dome's vertices by the third component of their
+// attribute 0 (scaled to 0..255) into the cell lists, and saves the city mesh's vertex heights for
+// setNightState.
+CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char* textureFile, int id)
+    : glitch::scene::ISceneNode(id, glitch::core::vector3d<float>(0, 0, 0), glitch::core::quaternion(),
+                                glitch::core::vector3d<float>(1, 1, 1)),
+      sunNode(0), moonNode(0), skyNode(0), cityNode(0)
+{
+    using namespace glitch;
+    video::IVideoDriver* driver = Application::GetInstance()->getVideoDriver();
+    nightState = false;
+    scene::ISceneNode* skyScene = collada::CColladaDatabase::constructScene(driver, "./skybox.bdae");
+    addChild(skyScene);
+    if (g_drawSkyBoxTexture)
+        cityNode = reinterpret_cast<scene::IMeshSceneNodeView*>(skyScene->getSceneNodeFromUID("farcity-mesh"));
+    skyNode = skyScene->getSceneNodeFromUID("sky-mesh");
+    GS3DStuff::ChangeMaterialType(reinterpret_cast<collada::CMeshSceneNode*>(skyNode), 0, 0);
+    moonNode = 0;
+    reinterpret_cast<scene::IMeshSceneNodeView*>(skyNode)->getMesh()->getMeshBuffer(0)->flag28 = true;
+    setAutomaticCulling(scene::EAC_OFF);
+    box.reset(0.0f, 0.0f, 0.0f);
+    unknown568 = unknown56c = 0.0f;
+    sunNode = 0;
+    if (textureFile && cityNode)
+        setTex(textureFile);
+    memset(cells, 0, sizeof(cells));
+
+    boost::intrusive_ptr<scene::IMesh> mesh = reinterpret_cast<scene::IMeshSceneNodeView*>(skyNode)->getMesh();
+    boost::intrusive_ptr<scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+    boost::intrusive_ptr<const video::CVertexStreams> streams = buffer->getConstVertexStreams();
+    streams->findStream(video::EVA_COLOR0);
+
+    std::map<unsigned int, std::vector<unsigned int> > groups;
+    video::SVertexStream* texStream = streams->findStream(video::EVA_TEXCOORD0);
+    unsigned char* texData =
+        static_cast<unsigned char*>(texStream->buffer->map(video::EBMA_WRITE_DISCARD)) + texStream->offset;
+    for (unsigned int i = 0; i < streams->getVertexCount(); ++i) {
+        const core::vector3d<float>* coordinates =
+            reinterpret_cast<core::vector3d<float>*>(texData + i * texStream->stride);
+        const unsigned int cell = static_cast<unsigned int>(coordinates->Z * 255.0f);
+        groups[cell].push_back(i);
+    }
+
+    int index = 0;
+    for (std::map<unsigned int, std::vector<unsigned int> >::iterator it = groups.begin();
+         it != groups.end(); ++it, ++index) {
+        cells[index] =
+            new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp",
+                 272, 1) std::vector<unsigned int>;
+        *cells[index] = it->second;
+    }
+
+    if (cityNode) {
+        mesh = cityNode->getMesh();
+        buffer = mesh->getMeshBuffer(0);
+        streams.reset(buffer->getVertexStreamsPointer());
+        video::SVertexStream* stream = streams->findStream(video::EVA_POSITION);
+        unsigned char* data =
+            static_cast<unsigned char*>(stream->buffer->map(video::EBMA_WRITE_DISCARD)) + stream->offset;
+        for (unsigned int i = 0; i < buffer->getConstVertexStreams()->getVertexCount(); ++i) {
+            cityVertexHeights.push_back(
+                *reinterpret_cast<core::vector2d<float>*>(data + i * stream->stride));
+        }
+        if (data)
+            stream->buffer->unmap();
+    }
+    if (texData)
+        texStream->buffer->unmap();
+}
+
+// Frees the 256 cell vectors at +0x134, then detaches and drops the two
+// sky billboard nodes (ISceneNode subobject at +4, remove() is slot 26).
+// The members and the ISceneNode base are destroyed afterwards.
+CustomSkyBoxSceneNode::~CustomSkyBoxSceneNode()
+{
+    for (int i = 0; i < 256; ++i) {
+        delete cells[i];
+        cells[i] = 0;
+    }
+    if (sunNode) {
+        sunNode->remove();
+        sunNode->drop();
+        sunNode = 0;
+    }
+    if (moonNode) {
+        moonNode->remove();
+        moonNode->drop();
+        moonNode = 0;
+    }
+}
+
+// When the city mesh exists and the state changes, rewrite every vertex Y
+// of the city mesh's first mesh buffer (mapped position stream) as the
+// saved original Y plus -0.25 at night or 0 by day. Driver option 16 is
+// cleared for the update and restored afterwards. The vertex count is
+// re-read through getVertexStreams() on every iteration.
+void CustomSkyBoxSceneNode::setNightState(bool night)
+{
+    if (!cityNode || nightState == night)
+        return;
+
+    nightState = night;
+    glitch::video::IVideoDriver* driver = GetVideoDriver();
+    float offset = night ? -0.25f : 0.0f;
+    bool savedOption = driver->getOption(16);
+    driver->setOption(16, false);
+
+    boost::intrusive_ptr<glitch::scene::IMesh> mesh = cityNode->getMesh();
+    boost::intrusive_ptr<glitch::scene::IMeshBuffer> buffer = mesh->getMeshBuffer(0);
+    boost::intrusive_ptr<glitch::video::CVertexStreams> streams = buffer->getVertexStreams();
+    glitch::video::SVertexStream* stream =
+        streams->getStream(glitch::video::EVA_POSITION, streams->streams, streams->streamsEnd);
+    unsigned char* data = static_cast<unsigned char*>(
+        stream->buffer->map(glitch::video::EBMA_WRITE_DISCARD)) + stream->offset;
+
+    for (unsigned int i = 0; i < buffer->getVertexStreams()->getVertexCount(); ++i) {
+        reinterpret_cast<glitch::core::vector3d<float>*>(data + i * stream->stride)->Y =
+            offset + cityVertexHeights[i].Y;
+    }
+
+    driver->setOption(16, savedOption);
+
+    if (data)
+        stream->buffer->unmap();
+}
