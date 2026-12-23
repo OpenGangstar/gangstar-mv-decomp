@@ -1329,11 +1329,6 @@
       "base_path": "build/android-arm/base/helicopter-destructors.objdiff.elf"
     },
     {
-      "name": "render-object-destructors",
-      "target_path": "build/android-arm/target/render-object-destructors.o",
-      "base_path": "build/android-arm/base/render-object-destructors.objdiff.elf"
-    },
-    {
       "name": "character-type-queries",
       "target_path": "build/android-arm/target/character-type-queries.o",
       "base_path": "build/android-arm/base/character-type-queries.objdiff.elf"
@@ -3887,6 +3882,11 @@
       "name": "tu-data-reloader-manager",
       "target_path": "build/android-arm/target/tu-data-reloader-manager.o",
       "base_path": "build/android-arm/base/tu-data-reloader-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-render-object",
+      "target_path": "build/android-arm/target/tu-render-object.o",
+      "base_path": "build/android-arm/base/tu-render-object.objdiff.elf"
     }
   ]
 }

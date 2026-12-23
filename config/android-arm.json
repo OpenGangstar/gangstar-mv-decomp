@@ -16005,63 +16005,6 @@
         }
       }
     },
-    "render-object-destructors": {
-      "source": "src/game/characters/RenderObjectDestructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12RenderObjectC1EP10GameObject": {
-          "kind": "code",
-          "address": "0x32b875"
-        },
-        "_ZN12RenderObjectC2EP10GameObject": {
-          "kind": "code",
-          "address": "0x32b8a9"
-        },
-        "_ZN12RenderObjectD2Ev": {
-          "kind": "code",
-          "address": "0x32b815"
-        },
-        "_ZN12RenderObjectD1Ev": {
-          "kind": "code",
-          "address": "0x32b82d"
-        },
-        "_ZN12RenderObjectD0Ev": {
-          "kind": "code",
-          "address": "0x32b861"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11Application11GetInstanceEv": {
-          "address": "0x282409",
-          "size": 20,
-          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZTV12RenderObject": {
-          "got_slot": "0x6761cc"
-        }
-      }
-    },
     "character-type-queries": {
       "source": "src/game/characters/CharacterTypeQueries.cpp",
       "flags": [
@@ -30104,12 +30047,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZNK12RenderObject6RenderEv": {
-          "address": "0x32b811",
-          "kind": "code"
-        }
-      }
+      "symbols": {}
     },
     "typed-animator-tree-node": {
       "source": "src/game/characters/TypedAnimatorTreeNode.cpp",
@@ -75714,6 +75652,80 @@
       },
       "extra_definitions": [
         "_ZTV19DataReloaderManager"
+      ]
+    },
+    "tu-render-object": {
+      "source": "src/game/characters/RenderObject.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZNK12RenderObject6RenderEv": {
+          "kind": "code",
+          "address": "0x32b811"
+        },
+        "_ZN12RenderObjectD2Ev": {
+          "kind": "code",
+          "address": "0x32b815"
+        },
+        "_ZN12RenderObjectD1Ev": {
+          "kind": "code",
+          "address": "0x32b82d"
+        },
+        "_ZN12RenderObjectD0Ev": {
+          "kind": "code",
+          "address": "0x32b861"
+        },
+        "_ZN12RenderObjectC1EP10GameObject": {
+          "kind": "code",
+          "address": "0x32b875"
+        },
+        "_ZN12RenderObjectC2EP10GameObject": {
+          "kind": "code",
+          "address": "0x32b8a9"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "RenderObject.cpp",
+        "file_symbol_index": 13049
+      },
+      "comdat_referrers": {
+        "_ZTV12RenderObject": {
+          "sha256": "4c615687692bf1ca03fa2ce6031d67e9ffeae7adad938a08e6c61cc78701324c",
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
+        }
+      },
+      "external_functions": {
+        "_ZN11Application11GetInstanceEv": {
+          "address": "0x282409",
+          "size": 20,
+          "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZTV12RenderObject": {
+          "got_slot": "0x6761cc"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV12RenderObject"
       ]
     }
   }

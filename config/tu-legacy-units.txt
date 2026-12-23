@@ -473,7 +473,6 @@ preferences-exist
 preferences-get-orientation
 preferences-sample-and-save
 radio-station-controller-members
-render-object-destructors
 rendering-misc-globals
 resume-state-from-interrupt
 safe-delete-array

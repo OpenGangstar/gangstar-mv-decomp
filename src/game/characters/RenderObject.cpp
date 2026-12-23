@@ -1,8 +1,13 @@
-// RenderObject constructors (C1, C2) and destructors (D2, D1 and the deleting D0).
+// RenderObject.cpp: one source for the retail translation unit RenderObject.cpp
+// (STT_FILE #13049, Game/Gangstar), verified in per-TU mode (miami_tu_v1). It merges the
+// RenderObject bodies of the former units RenderObjectDestructors.cpp and
+// PhysicAttributesTrivial.cpp on one class view. Not reconstructed here yet: the static
+// initializer.
+//
 // Reconstructed from Miami retail assembly; WCH has the same class in
-// src/game/characters/RenderObject.cpp. Render is declared before the destructor
-// so it is the key function: the vtable is not emitted here and is referenced
-// through the GOT, as in retail.
+// src/game/characters/RenderObject.cpp. Render is class-inline (retail WEAK), so the
+// destructor is the key function: this file emits _ZTV12RenderObject, an uncredited data
+// extra that justifies the Render selection (comdat_referrers).
 
 class GameObject;
 
@@ -31,8 +36,8 @@ private:
 class RenderObject {
 public:
     explicit RenderObject(GameObject* owner);
-    virtual void Render() const;
     virtual ~RenderObject();
+    virtual void Render() const {}
 
 private:
     GameObject* owner;                              // +4
