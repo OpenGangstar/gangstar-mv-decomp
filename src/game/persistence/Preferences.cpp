@@ -4,7 +4,8 @@
 // Miami retail assembly.
 //
 // Translation unit Game/Persistence/Preferences.cpp (Preferences.cpp#4754),
-// in retail address order. Preferences derives from Persistence, whose
+// in retail address order, except that LoadAndApply follows SampleAndSave:
+// retail's string pool holds LoadAndApply's string first. Preferences derives from Persistence, whose
 // constructor and destructor are out of line. Preferences::Load is not
 // defined here, so this file does not emit _ZTV11Preferences.
 // The FileStream objects and the playlist name buffer are char arrays, so
@@ -13,9 +14,10 @@
 // (-fno-data-sections). FileStream is 0x574 bytes with its open flag at +4;
 // the Block shapes are those in PersistenceBlocks.cpp. Undefined Read
 // overrides keep the Stream, DataStream and Block vtables out of this
-// object. LoadAndApply is not matched yet. Field names are placeholders.
+// object. Field names are placeholders.
 
 extern "C" char* strcpy(char* destination, const char* source);
+extern "C" int sprintf(char* buffer, const char* format, ...);
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 
 class Stream {
@@ -84,6 +86,7 @@ public:
     struct BlockString : public Block {
         BlockString();
         ~BlockString();
+        virtual void Read(DataStream* stream);
         virtual void Write(DataStream* stream) const;
         int length; // +12
         char* text; // +16
@@ -94,6 +97,7 @@ public:
     virtual ~Persistence();
 
     void SetDataStream(DataStream* stream);
+    bool PeekBlock(Block& block);
     bool ReadBlock(Block& block);
     bool WriteBlock(const Block& block);
 
@@ -103,13 +107,26 @@ private:
 
 class CHudManager {
 public:
+    enum ThrottleMode { THROTTLE_MODE_INT_SIZE = 0x7fffffff };
+    enum SteeringMode { STEERING_MODE_INT_SIZE = 0x7fffffff };
+
+    void setThrottleMode(ThrottleMode mode);
+    void setSteeringMode(SteeringMode mode);
+
     static CHudManager* s_hudManager;
     unsigned char unknown0[0x1c];
     int steeringMode;   // +0x1c
     int throttleMode;   // +0x20
 };
 
-struct SStringManagerView {
+extern int gLang;
+
+class StringManager {
+public:
+    void loadPack(unsigned int pack);
+    void switchPack(unsigned int pack);
+    static bool isAsian(int language);
+
     int unknown0;
     int language;   // +4
 };
@@ -118,7 +135,14 @@ class Application {
 public:
     static Application* GetInstance();
     unsigned char unknown0[0x179e0];
-    SStringManagerView* stringManager;   // +0x179e0
+    StringManager* stringManager;   // +0x179e0
+};
+
+class MenuManager {
+public:
+    static MenuManager* getInstance();
+    void enableAsianFont(bool enabled);
+    void preloadGlyphs(bool all);
 };
 
 class StoryManager {
@@ -130,6 +154,11 @@ public:
 class SoundManager {
 public:
     static SoundManager* getInstance();
+    void setSfxVolume(float volume);
+    void setVfxVolume(float volume);
+    void setMusicVolume(float volume);
+    void setPlaylist(int playlist);
+    int getPlaylistIndexFromString(const char* name) const;
     float getSfxVolume() const;
     float getVfxVolume() const;
     float getMusicVolume() const;
@@ -147,6 +176,7 @@ namespace Menus {
 class OptionGameSettings {
 public:
     static int GetOrientation();
+    static void SetOrientation(int orientation);
 };
 }
 
@@ -260,6 +290,104 @@ bool Preferences::SampleAndSave(const char* name)
     SetDataStream(0);
     file.Close();
     return true;
+}
+
+// Reads the blocks that SampleAndSave writes and applies each one. A language given on the
+// command line (gLang, 8 when there is none) overrides the saved one. Returns false when the
+// file is missing or empty, when a block does not read, or for an unknown block id.
+bool Preferences::LoadAndApply(const char* name)
+{
+    FileStream file(name, 129);
+    if (!file.IsValid())
+        return false;
+    DataStream data(file, DataStream::NATIVE_ENDIAN);
+    SetDataStream(&data);
+    Application* application = Application::GetInstance();
+    CHudManager* hud = CHudManager::s_hudManager;
+    bool loaded = false;
+    if (file.Size() > 0) {
+        Block next;
+        BlockInt block;
+        BlockString playlist;
+        loaded = true;
+        while (loaded && PeekBlock(next)) {
+            switch (next.id) {
+            case -1: {
+                BlockInt version;
+                loaded = ReadBlock(version);
+                break;
+            }
+            case 0:
+                loaded = ReadBlock(block);
+                if (loaded)
+                    hud->setSteeringMode(static_cast<CHudManager::SteeringMode>(block.value));
+                break;
+            case 1:
+                loaded = ReadBlock(block);
+                if (loaded)
+                    hud->setThrottleMode(static_cast<CHudManager::ThrottleMode>(block.value));
+                // Retail falls through to the language block.
+            case 2:
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    if (gLang != 8)
+                        block.value = gLang;
+                    application->stringManager->loadPack(block.value);
+                    application->stringManager->switchPack(block.value);
+                    MenuManager::getInstance()->enableAsianFont(StringManager::isAsian(block.value));
+                    MenuManager::getInstance()->preloadGlyphs(true);
+                }
+                break;
+            case 3:
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    StoryManager* story = StoryManager::getInstance();
+                    if (block.value)
+                        story->flags |= 1;
+                    else
+                        story->flags &= ~1;
+                }
+                break;
+            case 4:
+                loaded = ReadBlock(block);
+                if (loaded)
+                    SoundManager::getInstance()->setSfxVolume(static_cast<float>(block.value) * 0.01);
+                break;
+            case 5:
+                loaded = ReadBlock(block);
+                if (loaded)
+                    SoundManager::getInstance()->setVfxVolume(static_cast<float>(block.value) * 0.01);
+                break;
+            case 6:
+                loaded = ReadBlock(block);
+                if (loaded) {
+                    // Unused text; retail passes the integer to a floating-point format.
+                    char text[100] = "";
+                    sprintf(text, "%f", block.value);
+                    SoundManager::getInstance()->setMusicVolume(static_cast<float>(block.value) * 0.01);
+                }
+                break;
+            case 7:
+                loaded = ReadBlock(playlist);
+                if (loaded) {
+                    int index = SoundManager::getInstance()->getPlaylistIndexFromString(playlist.text);
+                    SoundManager::getInstance()->setPlaylist(index);
+                }
+                break;
+            case 8:
+                loaded = ReadBlock(block);
+                if (loaded)
+                    Menus::OptionGameSettings::SetOrientation(block.value);
+                break;
+            default:
+                loaded = false;
+                break;
+            }
+        }
+    }
+    SetDataStream(0);
+    file.Close();
+    return loaded;
 }
 
 Preferences::~Preferences()
