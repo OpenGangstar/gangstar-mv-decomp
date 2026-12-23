@@ -267,6 +267,7 @@ public:
     void releaseWeaponInfos(WeaponInfos* infos) const;
     bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
     bool isWeaponUsable(Character& character, Weapon* weapon);
+    int nextWeapon(Character& character, WeaponInfos& infos, int step);
     static Weapon* createWeapon(int type);
     ISceneNode* setWeapon(Character& character, Weapon* weapon, bool leftHand);
     void setLHWeapon(Character& character, Weapon* weapon);
@@ -432,6 +433,26 @@ bool WeaponManager::isWeaponUsable(Character& character, Weapon* weapon)
     if (!character.isInAVehicle())
         return true;
     return isWeaponUsableFromVehicle(character, weapon);
+}
+
+// Selects the next unlocked weapon the character can use, wrapping at both ends of the list.
+int WeaponManager::nextWeapon(Character& character, WeaponInfos& infos, int step)
+{
+    int i = infos.current;
+    do {
+        i += step;
+        if (i > 15)
+            i = 1;
+        if (i < 1)
+            i = 15;
+        if (!infos.weapons[i]->isLocked()) {
+            if (isWeaponUsable(character, infos.weapons[i])) {
+                infos.current = i;
+                break;
+            }
+        }
+    } while (i != infos.current);
+    return infos.weapons[i]->getWeaponType();
 }
 
 Weapon* WeaponManager::createWeapon(int type)

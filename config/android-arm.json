@@ -21810,6 +21810,10 @@
           "kind": "code",
           "address": "0x2c7be9"
         },
+        "_ZN13WeaponManager10nextWeaponER9CharacterR11WeaponInfosi": {
+          "kind": "code",
+          "address": "0x2c7c0d"
+        },
         "_ZN13WeaponManager12createWeaponEi": {
           "kind": "code",
           "address": "0x2c7c6d"
