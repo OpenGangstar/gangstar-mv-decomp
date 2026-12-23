@@ -4709,13 +4709,6 @@
           "kind": "code",
           "address": "0x2beae9"
         }
-      },
-      "external_functions": {
-        "_ZNK5Gauge6draw2dEv": {
-          "address": "0x2ba01d",
-          "size": 112,
-          "sha256": "35b8c7fdf91dd458a908e91fe0d2f9a1143dc095d62a3d851fe59127abd9412f"
-        }
       }
     },
     "ui-menu-state-stubs": {
