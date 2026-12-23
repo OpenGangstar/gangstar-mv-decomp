@@ -67013,6 +67013,38 @@
           "kind": "code",
           "address": "0x28861d"
         },
+        "_ZN12GlobalTweaksD1Ev": {
+          "kind": "code",
+          "address": "0x2896a1"
+        },
+        "_ZN12PlayerDebugsD1Ev": {
+          "kind": "code",
+          "address": "0x2896c1"
+        },
+        "_ZN9NPCDebugsD1Ev": {
+          "kind": "code",
+          "address": "0x2896e1"
+        },
+        "_ZN11OptimTweaksD1Ev": {
+          "kind": "code",
+          "address": "0x289701"
+        },
+        "_ZN12GlobalTweaksD0Ev": {
+          "kind": "code",
+          "address": "0x289721"
+        },
+        "_ZN12PlayerDebugsD0Ev": {
+          "kind": "code",
+          "address": "0x289749"
+        },
+        "_ZN9NPCDebugsD0Ev": {
+          "kind": "code",
+          "address": "0x289771"
+        },
+        "_ZN11OptimTweaksD0Ev": {
+          "kind": "code",
+          "address": "0x289799"
+        },
         "_ZN11Application4InitEPN6glitch7IDeviceE": {
           "kind": "code",
           "address": "0x2899a9"
@@ -67427,6 +67459,11 @@
           "size": 116,
           "sha256": "01c62f73c8c5db59543830864d1f3e2b2b6fedaa6fd1509e45ec8babfcac33b9"
         },
+        "_ZN6glitch8debugger10CTweakableD2Ev": {
+          "address": "0x289641",
+          "size": 96,
+          "sha256": "32739cdb0164870d522e605f468a8f5d7061741b70825b97d7aaeed36f319169"
+        },
         "_ZN7Vehicle26RegisterCarSoundsCallbacksEv": {
           "address": "0x34bfe5",
           "size": 108,
@@ -67743,6 +67780,9 @@
         "_ZTV11Application": {
           "got_slot": "0x674638"
         },
+        "_ZTV11OptimTweaks": {
+          "got_slot": "0x676a80"
+        },
         "_ZTV12CGameFactory": {
           "got_slot": "0x6754dc"
         },
@@ -67763,6 +67803,9 @@
         },
         "_ZTV6IEvent": {
           "got_slot": "0x6744b4"
+        },
+        "_ZTV9NPCDebugs": {
+          "got_slot": "0x675bd8"
         },
         "_ZTVN6glitch14IEventReceiverE": {
           "got_slot": "0x6757f8"
@@ -68300,13 +68343,27 @@
       },
       "kept_weak": [
         "_ZN11OptimTweaks10onSetValueERKSs",
+        "_ZN11OptimTweaksD0Ev",
+        "_ZN11OptimTweaksD1Ev",
         "_ZN12CGameFactory11getInstanceEv",
         "_ZN12GlobalTweaks10onSetValueERKSs",
+        "_ZN12GlobalTweaksD0Ev",
+        "_ZN12GlobalTweaksD1Ev",
+        "_ZN12PlayerDebugsD0Ev",
+        "_ZN12PlayerDebugsD1Ev",
         "_ZN12StateMachine11switchStateI10GSMainMenuEEPT_v",
         "_ZN12StateMachine9pushStateI18GSInterruptLoadingEEPT_v",
         "_ZN13CLightFactory11getInstanceEv",
         "_ZN18WantedLevelManager11getInstanceEv",
-        "_ZN9IDrawable4compEPS_S0_"
+        "_ZN9IDrawable4compEPS_S0_",
+        "_ZN9NPCDebugsD0Ev",
+        "_ZN9NPCDebugsD1Ev"
+      ],
+      "discarded_definitions": [
+        "_ZN11OptimTweaksD2Ev",
+        "_ZN12GlobalTweaksD2Ev",
+        "_ZN12PlayerDebugsD2Ev",
+        "_ZN9NPCDebugsD2Ev"
       ]
     },
     "tu-cgame-factory": {

@@ -1043,10 +1043,12 @@ void tweakableSetRangeDesc(glitch::debugger::CTweakable* tweakable, const char* 
 
 // The constructors are header inlines (retail binds C1 WEAK, with no C2) that retail
 // calls from PostInit without inlining them; noinline keeps that. A key function
-// declared here and defined elsewhere keeps each vtable out of this file.
+// declared here and defined elsewhere keeps each vtable out of this file; `used` emits
+// the inline destructors that retail reaches through those vtables.
 class GlobalTweaks : public glitch::debugger::CTweakable {
 public:
     __attribute__((noinline)) GlobalTweaks();
+    virtual __attribute__((used)) ~GlobalTweaks() {}
     virtual void keyFunction();
 
     // Spawns the selected debug metatype when the "gDebugSpawn" tweak is set.
@@ -1060,17 +1062,21 @@ public:
 class PlayerDebugs : public glitch::debugger::CTweakable {
 public:
     __attribute__((noinline)) PlayerDebugs();
+    virtual __attribute__((used)) ~PlayerDebugs() {}
     virtual void keyFunction();
 };
 
 class NPCDebugs : public glitch::debugger::CTweakable {
 public:
     NPCDebugs();
+    virtual __attribute__((used)) ~NPCDebugs() {}
+    virtual void keyFunction();
 };
 
 class OptimTweaks : public glitch::debugger::CTweakable {
 public:
     OptimTweaks();
+    virtual __attribute__((used)) ~OptimTweaks() {}
     virtual void keyFunction();
     virtual void onSetValue(const std::string& name);
 };
