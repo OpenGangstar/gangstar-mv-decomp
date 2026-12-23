@@ -3,7 +3,7 @@
 5 of 6 attempts used. The preserved source is attempt 4: 5152 of 5176 bytes,
 3539 bytes different, with every branch, constant and callee of the listing
 present. It is `GS3DStuffLoad.patch`, which applies to `GS3DStuff.cpp` after
-`GS3DStuffCompileCallback.patch`. It is not selected and counts for nothing.
+the selected `SCustomBatchCompileCallback::operator()`. It is not selected and counts for nothing.
 
 | Attempt | Form | Bytes | Different | Instructions alike |
 |---|---|---|---|---|

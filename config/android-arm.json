@@ -50012,7 +50012,8 @@
         "-mtune=xscale",
         "-fno-strict-aliasing",
         "-fstack-protector",
-        "-fno-short-enums"
+        "-fno-short-enums",
+        "-finline-limit=80"
       ],
       "symbols": {
         "_ZN9StateBaseD1Ev": {
@@ -50534,6 +50535,10 @@
         "_ZN9GS3DStuff18setPerformanceTypeEPKc": {
           "kind": "code",
           "address": "0x290bb5"
+        },
+        "_ZN27SCustomBatchCompileCallbackclEPN6glitch5scene10CBatchMeshEPvRKNS1_12SCompileInfoE": {
+          "kind": "code",
+          "address": "0x296b0d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -50707,6 +50712,11 @@
           "size": 44,
           "sha256": "169d480c3445a74adf99b973481ffd2e7bd0fd6a7737fc8422524c42b9359a0f"
         },
+        "_ZN16CollisionBodyDefC1Ev": {
+          "address": "0x2914e1",
+          "size": 56,
+          "sha256": "4e86d24f0c453da411d874766fd981039e005b48610417e330155b23352ebe66"
+        },
         "_ZN16PhysicAttributes10CleanWorldEv": {
           "address": "0x2a5675",
           "size": 216,
@@ -50796,6 +50806,16 @@
           "address": "0x2d5f3d",
           "size": 1720,
           "sha256": "d987745520408be3f900256fb9a23d79990dde0a7f965c1245f1731f8358f0ac"
+        },
+        "_ZN25CCustomBatchGridSceneNode20CreateCollisionsListERKN6glitch5scene12SCompileInfoEPNS1_10CBatchMesh8SSegmentEP11SSegmentExtRKNS0_4core8CMatrix4IfEE": {
+          "address": "0x2d161d",
+          "size": 4840,
+          "sha256": "65057c707c5f9efab4c0d18be6388ac09506d37284d42fa4a27a2565aba3c7e3"
+        },
+        "_ZN27SCustomBatchCompileCallback18CreateStaticBodiesEPN6glitch5scene10ISceneNodeEPv": {
+          "address": "0x295131",
+          "size": 1472,
+          "sha256": "41820b8da355daa2904984b3ec793752b0f31c71ac0e86875da59a9f1748f1fc"
         },
         "_ZN3Map12FreeInstanceEv": {
           "address": "0x2baead",
@@ -50992,6 +51012,26 @@
           "size": 212,
           "sha256": "c2b53053c75def1886877676f311151a072f699d6ab94f687662c01b99d9c4a5"
         },
+        "_ZN9stlp_priv12_String_baseIcSaIcEE17_M_allocate_blockEj": {
+          "address": "0x289b39",
+          "size": 68,
+          "sha256": "51a65a11136d127ea70796a5009a859a6b691ec870e5b389c2733f21b62ad129"
+        },
+        "_ZN9stlp_priv12_String_baseIcSaIcEE19_M_deallocate_blockEv": {
+          "address": "0x283be9",
+          "size": 36,
+          "sha256": "3a002a3b5f1bb5fc42939008c76957a4acc40a00120f48344a300f97b25a25f3"
+        },
+        "_ZN9stlp_priv8_Rb_treeISsSt4lessISsESt4pairIKSsSsENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE13insert_uniqueENS_17_Rb_tree_iteratorIS5_S9_EERKS5_": {
+          "address": "0x295e85",
+          "size": 518,
+          "sha256": "7a64895467fdb24950cd754ed41f1d50cc5ca88c532113769ffb667244db6100"
+        },
+        "_ZN9stlp_priv8_Rb_treeISsSt4lessISsESt4pairIKSsjENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE13insert_uniqueENS_17_Rb_tree_iteratorIS5_S9_EERKS5_": {
+          "address": "0x295ae5",
+          "size": 518,
+          "sha256": "ea5689a1f40e06a0292ee6cbd82926452e33564324a1fcf09c2525246ccde696"
+        },
         "_ZNK11Application19GetScreenDimensionsERiS0_": {
           "address": "0x2836cd",
           "size": 28,
@@ -51017,6 +51057,16 @@
           "size": 4,
           "sha256": "47b8ec98a0a3c95c85b7ed309d53b0666ed66135c0b5e2e6c0ef8a03e713208c"
         },
+        "_ZNK6glitch5scene10ISceneNode9getParentEv": {
+          "address": "0x3e9671",
+          "size": 6,
+          "sha256": "ccc6a42a13ddebe7707591d9ac480ae781757f9cb3ed8ade6b2a6756ff6cb7b8"
+        },
+        "_ZNK6glitch5scene13CSceneManager22getCurrentRenderedNodeEPPvPi": {
+          "address": "0x3dad69",
+          "size": 26,
+          "sha256": "e89935fc06d1cff2d2282d866bfae15c43fd3d21be155f1641b4421027aff012"
+        },
         "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
           "address": "0x439319",
           "size": 52,
@@ -51031,6 +51081,36 @@
           "address": "0x4336a1",
           "size": 52,
           "sha256": "44ef12a106aea715ef916dcd0e914ef803670992abf0f250e4003923be6ed6f4"
+        },
+        "_ZNK9stlp_priv8_Rb_treeISsSt4lessISsESt4pairIKSsSsENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE14_M_lower_boundIPKcEEPNS_18_Rb_tree_node_baseERKT_": {
+          "address": "0x296279",
+          "size": 140,
+          "sha256": "b85ded9b14577712638c9057c14fb8a8ea8ab0d8a2fec8cf9eb4373b7a864414"
+        },
+        "_ZNK9stlp_priv8_Rb_treeISsSt4lessISsESt4pairIKSsjENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE14_M_lower_boundIPKcEEPNS_18_Rb_tree_node_baseERKT_": {
+          "address": "0x2961ed",
+          "size": 140,
+          "sha256": "69b9d31070241b638ca8a334ea7eef94b8677b04d0c1eac63dfab5829e992010"
+        },
+        "_ZNSs9_M_assignEPKcS0_": {
+          "address": "0x28aa8d",
+          "size": 168,
+          "sha256": "36b3fca8c0abc6e675dcc5d09f99210ebe00ec3b238b997f83b9fe9310f1b85d"
+        },
+        "_ZNSsC1EPKcRKSaIcE": {
+          "address": "0x28a0c1",
+          "size": 34,
+          "sha256": "404cae5d60d018c68c7e18f15cfaaddface460ecbaae63a3956d4808df1e5c64"
+        },
+        "_ZNSsC1ERKSs": {
+          "address": "0x289be5",
+          "size": 40,
+          "sha256": "4fd04ad7b44318886de7392a572973e214d2243ddc0f214c953ed4afb895fb23"
+        },
+        "_ZStltIcSt11char_traitsIcESaIcEEbRKSbIT_T0_T1_ES8_": {
+          "address": "0x283d1d",
+          "size": 80,
+          "sha256": "ea845b18c2a23db8137922a0eccfec698e0ffca333dd5bb37df8c0af8add7b42"
         },
         "_ZdaPv": {
           "address": "0x281419",
@@ -51389,6 +51469,15 @@
         "g_collisionUpperDistance": {
           "got_slot": "0x6749dc"
         },
+        "g_neonNameMap": {
+          "got_slot": "0x67706c"
+        },
+        "g_neonSourceTarget": {
+          "got_slot": "0x6752e0"
+        },
+        "g_numCapping": {
+          "got_slot": "0x676250"
+        },
         "g_numSavedCapping": {
           "got_slot": "0x675f78"
         },
@@ -51397,15 +51486,63 @@
         }
       },
       "local_rodata": {
+        ".rodata._ZL10meshSuffix": {
+          "address": "0x5c21cc",
+          "size": 8,
+          "sha256": "3a22e2cbec053c3ff35a5f7eea432662a92460e815d0d1e25cecefe408b499c3",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL10propPrefix": {
+          "address": "0x5b8544",
+          "size": 8,
+          "sha256": "0e2ffe80c0d76229de16c4039015d95fb06726f0046ff808c438704c5f1ca0e6"
+        },
+        ".rodata._ZL11cappingName": {
+          "address": "0x5b85a8",
+          "size": 8,
+          "sha256": "87a5952b73c666a19ef401c8b1cb04610d4503905fe51d4654c27cf3c378e38a"
+        },
+        ".rodata._ZL11lampostName": {
+          "address": "0x5b8528",
+          "size": 12,
+          "sha256": "fe9a0c48cee4d555b08e14d8d1b5e05e79a50cbb2430606bc4e1bb04d6e19fe3"
+        },
         ".rodata._ZL12jumpNodeName": {
           "address": "0x5b83d4",
           "size": 8,
           "sha256": "089985e361ed14a05e3ae164d7f2312a11e001b6f32c30a4c66da696020a1cb3"
         },
+        ".rodata._ZL12lamppostName": {
+          "address": "0x5b851c",
+          "size": 12,
+          "sha256": "1a9eeba1f3fcf26d8dfcf03ad77526309424a494c0ea580ea3e7c6ee70739608"
+        },
+        ".rodata._ZL12swimmingName": {
+          "address": "0x5b85c8",
+          "size": 12,
+          "sha256": "74a6213258c00f29caae18ee1729e340b7b185f732640581545b925a752a7fe6"
+        },
+        ".rodata._ZL13billboardName": {
+          "address": "0x5b8564",
+          "size": 12,
+          "sha256": "3eb7d4d0ba38bee4defe0462acf32f00c78020ab107fa152be470544394ba611"
+        },
         ".rodata._ZL13cityPartsFile": {
           "address": "0x5b8378",
           "size": 20,
           "sha256": "767907bd2ecc7a738fb1b61bc9dfe184aa7757cae64ac75567b1986c0acc2f12"
+        },
+        ".rodata._ZL13colimaconName": {
+          "address": "0x5b85bc",
+          "size": 12,
+          "sha256": "eeadc9b79cdf61b7a1b4e1d6e35fd053f55f1dffb17a80907f409d69f1e23718"
+        },
+        ".rodata._ZL13hiddencapName": {
+          "address": "0x5b85b0",
+          "size": 12,
+          "sha256": "817e4c2a214319283fd1d8347fc1c8a949221681b41a40f5aa6df54b2cd602c3"
         },
         ".rodata._ZL13pivotNodeName": {
           "address": "0x5b8370",
@@ -51422,15 +51559,50 @@
           "size": 12,
           "sha256": "d0bbe3769c36284c47d323902d2d8af7092a4ddc5df9dd764158919f97bd932f"
         },
+        ".rodata._ZL13upperPropName": {
+          "address": "0x5b854c",
+          "size": 8,
+          "sha256": "f773a43b457fde44a2701cb8bf9a67abdffaa29db66cc2345f024c7378ec3a89"
+        },
+        ".rodata._ZL14lowerCoverName": {
+          "address": "0x5b855c",
+          "size": 8,
+          "sha256": "9fdce3bd442874b0540c1308eed6fad0bc6dbae9f2791c2fcbf487c5c0983029"
+        },
         ".rodata._ZL15gs3dStuffSource": {
           "address": "0x5b838c",
           "size": 64,
           "sha256": "6e648de1b5cd94615963a77071fc04021fcd8e3413f699dc3b1b2bc284f3f9c6"
         },
+        ".rodata._ZL16lowerCappingName": {
+          "address": "0x5b857c",
+          "size": 8,
+          "sha256": "638597a6d5005d8393b76ecbbb1cf077f66fbb8bff94506a4b5fb2b0316fc20a"
+        },
         ".rodata._ZL17lowerJumpNodeName": {
           "address": "0x5b83dc",
           "size": 8,
           "sha256": "25de4797dfe462d7a43d20dfbe531771c932df0032018b701117130439cf54cb"
+        },
+        ".rodata._ZL17lowerSwimmingName": {
+          "address": "0x5b859c",
+          "size": 12,
+          "sha256": "576d8985234de1b6c40878e584ae5be688b4efa9082128f253175d6074992a70"
+        },
+        ".rodata._ZL18lowerBillboardName": {
+          "address": "0x5b8570",
+          "size": 12,
+          "sha256": "9034be2b884d2f8e93b96b2e7004bc982a28296ec5e6f4757a7e958fa3e8f45a"
+        },
+        ".rodata._ZL18lowerColimaconName": {
+          "address": "0x5b8590",
+          "size": 12,
+          "sha256": "a2cce82042deeefce5ed57fbd8bbdf70dd27204106a81b4f74bf906d8c2fefc3"
+        },
+        ".rodata._ZL18lowerHiddencapName": {
+          "address": "0x5b8584",
+          "size": 12,
+          "sha256": "db92decd8df5bb34ef393e21b1be186effb2525edaa253ef8964b89ccfd8064c"
         },
         ".rodata._ZL18lowerPlaneNodeName": {
           "address": "0x5d0920",
@@ -51449,6 +51621,43 @@
           "address": "0x5b83f0",
           "size": 36,
           "sha256": "8208942cdcd7d283d9c1c0937c989536ccc852b3f767dd29fa40aaa7df7670be"
+        },
+        ".rodata._ZL8meshName": {
+          "address": "0x5bb594",
+          "size": 8,
+          "sha256": "79fc1bcaa7e0d272f7f61e723cf8830ce856bcdeb22c7ce51fd5a3eb279a6dbc",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
+        },
+        ".rodata._ZL8neonName": {
+          "address": "0x5b853c",
+          "size": 8,
+          "sha256": "7308d2c7f9c869c13b05d68b446a44e1f3d4f78d9c5633cb892359e199c90066"
+        },
+        ".rodata._ZL8propName": {
+          "address": "0x5c94a8",
+          "size": 8,
+          "sha256": "9c5b953f11c2b9463f6767d68468ca52512e4b1ac01bf67b19916c6f22a26249",
+          "merged_foreign": true,
+          "suffix": true
+        },
+        ".rodata._ZL9coverName": {
+          "address": "0x5b7c64",
+          "size": 8,
+          "sha256": "8c60efeaa60d02cf406aa4181acf441bd76568f738f68b33f8f3c2ea1f361364",
+          "merged_foreign": true,
+          "suffix": true
+        },
+        ".rodata._ZL9lightName": {
+          "address": "0x5b8534",
+          "size": 8,
+          "sha256": "88fe33c200730ade79f237c6b6237437f8e13998e4ac4c5349e16710e4e63b18"
+        },
+        ".rodata._ZL9pivotName": {
+          "address": "0x5b8554",
+          "size": 8,
+          "sha256": "1b703b0035a91ebfd90fe8d3e4a97dc0e10c6ee24ea04e9f75ba01a5d6545070"
         },
         ".rodata.str1.4": {
           "address": "0x5b8414",
@@ -51491,7 +51700,6 @@
         }
       },
       "extra_definitions": [
-        "_ZN27SCustomBatchCompileCallbackclEPN6glitch5scene10CBatchMeshEPvRKNS1_12SCompileInfoE",
         "_ZN6glitch5scene23ISegmentCompileCallbackD0Ev",
         "_ZN6glitch5scene23ISegmentCompileCallbackD1Ev",
         "_ZTV14IEventReceiver",
