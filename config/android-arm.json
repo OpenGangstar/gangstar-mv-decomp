@@ -80311,6 +80311,11 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "_ZN10DataStream21ReadAndAllocateStringEv": {
+          "address": "0x3698d5",
+          "size": 72,
+          "sha256": "273e2d21c9c0cfc68d103119a448d1632362677add2483443c77642b7b6709c8"
         }
       },
       "external_globals": {
@@ -80366,7 +80371,13 @@
       },
       "extra_definitions": [
         "_ZTV7Mission"
-      ]
+      ],
+      "comdat_referrers": {
+        "_ZTV7Mission": {
+          "sha256": "ecf20d73b5649133f744e239430473aa8f36a42dcec97054965e10cbaf677512",
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b"
+        }
+      }
     },
     "tu-on-foot-control-handler": {
       "source": "src/game/input/OnFootControlHandler.cpp",
