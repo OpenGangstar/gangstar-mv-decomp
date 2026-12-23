@@ -40178,6 +40178,10 @@
         "_ZN11CoverObjectC2Ev": {
           "kind": "code",
           "address": "0x31e129"
+        },
+        "_ZN11CoverObject4LoadERKN7Structs11CoverObjectE": {
+          "address": "0x31dea9",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -40186,6 +40190,16 @@
         "file_symbol_index": 12278
       },
       "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN6glitch7collada15CColladaFactoryE": {
+          "address": "0x2a1ec9",
+          "size": 624,
+          "sha256": "4500131a263a95a749401f56b7589b1f099c07ea7e42962013b00e3805282ca6"
+        },
         "_ZN11LevelObjectC2Ev": {
           "address": "0x29f615",
           "size": 80,
@@ -40196,15 +40210,58 @@
           "size": 136,
           "sha256": "15ca1daa9dc6b0214a221a8608c970cf22e52be324d2455638658796af5d0bc6"
         },
+        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
+          "address": "0x28e7bd",
+          "size": 36,
+          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
+          "address": "0x567a29",
+          "size": 76,
+          "sha256": "6c8ff773a0c04f0740115ed77bdd000c5a603c5e223688a18567a7cd6e95a578"
+        },
+        "_ZN6b2Body8SetXFormERK6b2Vec2f": {
+          "address": "0x567565",
+          "size": 300,
+          "sha256": "24da8edfd5a01e2c0c1069d9cb20adbe6d0ba0f93a68e2244997340584370fb4"
+        },
+        "_ZN7b2World10CreateBodyEPK9b2BodyDef": {
+          "address": "0x56cc2d",
+          "size": 76,
+          "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
+        },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
           "size": 204,
           "sha256": "935c66a2a467bcd081f19939c0e6988c28749c0298a4932591b9af404ed3ecc7"
         },
+        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
+          "address": "0x2a5af1",
+          "size": 82,
+          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
           "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fadd": {
+          "address": "0x27efdc",
+          "size": 12,
+          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
+          "plt_got": "0x673f94"
+        },
+        "__aeabi_fdiv": {
+          "address": "0x27f0b4",
+          "size": 12,
+          "sha256": "bd263cb88bffb141fab3d192649cb86ade91f6c36961cc7f7891b5aa0a7ebe10",
+          "plt_got": "0x673fdc"
+        },
+        "__aeabi_fmul": {
+          "address": "0x27f18c",
+          "size": 12,
+          "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
+          "plt_got": "0x674024"
         }
       },
       "external_globals": {
@@ -40213,6 +40270,9 @@
         },
         "_ZTV11CoverObject": {
           "got_slot": "0x675f5c"
+        },
+        "_ZTV12b2PolygonDef": {
+          "got_slot": "0x677134"
         }
       },
       "extra_definitions": [
@@ -40222,6 +40282,13 @@
         "_ZTV11CoverObject": {
           "sha256": "493960cba0eb336ebd426c8b6703c9c1de6aca528d8cbf2a02c9e8cf4db7d942",
           "relocations_sha256": "15858f58e3a787e8a0270400fcfdccf2b937c9bfe8375912a3748d479c71e125"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5bd6b8",
+          "size": 68,
+          "sha256": "9abc88af5775a6921dabd0760ad8f8089b74a15aab2fd463c579de75961df7af"
         }
       }
     },
