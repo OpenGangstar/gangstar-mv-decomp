@@ -1817,6 +1817,10 @@
           "kind": "code",
           "address": "0x346d89"
         },
+        "_ZNK7Vehicle11getPropertyEi": {
+          "kind": "code",
+          "address": "0x346e8d"
+        },
         "_ZN7Vehicle4rentEb": {
           "kind": "code",
           "address": "0x346f91"
@@ -2128,6 +2132,10 @@
         "_ZN7Vehicle12HandleLightsEf": {
           "kind": "code",
           "address": "0x34f1e9"
+        },
+        "_ZN7Vehicle7explodeEbb": {
+          "kind": "code",
+          "address": "0x34f421"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -2292,6 +2300,11 @@
           "size": 64,
           "sha256": "1509bb89e71a62c71f388f136d22153f4d4d3c8eb7ba6bcb283fd1336a9c70af"
         },
+        "_ZN16CCarMorphingMesh13addBackWeightEf": {
+          "address": "0x2da371",
+          "size": 38,
+          "sha256": "3e1e58159f5285533f7258fa30b673db9e0b57858c7ce7f1e7017c427e847203"
+        },
         "_ZN16CCarMorphingMesh13getBackWeightEv": {
           "address": "0x2da341",
           "size": 18,
@@ -2301,6 +2314,11 @@
           "address": "0x2da2f5",
           "size": 66,
           "sha256": "0244516d1cec12dd8be48a1c6385c488d892a9ca548c78fc14c53eb1011a62ce"
+        },
+        "_ZN16CCarMorphingMesh14addFrontWeightEf": {
+          "address": "0x2da355",
+          "size": 26,
+          "sha256": "ed0c0285129e38fe2855f6adaf458ad71fa37e201f889a86d833e59209dde510"
         },
         "_ZN16CCarMorphingMesh14getFrontWeightEv": {
           "address": "0x2da339",
@@ -2372,10 +2390,20 @@
           "size": 52,
           "sha256": "dc41db45f968f1991365fafadbc1b39479a7aed503bcdf967001d6a1ee40ab21"
         },
+        "_ZN17GameObjectManager5isCopEPK9Character": {
+          "address": "0x29e599",
+          "size": 22,
+          "sha256": "0ffd9c5006ab509c2cebac111b5c1c74e0de32257c2b24e95b54bf59726a199e"
+        },
         "_ZN17GameObjectManager6isBoatEP11LevelObject": {
           "address": "0x29e51d",
           "size": 22,
           "sha256": "7e2260f18725605d575dd3365538d0ae8f589033026fece997e38f5a67978ce7"
+        },
+        "_ZN17GameObjectManager7despawnEP11LevelObject": {
+          "address": "0x29d97d",
+          "size": 136,
+          "sha256": "ba0967db7068fbce0520e2122a95ed190f7d50fcc96d2ac326cc2df25ca07be7"
         },
         "_ZN17GameObjectManager8GetFirstEi": {
           "address": "0x29da61",
@@ -2387,10 +2415,25 @@
           "size": 52,
           "sha256": "4045350c5269f1022c7aeaa50f6719b2a0e1d4f36a0e5b5169146b3777ac45e3"
         },
+        "_ZN18AchievementManager22recordDestroyedVehicleERK7Vehicle": {
+          "address": "0x2cd511",
+          "size": 40,
+          "sha256": "e2fb4d2ddf9b2b98e2fa19c7cc57d0a900d675bd3c85bec92f4ead906c336234"
+        },
         "_ZN18CarSoundParametersD1Ev": {
           "address": "0x36a1b5",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZN18WantedLevelManager11getInstanceEv": {
+          "address": "0x28861d",
+          "size": 56,
+          "sha256": "bdde3531aa45f7bf8d6c28772ec691b386f14585267637d90cdd0aa171251cd5"
+        },
+        "_ZN18WantedLevelManager21incrementMayhemPointsEi": {
+          "address": "0x2c9fa1",
+          "size": 208,
+          "sha256": "70ba72f09948efc2678ae7622a60f6c98b88c91d320a43667672f838157329a5"
         },
         "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
           "address": "0x283bc5",
@@ -2527,6 +2570,16 @@
           "size": 236,
           "sha256": "2c97cbb0410b4c838fd8a30ba49e9c65a4c34c68de36db4d1ab4c972bca0a4ce"
         },
+        "_ZN9Explosion13drawExplosionEiRKN6glitch4core8vector3dIfEES3_": {
+          "address": "0x2c3b81",
+          "size": 152,
+          "sha256": "49ffdd81f4e1b7932131f64023ea43b5d31cef3c575cd21bcead167afbf6b46a"
+        },
+        "_ZN9Explosion20applyExplosionDamageEP11LevelObjectS1_N6glitch4core8vector3dIfEEfib": {
+          "address": "0x2c373d",
+          "size": 864,
+          "sha256": "2142e7227a8b002e87b93a76db7bc7412474b4c1822857ddb1751cd1c45577c4"
+        },
         "_ZN9GS3DStuff11GetTrailMgrEv": {
           "address": "0x28e83d",
           "size": 20,
@@ -2556,6 +2609,11 @@
           "address": "0x28e87d",
           "size": 2,
           "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
+        },
+        "_ZNK11LevelObject11getPropertyEi": {
+          "address": "0x29f4f5",
+          "size": 74,
+          "sha256": "4e60232cba3341fe1816bdac01fb3acaca38ca068c9a1795bdd0265257b7fda6"
         },
         "_ZNK11LevelObject9isEnabledEv": {
           "address": "0x29f721",
@@ -2744,6 +2802,9 @@
         "_Z22doorTransitionCallbackPN6glitch5scene19ITimelineControllerEPv": {
           "got_slot": "0x6769cc"
         },
+        "_Z28VehicleExplosionAnimCallbackPN6glitch5scene19ITimelineControllerEPv": {
+          "got_slot": "0x675570"
+        },
         "_ZN11CHudManager12s_hudManagerE": {
           "got_slot": "0x67702c"
         },
@@ -2779,6 +2840,9 @@
         },
         "_ZN17GameObjectManager5s_gomE": {
           "got_slot": "0x675d34"
+        },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
@@ -2898,10 +2962,15 @@
           "address": "0x5c2494",
           "size": 56,
           "sha256": "b43e8fab245ae9bff517dff7670cdcb8a2fd8980237750ba2f4bea34871eaeaf"
+        },
+        ".rodata._ZNK7Vehicle11getPropertyEi": {
+          "address": "0x5c24cc",
+          "size": 324,
+          "sha256": "0b3985d6c2cb7f0d12044574588009f0f141d30249923e876a1d4cd24bcae1fb"
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.120": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.123": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -2909,7 +2978,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.120"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.123"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
