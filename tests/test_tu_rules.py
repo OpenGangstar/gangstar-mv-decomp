@@ -336,7 +336,9 @@ class VtableComdatTests(unittest.TestCase):
             "comdat_referrers": {EVTABLE: {"sha256": "0" * 64, "relocations_sha256": "0" * 64},
                                  VTABLE: {"sha256": "0" * 64, "relocations_sha256": "0" * 64}}}
     REMOVED = {STEP: [STEP, "0x3459c5", 2, 2], DTOR1: [DTOR1, "0x3459d5", 24, 2], DTOR0: [DTOR0, "0x346bf9", 32, 2]}
-    LAYOUT = ({".text." + STEP: 0x3459c4, ".text." + DTOR1: 0x3459d4, ".text." + DTOR0: 0x346bf8}, {})
+    # selected_layout is keyed by section index: {index: (section, address, size, symbols)}.
+    LAYOUT = ({1: (".text." + STEP, 0x3459c4, 2, []), 3: (".text." + DTOR1, 0x3459d4, 8, []),
+               4: (".text." + DTOR0, 0x346bf8, 8, [])}, {})
     EXTRAS = [vtable_extra(VTABLE), vtable_extra(EVTABLE, address=0x64fe18, size=24, retail=20),
               {"name": KEY, "section": ".text." + KEY, "address": 0x34bcac, "size": 8, "retail_size": 588,
                "compiled_size": 8, "nobits": False}]
@@ -565,7 +567,7 @@ class TuModeTests(unittest.TestCase):
             "symbols": {"_ZN1A1fEv": {"kind": "code", "address": "0x101"},
                         "_ZN1A1gEv": {"kind": "code", "address": "0x111"}}}
     REMOVED = {"_ZN1A1fEv": ["_ZN1A1fEv", "0x101", 8, 1], "_ZN1A1gEv": ["_ZN1A1gEv", "0x111", 8, 2]}
-    LAYOUT = ({".text._ZN1A1fEv": 0x100, ".text._ZN1A1gEv": 0x110}, {})
+    LAYOUT = ({1: (".text._ZN1A1fEv", 0x100, 8, []), 2: (".text._ZN1A1gEv", 0x110, 8, [])}, {})
 
     def comdat(self, compiled, sites):
         with patch.object(g, "selected_layout", return_value=self.LAYOUT), \

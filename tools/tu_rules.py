@@ -27,6 +27,22 @@ Rules:
 6. ``section_companions`` and ``oversize_bounds`` are legacy-only. TU units must
    not spell a GCC clone name (``.clone.N``, ``.constprop.N``, ``.isra.N``,
    ``.part.N``) in source.
+7. got-tools-v3.7.6: a legacy unit on ``config/tu-profile-units.txt`` (a closed
+   bespoke verification profile) may coexist with the TU unit of its TU. It must
+   exist, stay a legacy unit (no ``"tu"``, on the legacy list) and keep a bespoke
+   mode (not default, ``miami_got_generic_v1`` or ``miami_tu_v1``); no TU unit may
+   select one of its symbols or addresses. The list may only shrink against
+   ``TU_BASE_REF``; while the base lacks it, it must be a subset of
+   ``PROFILE_SEED``. The build.py profile locks are unchanged. Lines are
+   ``unit<TAB>kind<TAB>reason``: kind ``profile`` (reason ``profile``) as above, or
+   ``residual``: a default/generic-mode legacy unit that cannot join its TU unit
+   for the written reason (e.g. flags the TU unit cannot take).
+8. got-tools-v3.7.6: a ``foreign_comdats`` extra must lie in another TU and a
+   ``merged_foreign`` local_rodata span outside the unit's own TU runs; neither
+   uses the exception list. got_generic proves their bytes against retail.
+9. got-tools-v3.7.6: a local extra standing in for a LOCAL ``.clone.N`` that
+   config/tu.tsv does not list is accepted when the clone is in the unit TU's
+   .symtab file group and both tu.tsv neighbours belong to the unit TU.
 """
 
 from __future__ import annotations
@@ -41,6 +57,63 @@ from pathlib import Path, PurePosixPath
 TU_MODE = "miami_tu_v1"
 LEGACY_LIST = "config/tu-legacy-units.txt"
 EXCEPTION_LIST = "config/tu-extra-exceptions.txt"
+PROFILE_LIST = "config/tu-profile-units.txt"
+PLAIN_MODES = ("default", "miami_got_generic_v1", TU_MODE)
+# got-tools-v3.7.6: the seed lines (unit<TAB>kind<TAB>reason): the 45 bespoke-profile units on
+# origin/main 2083cf4 and the residuals from the coordinator's rollout/residuals.tsv. The list file may be created only as a subset of these
+# exact lines; after that it may only shrink against the base.
+COEXIST_KINDS = ("profile", "residual")
+RESIDUAL_MODES = ("default", "miami_got_generic_v1")
+PROFILE_SEED = frozenset((
+    "achievement-update-rule\tprofile\tprofile",
+    "achievement-update-stat\tprofile\tprofile",
+    "achievements-localization\tprofile\tprofile",
+    "animobject-constructors\tprofile\tprofile",
+    "application-instance\tprofile\tprofile",
+    "buffer-stream-constructors\tprofile\tprofile",
+    "buffer-stream-read-string\tprofile\tprofile",
+    "buffer-stream-reserve-buffer\tprofile\tprofile",
+    "camera-init\tprofile\tprofile",
+    "camera-manager-update\tprofile\tprofile",
+    "car-sounds-unregister\tprofile\tprofile",
+    "character-blood-puddle-objects\tprofile\tprofile",
+    "character-free-blood-objects\tprofile\tprofile",
+    "character-onspawn\tprofile\tprofile",
+    "character-remove-collisions\tprofile\tprofile",
+    "driving-hud-show\tprofile\tprofile",
+    "file-manager-constructors\tprofile\tprofile",
+    "file-stream-exists\tprofile\tprofile",
+    "file-stream-load\tprofile\tprofile",
+    "follow-camera-update\tprofile\tprofile",
+    "game-object-manager-create-from-metatype\tprofile\tprofile",
+    "game-object-manager-load-metatypes\tprofile\tprofile",
+    "game-object-manager-load-spawn-points\tprofile\tprofile",
+    "hit-warning-constructors\tprofile\tprofile",
+    "hit-warning-destructors\tprofile\tprofile",
+    "hud-element-destructors\tprofile\tprofile",
+    "hud-manager-blink\tprofile\tprofile",
+    "item-setup-scene-node\tprofile\tprofile",
+    "level-object-drop-scene-node\tprofile\tprofile",
+    "menu-focus-family\tprofile\tprofile",
+    "menu-manager-constructors\tprofile\tprofile",
+    "mission-condition-be-quick-destructors\tprofile\tprofile",
+    "mission-condition-protect-car-destructors\tprofile\tprofile",
+    "objective-update-localization\tprofile\tprofile",
+    "race-reset\tprofile\tprofile",
+    "scene-node-manager-get-pool-id\tprofile\tprofile",
+    "side-mission-next-timer\tprofile\tprofile",
+    "soundfade-clean\tprofile\tprofile",
+    "spawn-npc\tprofile\tprofile",
+    "statistics-constructors\tprofile\tprofile",
+    "stream-write-stream\tprofile\tprofile",
+    "structs-spawnpoint-read\tprofile\tprofile",
+    "structs-vehicle-read\tprofile\tprofile",
+    "warmup-family\tprofile\tprofile",
+    "weapon-destructors\tprofile\tprofile",
+    "setup-render-layer\tresidual\tneeds -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)",
+    "file-manager-names\tresidual\tStringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)",
+    "hud-wanted-meter-draw2d-thunk\tresidual\tverified thunk whose target WantedMeter::draw2d is unmatched (near miss); a TU unit cannot emit the thunk without defining draw2d (rendering)",
+))
 TABLES = ("config/tu.tsv", "config/tu-data.tsv")
 LEGACY_ONLY_KEYS = ("section_companions", "oversize_bounds")
 # Matches anywhere in the source text, string literals and comments included, so an asm label or
@@ -89,6 +162,41 @@ def read_symbols(path):
     return found
 
 
+CLONE_NAME = re.compile(r".+\.clone\.[0-9]+")
+
+
+def read_local_clones(path):
+    """got-tools-v3.7.6: LOCAL FUNC `.clone.N` symbols of .symtab by name:
+    [(value, size, preceding_local_file)]."""
+    found = {}
+    with open(path, encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            if (row["binding"] == "0" and row["type"] == "2" and row["section"] == ".text" and row["value"]
+                    and CLONE_NAME.fullmatch(row["name"]) and row["preceding_local_file"].isdigit()):
+                found.setdefault(row["name"], []).append(
+                    (int(row["value"], 16), int(row["size"]), int(row["preceding_local_file"])))
+    return found
+
+
+def clone_location_error(rows, clones, retail_name, address, key):
+    """got-tools-v3.7.6 (F): why *retail_name* at *address* is not a local clone of TU *key*, or
+    None. It must be one LOCAL FUNC `.clone.N` symbol at that address whose .symtab file group is
+    the TU's file symbol, and the nearest tu.tsv rows below and above it must both be resolved
+    rows of the same TU, so no other TU's function lies between them."""
+    matches = clones.get(retail_name, [])
+    if len(matches) != 1 or matches[0][0] & ~1 != address & ~1:
+        return f"{retail_name} is not one LOCAL FUNC .clone.N symbol at {address & ~1:#x}"
+    if key is None or str(matches[0][2]) != key[1]:
+        return f"{retail_name} is not in the .symtab file group of the unit TU"
+    below = [a for a in rows if a < address & ~1]
+    above = [a for a in rows if a > address & ~1]
+    for side in (max(below, default=None), min(above, default=None)):
+        row = rows.get(side)
+        if row is None or (row["tu"], row["file_symbol_index"]) != key:
+            return f"a tu.tsv neighbour of {address & ~1:#x} is not a function of the unit TU"
+    return None
+
+
 def read_list(text):
     return [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
 
@@ -102,6 +210,22 @@ def code_tu(rows, address):
     return (row["tu"], row["file_symbol_index"]), ""
 
 
+def foreign_location_error(rows, ranges, section, value, size, kind, key):
+    """got-tools-v3.7.6: why a retail copy is not foreign to TU *key*, or None. Code must be a
+    resolved tu.tsv row of another TU, or not a game function at all (a library copy); data must
+    not touch the TU's own runs of its section (another TU's or an unowned run is fine)."""
+    if kind == STT_FUNC:
+        row = rows.get(value & ~1)
+        if row is None:
+            return None
+        if not row["tu"]:
+            return f"{value & ~1:#x} is unresolved in config/tu.tsv"
+        return "it lies in the unit TU" if (row["tu"], row["file_symbol_index"]) == key else None
+    own = [item for item in ranges if item.section == section and (item.tu, item.file_symbol_index) == key
+           and item.start < value + max(size, 1) and value < item.end]
+    return "it lies in the unit TU" if own else None
+
+
 def check_shrink(current, previous, label):
     """Entries added since the previous committed list (None: the list is new)."""
     if previous is None:
@@ -110,7 +234,60 @@ def check_shrink(current, previous, label):
     return [f"{label} may only shrink; added: {', '.join(added[:10])}"] if added else []
 
 
-def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source):
+def parse_coexist(lines):
+    """got-tools-v3.7.6: tu-profile-units.txt lines `unit<TAB>kind<TAB>reason` -> ({unit: kind},
+    errors). kind is "profile" (reason "profile") or "residual" (a nonempty reason)."""
+    kinds, errors = {}, []
+    for line in lines:
+        fields = line.split("\t")
+        if (len(fields) != 3 or fields[1] not in COEXIST_KINDS or not fields[2].strip()
+                or (fields[1] == "profile") != (fields[2] == "profile")):
+            errors.append(f"{PROFILE_LIST}: malformed line {line!r} (want unit<TAB>profile<TAB>profile "
+                          "or unit<TAB>residual<TAB>reason)")
+            continue
+        if fields[0] in kinds:
+            errors.append(f"{PROFILE_LIST} lists a unit more than once: {fields[0]}")
+        kinds[fields[0]] = fields[1]
+    return kinds, errors
+
+
+def check_profile_units(units, profile_units, legacy, rows=None):
+    """got-tools-v3.7.6: each listed unit exists, stays legacy, and no TU unit selects one of its
+    symbols or addresses. A "profile" unit keeps a bespoke mode. A "residual" unit is in default or
+    miami_got_generic_v1 mode; why it cannot join its TU unit (flags the TU cannot take, a thunk
+    whose target is unmatched, ...) is the reviewed reason column, fixed by the seed."""
+    if not isinstance(profile_units, dict):
+        profile_units = {unit: "profile" for unit in profile_units}
+    errors = []
+    selected = {}
+    for unit, spec in units.items():
+        if "tu" in spec:
+            for name, entry in spec["symbols"].items():
+                selected[name] = unit
+                selected[int(entry["address"], 16) & ~1] = unit
+    for unit in sorted(profile_units):
+        spec = units.get(unit)
+        if spec is None:
+            errors.append(f"{unit}: listed on {PROFILE_LIST} but not a configured unit")
+            continue
+        mode = spec.get("verification_mode", "default")
+        if "tu" in spec or unit not in legacy:
+            errors.append(f"{unit}: a unit on {PROFILE_LIST} must stay a legacy unit on {LEGACY_LIST}")
+        if profile_units[unit] == "profile" and mode in PLAIN_MODES:
+            errors.append(f"{unit}: a unit on {PROFILE_LIST} must keep a bespoke verification mode, not {mode}")
+        if profile_units[unit] == "residual":
+            if mode not in RESIDUAL_MODES:
+                errors.append(f"{unit}: a residual unit on {PROFILE_LIST} must use a mode in "
+                              f"{', '.join(RESIDUAL_MODES)}, not {mode}")
+        for name, entry in spec["symbols"].items():
+            owner = selected.get(name) or selected.get(int(entry["address"], 16) & ~1)
+            if owner is not None:
+                errors.append(f"{unit}: profile selection {name} is also selected by TU unit {owner}")
+    return errors
+
+
+def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, profile_units=frozenset(),
+                local_clones=None):
     """All per-unit TU rules; returns error strings."""
     from .got_generic import discarded_twin
     from .tu_layout import data_tu
@@ -169,6 +346,13 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source):
                 found, reason = code_tu(rows, value)
             else:
                 found, reason = data_tu(ranges, section, value, size)
+            if name in spec.get("foreign_comdats", {}):
+                # v3.7.6: a WEAK COMDAT copy the linker kept from another TU (or a library
+                # copy outside the game rows); never waived by the exception list.
+                problem = foreign_location_error(rows, ranges, retail_section(section), value, size, kind, key)
+                if problem:
+                    errors.append(f"{unit}: foreign COMDAT {name} must lie outside the unit TU ({problem})")
+                continue
             expect(found, reason, f"extra {name}", (unit, name) in exceptions)
         for name in spec.get("comdat_referrers", {}):
             # got-tools-v3.7.4: a COMDAT referrer's retail span lies in the unit's TU,
@@ -182,6 +366,13 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source):
             expect(found, reason, f"COMDAT referrer {name}")
         for name, entry in spec.get("local_extras", {}).items():
             found, reason = code_tu(rows, int(entry["address"], 16))
+            if found is None and int(entry["address"], 16) & ~1 not in rows and local_clones is not None:
+                # v3.7.6 (F): a stand-in for a LOCAL `.clone.N` inside the unit TU; uncredited.
+                problem = clone_location_error(rows, local_clones, entry.get("retail_name", ""),
+                                               int(entry["address"], 16), key)
+                if problem is None:
+                    continue
+                reason = f"{reason}; {problem}"
             expect(found, reason, f"local extra {name}", (unit, name) in exceptions)
         for name in spec.get("discarded_definitions", []):
             twin = discarded_twin(name, spec["symbols"])
@@ -194,6 +385,13 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source):
             for section, entry in spec.get(key_name, {}).items():
                 if MERGED_SECTION.match(section):
                     continue
+                if key_name == "local_rodata" and entry.get("merged_foreign"):
+                    # v3.7.6: a string pooled into another TU's or an unowned .rodata run;
+                    # never inside the unit's own TU runs (got_generic checks the rest live).
+                    if foreign_location_error(rows, ranges, ".rodata", int(entry["address"], 16),
+                                              entry["size"], STT_OBJECT, key):
+                        errors.append(f"{unit}: merged_foreign {section} lies in the unit's own TU .rodata")
+                    continue
                 found, reason = data_tu(ranges, retail_section(section), int(entry["address"], 16), entry["size"])
                 expect(found, reason, f"{key_name} {section}", (unit, section) in exceptions)
     for key, names in tu_units.items():
@@ -201,9 +399,10 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source):
             errors.append(f"TU {key[0]}#{key[1]} has several units: {', '.join(names)}")
         for unit in names:
             owners[key] = unit
+    errors += check_profile_units(units, profile_units, legacy, rows)
     for unit, spec in sorted(units.items()):
-        if "tu" in spec:
-            continue
+        if "tu" in spec or unit in profile_units:
+            continue  # v3.7.6: a listed bespoke-profile unit may coexist with its TU unit
         for name, entry in spec["symbols"].items():
             if entry.get("kind") != "code":
                 continue
@@ -244,12 +443,18 @@ def check_lists_against_base(root, base_ref, bootstrap, current):
                 "(fetch-depth 0 or git fetch origin main)"]
     previous = {path: previous_text(root, path, base_ref) for path in current}
     if bootstrap:
-        present = sorted(path for path, text in previous.items() if text is not None)
+        present = sorted(path for path, text in previous.items() if text is not None and path != PROFILE_LIST)
         return ([f"TU_BOOTSTRAP is only for the commit that first creates the lists; {', '.join(present)} "
                  f"already exist at {base_ref}"] if present else [])
     errors = []
     for path, entries in current.items():
-        if previous[path] is None:
+        if previous[path] is None and path == PROFILE_LIST:
+            # v3.7.6: created after the other lists; its first version is bounded by the seed.
+            extra = sorted(set(entries) - PROFILE_SEED)
+            if extra:
+                errors.append(f"{path} is new at this commit and may hold only PROFILE_SEED lines; "
+                              f"not in the seed: {', '.join(e.split(chr(9))[0] for e in extra[:10])}")
+        elif previous[path] is None:
             errors.append(f"{path} is absent at {base_ref}; only the commit that creates it may set TU_BOOTSTRAP=1")
         else:
             errors += check_shrink(entries, read_list(previous[path]), path)
@@ -307,13 +512,18 @@ def check_repository(root, config, base_ref="origin/main", bootstrap=False):
     errors = check_tables(root, evidence)
     legacy = read_list((root / LEGACY_LIST).read_text(encoding="utf-8"))
     exception_lines = read_list((root / EXCEPTION_LIST).read_text(encoding="utf-8"))
+    profile = read_list((root / PROFILE_LIST).read_text(encoding="utf-8"))
+    coexist, problems = parse_coexist(profile)
+    errors += problems
     errors += check_lists_against_base(root, base_ref, bootstrap,
-                                       {LEGACY_LIST: legacy, EXCEPTION_LIST: exception_lines})
+                                       {LEGACY_LIST: legacy, EXCEPTION_LIST: exception_lines,
+                                        PROFILE_LIST: profile})
     exceptions = {tuple(line.split("\t", 1)) for line in exception_lines}
     errors += check_units(config["units"], read_tu_rows(root / "config/tu.tsv"),
                           read_data_ranges(root / "config/tu-data.tsv"), read_symbols(root / "config/symbols.tsv"),
                           set(legacy), exceptions,
-                          lambda source: (root / source).read_text(encoding="utf-8"))
+                          lambda source: (root / source).read_text(encoding="utf-8"), coexist,
+                          read_local_clones(root / "config/symbols.tsv"))
     changed = recorded_changes(root, base_ref)
     notices = ([f"NOTICE: coordinator-recorded TU files differ from {base_ref}: {', '.join(changed)}. "
                 "Only the coordinator records these (tu-layout and record against retail); CI cannot "
