@@ -20799,6 +20799,10 @@
           "kind": "code",
           "address": "0x2a31b1"
         },
+        "_ZN21ManagedBroadPhasePair16isIntersecting2DEv": {
+          "kind": "code",
+          "address": "0x2a32d5"
+        },
         "_ZN16DestructibleInfo4InitEv": {
           "kind": "code",
           "address": "0x2a34d5"
@@ -20882,6 +20886,10 @@
         "_Z15planeBoxOverlapRKN6glitch4core8vector3dIfEES4_S4_": {
           "kind": "code",
           "address": "0x2a3a45"
+        },
+        "_ZN16PhysicAttributes10GetPathPosEi": {
+          "kind": "code",
+          "address": "0x2a4371"
         },
         "_ZN15ContactListenerD1Ev": {
           "kind": "code",
@@ -20979,6 +20987,10 @@
           "kind": "code",
           "address": "0x2ad4c1"
         },
+        "_ZN16PhysicAttributes13GetHeightFromEifRKN6glitch4core8vector3dIfEEi": {
+          "kind": "code",
+          "address": "0x2aed11"
+        },
         "_Z12GetCenterPosii": {
           "kind": "code",
           "address": "0x2aee65"
@@ -20994,6 +21006,10 @@
         "_ZN16PhysicAttributes4InitEttRKN6glitch4core8vector3dIfEE": {
           "kind": "code",
           "address": "0x2afb25"
+        },
+        "_Z18GetRotationFromTriii": {
+          "kind": "code",
+          "address": "0x2afd39"
         },
         "_ZN16PhysicAttributes25AddDynamicCollisionShapesEt": {
           "kind": "code",
@@ -21050,6 +21066,11 @@
           "size": 4542,
           "sha256": "e0d92b3507096ee2c39d61d6c8a4c1b414be3b212bcde3e17745a0776c9cf89a"
         },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
+        },
         "_ZN17GameObjectManager11isCharacterEPK11LevelObject": {
           "address": "0x29d841",
           "size": 52,
@@ -21074,6 +21095,16 @@
           "address": "0x2a304d",
           "size": 78,
           "sha256": "6e964befbac78bece30ea90506fc078855507fc553a599ea22eae512f6a29c8a"
+        },
+        "_ZN6glitch4core10quaternion14rotationFromToERKNS0_8vector3dIfEES5_": {
+          "address": "0x2a8979",
+          "size": 584,
+          "sha256": "2fa4a9d5e14960e9a929ad7bd9a1d401b01eb12da6eb40cc1da516ae37f26f40"
+        },
+        "_ZN6glitch4core10quaternion3setEfff": {
+          "address": "0x29f929",
+          "size": 400,
+          "sha256": "6fc91868cd7cddd4f3f764a170c26b6d9ac215f9baac560fc839f933dc20dce9"
         },
         "_ZN6glitch4core8vector3dIfE9normalizeEv": {
           "address": "0x28fe79",
@@ -21114,6 +21145,11 @@
           "address": "0x2820ed",
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
+        },
+        "_ZNK6glitch4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE": {
+          "address": "0x2a5af1",
+          "size": 82,
+          "sha256": "3eaaddd03c4c2d9fa586e5255c0e593437ae92dbcb63a6822368546995f3d986"
         },
         "_ZNK6glitch4core8aabbox3dIfE21intersectsWithSegmentERKNS0_6line3dIfEERfS7_": {
           "address": "0x2a4615",
@@ -21369,7 +21405,6 @@
         "_ZN13ContactFilterD1Ev",
         "_ZN15ContactListenerD0Ev",
         "_ZN15ContactListenerD1Ev",
-        "_ZN16PhysicAttributes20GetHeightmapPositionEii",
         "_ZN19DestructionListenerD0Ev",
         "_ZN19DestructionListenerD1Ev"
       ],

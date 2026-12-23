@@ -1,95 +1,44 @@
-// PhysicAttributes::UpdateDynamicCollisions(), Miami reconstruction from retail assembly.
-// Destroys the previous dynamic collision bodies, then adds collision shapes for the three
-// vertices of the current heightmap triangle and for the opposite vertex of each neighbouring
-// triangle (neighbour value: region in the top 3 bits, triangle in the low 13; 0x1fff = none).
-// Partial ABI views only.
-
-class b2Body {
-public:
-    unsigned char unobserved0[144];
-    void* userData;                            // +144
-};
-
-class b2World {
-public:
-    void DestroyBody(b2Body* body);
-};
-
-class Box2DUserInfo {
-public:
-    ~Box2DUserInfo();
-    static void Free(void* storage);
-};
-
-template <class T>
-class BodyVector {
-public:
-    unsigned int size() const { return finish - start; }
-    T& operator[](unsigned int index) { return start[index]; }
-    void clear()
-    {
-        if (start != finish)
-            finish = start;
-    }
-
-private:
-    T* start;
-    T* finish;
-    T* endOfStorage;
-};
-
-struct HeightmapLocation {
-    unsigned short region;
-    unsigned short index;
-};
-
-class PhysicAttributes {
-public:
-    void UpdateDynamicCollisions();
-    void AddDynamicCollisionShapes(unsigned short vertex);
-
-    static b2World* s_world;
-    static unsigned short*** s_neighbors;
-    static unsigned short** s_heightmapIndex;
-
-    unsigned char unobserved0[32];
-    BodyVector<b2Body*> dynamicBodies;         // +32
-    unsigned char unobserved44[4];
-    HeightmapLocation* location;               // +48
-};
+// Inactive research source; see README.md. Written against the class views of
+// src/game/world/PhysicAttributes.cpp plus the inline STLport members of PodVector:
+//   T* begin() { return start; }   T* end() { return finish; }
+//   T& operator[](unsigned int index) { return *(begin() + index); }
+//   T* erase(T* first, T* last) { if (first != last) finish = first; return first; }
+//   void clear() { erase(begin(), end()); }
+// and Box2DUserInfo (~Box2DUserInfo(), static void Free(void*)), b2Body::SetUserData and
+// b2World::DestroyBody.
 
 void PhysicAttributes::UpdateDynamicCollisions()
 {
-    for (int i = 0; i < dynamicBodies.size(); ++i) {
-        b2Body* body = dynamicBodies[i];
-        Box2DUserInfo* info = static_cast<Box2DUserInfo*>(body->userData);
+    for (int i = 0; i < m_dynamicBodies.size(); ++i) {
+        b2Body* body = m_dynamicBodies[i];
+        Box2DUserInfo* info = static_cast<Box2DUserInfo*>(body->GetUserData());
         if (info) {
             info->~Box2DUserInfo();
             Box2DUserInfo::Free(info);
-            body->userData = 0;
+            body->SetUserData(0);
         }
         s_world->DestroyBody(body);
     }
-    dynamicBodies.clear();
+    m_dynamicBodies.clear();
 
-    HeightmapLocation* here = location;
-    AddDynamicCollisionShapes(s_heightmapIndex[here->region][here->index]);
-    AddDynamicCollisionShapes(s_heightmapIndex[here->region][here->index + 1]);
-    AddDynamicCollisionShapes(s_heightmapIndex[here->region][here->index + 2]);
-
+    PhysicInfo* info = m_infos;
+    AddDynamicCollisionShapes(s_heightmapIndex[info->region][info->surface]);
+    AddDynamicCollisionShapes(s_heightmapIndex[info->region][info->surface + 1]);
+    AddDynamicCollisionShapes(s_heightmapIndex[info->region][info->surface + 2]);
     for (int side = 0; side < 3; ++side) {
-        unsigned short region = here->region;
-        unsigned short index = here->index;
-        unsigned int neighbor = s_neighbors[region][side][static_cast<unsigned short>(index / 3)];
-        int neighborIndex = (neighbor & 0x1fff) * 3;
-        if (neighborIndex == 0x1fff * 3)
+        const unsigned short region = info->region;
+        const unsigned short surface = info->surface;
+        const unsigned int neighbor = s_neighbors[region][side][(unsigned short)(surface / 3)];
+        const int neighborSurface = (neighbor & 0x1fff) * 3;
+        const unsigned int neighborRegion = neighbor >> 13;
+        if (neighborSurface == 0x1fff * 3)
             continue;
         const unsigned short* mine = s_heightmapIndex[region];
-        const unsigned short* other = &s_heightmapIndex[neighbor >> 13][neighborIndex];
+        const unsigned short* other = &s_heightmapIndex[neighborRegion][neighborSurface];
         int k;
         for (k = 0; k < 3; ++k) {
-            unsigned short vertex = other[k];
-            if (vertex != mine[index] && vertex != mine[index + 1] && vertex != mine[index + 2])
+            const unsigned short vertex = other[k];
+            if (vertex != mine[surface] && vertex != mine[surface + 1] && vertex != mine[surface + 2])
                 break;
         }
         if (k != 3)

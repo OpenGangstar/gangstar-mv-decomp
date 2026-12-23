@@ -79,6 +79,7 @@ public:
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
     }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T> operator-() const { return vector3d<T>(-X, -Y, -Z); }
     T& operator[](unsigned int i) { return *(&X + i); }
     const T& operator[](unsigned int i) const { return *(&X + i); }
@@ -101,6 +102,12 @@ public:
 
 class quaternion {
 public:
+    quaternion() : X(0.0f), Y(0.0f), Z(0.0f), W(1.0f) {}
+    quaternion(float x, float y, float z) { set(x, y, z); }
+    quaternion(const vector3d<float>& v) { set(v.X, v.Y, v.Z); }
+    quaternion& set(float x, float y, float z);
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+    void toEulerDegree(vector3d<float>& euler) const;
     float X, Y, Z, W;
 };
 
@@ -603,6 +610,7 @@ public:
                           bool flagA, bool flagB, bool flagC);
     ~ManagedBroadPhasePair();
     void updateAABB();
+    bool isIntersecting2D();
     vector3df GetStaticCollisionNormal();
 private:
     b2Shape* shapeA;    // +0
@@ -690,17 +698,25 @@ public:
     float lowSentinel;         // +204
 };
 
-struct IntTriple {
-    int a, b, c;
-    IntTriple() : a(0), b(0), c(0) {}
+// STLport vector storage of trivially copied elements.
+template <class T> struct PodVector {
+    PodVector() : start(0), finish(0), endOfStorage(0) {}
+    T* start;
+    T* finish;
+    T* endOfStorage;
+};
+
+struct AStarNode {
+    unsigned short surface;       // +0
+    unsigned short region;        // +2
+    unsigned char unknown4[20];
 };
 
 class PhysicAttributes {
 public:
     PhysicAttributes(int count, b2Body* body, bool pooled);
-    // Header inline; retail keeps a WEAK copy at 0x2a2ff0. Its callers GetPathPos,
-    // GetHeight and IntersectSegmentWithHeightMap are not matched here, so it is
-    // kept by `used` and listed in the unit's kept_weak.
+    // Header inline; retail keeps the WEAK copy at 0x2a2ff0 that GetPathPos calls.
+    // `used` keeps GCC from inlining those calls.
     __attribute__((used)) static vector3df GetHeightmapPosition(int row, int column)
     {
         const short* position =
@@ -727,6 +743,9 @@ public:
     static vector3df GetRandomDestination(unsigned short material, unsigned short& surface,
                                           const vector3df& origin, float minimum, float maximum);
     void Init(unsigned short region, unsigned short surface, const vector3df& position);
+    vector3df GetPathPos(int index);
+    float GetHeight(const vector3df& position, float range, int slot, bool exact);
+    float GetHeightFrom(int source, float range, const vector3df& position, int slot);
     void AddDynamicCollisionShapes(unsigned short key);
     void AddCollisionForTri(unsigned short region, unsigned short surface, vector3df normal,
                             unsigned short a, unsigned short b, unsigned short c);
@@ -765,14 +784,14 @@ public:
     float m_minHeight;          // +0x0c
     float m_maxHeight;          // +0x10
     vector3df m_up;             // +0x14
-    IntTriple m_cell;           // +0x20
+    PodVector<b2Body*> m_dynamicBodies; // +0x20
     bool m_dirty;               // +0x2c
     PhysicInfo* m_infos;        // +0x30
     int m_infoCount;            // +0x34
     int m_timer;                // +0x38: also the plane ground index
-    IntTriple m_lastCell;       // +0x3c
-    vector3df m_velocity;       // +0x48
-    int m_unknown54;            // +0x54
+    PodVector<AStarNode> m_path; // +0x3c
+    vector3df m_pathTarget;     // +0x48
+    int m_pathLength;           // +0x54
 };
 
 enum { kNoSurface = 0x5ffd };
@@ -853,6 +872,14 @@ void ManagedBroadPhasePair::updateAABB()
             vector3df(aabb.lowerBound.x * 100.0f - 10.0f, aabb.lowerBound.y * 100.0f - 10.0f, minZ),
             vector3df(aabb.upperBound.x * 100.0f + 10.0f, aabb.upperBound.y * 100.0f + 10.0f, maxZ));
     }
+}
+
+bool ManagedBroadPhasePair::isIntersecting2D()
+{
+    const aabbox3df a = boxA;
+    const aabbox3df b = boxB;
+    return a.MinEdge.X <= b.MaxEdge.X && a.MinEdge.Y <= b.MaxEdge.Y
+        && a.MaxEdge.X >= b.MinEdge.X && a.MaxEdge.Y >= b.MinEdge.Y;
 }
 
 void DestructibleInfo::Init()
@@ -1012,6 +1039,37 @@ bool planeBoxOverlap(const vector3df& normal, const vector3df& vert, const vecto
     return false;
 }
 
+// Returns the centre of the edge shared by path nodes `index` and `index + 1`, 3 units
+// above the ground, or the path target for the last node.
+vector3df PhysicAttributes::GetPathPos(int index)
+{
+    if (index >= m_pathLength - 1) {
+        if (index == m_pathLength - 1)
+            return m_pathTarget;
+    } else {
+        const int region = m_path.start[index].region;
+        const int surface = m_path.start[index].surface;
+        const int nextSurface = m_path.start[index + 1].surface;
+        const int nextRegion = m_path.start[index + 1].region;
+        bool foundFirst = false;
+        int firstIndex;
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                if (s_heightmapIndex[region][surface + i] == s_heightmapIndex[nextRegion][nextSurface + j]) {
+                    if (foundFirst) {
+                        const vector3df first = GetHeightmapPosition(region, firstIndex);
+                        const vector3df second = GetHeightmapPosition(region, surface + i);
+                        return (first + second) * 0.5f + vector3df(0.0f, 0.0f, 3.0f);
+                    }
+                    firstIndex = surface + i;
+                    foundFirst = true;
+                }
+            }
+        }
+    }
+    return vector3df(0.0f, 0.0f, 0.0f);
+}
+
 void PhysicAttributes::ResetPhysicInfo()
 {
     for (int i = 0; i < m_infoCount; ++i) {
@@ -1137,8 +1195,8 @@ PhysicAttributes::PhysicAttributes(int count, b2Body* body, bool pooled)
 {
     m_infoCount = count;
     m_infos = new (PHYSIC_ATTRIBUTES_FILE, 1943, 2) PhysicInfo[count];
-    m_unknown54 = 0;
-    m_velocity = vector3df(0, 0, 0);
+    m_pathLength = 0;
+    m_pathTarget = vector3df(0, 0, 0);
     m_body = body;
     if (pooled) {
         for (int i = 0; i < 50; ++i) {
@@ -1261,6 +1319,30 @@ void PhysicAttributes::SetPhysicInfo(const PhysicAttributes& other, int sourceIn
     m_up = other.m_up;
 }
 
+// Copies the ground sample `source` into `slot`, then refreshes it for `position`.
+float PhysicAttributes::GetHeightFrom(int source, float range, const vector3df& position, int slot)
+{
+    if (m_infos[source].surface != kNoSurface) {
+        m_infos[slot].region = m_infos[source].region;
+        m_infos[slot].surface = m_infos[source].surface;
+        m_infos[slot].vertex0 = m_infos[source].vertex0;
+        m_infos[slot].vertex1 = m_infos[source].vertex1;
+        m_infos[slot].vertex2 = m_infos[source].vertex2;
+        m_infos[slot].unknown80[0] = m_infos[source].unknown80[0];
+        m_infos[slot].unknown80[1] = m_infos[source].unknown80[1];
+        m_infos[slot].unknown80[2] = m_infos[source].unknown80[2];
+        m_infos[slot].position = m_infos[source].position;
+        m_infos[slot].minHeight = m_infos[source].minHeight;
+        m_infos[slot].maxHeight = m_infos[source].maxHeight;
+        m_infos[slot].planeNormal = m_infos[source].planeNormal;
+        m_infos[slot].vector176 = m_infos[source].vector176;
+        m_infos[slot].vector188 = m_infos[source].vector188;
+        m_infos[slot].unknown200 = m_infos[source].unknown200;
+        m_infos[slot].offset = m_infos[source].offset;
+    }
+    return GetHeight(position, range, slot, true);
+}
+
 // Centre of a heightmap triangle. Positions are stored as shorts; X and Y are in quarter units.
 vector3df GetCenterPos(int triangleList, int first)
 {
@@ -1361,6 +1443,45 @@ void PhysicAttributes::Init(unsigned short region, unsigned short surface, const
     m_timer = -1;
 }
 
+// Returns the rotation that points along the triangle edge marked as wrong way.
+glitch::core::quaternion GetRotationFromTri(int region, int triangle)
+{
+    int edge = (PhysicAttributes::s_neighborsWrongWay[region][triangle / 3] >> 4) & 3;
+    vector3df direction(0.0f, 0.0f, 0.0f);
+    if (edge != 0) {
+        const int first = (edge + 1) % 3;
+        const int second = (first + 1) % 3;
+        const HeightmapVertex& a = PhysicAttributes::s_heightmapPosition
+            [PhysicAttributes::s_heightmapIndex[region][triangle + first]];
+        const HeightmapVertex& b = PhysicAttributes::s_heightmapPosition
+            [PhysicAttributes::s_heightmapIndex[region][triangle + second]];
+        const float y = (float)(a.y * 4) - (float)(b.y * 4);
+        const float x = (float)(a.x * 4) - (float)(b.x * 4);
+        direction.X = x;
+        direction.Y = y;
+    } else {
+        edge = (PhysicAttributes::s_neighborsWrongWay[region][triangle / 3] & 3) - 1;
+        if (edge < 0)
+            return glitch::core::quaternion(0.0f, 0.0f, 0.0f);
+        const int first = (edge + 1) % 3;
+        const HeightmapVertex& a = PhysicAttributes::s_heightmapPosition
+            [PhysicAttributes::s_heightmapIndex[region][triangle + first]];
+        const HeightmapVertex& b = PhysicAttributes::s_heightmapPosition
+            [PhysicAttributes::s_heightmapIndex[region][triangle + edge]];
+        const float y = (float)(a.y * 4) - (float)(b.y * 4);
+        const float x = (float)(a.x * 4) - (float)(b.x * 4);
+        direction.X = x;
+        direction.Y = y;
+    }
+    direction.Z = 0.0f;
+    glitch::core::quaternion rotation;
+    rotation.rotationFromTo(vector3df(0.0f, 1.0f, 0.0f), direction);
+    rotation.toEulerDegree(direction);
+    direction.Z = -direction.Z;
+    glitch::core::quaternion result(direction * 0.017453292f);
+    return result;
+}
+
 // Adds the collision triangles next to the cliff triangles registered under a vertex key.
 void PhysicAttributes::AddDynamicCollisionShapes(unsigned short key)
 {
@@ -1415,4 +1536,3 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const vector3df& start, co
     }
     return 1.0f;
 }
-
