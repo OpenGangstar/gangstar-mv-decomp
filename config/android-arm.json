@@ -38080,6 +38080,10 @@
           "address": "0x32364d",
           "kind": "code"
         },
+        "_ZN12MetroManager11getInstanceEv": {
+          "kind": "code",
+          "address": "0x323669"
+        },
         "_ZN12MetroManagerC2Ev": {
           "kind": "code",
           "address": "0x32367d"
@@ -38111,6 +38115,14 @@
         "_ZN4Data9MetroPath8finalizeEv": {
           "address": "0x3240a9",
           "kind": "code"
+        },
+        "_ZN4Data9MetroPathD1Ev": {
+          "kind": "code",
+          "address": "0x3240d1"
+        },
+        "_ZN4Data9MetroPathD0Ev": {
+          "kind": "code",
+          "address": "0x324101"
         },
         "_ZN12MetroManager9MetroPathC1ERKS0_": {
           "address": "0x324585",
@@ -38160,7 +38172,8 @@
       "verification_mode": "miami_tu_v1",
       "discarded_definitions": [
         "_ZN12MetroManager9MetroPathC2ERKS0_",
-        "_ZN12MetroManager9MetroPathD2Ev"
+        "_ZN12MetroManager9MetroPathD2Ev",
+        "_ZN4Data9MetroPathD2Ev"
       ],
       "external_functions": {
         "_Z10CustomFreePvi": {
@@ -38352,12 +38365,16 @@
         },
         "_ZTV5Metro": {
           "got_slot": "0x674544"
+        },
+        "_ZTVN4Data9MetroPathE": {
+          "got_slot": "0x6764e4"
         }
       },
       "kept_weak": [
         "_ZN12MetroManager9MetroPathC1ERKS0_",
         "_ZN12MetroManager9MetroPathD1Ev",
         "_ZN4Data9MetroPath8finalizeEv",
+        "_ZN4Data9MetroPathD0Ev",
         "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_",
         "_ZNK5Metro7getBodyEv"
       ],

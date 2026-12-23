@@ -3,11 +3,12 @@
 // units (MetroClean.cpp, MetroConstructors.cpp, MetroDestructor.cpp, MetroLevelObject.cpp,
 // MetroManagerConstructors.cpp, MetroManagerDestructors.cpp, MetroPathLifecycle.cpp,
 // MetroUpdatePostPhysics.cpp, MetroTurnToward.cpp, MetroTurnTowardSpeed.cpp,
-// Data::MetroPath::finalize from DataPropMetroPathFinalize.cpp and Metro::getBody from
-// WorldMiscAccessors.cpp). Reconstructed from Miami retail assembly; functions appear in
+// Data::MetroPath::finalize from DataPropMetroPathFinalize.cpp, Metro::getBody from
+// WorldMiscAccessors.cpp, and MetroManager::getInstance and Data::MetroPath's destructor
+// from the misc-2 pool worker). Reconstructed from Miami retail assembly; functions appear in
 // retail address order. Unmatched functions of the TU are only declared.
 //
-// Metro::getBody, Metro::setPathPos, Data::MetroPath::finalize and MetroPath's copy
+// Metro::getBody, Metro::setPathPos, Data::MetroPath's finalize and destructor and MetroPath's copy
 // constructor and destructor are retail WEAK (COMDAT) functions whose callers in this TU
 // are not matched yet. This unit emits them through __attribute__((used)) and lists them
 // in kept_weak (got-tools v3.7.6, item E) until a matched caller emits them here.
@@ -321,6 +322,7 @@ public:
     ~MetroManager();
     void updatePostPhysics();
 
+    static MetroManager* getInstance();
     static MetroManager* m_instance;
 
 private:
@@ -328,11 +330,22 @@ private:
     bool active;                                             // +12
 };
 
+class IStreamBase;
+
 namespace Data {
 class MetroPath {
 public:
-    virtual ~MetroPath();
-    void finalize();
+    // read is not matched yet; declared here, it is the key function and keeps the vtable
+    // external. Retail's D0 calls D1, hence noinline.
+    virtual __attribute__((used, noinline)) ~MetroPath()
+    {
+        if (name)
+            delete[] name;
+        if (points)
+            delete[] points;
+    }
+    virtual void finalize();
+    virtual void read(IStreamBase* stream);
 
 private:
     int nameCount;     // +4
@@ -353,6 +366,11 @@ inline __attribute__((used)) void Metro::setPathPos(const glitch::core::vector3d
 {
     pathStart = start;
     pathEnd = end;
+}
+
+MetroManager* MetroManager::getInstance()
+{
+    return m_instance;
 }
 
 MetroManager::MetroManager() : active(false)
