@@ -427,6 +427,93 @@ public:
 } // namespace collada
 } // namespace glitch
 
+// Shared header statics; their dynamic initialisation is the TU's static initializer. Retail keeps
+// them and their tables in the plain .bss and .rodata sections, one block with shared anchors each,
+// so they are placed there explicitly; the rest of the file is built with -fdata-sections.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf __attribute__((section(".bss")))(0.5f, 0.5f, 0.5f);
+}
+}
+
+// Shared header statics of gameloft::ai: the vehicle state transition tables.
+namespace gameloft {
+namespace ai {
+
+struct TransitionTable {
+    TransitionTable(const int* transitions, int count) : transitions(transitions), count(count) {}
+
+    const int* transitions;
+    int count;
+};
+
+static const int civ_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    0, 2, 3, 1, 0, 1, 1, 2, 3,
+};
+
+static const int cop_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 5, 1, 3, 5, 5, 4, 6, 5, 6, 3, 3, 7,
+    5, 3, 4, 2, 6, 3, 5, 6, 0, 2, 2, 3, 5, 2, 1, 1,
+};
+
+static const int scripted_vehicle_trans[] __attribute__((section(".rodata"))) = {
+    1, 0, 1, 1, 2, 1, 5, 0, 5, 5, 6, 3, 3, 7, 5, 3, 5, 7,
+};
+
+static const TransitionTable civ_vehicle __attribute__((section(".bss")))(civ_vehicle_trans, 9);
+static const TransitionTable cop_vehicle __attribute__((section(".bss")))(cop_vehicle_trans, 33);
+static const TransitionTable scripted_vehicle __attribute__((section(".bss")))(scripted_vehicle_trans, 18);
+
+}
+}
+
+// Shared header statics: the gearbox profiles (engine pitch range, shift speeds and gear powers).
+namespace gameloft {
+namespace vehicle {
+namespace gear_profiles {
+
+struct GearProfile {
+    GearProfile(unsigned int gearCount, float minPitch, float maxPitch,
+                const float* shiftSpeeds, const float* gearRatios)
+        : gearCount(gearCount), minPitch(minPitch), maxPitch(maxPitch),
+          shiftPitch(minPitch + (maxPitch - minPitch) * 0.2f),
+          shiftSpeeds(shiftSpeeds), gearRatios(gearRatios) {}
+
+    unsigned int gearCount;    // +0
+    float minPitch;            // +4
+    float maxPitch;            // +8
+    float shiftPitch;          // +12
+    const float* shiftSpeeds;  // +16
+    const float* gearRatios;   // +20
+};
+
+static const float car0_gearChangeSpeeds[] __attribute__((section(".rodata"))) = { 0.35f, 0.55f, 0.8f, 0.91f, 1.0f };
+static const float car0_gearPowers[] __attribute__((section(".rodata"))) = { 2.2f, 1.35f, 0.9f, 0.3f, 0.15f };
+static const float car1_gearChangeSpeeds[] __attribute__((section(".rodata"))) = { 0.4f, 0.6f, 0.8f, 0.92f, 1.0f };
+static const float car1_gearPowers[] __attribute__((section(".rodata"))) = { 1.5f, 1.2f, 0.8f, 0.6f, 0.1f };
+static const float car2_gearChangeSpeeds[] __attribute__((section(".rodata"))) = { 0.5f, 0.6f, 0.74f, 0.84f, 0.95f, 1.0f };
+static const float car2_gearPowers[] __attribute__((section(".rodata"))) = { 1.5f, 1.2f, 0.7f, 0.5f, 0.2f, 0.01f };
+static const float truck1_gearChangeSpeeds[] __attribute__((section(".rodata"))) = { 0.34f, 0.47f, 0.65f, 0.85f, 1.0f };
+static const float truck1_gearPowers[] __attribute__((section(".rodata"))) = { 1.5f, 1.3f, 0.9f, 0.5f, 0.15f };
+static const float boat1_gearPowers[] __attribute__((section(".rodata"))) = { 1.0f };
+static const float boat2_gearChangeSpeeds[] __attribute__((section(".rodata"))) = { 0.34f, 0.65f, 1.0f };
+static const float boat2_gearPowers[] __attribute__((section(".rodata"))) = { 1.5f, 1.3f, 0.9f };
+static const float bike2_gearChangeSpeeds[] __attribute__((section(".rodata"))) = { 0.5f, 0.75f, 0.88f, 1.0f };
+static const float bike2_gearPowers[] __attribute__((section(".rodata"))) = { 1.3f, 0.8f, 0.5f, 0.2f };
+
+static const GearProfile car0 __attribute__((section(".bss")))(5, 0.28f, 1.2f, car0_gearChangeSpeeds, car0_gearPowers);
+static const GearProfile car1 __attribute__((section(".bss")))(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers);
+static const GearProfile car2 __attribute__((section(".bss")))(6, 0.28f, 1.0f, car2_gearChangeSpeeds, car2_gearPowers);
+static const GearProfile truck1 __attribute__((section(".bss")))(5, 0.28f, 1.0f, truck1_gearChangeSpeeds, truck1_gearPowers);
+static const GearProfile boat1 __attribute__((section(".bss")))(1, 0.28f, 2.0f, 0, boat1_gearPowers);
+static const GearProfile boat2 __attribute__((section(".bss")))(3, 0.28f, 2.0f, boat2_gearChangeSpeeds, boat2_gearPowers);
+static const GearProfile bike2 __attribute__((section(".bss")))(4, 0.28f, 1.0f, bike2_gearChangeSpeeds, bike2_gearPowers);
+static const GearProfile profiles[] __attribute__((section(".bss"))) = { car0, car1, car2, truck1, boat1, boat2, bike2 };
+
+}
+}
+}
+
 typedef glitch::core::vector3d<float> Vector3;
 typedef glitch::scene::ISceneNode SceneNode;
 
@@ -1528,11 +1615,11 @@ public:
     void _updateNPCEngine(const Vector3& position, int elapsed);
     void explode(bool playSound, bool visible);
 
+    float _adjustEnginePitch(unsigned int speed);
+    void _shiftGears(unsigned int speed);
     // Defined in other units.
     void CreateBody();
     void SetUv(bool enable);
-    void _adjustEnginePitch(unsigned int);
-    void _shiftGears(unsigned int speed);
     void changeEnvMapTex(bool day);
     void getCollisionRect(Vector3* corners, float margin);
     void notifyCharactersOfDespawn();
@@ -1914,6 +2001,46 @@ void Vehicle::removePassenger(Character* passenger)
         if (passengers[i] == passenger)
             passengers[i] = 0;
     }
+}
+
+// Near match, not selected: retail size, but different registers in the path of the first gear. The
+// function has to be here because it is the first to use the profiles, which gives them their place
+// at the start of the file's .bss block. See nonmatching/vehicles/Vehicle-adjustEnginePitch-00345b69.
+float Vehicle::_adjustEnginePitch(unsigned int speed)
+{
+    using namespace gameloft::vehicle::gear_profiles;
+    const GearProfile& profile = profiles[init118];
+    const float range = profile.maxPitch - profile.minPitch;
+    const float speedValue = (float)speed;
+    float pitch;
+    float weight;
+    const float normalised = speedValue / soundMaximumSpeed;
+    if (profile.gearCount > 1) {
+        if (gear == -1 || gear == 1) {
+            const float firstShift = profile.shiftSpeeds[0];
+            weight = init11c = normalised / firstShift;
+            pitch = range * weight + profile.minPitch;
+            if (gear == -1 && firstShift < normalised)
+                pitch = profile.maxPitch;
+        } else {
+            const float lower = profile.shiftSpeeds[gear - 2];
+            init11c = (normalised - lower) / (profile.shiftSpeeds[gear - 1] - lower);
+            pitch = profile.shiftPitch + profile.minPitch + init11c * (range - profile.shiftPitch);
+            weight = 1.0f;
+        }
+    } else {
+        init11c = (velocity.X * velocity.X + velocity.Y * velocity.Y + velocity.Z * velocity.Z)
+            / (maxSpeed2a0 * maxSpeed2a0);
+        pitch = range * init11c + profile.minPitch;
+        weight = 0.0f;
+    }
+
+    init11c = clamp(init11c, 0.0f, 1.0f);
+
+    enginePitchSpeed = speedValue * 0.2f + pitch * soundMaximumSpeed * 0.75 * 0.8f;
+    if (enginePitchSpeed < 0.0f)
+        enginePitchSpeed = 0.0f;
+    return 1.0f - weight;
 }
 
 void Vehicle::accelerate(float amount)
@@ -4405,6 +4532,27 @@ Vehicle::Vehicle()
     sceneDropped = true;
     initb4 = 20.0f * 1000.0f / 3600.0f;  // 20 km/h in m/s
     Application::GetInstance();
+}
+
+// The gearbox: one gear up or down when the speed passes the limits of the profile.
+void Vehicle::_shiftGears(unsigned int speed)
+{
+    if (getVelDirec() == 3) {
+        gear = -1;
+        return;
+    }
+    if (gear == -1)
+        gear = 1;
+
+    const int currentGear = gear;
+    const gameloft::vehicle::gear_profiles::GearProfile& profile =
+        gameloft::vehicle::gear_profiles::profiles[init118];
+    if (currentGear < profile.gearCount
+        && static_cast<float>(speed) >= profile.shiftSpeeds[currentGear - 1] * soundMaximumSpeed)
+        gear = currentGear + 1;
+    else if (currentGear > 1
+        && static_cast<float>(speed) < profile.shiftSpeeds[currentGear - 2] * soundMaximumSpeed)
+        gear = currentGear - 1;
 }
 
 Vehicle::~Vehicle()

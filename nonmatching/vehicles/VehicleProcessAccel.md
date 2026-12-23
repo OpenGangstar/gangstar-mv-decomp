@@ -28,3 +28,8 @@ Six forms were tried and none moved the block:
 4. two separate ifs
 5. swapping the gear test
 6. a clamp inside each gear branch
+
+Measured again without a source change inside `tu-vehicle`, where the static initializer fills the profiles
+(still 6 forms): 432 bytes against 440. The registers and the order of the calls stay as they were. The block for gear 1 still
+comes after the `t < 1` block, and ours now shares one `t < 0` test with it, where retail has a copy. The layout of
+the statics is therefore not the cause of this difference.

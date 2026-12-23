@@ -1993,6 +1993,11 @@
           "kind": "code",
           "address": "0x348e85"
         },
+        "_GLOBAL__I_.._sources_Game_Gangstar_Vehicle_Vehicle.cpp": {
+          "kind": "code",
+          "address": "0x3492cd",
+          "binding": "local"
+        },
         "_ZNK7Vehicle12getDoorFrontEi": {
           "kind": "code",
           "address": "0x349485"
@@ -2108,6 +2113,10 @@
         "_ZN7Vehicle11getVelDirecEv": {
           "address": "0x34d069",
           "kind": "code"
+        },
+        "_ZN7Vehicle11_shiftGearsEj": {
+          "kind": "code",
+          "address": "0x34d135"
         },
         "_ZN7VehicleD2Ev": {
           "kind": "code",
@@ -2563,11 +2572,6 @@
           "size": 1216,
           "sha256": "4238ac5140115fb10ada5dc91903c24f08f47dc393facc01dd693499684ce805"
         },
-        "_ZN7Vehicle11_shiftGearsEj": {
-          "address": "0x34d135",
-          "size": 236,
-          "sha256": "13fb7aabdae46c74edfc42d2b8642e08b56f3e7e6724770376db44a763a9de36"
-        },
         "_ZN7Vehicle15changeEnvMapTexEb": {
           "address": "0x34ba1d",
           "size": 320,
@@ -2582,11 +2586,6 @@
           "address": "0x347f25",
           "size": 692,
           "sha256": "cf945b512aadd0a3c320755ded41ad52c8000dc591c30dce4cef24fd4a3d7a2d"
-        },
-        "_ZN7Vehicle18_adjustEnginePitchEj": {
-          "address": "0x345b69",
-          "size": 596,
-          "sha256": "e9b03be9109fb66fd9eb3e0cdda0296d360080fce2757b2118b17a885477a303"
         },
         "_ZN7Vehicle25notifyCharactersOfDespawnEv": {
           "address": "0x3473c5",
@@ -2981,6 +2980,7 @@
         }
       },
       "extra_definitions": [
+        "_ZN7Vehicle18_adjustEnginePitchEj",
         "_ZTV18EvVehicleDestroyed",
         "_ZTV20EvVehicleDeactivated",
         "_ZTV7Vehicle"
@@ -3082,6 +3082,109 @@
           "address": "0x5c290c",
           "size": 16,
           "sha256": "d2d0714f208bddd3b4c5303a13dea52f0930a211a6bd112ff1aa4747c8c3fb86"
+        },
+        ".rodata": {
+          "address": "0x5c2670",
+          "size": 468,
+          "sha256": "8f863972038751ea4d26a0426e05287304f2d5673c34b8a12effd8096343c497",
+          "local_objects": [
+            [
+              0,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              36,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              168,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
+            ],
+            [
+              240,
+              20,
+              "_ZN8gameloft7vehicle13gear_profilesL21car0_gearChangeSpeedsE",
+              "named"
+            ],
+            [
+              260,
+              20,
+              "_ZN8gameloft7vehicle13gear_profilesL15car0_gearPowersE",
+              "named"
+            ],
+            [
+              280,
+              20,
+              "_ZN8gameloft7vehicle13gear_profilesL21car1_gearChangeSpeedsE",
+              "named"
+            ],
+            [
+              300,
+              20,
+              "_ZN8gameloft7vehicle13gear_profilesL15car1_gearPowersE",
+              "named"
+            ],
+            [
+              320,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL21car2_gearChangeSpeedsE",
+              "named"
+            ],
+            [
+              344,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL15car2_gearPowersE",
+              "named"
+            ],
+            [
+              368,
+              20,
+              "_ZN8gameloft7vehicle13gear_profilesL23truck1_gearChangeSpeedsE",
+              "named"
+            ],
+            [
+              388,
+              20,
+              "_ZN8gameloft7vehicle13gear_profilesL17truck1_gearPowersE",
+              "named"
+            ],
+            [
+              408,
+              4,
+              "_ZN8gameloft7vehicle13gear_profilesL16boat1_gearPowersE",
+              "named"
+            ],
+            [
+              412,
+              12,
+              "_ZN8gameloft7vehicle13gear_profilesL22boat2_gearChangeSpeedsE",
+              "named"
+            ],
+            [
+              424,
+              12,
+              "_ZN8gameloft7vehicle13gear_profilesL16boat2_gearPowersE",
+              "named"
+            ],
+            [
+              436,
+              16,
+              "_ZN8gameloft7vehicle13gear_profilesL22bike2_gearChangeSpeedsE",
+              "named"
+            ],
+            [
+              452,
+              16,
+              "_ZN8gameloft7vehicle13gear_profilesL16bike2_gearPowersE",
+              "named"
+            ]
+          ]
         }
       },
       "tu": {
@@ -3115,7 +3218,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.139": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.140": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3123,7 +3226,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.139"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.140"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
@@ -3138,7 +3241,79 @@
             40,
             44
           ]
+        },
+        ".bss": {
+          "address": "0xaa7d18",
+          "size": 372,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              168,
+              "_ZN8gameloft7vehicle13gear_profilesL8profilesE"
+            ],
+            [
+              168,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              180,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              188,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              196,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              204,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL4car0E"
+            ],
+            [
+              228,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL4car1E"
+            ],
+            [
+              252,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL4car2E"
+            ],
+            [
+              276,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL6truck1E"
+            ],
+            [
+              300,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL5boat1E"
+            ],
+            [
+              324,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL5boat2E"
+            ],
+            [
+              348,
+              24,
+              "_ZN8gameloft7vehicle13gear_profilesL5bike2E"
+            ]
+          ]
         }
+      },
+      "static_initializer": {
+        "address": "0x3492cd",
+        "size": 392,
+        "sha256": "b99b063d24a629b8d6511ea232b50186db3e055823b3bc1ee495175595771772"
       }
     },
     "tu-animation-manager": {
