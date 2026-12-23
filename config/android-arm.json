@@ -55840,7 +55840,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-rtti",
         "-fno-exceptions",
         "-fno-unwind-tables",
@@ -55879,9 +55879,21 @@
           "kind": "code",
           "address": "0x3548fd"
         },
+        "_ZNK11MenuManager17areCheatsUnlockedEv": {
+          "kind": "code",
+          "address": "0x354901"
+        },
+        "_ZN11MenuManager17allowCheatsUnlockEb": {
+          "kind": "code",
+          "address": "0x354929"
+        },
         "_ZNK11MenuManager21isCheatsUnlockAllowedEv": {
           "kind": "code",
           "address": "0x354949"
+        },
+        "_ZNK11MenuManager11getPlaylistEv": {
+          "kind": "code",
+          "address": "0x354955"
         },
         "_ZNK11MenuManager15isClearingFocusEv": {
           "kind": "code",
@@ -55971,6 +55983,18 @@
           "kind": "code",
           "address": "0x354ac1"
         },
+        "_Z16isChapterTexturePKc": {
+          "kind": "code",
+          "address": "0x354af5"
+        },
+        "_Z10StrToLowerPc": {
+          "kind": "code",
+          "address": "0x354b31"
+        },
+        "_ZN11MenuManager16formatMenuFXTextEPN7gameswf9characterEPKcz": {
+          "kind": "code",
+          "address": "0x354b69"
+        },
         "_ZN11MenuManager16formatMenuFXTextEPKcS1_z": {
           "kind": "code",
           "address": "0x354bf5"
@@ -56018,6 +56042,10 @@
         "_ZNK11MenuManager8getStateEPKc": {
           "kind": "code",
           "address": "0x355325"
+        },
+        "_ZN11MenuManager3popEb": {
+          "kind": "code",
+          "address": "0x355331"
         },
         "_ZN11MenuManager5popToEPKcbb": {
           "kind": "code",
@@ -56137,16 +56165,6 @@
           "size": 92,
           "sha256": "e91e7b063c24ee6a537403152e7e3fa2bb275b6e9a5f5485bbbfe6b0d4015ee9"
         },
-        "_ZN11MenuManager16formatMenuFXTextEPN7gameswf9characterEPKcz": {
-          "address": "0x354b69",
-          "size": 140,
-          "sha256": "4e837961b2a2bd39b97ac8b045801918b2bfdcf17c63931d9ef5098e5a6495a2"
-        },
-        "_ZN11MenuManager3popEb": {
-          "address": "0x355331",
-          "size": 148,
-          "sha256": "f01bc900a2cb1fbd960f7441781dfb3701e66001750b27fdf9c67868c5d5ce8e"
-        },
         "_ZN11MenuManager7setTextENS_5eTextEPKcPi": {
           "address": "0x354e09",
           "size": 1132,
@@ -56221,6 +56239,16 @@
           "address": "0x354ca5",
           "size": 76,
           "sha256": "926818225756501b9de6d8b23174b83e3a378b50de9cbb712b0a4b482b062c39"
+        },
+        "_ZN8RenderFX10FormatHTMLEPN7gameswf9characterEPKcz": {
+          "address": "0x3b1a75",
+          "size": 64,
+          "sha256": "3668e18e6191bf2590b1595d9dcf521526a127a0bd9b2e95417d79246274ce30"
+        },
+        "_ZN8RenderFX10FormatTextEPN7gameswf9characterEPKcz": {
+          "address": "0x3b1ab5",
+          "size": 64,
+          "sha256": "e4903e3959bc61e1cc1ab22cce1e613d5e672527d5a4956109c14ce46e136862"
         },
         "_ZN8RenderFX10SetVisibleEPKcb": {
           "address": "0x3b1935",
@@ -56310,17 +56338,35 @@
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
         },
+        "memcpy": {
+          "address": "0x27ecac",
+          "size": 12,
+          "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
+          "plt_got": "0x673e84"
+        },
         "memset": {
           "address": "0x27e958",
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
         },
+        "strcat": {
+          "address": "0x27f198",
+          "size": 12,
+          "sha256": "6a2fc56015103c8424b232e4c03b6cfaad2dcc8e50d9ce8ab944cd29ff369b34",
+          "plt_got": "0x674028"
+        },
         "strcmp": {
           "address": "0x27e85c",
           "size": 12,
           "sha256": "d5fd470cad6bff509431dea230b905121763397ffb35795ff5ce23cd8ffc9047",
           "plt_got": "0x673d14"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "external_globals": {
@@ -56333,11 +56379,23 @@
         "_ZN11MenuManager16s_swipeDistanceYE": {
           "got_slot": "0x677020"
         },
+        "_ZN11MenuManager19s_currentSequenceIdE": {
+          "got_slot": "0x674054"
+        },
         "_ZN11MenuManager19s_swipeLastPositionE": {
           "got_slot": "0x675e50"
         },
         "_ZN11MenuManager20s_swipeLastPositionYE": {
           "got_slot": "0x675e38"
+        },
+        "_ZN12StateMachine14s_isInMainMenuE": {
+          "got_slot": "0x676ecc"
+        },
+        "_ZN7DayTime9s_dayTimeE": {
+          "got_slot": "0x67414c"
+        },
+        "_ZN7Widgets7Volumes10s_playlistE": {
+          "got_slot": "0x676788"
         },
         "_ZN9MenuState16s_isAnimatedHideE": {
           "got_slot": "0x674ec0"
@@ -56347,6 +56405,9 @@
         },
         "__stack_chk_guard": {
           "got_slot": "0x676a50"
+        },
+        "_tolower_tab_": {
+          "got_slot": "0x67635c"
         },
         "bIsInCutScene": {
           "got_slot": "0x675ad8"
@@ -56393,6 +56454,40 @@
           "address": "0x5c332c",
           "size": 64,
           "sha256": "40aa7536979803395d05a0ee92a1a3eb9bd927d23b010753f8ef8a1467d39f1d"
+        },
+        ".rodata._ZL19menuFXSmallFontOpen": {
+          "address": "0x5c304c",
+          "size": 20,
+          "sha256": "5f2461fd4357346c209d40a08e6a7a1cb7aa145a3fcb06da34aff3efdc4bb84b"
+        },
+        ".rodata._ZL20menuFXSmallFontClose": {
+          "address": "0x5c3074",
+          "size": 8,
+          "sha256": "dfc91f7e8abb70a724862883965bdb5e8140bde1a3a0af94fefd6b65091800b0"
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaa7f3c",
+          "size": 1032,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "_ZL22s_chapterTexturesCount"
+            ],
+            [
+              4,
+              4,
+              "_ZL22s_chapterTexturesNames"
+            ],
+            [
+              8,
+              1024,
+              "_ZZN11MenuManager16formatMenuFXTextEPN7gameswf9characterEPKczE6buffer"
+            ]
+          ]
         }
       }
     },
