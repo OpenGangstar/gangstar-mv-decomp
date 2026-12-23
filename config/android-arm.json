@@ -38802,6 +38802,14 @@
           "address": "0x2c9e9d",
           "kind": "code"
         },
+        "_ZN18WantedLevelManager16resetWantedLevelEv": {
+          "kind": "code",
+          "address": "0x2c9ea9"
+        },
+        "_ZN18WantedLevelManager18restoreWantedLevelEv": {
+          "kind": "code",
+          "address": "0x2c9edd"
+        },
         "_ZN18WantedLevelManager4lockEi": {
           "address": "0x2c9f0d",
           "kind": "code"
@@ -38813,6 +38821,26 @@
         "_ZN18WantedLevelManager17setWantedLevelMinEi": {
           "address": "0x2c9f25",
           "kind": "code"
+        },
+        "_ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v": {
+          "kind": "code",
+          "address": "0x2c9f6d"
+        },
+        "_ZN18WantedLevelManagerD1Ev": {
+          "kind": "code",
+          "address": "0x2ca1c1"
+        },
+        "_ZN18WantedLevelManagerD0Ev": {
+          "kind": "code",
+          "address": "0x2ca239"
+        },
+        "_ZN18WantedLevelManagerD2Ev": {
+          "kind": "code",
+          "address": "0x2ca24d"
+        },
+        "_ZN7Structs12MayhemAction4ReadER10DataStream": {
+          "kind": "code",
+          "address": "0x2ca2c5"
         },
         "_ZN18WantedLevelManagerC1Ev": {
           "kind": "code",
@@ -38845,15 +38873,20 @@
           "size": 72,
           "sha256": "d6a862db8972ed1b1752759615b023661dbc5456f68960cd181eec6af5e08e7e"
         },
+        "_ZN12StateMachine10_pushStateEP9StateBase": {
+          "address": "0x28e451",
+          "size": 142,
+          "sha256": "e5de8e4d67de174211051cb3563ccff433c9a5180f0a32dfbebb13f477f446c1"
+        },
+        "_ZN18GSBlockingTutorialC1Ev": {
+          "address": "0x298e99",
+          "size": 28,
+          "sha256": "228f28870383939189dd54f8b103d21aac08559d77eed26524e484761a923b0c"
+        },
         "_ZN6Stream5CloseEv": {
           "address": "0x36a061",
           "size": 6,
           "sha256": "b5d0217032f602379c1a03983120a6a18ddd04eda8a71d8f4a6fffc423f6e897"
-        },
-        "_ZN7Structs12MayhemAction4ReadER10DataStream": {
-          "address": "0x2ca2c5",
-          "size": 76,
-          "sha256": "19c4d25b666bb8c341bb62a109410c25434e9a0af643f9b3bf812d3264a56a44"
         },
         "_ZN9ResStreamC1EPKci": {
           "address": "0x369ef5",
@@ -38864,6 +38897,16 @@
           "address": "0x369fc1",
           "size": 60,
           "sha256": "4c25fbf1448a6d109da1be9841983c82b21ca48b3222e9e2ddef458048e2fd37"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         },
         "__aeabi_dmul": {
           "address": "0x27eeb0",
@@ -38877,6 +38920,12 @@
           "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
           "plt_got": "0x674010"
         },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        },
         "__stack_chk_fail": {
           "address": "0x27e850",
           "size": 12,
@@ -38885,6 +38934,12 @@
         }
       },
       "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZTV10IUpdatable": {
+          "got_slot": "0x67588c"
+        },
         "_ZTV18WantedLevelManager": {
           "got_slot": "0x67504c"
         },
@@ -38896,16 +38951,25 @@
         }
       },
       "local_rodata": {
+        ".rodata._ZL18stateMachineHeader": {
+          "address": "0x5b76dc",
+          "size": 64,
+          "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b",
+          "merged_foreign": true
+        },
         ".rodata.str1.4": {
-          "address": "0x5baa70",
-          "size": 84,
-          "sha256": "7044b97a2e7f01245848e1ed90a1e9bd7c490d99037cb852f5c833ac827bda38"
+          "address": "0x5baa28",
+          "size": 156,
+          "sha256": "2f03226525f8405fe29b90915e5b5d55efb0689e0cc06e140271da43edf67812"
         }
       },
       "tu": {
         "name": "WantedLevelManager.cpp",
         "file_symbol_index": 4649
-      }
+      },
+      "kept_weak": [
+        "_ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v"
+      ]
     },
     "tu-touch-screen-iphone": {
       "source": "src/game/input/TouchScreenIPhone.cpp",
