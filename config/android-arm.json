@@ -66917,9 +66917,29 @@
           "kind": "code",
           "address": "0x28535d"
         },
+        "_ZN11Application27UnRegisterForIrrlichtEventsEPN6glitch14IEventReceiverE": {
+          "kind": "code",
+          "address": "0x2854b5"
+        },
+        "_ZN11Application25UnRegisterForDrawingOnHUDEP9IDrawable": {
+          "kind": "code",
+          "address": "0x2854ed"
+        },
+        "_ZN11Application27UnRegisterForDrawingInSceneEP9IDrawable": {
+          "kind": "code",
+          "address": "0x285525"
+        },
+        "_ZN11Application19UnRegisterForUpdateEP10IUpdatable": {
+          "kind": "code",
+          "address": "0x28555d"
+        },
         "_ZN11Application25RegisterForIrrlichtEventsEPN6glitch14IEventReceiverE": {
           "kind": "code",
           "address": "0x285595"
+        },
+        "_ZN11Application17RegisterForUpdateEP10IUpdatable": {
+          "kind": "code",
+          "address": "0x2855c1"
         },
         "_ZN11Application16startSoundThreadEv": {
           "kind": "code",
@@ -67148,11 +67168,6 @@
           "address": "0x28dc29",
           "size": 736,
           "sha256": "6b28b99a24cd4897e1a0dda699e023871b59e4911c1a9980d60e9f98ee00b4a1"
-        },
-        "_ZN11Application17RegisterForUpdateEP10IUpdatable": {
-          "address": "0x2855c1",
-          "size": 56,
-          "sha256": "0e54e4ce8f8fba77a37a15e07c154b25cee2f3d2d8207c039967d949656e9c4a"
         },
         "_ZN11ApplicationC1Ev": {
           "address": "0x2859f5",

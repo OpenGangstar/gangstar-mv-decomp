@@ -1163,6 +1163,16 @@ public:
         node.prev = added;
     }
 
+    ListIterator<T> erase(ListIterator<T> position)
+    {
+        ListNodeBase* next = position.node->next;
+        ListNodeBase* previous = position.node->prev;
+        previous->next = next;
+        next->prev = previous;
+        CustomFree(position.node, 0);
+        return ListIterator<T>(next);
+    }
+
     void clear()
     {
         ListNodeBase* end = &node;
@@ -1176,7 +1186,6 @@ public:
         node.prev = end;
     }
 
-private:
     ListNodeBase node;
 };
 
@@ -1223,6 +1232,10 @@ public:
     void RegisterForUpdate(IUpdatable* updatable);
     void RegisterForIrrlichtEvents(glitch::IEventReceiver* receiver);
     void RegisterForDrawingInScene(IDrawable* drawable);
+    void UnRegisterForIrrlichtEvents(glitch::IEventReceiver* receiver);
+    void UnRegisterForDrawingOnHUD(IDrawable* drawable);
+    void UnRegisterForDrawingInScene(IDrawable* drawable);
+    void UnRegisterForUpdate(IUpdatable* updatable);
 
     static bool s_isInIGP;
 
@@ -1545,10 +1558,85 @@ bool Application::onEvent(const glitch::SEvent& event)
     return handled;
 }
 
+void Application::UnRegisterForIrrlichtEvents(glitch::IEventReceiver* receiver)
+{
+    if (receiver) {
+        ListIterator<glitch::IEventReceiver*> it = eventReceivers.begin();
+        while (eventReceivers.end() != it) {
+            ListIterator<glitch::IEventReceiver*> next = it;
+            ++next;
+            if (receiver == *it)
+                eventReceivers.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::UnRegisterForDrawingOnHUD(IDrawable* drawable)
+{
+    if (drawable) {
+        ListIterator<IDrawable*> it = hudDrawables.begin();
+        while (hudDrawables.end() != it) {
+            ListIterator<IDrawable*> next = it;
+            ++next;
+            if (drawable == *it)
+                hudDrawables.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::UnRegisterForDrawingInScene(IDrawable* drawable)
+{
+    if (drawable) {
+        ListIterator<IDrawable*> it = sceneDrawables.begin();
+        while (sceneDrawables.end() != it) {
+            ListIterator<IDrawable*> next = it;
+            ++next;
+            if (drawable == *it)
+                sceneDrawables.erase(it);
+            it = next;
+        }
+    }
+}
+
+void Application::UnRegisterForUpdate(IUpdatable* updatable)
+{
+    if (updatable) {
+        ListIterator<IUpdatable*> it = updatables.begin();
+        while (updatables.end() != it) {
+            ListIterator<IUpdatable*> next = it;
+            ++next;
+            if (updatable == *it)
+                updatables.erase(it);
+            it = next;
+        }
+    }
+}
+
 void Application::RegisterForIrrlichtEvents(glitch::IEventReceiver* receiver)
 {
     if (receiver)
         eventReceivers.push_back(receiver);
+}
+
+// Retail walks to the end of the list before linking the new node there.
+void Application::RegisterForUpdate(IUpdatable* updatable)
+{
+    if (updatable) {
+        ListIterator<IUpdatable*> it(updatables.node.next);
+        ListIterator<IUpdatable*> end = updatables.end();
+        while (end != it)
+            ++it;
+        ListNode<IUpdatable*>* added =
+            static_cast<ListNode<IUpdatable*>*>(CustomAlloc(sizeof(ListNode<IUpdatable*>)));
+        added->value = updatable;
+        ListNodeBase* previous = updatables.node.prev;
+        added->next = it.node;
+        added->prev = previous;
+        previous->next = added;
+        updatables.node.prev = added;
+    }
 }
 
 // Initialises the sound manager on first use and marks the sound thread as running.
