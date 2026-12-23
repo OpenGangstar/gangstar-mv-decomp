@@ -711,6 +711,17 @@ def structor_position(name):
     return None
 
 
+def structor_siblings(name):
+    """got-tools-v3.7.8: the other constructor (C1/C2) or destructor (D0/D1/D2) variants of a
+    `_ZN...<marker>E...` structor name, or an empty set."""
+    position = structor_position(name)
+    if position is None:
+        return set()
+    marker = name[position]
+    variants = ("C1", "C2") if marker == "C" else ("D0", "D1", "D2")
+    return {name[:position] + v + name[position + 2:] for v in variants} - {name}
+
+
 def discarded_sibling(name, kept):
     """The complete-object variant (D1/C1) of a discarded base-object variant (D2/C2)."""
     if DISCARDED_DESTRUCTOR.fullmatch(name):
@@ -895,6 +906,9 @@ def jump_tables_of(spec):
     tables = spec.get("jump_tables", {})
     require(isinstance(tables, dict) and ("jump_tables" not in spec or tables), "jump_tables must be a nonempty mapping")
     for name, entry in tables.items():
+        if name == ".rodata":
+            shared_rodata_parts(spec, entry)
+            continue
         owner = name[len(".rodata."):] if isinstance(name, str) and name.startswith(".rodata.") else None
         require(owner in spec["symbols"] and NAME.fullmatch(name) is not None
                 and isinstance(entry, dict) and set(entry) == {"address", "size", "sha256"}
@@ -918,6 +932,9 @@ def jump_table_layout(compiled, spec, selected):
     result = {}
     owners = {s.name: (index, s) for index, row in selected.items() for s in row[3]}
     for name, entry in jump_tables_of(spec).items():
+        if name == ".rodata":
+            result.update(shared_jump_table_layout(compiled, spec, entry, owners, table))
+            continue
         fn = name[len(".rodata."):]
         matches = [s for s in compiled.sections if s.name == name]
         require(len(matches) == 1 and matches[0].sh_type == SHT_PROGBITS and matches[0].is_alloc
@@ -976,6 +993,134 @@ def jump_table_layout(compiled, spec, selected):
     return result
 
 
+def generated_stem(name):
+    """`CSWTCH.78` and `CSWTCH.4066` share the stem `CSWTCH`; other names are their own stem."""
+    return re.sub(r"\.\d+\Z", "", name) if re.fullmatch(r"CSWTCH\.\d+", name) else name
+
+
+def shared_rodata_parts(spec, entry):
+    """got-tools-v3.7.8: the parts of a shared plain `.rodata` jump_tables entry (miami_tu_v1 with
+    -fno-data-sections, where GCC puts every jump table and CSWTCH table of the TU in one plain
+    .rodata): {"address", "size", "sha256", "parts": [{"offset", "size", "function"} (a jump table
+    of a selected function) or {"offset", "size", "object"} (a compiler LOCAL object such as
+    CSWTCH.N)]}, in offset order, 4-aligned, tiling the section with gaps under 4 bytes."""
+    require(spec.get("verification_mode") == TU_MODE and NO_DATA_SECTIONS in spec.get("flags", ())
+            and isinstance(entry, dict) and set(entry) == {"address", "size", "sha256", "parts"}
+            and type(entry["size"]) is int and entry["size"] > 0
+            and isinstance(entry["sha256"], str) and SHA.fullmatch(entry["sha256"]) is not None
+            and isinstance(entry["parts"], list) and entry["parts"],
+            ".rodata: a shared jump table section (miami_tu_v1, -fno-data-sections) has address, size, "
+            "sha256 and parts")
+    require(_hex(entry["address"], ".rodata address") % 4 == 0, ".rodata: shared jump table address is not 4-aligned")
+    cursor = 0
+    for part in entry["parts"]:
+        kind = "function" if isinstance(part, dict) and "function" in part else "object"
+        require(isinstance(part, dict) and set(part) == {"offset", "size", kind}
+                and type(part["offset"]) is int and type(part["size"]) is int and part["size"] > 0
+                and part["offset"] % 4 == 0 and 0 <= part["offset"] - cursor < 4
+                and (kind == "function" or re.fullmatch(r"CSWTCH\.\d+", str(part["object"])) is not None)
+                and (kind == "object" or (part["size"] % 4 == 0 and part["function"] in spec["symbols"]))
+                and isinstance(part[kind], str) and NAME.fullmatch(part[kind]) is not None,
+                f".rodata: part {part!r} must be a 4-aligned jump table (of a selected function, 4n bytes) or "
+                "object, in offset order")
+        cursor = part["offset"] + part["size"]
+    require(0 <= entry["size"] - cursor < 4, ".rodata: the parts do not tile the shared section")
+    return entry["parts"]
+
+
+def check_jump_words(compiled, label, section, lo, hi, owner_index, function, sites, table):
+    """Each word of [lo, hi) carries one R_ARM_REL32 REL relocation to the owning function's
+    section whose case target (symbol + addend - word offset from the table start) is a halfword
+    inside the function."""
+    start, end = address(function), address(function) + function.st_size
+    raw = compiled.data[section.sh_offset:section.sh_offset + section.sh_size]
+    mine = [r for r in sites if lo <= r.location < hi]
+    require(sorted(r.location for r in mine) == list(range(lo, hi, 4)),
+            f"{label}: every jump table word needs exactly one relocation")
+    for site in mine:
+        target = table[site.symbol_index] if site.symbol_table == ".symtab" else None
+        require(site.type_id == R_ARM_REL32 and site.addend is None and site.overlap_width == 4
+                and target is not None and not target.is_undefined and target.st_bind == 0
+                and target.st_shndx == owner_index and target.st_type in (0, 2, 3),
+                f"{label}+{site.location - lo:#x}: jump table entry must be R_ARM_REL32 to the owning "
+                "function's section")
+        addend = struct.unpack_from("<i", raw, site.location)[0]
+        case = (target.st_value & ~1 if target.st_type == 2 else target.st_value) + addend - (site.location - lo)
+        require(case % 2 == 0 and start <= case < end,
+                f"{label}+{site.location - lo:#x}: jump table case {case:#x} lies outside {function.name}")
+
+
+def shared_jump_table_layout(compiled, spec, entry, owners, table):
+    """got-tools-v3.7.8: the shared plain `.rodata` of a -fno-data-sections TU unit, proven part by
+    part. The section has the declared size and is in no section group. Its symbols are the section
+    symbol, `$d`, `.L*` labels and each declared CSWTCH object (LOCAL OBJECT, declared offset and
+    size). Each jump table part is proven as a per-function jump table (one REL32 per word into its
+    selected owner's section, cases inside the owner) and its start is addressed by a GOTOFF literal
+    of the owner and of no other function. Object parts and the gaps carry no relocation; the gaps
+    are zero. Every reference into the section is a GOTOFF literal of a selected function that
+    addresses a part start. The linked section is compared with retail (sha256) like any table."""
+    matches = [s for s in compiled.sections if s.name == ".rodata"]
+    require(len(matches) == 1 and matches[0].sh_type == SHT_PROGBITS and matches[0].is_alloc
+            and not matches[0].is_exec and not matches[0].sh_flags & 1 and matches[0].sh_size == entry["size"],
+            ".rodata: compiled shared jump table section differs from its declaration")
+    section = matches[0]
+    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
+        require(section.index not in set(_group_members(compiled, group)), ".rodata: the shared section is grouped")
+    parts = entry["parts"]
+    objects = {(p["offset"], p["size"], p["object"]) for p in parts if "object" in p}
+    members = [s for s in table if s.st_shndx == section.index]
+    for s in members:
+        require(s.st_bind == 0 and (s.st_type == 3 or (s.st_type == 0 and (s.name == "$d" or s.name.startswith(".L")
+                                                                           or (MAPPING_SYMBOL.fullmatch(s.name)
+                                                                               and s.name.startswith("$d"))))
+                                    or (s.st_type == 1 and (s.st_value, s.st_size, s.name) in objects)),
+                f".rodata: shared jump table section holds an undeclared symbol {s.name}")
+    found = {(s.st_value, s.st_size, s.name) for s in members if s.st_type == 1}
+    require(objects <= found, ".rodata: a declared shared object is not a compiled LOCAL object at its offset")
+    sites = [r for r in relocations(compiled) if r.type_id and r.target_section == section.index]
+    data = compiled.data[section.sh_offset:section.sh_offset + section.sh_size]
+    covered, cursor = set(), 0
+    for part in [*parts, None]:
+        stop = part["offset"] if part is not None else section.sh_size
+        require(not any(data[cursor:stop]), ".rodata: a gap between shared parts is not zero")
+        if part is None:
+            break
+        lo, hi = part["offset"], part["offset"] + part["size"]
+        if "function" in part:
+            fn = part["function"]
+            require(fn in owners, f".rodata: {fn} is not a selected function of the object")
+            owner_index, function = owners[fn]
+            check_jump_words(compiled, f".rodata[{lo:#x}] ({fn})", section, lo, hi, owner_index, function, sites, table)
+            covered.update(range(lo, hi, 4))
+        cursor = hi
+    require(all(r.location in covered for r in sites), ".rodata: a relocation lies outside the shared jump tables")
+    starts = {p["offset"]: p for p in parts}
+    labels = {s.st_value for s in members if s.name.startswith(".L")}
+    referenced = {}
+    by_section = {index: s for index, s in owners.values()}
+    for site in relocations(compiled):
+        if not (site.type_id and site.target_section != section.index and site.symbol_table == ".symtab"
+                and table[site.symbol_index].st_shndx == section.index):
+            continue
+        function = by_section.get(site.target_section)
+        require(site.type_id == R_ARM_GOTOFF32 and function is not None,
+                ".rodata: the shared section is referenced other than by a GOTOFF literal of a selected function")
+        body = symbol_bytes(compiled, function)
+        literal = site.location - (function.st_value & ~1)
+        require(0 <= literal and literal + 4 <= len(body), ".rodata: a GOTOFF literal lies outside its function")
+        offset = table[site.symbol_index].st_value + struct.unpack_from("<i", body, literal)[0]
+        part = starts.get(offset)
+        require(part is not None, f".rodata: GOTOFF from {function.name}+{literal:#x} does not address a part start")
+        require("object" in part or part["function"] == function.name,
+                f".rodata: the jump table of {part.get('function')} is addressed by {function.name}")
+        referenced.setdefault(offset, set()).add(function.name)
+    for part in parts:
+        require(part["offset"] in referenced, f".rodata: part at {part['offset']:#x} is not referenced by a "
+                                               "selected function")
+    return {section.index: {"name": ".rodata", "function": None, "address": int(entry["address"], 16),
+                            "labels": labels}}
+
+
 def validate_retail_jump_table(retail, spec, name, entry):
     """Live: the span is in a non-writable PROGBITS section, has the declared bytes, carries no
     dynamic relocation, holds only `$d` symbols and does not overlap the owning function."""
@@ -988,8 +1133,22 @@ def validate_retail_jump_table(retail, spec, name, entry):
     require(not retail_got.normalize_relocations(retail, start, size), f"{name}: retail jump table carries relocations")
     inside = [s for s in retail.symbols if s.name and s.st_shndx
               and s.st_value < start + size and start < s.st_value + max(s.st_size, 1)]
-    require(all(s.name == "$d" or (MAPPING_SYMBOL.fullmatch(s.name) and s.name.startswith("$d")) for s in inside),
+    objects = ({(start + p["offset"], p["size"], generated_stem(p["object"])) for p in entry["parts"] if "object" in p}
+               if name == ".rodata" else set())
+    # v3.7.8: a shared section's declared objects (CSWTCH.N) are retail LOCAL objects at their
+    # offsets, of the declared size, with the same GCC-generated stem (the numbers differ).
+    require(all(s.name == "$d" or (MAPPING_SYMBOL.fullmatch(s.name) and s.name.startswith("$d"))
+                or (s.table == ".symtab" and s.st_bind == 0 and s.st_type == 1
+                    and (s.st_value, s.st_size, generated_stem(s.name)) in objects) for s in inside),
             f"{name}: retail jump table span holds named symbols")
+    if name == ".rodata":
+        for part in entry["parts"]:
+            if "function" in part:
+                fn = part["function"]
+                function = select(retail, fn, int(spec["symbols"][fn]["address"], 0), kind="code")
+                require(start + size <= address(function) or address(function) + function.st_size <= start,
+                        f"{name}: retail jump table overlaps {fn}")
+        return
     fn = name[len(".rodata."):]
     function = select(retail, fn, int(spec["symbols"][fn]["address"], 0), kind="code")
     require(start + size <= address(function) or address(function) + function.st_size <= start,
@@ -2035,6 +2194,8 @@ def analyze_object(compiled, spec, root=ROOT):
                               0, False]
     extra_sections, oversize = {}, {}
     shared = shared_relro_groups(compiled, spec, extras, all_definitions)
+    shared_code = shared_code_groups(compiled, spec, extras, all_definitions)
+    shared.update(shared_code)
     for name in [*extras, *local_extras]:
         symbol = local_symbols[name] if name in local_symbols else [s for s in all_definitions if s.name == name][0]
         section = compiled.sections[symbol.st_shndx]
@@ -2088,8 +2249,8 @@ def analyze_object(compiled, spec, root=ROOT):
     for index, members in shared.items():
         require(index not in selected and index not in rodata_sections and index not in extra_sections,
                 f"{compiled.sections[index].name}: a shared relro section is also placed otherwise")
-        extra_sections[index] = check_shared_relro_group(compiled, spec, compiled.sections[index], members,
-                                                         defined_rows)
+        check_group = check_shared_code_group if index in shared_code else check_shared_relro_group
+        extra_sections[index] = check_group(compiled, spec, compiled.sections[index], members, defined_rows)
     for section in compiled.sections:
         if section.is_alloc and section.sh_size:
             require(section.index in selected or section.index in rodata_sections or section.index in extra_sections
@@ -2120,7 +2281,7 @@ def analyze_object(compiled, spec, root=ROOT):
             if target.is_undefined and target.st_bind:
                 extra_imports.add(target.name)
                 (extra_got if site.type_id == R_ARM_GOT_BREL else extra_called).add(target.name)
-                if "verified" in local_extras.get(extra_sections[site.target_section]["name"], {}):
+                if verified_call_site(extra_sections[site.target_section], local_extras, site):
                     verified_called.add(target.name)
             extra_relocations += 1
             if "oversize" in extra_sections[site.target_section]:
@@ -2996,12 +3157,22 @@ def check_referrer_padding(compiled, extra):
     require(section is not None and section.sh_size == shared.get("section_size", end),
             f"{name}: COMDAT referrer section differs")
     padding = compiled.data[section.sh_offset + start:section.sh_offset + end]
-    require(not any(padding), f"{name}: COMDAT referrer padding is not zero")
+    # got-tools-v3.7.8: gas pads a Thumb code section to its alignment with nops (0x46c0), e.g. a
+    # 2-byte foreign COMDAT body (IReferenceCounted::onDelete); the linked comparison covers it.
+    require(not any(padding) or (section.is_exec and len(padding) % 2 == 0
+                                 and start % 2 == 0 and padding == b"\xc0\x46" * (len(padding) // 2)),
+            f"{name}: COMDAT referrer padding is not zero (or Thumb nop fill in code)")
     require(not any(site.type_id and site.target_section == section.index and site.location + 4 > start
                     and site.location < end for site in relocations(compiled)),
             f"{name}: COMDAT referrer padding carries a relocation")
     require(not any(s.st_shndx == section.index and start <= s.st_value < end for s in _symbol_table(compiled)),
             f"{name}: a symbol starts in the COMDAT referrer padding")
+
+
+def verified_call_site(extra, local_extras, site):
+    """got-tools-v3.7.8 (review should-fix): a relocation of a verified local extra's compared
+    body (offset below the retail clone size), never one in its declared padding."""
+    return "verified" in local_extras.get(extra["name"], {}) and site.location < extra["retail_size"]
 
 
 def check_extra_only_bindings(spec, extra_only, verified_called):
@@ -3062,6 +3233,67 @@ def shared_relro_groups(compiled, spec, extras, all_definitions):
                 and compiled.sections[symbol.st_shndx].name in PLAIN_RELRO:
             groups.setdefault(symbol.st_shndx, []).append(symbol)
     return {index: sorted(members, key=lambda s: s.st_value) for index, members in groups.items() if len(members) > 1}
+
+
+def shared_code_groups(compiled, spec, extras, all_definitions):
+    """got-tools-v3.7.8: in miami_tu_v1, an executable section holding more than one extra
+    definition (GCC puts a virtual destructor and its virtual thunks in one COMDAT section, e.g.
+    IAttributeExchangingObject D1 + _ZTv0_n12_...D1Ev): {section index: [members by offset]}."""
+    if spec.get("verification_mode") != TU_MODE:
+        return {}
+    groups = {}
+    for symbol in all_definitions:
+        if symbol.name in extras and symbol.st_type == 2 and 0 < symbol.st_shndx < len(compiled.sections) \
+                and compiled.sections[symbol.st_shndx].is_exec:
+            groups.setdefault(symbol.st_shndx, []).append(symbol)
+    return {index: sorted(members, key=address) for index, members in groups.items() if len(members) > 1}
+
+
+def check_shared_code_group(compiled, spec, section, members, defined_rows):
+    """got-tools-v3.7.8: plain extra functions placed by symbol inside one shared code section.
+    Every member is a plain extra (not a foreign COMDAT, referrer or local extra) whose compiled
+    type, binding, Thumb mode and size equal its retail row; the members tile the section from
+    offset 0 in compiled order at one retail base (so retail keeps them contiguous, as one input
+    section), with only alignment padding (under 4 bytes, zero or Thumb nop) between them and
+    after the last; and nothing else is defined in the section. Uncredited, like any extra."""
+    table = _symbol_table(compiled)
+    names = {m.name for m in members}
+    special = set(foreign_comdats_of(spec)) | set(comdat_referrers_of(spec)) | set(local_extras_of(spec))
+    for member in members:
+        row = defined_rows[member.name]
+        require(member.name not in special and member.st_type == 2 == row[4] and member.st_bind == row[3]
+                and member.is_thumb == bool(int(row[1], 16) & 1) and member.st_size == row[2] > 0,
+                f"{member.name}: a member of shared {section.name} must be a plain extra function whose "
+                "compiled size, binding and mode equal retail")
+    others = [s.name for s in table if s.st_shndx == section.index and s.st_type in (1, 2) and s.name not in names]
+    require(not others, f"{section.name}: a shared code section defines undeclared symbols: {', '.join(others)}")
+    require(address(members[0]) == 0, f"{section.name}: the first shared code member must start at offset 0")
+    bases = {(int(defined_rows[m.name][1], 16) & ~1) - address(m) for m in members}
+    require(len(bases) == 1, f"{section.name}: shared code members are not at one retail base in compiled order")
+    base = bases.pop()
+    records = []
+    for member, after in zip(members, [*members[1:], None]):
+        end = address(member) + member.st_size
+        stop = address(after) if after is not None else section.sh_size
+        fill = compiled.data[section.sh_offset + end:section.sh_offset + stop]
+        padding = (end == stop or (after is not None and inter_padding_ok(compiled, section, end, stop))
+                   or (after is None and stop - end < 4 and (stop - end) % 2 == 0 and len(fill) == stop - end
+                       and (not any(fill) or fill == b"\xc0\x46" * ((stop - end) // 2))))
+        require(padding, f"{member.name}: the gap after a shared code member must be alignment padding")
+        require(not any(s.st_shndx == section.index and end <= address(s) < stop and s.name not in ("$t", "$a", "$d")
+                        for s in table),
+                f"{member.name}: a symbol starts in the padding after a shared code member")
+        require(not any(site.type_id and site.target_section == section.index and site.location + 4 > end
+                        and site.location < stop for site in relocations(compiled)),
+                f"{member.name}: the padding after a shared code member carries a relocation")
+        records.append({"name": member.name, "section": section.name, "address": base + address(member),
+                        "size": stop - address(member), "retail_size": member.st_size,
+                        "compiled_size": member.st_size, "nobits": False,
+                        "shared": {"section_address": base, "section_size": section.sh_size,
+                                   "offset": address(member)}})
+    return {"name": members[0].name, "section": section.name, "address": base, "size": section.sh_size,
+            "retail_size": section.sh_size, "compiled_size": section.sh_size, "nobits": False,
+            "members": records}
 
 
 def check_shared_relro_group(compiled, spec, section, members, defined_rows):
@@ -3317,6 +3549,44 @@ def follows_retail_object(retail, start):
     return start in rodata_object_ends(retail)
 
 
+def follows_retail_jump_table(retail, start):
+    """got-tools-v3.7.8: the retail function whose jump table ends exactly at *start*, or None.
+    The table starts at the nearest `$d` below *start* (a 4-aligned whole number of words before
+    it); every word w gives a case address table + w that is a halfword inside one retail .symtab
+    function F; the word at *start* is not another case of F (the table ends there); and F's body
+    holds a 4-aligned GOTOFF literal addressing the table start. Then the
+    bytes before *start* are F's table and *start* is the first byte after it (SoundManager's "%f"
+    after Preferences::LoadAndApply's table, GSSplash's widgetSplashKorean after GSLoading::draw's)."""
+    marks = [s.st_value for s in getattr(retail, "symbols", ())
+             if s.table == ".symtab" and s.name == "$d" and start - 0x1000 < s.st_value < start]
+    if not marks:
+        return None
+    table = max(marks)
+    if (start - table) % 4 or table % 4:
+        return None
+    functions = [s for s in retail.symbols if s.table == ".symtab" and s.st_type == 2 and s.st_size > 0
+                 and 0 < s.st_shndx < len(retail.sections) and retail.sections[s.st_shndx].is_exec]
+    owners = set()
+    for place in range(table, start, 4):
+        case = table + struct.unpack("<i", retail.read_at(place, 4))[0]
+        found = [f for f in functions if address(f) <= case < address(f) + f.st_size]
+        if case % 2 or len(found) != 1:
+            return None
+        owners.add((found[0].name, address(found[0]), found[0].st_size))
+    if len(owners) != 1:
+        return None
+    name, first, size = owners.pop()
+    # Maximal: the word at *start* is not another case of F, so the table cannot extend over it.
+    after = table + struct.unpack("<i", retail.read_at(start, 4).ljust(4, b"\0"))[0]
+    if after % 2 == 0 and first <= after < first + size:
+        return None
+    body = retail.read_at(first, size)
+    literal = struct.pack("<I", (table - GOT_ORIGIN) & 0xFFFFFFFF)
+    if not any(body[i:i + 4] == literal for i in range((4 - first % 4) % 4, size - 3, 4)):
+        return None
+    return name
+
+
 def check_merged_foreign_retail(retail, spec, root=ROOT):
     """got-tools-v3.7.6: a merged_foreign span is one whole NUL-terminated string (NUL padding
     after it; "" is all NULs) starting on a retail string boundary, in retail .rodata outside the
@@ -3359,7 +3629,7 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
                         for s in getattr(retail, "symbols", ())),
                 f"{section}: merged_foreign padding carries a retail symbol")
         require(suffix or start == owner.sh_addr or retail.read_at(start - 1, 1) == b"\0"
-                or follows_retail_object(retail, start),
+                or follows_retail_object(retail, start) or follows_retail_jump_table(retail, start) is not None,
                 f"{section}: merged_foreign span does not start on a retail string boundary")
         require(not any(a < start + size and start < b for a, b in own),
                 f"{section}: merged_foreign span lies in the unit's own TU .rodata")
@@ -3433,7 +3703,17 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT):
     orphans = {name: [] for name, extra in chosen.items()
                if name not in referenced and extra_is_object(extra, compiled)}
     reached = dict(orphans)
-    frontier = set(selected) | referrer_sections | {compiled.section(chosen[n]["section"]).index for n in orphans}
+    # got-tools-v3.7.8: GCC emits an inline virtual destructor's D0/D1/D2 (or C1/C2) together. A
+    # foreign structor COMDAT whose structor sibling the unit selects is accepted unreferenced (the
+    # split-TU destructor family: CGameFactory.cpp's D0 beside Application.cpp's WEAK D1). Its bytes
+    # still equal retail and it is never credited.
+    names = set(spec["symbols"])
+    for name, extra in chosen.items():
+        siblings = sorted(structor_siblings(name) & names)
+        if name not in reached and siblings and not extra_is_object(extra, compiled):
+            reached[name] = [f"structor sibling {siblings[0]}"]
+    frontier = (set(selected) | referrer_sections
+                | {compiled.section(chosen[n]["section"]).index for n in reached})
     while frontier:
         new = set()
         for name, callers in referenced.items():
@@ -3445,6 +3725,12 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT):
         require(name in reached, f"{name}: a foreign COMDAT is not referenced by a selected function or "
                                  "COMDAT referrer of the unit")
     return reached
+
+
+def extra_is_code(extra, image):
+    """Whether the retail/linked address of an extra lies in an executable section."""
+    section = image.section_for_address(extra["address"]) if hasattr(image, "section_for_address") else None
+    return section is not None and section.is_exec
 
 
 def extra_is_object(extra, compiled):
@@ -3482,7 +3768,9 @@ def check_foreign_comdats_linked(linked, spec, extras, retail=None):
         start, size = extra["address"], extra["size"]
         if retail is not None and size > extra["retail_size"]:
             gap = start + extra["retail_size"]
-            require(not any(retail.read_at(gap, size - extra["retail_size"]))
+            fill = retail.read_at(gap, size - extra["retail_size"])
+            nop = extra_is_code(extra, retail) and fill == b"\xc0\x46" * (len(fill) // 2) and len(fill) % 2 == 0
+            require((not any(fill) or nop)
                     and not any(site.type_id and gap < site.location + 4 and site.location < start + size
                                 for site in relocations(retail))
                     and not any(s.name != "$d" and s.st_shndx and gap <= s.st_value < start + size

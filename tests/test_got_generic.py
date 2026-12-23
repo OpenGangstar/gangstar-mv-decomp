@@ -64,7 +64,8 @@ class GenericGotSpecTests(unittest.TestCase):
     def test_existing_units_keep_their_modes(self):
         modes = {name: build.verification_mode(unit) for name, unit in CONFIG["units"].items()}
         self.assertEqual(modes[UNIT], g.MODE)
-        self.assertEqual(modes["animobject-constructors"], build.GOT_MODE)
+        if "animobject-constructors" in modes:  # v3.7.8: absent once absorbed into tu-anim-object
+            self.assertEqual(modes["animobject-constructors"], build.GOT_MODE)
         self.assertIn(g.MODE, build.CONTEXT_MODES)
 
     def test_evidence_records_for_existing_units_still_validate(self):
