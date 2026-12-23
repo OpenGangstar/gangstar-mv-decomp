@@ -32019,7 +32019,8 @@
         ".rodata._ZL18stateMachineHeader": {
           "address": "0x5b76dc",
           "size": 64,
-          "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b"
+          "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b",
+          "merged_foreign": true
         },
         ".rodata.str1.4": {
           "address": "0x5bba7c",
