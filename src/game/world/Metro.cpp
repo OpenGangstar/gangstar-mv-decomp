@@ -9,8 +9,8 @@
 //
 // Metro::getBody, Metro::setPathPos, Data::MetroPath::finalize and MetroPath's copy
 // constructor and destructor are retail WEAK (COMDAT) functions whose callers in this TU
-// are not matched yet, so this unit defines them inline and does not emit them; their
-// verified copies stay in the legacy units until a matched caller emits them here.
+// are not matched yet. This unit emits them through __attribute__((used)) and lists them
+// in kept_weak (got-tools v3.7.6, item E) until a matched caller emits them here.
 //
 // vector3d follows WCH core/Vector3.h (altered Irrlicht 1.4.2 excerpt with the fork's
 // crossProduct); quaternion::set follows Irrlicht 1.4.2 quaternion.h (altered excerpt).
@@ -302,8 +302,8 @@ public:
     // vector (+40) and three words (+52..+60).
     class MetroPath {
     public:
-        MetroPath(const MetroPath& other);
-        ~MetroPath();
+        __attribute__((used)) MetroPath(const MetroPath& other);
+        __attribute__((used)) ~MetroPath();
         void updatePostPhysics();
 
         Metro* metro; // +0
@@ -343,12 +343,12 @@ private:
 };
 } // namespace Data
 
-inline b2Body* Metro::getBody() const
+inline __attribute__((used)) b2Body* Metro::getBody() const
 {
     return body;
 }
 
-inline void Metro::setPathPos(const glitch::core::vector3d<float>& start,
+inline __attribute__((used)) void Metro::setPathPos(const glitch::core::vector3d<float>& start,
                               const glitch::core::vector3d<float>& end)
 {
     pathStart = start;
@@ -392,7 +392,7 @@ MetroManager::~MetroManager()
     m_instance = 0;
 }
 
-inline void Data::MetroPath::finalize()
+inline __attribute__((used)) void Data::MetroPath::finalize()
 {
     if (name) {
         delete[] name;

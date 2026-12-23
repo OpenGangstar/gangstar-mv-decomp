@@ -2914,16 +2914,6 @@
       "target_path": "build/android-arm/target/data-prop-metro-path-finalize.o"
     },
     {
-      "name": "metro-path-lifecycle",
-      "base_path": "build/android-arm/base/metro-path-lifecycle.elf",
-      "target_path": "build/android-arm/target/metro-path-lifecycle.o"
-    },
-    {
-      "name": "metro-level-object",
-      "base_path": "build/android-arm/base/metro-level-object.elf",
-      "target_path": "build/android-arm/target/metro-level-object.o"
-    },
-    {
       "name": "dropz-templates",
       "base_path": "build/android-arm/base/dropz-templates.elf",
       "target_path": "build/android-arm/target/dropz-templates.o"

@@ -520,8 +520,6 @@ message-display-family
 message-set-message-id
 message-set-message-text
 message-small-family
-metro-level-object
-metro-path-lifecycle
 mission-condition-be-quick-destructors
 mission-condition-be-quick-evaluate
 mission-condition-evaluate

@@ -9599,10 +9599,6 @@
           "address": "0x366a8d",
           "kind": "code"
         },
-        "_ZNK5Metro7getBodyEv": {
-          "address": "0x323649",
-          "kind": "code"
-        },
         "_ZN11SSegmentExt9AddTargetEPN6glitch5scene10CBatchMesh8SSegmentE": {
           "address": "0x28ebbd",
           "kind": "code"
@@ -40355,82 +40351,12 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN4Data9MetroPath8finalizeEv": {
-          "address": "0x3240a9",
-          "kind": "code"
-        }
-      },
+      "symbols": {},
       "external_functions": {
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
-    "metro-path-lifecycle": {
-      "source": "src/game/world/MetroPathLifecycle.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN12MetroManager9MetroPathC1ERKS0_": {
-          "address": "0x324585",
-          "kind": "code"
-        },
-        "_ZN12MetroManager9MetroPathD1Ev": {
-          "address": "0x323f89",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_Z10CustomFreePvi": {
-          "address": "0x2813b9",
-          "size": 96,
-          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE19_M_range_initializeEPKcS5_": {
-          "address": "0x3244dd",
-          "size": 102,
-          "sha256": "b71260ac84c67dac33f6ba6b126d543d8381b56ddf83b7a8f3826ac642cfea60"
-        },
-        "_ZNSt6vectorIi13GameAllocatorIiEEC1ERKS2_": {
-          "address": "0x324545",
-          "size": 64,
-          "sha256": "96706ed9eab1b313f8707463e461ea725f5d071fcdf41ce176323970ada8ca34"
-        }
-      }
-    },
-    "metro-level-object": {
-      "source": "src/game/world/MetroLevelObject.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_": {
-          "address": "0x32364d",
-          "kind": "code"
         }
       }
     },
@@ -75980,6 +75906,14 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZNK5Metro7getBodyEv": {
+          "address": "0x323649",
+          "kind": "code"
+        },
+        "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_": {
+          "address": "0x32364d",
+          "kind": "code"
+        },
         "_ZN12MetroManagerC2Ev": {
           "kind": "code",
           "address": "0x32367d"
@@ -75996,6 +75930,10 @@
           "address": "0x323c41",
           "kind": "code"
         },
+        "_ZN12MetroManager9MetroPathD1Ev": {
+          "address": "0x323f89",
+          "kind": "code"
+        },
         "_ZN12MetroManagerD1Ev": {
           "kind": "code",
           "address": "0x323fe1"
@@ -76003,6 +75941,14 @@
         "_ZN12MetroManagerD2Ev": {
           "kind": "code",
           "address": "0x324045"
+        },
+        "_ZN4Data9MetroPath8finalizeEv": {
+          "address": "0x3240a9",
+          "kind": "code"
+        },
+        "_ZN12MetroManager9MetroPathC1ERKS0_": {
+          "address": "0x324585",
+          "kind": "code"
         },
         "_ZN5Metro10turnTowardEN6glitch4core8vector3dIfEE": {
           "kind": "code",
@@ -76046,7 +75992,16 @@
         }
       },
       "verification_mode": "miami_tu_v1",
+      "discarded_definitions": [
+        "_ZN12MetroManager9MetroPathC2ERKS0_",
+        "_ZN12MetroManager9MetroPathD2Ev"
+      ],
       "external_functions": {
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "size": 96,
+          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
+        },
         "_ZN11LevelObject11SetPositionERKN6glitch4core8vector3dIfEE": {
           "address": "0x29f7c9",
           "size": 32,
@@ -76112,10 +76067,25 @@
           "size": 282,
           "sha256": "1d8e033de109a17b3cd0731dca40f6ca2787fd8dd72df26c61818f9f37e203ad"
         },
+        "_ZNSbIcSt11char_traitsIcE13GameAllocatorIcEE19_M_range_initializeEPKcS5_": {
+          "address": "0x3244dd",
+          "size": 102,
+          "sha256": "b71260ac84c67dac33f6ba6b126d543d8381b56ddf83b7a8f3826ac642cfea60"
+        },
         "_ZNSt6vectorIN12MetroManager9MetroPathE13GameAllocatorIS1_EED1Ev": {
           "address": "0x323fb5",
           "size": 42,
           "sha256": "a9ff27ea4ea6e7caaa2c3319bb37ed93aba3be00933a7b31af392bc5b10f5309"
+        },
+        "_ZNSt6vectorIi13GameAllocatorIiEEC1ERKS2_": {
+          "address": "0x324545",
+          "size": 64,
+          "sha256": "96706ed9eab1b313f8707463e461ea725f5d071fcdf41ce176323970ada8ca34"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -76218,6 +76188,13 @@
           "got_slot": "0x674544"
         }
       },
+      "kept_weak": [
+        "_ZN12MetroManager9MetroPathC1ERKS0_",
+        "_ZN12MetroManager9MetroPathD1Ev",
+        "_ZN4Data9MetroPath8finalizeEv",
+        "_ZN5Metro10setPathPosERKN6glitch4core8vector3dIfEES5_",
+        "_ZNK5Metro7getBodyEv"
+      ],
       "tu": {
         "name": "Metro.cpp",
         "file_symbol_index": 12582

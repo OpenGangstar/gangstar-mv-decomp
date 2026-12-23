@@ -32,13 +32,6 @@ public:
     void monitorFiles(const char* path, const char* pattern, IDataReloader* reloader);
 };
 
-class Metro {
-public:
-    b2Body* getBody() const;
-
-private:
-    unsigned char unknown0[44];
-    b2Body* body; // +44
 };
 
 class SSegmentExt {
@@ -56,9 +49,6 @@ void DataReloaderManager::_trace(const char*) const {}
 
 void DataReloaderManager::monitorFiles(const char*, const char*, IDataReloader*) {}
 
-b2Body* Metro::getBody() const
-{
-    return body;
 }
 
 void SSegmentExt::AddTarget(glitch::scene::CBatchMesh::SSegment* segment)
