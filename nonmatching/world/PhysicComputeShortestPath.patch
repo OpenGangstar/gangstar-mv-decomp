@@ -1,0 +1,218 @@
+diff --git a/src/game/world/PhysicAttributes.cpp b/src/game/world/PhysicAttributes.cpp
+index b5bef85b..49d6d9b1 100644
+--- a/src/game/world/PhysicAttributes.cpp
++++ b/src/game/world/PhysicAttributes.cpp
+@@ -44,6 +44,8 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
+     return CustomAlloc(size, filename, line, category);
+ }
+ 
++inline void* operator new(unsigned int, void* place) { return place; }
++
+ inline void* operator new[](unsigned int size, const char* filename, int line, int category)
+ {
+     return CustomAlloc(size, filename, line, category);
+@@ -311,8 +313,15 @@ template <class A, class B> struct pair {
+ };
+ template <class T> struct less {};
+ template <class T> class allocator {};
++struct random_access_iterator_tag {};
+ } // namespace std
+ 
++namespace stlp_priv {
++template <class RandomIt, class OutputIt, class Distance>
++OutputIt __copy(RandomIt first, RandomIt last, OutputIt result,
++                const std::random_access_iterator_tag&, Distance*);
++} // namespace stlp_priv
++
+ namespace stlp_priv {
+ template <class P> struct _Select1st {};
+ template <class P> struct _MapTraitsT {};
+@@ -787,10 +796,81 @@ template <class T> struct PodVector {
+     T* endOfStorage;
+ };
+ 
++// Path search node. Nodes are compared by triangle and region only.
+ struct AStarNode {
++    AStarNode(unsigned short surface, unsigned short region)
++        : surface(surface), region(region) {}
++    AStarNode(unsigned short surface, unsigned short region, unsigned short parentSurface,
++              unsigned short parentRegion, float pathCost, float heuristic)
++        : surface(surface), region(region), parentSurface(parentSurface),
++          parentRegion(parentRegion), cost(pathCost + heuristic), pathCost(pathCost),
++          unknown16(0), unknown18(0), unknown20(0xffff) {}
++    ~AStarNode() {}
++    bool operator==(const AStarNode& other) const
++    {
++        return surface == other.surface && region == other.region;
++    }
+     unsigned short surface;       // +0
+     unsigned short region;        // +2
+-    unsigned char unknown4[20];
++    unsigned short parentSurface; // +4
++    unsigned short parentRegion;  // +6
++    float cost;                   // +8, path cost plus squared distance to the target
++    float pathCost;               // +12
++    unsigned short unknown16;
++    unsigned short unknown18;
++    unsigned short unknown20;     // +20
++};
++
++class AStarList;
++// Stand-ins for the retail clones of vector<AStarNode>::_M_insert_overflow_aux (.clone.8,
++// fill count 1) and _M_fill_insert_aux (.clone.10, count 1).
++void aStarInsertOverflow(AStarList* list, AStarNode* position, const AStarNode& value, bool atEnd);
++void aStarFillInsert(AStarList* list, AStarNode* position, const AStarNode& value);
++
++// STLport vector<AStarNode, GameAllocator<AStarNode> > operations used by the path search.
++class AStarList : public GameVector<AStarNode> {
++public:
++    void push_back(const AStarNode& value)
++    {
++        if (finish != endOfStorage) {
++            new (finish) AStarNode(value);
++            ++finish;
++        } else {
++            aStarInsertOverflow(this, finish, value, true);
++        }
++    }
++    void fillInsert(AStarNode* position, size_t count, const AStarNode& value)
++    {
++        if (count != 0) {
++            if (static_cast<size_t>(endOfStorage - finish) >= count)
++                aStarFillInsert(this, position, value);
++            else
++                aStarInsertOverflow(this, position, value, false);
++        }
++    }
++    void insert(AStarNode* position, const AStarNode& value) { fillInsert(position, 1, value); }
++    void erase(AStarNode* position)
++    {
++        if (position + 1 != finish)
++            stlp_priv::__copy(position + 1, finish, position, std::random_access_iterator_tag(),
++                              static_cast<int*>(0));
++        --finish;
++    }
++    void clear()
++    {
++        if (start == finish)
++            return;
++        finish = stlp_priv::__copy(finish, finish, start, std::random_access_iterator_tag(),
++                                   static_cast<int*>(0));
++    }
++    int find(const AStarNode& key) const
++    {
++        for (int i = 0; static_cast<size_t>(i) < size(); ++i) {
++            if (start[i] == key)
++                return i;
++        }
++        return -1;
++    }
+ };
+ 
+ class PhysicAttributes {
+@@ -842,6 +922,9 @@ public:
+                                        const vector3df& start, const vector3df& end,
+                                        vector3df* point, vector3df* normal);
+ 
++    AStarNode FindLowerCostNode(std::vector<AStarNode, GameAllocator<AStarNode> >* nodes, int* index);
++    void ComputeShortestPath(int slot, int mode, vector3df source, vector3df target, float unused);
++
+     static void LoadArrays(const char* path);
+ 
+     static int MATERIAL_TYPE_ROAD;
+@@ -887,7 +970,7 @@ public:
+     PhysicInfo* m_infos;        // +0x30
+     int m_infoCount;            // +0x34
+     int m_timer;                // +0x38: also the plane ground index
+-    PodVector<AStarNode> m_path; // +0x3c
++    AStarList m_path;            // +0x3c
+     vector3df m_pathTarget;     // +0x48
+     int m_pathLength;           // +0x54
+ };
+@@ -1732,6 +1815,86 @@ vector3df PhysicAttributes::GetTriCenter(unsigned short mesh, unsigned short ind
+     return vector3df(x, y, z);
+ }
+ 
++// A* search over the triangle neighbour tables from the triangle of `slot` to that of a default
++// PhysicInfo. The retail code reads neighbour tables 3 to 6, which LoadArrays never fills, looks
++// the target up in the open list, and follows the parent of closed[-1].
++void PhysicAttributes::ComputeShortestPath(int slot, int mode, vector3df source, vector3df target,
++                                           float)
++{
++    AStarList closed;
++    AStarList open;
++    PhysicInfo goal;
++    m_AStarStatusIncrement += 3;
++    if (m_infos[slot].surface == 0xffff)
++        return;
++    m_pathTarget = target;
++    AStarNode first(m_infos[slot].surface, m_infos[slot].region, 0xffff, 0xffff, 0.0f,
++                    source.getDistanceFromSQ(target));
++    open.push_back(first);
++    int found = -1;
++    while (found == -1 && open.size() != 0) {
++        int index;
++        AStarNode current = FindLowerCostNode(
++            reinterpret_cast<std::vector<AStarNode, GameAllocator<AStarNode> >*>(&open), &index);
++        s_neighbors[current.region][6][static_cast<unsigned short>(current.surface / 3)] =
++            m_AStarStatusIncrement + 2;
++        closed.push_back(current);
++        open.erase(open.start + index);
++        for (int edge = 0; edge < 3; ++edge) {
++            const unsigned short triangle = current.surface / 3;
++            const unsigned short next = s_neighbors[current.region][edge][triangle];
++            const unsigned short region = s_neighbors[current.region][edge + 3][triangle];
++            if (next == 0xffff || s_nodeCost[mode][region] == 999.0f)
++                continue;
++            if (mode == 1) {
++                const int wrongWay = s_neighborsWrongWay[current.region][triangle];
++                if ((wrongWay & 3) == edge + 1 || ((wrongWay >> 2) & 3) == edge + 1)
++                    continue;
++            }
++            const unsigned short state =
++                s_neighbors[region][6][static_cast<unsigned short>(next / 3)];
++            if (state == m_AStarStatusIncrement + 2)
++                continue;
++            const vector3df a = GetTriCenter(current.region, current.surface);
++            const vector3df b = GetTriCenter(region, next);
++            if (state == m_AStarStatusIncrement + 1) {
++                const AStarNode key(next, region);
++                const int i = open.find(key);
++                const float cost = current.pathCost
++                    + a.getDistanceFromSQ(b) * s_nodeCost[mode][region];
++                if (open.start[i].pathCost > cost) {
++                    open.start[i].parentSurface = current.surface;
++                    open.start[i].parentRegion = current.region;
++                    open.start[i].cost = cost + b.getDistanceFromSQ(target);
++                    open.start[i].pathCost = cost;
++                }
++            } else {
++                AStarNode node(next, region, current.surface, current.region,
++                               current.pathCost + a.getDistanceFromSQ(b) * s_nodeCost[mode][region],
++                               b.getDistanceFromSQ(target));
++                s_neighbors[region][6][static_cast<unsigned short>(next / 3)] =
++                    m_AStarStatusIncrement + 1;
++                open.push_back(node);
++            }
++        }
++        const AStarNode key(goal.surface, goal.region);
++        found = open.find(key);
++    }
++    m_pathLength = 0;
++    m_path.clear();
++    const int previous = -1;
++    int step = found;
++    while (step != -1) {
++        ++m_pathLength;
++        m_path.insert(m_path.start, closed.start[step]);
++        const AStarNode parent(closed.start[previous].parentSurface,
++                               closed.start[previous].parentRegion);
++        step = open.find(parent);
++        if (step == found)
++            break;
++    }
++}
++
+ // Walks the triangles of one navigation material from a random start and returns the first
+ // triangle centre whose squared distance from the origin lies in [minimum^2, maximum^2],
+ // otherwise the centre closest to the middle of that band.
