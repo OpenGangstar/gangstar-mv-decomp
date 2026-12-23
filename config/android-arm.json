@@ -48826,6 +48826,10 @@
           "address": "0x326351",
           "kind": "code"
         },
+        "_ZN3NPC5cleanEv": {
+          "kind": "code",
+          "address": "0x326395"
+        },
         "_ZN3NPC4LoadERKN7Structs3NPCE": {
           "kind": "code",
           "address": "0x3265a5"
@@ -48932,6 +48936,11 @@
           "size": 110,
           "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
         },
+        "_ZN12EventManager6detachEiP14IEventReceiver": {
+          "address": "0x370949",
+          "size": 40,
+          "sha256": "035b02399188a91288a5abddf60b208d82c955ea78cbc6174b970724bea9608d"
+        },
         "_ZN12SoundManager11getInstanceEv": {
           "address": "0x284f9d",
           "size": 60,
@@ -49022,11 +49031,6 @@
           "size": 208,
           "sha256": "70ba72f09948efc2678ae7622a60f6c98b88c91d320a43667672f838157329a5"
         },
-        "_ZN3NPC5cleanEv": {
-          "address": "0x326395",
-          "size": 144,
-          "sha256": "07e45192730be201a42e85ecee3742a1b6e98fadbcf13214b00ff9c15b996b2f"
-        },
         "_ZN6Player10_SetTargetEP11LevelObjectb": {
           "address": "0x329a31",
           "size": 120,
@@ -49066,6 +49070,11 @@
           "address": "0x312335",
           "size": 96,
           "sha256": "051396d21cd4dbbd0a0daf17999f0ddf9bdacbf8b4d4ac751655d382ed471766"
+        },
+        "_ZN9Character5cleanEv": {
+          "address": "0x314ebd",
+          "size": 772,
+          "sha256": "b629ec90efd86319260008aadc873e1f19cd480d0805fd9f3a07371fd8a1cb83"
         },
         "_ZN9Character6UpdateEi": {
           "address": "0x3199d5",

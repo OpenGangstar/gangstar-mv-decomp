@@ -5,7 +5,7 @@
 // NPCEquipWeapon.cpp, NPCApplyDamage.cpp, NPCDisable.cpp and NPCSetupSceneNode.cpp) on
 // one class view. Functions appear in retail address order. NPC::WarmUp stays with the
 // closed warmup-family profile. Not selected here yet: NPC::debug (nonmatching/ai/NPCDebug.md),
-// onEvent, notifyTargeted, OnDespawn, die, clean, init, and the constructors.
+// onEvent, notifyTargeted, OnDespawn, die, init, and the constructors.
 //
 // Reconstructed from Miami retail assembly. NPC::grabSceneNode, dropSceneNode,
 // attachWeaponToHand, isTargetable, tagForKill, enable, UpdateCarPosIfUnderWheel, Load,
@@ -740,10 +740,13 @@ private:
     NPC* m_npc;
 };
 
+class IEventReceiver;
+
 class EventManager {
 public:
     static EventManager* s_eventManager;
     void raise(const IEvent& event);
+    void detach(int event, IEventReceiver* receiver);
 };
 
 class IEventReceiver {
@@ -876,6 +879,7 @@ public:
     virtual LevelObject* aiGetVehicle() const;
     virtual int getProperty(int) const;
     virtual void setProperty(int, int);
+    virtual void clean();
     virtual Vector3 getTargetingOffset() const;
     virtual void OnSpawn();
     virtual void setSpawnType(int);
@@ -1231,6 +1235,26 @@ void NPC::UpdateCarPosIfUnderWheel()
     if (lastHitVehicle) {
         glitch::core::aabbox3d<float> bounds = getSkinMesh()->getTransformedBoundingBox();
         lastHitVehicle->adjustPosForSquishedPedestrian(bounds);
+    }
+}
+
+// Gives up the melee token, stops listening for event 19, restores the default weapon type
+// and destroys the current weapon when its scene node is visible. The second weapon test probably
+// comes from a release macro: it leaves no instruction, but it decides the block order.
+void NPC::clean()
+{
+    if (s_currentTokenOwner == this)
+        s_currentTokenOwner = 0;
+    Character::clean();
+    state = 0;
+    EventManager::s_eventManager->detach(19, this);
+    state &= 0xffe0ffff;
+    weaponType = weaponType6b8;
+    if (weapon && weapon->sceneNode && (weapon->sceneNode->flags & 1)) {
+        if (weapon) {
+            GameObjectManager::s_gom->RemoveAndDestroy(reinterpret_cast<LevelObject*>(weapon));
+            weapon = 0;
+        }
     }
 }
 
