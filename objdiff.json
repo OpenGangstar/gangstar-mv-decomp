@@ -2842,6 +2842,11 @@
       "name": "tu-world-descriptor",
       "target_path": "build/android-arm/target/tu-world-descriptor.o",
       "base_path": "build/android-arm/base/tu-world-descriptor.objdiff.elf"
+    },
+    {
+      "name": "tu-mission-condition-protect-car",
+      "target_path": "build/android-arm/target/tu-mission-condition-protect-car.o",
+      "base_path": "build/android-arm/base/tu-mission-condition-protect-car.objdiff.elf"
     }
   ]
 }

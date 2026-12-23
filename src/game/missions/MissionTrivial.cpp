@@ -22,22 +22,4 @@ void MissionConditionBeQuick::draw()
 
 // MissionConditionDriveWell::draw is defined in MissionConditionDriveWell.cpp (its
 // retail TU).
-
-class MissionConditionProtectCar {
-public:
-    void draw();
-    int cause() const;
-
-private:
-    unsigned char unknown0[8];
-    int failCause; // +8
-};
-
-void MissionConditionProtectCar::draw()
-{
-}
-
-int MissionConditionProtectCar::cause() const
-{
-    return failCause;
 }

@@ -5154,12 +5154,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN26MissionConditionProtectCar8evaluateEi": {
-          "address": "0x2e62a1",
-          "kind": "code"
-        }
-      }
+      "symbols": {}
     },
     "character-members": {
       "source": "src/game/characters/CharacterMembers.cpp",
@@ -22935,14 +22930,6 @@
       "symbols": {
         "_ZN23MissionConditionBeQuick4drawEv": {
           "address": "0x2e5a8d",
-          "kind": "code"
-        },
-        "_ZN26MissionConditionProtectCar4drawEv": {
-          "address": "0x2e62cd",
-          "kind": "code"
-        },
-        "_ZNK26MissionConditionProtectCar5causeEv": {
-          "address": "0x2e62d1",
           "kind": "code"
         },
         "_ZNK17IMissionCondition5causeEv": {
@@ -71289,6 +71276,42 @@
             ]
           ]
         }
+      }
+    },
+    "tu-mission-condition-protect-car": {
+      "source": "src/game/missions/MissionConditionProtectCar.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN26MissionConditionProtectCar8evaluateEi": {
+          "kind": "code",
+          "address": "0x2e62a1"
+        },
+        "_ZN26MissionConditionProtectCar4drawEv": {
+          "kind": "code",
+          "address": "0x2e62cd"
+        },
+        "_ZNK26MissionConditionProtectCar5causeEv": {
+          "kind": "code",
+          "address": "0x2e62d1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "MissionConditionProtectCar.cpp",
+        "file_symbol_index": 6346
       }
     }
   }
