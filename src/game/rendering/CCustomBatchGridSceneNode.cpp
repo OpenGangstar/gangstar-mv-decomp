@@ -13,8 +13,11 @@
 // as kept_weak; the IViewCallback and SToDelete destructors, in and out through their
 // weak vtables (declared COMDAT referrers). Their D2s are discarded. Not selected
 // here: SToProcess::in (unmatched; nonmatching/rendering/BatchGridSToProcess.md),
-// removeCollisions, buildCollisions and createCollisions
-// (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched members (billboards, cells, texture pool, destructor).
+// createCollisions (nonmatching/rendering/BatchGridCollisions.md) and the large unmatched
+// members (billboards, cells, texture pool, destructor).
+//
+// buildCollisions is here but not matched: it is an uncredited open extra. GCC inlines the
+// queue helpers of removeCollisions as retail does only when a second function uses them.
 //
 // The constructors call a local IPA clone of vector<bool>::push_back (value folded to
 // false); pushBackFalse stands in for it in the same way (verified equal, uncredited).
@@ -662,11 +665,15 @@ class b2Shape;
 class b2Body {
 public:
     b2Shape* CreateShape(b2ShapeDef* def);
+
+    unsigned char unknown0[144];
+    void* m_userData;                          // +144
 };
 
 class b2World {
 public:
     b2Body* CreateBody(const b2BodyDef* def);
+    void DestroyBody(b2Body* body);
 };
 
 struct PhysicAttributes {
@@ -679,6 +686,8 @@ class Box2DUserInfo {
 public:
     Box2DUserInfo(LevelObject* owner, float minHeight, float maxHeight, float first, float second, bool flag,
                   void* data, float third, float fourth);
+    ~Box2DUserInfo();
+    static void Free(void* pointer);
     unsigned char unknown0[36];
 };
 
@@ -738,6 +747,17 @@ void resizeSegmentsToZero(SegmentList* list, glitch::scene::CBatchMesh::SSegment
 extern bool g_createCollisions;
 extern std::queue<void*> gCollisionSegmentHandles;
 extern std::queue<void*> g_removedCollisionSegmentHandles;
+
+namespace glf {
+class Mutex {
+public:
+    void Lock();
+    void Unlock();
+};
+}
+
+extern unsigned int g_collisionIterations;
+extern glf::Mutex g_MutexRemovedCollision;
 
 // Stands in for the retail clone of vector<bool>::push_back(bool) with the value folded
 // to false.
@@ -965,6 +985,54 @@ void CCustomBatchGridSceneNode::onRegisterSceneNode()
                                            glitch::scene::CBatchMesh>::onRegisterSceneNode();
 }
 
+// The game's view of the segment pool: a strided array whose entries end in the
+// extension pointer.
+struct SSegmentPool {
+    unsigned char unknown0[8];
+    char* entries;                             // +8
+    unsigned char unknown12[100];
+    int stride;                                // +112
+};
+
+inline SSegmentExt* getSegmentExt(glitch::scene::CBatchMesh* mesh, void* handle)
+{
+    SSegmentPool* pool = reinterpret_cast<SSegmentPool*>(mesh);
+    return reinterpret_cast<glitch::scene::CBatchMesh::SSegment*>(
+               pool->entries + reinterpret_cast<int>(handle) * pool->stride)->ext;
+}
+
+// Destroys the bodies of queued released segments that no longer touch bounds.
+void removeCollisions(CCustomBatchGridSceneNode* node, glitch::core::vector3d<float>& position,
+                      const glitch::core::aabbox3d<float>& bounds)
+{
+    g_MutexRemovedCollision.Lock();
+    const glitch::core::aabbox3d<float> box = bounds;
+    const unsigned int count = g_removedCollisionSegmentHandles.size();
+    for (int i = 0; static_cast<unsigned int>(i) < std::min(g_collisionIterations, count); ++i) {
+        void* handle = g_removedCollisionSegmentHandles.front();
+        g_removedCollisionSegmentHandles.pop();
+        glitch::scene::CBatchMesh* mesh = node->m_segments;
+        if (mesh->getSourceSegment(handle)->bounds->intersectsWithBox(box))
+            continue;
+        SSegmentExt* ext = getSegmentExt(mesh, handle);
+        if (ext && ext->body && ext->body->bodies.size()) {
+            b2World* world = PhysicAttributes::s_world;
+            for (int j = 0; static_cast<unsigned int>(j) < ext->body->bodies.size(); ++j) {
+                b2Body* body = ext->body->bodies[j];
+                Box2DUserInfo* info = static_cast<Box2DUserInfo*>(body->m_userData);
+                if (info) {
+                    info->~Box2DUserInfo();
+                    Box2DUserInfo::Free(info);
+                }
+                body->m_userData = 0;
+                world->DestroyBody(body);
+            }
+            ext->body->bodies.resize(0, 0);
+        }
+    }
+    g_MutexRemovedCollision.Unlock();
+}
+
 // Queues the loaded cell and remembers it as the last one.
 void CCustomBatchGridSceneNode::setLoaded(int x, int y)
 {
@@ -1023,6 +1091,52 @@ CCustomBatchGridSceneNode::CCustomBatchGridSceneNode(
     toProcess.visited = &visited;
     toDelete.cells = &cellsToDelete;
     toDelete.visited = &visited;
+}
+
+bool isCollisionSegment(CCustomBatchGridSceneNode* node, void* segment);
+
+// NONMATCHING, uncredited (open extra; 82 bytes differ, same size). See
+// nonmatching/rendering/BatchGridCollisions.md.
+// Builds the bodies of the queued segments that lie inside box. Segments that are not
+// loaded yet go back to the end of the queue; limited caps the segments per call.
+void buildCollisions(CCustomBatchGridSceneNode* node, std::queue<void*>& segments,
+                     const glitch::core::aabbox3d<float>& box, bool limited)
+{
+    unsigned int count = segments.size();
+    if (limited && count > g_collisionIterations)
+        count = std::min(count, g_collisionIterations);
+
+    for (int i = 0; static_cast<unsigned int>(i) < count; ++i) {
+        void* handle = segments.front();
+        segments.pop();
+        glitch::scene::CBatchMesh::SSegment* segment = node->m_segments->getSourceSegment(handle);
+        if (!segment->bounds->intersectsWithBox(box))
+            continue;
+        if (isCollisionSegment(node, handle)) {
+            if (isSegmentLoaded(node, handle) && segment->bounds->intersectsWithBox(box)) {
+                SSegmentExt* ext = node->m_segments->getSegment(reinterpret_cast<int>(handle))->ext;
+                if (ext && ext->body && ext->body->bodies.size() == 0) {
+                    if (ext->getType() == 1 || ext->getType() == 3 || ext->getType() == 2
+                        || ext->getType() == 5 || ext->getType() == 4 || ext->getType() == 6
+                        || ext->getType() == 9 || ext->getType() == 10) {
+                        if (ext->getType() == 6 || ext->getType() == 9 || ext->getType() == 10) {
+                            node->CreateCollisions(reinterpret_cast<void*>(segment->index));
+                        } else if (ext->body) {
+                            b2Body* body = PhysicAttributes::s_world->CreateBody(&ext->body->bodyDef);
+                            body->CreateShape(ext->body->shape);
+                            ext->body->bodies.push_back(body);
+                            if (ext->getType() == 3 || ext->getType() == 2 || ext->getType() == 5) {
+                                ext->Restore();
+                                segment->active = true;
+                            }
+                        }
+                    }
+                }
+            } else {
+                segments.push(handle);
+            }
+        }
+    }
 }
 
 void DestroyCollisionCallback(int unused, void* handle, void* user)

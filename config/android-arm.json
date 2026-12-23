@@ -55867,6 +55867,10 @@
           "address": "0x2d3d29",
           "kind": "code"
         },
+        "_Z16removeCollisionsP25CCustomBatchGridSceneNodeRN6glitch4core8vector3dIfEERKNS2_8aabbox3dIfEE": {
+          "kind": "code",
+          "address": "0x2d3a15"
+        },
         "_ZN25CCustomBatchGridSceneNode9setLoadedEii": {
           "kind": "code",
           "address": "0x2d4041"
@@ -55915,10 +55919,30 @@
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
         },
+        "_Z18isCollisionSegmentP25CCustomBatchGridSceneNodePv": {
+          "address": "0x2cea25",
+          "size": 112,
+          "sha256": "0687b53c0322d59b3dc3907a80b4258624ea24a98af082745693c6f6856bcea5"
+        },
+        "_ZN11SSegmentExt7RestoreEv": {
+          "address": "0x28ec11",
+          "size": 96,
+          "sha256": "60ecd2c7bca4de9bc52ece0e4f690de2558463fd5c2573952938314fc7096c40"
+        },
+        "_ZN13Box2DUserInfo4FreeEPv": {
+          "address": "0x28f5b9",
+          "size": 44,
+          "sha256": "3d0c83f64365be71234563d5f4d5fac24c9929d8d08b37369f12903af825dac2"
+        },
         "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
           "address": "0x28e7bd",
           "size": 36,
           "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN13Box2DUserInfoD1Ev": {
+          "address": "0x28e795",
+          "size": 2,
+          "sha256": "c7dfbb7d02759eacb64dbc916c1bb6f21eabaff1c1032ea5c9176abf7fd28df8"
         },
         "_ZN14CStreamTexture17getPoolMaterialIDEv": {
           "address": "0x2df9a1",
@@ -55935,10 +55959,25 @@
           "size": 84,
           "sha256": "23033059952d262be12f52edaeb4bcc1c0ab1bb97f140dd2a43b2fa85cae1078"
         },
+        "_ZN25CCustomBatchGridSceneNode16CreateCollisionsEPv": {
+          "address": "0x2d2905",
+          "size": 516,
+          "sha256": "2498ea9e54ebe5676a9901d33ebcf9cc02e7dc1a28584997c441eaa4ebea3184"
+        },
         "_ZN25CCustomBatchGridSceneNode16updateBillboardsEv": {
           "address": "0x2d1085",
           "size": 1432,
           "sha256": "ae5bccb42c04d4c9f3cb232474994b4b4160896876fb71d99db5e66ae2bd28f2"
+        },
+        "_ZN3glf5Mutex4LockEv": {
+          "address": "0x510b9d",
+          "size": 10,
+          "sha256": "092d1c3714afc6c4887af824355164900ea9938c77de1cc65923587e211e2134"
+        },
+        "_ZN3glf5Mutex6UnlockEv": {
+          "address": "0x510b81",
+          "size": 10,
+          "sha256": "8edda6caa1f55be44b38b3e2a2f1810856f2ea43f96ab132c3323b0538ca2e5e"
         },
         "_ZN6b2Body11CreateShapeEP10b2ShapeDef": {
           "address": "0x567a29",
@@ -55965,6 +56004,11 @@
           "size": 76,
           "sha256": "29db7b4f214c741798e6c3847b010d964038a79bb01864be7307479715fab57d"
         },
+        "_ZN7b2World11DestroyBodyEP6b2Body": {
+          "address": "0x56cb61",
+          "size": 204,
+          "sha256": "935c66a2a467bcd081f19939c0e6988c28749c0298a4932591b9af404ed3ecc7"
+        },
         "_ZN9stlp_priv13_Bvector_baseISaIbEE13_M_deallocateEv": {
           "address": "0x2d4831",
           "size": 36,
@@ -55980,6 +56024,11 @@
           "size": 72,
           "sha256": "031abf7b03c81a4d47970c95491715592dceb7ed5a2f7a75f967e4ee9e40a249"
         },
+        "_ZNSt12__node_alloc13_M_deallocateEPvj": {
+          "address": "0x5a6345",
+          "size": 8,
+          "sha256": "7b3b192fa9bfa522c953c346d84662551b4e8abd1d5bf3b9101712a4797e5286"
+        },
         "_ZNSt5dequeIPvSaIS0_EE18_M_push_back_aux_vERKS0_": {
           "address": "0x2d5241",
           "size": 254,
@@ -55994,6 +56043,11 @@
           "address": "0x2d3c09",
           "size": 286,
           "sha256": "cb5ec395d40ca68dabff53b5bd32b305650570c468ba4a23c588c492c0fc742a"
+        },
+        "_ZNSt6vectorIP6b2Body13GameAllocatorIS1_EE14_M_fill_insertEPS1_jRKS1_": {
+          "address": "0x2d0d99",
+          "size": 48,
+          "sha256": "da4570fb204ca53ceed4f066c0091dc18a93fc7892c792d64a51700e87112ab2"
         },
         "_ZNSt6vectorIP6b2Body13GameAllocatorIS1_EE18_M_insert_overflowEPS1_RKS1_RKSt11__true_typejb": {
           "address": "0x2d08a5",
@@ -56042,6 +56096,18 @@
           "size": 12,
           "sha256": "f280284c6aaf34c105b6fac1d747d052b2a1dde5a16da47cd548043c5d707adb",
           "plt_got": "0x673c20"
+        },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
+        "__aeabi_fcmple": {
+          "address": "0x27edcc",
+          "size": 12,
+          "sha256": "ef0dc0d3b63a21a6c267e9ddc6fe18f27f4f0a688c711f5b62fda7480e330171",
+          "plt_got": "0x673ee4"
         },
         "__aeabi_fcmplt": {
           "address": "0x27ebe0",
@@ -56102,6 +56168,12 @@
         "gCollisionSegmentHandles": {
           "got_slot": "0x6764c4"
         },
+        "g_MutexRemovedCollision": {
+          "got_slot": "0x674a38"
+        },
+        "g_collisionIterations": {
+          "got_slot": "0x6771f4"
+        },
         "g_createCollisions": {
           "got_slot": "0x675a18"
         },
@@ -56143,6 +56215,7 @@
         "_ZN25CCustomBatchGridSceneNode12SViewRectSubERKNS_9SViewRectES2_RNS_13IViewCallbackEii"
       ],
       "extra_definitions": [
+        "_Z15buildCollisionsP25CCustomBatchGridSceneNodeRSt5queueIPvSt5dequeIS2_SaIS2_EEERKN6glitch4core8aabbox3dIfEEb",
         "_ZTVN25CCustomBatchGridSceneNode13IViewCallbackE",
         "_ZTVN25CCustomBatchGridSceneNode9SToDeleteE"
       ],
@@ -56176,6 +56249,13 @@
             ]
           ]
         }
+      },
+      "open_extras": {
+        "_Z15buildCollisionsP25CCustomBatchGridSceneNodeRSt5queueIPvSt5dequeIS2_SaIS2_EEERKN6glitch4core8aabbox3dIfEEb": [
+          "_Z18isCollisionSegmentP25CCustomBatchGridSceneNodePv",
+          "_ZN11SSegmentExt7RestoreEv",
+          "_ZN25CCustomBatchGridSceneNode16CreateCollisionsEPv"
+        ]
       }
     },
     "tu-c-stream-texture-manager": {
