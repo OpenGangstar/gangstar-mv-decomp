@@ -20924,205 +20924,19 @@
         "-fno-strict-aliasing"
       ]
     },
-    "memory-wrappers": {
-      "source": "src/game/core/MemoryWrappers.cpp",
-      "symbols": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "kind": "code"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "kind": "code"
-        },
-        "_Z7VoxFreePv": {
-          "address": "0x28143d",
-          "kind": "code"
-        },
-        "_Z7SwfFreePv": {
-          "address": "0x281449",
-          "kind": "code"
-        },
-        "_Z10GlitchFreePv": {
-          "address": "0x281455",
-          "kind": "code"
-        },
-        "_Z13CustomReallocPvjPKci": {
-          "address": "0x2814a5",
-          "kind": "code"
-        },
-        "_Z10GetMemStatR7MemStat": {
-          "address": "0x281509",
-          "kind": "code"
-        },
-        "_Z8SwfAllocjN3swf7MemHintEPKci": {
-          "address": "0x281619",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_Z10CustomFreePvi": {
-          "address": "0x2813b9",
-          "size": 96,
-          "sha256": "2a9d194c3d34d925bf79b33a18709f52fa612bae20f45c258e0c0f11d9ac5a30"
-        },
-        "_Z11CustomAllocjPKcii": {
-          "address": "0x281521",
-          "size": 72,
-          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_Z9GetMemMgrv": {
-          "address": "0x28125d",
-          "size": 348,
-          "sha256": "c765e2486905fe35491bcaf64e9a7e5f85c00af577cca8934dec73b5258e8a49"
-        },
-        "_ZN6MemMgr7ReallocEPvjPKci": {
-          "address": "0x28111d",
-          "size": 180,
-          "sha256": "22ecd055c815ba15434cbdaf8d66845a40e263018dd67cd1bc3b920a9e037eeb"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
     "memory-front-ends": {
       "source": "src/game/core/MemoryFrontEnds.cpp",
       "symbols": {
-        "_Z24GetSystemAllocatedMemoryv": {
-          "address": "0x281005",
-          "kind": "code"
-        },
-        "_Z10InitMemoryv": {
-          "address": "0x281009",
-          "kind": "code"
-        },
-        "_Z17DebugDisplayLeaksbPKcS0_": {
-          "address": "0x28100d",
-          "kind": "code"
-        },
-        "_ZdaPviiPKci": {
-          "address": "0x281461",
-          "kind": "code"
-        },
-        "_ZdlPviiPKci": {
-          "address": "0x281469",
-          "kind": "code"
-        },
-        "_Z13GlitchReallocPvjN6glitch6memory13E_MEMORY_HINTEiPKci": {
-          "address": "0x2814c5",
-          "kind": "code"
-        },
-        "_Z13PrintMemStatsv": {
-          "address": "0x2814f9",
-          "kind": "code"
-        },
-        "_Z15UpdateMemValuesv": {
-          "address": "0x281501",
-          "kind": "code"
-        },
-        "_Z8VoxAllocjN3vox10VoxMemHintEPKcS2_i": {
-          "address": "0x2815fd",
-          "kind": "code"
-        },
-        "_Z8VoxAllocjPKcS0_i": {
-          "address": "0x28160d",
-          "kind": "code"
-        },
-        "_Z11GlitchAllocjN6glitch6memory13E_MEMORY_HINTEiPKci": {
-          "address": "0x28167d",
-          "kind": "code"
-        },
-        "_Znaj": {
-          "address": "0x2816c9",
-          "kind": "code"
-        },
-        "_Znwj": {
-          "address": "0x281725",
-          "kind": "code"
-        },
-        "_Z8VoxAllocjN3vox10VoxMemHintE": {
-          "address": "0x28172d",
-          "kind": "code"
-        },
         "_ZnwjPKci": {
           "address": "0x29da05",
           "kind": "code"
         }
       },
       "external_functions": {
-        "_Z11CustomAllocj": {
-          "address": "0x2816a9",
-          "size": 32,
-          "sha256": "9f10a0d0483118915602685fb20f433c32f6a64c341337cfb270d547aa111f0a"
-        },
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
-        },
-        "_Z13CustomReallocPvjPKci": {
-          "address": "0x2814a5",
-          "size": 32,
-          "sha256": "453485721947bb8002b047c504481da036d63d7b43bf8f4b91469e44248346cf"
-        },
-        "_Z13MyGlitchAllocjN6glitch6memory13E_MEMORY_HINTEPKci": {
-          "address": "0x281649",
-          "size": 24,
-          "sha256": "7002860a54ee7531327c87f449570468667a67db97a7b86f3e4d06d1dc0ef021"
-        },
-        "_Z10GlitchFreePv": {
-          "address": "0x281455",
-          "size": 10,
-          "sha256": "d00d4124b1e706841e8cbf6b1b651fb7dd2cebf69b3fdc7247088c54d11f0def"
-        },
-        "_Z9GetMemMgrv": {
-          "address": "0x28125d",
-          "size": 348,
-          "sha256": "c765e2486905fe35491bcaf64e9a7e5f85c00af577cca8934dec73b5258e8a49"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
-    "memory-glitch-new": {
-      "source": "src/game/core/MemoryGlitchNew.cpp",
-      "symbols": {
-        "_ZnajiiPKci": {
-          "address": "0x281689",
-          "kind": "code"
-        },
-        "_ZnwjiiPKci": {
-          "address": "0x281699",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_Z11GlitchAllocjN6glitch6memory13E_MEMORY_HINTEiPKci": {
-          "address": "0x28167d",
-          "size": 12,
-          "sha256": "42aeff87ada728065f06ccfd871bfc264f3bf56221334f8fef753579d89bf685"
         }
       },
       "flags": [
@@ -48407,57 +48221,6 @@
         "_ZTVN16CollisionHelpers8Circle2DE",
         "_ZTVN16CollisionHelpers9Segment2DE"
       ]
-    },
-    "memmgr-free": {
-      "source": "src/game/core/MemMgrFree.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN6MemMgr4FreeEPv": {
-          "kind": "code",
-          "address": "0x281011"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "free": {
-          "address": "0x375be1",
-          "size": 1404,
-          "sha256": "d1e1cdce277583194a74f92122f9bb94e6ffecea2a87b42636615ceebc79c96b"
-        },
-        "malloc_usable_size": {
-          "address": "0x374715",
-          "size": 44,
-          "sha256": "9ac4ac30ee660ae1fa4eae96b54bc6d991db4d7397ccac4bee69d1b94a549e89"
-        },
-        "mspace_free": {
-          "address": "0x27f9b1",
-          "size": 1208,
-          "sha256": "b63aea51b13e61ea1c82eef59d6d8a3d614adc37230f05cca075be21bf232d3b"
-        },
-        "mspace_usable_size": {
-          "address": "0x27f28d",
-          "size": 30,
-          "sha256": "bab29fc803017cb24c808d2a874b214b686b58478dd02b3591b69f677cf4ab63"
-        }
-      },
-      "external_globals": {
-        "gEmptyChar": {
-          "got_slot": "0x674338"
-        }
-      }
     },
     "collision-can-go-to-point": {
       "source": "src/game/world/CollisionHelpersCanGoToPoint.cpp",
@@ -79622,6 +79385,261 @@
       "extra_definitions": [
         "_ZTV4Race"
       ]
+    },
+    "tu-memory": {
+      "source": "src/game/core/memory.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing",
+        "-finline-limit=72"
+      ],
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "memory.cpp",
+        "file_symbol_index": 109
+      },
+      "symbols": {
+        "_Z8EndBlockP8MemBlock": {
+          "address": "0x280fed",
+          "kind": "code"
+        },
+        "_Z24GetSystemAllocatedMemoryv": {
+          "address": "0x281005",
+          "kind": "code"
+        },
+        "_Z10InitMemoryv": {
+          "address": "0x281009",
+          "kind": "code"
+        },
+        "_Z17DebugDisplayLeaksbPKcS0_": {
+          "address": "0x28100d",
+          "kind": "code"
+        },
+        "_ZN6MemMgr4FreeEPv": {
+          "kind": "code",
+          "address": "0x281011"
+        },
+        "_ZN6MemMgr5AllocEjPKci": {
+          "address": "0x28109d",
+          "kind": "code"
+        },
+        "_Z10CustomFreePvi": {
+          "address": "0x2813b9",
+          "kind": "code"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "kind": "code"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "kind": "code"
+        },
+        "_Z7VoxFreePv": {
+          "address": "0x28143d",
+          "kind": "code"
+        },
+        "_Z7SwfFreePv": {
+          "address": "0x281449",
+          "kind": "code"
+        },
+        "_Z10GlitchFreePv": {
+          "address": "0x281455",
+          "kind": "code"
+        },
+        "_ZdaPviiPKci": {
+          "address": "0x281461",
+          "kind": "code"
+        },
+        "_ZdlPviiPKci": {
+          "address": "0x281469",
+          "kind": "code"
+        },
+        "_ZN8MemBlock4FreeEPv": {
+          "address": "0x281471",
+          "kind": "code"
+        },
+        "_Z13CustomReallocPvjPKci": {
+          "address": "0x2814a5",
+          "kind": "code"
+        },
+        "_Z13GlitchReallocPvjN6glitch6memory13E_MEMORY_HINTEiPKci": {
+          "address": "0x2814c5",
+          "kind": "code"
+        },
+        "_Z13GlitchReallocPvjN6glitch6memory13E_MEMORY_HINTE": {
+          "address": "0x2814d1",
+          "kind": "code"
+        },
+        "_Z13PrintMemStatsv": {
+          "address": "0x2814f9",
+          "kind": "code"
+        },
+        "_Z15UpdateMemValuesv": {
+          "address": "0x281501",
+          "kind": "code"
+        },
+        "_Z10GetMemStatR7MemStat": {
+          "address": "0x281509",
+          "kind": "code"
+        },
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "kind": "code"
+        },
+        "_ZN8MemBlock5AllocEjPKcii": {
+          "address": "0x281569",
+          "kind": "code"
+        },
+        "_Z8VoxAllocj": {
+          "address": "0x2815dd",
+          "kind": "code"
+        },
+        "_Z8VoxAllocjN3vox10VoxMemHintEPKcS2_i": {
+          "address": "0x2815fd",
+          "kind": "code"
+        },
+        "_Z8VoxAllocjPKcS0_i": {
+          "address": "0x28160d",
+          "kind": "code"
+        },
+        "_Z8SwfAllocjN3swf7MemHintEPKci": {
+          "address": "0x281619",
+          "kind": "code"
+        },
+        "_Z8SwfAllocjN3swf7MemHintE": {
+          "address": "0x281629",
+          "kind": "code"
+        },
+        "_Z11GlitchAllocjN6glitch6memory13E_MEMORY_HINTE": {
+          "address": "0x281661",
+          "kind": "code"
+        },
+        "_Z11GlitchAllocjN6glitch6memory13E_MEMORY_HINTEiPKci": {
+          "address": "0x28167d",
+          "kind": "code"
+        },
+        "_ZnajiiPKci": {
+          "address": "0x281689",
+          "kind": "code"
+        },
+        "_ZnwjiiPKci": {
+          "address": "0x281699",
+          "kind": "code"
+        },
+        "_Z11CustomAllocj": {
+          "address": "0x2816a9",
+          "kind": "code"
+        },
+        "_Znaj": {
+          "address": "0x2816c9",
+          "kind": "code"
+        },
+        "_Znwj": {
+          "address": "0x281725",
+          "kind": "code"
+        },
+        "_Z8VoxAllocjN3vox10VoxMemHintE": {
+          "address": "0x28172d",
+          "kind": "code"
+        }
+      },
+      "external_functions": {
+        "_Z13MyGlitchAllocjN6glitch6memory13E_MEMORY_HINTEPKci": {
+          "address": "0x281649",
+          "size": 24,
+          "sha256": "7002860a54ee7531327c87f449570468667a67db97a7b86f3e4d06d1dc0ef021"
+        },
+        "_Z9GetMemMgrv": {
+          "address": "0x28125d",
+          "size": 348,
+          "sha256": "c765e2486905fe35491bcaf64e9a7e5f85c00af577cca8934dec73b5258e8a49"
+        },
+        "_ZN3glf7RoundUpIjEET_S1_j": {
+          "address": "0x281205",
+          "size": 88,
+          "sha256": "375579b97b8fc5c14079d7891c7e0e6aad21e82cbf2757b003f3856d7b363c88"
+        },
+        "_ZN6MemMgr7ReallocEPvjPKci": {
+          "address": "0x28111d",
+          "size": 180,
+          "sha256": "22ecd055c815ba15434cbdaf8d66845a40e263018dd67cd1bc3b920a9e037eeb"
+        },
+        "free": {
+          "address": "0x375be1",
+          "size": 1404,
+          "sha256": "d1e1cdce277583194a74f92122f9bb94e6ffecea2a87b42636615ceebc79c96b"
+        },
+        "malloc": {
+          "address": "0x376589",
+          "size": 628,
+          "sha256": "c3c81c597e0bc3831b69a8527e02d56b018e9f6bd0f9c681bcc9690441db48f9"
+        },
+        "malloc_usable_size": {
+          "address": "0x374715",
+          "size": 44,
+          "sha256": "9ac4ac30ee660ae1fa4eae96b54bc6d991db4d7397ccac4bee69d1b94a549e89"
+        },
+        "mspace_free": {
+          "address": "0x27f9b1",
+          "size": 1208,
+          "sha256": "b63aea51b13e61ea1c82eef59d6d8a3d614adc37230f05cca075be21bf232d3b"
+        },
+        "mspace_malloc": {
+          "address": "0x27fea1",
+          "size": 2376,
+          "sha256": "777b46806ed6ae2c39c6a3921d655bb20e3853c6ee66e9fc8e50983e96f1ce74"
+        },
+        "mspace_usable_size": {
+          "address": "0x27f28d",
+          "size": 30,
+          "sha256": "bab29fc803017cb24c808d2a874b214b686b58478dd02b3591b69f677cf4ab63"
+        }
+      },
+      "external_globals": {
+        "gBlocks": {
+          "got_slot": "0x67542c"
+        },
+        "gCurrentBlock": {
+          "got_slot": "0x6740c8"
+        },
+        "gEmptyChar": {
+          "got_slot": "0x674338"
+        },
+        "gNumBlocks": {
+          "got_slot": "0x67704c"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL11kMemoryFile": {
+          "address": "0x5b72a4",
+          "size": 52,
+          "sha256": "5ae8e85f35edb5580528534b0416e32dc45062bce33d4a0a41713127660a29a2",
+          "merged_foreign": true
+        },
+        ".rodata._ZL18kGlitchInternalNew": {
+          "address": "0x5b72d8",
+          "size": 24,
+          "sha256": "46221262c8a0757186be0a4ad8f521d9ee6bd4b3fe7323ae724e2d6bc58176dd",
+          "merged_foreign": true
+        },
+        ".rodata._ZL15kUntrappedAlloc": {
+          "address": "0x5b72f0",
+          "size": 28,
+          "sha256": "566ff5a8b47fabe75028528088038fd57a6000de3b06ffd13a48b1f2040f3527",
+          "merged_foreign": true
+        }
+      }
     }
   }
 }

@@ -1804,19 +1804,9 @@
       "base_path": "build/android-arm/base/lock-set-target.elf"
     },
     {
-      "name": "memory-wrappers",
-      "target_path": "build/android-arm/target/memory-wrappers.o",
-      "base_path": "build/android-arm/base/memory-wrappers.elf"
-    },
-    {
       "name": "memory-front-ends",
       "target_path": "build/android-arm/target/memory-front-ends.o",
       "base_path": "build/android-arm/base/memory-front-ends.elf"
-    },
-    {
-      "name": "memory-glitch-new",
-      "target_path": "build/android-arm/target/memory-glitch-new.o",
-      "base_path": "build/android-arm/base/memory-glitch-new.elf"
     },
     {
       "name": "car-sounds-init",
@@ -3664,11 +3654,6 @@
       "base_path": "build/android-arm/base/collision-intersect-capsule.objdiff.elf"
     },
     {
-      "name": "memmgr-free",
-      "target_path": "build/android-arm/target/memmgr-free.o",
-      "base_path": "build/android-arm/base/memmgr-free.objdiff.elf"
-    },
-    {
       "name": "collision-can-go-to-point",
       "target_path": "build/android-arm/target/collision-can-go-to-point.o",
       "base_path": "build/android-arm/base/collision-can-go-to-point.objdiff.elf"
@@ -4822,6 +4807,11 @@
       "name": "tu-race",
       "target_path": "build/android-arm/target/tu-race.o",
       "base_path": "build/android-arm/base/tu-race.objdiff.elf"
+    },
+    {
+      "name": "tu-memory",
+      "target_path": "build/android-arm/target/tu-memory.o",
+      "base_path": "build/android-arm/base/tu-memory.objdiff.elf"
     }
   ]
 }

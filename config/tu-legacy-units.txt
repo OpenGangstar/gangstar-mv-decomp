@@ -467,10 +467,7 @@ main-menu-update
 make-material-solid
 map-destructors
 memmgr-destructor
-memmgr-free
 memory-front-ends
-memory-glitch-new
-memory-wrappers
 menu-callbacks
 menu-dialog-got-focus
 menu-file-callback-stubs
