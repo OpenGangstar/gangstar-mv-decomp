@@ -1,11 +1,26 @@
 // WeaponSelector.cpp: Miami translation unit (retail file symbol index 3880).
 // Reconstructed from Miami retail assembly. drawNumber, drawAmmo and the static
 // initializer are not matched yet.
+// Reconstructed from Miami retail assembly. setWeapon, drawNumber and
+// drawAmmo are not matched yet.
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h. See src/game/world/WCH-LICENSE.txt.
 // Miami chain: HudElement (88 B) <- VirtualButton (+88) <- AnimatedButton
 // (animation at +92) <- WeaponSelector (animation at +100). The button
 // destructors are inline; AnimatedButton's is emitted out of line here.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite;
 

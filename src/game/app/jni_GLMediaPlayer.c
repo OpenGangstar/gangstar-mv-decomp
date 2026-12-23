@@ -1,14 +1,9 @@
 // jni_GLMediaPlayer.c: one source for the retail translation unit jni_GLMediaPlayer.c
 // (STT_FILE #17160), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges the
 // former GLMediaPlayerBridge.cpp unit and the three GLMediaPlayer JNI stubs from
-// AndroidPlatformStubs.cpp. Reconstructed from Miami retail assembly. The JNI nativeInit
-// entry point (0x3738d4), which caches the class and method IDs below, is not matched yet
-// and is left out.
-//
-// Functions appear in retail address order except the four sound-loaded/unload helpers,
-// which come first. GCC places the anchored .bss objects in order of first use, and retail
-// lays them out in declaration order (nativeInit's order); with nativeInit absent, using
-// isSoundLoadedID, isSoundLoadedBigID, unloadSoundID and unloadSoundBigID first restores it.
+// AndroidPlatformStubs.cpp. Reconstructed from Miami retail assembly.
+// Functions appear in retail address order. nativeInit comes first; GCC places the
+// anchored .bss objects in order of first use, so it also gives them their retail order.
 //
 // GLMediaPlayer JNI bridge: native sound, movie and device queries that call
 // static Java methods through the cached class and method IDs.
@@ -23,9 +18,13 @@ struct JNINativeInterface;
 typedef const struct JNINativeInterface* JNIEnv;
 
 struct JNINativeInterface {
-    void* reserved0[23];
+    void* reserved0[21];
+    jobject (*NewGlobalRef)(JNIEnv* env, jobject object);                         // 21
+    void* reserved22;
     void (*DeleteLocalRef)(JNIEnv* env, jobject object);                          // 23
-    void* reserved24[129 - 24];
+    void* reserved24[113 - 24];
+    jmethodID (*GetStaticMethodID)(JNIEnv* env, jclass clazz, const char* name, const char* signature); // 113
+    void* reserved114[129 - 114];
     jint (*CallStaticIntMethod)(JNIEnv* env, jclass clazz, jmethodID method, ...);  // 129
     void* reserved130[141 - 130];
     void (*CallStaticVoidMethod)(JNIEnv* env, jclass clazz, jmethodID method, ...); // 141
@@ -35,42 +34,89 @@ struct JNINativeInterface {
 
 extern JNIEnv* mEnv;
 
-// Cached by the GLMediaPlayer nativeInit entry point.
-static jclass mClassGLMediaPlayer __attribute__((used));
-static jmethodID isSoundLoadedID __attribute__((used));
-static jmethodID isSoundLoadedBigID __attribute__((used));
-static jmethodID unloadSoundID __attribute__((used));
-static jmethodID unloadSoundBigID __attribute__((used));
-static jmethodID loadSoundID __attribute__((used));
-static jmethodID loadSoundBigID __attribute__((used));
-static jmethodID playSoundID __attribute__((used));
-static jmethodID playSoundBigID __attribute__((used));
-static jmethodID getDeviceWidthID __attribute__((used));
-static jmethodID pauseSoundID __attribute__((used));
-static jmethodID pauseSoundBigID __attribute__((used));
-static jmethodID resumeSoundID __attribute__((used));
-static jmethodID resumeSoundBigID __attribute__((used));
-static jmethodID stopSoundID __attribute__((used));
-static jmethodID stopSoundBigID __attribute__((used));
-static jmethodID setVolID __attribute__((used));
-static jmethodID setVolumeBigID __attribute__((used));
-static jmethodID resetSoundID __attribute__((used));
-static jmethodID setPitchID __attribute__((used));
-static jmethodID stopAllID __attribute__((used));
-static jmethodID pauseAllID __attribute__((used));
-static jmethodID resumeAllID __attribute__((used));
-static jmethodID stopAllPoolID __attribute__((used));
-static jmethodID stopAllBigID __attribute__((used));
-static jmethodID destroySoundPoolID __attribute__((used));
-static jmethodID initSoundPoolArrayID __attribute__((used));
-static jmethodID loadMovie __attribute__((used));
-static jmethodID isMediaPlaying __attribute__((used));
-static jmethodID GetDeviceSoundType __attribute__((used));
-static jmethodID setMusicGain __attribute__((used));
-static jmethodID setSfxGain __attribute__((used));
-static jmethodID setVfxGain __attribute__((used));
-static jmethodID detectPhoneLangID __attribute__((used));
-static jmethodID GetDeviceTypeID __attribute__((used));
+// Cached by nativeInit.
+static jclass mClassGLMediaPlayer;
+static jmethodID isSoundLoadedID;
+static jmethodID isSoundLoadedBigID;
+static jmethodID unloadSoundID;
+static jmethodID unloadSoundBigID;
+static jmethodID loadSoundID;
+static jmethodID loadSoundBigID;
+static jmethodID playSoundID;
+static jmethodID playSoundBigID;
+static jmethodID getDeviceWidthID;
+static jmethodID pauseSoundID;
+static jmethodID pauseSoundBigID;
+static jmethodID resumeSoundID;
+static jmethodID resumeSoundBigID;
+static jmethodID stopSoundID;
+static jmethodID stopSoundBigID;
+static jmethodID setVolID;
+static jmethodID setVolumeBigID;
+static jmethodID resetSoundID;
+static jmethodID setPitchID;
+static jmethodID stopAllID;
+static jmethodID pauseAllID;
+static jmethodID resumeAllID;
+static jmethodID stopAllPoolID;
+static jmethodID stopAllBigID;
+static jmethodID destroySoundPoolID;
+static jmethodID initSoundPoolArrayID;
+static jmethodID loadMovie;
+static jmethodID isMediaPlaying;
+static jmethodID GetDeviceSoundType;
+static jmethodID setMusicGain;
+static jmethodID setSfxGain;
+static jmethodID setVfxGain;
+static jmethodID detectPhoneLangID;
+static jmethodID GetDeviceTypeID;
+
+// Method signatures that other files' string pools own in retail, as named arrays, each
+// in the section -fdata-sections would give it, so that each can be placed on its own.
+#define SHARED_SIGNATURE(name) static const char name[] __attribute__((section(".rodata." #name)))
+SHARED_SIGNATURE(kIntToVoid) = "(I)V";
+SHARED_SIGNATURE(kNoneToInt) = "()I";
+SHARED_SIGNATURE(kNoneToVoid) = "()V";
+
+// Caches the player class and its static method IDs.
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeInit(JNIEnv* env, jclass clazz)
+{
+    mClassGLMediaPlayer = (*mEnv)->NewGlobalRef(mEnv, clazz);
+    isSoundLoadedID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "isSoundLoaded", "(II)I");
+    isSoundLoadedBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "isSoundLoadedBig", "(I)I");
+    unloadSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "unloadSound", "(II)V");
+    unloadSoundBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "unloadSoundBig", kIntToVoid);
+    loadSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "loadSound", "(II)V");
+    loadSoundBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "loadSoundBig", kIntToVoid);
+    playSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "playSound", "(IIFF)V");
+    playSoundBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "playSoundBig", "(IFI)V");
+    getDeviceWidthID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "getDeviceWidth", kNoneToInt);
+    pauseSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "pauseSound", "(II)V");
+    pauseSoundBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "pauseSoundBig", kIntToVoid);
+    resumeSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "resumeSound", "(II)V");
+    resumeSoundBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "resumeSoundBig", kIntToVoid);
+    stopSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "stopSound", "(II)V");
+    stopSoundBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "stopSoundBig", kIntToVoid);
+    setVolID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "setVolume", "(IIF)V");
+    setVolumeBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "setVolumeBig", "(IF)V");
+    resetSoundID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "resetSound", kIntToVoid);
+    setPitchID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "setPitch", "(IIF)V");
+    stopAllID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "stopAllSounds", kNoneToVoid);
+    pauseAllID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "pauseAllSounds", kNoneToVoid);
+    resumeAllID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "resumeAllSounds", kNoneToVoid);
+    stopAllPoolID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "stopAllPool", kIntToVoid);
+    stopAllBigID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "stopAllBig", kIntToVoid);
+    destroySoundPoolID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "destroySoundPool", kNoneToVoid);
+    initSoundPoolArrayID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "initSoundPoolArray", kNoneToVoid);
+    loadMovie = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "loadMovie", "(Ljava/lang/String;)I");
+    isMediaPlaying = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "isMediaPlaying", "(I)I");
+    GetDeviceSoundType = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "GetDeviceSoundType", kNoneToInt);
+    setMusicGain = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "setMusicGain", "(F)V");
+    setSfxGain = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "setSfxGain", "(F)V");
+    setVfxGain = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "setVfxGain", "(F)V");
+    detectPhoneLangID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "detectPhoneLang", kNoneToInt);
+    GetDeviceTypeID = (*mEnv)->GetStaticMethodID(mEnv, mClassGLMediaPlayer, "GetDeviceType", kNoneToInt);
+}
 
 int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSounds(JNIEnv* env, jobject thiz)
 {
@@ -84,26 +130,6 @@ int Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetTotalSoun
 
 void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeSetStopOnMusic(JNIEnv* env, jobject thiz)
 {
-}
-
-int nativeIsSoundLoaded(int sound, int pool)
-{
-    return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, isSoundLoadedID, sound, pool);
-}
-
-int nativeIsSoundLoadedBig(int sound)
-{
-    return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, isSoundLoadedBigID, sound);
-}
-
-void nativeUnloadSound(int sound, int pool)
-{
-    (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, unloadSoundID, sound, pool);
-}
-
-void nativeUnloadSoundBig(int sound)
-{
-    (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, unloadSoundBigID, sound);
 }
 
 void nativeLoadSound(int sound, int pool)
@@ -159,6 +185,26 @@ void nativeStopSound(int sound, int pool)
 void nativeStopSoundBig(int sound)
 {
     (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, stopSoundBigID, sound);
+}
+
+void nativeUnloadSound(int sound, int pool)
+{
+    (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, unloadSoundID, sound, pool);
+}
+
+void nativeUnloadSoundBig(int sound)
+{
+    (*mEnv)->CallStaticVoidMethod(mEnv, mClassGLMediaPlayer, unloadSoundBigID, sound);
+}
+
+int nativeIsSoundLoaded(int sound, int pool)
+{
+    return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, isSoundLoadedID, sound, pool);
+}
+
+int nativeIsSoundLoadedBig(int sound)
+{
+    return (*mEnv)->CallStaticIntMethod(mEnv, mClassGLMediaPlayer, isSoundLoadedBigID, sound);
 }
 
 void nativeSetVolume(int sound, int channel, float volume)

@@ -7,8 +7,8 @@
 // address order.
 //
 // The weak destructors and their thunks have no matched caller; they are selected as
-// kept_weak. Not selected here: the static initializer of glitch::ps::vHalf (the
-// particle headers' file-local vector), which no function of this file uses.
+// kept_weak. glitch::ps::vHalf is the particle headers' file-local vector;
+// no function of this file uses it.
 //
 // Adapted from WCH CustomBillboardSceneNode.cpp at 69988911f45f44aa0abe5305ed57be7161e1d984.
 // WCH MIT notice retained at src/game/world/WCH-LICENSE.txt.
@@ -260,6 +260,13 @@ public:
     ~CRootSceneNode();
     void onAnimate(unsigned int time);
 };
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 

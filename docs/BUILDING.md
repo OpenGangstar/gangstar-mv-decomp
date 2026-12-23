@@ -475,8 +475,8 @@ one init-like section: a 4-byte `.init_array` holding addend 0 with one
 may refer to the function. Its relocations go through the selected-code
 allowlist (GOTPC; GOTOFF only into declared `local_rodata`/`local_data`;
 GOT_BREL only to `external_globals`; THM_CALL only to declared
-`external_functions`; no REL32) and count toward the "all declared externals are
-used" checks. The live check requires, by address, an `STB_LOCAL` `.symtab` FUNC
+`external_functions` or, from v3.7.11, a selected function of its own unit; no
+REL32) and count toward the "all declared externals are used" checks. The live check requires, by address, an `STB_LOCAL` `.symtab` FUNC
 in retail `.text` of that size and SHA-256 that is not exported, named exactly
 once by the retail `.init_array` (whose entries are all `R_ARM_RELATIVE` words),
 with no other entry pointing into it. The link places it in its own output
@@ -487,8 +487,10 @@ and that `.dynamic` has the pinned tag sequence and unit-independent values (no
 `DT_INIT_ARRAY`/`DT_INIT_ARRAYSZ`), with DT_NEEDED in the pinned DSO order and its
 address entries naming the linked dynamic sections. The GCC name never enters
 `extra_definitions` or `discarded_definitions`; relocation proofs refer to it as
-`<static_initializer>`. It grants no credit, and `provenance.json` lists it as
-`static_initializer`. The `.dynamic` check applies to every generic link.
+`<static_initializer>`. The declaration alone grants no credit, and
+`provenance.json` lists it as `static_initializer`; a `miami_tu_v1` unit may
+also select it (got-tools v3.7.11, below). The `.dynamic` check applies to every
+generic link.
 
 Local selections (got-tools-v3.3): a `symbols` entry may carry
 `"binding": "local"` to select a retail `STB_LOCAL` function (a file-static
@@ -756,9 +758,11 @@ address read from the retail literal word. The fix is a named array per string
 size and sha256 and never credited (SoundManager::init is EXACT this way). A
 `local_rodata` retail address must be a multiple of the compiled section's
 alignment, as for `local_data`. A string folded into the tail of another (such as
-NPCDebugs' "Animation" inside "debugNPCAnimation") is not supported: GNU ld
-2.19 warns that a NOLOAD section placed inside another "overlaps previous
-sections", so nested spans were dropped.
+NPCDebugs' "Animation" inside "debugNPCAnimation") cannot be a nested span: GNU
+ld 2.19 warns that a NOLOAD section placed inside another "overlaps previous
+sections". In `miami_tu_v1` the tail of another TU's string is a `merged_foreign`
+`suffix` row, and a tail inside the unit's own pool is a `tail_merged` pool
+(got-tools v3.7.13); see "Per-translation-unit units".
 
 Several non-adjacent strings: write them as file-scope named arrays
 (`static const char widgetArrowsText[] = "widgetArrows.text";`) instead of
@@ -1178,6 +1182,15 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
       - Retail places the thunk directly after it, with under 4 bytes of padding and no other `tu.tsv` function between them.
       - The compiled object holds both, WEAK, in the COMDAT section `.text._Z<f>`, the function at offset 0 and the thunk at the retail distance, with their retail sizes.
       - The compiled body is GCC's 16-byte Thumb thunk for the offset `k` in the name, and its `bl`, without a relocation, reaches `_Z<f>`. The rule refuses 20-byte thunks (0x48bb4c, 0x48bb9c) and thunks of local classes (0x48e7f8, 0x491110); none of them has a `tu.tsv` row.
+- Tail-merged strings (v3.7.13, `miami_tu_v1` only, uncredited). GCC `-O2` puts string literals in `.rodata.str1.4`, each at a 4-byte boundary. GNU ld 2.19 (`bfd/merge.c`, `strrevcmp_align` and `merge_strings`) sorts all of them by their length modulo 4, then by their bytes read backwards, unsigned, a shorter string first. It merges a string into the next surviving string if that one ends with it, NUL included, at a multiple of 4. So one address is possible, not any address where the text happens to occur. On the pinned library this order gives the address the code uses for all 14 nonempty tails checked when the rule was written. The model covers only merge groups in which every string starts 4-aligned: with an unaligned string in the group, ld leaves out the length step.
+  - The choice check (live). Of all retail `.rodata` strings that hold the text at a 4-aligned tail, the one at the declared address must come first in ld's order. Equal strings, a 4-aligned occurrence in a string that does not itself start 4-aligned, and the empty string are refused. So is a containing string that a named retail symbol starts or a sized one covers, because ld never merges into a named object.
+  - `"suffix_alignment": 4` on a `merged_foreign` `suffix` row (another TU's string). The address is a multiple of 4, the compiled section has 4-byte alignment, and the choice check holds. Only then may the unit's own TU `.rodata` contain the text inside a longer own string: StringManager's "es" is in Application.cpp's "perfFarHighRes", and its own "tunes" ends in "es" off the alignment. The longer own string must begin inside the own run and be one text string. A whole own copy, also one right after a sized object, is still refused, and so is a containing string in the own TU. One limit: if the text follows an unterminated text array that has no sized retail symbol, the two look like one longer string, and the whole own copy is not recognised. The code bytes and the span are still compared with retail. Without the key the older rule applies unchanged.
+  - `"tail_merged": [[offset, container], ...]` on the unit's own `.rodata.str1.4`, in compiled offsets (Script.cpp: "Vehicle" in "FollowTargetVehicle"). The real linker does the merge, so `address`, `size` and `sha256` describe the merged pool, not the compiled section. No other key may be combined with it. All of this holds:
+    - The object: the section is mergeable (`SHF_MERGE`, `SHF_STRINGS`, entry size 1, alignment 4). The merges computed from its bytes are exactly the declared rows, and the computed pool has the declared size and digest. A pool with an empty or repeated string, nonzero padding, or a string with more than one possible container is refused.
+    - The references: every GOTOFF literal in a selected function or the static initializer that points into the pool addresses the start of a string, and a selected function addresses every merged string, so a compared retail literal proves its address. An extra definition may not address the pool. Pointer words in `.data.rel.ro` data are not checked here; the linked words are compared with retail after the link.
+    - The link: ld's output section has the merged size, its bytes have the digest, and every such GOTOFF literal resolves to the computed address.
+    - Retail (live): the pool lies inside one of the unit's own TU `.rodata` runs and starts on a string boundary. It holds only text strings and zero padding, with no relocation and no symbol but `$d`, never inside a string. The choice check gives each merged string its declared container.
+  - `suggest` proposes `tail_merged` when the retail literals show exactly the computed layout. It never proposes `merged_foreign`, `suffix` or `suffix_alignment`.
 - Large units (v3.7.12): GNU ld assigns GOT slots by walking its symbol hash table, which is rehashed as it grows. A retail global that the unit defines therefore keeps its place in the early context object as an undefined reference, in a non-allocated `.unit_names` section that the context script discards. Without it, a unit with over two thousand definitions moves a rehash and swaps other files' GOT slots. Names with a GOT slot are left out, because the seed object references them. The complete `.got` must still equal retail.
 - The committed list is checked by these rules, not compared with `PROFILE_SEED` (v3.7.7.1, `tu_rules.profile_list_errors`): seed lines may be removed, and a line outside the seed must be a residual line accepted by the growth rule against `TU_BASE_REF`.
 - Residual growth (v3.7.7): a `residual` line may be added to `config/tu-profile-units.txt` only in the change that adds the TU unit of its TU, for a unit that exists on `TU_BASE_REF` as a legacy unit with exactly the same selections, is not on the base list in any form, and whose selections all lie in that one TU (tu.tsv). No other line can be added after the seed.
@@ -1204,6 +1217,20 @@ A `miami_tu_v1` unit reconstructs one retail translation unit (TU). It has one s
 
   Exceptions are listed in `config/tu-extra-exceptions.txt` as `unit<TAB>name`, and that list may only shrink.
 - `section_companions`, `oversize_bounds` and extra-only bindings are allowed only on legacy units. `got_generic` refuses them in `miami_tu_v1`.
+- Static initializer selection (got-tools v3.7.11, `miami_tu_v1` only). A unit may credit its TU's `_GLOBAL__I_<input path>` function by adding a `symbols` entry under the retail name beside the `static_initializer` declaration:
+
+  ```json
+  "static_initializer": {"address": "0x2b450d", "size": 28, "sha256": "<64 hex>"},
+  "symbols": {"_GLOBAL__I_.._sources_Game_World_World.cpp": {"kind": "code", "address": "0x2b450d", "binding": "local"}}
+  ```
+
+  The compiler names this function after its input path, so our object cannot carry the retail name. Everything else is proven as for any selection:
+  - Declaration: exactly one such entry, at the address of the declared `static_initializer`. Every `static_initializer` rule above applies: one GCC-emitted LOCAL function, registered by the object's only `.init_array` word, every relocation classified, linked at its retail address and compared in full with no masking. The relocations must resolve to the declared retail targets. From v3.7.11 the initializer may also call a selected function of its own unit (`T* T::instance = setup();`), proven like any call between selections.
+  - Name: the compiled and linked images each hold exactly one `_GLOBAL__I_` symbol, and it ends in the unit's `source` path or, where the host's path uses slashes, is exactly the source's file name (GCC drops everything up to the last `/`). The retail name ends in the TU's file name. Nothing but the input path may differ. The source still cannot spell `_GLOBAL__`.
+  - TU: the `tu.tsv` row at the address carries exactly the configured retail symbol, belongs to the unit's TU, is anchored by that TU's own source-file marker, and is the TU's only `_GLOBAL__I_` row. With the retail image, the function must also be the unexported local at that address, inside the `.symtab` file group of the TU's `file_symbol_index`, and named exactly once by the retail `.init_array`.
+  - Credit: `build` compares the size and the linked bytes with the retail record, like every other selection. Only the function body is credited. The storage it initialises (`local_data`) and the discarded `.init_array` word are not.
+
+  The objdiff view shows the function under its retail name; `provenance.json` records it as `credited_static_initializer`. A unit whose only selection would be the initializer is not supported yet.
 - A TU source must never spell a GCC clone name (`.clone.N`, `.constprop.N`, `.isra.N`, `.part.N`). The check matches anywhere in the text, so it also rejects a clone name in a string literal (an asm label included) or in a comment. A clone can be selected only under the name GCC itself generates.
 
 **COMDAT selections.** Some selections are WEAK in retail: a COMDAT copy that the linker kept from this TU. Each one must be compiler-emitted:

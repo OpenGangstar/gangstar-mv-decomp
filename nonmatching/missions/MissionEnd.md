@@ -19,3 +19,15 @@ Tried:
 - `active = 0` and `value128 = false`: same bytes
 - no local for the manager: it is reloaded and the result is worse (119
   bytes); retail keeps a single load in a local
+
+## Round 4 (in Mission.cpp, unit tu-mission flags)
+
+Five more forms, 232 B with 12 diff lines at best (only the r6/r7 swap and the place of the zero):
+
+- `failures = 0` with the chain as archived, a separate `cash` local, or a `void`
+  `setTextToPrint`: same bytes, 12 lines;
+- `chapterStartup = false` before `state = 5`: 14 lines;
+- `setFailureCount(0)`: 236 B, because the zero is then not shared.
+
+Mission::idle and the constructors, which had similar residues, matched in the same unit after
+a change of the statement order.

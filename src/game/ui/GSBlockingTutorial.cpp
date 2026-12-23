@@ -6,7 +6,19 @@
 // mode before pushing the blocking tutorial; dtor undoes it. ctor is the key
 // function, so the GSBlockingTutorial vtable is emitted here. StateBase's
 // virtuals are declared out of line, so its vtable is not.
-// Not matched yet: the static initializer.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class StateMachine {
 public:

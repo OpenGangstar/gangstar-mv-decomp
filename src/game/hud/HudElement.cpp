@@ -5,7 +5,7 @@
 // miami_hud_element_dtors_v1 profile), HudElementResetAlpha.cpp, HudElementDraw2d.cpp and
 // HudElementDraw2dThunk.cpp, and ui-1's unintegrated getDrawingLayer thunk, on one class
 // view. Functions appear in retail address order.
-// Not reconstructed here yet: setAlpha and the static initializer.
+// Not reconstructed here yet: setAlpha.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.cpp, HudElement.h and src/game/core/FrameInterfaces.h. The
@@ -22,6 +22,19 @@
 // retail-WEAK virtuals (hide, show, isVisible, isBlinking, reset, setHand, processTouch,
 // processTouchRelease, isUsed, setUsed, draw) are emitted by another unit and are only
 // declared here.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite {
 public:

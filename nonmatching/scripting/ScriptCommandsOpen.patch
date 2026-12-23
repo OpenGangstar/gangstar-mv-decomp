@@ -1,0 +1,1050 @@
+--- a/src/game/scripting/ScriptCommands.cpp
++++ b/src/game/scripting/ScriptCommands.cpp
+@@ -22,6 +22,8 @@
+ extern "C" int strcmp(const char*, const char*);
+ extern "C" unsigned int strlen(const char*);
+ extern "C" double sqrt(double);
++extern "C" int sprintf(char* buffer, const char* format, ...);
++extern "C" double sqrt(double);
+ extern "C" void* memmove(void*, const void*, unsigned int);
+ extern "C" long lrand48();
+
+@@ -75,10 +77,16 @@
+     }
+
+     T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
++    T getLength() const { return static_cast<T>(sqrt(static_cast<double>(X * X + Y * Y + Z * Z))); }
+
+     T X, Y, Z;
+ };
+
++template <class T> inline const T clamp(const T& value, const T& low, const T& high)
++{
++    return value < low ? low : high < value ? high : value;
++}
++
+ class quaternion {
+ public:
+     float X, Y, Z, W;
+@@ -203,6 +211,8 @@
+ class CharacterAnimator : public Data::AnimationSet {
+ public:
+     bool isCurrentMainAnimation(int animation) const;
++    bool isAnimationEnded(bool primary) const;
++    bool isCurrentAnimation(int animation, bool primary) const;
+     bool isMainAnimationEnded() const;
+     bool isSubAnimationEnded() const;
+ };
+@@ -210,6 +220,8 @@
+ class AnimationManager {
+ public:
+     static AnimationManager* getInstance();
++    static bool isSubAnimation(int animation);
++    int getAnimation(const Data::AnimationSet& set, int animation) const;
+     const Data::AnimationSet& getAnimationSet(int set) const;
+     void switchAnimations(Data::AnimationSet& target, const Data::AnimationSet& source) const;
+ };
+@@ -241,6 +253,7 @@
+     enum Type {
+         TYPE_CHARACTER = 8,
+         TYPE_PLAYER = 11,
++        TYPE_SHOP = 21,
+         TYPE_CHECKPOINT = 22                // name provisional
+     };
+
+@@ -298,6 +311,7 @@
+     virtual void debug(glitch::video::IVideoDriver* driver);
+     virtual void playSFX(int sound);
+
++    int GetMetatype();
+     bool isEnabled() const;
+     void showHighlight(int mode);
+
+@@ -315,6 +329,8 @@
+
+ class Weapon {
+ public:
++    int getAmmoType() const;
++    int getClipSize() const;
+     int getWeaponType() const;
+     int getClip() const;
+     void reload(WeaponInfos* infos);
+@@ -324,6 +340,10 @@
+ public:
+     static WeaponManager* s_weaponManager;
+     static bool isMeleeWeapon(int weapon);
++    int getAmmo(int type, WeaponInfos& infos);
++    Weapon* getWeaponInList(int weapon, WeaponInfos& infos);
++    void setAmmo(int type, int ammo, WeaponInfos& infos);
++    void unlockWeapon(int weapon, WeaponInfos& infos, bool select);
+     void lockWeapon(int slot, WeaponInfos& infos);
+     void lockAllWeapons(WeaponInfos& infos);
+ };
+@@ -382,21 +402,36 @@
+                                bool (*callback)(Character*, int));
+
+     void aim(bool aiming);
++    void checkDestination();
+     bool currentWaypoint(Vector3& waypoint);
+     bool getNextWaypoint(Vector3& waypoint);
+     bool hasReachedDestination() const;
++    bool isProgressingTowardDestination();
+     bool isStopped() const;
+     void moveTo(Vector3 position);
++    void setMoveAnimation(float speed, bool loop);
+     bool nextWaypoint(Vector3& waypoint);
+     void parkVehicle(const Vector3& position, bool instant);
+     void reparentToWorld();
+     void setTurnDirection(Vector3 direction);
+     void startTurn(float speed);
++    void setNextAnimation2(int animation, float speed, bool loop, int blend, int priority);
++
+     void allowCatchup();
++    int getNameStrID() const;
+     void attachProp(const Prop* prop);
+     void bumpManeuver();
+     void changeWeapon(int weapon);
++    bool canFightPlayer() const;
+     void clearFollowPath();
++    void closeVehicleDoorFromInside(bool left);
++    void ejectFromVehicle(bool left);
++    void enterVehicle(bool left, bool animate, bool instant);
++    void getOutOfVehicle(bool left, bool animate);
++    void initAsPassenger();
++    void openVehicleDoor(bool left);
++    void throwOutDriver(bool left);
++    void thrownOutOfVehicle(bool left);
+     void copStop();
+     void correctCrash();
+     void cutoffManeuver();
+@@ -411,7 +446,9 @@
+     void initDriving(Vehicle* vehicle);
+     void initInVehicle(Vehicle* vehicle);
+     bool isCurrentPlayer() const;
+-    bool isInAVehicle() const;
++    bool isInVehicle() const { return (stateFlags & 0x400) && getVehicle(); }
++    bool isEnteringVehicle() const { return (stateFlags & 0x2000000) && getVehicle(); }
++    bool isInAVehicle() const { return isInVehicle() || isEnteringVehicle(); }
+     bool isDying() const { return stateFlags >> 13 & 1; }
+     bool isMarkedDead() const { return stateFlags >> 14 & 1; }
+     bool isPlayer() const;
+@@ -468,7 +505,8 @@
+     unsigned char climbLow;                 // +0x458, name provisional
+     bool climbHigh;                         // +0x459, name provisional
+     bool exitingClimb;                      // +0x45a, name provisional
+-    unsigned char unknown45b[0x460 - 0x45b];
++    bool climbing;                          // +0x45b, name provisional
++    unsigned char unknown45c[4];
+     int vehicleEntryState;                  // +0x460, name provisional
+     unsigned char unknown464[0x4c0 - 0x464];
+     bool guarding;                          // +0x4c0, name provisional
+@@ -476,7 +514,8 @@
+     LevelObject* followTarget;              // +0x4f0, name provisional
+     unsigned char unknown4f4[0x514 - 0x4f4];
+     Vector3 driveDestination;               // +0x514
+-    unsigned char unknown520[0x584 - 0x520];
++    Vector3 destination;                    // +0x520
++    unsigned char unknown52c[0x584 - 0x52c];
+     unsigned int stateFlags;                // +0x584
+     unsigned char unknown588[0x598 - 0x588];
+     int faction;                            // +0x598
+@@ -487,7 +526,8 @@
+     unsigned int stunTime;                  // +0x5b0
+     unsigned char unknown5b4[0x5e0 - 0x5b4];
+     int sailPath;                           // +0x5e0, name provisional
+-    unsigned char unknown5e4[0x5ec - 0x5e4];
++    bool followPathPaused;                  // +0x5e4, name provisional
++    unsigned char unknown5e5[0x5ec - 0x5e5];
+     int followPathIndex;                    // +0x5ec
+     unsigned char unknown5f0[0x63c - 0x5f0];
+     float guardRadius;                      // +0x63c, name provisional
+@@ -495,13 +535,17 @@
+     LevelObject* target;                    // +0x64c
+     unsigned char unknown650[0x664 - 0x650];
+     bool turning;                           // +0x664, name provisional
+-    unsigned char unknown665[0x670 - 0x665];
++    unsigned char unknown665;
++    bool running;                           // +0x666, name provisional
++    unsigned char unknown667[0x670 - 0x667];
+     int vehicleExitMode;                    // +0x670, name provisional
+     unsigned char unknown674[0x6b4 - 0x674];
+     int weaponIndex;                        // +0x6b4
+     unsigned char unknown6b8[0x6d8 - 0x6b8];
+     int attackMode;                         // +0x6d8, name provisional
+-    unsigned char unknown6dc[0x704 - 0x6dc];
++    unsigned char unknown6dc[0x6fc - 0x6dc];
++    unsigned int photoFlags;                // +0x6fc
++    int unknown700;
+     Vehicle* vehicle;                       // +0x704
+ };
+
+@@ -572,7 +616,11 @@
+     void stopDriving(bool instant);
+     void storePosition();
+
+-    unsigned char unknown70c[0x749 - 0x70c];
++    unsigned char unknown70c[4];
++    int unknown710;
++    unsigned char unknown714[0x724 - 0x714];
++    int previousWeapon;                     // +0x724, name provisional
++    unsigned char unknown728[0x749 - 0x728];
+     bool targetLocked;                      // +0x749
+     unsigned char unknown74a[0x750 - 0x74a];
+     bool arresting;                         // +0x750
+@@ -594,7 +642,7 @@
+     virtual void slot57();
+     virtual void slot58();
+     virtual void slot59();
+-    virtual void slot60();
++    virtual void startDriving();
+     virtual void slot61();
+     virtual void slot62();
+     virtual void slot63();
+@@ -612,10 +660,45 @@
+     virtual void slot75();
+     virtual void slot76();
+     virtual bool canShowHighlight() const;  // +308, name provisional
++    virtual void slot78();
++    virtual void slot79();
++    virtual void slot80();
++    virtual void slot81();
++    virtual void slot82();
++    virtual void slot83();
++    virtual void slot84();
++    virtual void slot85();
++    virtual void slot86();
++    virtual void slot87();
++    virtual void slot88();
++    virtual void slot89();
++    virtual void slot90();
++    virtual void slot91();
++    virtual void slot92();
++    virtual void slot93();
++    virtual void slot94();
++    virtual void slot95();
++    virtual void slot96();
++    virtual void slot97();
++    virtual void slot98();
++    virtual void slot99();
++    virtual float getMaxSpeed() const;      // +400
+
+     void brake(float amount);
++    void setTargetSpeed(float speed)
++    {
++        vehicleFlags |= 0x20000000;
++        targetSpeed = speed;
++    }
++    void addPassenger(Character* passenger);
+     void closeAllDoors();
++    void closeDoor(bool left);
++    int getOpenedDoors() const;
++    bool isLeftDoor(int door) const;
++    void openDoor(bool left);
++    void removePassenger(Character* passenger);
+     void explode(bool damage, bool sound);
++    bool hasAWheelDown() const;
+     VehicleWheel* getWheel(int index);
+     int getWheelCount() const { return wheelCount; }
+     void mobilize();
+@@ -628,10 +711,16 @@
+     int wheelCount;                         // +132
+     unsigned char unknown088[0x180 - 136];
+     unsigned int vehicleFlags;              // +0x180
+-    unsigned char unknown184[0x280 - 0x184];
++    unsigned char unknown184[0x225 - 0x184];
++    unsigned char crashFlags;               // +0x225, name provisional
++    unsigned char unknown226[0x264 - 0x226];
++    float slide;                            // +0x264, name provisional
++    unsigned char unknown268[0x280 - 0x268];
+     Character* driver;                      // +0x280
+     unsigned char unknown284[0x29c - 0x284];
+     float targetSpeed;                      // +0x29c
++    unsigned char unknown2a0[0x385 - 0x2a0];
++    bool sunk;                              // +0x385, name provisional
+ };
+
+ class AIController {
+@@ -765,6 +854,7 @@
+     bool isPlayerWinner() const;
+     void ready();
+     void reset();
++    void go();
+     void setPlayerPath(const Path* path);
+ };
+
+@@ -785,6 +875,7 @@
+ public:
+     static StoryManager* getInstance();
+     static int s_raceTimer;
++    static int s_raceTimeSeconds;
+
+     void addEscapeTarget(LevelObject* object, int distance);
+     void addHitTarget(LevelObject* object);
+@@ -814,10 +905,17 @@
+     bool playing;                           // +96, name provisional
+ };
+
++class Gauge {
++public:
++    void setPercentage(float percentage);
++};
++
+ class CHudManager {
+ public:
+     static CHudManager* s_hudManager;
+     static void displayOnMinimap(LevelObject* object, bool show, bool blink);
++    void activateScreen();
++    void deactivateScreen();
+     void blink(int element);
+     void hide();
+     void show();
+@@ -827,6 +925,8 @@
+
+     unsigned char unknown00[116];
+     Radio* radio;                           // +116, name provisional
++    unsigned char unknown78[176 - 120];
++    Gauge* spyGauge;                        // +176, name provisional
+ };
+
+ class MenuState {
+@@ -854,10 +954,14 @@
+     void hideDialogArrow();
+     void popAll(bool instant);
+     void setText(eText text, int value, int* arguments);
++    void setText(eText text, const char* value, int* arguments);
++    void showDialogArrow();
+     void setTutorialIds(int first, int second);
+     void showTutorial();
+
+-    unsigned char unknown000[508];
++    unsigned char unknown000[484];
++    int dialogLimit;                        // +484, name provisional
++    unsigned char unknown488[508 - 488];
+     int activeMenu;                         // +508, name provisional
+ };
+
+@@ -1037,6 +1141,26 @@
+     bool cinematicActive;                   // +36, name provisional
+ };
+
++namespace ECinematics_hud {
++enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
++}
++
++// Name provisional; only the fields that the scripts read are declared.
++class Checkpoint : public LevelObject {
++public:
++    unsigned char unknown025[76 - 37];
++    int radius;                             // +76, name provisional
++    int minimumWantedLevel;                 // +80, name provisional
++    int maximumWantedLevel;                 // +84, name provisional
++    bool stopsPlayer;                       // +88, name provisional
++};
++
++class Shop : public Checkpoint {
++public:
++    bool triggered() const;
++    void unlock();
++};
++
+ class ScriptManager {
+ public:
+     enum State {
+@@ -1053,6 +1177,16 @@
+     static bool s_useSnipingTransition;
+
+     void WaitForStreaming(bool wait);
++    bool canSkipDialog() const;
++    int getDialogSound(int text) const;
++    int getVehicleReturnStringID(Vehicle* vehicle) const;
++    void message(int text);
++    void returnToVehicle(Vehicle& vehicle);
++    void returnedToVehicle(Vehicle& vehicle);
++    void setAnimBarsDown(ECinematics_hud::EAnim anim);
++    void setAnimBarsUp(ECinematics_hud::EAnim anim);
++    void setCanSkipDialog(bool canSkip);
++    void setCurrentDialog(class IScriptCommand* dialog);
+     void addRandomAnimation(Character* character, int animation, int weight);
+     int areBlockingCommandsSkipped() const;
+     void freezeRunningScripts(const Script* except, Player::eContext context, int type);
+@@ -1077,13 +1211,16 @@
+     int state;                              // +12
+     int unknown010;
+     Script* missionScript;                  // +20, name provisional
+-    unsigned char unknown018[68 - 24];
++    bool skipRequested;                     // +24, name provisional
++    unsigned char unknown019[68 - 25];
+     int missionStarted;                     // +68, name provisional
+     unsigned char unknown048[956 - 72];
+     int variables[1];                       // +956
+ };
+
+ extern bool g_forceStreamingSleep;
++extern int currentScriptSound;
++extern bool currentScriptSoundCompleted;
+ extern int g_collisionIterations;
+
+ class IStreamBase {
+@@ -6507,6 +6644,20 @@
+     static_cast<Character*>(script->findObject(actorName))->followPathIndex = -1;
+ }
+
++void ActorFollowPath::skip()
++{
++    Character* actor = static_cast<Character*>(script->target);
++    if (actor->followPathPaused)
++        return;
++    Vector3 waypoint;
++    if (!actor->nextWaypoint(waypoint))
++        return;
++    if (actor->isInVehicle())
++        actor->getVehicle()->SetPosition(waypoint);
++    else
++        actor->SetPosition(waypoint);
++}
++
+ IScriptCommand* ActorFollowPath::create(Script* owner)
+ {
+     return new (scriptCommandsFile, 258, 1) ActorFollowPath(owner);
+@@ -6516,10 +6667,26 @@
+ {
+ }
+
+-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
+-// as retail does. The retail body is not reproduced.
+ void ActorFollowTarget::setup()
+ {
++    Character* actor = static_cast<Character*>(script->findObject(actorName));
++    LevelObject* target = actor->followTarget;
++    if (actor->getVehicle()) {
++        if (actor->isEnteringVehicle())
++            return;
++        Vehicle* vehicle = actor->getVehicle();
++        Vector3 destination = target->GetPosition();
++        actor->setDestination(destination, 100);
++        Vector3 offset = destination - actor->GetPosition();
++        float maxSpeed = vehicle->getMaxSpeed();
++        float factor = glitch::core::clamp((offset.getLengthSQ() - 360000.0f) / 1080000.0f, 0.0f, 1.0f);
++        if (factor < 0.25f && vehicle->getSpeed() < 2.0f)
++            vehicle->setTargetSpeed(0.0f);
++        else
++            vehicle->setTargetSpeed(factor * maxSpeed);
++    } else {
++        actor->aiSetDestination(target);
++    }
+ }
+
+ IScriptCommand* ActorFollowTarget::create(Script* owner)
+@@ -6531,10 +6698,25 @@
+ {
+ }
+
+-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
+-// as retail does. The retail body is not reproduced.
+ void ActorGoTo::setup()
+ {
++    Character* actor = static_cast<Character*>(script->findObject(actorName));
++    actor->checkDestination();
++    if (actor->isInVehicle())
++        return;
++    if (!ScriptManager::getInstance()->isInCinematic()) {
++        if (!actor->isProgressingTowardDestination())
++            actor->setProperty(112, 0);
++        if (actor->isCurrentPlayer() && actor->running)
++            actor->setMoveAnimation(1.0f, true);
++    }
++    actor->turnToward(actor->destination, false);
++    if (!actor->hasReachedDestination())
++        return;
++    actor->Stop();
++    if (actor->aiGetDestination()
++        && LevelObject::s_type[actor->aiGetDestination()->typeIndex] == 14)
++        actor->SetRotation(actor->aiGetDestination()->GetRotation());
+ }
+
+ IScriptCommand* ActorGoTo::create(Script* owner)
+@@ -6712,6 +6894,114 @@
+ {
+ }
+
++bool ActorDriveBad::update(int elapsed)
++{
++    Vehicle* vehicle = Player::s_player->getVehicle();
++    if (vehicle && vehicle != target) {
++        target = vehicle;
++        distance = 1000.0f;
++        count = vehicle->getHealth();
++        accumulated = 0.0f;
++        previous = 0.0f;
++        wantedLevel = WantedLevelManager::getInstance()->level;
++        CHudManager::s_hudManager->showSpyGauge(true);
++        ScriptManager::getInstance()->objectiveText =
++            StoryManager::getInstance()->mission->getLastObjectiveText();
++    }
++    if (!target)
++        return false;
++    CHudManager* hud = CHudManager::s_hudManager;
++    if (Player::s_player->getVehicle() != target) {
++        if (StoryManager::getInstance()->mission->getLastObjectiveText()
++            != ScriptManager::getInstance()->getVehicleReturnStringID(target)) {
++            ScriptManager::getInstance()->returnToVehicle(*target);
++            hud->showSpyGauge(false);
++        }
++        return false;
++    }
++    if (target != Player::s_player->getVehicle())
++        return false;
++    StoryManager::getInstance()->mission->getLastObjectiveText();
++    ScriptManager::getInstance();
++    if (StoryManager::getInstance()->mission->getLastObjectiveText()
++        != ScriptManager::getInstance()->objectiveText) {
++        ScriptManager::getInstance()->returnedToVehicle(*target);
++        hud->showSpyGauge(true);
++        count = target->getHealth();
++    }
++    int health = target->getHealth();
++    if (health != count) {
++        if (health < count) {
++            float points = (count - health) * 5;
++            if (points > 0.0f)
++                distance -= points;
++        }
++        count = health;
++    }
++    if (target->crashFlags & 2) {
++        target->crashFlags &= ~2;
++        distance -= 20.0f;
++    }
++    if (target->getSpeed() > 75.0f) {
++        float points = (elapsed * 25) / 1000.0f;
++        if (points > 0.0f) {
++            accumulated += points;
++            distance -= points;
++        }
++    } else if (accumulated > 0.0f) {
++        accumulated = 0.0f;
++    }
++    bool airborne;
++    if (!target->hasAWheelDown()) {
++        float points = (elapsed * 50) / 1000.0f;
++        airborne = true;
++        if (points > 0.0f) {
++            previous += points;
++            distance -= points;
++        }
++    } else {
++        airborne = false;
++        if (previous > 0.0f)
++            previous = 0.0f;
++    }
++    if (target->slide > 0.0f) {
++        float points = (elapsed * 50) / 1000.0f;
++        if (points > 0.0f) {
++            slideTotal += points;
++            distance -= points;
++        }
++    } else if (slideTotal > 0.0f) {
++        slideTotal = 0.0f;
++    }
++    int level = WantedLevelManager::getInstance()->level;
++    if (level != 0) {
++        float points = (elapsed * 10) / 1000.0f;
++        if (points > 0.0f) {
++            wantedTotal += points;
++            distance += (elapsed * 10) / -1000.0f;
++        }
++    } else if (wantedTotal > 0.0f) {
++        wantedTotal = 0.0f;
++    }
++    if (wantedLevel != level) {
++        if (wantedLevel < level) {
++            float points = (level - wantedLevel) * 100;
++            if (points > 0.0f)
++                distance -= points;
++        }
++        wantedLevel = level;
++    }
++    if (distance < 0.0f)
++        distance = 0.0f;
++    hud->spyGauge->setPercentage(distance / 1000.0f);
++    if ((!airborne && distance <= 0.0f) || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
++        hud->showSpyGauge(false);
++        ScriptManager::getInstance()->objectiveText = -1;
++        return true;
++    }
++    return false;
++}
++
+ void ActorDriveBad::setup()
+ {
+     target = 0;
+@@ -7036,10 +7326,11 @@
+ {
+ }
+
+-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
+-// as retail does. The retail body is not reproduced.
+ void ActorSetAnim2::setup()
+ {
++    Character* actor = static_cast<Character*>(script->findObject(actorName));
++    actor->setAnimation2(firstAnimation, 1.0f, false, 7, 125, 0);
++    actor->setNextAnimation2(animation, 1.0f, false, 7, 125);
+ }
+
+ void ActorSetAnim2::skip()
+@@ -7073,6 +7364,31 @@
+ {
+ }
+
++void ActorSetWeapon::setWeapon(Character* actor, int slot, bool select)
++{
++    if (actor->getPreviousWeapon() == -1)
++        actor->setPreviousWeapon(actor->getWeapon()->getWeaponType());
++    if (actor->isPlayer()) {
++        Player* player = static_cast<Player*>(actor);
++        WeaponManager* manager = WeaponManager::s_weaponManager;
++        manager->unlockWeapon(slot, *player->getWeaponInfos(), select);
++        player->setWeapon(slot);
++        if (unknown8 > 0) {
++            Weapon* listed = manager->getWeaponInList(slot, *player->getWeaponInfos());
++            int ammo = manager->getAmmo(listed->getAmmoType(), *player->getWeaponInfos());
++            int clipSize = player->getWeapon()->getClipSize();
++            int spareClips = ammo / clipSize - 2;
++            if (spareClips >= unknown8)
++                manager->setAmmo(listed->getAmmoType(), ammo - 2 * clipSize, *player->getWeaponInfos());
++            else
++                manager->setAmmo(listed->getAmmoType(), unknown8 * clipSize, *Player::s_player->getWeaponInfos());
++        }
++    } else {
++        actor->setWeapon(slot);
++        actor->changeWeapon(slot);
++    }
++}
++
+ void ActorSetWeapon::setup()
+ {
+     Character* actor = static_cast<Character*>(script->findObject(actorName));
+@@ -7204,10 +7520,104 @@
+ {
+ }
+
+-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
+-// as retail does. The retail body is not reproduced.
+ void ActorUpdateVehicleInteraction::setup()
+ {
++    Character* actor = static_cast<Character*>(script->findObject(actorName));
++    Vehicle* vehicle = static_cast<Vehicle*>(script->findObject(vehicleName));
++    actor->aiSetVehicle(vehicle);
++    actor->running = false;
++    actor->setVehicle(vehicle);
++    switch (interaction) {
++    case 0:
++        if (actor->isCurrentPlayer() && actor->getWeapon()) {
++            actor->lowerWeapon(true);
++            Player::s_player->previousWeapon = actor->getWeapon()->getWeaponType();
++        }
++        actor->openVehicleDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
++        break;
++    case 1:
++        actor->throwOutDriver(vehicle->isLeftDoor(actor->vehicleExitMode));
++        if (actor->isCurrentPlayer() && vehicle->driver->canFightPlayer())
++            vehicle->driver->setCanFight(true);
++        break;
++    case 2:
++        if (actor->isCurrentPlayer()) {
++            if (actor->getWeapon()->getWeaponType() != 1) {
++                actor->lowerWeapon(true);
++                Player::s_player->previousWeapon = actor->getWeapon()->getWeaponType();
++            }
++            Application::GetInstance()->controlManager->lock();
++        }
++        if (actor->isPlayer())
++            actor->setWeapon(1);
++        else
++            actor->changeWeapon(1);
++        actor->enterVehicle(vehicle->isLeftDoor(actor->vehicleExitMode), true, false);
++        break;
++    case 3:
++        actor->closeVehicleDoorFromInside(vehicle->isLeftDoor(actor->vehicleExitMode));
++        break;
++    case 4: {
++        int door = vehicle->getOpenedDoors();
++        if (door)
++            actor->closeVehicleDoorFromInside(vehicle->isLeftDoor(door));
++        if (actor->isCurrentPlayer())
++            vehicle->setProperty(144, 1);
++        break;
++    }
++    case 5:
++        if (actor->isCurrentPlayer())
++            Application::GetInstance()->controlManager->unlock();
++        actor->vehicleExitMode = 0;
++        if (actor->isCurrentPlayer()) {
++            if (vehicle->driver) {
++                vehicle->addPassenger(vehicle->driver);
++                vehicle->driver->initAsPassenger();
++            }
++        } else if (vehicle->driver) {
++            actor->initAsPassenger();
++            vehicle->addPassenger(actor);
++            break;
++        }
++        actor->drive();
++        vehicle->startDriving();
++        break;
++    case 6:
++        actor->thrownOutOfVehicle(vehicle->isLeftDoor(actor->vehicleExitMode));
++        if (actor->isEnteringVehicle())
++            vehicle->removePassenger(actor);
++        break;
++    case 7:
++        if (actor->isPlayer())
++            actor->setWeapon(1);
++        else
++            actor->changeWeapon(1);
++        vehicle->openDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
++        break;
++    case 8:
++        if (actor->isCurrentPlayer())
++            Application::GetInstance()->controlManager->lock();
++        actor->ejectFromVehicle(vehicle->isLeftDoor(actor->vehicleExitMode));
++        if (actor->isEnteringVehicle())
++            vehicle->removePassenger(actor);
++        break;
++    case 9:
++        actor->getOutOfVehicle(vehicle->isLeftDoor(actor->vehicleExitMode), true);
++        actor->show(false);
++        break;
++    case 10:
++        vehicle->closeDoor(vehicle->isLeftDoor(actor->vehicleExitMode));
++        if (vehicle->isLeftDoor(actor->vehicleExitMode))
++            actor->setAnimation2(24, 1.0f, false, 6, 125, 0);
++        else
++            actor->setAnimation2(25, 1.0f, false, 6, 125, 0);
++        break;
++    case 11:
++        actor->finishedStopDriving();
++        vehicle->setProperty(144, 0);
++        actor->vehicleExitMode = 0;
++        break;
++    }
+ }
+
+ IScriptCommand* ActorUpdateVehicleInteraction::create(Script* owner)
+@@ -7744,6 +8154,19 @@
+ {
+ }
+
++bool ActorWaitGetIn::update(int elapsed)
++{
++    Character* actor = static_cast<Character*>(script->target);
++    Vehicle* vehicle = static_cast<Vehicle*>(script->findObject(vehicleName));
++    if (actor->getVehicle() != vehicle)
++        return false;
++    if (actor == vehicle->driver)
++        return true;
++    if (!(actor->stateFlags & 0x2000000))
++        return false;
++    return actor->getVehicle() != 0;
++}
++
+ void ActorWaitGetIn::setup()
+ {
+     script->target = script->findObject(actorName);
+@@ -7787,6 +8210,15 @@
+ {
+ }
+
++void ActorWaitStop::skip()
++{
++    Character* actor = static_cast<Character*>(script->target);
++    if (actor->aiGetDestination()) {
++        actor->moveTo(actor->aiGetDestination()->GetPosition());
++        actor->aiSetDestination(0);
++    }
++}
++
+ void ActorWaitStop::setup()
+ {
+     script->target = script->findObject(actorName);
+@@ -8354,10 +8786,98 @@
+ {
+ }
+
+-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
+-// as retail does. The retail body is not reproduced.
+ void Dialog::setup()
+ {
++    end();
++    ScriptManager* manager = ScriptManager::getInstance();
++    MenuManager* menu = MenuManager::getInstance();
++    Character* speaker = 0;
++    int nameID = -1;
++    if (speakerName[0]) {
++        speaker = static_cast<Character*>(script->findObject(speakerName));
++        nameID = speaker->getNameStrID();
++    }
++    script->target = speaker;
++    manager->setCurrentDialog(reinterpret_cast< ::IScriptCommand*>(this));
++    int height = -1;
++    menu->setText(MenuManager::TEXT_DIALOG, text, &height);
++    manager->setAnimBarsDown(ECinematics_hud::ANIM_DOWN);
++    manager->setAnimBarsUp(ECinematics_hud::ANIM_UP);
++    MenuManager::eText nameText = MenuManager::TEXT_DIALOG_NAME;
++    if (320 - height < menu->dialogLimit) {
++        manager->setAnimBarsDown(ECinematics_hud::ANIM_DOWN_HIGH);
++        manager->setAnimBarsUp(ECinematics_hud::ANIM_UP_HIGH);
++        nameText = MenuManager::TEXT_DIALOG_NAME_HIGH;
++    }
++    menu->setText(nameText, nameID, 0);
++    menu->showDialogArrow();
++    displayTime = duration;
++    computeTextTime(text);
++    soundTime = 0;
++    soundId = ScriptManager::getInstance()->getDialogSound(text);
++    soundDone = soundId < 0;
++    currentScriptSound = soundId;
++    currentScriptSoundCompleted = false;
++    if (speaker) {
++        ScriptManager::getInstance()->removeRandomAnimation(speaker);
++        if (animation != -1 && !(speaker->stateFlags & 1) && !speaker->isInAVehicle()) {
++            if (animationDelay != 0)
++                ScriptManager::getInstance()->addRandomAnimation(speaker, animation, -animationDelay);
++            else
++                speaker->setAnimation2(animation, 1.0f, false, 7, 300, 0);
++        }
++    }
++    if (soundId >= 0)
++        channel = SoundManager::getInstance()->playEx(soundId, 0, false, 1.0f, 0, false, 1.0f,
++                                                      endSoundCallback);
++    listening = false;
++}
++
++bool Dialog::update(int elapsed)
++{
++    Character* speaker = static_cast<Character*>(script->target);
++    Application::GetInstance();
++    AnimationManager::getInstance();
++    ScriptManager* manager = ScriptManager::getInstance();
++    MenuManager* menu = MenuManager::getInstance();
++    soundTime -= elapsed;
++    displayTime -= elapsed;
++    textTime -= elapsed;
++    if (manager->skipRequested && manager->canSkipDialog()) {
++        end();
++        manager->setCanSkipDialog(false);
++    }
++    int current = animation < 0
++        ? -1 : AnimationManager::getInstance()->getAnimation(speaker->animator, animation);
++    if (speaker) {
++        bool pending = animationDelay == 0;
++        if (current >= 0) {
++            if (pending) {
++                bool primary = !AnimationManager::isSubAnimation(current);
++                bool playing = speaker->animator.isCurrentAnimation(animation, primary);
++                bool ended = speaker->animator.isAnimationEnded(primary);
++                animationDelay = playing && ended;
++                if (!listening)
++                    setListenAnimation();
++            }
++        } else if (pending && !listening) {
++            setListenAnimation();
++        }
++    }
++    if (((currentScriptSoundCompleted || currentScriptSound == -1) && textTime <= 0 && displayTime <= 0)
++        || manager->skipRequested) {
++        manager->setAnimBarsDown(ECinematics_hud::ANIM_DOWN);
++        manager->setAnimBarsUp(ECinematics_hud::ANIM_UP);
++        displayTime = -1;
++        menu->setText(MenuManager::TEXT_DIALOG, -1, 0);
++        menu->hideDialogArrow();
++        MenuManager::getInstance()->setText(MenuManager::TEXT_DIALOG_NAME, -1, 0);
++        MenuManager::getInstance()->setText(MenuManager::TEXT_DIALOG_NAME_HIGH, -1, 0);
++        if (!listening)
++            setListenAnimation();
++        return true;
++    }
++    return false;
+ }
+
+ void Dialog::skip()
+@@ -9427,6 +9947,20 @@
+ {
+ }
+
++bool StoryWaitEscape::hasEscapedFrom(const LevelObject& object, int distance) const
++{
++    Player* player = Player::s_player;
++    Vector3 offset = (player->isInAVehicle() ? player->getVehicle()->GetPosition() : player->GetPosition())
++        - object.GetPosition();
++    if (GameObjectManager::isVehicle(&object)) {
++        if (static_cast<const Vehicle&>(object).sunk)
++            return true;
++    } else if (object.isDead()) {
++        return true;
++    }
++    return static_cast<float>(distance * distance) < offset.getLengthSQ();
++}
++
+ void StoryWaitEscape::setup()
+ {
+ }
+@@ -9553,6 +10087,75 @@
+     CHudManager::displayOnMinimap(object, false, true);
+ }
+
++inline bool isType(const LevelObject* object, LevelObject::Type type)
++{
++    return LevelObject::s_type[object->typeIndex] == type;
++}
++
++// Returns whether the player reached the checkpoint. With `complete` set, reaching it also
++// completes the objective; otherwise the caller decides what happens.
++bool UpdateCheckpoint(Checkpoint* checkpoint, bool complete)
++{
++    LevelObject* object = Player::s_player;
++    if (Player::s_player->isInAVehicle())
++        object = Player::s_player->getVehicle();
++    float distance = (object->GetPosition() - checkpoint->GetPosition()).getLength();
++    bool result = false;
++    if (!isType(checkpoint, LevelObject::TYPE_SHOP)) {
++        int metatype = checkpoint->GetMetatype();
++        bool inside = checkpoint->radius > distance;
++        bool allowed = true;
++        int text = -1;
++        switch (metatype) {
++        case 44:
++            allowed = Player::s_player->isInAVehicle();
++            break;
++        case 57:
++            allowed = !Player::s_player->isInAVehicle();
++            break;
++        }
++        if (!allowed) {
++            if (inside)
++                text = metatype == 44 ? 12314 : 12315;
++        } else if (inside && !Player::s_player->hurdling && !Player::s_player->climbing) {
++            if (complete) {
++                int minimum = checkpoint->minimumWantedLevel;
++                int maximum = checkpoint->maximumWantedLevel;
++                int level = WantedLevelManager::getInstance()->level;
++                if ((maximum == -1 || maximum >= level) && (minimum == -1 || minimum <= level)) {
++                    CHudManager::displayOnMinimap(checkpoint, false, true);
++                    if (checkpoint->stopsPlayer)
++                        Player::s_player->Stop();
++                    if (!isType(checkpoint, LevelObject::TYPE_SHOP) && !isType(checkpoint, LevelObject::TYPE_CHECKPOINT))
++                        checkpoint->disable();
++                    ScriptManager::getInstance()->message(-1);
++                    result = true;
++                } else {
++                    text = minimum > level ? 12313 : maximum < level ? 12312 : -1;
++                }
++            } else {
++                CHudManager::displayOnMinimap(checkpoint, true, true);
++                result = true;
++            }
++        }
++        if (!result) {
++            CHudManager::displayOnMinimap(checkpoint, true, true);
++            if (text != -1)
++                ScriptManager::getInstance()->message(text);
++        }
++    } else {
++        Shop* shop = static_cast<Shop*>(checkpoint);
++        shop->unlock();
++        result = shop->triggered();
++    }
++    if (result && complete) {
++        ScriptManager::getInstance()->objectiveText = -1;
++        Player::s_player->unknown710 = 0;
++        Player::s_player->unknown700 = 0;
++    }
++    return result;
++}
++
+ bool StoryWaitCheckpoint::update(int elapsed)
+ {
+     return UpdateCheckpoint(reinterpret_cast<Checkpoint*>(script->target), true);
+@@ -9721,6 +10324,42 @@
+ {
+ }
+
++bool StoryWaitPhoto::update(int elapsed)
++{
++    Weapon* weapon = Player::s_player->getWeapon();
++    timer -= elapsed;
++    Character* object = static_cast<Character*>(script->target);
++    if (!taken) {
++        if (weapon && weapon->getWeaponType() == 15 && clip != weapon->getClip()) {
++            timer = 2000;
++            if (object->photoFlags & 0x40000)
++                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12386, 0);
++            else if (object->photoFlags & 0x20000)
++                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12389, 0);
++            else if (object->photoFlags & 0x80000)
++                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12387, 0);
++            else if (object->photoFlags & 0x100000)
++                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12388, 0);
++            else
++                MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12385, 0);
++            clip = weapon->getClip();
++        }
++        if (object->photoFlags & 0x10000) {
++            timer = 2000;
++            MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, 12384, 0);
++            taken = true;
++            end();
++        }
++    }
++    if (timer > 0)
++        return false;
++    MenuManager::getInstance()->setText(MenuManager::TEXT_PHOTO, -1, 0);
++    if (taken)
++        return true;
++    timer = 2000;
++    return false;
++}
++
+ void StoryWaitPhoto::setup()
+ {
+     LevelObject* object = script->findObject(targetName);
+@@ -10022,6 +10661,39 @@
+ {
+ }
+
++bool RaceStart::update(int elapsed)
++{
++    SoundManager* sound = SoundManager::getInstance();
++    MenuManager* menu = MenuManager::getInstance();
++    if (ScriptManager::getInstance()->areBlockingCommandsSkipped() || StoryManager::s_raceTimer <= 0) {
++        sound->fireAndForget(104, 0, false, 0);
++        Race* race = StoryManager::getInstance()->race;
++        race->setPlayerPath(reinterpret_cast<const Path*>(script->target));
++        race->go();
++        menu->setText(MenuManager::TEXT_RACE_TIMER, 12603, 0);
++        CHudManager* hud = CHudManager::s_hudManager;
++        hud->show();
++        StoryManager::s_raceTimer = 2000;
++        hud->activateScreen();
++        return true;
++    }
++    if (Player::s_player->isInAVehicle())
++        Player::s_player->Stop();
++    StoryManager::s_raceTimer -= elapsed;
++    if (StoryManager::s_raceTimer < 0)
++        StoryManager::s_raceTimer = 0;
++    int seconds = (StoryManager::s_raceTimer + 1000) / 1000;
++    if (StoryManager::s_raceTimeSeconds != seconds) {
++        static char buffer[12];
++        StoryManager::s_raceTimeSeconds = seconds;
++        sprintf(buffer, "%d", seconds);
++        menu->setText(MenuManager::TEXT_RACE_TIMER, buffer, 0);
++        sound->fireAndForget(102, 0, false, 0);
++    }
++    CHudManager::s_hudManager->deactivateScreen();
++    return false;
++}
++
+ void RaceStart::setup()
+ {
+     script->target = script->findObject(pathName);

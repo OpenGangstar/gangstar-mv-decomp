@@ -12,23 +12,30 @@
 // and draw2D sets the sprite transform, then each lets the active profile draw its overlay;
 // getInstance lazily creates the singleton. Each profile forwards showHelp to the
 // DebugProfile base. DP_Driving remembers the targeted vehicle while active. DP_Targeting
-// draws the HUD screen in debug mode while locked. DP_Melee acts on key release: '1'
+// draws the HUD screen in debug mode while locked; its keys aim the player and spawn test
+// objects. DP_Driving's keys drive, repair and tune the remembered vehicle. DP_Melee acts on key release: '1'
 // spawns a melee NPC from spawn point 2 and keeps it, '2' spawns spawn point 172, '3'
 // sends the kept NPC to the player's position.
 //
 // The profile classes are inline in the header, so retail emits their members and vtables
-// WEAK here. DP_Default, DP_Targeting, DP_Bike and DP_Driving declare their unmatched
-// onKeyboardInput out of line: it is their key function, so their vtables are not emitted
-// here (the constructor reaches them through the GOT) and their other inline members are
-// kept with `used` (kept_weak). DP_Melee is complete, so its WEAK vtable is emitted and
-// declared as the COMDAT referrer of its members.
+// WEAK here. DP_Default and DP_Bike declare their unmatched onKeyboardInput out of line: it
+// is their key function, so their vtables are not emitted here (the constructor reaches
+// them through the GOT) and their other inline members are kept with `used` (kept_weak).
+// DP_Targeting, DP_Driving and DP_Melee are complete, so their WEAK vtables are emitted and
+// declared as the COMDAT referrers of their members. The order of the switch cases follows
+// from the retail block merging and register rotation.
 //
 // The profile vector's _M_insert_overflow is a local GCC clone in retail (0x372751, 116
 // bytes); a miami_tu_v1 source may not name it, so the constructor calls a same-size
 // local stand-in mapped to it (local_extras, uncredited).
 //
-// Not reconstructed here yet: onKeyboardEvent, the DP_Default/DP_Targeting/DP_Bike/
-// DP_Driving onKeyboardInput bodies, the clone body and the static initializer.
+// Not reconstructed here yet: the DP_Default and DP_Bike onKeyboardInput bodies, the clone body
+// and the static initializer.
+
+// Unnamed vtable slots that keep later ones at their retail offsets.
+#define VSLOT(n) virtual void slot##n();
+#define VSLOT10(n) VSLOT(n##0) VSLOT(n##1) VSLOT(n##2) VSLOT(n##3) VSLOT(n##4) \
+    VSLOT(n##5) VSLOT(n##6) VSLOT(n##7) VSLOT(n##8) VSLOT(n##9)
 
 extern "C" void* memset(void* dst, int value, unsigned int size);
 
@@ -89,9 +96,26 @@ template <class T> class vector3d {
 public:
     T X, Y, Z;
 };
+
+template <class T> inline const T& min_(const T& a, const T& b) { return a < b ? a : b; }
+template <class T> inline const T& max_(const T& a, const T& b) { return a < b ? b : a; }
+template <class T> inline const T clamp(const T& value, const T& low, const T& high)
+{
+    return min_(max_(value, low), high);
+}
 }
 namespace scene {
-class ISceneNode;
+class ISceneNode {
+public:
+    VSLOT(0) VSLOT(1) VSLOT(2) VSLOT(3) VSLOT(4) VSLOT(5) VSLOT(6) VSLOT(7) VSLOT(8) VSLOT(9)
+    VSLOT(10) VSLOT(11) VSLOT(12) VSLOT(13) VSLOT(14) VSLOT(15) VSLOT(16) VSLOT(17)
+    virtual void setVisible(bool visible);  // +0x48
+
+    bool isVisible() const { return flags & 1; }
+
+    unsigned char unknown4[284 - 4];
+    unsigned int flags;                     // +0x11c
+};
 }
 }
 using glitch::video::IVideoDriver;
@@ -169,12 +193,25 @@ public:
     virtual int getSpawnType();
     virtual unsigned short GetMatID() const;
     virtual unsigned short GetTriID() const;
-    virtual MeleeVector GetPosition() const;
+    virtual MeleeVector GetPosition() const;    // +0x5c
+
+    unsigned short flags;                       // +0x04
+    unsigned char unknown6[16 - 6];
+    glitch::scene::ISceneNode* node;            // +0x10
 };
 
 class Character : public LevelObject {
 public:
+    VSLOT(24) VSLOT(25) VSLOT(26) VSLOT(27) VSLOT(28) VSLOT(29) VSLOT10(3) VSLOT10(4) VSLOT10(5)
+    VSLOT10(6) VSLOT10(7) VSLOT10(8) VSLOT(90) VSLOT(91) VSLOT(92) VSLOT(93) VSLOT(94) VSLOT(95)
+    VSLOT(96) VSLOT(97)
+    virtual void playAnimation(int animation, float speed, int unknown0, int unknown1, int unknown2,
+                               int unknown3);   // +0x188
+
     void setDestination(const MeleeVector& position, int radius);
+    void aim(float x, float y);
+    void rotate(float x, float y);
+    void drawWeapon();
 };
 
 class IMapTrackable {
@@ -182,9 +219,60 @@ public:
     virtual int getMarkerType() = 0;
 };
 
+class CCarMorphingMesh {
+public:
+    void setFrontWeight(float weight);
+    void setBackWeight(float weight);
+};
+
+class Vehicle : public LevelObject {
+public:
+    void repair(bool notify);
+    glitch::scene::ISceneNode* getMesh();
+
+    void updateVisibleFlag()
+    {
+        if (getMesh()->isVisible())
+            flags |= 2;
+        else
+            flags &= ~2;
+    }
+
+    unsigned char unknown14[0x38c - 0x14];
+    CCarMorphingMesh* morphingMesh;             // +0x38c
+    unsigned char unknown390[0x39c - 0x390];
+    int unknown39c;                             // +0x39c
+    unsigned char unknown3a0[0x3b0 - 0x3a0];
+    int tuning[5];                              // +0x3b0
+    unsigned char unknown3c4[0x3dc - 0x3c4];
+    float throttle;                             // +0x3dc
+    float steering;                             // +0x3e0
+    float steeringTime;                         // +0x3e4
+};
+
+struct Camera {
+    unsigned char unknown0[44];
+    float distance;                             // +0x2c
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+
+    unsigned char unknown0[16];
+    Camera* camera;                             // +0x10
+};
+
 class Player : public IMapTrackable, public Character {
 public:
+    VSLOT(1) VSLOT(2) VSLOT(3) VSLOT(4) VSLOT(5) VSLOT(6) VSLOT(7) VSLOT(8) VSLOT(9)
+    VSLOT(10) VSLOT(11) VSLOT(12) VSLOT(13) VSLOT(14) VSLOT(15) VSLOT(16)
+    virtual Vehicle* getVehicle();              // +0x44
+
     static Player* s_player;
+
+    unsigned char unknown18[0x44c - 0x18];
+    float unknown44c;                           // +0x44c
 };
 
 class SpawnPoint {
@@ -220,14 +308,92 @@ public:
         unknownC = 0.0f;
         unknown10 = 0.0f;
     }
-    virtual void showHelp() __attribute__((used)) { DebugProfile::showHelp(); }
-    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input);
-    virtual void draw(IVideoDriver* driver) __attribute__((used))
+    virtual void showHelp() { DebugProfile::showHelp(); }
+    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input)
+    {
+        DebugProfile::onKeyboardInput(input);
+        bool released = !input.PressedDown;
+        switch (input.Key) {
+        case 'd':
+            unknownC -= 0.01f;
+            if (unknownC < -1.0f)
+                unknownC = -1.0f;
+            Player::s_player->aim(unknownC, unknown10);
+            break;
+        case 'f':
+            unknownC += 0.01f;
+            if (unknownC > 1.0f)
+                unknownC = 1.0f;
+            Player::s_player->aim(unknownC, unknown10);
+            break;
+        case 'b':
+            unknown10 -= 0.01f;
+            if (unknown10 < -1.0f)
+                unknown10 = -1.0f;
+            Player::s_player->aim(unknownC, unknown10);
+            break;
+        case 'h':
+            unknown10 += 0.01f;
+            if (unknown10 > 1.0f)
+                unknown10 = 1.0f;
+            Player::s_player->aim(unknownC, unknown10);
+            break;
+        case 'e':
+            if (released) {
+                Player::s_player->drawWeapon();
+                unknownC = 0.0f;
+                unknown10 = 0.0f;
+                Player::s_player->aim(unknownC, unknown10);
+            }
+            break;
+        case 'T':
+            if (released)
+                locked = !locked;
+            break;
+        case '%':
+            if (released)
+                SpawnPoint::spawn(191)->setProperty(70, 1);
+            break;
+        case 'V':
+            if (released)
+                SpawnPoint::spawn(92)->setProperty(70, 1);
+            break;
+        case '&':
+            if (released)
+                SpawnPoint::spawn(60)->setProperty(70, 1);
+            break;
+        case '\'':
+            if (released)
+                SpawnPoint::spawn(59)->setProperty(70, 1);
+            break;
+        case '(':
+            if (released)
+                SpawnPoint::spawn(61)->setProperty(70, 1);
+            break;
+        case '1':
+            if (released)
+                SpawnPoint::spawn(140);
+            break;
+        case '2':
+            if (released) {
+                Player::s_player->rotate(1.0f, 1.0f);
+                Player::s_player->playAnimation(123, 1.0f, 0, 6, 125, 0);
+            }
+            break;
+        case '3':
+            if (released) {
+                Player::s_player->rotate(1.0f, 1.0f);
+                Player::s_player->playAnimation(3, 1.0f, 0, 6, 125, 0);
+            }
+            break;
+        }
+    }
+    virtual void draw(IVideoDriver* driver)
     {
         if (locked)
             CHudManager::s_hudManager->screen->debug(driver);
     }
-    virtual void draw2D(IVideoDriver*) __attribute__((used)) {}
+    virtual void draw2D(IVideoDriver*) {}
 
     float unknownC;             // +0x0c
     float unknown10;            // +0x10
@@ -246,25 +412,171 @@ public:
 class DP_Driving : public DebugProfile {
 public:
     DP_Driving() : DebugProfile("Driving"), vehicle(0) {}
-    virtual void activate() __attribute__((used))
+    virtual void activate()
     {
         LevelObject* target = Application::GetInstance()->controlManager->getTarget();
         if (target && GameObjectManager::isVehicle(target))
-            vehicle = target;
+            vehicle = static_cast<Vehicle*>(target);
         selection = -1;
         DebugProfile::activate();
     }
-    virtual void deactivate() __attribute__((used))
+    virtual void deactivate()
     {
         vehicle = 0;
         DebugProfile::deactivate();
     }
-    virtual void showHelp() __attribute__((used)) { DebugProfile::showHelp(); }
-    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input);
+    virtual void showHelp() { DebugProfile::showHelp(); }
 
-    LevelObject* vehicle;       // +0x0c
+    virtual void onKeyboardInput(glitch::SEvent::SKeyInput input)
+    {
+        DebugProfile::onKeyboardInput(input);
+        if (!vehicle)
+            return;
+        int distance;
+        switch (input.Key) {
+        case '&':
+        case 'W':
+            if (input.PressedDown)
+                vehicle->throttle = 1.0f;
+            else
+                vehicle->throttle = 0.0f;
+            break;
+        case '%':
+        case 'A':
+            if (input.PressedDown) {
+                vehicle->steeringTime = 0.0f;
+                vehicle->steering = -1.0f;
+            } else {
+                vehicle->steering = 0.0f;
+            }
+            break;
+        case '(':
+        case 'S':
+            if (input.PressedDown)
+                vehicle->throttle = -1.0f;
+            else
+                vehicle->throttle = 0.0f;
+            break;
+        case '\'':
+        case 'D':
+            if (input.PressedDown) {
+                vehicle->steeringTime = 0.0f;
+                vehicle->steering = 1.0f;
+            } else {
+                vehicle->steering = 0.0f;
+            }
+            break;
+        case 'E':
+            Player::s_player->getVehicle()->unknown39c = 0;
+            break;
+        case '1':
+            vehicle->repair(false);
+            break;
+        case '2':
+            frontWeight -= 0.05f;
+            if (frontWeight < 0.0f)
+                frontWeight = 0.0f;
+            vehicle->morphingMesh->setFrontWeight(frontWeight);
+            break;
+        case '3':
+            frontWeight += 0.05f;
+            if (frontWeight > 1.0f)
+                frontWeight = 1.0f;
+            vehicle->morphingMesh->setFrontWeight(frontWeight);
+            break;
+        case '4':
+            backWeight -= 0.05f;
+            if (backWeight < 0.0f)
+                backWeight = 0.0f;
+            vehicle->morphingMesh->setBackWeight(backWeight);
+            break;
+        case '5':
+            backWeight += 0.05f;
+            if (backWeight > 1.0f)
+                backWeight = 1.0f;
+            vehicle->morphingMesh->setBackWeight(backWeight);
+            break;
+        case 'I':
+            vehicle->getMesh()->setVisible((vehicle->getMesh()->flags & 1) == 0);
+            vehicle->updateVisibleFlag();
+            Player::s_player->node->setVisible(true);
+            break;
+        case 'b':
+            Player::s_player->unknown44c -= 0.1f;
+            Player::s_player->unknown44c = glitch::core::clamp(Player::s_player->unknown44c, -1.0f, 1.0f);
+            break;
+        case 'h':
+            Player::s_player->unknown44c += 0.1f;
+            Player::s_player->unknown44c = glitch::core::clamp(Player::s_player->unknown44c, -1.0f, 1.0f);
+            break;
+        case 'e':
+            Player::s_player->unknown44c = 0.0f;
+            break;
+        case 'j':
+            if (++selection > 4)
+                selection = 0;
+            if (selection == 0)
+                CameraManager::getInstance()->camera->distance = vehicle->tuning[0];
+            else if (selection == 1)
+                CameraManager::getInstance()->camera->distance = vehicle->tuning[1];
+            break;
+        case 'o':
+            if (--selection < 0)
+                selection = 4;
+            if (selection == 0)
+                CameraManager::getInstance()->camera->distance = vehicle->tuning[0];
+            else if (selection == 1)
+                CameraManager::getInstance()->camera->distance = vehicle->tuning[1];
+            break;
+        case 'm':
+            switch (selection) {
+            case 0:
+                distance = --vehicle->tuning[0];
+                CameraManager::getInstance()->camera->distance = distance;
+                break;
+            case 1:
+                distance = --vehicle->tuning[1];
+                CameraManager::getInstance()->camera->distance = distance;
+                break;
+            case 2:
+                --vehicle->tuning[2];
+                break;
+            case 3:
+                --vehicle->tuning[3];
+                break;
+            case 4:
+                --vehicle->tuning[4];
+                break;
+            }
+            break;
+        case 'k':
+            switch (selection) {
+            case 0:
+                distance = ++vehicle->tuning[0];
+                CameraManager::getInstance()->camera->distance = distance;
+                break;
+            case 1:
+                distance = ++vehicle->tuning[1];
+                CameraManager::getInstance()->camera->distance = distance;
+                break;
+            case 2:
+                ++vehicle->tuning[2];
+                break;
+            case 3:
+                ++vehicle->tuning[3];
+                break;
+            case 4:
+                ++vehicle->tuning[4];
+                break;
+            }
+            break;
+        }
+    }
+
+    Vehicle* vehicle;           // +0x0c
     int selection;              // +0x10
-    int unknown14[2];
+    float frontWeight;          // +0x14
+    float backWeight;           // +0x18
 };
 
 class DP_Melee : public DebugProfile {
@@ -323,6 +635,7 @@ public:
     ~DebugConsole();
     static DebugConsole* getInstance();
     void activateProfile(int index);
+    void onKeyboardEvent(glitch::SEvent::SKeyInput input);
     void draw2D();
     void draw();
 
@@ -349,6 +662,36 @@ void DebugConsole::activateProfile(int index)
             profile->activate();
             s_currentActiveProfile = index;
         }
+    }
+}
+
+// Tab shows the active profile's help, F2 to F12 toggle a profile, and any other key goes to
+// the active profile and to the default one. Both help arms index with the active value.
+void DebugConsole::onKeyboardEvent(glitch::SEvent::SKeyInput input)
+{
+    bool released = !input.PressedDown;
+    switch (input.Key) {
+    case '\t':
+        if (released) {
+            int current = s_currentActiveProfile;
+            if (current > 0 && (unsigned int)current < s_profiles.size())
+                s_profiles[current]->showHelp();
+            else
+                s_profiles[current]->showHelp();
+        }
+        break;
+    case 0x71: case 0x72: case 0x73: case 0x74: case 0x75: case 0x76:   // F2 to F12
+    case 0x77: case 0x78: case 0x79: case 0x7a: case 0x7b:
+        if (released)
+            activateProfile(input.Key - 0x70);
+        break;
+    default: {
+        int current = s_currentActiveProfile;
+        if (current > 0 && (unsigned int)current < s_profiles.size())
+            s_profiles[current]->onKeyboardInput(input);
+        s_profiles[0]->onKeyboardInput(input);
+        break;
+    }
     }
 }
 

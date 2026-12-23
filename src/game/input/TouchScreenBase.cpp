@@ -12,6 +12,19 @@
 // TouchScreenGlf, the Miami getTouchIDList(long*, unsigned int) overload and
 // the Miami field placement are reconstructed from Miami retail assembly.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 namespace glitch {
 namespace core {
 template <class T>

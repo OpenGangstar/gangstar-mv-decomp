@@ -13,9 +13,23 @@
 // constructors (open), the six stick-event destructors (reached only from the open functions),
 // and the static initializer. Point2D<short>, whose destructors are also reached only from the
 // open functions, is instantiated explicitly (folded in from the misc-2 pool worker).
+// (reached only from the open functions).
 //
 // Class views are partial: offsets are those of the retail loads and stores; gaps are
 // unobserved padding. HudElement's layout follows the verified HudElement.cpp unit.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class Application {
 public:

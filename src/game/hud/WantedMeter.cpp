@@ -4,6 +4,7 @@
 // Functions appear in retail address order.
 // Not reconstructed here yet: the static initializer. draw2d reads the level through an
 // inline getter; that is what gives retail's loop comparison operand order.
+// Not reconstructed here yet: draw2d, a near match
 //
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.h, WantedMeter.h and src/game/missions/WantedMeter.cpp:64-95. See
@@ -11,6 +12,19 @@
 // selects the alternate animation block from the meter byte at +112 and passes the elapsed time to AnimObject::UpdateFrame(float).
 // draw2d is the key function, so this file emits _ZTV11WantedMeter (an uncredited extra);
 // the constructors and destructors reach it through the GOT.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite;
 

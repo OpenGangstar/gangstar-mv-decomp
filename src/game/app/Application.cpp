@@ -45,6 +45,7 @@ const unsigned char* glGetString(unsigned int name);
 void appDebugLog(const char* tag, const char* format, ...);
 int nativegetDeviceWidth();
 void appDestroy();
+void nativeSendAppBackground();
 void* memset(void* destination, int value, unsigned int size);
 void* memcpy(void* destination, const void* source, unsigned int size);
 void exit(int status) __attribute__((noreturn));
@@ -64,6 +65,7 @@ inline void* operator new(unsigned int size, const char* filename, int line, int
 
 void PrintMemStats();
 void IGP_Start();
+void IGP_End();
 void buildBatchMesh();
 
 extern bool gFirstFrame;
@@ -75,8 +77,10 @@ extern bool InGameMenuA;
 extern bool gSkipSplash;
 extern bool g_useProfilerScope;
 extern bool isInIgp;
+extern bool g_SuspendMainLoop;
 extern bool g_printFps;
 extern bool g_printMem;
+extern int TotalInterruptCount;
 extern int gUpdateTime;
 extern int prevOrientation;
 extern bool g_saveBatch;
@@ -117,6 +121,45 @@ extern bool gAutoDestinationCancelDebug;
 extern float gAutoDestinationCancelDot;
 extern int gAutoDestinationCancelTimer;
 
+// The performance settings of the current phone. Only the fields used here are named.
+struct PhonePerf {
+    unsigned char unknown00[0xc];
+    int farHighRes;                         // +0xc
+    int farLowRes;                          // +0x10
+};
+extern PhonePerf gPhonePerf;
+extern bool g_enableDraw2D;
+extern bool g_enableViewportConfig;
+extern int g_viewportConfigIdx;
+extern bool g_finishSolid;
+extern bool g_sleepLittle;
+extern bool g_noTextureStreaming;
+extern int gMainThreadSleepEveryFrame;
+extern bool gUseSpawn;
+extern bool gEnableAi;
+extern bool g_drawSkyBoxTexture;
+extern bool g_drawSkyBoxSun;
+extern bool g_drawSkyBoxMoon;
+extern bool g_drawEnvMap;
+extern bool gTweakEnableRetroEffect;
+extern bool g_createCollisions;
+extern int g_collisionIterations;
+extern int gRegisterSceneNodeResetDelay;
+extern int gRegisterLowResSceneNodeResetDelay;
+extern int gStreamedTextureCommitDelay;
+extern bool gDisableGlitchProfilerScopes;
+extern bool gUseSounds;
+extern bool gTweakEnableShadow;
+extern bool g_useMetro;
+extern bool gDisplayLowRes;
+extern bool gDisplayHiRes;
+extern bool gDrawWaterNear;
+extern bool gDrawWaterFar;
+extern bool gDrawSkybox;
+extern int g_renderTargetWidth;
+extern int g_renderTargetHeight;
+extern bool gUseDraw2dOptim;
+
 #define STRING_SECTION(mangled) __attribute__((section(".rodata." #mangled), aligned(4)))
 
 static const char kGameName[] STRING_SECTION(_ZL9kGameName) = "gangstar 2";
@@ -132,6 +175,50 @@ static const char kApplicationSource[] STRING_SECTION(_ZL18kApplicationSource) =
     "..\\..\\..\\project_vs2008/..\\sources\\Core\\Application.cpp";
 static const char kStateMachineHeader[] STRING_SECTION(_ZL19kStateMachineHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/StateMachine/StateMachine.h";
+static const char kInterruptPause1[] STRING_SECTION(_ZL16kInterruptPause1) = "---------------IntterruptPause 1";
+static const char kOptionVolumes[] STRING_SECTION(_ZL14kOptionVolumes) = "OptionVolumes";
+static const char kMapMenu[] STRING_SECTION(_ZL8kMapMenu) = "Map";
+static const char kDeviceKeyInput[] STRING_SECTION(_ZL15kDeviceKeyInput) = "DeviceKeyInput:%d ";
+static const char kEnable2D[] STRING_SECTION(_ZL9kEnable2D) = "enable 2D";
+static const char kEnableViewportConfig[] STRING_SECTION(_ZL21kEnableViewportConfig) = "enableViewportConfig";
+static const char kViewportConfigIdx[] STRING_SECTION(_ZL18kViewportConfigIdx) = "viewportConfigIdx";
+static const char kRange0To3[] STRING_SECTION(_ZL10kRange0To3) = "[0,3]";
+static const char kFinishSolid[] STRING_SECTION(_ZL12kFinishSolid) = "finishSolid";
+static const char kSleepLittle[] STRING_SECTION(_ZL12kSleepLittle) = "sleepLittle";
+static const char kNoTextureStreaming[] STRING_SECTION(_ZL19kNoTextureStreaming) = "noTextureStreaming";
+static const char kMainThreadSleepEveryFrame[] STRING_SECTION(_ZL26kMainThreadSleepEveryFrame) = "gMainThreadSleepEveryFrame";
+static const char kUseSpawn[] STRING_SECTION(_ZL9kUseSpawn) = "useSpawn";
+static const char kEnableAi[] STRING_SECTION(_ZL9kEnableAi) = "enableAi";
+static const char kDrawSkyboxTexture[] STRING_SECTION(_ZL18kDrawSkyboxTexture) = "draw skybox texture";
+static const char kDrawSkyboxSun[] STRING_SECTION(_ZL14kDrawSkyboxSun) = "draw skybox sun";
+static const char kDrawSkyboxMoon[] STRING_SECTION(_ZL15kDrawSkyboxMoon) = "draw skybox moon";
+static const char kDrawSkyboxEnvmap[] STRING_SECTION(_ZL17kDrawSkyboxEnvmap) = "draw skybox envmap";
+static const char kTweakEnableRetroEffect[] STRING_SECTION(_ZL23kTweakEnableRetroEffect) = "TweakEnableRetroEffect";
+static const char kCreateCollisions[] STRING_SECTION(_ZL17kCreateCollisions) = "create collisions";
+static const char kCollisionIterations[] STRING_SECTION(_ZL20kCollisionIterations) = "g_collisionIterations";
+static const char kRange1To500[] STRING_SECTION(_ZL12kRange1To500) = "[1, 500]";
+static const char kRegisterSceneNodeResetDelay[] STRING_SECTION(_ZL28kRegisterSceneNodeResetDelay) = "gRegisterSceneNodeResetDelay";
+static const char kRegisterLowResSceneNodeResetDelay[] STRING_SECTION(_ZL34kRegisterLowResSceneNodeResetDelay) = "gRegisterLowResSceneNodeResetDelay";
+static const char kStreamedTextureCommitDelay[] STRING_SECTION(_ZL27kStreamedTextureCommitDelay) = "gStreamedTextureCommitDelay";
+static const char kDisableGlitchProfilerScopes[] STRING_SECTION(_ZL28kDisableGlitchProfilerScopes) = "gDisableGlitchProfilerScopes";
+static const char kPerfConfig[] STRING_SECTION(_ZL11kPerfConfig) = "perfConfig";
+static const char kUseSounds[] STRING_SECTION(_ZL10kUseSounds) = "useSounds";
+static const char kTweakEnableShadow[] STRING_SECTION(_ZL18kTweakEnableShadow) = "gTweakEnableShadow";
+static const char kUseMetro[] STRING_SECTION(_ZL9kUseMetro) = "useMetro";
+static const char kDisplayLowRes[] STRING_SECTION(_ZL14kDisplayLowRes) = "displayLowRes";
+static const char kDisplayHiRes[] STRING_SECTION(_ZL13kDisplayHiRes) = "displayHiRes";
+static const char kDrawWaterNear[] STRING_SECTION(_ZL14kDrawWaterNear) = "drawWaterNear";
+static const char kDrawWaterFar[] STRING_SECTION(_ZL13kDrawWaterFar) = "drawWaterFar";
+static const char kDrawSkybox[] STRING_SECTION(_ZL11kDrawSkybox) = "gDrawSkybox";
+static const char kPerfFarHighRes[] STRING_SECTION(_ZL15kPerfFarHighRes) = "perfFarHighRes";
+static const char kRange0To100000[] STRING_SECTION(_ZL15kRange0To100000) = "[0,100000]";
+static const char kPerfFarLowRes[] STRING_SECTION(_ZL14kPerfFarLowRes) = "perfFarLowRes";
+static const char kRenderTargetWidth[] STRING_SECTION(_ZL18kRenderTargetWidth) = "RenderTargetWidth";
+static const char kRange256To1024[] STRING_SECTION(_ZL15kRange256To1024) = "[256,1024]";
+static const char kRenderTargetHeight[] STRING_SECTION(_ZL19kRenderTargetHeight) = "RenderTargetHeight";
+static const char kRange256To768[] STRING_SECTION(_ZL14kRange256To768) = "[256,768]";
+static const char kUseDraw2dOptim[] STRING_SECTION(_ZL15kUseDraw2dOptim) = "gUseDraw2dOptim";
+static const char kOptimsPage[] STRING_SECTION(_ZL11kOptimsPage) = "optims";
 static const char kProfile[] STRING_SECTION(_ZL8kProfile) = "profile";
 static const char kWantedLevelManagerHeader[] STRING_SECTION(_ZL25kWantedLevelManagerHeader) =
     "..\\..\\..\\project_vs2008/..\\sources/Game/AI/WantedLevelManager.h";
@@ -374,7 +461,11 @@ template <class T> struct position2d {
 
 namespace video {
 
-class CTextureManager;
+class CTextureManager {
+public:
+    int unloadAllTexture() const;
+};
+
 enum E_ORIENTATION {};
 
 struct ScreenSize {
@@ -831,10 +922,13 @@ public:
     void _switchState(StateBase* state);
     void popState();
 
+    static bool s_isInMainMenu;
+
     virtual void slot03();
     virtual void slot04();
     virtual void slot05();
     virtual void pause();                   // +0x18
+    virtual void resume();                  // +0x1c
 
     int getStackSize() const { return stackEnd - stackBegin; }
     GameState* getCurrentState() const { return stackEnd[-1]; }
@@ -846,16 +940,34 @@ private:
     unsigned char unknown14[40 - 20];       // sizeof(StateMachine) == 40
 };
 
-// Retail callers of these two are not matched yet.
-template GSMainMenu* StateMachine::switchState<GSMainMenu>();
+// Its retail caller is not matched yet.
 template GSInterruptLoading* StateMachine::pushState<GSInterruptLoading>();
+
+// The menu renderer's current state, seen as the map menu.
+class MenuFX {
+public:
+    class State {};
+    State* GetCurrentState();
+};
+
+namespace Menus {
+class Map : public MenuFX::State {
+public:
+    void EnableConfirmation();
+    void DisableConfirmation();
+};
+}
 
 class MenuManager {
 public:
+    MenuFX* getMenuFX();
     static MenuManager* getInstance();
     void update(StateMachine* stateMachine);
     int getDepth() const;
+    bool isInGameMenu() const;
     void pop(bool animate);
+    void popTo(const char* name, bool animate, bool unknown);
+    void push(const char* name, bool animate);
 };
 
 class SoundManager : public IUpdatable {
@@ -875,6 +987,7 @@ public:
     void stopAllSounds(int mode);
     void playLowFpsMusic(int sound, bool loop);
     void resumeAllSounds();
+    void pauseAllSounds();
     void init();
     void unInit();
     void stopLowFpsMusic();
@@ -889,6 +1002,8 @@ public:
 class CHudManager {
 public:
     void disable();
+    bool isLocked() const;
+    bool isMinimapVisible();
 
     static CHudManager* s_hudManager;
 
@@ -991,7 +1106,12 @@ private:
     unsigned char storage[76];
 };
 
-class TouchScreenGlf : public IUpdatable {
+class TouchScreenBase : public IUpdatable {
+public:
+    void clear();
+};
+
+class TouchScreenGlf : public TouchScreenBase {
 public:
     TouchScreenGlf(glf::InputManager& input);
 
@@ -1012,6 +1132,34 @@ public:
 struct Matrix4 {
     float m[16];
     bool definitelyIdentity;
+};
+
+class ResumeManager {
+public:
+    void DeleteBOBuffers();
+};
+
+extern ResumeManager CResumeManager;
+
+// Only the members Application reads; Character is the second base (+4).
+class Player {
+public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void Stop();                    // +0x20
+
+    static Player* s_player;
+
+    unsigned char unknown004[0x588 - 4];
+    unsigned int flags588;                  // +0x588
+
+    bool hasFlag588(unsigned int flag) const { return (flags588 & flag) == flag; }
 };
 
 class ASprite {
@@ -1075,7 +1223,7 @@ public:
 
 class OptimTweaks : public glitch::debugger::CTweakable {
 public:
-    OptimTweaks();
+    __attribute__((noinline)) OptimTweaks();
     virtual __attribute__((used)) ~OptimTweaks() {}
     virtual void keyFunction();
     virtual void onSetValue(const std::string& name);
@@ -1219,6 +1367,7 @@ public:
     void _Update(int dt);
     void Quit();
     void Pause();
+    void Resume();
     void ExitApplication();
     void startSoundThread();
     void stopSoundThread();
@@ -1253,7 +1402,8 @@ public:
     StringManager* stringManager;                       // +0x179e0
     CControlManager* controlManager;                    // +0x179e4
     bool flag179e8;                                     // +0x179e8
-    int unknown179ec[3];
+    int unknown179ec[2];
+    unsigned int resumeTime;                            // +0x179f4
     float value179f8;                                   // +0x179f8
     int value179fc;                                     // +0x179fc
     bool drawAll;                                       // +0x17a00
@@ -1504,6 +1654,41 @@ void Application::Init(glf::CreationSettings& settings)
 
     GetInputMgr()->EmulateGamepadWin32((glf::GamepadType)5);
     glf::App::Init(settings);
+}
+
+// Counts the interruption, silences the game and leaves a state to come back to: menus
+// close, and an ordinary game state asks for the in-game menu on resume.
+void Application::IntterruptPause()
+{
+    ++TotalInterruptCount;
+    appDebugLog(logTag, kInterruptPause1);
+    if (gFirstFrame)
+        return;
+
+    SoundManager::getInstance()->stopAllSounds(2);
+    SoundManager::getInstance()->BlockSounds(true);
+    if (StateMachine::getInstance()->getCurrentState()->isA(4) && !StateMachine::getInstance()->getCurrentState()->isA(1)
+        && !StateMachine::getInstance()->getCurrentState()->isA(5)) {
+        while (MenuManager::getInstance()->getDepth() > 0)
+            MenuManager::getInstance()->pop(false);
+        InGameMenuA = true;
+    } else if (!bIsInCutScene) {
+        if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+            && !StateMachine::getInstance()->getCurrentState()->isA(2) && !StateMachine::getInstance()->getCurrentState()->isA(3)
+            && !StateMachine::getInstance()->getCurrentState()->isA(4) && !StateMachine::getInstance()->getCurrentState()->isA(5)
+            && !StateMachine::getInstance()->getCurrentState()->isA(0)) {
+            InGameMenuA = true;
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(3)) {
+            while (MenuManager::getInstance()->getDepth() > 1)
+                MenuManager::getInstance()->pop(false);
+            MenuManager::getInstance()->push(kOptionVolumes, false);
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(5)) {
+            StateMachine::getInstance()->popState();
+        }
+    }
+    resumeData = device->videoDriver->textureManager->unloadAllTexture();
+    CResumeManager.DeleteBOBuffers();
+    suspendGame();
 }
 
 // Pauses the current state, with an autosave when a game is loaded.
@@ -1803,6 +1988,86 @@ void ResumeStateFromInterrupt()
         IGP_Start();
 }
 
+// Handles the Android back (4) and menu (0x52) keys. An ordinary game state opens the in-game menu.
+// Otherwise back closes the current menu, asks about leaving the map, or sends the application to the
+// background, and menu closes every menu of the loading-type state (4).
+void Application::DeviceKeyPress(int key)
+{
+    if (gFirstFrame)
+        return;
+
+    char* text = new char[200];
+    sprintf(text, kDeviceKeyInput, key);
+    appDebugLog(logTag, text);
+    delete text;
+
+    if (key == 0x52) {
+        if (StateMachine::getInstance()->getCurrentState()->isA(4)) {
+            while (MenuManager::getInstance()->getDepth() > 0)
+                MenuManager::getInstance()->pop(false);
+            SoundManager::getInstance()->pauseAllSounds();
+        } else if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(2)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(3)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(5)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(4)
+                   && !StateMachine::getInstance()->getCurrentState()->isA(0)) {
+            SoundManager::getInstance()->stopAllSounds(0);
+            while (MenuManager::getInstance()->getDepth() > 0)
+                MenuManager::getInstance()->pop(false);
+            Application::GetInstance()->stateMachine->pushState<GSInGameMenu>();
+        } else if (bIsInCutScene || ScriptManager::getInstance()->isSkipButtonVisible()) {
+            return;
+        }
+    } else if (key == 4) {
+        if (isInIgp && g_SuspendMainLoop) {
+            IGP_End();
+            SoundManager::getInstance()->playLowFpsMusic(13, true);
+            return;
+        }
+        if (bIsInCutScene || ScriptManager::getInstance()->isSkipButtonVisible())
+            return;
+        if (!CHudManager::s_hudManager->unknown0e9 && !StateMachine::getInstance()->getCurrentState()->isA(1)
+            && !StateMachine::getInstance()->getCurrentState()->isA(2)
+            && !StateMachine::getInstance()->getCurrentState()->isA(3)
+            && !StateMachine::getInstance()->getCurrentState()->isA(5)
+            && !StateMachine::getInstance()->getCurrentState()->isA(4)
+            && !StateMachine::getInstance()->getCurrentState()->isA(0)) {
+            SoundManager::getInstance()->stopAllSounds(0);
+            while (MenuManager::getInstance()->getDepth() > 0)
+                MenuManager::getInstance()->pop(false);
+            Application::GetInstance()->stateMachine->pushState<GSInGameMenu>();
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(4) && MenuManager::getInstance()->getDepth() > 1) {
+            static_cast<Menus::Map*>(MenuManager::getInstance()->getMenuFX()->GetCurrentState())->DisableConfirmation();
+            MenuManager::getInstance()->pop(false);
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(4) && MenuManager::getInstance()->getDepth() == 1) {
+            static_cast<Menus::Map*>(MenuManager::getInstance()->getMenuFX()->GetCurrentState())->EnableConfirmation();
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(3) && MenuManager::getInstance()->getDepth() > 1) {
+            MenuManager::getInstance()->pop(false);
+        } else if (StateMachine::getInstance()->getCurrentState()->isA(2) || StateMachine::getInstance()->getCurrentState()->isA(1)
+                   || !StateMachine::getInstance()->getCurrentState()->isA(0)
+                   || (StateMachine::getInstance()->getCurrentState()->isA(3) && MenuManager::getInstance()->getDepth() == 1)) {
+            nativeSendAppBackground();
+        }
+    }
+}
+
+void Application::Resume()
+{
+    if (Player::s_player && !Player::s_player->hasFlag588(1) && !CHudManager::s_hudManager->isLocked())
+        Player::s_player->Stop();
+    resumeTime = device->timer->getTime();
+    touchScreen->clear();
+    stateMachine->resume();
+    CHudManager* hud = CHudManager::s_hudManager;
+    if (hud->isMinimapVisible() && !hud->isLocked())
+        stateMachine->pushState<GSInGameMenu>();
+    else if (MenuManager::getInstance()->isInGameMenu())
+        MenuManager::getInstance()->popTo(kMapMenu, false, true);
+    else if (StateMachine::s_isInMainMenu)
+        StateMachine::getInstance()->switchState<GSMainMenu>();
+}
+
 // Parses the "-option" command-line switches for texture streaming, memory tracking,
 // the batch files, the bdae file, rotation, the performance profile and the language,
 // then creates the Application.
@@ -1944,6 +2209,58 @@ inline __attribute__((used)) void OptimTweaks::onSetValue(const std::string& nam
 {
     if (name == kProfile)
         Application::GetInstance()->EnableProfilerEvents(g_useProfilerScope);
+}
+
+// The "optims" tweak page: switches and limits for drawing, streaming, collisions, sounds and
+// profiling.
+inline OptimTweaks::OptimTweaks()
+    : CTweakable(Application::GetInstance()->device)
+{
+    pageName = kOptimsPage;
+    registerVariable(kEnable2D, g_enableDraw2D);
+    registerVariable(kEnableViewportConfig, g_enableViewportConfig);
+    registerVariable(kViewportConfigIdx, g_viewportConfigIdx);
+    tweakableSetRangeDesc(this, kViewportConfigIdx, kRange0To3);
+    registerVariable(kFinishSolid, g_finishSolid);
+    registerVariable(kSleepLittle, g_sleepLittle);
+    registerVariable(kNoTextureStreaming, g_noTextureStreaming);
+    registerVariable(kMainThreadSleepEveryFrame, gMainThreadSleepEveryFrame);
+    registerVariable(kUseSpawn, gUseSpawn);
+    registerVariable(kEnableAi, gEnableAi);
+    registerVariable(kDrawSkyboxTexture, g_drawSkyBoxTexture);
+    registerVariable(kDrawSkyboxSun, g_drawSkyBoxSun);
+    registerVariable(kDrawSkyboxMoon, g_drawSkyBoxMoon);
+    registerVariable(kDrawSkyboxEnvmap, g_drawEnvMap);
+    registerVariable(kTweakEnableRetroEffect, gTweakEnableRetroEffect);
+    registerVariable(kMaxDynamicBatchSegmentSize, gMaxDynamicBatchSegmentSize);
+    tweakableSetRangeDesc(this, kMaxDynamicBatchSegmentSize, kMaxDynamicBatchSegmentRange);
+    registerVariable(kCreateCollisions, g_createCollisions);
+    registerVariable(kCollisionIterations, g_collisionIterations);
+    tweakableSetRangeDesc(this, kCollisionIterations, kRange1To500);
+    registerVariable(kRegisterSceneNodeResetDelay, gRegisterSceneNodeResetDelay);
+    registerVariable(kRegisterLowResSceneNodeResetDelay, gRegisterLowResSceneNodeResetDelay);
+    registerVariable(kStreamedTextureCommitDelay, gStreamedTextureCommitDelay);
+    registerVariable(kProfile, g_useProfilerScope);
+    Application::GetInstance()->EnableProfilerEvents(g_useProfilerScope);
+    registerVariable(kDisableGlitchProfilerScopes, gDisableGlitchProfilerScopes);
+    registerVariable(kPerfConfig, g_perfConfig);
+    registerVariable(kUseSounds, gUseSounds);
+    registerVariable(kTweakEnableShadow, gTweakEnableShadow);
+    registerVariable(kUseMetro, g_useMetro);
+    registerVariable(kDisplayLowRes, gDisplayLowRes);
+    registerVariable(kDisplayHiRes, gDisplayHiRes);
+    registerVariable(kDrawWaterNear, gDrawWaterNear);
+    registerVariable(kDrawWaterFar, gDrawWaterFar);
+    registerVariable(kDrawSkybox, gDrawSkybox);
+    registerVariable(kPerfFarHighRes, gPhonePerf.farHighRes);
+    tweakableSetRangeDesc(this, kPerfFarHighRes, kRange0To100000);
+    registerVariable(kPerfFarLowRes, gPhonePerf.farLowRes);
+    tweakableSetRangeDesc(this, kPerfFarLowRes, kRange0To100000);
+    registerVariable(kRenderTargetWidth, g_renderTargetWidth);
+    tweakableSetRangeDesc(this, kRenderTargetWidth, kRange256To1024);
+    registerVariable(kRenderTargetHeight, g_renderTargetHeight);
+    tweakableSetRangeDesc(this, kRenderTargetHeight, kRange256To768);
+    registerVariable(kUseDraw2dOptim, gUseDraw2dOptim);
 }
 
 // The "globals" tweak page: the debug globals, with range descriptions for the two

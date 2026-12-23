@@ -309,6 +309,8 @@ public:
     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
     int GetAFrameTime(int animation, int frame) const;
     int GetModuleIdx(const char* name);
+    void PaintFModule(int frame, int module, int x, int y, int flags) const;
+    void PaintFrame(int frame, int x, int y, int flags) const;
     void MakeImage(int image, unsigned int flags);
     void _setPtr(unsigned char* bytes);
     void _erasePtr();
@@ -578,6 +580,13 @@ ASprite::~ASprite()
         texture = 0;
     }
     _erasePtr();
+}
+
+void ASprite::PaintFrame(int frame, int x, int y, int flags) const
+{
+    const int count = sectionRecord<ASpriteData::Frame>(data, data->frames, frame)->moduleCount;
+    for (int i = 0; i < count; ++i)
+        PaintFModule(frame, i, x, y, flags);
 }
 
 ASprite::Renderer::~Renderer()

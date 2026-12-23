@@ -7,18 +7,107 @@
 // script-reset, script-set-state and the Script parts of
 // script-state-forwarders. nextCommand, suspend, resume, rewind, rewindTo,
 // playScript, setUpCheats, getMissionID and finalize come from the misc-1 pool
-// worker, and the constructors from the legacy-a pool worker. update and
-// findObject are open; _GLOBAL__I_ is not selectable.
+// worker, and the constructors from the legacy-a pool worker. update is
+// open; _GLOBAL__I_ is not selectable.
 //
 // The ARM EABI toolchain uses short enums, so each enum is forced to word size.
 
 extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" int strcmp(const char* a, const char* b);
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
 #define SCRIPT_FILE "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\Script.cpp"
 
-class LevelObject;
+// Partial view: only the slots findObject calls are established.
+class LevelObject {
+public:
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual LevelObject* getSource();       // 6 (+0x18)
+    virtual void slot7();
+    virtual LevelObject* getDestination();  // 8 (+0x20)
+    virtual void slot9();
+    virtual LevelObject* getTarget();       // 10 (+0x28)
+    virtual void slot11();
+    virtual LevelObject* getVehicle();      // 12 (+0x30)
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void slot57();
+    virtual void slot58();
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual void slot62();
+    virtual void slot63();
+    virtual void slot64();
+    virtual void slot65();
+    virtual void slot66();
+    virtual LevelObject* getFollowedVehicle(); // 67 (+0x10c)
+};
+
+class Character : public LevelObject {
+public:
+    unsigned char unknown004[0x4f0 - 4];
+    Character* followTarget;       // +0x4f0
+    unsigned char unknown4f4[0x584 - 0x4f4];
+    unsigned int flags;            // +0x584
+    unsigned char unknown588[0x5f0 - 0x588];
+    LevelObject guardZone;         // +0x5f0
+    unsigned char unknown5f4[0x64c - 0x5f4];
+    LevelObject* target;           // +0x64c
+};
+
+class GameObjectManager {
+public:
+    static bool isCharacter(const LevelObject* object);
+};
 
 class IScriptCommand {
 public:
@@ -49,7 +138,13 @@ public:
 };
 }  // namespace ScriptCommands
 
-class Player {
+// Unidentified base at +0, before the game object part.
+class PlayerBase {
+public:
+    virtual void slot0();
+};
+
+class Player : public PlayerBase, public LevelObject {
 public:
     enum eContext {
         CONTEXT_ANY = -1,
@@ -58,7 +153,9 @@ public:
 
     static Player* s_player;
 
-    unsigned char unknown000[0x754];
+    unsigned char unknown008[0x728 - 8];
+    LevelObject* teleport;  // +0x728
+    unsigned char unknown72c[0x754 - 0x72c];
     int context;  // +0x754
 };
 
@@ -117,6 +214,7 @@ public:
     int getMissionID() const;
     void playScript(int id);
     void finalize();
+    LevelObject* findObject(const char* name) const;
 
 private:
     int capacity;               // +0
@@ -134,6 +232,7 @@ private:
 class ScriptManager {
 public:
     static ScriptManager* getInstance();
+    static LevelObject* findObject(const char* name);
     Script* getScript(int id, Script::eType type) const;
     const Script* getSaveOnScriptEnd() const;
     void setSaveOnScriptEnd(const Script* script);
@@ -307,6 +406,21 @@ void Script::finalize()
     }
 }
 
+// The command array is allocated through the tagged allocator and cleared. GCC expands the
+// functions from here on last to first, so the constructor and destructor come before findObject:
+// retail's string pool holds findObject's names before the constructor's path.
+Script::Script(int capacity, eType type)
+    : capacity(capacity), count(0), current(-1), type(type), commands(0), target(0),
+      state(STATE_LOCKED), parent(0), context(-1), unknown24(false)
+{
+    if (capacity > 0) {
+        commands = static_cast<IScriptCommand**>(CustomAlloc(capacity * sizeof(int), SCRIPT_FILE, 64, 2));
+        memset(commands, 0, this->capacity * sizeof(int));
+    } else {
+        this->capacity = 0;
+    }
+}
+
 // Miami deletes each command directly (no ScriptManager::cleanCommand call) and
 // clears the command array pointer.
 Script::~Script()
@@ -319,15 +433,62 @@ Script::~Script()
     }
 }
 
-// The command array is allocated through the tagged allocator and cleared.
-Script::Script(int capacity, eType type)
-    : capacity(capacity), count(0), current(-1), type(type), commands(0), target(0),
-      state(STATE_LOCKED), parent(0), context(-1), unknown24(false)
+// Names that other files' string pools own in retail, as named arrays so that each can be
+// placed on its own.
+static const char kPlayer[] = "Player";
+static const char kCover[] = "Cover";
+static const char kTarget[] = "Target";
+
+// Resolves the reserved object names against the script's target object, then
+// asks the manager.
+LevelObject* Script::findObject(const char* name) const
 {
-    if (capacity > 0) {
-        commands = static_cast<IScriptCommand**>(CustomAlloc(capacity * sizeof(int), SCRIPT_FILE, 64, 2));
-        memset(commands, 0, this->capacity * sizeof(int));
-    } else {
-        this->capacity = 0;
+    if (strcmp(name, kPlayer) == 0)
+        return Player::s_player;
+    if (strcmp(name, "Null") == 0)
+        return 0;
+    if (strcmp(name, "Subject") == 0)
+        return target;
+    if (strcmp(name, "Source") == 0)
+        return target ? target->getSource() : 0;
+    if (strcmp(name, "Destination") == 0)
+        return target ? target->getDestination() : 0;
+    if (strcmp(name, "GuardZone") == 0) {
+        if (target && GameObjectManager::isCharacter(target))
+            return &static_cast<Character*>(target)->guardZone;
+        return 0;
     }
+    if (strcmp(name, kCover) == 0)
+        return 0;
+    if (strcmp(name, kTarget) == 0) {
+        if (target) {
+            if (target->getTarget())
+                return target->getTarget();
+            if (GameObjectManager::isCharacter(target))
+                return static_cast<Character*>(target)->target;
+        }
+        return 0;
+    }
+    if (strcmp(name, "Vehicle") == 0)
+        return target ? target->getVehicle() : 0;
+    if (strcmp(name, "FollowTargetVehicle") == 0) {
+        if (GameObjectManager::isCharacter(target)) {
+            Character* followed = static_cast<Character*>(target)->followTarget;
+            if (GameObjectManager::isCharacter(followed) && (followed->flags & 0x400)
+                && followed->getFollowedVehicle())
+                return followed->getFollowedVehicle();
+        }
+        return 0;
+    }
+    if (strcmp(name, "FollowTargetTarget") == 0) {
+        if (GameObjectManager::isCharacter(target)) {
+            Character* followed = static_cast<Character*>(target)->followTarget;
+            if (GameObjectManager::isCharacter(followed))
+                return followed->target;
+        }
+        return 0;
+    }
+    if (strcmp(name, "Teleport") == 0)
+        return Player::s_player->teleport;
+    return ScriptManager::findObject(name);
 }

@@ -40,9 +40,9 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(progress["scope"], "gameloft_game_only")
             self.assertEqual(progress["verified_probe_functions"], 1)
             self.assertNotIn("decompiled_functions", progress)
-            self.assertEqual(progress["linked_code_bytes"], 469634)
+            self.assertEqual(progress["linked_code_bytes"], 521748)
             self.assertEqual(progress["linked_data_bytes"], 256)
-            self.assertEqual(report["measures"]["matched_functions"], 7095)
+            self.assertEqual(report["measures"]["matched_functions"], 7305)
             self.assertEqual(report["measures"]["complete_code"], 0)
             self.assertGreater(len(report["units"]), 1)
             self.assertEqual(report["measures"]["total_units"], len(report["units"]))
@@ -52,8 +52,13 @@ class ReportingTests(unittest.TestCase):
                                  report["measures"][key])
             self.assertEqual(sum(len(unit["functions"]) for unit in report["units"]), 8045)
             boat = next(unit for unit in report["units"] if unit["name"] == "vehicles/Boat.cpp (retail)")
-            self.assertEqual(len(boat["functions"]), 6)
-            self.assertEqual(sum(f["fuzzy_match_percent"] == 0 for f in boat["functions"]), 6)
+            selected = {int(symbol["address"], 16) & ~1 for spec in CONFIG["units"].values()
+                        for symbol in spec["symbols"].values() if symbol["kind"] == "code"}
+            with (ROOT / "config/tu.tsv").open(encoding="utf-8", newline="") as handle:
+                boat_open = {int(row["address"], 16) for row in csv.DictReader(handle, delimiter="\t")
+                             if row["tu"] == "Boat.cpp"} - selected
+            self.assertEqual({int(f["metadata"]["virtual_address"]) & ~1 for f in boat["functions"]}, boat_open)
+            self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in boat["functions"]))
             self.assertFalse(any(f["name"].startswith("_ZN7Vehicle") for f in boat["functions"]))
             pending_owners = {f["name"]: unit["name"] for unit in report["units"]
                               for f in unit["functions"] if f["fuzzy_match_percent"] == 0}
@@ -91,12 +96,19 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(len(units), len(report["units"]))
             world = units["world/World.cpp"]
             self.assertEqual(world["metadata"]["source_path"], "src/game/world/World.cpp")
-            self.assertEqual(world["measures"]["total_code"], 296)
-            self.assertEqual(world["measures"]["matched_code"], 296)
-            retail_world = units["world/World.cpp (retail)"]
-            self.assertNotIn("source_path", retail_world["metadata"])
-            self.assertEqual(retail_world["measures"]["matched_code"], 0)
-            self.assertEqual(len(retail_world["functions"]), 1)
+            sizes = {f["address"] & ~1: f["size"] for group in evidence["inventory"]["game"]["units"]
+                     for f in group["functions"]}
+            world_code = sum(sizes[int(symbol["address"], 16) & ~1] for spec in CONFIG["units"].values()
+                             if spec["source"] == "src/game/world/World.cpp"
+                             for symbol in spec["symbols"].values() if symbol["kind"] == "code")
+            self.assertEqual(world["measures"]["total_code"], world_code)
+            self.assertEqual(world["measures"]["matched_code"], world_code)
+            # Units for open functions never claim a source file or a match.
+            for name, unit in units.items():
+                if name.endswith(" (retail)"):
+                    self.assertNotIn("source_path", unit["metadata"], name)
+                    self.assertEqual(unit["measures"]["matched_code"], 0, name)
+                    self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in unit["functions"]), name)
             inventory = evidence["inventory"]["game"]["units"]
             self.assertEqual(
                 Counter((f["metadata"]["virtual_address"], f["size"])
@@ -159,17 +171,16 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(retail_level_object["measures"]["total_data"], 732)
             self.assertEqual(retail_level_object["measures"]["matched_data"], 0)
             self.assertNotIn("source_path", retail_level_object["metadata"])
-            self.assertTrue(all(f["fuzzy_match_percent"] == 0 for f in retail_level_object["functions"]))
             self.assertTrue(all(f["fuzzy_match_percent"] == 100 for f in units["world/LevelObject.cpp"]["functions"]))
 
-            manager = units["world/GameObjectManager.cpp"]
-            self.assertEqual(manager["measures"]["total_functions"], 40)
-            self.assertEqual(manager["metadata"]["source_path"], "src/game/world/GameObjectManager.cpp")
-            self.assertEqual(units["core/GameObjectManager.cpp"]["measures"]["total_functions"], 21)
-            self.assertEqual(units["characters/GameObjectManager.cpp"]["measures"]["total_functions"], 1)
-            pending_manager = units["world/GameObjectManager.cpp (retail)"]
-            self.assertEqual(pending_manager["measures"]["total_functions"], 3)
-            self.assertNotIn("source_path", pending_manager["metadata"])
+            # GameObjectManager.cpp spans three areas; each share holds exactly its own verified functions.
+            manager_path = "src/game/world/GameObjectManager.cpp"
+            shares = Counter(area for path, area in expected_code.values() if path == manager_path)
+            self.assertEqual(set(shares), {"world", "core", "characters"})
+            for area, count in shares.items():
+                share = units[f"{area}/GameObjectManager.cpp"]
+                self.assertEqual(share["measures"]["total_functions"], count)
+                self.assertEqual(share["metadata"]["source_path"], manager_path)
             # Structs::SVector3::Read is verified in GameObjectManager.cpp's TU unit, core share.
             reader, = [f for f in units["core/GameObjectManager.cpp"]["functions"]
                        if f["name"] == "_ZN7Structs8SVector34ReadER10DataStream"]

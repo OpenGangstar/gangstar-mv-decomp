@@ -20,7 +20,7 @@ Notes:
   uncredited.
 - The static members `s_skipFadeIn`/`s_switchFadeIn` and the mission objective globals are
   this TU's data. They are referenced as externals, not defined.
-- `_GLOBAL__I_` (28 bytes) is not selectable.
+- `_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
 - Flags: the Vehicle.cpp TU set plus `-fno-short-enums` (`ctor`, `dtor` and `update` need it).
 
 ## Verification status

@@ -7,6 +7,19 @@
 // Partial Miami ABI views only. Miami moves the LevelObject link fields to
 // +8/+12/+32 and LevelObject::Update to primary vtable slot 40 (+160).
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" int strcmp(const char* left, const char* right);
 
 class LevelObject;

@@ -18,6 +18,19 @@
 // -fno-ivopts (retail re-indexes entries[i] with lsls #3 in the name scans;
 // default ivopts strength-reduces to a pointer increment).
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" {
 __SIZE_TYPE__ strlen(const char*) __attribute__((pure));
 int strcmp(const char*, const char*) __attribute__((pure));

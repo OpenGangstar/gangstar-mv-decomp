@@ -16,3 +16,15 @@
 - Semantics: radius² is 250000, or 1000000 when the player's vehicle (Player
   vtable slot 17) has speed (vehicle slot 35) >= 100. Compared against
   `dx*dx + dy*dy + 0` via `(float)radiusSq > lengthSq`.
+
+## Update in the merged SpawnPoint.cpp unit
+
+The source is now written against the class views of src/game/world/SpawnPoint.cpp.
+Best measured diff: 260 code bytes against 260, 38 normalized lines.
+
+- The user copy constructor of `vector3d` keeps the `position.Z = 0` store, and a separate
+  difference vector gives retail's order of the radius conversion.
+- What is left: retail gives the best registers to the values used in the loop body, so its
+  body is predicted more often than here, and it keeps `return true` out of line.
+- `hasFlag` for the flag test (which helps SpawnPoint::hasCloseNeighbors) makes this one
+  worse: 256 bytes, 40 lines.

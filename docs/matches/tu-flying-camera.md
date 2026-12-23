@@ -20,8 +20,8 @@ Notes:
   `comdat_referrers`.
 - Camera has no virtual destructor. Its vtable (no RTTI) starts with `isOnWater`, and slots 3,
   4 and 10 (`init`, `update`, `debug`) are pure.
-- `_GLOBAL__I_` (68 bytes, header statics) is not selectable.
-- Flags: the Vehicle.cpp TU set (`-fdata-sections`, `-fno-rtti`, `-fno-strict-aliasing`).
+- `_GLOBAL__I_` (68 bytes, header statics) is matched; the TU needs `-fno-data-sections` for it.
+- Flags: the Vehicle.cpp TU set (but `-fno-data-sections`, `-fno-rtti`, `-fno-strict-aliasing`).
 
 Verification: `tryunit tu-flying-camera camera-enters camera-facing` prints EXACT for all 14
 symbols, rc=0 (got-tools v3.7.5).

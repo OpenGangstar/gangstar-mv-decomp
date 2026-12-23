@@ -14,7 +14,7 @@
 //
 // Class view: one LevelObject (44 bytes, retail 52-slot vtable), one Character
 // (LevelObject + unrecovered prefix data + the event-listener base at +0x3d0; its own
-// slots 52..101 in retail order) and one Player (MarkerInterface primary + Character at
+// slots 52..101 in retail order) and one Player (IMapTrackable primary + Character at
 // +4; its primary slots in retail _ZTV6Player order). Offsets are those of the retail loads
 // and stores; gaps are unobserved padding. Only consumed members are declared; no complete
 // object size is claimed. ~Player, the key function, is defined here, so this file emits
@@ -22,8 +22,17 @@
 // inline selections (comdat_referrers).
 
 extern "C" int printf(const char* format, ...);
+extern "C" void* memset(void* dest, int value, unsigned int size);
 
+extern bool gDebugTestRay;
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 void CustomFree(void* pointer, int pool);
+
+inline void* operator new(unsigned int size, const char* file, int line, int hint)
+{
+    return CustomAlloc(size, file, line, hint);
+}
 
 namespace glitch {
 class IReferenceCounted {
@@ -51,6 +60,11 @@ public:
     {
         return vector3d<T>(X - other.X, Y - other.Y, Z - other.Z);
     }
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     T dotProduct(const vector3d<T>& other) const { return X * other.X + Y * other.Y + Z * other.Z; }
     vector3d<T>& normalize();
 
@@ -59,7 +73,22 @@ public:
 template<class T> class CMatrix4;
 class quaternion;
 }
-namespace video { class IVideoDriver; }
+namespace video {
+class IVideoDriver;
+
+class SColor {
+public:
+    SColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
+    {
+        this->b = b;
+        this->g = g;
+        this->r = r;
+        this->a = a;
+    }
+
+    unsigned char b, g, r, a;
+};
+}
 namespace io { class IAttributes; class SAttributeReadWriteOptions; }
 namespace collada { class CColladaFactory; }
 namespace scene {
@@ -117,15 +146,87 @@ typedef glitch::core::vector3d<float> Vector3;
 // Physics.
 
 struct b2Vec2 {
+    b2Vec2() {}
     b2Vec2(float x, float y) : x(x), y(y) {}
-
+    void SetZero() { x = 0.0f; y = 0.0f; }
+    void Set(float x_, float y_) { x = x_; y = y_; }
     float x, y;
+};
+
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.SetZero();
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;
+    void* userData;
+    b2Vec2 position;
+    float angle;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool isSleeping;
+    bool fixedRotation;
+    bool isBullet;
 };
 
 struct b2FilterData {
     unsigned short categoryBits;
     unsigned short maskBits;
     unsigned short groupIndex;
+};
+
+enum b2ShapeType { e_unknownShape = -1, e_circleShape, e_polygonShape };
+
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    b2ShapeType type;
+    void* userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    b2FilterData filter;
+};
+
+struct b2CircleDef : public b2ShapeDef {
+    b2CircleDef()
+    {
+        type = e_circleShape;
+        localPosition.SetZero();
+        radius = 1.0f;
+    }
+    b2Vec2 localPosition;
+    float radius;
 };
 
 struct b2Shape {
@@ -139,18 +240,28 @@ class b2Body {
 public:
     void SetLinearVelocity(const b2Vec2& velocity) { linearVelocity = velocity; }
     void SetAngularVelocity(float velocity) { angularVelocity = velocity; }
+    void* CreateShape(b2ShapeDef* def);
+    void SetMassFromShapes();
+    void SetMass(const b2MassData* massData);
+    const b2Vec2& GetLocalCenter() const { return localCenter; }
+    float GetInertia() const { return inertia; }
 
-    unsigned char unobserved0[0x40];
+    unsigned char unobserved0[0x1c];
+    b2Vec2 localCenter;                             // +0x1c
+    unsigned char unobserved24[0x40 - 0x24];
     b2Vec2 linearVelocity;                          // +0x40
     float angularVelocity;                          // +0x48
     unsigned char unobserved4c[0x64 - 0x4c];
     b2Shape* m_shapeList;                           // +0x64
-    unsigned char unobserved68[0x90 - 0x68];
+    unsigned char unobserved68[0x7c - 0x68];
+    float inertia;                                  // +0x7c
+    unsigned char unobserved80[0x90 - 0x80];
     void* userData;                                 // +0x90
 };
 
 class b2World {
 public:
+    b2Body* CreateBody(const b2BodyDef* def);
     void DestroyBody(b2Body* body);
     void Refilter(b2Shape* shape);
 };
@@ -163,11 +274,15 @@ public:
 
 class PhysicAttributes {
 public:
+    PhysicAttributes(int type, b2Body* body, bool dynamic);
     ~PhysicAttributes();
     void Init(unsigned short matID, unsigned short triID, const Vector3& position);
     void ResetPlaneGrounds();
 
     static b2World* s_world;
+
+    int index;
+    unsigned char unobserved4[88 - 4];
 };
 
 // ---------------------------------------------------------------------------
@@ -185,6 +300,7 @@ class EventManager;
 template <class T>
 class CustomVector {
 public:
+    CustomVector() : start(0), finish(0), endOfStorage(0) {}
     ~CustomVector()
     {
         if (start)
@@ -232,6 +348,24 @@ public:
 
 typedef bool (*AnimationEndCallback)(Character*, AnimationManager::Clip);
 
+class CharacterSFXManager {
+public:
+    static CharacterSFXManager* getInstance();
+    int getSoundSet(const char* name) const;
+};
+
+class Behavior;
+
+class BehaviorManager {
+public:
+    static Behavior* PLAYER;
+};
+
+class AIController {
+public:
+    void setBehavior(const Behavior* behavior);
+};
+
 class CharacterAnimator {
 public:
     bool isCurrentMainAnimation(int animation) const;
@@ -257,6 +391,7 @@ public:
     bool isWeaponUsableFromVehicle(Character& character, Weapon* weapon);
     int getBestUnlockedMeleeWeapon(WeaponInfos& infos);
     int getBestUnlockedWeapon(WeaponInfos& infos);
+    WeaponInfos* getWeaponInfos();
     void releaseWeaponInfos(WeaponInfos* infos) const;
     void unlimitedAmmo(WeaponInfos& infos, bool enable);
 
@@ -329,7 +464,7 @@ public:
     virtual void slot0();
     virtual void slot1();
     virtual void slot2();
-    virtual void slot3();
+    virtual unsigned int getRealTime();             // 3 (+0x0c)
     virtual unsigned int getTime();                 // 4 (+0x10)
 };
 
@@ -420,6 +555,12 @@ public:
     void goToSide(bool left);
 };
 
+class GS3DStuff {
+public:
+    static void draw3DLineBuffered(const Vector3& from, const Vector3& to,
+                                   glitch::video::SColor color);
+};
+
 class SpawnPoint {
 public:
     static void IgnoreIgnoreSpawnRadius(float seconds);
@@ -499,6 +640,8 @@ public:
     virtual void playSFX(int);                                            // 51 (+0xcc)
 
     bool isEnabled() const;
+    bool TestRay(const Vector3& start, const Vector3& direction, bool, bool, bool,
+                 Vector3* hitPosition, Vector3* hitNormal, b2Shape** hitShape, Vector3*);
 
     static signed char s_type[];
 
@@ -533,6 +676,7 @@ public:
 
 class Character : public LevelObject, public CharacterPrefixFields, public EventListener {
 public:
+    Character();
     virtual ~Character();
     // LevelObject slots that retail Character overrides.
     virtual void aiSetSource(LevelObject*);
@@ -608,6 +752,7 @@ public:
     virtual void show(bool);
     virtual void hide();
     virtual void damageArmor(int);
+    virtual void debug(glitch::video::IVideoDriver*);
     virtual void onEvent(const IEvent*, const EventManager*);             // 90
     virtual void* getAIController() const;
     virtual bool hasGun() const;
@@ -652,13 +797,18 @@ public:
     unsigned char unobserved45a[0x460 - 0x45a];
     unsigned int stateFlags;                        // +0x460
     int loaded464;                                  // +0x464
-    unsigned char unobserved468[0x484 - 0x468];
+    unsigned char unobserved468[0x47d - 0x468];
+    bool flag47d;                                   // +0x47d, set for every Player
+    unsigned char unobserved47e[0x484 - 0x47e];
     int coverObject;                                // +0x484
-    unsigned char unobserved488[0x4ec - 0x488];
+    unsigned char unobserved488[0x4e8 - 0x488];
+    AIController* aiController;                     // +0x4e8
     int loaded4ec;                                  // +0x4ec
     unsigned char unobserved4f0[0x4f4 - 0x4f0];
     b2FilterData collisionFilter;                   // +0x4f4
-    unsigned char unobserved4fa[0x550 - 0x4fa];
+    unsigned char unobserved4fa[0x514 - 0x4fa];
+    Vector3 destination;                            // +0x514
+    unsigned char unobserved520[0x550 - 0x520];
     b2Body* body;                                   // +0x550
     unsigned char unobserved554[0x558 - 0x554];
     Vehicle* vehicle;                               // +0x558
@@ -681,9 +831,9 @@ public:
     LevelObject* target;                            // +0x64c
 };
 
-// Primary base of Player (and secondary base of Vehicle) holding only getMarkerType. Its
-// real name is not recovered.
-class MarkerInterface {
+// Primary base of Player (and secondary base of Vehicle) holding only getMarkerType. Retail's
+// Player constructor stores _ZTV13IMapTrackable for it.
+class IMapTrackable {
 public:
     virtual int getMarkerType() = 0;
 };
@@ -691,7 +841,7 @@ public:
 // ---------------------------------------------------------------------------
 // Vehicle (partial): LevelObject overrides and own slots in retail _ZTV7Vehicle order.
 
-class Vehicle : public LevelObject, public MarkerInterface {
+class Vehicle : public LevelObject, public IMapTrackable {
 public:
     virtual ~Vehicle();
     virtual void SetPosition(const Vector3&);
@@ -775,19 +925,26 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Player: MarkerInterface primary, Character at +4 (its listener base at +980).
+// Player: IMapTrackable primary, Character at +4 (its listener base at +980).
 
 struct PlayerResourceSlot {
-    void* resource;
-    unsigned char unobserved4[24];
+    PlayerResourceSlot() : unknown0(0), unknown4(0), resource(0), unknown14(0), unknown18(0) {}
+
+    int unknown0;
+    int unknown4;
+    void* resource;                                 // +0x08
+    unsigned char unobservedc[0x14 - 0xc];
+    int unknown14;
+    int unknown18;
 };
 
-class Player : public MarkerInterface, public Character {
+class Player : public IMapTrackable, public Character {
 public:
     // Primary slots in retail _ZTV6Player order.
     // Retail WEAK (header inline): getMarkerType, getWeaponInfos, isTargetable and
     // hasFinishedEnteringVehicle, kept by the vtable this file emits.
     virtual int getMarkerType() { return -1; }                            // 0
+    Player();
     virtual ~Player();
     virtual void Load(const Structs::Player&, glitch::collada::CColladaFactory*); // 3
     virtual void enable();
@@ -898,39 +1055,44 @@ public:
     int loaded6d0;                                  // +0x6d0
     unsigned char unobserved6d4[0x6e4 - 0x6d4];
     int pendingAnimation;                           // +0x6e4
-    unsigned char unobserved6e8[0x704 - 0x6e8];
+    unsigned char unobserved6e8[0x700 - 0x6e8];
+    float unknown700;                               // +0x700
     Vehicle* stealVehicle;                          // +0x704
     Vehicle* lastUsedVehicle;                       // +0x708
     Shop* closestShop;                              // +0x70c
     Vehicle* moveTarget;                            // +0x710
     bool cinematicVehicle;                          // +0x714
-    unsigned char unobserved715;
+    bool unknown715;                                // +0x715
     bool invulnerable;                              // +0x716
-    unsigned char unobserved717[0x71c - 0x717];
-    bool stopFlag71c;                               // +0x71c
-    unsigned char unobserved71d[0x748 - 0x71d];
+    unsigned char unobserved717[0x718 - 0x717];
+    float moveX;                                    // +0x718, last sideways move input
+    bool stopFlag71c;                               // +0x71c, move input is fully forward
+    unsigned char unobserved71d[0x720 - 0x71d];
+    unsigned int destinationCancelTime;             // +0x720
+    int unknown724;                                 // +0x724
+    int unknown728;                                 // +0x728
+    unsigned int createTime;                        // +0x72c
+    unsigned char unobserved730[0x744 - 0x730];
+    float unknown744;                               // +0x744
     bool rich;                                      // +0x748
-    unsigned char unobserved749[0x74c - 0x749];
+    bool unknown749;                                // +0x749
+    unsigned char unobserved74a[0x74c - 0x74a];
     int cash;                                       // +0x74c
-    unsigned char unobserved750[0x754 - 0x750];
+    bool unknown750;                                // +0x750
+    unsigned char unobserved751[0x754 - 0x751];
     int skippedSlot;                                // +0x754, slot index the destructor leaves alone
     glitch::scene::ISceneNode* resourceNodes[2];    // +0x758
-    unsigned char unobserved760[0x768 - 0x760];
-    union {
-        PlayerResourceSlot resourceSlots[2];        // +0x768 (only .resource is read)
-        struct {
-            unsigned char unobserved768[0x798 - 0x768];
-            int coverControl;                       // +0x798
-            int coverRange;                         // +0x79c (4: leaving cover)
-        };
-    };
+    PlayerResourceSlot resourceSlots[2];            // +0x760
+    int coverControl;                               // +0x798
+    int coverRange;                                 // +0x79c (4: leaving cover)
     int distanceOnFoot;                             // +0x7a0
     int distanceByCarBike;                          // +0x7a4
     int distanceByChopper;                          // +0x7a8
     int distanceByBoat;                             // +0x7ac
     int driftDistance;                              // +0x7b0
     int jumpDistance;                               // +0x7b4
-    unsigned char unobserved7b8[0x7c8 - 0x7b8];
+    int unknown7b8;                                 // +0x7b8
+    Vector3 unknown7bc;                             // +0x7bc
     bool restorePending;                            // +0x7c8
     Vector3 savedPosition;                          // +0x7cc
     unsigned short savedMatID;                      // +0x7d8
@@ -1368,6 +1530,28 @@ Weapon* Player::getWeapon() const
     return WeaponManager::s_weaponManager->getCurrentWeapon(*getWeaponInfos());
 }
 
+// Draws a ray from the chest along the facing direction, and the surface normal where it hits.
+void Player::debug(glitch::video::IVideoDriver* driver)
+{
+    Character::debug(driver);
+    if (gDebugTestRay) {
+        Vector3 hit(0.0f, 0.0f, 0.0f);
+        Vector3 normal(0.0f, 0.0f, 0.0f);
+        if (!TestRay(GetPosition() + Vector3(0.0f, 0.0f, 50.0f), GetFront() * 2000.0f, true, true,
+                     false, &hit, &normal, 0, 0)) {
+            GS3DStuff::draw3DLineBuffered(GetPosition() + Vector3(0.0f, 0.0f, 50.0f), hit,
+                                          glitch::video::SColor(255, 255, 255, 255));
+            GS3DStuff::draw3DLineBuffered(hit, hit + normal * 300.0f,
+                                          glitch::video::SColor(255, 255, 255, 255));
+        } else {
+            GS3DStuff::draw3DLineBuffered(
+                GetPosition() + Vector3(0.0f, 0.0f, 50.0f),
+                GetPosition() + Vector3(0.0f, 0.0f, 50.0f) + GetFront() * 2000.0f,
+                glitch::video::SColor(255, 255, 255, 255));
+        }
+    }
+}
+
 void Player::updateAnim(float time)
 {
     if (!animator.isCurrentMainAnimation(-1) && animator.updateAnimation(time)
@@ -1574,6 +1758,67 @@ void Player::_SetTarget(LevelObject* newTarget, bool)
     if (locked && __builtin_expect(LevelObject::s_type[newTarget->objectType] == 8, 0))
         reinterpret_cast<NPC*>(newTarget)->notifyTargeted(true, this);
     Lock::getInstance()->setTarget(target);
+}
+
+namespace {
+// CharacterVehicle.cpp has the same helper; the shifts stay separate so that GCC keeps them.
+inline unsigned int withMovementMode(unsigned int flags, unsigned int mode)
+{
+    const int upperFlags = static_cast<int>(flags) >> 8;
+    const unsigned int preservedFlags = static_cast<unsigned int>(upperFlags) << 8;
+    return preservedFlags | mode;
+}
+
+// Named arrays because this file does not emit its strings in retail order yet.
+const char playerSourceFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Gangstar\\Player.cpp";
+const char playerSoundSet[] = "PlayerJohnny";
+}
+
+Player::Player()
+    : unknown700(0.0f), stealVehicle(0), lastUsedVehicle(0), closestShop(0), moveTarget(0),
+      cinematicVehicle(true), unknown715(false), invulnerable(false), moveX(0.0f),
+      stopFlag71c(false), destinationCancelTime(0), unknown724(1), unknown728(0),
+      unknown744(0.0f), rich(false), unknown749(false), cash(10000), unknown750(false),
+      skippedSlot(-1), coverControl(1), coverRange(4), distanceOnFoot(0), distanceByCarBike(0),
+      distanceByChopper(0), distanceByBoat(0), driftDistance(0), jumpDistance(0), unknown7b8(0),
+      unknown7bc(0.0f, 0.0f, 0.0f), restorePending(false), savedPosition(0.0f, 0.0f, 0.0f),
+      savedMatID(0), savedTriID(0), switchWeaponLocked(false)
+{
+    weaponInfos = WeaponManager::s_weaponManager->getWeaponInfos();
+    memset(resourceNodes, 0, sizeof(resourceNodes));
+    s_player = this;
+    Device* device = Application::GetInstance()->device;
+    movementFlags = withMovementMode(movementFlags, 1);
+    physics = new (playerSourceFile, 1222, 1)
+        PhysicAttributes(1, 0, true);
+    _SetTarget(0, false);
+    b2BodyDef bodyDefinition;
+    body = PhysicAttributes::s_world->CreateBody(&bodyDefinition);
+    b2CircleDef circle;
+    circle.radius = 0.3f;
+    circle.restitution = 0.0f;
+    circle.density = 1.0f;
+    circle.friction = 0.3f;
+    circle.filter.categoryBits = 2;
+    circle.filter.maskBits = 0xffff;
+    circle.filter.groupIndex = physics->index + 1;
+    collisionFilter = circle.filter;
+    body->CreateShape(&circle);
+    body->SetMassFromShapes();
+    b2MassData massData;
+    massData.I = body->GetInertia();
+    massData.center = body->GetLocalCenter();
+    massData.mass = 0.01f;
+    body->SetMass(&massData);
+    createTime = device->timer->getRealTime();
+    health = maxHealth = 300;
+    flags4 = 3;
+    objectType = 254;
+    s_type[254] = 11;
+    flag47d = true;
+    aiController->setBehavior(BehaviorManager::PLAYER);
+    faction = 0;
+    loaded5d8 = CharacterSFXManager::getInstance()->getSoundSet(playerSoundSet);
 }
 
 void Player::setLastUsedVehicle(Vehicle* car)

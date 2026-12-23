@@ -8,7 +8,20 @@
 // game-menu-state-structors and ui-gs-menu-stubs. dtor comes from the legacy-b
 // pool worker. Miami reaches the player, touch screen and HUD through their
 // static instances and deactivates the HUD screen instead of touching the camera
-// inputs. _GLOBAL__I_ is not selectable.
+// inputs.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class StateMachine;
 

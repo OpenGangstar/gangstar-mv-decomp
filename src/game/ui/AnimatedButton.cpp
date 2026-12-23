@@ -21,8 +21,7 @@
 // base destructor runs; -finline-limit=72 keeps D1 out of line in D0. The WEAK D2 copy
 // is anchored in WeaponSelector.cpp and selected there. The constructors set the touch
 // region from the animation's first frame module; the user-defined vector2df copy
-// constructor matters for the store order. The retail static initializer (_GLOBAL__I_,
-// anchor only) is not reconstructed.
+// constructor matters for the store order.
 
 class ASprite;
 
@@ -36,6 +35,19 @@ inline void* operator new(unsigned int size, const char* file, int line, int fla
 namespace EvVButton {
 namespace ButtonType {
 enum Type { Type0 };
+}
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 

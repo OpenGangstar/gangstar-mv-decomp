@@ -6,9 +6,9 @@
 // ../core/RemoveAccent.cpp) and pool work from StringManagerHelpers.cpp,
 // StringManagerIsURL.cpp, StringManagerConstructors.cpp and
 // StringManagerDestructors.cpp on one class view. Functions appear in retail address
-// order. Not defined here yet: formatURL, strchrs, formatAmount, GetLanguagePackId
-// and loadPackSheet. ~StringManager is the key function, so the StringManager vtable
-// is emitted here, as in retail.
+// order. ~StringManager is the key function, so the StringManager vtable is emitted
+// here, as in retail. Not defined here yet: formatAmount and loadPackSheet
+// (see StringManagerFormatAndLoad.md in nonmatching/persistence).
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/persistence/StringManager.cpp and StringManager.h. MIT notice retained in
@@ -17,8 +17,23 @@
 // accents stripped, and removeAccent replaces UTF-8 upper-case accented letters (lead
 // byte 0xC3) with their plain ASCII letter in place, comparing signed bytes.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" {
 unsigned int strlen(const char*);
+int strcmp(const char* left, const char* right);
+char* strcat(char* destination, const char* source);
 char* strcpy(char* destination, const char* source);
 char* strstr(const char* haystack, const char* needle);
 void* memset(void* destination, int value, unsigned int size);
@@ -38,7 +53,9 @@ public:
     bool isPackSheetLoaded(unsigned int pack, unsigned int sheet) const;
     int getNumberOfLoadedPack() const;
     bool switchPack(unsigned int pack);
+    static void formatURL(const char* text, char* output);
     static bool isURL(const char* text);
+    static int GetLanguagePackId(const char* language);
     int loadPack(unsigned int pack);
     int loadPackSheet(unsigned int pack, unsigned int sheet);
     void unloadPack(unsigned int pack);
@@ -56,7 +73,19 @@ static const char kFontJapanese[] = "font_japanese.ttf";
 static const char kFontKorean[] = "font_korean.ttf";
 static const char kFontLatin[] = "font_latin.ttf";
 static const char kFontChinese[] = "font_chinese.ttf";
+static const char kUrlFontOpen[] = "<font color=\"#2040FF\">";
+static const char kFontClose[] = "</font>";
 static const char kHttp[] = "http://";
+
+// The language codes; retail pools some of them into the tails of other files' strings.
+static const char kEnglish[] = "en";
+static const char kFrench[] = "fr";
+static const char kSpanish[] = "es";
+static const char kGerman[] = "de";
+static const char kItalian[] = "it";
+static const char kJapanese[] = "ja";
+static const char kChinese[] = "zh";
+static const char kKorean[] = "ko";
 
 const char* StringManager::getFontName() const
 {
@@ -107,6 +136,14 @@ bool StringManager::switchPack(unsigned int pack)
     return false;
 }
 
+// Wraps the text in the link colour tag.
+void StringManager::formatURL(const char* text, char* output)
+{
+    strcpy(output, kUrlFontOpen);
+    strcat(output, text);
+    strcat(output, kFontClose);
+}
+
 bool StringManager::isURL(const char* text)
 {
     return strstr(text, kHttp) != 0;
@@ -121,6 +158,19 @@ void strRev(char* text)
         *start++ = *end;
         *end-- = value;
     }
+}
+
+char* strchrs(char* text, const char* characters)
+{
+    const int textLength = strlen(text);
+    const int characterCount = strlen(characters);
+    for (int i = 0; i < textLength; ++i) {
+        for (int j = 0; j < characterCount; ++j) {
+            if (text[i] == characters[j])
+                return &text[i];
+        }
+    }
+    return 0;
 }
 
 // The constructor marks no pack as current and clears the 416-byte sheet table.
@@ -184,6 +234,32 @@ char* removeAccent(char* str)
         }
     }
     return str;
+}
+
+// Maps a two-letter language code to its pack; unknown codes mean English.
+int StringManager::GetLanguagePackId(const char* language)
+{
+    char code[3];
+    code[2] = 0;
+    code[0] = language[0];
+    code[1] = language[1];
+    if (strcmp(kEnglish, code) == 0)
+        return 0;
+    if (strcmp(kFrench, code) == 0)
+        return 1;
+    if (strcmp(kSpanish, code) == 0)
+        return 3;
+    if (strcmp(kGerman, code) == 0)
+        return 2;
+    if (strcmp(kItalian, code) == 0)
+        return 4;
+    if (strcmp(kJapanese, code) == 0)
+        return 5;
+    if (strcmp(kChinese, code) == 0)
+        return 7;
+    if (strcmp(kKorean, code) == 0)
+        return 6;
+    return 0;
 }
 
 void StringManager::unloadPackSheet(unsigned int pack, unsigned int sheet)

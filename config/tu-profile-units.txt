@@ -15,7 +15,6 @@ character-remove-collisions	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
 hud-manager-blink	profile	profile
-menu-manager-tutorial-push	residual	"Tutorial" literal: retail pools it into the tail of GS3DStuff.cpp's "BlockingTutorial" while MenuManager.cpp .rodata holds "widgetTutorial"; merged_foreign suffix refuses that
 objective-update-localization	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
 slide-control-process-touch	residual	verified thunk whose target SlideControl::processTouch is unmatched; a TU unit cannot emit the thunk without defining processTouch (misc-1)

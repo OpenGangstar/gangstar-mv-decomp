@@ -18,3 +18,13 @@ Remaining differences:
 Data: +32 vector<b2Body*> of dynamic bodies, whose userData (+144) is a Box2DUserInfo freed with Free.
 +48 HeightmapLocation* {ushort region, ushort index}. s_neighbors[region][side][index/3] stores the region in its
 top 3 bits and the triangle in its low 13 bits; 0x1fff means none.
+
+## Update in the merged PhysicAttributes.cpp unit
+
+The source is now written against the class views of src/game/world/PhysicAttributes.cpp.
+412 code bytes against 412, 36 normalized lines. Three more forms gave identical bytes:
+reading `finish - start` directly, an inline `index < count` helper on unsigned values, and
+STLport's `clear()` through `erase(begin(), end())` with `operator[]` through `begin()`.
+
+Both swapped compares (`i` against the size, `finish` against `start`) stay swapped, so the
+operand order does not follow the source. The attempt budget is used up.

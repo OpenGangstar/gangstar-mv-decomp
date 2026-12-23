@@ -17,6 +17,19 @@
 // here keep the StateBase vtable and members external; only the inline StateBase destructor's
 // vtable store survives in GSBustedMenu's destructors.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 namespace glitch {
 namespace core {
 template<class T> class vector3d;

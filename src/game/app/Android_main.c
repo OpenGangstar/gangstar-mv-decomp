@@ -6,7 +6,8 @@
  * Each native* and VZPurchase_* callback calls a cached static Java method of the Gangster2
  * activity. The jclass/jmethodID cache is a block of file statics in .bss (retail 0xaab9e8,
  * 84 bytes) that Gangster2.nativeInit fills; it comes first so that GCC lays out the block and
- * the method-name strings in the order it uses them.
+ * the method-name strings in the order it uses them. The window size is a second pair of
+ * file statics, initialized in .data (retail 0x67c758).
  *
  * Reconstructed from Miami retail assembly: the JNI entry points and small Android glue
  * that forward to the app layer. GameGLSurfaceView.nativeOnTouch timestamps a touch and
@@ -70,6 +71,8 @@ void appPause(int unknown0, int unknown1);
 void appResume(int unknown0, int unknown1);
 const char* JniGetSoundFielName(int sound);
 void appInit(void);
+int nativegetDeviceWidth(void);
+void glViewport(int x, int y, int width, int height);
 int __android_log_write(int priority, const char* tag, const char* text);
 
 extern JNIEnv* mEnv;
@@ -79,6 +82,8 @@ extern int m_bOpenIGM;
 extern int g_appAlive;
 extern int m_bOGLLostContext;
 
+static int s_windowWidth = 480;
+static int s_windowHeight = 854;
 static jclass mClassGangster2;
 static jmethodID mMethodSendAppToBackground;
 static jmethodID mMethodOpenGLive;
@@ -278,22 +283,6 @@ void Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeKeyDown(JNIEnv*
     appKeyPressed(key);
 }
 
-void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameGLSurfaceView_nativeOnTouch(
-    JNIEnv* env, jobject object, jint action, jint x, jint y, jlong id, jint a, jint b)
-{
-    struct timeval now;
-    int time;
-    char text[256];
-
-    gettimeofday(&now, 0);
-    time = now.tv_sec * 1000 + now.tv_usec / 1000;
-    sprintf(text,
-            "GameGLSurfaceView_nativeOnTouchGameGLSurfaceView_nativeOnTouchGameGLSurfaceView_nativeOnToucht"
-            "------------:%d",
-            time);
-    appOnTouch(action, x, y, time, 1, a, b, id);
-}
-
 void Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeResume(JNIEnv* env, jobject object,
                                                                       int unknown0, int unknown1)
 {
@@ -316,6 +305,14 @@ void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameRenderer_nativeRender(JNIEn
     appUpdate();
 }
 
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameRenderer_nativeResize(JNIEnv* env, jobject object,
+                                                                          jint width, jint height)
+{
+    s_windowWidth = width;
+    s_windowHeight = height;
+    glViewport(0, 0, nativegetDeviceWidth(), 480);
+}
+
 jstring Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLMediaPlayer_nativeGetSoundFileName(JNIEnv* env, jobject object,
                                                                                         jint sound)
 {
@@ -335,6 +332,30 @@ void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameRenderer_nativeInit(JNIEnv*
 void appDebugLog(const char* tag, const char* message)
 {
     __android_log_write(4, tag, message);
+}
+
+void nativeExit(void)
+{
+    appDebugLog("Gangstar2", "Native Exit Triggered");
+    (*mEnv)->CallStaticVoidMethod(mEnv, mClassGangster2, mMethodExit);
+}
+
+/* Out of retail address order: GCC expands callers of external functions last to first, and
+ * retail pools this string before nativeExit's two. */
+void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameGLSurfaceView_nativeOnTouch(
+    JNIEnv* env, jobject object, jint action, jint x, jint y, jlong id, jint a, jint b)
+{
+    struct timeval now;
+    int time;
+    char text[256];
+
+    gettimeofday(&now, 0);
+    time = now.tv_sec * 1000 + now.tv_usec / 1000;
+    sprintf(text,
+            "GameGLSurfaceView_nativeOnTouchGameGLSurfaceView_nativeOnTouchGameGLSurfaceView_nativeOnToucht"
+            "------------:%d",
+            time);
+    appOnTouch(action, x, y, time, 1, a, b, id);
 }
 
 void Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeGetInfo(

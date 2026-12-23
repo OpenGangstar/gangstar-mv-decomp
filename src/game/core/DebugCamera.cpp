@@ -4,8 +4,6 @@
 // DebugCameraEnter.cpp, DebugCameraScroll.cpp, DebugCameraUpdateTouchInputs.cpp and
 // DebugCameraUpdate.cpp, and the unintegrated misc-2 units (constructors, destructors,
 // exit, init, debug) on one class view. Functions appear in retail address order.
-// Not reconstructed: the static initializer, which fills a file-local three-float
-// constant with 0.5f.
 //
 // Names follow gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984 where an
 // operation matches (FPSCamera shares several bodies); the WCH MIT notice is retained at
@@ -138,6 +136,13 @@ public:
 } // namespace scene
 namespace video { class IVideoDriver; }
 } // namespace glitch
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 typedef glitch::core::vector3d<float> vector3df;
 

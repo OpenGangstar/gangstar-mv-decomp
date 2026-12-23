@@ -52,6 +52,22 @@ class ObjdiffViewTests(unittest.TestCase):
         self.assertEqual(self.source.read_bytes(), self.image.data)
         self.assertIn('diagnostic_only_no_credit', self.output.with_suffix('.json').read_text())
 
+    def test_a_linked_name_that_differs_is_shown_under_the_configured_name(self):
+        # got-tools-v3.7.11: a credited static initializer carries our input path in the linked image.
+        self.image.symbols = [Symbol('_GLOBAL__I_ours', 0x1001, 4, 0x02, 0, 1)]
+        self.view.symbols[0] = replace(self.view.symbols[0], st_info=0x02)
+        calls = []
+
+        def tool(name, *args):
+            calls.extend(args)
+            self.output.write_bytes(self.view.data)
+        with patch('tools.objdiff_view.ElfFile.load', return_value=self.view):
+            linked_symbol_view(self.image, self.output, ['constructor'], tool=tool,
+                               linked_names={'constructor': '_GLOBAL__I_ours'})
+        self.assertIn('--redefine-sym=_GLOBAL__I_ours=constructor', calls)
+        self.assertIn('--rename-section=.ctor=.text.constructor', calls)
+        self.assertEqual(self.source.read_bytes(), self.image.data)
+
     def test_rejects_input_mutation_code_changes_abi_and_unrelated_payload(self):
         with self.assertRaisesRegex(ValueError, 'original linked image'):
             self.invoke(lambda: self.source.write_bytes(b'tampered'))

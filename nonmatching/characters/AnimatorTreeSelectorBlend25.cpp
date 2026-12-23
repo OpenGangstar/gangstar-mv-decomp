@@ -1,20 +1,20 @@
-// Reconstructed from Miami retail assembly.
 // Nonmatching candidate; see the .md file next to this source.
-// Partial Miami ABI view only.
+// Uses the class views of src/game/characters/AnimatorTree.cpp plus the declaration
+// `void setBlend2_5Weights(int clip, float amount, float direction);`.
 
-class AnimatorTreeSelector {
-public:
-    void setAnimatorClip(int animator, int clip);
-    void setBlenderWeight(int blender, int input, float weight);
-    void setBlend2_5Weights(int clip, float amount, float direction);
-};
+// Clip offset of a side: 0 for none, 1 for positive and 2 for negative values.
+static inline int sideIndex(float direction)
+{
+    if (direction > 0.0f)
+        return 1;
+    if (direction < 0.0f)
+        return 2;
+    return 0;
+}
 
 void AnimatorTreeSelector::setBlend2_5Weights(int clip, float amount, float direction)
 {
-    if (direction > 0.0f)
-        clip += 2;
-    else if (direction < 0.0f)
-        clip += 1;
+    clip += sideIndex(direction);
     setAnimatorClip(2, clip);
     setAnimatorClip(3, clip);
     float weight = amount / 160.0f;

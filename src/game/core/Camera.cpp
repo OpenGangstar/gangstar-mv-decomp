@@ -2,8 +2,7 @@
 // Game/Camera/Camera.cpp), verified in got-tools-v3.7 per-TU mode (miami_tu_v1). It merges
 // CameraStubs.cpp, CameraAccessors.cpp, Camera::getFacing from CameraFacing.cpp, misc-2's
 // CameraHeightQueries.cpp, CameraDestructor.cpp, CameraConstructor.cpp and CameraClean.cpp, and
-// Camera::init from the former bespoke camera-init unit (CameraInit.cpp). The static initializer
-// is not matched yet.
+// Camera::init from the former bespoke camera-init unit (CameraInit.cpp).
 //
 // Reconstructed from Miami retail assembly; names follow gangstar-wch-decomp
 // 69988911f45f44aa0abe5305ed57be7161e1d984 (see src/game/world/WCH-LICENSE.txt).
@@ -37,6 +36,13 @@ public:
 }
 namespace video { class IVideoDriver; }
 namespace scene { class ISceneNode; }
+}
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
 }
 typedef glitch::core::vector3d<float> vector3df;
 

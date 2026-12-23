@@ -37,6 +37,7 @@
 // which is not matched, so it is instantiated explicitly (kept_weak).
 
 extern "C" int strcmp(const char*, const char*);
+extern "C" void* memset(void* destination, int value, unsigned int size);
 extern "C" char* strdup(const char* text);
 extern "C" long lrand48();
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
@@ -62,6 +63,7 @@ inline void* operator new[](unsigned int size, const char* file, int line, int t
     UNOBSERVED_SLOT(t##6) UNOBSERVED_SLOT(t##7) UNOBSERVED_SLOT(t##8)           \
     UNOBSERVED_SLOT(t##9)
 
+static const char dialogSoundsFile[] = "./dialogSounds.array";
 static const char scriptManagerFile[] =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\Scripts\\ScriptManager.cpp";
 static const char chapterStartupFile[] = "./ScriptChapterStartup.array";
@@ -141,6 +143,9 @@ public:
     virtual bool canRead() const = 0;
     virtual bool canWrite() const = 0;
     virtual unsigned long long read(unsigned char* destination, unsigned long long size) = 0;
+    virtual unsigned long long write(const unsigned char* source, unsigned long long size) = 0;
+    virtual void seek(unsigned long long position) = 0;  // +28
+    virtual unsigned long long tell() const = 0;         // +32
 };
 
 class StreamReader {
@@ -342,6 +347,19 @@ struct GraphicsDevice {
     glitch::video::C2DDriver* driver2D;     // +0x14
 };
 
+class CControlManager {
+public:
+    void lock();
+    void unlock();
+};
+
+class CameraManager {
+public:
+    static CameraManager* getInstance();
+    void updateUpVector(float angle);
+    void enterMode(int mode, class LevelObject* target, float blend, int flags);
+};
+
 class Application {
 public:
     static Application* GetInstance();
@@ -349,6 +367,8 @@ public:
 
     unsigned char unobserved00[0x179bc];
     GraphicsDevice* device;                 // +0x179bc
+    unsigned char unobserved179c0[0x179e4 - 0x179c0];
+    CControlManager* controlManager;        // +0x179e4
 };
 
 class TouchScreenBase {
@@ -372,6 +392,7 @@ public:
 class GS3DStuff {
 public:
     static void streamingInit();
+    static void forceDespawn(int type);
 };
 
 class SoundManager {
@@ -445,6 +466,10 @@ class CHudManager {
 public:
     static CHudManager* s_hudManager;
     static void displayOnMinimap(class LevelObject* object, bool show, bool unknown);
+    void show();
+    void hide();
+    void activateScreen();
+    void deactivateScreen();
 
     unsigned char unknown00[36];
     ASprite* sprite;                        // +36
@@ -498,6 +523,12 @@ public:
 
     static MenuManager* getInstance();
     void setText(eText text, int id, int* arguments);
+    void setTutorialIds(int first, int second);
+    int getDepth() const;
+    void popAll(bool immediate);
+    void showTutorial();
+    void forceCloseTutorial();
+    bool hasTutorialActive() const;
 
     MenuWidget* getWidgetByIndex(int index) const
     {
@@ -555,6 +586,11 @@ public:
     Data::AnimationSet animationSet;        // +0
 };
 
+struct SceneNode {
+    unsigned char unobserved00[0x11c];
+    unsigned int flags;                     // +0x11c; bit 0 = visible
+};
+
 class LevelObject {
 public:
     UNOBSERVED_SLOTS10()
@@ -567,12 +603,15 @@ public:
     UNOBSERVED_SLOTS10(7)
     UNOBSERVED_SLOTS10(8)
     UNOBSERVED_SLOT(90) UNOBSERVED_SLOT(91) UNOBSERVED_SLOT(92) UNOBSERVED_SLOT(93)
-    UNOBSERVED_SLOT(94) UNOBSERVED_SLOT(95) UNOBSERVED_SLOT(96) UNOBSERVED_SLOT(97)
+    UNOBSERVED_SLOT(94) UNOBSERVED_SLOT(95)
+    virtual void unobservedSlot96(int, int, int, int); // +384, called with (-1, 1, 0, 6)
+    UNOBSERVED_SLOT(97)
 
     void showHighlight(int colour);
 
     unsigned char unobserved04[0xc - 4];
     LevelObject* next;                      // +0xc
+    SceneNode* node;                        // +0x10
 };
 
 class Character : public LevelObject {
@@ -580,7 +619,11 @@ public:
     virtual void playAnimation(int animation, float speed, int start, int layer, int blendTime,
                                int flags); // +392
 
-    unsigned char unobserved10[0x1c - 0x10];
+    void goToIdle();
+    void stopFire();
+    bool isInAVehicle() const;
+
+    unsigned char unobserved14[0x1c - 0x14];
     const char* name;                       // +0x1c
     unsigned char unobserved20[0x2c - 0x20];
     CharacterAnimator animator;             // +0x2c
@@ -588,7 +631,14 @@ public:
 
 class SavePositionInterface {
 public:
-    virtual void unobservedSlot0();
+    UNOBSERVED_SLOT(0) UNOBSERVED_SLOT(1) UNOBSERVED_SLOT(2) UNOBSERVED_SLOT(3)
+    UNOBSERVED_SLOT(4) UNOBSERVED_SLOT(5)
+    virtual void unobservedPlayerSlot6();       // +24
+    UNOBSERVED_SLOT(7) UNOBSERVED_SLOT(8) UNOBSERVED_SLOT(9) UNOBSERVED_SLOT(10)
+    UNOBSERVED_SLOT(11)
+    virtual void unobservedPlayerSlot12(int, int); // +48
+    UNOBSERVED_SLOT(13) UNOBSERVED_SLOT(14) UNOBSERVED_SLOT(15) UNOBSERVED_SLOT(16)
+    virtual class Vehicle* getVehicle();        // +68
 };
 
 class Player : public SavePositionInterface, public Character {
@@ -602,15 +652,22 @@ public:
     static Player* s_defaultPlayer;
     static void switchPlayer(Player* player);
     void Respawn();
+    void _SetTarget(LevelObject* target, bool unknown);
 
-    unsigned char unknown034[0x754 - 0x34];
+    unsigned char unknown034[0x708 - 0x34];
+    class Vehicle* vehicle;                 // +0x708
+    unsigned char unknown70c[0x715 - 0x70c];
+    bool unknown715;                        // +0x715, cleared when a cinematic ends
+    unsigned char unknown716[0x754 - 0x716];
     int context;                            // +0x754
 };
 
 class Vehicle : public LevelObject {
 public:
-    unsigned char unknown010[460 - 0x10];
+    unsigned char unknown014[460 - 0x14];
     int vehicleIndex;                       // +460
+    unsigned char unknown1d0[640 - 464];
+    void* pedals;                           // +640
 };
 
 class GameObjectManager {
@@ -643,10 +700,17 @@ struct WantedLevelLock {
 };
 
 extern WantedLevelLock wll;
+extern bool bIsInCutScene;
+extern bool bIsInOnlyCutScene;
 
 class WantedLevelManager {
 public:
     static WantedLevelManager* getInstance();
+    void storeWantedLevel();
+    void resetWantedLevel();
+    void restoreWantedLevel();
+    void lock(int level);
+    void unlock();
 
     void* unknown00;
     int level;                              // +4
@@ -665,6 +729,7 @@ public:
     virtual void unobservedSlot5();
     virtual void unobservedSlot6();
     virtual int getType() const;            // +28
+    virtual void read(IStreamBase* stream); // +32
 };
 
 class Script {
@@ -679,12 +744,19 @@ public:
         Idle = 0,
         Frozen = 1,
         Running = 2,
+        WaitingForChild = 3,
         Suspended = 4,
         ES_FORCE_32BIT = 0x7fffffff
     };
 
+    Script(int commandCount, eType type);
     ~Script();
     int getState() const;
+    Script* getParent() const;
+    void addCommand(IScriptCommand* command);
+    void nextCommand();
+    void rewind(int unknown);
+    void lock();
     void setState(eState state, Player::eContext context);
     void freeze(int reason);
     void run();
@@ -700,6 +772,7 @@ public:
     unsigned char unknown18[32 - 0x18];
     int context;                            // +32
     bool cinematic;                         // +36
+    unsigned char unknown25[40 - 37];
 };
 
 class Mission {
@@ -707,6 +780,9 @@ public:
     void message(int id);
     void update(int elapsed);
     void draw();
+    void idle();
+    int getState() const;
+    int failureCount() const;
     int getLastObjectiveText() const;
 
     int unknown00;
@@ -718,7 +794,7 @@ public:
     static StoryManager* getInstance();
     void missionObjective(int id, bool completed);
 
-    int unknown00;
+    int flags;                              // +0; bit 0 enables the contact tutorial
     Mission* mission;                       // +4
 };
 
@@ -728,6 +804,8 @@ struct ECinematics_hud {
 };
 
 struct RandomAnimationEntry {
+    RandomAnimationEntry() : character(0) {}
+
     Character* character;                   // +0
     int firstAnimation;                     // +4
     int animationCount;                     // +8
@@ -803,6 +881,182 @@ public:
 };
 
 // ---------------------------------------------------------------------------
+// Script commands: only the factories that the constructor registers.
+
+#define SCRIPT_COMMAND(name)                                                    \
+    class name {                                                                \
+    public:                                                                     \
+        static IScriptCommand* create(Script* script);                          \
+    };
+
+namespace ScriptCommands {
+SCRIPT_COMMAND(ActorAcquireTarget)
+SCRIPT_COMMAND(ActorAllowCatchup)
+SCRIPT_COMMAND(ActorApproachIntersection)
+SCRIPT_COMMAND(ActorArrestTarget)
+SCRIPT_COMMAND(ActorAttack)
+SCRIPT_COMMAND(ActorBumpManeuver)
+SCRIPT_COMMAND(ActorCanFight)
+SCRIPT_COMMAND(ActorCombat)
+SCRIPT_COMMAND(ActorCopStop)
+SCRIPT_COMMAND(ActorCorrectCrash)
+SCRIPT_COMMAND(ActorCutoffManeuver)
+SCRIPT_COMMAND(ActorDie)
+SCRIPT_COMMAND(ActorDown)
+SCRIPT_COMMAND(ActorDrive)
+SCRIPT_COMMAND(ActorDriveBad)
+SCRIPT_COMMAND(ActorDriveRecklessly)
+SCRIPT_COMMAND(ActorDriveTo)
+SCRIPT_COMMAND(ActorDriveWell)
+SCRIPT_COMMAND(ActorEquipMeleeWeapon)
+SCRIPT_COMMAND(ActorEquipWeapon)
+SCRIPT_COMMAND(ActorExitClimb)
+SCRIPT_COMMAND(ActorFaceTarget)
+SCRIPT_COMMAND(ActorFollow)
+SCRIPT_COMMAND(ActorFollowPath)
+SCRIPT_COMMAND(ActorFollowTarget)
+SCRIPT_COMMAND(ActorGetIn)
+SCRIPT_COMMAND(ActorGetOut)
+SCRIPT_COMMAND(ActorGoTo)
+SCRIPT_COMMAND(ActorGuard)
+SCRIPT_COMMAND(ActorKnockOut)
+SCRIPT_COMMAND(ActorLeaveCover)
+SCRIPT_COMMAND(ActorLowerWeapon)
+SCRIPT_COMMAND(ActorMeleeAttack)
+SCRIPT_COMMAND(ActorMeleeFlinch)
+SCRIPT_COMMAND(ActorMeleeHit)
+SCRIPT_COMMAND(ActorMeleeKick)
+SCRIPT_COMMAND(ActorMove)
+SCRIPT_COMMAND(ActorPitManeuver)
+SCRIPT_COMMAND(ActorRaiseWeapon)
+SCRIPT_COMMAND(ActorReload)
+SCRIPT_COMMAND(ActorReloadWeapon)
+SCRIPT_COMMAND(ActorReposition)
+SCRIPT_COMMAND(ActorRun)
+SCRIPT_COMMAND(ActorRunTo)
+SCRIPT_COMMAND(ActorSail)
+SCRIPT_COMMAND(ActorSearchForWanted)
+SCRIPT_COMMAND(ActorSetAnim)
+SCRIPT_COMMAND(ActorSetAnim2)
+SCRIPT_COMMAND(ActorSetMood)
+SCRIPT_COMMAND(ActorSetTargetDestination)
+SCRIPT_COMMAND(ActorSetWeapon)
+SCRIPT_COMMAND(ActorShoot)
+SCRIPT_COMMAND(ActorShutdown)
+SCRIPT_COMMAND(ActorSneakFrom)
+SCRIPT_COMMAND(ActorSpyTarget)
+SCRIPT_COMMAND(ActorStartBurst)
+SCRIPT_COMMAND(ActorStartClimb)
+SCRIPT_COMMAND(ActorStartHurdle)
+SCRIPT_COMMAND(ActorStayWithin)
+SCRIPT_COMMAND(ActorSteerTowardDeepWater)
+SCRIPT_COMMAND(ActorStop)
+SCRIPT_COMMAND(ActorStopForObject)
+SCRIPT_COMMAND(ActorStopShooting)
+SCRIPT_COMMAND(ActorStunned)
+SCRIPT_COMMAND(ActorTakeCover)
+SCRIPT_COMMAND(ActorUnequipWeapon)
+SCRIPT_COMMAND(ActorUpdateHurdle)
+SCRIPT_COMMAND(ActorUpdateVehicleInteraction)
+SCRIPT_COMMAND(ActorWaitAndSet)
+SCRIPT_COMMAND(ActorWaitCurrentAnimAndSet)
+SCRIPT_COMMAND(ActorWaitGetIn)
+SCRIPT_COMMAND(ActorWaitGetOut)
+SCRIPT_COMMAND(ActorWaitStop)
+SCRIPT_COMMAND(ActorWalk)
+SCRIPT_COMMAND(ActorWalkTo)
+SCRIPT_COMMAND(CamDefault)
+SCRIPT_COMMAND(CamSet)
+SCRIPT_COMMAND(CamToggleSniperScope)
+SCRIPT_COMMAND(CineExplosion)
+SCRIPT_COMMAND(CineFadeIn)
+SCRIPT_COMMAND(CineFadeOut)
+SCRIPT_COMMAND(CineStart)
+SCRIPT_COMMAND(CineStop)
+SCRIPT_COMMAND(ControlsSetLock)
+SCRIPT_COMMAND(Dialog)
+SCRIPT_COMMAND(FactionStatus)
+SCRIPT_COMMAND(GameSave)
+SCRIPT_COMMAND(HudHighlight)
+SCRIPT_COMMAND(ItemPlace)
+SCRIPT_COMMAND(ItemRemoveAll)
+SCRIPT_COMMAND(MissionChapterEndAchievement)
+SCRIPT_COMMAND(MissionObjective)
+SCRIPT_COMMAND(MissionStart)
+SCRIPT_COMMAND(MissionStop)
+SCRIPT_COMMAND(MissionStoreID)
+SCRIPT_COMMAND(ObjectApplyDamage)
+SCRIPT_COMMAND(ObjectDisable)
+SCRIPT_COMMAND(ObjectDisableCollisions)
+SCRIPT_COMMAND(ObjectEnable)
+SCRIPT_COMMAND(ObjectEnableCollisions)
+SCRIPT_COMMAND(ObjectMoveTo)
+SCRIPT_COMMAND(ObjectPlaySFX)
+SCRIPT_COMMAND(ObjectPlayVFX)
+SCRIPT_COMMAND(ObjectRelease)
+SCRIPT_COMMAND(ObjectSetBehavior)
+SCRIPT_COMMAND(ObjectSetNearestWaterEdgeDestination)
+SCRIPT_COMMAND(ObjectSetPath)
+SCRIPT_COMMAND(ObjectSetProperty)
+SCRIPT_COMMAND(ObjectSetRandomDestination)
+SCRIPT_COMMAND(ObjectStop)
+SCRIPT_COMMAND(ObjectToEscape)
+SCRIPT_COMMAND(ObjectToProtect)
+SCRIPT_COMMAND(PlayerRestorePosition)
+SCRIPT_COMMAND(PlayerStorePosition)
+SCRIPT_COMMAND(PlayerSwitch)
+SCRIPT_COMMAND(PlayerWaitForTargetInSniperSight)
+SCRIPT_COMMAND(PropAttach)
+SCRIPT_COMMAND(RaceAddRival)
+SCRIPT_COMMAND(RaceStart)
+SCRIPT_COMMAND(RaceWaitEnded)
+SCRIPT_COMMAND(ScriptAssign)
+SCRIPT_COMMAND(ScriptLock)
+SCRIPT_COMMAND(ScriptPlay)
+SCRIPT_COMMAND(ScriptRewindStop)
+SCRIPT_COMMAND(ScriptUnlock)
+SCRIPT_COMMAND(StoryDropWanted)
+SCRIPT_COMMAND(StoryLockWantedLevel)
+SCRIPT_COMMAND(StoryRaiseWanted)
+SCRIPT_COMMAND(StoryRemAllFail)
+SCRIPT_COMMAND(StorySetWanted)
+SCRIPT_COMMAND(StoryTimer)
+SCRIPT_COMMAND(StoryWait)
+SCRIPT_COMMAND(StoryWaitBeaten)
+SCRIPT_COMMAND(StoryWaitCheckpoint)
+SCRIPT_COMMAND(StoryWaitCheckpointVehicle)
+SCRIPT_COMMAND(StoryWaitEscape)
+SCRIPT_COMMAND(StoryWaitKilled)
+SCRIPT_COMMAND(StoryWaitPhoto)
+SCRIPT_COMMAND(StoryWaitStolen)
+SCRIPT_COMMAND(StoryWaitWantedLevel)
+SCRIPT_COMMAND(SystemDebug)
+SCRIPT_COMMAND(SystemPlayMusic)
+SCRIPT_COMMAND(SystemPlaySfx)
+SCRIPT_COMMAND(SystemPreventSpawnInFrontOfVehicle)
+SCRIPT_COMMAND(SystemRandom)
+SCRIPT_COMMAND(SystemRepeatRandom)
+SCRIPT_COMMAND(SystemSpawnEnable)
+SCRIPT_COMMAND(SystemStopMusic)
+SCRIPT_COMMAND(SystemStopSfx)
+SCRIPT_COMMAND(SystemWaitForStreaming)
+SCRIPT_COMMAND(TimeSet)
+SCRIPT_COMMAND(TutorialHide)
+SCRIPT_COMMAND(TutorialPop)
+SCRIPT_COMMAND(TutorialShow)
+SCRIPT_COMMAND(VarSet)
+SCRIPT_COMMAND(VarWait)
+SCRIPT_COMMAND(VehicleBounce)
+SCRIPT_COMMAND(VehicleChasePlayer)
+SCRIPT_COMMAND(VehicleDestroy)
+SCRIPT_COMMAND(VehicleDriveTo)
+SCRIPT_COMMAND(VehicleSetLock)
+SCRIPT_COMMAND(VehicleSetSpeed)
+SCRIPT_COMMAND(VehicleStartChase)
+SCRIPT_COMMAND(VehicleStopChase)
+} // namespace ScriptCommands
+
+// ---------------------------------------------------------------------------
 // ScriptManager
 
 class ScriptManager : public IEventReceiver {
@@ -818,7 +1072,20 @@ public:
         STRING_RETURN_TO_CAR = 0x3067,
         STRING_RETURN_TO_BOAT = 0x3068,
         STRING_RETURN_TO_HELICOPTER = 0x3069,
-        STRING_RETURN_TO_MOTO = 0x306a
+        STRING_RETURN_TO_MOTO = 0x306a,
+        STRING_TUTORIAL_CONTACT_1 = 0x3095,
+        STRING_TUTORIAL_CONTACT_2 = 0x3096
+    };
+    // Values as used by setState and isInCinematic; the names are not in retail.
+    enum State {
+        StateNone = 0,
+        StateStarting = 1,
+        StatePlaying = 2,
+        StateStopping = 3,
+        StateStartingBars = 4,
+        StateFading = 5,
+        StateStoppingBars = 6,
+        S_FORCE_32BIT = 0x7fffffff
     };
 
     static ScriptManager* getInstance();
@@ -827,7 +1094,9 @@ public:
     static int s_fadeIntensity;
     static int s_failure;
     static int s_failureTime;
+    static bool s_bTutoCallContact;
 
+    ScriptManager();
     virtual ~ScriptManager();
     virtual void onEvent(const IEvent* event, const EventManager* manager);
 
@@ -838,6 +1107,7 @@ public:
     void resume();
     bool addScript(Script* script, Script::eType type);
     Script* getScript(int id, Script::eType type) const;
+    int getScriptCount(Script::eType type) const { return scriptCount[type]; }
     void skipBlockingCommands();
     bool areBlockingCommandsSkipped() const;
     bool isInCinematic() const;
@@ -892,7 +1162,12 @@ public:
     void handleMissionFail(int flags);
     void returnedToVehicle(Vehicle& vehicle);
     void returnToVehicle(Vehicle& vehicle);
-    void loadScriptFile(const char* filename, Script::eType type);
+    void loadDialogSounds();
+    void reachRunningCommand(int command);
+    void rewindRunningScripts(int unknown);
+    void setState(State state);
+    void resetStoryScripts(bool keepLocked, int id);
+    bool loadScriptFile(const char* filename, Script::eType type);
     void loadScripts();
     void unload();
     void setup();
@@ -902,7 +1177,7 @@ public:
 
 private:
     int savedObjective;                     // +4
-    unsigned char unknown008[4];
+    int unknown008;
     int cinematicState;                     // +12
     int commandCursor;                      // +16
     Script* currentScript;                  // +20
@@ -915,7 +1190,8 @@ private:
     VirtualButton* skipButton;              // +44
     bool paused;                            // +48
     bool cineSkipped;                       // +49
-    unsigned char unknown032[2];
+    bool unknown032;                        // +50, set by the constructor
+    unsigned char unknown033;
     int carNameTimer;                       // +52
     ECinematics_hud::EAnim animBarsUp;      // +56
     ECinematics_hud::EAnim animBarsDown;    // +60
@@ -927,7 +1203,7 @@ private:
     int scriptCount[Script::TypeCount];     // +760
     int unlockedCount;                      // +768
     int* unlockedIDs;                       // +772
-    unsigned char unknown308[4];
+    int dialogSoundCount;                   // +776
     int* dialogSounds;                      // +780
     int dialogCount;                        // +784
     int* dialogIds;                         // +788
@@ -943,8 +1219,8 @@ private:
     int chapterStartupCount;                // +944
     int* chapterStartupIDs;                 // +948
     bool waitForStreaming;                  // +952
-    unsigned char unknown3b9[1024 - 953];
-    int storyUnlocked;                      // +1024
+    unsigned char unknown3b9[3];
+    int storyFlags[18];                     // +956; the last one (+1024) = story unlocked
 };
 
 template<class T> static inline void SafeDelete(T*& pointer)
@@ -952,6 +1228,188 @@ template<class T> static inline void SafeDelete(T*& pointer)
     if (pointer)
         delete pointer;
     pointer = 0;
+}
+
+// Fields +20..+44, +52, +64, +808 and +812 keep whatever the storage holds; the only
+// instance is getInstance's static object.
+ScriptManager::ScriptManager()
+    : savedObjective(-1), unknown008(0), cinematicState(0), commandCursor(0), paused(false),
+      cineSkipped(false), unknown032(true), animBarsUp((ECinematics_hud::EAnim)1),
+      animBarsDown((ECinematics_hud::EAnim)0), carNameVisible(0), unlockedCount(0), unlockedIDs(0),
+      dialogSoundCount(0), dialogSounds(0), dialogCount(0), dialogIds(0), currentDialog(0),
+      skipDialog(true), saveOnScriptEnd(0), props(0), chapterStartupCount(8), chapterStartupIDs(0),
+      waitForStreaming(false)
+{
+    memset(scripts, 0, sizeof(scripts));
+    memset(scriptCapacity, 0, sizeof(scriptCapacity));
+    memset(scriptCount, 0, sizeof(scriptCount));
+    memset(creators, 0, sizeof(creators));
+    memset(storyFlags, 0, sizeof(storyFlags));
+
+    registerCommandCreator(1, ScriptCommands::ActorAllowCatchup::create);
+    registerCommandCreator(7, ScriptCommands::ActorApproachIntersection::create);
+    registerCommandCreator(0, ScriptCommands::ActorAttack::create);
+    registerCommandCreator(8, ScriptCommands::ActorCorrectCrash::create);
+    registerCommandCreator(2, ScriptCommands::ActorDie::create);
+    registerCommandCreator(3, ScriptCommands::ActorDriveBad::create);
+    registerCommandCreator(4, ScriptCommands::ActorDriveTo::create);
+    registerCommandCreator(5, ScriptCommands::ActorDriveRecklessly::create);
+    registerCommandCreator(6, ScriptCommands::ActorDriveWell::create);
+    registerCommandCreator(15, ScriptCommands::ActorFollow::create);
+    registerCommandCreator(16, ScriptCommands::ActorFollowPath::create);
+    registerCommandCreator(17, ScriptCommands::ActorFollowTarget::create);
+    registerCommandCreator(18, ScriptCommands::ActorGoTo::create);
+    registerCommandCreator(10, ScriptCommands::ActorPitManeuver::create);
+    registerCommandCreator(11, ScriptCommands::ActorCutoffManeuver::create);
+    registerCommandCreator(12, ScriptCommands::ActorBumpManeuver::create);
+    registerCommandCreator(13, ScriptCommands::ActorCopStop::create);
+    registerCommandCreator(19, ScriptCommands::ActorStartHurdle::create);
+    registerCommandCreator(20, ScriptCommands::ActorUpdateHurdle::create);
+    registerCommandCreator(21, ScriptCommands::ActorStartClimb::create);
+    registerCommandCreator(22, ScriptCommands::ActorExitClimb::create);
+    registerCommandCreator(23, ScriptCommands::ActorDrive::create);
+    registerCommandCreator(24, ScriptCommands::ActorGetIn::create);
+    registerCommandCreator(25, ScriptCommands::ActorGetOut::create);
+    registerCommandCreator(26, ScriptCommands::ActorRunTo::create);
+    registerCommandCreator(27, ScriptCommands::ActorSail::create);
+    registerCommandCreator(28, ScriptCommands::ActorSetAnim::create);
+    registerCommandCreator(29, ScriptCommands::ActorSetAnim2::create);
+    registerCommandCreator(30, ScriptCommands::ActorSetMood::create);
+    registerCommandCreator(31, ScriptCommands::ActorSetWeapon::create);
+    registerCommandCreator(32, ScriptCommands::ActorShutdown::create);
+    registerCommandCreator(33, ScriptCommands::ActorSpyTarget::create);
+    registerCommandCreator(34, ScriptCommands::ActorStayWithin::create);
+    registerCommandCreator(35, ScriptCommands::ActorSteerTowardDeepWater::create);
+    registerCommandCreator(9, ScriptCommands::ActorStopForObject::create);
+    registerCommandCreator(41, ScriptCommands::ActorArrestTarget::create);
+    registerCommandCreator(36, ScriptCommands::ActorUpdateVehicleInteraction::create);
+    registerCommandCreator(37, ScriptCommands::ActorWaitAndSet::create);
+    registerCommandCreator(38, ScriptCommands::ActorWaitCurrentAnimAndSet::create);
+    registerCommandCreator(39, ScriptCommands::ActorWalkTo::create);
+    registerCommandCreator(40, ScriptCommands::ActorKnockOut::create);
+    registerCommandCreator(42, ScriptCommands::ActorDown::create);
+    registerCommandCreator(43, ScriptCommands::ActorStunned::create);
+    registerCommandCreator(44, ScriptCommands::ActorSetTargetDestination::create);
+    registerCommandCreator(45, ScriptCommands::ActorRaiseWeapon::create);
+    registerCommandCreator(46, ScriptCommands::ActorLowerWeapon::create);
+    registerCommandCreator(63, ScriptCommands::ActorMeleeHit::create);
+    registerCommandCreator(64, ScriptCommands::ActorMeleeKick::create);
+    registerCommandCreator(65, ScriptCommands::ActorMeleeFlinch::create);
+    registerCommandCreator(66, ScriptCommands::ActorMeleeAttack::create);
+    registerCommandCreator(47, ScriptCommands::ActorShoot::create);
+    registerCommandCreator(48, ScriptCommands::ActorStopShooting::create);
+    registerCommandCreator(49, ScriptCommands::ActorStartBurst::create);
+    registerCommandCreator(50, ScriptCommands::ActorReload::create);
+    registerCommandCreator(51, ScriptCommands::ActorReloadWeapon::create);
+    registerCommandCreator(52, ScriptCommands::ActorEquipWeapon::create);
+    registerCommandCreator(53, ScriptCommands::ActorEquipMeleeWeapon::create);
+    registerCommandCreator(54, ScriptCommands::ActorUnequipWeapon::create);
+    registerCommandCreator(55, ScriptCommands::ActorAcquireTarget::create);
+    registerCommandCreator(56, ScriptCommands::ActorReposition::create);
+    registerCommandCreator(57, ScriptCommands::ActorCombat::create);
+    registerCommandCreator(58, ScriptCommands::ActorRun::create);
+    registerCommandCreator(59, ScriptCommands::ActorWalk::create);
+    registerCommandCreator(60, ScriptCommands::ActorStop::create);
+    registerCommandCreator(61, ScriptCommands::ActorMove::create);
+    registerCommandCreator(62, ScriptCommands::ActorFaceTarget::create);
+    registerCommandCreator(67, ScriptCommands::ActorSearchForWanted::create);
+    registerCommandCreator(68, ScriptCommands::ActorGuard::create);
+    registerCommandCreator(69, ScriptCommands::ActorWaitGetIn::create);
+    registerCommandCreator(70, ScriptCommands::ActorWaitGetOut::create);
+    registerCommandCreator(71, ScriptCommands::ActorWaitStop::create);
+    registerCommandCreator(72, ScriptCommands::ActorTakeCover::create);
+    registerCommandCreator(73, ScriptCommands::ActorLeaveCover::create);
+    registerCommandCreator(74, ScriptCommands::ActorSneakFrom::create);
+    registerCommandCreator(75, ScriptCommands::ActorCanFight::create);
+    registerCommandCreator(76, ScriptCommands::VehicleDestroy::create);
+    registerCommandCreator(77, ScriptCommands::VehicleDriveTo::create);
+    registerCommandCreator(78, ScriptCommands::VehicleSetSpeed::create);
+    registerCommandCreator(79, ScriptCommands::VehicleChasePlayer::create);
+    registerCommandCreator(80, ScriptCommands::VehicleStartChase::create);
+    registerCommandCreator(81, ScriptCommands::VehicleStopChase::create);
+    registerCommandCreator(82, ScriptCommands::VehicleSetLock::create);
+    registerCommandCreator(83, ScriptCommands::VehicleBounce::create);
+    registerCommandCreator(84, ScriptCommands::CamDefault::create);
+    registerCommandCreator(85, ScriptCommands::CamSet::create);
+    registerCommandCreator(86, ScriptCommands::CamToggleSniperScope::create);
+    registerCommandCreator(87, ScriptCommands::ControlsSetLock::create);
+    registerCommandCreator(88, ScriptCommands::CineStart::create);
+    registerCommandCreator(89, ScriptCommands::CineStop::create);
+    registerCommandCreator(90, ScriptCommands::CineFadeIn::create);
+    registerCommandCreator(91, ScriptCommands::CineFadeOut::create);
+    registerCommandCreator(92, ScriptCommands::CineExplosion::create);
+    registerCommandCreator(93, ScriptCommands::Dialog::create);
+    registerCommandCreator(94, ScriptCommands::GameSave::create);
+    registerCommandCreator(95, ScriptCommands::HudHighlight::create);
+    registerCommandCreator(96, ScriptCommands::ItemPlace::create);
+    registerCommandCreator(97, ScriptCommands::ItemRemoveAll::create);
+    registerCommandCreator(98, ScriptCommands::FactionStatus::create);
+    registerCommandCreator(99, ScriptCommands::MissionStart::create);
+    registerCommandCreator(100, ScriptCommands::MissionStop::create);
+    registerCommandCreator(101, ScriptCommands::MissionObjective::create);
+    registerCommandCreator(102, ScriptCommands::MissionChapterEndAchievement::create);
+    registerCommandCreator(103, ScriptCommands::MissionStoreID::create);
+    registerCommandCreator(104, ScriptCommands::ObjectDisable::create);
+    registerCommandCreator(105, ScriptCommands::ObjectEnable::create);
+    registerCommandCreator(106, ScriptCommands::ObjectMoveTo::create);
+    registerCommandCreator(107, ScriptCommands::ObjectRelease::create);
+    registerCommandCreator(108, ScriptCommands::ObjectSetBehavior::create);
+    registerCommandCreator(109, ScriptCommands::ObjectSetProperty::create);
+    registerCommandCreator(111, ScriptCommands::ObjectSetRandomDestination::create);
+    registerCommandCreator(112, ScriptCommands::ObjectSetNearestWaterEdgeDestination::create);
+    registerCommandCreator(110, ScriptCommands::ObjectStop::create);
+    registerCommandCreator(113, ScriptCommands::ObjectToEscape::create);
+    registerCommandCreator(115, ScriptCommands::ObjectToProtect::create);
+    registerCommandCreator(116, ScriptCommands::ObjectEnableCollisions::create);
+    registerCommandCreator(117, ScriptCommands::ObjectDisableCollisions::create);
+    registerCommandCreator(118, ScriptCommands::ObjectApplyDamage::create);
+    registerCommandCreator(119, ScriptCommands::ObjectSetPath::create);
+    registerCommandCreator(120, ScriptCommands::ObjectPlaySFX::create);
+    registerCommandCreator(121, ScriptCommands::ObjectPlayVFX::create);
+    registerCommandCreator(122, ScriptCommands::PlayerSwitch::create);
+    registerCommandCreator(123, ScriptCommands::PlayerWaitForTargetInSniperSight::create);
+    registerCommandCreator(124, ScriptCommands::PlayerStorePosition::create);
+    registerCommandCreator(125, ScriptCommands::PlayerRestorePosition::create);
+    registerCommandCreator(126, ScriptCommands::PropAttach::create);
+    registerCommandCreator(160, ScriptCommands::RaceAddRival::create);
+    registerCommandCreator(159, ScriptCommands::RaceStart::create);
+    registerCommandCreator(161, ScriptCommands::RaceWaitEnded::create);
+    registerCommandCreator(127, ScriptCommands::ScriptAssign::create);
+    registerCommandCreator(128, ScriptCommands::ScriptLock::create);
+    registerCommandCreator(129, ScriptCommands::ScriptPlay::create);
+    registerCommandCreator(130, ScriptCommands::ScriptRewindStop::create);
+    registerCommandCreator(131, ScriptCommands::ScriptUnlock::create);
+    registerCommandCreator(134, ScriptCommands::StorySetWanted::create);
+    registerCommandCreator(135, ScriptCommands::StoryRaiseWanted::create);
+    registerCommandCreator(136, ScriptCommands::StoryDropWanted::create);
+    registerCommandCreator(147, ScriptCommands::StoryWaitWantedLevel::create);
+    registerCommandCreator(148, ScriptCommands::StoryLockWantedLevel::create);
+    registerCommandCreator(137, ScriptCommands::StoryRemAllFail::create);
+    registerCommandCreator(138, ScriptCommands::StoryTimer::create);
+    registerCommandCreator(139, ScriptCommands::StoryWaitEscape::create);
+    registerCommandCreator(140, ScriptCommands::StoryWait::create);
+    registerCommandCreator(141, ScriptCommands::StoryWaitBeaten::create);
+    registerCommandCreator(142, ScriptCommands::StoryWaitCheckpoint::create);
+    registerCommandCreator(143, ScriptCommands::StoryWaitCheckpointVehicle::create);
+    registerCommandCreator(144, ScriptCommands::StoryWaitKilled::create);
+    registerCommandCreator(145, ScriptCommands::StoryWaitPhoto::create);
+    registerCommandCreator(146, ScriptCommands::StoryWaitStolen::create);
+    registerCommandCreator(149, ScriptCommands::SystemPlayMusic::create);
+    registerCommandCreator(155, ScriptCommands::SystemStopMusic::create);
+    registerCommandCreator(150, ScriptCommands::SystemPlaySfx::create);
+    registerCommandCreator(156, ScriptCommands::SystemStopSfx::create);
+    registerCommandCreator(151, ScriptCommands::SystemRandom::create);
+    registerCommandCreator(152, ScriptCommands::SystemRepeatRandom::create);
+    registerCommandCreator(153, ScriptCommands::SystemSpawnEnable::create);
+    registerCommandCreator(154, ScriptCommands::SystemPreventSpawnInFrontOfVehicle::create);
+    registerCommandCreator(157, ScriptCommands::SystemWaitForStreaming::create);
+    registerCommandCreator(158, ScriptCommands::SystemDebug::create);
+    registerCommandCreator(162, ScriptCommands::TimeSet::create);
+    registerCommandCreator(163, ScriptCommands::TutorialHide::create);
+    registerCommandCreator(164, ScriptCommands::TutorialPop::create);
+    registerCommandCreator(165, ScriptCommands::TutorialShow::create);
+    registerCommandCreator(166, ScriptCommands::VarSet::create);
+    registerCommandCreator(167, ScriptCommands::VarWait::create);
 }
 
 // The destructor body is empty; only the inline IEventReceiver base vtable store
@@ -1158,9 +1616,31 @@ void ScriptManager::loadChapterStartupScriptIDs()
     stream.Close();
 }
 
+void ScriptManager::loadDialogSounds()
+{
+    IStreamBase* stream = FileSystemBase::s_fileSystemBase->open(dialogSoundsFile);
+    ReadField(stream, dialogCount);
+    if (dialogCount) {
+        dialogIds = (int*)CustomAlloc(dialogCount * sizeof(int), scriptManagerFile, 541, 2);
+        for (int i = 0; i < dialogCount; ++i) {
+            StreamReader::readAs(stream, &dialogIds[i]);
+            FromLittleEndian(dialogIds[i]);
+        }
+    }
+    ReadField(stream, dialogSoundCount);
+    if (dialogSoundCount) {
+        dialogSounds = (int*)CustomAlloc(dialogSoundCount * sizeof(int), scriptManagerFile, 554, 2);
+        for (int i = 0; i < dialogSoundCount; ++i) {
+            StreamReader::readAs(stream, &dialogSounds[i]);
+            FromLittleEndian(dialogSounds[i]);
+        }
+    }
+    FileSystemBase::s_fileSystemBase->close(stream);
+}
+
 void ScriptManager::unlockStoryScripts()
 {
-    if (storyUnlocked) {
+    if (storyFlags[17]) {
         getScript(SCRIPT_STORY_START, Script::Normal)->run();
     } else {
         if (unlockedCount > 0) {
@@ -1285,6 +1765,29 @@ void ScriptManager::showSkipButton()
     }
 }
 
+// The command argument is unused: every running script advances one command.
+void ScriptManager::reachRunningCommand(int)
+{
+    Script** running =
+        (Script**)CustomAlloc(scriptCount[Script::Normal] * sizeof(Script*), scriptManagerFile, 1521, 2);
+    int runningCount = 0;
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        // A switch, not an if: GCC predicts `== constant` as unlikely and would then
+        // duplicate the loop latch.
+        switch (scripts[Script::Normal][i]->getState()) {
+        case Script::Running:
+            running[runningCount++] = scripts[Script::Normal][i];
+            break;
+        default:
+            break;
+        }
+    }
+    for (int i = 0; i < runningCount; ++i)
+        running[i]->nextCommand();
+    if (running)
+        delete[] running;
+}
+
 LevelObject* ScriptManager::getVehicleToSteal() const
 {
     for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
@@ -1358,6 +1861,54 @@ void ScriptManager::suspendScripts()
         if (scripts[Script::Normal][i]->getState() == Script::Running) {
             scripts[Script::Normal][i]->suspend();
         }
+    }
+}
+
+void ScriptManager::rewindRunningScripts(int unknown)
+{
+    StoryManager::getInstance()->mission->idle();
+    s_fadeTime = -999;
+    s_fadeIntensity = -999;
+    if (lockedVehicle) {
+        lockedVehicle->showHighlight(-1);
+        CHudManager::displayOnMinimap(lockedVehicle, false, true);
+        lockedVehicle = 0;
+        resumeScripts();
+    }
+    if (wll.keepAfterMission) {
+        wll.keepAfterMission = false;
+        resumeScripts();
+    }
+
+    int context = Player::s_player->context;
+    for (int i = 0; i < scriptCount[Script::Normal]; ++i) {
+        if (scripts[Script::Normal][i]->context != context)
+            continue;
+        switch (scripts[Script::Normal][i]->getState()) {
+        case Script::Running:
+            scripts[Script::Normal][i]->rewind(unknown);
+            if (scripts[Script::Normal][i]->getParent())
+                scripts[Script::Normal][i]->setState(Script::Idle, Player::AnyContext);
+            else
+                scripts[Script::Normal][i]->setState(Script::Running, Player::AnyContext);
+            break;
+        case Script::Frozen:
+        case Script::WaitingForChild:
+            scripts[Script::Normal][i]->rewind(unknown);
+            scripts[Script::Normal][i]->setState(Script::Running, Player::AnyContext);
+            break;
+        default:
+            break;
+        }
+    }
+
+    if (Player::s_player->isInAVehicle()) {
+        if (GameObjectManager::isHelicopter(Player::s_player->getVehicle()))
+            CameraManager::getInstance()->enterMode(2, Player::s_player->getVehicle(), 0.0f, 0);
+        else
+            CameraManager::getInstance()->enterMode(1, Player::s_player->getVehicle(), 0.0f, 0);
+    } else {
+        CameraManager::getInstance()->enterMode(0, Player::s_player, 0.0f, 0);
     }
 }
 
@@ -1527,6 +2078,22 @@ void ScriptManager::returnToVehicle(Vehicle& vehicle)
     story->missionObjective(getInstance()->getVehicleReturnStringID(&vehicle), false);
     vehicle.showHighlight(1);
     CHudManager::displayOnMinimap(&vehicle, true, true);
+}
+
+void ScriptManager::resetStoryScripts(bool keepLocked, int id)
+{
+    int count = getScriptCount(Script::Normal);
+    for (int i = 0; i < count; ++i) {
+        Script* script = getScript(i, Script::Normal);
+        if (script) {
+            script->rewind(-1);
+            script->lock();
+            if (i == id)
+                script->setState(Script::Running, Player::AnyContext);
+        }
+    }
+    if (!keepLocked)
+        getInstance()->unlockStoryScripts();
 }
 
 void ScriptManager::loadScripts()

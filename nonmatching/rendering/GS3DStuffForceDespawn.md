@@ -25,3 +25,18 @@ Variants tried:
 - if/else assignments of the bool (fixes the flag tests);
 - swapped operands on the player-field comparisons (no change);
 - the current `for`/`continue` form with `next` preloaded (closest).
+
+## Round 4 (in GS3DStuff.cpp, unit tu-gs3dstuff flags)
+
+Six more forms with `while (object)` and `object = object->m_next` in the else branch, 192 B
+or 200 B against 204 B:
+
+- flag tests as a ternary, player fields on either side of the compare, a copy of `object`: 192 B;
+- a `canDespawn()` helper (`if (m_link) return hasFlag(0x800); return hasFlag(0x890);`), alone,
+  with a `Player::uses(object)` helper, or as `continue` conditions: 200 B, because GCC then
+  materialises the flag bool.
+
+`category == object->getType()` with the inline getter gives the retail `cmp r4, r3`.
+All forms lack the retail copy `adds r3, r1, #0` before `ldr r1, [r3, #12]`. In retail the three
+player checks jump to that load with the player field in r3, so GCC replaced `object` by the
+equal field value on those edges.

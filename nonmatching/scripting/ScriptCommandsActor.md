@@ -1,5 +1,8 @@
 # ScriptCommands::ActorFollowPath::skip / ActorDie::setup research
 
+ActorDie::setup has since been matched in `src/game/scripting/ScriptCommands.cpp`. For the current
+state of ActorFollowPath::skip see `ScriptCommandsOpen.md`.
+
 - `_ZN14ScriptCommands15ActorFollowPath4skipEv`: Miami Thumb `0x2f46c5`,
   104 bytes, GOT-free.
 - `_ZN14ScriptCommands8ActorDie5setupEv`: Miami Thumb `0x2f472d`, 112 bytes

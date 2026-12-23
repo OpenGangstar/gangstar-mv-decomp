@@ -2,7 +2,7 @@
 // (STT_FILE #13553, Game/Gangstar), verified in per-TU mode (miami_tu_v1). It merges the
 // former units SceneAnimationSet.cpp, SceneAnimationSetBuffers.cpp and the
 // CustomSceneNodeAnimatorSet complete-object constructor of AnimatorSetConstructor.cpp on
-// one class view. Not reconstructed here: the static initializer.
+// one class view.
 //
 // Reconstructed from Miami retail assembly. CAnimationSet slot names are placeholders at the
 // retail byte offsets 0x2c and 0x38. The four 12-byte buffers at +8 are glitch-allocated
@@ -20,6 +20,19 @@
 // WEAK); createSceneNodeAnimatorSet emits the complete-object (C1) copy here. The
 // reference count lives in a non-polymorphic base so that C1 stores it before the
 // IReferenceCounted vptr, as retail does.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 void GlitchFree(void* pointer);

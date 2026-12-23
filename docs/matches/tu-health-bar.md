@@ -15,7 +15,7 @@ Notes:
 
 - `update` is the key function, so `_ZTV9HealthBar` is emitted here as an uncredited extra.
   The HudElement slots follow the retail vtable.
-- `_GLOBAL__I_` (28 bytes) is not selectable.
+- `_GLOBAL__I_` (28 bytes, `vHalf`) is matched.
 - Flags: the Vehicle.cpp TU set.
 
 Verification: `tryunit tu-health-bar gauge-subclass-structors hud-gauge-bars

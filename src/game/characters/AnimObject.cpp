@@ -3,8 +3,20 @@
 // src/game/characters/AnimObject.cpp, AnimObject.h and ../core/ASprite.h.
 // License retained in ../rendering/WCH-LICENSE.txt.
 // Partial storage view: the Miami instructions establish the accessed words;
-// unused fields and the complete class API are not established. The
-// static initializer is not matched yet.
+// unused fields and the complete class API are not established.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 extern "C" float fmodf(float value, float divisor);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);

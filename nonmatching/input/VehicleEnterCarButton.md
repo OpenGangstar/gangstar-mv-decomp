@@ -17,3 +17,7 @@ match. Only the placement of the two success tails differs:
 Five forms were tried and none changed the order: if/else-if chain, early returns, nested
 if/else, a shared tail with a bool, a `for (side = 1..0)` loop, and gotos. The last three were worse.
 The next thing to try is reordering the boat/water test, or changing branch probabilities without `__builtin_expect`.
+
+Update: the Flying function is matched in `src/game/input/FlyingControlHandler.cpp`.
+`__builtin_expect(releaseOccupant(true, ...), 0)` on the first call puts the `stopDriving(true)` tail
+last. The Driving function was not retried with a hint.

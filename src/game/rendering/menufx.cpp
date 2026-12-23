@@ -92,6 +92,8 @@ void free_internal(void* pointer, unsigned int size);
 void log_msg(const char* format, ...);
 template <class T> void destruct(const T* object);
 unsigned int decode_next_unicode_character(const char** text);
+class tu_string;
+void removeHTML(tu_string& text);
 bool get_verbose_parse();
 
 class ref_counted {
@@ -691,6 +693,7 @@ public:
                       bool bold, bool italic, const gameswf::filter* filter);
     int PreloadGlyphs(const char* text, const char* fontName, int size, bool bold, bool italic,
                       const gameswf::filter* filter);
+    int PreloadGlyphs(gameswf::character* character);
     void SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value);
     void SetMember(const char* characterName, const char* member, gameswf::as_value& value);
     void SetMember(const char* characterName, const char* member, const char* value);
@@ -849,6 +852,34 @@ struct PlayerCacheState {
 struct EditTextStorage {
     unsigned char prefix[328];
     gameswf::tu_string text;           // +328
+};
+
+// Fields read when an edit text's glyphs are preloaded. A filter record is 44 bytes.
+struct FilterRecord {
+    unsigned char bytes[44];
+};
+
+struct TextEffectsView {
+    unsigned char unknown0[4];
+    gameswf::array<FilterRecord> filters;   // +4
+};
+
+struct TextFontView {
+    unsigned char unknown0[48];
+    gameswf::tu_string name;                // +48
+    unsigned char unknown68[8];
+    bool italic;                            // +76
+    bool bold;                              // +77
+};
+
+struct TextGlyphView {
+    unsigned char unknown0[96];
+    TextEffectsView* effects;               // +96
+    unsigned char unknown100[228];
+    gameswf::tu_string text;                // +328
+    unsigned char unknown348[40];
+    float textHeight;                       // +388
+    TextFontView* font;                     // +392
 };
 
 class DisplayRoot {
@@ -1574,6 +1605,31 @@ int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size, bo
     if (glyphs.size() > 0)
         result = PreloadGlyphs(&glyphs[0], glyphs.size(), fontName, size, bold, italic, filter);
     return result;
+}
+
+int RenderFX::PreloadGlyphs(gameswf::character* character)
+{
+    if (!character)
+        character = reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot;
+    const gameswf::array<gameswf::character*>& found = FindCharacters(character, 0, 0);
+    for (int i = 0; i < found.size(); ++i) {
+        if (characterMethods(found[i]).is(found[i], 32)) {
+            TextGlyphView* text = reinterpret_cast<TextGlyphView*>(found[i]);
+            for (int j = 0; j < text->effects->filters.size(); ++j) {
+                const gameswf::filter* filter =
+                    reinterpret_cast<const gameswf::filter*>(&text->effects->filters[j]);
+                gameswf::tu_string plain(text->text);
+                gameswf::removeHTML(plain);
+                PreloadGlyphs(plain.c_str(), text->font->name.c_str(), static_cast<int>(text->textHeight / 20.0f),
+                              text->font->bold, text->font->italic, filter);
+            }
+            gameswf::tu_string plain(text->text);
+            gameswf::removeHTML(plain);
+            PreloadGlyphs(plain.c_str(), text->font->name.c_str(), static_cast<int>(text->textHeight / 20.0f),
+                          text->font->bold, text->font->italic, 0);
+        }
+    }
+    return 1;
 }
 
 void RenderFX::SetLocalVariable(const char* characterName, const char* variable, gameswf::as_value& value)

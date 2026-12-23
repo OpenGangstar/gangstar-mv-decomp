@@ -1082,8 +1082,10 @@ def verify(records, out=BUILD, *, retail=None):
         placements = {}
         if mode in GENERIC_MODES:
             from .got_generic import external_bindings
+            from .got_generic import object_symbol_name
             bindings = external_bindings(spec)
         else:
+            object_symbol_name = lambda image, spec, name: name
             bindings = binding_specs(spec)
         arm_code = any("arm_code" in entry for entry in bindings.values())
         if arm_code and mode != "default":
@@ -1091,7 +1093,7 @@ def verify(records, out=BUILD, *, retail=None):
         selected = []
         validate = unit_record_validator(spec)
         for name, entry in spec["symbols"].items():
-            symbol = select(compiled, name, kind=entry["kind"])
+            symbol = select(compiled, object_symbol_name(compiled, spec, name), kind=entry["kind"])
             record = records[unit][name]
             validate(record)
             if not bindings and mode not in CONTEXT_MODES:
@@ -1306,7 +1308,7 @@ def verify(records, out=BUILD, *, retail=None):
             validate_linked_arm_calls(compiled, selected, bindings, linked)
         linked_sites = relocation_sites(linked)
         for name, entry in spec["symbols"].items():
-            symbol = select(linked, name, int(entry["address"], 0), kind=entry["kind"])
+            symbol = select(linked, object_symbol_name(linked, spec, name), int(entry["address"], 0), kind=entry["kind"])
             assert_relocation_free(linked, symbol, linked_sites)
             check(name, entry, linked, symbol, records[unit][name], "linked")
             stage = ("GOT object/context validated; linked bytes exact" if mode in CONTEXT_MODES else
@@ -1330,7 +1332,8 @@ def verify(records, out=BUILD, *, retail=None):
         elif mode in CONTEXT_MODES:
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",
-                               spec["symbols"], tool=tool, companions=spec.get("section_companions", ()))
+                               spec["symbols"], tool=tool, companions=spec.get("section_companions", ()),
+                               linked_names={name: object_symbol_name(linked, spec, name) for name in spec["symbols"]})
         elif all(entry["kind"] == "data" for entry in spec["symbols"].values()):
             from .objdiff_view import linked_symbol_view
             linked_symbol_view(linked, out / "base" / f"{unit}.objdiff.elf",

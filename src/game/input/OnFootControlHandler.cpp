@@ -29,6 +29,8 @@ static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
+extern "C" unsigned int sleep(unsigned int seconds);
+
 class IEvent {
 public:
     virtual ~IEvent();
@@ -50,6 +52,7 @@ struct EvStickMove {
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int state;  // +8
+    int id;     // +12: which button
 };
 
 class IEventReceiver;
@@ -112,7 +115,7 @@ public:
     virtual void unknownCharacterSlot38();
     virtual void unknownCharacterSlot39();
     virtual void unknownCharacterSlot40();
-    virtual void unknownCharacterSlot41();
+    virtual void holsterWeapon();                        // slot 41 (+164)
     virtual void unknownCharacterSlot42();
     virtual void unknownCharacterSlot43();
     virtual void unknownCharacterSlot44();
@@ -170,10 +173,15 @@ public:
 
     unsigned char unobserved4[12];
     WeaponState* weaponState;              // +16
-    unsigned char unobserved20[0x666 - 20];
+    unsigned char unobserved20[0x455 - 20];
+    bool weaponLowered;                    // +0x455
+    bool weaponHolstered;                  // +0x456
+    unsigned char unobserved457[0x666 - 0x457];
     bool actionRequest;                    // +0x666: sprint, shake and shop button state
     unsigned char unobserved667[0x6f0 - 0x667];
     bool flag6f0;                          // +0x6f0, role not established
+
+    void lowerWeapon(bool instant);
 };
 
 class PlayerPrimary {
@@ -229,6 +237,17 @@ public:
 };
 
 class GSMinisave;
+
+class GSInGameMenu {
+public:
+    static void switchFadein(bool fadein);
+};
+
+class SoundManager {
+public:
+    static SoundManager* getInstance();
+    void stopAllSounds(int fadeTime);
+};
 
 class StateMachine {
 public:
@@ -412,11 +431,57 @@ void OnFootControlHandler::handleEnterCarButton(const EvVirtualButton* event)
     static_cast<Player*>(character)->initDriving(true);
 }
 
+void OnFootControlHandler::handleMiniMapButton(const EvVirtualButton* event)
+{
+    if (event->state == 2) {
+        if (!character->weaponLowered && __builtin_expect(!character->weaponHolstered, 0))
+            character->holsterWeapon();
+        character->lowerWeapon(true);
+        SoundManager::getInstance()->stopAllSounds(0);
+        sleep(2);
+        GSInGameMenu::switchFadein(false);
+        StateMachine::getInstance()->pushState<GSInGameMenu>();
+    }
+}
+
 void OnFootControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
 {
     switch (button->state) {
     case 2:
         Player::s_player->switchWeapon(direction, true);
+        break;
+    }
+}
+
+void OnFootControlHandler::handleVirtualButton(const EvVirtualButton* event)
+{
+    switch (event->id) {
+    case 0:
+        handleAttackButton(event);
+        break;
+    case 2:
+        handleEnterCarButton(event);
+        break;
+    case 3:
+        handleEnterShopButton(event);
+        break;
+    case 7:
+        handleSwitchWeaponButton(event, 1);
+        break;
+    case 8:
+        handleSwitchWeaponButton(event, -1);
+        break;
+    case 9:
+        handleMiniMapButton(event);
+        break;
+    case 14:
+        handleTakeCoverButton(event);
+        break;
+    case 15:
+        handleSprintButton(event);
+        break;
+    case 16:
+        handleMiniSaveButton(event);
         break;
     }
 }

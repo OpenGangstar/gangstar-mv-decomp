@@ -38,6 +38,7 @@ public:
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int state;                          // +8; 1..3 are touch states, 2 = released
+    int button;                         // +12
 };
 
 struct EvLeftRightStickMove {
@@ -111,6 +112,8 @@ public:
 
 class CControlManager {
 public:
+    bool isLocked() const;
+
     unsigned char unobserved0[26];
     bool changeCamera;                  // +26
 };
@@ -134,6 +137,17 @@ inline void* operator new(unsigned int size, const char* file, int line, int typ
 class StateBase {
 };
 
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
+};
+
+class SideMissionManager {
+public:
+    static void start();
+};
+
 class GSMinisave : public StateBase {
 public:
     GSMinisave();
@@ -149,6 +163,7 @@ public:
 
 class StateMachine {
 public:
+    static bool s_isInMainMenu;
     static StateMachine* getInstance();
     template <class T>
     T* pushState();
@@ -171,7 +186,8 @@ public:
     static unsigned char s_type[];
     virtual void unknownLevelObjectSlot0();
 
-    unsigned char unobserved4[36 - 4];
+    unsigned short flags;               // +4; bit 0 is tested before events are handled
+    unsigned char unobserved6[36 - 6];
     unsigned char typeId;               // +36
 };
 
@@ -305,7 +321,7 @@ protected:
 
 class DrivingControlHandler : public IControlHandler {
 public:
-    // Declared first: the key function, defined outside this file's verified set.
+    // Declared first: the key function, so this file emits _ZTV21DrivingControlHandler.
     virtual void onEvent(const IEvent* event, const EventManager* manager);
     DrivingControlHandler();
     virtual ~DrivingControlHandler();
@@ -324,9 +340,11 @@ public:
     void handleMiniSaveButton(const EvVirtualButton* event);
     void handleRadioToggleButton(const EvVirtualButton* button);
     void handleMiniMapButton(const EvVirtualButton* event);
+    void handleEnterCarButton(const EvVirtualButton* button);
     void handleSwitchWeaponButton(const EvVirtualButton* button, int direction);
     void handleAttackButton(const EvVirtualButton* button);
     void handleAcceleration(const EvAcceleration* event);
+    void handleVirtualButton(const EvVirtualButton* button);
 
 private:
     bool accelerometerEnabled;              // +8
@@ -466,6 +484,46 @@ void DrivingControlHandler::handleAttackButton(const EvVirtualButton* button)
     Player::s_player->useWeapon(false);
 }
 
+void DrivingControlHandler::handleVirtualButton(const EvVirtualButton* button)
+{
+    switch (button->button) {
+    case 0:
+        handleAttackButton(button);
+        break;
+    case 2:
+        handleEnterCarButton(button);
+        break;
+    case 4:
+        Player::s_player->accelerate(1.0f);
+        break;
+    case 5:
+        Player::s_player->brake(1.0f);
+        break;
+    case 7:
+        handleSwitchWeaponButton(button, 1);
+        break;
+    case 8:
+        handleSwitchWeaponButton(button, -1);
+        break;
+    case 9:
+        handleMiniMapButton(button);
+        break;
+    case 10:
+        handleRadioToggleButton(button);
+        break;
+    case 11:
+        handleRadioButton(button);
+        break;
+    case 16:
+        handleMiniSaveButton(button);
+        break;
+    case 13:
+        if (button->state == 2)
+            SideMissionManager::start();
+        break;
+    }
+}
+
 // Steers the car from the accelerometer when accelerometer steering (0x800000) is
 // selected: tilt on y gives the steering input, tilt on x outside a dead zone between
 // kTiltLow and kTiltHigh gives the throttle input, mirrored into the vehicle's pedal
@@ -566,6 +624,36 @@ void DrivingControlHandler::activate()
     events->attach(6, this);
     DebugConsole::getInstance()->activateProfile(3);
     Player::s_player->stateFlags |= 0x1000;
+}
+
+void DrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    if (!target || !target->pedals || !(target->flags & 1))
+        return;
+    if (Application::GetInstance()->controlManager->isLocked())
+        return;
+    if (ScriptManager::getInstance()->isInCinematic())
+        return;
+    if (StateMachine::s_isInMainMenu)
+        return;
+
+    switch (event->getEventID()) {
+    case 6:
+        handleAcceleration(static_cast<const EvAcceleration*>(event));
+        break;
+    case 9:
+        handleLeftRightStickMove(reinterpret_cast<const EvLeftRightStickMove*>(event));
+        break;
+    case 11:
+        handleUpDownStickMove(reinterpret_cast<const EvUpDownStickMove*>(event));
+        break;
+    case 13:
+        handleVirtualButton(reinterpret_cast<const EvVirtualButton*>(event));
+        break;
+    case 14:
+        handleWheelTurn(reinterpret_cast<const EvWheelTurn*>(event));
+        break;
+    }
 }
 
 void DrivingControlHandler::enter(float blend)

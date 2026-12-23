@@ -5,6 +5,19 @@
 // src/game/core/Logs.cpp:18. See src/game/world/WCH-LICENSE.txt.
 // Logging is compiled out of the retail build.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 class Logs {
 public:
     static void error(const char*);

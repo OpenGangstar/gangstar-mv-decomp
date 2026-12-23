@@ -14,52 +14,131 @@ inline void* operator new(unsigned int size, const char* file, int line, int hin
     return CustomAlloc(size, file, line, hint);
 }
 
+extern "C" float sqrtf(float);
+extern "C" void* memcpy(void*, const void*, unsigned int);
+
 namespace glitch {
 namespace core {
 template<class T> class vector3d {
 public:
     T X, Y, Z;
+    vector3d() {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d& operator=(const vector3d& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
+    vector3d operator-(const vector3d& other) const
+    {
+        return vector3d(X - other.X, Y - other.Y, Z - other.Z);
+    }
+    vector3d operator-() const { return vector3d(-X, -Y, -Z); }
+    T getLengthSQ() const { return X * X + Y * Y + Z * Z; }
 };
-template<class T> class CMatrix4;
-class quaternion;
-}
-namespace video { class IVideoDriver; }
+
+class quaternion {
+public:
+    quaternion() : X(0), Y(0), Z(0), W(1) {}
+    quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to);
+    float X, Y, Z, W;
+};
+
+class CMatrix4 {
+public:
+    CMatrix4(const CMatrix4& other) : definitelyIdentityMatrix(false)
+    {
+        memcpy(M, other.M, sizeof(M) + 1);
+    }
+    float M[16];
+    bool definitelyIdentityMatrix;
+};
+}  // namespace core
+
 namespace collada { class CColladaFactory; }
-namespace io { class IAttributes; class SAttributeReadWriteOptions; }
+namespace video { class IVideoDriver; }
+
 namespace scene {
+class IAttributes;
+struct SAttributeReadWriteOptions;
+class ISceneNodeAnimator;
+class ITriangleSelector;
+struct SceneNodeString;
+struct BoundingBox;
 
 class ISceneNode {
 public:
-    virtual void serializeAttributes(io::IAttributes*,io::SAttributeReadWriteOptions*) const;
-    virtual void deserializeAttributes(io::IAttributes*,io::SAttributeReadWriteOptions*);
+    virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const;
+    virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*);
     virtual ~ISceneNode();
     virtual void onRegisterSceneNode();
-    virtual void onAnimate(unsigned);
-    virtual void onUpdateTime(unsigned);
+    virtual void onAnimate(unsigned int);
+    virtual void onUpdateTime(unsigned int);
     virtual void render(void*);
-    virtual unsigned getRenderVertexCount(void*) const;
+    virtual int getRenderVertexCount(void*) const;
     virtual const char* getName() const;
     virtual void setName(const char*);
-    virtual void setName(const void*);
-    virtual const void* getBoundingBox() const;
-    virtual const void* getTransformedBoundingBox() const;
-    virtual const core::CMatrix4<float>& getAbsoluteTransformation() const;
-    virtual void setAbsoluteTransformation(core::CMatrix4<float>&);
-    virtual core::CMatrix4<float> getRelativeTransformation() const;
-    virtual void setRelativeTransformation(const core::CMatrix4<float>&);
+    virtual void setName(const SceneNodeString&);
+    virtual const BoundingBox& getBoundingBox() const = 0;
+    virtual const BoundingBox getTransformedBoundingBox() const;
+    virtual const core::CMatrix4& getAbsoluteTransformation() const;
+    virtual void setAbsoluteTransformation(core::CMatrix4&);
+    virtual core::CMatrix4 getRelativeTransformation() const;
+    virtual void setRelativeTransformation(const core::CMatrix4&);
     virtual void setVisible(bool);
     virtual int getID() const;
     virtual void setID(int);
-    virtual const char* getUID() const;
-    virtual unsigned getScopeID() const;
+    virtual int getUID() const;
+    virtual int getScopeID() const;
     virtual void addChild(ISceneNode*);
     virtual bool removeChild(ISceneNode*);
     virtual void removeAll();
     virtual void remove();
+    virtual void addAnimator(ISceneNodeAnimator*);
+    virtual void removeAnimator(ISceneNodeAnimator*);
+    virtual void removeAnimators();
+    virtual void addBindedAnimator(ISceneNodeAnimator*);
+    virtual void removeBindedAnimator(ISceneNodeAnimator*);
+    virtual void removeBindedAnimators();
+    virtual void* getMaterial(unsigned int) const;
+    virtual unsigned int getMaterialCount() const;
+    virtual void notifyMaterialChanged();
+    virtual const core::vector3d<float>& getScale() const;
+    virtual void setScale(const core::vector3d<float>&);
+    virtual const core::quaternion& getRotation() const;
+    virtual void setRotation(const core::quaternion&);
+    virtual const core::vector3d<float>& getPosition() const;
+    virtual void setPosition(const core::vector3d<float>&);
+    virtual void* getUserProperty() const;
+    virtual const char* getUserPropertyStr() const;
+    virtual ITriangleSelector* getTriangleSelector() const;
+    virtual void setTriangleSelector(ITriangleSelector*);
+    virtual void updateAbsolutePosition(bool);
+    virtual int getType() const;
+    virtual ISceneNode* clone();
+    virtual void setGameData(void*);
+    virtual void* getGameData() const;
+    virtual void setCameraOffset(float);
+    virtual float getCameraOffset() const;
+    virtual void setRenderingLayer(int);
+    virtual int getRenderingLayer() const;
+    virtual void onMaterialChanged();
+    virtual void resetTransform(bool);
+    virtual void setNodeHierarchyAsShadowCaster(bool);
+    virtual void onDelete();
+    virtual void notifyVisibilityChanged(bool);
+    virtual void onChangedSceneManager();
 };
+}  // namespace scene
+}  // namespace glitch
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
 }
 }
 
@@ -137,36 +216,143 @@ public:
     LevelObject();
     void Load(const Structs::GameObjectBasic& data, glitch::collada::CColladaFactory* factory);
 
-    unsigned char unknown4[0x18 - 0x4];
+    unsigned char unknown4[0x10 - 0x4];
+    glitch::scene::ISceneNode* sceneNode;   // +16
+    unsigned char unknown14[0x18 - 0x14];
     class PhysicAttributes* physics;    // +24
     char* name;                         // +28
     unsigned char unknown32[0x2c - 0x20];
 };
 
+struct b2Vec2 {
+    b2Vec2() {}
+    b2Vec2(float x, float y) : x(x), y(y) {}
+    void SetZero() { x = 0.0f; y = 0.0f; }
+    void Set(float x_, float y_) { x = x_; y = y_; }
+    float Length() const { return sqrtf(x * x + y * y); }
+    float x, y;
+};
+
+struct b2MassData {
+    float mass;
+    b2Vec2 center;
+    float I;
+};
+
+struct b2BodyDef {
+    b2BodyDef()
+    {
+        massData.center.SetZero();
+        massData.mass = 0.0f;
+        massData.I = 0.0f;
+        userData = 0;
+        position.Set(0.0f, 0.0f);
+        angle = 0.0f;
+        linearDamping = 0.0f;
+        angularDamping = 0.0f;
+        allowSleep = true;
+        isSleeping = false;
+        fixedRotation = false;
+        isBullet = false;
+    }
+    b2MassData massData;
+    void* userData;
+    b2Vec2 position;
+    float angle;
+    float linearDamping;
+    float angularDamping;
+    bool allowSleep;
+    bool isSleeping;
+    bool fixedRotation;
+    bool isBullet;
+};
+
+struct b2FilterData {
+    unsigned short categoryBits;
+    unsigned short maskBits;
+    short groupIndex;
+};
+
+enum b2ShapeType { e_unknownShape = -1, e_circleShape, e_polygonShape };
+
+struct b2ShapeDef {
+    b2ShapeDef()
+    {
+        type = e_unknownShape;
+        userData = 0;
+        friction = 0.2f;
+        restitution = 0.0f;
+        density = 0.0f;
+        filter.categoryBits = 0x0001;
+        filter.maskBits = 0xFFFF;
+        filter.groupIndex = 0;
+        isSensor = false;
+    }
+    virtual ~b2ShapeDef() {}
+    b2ShapeType type;
+    void* userData;
+    float friction;
+    float restitution;
+    float density;
+    bool isSensor;
+    b2FilterData filter;
+};
+
+struct b2CircleDef : public b2ShapeDef {
+    b2CircleDef()
+    {
+        type = e_circleShape;
+        localPosition.SetZero();
+        radius = 1.0f;
+    }
+    b2Vec2 localPosition;
+    float radius;
+};
+
 class b2Body {
 public:
-    unsigned short flags;               // +0x00
+    void* CreateShape(b2ShapeDef* def);
+    void SetMassFromShapes();
+    void SetUserData(void* data) { userData = data; }
+    void SetLinearVelocity(const b2Vec2& v) { linearVelocity = v; }
+    void WakeUp()
+    {
+        flags &= ~8;
+        sleepTime = 0.0f;
+    }
+
+    unsigned short flags;       // +0x00
     unsigned char unknown02[0x40 - 0x02];
-    float unknown64;                    // +0x40
-    float unknown68;                    // +0x44
-    float unknown72;                    // +0x48
-    float unknown76;                    // +0x4c
-    float unknown80;                    // +0x50
-    float unknown84;                    // +0x54
+    b2Vec2 linearVelocity;      // +0x40
+    float unknown72;            // +0x48
+    float unknown76;            // +0x4c
+    float unknown80;            // +0x50
+    float unknown84;            // +0x54
     unsigned char unknown58[0x8c - 0x58];
-    float unknown140;                   // +0x8c
-    void* userData;                     // +0x90
+    float sleepTime;            // +0x8c
+    void* userData;             // +0x90
 };
 
 class b2World {
 public:
+    b2Body* CreateBody(const b2BodyDef* def);
     void DestroyBody(b2Body* body);
 };
 
 class Box2DUserInfo {
 public:
+    Box2DUserInfo(LevelObject* object, float, float, float, float, bool, void*, float, float);
     ~Box2DUserInfo();
     static void Free(void* storage);
+
+private:
+    unsigned char unknown0[36];
+};
+
+class GameObjectManager {
+public:
+    void Add(LevelObject* object, int flags);
+    static GameObjectManager* s_gom;
 };
 
 class PhysicAttributes {
@@ -174,10 +360,11 @@ public:
     PhysicAttributes(int type, b2Body* body, bool dynamic);
     ~PhysicAttributes();
     void SetPhysicInfo(const PhysicAttributes& source, int sourceIndex, int targetIndex);
+    void SetIsOnGround(int, bool);
     static b2World* s_world;
 
-private:
-    unsigned char unknown0[88];
+    int index;
+    unsigned char unknown4[88 - 4];
 };
 
 class Character : public LevelObject {
@@ -187,6 +374,8 @@ public:
 
 class Weapon {
 public:
+    int getRange() const;
+
     unsigned char unknown00[0x6c];
     int activeProjectile;               // +0x6c
 };
@@ -214,8 +403,14 @@ public:
     virtual unsigned int getRealTime() const;   // +16
 };
 
+struct SceneManager {
+    unsigned char unknown00[4];
+    glitch::scene::ISceneNode* rootSceneNode;   // +0x04
+};
+
 struct Device {
-    unsigned char unknown00[0x20];
+    unsigned char unknown00[0x1c];
+    SceneManager* sceneManager;                 // +0x1c
     ITimer* timer;                              // +0x20
 };
 
@@ -240,6 +435,7 @@ public:
     void explode(bool drawEffect);
     void setLauncher(Character* character);
     void Load(const Structs::Molotov& data);
+    void launch(Vector3 direction, Vector3 position, bool detonate);
 
 private:
     b2Body* body;             // +44
@@ -253,24 +449,16 @@ private:
     int value76;              // +76
     int launchTimer;          // +80
     int value84;              // +84
-    int value88;              // +88
+    unsigned int value88;     // +88, launch range
     unsigned int timerStart;  // +92
     int value96;              // +96
     bool exploded;            // +100
     bool launched;            // +101
-    bool flag102;             // +102
-    float value104;           // +104
-    float value108;           // +108
-    float value112;           // +112
-    float value116;           // +116
-    float value120;           // +120
-    float value124;           // +124
-    float value128;           // +128
-    float value132;           // +132
-    float value136;           // +136
-    float value140;           // +140
-    float value144;           // +144
-    float value148;           // +148
+    bool flag102;             // +102, aims at the point in value140
+    Vector3 value104;         // +104
+    Vector3 value116;         // +116
+    Vector3 value128;         // +128
+    Vector3 value140;         // +140
     float value152;           // +152
     float value156;           // +156
     float value160;           // +160
@@ -300,9 +488,9 @@ void Molotov::explode(bool drawEffect)
 {
     b2Body* state = body;
     state->flags |= 8;
-    state->unknown140 = 0.0f;
-    state->unknown64 = 0.0f;
-    state->unknown68 = 0.0f;
+    state->sleepTime = 0.0f;
+    state->linearVelocity.x = 0.0f;
+    state->linearVelocity.y = 0.0f;
     state->unknown72 = 0.0f;
     state->unknown76 = 0.0f;
     state->unknown80 = 0.0f;
@@ -380,12 +568,12 @@ Molotov::Molotov()
     value88 = 0;
     timerStart = 0;
     value96 = 0;
-    value128 = 0;
-    value132 = 0;
-    value136 = 0;
-    value140 = 0;
-    value144 = 0;
-    value148 = 0;
+    value128.X = 0;
+    value128.Y = 0;
+    value128.Z = 0;
+    value140.X = 0;
+    value140.Y = 0;
+    value140.Z = 0;
     value152 = 0;
     value156 = 0;
     value160 = 0;
@@ -394,14 +582,95 @@ Molotov::Molotov()
     value172 = 0;
     value176 = 0;
     value180 = 0;
-    value104 = 0;
-    value108 = 0;
-    value112 = 0;
-    value116 = 0;
-    value120 = 0;
-    value124 = 0;
+    value104.X = 0;
+    value104.Y = 0;
+    value104.Z = 0;
+    value116.X = 0;
+    value116.Y = 0;
+    value116.Z = 0;
     value184 = 0;
     value188 = 0;
     value192 = 300.0f;
     Explosion::loadExplosion(0);
+}
+
+// Follows the matched Rocket::launch and Grenade::launch. With flag102 set the throw is shortened so
+// that it lands on the point in value140; a point out of range falls back to the full-range throw.
+// Retail shares the end of that fallback with the plain throw, hence the jump into its block.
+void Molotov::launch(Vector3 direction, Vector3 position, bool detonate)
+{
+    value104 = direction;
+    physics->SetPhysicInfo(*launcher->physics, 0, 0);
+    value116 = value128 = position;
+    launched = true;
+    launchTimer = 0;
+    value84 = 0;
+    glitch::core::CMatrix4 transformation(sceneNode->getAbsoluteTransformation());
+    Application::GetInstance()->device->sceneManager->rootSceneNode->addChild(sceneNode);
+    sceneNode->setRelativeTransformation(transformation);
+    if (direction.getLengthSQ() == 0.0f) {
+        direction = -GetRight();
+    } else {
+        glitch::core::quaternion rotation;
+        rotation.rotationFromTo(direction, Vector3(1, 0, 0));
+        sceneNode->setRotation(rotation);
+    }
+    sceneNode->updateAbsolutePosition(false);
+    sceneNode->setVisible(true);
+    b2BodyDef bodyDefinition;
+    bodyDefinition.position = b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f);
+    bodyDefinition.allowSleep = true;
+    body = PhysicAttributes::s_world->CreateBody(&bodyDefinition);
+    b2CircleDef circle;
+    circle.radius = static_cast<float>(value68) / 100.0f;
+    circle.density = 1.0f;
+    circle.friction = 0.3f;
+    circle.filter.categoryBits = 2;
+    circle.filter.maskBits = 0xffff;
+    circle.filter.groupIndex = physics->index + 1;
+    circle.isSensor = true;
+    body->CreateShape(&circle);
+    body->SetUserData(new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\Weapon\\Molotov.cpp", 195, 0)
+        Box2DUserInfo(this, 0.0f, 0.0f, 0.0f, 0.0f, false, reinterpret_cast<void*>(-1), 0.0f, 0.0f));
+    body->SetMassFromShapes();
+    GameObjectManager::s_gom->Add(this, 0);
+    body->SetLinearVelocity(b2Vec2(static_cast<float>(value64) * direction.X,
+                                   static_cast<float>(value64) * direction.Y));
+    body->WakeUp();
+    physics->SetIsOnGround(0, false);
+    if (detonate)
+        explode(true);
+    float range = static_cast<float>(weapon->getRange());
+    if (static_cast<float>(value88) > range)
+        value88 = static_cast<unsigned int>(range);
+    if (!flag102) {
+        value164 = static_cast<float>(value88);
+        value176 = value164 / static_cast<float>(value64 * 2) * 10.0f;
+    fullRange:
+        value184 = value176 / value192;
+        value188 = position.Z;
+    } else {
+        const Vector3& start = launcher->GetPosition();
+        float deltaY = start.Y - value140.Y;
+        float deltaZ = start.Z - value140.Z;
+        float deltaX = start.X - value140.X;
+        float distance = b2Vec2(deltaX, deltaY).Length();
+        float maxDistance = static_cast<float>(value88);
+        if (maxDistance < distance) {
+            flag102 = false;
+            value176 = maxDistance / static_cast<float>(value64 * 2) * 10.0f;
+            goto fullRange;
+        }
+        if (deltaZ > 0.0f) {
+            value176 = distance / static_cast<float>(value64 * 2) * 10.0f;
+            value184 = value176 / value192 + deltaZ / value192 / (value176 * -2.0f / value192);
+            value188 = position.Z;
+        } else {
+            value176 = distance / static_cast<float>(value64 * 2) * 10.0f;
+            value184 = value176 / value192 + deltaZ / value192 / (value176 * -2.0f / value192);
+            value188 = position.Z;
+        }
+    }
+    value104.Z = 0.0f;
+    sceneNode->setScale(Vector3(1.0f, 1.0f, 1.0f));
 }

@@ -16,6 +16,11 @@ inline void* operator new(unsigned int size, const char* file, int line, int fla
 
 #define HUD_MANAGER_SOURCE "..\\..\\..\\project_vs2008/..\\sources\\Game\\HUD\\CHudManager.cpp"
 
+// The retail linker pooled this string into another unit's .rodata. This unit is built without
+// per-object data sections, so the default section name is spelled out.
+static const char blockingTutorialState[] __attribute__((section(".rodata._ZL21blockingTutorialState"))) =
+    "BlockingTutorial";
+
 namespace glitch {
 namespace video {
 // Byte-aligned colour; assignments are copied with memcpy.
@@ -24,6 +29,11 @@ struct SColor {
 };
 } // namespace video
 } // namespace glitch
+
+namespace std {
+template <class Iterator>
+void sort(Iterator first, Iterator last);
+}
 
 // The update slot is declared but not defined here, so it is IUpdatable's
 // key function and the IUpdatable vtable stays in its own translation unit.
@@ -67,6 +77,7 @@ public:
     void UnRegisterForDrawingOnHUD(IDrawable* drawable);
     void RegisterForUpdate(IUpdatable* updatable);
     void UnRegisterForUpdate(IUpdatable* updatable);
+    void GetScreenScaleFactors(float& x, float& y) const;
 
     unsigned char unobserved0[0x179bc];
     ApplicationDevice* device; // +0x179bc
@@ -75,6 +86,20 @@ public:
 class Weapon {
 public:
     int getWeaponType() const;
+    void show();
+    void hide();
+};
+
+class Character {
+public:
+    void stopShooting();
+};
+
+// The player's vehicle: the flag at +292 selects the health bar instead of the car bar.
+class Vehicle {
+public:
+    unsigned char unobserved0[292];
+    bool showsHealthBar; // +292
 };
 
 class Player {
@@ -98,8 +123,43 @@ public:
     virtual void unknownPlayerSlot14();
     virtual void unknownPlayerSlot15();
     virtual void unknownPlayerSlot16();
-    virtual void unknownPlayerSlot17();
+    virtual Vehicle* getVehicle();       // slot 17 (+68)
     virtual Weapon* getCurrentWeapon(); // slot 18 (+72)
+
+    bool showWeaponSelector();
+    bool isFreeToMove() const
+    {
+        if (state669)
+            return false;
+        return !state459;
+    }
+    bool canUseWeapon() const
+    {
+        if (!isFreeToMove())
+            return false;
+        return !state45a;
+    }
+
+    unsigned char unobserved4[0x449 - 4];
+    bool shooting;                       // +0x449
+    unsigned char unobserved44a[0x459 - 0x44a];
+    bool state459;                       // +0x459
+    bool state45a;                       // +0x45a
+    unsigned char unobserved45b[0x669 - 0x45b];
+    bool state669;                       // +0x669
+};
+
+class MenuManager {
+public:
+    static MenuManager* getInstance();
+    int getDepth() const;
+    bool isCurrentState(const char* name) const;
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
 };
 
 // Bit 0x20 of LevelObject +4 records that the object is tracked on the map.
@@ -109,11 +169,49 @@ public:
     unsigned short flags; // +4
 };
 
-struct HudTouchRegion;
+struct HudTouchRegion {
+    float left;
+    float top;
+    float right;
+    float bottom;
+};
+
+class TouchScreenBase {
+public:
+    static TouchScreenBase* s_touchScreenBase;
+
+    virtual void unobservedSlot0();
+    virtual void unobservedSlot4();
+    virtual void unobservedSlot8();
+    virtual void unobservedSlot12();
+    virtual void unobservedSlot16();
+    virtual void unobservedSlot20();
+    virtual void unobservedSlot24();
+    virtual void unobservedSlot28();
+    virtual void unobservedSlot32();
+    virtual void unobservedSlot36();
+    virtual void unobservedSlot40();
+    virtual void unobservedSlot44();
+    virtual void unobservedSlot48();
+    virtual void unobservedSlot52();
+    virtual long getTouchIDInitiatedInRegion(const HudTouchRegion& region); // +56
+    virtual long getTouchIDInRegion(const HudTouchRegion& region);          // +60
+
+    unsigned int getTouchIDList(long* ids, unsigned int capacity) const;
+};
+
+// Receives the touches that no HUD element used.
+class DefaultTouchReceiver {
+public:
+    virtual void processTouch(long id);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+};
 
 // HUD elements: IUpdatable at +0, IDrawable at +4, ITouchable at +8.
 // Primary slots: destructors +0/+4, update +8, hide +12, show +16,
-// isVisible +20, isBlinking +24, getTouchRegion +28, reset +32.
+// isVisible +20, isBlinking +24, getTouchRegion +28, reset +32,
+// processTouch +40, processTouchRelease +44, isUsed +48.
 class HudElement : public IUpdatable, public IDrawable, public ITouchable {
 public:
     virtual ~HudElement();
@@ -124,6 +222,15 @@ public:
     virtual bool isBlinking() const;
     virtual HudTouchRegion getTouchRegion();
     virtual void reset();
+    virtual void unobservedSlot36();
+    virtual void processTouch(long id);
+    virtual void processTouchRelease();
+    virtual bool isUsed() const;
+
+    void blink(bool enabled, bool restart);
+    void setWasInRegionLastFrame(bool inRegion);
+
+    static int s_dt; // elapsed milliseconds of the current update
 
     // Restart the fade: alpha step at +64 and alpha at +84.
     void poke()
@@ -195,6 +302,17 @@ public:
     void setWeapon(Weapon* weapon);
 };
 
+class RadioToggle : public HudElement {
+public:
+    bool toggled; // +96
+};
+
+class Radio : public HudElement {
+public:
+    unsigned char unobserved96[20];
+    unsigned int radioFlags; // +116
+};
+
 class HudScreen {
 public:
     virtual ~HudScreen();
@@ -250,8 +368,12 @@ public:
     void showCash(bool show);
     void showSpyGauge(bool show);
 
+    unsigned char unobserved4[4];
+    unsigned int componentFlags; // +8
+    bool hasFlag(unsigned int flag) const { return (componentFlags & flag) != 0; }
+
 private:
-    unsigned char storage[20];
+    unsigned char storage[12];
 };
 
 class CFlyingHud : public IHud {
@@ -406,8 +528,8 @@ private:
     HudElement* component104;          // +104
     HudElement* coverButton;           // +108
     HudElement* component112;          // +112
-    HudElement* component116;          // +116
-    HudElement* component120;          // +120
+    RadioToggle* component116;         // +116
+    Radio* component120;               // +120
     HudElement* component124;          // +124
     HudElement* snipingScope;          // +128
     HudElement* component132;          // +132
@@ -432,7 +554,7 @@ private:
     WeaponSelector* weaponSelector;    // +208
     HudElementVector resetElements;    // +212
     int unknown220;                    // +220
-    void* defaultReceiver;             // +224
+    DefaultTouchReceiver* defaultReceiver; // +224
     unsigned int sprintHiddenTime;     // +228
     bool locked;                       // +232
     bool hidden;                       // +233
@@ -652,6 +774,105 @@ void CHudManager::sniping()
         activeHud = sniperHud;
     if (visible)
         activeHud->show();
+}
+
+// Routes the touches to the HUD elements, passes the first unused one to the default receiver,
+// then keeps the driving gauges, the weapon and the attack button in step with the player.
+void CHudManager::update(double elapsed)
+{
+    HudElement::s_dt = static_cast<int>(elapsed);
+    const Application* application = Application::GetInstance();
+    float scaleX = 0.0f;
+    float scaleY = 0.0f;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    if (component116->toggled)
+        component120->radioFlags &= ~1u;
+    else
+        component120->radioFlags |= 1u;
+
+    if (!locked) {
+        TouchScreenBase* screen = TouchScreenBase::s_touchScreenBase;
+        long usedIds[64];
+        long touchIds[64];
+        unsigned int usedCount = 0;
+        for (unsigned int index = 0; index < resetElements.size(); ++index) {
+            HudElement* element = resetElements[index];
+            HudTouchRegion region = element->getTouchRegion();
+            region.left *= scaleX;
+            region.top *= scaleY;
+            region.right *= scaleX;
+            region.bottom *= scaleY;
+            const long touch = screen->getTouchIDInitiatedInRegion(region);
+            if (touch != -1) {
+                if (element->isVisible()) {
+                    element->blink(false, false);
+                    element->processTouch(touch);
+                    usedIds[usedCount++] = touch;
+                }
+            } else if (element->isUsed()) {
+                element->blink(false, false);
+                element->processTouchRelease();
+            }
+            element->setWasInRegionLastFrame(screen->getTouchIDInRegion(region) != -1);
+        }
+        std::sort(usedIds, usedIds + usedCount);
+        const unsigned int touchCount = screen->getTouchIDList(touchIds, 64);
+        if (defaultReceiver) {
+            if (touchCount > usedCount) {
+                for (unsigned int index = 0; index < touchCount; ++index) {
+                    if (index >= usedCount || touchIds[index] != usedIds[index]) {
+                        defaultReceiver->processTouch(touchIds[index]);
+                        break;
+                    }
+                }
+            } else if (defaultReceiver->isUsed()) {
+                defaultReceiver->processTouchRelease();
+            }
+        }
+    }
+
+    if (activeHud == drivingHud && activeHud->isVisible()) {
+        const unsigned int oldFlag = static_cast<CDrivingHud*>(drivingHud)->componentFlags & 0x1000000;
+        if (MenuManager::getInstance()->getDepth() == 0) {
+            static_cast<CDrivingHud*>(drivingHud)->componentFlags |= 0x1000000;
+            static_cast<CDrivingHud*>(drivingHud)->componentFlags |= 16;
+        } else if (MenuManager::getInstance()->getDepth() != 0
+                   && !MenuManager::getInstance()->isCurrentState(blockingTutorialState)) {
+            static_cast<CDrivingHud*>(drivingHud)->componentFlags &= ~0x1000000u;
+            static_cast<CDrivingHud*>(drivingHud)->componentFlags &= ~16u;
+        }
+        if (static_cast<bool>(oldFlag) != static_cast<CDrivingHud*>(drivingHud)->hasFlag(0x1000000)) {
+            drivingHud->hide();
+            drivingHud->show();
+        }
+        if (Player::s_player && Player::s_player->getVehicle() && Player::s_player->getVehicle()->showsHealthBar) {
+            carBar->hide();
+            healthBar->show();
+        } else if (healthBar->isVisible()) {
+            healthBar->hide();
+            carBar->show();
+        }
+    }
+
+    if (Player::s_player) {
+        if (activeHud == initialHud && activeHud->isVisible()) {
+            if (Player::s_player->canUseWeapon()) {
+                Player::s_player->getCurrentWeapon()->show();
+                component80->show();
+            } else {
+                if (Player::s_player->getCurrentWeapon()->getWeaponType() == 10) {
+                    reinterpret_cast<Character*>(reinterpret_cast<unsigned char*>(Player::s_player) + 4)
+                        ->stopShooting();
+                    Player::s_player->shooting = false;
+                }
+                Player::s_player->getCurrentWeapon()->hide();
+                component80->hide();
+            }
+        } else {
+            toggleAttackButton(Player::s_player->showWeaponSelector()
+                               && !ScriptManager::getInstance()->isInCinematic());
+        }
+    }
 }
 
 void CHudManager::setHUDWeapon(Weapon* weapon) { weaponSelector->setWeapon(weapon); }
