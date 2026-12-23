@@ -31170,6 +31170,14 @@
           "kind": "code",
           "address": "0x2bf949"
         },
+        "_ZThn4_N13VirtualButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2bf988"
+        },
+        "_ZN13VirtualButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2bf99d"
+        },
         "_ZThn8_N13VirtualButton19processTouchReleaseEv": {
           "kind": "code",
           "address": "0x2bfa78"
@@ -31185,6 +31193,14 @@
         "_ZN13VirtualButton12processTouchEl": {
           "kind": "code",
           "address": "0x2bfb25"
+        },
+        "_ZThn4_N13VirtualButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2bfd38"
+        },
+        "_ZN13VirtualButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2bfd4d"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -31193,20 +31209,42 @@
         "file_symbol_index": 3818
       },
       "external_functions": {
+        "_ZN10HudElementD2Ev": {
+          "address": "0x2ba845",
+          "size": 48,
+          "sha256": "95fd237514d500d65b431ab42fa9891f90a327a13d8e26c715bf37385a10c30c"
+        },
         "_ZN12EventManager5raiseERK6IEvent": {
           "address": "0x370ffd",
           "size": 110,
           "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
         }
       },
       "external_globals": {
         "_ZN12EventManager14s_eventManagerE": {
           "got_slot": "0x67408c"
         },
+        "_ZTV13VirtualButton": {
+          "got_slot": "0x676e24"
+        },
         "_ZTV15EvVirtualButton": {
           "got_slot": "0x6752ac"
         }
-      }
+      },
+      "kept_weak": [
+        "_ZN13VirtualButtonD0Ev",
+        "_ZN13VirtualButtonD1Ev",
+        "_ZThn4_N13VirtualButtonD0Ev",
+        "_ZThn4_N13VirtualButtonD1Ev"
+      ],
+      "discarded_definitions": [
+        "_ZN13VirtualButtonD2Ev"
+      ]
     },
     "tu-mission-condition-photograph-quickly": {
       "source": "src/game/missions/MissionConditionPhotographQuickly.cpp",
