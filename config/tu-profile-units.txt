@@ -21,5 +21,6 @@ menu-focus-family	profile	profile
 menu-manager-constructors	profile	profile
 objective-update-localization	profile	profile
 setup-render-layer	residual	needs -fno-tree-ch; breaks 5 Car.cpp functions (world, a5ab2af)
+slide-control-process-touch	residual	verified thunk whose target SlideControl::processTouch is unmatched; a TU unit cannot emit the thunk without defining processTouch (misc-1)
 statistics-constructors	profile	profile
 warmup-family	profile	profile
