@@ -199,7 +199,6 @@ file-system-base-trace
 filestream-segment-ext-write
 filesystemglf-open
 filesystemglf-open-savefile
-follow-camera-update
 game-billboard-factory-dtors
 game-factory-dtors
 game-menu-state-structors

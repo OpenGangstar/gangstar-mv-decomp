@@ -105,9 +105,91 @@ public:
     virtual const glitch::core::quaternion& GetRotation() const;
     virtual CameraVector GetRight() const;
     virtual CameraVector GetFront() const;
+    virtual void SetPosition(const CameraVector&);
+    virtual void SetRotation(const CameraVector&);
+    virtual void SetRotation(const glitch::core::quaternion&);
+    virtual void moveTo(LevelObject*);
+    virtual const void* getBody() const;
+    virtual int getMaxHealth() const;
+    virtual int getHealth() const;
+    virtual bool isDead() const;
+    virtual float getSpeed() const;
+    virtual CameraVector getLinearVelocity() const;
+    virtual float getHeight() const;
+    virtual void* getSkinMesh();
+    virtual void* getBoundingBox();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void enable();
+    virtual void disable();
+    virtual void init();
+    virtual void clean();
+    virtual void applyDamage(int, int, LevelObject*);
+    virtual void setAnimation(int, int, bool, int, bool);
+    virtual void setAnimation(int, float, bool, int, int);
+    virtual void setNextAnimation(int, int, bool, int, bool);
+    virtual void debug(glitch::video::IVideoDriver*);
+    virtual void playSFX(int);
     unsigned int unobserved4[3];
     glitch::scene::ISceneNode* sceneNode; // 16; getter bodies independently dereference it.
 };
+
+
+class Character : public LevelObject {
+public:
+    // Actual Character continuation at slot208; unconsumed prototypes provisional.
+    virtual void Load(const void*, void*);
+    virtual void aiSetIntention(int);
+    virtual void finishedStopDriving();
+    virtual bool hasMeleeToken() const;
+    virtual void accelerate(float);
+    virtual void brake(float);
+    virtual void turn(bool, float);
+    virtual void motionPitch(float);
+    virtual bool hasFinishedEnteringVehicle() const;
+    virtual void die(bool, bool);
+    virtual void setWeapon(int);
+    virtual void updatePhysic(int);
+    virtual void updateSceneNode(int);
+    virtual void render();
+    virtual void setVehicle(void*);
+    virtual void* getVehicle() const;
+    virtual bool isCovered() const;
+    virtual void pollForCover();
+    virtual void takeCover();
+    virtual void leaveCover();
+    virtual void setLockTarget(Character*);
+    virtual Character* getLockTarget() const;
+    virtual void setCameraOffset(const CameraVector&);
+    virtual const CameraVector& getCameraOffset() const;
+};
+// Actual Miami constructor/table evidence and pinned WCH PlayerTest primary base.
+// Partial interfaces establish only the Character subobject offset, not full sizes.
+class IMapTrackable {
+public:
+    virtual int getMarkerType() = 0;
+};
+class Player : public IMapTrackable, public Character {
+public:
+    virtual int getMarkerType();
+    virtual ~Player();
+    virtual void Load(const void*, void*);
+    virtual void enable();
+    virtual bool isInSnipingHUD();
+    virtual void leaveCombat();
+    virtual void Update(int);
+    virtual void Stop();
+    virtual void setVehicle(void*);
+    virtual void move(float, float);
+    virtual int getProperty(int) const;
+    virtual void setProperty(int, int);
+    virtual void show(bool);
+};
+namespace glitch { namespace scene {
+class ISceneNode { public: CameraVector getAbsolutePosition() const; };
+} }
+class PhysicAttributes;
+class CameraManager { public: static CameraManager* getInstance(); };
 
 class Camera {
 public:
@@ -124,8 +206,9 @@ public:
     virtual void goToSide(bool);
     void setPosition(const CameraVector&);
     void setLookAt(const CameraVector&);
+    static PhysicAttributes* s_physicAttr;
 protected:
-    LevelObject* target;          // 4, stored by native Camera::init.
+    Character* target;            // 4, stored by native Camera::init.
     CameraVector position;        // 8
     CameraVector lookAt;          // 20
     bool entered;                 // 32, set by enter and cleared by init.
@@ -135,8 +218,7 @@ protected:
 
 class FollowCamera : public Camera {
 public:
-    // update is declared first and defined by follow-camera-update (its own profile);
-    // as the key function it keeps the vtable out of this unit.
+    // update is declared first: the key function, so this unit emits the vtable.
     virtual void update(float);
     virtual void init(LevelObject*, int);
     virtual void enter();
@@ -257,4 +339,68 @@ void FollowCamera::init(LevelObject* owner, int mode)
     _init(owner, mode);
     state44 = false;
     entered = false;
+}
+
+// FollowCamera::update, retired into this unit from the follow-camera-update
+// profile (FollowCameraUpdate.cpp).
+template<class T> static inline const T& observed(const void* p, unsigned offset)
+{
+    return *reinterpret_cast<const T*>(reinterpret_cast<const unsigned char*>(p) + offset);
+}
+static inline CameraVector cameraOffsetFromFacing(const CameraVector& facing)
+{
+    const CameraVector up(0.0f, 0.0f, 1.0f);
+    return CameraVector(-facing.Y * up.Z + facing.Z * up.Y,
+                        -facing.Z * up.X + facing.X * up.Z,
+                        -facing.X * up.Y + facing.Y * up.X);
+}
+void FollowCamera::update(float)
+{
+    if (!entered) {
+        if (!target->sceneNode || !(observed<unsigned>(target->sceneNode, 284) & 1u)) {
+            if (observed<float>(CameraManager::getInstance(), 76) >= 0.25f) {
+                // The observed nonvirtual Character secondary base is at+4.
+                // A language downcast preserves null without raw pointer arithmetic.
+                static_cast<Player*>(target)->show(false);
+            }
+        }
+    }
+    if (!target)
+        return;
+    const void* roadInfo = observed<const void*>(s_physicAttr, 48);
+    if (observed<unsigned short>(roadInfo, 2) == 24573) {
+        _init(target, 0);
+        state44 = true;
+    }
+    const float heightDelta = position.Z - previousHeight;
+    const CameraVector offset = position - target->GetPosition();
+    const int distanceSquared = static_cast<int>(offset.X*offset.X + offset.Y*offset.Y + offset.Z*offset.Z);
+    if (distanceSquared > 202500) {
+        if (state44) {
+            target->setCameraOffset(cameraOffsetFromFacing(getFacing()));
+            state44 = false;
+        }
+    } else {
+        state44 = true;
+    }
+    if (observed<unsigned char>(target, 1654)) {
+        if (observed<Character*>(target, 1612)) {
+            target->setCameraOffset((target->GetPosition()
+                - observed<Character*>(target, 1612)->GetPosition()).normalize());
+        }
+    }
+    const CameraVector cameraOffset = target->getCameraOffset();
+    previousHeight = target->getHeight();
+    CameraVector targetPosition = target->GetPosition();
+    if (observed<unsigned char>(target, 1110)) {
+        const glitch::scene::ISceneNode* scene = observed<const glitch::scene::ISceneNode*>(target, 744);
+        const CameraVector absolutePosition = scene->getAbsolutePosition();
+        const float adjustment = absolutePosition.Z - targetPosition.Z - 91.487701416015625f;
+        targetPosition.Z += adjustment;
+        previousHeight += adjustment;
+    }
+    setPosition(cameraOffset * 450.0f + targetPosition);
+    position.Z = heightDelta + previousHeight;
+    setLookAt(targetPosition);
+    lookAt.Z = previousHeight + 180.0f;
 }

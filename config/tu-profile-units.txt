@@ -16,7 +16,6 @@ character-onspawn	profile	profile
 character-remove-collisions	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
-follow-camera-update	profile	profile
 hit-warning-constructors	profile	profile
 hit-warning-destructors	profile	profile
 hud-manager-blink	profile	profile
