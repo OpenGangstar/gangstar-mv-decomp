@@ -1,6 +1,7 @@
 """got-tools-v3.7.6: bespoke-profile legacy units coexisting with the TU unit of their TU."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -148,10 +149,15 @@ class ProfileListRepositoryTests(unittest.TestCase):
     def test_the_committed_list_is_the_bespoke_profile_units(self):
         lines = r.read_list((ROOT / r.PROFILE_LIST).read_text(encoding="utf-8"))
         units = json.loads((ROOT / "config/android-arm.json").read_bytes())["units"]
-        self.assertEqual(set(lines), r.PROFILE_SEED)
+        # v3.7.7.1: checked by the rules, not compared with the seed. Guard retirement removes seed
+        # lines; residual growth adds residual lines against TU_BASE_REF (default HEAD, so a clean
+        # checkout checks only uncommitted additions; CI sets the PR base).
+        base_ref = os.environ.get("TU_BASE_REF") or "HEAD"
+        if r.resolve_ref(ROOT, base_ref) is None:
+            self.skipTest(f"TU_BASE_REF {base_ref!r} does not resolve")
+        self.assertEqual(r.profile_list_errors(ROOT, {"units": units}, lines, base_ref), [])
         listed, errors = r.parse_coexist(lines)
         self.assertEqual(errors, [])
-        self.assertIn("setup-render-layer", [n for n, k in listed.items() if k == "residual"])
         legacy = set(r.read_list((ROOT / r.LEGACY_LIST).read_text(encoding="utf-8")))
         rows = r.read_tu_rows(ROOT / "config/tu.tsv")
         self.assertEqual(r.check_profile_units(units, listed, legacy, rows), [])

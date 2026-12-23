@@ -355,10 +355,9 @@ def validate_local_extras(spec, root=ROOT):
             # only it calls count as used in miami_tu_v1 (still uncredited, still proven live).
             verified = entry["verified"]
             require(spec.get("verification_mode") == TU_MODE and isinstance(verified, dict)
-                    and set(verified) == {"sha256", "relocations_sha256"} and "padding" not in entry
+                    and set(verified) == {"sha256", "relocations_sha256"}
                     and all(isinstance(v, str) and SHA.fullmatch(v) for v in verified.values()),
-                    f"{name}: verified (sha256, relocations_sha256) is allowed only on a {TU_MODE} local "
-                    "extra without padding")
+                    f"{name}: verified (sha256, relocations_sha256) is allowed only on a {TU_MODE} local extra")
 
 
 def live_rows(retail, base):
@@ -3023,7 +3022,10 @@ def check_verified_local_extras(linked, spec, extras, retail=None):
         entry = local_extras_of(spec).get(extra["name"], {})
         if "verified" not in entry:
             continue
-        require(extra["compiled_size"] == extra["retail_size"] == extra["size"],
+        # v3.7.7.1: the digests cover the function body (the retail clone's size); declared
+        # trailing padding is checked separately against retail, as for any local extra.
+        padding = len(bytes.fromhex(extra.get("padding", "")))
+        require(extra["compiled_size"] == extra["retail_size"] and extra["size"] == extra["retail_size"] + padding,
                 f"{extra['name']}: a verified local extra must compile to its retail clone's size")
         proof[extra["name"]] = compare_with_retail(extra["name"], linked, retail, extra["address"],
                                                    extra["retail_size"], entry["verified"])
@@ -3280,6 +3282,41 @@ def own_rodata_ranges(spec, root=ROOT):
             if item.section == ".rodata" and (item.tu, item.file_symbol_index) == key]
 
 
+TEXT_CONTROL = frozenset(b"\t\n\r")
+
+
+def check_retail_string_span(retail, section, first, nul):
+    """got-tools-v3.7.7.1: retail bytes [first, nul) are one string's text, terminated by the NUL
+    at *nul*: printable ASCII, tab, CR and LF, or valid UTF-8; no retail symbol at a byte after
+    *first* (up to and including the NUL) and no dynamic relocation anywhere in it."""
+    text = retail.read_at(first, nul - first)
+    try:
+        decoded = text.decode("utf-8")
+    except UnicodeDecodeError:
+        decoded = None
+    require(decoded is not None and all(c >= 0x20 and c != 0x7f or c in TEXT_CONTROL for c in text if c < 0x80),
+            f"{section}: the suffix's retail string {first:#x}..{nul:#x} is not one text string "
+            "(non-text bytes before the suffix, such as a jump table)")
+    require(not any(s.st_shndx and first < s.st_value <= nul for s in getattr(retail, "symbols", ())),
+            f"{section}: a retail symbol lies inside the suffix's retail string {first:#x}..{nul:#x}")
+    require(not any(first - 3 < r.location <= nul for r in relocations(retail)),
+            f"{section}: a relocation lies inside the suffix's retail string {first:#x}..{nul:#x}")
+
+
+def rodata_object_ends(retail):
+    """The first address after each sized retail .symtab data object in .rodata."""
+    return {s.st_value + s.st_size for s in getattr(retail, "symbols", ())
+            if s.table == ".symtab" and s.st_type == 1 and s.st_size > 0
+            and 0 < s.st_shndx < len(retail.sections) and retail.sections[s.st_shndx].name == ".rodata"}
+
+
+def follows_retail_object(retail, start):
+    """got-tools-v3.7.7.1: *start* is the first byte after a sized retail data object in .rodata
+    (a symbol-bounded object, such as a LOCAL table with st_size), so a string may begin there
+    without a preceding NUL."""
+    return start in rodata_object_ends(retail)
+
+
 def check_merged_foreign_retail(retail, spec, root=ROOT):
     """got-tools-v3.7.6: a merged_foreign span is one whole NUL-terminated string (NUL padding
     after it; "" is all NULs) starting on a retail string boundary, in retail .rodata outside the
@@ -3303,9 +3340,16 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
         if suffix:
             # Suffix-merged: the whole compiled string (NUL included) is the tail of a longer retail
             # string and ends exactly at its NUL terminator; padding follows the rule below.
+            # v3.7.7.1: the walk back also stops after a sized retail object (IGPUpdater's 4-byte
+            # "\r\n\r\n" arrays end where the "GET %s ..." string holding emptyText begins).
+            ends = rodata_object_ends(retail)
             first = start
-            while first > owner.sh_addr and retail.read_at(first - 1, 1) != b"\0":
+            while first > owner.sh_addr and retail.read_at(first - 1, 1) != b"\0" and first not in ends:
                 first -= 1
+            # got-tools-v3.7.7.1: the walked-back span is one retail string: text bytes only
+            # (printable ASCII, tab, CR, LF or valid UTF-8), no retail symbol after its first
+            # byte and no relocation in it. Jump-table words before a string are not a string.
+            check_retail_string_span(retail, section, first, start + end)
             require(not any(a < start + size and first < b for a, b in own),
                     f"{section}: the retail string holding the suffix lies in the unit's own TU .rodata")
         require(size == end + 1 or (size - (end + 1) < 4 and (start + size) % 4 == 0),
@@ -3314,7 +3358,8 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
         require(not any(s.name != "$d" and s.st_shndx and start + end + 1 <= s.st_value < start + size
                         for s in getattr(retail, "symbols", ())),
                 f"{section}: merged_foreign padding carries a retail symbol")
-        require(suffix or start == owner.sh_addr or retail.read_at(start - 1, 1) == b"\0",
+        require(suffix or start == owner.sh_addr or retail.read_at(start - 1, 1) == b"\0"
+                or follows_retail_object(retail, start),
                 f"{section}: merged_foreign span does not start on a retail string boundary")
         require(not any(a < start + size and start < b for a, b in own),
                 f"{section}: merged_foreign span lies in the unit's own TU .rodata")

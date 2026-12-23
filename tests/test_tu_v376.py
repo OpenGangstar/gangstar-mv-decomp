@@ -42,6 +42,12 @@ def merged(address, data, **extra):
 
 
 class MergedForeignTests(unittest.TestCase):
+    def setUp(self):
+        # The fake images carry no dynamic relocations (retail .rodata has none either).
+        patcher = patch.object(g, "relocations", return_value=[])
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     #            0x100: "own\0"  0x104: "abc\0" + pad  0x10c: "\0\0\0\0" ("")  0x110: "xabc\0..."
     IMAGE = Rodata(0x100, b"own\0" + b"abc\0" + bytes(4) + bytes(4) + b"xabc\0" + b"abc\0" + bytes(3))
     # 0x115: "abc" again, after a NUL: a boundary copy; 0x111: "abc" inside "xabc", not one.
@@ -446,6 +452,66 @@ class SuggestLocalExtraCallTests(unittest.TestCase):
             unit = g.suggest(spec, compiled, Retail())
         self.assertNotIn("external_functions", unit)
         self.assertEqual(list(unit["local_extras"]), [stand_in])
+
+class SuffixTextTests(unittest.TestCase):
+    """got-tools-v3.7.7.1: a suffix's walked-back retail span must be one text string."""
+
+    def run_check(self, image, address, data, suffix=True, relocs=()):
+        spec = {"verification_mode": r.TU_MODE, "tu": VEHICLE,
+                "local_rodata": merged(address, data, **({"suffix": True} if suffix else {}))}
+        with patch.object(g, "own_rodata_ranges", return_value=[]), \
+                patch.object(g, "relocations", return_value=list(relocs)):
+            g.check_merged_foreign_retail(image, spec)
+
+    def test_crlf_terminated_predecessor_is_text(self):
+        # emptyText at 0x5fb19c: "" as the tail of "...GPClient\r\n\r\n".
+        image = Rodata(0x5fb190, b"GPClient\r\n\r\n\0\0\0\0")
+        self.run_check(image, 0x5fb19c, b"\0\0\0\0")
+        self.run_check(Rodata(0x500, b"a\tb\r\n%f\0"), 0x505, b"%f\0")
+
+    def test_walk_back_stops_after_a_sized_object(self):
+        # IGPUpdater: 4-byte "\r\n\r\n" arrays (no NUL) end where "GET ...\r\n\r\n" begins.
+        image = Rodata(0x900, b"\r\n\r\n" + b"GET\r\n\r\n\0\0\0\0")
+        image.sections = [None, image.rodata]
+        array = Symbol("_ZZN1A1fEvE4C.34", 0x900, 4, 1, 0, 1)
+        image.symbols = [array]
+        self.run_check(image, 0x90b, b"\0")
+        array.st_size, array.st_value = 0, 0x902  # unsized, mid-run: a symbol inside the walked span
+        with self.assertRaisesRegex(ValueError, "retail symbol lies inside"):
+            self.run_check(image, 0x90b, b"\0")
+
+    def test_utf8_predecessor_is_text(self):
+        korean = "\ud55c\uad6d up".encode()
+        image = Rodata(0x600, korean + b"\0")
+        self.run_check(image, 0x600 + len(korean) - 2, b"up\0")
+
+    def test_jump_table_predecessor_refused(self):
+        # SoundManager "%f" at 0x5bab30: jump-table words (..d1 ff a2 02 d1 ff) precede it.
+        image = Rodata(0x5bab24, bytes.fromhex("b802d1ff5a02d1ffa202d1ff") + b"%f\0\0")
+        with self.assertRaisesRegex(ValueError, "is not one text string"):
+            self.run_check(image, 0x5bab30, b"%f\0\0")
+        # Words that are all printable still fail on a symbol or a relocation inside the span.
+        image = Rodata(0x700, b"ABCDxx%f\0\0")
+        image.symbols = [Symbol("$d", 0x704, 0, 0, 0, 1)]
+        with self.assertRaisesRegex(ValueError, "retail symbol lies inside"):
+            self.run_check(image, 0x706, b"%f\0")
+        image.symbols = []
+        with self.assertRaisesRegex(ValueError, "relocation lies inside"):
+            self.run_check(image, 0x706, b"%f\0", relocs=[Relocation(".rel.dyn", ".dynsym", 0, 0x700, 23, 0, None)])
+        self.run_check(image, 0x706, b"%f\0")
+
+    def test_string_after_a_sized_retail_object(self):
+        image = Rodata(0x800, bytes.fromhex("b802d1ff5a02d1ff") + b"%f\0\0")
+        image.sections = [None, image.rodata]
+        with self.assertRaisesRegex(ValueError, "does not start on a retail string boundary"):
+            self.run_check(image, 0x808, b"%f\0\0", suffix=False)
+        table = Symbol("_ZL5table", 0x800, 8, 1, 0, 1)
+        table.table = ".symtab"
+        image.symbols = [table]
+        self.run_check(image, 0x808, b"%f\0\0", suffix=False)
+        table.st_size = 4  # ends before the string
+        with self.assertRaisesRegex(ValueError, "does not start on a retail string boundary"):
+            self.run_check(image, 0x808, b"%f\0\0", suffix=False)
 
 
 if __name__ == "__main__":
