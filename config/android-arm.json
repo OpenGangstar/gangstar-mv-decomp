@@ -60197,6 +60197,10 @@
         "_ZN23AnimatorTreeNodeBlenderI19AnimatorTreeNodeSetS_IS_IS0_S0_ES0_EEC1EPN6glitch5scene10ISceneNodeEP17SceneAnimationSeti": {
           "kind": "code",
           "address": "0x3341bd"
+        },
+        "_ZN20AnimatorTreeSelector19enableInterpolationEb": {
+          "address": "0x332c59",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",

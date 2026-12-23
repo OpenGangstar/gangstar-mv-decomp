@@ -418,6 +418,12 @@ struct TreeNode {
     void* node;
 };
 
+// The part of an animator that holds its interpolation switch.
+struct InterpolationState {
+    unsigned char unknown0[12];
+    int disabled; // +12
+};
+
 class AnimatorTreeSelector {
 public:
     AnimatorTreeSelector();
@@ -430,6 +436,7 @@ public:
     void setBlenderWeight(int blender, int index, float weight);
     void setMainScale(float scale);
     void setSubScale(float scale);
+    void enableInterpolation(bool enable);
     void setBlend9Weights(int base, float x, float y);
     void setBlend2Weights(int clip, float x, float y);
     void selectTree(bool sub, bool keepState);
@@ -515,6 +522,64 @@ void AnimatorTreeSelector::setSubScale(float scale)
 {
     if (Animator* animator = animators[1])
         animator->getControl()->setScale(scale);
+}
+
+static inline int opposite(bool value)
+{
+    return !value;
+}
+
+static inline void setInterpolationDisabled(TreeNode* nodes, int index, int disabled)
+{
+    static_cast<InterpolationState*>(nodes[index].node)->disabled = disabled;
+}
+
+// Switches interpolation on or off in every animator of the trees.
+void AnimatorTreeSelector::enableInterpolation(bool enable)
+{
+    const int disabled = opposite(enable);
+    InterpolationState* first =
+        static_cast<InterpolationState*>(reinterpret_cast<TreeNode*>(trees[0])[0].node);
+    if (first->disabled == disabled)
+        return;
+    first->disabled = disabled;
+    if (TreeNode* nodes = reinterpret_cast<TreeNode*>(trees[2])) {
+        setInterpolationDisabled(nodes, 1, disabled);
+        setInterpolationDisabled(nodes, 2, disabled);
+        setInterpolationDisabled(nodes, 0, disabled);
+    }
+    if (TreeNode* nodes = reinterpret_cast<TreeNode*>(trees[1])) {
+        setInterpolationDisabled(nodes, 1, disabled);
+        setInterpolationDisabled(nodes, 2, disabled);
+        setInterpolationDisabled(nodes, 0, disabled);
+    }
+    if (TreeNode* nodes = reinterpret_cast<TreeNode*>(trees[3])) {
+        setInterpolationDisabled(nodes, 2, disabled);
+        setInterpolationDisabled(nodes, 3, disabled);
+        setInterpolationDisabled(nodes, 1, disabled);
+        setInterpolationDisabled(nodes, 4, disabled);
+        setInterpolationDisabled(nodes, 0, disabled);
+    }
+    if (TreeNode* nodes = reinterpret_cast<TreeNode*>(trees[4])) {
+        setInterpolationDisabled(nodes, 1, disabled);
+        setInterpolationDisabled(nodes, 4, disabled);
+        setInterpolationDisabled(nodes, 5, disabled);
+        setInterpolationDisabled(nodes, 3, disabled);
+        setInterpolationDisabled(nodes, 6, disabled);
+        setInterpolationDisabled(nodes, 2, disabled);
+        setInterpolationDisabled(nodes, 0, disabled);
+    }
+    if (TreeNode* nodes = reinterpret_cast<TreeNode*>(trees[5])) {
+        setInterpolationDisabled(nodes, 2, disabled);
+        setInterpolationDisabled(nodes, 5, disabled);
+        setInterpolationDisabled(nodes, 6, disabled);
+        setInterpolationDisabled(nodes, 4, disabled);
+        setInterpolationDisabled(nodes, 7, disabled);
+        setInterpolationDisabled(nodes, 3, disabled);
+        setInterpolationDisabled(nodes, 1, disabled);
+        setInterpolationDisabled(nodes, 8, disabled);
+        setInterpolationDisabled(nodes, 0, disabled);
+    }
 }
 
 // The eight 2D sectors pick two directional clips around the base clip and
