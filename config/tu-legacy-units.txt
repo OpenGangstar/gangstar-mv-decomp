@@ -277,8 +277,6 @@ gs3dstuff-stubs
 gs3dstuff-tear-down
 gs3dstuff-test-segment
 gs3dstuff-update-visibility
-gsfade-draw2d
-gsfade-update
 gsloading-trivial
 helicopter-apply-stop-condition
 helicopter-constructors

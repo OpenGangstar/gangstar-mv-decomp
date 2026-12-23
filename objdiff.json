@@ -1064,11 +1064,6 @@
       "base_path": "build/android-arm/base/application-registration.elf"
     },
     {
-      "name": "gsfade-draw2d",
-      "target_path": "build/android-arm/target/gsfade-draw2d.o",
-      "base_path": "build/android-arm/base/gsfade-draw2d.elf"
-    },
-    {
       "name": "event-accessors",
       "target_path": "build/android-arm/target/event-accessors.o",
       "base_path": "build/android-arm/base/event-accessors.o"
@@ -3079,11 +3074,6 @@
       "base_path": "build/android-arm/base/safe-delete-array.objdiff.elf"
     },
     {
-      "name": "gsfade-update",
-      "target_path": "build/android-arm/target/gsfade-update.o",
-      "base_path": "build/android-arm/base/gsfade-update.objdiff.elf"
-    },
-    {
       "name": "gsloading-trivial",
       "target_path": "build/android-arm/target/gsloading-trivial.o",
       "base_path": "build/android-arm/base/gsloading-trivial.objdiff.elf"
@@ -3892,6 +3882,11 @@
       "name": "tu-gsfailure",
       "target_path": "build/android-arm/target/tu-gsfailure.o",
       "base_path": "build/android-arm/base/tu-gsfailure.objdiff.elf"
+    },
+    {
+      "name": "tu-gsfade",
+      "target_path": "build/android-arm/target/tu-gsfade.o",
+      "base_path": "build/android-arm/base/tu-gsfade.objdiff.elf"
     }
   ]
 }

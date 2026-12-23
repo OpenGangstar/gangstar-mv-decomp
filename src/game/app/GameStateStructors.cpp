@@ -14,23 +14,6 @@ public:
     virtual void ctor(const StateMachine*);
 };
 
-class GSFade : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSFade();
-    virtual ~GSFade();
-
-private:
-    int phase;         // +4
-    int duration;      // +8
-    int remaining;     // +12
-    Vehicle* vehicle;  // +16
-};
-
-GSFade::GSFade() : duration(0), remaining(0) {}
-
-GSFade::~GSFade() {}
-
 class GSIGP : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);
