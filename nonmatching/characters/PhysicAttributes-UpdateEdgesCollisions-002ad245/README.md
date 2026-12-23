@@ -1,32 +1,52 @@
-# PhysicAttributes::UpdateEdgesCollisions(int): nonmatching (GOT row)
+# PhysicAttributes::UpdateEdgesCollisions research
 
-- Target: `_ZN16PhysicAttributes21UpdateEdgesCollisionsEi`, Miami Thumb 0x2ad245, 636 bytes.
-- Mode: `miami_got_generic_v1`. GOT globals are `s_world`, `s_heightmapIndex` and `s_neighbors`.
-- Source: `PhysicAttributesUpdateEdgesCollisions.cpp`, adapted from WCH `PhysicAttributes.cpp:498`.
-- Flags: Miami Thumb set plus `-fno-rtti`.
+Inactive patch against `src/game/world/PhysicAttributes.cpp` for
+`_ZN16PhysicAttributes21UpdateEdgesCollisionsEi` (0x2ad244, 636 bytes). No credit. The body
+teardown is adapted from gangstar-wch 69988911f45f44aa0abe5305ed57be7161e1d984,
+src/game/characters/PhysicAttributes.cpp:586 (see src/game/world/WCH-LICENSE.txt).
 
-The semantics are decoded completely:
-- Body teardown goes through Box2DUserInfo's dtor and its `Free` operator delete.
-- Three own vertices are added.
-- Packed neighbours are 13-bit triangle numbers plus a 3-bit region.
-- A direct neighbour vertex is added, followed by a triangle-fan walk around each edge vertex.
+Measured on the object file, not linked: 624 bytes against 636, 293 listing lines against 301,
+86 lines that differ after register numbers are masked and 51 that differ only in registers.
+The frame (68 bytes), the slots, the teardown loop, the fan walk and the tail agree in
+structure. With the patch every other selected function of the unit keeps its retail bytes.
 
-## Status
+## Facts from the listing
 
-The `--measure` result is `obj_size=660` against `retail_size=636`, with `non_reloc_diff` ≈ 500. Remaining differences:
+- The function removes the twelve bodies of the record, adds the shapes of its own three corners,
+  adds the outer corner of each neighbour, and walks the triangle fan around each corner.
+- The division of the record's surface is unsigned and cut to 16 bits; the division inside the
+  walk is signed. The walked surface is therefore an int and the record's a ushort.
+- After a step the walk continues with edge 1, without testing the edge count.
 
-1. The fan-walk index `j` wraps branchlessly in the compiled output (`lsrs/adcs/rsbs/ands`, which is `j = j <= 2 ? j : 0`). Retail uses `cmp r4,#2; ble body; b reset`, where `reset: movs r4,#0`.
-2. Compiled code tests the region before the triangle in the "same as previous triangle" check. Retail compares the triangle first.
-3. Stack-slot and register assignment differ: retail keeps the GOT base at sp+4 and the 0x1fff mask in fp.
+Ghidra gave the same control flow; the types above come from the listing.
 
-## Attempts (pool round 2026-12-15, worker audio)
+## Attempts (6, the limit)
 
-1. Initial WCH-shaped walk with `if (++j > 2) j = 0`.
-2. Interleaved `vertices[]` stores, with packed values typed `unsigned int`. This gives `lsrs` as in retail.
-3. A `for (;;) { for (j = 0; j < 3; ++j) ... }` walk, with `j = 0; break;` after a step. Still if-converted.
+1. WCH-shaped walk with `if (++j > 2) j = 0` (worker audio).
+2. Interleaved `vertices[]` stores, unsigned int packed values (audio).
+3. `for (;;)` around a counted edge loop (audio): 660 bytes, the edge reset is if-converted.
+4. The outer loop as `while (surface != kNoSurface)`: 632 bytes, no if-conversion.
+5. The outer loop as `while (!finished)`, int surfaces, region compared before surface:
+   624 bytes, the walk agrees.
+6. **Kept:** as 5, with the own corners read from `vertices[]` instead of three locals: same
+   bytes as 5, and the unit's GetRandomDestination no longer changes.
 
-## Next hypothesis
+## Findings
 
-Something must stop ifcvt from merging the outer reset into the inner exit. Candidates:
-- An outer-loop statement that only looks trivial.
-- Different types for the triangle and region pair, such as an unpacking inline returning a struct, which might also fix the comparison order.
+- GCC 4.4 merges the header of the outer loop into the inner loop when it only holds PHI nodes
+  (mergephi1 and mergephi2). The reset `j = 0` then has one predecessor and becomes branchless.
+  A loop condition that only vrp1 or dom1 can remove keeps the header, and if-conversion then
+  stops because the branch leaves the inner loop.
+- The exits through the flag also give the outer loop several back edges. Without them GCC
+  predicts the edge from the edge test to the outer header as a loop branch (86%), and the
+  `ble`/`b` pair comes out inverted.
+- fold-const turns `a && b` over plain locals into `a & b` and the operands come out reversed.
+
+## Open
+
+- The first corner test: retail compares `own[surface]` with the candidate, this source the
+  candidate with `own[surface]`. The order follows SSA version numbers; here the preloaded value
+  gets a new, higher number.
+- Retail keeps the record's region in r7 and spills the s_neighbors value over the corner loop.
+  This source keeps that value in r5 and the region in r8. The schedule of the corner loads and
+  of the first division follows from the registers.
