@@ -6,6 +6,7 @@
 achievement-update-rule	profile	profile
 achievement-update-stat	profile	profile
 achievements-localization	profile	profile
+android-touch-event	residual	AndroidTouchEvent needs -fno-data-sections for its anchored .bss statics; the app.cpp TU unit needs -fdata-sections for its named .rodata arrays (legacy-a)
 application-instance	profile	profile
 buffer-stream-constructors	profile	profile
 buffer-stream-read-string	profile	profile
