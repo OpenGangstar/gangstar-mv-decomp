@@ -58,25 +58,6 @@ GSIGP::GSIGP() {}
 
 GSIGP::~GSIGP() {}
 
-class GSInterruptLoading : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSInterruptLoading();
-    virtual ~GSInterruptLoading();
-
-    static bool IsLoading;
-};
-
-GSInterruptLoading::GSInterruptLoading()
-{
-    IsLoading = true;
-}
-
-GSInterruptLoading::~GSInterruptLoading()
-{
-    IsLoading = false;
-}
-
 class GSMinisave : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);

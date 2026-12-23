@@ -4197,6 +4197,11 @@
       "name": "tu-gs-car-rental-menu",
       "target_path": "build/android-arm/target/tu-gs-car-rental-menu.o",
       "base_path": "build/android-arm/base/tu-gs-car-rental-menu.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-interrupt-loading",
+      "target_path": "build/android-arm/target/tu-gs-interrupt-loading.o",
+      "base_path": "build/android-arm/base/tu-gs-interrupt-loading.objdiff.elf"
     }
   ]
 }
