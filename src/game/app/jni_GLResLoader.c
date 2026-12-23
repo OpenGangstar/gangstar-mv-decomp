@@ -30,7 +30,7 @@ static jmethodID getResLengthID __attribute__((used));
 // Retail keeps one copy of this signature, in DebugConsole.cpp's .rodata
 // (0x5c5f80); its own section lets it be placed there.
 static const char stringToIntSignature[]
-    __attribute__((section(".rodata._ZL20stringToIntSignature"))) = "(Ljava/lang/String;)I";
+    __attribute__((section(".rodata.stringToIntSignature"))) = "(Ljava/lang/String;)I";
 
 void Java_com_gameloft_android_TBFV_GloftGMHP_ML_GLResLoader_nativeInit(JNIEnv* env, jclass clazz)
 {

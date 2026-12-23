@@ -79476,7 +79476,7 @@
           "size": 108,
           "sha256": "19541010197f81a5dac803edbecfda29ef30301507ff73a929ecca7d9c3ce43b"
         },
-        ".rodata._ZL20stringToIntSignature": {
+        ".rodata.stringToIntSignature": {
           "address": "0x5c5f80",
           "size": 24,
           "sha256": "dcdd6bc7cd09e90415b8c64d20442c32180eaefbbce5e4995f694c58ece9c9a9",
