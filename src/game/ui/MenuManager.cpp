@@ -6,9 +6,6 @@
 // src/game/rendering/RenderFX.h. Their MIT notice is retained in
 // ../rendering/WCH-LICENSE.txt. Functions without a WCH counterpart are
 // reconstructed from Miami retail assembly.
-//
-// hideTutorial and showTutorial stay in the residual unit
-// menu-manager-tutorial-push (see config/tu-profile-units.txt).
 // The cheat getters and pop are folded in from the legacy-b pool worker, isChapterTexture
 // and formatMenuFXText from ui-2 and StrToLower from misc-2.
 //
@@ -577,6 +574,7 @@ static const char textWidthMember[]
     __attribute__((section(".rodata._ZL15textWidthMember"))) = "textWidth";
 static const char menuManagerSourcePath[]
     __attribute__((section(".rodata._ZL21menuManagerSourcePath"))) = "..\\..\\..\\project_vs2008/..\\sources\\Game\\Menus\\MenuManager.cpp";
+static const char tutorialStateName[] = "Tutorial";
 
 void MenuManager::resetSwipe()
 {
@@ -899,6 +897,8 @@ void MenuManager::popTo(const char* name, bool popTarget, bool silent)
     pop(silent);
 }
 
+void MenuManager::hideTutorial() { popTo(tutorialStateName, true, true); }
+
 void MenuManager::closeTutorial()
 {
     tutorialActive = false;
@@ -930,6 +930,12 @@ void MenuManager::push(const char* name, bool keep)
     if (strcmp(name, menuMapStateName) == 0)
         mapDepth = getDepth();
     menuFX->GetCurrentState()->UpdateLocalization();
+}
+
+void MenuManager::showTutorial()
+{
+    tutorialActive = true;
+    push(tutorialStateName, true);
 }
 
 void MenuManager::popAll(bool silent)

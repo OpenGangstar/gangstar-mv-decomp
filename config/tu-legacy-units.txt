@@ -13,7 +13,6 @@ file-manager-names
 hud-manager-blink
 level-object-node-pool-ids
 libpng-probe
-menu-manager-tutorial-push
 objective-update-localization
 setup-render-layer
 slide-control-process-touch

@@ -1476,53 +1476,6 @@
         "_ZNK4Cash6draw2dEv"
       ]
     },
-    "menu-manager-tutorial-push": {
-      "source": "src/game/ui/MenuManagerTutorialPush.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11MenuManager12hideTutorialEv": {
-          "kind": "code",
-          "address": "0x355419"
-        },
-        "_ZN11MenuManager12showTutorialEv": {
-          "kind": "code",
-          "address": "0x3554dd"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN11MenuManager4pushEPKcb": {
-          "address": "0x355465",
-          "size": 120,
-          "sha256": "74aa0d9d0bea29c62775b62d1e2b8b938ea9cc15061bef8f6c67f0b6935c6688"
-        },
-        "_ZN11MenuManager5popToEPKcbb": {
-          "address": "0x3553c5",
-          "size": 82,
-          "sha256": "51b01d6a1140ee09722a555cc3844e8da9a2f1cbb3fff128f7ad507658b2962e"
-        }
-      },
-      "local_rodata": {
-        ".rodata.str1.4": {
-          "address": "0x5b875c",
-          "size": 12,
-          "sha256": "03ba156d030fb33fae9b1fe55a86f66d2314083fdb6ffa9ab0decde92f7d21ec"
-        }
-      }
-    },
     "tu-vehicle": {
       "source": "src/game/vehicles/Vehicle.cpp",
       "flags": [
@@ -44645,6 +44598,14 @@
         "_Z12fs_open_funcPKcS0_": {
           "kind": "code",
           "address": "0x3569ed"
+        },
+        "_ZN11MenuManager12hideTutorialEv": {
+          "kind": "code",
+          "address": "0x355419"
+        },
+        "_ZN11MenuManager12showTutorialEv": {
+          "kind": "code",
+          "address": "0x3554dd"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -44685,11 +44646,6 @@
           "address": "0x3564cd",
           "size": 376,
           "sha256": "bbffee62b4400bcb0a2b677d85d03ccc7c5cefb42e9d8ddb80bf4e9efd54ded6"
-        },
-        "_ZN11MenuManager12hideTutorialEv": {
-          "address": "0x355419",
-          "size": 28,
-          "sha256": "20169b60357402edc02c21a838256168bbd0ea188a026bbc2643eafe49d81375"
         },
         "_ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb": {
           "address": "0x354c21",
@@ -44995,6 +44951,14 @@
           "address": "0x5c3074",
           "size": 8,
           "sha256": "dfc91f7e8abb70a724862883965bdb5e8140bde1a3a0af94fefd6b65091800b0"
+        },
+        ".rodata._ZL17tutorialStateName": {
+          "address": "0x5b875c",
+          "size": 12,
+          "sha256": "03ba156d030fb33fae9b1fe55a86f66d2314083fdb6ffa9ab0decde92f7d21ec",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
         }
       },
       "local_data": {
