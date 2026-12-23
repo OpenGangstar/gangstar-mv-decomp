@@ -73651,32 +73651,6 @@
           "got_slot": "0x674eb8"
         }
       },
-      "local_rodata": {
-        ".rodata._ZL13logoLatinPath": {
-          "address": "0x5b8df8",
-          "size": 12,
-          "sha256": "5672eab8ad571f4b6896fe46b13abddd2790744d716ce663ee3444f246167640",
-          "merged_foreign": true
-        },
-        ".rodata._ZL14logoKoreanPath": {
-          "address": "0x5b8e04",
-          "size": 12,
-          "sha256": "1e15a2bbe07b788c126ab905e612616a88d0323d8cdfbf7b99b66d37ab36504d",
-          "merged_foreign": true
-        },
-        ".rodata._ZL16logoJapanesePath": {
-          "address": "0x5b8e10",
-          "size": 16,
-          "sha256": "ca3a641b4831b43152bcd871bccf9603c82351c3d531b5d5ee054d8b0248d892",
-          "merged_foreign": true
-        },
-        ".rodata._ZL12mainMenuName": {
-          "address": "0x5b8e20",
-          "size": 12,
-          "sha256": "64a96d91622ff456b0f6f67c6ef34d6404caf214634821920cc9b9e7aab19f66",
-          "merged_foreign": true
-        }
-      },
       "extra_definitions": [
         "_ZTV10GSMainMenu"
       ],
@@ -73684,6 +73658,13 @@
         "_ZTV10GSMainMenu": {
           "sha256": "35033961ac9fcae87714da0b0feec90ca7864668ee08d17328748c964ba56ed8",
           "relocations_sha256": "0671b16ffd1968e67eb9b8bd643bc73b8e605fc7e483221d922abaf890a129a1"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5b8df8",
+          "size": 52,
+          "sha256": "1fcc999670751faafc376464854f57a3b03b11b37c14087b4f9d6cba99aa9fb4"
         }
       }
     },

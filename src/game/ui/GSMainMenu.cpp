@@ -7,6 +7,12 @@
 // retail address order. GSMainMenu::ctor is GSMainMenu's key function, so
 // this file emits _ZTV10GSMainMenu, as retail does; it justifies the
 // header-inline IsKindOf (retail WEAK). State-kind identifier: GSMainMenu 3.
+//
+// ctor, dtor and update are defined in that order: GCC 4.4 assembles them
+// in reverse, which gives retail's update, dtor, ctor order and pools the
+// logo and menu names in .rodata.str1.4 as retail does (LogoLatin,
+// LogoKorean, LogoJapanese, MainMenu). The names are plain string literals,
+// as in WCH.
 
 namespace glitch {
 namespace core {
@@ -187,11 +193,6 @@ private:
     int unknown16;
 };
 
-static const char logoLatinPath[] = "LogoLatin";
-static const char logoKoreanPath[] = "LogoKorean";
-static const char logoJapanesePath[] = "LogoJapanese";
-static const char mainMenuName[] = "MainMenu";
-
 GSMainMenu::GSMainMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
 
 GSMainMenu::~GSMainMenu() {}
@@ -200,26 +201,33 @@ void GSMainMenu::draw(const StateMachine*) {}
 
 void GSMainMenu::draw2d(const StateMachine*) {}
 
-// Selects the title logo for the current string pack: 6 shows the Korean
-// logo, 5 the Japanese one, and every other pack the Latin one.
-void GSMainMenu::update(StateMachine*)
+// Does not load the save here: freezes the running scripts, starts
+// main-menu script 81, hides the HUD and title logos and moves the sound
+// listener far away.
+void GSMainMenu::ctor(const StateMachine*)
 {
-    if (!MenuManager::getInstance()->areAnimsEnabled())
-        MenuManager::getInstance()->enableAnims(true);
-
-    if (Application::GetInstance()->GetStringManager()->GetCurrentPack() == 6) {
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoLatinPath, false);
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoKoreanPath, true);
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoJapanesePath, false);
-    } else if (Application::GetInstance()->GetStringManager()->GetCurrentPack() == 5) {
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoLatinPath, false);
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoKoreanPath, false);
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoJapanesePath, true);
-    } else {
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoLatinPath, true);
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoKoreanPath, false);
-        MenuManager::getInstance()->getMenuFX()->SetVisible(logoJapanesePath, false);
-    }
+    Application::GetInstance();
+    TouchScreenBase::s_touchScreenBase->clear();
+    MenuManager::getInstance()->push("MainMenu", true);
+    Application::GetInstance()->SetDrawAll(false);
+    Application::GetInstance()->SetDrawAll(true);
+    ScriptManager::getInstance()->freezeRunningScripts(0, Player::ContextNone, -1);
+    pScriptMainMenu = ScriptManager::getInstance()->getScript(81, Script::TypeDefault);
+    if (pScriptMainMenu)
+        pScriptMainMenu->run();
+    ScriptManager::s_isInMenu = true;
+    CHudManager* hud = CHudManager::s_hudManager;
+    hud->hide();
+    hud->lock();
+    StateMachine::s_isInMainMenu = true;
+    MenuManager::getInstance()->getMenuFX()->SetVisible("LogoLatin", false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("LogoKorean", false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("LogoJapanese", false);
+    CameraManager::getInstance()->touchScreenInputs = false;
+    const glitch::core::vector3d<float> position(-1000000.0f, 1000000.0f, 0.0f);
+    const glitch::core::vector3d<float> up(0.0f, 1.0f, 0.0f);
+    const glitch::core::vector3d<float> forward(0.0f, 0.0f, 1.0f);
+    SoundManager::getInstance()->setListenerPos(position, up, forward);
 }
 
 // Restores the game state on leaving the main menu: camera target,
@@ -245,37 +253,30 @@ void GSMainMenu::dtor(const StateMachine*)
     hud->show();
     StateMachine::s_isInMainMenu = false;
     GS3DStuff::streamingInit();
-    MenuManager::getInstance()->getMenuFX()->SetVisible(logoLatinPath, false);
-    MenuManager::getInstance()->getMenuFX()->SetVisible(logoKoreanPath, false);
-    MenuManager::getInstance()->getMenuFX()->SetVisible(logoJapanesePath, false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("LogoLatin", false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("LogoKorean", false);
+    MenuManager::getInstance()->getMenuFX()->SetVisible("LogoJapanese", false);
     CameraManager::getInstance()->touchScreenInputs = true;
 }
 
-// Does not load the save here: freezes the running scripts, starts
-// main-menu script 81, hides the HUD and title logos and moves the sound
-// listener far away.
-void GSMainMenu::ctor(const StateMachine*)
+// Selects the title logo for the current string pack: 6 shows the Korean
+// logo, 5 the Japanese one, and every other pack the Latin one.
+void GSMainMenu::update(StateMachine*)
 {
-    Application::GetInstance();
-    TouchScreenBase::s_touchScreenBase->clear();
-    MenuManager::getInstance()->push(mainMenuName, true);
-    Application::GetInstance()->SetDrawAll(false);
-    Application::GetInstance()->SetDrawAll(true);
-    ScriptManager::getInstance()->freezeRunningScripts(0, Player::ContextNone, -1);
-    pScriptMainMenu = ScriptManager::getInstance()->getScript(81, Script::TypeDefault);
-    if (pScriptMainMenu)
-        pScriptMainMenu->run();
-    ScriptManager::s_isInMenu = true;
-    CHudManager* hud = CHudManager::s_hudManager;
-    hud->hide();
-    hud->lock();
-    StateMachine::s_isInMainMenu = true;
-    MenuManager::getInstance()->getMenuFX()->SetVisible(logoLatinPath, false);
-    MenuManager::getInstance()->getMenuFX()->SetVisible(logoKoreanPath, false);
-    MenuManager::getInstance()->getMenuFX()->SetVisible(logoJapanesePath, false);
-    CameraManager::getInstance()->touchScreenInputs = false;
-    const glitch::core::vector3d<float> position(-1000000.0f, 1000000.0f, 0.0f);
-    const glitch::core::vector3d<float> up(0.0f, 1.0f, 0.0f);
-    const glitch::core::vector3d<float> forward(0.0f, 0.0f, 1.0f);
-    SoundManager::getInstance()->setListenerPos(position, up, forward);
+    if (!MenuManager::getInstance()->areAnimsEnabled())
+        MenuManager::getInstance()->enableAnims(true);
+
+    if (Application::GetInstance()->GetStringManager()->GetCurrentPack() == 6) {
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoLatin", false);
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoKorean", true);
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoJapanese", false);
+    } else if (Application::GetInstance()->GetStringManager()->GetCurrentPack() == 5) {
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoLatin", false);
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoKorean", false);
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoJapanese", true);
+    } else {
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoLatin", true);
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoKorean", false);
+        MenuManager::getInstance()->getMenuFX()->SetVisible("LogoJapanese", false);
+    }
 }
