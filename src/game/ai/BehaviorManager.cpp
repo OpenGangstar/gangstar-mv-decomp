@@ -8,8 +8,11 @@
 // into a stack copy and builds the runtime Behavior from it. Behaviors are
 // deleted through their virtual deleting destructor (slot 6).
 // The two strings are not adjacent in retail, so each is a named array
-// (one section each). The Data behavior destructors are declared out of
-// line here so their weak vtables stay outside this unit's output.
+// (one section each). The Data records are header-inline (WEAK in retail).
+// Data::BehaviorChild::read, Data::Behavior::finalize and Data::Behavior::read
+// are not matched yet: declared out of line, they are key functions that keep
+// those two vtables out of this unit, so their other inline members are kept
+// with `used` (kept_weak). Data::IBehavior is complete.
 // The unit also carries glitch::ps::vHalf from the particle headers.
 // Partial Miami ABI views; field names are placeholders.
 
@@ -26,23 +29,44 @@ public:
 class IFileStream : public IStreamBase {
 };
 
-// readAs<int> and readAs<unsigned int> are retail-weak instantiations with no
-// matched caller yet (Data::IBehavior::read and Data::Behavior::read are not
-// reconstructed); kept_weak in config.
 class StreamReader {
 public:
+    static void readStringEx(IStreamBase* stream, char* buffer, unsigned long long length);
+
     template <typename T>
-    static void readAs(IStreamBase* stream, T* value)
+    __attribute__((noinline)) static void readAs(IStreamBase* stream, T* value)
     {
         stream->read(reinterpret_cast<unsigned char*>(value), sizeof(T));
     }
 };
 
-template void StreamReader::readAs<int>(IStreamBase*, int*);
-template void StreamReader::readAs<unsigned int>(IStreamBase*, unsigned int*);
-
 void* CustomAlloc(unsigned int size, const char* file, int line, int tag);
 inline void* operator new(unsigned int, void* place) { return place; }
+
+template <class T> inline void FromLittleEndian(T& value)
+{
+    int probe = 1;
+    if (*reinterpret_cast<unsigned char*>(&probe) == 0) {
+        unsigned char* first = reinterpret_cast<unsigned char*>(&value);
+        unsigned char* last = first + sizeof(T) - 1;
+        while (first < last) {
+            *first ^= *last;
+            *last ^= *first;
+            *first ^= *last;
+            ++first;
+            --last;
+        }
+    }
+}
+
+// Integers and lengths are converted from little-endian in place.
+template <class T> inline void ReadField(IStreamBase* stream, T& value)
+{
+    StreamReader::readAs(stream, &value);
+    FromLittleEndian(value);
+}
+
+#define BEHAVIOR_READ_FILE "..\\..\\..\\project_vs2008/..\\data\\build_data\\pydata/strct/Behavior_pystruct_read.h"
 
 static const char kSourceFile[] = "..\\..\\..\\project_vs2008/..\\sources\\Game\\AI\\BehaviorManager.cpp";
 static const char kBehaviorsFile[] = "./Behaviors_pyarray.bin";
@@ -64,28 +88,38 @@ namespace Data {
 class IBehavior {
 public:
     IBehavior() : name(0) {}
-    virtual ~IBehavior();
+    virtual ~IBehavior() { delete[] name; }
 
-    // Retail-weak, no matched caller yet (kept_weak); `used` keeps the
-    // otherwise unreferenced inline body. Folded in from data-behavior-finalize.
-    __attribute__((used)) void finalize()
+    virtual void finalize()
     {
         if (name) {
             delete[] name;
             name = 0;
-            unknown08 = 0;
+            length = 0;
         }
     }
 
+    virtual void read(IStreamBase* stream)
+    {
+        ReadField(stream, unknown04);
+        ReadField(stream, length);
+        if (name)
+            delete[] name;
+        name = (char*)CustomAlloc(length + 1, BEHAVIOR_READ_FILE, 56, 2);
+        StreamReader::readStringEx(stream, name, length);
+        name[length] = 0;
+    }
+
     int unknown04;
-    int unknown08;
+    unsigned int length;        // +0x08
     char* name;                 // +0x0c
 };
 
 class BehaviorChild {
 public:
-    // Retail-weak, no matched caller yet (kept_weak), as IBehavior::finalize.
-    __attribute__((used)) void finalize()
+    __attribute__((used)) virtual ~BehaviorChild() { delete[] items; }
+
+    __attribute__((used)) virtual void finalize()
     {
         if (items) {
             delete[] items;
@@ -94,17 +128,28 @@ public:
         }
     }
 
+    virtual void read(IStreamBase* stream);
+
 private:
-    unsigned char unknown00[0x08];
+    int unknown04;
     int count;      // +0x08
     int* items;     // +0x0c
+    int unknown10[2];
 };
+
+typedef char BehaviorChildExtent[sizeof(BehaviorChild) == 24 ? 1 : -1];
 
 class Behavior : public IBehavior {
 public:
     Behavior() : children(0), buffer20(0), buffer28(0) {}
-    virtual ~Behavior();
-    void read(IStreamBase* stream);
+    __attribute__((used)) virtual ~Behavior()
+    {
+        delete[] children;
+        delete[] buffer20;
+        delete[] buffer28;
+    }
+    virtual void finalize();
+    virtual void read(IStreamBase* stream);
 
     int unknown10;
     BehaviorChild* children;    // +0x14
