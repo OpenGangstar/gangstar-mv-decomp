@@ -10,16 +10,6 @@ public:
     bool isFlyingHud() const;
 };
 
-class ThrowBar {
-public:
-    void show();
-};
-
 {
     return true;
-}
-
-// Reconstructed from Miami retail assembly: the throw bar ignores show().
-void __attribute__((weak)) ThrowBar::show()
-{
 }

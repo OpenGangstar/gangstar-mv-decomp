@@ -1,6 +1,8 @@
 // Reconstructed from Miami retail assembly.
 // ThrowBar shows the grenade throw charge, then runs Gauge::update.
 // CarBar::update is in CarBar.cpp.
+// CarBar shows the player's vehicle health (flashing below 30%), then
+// runs Gauge::update.
 
 class Weapon {
 public:
@@ -191,28 +193,4 @@ public:
     int m_value100;      // +100
 };
 
-class ThrowBar : public Gauge {
-public:
-    void update(double elapsed);
-};
 
-void ThrowBar::update(double elapsed)
-{
-    Player* player = Player::s_player;
-    if (!player || !player->getCurrentWeapon() || !player->getCurrentWeapon()->isGrenade()) {
-        flags &= ~1;
-        return;
-    }
-    unsigned int held = Application::GetInstance()->m_time->timer->getTime();
-    held -= Application::GetInstance()->m_controlManager->getThrowTimer();
-    unsigned int range = player->getCurrentWeapon()->getRange();
-    if (held <= range) {
-        if (held != 0) {
-            flags |= 1;
-            m_value100 = m_capacity - held * m_capacity / range;
-        }
-    }
-    if (m_flashTime == 0)
-        m_value100 = m_capacity;
-    Gauge::update(elapsed);
-}

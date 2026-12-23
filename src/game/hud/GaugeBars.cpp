@@ -1,7 +1,6 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/ArmorBar.cpp, HealthBar.cpp and SpyGauge.cpp.
-// See src/game/world/WCH-LICENSE.txt. ThrowBar is a Miami addition with the
-// same draw path. Virtual dispatch is outside these bodies, so the classes
+// See src/game/world/WCH-LICENSE.txt. Virtual dispatch is outside these bodies, so the classes
 // are declared without vtables.
 
 class Gauge {
@@ -14,11 +13,6 @@ protected:
     void draw2d() const;
 };
 
-class ThrowBar : public Gauge {
-public:
-    void draw2d() const;
-};
-
 class SpyGauge : public Gauge {
 public:
     void update(double elapsed);
@@ -26,10 +20,4 @@ public:
 
 void SpyGauge::update(double)
 {
-}
-
-void ThrowBar::draw2d() const
-{
-    if (flags & 1)
-        Gauge::draw2d();
 }

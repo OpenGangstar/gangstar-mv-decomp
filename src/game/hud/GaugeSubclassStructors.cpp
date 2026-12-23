@@ -90,18 +90,3 @@ SpyGauge::SpyGauge(ASprite* sprite, int frame, int fillFrame, int overlayFrame, 
     : Gauge(sprite, frame, fillFrame, overlayFrame), markerFrame(marker), markerOffset(offset), baseFrame(fillFrame)
 {
 }
-
-class ThrowBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    ThrowBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~ThrowBar();
-};
-
-ThrowBar::~ThrowBar() {}
-
-ThrowBar::ThrowBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
-    : Gauge(sprite, frame, fillFrame, overlayFrame)
-{
-    fillWidth = 0;
-}

@@ -3497,6 +3497,11 @@
       "name": "tu-shop",
       "target_path": "build/android-arm/target/tu-shop.o",
       "base_path": "build/android-arm/base/tu-shop.objdiff.elf"
+    },
+    {
+      "name": "tu-throw-bar",
+      "target_path": "build/android-arm/target/tu-throw-bar.o",
+      "base_path": "build/android-arm/base/tu-throw-bar.objdiff.elf"
     }
   ]
 }
