@@ -30,14 +30,17 @@ private:
 
     int selections[9];  // +112
 
-extern "C" {
-void _ZN7Widgets11GameSetting8SetTitleEPKc(MenuWidget* setting, const char* title);
-void _ZN7Widgets11GameSetting10SetTitleIdEi(MenuWidget* setting, int titleId);
-void _ZN7Widgets11GameSetting10SetValueIdEi(MenuWidget* setting, int valueId);
-void _ZN7Widgets11GameSetting13ShowSelectionEv(MenuWidget* setting);
-void _ZN7Widgets11GameSetting12ShowButtonOkEv(MenuWidget* setting);
-void _ZN7Widgets11GameSetting12HideButtonOkEv(MenuWidget* setting);
-}
+// namespace Widgets, after Arrows:
+class GameSetting : public MenuWidget {
+public:
+    virtual void UpdateLocalization();
+    void SetTitle(const char* title);
+    void SetTitleId(int textId);
+    void SetValueId(int textId);
+    void ShowSelection();
+    void ShowButtonOk();
+    void HideButtonOk();
+};
 
 bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
 {
@@ -46,51 +49,55 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
 
     MenuManager* manager = MenuManager::getInstance();
     Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
-    MenuWidget* setting = manager->getWidgetByIndex(28);
+    Widgets::GameSetting* setting =
+        static_cast<Widgets::GameSetting*>(manager->getWidgetByIndex(28));
     const int id = s_gameSettings[arrows->GetCurrentPage()].id;
     if (widget == arrows) {
-        if (event != 1 && event != 2)
-            return false;
-        _ZN7Widgets11GameSetting8SetTitleEPKc(setting, s_gameSettings[arrows->GetCurrentPage()].title);
-        _ZN7Widgets11GameSetting10SetTitleIdEi(setting, s_gameSettings[arrows->GetCurrentPage()].titleId);
-        switch (s_gameSettings[arrows->GetCurrentPage()].type) {
-        case 0:
-            _ZN7Widgets11GameSetting13ShowSelectionEv(setting);
-            _ZN7Widgets11GameSetting12HideButtonOkEv(setting);
-            switch (id) {
-            case 0:
-                selections[0] = StoryManager::getInstance()->flags & 1;
-                break;
-            }
-            _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? 0x102e : 0x102f);
-            break;
+        switch (event) {
+        case 1:
         case 2:
-            selections[id] = 0;
-            _ZN7Widgets11GameSetting13ShowSelectionEv(setting);
-            _ZN7Widgets11GameSetting12ShowButtonOkEv(setting);
-            switch (id) {
-            case 1:
-                if (GS3DStuff::b_isAutoOri) {
-                    selections[1] = stGameSetting::Automatic;
-                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1039);
-                } else {
-                    int value;
-                    if (GS3DStuff::s_orientation == 3) {
-                        selections[1] = stGameSetting::LandscapeLeft;
-                        value = 0x1037;
+            setting->SetTitle(s_gameSettings[arrows->GetCurrentPage()].title);
+            setting->SetTitleId(s_gameSettings[arrows->GetCurrentPage()].titleId);
+            switch (s_gameSettings[arrows->GetCurrentPage()].type) {
+            case 0:
+                setting->ShowSelection();
+                setting->HideButtonOk();
+                switch (id) {
+                case 0:
+                    selections[0] = StoryManager::getInstance()->flags & 1;
+                    break;
+                }
+                setting->SetValueId(selections[id] ? 0x102e : 0x102f);
+                break;
+            case 2:
+                selections[id] = 0;
+                setting->ShowSelection();
+                setting->ShowButtonOk();
+                switch (id) {
+                case 1:
+                    if (GS3DStuff::b_isAutoOri) {
+                        selections[1] = stGameSetting::Automatic;
+                        setting->SetValueId(0x1039);
                     } else {
-                        selections[1] = stGameSetting::LandscapeRight;
-                        value = 0x1038;
+                        int value;
+                        if (GS3DStuff::s_orientation == 3) {
+                            selections[1] = stGameSetting::LandscapeLeft;
+                            value = 0x1037;
+                        } else {
+                            selections[1] = stGameSetting::LandscapeRight;
+                            value = 0x1038;
+                        }
+                        setting->SetValueId(value);
                     }
-                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, value);
+                    break;
                 }
                 break;
             }
-            break;
+            arrows->UpdateLocalization();
+            setting->UpdateLocalization();
+            return true;
         }
-        arrows->UpdateLocalization();
-        setting->UpdateLocalization();
-        return true;
+        return false;
     }
     if (widget != setting)
         return false;
@@ -107,11 +114,13 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
             SetOrientation(selections[1]);
             break;
         }
-        break;
+        goto save;
     case 2:
         if (!MenuManager::s_swipeAction)
             step = -1;
         break;
+    default:
+        goto save;
     }
     if (step != 0) {
         if (s_gameSettings[arrows->GetCurrentPage()].count > 0) {
@@ -123,7 +132,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
         }
         switch (s_gameSettings[arrows->GetCurrentPage()].type) {
         case 0:
-            _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? 0x102e : 0x102f);
+            setting->SetValueId(selections[id] ? 0x102e : 0x102f);
             switch (id) {
             case 0:
                 StoryManager* story = StoryManager::getInstance();
@@ -139,13 +148,13 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
             case 1:
                 switch (selections[1]) {
                 case stGameSetting::LandscapeLeft:
-                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1037);
+                    setting->SetValueId(0x1037);
                     break;
                 case stGameSetting::LandscapeRight:
-                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1038);
+                    setting->SetValueId(0x1038);
                     break;
                 case stGameSetting::Automatic:
-                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1039);
+                    setting->SetValueId(0x1039);
                     break;
                 }
                 break;
@@ -156,6 +165,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
         return true;
     }
 
+save:
     Preferences preferences;
     preferences.SampleAndSave(Preferences::GetDefaultFilename());
     return false;
