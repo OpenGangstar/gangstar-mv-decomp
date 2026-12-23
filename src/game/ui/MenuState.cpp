@@ -680,6 +680,12 @@ public:
     void SetIcon(const char* icon);
 };
 
+class Help : public MenuWidget {
+public:
+    void SetTextId(int textId);
+    void SetIcon(const char* icon);
+};
+
 class Arrows : public MenuWidget {
 public:
     void SetPageCount(int count, int page, bool enabled);
@@ -1208,6 +1214,47 @@ static const AchievementCategory s_achievementCategories[] = {
     { 0x30be, "performance" },
 };
 
+struct HelpCategory {
+    int title;
+    int firstPage;
+    int endPage;
+};
+
+static const HelpCategory s_helpCategories[]
+    __attribute__((section(".rodata._ZN5MenusL16s_helpCategoriesE"))) = {
+    { 0x106b, 0x106c, 0x106d },
+    { 0x106e, 0x106f, 0x1072 },
+    { 0x1073, 0x1074, 0x1077 },
+    { 0x1078, 0x1079, 0x107a },
+    { 0x107f, 0x1080, 0x1081 },
+    { 0x1082, 0x1083, 0x1084 },
+    { 0x107b, 0x107c, 0x107e },
+    { 0x1085, 0x1086, 0x1087 },
+};
+
+// The linker merged this string into the end of "l_h_weapon".
+static const char weaponIcon[] __attribute__((section(".rodata._ZN5MenusL10weaponIconE"))) = "weapon";
+
+struct HelpIcon {
+    int textId;
+    const char* icon;
+};
+
+static const HelpIcon s_helpSpecializedEntries[] = {
+    { 0x106c, "controle" },
+    { 0x106f, "getin" },
+    { 0x1070, "carControlB" },
+    { 0x1071, "carControlA" },
+    { 0x1075, "Attack" },
+    { 0x1076, weaponIcon },
+    { 0x1079, "shop" },
+    { 0x107c, "Radio" },
+    { 0x107d, "CB" },
+    { 0x1080, "repair" },
+    { 0x1083, "rental" },
+    { 0x1086, "wanted" },
+};
+
 }  // namespace Menus
 
 // --- Strings -----------------------------------------------------------------------------
@@ -1245,6 +1292,8 @@ static const char inGameCarRentalName[] __attribute__((section(".rodata._ZL19inG
     "InGameCarRental";
 static const char inGameWeaponShopName[] __attribute__((section(".rodata._ZL20inGameWeaponShopName"))) =
     "InGameWeaponShop";
+static const char emptyIcon[] __attribute__((section(".rodata._ZL9emptyIcon"))) =
+    "empty";
 static const char serviceMissionsName[] __attribute__((section(".rodata._ZL19serviceMissionsName"))) =
     "ServiceMissions";
 static const char mapName[] __attribute__((section(".rodata._ZL7mapName"))) =
@@ -2405,6 +2454,45 @@ bool Menus::Infos::Notify(const MenuWidget* widget, int event)
             return true;
         }
         break;
+    }
+    return true;
+}
+
+bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
+{
+    if (Infos::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    if (widget != arrows || (event != 1 && event != 2))
+        return false;
+
+    const int page = arrows->GetCurrentPage();
+    int firstPage = 0;
+    for (int category = 0; category < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++category) {
+        const int pageCount = s_helpCategories[category].endPage - s_helpCategories[category].firstPage;
+        const int categoryPage = page - firstPage;
+        if (categoryPage < pageCount) {
+            Widgets::Title* title = static_cast<Widgets::Title*>(manager->getWidgetByIndex(15));
+            title->SetTextId(s_helpCategories[category].title);
+            title->UpdateLocalization();
+            const int textId = categoryPage + s_helpCategories[category].firstPage;
+            Widgets::Help* help = static_cast<Widgets::Help*>(manager->getWidgetByIndex(13));
+            help->SetTextId(textId);
+            const char* icon = emptyIcon;
+            for (int entry = 0;
+                 entry < sizeof(s_helpSpecializedEntries) / sizeof(s_helpSpecializedEntries[0]); ++entry) {
+                if (s_helpSpecializedEntries[entry].textId == textId) {
+                    icon = s_helpSpecializedEntries[entry].icon;
+                    break;
+                }
+            }
+            help->SetIcon(icon);
+            help->UpdateLocalization();
+            break;
+        }
+        firstPage += pageCount;
     }
     return true;
 }

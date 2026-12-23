@@ -60339,6 +60339,10 @@
           "kind": "code",
           "address": "0x35b60d"
         },
+        "_ZN5Menus8InfoHelp6NotifyEPK10MenuWidgeti": {
+          "kind": "code",
+          "address": "0x35b70d"
+        },
         "_ZN9MenuState6UpdateEi": {
           "kind": "code",
           "address": "0x35b849"
@@ -61608,6 +61612,16 @@
           "address": "0x306d25",
           "size": 32,
           "sha256": "59e42d0d2309d6b6ddb009056d1f8571d5f841168950ddc37afb3d95cd54e3de"
+        },
+        "_ZN7Widgets4Help7SetIconEPKc": {
+          "address": "0x360389",
+          "size": 32,
+          "sha256": "45fb06a7b8d4bc414f31b070fe5abd9646d056719c7de051d83495b419a5044e"
+        },
+        "_ZN7Widgets4Help9SetTextIdEi": {
+          "address": "0x35e18d",
+          "size": 4,
+          "sha256": "6f2f2ec004fdf60b4208cdd125db4776269a4ebcb16c7215852bf8a5fc771ada"
         }
       },
       "external_globals": {
@@ -61943,8 +61957,8 @@
         },
         ".rodata.str1.4": {
           "address": "0x5c3af4",
-          "size": 32,
-          "sha256": "dc46db637e8ea024d6a453f2cb90c0a7603a874a7cd2f486aa3fff19cacb6833"
+          "size": 128,
+          "sha256": "7bd6383de945bffd9ea923218545379311721ce67a5b4a678a805232d3377f48"
         },
         ".rodata._ZL12numberFormat": {
           "address": "0x5d9ed8",
@@ -61958,25 +61972,68 @@
           "address": "0x5c3994",
           "size": 8,
           "sha256": "a12940a5c765ef2b12cf0fd0cb2679f2cc8534c3758019c42e40d48a8a2282e1"
+        },
+        ".rodata._ZN5MenusL16s_helpCategoriesE": {
+          "address": "0x5c387c",
+          "size": 96,
+          "sha256": "95eeeb913e3908b9f37508c0e35c24be64aa73c994e61849311e6ee37af0312a",
+          "local_objects": [
+            [
+              0,
+              96,
+              "_ZN5MenusL16s_helpCategoriesE",
+              "named"
+            ]
+          ]
+        },
+        ".rodata._ZL9emptyIcon": {
+          "address": "0x5c3a6c",
+          "size": 8,
+          "sha256": "53b3c3c87654a398e086f0e706bdb0764621ade8da8d7c79b7f33957add693c9"
+        },
+        ".rodata._ZN5MenusL10weaponIconE": {
+          "address": "0x5bd594",
+          "size": 8,
+          "sha256": "dc3354e7c7703ef6a4e6b7fa03740cb3a3cdbe30ec031766e9d1d6b11ef79f9c",
+          "merged_foreign": true,
+          "suffix": true,
+          "suffix_alignment": 4
         }
       },
       "local_data": {
         ".data.rel.ro.local": {
           "address": "0x63d4f0",
-          "size": 24,
+          "size": 120,
           "kind": "relro",
           "objects": [
             [
               0,
               24,
               "_ZN5MenusL23s_achievementCategoriesE"
+            ],
+            [
+              24,
+              96,
+              "_ZN5MenusL24s_helpSpecializedEntriesE"
             ]
           ],
-          "sha256": "319dfbce8f1020d43f2b2d89ab5beca6608813f2ed0048cb1f618d37c90d91da",
+          "sha256": "efa6893193a2935036d17637b78a202ae10d106018f29935221ee06eb3d23bba",
           "relocations": [
             4,
             12,
-            20
+            20,
+            28,
+            36,
+            44,
+            52,
+            60,
+            68,
+            76,
+            84,
+            92,
+            100,
+            108,
+            116
           ]
         }
       },
