@@ -45,6 +45,7 @@ char* strstr(const char*, const char*);
 char* strchr(const char*, int);
 unsigned int strlen(const char*);
 void* memcpy(void*, const void*, unsigned int);
+void* memset(void*, int, unsigned int);
 void appDebugLog(const char* tag, const char* message);
 int nativeGetDeviceType();
 }
@@ -143,6 +144,13 @@ public:
     vector3d() : X(0), Y(0), Z(0) {}
     vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
     vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T>& operator=(const vector3d<T>& other)
+    {
+        X = other.X;
+        Y = other.Y;
+        Z = other.Z;
+        return *this;
+    }
     vector3d<T> operator+(const vector3d<T>& other) const
     {
         return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
@@ -158,17 +166,33 @@ public:
         Z *= v;
         return *this;
     }
+    vector3d<T> operator*(T scale) const { return vector3d<T>(X * scale, Y * scale, Z * scale); }
     vector3d<T>& normalize();
     T X, Y, Z;
 };
 template <class T>
 class aabbox3d {
 public:
+    aabbox3d() : MinEdge(-1, -1, -1), MaxEdge(1, 1, 1) {}
     aabbox3d(const vector3d<T>& minEdge, const vector3d<T>& maxEdge)
         : MinEdge(minEdge), MaxEdge(maxEdge) {}
     void getEdges(vector3d<T>* edges) const;
     vector3d<T> MinEdge;
     vector3d<T> MaxEdge;
+};
+template <class T> class CMatrix4 {
+public:
+    CMatrix4()
+    {
+        memset(M, 0, sizeof(M));
+        M[0] = static_cast<T>(1);
+        M[5] = static_cast<T>(1);
+        M[10] = static_cast<T>(1);
+        M[15] = static_cast<T>(1);
+        definitelyIdentity = true;
+    }
+    T M[16];
+    bool definitelyIdentity;          // +0x40
 };
 template <class T> class dimension2d {
 public:
@@ -192,16 +216,31 @@ public:
 
 namespace video {
 enum E_ORIENTATION { EOO_0, EOO_1, EOO_2, EOO_3 };
-enum E_MATERIAL_TYPE { EMT_TYPE_8 = 8 };
+enum E_MATERIAL_TYPE { EMT_SOLID = 0, EMT_TYPE_8 = 8 };
+enum E_TRANSFORMATION_STATE { ETS_VIEW, ETS_WORLD };
 class CFixedGLShaderManager;
 class CMaterialRendererManager;
 class CTextureManager;
 class CMaterial;
 class CMaterialVertexAttributeMap;
+class CVertexAttributeMap;
 class IVideoDriver {
 public:
+    virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
+    virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
+    virtual void slot8(); virtual void slot9(); virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18();
+    virtual void setTransform(E_TRANSFORMATION_STATE state,
+                              const core::CMatrix4<float>& matrix);   // slot 19 (+0x4c)
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void setOption(unsigned int option, bool enabled);        // slot 32 (+0x80)
     void setOrientation(E_ORIENTATION orientation);
-    unsigned char unknown0[0xd8];
+    void setMaterial(const boost::intrusive_ptr<CMaterial>& material, unsigned char technique,
+                     const boost::intrusive_ptr<CVertexAttributeMap>* attributeMap);
+    unsigned char unknown4[0xd8 - 4];
     CFixedGLShaderManager* shaderManager;                // +0xd8
     CMaterialRendererManager* materialRendererManager;   // +0xdc
     CTextureManager* textureManager;                     // +0xe0
@@ -266,7 +305,9 @@ public:
     virtual void slot8();
     virtual const char* getDebugName() const;             // slot 9 (+36)
     virtual void slot10(); virtual void slot11();
-    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot12();
+    virtual const core::aabbox3d<float>& getTransformedBoundingBox() const;   // slot 13 (+52)
+    virtual void slot14(); virtual void slot15();
     virtual void slot16(); virtual void slot17();
     virtual void setVisible(bool visible);                // slot 18 (+72)
     virtual void slot19(); virtual void slot20();
@@ -289,8 +330,11 @@ public:
     virtual void setAutomaticCulling(int state);          // slot 53 (+212)
     const SChildList& getChildren() const;
     ISceneNode* getSceneNodeFromUID(const char* uid);
+    bool isVisible() const { return flags & 1; }
     unsigned char unknownC[0xf0 - 0xc];
     SChildList children;  // +0xf0
+    unsigned char unknownFC[0x11c - 0xfc];
+    unsigned int flags;   // +0x11c
 };
 inline ISceneNode* SChildIterator::operator*() const
 {
@@ -314,7 +358,7 @@ public:
                         video::SColor colorBottom);
     void setMaterial(const boost::intrusive_ptr<video::CMaterial>& material);
 private:
-    unsigned char storage[228];
+    unsigned char storage[192];
 };
 typedef char BillboardSize[sizeof(CBillboardSceneNode) == 496 ? 1 : -1];
 }  // namespace scene
@@ -448,6 +492,7 @@ public:
         const boost::intrusive_ptr<CMaterialRenderer>& renderer, const char* name,
         unsigned char flags);
     const boost::intrusive_ptr<CMaterialRenderer>& getMaterialRenderer() const { return renderer; }
+    unsigned char getTechnique() const;
 
     int ReferenceCounter;                         // +0
     boost::intrusive_ptr<CMaterialRenderer> renderer;   // +4
@@ -494,10 +539,14 @@ public:
                                                                          : Collection::Invalid;
     }
     boost::intrusive_ptr<CMaterial> createMaterialInstance(E_MATERIAL_TYPE type);
+    unsigned short createMaterialRenderer(E_MATERIAL_TYPE type);
+    boost::intrusive_ptr<CMaterial> getMaterialInstance(unsigned short id, bool shared);
 
     unsigned char unknown0[0x18];
     SMaterialRendererEntry* entriesBegin;   // +0x18
     SMaterialRendererEntry* entriesEnd;     // +0x1c
+    unsigned char unknown20[0xc];
+    unsigned short solidRendererId;         // +0x2c, 0xffff until created
 };
 
 class CTextureManager {
@@ -713,10 +762,11 @@ public:
     virtual void unknownVirtual21(); virtual void unknownVirtual22(); virtual void unknownVirtual23();
     virtual void unknownVirtual24(); virtual void unknownVirtual25(); virtual void unknownVirtual26();
     virtual void unknownVirtual27(); virtual void unknownVirtual28(); virtual void unknownVirtual29();
-    virtual void unknownVirtual30(); virtual void unknownVirtual31(); virtual void unknownVirtual32();
+    virtual void unknownVirtual30(); virtual struct b2Body* getBody() const; virtual void unknownVirtual32();
     virtual void unknownVirtual33(); virtual void unknownVirtual34(); virtual void unknownVirtual35();
     virtual void unknownVirtual36(); virtual void unknownVirtual37(); virtual void unknownVirtual38();
-    virtual void unknownVirtual39(); virtual void unknownVirtual40(); virtual void unknownVirtual41();
+    virtual const glitch::core::aabbox3d<float>& getBoundingBox();   // slot 39 (+0x9c)
+    virtual void unknownVirtual40(); virtual void unknownVirtual41();
     virtual void unknownVirtual42(); virtual void unknownVirtual43(); virtual void unknownVirtual44();
     virtual void unknownVirtual45(); virtual void unknownVirtual46(); virtual void unknownVirtual47();
     virtual void unknownVirtual48(); virtual void unknownVirtual49();
@@ -735,6 +785,8 @@ public:
     void despawn(LevelObject* object);
     LevelObject* GetFirst(int list);
     void Clear();
+    static bool isVehicle(const LevelObject* object);
+    static bool isCharacter(const LevelObject* object);
     static GameObjectManager* s_gom;
 };
 
@@ -972,8 +1024,24 @@ public:
     virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
     virtual void slot20(); virtual void slot21(); virtual void slot22();
     virtual glitch::core::vector3d<float> getPosition();   // slot 23
+    virtual void slot24();
+    virtual glitch::core::vector3d<float> getDirection();  // slot 25 (+0x64)
+    virtual glitch::core::vector3d<float> getForward();    // slot 26 (+0x68)
+    virtual void slot27(); virtual void slot28(); virtual void slot29(); virtual void slot30();
+    virtual void slot31(); virtual void slot32(); virtual void slot33(); virtual void slot34();
+    virtual void slot35(); virtual void slot36(); virtual void slot37(); virtual void slot38();
+    virtual const glitch::core::aabbox3d<float>& getBoundingBox();   // slot 39 (+0x9c)
 };
-class Vehicle : public Positioned {};
+class CollisionMesh {
+public:
+    const glitch::core::aabbox3d<float>& getAABB() const;
+};
+class Vehicle : public Positioned {
+public:
+    glitch::scene::ISceneNode* getMesh();
+    unsigned char unknown4[0x344];
+    CollisionMesh collisionMesh;     // +0x348
+};
 // Partial Character view: only the getVehicle slot (+0x10c) and the movement
 // flags word (+0x584) consumed by isInAVehicle.
 class Character {
@@ -1016,11 +1084,17 @@ public:
     virtual void p12(); virtual void p13(); virtual void p14(); virtual void p15();
     virtual void p16();
     virtual Vehicle* getVehicle();   // slot 17
+    virtual void p18(); virtual void p19(); virtual void p20(); virtual void p21();
+    virtual void p22(); virtual void p23(); virtual void p24(); virtual void p25();
+    virtual void p26(); virtual void p27();
+    virtual void debug(glitch::video::IVideoDriver* driver);   // slot 28 (+0x70)
 };
 class Player : public PlayerPrimary, public Positioned {
 public:
     static void DeletePlayer();
     static Player* s_player;
+    unsigned char unknown8[0x14 - 8];
+    glitch::scene::ISceneNode* sceneNode;   // +0x14
 };
 class SpawnPoint { public: static void ClearAllSpawnInstances(); };
 class SceneNodeManager {
@@ -1107,7 +1181,8 @@ public:
 };
 
 struct b2Body {
-    char pad0[100];
+    char pad0[96];
+    b2Body* m_next;         // +96
     b2Shape* m_shapeList;   // +100
     char pad104[40];
     void* m_userData;       // +144
@@ -1463,7 +1538,16 @@ public:
 };
 
 class CameraManager { public: static void clean(); };
-class PhysicAttributes { public: static void Clean(); static void CleanWorld(); };
+struct b2World {
+    unsigned char unknown0[0x19230];
+    b2Body* m_bodyList;     // +0x19230
+};
+class PhysicAttributes {
+public:
+    static void Clean();
+    static void CleanWorld();
+    static b2World* s_world;
+};
 class Lock { public: static void clean(); };
 class SideMissionManager { public: static void clean(); };
 class MetroManager { public: ~MetroManager(); };
@@ -1861,6 +1945,138 @@ bool GS3DStuff::getProperty(const void* properties, const char* name, char* outp
     memcpy(output, value, length);
     output[length + 1] = 0;
     return true;
+}
+
+extern bool gDebugCharacter;
+extern bool gDebugPlayer;
+extern bool gDebugPlayerCover;
+extern bool gDebugNPCCover;
+extern bool gDebugCollision;
+extern bool gDebugBoundingBoxes;
+extern float g_collisionFrontDistance;
+extern float g_collisionUpperDistance;
+void drawBox(const glitch::core::aabbox3d<float>& box);
+void drawBox(const glitch::core::aabbox3d<float>& box, const glitch::video::SColor& color);
+
+// Reproduces the retail clone of IVideoDriver::setMaterial(material, 0): set the material with
+// its current technique and no attribute map.
+static __attribute__((noinline)) void setDriverMaterial(
+    glitch::video::IVideoDriver* driver,
+    const boost::intrusive_ptr<glitch::video::CMaterial>& material)
+{
+    driver->setMaterial(material, material ? material->getTechnique() : 0xff, 0);
+}
+
+void GS3DStuff::draw(const StateMachine*)
+{
+    using glitch::core::aabbox3d;
+    using glitch::core::vector3d;
+    using glitch::video::SColor;
+
+    glitch::video::IVideoDriver* driver = 0;
+    const bool debugWorld = gDebugCollision || gDebugBoundingBoxes;
+    const bool debugAny =
+        gDebugPlayer || gDebugCharacter || gDebugPlayerCover || gDebugNPCCover || debugWorld;
+    if (debugAny) {
+        driver = Application::GetInstance()->device->driver;
+        glitch::video::CMaterialRendererManager* manager = driver->materialRendererManager;
+        unsigned short id = manager->solidRendererId;
+        if (id == 0xffff)
+            id = manager->createMaterialRenderer(glitch::video::EMT_SOLID);
+        setDriverMaterial(driver, manager->getMaterialInstance(id, true));
+        driver->setTransform(glitch::video::ETS_WORLD, glitch::core::CMatrix4<float>());
+        driver->setOption(0x200, true);
+    }
+
+    if (gDebugPlayer)
+        Player::s_player->debug(driver);
+    if (gDebugCharacter)
+        debug(driver, 0, 8);
+
+    if (gDebugBoundingBoxes) {
+        LevelObject* object = GameObjectManager::s_gom->GetFirst(0);
+        if (Player::s_player->sceneNode && Player::s_player->sceneNode->isVisible()) {
+            vector3d<float> position = Player::s_player->getPosition() +
+                Player::s_player->getForward() * g_collisionFrontDistance +
+                vector3d<float>(0.0f, 0.0f, g_collisionUpperDistance);
+            {
+                const vector3d<float> minEdge(position.X - 10.0f, position.Y - 10.0f,
+                                              position.Z - 10.0f);
+                const vector3d<float> maxEdge(position.X + 10.0f, position.Y + 10.0f,
+                                              position.Z + 10.0f);
+                aabbox3d<float> box(minEdge, maxEdge);
+                drawBox(box);
+            }
+
+            position = Player::s_player->getPosition() +
+                vector3d<float>(0.0f, 0.0f, g_collisionUpperDistance) -
+                Player::s_player->getForward() * 30.0f;
+            {
+                const vector3d<float> minEdge(position.X - 10.0f, position.Y - 10.0f,
+                                              position.Z - 10.0f);
+                const vector3d<float> maxEdge(position.X + 10.0f, position.Y + 10.0f,
+                                              position.Z + 10.0f);
+                aabbox3d<float> box(minEdge, maxEdge);
+                drawBox(box);
+            }
+
+            position = Player::s_player->getPosition();
+            {
+                const vector3d<float> minEdge(position.X - 10.0f, position.Y - 10.0f,
+                                              position.Z - 10.0f);
+                const vector3d<float> maxEdge(position.X + 10.0f, position.Y + 10.0f,
+                                              position.Z + 10.0f);
+                aabbox3d<float> box(minEdge, maxEdge);
+                drawBox(box);
+            }
+
+            position = Player::s_player->getPosition() + vector3d<float>(0.0f, 0.0f, -100.0f);
+            {
+                const vector3d<float> minEdge(position.X - 10.0f, position.Y - 10.0f,
+                                              position.Z - 10.0f);
+                const vector3d<float> maxEdge(position.X + 10.0f, position.Y + 10.0f,
+                                              position.Z + 10.0f);
+                aabbox3d<float> box(minEdge, maxEdge);
+                drawBox(box);
+            }
+
+            drawBox(Player::s_player->getBoundingBox());
+        }
+        for (; object; object = object->m_next) {
+            aabbox3d<float> box;
+            if (GameObjectManager::isVehicle(object)) {
+                Vehicle* vehicle = reinterpret_cast<Vehicle*>(object);
+                box = vehicle->collisionMesh.getAABB();
+                drawBox(box, SColor(255, 0, 0, 255));
+                box = vehicle->getMesh()->getTransformedBoundingBox();
+            } else if (GameObjectManager::isCharacter(object)) {
+                box = static_cast<Box2DUserInfo*>(object->getBody()->m_userData)
+                          ->owner->getBoundingBox();
+            }
+            drawBox(box);
+        }
+    }
+
+    if (gDebugCollision) {
+        for (b2Body* body = PhysicAttributes::s_world->m_bodyList; body; body = body->m_next)
+            drawBody(body, SColor(255, 0, 0, 0));
+
+        const vector3d<float> forward = Player::s_player->getForward();
+        const vector3d<float> direction = Player::s_player->getDirection();
+        vector3d<float> position = Player::s_player->getPosition();
+        const vector3d<float> left(position.X - 100.0f, position.Y, position.Z);
+        const vector3d<float> right(position.X + 100.0f, position.Y, position.Z);
+        const vector3d<float> back(position.X, position.Y - 100.0f, position.Z);
+        const vector3d<float> front(position.X, position.Y + 100.0f, position.Z);
+        draw3DLineBuffered(left, right, SColor(255, 0, 0, 0));
+        draw3DLineBuffered(back, front, SColor(255, 0, 0, 0));
+        position.Z += 200.0f;
+        draw3DLineBuffered(position, position + forward * 100.0f, SColor(255, 0, 0, 255));
+        draw3DLineBuffered(position, position + direction * 100.0f, SColor(255, 0, 255, 0));
+    }
+
+    if (driver)
+        driver->setOption(0x200, false);
 }
 
 void GS3DStuff::debug(glitch::video::IVideoDriver* driver, int list, int type)
