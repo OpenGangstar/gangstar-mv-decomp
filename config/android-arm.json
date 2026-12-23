@@ -26069,40 +26069,6 @@
         "-fno-strict-aliasing"
       ]
     },
-    "camera-accessors": {
-      "source": "src/game/core/CameraAccessors.cpp",
-      "symbols": {
-        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff79",
-          "kind": "code"
-        },
-        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
-          "address": "0x34ff89",
-          "kind": "code"
-        },
-        "_ZNK6Camera11getPositionEv": {
-          "address": "0x34ff99",
-          "kind": "code"
-        },
-        "_ZNK6Camera9getLookAtEv": {
-          "address": "0x34ff9d",
-          "kind": "code"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
     "item-accessors": {
       "source": "src/game/meta/ItemAccessors.cpp",
       "symbols": {
@@ -26489,48 +26455,6 @@
         "-fno-strict-aliasing"
       ]
     },
-    "camera-stubs": {
-      "source": "src/game/core/CameraStubs.cpp",
-      "symbols": {
-        "_ZN6Camera5enterEv": {
-          "address": "0x34ff61",
-          "kind": "code"
-        },
-        "_ZN6Camera4exitEv": {
-          "address": "0x34ff65",
-          "kind": "code"
-        },
-        "_ZN6Camera12updateAnglesEii": {
-          "address": "0x34ff69",
-          "kind": "code"
-        },
-        "_ZN6Camera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff": {
-          "address": "0x34ff6d",
-          "kind": "code"
-        },
-        "_ZN6Camera4zoomEf": {
-          "address": "0x34ff71",
-          "kind": "code"
-        },
-        "_ZN6Camera8goToSideEb": {
-          "address": "0x34ff75",
-          "kind": "code"
-        }
-      },
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ]
-    },
     "logs-stubs": {
       "source": "src/game/core/LogsStubs.cpp",
       "symbols": {
@@ -26576,31 +26500,9 @@
     "camera-facing": {
       "source": "src/game/core/CameraFacing.cpp",
       "symbols": {
-        "_ZNK6Camera9getFacingEv": {
-          "address": "0x34ffa1",
-          "kind": "code"
-        },
         "_ZNK12FlyingCamera9getFacingEv": {
           "address": "0x351ea5",
           "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZNK6Camera11getPositionEv": {
-          "address": "0x34ff99",
-          "size": 4,
-          "sha256": "3c127204637fa3c19a1c323b2f64d39dbaebc7788e187c7cf9f1b14b1af92d2d"
-        },
-        "_ZNK6Camera9getLookAtEv": {
-          "address": "0x34ff9d",
-          "size": 4,
-          "sha256": "3a174298492bc58b905c63ef2a525047bc3f66bd076e4a61c63c1e4315e04e9e"
-        },
-        "__aeabi_fsub": {
-          "address": "0x27e8a4",
-          "size": 12,
-          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
-          "plt_got": "0x673d2c"
         }
       },
       "flags": [
@@ -81455,6 +81357,175 @@
       "tu": {
         "name": "ToggleButton.cpp",
         "file_symbol_index": 3789
+      }
+    },
+    "tu-camera": {
+      "source": "src/game/core/Camera.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN6Camera5enterEv": {
+          "address": "0x34ff61",
+          "kind": "code"
+        },
+        "_ZN6Camera4exitEv": {
+          "address": "0x34ff65",
+          "kind": "code"
+        },
+        "_ZN6Camera12updateAnglesEii": {
+          "address": "0x34ff69",
+          "kind": "code"
+        },
+        "_ZN6Camera14updatePositionEfRKN6glitch4core8vector3dIfEEfRS3_S6_ff": {
+          "address": "0x34ff6d",
+          "kind": "code"
+        },
+        "_ZN6Camera4zoomEf": {
+          "address": "0x34ff71",
+          "kind": "code"
+        },
+        "_ZN6Camera8goToSideEb": {
+          "address": "0x34ff75",
+          "kind": "code"
+        },
+        "_ZN6Camera11setPositionERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff79",
+          "kind": "code"
+        },
+        "_ZN6Camera9setLookAtERKN6glitch4core8vector3dIfEE": {
+          "address": "0x34ff89",
+          "kind": "code"
+        },
+        "_ZNK6Camera11getPositionEv": {
+          "address": "0x34ff99",
+          "kind": "code"
+        },
+        "_ZNK6Camera9getLookAtEv": {
+          "address": "0x34ff9d",
+          "kind": "code"
+        },
+        "_ZNK6Camera9getFacingEv": {
+          "address": "0x34ffa1",
+          "kind": "code"
+        },
+        "_ZNK6Camera9isOnWaterEv": {
+          "kind": "code",
+          "address": "0x350005"
+        },
+        "_ZNK6Camera9getHeightEN6glitch4core8vector3dIfEE": {
+          "kind": "code",
+          "address": "0x35004d"
+        },
+        "_ZN6CameraD1Ev": {
+          "kind": "code",
+          "address": "0x3500d5"
+        },
+        "_ZN6CameraD2Ev": {
+          "kind": "code",
+          "address": "0x350115"
+        },
+        "_ZN6CameraC1Ev": {
+          "kind": "code",
+          "address": "0x350155"
+        },
+        "_ZN6CameraC2Ev": {
+          "kind": "code",
+          "address": "0x3501b9"
+        },
+        "_ZN6Camera5cleanEv": {
+          "kind": "code",
+          "address": "0x35021d"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN16PhysicAttributes9GetHeightERKN6glitch4core8vector3dIfEEfib": {
+          "address": "0x2aea35",
+          "size": 732,
+          "sha256": "b9695fbabc572fb6b2e392d8b8c796f64b1c64b85250130916d72e8dd61138be"
+        },
+        "_ZN16PhysicAttributesC1EiP6b2Bodyb": {
+          "address": "0x2a85f1",
+          "size": 216,
+          "sha256": "c4e191d5a8683076fa5d6bcce5aec47c14a815aae564ae3d51b18f5a300d327c"
+        },
+        "_ZN16PhysicAttributesD1Ev": {
+          "address": "0x2ac2fd",
+          "size": 296,
+          "sha256": "6842c4f7bd88875625990cc5a2d612c98770be8bb90b23e3e52cbb9864bcf1fa"
+        },
+        "_ZN7b2World11DestroyBodyEP6b2Body": {
+          "address": "0x56cb61",
+          "size": 204,
+          "sha256": "935c66a2a467bcd081f19939c0e6988c28749c0298a4932591b9af404ed3ecc7"
+        },
+        "_ZN7b2World12DestroyJointEP7b2Joint": {
+          "address": "0x56c9cd",
+          "size": 224,
+          "sha256": "a943c4326ba1074fa4d1e0ca132c1d42144b5c0f943d4007164aebc53f256bf8"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        }
+      },
+      "external_globals": {
+        "_ZN16PhysicAttributes19MATERIAL_TYPE_WATERE": {
+          "got_slot": "0x676f2c"
+        },
+        "_ZN16PhysicAttributes7s_worldE": {
+          "got_slot": "0x674e34"
+        },
+        "_ZN6Camera12s_physicAttrE": {
+          "got_slot": "0x6745ac"
+        },
+        "_ZTV6Camera": {
+          "got_slot": "0x677190"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV6Camera"
+      ],
+      "comdat_referrers": {
+        "_ZTV6Camera": {
+          "sha256": "d16e5adf1d109b9de8cf3a75eae47b9d86af93473d24175548e3ed38eed4e698",
+          "relocations_sha256": "f9b07b154c41243c201cc8de55f23c9778e4ca0c6c5a8f7160765fb9c63c415f"
+        }
+      },
+      "local_rodata": {
+        ".rodata.str1.4": {
+          "address": "0x5c2af4",
+          "size": 60,
+          "sha256": "c98e2bcb700706de1023cd3392e0a2783b3e2fccc5da60177abc6b391393c47c"
+        }
+      },
+      "tu": {
+        "name": "Camera.cpp",
+        "file_symbol_index": 14454
       }
     }
   }

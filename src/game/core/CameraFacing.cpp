@@ -27,13 +27,6 @@ public:
     virtual vector3df getFacing() const;    // 0x68
 };
 
-class Camera {
-public:
-    const vector3df& getPosition() const;
-    const vector3df& getLookAt() const;
-    vector3df getFacing() const;
-};
-
 class FlyingCamera {
 public:
     vector3df getFacing() const;
@@ -41,11 +34,6 @@ public:
     void* vtable;
     LevelObject* target;    // +0x04
 };
-
-vector3df Camera::getFacing() const
-{
-    return getPosition() - getLookAt();
-}
 
 vector3df FlyingCamera::getFacing() const
 {

@@ -2314,11 +2314,6 @@
       "base_path": "build/android-arm/base/item-scene-and-pickup.elf"
     },
     {
-      "name": "camera-accessors",
-      "target_path": "build/android-arm/target/camera-accessors.o",
-      "base_path": "build/android-arm/base/camera-accessors.o"
-    },
-    {
       "name": "item-accessors",
       "target_path": "build/android-arm/target/item-accessors.o",
       "base_path": "build/android-arm/base/item-accessors.o"
@@ -2367,11 +2362,6 @@
       "name": "camera-zoom",
       "target_path": "build/android-arm/target/camera-zoom.o",
       "base_path": "build/android-arm/base/camera-zoom.elf"
-    },
-    {
-      "name": "camera-stubs",
-      "target_path": "build/android-arm/target/camera-stubs.o",
-      "base_path": "build/android-arm/base/camera-stubs.o"
     },
     {
       "name": "logs-stubs",
@@ -5592,6 +5582,11 @@
       "name": "tu-toggle-button",
       "target_path": "build/android-arm/target/tu-toggle-button.o",
       "base_path": "build/android-arm/base/tu-toggle-button.objdiff.elf"
+    },
+    {
+      "name": "tu-camera",
+      "target_path": "build/android-arm/target/tu-camera.o",
+      "base_path": "build/android-arm/base/tu-camera.objdiff.elf"
     }
   ]
 }
