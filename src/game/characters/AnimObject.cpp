@@ -4,8 +4,7 @@
 // License retained in ../rendering/WCH-LICENSE.txt.
 // Partial storage view: the Miami instructions establish the accessed words;
 // unused fields and the complete class API are not established. The
-// constructors stay in their bespoke-profile unit (animobject-constructors);
-// the static initializer is not matched yet.
+// static initializer is not matched yet.
 
 extern "C" float fmodf(float value, float divisor);
 extern "C" void* memmove(void* destination, const void* source, unsigned int size);
@@ -91,6 +90,12 @@ void AnimObject::Reset()
     frameLimit = 0;
     speed = 1.0f;
     unknown32 = false;
+}
+
+AnimObject::AnimObject() : sprite(0)
+{
+    Reset();
+    frameStep = 0.5f;
 }
 
 AnimObject::~AnimObject()

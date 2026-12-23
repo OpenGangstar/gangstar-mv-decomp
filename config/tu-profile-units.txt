@@ -6,7 +6,6 @@
 achievement-update-rule	profile	profile
 achievement-update-stat	profile	profile
 achievements-localization	profile	profile
-animobject-constructors	profile	profile
 application-instance	profile	profile
 buffer-stream-constructors	profile	profile
 buffer-stream-read-string	profile	profile
