@@ -15482,6 +15482,18 @@
         "_Z18getFrameModuleRectP7ASpriteiii": {
           "kind": "code",
           "address": "0x2e5949"
+        },
+        "_ZN7Mission4idleEv": {
+          "kind": "code",
+          "address": "0x2e4ea1"
+        },
+        "_ZN7MissionC1Ev": {
+          "kind": "code",
+          "address": "0x2e5849"
+        },
+        "_ZN7MissionC2Ev": {
+          "kind": "code",
+          "address": "0x2e58c9"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -15491,14 +15503,19 @@
       },
       "static_initializer": {
         "address": "0x2e4d95",
-        "size": 28,
-        "sha256": "956b8967e55e16ac87fa57701b174a3a0897a37bcdaf0ef8d6659ab44c949517"
+        "sha256": "956b8967e55e16ac87fa57701b174a3a0897a37bcdaf0ef8d6659ab44c949517",
+        "size": 28
       },
       "external_functions": {
         "_Z11CustomAllocjPKcii": {
           "address": "0x281521",
           "size": 72,
           "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN10AnimObjectC1Ev": {
+          "address": "0x363041",
+          "size": 44,
+          "sha256": "5116d88311100b0d94c488b058c605939f46cfc7922f0e0791066fbe21e726fb"
         },
         "_ZN10AnimObjectD1Ev": {
           "address": "0x3630b9",
@@ -15579,6 +15596,11 @@
           "address": "0x4682c9",
           "size": 144,
           "sha256": "49cd32d7cd036fbe231e52e36cc9abb7f9f2c5344c058c5dcec2636c90d1631a"
+        },
+        "_ZN7Message12clearMessageEb": {
+          "address": "0x2bb415",
+          "size": 30,
+          "sha256": "6847adbe6cc2c9bc8f4bfa9965303b6e5fdc5e6cf420395fced54e0afeb5f8a8"
         },
         "_ZN9ResStreamC1EPKci": {
           "address": "0x369ef5",
