@@ -30323,7 +30323,7 @@
         "-mthumb",
         "-fPIC",
         "-ffunction-sections",
-        "-fdata-sections",
+        "-fno-data-sections",
         "-fno-exceptions",
         "-fno-unwind-tables",
         "-fno-asynchronous-unwind-tables",
@@ -30332,6 +30332,42 @@
         "-fstack-protector"
       ],
       "symbols": {
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeInit": {
+          "kind": "code",
+          "address": "0x372fd9"
+        },
+        "nativeSendAppBackground": {
+          "kind": "code",
+          "address": "0x373235"
+        },
+        "nativeOpenGLive": {
+          "kind": "code",
+          "address": "0x373261"
+        },
+        "NotifyTrophy": {
+          "kind": "code",
+          "address": "0x373291"
+        },
+        "nativeIsWifiAlive": {
+          "kind": "code",
+          "address": "0x3732c1"
+        },
+        "nativeOpenBrowser": {
+          "kind": "code",
+          "address": "0x3732ed"
+        },
+        "nativeUnlockDemo": {
+          "kind": "code",
+          "address": "0x373335"
+        },
+        "nativeLockDemo": {
+          "kind": "code",
+          "address": "0x373361"
+        },
+        "nativeDisableLaunchGame": {
+          "kind": "code",
+          "address": "0x37338d"
+        },
         "Java_com_gameloft_android_TBFV_GloftGMHP_ML_GameRenderer_nativeGetJNIEnv": {
           "kind": "code",
           "address": "0x3733b9"
@@ -30347,6 +30383,50 @@
         "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeOpenIGM": {
           "kind": "code",
           "address": "0x3733f5"
+        },
+        "nativeIncreaseLaunchTimes": {
+          "kind": "code",
+          "address": "0x37340d"
+        },
+        "VZPurchase_requestLogin": {
+          "kind": "code",
+          "address": "0x373439"
+        },
+        "VZPurchase_requestPurchaseGame": {
+          "kind": "code",
+          "address": "0x373465"
+        },
+        "VZPurchase_InitMobileNetwork": {
+          "kind": "code",
+          "address": "0x373491"
+        },
+        "VZPurchase_RestoreNetworkState": {
+          "kind": "code",
+          "address": "0x3734bd"
+        },
+        "VZPurchase_IsMobileNetworkReady": {
+          "kind": "code",
+          "address": "0x3734e9"
+        },
+        "VZPurchase_isErrorOcurred": {
+          "kind": "code",
+          "address": "0x373519"
+        },
+        "VZPurchase_isInProgress": {
+          "kind": "code",
+          "address": "0x373549"
+        },
+        "VZPurchase_getLastServerMsg": {
+          "kind": "code",
+          "address": "0x373579"
+        },
+        "VZPurchase_getGameName": {
+          "kind": "code",
+          "address": "0x3735e9"
+        },
+        "VZPurchase_getGamePrice": {
+          "kind": "code",
+          "address": "0x373659"
         },
         "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeKeyUp": {
           "kind": "code",
@@ -30391,6 +30471,10 @@
         "appDebugLog": {
           "address": "0x373821",
           "kind": "code"
+        },
+        "Java_com_gameloft_android_TBFV_GloftGMHP_ML_Gangster2_nativeGetInfo": {
+          "kind": "code",
+          "address": "0x373871"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -30467,17 +30551,34 @@
           "size": 124,
           "sha256": "7d6582fa33891eda964ebf9099b80721568fcafb8100748b4de6d24003f0d295"
         },
+        "get_info": {
+          "address": "0x5792d0",
+          "size": 140,
+          "sha256": "927929a36854c131981684578f8358177b034722c3f9ab4393a0bcfa3220d6ab",
+          "mode": "arm"
+        },
         "gettimeofday": {
           "address": "0x27ebec",
           "size": 12,
           "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
           "plt_got": "0x673e44"
         },
+        "malloc": {
+          "address": "0x376589",
+          "size": 628,
+          "sha256": "c3c81c597e0bc3831b69a8527e02d56b018e9f6bd0f9c681bcc9690441db48f9"
+        },
         "sprintf": {
           "address": "0x27eee0",
           "size": 12,
           "sha256": "b95baaa75af55099c09b2ef5bbb18c8f990e8f92a187c7a41152b5df2aeb8e3f",
           "plt_got": "0x673f40"
+        },
+        "strdup": {
+          "address": "0x27e4cc",
+          "size": 12,
+          "sha256": "6a3c77464c6becdca66d49f0e8d44b89bb14a474beb8d17962e3032a69f32efd",
+          "plt_got": "0x673be4"
         }
       },
       "external_globals": {
@@ -30505,9 +30606,123 @@
       },
       "local_rodata": {
         ".rodata.str1.4": {
-          "address": "0x5c5d28",
-          "size": 112,
-          "sha256": "75d2b4d7d27f6780199163662917bdc3007bf1e2332aeec19d7d282c2e8c2160"
+          "address": "0x5c5ba4",
+          "size": 500,
+          "sha256": "c3b268417de75b38810edd996fb4448c7d371f68f1b631ec70b9371927efaae0"
+        }
+      },
+      "local_data": {
+        ".bss": {
+          "address": "0xaab9e8",
+          "size": 84,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              4,
+              "mClassGangster2"
+            ],
+            [
+              4,
+              4,
+              "mMethodSendAppToBackground"
+            ],
+            [
+              8,
+              4,
+              "mMethodOpenGLive"
+            ],
+            [
+              12,
+              4,
+              "mMethodNotifyTrophy"
+            ],
+            [
+              16,
+              4,
+              "mMethodExit"
+            ],
+            [
+              20,
+              4,
+              "mMethodIsWifiAlive"
+            ],
+            [
+              24,
+              4,
+              "mMethodOpenBrowser"
+            ],
+            [
+              28,
+              4,
+              "mMethodUnlockDemo"
+            ],
+            [
+              32,
+              4,
+              "mMethodLockDemo"
+            ],
+            [
+              36,
+              4,
+              "mMethodDisableLaunchGame"
+            ],
+            [
+              40,
+              4,
+              "mMethodIncreaseLaunchTimes"
+            ],
+            [
+              44,
+              4,
+              "mMethodVZIsInProgress"
+            ],
+            [
+              48,
+              4,
+              "mMethodVZIsErrorOcurred"
+            ],
+            [
+              52,
+              4,
+              "mMethodVZRequestLogin"
+            ],
+            [
+              56,
+              4,
+              "mMethodVZRequestPurchaseGame"
+            ],
+            [
+              60,
+              4,
+              "mMethodVZGetGamePrice"
+            ],
+            [
+              64,
+              4,
+              "mMethodVZGetGameName"
+            ],
+            [
+              68,
+              4,
+              "mMethodVZGetLastServerMsg"
+            ],
+            [
+              72,
+              4,
+              "mMethodVZInitMobileNetwork"
+            ],
+            [
+              76,
+              4,
+              "mMethodVZIsMobileNetworkReady"
+            ],
+            [
+              80,
+              4,
+              "mMethodVZRestoreNetworkState"
+            ]
+          ]
         }
       }
     },
