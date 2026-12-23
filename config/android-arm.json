@@ -73729,70 +73729,6 @@
         }
       }
     },
-    "game-time": {
-      "source": "src/game/core/GameTime.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_Z8_GetTimev": {
-          "kind": "code",
-          "address": "0x549471"
-        },
-        "_Z9GetTimeDTdd": {
-          "kind": "code",
-          "address": "0x5485f9"
-        }
-      },
-      "external_functions": {
-        "gettimeofday": {
-          "address": "0x27ebec",
-          "size": 12,
-          "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
-          "plt_got": "0x673e44"
-        },
-        "__aeabi_i2d": {
-          "address": "0x27f150",
-          "size": 12,
-          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
-          "plt_got": "0x674010"
-        },
-        "__aeabi_ddiv": {
-          "address": "0x27e868",
-          "size": 12,
-          "sha256": "d796f0499948db2754f419330a345235615453057adbb0cddb84d83a335c541d",
-          "plt_got": "0x673d18"
-        },
-        "__aeabi_dadd": {
-          "address": "0x27ef64",
-          "size": 12,
-          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
-          "plt_got": "0x673f6c"
-        },
-        "__aeabi_dsub": {
-          "address": "0x27ea18",
-          "size": 12,
-          "sha256": "8c61ccb2e83d9a39b51a0d26952a3993b78584ca49258559c83c396739341ce5",
-          "plt_got": "0x673da8"
-        },
-        "__aeabi_dcmplt": {
-          "address": "0x27ec04",
-          "size": 12,
-          "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
-          "plt_got": "0x673e4c"
-        }
-      }
-    },
     "node-destructor": {
       "source": "src/game/core/NodeDestructor.cpp",
       "flags": [
@@ -84691,6 +84627,76 @@
       "tu": {
         "name": "StreamReader.cpp",
         "file_symbol_index": 188
+      }
+    },
+    "tu-vox": {
+      "source": "src/game/core/vox.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_Z9GetTimeDTdd": {
+          "kind": "code",
+          "address": "0x5485f9"
+        },
+        "_Z8_GetTimev": {
+          "kind": "code",
+          "address": "0x549471"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "vox.cpp",
+        "file_symbol_index": 41124
+      },
+      "external_functions": {
+        "__aeabi_dadd": {
+          "address": "0x27ef64",
+          "size": 12,
+          "sha256": "a24ac48c2ab5fdb23c8e030b29b6cc8d0e2bf02564dc151f448496bada196e3f",
+          "plt_got": "0x673f6c"
+        },
+        "__aeabi_dcmplt": {
+          "address": "0x27ec04",
+          "size": 12,
+          "sha256": "b3901ff54a67797be9af5081767f2ea9f569141dd2b167388fdbe8b5c23a287a",
+          "plt_got": "0x673e4c"
+        },
+        "__aeabi_ddiv": {
+          "address": "0x27e868",
+          "size": 12,
+          "sha256": "d796f0499948db2754f419330a345235615453057adbb0cddb84d83a335c541d",
+          "plt_got": "0x673d18"
+        },
+        "__aeabi_dsub": {
+          "address": "0x27ea18",
+          "size": 12,
+          "sha256": "8c61ccb2e83d9a39b51a0d26952a3993b78584ca49258559c83c396739341ce5",
+          "plt_got": "0x673da8"
+        },
+        "__aeabi_i2d": {
+          "address": "0x27f150",
+          "size": 12,
+          "sha256": "38669b83c29cc23b477a8aaa47ca524e1c815f3de035408f789a218b7ffbc7de",
+          "plt_got": "0x674010"
+        },
+        "gettimeofday": {
+          "address": "0x27ebec",
+          "size": 12,
+          "sha256": "ae1c308bbd16145289d8ec7b2db9e1d053b39b160c12058da82d8abaedfca1d2",
+          "plt_got": "0x673e44"
+        }
       }
     }
   }

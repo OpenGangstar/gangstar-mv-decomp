@@ -437,7 +437,6 @@ game-state-hooks
 game-state-iskindof
 game-state-structors
 game-state-stubs
-game-time
 gameloft-logo-cleanup
 gauge-constructors
 gauge-subclass-structors

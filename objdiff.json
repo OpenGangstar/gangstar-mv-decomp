@@ -5804,11 +5804,6 @@
       "base_path": "build/android-arm/base/memmgr-destructor.objdiff.elf"
     },
     {
-      "name": "game-time",
-      "target_path": "build/android-arm/target/game-time.o",
-      "base_path": "build/android-arm/base/game-time.objdiff.elf"
-    },
-    {
       "name": "node-destructor",
       "target_path": "build/android-arm/target/node-destructor.o",
       "base_path": "build/android-arm/base/node-destructor.objdiff.elf"
@@ -6307,6 +6302,11 @@
       "name": "tu-stream-reader",
       "target_path": "build/android-arm/target/tu-stream-reader.o",
       "base_path": "build/android-arm/base/tu-stream-reader.objdiff.elf"
+    },
+    {
+      "name": "tu-vox",
+      "target_path": "build/android-arm/target/tu-vox.o",
+      "base_path": "build/android-arm/base/tu-vox.objdiff.elf"
     }
   ]
 }
