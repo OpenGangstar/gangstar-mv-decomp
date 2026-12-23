@@ -48,26 +48,6 @@
         }
       }
     },
-    "world-get-game-object-by-name": {
-      "source": "src/game/world/World.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZN5World19GetGameObjectByNameEPP10GameObjectRiPKc": {
-          "address": "0x2b4509",
-          "kind": "code"
-        }
-      }
-    },
     "hud-element-flags": {
       "source": "src/game/hud/HudElement.cpp",
       "flags": [
@@ -12151,35 +12131,6 @@
           "address": "0x281419",
           "size": 10,
           "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
-    "world-init": {
-      "source": "src/game/world/WorldInit.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5World4InitERK15WorldDescriptor": {
-          "address": "0x2b4579",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZN5World17AddFromDescriptorERK15WorldDescriptorb": {
-          "address": "0x2b453d",
-          "size": 60,
-          "sha256": "481810fadb1ae01f5f47bd530e60f70d32ef7fd3901b806f03ce80edee35c55d"
         }
       }
     },
@@ -49143,39 +49094,6 @@
         "_ZN14GameObjectListD0Ev"
       ]
     },
-    "world-constructors": {
-      "source": "src/game/world/WorldConstructors.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5WorldC2Ev": {
-          "kind": "code",
-          "address": "0x2b4499"
-        },
-        "_ZN5WorldC1Ev": {
-          "kind": "code",
-          "address": "0x2b44b9"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_globals": {
-        "_ZTV5World": {
-          "got_slot": "0x67456c"
-        }
-      }
-    },
     "metro-manager-constructors": {
       "source": "src/game/world/MetroManagerConstructors.cpp",
       "flags": [
@@ -49679,47 +49597,6 @@
         },
         "_ZN11LevelObject17s_highlightsIconsE": {
           "got_slot": "0x674a54"
-        }
-      }
-    },
-    "world-add-from-descriptor": {
-      "source": "src/game/world/WorldAddFromDescriptor.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN5World17AddFromDescriptorERK15WorldDescriptorb": {
-          "kind": "code",
-          "address": "0x2b453d"
-        }
-      },
-      "verification_mode": "miami_got_generic_v1",
-      "external_functions": {
-        "_ZN17GameObjectManager15LoadSpawnPointsEPKc": {
-          "address": "0x29f029",
-          "size": 224,
-          "sha256": "861d5abb579c89a570434dd3cb0b61b429c5a9b8d0b8d80625f97646db6bec59"
-        },
-        "_ZN17GameObjectManager4LoadEPc": {
-          "address": "0x29f109",
-          "size": 324,
-          "sha256": "0f4fdb9ca359d85924fe819ab8cb1e48cfcbce33efb7228990d76ec68698db9d"
-        }
-      },
-      "external_globals": {
-        "_ZN17GameObjectManager5s_gomE": {
-          "got_slot": "0x675d34"
         }
       }
     },
@@ -80499,6 +80376,90 @@
           "got_slot": "0x676f5c"
         }
       }
+    },
+    "tu-world": {
+      "source": "src/game/world/World.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN5WorldC2Ev": {
+          "kind": "code",
+          "address": "0x2b4499"
+        },
+        "_ZN5WorldC1Ev": {
+          "kind": "code",
+          "address": "0x2b44b9"
+        },
+        "_ZN5WorldD2Ev": {
+          "address": "0x2b44d9",
+          "kind": "code"
+        },
+        "_ZN5WorldD1Ev": {
+          "address": "0x2b44f1",
+          "kind": "code"
+        },
+        "_ZN5World19GetGameObjectByNameEPP10GameObjectRiPKc": {
+          "address": "0x2b4509",
+          "kind": "code"
+        },
+        "_ZN5WorldD0Ev": {
+          "address": "0x2b4529",
+          "kind": "code"
+        },
+        "_ZN5World17AddFromDescriptorERK15WorldDescriptorb": {
+          "kind": "code",
+          "address": "0x2b453d"
+        },
+        "_ZN5World4InitERK15WorldDescriptor": {
+          "address": "0x2b4579",
+          "kind": "code"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "World.cpp",
+        "file_symbol_index": 2748
+      },
+      "external_functions": {
+        "_ZN17GameObjectManager15LoadSpawnPointsEPKc": {
+          "address": "0x29f029",
+          "size": 224,
+          "sha256": "861d5abb579c89a570434dd3cb0b61b429c5a9b8d0b8d80625f97646db6bec59"
+        },
+        "_ZN17GameObjectManager4LoadEPc": {
+          "address": "0x29f109",
+          "size": 324,
+          "sha256": "0f4fdb9ca359d85924fe819ab8cb1e48cfcbce33efb7228990d76ec68698db9d"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN17GameObjectManager5s_gomE": {
+          "got_slot": "0x675d34"
+        },
+        "_ZTV5World": {
+          "got_slot": "0x67456c"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV5World"
+      ]
     }
   }
 }

@@ -14,11 +14,6 @@
       "base_path": "build/android-arm/base/gs3dstuff-optimize-hierarchy.o"
     },
     {
-      "name": "world-get-game-object-by-name",
-      "target_path": "build/android-arm/target/world-get-game-object-by-name.o",
-      "base_path": "build/android-arm/base/world-get-game-object-by-name.o"
-    },
-    {
       "name": "hud-element-flags",
       "target_path": "build/android-arm/target/hud-element-flags.o",
       "base_path": "build/android-arm/base/hud-element-flags.o"
@@ -1187,11 +1182,6 @@
       "name": "world-descriptor-destructors",
       "base_path": "build/android-arm/base/world-descriptor-destructors.elf",
       "target_path": "build/android-arm/target/world-descriptor-destructors.o"
-    },
-    {
-      "name": "world-init",
-      "base_path": "build/android-arm/base/world-init.elf",
-      "target_path": "build/android-arm/target/world-init.o"
     },
     {
       "name": "trail-accessors",
@@ -3784,11 +3774,6 @@
       "base_path": "build/android-arm/base/game-object-list-lifecycle.objdiff.elf"
     },
     {
-      "name": "world-constructors",
-      "target_path": "build/android-arm/target/world-constructors.o",
-      "base_path": "build/android-arm/base/world-constructors.objdiff.elf"
-    },
-    {
       "name": "metro-manager-constructors",
       "target_path": "build/android-arm/target/metro-manager-constructors.o",
       "base_path": "build/android-arm/base/metro-manager-constructors.objdiff.elf"
@@ -3842,11 +3827,6 @@
       "name": "level-object-free-highlights",
       "target_path": "build/android-arm/target/level-object-free-highlights.o",
       "base_path": "build/android-arm/base/level-object-free-highlights.objdiff.elf"
-    },
-    {
-      "name": "world-add-from-descriptor",
-      "target_path": "build/android-arm/target/world-add-from-descriptor.o",
-      "base_path": "build/android-arm/base/world-add-from-descriptor.objdiff.elf"
     },
     {
       "name": "trail-mgr-constructor",
@@ -5227,6 +5207,11 @@
       "name": "tu-accelerometer-android",
       "target_path": "build/android-arm/target/tu-accelerometer-android.o",
       "base_path": "build/android-arm/base/tu-accelerometer-android.objdiff.elf"
+    },
+    {
+      "name": "tu-world",
+      "target_path": "build/android-arm/target/tu-world.o",
+      "base_path": "build/android-arm/base/tu-world.objdiff.elf"
     }
   ]
 }

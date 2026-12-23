@@ -969,12 +969,8 @@ wanted-meter-destructors
 warmup-family
 weapon-destructors
 wheel-hud
-world-add-from-descriptor
-world-constructors
 world-descriptor-constructors
 world-descriptor-destructors
 world-free-stubs
-world-get-game-object-by-name
-world-init
 world-misc-accessors
 world-physics-stubs
