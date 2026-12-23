@@ -29,6 +29,8 @@ protected:
 
 class BufferStream : public Stream {
 public:
+    BufferStream();
+    BufferStream(int mode, int size, void* buffer);
     BufferStream(int mode, int size, void* buffer, bool ownBuffer);
     virtual ~BufferStream();
     virtual void Close();
@@ -204,8 +206,19 @@ void BufferStream::Open(int flags, int length, void* buffer, bool ownBuffer)
     ownsBuffer = ownBuffer;
 }
 
+BufferStream::BufferStream(int flags, int length, void* buffer)
+    : data(0), capacity(0), position(0), ownsBuffer(true)
+{
+    Open(flags, length, buffer);
+}
+
 BufferStream::BufferStream(int flags, int length, void* buffer, bool ownBuffer)
     : data(0), capacity(0), position(0), ownsBuffer(true)
 {
     Open(flags, length, buffer, ownBuffer);
+}
+
+BufferStream::BufferStream()
+    : mode(0), data(0), size(0), capacity(0), position(0), ownsBuffer(false)
+{
 }

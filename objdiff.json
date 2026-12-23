@@ -1467,6 +1467,16 @@
       "name": "tu-menu-state",
       "target_path": "build/android-arm/target/tu-menu-state.o",
       "base_path": "build/android-arm/base/tu-menu-state.objdiff.elf"
+    },
+    {
+      "name": "tu-factions-manager",
+      "target_path": "build/android-arm/target/tu-factions-manager.o",
+      "base_path": "build/android-arm/base/tu-factions-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-res-stream",
+      "target_path": "build/android-arm/target/tu-res-stream.o",
+      "base_path": "build/android-arm/base/tu-res-stream.objdiff.elf"
     }
   ]
 }
