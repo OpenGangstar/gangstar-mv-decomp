@@ -19255,6 +19255,10 @@
         "_ZN21DrivingControlHandler7onEventEPK6IEventPK12EventManager": {
           "kind": "code",
           "address": "0x2c1db9"
+        },
+        "_ZN21DrivingControlHandler20handleEnterCarButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c18d1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -19373,11 +19377,6 @@
           "size": 88,
           "sha256": "b75fc51c05b9ef15be2d742d75f26e1a6a7c1001ae80bb553d6c7b8b65efb6d8"
         },
-        "_ZN21DrivingControlHandler20handleEnterCarButtonEPK15EvVirtualButton": {
-          "address": "0x2c18d1",
-          "size": 204,
-          "sha256": "22106b0d11586a5f2baf58294fefab96f979726e5dd4afc7fbf2365566786c3a"
-        },
         "_ZN6Player12switchWeaponEib": {
           "address": "0x328581",
           "size": 212,
@@ -19470,6 +19469,26 @@
           "size": 12,
           "sha256": "59e7d9176d45b513d565c4f697fa14abd66bb9fc0a929f3a16613157feb2ee2f",
           "plt_got": "0x673c88"
+        },
+        "_ZN18SideMissionManager4stopEb": {
+          "address": "0x2e45ed",
+          "size": 80,
+          "sha256": "c3f22a987d5db1cea6091a66a7e359373569cc1e6f9714a71b8f80cee5e2461b"
+        },
+        "_ZN6Player11stopDrivingEb": {
+          "address": "0x3294ad",
+          "size": 216,
+          "sha256": "ee4905641087efdffcf24bdd9706172d1961dada76738ea5f32fbe5887e93e65"
+        },
+        "_ZN9Character25teleportToNearestTriangleEt": {
+          "address": "0x316729",
+          "size": 274,
+          "sha256": "d7fd89a149c8ba350a32e77ecee6f5e6357f2bcb6de0343316dc878fbe832b07"
+        },
+        "_ZNK7Vehicle9isInWaterEv": {
+          "address": "0x347955",
+          "size": 52,
+          "sha256": "1ae0911296b9aecdf92225382e7752fe30d7cc711441abc0ac0c235d28463dd0"
         }
       },
       "external_globals": {
@@ -19484,6 +19503,9 @@
         },
         "_ZN12StateMachine14s_isInMainMenuE": {
           "got_slot": "0x676ecc"
+        },
+        "_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE": {
+          "got_slot": "0x6756b4"
         },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"

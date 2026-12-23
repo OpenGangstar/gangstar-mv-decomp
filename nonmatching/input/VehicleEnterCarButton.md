@@ -20,4 +20,6 @@ The next thing to try is reordering the boat/water test, or changing branch prob
 
 Update: the Flying function is matched in `src/game/input/FlyingControlHandler.cpp`.
 `__builtin_expect(releaseOccupant(true, ...), 0)` on the first call puts the `stopDriving(true)` tail
-last. The Driving function was not retried with a hint.
+last. The Driving function is matched too, in
+`src/game/input/DrivingControlHandler.cpp`, on its sixth form: `__builtin_expect(isBoat, 0)` and
+`__builtin_expect(releaseOccupant(false, ...), 0)` give the retail order (true tail, boat block, false tail).
