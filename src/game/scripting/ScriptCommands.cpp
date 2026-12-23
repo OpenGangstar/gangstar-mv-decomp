@@ -21,9 +21,13 @@ class WeaponInfos;
 
 extern "C" int strcmp(const char*, const char*);
 extern "C" unsigned int strlen(const char*);
+extern "C" double sqrt(double);
+extern "C" void* memmove(void*, const void*, unsigned int);
 extern "C" long lrand48();
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+void* CustomAlloc(unsigned int size);
+void CustomFree(void* pointer, int category);
 
 inline void* operator new(unsigned int size, const char* file, int line, int type)
 {
@@ -198,6 +202,7 @@ class AnimationSet {
 
 class CharacterAnimator : public Data::AnimationSet {
 public:
+    bool isCurrentMainAnimation(int animation) const;
     bool isMainAnimationEnded() const;
     bool isSubAnimationEnded() const;
 };
@@ -221,6 +226,7 @@ public:
                                         const Vector3& position, float minDistance,
                                         float maxDistance);
     void Init(unsigned short material, unsigned short triangle, const Vector3& position);
+    void ResetPlaneGrounds();
 };
 
 struct ObjectTemplate {
@@ -376,6 +382,16 @@ public:
                                bool (*callback)(Character*, int));
 
     void aim(bool aiming);
+    bool currentWaypoint(Vector3& waypoint);
+    bool getNextWaypoint(Vector3& waypoint);
+    bool hasReachedDestination() const;
+    bool isStopped() const;
+    void moveTo(Vector3 position);
+    bool nextWaypoint(Vector3& waypoint);
+    void parkVehicle(const Vector3& position, bool instant);
+    void reparentToWorld();
+    void setTurnDirection(Vector3 direction);
+    void startTurn(float speed);
     void allowCatchup();
     void attachProp(const Prop* prop);
     void bumpManeuver();
@@ -396,6 +412,8 @@ public:
     void initInVehicle(Vehicle* vehicle);
     bool isCurrentPlayer() const;
     bool isInAVehicle() const;
+    bool isDying() const { return stateFlags >> 13 & 1; }
+    bool isMarkedDead() const { return stateFlags >> 14 & 1; }
     bool isPlayer() const;
     bool isSeatedInVehicle() const;
     void knockOut();
@@ -771,6 +789,7 @@ public:
     void addEscapeTarget(LevelObject* object, int distance);
     void addHitTarget(LevelObject* object);
     void addProtectTarget(LevelObject* object, int distance);
+    void clearEscapeList();
     void clearFailConditions();
     const EscapeList& getEscapeList() const;
     int getNumHitTargets() const;
@@ -922,15 +941,59 @@ public:
     CameraTarget* target;                   // +32, name provisional
 };
 
+class IntVector;
+static void insertOverflow(IntVector* vector, int* position, const int& value, unsigned int count, bool atEnd);
+
 class IntVector {
 public:
     unsigned int size() const { return finish - start; }
     int& operator[](unsigned int index) { return start[index]; }
 
+    void push_back(const int& value)
+    {
+        if (finish != endOfStorage) {
+            *finish = value;
+            ++finish;
+        } else {
+            insertOverflow(this, finish, value, 1, true);
+        }
+    }
+
     int* start;
     int* finish;
     int* endOfStorage;
 };
+
+template <class T> inline const T& maxOf(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+inline void* copyTrivial(const void* first, const void* last, void* result)
+{
+    unsigned int bytes = static_cast<const char*>(last) - static_cast<const char*>(first);
+    if (__builtin_expect(bytes != 0, 0))
+        return static_cast<char*>(memmove(result, first, bytes)) + bytes;
+    return result;
+}
+
+// STLport vector<int, GameAllocator<int> >::_M_insert_overflow for trivially copyable elements.
+// Every caller appends one element at the end, so GCC specialises it into a local clone.
+static void insertOverflow(IntVector* vector, int* position, const int& value, unsigned int count, bool atEnd)
+{
+    const unsigned int oldSize = vector->finish - vector->start;
+    const unsigned int length = oldSize + maxOf(oldSize, count);
+    int* newStart = static_cast<int*>(CustomAlloc(length * sizeof(int)));
+    int* newFinish = static_cast<int*>(copyTrivial(vector->start, position, newStart));
+    for (unsigned int n = count; n > 0; --n, ++newFinish)
+        *newFinish = value;
+    if (!atEnd)
+        newFinish = static_cast<int*>(copyTrivial(position, vector->finish, newFinish));
+    CustomFree(vector->start, 0);
+    vector->start = newStart;
+    vector->finish = newFinish;
+    vector->endOfStorage = newStart + length;
+}
 
 class SaveGame {
 public:
@@ -4899,7 +4962,7 @@ public:
     virtual void resume();
 
 private:
-    LevelObject* target;
+    Vehicle* target;
     float distance;
     int count;
     float accumulated;
@@ -6351,10 +6414,17 @@ ActorDie::ActorDie(Script* owner) : ScriptCommand<Data::ActorDie>(owner)
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ActorDie::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(actorName));
+    script->target = actor;
+    if (actor->isDying() && !actor->animator.isCurrentMainAnimation(74) && !actor->animator.isCurrentMainAnimation(89)
+        && !actor->animator.isCurrentMainAnimation(72)) {
+        actor->stateFlags &= ~0x2000u;
+        actor->stateFlags |= 0x4000;
+    } else if (!actor->isMarkedDead() && !actor->isDying()) {
+        actor->die(silent, instant);
+    }
 }
 
 IScriptCommand* ActorDie::create(Script* owner)
@@ -6406,10 +6476,30 @@ ActorFollowPath::ActorFollowPath(Script* owner) : ScriptCommand<Data::ActorFollo
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ActorFollowPath::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(actorName));
+    script->target = actor;
+    if (!actor->avoidTraffic) {
+        Vector3 waypoint;
+        if (!actor->nextWaypoint(waypoint))
+            actor->clearFollowPath();
+        else
+            actor->setDestination(waypoint, actor->isInAVehicle() ? 500 : 100);
+    } else {
+        Vector3 current;
+        Vector3 next;
+        if (!actor->currentWaypoint(current) || !actor->getNextWaypoint(next))
+            return;
+        Vector3 position = actor->GetPosition();
+        Vector3 from = current;
+        Vector3 to = next;
+        position.Z = from.Z = to.Z = 0.0f;
+        if ((to - position).getLengthSQ() < (to - from).getLengthSQ()) {
+            actor->nextWaypoint(next);
+            actor->setDestination(next, actor->isInAVehicle() ? 500 : 100);
+        }
+    }
 }
 
 void ActorFollowPath::revert()
@@ -7702,6 +7792,12 @@ void ActorWaitStop::setup()
     script->target = script->findObject(actorName);
 }
 
+bool ActorWaitStop::update(int elapsed)
+{
+    Character* actor = static_cast<Character*>(script->target);
+    return (actor->isPlayer() ? actor->isStopped() : actor->hasReachedDestination()) && actor->sailPath == 0;
+}
+
 IScriptCommand* ActorWaitStop::create(Script* owner)
 {
     return new (scriptCommandsFile, 2214, 1) ActorWaitStop(owner);
@@ -8614,10 +8710,47 @@ ObjectMoveTo::ObjectMoveTo(Script* owner) : ScriptCommand<Data::ObjectMoveTo>(ow
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ObjectMoveTo::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(objectName));
+    script->target = actor;
+    LevelObject* destination = script->findObject(targetName);
+    if (GameObjectManager::isCharacter(actor)) {
+        if (GameObjectManager::isVehicle(destination) && destination == actor->getVehicle()) {
+            actor->aiSetDestination(0);
+            return;
+        }
+        actor->reparentToWorld();
+        actor->leaveCover();
+        actor->physics->ResetPlaneGrounds();
+        if (actor->getVehicle())
+            actor->moveOutOfVehicle(true);
+        actor->vehicleEntryState = 0;
+    }
+    if (LevelObject::s_type[actor->typeIndex] == 8 && GameObjectManager::isVehicle(destination)) {
+        actor->moveToVehicle(static_cast<Vehicle*>(destination));
+    } else {
+        Vector3 from = actor->GetPosition();
+        Vector3 to = destination->GetPosition();
+        from.Z = to.Z = 0.0f;
+        double distance = sqrt((from - to).getLengthSQ());
+        if (GameObjectManager::isCharacter(actor) && static_cast<float>(distance) <= 20.0f
+            && !actor->isInAVehicle() && !actor->isDead()) {
+            Vector3 front = destination->GetFront();
+            actor->setTurnDirection(Vector3(-front.X, -front.Y, -front.Z));
+            actor->startTurn(8.0f);
+        } else {
+            if (GameObjectManager::isCharacter(actor) && actor->isCurrentPlayer()
+                && static_cast<Player*>(actor)->vehicle)
+                actor->parkVehicle(destination->GetPosition(), false);
+            static_cast<LevelObject*>(actor)->moveTo(destination);
+        }
+    }
+    actor->aiSetDestination(0);
+    if (actor->isPlayer() && actor->getWeapon()->getWeaponType() == 4) {
+        actor->setWeapon(1);
+        WeaponManager::s_weaponManager->lockWeapon(4, *Player::s_player->getWeaponInfos());
+    }
 }
 
 void ObjectMoveTo::skip()
@@ -9315,6 +9448,18 @@ bool StoryWaitEscape::update(int elapsed)
     if (escaped)
         clean();
     return escaped;
+}
+
+void StoryWaitEscape::clean()
+{
+    for (EscapeEntry* it = StoryManager::getInstance()->getEscapeList().begin(),
+                    * end = StoryManager::getInstance()->getEscapeList().end();
+         it != end; ++it) {
+        LevelObject* object = it->object;
+        object->showHighlight(-1);
+        CHudManager::displayOnMinimap(object, false, true);
+    }
+    StoryManager::getInstance()->clearEscapeList();
 }
 
 IScriptCommand* StoryWaitEscape::create(Script* owner)
@@ -10031,10 +10176,11 @@ VarSet::VarSet(Script* owner) : ScriptCommand<Data::VarSet>(owner)
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void VarSet::setup()
 {
+    ScriptManager::getInstance()->setVar(variable, value);
+    SaveGame::s_missionInterLockID.push_back(variable);
+    SaveGame::s_missionInterLockValue.push_back(value);
 }
 
 IScriptCommand* VarSet::create(Script* owner)
