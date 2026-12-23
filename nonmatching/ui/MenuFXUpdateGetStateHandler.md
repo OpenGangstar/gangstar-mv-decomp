@@ -1,31 +1,23 @@
-# MenuFX::Update and MenuFX::GetStateHandler research
+# MenuFX::Update and MenuFX::GetStateHandler (nonmatching)
 
-Inactive copy of src/game/ui/MenuFXStates.cpp (whose Unload and RegisterState
-verify EXACT in units menufx-unload / menufx-register-state). Targets:
-`_ZN6MenuFX6UpdateEib` (0x3b4af5, 432 bytes) and
-`_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE` (0x3b4ca5, 202 bytes).
-No credit. Flags: `-O2 -march=armv5te -mthumb -fPIC -ffunction-sections -fdata-sections -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -mtune=xscale -fno-strict-aliasing`. Externals: RenderFX::Update, gameswf::free_internal,
-smart_ptr_proxy::operator= (out-of-line), MenuFX::GetCurrentState.
+| Function | Address | Retail | Form 6 | `non_reloc_diff` |
+| --- | --- | --- | --- | --- |
+| `_ZN6MenuFX6UpdateEib` | 0x3b4af4 | 432 | 436 | 363 |
+| `_ZN6MenuFX15GetStateHandlerEPN7gameswf9characterE` | 0x3b4ca4 | 202 | 206 | 78 |
 
-## Attempts (5 each, shared source)
+Attempts: 6 of 6 each. The source is form 6, a fragment for `src/game/rendering/menufx.cpp` with the unit's classes.
 
-1. Inline weak_ptr get() (alive check, drop_ref, null): Update 199/211 instrs,
-   GetStateHandler 87/98.
-2. Inline smart_ptr set_ref for the null assignment: free_internal moved cold.
-3. check_proxy()/get_ptr() split with is_alive()==false: 201/211, 89/98.
-4. gameswf-faithful set_ref + `delete this` via class operator delete: same.
+`GetStateHandler` has one difference left. In both releases retail keeps the call of `free_internal` in line after the
+count test, and form 6 puts it at the end of the function. The cause is known: when `operator delete` tests its
+pointer (`if (pointer) free_internal(pointer, 0);`), the call is no longer directly behind the count test, so the
+"call" predictor does not lower that branch. The test itself is removed later. `fscommand_callback_handler`
+in the same unit matches with this `operator delete`.
 
-## Remaining difference
+`Update` has the same difference and also:
 
-Basic-block layout only. Retail places the dead-proxy release blocks out of
-line (and in GetStateHandler duplicates the inlined get() at the inner loop
-latch, 98 instructions). Retail Update also has a 12-byte frame spilling the
-alive byte across the out-of-line operator= call. All semantic content
-(fields, slots, call order) agrees.
+- the first background loop: retail keeps the dead-proxy block in line;
+- registers and frame: retail spills the alive byte at the call of `smart_ptr_proxy::operator=` and has a 12-byte
+  frame. It also keeps the offsets 156 and 196 of the pending presses in registers.
 
-## Next hypothesis
-
-Reproduce the exact gameswf weak_ptr/smart_ptr_proxy header (inline vs
-out-of-line members, asserts compiled out) so branch probabilities match;
-consider whether retail's character::get_play_state slot call sits in a
-separate inline helper.
+Next step (needs a higher attempt limit): form 6 with the `operator delete` that is now in the unit. The same change
+applies to SetMenu, PopMenu (`nonmatching/rendering/MenuFXSetMenuPopMenu.md`) and SearchIndex::Init.

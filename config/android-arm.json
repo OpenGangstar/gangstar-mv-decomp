@@ -28724,6 +28724,11 @@
         "_ZN8RenderFX13PreloadGlyphsEPN7gameswf9characterE": {
           "kind": "code",
           "address": "0x3b2f59"
+        },
+        "_ZL26fscommand_callback_handlerPN7gameswf9characterEPKcS3_": {
+          "kind": "code",
+          "address": "0x3b4ab9",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -29372,13 +29377,6 @@
       "tu": {
         "name": "menufx.cpp",
         "file_symbol_index": 20050
-      },
-      "local_extras": {
-        "_ZL26fscommand_callback_handlerPN7gameswf9characterEPKcS3_": {
-          "retail_name": "_ZL26fscommand_callback_handlerPN7gameswf9characterEPKcS3_",
-          "address": "0x3b4ab9",
-          "size": 60
-        }
       },
       "comdat_referrers": {
         "_ZTVN8RenderFX13EventListenerE": {

@@ -240,11 +240,21 @@ struct weak_proxy {
     int refCount;
     bool alive;
 
-    static void operator delete(void* pointer) { free_internal(pointer, 0); }
+    static void operator delete(void* pointer)
+    {
+        if (pointer)
+            free_internal(pointer, 0);
+    }
     void drop_ref()
     {
         if (--refCount == 0)
             delete this;
+    }
+    // The same without the null test of operator delete; SetTexture needs this branch weight.
+    void drop_ref_unchecked()
+    {
+        if (--refCount == 0)
+            free_internal(this, 0);
     }
 };
 
@@ -254,6 +264,11 @@ struct smart_ptr_proxy {
     void drop_inline()
     {
         m_ptr->drop_ref();
+        m_ptr = 0;
+    }
+    void drop_inline_unchecked()
+    {
+        m_ptr->drop_ref_unchecked();
         m_ptr = 0;
     }
 };
@@ -275,6 +290,16 @@ struct weak_ptr {
         T* result = m_ptr;
         if (result && __builtin_expect(!m_proxy.m_ptr->alive, 0)) {
             m_proxy.drop_inline();
+            m_ptr = 0;
+            result = 0;
+        }
+        return result;
+    }
+    T* get_ptr_inline_unchecked()
+    {
+        T* result = m_ptr;
+        if (result && __builtin_expect(!m_proxy.m_ptr->alive, 0)) {
+            m_proxy.drop_inline_unchecked();
             m_ptr = 0;
             result = 0;
         }
@@ -364,6 +389,9 @@ public:
 class player {
 public:
     root* get_root();
+
+    unsigned char unknown0[148];
+    RenderFX* m_renderFX;  // +0x94
 };
 
 class character_def {
@@ -985,33 +1013,6 @@ public:
     bool m_mouseEnabled;          // +172
     unsigned char unobserved173[77];
     bool m_enabled;               // +250
-};
-
-// Stand-in view for fscommand_callback_handler (see below).
-struct StandInProxy {
-    int refCount;
-    bool alive;
-};
-
-struct StandInPlayerRef {
-    PlayerOwnerView* get_ptr()
-    {
-        if (pointer != 0 && !proxy->alive) {
-            if (--proxy->refCount == 0)
-                gameswf::free_internal(proxy, 0);
-            proxy = 0;
-            pointer = 0;
-        }
-        return pointer;
-    }
-
-    StandInProxy* proxy;      // +0
-    PlayerOwnerView* pointer; // +4
-};
-
-struct StandInCharacter {
-    unsigned char unknown0[44];
-    StandInPlayerRef owner;   // +44
 };
 
 }  // namespace
@@ -1839,12 +1840,9 @@ void RenderFX::InvokeASCallback(const char* name, const char* function, const ga
     InvokeASCallback(Find(name), function, arguments, count);
 }
 
-// STAND-IN, uncredited local extra: the right size and logic but not retail's block
-// layout (the dead-proxy release is out of line in retail). It only gives
-// RenderFX::Initialize's GOT-relative word its target.
 static void fscommand_callback_handler(gameswf::character* movie, const char* command, const char* arguments)
 {
-    reinterpret_cast<StandInCharacter*>(movie)->owner.get_ptr()->renderFX->FSCommand(command, arguments);
+    movie->m_player.get_ptr_inline()->m_renderFX->FSCommand(command, arguments);
 }
 
 bool MenuFX::CanHandleEvent(Event& event)
@@ -1931,7 +1929,7 @@ void RenderFX::SetTexture(const char* name, glitch::video::ITexture* texture, bo
         gameswf::player* owner = character->m_player.get_ptr();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, &bound);
     } else {
-        gameswf::player* owner = character->m_player.get_ptr_inline();
+        gameswf::player* owner = character->m_player.get_ptr_inline_unchecked();
         replacement = new (swf::MemHintDefault) gameswf::bitmap_character(owner, bitmap, 0);
     }
     character->replace_me(replacement);

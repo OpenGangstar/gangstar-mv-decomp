@@ -27,4 +27,6 @@ What the attempts showed:
 - The likely original classes (`check_proxy`, and a class-body `smart_ptr_proxy::operator=`) let GCC choose the
   expansions itself. They gave 700 and 876 B, a different mix, and also broke RenderFX::SetTexture.
 
-Next step (needs a higher attempt limit): the block order around `SetContext` and the first `PlayAnim`.
+Next step (needs a higher attempt limit): repeat form 6 with the `operator delete` that tests its pointer, now in the
+unit. It keeps the call of `free_internal` in line, as retail does in every expanded release here. See
+`nonmatching/ui/MenuFXUpdateGetStateHandler.md`. After that, the block order around `SetContext` and the first `PlayAnim`.
