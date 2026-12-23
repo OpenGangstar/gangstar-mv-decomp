@@ -7,6 +7,7 @@
 // Not selected here: the static initializer. draw2d tests the visible flag through the
 // inline hasFlag comparison, which makes GCC move the drawing body after the return as
 // retail does.
+// keeps the drawing body in line, while retail moves it after the return).
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/SpyGauge.cpp and the Gauge/HudElement headers. See
@@ -16,6 +17,19 @@
 // primary vtable group has 17 slots, IDrawable's 5 and ITouchable's 3 (ITouchable has
 // no virtual destructor). Offsets are those of the retail loads and stores; gaps are
 // unobserved.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite {
 public:

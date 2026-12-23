@@ -48,6 +48,13 @@ struct GameObjectBasic;
 struct CoverObject;
 }
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 typedef glitch::core::vector3d<float> Vec3;
 
 typedef void (*SceneNodeCleanup)(void*, glitch::scene::ISceneNode*, int, char*);

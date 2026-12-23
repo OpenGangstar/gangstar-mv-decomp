@@ -6,10 +6,24 @@
 // Merged from hud-map-clean, hud-map-instance and map-destructors. Map::draw and
 // Map::setMap are open (see nonmatching/hud/MapDraw.md and MapSetMap.md) and
 // _GLOBAL__I_ is not selectable.
+// Map::setMap are open (see nonmatching/hud/MapDraw.md).
 //
 // Map is a lazily created singleton stored in the global gMap. It is not
 // polymorphic: it holds a map texture handle at +0 and a material at +76 whose
 // two shader parameter IDs are cached at +80/+82.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 

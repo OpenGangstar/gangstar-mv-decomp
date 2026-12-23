@@ -14,6 +14,19 @@
 // embedded glf::FileStream (+8) and an optional glitch read-file override (+0x570),
 // and frees through CustomFree(void*, int) instead of operator delete.
 
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
+
 extern "C" {
 int sprintf(char* buffer, const char* format, ...);
 int remove(const char* path);

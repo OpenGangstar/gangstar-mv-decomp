@@ -10,6 +10,7 @@
 // Not selected here: processTouch and its +8 thunk (the body is unmatched; the
 // verified thunk stays in unit slide-control-process-touch), and the unmatched
 // update, processTouchRelease with its +8 thunk, constructors and static initializer.
+// update, processTouchRelease, constructors and destructors.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/ui/SlideControl.cpp:143 and :165, without the WCH colour-array setup. See
@@ -18,6 +19,19 @@
 // Class view: HudElement's interface bases are primary at +0, drawable at +4 and
 // touchable at +8. Offsets are those of the retail loads and stores; gaps are
 // unobserved.
+
+// Shared header static; its dynamic initialisation is the TU's static initializer.
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+}
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}
+}
 
 class ASprite {
 public:
