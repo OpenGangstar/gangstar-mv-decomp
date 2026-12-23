@@ -16,3 +16,28 @@ lower than GCC does here. Same bytes from: an `if (stream)` body, `new[]`, `vali
 the top or set at the start of each iteration, `valid == true`, a local file system pointer,
 and the inverted creator test. Worse: `valid` tested first (532 B), a separate `break` after
 `addScript` (532 B), and `valid` in the inner loop condition (540 B).
+
+## Diagnosis r20-regs1: cause measured, no proposal
+
+The saved form was compiled unchanged inside `ScriptManager.cpp` with allocator dumps: 528 bytes and only the four
+slots differ. The slots are sorted by reference frequency:
+
+| Value | Frequency |
+| --- | --- |
+| id mask | 150 |
+| `&id + 3` | 91 |
+| inner index | 40 |
+| type | 34 |
+| type + 188 | 21 |
+| GOT | 18 |
+| source file string | 14 |
+| `&commandCount` | 12 |
+| `&commandCount + 3` | 9 |
+| GOT offset of `s_fileSystemBase` | 8 |
+
+The GOT offset is used once before the script loop; the other three depend on the loop body. Retail needs the
+offset to be at least as frequent as the string while the first six keep their order. That requires a loop body about
+2.5 times as frequent as the block before it (4.2 times here), and also higher absolute values. A 29% estimate for
+the `count > 0` branch would give the ratio, but not the scale: the inner loop would have to run about 7.8 times
+instead of 11. No natural form that gives both was found. IRA itself spills all ten values, so a second spill
+round is not the explanation.
