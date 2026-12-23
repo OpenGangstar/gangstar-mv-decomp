@@ -6,37 +6,50 @@ Source: `CustomSkyBoxConstructors.cpp`, a complete replacement for
 
 ## Result
 
-`tryunit --measure`: C1 1456/1456 and C2 1416/1416 bytes, no difference outside
-relocation fields. The link comparison has not passed, so neither function is
-verified or counted.
+Attempts used: 7 of 7 for each constructor (the limit of 6 plus one attempt the user
+allowed). One source serves both. The preserved form is attempt 7.
 
-Attempts used: 6 of 6 for each constructor. One source serves both.
+| Form | C1 | C2 | Link |
+| --- | --- | --- | --- |
+| 6, path as a literal | 0 bytes differ | 0 bytes differ | fails: string order |
+| 7, path as a named array | 0 bytes differ | 1 byte differs | strings right, C2 fails |
 
-## What blocks the link
+The byte counts exclude relocation fields.
 
-All four string literals land in one `.rodata.str1.4` section, which the linker
-cannot split. Retail's order is:
+With attempt 7 the linked C1 is exact. C2 has one compare with its operands exchanged, in
+the inlined tree iterator (`node->_M_right != parent`, 0x2df6a8): retail `cmp r3, r2`,
+ours `cmp r2, r3`. `tryunit` reports `linked bytes differ from retail at +0x4ec`.
 
-1. the source path (ends just before 0x5bb570)
+## C1 alone
+
+With the same source, C1 selected and C2 listed in `extra_definitions` (same size, bytes
+not compared), `tryunit` reports all 18 selections of the unit EXACT, C1 included.
+`CustomSkyBoxConstructors.unit.json` is the unit entry used. This has not been
+integrated: the extra attempt was allowed for the pair.
+
+## The string order
+
+Retail's strings, all addressed directly from the GOT base (`path - GOT` is in the literal
+pools at 0x2def48 and 0x2df4cc):
+
+1. the source path (0x5bb51c)
 2. `./skybox.bdae` (0x5bb570)
-3. `farcity-mesh`
+3. `farcity-mesh` (0x5bb580)
 4. `sky-mesh` (0x5bb590)
 
-Ours puts the path last. In retail `SunMoonBillboardSetup` (0x2dd2fc) comes
-first in the file and uses the same path, so its literal is emitted first. The
-unit does not define that function. `tryunit` reports
-`.rodata.str1.4: retail compiler-local objects differ from local_objects`,
-because our 128-byte span then runs into the next file's CSWTCH tables.
+As literals, all four land in one `.rodata.str1.4` section that ld cannot split, with the
+path last, because the constructors use it after the others. In retail
+`SunMoonBillboardSetup` (0x2dd2fc) comes first in the file and uses the same path.
 
-Two ways forward, neither compiled:
+The named array `skyBoxSourceFile` gets its own section at 0x5bb51c (84 bytes), and the
+three literals fill 0x5bb570 to 0x5bb59c (44 bytes). Both spans equal retail.
 
-- Make the path a file-scope named array, the workaround described in
-  `docs/BUILDING.md` ("Several non-adjacent strings"), and pass it to the
-  allocation in the cell loop. This changes the constructor source, so it needs
-  one more permitted attempt.
-- Define `SunMoonBillboardSetup` in the unit, matched or as a same-size extra
-  definition. Its checkpoint is `SunMoonBillboardSetup.cpp`; its listed forms
-  already reach the attempt limit.
+The array changes nothing in the constructor code except the compare in C2. The compare
+follows GCC's SSA numbering and had moved before with unrelated source changes. Probably
+the extra declaration shifts it; this is an inference, no dump was made.
+
+If `SunMoonBillboardSetup` is ever matched, define it in the unit and go back to the
+literal of attempt 6: both constructors were equal at measure with it.
 
 ## Local helper bodies
 

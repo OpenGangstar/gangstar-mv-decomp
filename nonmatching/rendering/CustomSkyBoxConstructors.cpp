@@ -1,7 +1,7 @@
 // Reconstructed from Miami retail assembly.
 // Checkpoint of the whole CustomSkyBoxSceneNode.cpp unit source with both constructors (0x2dec0c,
-// 0x2df1bc). Their code equals retail; only the order of the string literals keeps the unit from
-// linking. See CustomSkyBoxConstructors.md.
+// 0x2df1bc), attempt 7. Linked, C1 equals retail and C2 differs in the operand order of one
+// compare. See CustomSkyBoxConstructors.md.
 //
 // Translation unit Game/GLitchExtensions/CustomSkyBoxSceneNode.cpp
 // (CustomSkyBoxSceneNode.cpp#5680), in retail address order.
@@ -1067,6 +1067,11 @@ void insertOverflow(HeightVector* vector, glitch::core::vector2d<float>* positio
 }
 }
 
+// The source path passed to CustomAlloc. Retail also uses it in SunMoonBillboardSetup, which
+// comes first in this file, so it lies before the string literals of the constructors.
+static const char skyBoxSourceFile[] =
+    "..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp";
+
 // Loads the sky dome scene, groups the dome's vertices by the third component of their
 // attribute 0 (scaled to 0..255) into the cell lists, and saves the city mesh's vertex heights for
 // setNightState.
@@ -1114,8 +1119,7 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(const char* textureFile, int id)
     for (std::map<unsigned int, std::vector<unsigned int> >::iterator it = groups.begin();
          it != groups.end(); ++it, ++index) {
         cells[index] =
-            new ("..\\..\\..\\project_vs2008/..\\sources\\Game\\GLitchExtensions\\CustomSkyBoxSceneNode.cpp",
-                 272, 1) std::vector<unsigned int>;
+            new (skyBoxSourceFile, 272, 1) std::vector<unsigned int>;
         *cells[index] = it->second;
     }
 
