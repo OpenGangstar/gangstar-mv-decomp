@@ -49,6 +49,7 @@ void appDebugLog(const char* tag, const char* message);
 int nativeGetDeviceType();
 }
 
+namespace glf { int Stricmp(const char* a, const char* b); }
 void* CustomAlloc(unsigned int size, const char* source, int line, int category);
 void* CustomAlloc(unsigned int size);
 void CustomFree(void* pointer, int flags);
@@ -684,8 +685,7 @@ private:
 
 template GSBustedMenu* StateMachine::pushState<GSBustedMenu>();
 
-// Retail places these strings from 0x5b8370 to 0x5b83f0, ahead of the string of
-// the open setPerformanceType, and merges "plane" with the tail of
+// Retail places these strings from 0x5b8370 to 0x5b8414 and merges "plane" with the tail of
 // "clipplane" of another TU (0x5d0920). They are therefore named arrays, each in the section
 // -fdata-sections would give it, rather than literals of the merged string run.
 static const char pivotNodeName[] __attribute__((section(".rodata._ZL13pivotNodeName"))) = "_PIVOT";
@@ -696,6 +696,8 @@ static const char lowerJumpNodeName[] __attribute__((section(".rodata._ZL17lower
 static const char shadowMeshUID[] __attribute__((section(".rodata._ZL13shadowMeshUID"))) = "shadow-mesh";
 static const char cityPartsFile[] __attribute__((section(".rodata._ZL13cityPartsFile"))) =
     "./cityparts.array";
+static const char phonePerformanceFile[]
+    __attribute__((section(".rodata._ZL20phonePerformanceFile"))) = "./PhonePerformanceSelector.array";
 static const char gs3dStuffSource[] __attribute__((section(".rodata._ZL15gs3dStuffSource"))) =
     "..\\..\\..\\project_vs2008/..\\sources\\Game\\States\\GS3DStuff.cpp";
 
@@ -1509,6 +1511,7 @@ public:
     static glitch::scene::ISceneNode* FindNodeByName(glitch::scene::ISceneNode* node, const char* name);
     static void CleanNode(glitch::scene::ISceneNode* node);
     static glitch::scene::ISceneNode* FindAMesh(glitch::scene::ISceneNode* node);
+    static void setPerformanceType(const char* phone);
     static void streamingInit();
     static void streamingDraw2d();
     static void updateStreaming(const glitch::scene::SViewFrustum* frustum,
@@ -2777,4 +2780,34 @@ void SCustomBatchCompileCallback::operator()(glitch::scene::CBatchMesh*, void*,
 void insertSceneNodeOverflow(NodeVector*, glitch::scene::ISceneNode**,
                              glitch::scene::ISceneNode* const&)
 {
+}
+
+// Finds the configuration of ./PhonePerformanceSelector.array that lists the
+// phone name (compared without case) and stores its index in s_perfConfig, or 0.
+void GS3DStuff::setPerformanceType(const char* phone)
+{
+    ResStream buffer(phonePerformanceFile, 1);
+    DataStream stream(buffer, DataStream::LittleEndian);
+    const int configCount = stream.ReadInt();
+    s_perfConfig = 0;
+    for (int config = 0; config < configCount; ++config) {
+        bool found = false;
+        const int phoneCount = stream.ReadInt();
+        for (int i = 0;; ++i) {
+            if (i >= phoneCount)
+                break;
+            char* name = stream.ReadAndAllocateString();
+            if (glf::Stricmp(phone, name) == 0) {
+                s_perfConfig = config;
+                delete[] name;
+                found = true;
+                break;
+            }
+            delete[] name;
+        }
+        if (found)
+            break;
+    }
+    stream.Close();
+    buffer.Close();
 }

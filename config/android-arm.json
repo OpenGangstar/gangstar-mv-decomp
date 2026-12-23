@@ -47220,6 +47220,10 @@
         "_ZN9GS3DStuff19SetDebugDataVisibleEPN6glitch5scene10ISceneNodeEi": {
           "kind": "code",
           "address": "0x28e851"
+        },
+        "_ZN9GS3DStuff18setPerformanceTypeEPKc": {
+          "kind": "code",
+          "address": "0x290bb5"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -47478,6 +47482,11 @@
           "size": 44,
           "sha256": "e845443d71b154f57cff4fa559496f8abbfa2e6029b91b39c3e88cd9b2df9f62"
         },
+        "_ZN3glf7StricmpEPKcS1_": {
+          "address": "0x511785",
+          "size": 60,
+          "sha256": "7d884afaedf637bb78d9bb01a2ad0f1a31a7125b7f26b6397620db4aade4316e"
+        },
         "_ZN4Lock5cleanEv": {
           "address": "0x3232f9",
           "size": 44,
@@ -47672,6 +47681,11 @@
           "address": "0x437ee1",
           "size": 78,
           "sha256": "81536834d2188e135905d734d41e89d1425355def55935a363973c17a47056fb"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
         },
         "_ZdlPv": {
           "address": "0x281425",
@@ -48047,6 +48061,11 @@
           "size": 64,
           "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b",
           "merged_foreign": true
+        },
+        ".rodata._ZL20phonePerformanceFile": {
+          "address": "0x5b83f0",
+          "size": 36,
+          "sha256": "8208942cdcd7d283d9c1c0937c989536ccc852b3f767dd29fa40aaa7df7670be"
         },
         ".rodata.str1.4": {
           "address": "0x5b8414",
