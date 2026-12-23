@@ -16,3 +16,9 @@
 - Also tried: a b2Vec2 `LengthSquared()` accessor (no change); copying the
   velocity to a local (worse, 328 bytes); swapping the handle check and
   `__builtin_expect` (no effect on the diff).
+- Compiled in `tu-metro` with the unit's flags (`MetroVelocitySoundPos.patch`), with the velocity
+  passed as two values to an inline `lengthSquared(float x, float y)`: 320 bytes, same difference.
+  Counting every form named above, 6 attempts are used (limit reached).
+- Retail keeps the velocity's y in r8 and its x squared in r6. Ours is the reverse. y cannot take
+  r6 when the body pointer is still live at y's load, so y was probably loaded before x and the
+  scheduler exchanged the two loads.
