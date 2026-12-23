@@ -23412,6 +23412,10 @@
           "kind": "code",
           "address": "0x28e224"
         },
+        "_ZN12StateMachine6wakeupEv": {
+          "kind": "code",
+          "address": "0x28e239"
+        },
         "_GLOBAL__I_.._sources_StateMachine_StateMachine.cpp": {
           "kind": "code",
           "address": "0x28e259",
@@ -23526,7 +23530,6 @@
       },
       "extra_definitions": [
         "_ZN12StateMachine14s_isInMainMenuE",
-        "_ZN12StateMachine6wakeupEv",
         "_ZN9StateBase14s_musicPlayingE",
         "_ZTV10ISleepable",
         "_ZTV10IUpdatable",
