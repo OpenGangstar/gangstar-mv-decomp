@@ -24063,9 +24063,22 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZN15EvVirtualButtonD1Ev": {
+          "kind": "code",
+          "address": "0x2bf931"
+        },
         "_ZN13VirtualButton8setFrameEi": {
           "kind": "code",
           "address": "0x2bf949"
+        },
+        "_GLOBAL__I_.._sources_Game_HUD_Elements_VirtualButton.cpp": {
+          "kind": "code",
+          "address": "0x2bf94d",
+          "binding": "local"
+        },
+        "_ZN15EvVirtualButtonD0Ev": {
+          "kind": "code",
+          "address": "0x2bf969"
         },
         "_ZThn4_N13VirtualButtonD1Ev": {
           "kind": "code",
@@ -24098,11 +24111,6 @@
         "_ZN13VirtualButtonD0Ev": {
           "kind": "code",
           "address": "0x2bfd4d"
-        },
-        "_GLOBAL__I_.._sources_Game_HUD_Elements_VirtualButton.cpp": {
-          "kind": "code",
-          "address": "0x2bf94d",
-          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -24136,6 +24144,9 @@
         },
         "_ZTV15EvVirtualButton": {
           "got_slot": "0x6752ac"
+        },
+        "_ZTV6IEvent": {
+          "got_slot": "0x6744b4"
         }
       },
       "kept_weak": [
@@ -24165,6 +24176,15 @@
         "address": "0x2bf94d",
         "size": 28,
         "sha256": "ab8e9248a4bf2036753e767c04427db510da07f3375de17beb3885cf5931f3b6"
+      },
+      "extra_definitions": [
+        "_ZTV15EvVirtualButton"
+      ],
+      "comdat_referrers": {
+        "_ZTV15EvVirtualButton": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "24ac285be49a78fb510998ffa607930f208003e1ad1163b1b0494f43a27cce71"
+        }
       }
     },
     "tu-mission-condition-photograph-quickly": {
