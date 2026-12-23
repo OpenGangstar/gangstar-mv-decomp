@@ -22772,6 +22772,14 @@
         "_ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN6glitch4core8vector3dIfEES5_PS3_S6_": {
           "kind": "code",
           "address": "0x2b23c5"
+        },
+        "_ZN16PhysicAttributes19IntersectRayCappingERKN6glitch4core8vector3dIfEES5_P14b2PolygonShapeP13Box2DUserInfoPfPS3_SB_": {
+          "address": "0x2a95d1",
+          "kind": "code"
+        },
+        "_ZN21ManagedBroadPhasePair22PointCollisionDistanceEN6glitch4core8vector3dIfEE": {
+          "address": "0x2a6b71",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -22809,6 +22817,11 @@
           "address": "0x2b02bd",
           "size": 1020,
           "sha256": "043bb798905543967e80f3dc55e8fbf5a5962a28f1bb07f652115de33131f525"
+        },
+        "_ZN16PhysicAttributes20IntersectRayTriangleERKN6glitch4core8vector3dIfEES5_S5_S5_S5_PfPS3_": {
+          "address": "0x2a91c5",
+          "size": 1036,
+          "sha256": "4b37f17e557d96fc37e003385dba2acd0ea187ac4ad6287be353a53bb1b85eae"
         },
         "_ZN16PhysicAttributes21UpdateEdgesCollisionsEi": {
           "address": "0x2ad245",
@@ -22884,6 +22897,11 @@
           "address": "0x56cd91",
           "size": 296,
           "sha256": "3eb80f74c1f5ae2ff78793024c52420128627800fcd5d6f2e5878f990221a415"
+        },
+        "_ZN9GS3DStuff18draw3DLineBufferedERKN6glitch4core8vector3dIfEES5_NS0_5video6SColorE": {
+          "address": "0x29275d",
+          "size": 280,
+          "sha256": "d6ec38b7cdb4ee6b49fb24d1615268539831a342986b7590bdef4bec79e72a9c"
         },
         "_ZN9stlp_priv8_Rb_treeISt4pairIP7b2ShapeS3_ESt4lessIS4_ES1_IKS4_S4_ENS_10_Select1stIS8_EENS_11_MapTraitsTIS8_EESaIS8_EE12erase_uniqueERS7_": {
           "address": "0x2a5e55",
@@ -23145,6 +23163,9 @@
         },
         "_ZTV21b2DestructionListener": {
           "got_slot": "0x6743a4"
+        },
+        "gDebugCollision": {
+          "got_slot": "0x675bc0"
         }
       },
       "local_rodata": {

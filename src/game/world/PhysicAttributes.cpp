@@ -158,6 +158,20 @@ template <class T> struct aabbox3d {
 
 } // namespace core
 
+namespace video {
+class SColor {
+public:
+    SColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
+    {
+        color[0] = r;
+        color[1] = g;
+        color[2] = b;
+        color[3] = a;
+    }
+    unsigned char color[4];
+};
+} // namespace video
+
 class IReferenceCounted {
 public:
     void grab() const { ++ReferenceCounter; }
@@ -514,6 +528,10 @@ public:
     char* segments; // +8
     char unknown12[100];
     int segmentStride; // +112
+    SSegmentExt* getExt(int index) const
+    {
+        return *reinterpret_cast<SSegmentExt**>(segments + segmentStride * index + 44);
+    }
 };
 
 template <class T> class intrusive_ptr {
@@ -536,7 +554,11 @@ private:
 class GS3DStuff {
 public:
     static intrusive_ptr<BatchMesh> s_batchMesh;
+    static void draw3DLineBuffered(const vector3df& start, const vector3df& end,
+                                   glitch::video::SColor color);
 };
+
+extern bool gDebugCollision;
 
 // Two cleared words at +0/+4, two vectors at +16, the segment index at +40, a table of
 // 200 vectors and its cleared count at +0x98c.
@@ -579,22 +601,30 @@ private:
     std::map<ShapePair, ShapePair> pairs; // +0
 };
 
-// The polygon shape a static pair holds: owner body +12, vertices +88, count +184.
-struct GroundHeights {
-    unsigned char before0c[12];
-    float first;
-    float second;
-    unsigned char before1c[28 - 20];
-    float third;
-    float fourth;
+// Body user data of a static collision polygon: a slope marker (999999 when the polygon is
+// a flat ground piece), the four corner heights and the batch segment it came from.
+struct Box2DUserInfo {
+    LevelObject* owner;
+    unsigned char before8[8 - 4];
+    float height;                   // +8
+    float first;                    // +12
+    float second;                   // +16
+    unsigned char before24[24 - 20];
+    int segmentIndex;               // +24, -1 without a batch segment
+    float third;                    // +28
+    float fourth;                   // +32
 };
 
 struct GroundBody {
-    unsigned char before90[144];
-    GroundHeights* heights;
+    void* vtable;
+    b2Vec2 position;                // +4
+    unsigned char before90[144 - 12];
+    Box2DUserInfo* heights;
 };
 
-struct GroundPair {
+// Partial view: body +12, vertices +88, count +184.
+class b2PolygonShape {
+public:
     const b2Vec2* getVertices() const { return vertices; }
     unsigned char before0c[12];
     GroundBody* body;
@@ -611,6 +641,7 @@ public:
     ~ManagedBroadPhasePair();
     void updateAABB();
     bool isIntersecting2D();
+    float PointCollisionDistance(vector3df point);
     vector3df GetStaticCollisionNormal();
 private:
     b2Shape* shapeA;    // +0
@@ -728,6 +759,12 @@ public:
     glitch::scene::ISceneNode* GetSceneNodeFromID(glitch::scene::ISceneNode* node, int id);
     static bool SegmentsIntersect(const vector3df& a, const vector3df& b,
                                   const vector3df& c, const vector3df& d);
+    static bool IntersectRayTriangle(const vector3df& origin, const vector3df& direction,
+                                     const vector3df& v0, const vector3df& v1,
+                                     const vector3df& v2, float* t, vector3df* point);
+    static bool IntersectRayCapping(const vector3df& origin, const vector3df& direction,
+                                    b2PolygonShape* shape, Box2DUserInfo* info, float* t,
+                                    vector3df* point, vector3df* normal);
     void Update(int elapsed);
     void StartIntersectionTimer();
     void SetIsOnGround(int slot, bool value);
@@ -1175,8 +1212,8 @@ bool CappingCollisionManager::isGoodPair(b2Shape* first, b2Shape* second)
 
 vector3df ManagedBroadPhasePair::GetStaticCollisionNormal()
 {
-    GroundPair* ground = reinterpret_cast<GroundPair*>(shapeA);
-    GroundHeights* heights = ground->body->heights;
+    b2PolygonShape* ground = reinterpret_cast<b2PolygonShape*>(shapeA);
+    Box2DUserInfo* heights = ground->body->heights;
     const b2Vec2* vertices = ground->getVertices();
     float average;
     if (ground->vertexCount > 3)
@@ -1188,6 +1225,56 @@ vector3df ManagedBroadPhasePair::GetStaticCollisionNormal()
     vector3df c(vertices[2].x * 100.0f, vertices[2].y * 100.0f, heights->third - average);
     vector3df normal = (b - a).crossProduct(c - a);
     return normal.normalize();
+}
+
+static inline vector3df raisedPoint(const vector3df& corner, const vector3df& center,
+                                    const vector3df& up)
+{
+    return vector3df(corner.X + center.X + up.X, corner.Y + center.Y + up.Y,
+                     corner.Z + center.Z + up.Z);
+}
+
+// Signed distance from a point to the plane of the static polygon, in world units.
+float ManagedBroadPhasePair::PointCollisionDistance(vector3df point)
+{
+    b2PolygonShape* ground = reinterpret_cast<b2PolygonShape*>(shapeA);
+    GroundBody* body = ground->body;
+    Box2DUserInfo* heights = body->heights;
+    const b2Vec2* vertices = ground->getVertices();
+    float average;
+    if (ground->vertexCount > 3)
+        average = (heights->first + heights->second + heights->third + heights->fourth) * 0.25f;
+    else
+        average = (heights->first + heights->second + heights->third) / 3.0f;
+    vector3df a(vertices[0].x * 100.0f, vertices[0].y * 100.0f, heights->first - average);
+    vector3df b(vertices[1].x * 100.0f, vertices[1].y * 100.0f, heights->second - average);
+    vector3df c(vertices[2].x * 100.0f, vertices[2].y * 100.0f, heights->third - average);
+    vector3df ab = b - a;
+    vector3df ac = c - a;
+    vector3df center(body->position.x * 100.0f, body->position.y * 100.0f, average);
+    if (gDebugCollision) {
+        intrusive_ptr<BatchMesh> mesh = GS3DStuff::s_batchMesh;
+        bool special = heights->segmentIndex != -1 && mesh->getExt(heights->segmentIndex)
+            && mesh->getExt(heights->segmentIndex)->type == 9;
+        const vector3df up(0.0f, 0.0f, 3.0f);
+        GS3DStuff::draw3DLineBuffered(raisedPoint(a, center, up),
+                                      raisedPoint(b, center, up),
+                                      special ? glitch::video::SColor(0, 0, 255, 0)
+                                              : glitch::video::SColor(255, 0, 0, 0));
+        GS3DStuff::draw3DLineBuffered(raisedPoint(b, center, up),
+                                      raisedPoint(c, center, up),
+                                      special ? glitch::video::SColor(0, 0, 255, 0)
+                                              : glitch::video::SColor(255, 0, 0, 0));
+        GS3DStuff::draw3DLineBuffered(raisedPoint(c, center, up),
+                                      raisedPoint(a, center, up),
+                                      special ? glitch::video::SColor(0, 0, 255, 0)
+                                              : glitch::video::SColor(255, 0, 0, 0));
+        GS3DStuff::draw3DLineBuffered(point + vector3df(0.0f, 0.0f, 3.0f),
+                                      center + vector3df(0.0f, 0.0f, 3.0f),
+                                      glitch::video::SColor(255, 0, 0, 0));
+    }
+    const vector3df normal = ab.crossProduct(ac).normalize();
+    return normal.dotProduct(point - center);
 }
 
 PhysicAttributes::PhysicAttributes(int count, b2Body* body, bool pooled)
@@ -1245,6 +1332,47 @@ void PhysicAttributes::Clean()
             cleanPhysicArray(s_nodeCost[i]);
         cleanPhysicArray(s_nodeCost);
     }
+}
+
+// Casts a segment against the three- or four-cornered cap of a static polygon. The normal
+// faces the other way for polygons marked with the 999999 height.
+bool PhysicAttributes::IntersectRayCapping(const vector3df& origin, const vector3df& direction,
+                                           b2PolygonShape* shape, Box2DUserInfo* info, float* t,
+                                           vector3df* point, vector3df* normal)
+{
+    const int count = shape->vertexCount;
+    const vector3df center(shape->body->position.x * 100.0f, shape->body->position.y * 100.0f, 0.0f);
+    const b2Vec2* vertices = shape->getVertices();
+    const vector3df v0(vertices[0].x * 100.0f, vertices[0].y * 100.0f, info->first);
+    const vector3df v1(vertices[1].x * 100.0f, vertices[1].y * 100.0f, info->second);
+    const vector3df v2(vertices[2].x * 100.0f, vertices[2].y * 100.0f, info->third);
+    if (!IntersectRayTriangle(origin, direction, center + v0, center + v1, center + v2, t, point)) {
+        if (count == 3)
+            return false;
+        const vector3df v3(vertices[3].x * 100.0f, vertices[3].y * 100.0f, info->fourth);
+        if (!IntersectRayTriangle(origin, direction, center + v0, center + v2, center + v3, t, point))
+            return false;
+        if (info->height == 999999.0f) {
+            const vector3df second = v3 - v0;
+            const vector3df first = v2 - v0;
+            *normal = -first.crossProduct(second).normalize();
+        } else {
+            const vector3df second = v3 - v0;
+            const vector3df first = v2 - v0;
+            *normal = first.crossProduct(second).normalize();
+        }
+        return true;
+    }
+    if (info->height == 999999.0f) {
+        const vector3df second = v2 - v0;
+        const vector3df first = v1 - v0;
+        *normal = -first.crossProduct(second).normalize();
+    } else {
+        const vector3df second = v2 - v0;
+        const vector3df first = v1 - v0;
+        *normal = first.crossProduct(second).normalize();
+    }
+    return true;
 }
 
 CollisionMesh::~CollisionMesh() {}
