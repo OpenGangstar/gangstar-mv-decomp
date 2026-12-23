@@ -685,8 +685,8 @@ private:
 template GSBustedMenu* StateMachine::pushState<GSBustedMenu>();
 
 // Retail places these strings from 0x5b8370 to 0x5b83f0, ahead of the string of
-// the open setPerformanceType, and merges "plane" with the copy of another TU
-// (0x5d0920). They are therefore named arrays, each in the section
+// the open setPerformanceType, and merges "plane" with the tail of
+// "clipplane" of another TU (0x5d0920). They are therefore named arrays, each in the section
 // -fdata-sections would give it, rather than literals of the merged string run.
 static const char pivotNodeName[] __attribute__((section(".rodata._ZL13pivotNodeName"))) = "_PIVOT";
 static const char planeNodeName[] __attribute__((section(".rodata._ZL13planeNodeName"))) = "Plane";
