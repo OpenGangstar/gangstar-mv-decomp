@@ -56238,6 +56238,14 @@
           "kind": "code",
           "address": "0x2b8409"
         },
+        "_ZN7Point2DIsED1Ev": {
+          "kind": "code",
+          "address": "0x2b841d"
+        },
+        "_ZN7Point2DIsED0Ev": {
+          "kind": "code",
+          "address": "0x2b8511"
+        },
         "_ZThn4_N11AnalogStickD1Ev": {
           "kind": "code",
           "address": "0x2b8530"
@@ -56327,17 +56335,28 @@
         },
         "_ZTV11AnalogStick": {
           "got_slot": "0x6745bc"
+        },
+        "_ZTV7Point2DIsE": {
+          "got_slot": "0x6754c8"
         }
       },
       "extra_definitions": [
-        "_ZTV11AnalogStick"
+        "_ZTV11AnalogStick",
+        "_ZTV7Point2DIsE"
       ],
       "comdat_referrers": {
         "_ZTV11AnalogStick": {
           "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971",
           "sha256": "b1c5515d24e6f1897c93e9d024a86f10dc5a48e9ea0e436e9e9b745b1fa8aeeb"
+        },
+        "_ZTV7Point2DIsE": {
+          "relocations_sha256": "5e721dcbbc76e2ebb2298a75e5cc8b9d293af567fc4414fd2fe51148a72ad39b",
+          "sha256": "0fe4b36354faf3ef56862550e380865f14f5bac9289afa3e369cf73656234ba6"
         }
-      }
+      },
+      "discarded_definitions": [
+        "_ZN7Point2DIsED2Ev"
+      ]
     },
     "tu-menu-manager": {
       "source": "src/game/ui/MenuManager.cpp",
