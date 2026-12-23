@@ -26,18 +26,18 @@ come from the pinned retail library and the repository's attribution rules.
 | audio | 201 | 24,516 | 77.18% |
 | characters | 626 | 135,374 | 52.84% |
 | combat | 165 | 23,710 | 75.78% |
-| core | 281 | 32,168 | 85.99% |
+| core | 281 | 32,168 | 86.18% |
 | hud | 342 | 33,890 | 74.31% |
-| input | 293 | 19,322 | 81.47% |
+| input | 293 | 19,322 | 87.27% |
 | meta | 136 | 11,284 | 84.30% |
-| missions | 278 | 21,470 | 69.61% |
-| persistence | 295 | 21,750 | 77.95% |
-| rendering | 534 | 118,732 | 51.38% |
+| missions | 278 | 21,470 | 71.63% |
+| persistence | 295 | 21,750 | 78.12% |
+| rendering | 534 | 118,732 | 51.90% |
 | scripting | 2,746 | 144,144 | 94.18% |
-| ui | 798 | 78,286 | 66.43% |
+| ui | 798 | 78,286 | 66.89% |
 | vehicles | 389 | 107,950 | 57.32% |
-| world | 508 | 97,996 | 48.25% |
-| **total** | **8,045** | **918,742** | **66.52%** |
+| world | 508 | 97,996 | 49.50% |
+| **total** | **8,045** | **918,742** | **66.94%** |
 <!-- progress:end -->
 
 Classified file-backed game data currently covers **67,236 bytes**, with
