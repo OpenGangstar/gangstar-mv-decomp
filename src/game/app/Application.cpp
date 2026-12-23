@@ -310,6 +310,9 @@ static const char kProgressionFramesRange[] STRING_SECTION(_ZL23kProgressionFram
 static const char kProgressionDistance[] STRING_SECTION(_ZL20kProgressionDistance) = "gProgressionDistance";
 static const char kProgressionDistanceRange[] STRING_SECTION(_ZL25kProgressionDistanceRange) = "[0.0f, 1000.0f]";
 static const char kEmptyText[] STRING_SECTION(_ZL10kEmptyText) = "";
+static const char kPhoneLanguageFormat[] STRING_SECTION(_ZL20kPhoneLanguageFormat) = "nativedetectPhoneLang:%d ";
+static const char kAchievementsPath[] STRING_SECTION(_ZL17kAchievementsPath) = "./Achievements.gmap";
+static const char kColorTargetName[] STRING_SECTION(_ZL16kColorTargetName) = "MRTColorTarget";
 static const char performanceProfilePath[] STRING_SECTION(_ZL22performanceProfilePath) = "./PhonePerformanceProfiles.gmap";
 
 namespace std {
@@ -675,15 +678,16 @@ public:
     virtual void slot4();
     virtual void slot5();
     virtual void slot6();
-    virtual void setTarget(int index, const boost::intrusive_ptr<IRenderBuffer>& buffer); // +0x1c
-    virtual void setTarget(int index, const boost::intrusive_ptr<ITexture>& texture, int level, int face); // +0x20
+    virtual bool setTarget(int index, const boost::intrusive_ptr<IRenderBuffer>& buffer); // +0x1c
+    virtual bool setTarget(int index, const boost::intrusive_ptr<ITexture>& texture, int level, int face); // +0x20
     int referenceCount;                     // +4
 };
 inline void intrusive_ptr_add_ref(IRenderTarget* object) { ++object->referenceCount; }
 inline void intrusive_ptr_release(IRenderTarget* object) { reinterpret_cast<IReferenceCounted*>(object)->drop(); }
 
 struct STextureDesc {
-    STextureDesc() : type(0), format(5), unknown08(0), unknown0c(0), size(0, 0), depth(1), mipmaps(false),
+    // The format is left to the caller.
+    STextureDesc() : type(0), unknown08(0), unknown0c(0), size(0, 0), depth(1), mipmaps(false),
         unknown1d(true), unknown1e(true) {}
     int type;
     int format;                             // +4
@@ -3378,6 +3382,85 @@ void Application::PostInit()
     streaming->memoryBudget = 0x60000;
     streaming->checkMemoryUsage();
     device->setResizable(true);
+}
+
+static inline bool canUseRenderTarget(const glitch::video::IVideoDriver* driver)
+{
+    return g_enableRenderTarget && (driver->flags & 1);
+}
+
+// Loads the language pack, the HUD, the scripts, the achievements, the story, the menus and
+// the preferences, and creates the off-screen render target when it is enabled.
+void Application::PostPostInit(glitch::IDevice*)
+{
+    int phoneLanguage = nativeDetectPhoneLang();
+    char* text = new char[100];
+    sprintf(text, kPhoneLanguageFormat, phoneLanguage);
+    appDebugLog(logTag, text);
+    delete text;
+    stringManager->loadPack(phoneLanguage);
+    stringManager->switchPack(phoneLanguage);
+    CHudManager* hudManager = CHudManager::s_hudManager;
+    hudManager->load();
+    ScriptManager::getInstance()->setup();
+    RegisterForUpdate(reinterpret_cast<IUpdatable*>(EventManager::s_eventManager));
+    RegisterForUpdate(reinterpret_cast<IUpdatable*>(hudManager));
+    RegisterForDrawingInScene(stateMachine);
+    resumeTime = device->timer->getTime();
+    srand48(resumeTime);
+    unknown179f0 = 60;
+    AchievementManager* achievementManager = AchievementManager::s_achievementManager;
+    achievementManager->load(kAchievementsPath);
+    achievementManager->init();
+    FileManager::Init();
+    ScriptManager::getInstance()->loadChapterStartupScriptIDs();
+    StoryManager::setup();
+    MenuManager::getInstance()->setup();
+    GetInstance()->startSoundThread();
+    GetInstance()->stopSoundThread();
+    Preferences preferences;
+    if (!preferences.LoadAndApply(Preferences::GetDefaultFilename())) {
+        if (gLang == 8)
+            gLang = phoneLanguage;
+        MenuManager::getInstance()->enableAsianFont(StringManager::isAsian(phoneLanguage));
+        MenuManager::getInstance()->preloadGlyphs(true);
+        SoundManager::getInstance()->setDefaultVolumes();
+    }
+    char version[16];
+    sprintf(version, "%i.%i.%i\0", 3, 1, 6);
+    sendInfoIGP(IGPGLLIVELanguageSwitch(GetInstance()->stringManager->language, false), version);
+
+    glitch::video::IVideoDriver* driver = GetVideoDriver();
+    if (canUseRenderTarget(driver)) {
+        const glitch::video::ScreenTarget* screen = driver->targetsEnd[-1];
+        const int height = screen->size.Height;
+        const int width = screen->size.Width;
+        glitch::video::Size2D size(1024, 1024);
+        const bool mipmaps = (driver->features >> 4) & 1;
+        driver->setTextureCreationFlag(16, false);
+        glitch::video::STextureDesc desc;
+        desc.format = 5;
+        desc.size = size;
+        g_colorTex = driver->textureManager->addTexture(kColorTargetName, desc, true);
+        g_depthBuffer = driver->createRenderBuffer(size, 32);
+        driver->setTextureCreationFlag(16, mipmaps);
+        g_target = driver->createRenderTarget();
+        glitch::video::IRenderTarget* target = g_target.get();
+        target->setTarget(0, g_colorTex, 0, 0);
+        target->setTarget(1, g_depthBuffer);
+        g_colorDestRect = glitch::core::rect<int>(0, 0, width, height);
+        g_depthDestRect = glitch::core::rect<int>(0, height - 1, width, height);
+        g_sourceRect.UpperLeftCorner.X = 0;
+        g_sourceRect.UpperLeftCorner.Y = 0;
+        g_sourceRect.LowerRightCorner.X = size.Width;
+        g_sourceRect.LowerRightCorner.Y = size.Height;
+        g_material = driver->materialManager->createMaterialInstance(
+            static_cast<glitch::video::E_MATERIAL_TYPE>(6));
+        glitch::video::CMaterial* material = g_material.get();
+        material->setParameter(
+            material->renderer->getParameterID(static_cast<glitch::video::E_SHADER_PARAMETER_TYPE>(2), 0),
+            0, g_colorTex);
+    }
 }
 
 // One frame of the first-frame and reload state handling.

@@ -1,35 +1,23 @@
-# Application::PostPostInit (0x287b94, 952 bytes)
+# Application::PostPostInit (0x287b94, 952 bytes): matched
 
-`ApplicationPostPostInit.patch` holds the seventh and closest form. It applies to
-`src/game/app/Application.cpp` and `config/android-arm.json` at the commit that adds it
-(`git apply`). The unit links with it: `tryunit` reports 104 selected functions as exact, then
-stops at PostPostInit, before it compares the static initializer, with a difference at +0x29e. The object has
-952/952 bytes, 4 of them different outside relocations. No credit is claimed.
-All seven attempts are used (the seventh was approved separately). Another attempt needs the
-user's permission.
+Symbol: `_ZN11Application12PostPostInitEPN6glitch7IDeviceE`, Thumb 0x287b95. Status: matched with form 8. The user
+allowed forms 7 and 8 separately. The source is in `src/game/app/Application.cpp`, unit `tu-application`.
 
-`ApplicationFrame.patch` still holds the sixth form of this function together with `_Draw`,
-`UpdateAfterMovie` and the `displayNumberWithHUDSprite` template. It applies with `git apply` to
-the unchanged source as well (one patch at a time) and drops the static initializer's selection,
-because `tryunit --measure` cannot name that function. Those functions are not needed to compile PostPostInit: with the seventh form the unit's `.rodata` is the first 328 bytes of
-retail's block and passes the declaration check.
+`ApplicationFrame.patch` still holds the sixth form of this function together with `_Draw`, `UpdateAfterMovie` and
+the `displayNumberWithHUDSprite` template, which are open. It applies with `git apply` only to the sources from
+before this match (Git blobs c597729620eb for `src/game/app/Application.cpp` and 4cff221bfa39 for
+`config/android-arm.json`). `tryunit --measure` cannot name the static initializer, so the patch drops its selection.
 
-## What still differs in form 7
+## What decided the match (form 8)
 
-Two neighbouring instructions before the call `target->setTarget(1, g_depthBuffer)` are swapped:
+Form 7 differed only in two neighbouring instructions before `target->setTarget(1, g_depthBuffer)`: retail has
+`ldr r3, [r3, #28]` before `adds r0, r6, #0`. In the second scheduling pass both had priority 37. The copy to r0 had
+four dependents and the load three, so the copy went first.
 
-| Offset | Retail | Form 7 |
-| --- | --- | --- |
-| +0x29e | `ldr r3, [r3, #28]` | `adds r0, r6, #0` |
-| +0x2a0 | `adds r0, r6, #0` | `ldr r3, [r3, #28]` |
-
-The second scheduling pass makes this choice (`-fdump-rtl-sched2-details`). Both instructions are
-ready in the same cycle with the same priority, 37. The listed dependents are the next tie-break
-that separates them: the copy of `target` to r0 has four and the load of the method address has
-three. One of the four exists because this copy is the last use of r6 before
-`add r6, sp, #76` sets it again. With equal counts the original order would decide, and the load
-comes first there, as in retail. What gives retail equal counts, or another priority, is not known. Retail
-also sets r6 again with `add r6, sp, #76`, so the reuse of r6 alone does not explain it.
+The two target functions of `IRenderTarget` return `bool`, not `void`. A call that returns a value sets r0 itself,
+so the copy no longer has the next setter of r0 as a dependent. With three dependents each, the original order
+decides and the load goes first. Retail supports the type: the functions in the +0x1c and +0x20 slots of the
+`CRenderTargetBase` vtable (0x50f5f8 and 0x50f570) leave 0 or 1 in r0 on every path.
 
 ## What form 7 settled
 
@@ -84,28 +72,5 @@ about 3650 and leaves R at 6100. Form 6 uses this; form 7 does not.
 6. As 4 with `getFlag(1) > 0` for the second condition and `g_sourceRect` assigned member by member:
    952 bytes, 100 (`ApplicationFrame.patch`). Compiled and compared at object level only.
 7. As 4 with `g_sourceRect` assigned member by member and `desc.format = 5` after the constructor:
-   952 bytes, 4 (`ApplicationPostPostInit.patch`).
-
-## Diagnosis r19-diag2 (saved form recompiled unchanged; no new form compiled)
-
-The open question above ("What gives retail equal counts") has a likely answer: the return type of the virtual at
-+0x1c. In the sched2 table the copy of `target` to r0 (insn 422) has the dependents 487, 479, 476 and 425, the
-load (421) has 487, 428 and 425, and the constant 1 (423) also has three. Insn 479 is the next setter of r0. When
-the call returns a value the call sets r0, and 422 loses 479. The counts become 3/3/3, and the original order
-421, 422, 423 is retail's `ldr; adds r0; movs r1`.
-
-Retail supports the return type. The vtable of `CRenderTargetBase` (0x671dc8) has
-`addTarget(E_ATTACHMENT_TYPE, intrusive_ptr<IRenderBuffer> const&)` (0x50f5f8) at +0x1c and
-`addTarget(E_ATTACHMENT_TYPE, intrusive_ptr<ITexture> const&, E_TEXTURE_CUBE_MAP_FACE, unsigned)` (0x50f570) at
-+0x20. Both end in `setTargetInternal`, which leaves 0 or 1 in r0 on every path (0x50f5a2, 0x50f5d8, 0x50f5ea).
-
-Proposal, not compiled: form 7 (`ApplicationPostPostInit.patch`) with only these two declarations in
-`IRenderTarget` changed:
-
-```cpp
-    virtual bool setTarget(int index, const boost::intrusive_ptr<IRenderBuffer>& buffer); // +0x1c
-    virtual bool setTarget(int index, const boost::intrusive_ptr<ITexture>& texture, int level, int face); // +0x20
-```
-
-Prediction: this covers the remaining 4 bytes. The change at +0x20 removes one dependent of insn 412, which is not
-decided by a tie there. Confidence about 93%. The attempt count stays at 7.
+   952 bytes, 4.
+8. As 7 with both `setTarget` functions of `IRenderTarget` returning `bool`: exact.
