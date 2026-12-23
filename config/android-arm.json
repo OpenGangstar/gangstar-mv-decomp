@@ -17385,6 +17385,10 @@
           "kind": "code",
           "address": "0x2c029d"
         },
+        "_ZN14WeaponSelector9setWeaponEP6Weapon": {
+          "kind": "code",
+          "address": "0x2c0329"
+        },
         "_ZN14WeaponSelectorC1EP7ASpritei": {
           "kind": "code",
           "address": "0x2c03ed"
@@ -17502,6 +17506,11 @@
           "size": 236,
           "sha256": "4aabfd022752060103faffb9aeb76fe45eaa96a84f7ae1541e2bdb52ca8f4663"
         },
+        "_ZNK6Weapon13getWeaponTypeEv": {
+          "address": "0x2c5525",
+          "size": 4,
+          "sha256": "ae7ad190917bbb2ad48e89563ab52c3a2186f2d5dd5c8c476cdcac98c0fa7c9c"
+        },
         "_ZdlPv": {
           "address": "0x281425",
           "size": 10,
@@ -17548,6 +17557,13 @@
           "address": "0x5b9d84",
           "size": 72,
           "sha256": "8f13607b7204b40ae135172ea9af8dd000c299d76e4839a88f0b6fb369026479"
+        }
+      },
+      "jump_tables": {
+        ".rodata._ZN14WeaponSelector9setWeaponEP6Weapon": {
+          "address": "0x5b9d44",
+          "size": 64,
+          "sha256": "a081ad967dd0237b60012078f076cb26b54fb7d85e5868fde6064b5ae550f6fd"
         }
       }
     },
