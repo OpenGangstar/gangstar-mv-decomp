@@ -113,26 +113,6 @@
         }
       }
     },
-    "custom-skybox-type": {
-      "source": "src/game/rendering/CustomSkyBoxSceneNodeGetType.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables"
-      ],
-      "symbols": {
-        "_ZNK21CustomSkyBoxSceneNode7getTypeEv": {
-          "address": "0x2dcf05",
-          "kind": "code"
-        }
-      }
-    },
     "menu-manager-repair-cost": {
       "source": "src/game/ui/MenuManager.cpp",
       "flags": [
@@ -6838,41 +6818,6 @@
           "size": 12,
           "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
           "plt_got": "0x673d2c"
-        },
-        "__aeabi_fadd": {
-          "address": "0x27efdc",
-          "size": 12,
-          "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
-          "plt_got": "0x673f94"
-        }
-      }
-    },
-    "my-billboard-position-hack": {
-      "source": "src/game/rendering/MyBillboardPositionHack.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN11MyBillboard15setPositionHackEv": {
-          "address": "0x2dd03d",
-          "kind": "code"
-        }
-      },
-      "external_functions": {
-        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
-          "address": "0x3e95a1",
-          "size": 14,
-          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
         },
         "__aeabi_fadd": {
           "address": "0x27efdc",
@@ -72699,6 +72644,14 @@
         "_ZTv0_n12_N21CustomSkyBoxSceneNodeD1Ev": {
           "kind": "code",
           "address": "0x2df8fd"
+        },
+        "_ZNK21CustomSkyBoxSceneNode7getTypeEv": {
+          "address": "0x2dcf05",
+          "kind": "code"
+        },
+        "_ZN11MyBillboard15setPositionHackEv": {
+          "address": "0x2dd03d",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -72747,6 +72700,11 @@
           "size": 36,
           "sha256": "ab1e56b3bbfcc142c9c0b958611edb43a08ec6af9992a633f547ef9801cb5dd0"
         },
+        "_ZNK6glitch5scene10ISceneNode19getAbsolutePositionEv": {
+          "address": "0x3e95a1",
+          "size": 14,
+          "sha256": "78da367cfce2e4966493815ebec6abe4c51021e1a9b15d9a619af67795e31c06"
+        },
         "_ZNSt12__node_alloc13_M_deallocateEPvj": {
           "address": "0x5a6345",
           "size": 8,
@@ -72780,30 +72738,10 @@
           "got_slot": "0x675ab4"
         }
       },
-      "extra_definitions": [
-        "_ZN6glitch17IReferenceCounted8onDeleteEv",
-        "_ZN6glitch17IReferenceCountedD0Ev",
-        "_ZN6glitch17IReferenceCountedD1Ev",
-        "_ZTVN6glitch17IReferenceCountedE"
-      ],
-      "foreign_comdats": {
-        "_ZN6glitch17IReferenceCounted8onDeleteEv": {
-          "sha256": "e287dff864f37f3c71cdb140d7eebe15385d894bc81c583e5b5194ce85aee76b",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN6glitch17IReferenceCountedD0Ev": {
-          "sha256": "d81eca2cdda3206409184a8353103a46e80e6c2a411ab095fc3c4e6ca4403aa2",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZN6glitch17IReferenceCountedD1Ev": {
-          "sha256": "21590b610f980b98f5337a46a466abaa27b973ceea8caa71f77529f88c429b30",
-          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-        },
-        "_ZTVN6glitch17IReferenceCountedE": {
-          "sha256": "01c0bfcbed302d7dde7361400b45c005c1ec64512c49475006e09f7788d38e0c",
-          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
-        }
-      }
+      "kept_weak": [
+        "_ZN11MyBillboard15setPositionHackEv",
+        "_ZNK21CustomSkyBoxSceneNode7getTypeEv"
+      ]
     },
     "tu-scene-node-manager": {
       "source": "src/game/world/SceneNodeManager.cpp",

@@ -24,11 +24,6 @@
       "base_path": "build/android-arm/base/statebase-is-drawable.o"
     },
     {
-      "name": "custom-skybox-type",
-      "target_path": "build/android-arm/target/custom-skybox-type.o",
-      "base_path": "build/android-arm/base/custom-skybox-type.o"
-    },
-    {
       "name": "menu-manager-repair-cost",
       "target_path": "build/android-arm/target/menu-manager-repair-cost.o",
       "base_path": "build/android-arm/base/menu-manager-repair-cost.o"
@@ -717,11 +712,6 @@
       "name": "gs3dstuff-draw-point",
       "target_path": "build/android-arm/target/gs3dstuff-draw-point.o",
       "base_path": "build/android-arm/base/gs3dstuff-draw-point.elf"
-    },
-    {
-      "name": "my-billboard-position-hack",
-      "target_path": "build/android-arm/target/my-billboard-position-hack.o",
-      "base_path": "build/android-arm/base/my-billboard-position-hack.elf"
     },
     {
       "name": "checkpoint",

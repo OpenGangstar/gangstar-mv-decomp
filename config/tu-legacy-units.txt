@@ -154,7 +154,6 @@ custom-scene-manager-ctor
 custom-scene-manager-dtor
 custom-scene-manager-set-low-res-city
 custom-scene-manager-set-ocean
-custom-skybox-type
 data-behavior-finalize
 data-finalize-a
 data-finalize-arrays-a
@@ -370,7 +369,6 @@ mission-condition-evaluate
 mission-condition-protect-car-destructors
 mission-forwarders
 mission-trivial
-my-billboard-position-hack
 node-constructor
 node-destructor
 objective-update-localization

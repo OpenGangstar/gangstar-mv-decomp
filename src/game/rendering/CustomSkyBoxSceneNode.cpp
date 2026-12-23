@@ -9,9 +9,9 @@
 // from use. The undefined s0 override is the class's key function here,
 // so this file does not emit _ZTV21CustomSkyBoxSceneNode (retail emits it
 // in this file). The retail-WEAK getType, which only the vtable
-// references, stays in unit custom-skybox-type. MyBillboard's inline
-// members (setPositionHack in unit my-billboard-position-hack, and the
-// destructors) are not defined here.
+// references, and MyBillboard's inline setPositionHack, whose callers are
+// not matched yet, are kept_weak (emitted with the used attribute).
+// MyBillboard's destructors are not defined here.
 
 namespace std { class __node_alloc { public: static void _M_deallocate(void* p, unsigned int n); }; }
 void operator delete(void* pointer);
@@ -55,10 +55,13 @@ struct ShortString {
 };
 
 namespace glitch {
+// onDelete is inline in the engine headers; retail keeps its WEAK copy
+// (and the IReferenceCounted vtable and destructors) in another TU. It is
+// declared out of line here so this file does not emit them.
 class IReferenceCounted {
 public:
     virtual ~IReferenceCounted() {}
-    virtual void onDelete() {}
+    virtual void onDelete();
     void drop() const;
     int referenceCount;
 };
@@ -81,6 +84,13 @@ struct vector2d {
 
 template <typename T>
 struct vector3d {
+    vector3d() {}
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    vector3d(const vector3d<T>& other) : X(other.X), Y(other.Y), Z(other.Z) {}
+    vector3d<T> operator+(const vector3d<T>& other) const
+    {
+        return vector3d<T>(X + other.X, Y + other.Y, Z + other.Z);
+    }
     T X;
     T Y;
     T Z;
@@ -303,7 +313,7 @@ public:
     virtual void s39();
     virtual void s40();
     virtual void s41();
-    virtual void s42();
+    virtual void updateAbsolutePosition(bool recursive);   // +0xb8
     virtual void s43();
     virtual void s44();
     virtual void s45();
@@ -320,6 +330,7 @@ public:
     virtual void s56();
 
     void cloneMembers(ISceneNode* toCopyFrom);
+    core::vector3d<float> getAbsolutePosition() const;
 
     unsigned char unknown4[0x12c - 4];
 };
@@ -381,6 +392,52 @@ public:
 }
 }
 
+// MyBillboard::setPositionHack: refresh the followed node's absolute
+// transform, place the billboard at that absolute position plus the stored
+// offset, then refresh the billboard itself. Both virtual calls go through
+// the scene-node subobject at +4: slot 41 (+0xa4) takes the new position,
+// slot 46 (+0xb8) a bool (passed true); slot names are inferred from use.
+// Retail WEAK with no matched caller yet, so it is kept_weak.
+class MyBillboardNodeView {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void slot32(); virtual void slot33(); virtual void slot34(); virtual void slot35();
+    virtual void slot36(); virtual void slot37(); virtual void slot38(); virtual void slot39();
+    virtual void slot40();
+    virtual void setPosition(const glitch::core::vector3d<float>& position);   // slot 41
+    virtual void slot42(); virtual void slot43(); virtual void slot44(); virtual void slot45();
+    virtual void updateAbsolutePosition(bool recursive);                      // slot 46
+};
+
+struct BillboardFollowTarget {
+    unsigned char unknown0[0xe4];
+    glitch::scene::ISceneNode* node;   // +0xe4
+};
+
+class MyBillboard : public glitch::scene::SkyBillboardPrimary, public MyBillboardNodeView {
+public:
+    __attribute__((used)) void setPositionHack()
+    {
+        target->node->updateAbsolutePosition(true);
+        const glitch::core::vector3d<float> absolute = target->node->getAbsolutePosition();
+        const glitch::core::vector3d<float> position = absolute + offset;
+        setPosition(position);
+        updateAbsolutePosition(true);
+    }
+
+    unsigned char unknown8[0x114 - 8];
+    BillboardFollowTarget* target;               // +0x114
+    unsigned char unknown118[0x1f0 - 0x118];
+    glitch::core::vector3d<float> offset;        // +0x1f0
+};
+
 glitch::video::IVideoDriver* GetVideoDriver();
 
 class CustomSkyBoxSceneNode : public glitch::scene::ISceneNode {
@@ -389,7 +446,8 @@ public:
     ~CustomSkyBoxSceneNode();
     // ISceneNode overrides. Their slots are among the s0..s56 placeholders,
     // at positions not established yet, so they are declared non-virtual.
-    int getType() const
+    // Retail WEAK; only the vtable references it, so it is kept_weak.
+    __attribute__((used)) int getType() const
     {
         return 's' | ('k' << 8) | ('y' << 16) | ('_' << 24);
     }
