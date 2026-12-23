@@ -7410,16 +7410,7 @@
         "-mtune=xscale",
         "-fno-strict-aliasing"
       ],
-      "symbols": {
-        "_ZN10HudElement12processTouchEl": {
-          "kind": "code",
-          "address": "0x2b922d"
-        },
-        "_ZN10HudElement19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2b9251"
-        }
-      }
+      "symbols": {}
     },
     "hud-gauge-bars": {
       "source": "src/game/hud/GaugeBars.cpp",
@@ -7437,14 +7428,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN8ArmorBar4showEv": {
-          "kind": "code",
-          "address": "0x2b9269"
-        },
-        "_ZNK8ArmorBar6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b929d"
-        },
         "_ZN8SpyGauge6updateEd": {
           "kind": "code",
           "address": "0x2beae9"
@@ -39643,17 +39626,12 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZThn4_NK8ArmorBar6draw2dEv": {
-          "kind": "code",
-          "address": "0x2b9288"
-        },
         "_ZThn4_NK8ThrowBar6draw2dEv": {
           "kind": "code",
           "address": "0x2bf580"
         }
       },
       "extra_definitions": [
-        "_ZNK8ArmorBar6draw2dEv",
         "_ZNK8ThrowBar6draw2dEv"
       ],
       "external_functions": {
@@ -40212,26 +40190,6 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
-        "_ZN8ArmorBarC1EP7ASpriteiii": {
-          "kind": "code",
-          "address": "0x2b93b9"
-        },
-        "_ZN8ArmorBarC2EP7ASpriteiii": {
-          "kind": "code",
-          "address": "0x2b93ed"
-        },
-        "_ZN8ArmorBarD1Ev": {
-          "kind": "code",
-          "address": "0x2b9339"
-        },
-        "_ZN8ArmorBarD2Ev": {
-          "kind": "code",
-          "address": "0x2b938d"
-        },
-        "_ZN8ArmorBarD0Ev": {
-          "kind": "code",
-          "address": "0x2b9379"
-        },
         "_ZN8SpyGaugeC1EP7ASpriteiiiii": {
           "kind": "code",
           "address": "0x2bec31"
@@ -40271,14 +40229,6 @@
         "_ZN8ThrowBarD0Ev": {
           "kind": "code",
           "address": "0x2bf6b5"
-        },
-        "_ZThn4_N8ArmorBarD1Ev": {
-          "kind": "code",
-          "address": "0x2b9324"
-        },
-        "_ZThn4_N8ArmorBarD0Ev": {
-          "kind": "code",
-          "address": "0x2b9364"
         },
         "_ZThn4_N8SpyGaugeD1Ev": {
           "kind": "code",
@@ -40321,9 +40271,6 @@
         }
       },
       "external_globals": {
-        "_ZTV8ArmorBar": {
-          "got_slot": "0x6752e4"
-        },
         "_ZTV8SpyGauge": {
           "got_slot": "0x676ba4"
         },
@@ -75069,6 +75016,162 @@
         "_ZTV7Molotov": {
           "relocations_sha256": "15858f58e3a787e8a0270400fcfdccf2b937c9bfe8375912a3748d479c71e125",
           "sha256": "fc771525c09da485675795598732b8a9e6b13efa8aea61fa6f878b4aecaddfe2"
+        }
+      }
+    },
+    "tu-armor-bar": {
+      "source": "src/game/hud/ArmorBar.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZThn8_N10HudElement12processTouchEl": {
+          "kind": "code",
+          "address": "0x2b9218"
+        },
+        "_ZN10HudElement12processTouchEl": {
+          "kind": "code",
+          "address": "0x2b922d"
+        },
+        "_ZThn8_N10HudElement19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2b923c"
+        },
+        "_ZN10HudElement19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2b9251"
+        },
+        "_ZN8ArmorBar4showEv": {
+          "kind": "code",
+          "address": "0x2b9269"
+        },
+        "_ZThn4_NK8ArmorBar6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b9288"
+        },
+        "_ZNK8ArmorBar6draw2dEv": {
+          "kind": "code",
+          "address": "0x2b929d"
+        },
+        "_ZN8ArmorBar6updateEd": {
+          "kind": "code",
+          "address": "0x2b92ad"
+        },
+        "_ZThn4_N8ArmorBarD1Ev": {
+          "kind": "code",
+          "address": "0x2b9324"
+        },
+        "_ZN8ArmorBarD1Ev": {
+          "kind": "code",
+          "address": "0x2b9339"
+        },
+        "_ZThn4_N8ArmorBarD0Ev": {
+          "kind": "code",
+          "address": "0x2b9364"
+        },
+        "_ZN8ArmorBarD0Ev": {
+          "kind": "code",
+          "address": "0x2b9379"
+        },
+        "_ZN8ArmorBarD2Ev": {
+          "kind": "code",
+          "address": "0x2b938d"
+        },
+        "_ZN8ArmorBarC1EP7ASpriteiii": {
+          "kind": "code",
+          "address": "0x2b93b9"
+        },
+        "_ZN8ArmorBarC2EP7ASpriteiii": {
+          "kind": "code",
+          "address": "0x2b93ed"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "external_functions": {
+        "_ZN5Gauge6updateEd": {
+          "address": "0x2b9fb9",
+          "size": 80,
+          "sha256": "c06464e702a9076b4e0e9076a9bc764df40bb280bf9cec14d939f741e60dade7"
+        },
+        "_ZN5GaugeC2EP7ASpriteiii": {
+          "address": "0x2ba1e9",
+          "size": 196,
+          "sha256": "91e583f589d1efbe369f03a2360e83749051fb0c1746d8931681f8c67d23f7ae"
+        },
+        "_ZN5GaugeD2Ev": {
+          "address": "0x2ba0f5",
+          "size": 44,
+          "sha256": "33a935d49f2f10b91b489b98b3c1d75e5e53c142c0ecc2b2d4297eb0c23c5354"
+        },
+        "_ZNK5Gauge6draw2dEv": {
+          "address": "0x2ba01d",
+          "size": 112,
+          "sha256": "35b8c7fdf91dd458a908e91fe0d2f9a1143dc095d62a3d851fe59127abd9412f"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
+        }
+      },
+      "external_globals": {
+        "_ZN11CHudManager12s_hudManagerE": {
+          "got_slot": "0x67702c"
+        },
+        "_ZN6Player8s_playerE": {
+          "got_slot": "0x6763cc"
+        },
+        "_ZTV8ArmorBar": {
+          "got_slot": "0x6752e4"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV8ArmorBar"
+      ],
+      "tu": {
+        "name": "ArmorBar.cpp",
+        "file_symbol_index": 3162
+      },
+      "static_initializer": {
+        "address": "0x2b926d",
+        "size": 28,
+        "sha256": "62b02af29f40a298275b522295be10d748e67636d442b6312ff56879dd138f33"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5018",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
+        }
+      },
+      "comdat_referrers": {
+        "_ZTV8ArmorBar": {
+          "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971",
+          "sha256": "c5f64688cf58743266d6b0cdbe38a4480eaf16c4fe7b7c988f33e45e0289ed3f"
         }
       }
     }

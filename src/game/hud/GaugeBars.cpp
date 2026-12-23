@@ -11,11 +11,6 @@ public:
 protected:
     unsigned char unobserved0[12];
     unsigned int flags; // +12, bit 0 visible
-};
-
-class ArmorBar : public Gauge {
-public:
-    void show();
     void draw2d() const;
 };
 
@@ -28,16 +23,6 @@ class SpyGauge : public Gauge {
 public:
     void update(double elapsed);
 };
-
-void __attribute__((weak)) ArmorBar::show()
-{
-}
-
-void ArmorBar::draw2d() const
-{
-    if (flags & 1)
-        Gauge::draw2d();
-}
 
 void SpyGauge::update(double)
 {

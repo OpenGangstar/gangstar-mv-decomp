@@ -68,16 +68,6 @@ protected:
 };
 
 
-class ArmorBar : public Gauge {
-public:
-    virtual void update(double elapsed);
-    ArmorBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame);
-    virtual ~ArmorBar();
-};
-
-ArmorBar::~ArmorBar() {}
-
-ArmorBar::ArmorBar(ASprite* sprite, int frame, int fillFrame, int overlayFrame)
     : Gauge(sprite, frame, fillFrame, overlayFrame)
 {
 }

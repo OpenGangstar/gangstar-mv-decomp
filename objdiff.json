@@ -3717,6 +3717,11 @@
       "name": "tu-molotov",
       "target_path": "build/android-arm/target/tu-molotov.o",
       "base_path": "build/android-arm/base/tu-molotov.objdiff.elf"
+    },
+    {
+      "name": "tu-armor-bar",
+      "target_path": "build/android-arm/target/tu-armor-bar.o",
+      "base_path": "build/android-arm/base/tu-armor-bar.objdiff.elf"
     }
   ]
 }

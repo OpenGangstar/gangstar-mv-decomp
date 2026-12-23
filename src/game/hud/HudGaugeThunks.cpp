@@ -91,19 +91,12 @@ protected:
     int overlayFrame;       // +140
 };
 
-class ArmorBar : public Gauge {
-public:
-    virtual ~ArmorBar();
-    virtual void draw2d() const;
-};
-
 class ThrowBar : public Gauge {
 public:
     virtual ~ThrowBar();
     virtual void draw2d() const;
 };
 
-void ArmorBar::draw2d() const
 {
     if (flags & 1)
         Gauge::draw2d();

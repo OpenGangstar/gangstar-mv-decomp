@@ -1,13 +1,12 @@
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/hud/HudElement.cpp:47-78. See src/game/world/WCH-LICENSE.txt.
-// Miami latches a pressed bit (flags bit 1) while visible, restarts the fade
+// Miami draws on layer 1 and rescales the touch region. The inline
+// processTouch/processTouchRelease copies are emitted by ArmorBar.cpp.
 // on release. getDrawingLayer and ReSetElemRegion moved to HudElement.cpp.
 
 class HudElement {
 public:
     void update(double elapsed);
-    void processTouch(long id);
-    void processTouchRelease();
 
 private:
     unsigned char unobserved0[12];
@@ -21,21 +20,6 @@ private:
     unsigned char unobserved68[16];
     int alpha;            // +84
 };
-
-void __attribute__((weak)) HudElement::processTouch(long)
-{
-    if (flags & 1)
-        flags |= 2;
-}
-
-void __attribute__((weak)) HudElement::processTouchRelease()
-{
-    if (flags & 1) {
-        flags &= ~2u;
-        fadeElapsed = 0;
-        alpha = 255;
-    }
-}
 
 void __attribute__((weak)) HudElement::update(double)
 {
