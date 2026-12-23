@@ -1067,6 +1067,11 @@
       "name": "tu-pvrt-decompress",
       "target_path": "build/android-arm/target/tu-pvrt-decompress.o",
       "base_path": "build/android-arm/base/tu-pvrt-decompress.objdiff.elf"
+    },
+    {
+      "name": "tu-vox-internal",
+      "target_path": "build/android-arm/target/tu-vox-internal.o",
+      "base_path": "build/android-arm/base/tu-vox-internal.objdiff.elf"
     }
   ]
 }
