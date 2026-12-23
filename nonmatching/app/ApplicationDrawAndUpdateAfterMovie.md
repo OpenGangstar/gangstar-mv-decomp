@@ -1,40 +1,38 @@
 # Application::_Draw (0x28d5f8, 1584 bytes) and Application::UpdateAfterMovie (0x28dc28, 736 bytes)
 
-`ApplicationDrawAndUpdateAfterMovie.patch` applies to `src/game/app/Application.cpp` and
-`config/android-arm.json` at c8c4787a (`git apply`). It adds both functions to
-`tu-application` with the flags `-fstack-protector` and `-finline-limit=72`. Object-level
-result (`tryunit --measure`); the 101 functions already selected in the unit keep
-`non_reloc_diff=0`. Nothing was linked and no credit is claimed.
+`ApplicationFrame.patch` holds both functions; `ApplicationPostPostInit.md` says how to apply
+it. Object-level result (`tryunit --measure`); the 104 functions selected in the unit besides
+the static initializer keep `non_reloc_diff=0`. Nothing was linked and no credit is claimed.
 
-## UpdateAfterMovie: 736/736, one form tried
+## UpdateAfterMovie: finished, waits for _Draw
 
-Every instruction agrees except ten loads and stores whose immediate is the offset of a
-static in the unit's `.bss`: ours are 0x24 (36) bytes lower than retail's. The source is
-finished; only the layout below is missing.
+736/736 bytes, no difference outside relocations, one form tried. It cannot be selected
+without `_Draw`:
 
-## What blocks both functions: the unit's data layout
+- GCC places an object in the file's `.bss` block when the first function that uses it is
+  expanded, and unused objects after all functions.
+- In retail `_Draw`'s `colors` guard (+0x34) and `colors` (+0x38) come before the frame
+  statistics (+0x48) that UpdateAfterMovie uses. `_Draw` must therefore be expanded first.
+- A reserved placeholder cannot take the place of `colors`. The unit rules allow no reference
+  to a placeholder, so GCC puts it after the frame statistics.
+- `_Draw` cannot be an uncredited extra definition. It is four bytes short, and it uses about
+  twenty bindings that no selected function uses.
 
-- Retail `.bss` from 0x681350: the two `_Update` timers and their guards (16 bytes), then
-  `glitch::ps::vHalf` (12), `gameloft::ai::civ_vehicle`, `cop_vehicle` and
-  `scripted_vehicle` (8 each), then `_Draw`'s `colors` guard (+0x34) and `colors` (+0x38),
-  then `s_frameUpdateStart` (+0x48), `s_frameTotalUpdateTime`, `s_frameUpdateCount` and
-  `s_frameUpdateTime`. The four objects in between belong to header statics that only the
-  file's static initializer (`_GLOBAL__I_`, 0x285b74) writes.
-- Retail `.rodata`: `_Draw` reads `g_viewportConfig` (0x5b754c) as an anchor at 0x5b7504
-  plus 0x48. That anchor lies 0x100 bytes into the unit's section, after
-  `fast_atof_table`, the `operator[]` name and the `*_vehicle_trans` tables.
-  `ApplicationUpdateKeys.md` describes the first two.
+`_GLOBAL__I_` is selected without UpdateAfterMovie: then nothing uses the frame statistics,
+and the definition order gives retail's layout.
 
-So the static initializer's data and the rule needed by UpdateKeys have to be in the unit
-before either function can be selected.
+## _Draw: 1580/1584, six of six attempts used
 
-## _Draw: 1556/1584, five of six attempts used
+Do not compile another form without a new allowance. The sixth form is the fourth with the
+class views shared with PostPostInit and the real data definitions. It was meant to be the
+same source, but its size changed from 1556 to 1580, so it counts as a form.
 
-Besides the offsets above, one real difference is left: the inlined
+In the fourth form one real difference was found, the inlined
 `gCollisionSegmentHandles.size()`. Retail loads `start.node` before `finish.current` and
 keeps the latter in r5; the build does the opposite. The earlier position of two
 `adds r3, r5, #0` argument moves probably follows from that use of r5.
-`nonmatching/rendering/GS3DStuffIsAllStreamingDone.md` has the same open problem.
+`nonmatching/rendering/GS3DStuffIsAllStreamingDone.md` has the same open problem. The sixth
+form (768 differing bytes outside relocations) was not analysed further.
 
 Settled points:
 - The body is written twice, once for `GSInterruptLoading::IsLoading` and once for the
@@ -49,7 +47,8 @@ Forms tried:
 2. Rectangle temporaries passed straight to the virtual call: 1572 bytes.
 3. Inline `setViewport`, copied deque iterators: 1540 bytes.
 4. As 3 with STLport's `subtract` and a `bufferSize()` function, plus the two flags: 1556
-   bytes. The `.bss` starts with the `_Update` timers, as in retail (the patch).
+   bytes.
 5. As 4 with the buffer size as an enumerator: 1540 bytes. `size()` is closer in length
    (`subs #4`, `lsls #3` as in retail), but GCC puts `colors` first in `.bss`, which breaks
    `_Update`.
+6. As 4 with the shared class views and the real data definitions: 1580 bytes (the patch).

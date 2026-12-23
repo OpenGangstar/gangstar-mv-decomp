@@ -37,3 +37,6 @@ Forms tried:
 5. As 4 with the full swap before the "this list is empty" case: 744 bytes, 77
    instructions. The loop's second swap is right, the first and the final one are not.
 6. As 4 with const_iterator comparisons: 744 bytes, 47 instructions (the patch).
+
+2026-12-24: the same source compiled once more in the unit with its present flags and data
+layout: 744 bytes, still not exact, and `list::swap`'s block is still in the wrong place.

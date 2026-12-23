@@ -19,3 +19,7 @@
   - duplicated pause bodies;
   - a `player` local.
 - An inline `CHudManager::getInstance()` reloads the HUD pointer, which retail does not, so it is wrong.
+
+2026-12-24: this file compiled once more, unchanged, with the present flags of `tu-application`
+(`-finline-limit=72` and `-fstack-protector` among them): 320 bytes, further from retail's 476
+than with the calibrated flags.
