@@ -25701,6 +25701,10 @@
         "_ZN8SaveGameC2Ev": {
           "kind": "code",
           "address": "0x2cbe69"
+        },
+        "_ZN8SaveGame13SampleAndSaveEPKc": {
+          "kind": "code",
+          "address": "0x2cb725"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -25784,6 +25788,106 @@
           "size": 12,
           "sha256": "32cc2bffb6f67d890542c51cb572d5938a8673b66b05cf66b4b46e3c31d9a794",
           "plt_got": "0x673d10"
+        },
+        "_ZN10DataStreamC1ER6StreamNS_6endianE": {
+          "address": "0x36994d",
+          "size": 68,
+          "sha256": "d88c4a0c5844d4c3033153e326665fd7c21a65f07d82cc9221628407ea361f29"
+        },
+        "_ZN10FileStream5CloseEv": {
+          "address": "0x369b11",
+          "size": 42,
+          "sha256": "2d4dfff3550f8784cc4a2e3f185bdd8d39dc7642b2aec2e22e6f3a563fa6ef21"
+        },
+        "_ZN11Persistence10WriteBlockERKNS_5BlockE": {
+          "address": "0x2ca6c9",
+          "size": 68,
+          "sha256": "2b1ce528d48f6fbce3fc8d6ba9e4e380174df7ceb59d8810e902397283d9141e"
+        },
+        "_ZN11Persistence13SetDataStreamEP10DataStream": {
+          "address": "0x2ca6c5",
+          "size": 4,
+          "sha256": "35670bb79141dd43ff99efdf7b3389dba10de780c792cf02a685a59f85553750"
+        },
+        "_ZN12StoryManager11getInstanceEv": {
+          "address": "0x2cdd59",
+          "size": 20,
+          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
+        },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN13WeaponManager15getWeaponInListEiR11WeaponInfos": {
+          "address": "0x2c7961",
+          "size": 6,
+          "sha256": "3a72eaecddd66ea37af4c5b3bda59e033e8de1fe124b9bdcdae53bfaaccf457b"
+        },
+        "_ZN13WeaponManager7getAmmoEiR11WeaponInfos": {
+          "address": "0x2c7915",
+          "size": 24,
+          "sha256": "0afd70a42e25e137dba77ad1d19acc928b78dd424de0e8521106cd44d6a567e3"
+        },
+        "_ZN7Mission15getMissionMasksEv": {
+          "address": "0x2e4d79",
+          "size": 4,
+          "sha256": "385e157dd9e61075bdd3d233e0c490f509d34bc2c5ee4fe3391839f3f492a6e8"
+        },
+        "_ZN9GSLoading12isGameLoadedEv": {
+          "address": "0x29adb5",
+          "size": 20,
+          "sha256": "0cefb6198ceb85d9db643ff03ffade85487e6b59b262ca88dcc4c337f9393c2c"
+        },
+        "_ZNK10FileStream7IsValidEv": {
+          "address": "0x369a61",
+          "size": 30,
+          "sha256": "4a09189be810d23389fef0211962ae4a1167a6a79c95db2dd6b252bf054c2d3a"
+        },
+        "_ZNK13ScriptManager9getScriptEiN6Script5eTypeE": {
+          "address": "0x306d25",
+          "size": 32,
+          "sha256": "59e42d0d2309d6b6ddb009056d1f8571d5f841168950ddc37afb3d95cd54e3de"
+        },
+        "_ZNK18AchievementManager20getAchievementFromIDEi": {
+          "address": "0x2ccbfd",
+          "size": 28,
+          "sha256": "82f2ec7454ba155c3e030cb42e17b298c52f59f276e920c87dd0069b96a5d5df"
+        },
+        "_ZNK18AchievementManager4Stat8getValueEv": {
+          "address": "0x2ccbf9",
+          "size": 4,
+          "sha256": "d19fad8501266b846fb3ccebe743c2dbfc819ce1d06e3660d17a537a9eb0439f"
+        },
+        "_ZNK4Item5getIdEv": {
+          "address": "0x321fdd",
+          "size": 4,
+          "sha256": "50156184ef94371053d0f7f77015d129cb2b727641175aead072cffe1fdd1f0e"
+        },
+        "_ZNK6Script8getStateEv": {
+          "address": "0x2e7b61",
+          "size": 4,
+          "sha256": "725c20c79b7f20c5c98b33eab6a6370200b22894599a863eed16bd0ae8871fff"
+        },
+        "_ZNK6Script9getParentEv": {
+          "address": "0x2e7bf5",
+          "size": 4,
+          "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
+        },
+        "_ZNK6Weapon11getClipSizeEv": {
+          "address": "0x2c552d",
+          "size": 4,
+          "sha256": "a80a7a3ab76e8d2ce62b20439b5e41fdc15c09fc0a43fec346c4d655ce653a6b"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
+        "_ZNK6Weapon8isLockedEv": {
+          "address": "0x2c5555",
+          "size": 6,
+          "sha256": "63cf6e14ddc8ecfe4654dd570897d4eb11beee80052c7ffa73746935bb69c548"
         }
       },
       "external_globals": {
@@ -25807,6 +25911,84 @@
         },
         "minisave": {
           "got_slot": "0x675a4c"
+        },
+        "_ZN10Helicopter20s_helicopterTutorialE": {
+          "got_slot": "0x674274"
+        },
+        "_ZN13ScriptManager18s_bTutoCallContactE": {
+          "got_slot": "0x676890"
+        },
+        "_ZN13WeaponManager15s_weaponManagerE": {
+          "got_slot": "0x674dac"
+        },
+        "_ZN15CControlManager16s_cameraTutorialE": {
+          "got_slot": "0x674334"
+        },
+        "_ZN15CControlManager16s_sniperTutorialE": {
+          "got_slot": "0x6753ac"
+        },
+        "_ZN18AchievementManager11s_statCountE": {
+          "got_slot": "0x677088"
+        },
+        "_ZN18AchievementManager18s_achievementCountE": {
+          "got_slot": "0x67566c"
+        },
+        "_ZN18AchievementManager20s_achievementManagerE": {
+          "got_slot": "0x6744d8"
+        },
+        "_ZN18AchievementManager7s_statsE": {
+          "got_slot": "0x6756a4"
+        },
+        "_ZN18WantedLevelManager18s_bTutoWantedLevelE": {
+          "got_slot": "0x675b48"
+        },
+        "_ZN4Item17s_carCollectiblesE": {
+          "got_slot": "0x674b04"
+        },
+        "_ZN4Item18s_boatCollectiblesE": {
+          "got_slot": "0x676450"
+        },
+        "_ZN4Moto14s_motoTutorialE": {
+          "got_slot": "0x6750e8"
+        },
+        "_ZN6Player18s_weaponTutoPoppedE": {
+          "got_slot": "0x6764d4"
+        },
+        "_ZN6Player20s_minisaveTutoPoppedE": {
+          "got_slot": "0x675538"
+        },
+        "_ZN8SaveGame20s_missionInterLockIDE": {
+          "got_slot": "0x675e10"
+        },
+        "_ZN8SaveGame23s_missionInterLockValueE": {
+          "got_slot": "0x675388"
+        },
+        "_ZN9GSFailure14s_bCutsceneDieE": {
+          "got_slot": "0x677114"
+        },
+        "_ZN9GSFailure17s_bCutsceneBustedE": {
+          "got_slot": "0x6771d8"
+        },
+        "_ZN9GSFailure24s_bCutsceneMissionFailedE": {
+          "got_slot": "0x676bec"
+        },
+        "_ZTV6Stream": {
+          "got_slot": "0x675ed0"
+        },
+        "_ZTVN11Persistence12BlockIntPairE": {
+          "got_slot": "0x6771dc"
+        },
+        "_ZTVN11Persistence8BlockIntE": {
+          "got_slot": "0x6743a0"
+        },
+        "_ZTVN8SaveGame11BlockWeaponE": {
+          "got_slot": "0x6740d0"
+        },
+        "_ZTVN8SaveGame8BlockV3DE": {
+          "got_slot": "0x677224"
+        },
+        "_ZTVN8SaveGame9BlockAmmoE": {
+          "got_slot": "0x67551c"
         }
       },
       "local_data": {
@@ -25822,6 +26004,18 @@
             ]
           ],
           "sha256": "b5e32eb94063f652f0e27fc8f1cee5f5a491551422da8d9839b7a43f39f848cb"
+        },
+        ".bss._ZL11s_isEndGame": {
+          "address": "0xaa53d8",
+          "size": 1,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              1,
+              "_ZL11s_isEndGame"
+            ]
+          ]
         }
       },
       "extra_definitions": [
