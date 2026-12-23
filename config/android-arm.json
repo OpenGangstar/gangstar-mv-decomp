@@ -5036,69 +5036,6 @@
         }
       }
     },
-    "behavior-manager-queries": {
-      "source": "src/game/ai/BehaviorManagerQueries.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN15BehaviorManagerC2Ev": {
-          "kind": "code",
-          "address": "0x2c9021"
-        },
-        "_ZN15BehaviorManagerC1Ev": {
-          "kind": "code",
-          "address": "0x2c9029"
-        },
-        "_ZNK15BehaviorManager11getBehaviorEi": {
-          "kind": "code",
-          "address": "0x2c9045"
-        }
-      }
-    },
-    "behavior-manager-lifecycle": {
-      "source": "src/game/ai/BehaviorManagerLifecycle.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN15BehaviorManagerD1Ev": {
-          "kind": "code",
-          "address": "0x2c9109"
-        },
-        "_ZN15BehaviorManagerD2Ev": {
-          "kind": "code",
-          "address": "0x2c9115"
-        }
-      },
-      "external_functions": {
-        "_ZN15BehaviorManager6unloadEv": {
-          "address": "0x2c90cd",
-          "size": 58,
-          "sha256": "f1cf980dbcc31799796cc4d9eb8dad752a3c5cfff545cc2419eea7eece4d0872"
-        }
-      }
-    },
     "data-behavior-finalize": {
       "source": "src/game/ai/DataBehaviorFinalize.cpp",
       "flags": [
@@ -5125,44 +5062,6 @@
         }
       },
       "external_functions": {
-        "_ZdaPv": {
-          "address": "0x281419",
-          "size": 10,
-          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
-        }
-      }
-    },
-    "behavior-manager-unload": {
-      "source": "src/game/ai/BehaviorManagerUnload.cpp",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN15BehaviorManager6unloadEv": {
-          "kind": "code",
-          "address": "0x2c90cd"
-        },
-        "_ZN15BehaviorManager14resolveScriptsEv": {
-          "kind": "code",
-          "address": "0x2c99d1"
-        }
-      },
-      "external_functions": {
-        "_ZN8Behavior14resolveScriptsEv": {
-          "address": "0x2c8941",
-          "size": 120,
-          "sha256": "3bb1387ec238d4249833a0050a50cacc7439ed56f4683f570b3db3345188e0b6"
-        },
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
@@ -71207,6 +71106,159 @@
           "retail_name": "_ZNSt6vectorIP11PoolTexture13GameAllocatorIS1_EE7reserveEj.clone.2",
           "address": "0x2e1729",
           "size": 80
+        }
+      }
+    },
+    "tu-behavior-manager": {
+      "source": "src/game/ai/BehaviorManager.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN15BehaviorManagerC2Ev": {
+          "kind": "code",
+          "address": "0x2c9021"
+        },
+        "_ZN15BehaviorManagerC1Ev": {
+          "kind": "code",
+          "address": "0x2c9029"
+        },
+        "_ZN15BehaviorManager11getInstanceEv": {
+          "kind": "code",
+          "address": "0x2c9031"
+        },
+        "_ZNK15BehaviorManager11getBehaviorEi": {
+          "kind": "code",
+          "address": "0x2c9045"
+        },
+        "_ZN15BehaviorManager6unloadEv": {
+          "kind": "code",
+          "address": "0x2c90cd"
+        },
+        "_ZN15BehaviorManagerD1Ev": {
+          "kind": "code",
+          "address": "0x2c9109"
+        },
+        "_ZN15BehaviorManagerD2Ev": {
+          "kind": "code",
+          "address": "0x2c9115"
+        },
+        "_ZN15BehaviorManager8tearDownEv": {
+          "kind": "code",
+          "address": "0x2c91fd"
+        },
+        "_ZN15BehaviorManager12loadBehaviorEP11IFileStream": {
+          "kind": "code",
+          "address": "0x2c97a9"
+        },
+        "_ZN15BehaviorManager5setupEv": {
+          "kind": "code",
+          "address": "0x2c998d"
+        },
+        "_ZN15BehaviorManager14resolveScriptsEv": {
+          "kind": "code",
+          "address": "0x2c99d1"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "BehaviorManager.cpp",
+        "file_symbol_index": 4575
+      },
+      "external_functions": {
+        "_Z11CustomAllocjPKcii": {
+          "address": "0x281521",
+          "size": 72,
+          "sha256": "93c341945f8d5299c85dfa9a5f7a7b09516b81955bf1ae2f19ea8a19d7d7bdbd"
+        },
+        "_ZN15BehaviorManager4loadEPKc": {
+          "address": "0x2c97f9",
+          "size": 404,
+          "sha256": "52d159b737253c369c63de53ae459bb216c0b67046e953fdc318febf54fe7420"
+        },
+        "_ZN4Data8Behavior4readEP11IStreamBase": {
+          "address": "0x2c92ed",
+          "size": 840,
+          "sha256": "376dae4674c9ecbd7a5997b3bd1ae9dfd00b136cdb4d5cba91e61d4e2e1f1167"
+        },
+        "_ZN4Data8BehaviorD1Ev": {
+          "address": "0x2c9171",
+          "size": 120,
+          "sha256": "abbcdd2de510c4886a3cbc874459d90d2e0cc1ee2403f33fcb4f542d5f040626"
+        },
+        "_ZN8Behavior14resolveScriptsEv": {
+          "address": "0x2c8941",
+          "size": 120,
+          "sha256": "3bb1387ec238d4249833a0050a50cacc7439ed56f4683f570b3db3345188e0b6"
+        },
+        "_ZN8BehaviorC1ERKN4Data8BehaviorE": {
+          "address": "0x2c8a15",
+          "size": 516,
+          "sha256": "856c3518465b0c1ad12537e4da20b2d4dbf8658eefd01bbcc0628840e1300eae"
+        },
+        "_ZdaPv": {
+          "address": "0x281419",
+          "size": 10,
+          "sha256": "89b2ad1d28db994cb61a4a7f32841a630e292940e3114eeab369e38b115be339"
+        },
+        "_ZdlPv": {
+          "address": "0x281425",
+          "size": 10,
+          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
+        }
+      },
+      "external_globals": {
+        "_ZN15BehaviorManager10s_instanceE": {
+          "got_slot": "0x67654c"
+        },
+        "_ZTVN4Data8BehaviorE": {
+          "got_slot": "0x676114"
+        }
+      },
+      "local_rodata": {
+        ".rodata._ZL11kSourceFile": {
+          "address": "0x5ba854",
+          "size": 64,
+          "sha256": "22158eff0aa2140d13eba67548bdb004218789797f64944ed2ac4e7a4451f329"
+        },
+        ".rodata._ZL14kBehaviorsFile": {
+          "address": "0x5ba8c4",
+          "size": 24,
+          "sha256": "9d68ad52a62d770d93a1be8d9da35a8d9ff9049caeca874607c1e083e32a8151",
+          "merged_foreign": true
+        }
+      },
+      "extra_definitions": [
+        "_ZN15BehaviorManager10s_instanceE"
+      ],
+      "static_initializer": {
+        "address": "0x2c9081",
+        "size": 28,
+        "sha256": "75bb22a0e3ac06ba6938e504045f8e96c753456bd1145a84ad7646d691a120bd"
+      },
+      "local_data": {
+        ".bss._ZN6glitch2psL5vHalfE": {
+          "address": "0xaa5354",
+          "size": 12,
+          "kind": "bss",
+          "objects": [
+            [
+              0,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ]
+          ]
         }
       }
     }

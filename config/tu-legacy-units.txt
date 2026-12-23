@@ -31,9 +31,6 @@ application-suspend
 application-update-init
 application-update-tick
 audio-stubs
-behavior-manager-lifecycle
-behavior-manager-queries
-behavior-manager-unload
 blood-splash-anim-callback
 car-morphing-mesh-add-back
 car-morphing-mesh-add-front

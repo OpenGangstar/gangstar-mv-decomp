@@ -439,24 +439,9 @@
       "base_path": "build/android-arm/base/helicopter-members.elf"
     },
     {
-      "name": "behavior-manager-queries",
-      "target_path": "build/android-arm/target/behavior-manager-queries.o",
-      "base_path": "build/android-arm/base/behavior-manager-queries.o"
-    },
-    {
-      "name": "behavior-manager-lifecycle",
-      "target_path": "build/android-arm/target/behavior-manager-lifecycle.o",
-      "base_path": "build/android-arm/base/behavior-manager-lifecycle.o"
-    },
-    {
       "name": "data-behavior-finalize",
       "target_path": "build/android-arm/target/data-behavior-finalize.o",
       "base_path": "build/android-arm/base/data-behavior-finalize.o"
-    },
-    {
-      "name": "behavior-manager-unload",
-      "target_path": "build/android-arm/target/behavior-manager-unload.o",
-      "base_path": "build/android-arm/base/behavior-manager-unload.o"
     },
     {
       "name": "file-manager-names",
@@ -2867,6 +2852,11 @@
       "name": "tu-c-stream-texture-manager",
       "target_path": "build/android-arm/target/tu-c-stream-texture-manager.o",
       "base_path": "build/android-arm/base/tu-c-stream-texture-manager.objdiff.elf"
+    },
+    {
+      "name": "tu-behavior-manager",
+      "target_path": "build/android-arm/target/tu-behavior-manager.o",
+      "base_path": "build/android-arm/base/tu-behavior-manager.objdiff.elf"
     }
   ]
 }
