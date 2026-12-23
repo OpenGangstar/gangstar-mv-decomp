@@ -5,7 +5,7 @@
 // ~Trail is the key function, so the two-slot vtable is emitted here.
 // AddPoint shifts the ring by one point and moves the vertex pairs along through the
 // mapped vertex buffer. CreateMeshSceneNode builds the buffers and the hidden scene
-// node. Not matched yet: BuildPoint, both Update overloads and the static initializer.
+// node. Not matched yet: BuildPoint, and both Update overloads.
 
 void* CustomAlloc(unsigned int size, const char* file, int line, int type);
 
@@ -57,6 +57,12 @@ struct quaternion {
     float X, Y, Z, W;
 };
 } // namespace core
+
+// Header static of every TU that includes the engine's particle headers. Its constructor
+// makes up the static initializer.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+} // namespace ps
 
 namespace video {
 class CMaterial;

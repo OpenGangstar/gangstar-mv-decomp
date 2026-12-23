@@ -33,8 +33,19 @@ char* strcat(char* destination, const char* source);
 
 namespace glitch {
 namespace core {
-template <class T> class vector3d;
+template <class T>
+class vector3d {
+public:
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
 }
+
+// Header static of every TU that includes the engine's particle headers. Its constructor
+// makes up the static initializer.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+}  // namespace ps
 }  // namespace glitch
 
 namespace gameswf {

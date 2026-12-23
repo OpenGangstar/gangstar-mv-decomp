@@ -15,6 +15,21 @@ void* CustomAlloc(unsigned int size);
 void* CustomAlloc(unsigned int size, const char* filename, int line, int category);
 void CustomFree(void* pointer, int category);
 
+namespace glitch {
+namespace core {
+template <class T> struct vector3d {
+    vector3d(T x, T y, T z) : X(x), Y(y), Z(z) {}
+    T X, Y, Z;
+};
+} // namespace core
+
+// Header static of every TU that includes the engine's particle headers. Its constructor
+// makes up the static initializer.
+namespace ps {
+static const core::vector3d<float> vHalf(0.5f, 0.5f, 0.5f);
+} // namespace ps
+} // namespace glitch
+
 inline void* operator new(unsigned int, void* place) { return place; }
 inline void* operator new(unsigned int size, const char* filename, int line, int category)
 {

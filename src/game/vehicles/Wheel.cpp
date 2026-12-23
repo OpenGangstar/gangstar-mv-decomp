@@ -1,11 +1,9 @@
 // Wheel.cpp: Miami translation unit (retail file symbol index 3925).
 // Reconstructed from Miami retail assembly. update is Wheel's key function,
-// so its vtable is emitted here. Not matched yet: processTouch (a near miss,
-// see nonmatching/vehicles/WheelProcessTouch.md), the constructors
-// and draw2d. EvWheelTurn is raised only by processTouch, so
-// its retail-WEAK destructors are emitted here through a `used` inline
-// destructor. That also emits EvWheelTurn's weak vtable, a declared COMDAT
-// referrer. The D2, which retail lacks, is discarded.
+// so its vtable is emitted here. processTouch differs from retail in one register
+// pair (see nonmatching/vehicles/WheelProcessTouch.md). It is an uncredited open
+// extra, because its thunk and EvWheelTurn's destructors match. Not matched yet:
+// the constructors and draw2d.
 
 // Shared header static; its dynamic initialisation is the TU's static initializer.
 namespace glitch {
@@ -40,7 +38,6 @@ class EvWheelTurn : public IEvent
 public:
     EvWheelTurn(bool direction, float amount)
         : IEvent(14), m_direction(direction), m_amount(amount) {}
-    virtual __attribute__((used)) ~EvWheelTurn() {}
 
     bool m_direction;
     float m_amount;
@@ -213,6 +210,38 @@ void Wheel::processTouchRelease()
         m_touchId = 0;
         m_alpha = 255;
     }
+}
+
+void Wheel::processTouch(long id)
+{
+    if (!(m_flags & 1))
+        return;
+    TouchScreenBase* touchScreen = TouchScreenBase::s_touchScreenBase;
+    TouchInfo* previous = touchScreen->getPreviousTouch();
+    if (!previous)
+        return;
+    TouchPoint position = touchScreen->getTouchPosition(id);
+    TouchInfo* current = touchScreen->getTouch(id);
+    if (!current)
+        return;
+    int delta = previous->y - current->y;
+    if (delta == 0)
+        return;
+    if (delta > 0)
+    {
+        m_direction = true;
+    }
+    else
+    {
+        m_direction = false;
+        delta = -delta;
+    }
+    m_amount = (float)delta / (float)m_range;
+    if (m_amount > 1.0f)
+        m_amount = 1.0f;
+    EventManager::s_eventManager->raise(EvWheelTurn(m_direction, m_amount));
+    if (m_flags & 1)
+        m_flags |= 2;
 }
 
 void Wheel::setHand(bool) {}
