@@ -31,3 +31,11 @@ reloaded from memory (later SSA versions) rather than kept as SRA scalars.
 Try keeping pvec addressable (e.g. pass it by reference to an inline
 accessor/`operator[]`, or declare it at the top and assign it with the
 member-wise `operator=`), and check the tail r6/r7 order afterwards.
+
+## Diagnosis r20-regs1: cause confirmed, no proposal
+
+The saved form was recompiled unchanged with tree dumps. GCC puts the SSA name with the lower version first in a
+product. The components of `pvec` have versions 79, 87 and 95, those of `tvec` 110, 113 and 116, in the order
+in which the calls are inlined. Retail needs `pvec` above `tvec`, and `tvec` above `edge1` as here. One possible
+reason is that `crossProduct` is inlined in a later pass than `operator-`. This is a guess, it was not tested, and it
+does not explain the exchanged r6/r7 in the tail. The form also still contains `__builtin_expect`.
