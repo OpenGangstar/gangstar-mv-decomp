@@ -963,7 +963,6 @@ vehicle-subclass-load-explosion
 vehicle-subclass-warmup
 vehicles-helicopter-spin-wheels
 vehicles-helicopter-start-driving
-virtual-button-touch
 vox-file-wrappers
 vox-seek-wrapper
 wanted-level-manager

@@ -10218,10 +10218,6 @@
         "_ZN4Cash7addCashEi": {
           "kind": "code",
           "address": "0x2b9865"
-        },
-        "_ZN13VirtualButton8setFrameEi": {
-          "kind": "code",
-          "address": "0x2bf949"
         }
       }
     },
@@ -59790,57 +59786,6 @@
         }
       }
     },
-    "virtual-button-touch": {
-      "source": "src/game/ui/VirtualButtonTouch.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-rtti",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing"
-      ],
-      "symbols": {
-        "_ZN13VirtualButton12processTouchEl": {
-          "kind": "code",
-          "address": "0x2bfb25"
-        },
-        "_ZN13VirtualButton19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2bfa8d"
-        },
-        "_ZThn8_N13VirtualButton19processTouchReleaseEv": {
-          "kind": "code",
-          "address": "0x2bfa78"
-        },
-        "_ZThn8_N13VirtualButton12processTouchEl": {
-          "kind": "code",
-          "address": "0x2bfb10"
-        }
-      },
-      "external_functions": {
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
-        }
-      },
-      "external_globals": {
-        "_ZN12EventManager14s_eventManagerE": {
-          "got_slot": "0x67408c"
-        },
-        "_ZTV15EvVirtualButton": {
-          "got_slot": "0x6752ac"
-        }
-      }
-    },
     "touchscreen-touch-id-list": {
       "source": "src/game/input/TouchScreenTouchIDList.cpp",
       "flags": [
@@ -80363,6 +80308,65 @@
           "address": "0x5c5d28",
           "size": 112,
           "sha256": "75d2b4d7d27f6780199163662917bdc3007bf1e2332aeec19d7d282c2e8c2160"
+        }
+      }
+    },
+    "tu-virtual-button": {
+      "source": "src/game/ui/VirtualButton.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN13VirtualButton8setFrameEi": {
+          "kind": "code",
+          "address": "0x2bf949"
+        },
+        "_ZThn8_N13VirtualButton19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2bfa78"
+        },
+        "_ZN13VirtualButton19processTouchReleaseEv": {
+          "kind": "code",
+          "address": "0x2bfa8d"
+        },
+        "_ZThn8_N13VirtualButton12processTouchEl": {
+          "kind": "code",
+          "address": "0x2bfb10"
+        },
+        "_ZN13VirtualButton12processTouchEl": {
+          "kind": "code",
+          "address": "0x2bfb25"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "VirtualButton.cpp",
+        "file_symbol_index": 3818
+      },
+      "external_functions": {
+        "_ZN12EventManager5raiseERK6IEvent": {
+          "address": "0x370ffd",
+          "size": 110,
+          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
+        }
+      },
+      "external_globals": {
+        "_ZN12EventManager14s_eventManagerE": {
+          "got_slot": "0x67408c"
+        },
+        "_ZTV15EvVirtualButton": {
+          "got_slot": "0x6752ac"
         }
       }
     }

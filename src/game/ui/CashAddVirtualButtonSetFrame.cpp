@@ -1,5 +1,6 @@
 // Reconstructed from Miami retail assembly.
-// Cash: cash +88, refresh flag +140. VirtualButton: frame +48.
+// Cash: cash +88, refresh flag +140. VirtualButton::setFrame moved to the
+// VirtualButton.cpp TU unit.
 
 class Cash {
 public:
@@ -16,18 +17,4 @@ void Cash::addCash(int amount)
 {
     cash += amount;
     dirty = true;
-}
-
-class VirtualButton {
-public:
-    void setFrame(int frame);
-
-private:
-    unsigned char unobserved0[48];
-    int frame;  // +48
-};
-
-void VirtualButton::setFrame(int value)
-{
-    frame = value;
 }
