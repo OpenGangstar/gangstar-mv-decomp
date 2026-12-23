@@ -2173,6 +2173,10 @@
         "_ZN7Vehicle7explodeEbb": {
           "kind": "code",
           "address": "0x34f421"
+        },
+        "_ZN7Vehicle5SetUvEb": {
+          "address": "0x34e0f9",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -2592,11 +2596,6 @@
           "size": 580,
           "sha256": "6521f49b2cb133bb83f5ce4312dde5bed8e7c9af9a251d3586aea37abef6875a"
         },
-        "_ZN7Vehicle5SetUvEb": {
-          "address": "0x34e0f9",
-          "size": 460,
-          "sha256": "7aa75fb3b2406ffe8fa1efea9ed68011355462afa013fef3de2c147480e9fe1e"
-        },
         "_ZN7b2World11DestroyBodyEP6b2Body": {
           "address": "0x56cb61",
           "size": 204,
@@ -2894,6 +2893,17 @@
           "size": 12,
           "sha256": "d4e9c964ef382661176e05a2bdc627efe5d7723449d82075322d3addaf54e42f",
           "plt_got": "0x673cb0"
+        },
+        "_ZN6glitch5video7IBuffer3mapENS0_19E_BUFFER_MAP_ACCESSE": {
+          "address": "0x42b531",
+          "sha256": "7ef4f2ff741c4608073e757c1d2a763271e1a12962802ce828f0af0a8c8b9802",
+          "size": 118
+        },
+        "__aeabi_uidivmod": {
+          "address": "0x27ef4c",
+          "plt_got": "0x673f64",
+          "sha256": "5d9cce2e105848a5494dccf1d172df29073c88aa7760c7e0e1365d99b66173a8",
+          "size": 12
         }
       },
       "external_globals": {
@@ -3197,6 +3207,23 @@
               "named"
             ]
           ]
+        },
+        ".rodata._ZL21s_bodySkinMorpherMesh": {
+          "address": "0x5c1ec4",
+          "size": 28,
+          "sha256": "83b2d06f02e547db46dddbeb15d43fb1e3b9579c1fa6f020406f1c0ef6b86d18",
+          "merged_foreign": true
+        },
+        ".rodata._ZL17s_bodyMorpherMesh": {
+          "address": "0x5c1b44",
+          "size": 24,
+          "sha256": "31b0c140a084bd3a63c2d677dfef7155059f395a2976cd7c989de3be4b6179f3",
+          "merged_foreign": true
+        },
+        ".rodata._ZL10s_bodyMesh": {
+          "address": "0x5c2a40",
+          "size": 16,
+          "sha256": "08fa1eda7ccc359855045164bf091d019231bd4a08c1b200d513202013855908"
         }
       },
       "tu": {
@@ -3230,7 +3257,7 @@
         }
       },
       "local_data": {
-        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.140": {
+        ".data.rel.ro.local._ZZN7Vehicle13grabSceneNodeEiPPPvE5C.144": {
           "address": "0x63d328",
           "size": 48,
           "kind": "relro",
@@ -3238,7 +3265,7 @@
             [
               0,
               48,
-              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.140"
+              "_ZZN7Vehicle13grabSceneNodeEiPPPvE5C.144"
             ]
           ],
           "sha256": "3e78df4a4278d276152d1376466e37ab49f70b32e1b2063bc73ca3905311f077",
