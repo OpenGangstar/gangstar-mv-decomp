@@ -56977,6 +56977,10 @@
           "kind": "code",
           "address": "0x3403dd"
         },
+        "_ZN10Helicopter21loadExtraNodeElementsEv": {
+          "kind": "code",
+          "address": "0x340525"
+        },
         "_ZN10Helicopter4initEv": {
           "kind": "code",
           "address": "0x34061d"
@@ -57345,6 +57349,7 @@
         "_ZN10b2ShapeDefD1Ev",
         "_ZN11b2CircleDefD0Ev",
         "_ZN11b2CircleDefD1Ev",
+        "_ZTV10Helicopter",
         "_ZTV10b2ShapeDef",
         "_ZTV11b2CircleDef"
       ],
@@ -57465,17 +57470,15 @@
           }
         }
       },
-      "kept_weak": [
-        "_ZN10Helicopter13_processAccelEi",
-        "_ZN10Helicopter13_processBrakeEi",
-        "_ZN10Helicopter13loadExplosionEv",
-        "_ZN10Helicopter15UpdateCarSoundsEv",
-        "_ZNK10Helicopter8hasDoorsEv",
-        "_ZNK10Helicopter9hasWheelsEv"
-      ],
       "tu": {
         "name": "Helicopter.cpp",
         "file_symbol_index": 13840
+      },
+      "comdat_referrers": {
+        "_ZTV10Helicopter": {
+          "relocations_sha256": "498168fe40e3a99ad4528240bcb780392a8ed4245cd52d6231b2f84d1c3f8da3",
+          "sha256": "0560dd3e58bf4fab279df55d709af5e7b5d19711010b3e5f2fd69a817099ea08"
+        }
       }
     },
     "tu-gs-splash": {
