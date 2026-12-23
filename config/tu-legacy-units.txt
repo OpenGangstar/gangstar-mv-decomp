@@ -279,7 +279,6 @@ gs3dstuff-test-segment
 gs3dstuff-update-visibility
 gsfade-draw2d
 gsfade-update
-gsfailure-draw2d
 gsloading-trivial
 helicopter-apply-stop-condition
 helicopter-constructors

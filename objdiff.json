@@ -3084,11 +3084,6 @@
       "base_path": "build/android-arm/base/gsfade-update.objdiff.elf"
     },
     {
-      "name": "gsfailure-draw2d",
-      "target_path": "build/android-arm/target/gsfailure-draw2d.o",
-      "base_path": "build/android-arm/base/gsfailure-draw2d.objdiff.elf"
-    },
-    {
       "name": "gsloading-trivial",
       "target_path": "build/android-arm/target/gsloading-trivial.o",
       "base_path": "build/android-arm/base/gsloading-trivial.objdiff.elf"
@@ -3892,6 +3887,11 @@
       "name": "tu-hud-element",
       "target_path": "build/android-arm/target/tu-hud-element.o",
       "base_path": "build/android-arm/base/tu-hud-element.objdiff.elf"
+    },
+    {
+      "name": "tu-gsfailure",
+      "target_path": "build/android-arm/target/tu-gsfailure.o",
+      "base_path": "build/android-arm/base/tu-gsfailure.objdiff.elf"
     }
   ]
 }

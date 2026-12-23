@@ -31,22 +31,6 @@ GSFade::GSFade() : duration(0), remaining(0) {}
 
 GSFade::~GSFade() {}
 
-class GSFailure : public StateBase {
-public:
-    virtual void ctor(const StateMachine* machine);
-    GSFailure();
-    virtual ~GSFailure();
-
-private:
-    AnimObject* animation;  // +4
-    int timer;              // +8
-    int unknown12;          // +12
-};
-
-GSFailure::GSFailure() : animation(0), timer(0), unknown12(0) {}
-
-GSFailure::~GSFailure() {}
-
 class GSIGP : public StateBase {
 public:
     virtual void ctor(const StateMachine* machine);
