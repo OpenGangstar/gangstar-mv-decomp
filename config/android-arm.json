@@ -42069,6 +42069,22 @@
         "_ZN19CCustomBatchMeshExt20loadSegmentExtraDataEPvPN6glitch2io9IReadFileEb": {
           "kind": "code",
           "address": "0x295911"
+        },
+        "_ZN9GS3DStuff9FindAMeshEPN6glitch5scene10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x29075d"
+        },
+        "_ZN9GS3DStuff9CleanNodeEPN6glitch5scene10ISceneNodeE": {
+          "kind": "code",
+          "address": "0x28fb85"
+        },
+        "_ZN9GS3DStuff14FindNodeByNameEPN6glitch5scene10ISceneNodeEPKc": {
+          "kind": "code",
+          "address": "0x28fb39"
+        },
+        "_ZN9GS3DStuff19SetDebugDataVisibleEPN6glitch5scene10ISceneNodeEi": {
+          "kind": "code",
+          "address": "0x28e851"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -42377,6 +42393,11 @@
           "size": 140,
           "sha256": "ff6377c1b822e5bd861c6a62af4de73ae5034254b04ee50946787bed2844e097"
         },
+        "_ZN6glitch5scene10ISceneNode19getSceneNodeFromUIDEPKc": {
+          "address": "0x3ea6f5",
+          "size": 72,
+          "sha256": "03ff24eaf035ffa18b97c60edaf9ff3a52d16fe7b2b09c276f394bb6cb05cfe7"
+        },
         "_ZN6glitch5scene19CBillboardSceneNode11setMaterialERKN5boost13intrusive_ptrINS_5video9CMaterialEEE": {
           "address": "0x3e50d1",
           "size": 42,
@@ -42501,6 +42522,11 @@
           "address": "0x28ed39",
           "size": 272,
           "sha256": "fe9253bf6030c1b87ecd22d0ad710fdc9261ee3c9a04b5927ceace504905a23e"
+        },
+        "_ZNK6glitch5scene10ISceneNode11getChildrenEv": {
+          "address": "0x3e95e5",
+          "size": 4,
+          "sha256": "47b8ec98a0a3c95c85b7ed309d53b0666ed66135c0b5e2e6c0ef8a03e713208c"
         },
         "_ZNK6glitch5video17CMaterialRenderer14getParameterIDENS0_23E_SHADER_PARAMETER_TYPEEt": {
           "address": "0x439319",
@@ -42839,26 +42865,56 @@
         }
       },
       "local_rodata": {
+        ".rodata._ZL12jumpNodeName": {
+          "address": "0x5b83d4",
+          "size": 8,
+          "sha256": "089985e361ed14a05e3ae164d7f2312a11e001b6f32c30a4c66da696020a1cb3"
+        },
         ".rodata._ZL13cityPartsFile": {
           "address": "0x5b8378",
           "size": 20,
           "sha256": "767907bd2ecc7a738fb1b61bc9dfe184aa7757cae64ac75567b1986c0acc2f12"
+        },
+        ".rodata._ZL13pivotNodeName": {
+          "address": "0x5b8370",
+          "size": 8,
+          "sha256": "26a07774a39c14edeabea3232818c85e2254c98723db257c8060ca183e61b764"
+        },
+        ".rodata._ZL13planeNodeName": {
+          "address": "0x5b83cc",
+          "size": 8,
+          "sha256": "09f11542ab21f324b9b07c3187bfa334d0a04d8c9343a505c2de874cd576cf6a"
+        },
+        ".rodata._ZL13shadowMeshUID": {
+          "address": "0x5b83e4",
+          "size": 12,
+          "sha256": "d0bbe3769c36284c47d323902d2d8af7092a4ddc5df9dd764158919f97bd932f"
         },
         ".rodata._ZL15gs3dStuffSource": {
           "address": "0x5b838c",
           "size": 64,
           "sha256": "6e648de1b5cd94615963a77071fc04021fcd8e3413f699dc3b1b2bc284f3f9c6"
         },
-        ".rodata.str1.4": {
-          "address": "0x5b8414",
-          "size": 244,
-          "sha256": "9f8d2998623899d12cdefaad44157f148d410db9f3f103192b2ef260d795b3ea"
+        ".rodata._ZL17lowerJumpNodeName": {
+          "address": "0x5b83dc",
+          "size": 8,
+          "sha256": "25de4797dfe462d7a43d20dfbe531771c932df0032018b701117130439cf54cb"
+        },
+        ".rodata._ZL18lowerPlaneNodeName": {
+          "address": "0x5d0920",
+          "size": 8,
+          "sha256": "5be018a3d6fbe286143c7ae9a61e52f1b302efa1215442076c4a50f2d3ee1cb1"
         },
         ".rodata._ZL18stateMachineHeader": {
           "address": "0x5b76dc",
           "size": 64,
           "sha256": "b36469b0726bf6bab575ecf213207530ae983a7f4cba63d07f57d9a3d0d6672b",
           "merged_foreign": true
+        },
+        ".rodata.str1.4": {
+          "address": "0x5b8414",
+          "size": 244,
+          "sha256": "9f8d2998623899d12cdefaad44157f148d410db9f3f103192b2ef260d795b3ea"
         }
       },
       "local_data": {
