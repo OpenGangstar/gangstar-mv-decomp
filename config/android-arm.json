@@ -21886,6 +21886,10 @@
           "kind": "code",
           "address": "0x2c7da5"
         },
+        "_ZN13WeaponManager10swapWeaponER9CharacterR11WeaponInfos": {
+          "kind": "code",
+          "address": "0x2c7db5"
+        },
         "_ZN13WeaponManager10swapWeaponER9CharacteriR11WeaponInfos": {
           "kind": "code",
           "address": "0x2c7e4d"
@@ -21943,11 +21947,6 @@
           "address": "0x282409",
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
-        },
-        "_ZN13WeaponManager10swapWeaponER9CharacterR11WeaponInfos": {
-          "address": "0x2c7db5",
-          "size": 152,
-          "sha256": "1b170c10baeb6260ca103752bd0e400c6a8d83d4d32a9e2f61e9f08ea16926c7"
         },
         "_ZN13WeaponManager25isWeaponUsableFromVehicleER9CharacterP6Weapon": {
           "address": "0x2c7b79",
@@ -22052,6 +22051,21 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "_ZNK6Weapon7getClipEv": {
+          "address": "0x2c5535",
+          "size": 4,
+          "sha256": "2640d5fd1ca49974c06fbe29394309f3a9b27280ff43b5c43bf5c93a93e4b1f7"
+        },
+        "_ZN6Weapon12reloadRocketEP11WeaponInfos": {
+          "address": "0x2c59a1",
+          "size": 164,
+          "sha256": "442436df7b12713562a87fbe5a9e0568dda3dc7323bafe8cfc61c3f8a43ebc02"
+        },
+        "_ZNK6Weapon11isTwoHandedEv": {
+          "address": "0x2c5589",
+          "size": 8,
+          "sha256": "a9abcd5d87d3f60ec36d4ca35a25b176b7bf046cde6902b4bb911b1589617e58"
         }
       },
       "external_globals": {
