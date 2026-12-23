@@ -15,7 +15,6 @@ character-remove-collisions	profile	profile
 file-manager-constructors	profile	profile
 file-manager-names	residual	StringToShortName/StringToBaseName need default ivopts; FileManager.cpp needs -fno-ivopts (char-mission, 12e6617)
 hud-manager-blink	profile	profile
-hud-spy-gauge-draw2d-thunk	residual	verified thunk whose target SpyGauge::draw2d is unmatched (near miss, nonmatching/hud/SpyGaugeDraw2d.md); a TU unit cannot emit the thunk without defining draw2d (misc-1)
 hud-wanted-meter-draw2d-thunk	residual	verified thunk whose target WantedMeter::draw2d is unmatched (near miss); a TU unit cannot emit the thunk without defining draw2d (rendering)
 menu-manager-tutorial-push	residual	"Tutorial" literal: retail pools it into the tail of GS3DStuff.cpp's "BlockingTutorial" while MenuManager.cpp .rodata holds "widgetTutorial"; merged_foreign suffix refuses that
 objective-update-localization	profile	profile

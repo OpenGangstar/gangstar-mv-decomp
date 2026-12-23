@@ -19,7 +19,6 @@ data-finalize-b
 file-manager-constructors
 file-manager-names
 hud-manager-blink
-hud-spy-gauge-draw2d-thunk
 hud-wanted-meter-draw2d-thunk
 iscriptcommand-hooks
 level-object-node-pool-ids
