@@ -1234,6 +1234,24 @@ template <class T> void StreamReader::readAs(IStreamBase* stream, T* value)
         text[length] = 0;                                                   \
     } while (0)
 
+// The same readers with the probe and reversal in an inline function. The branch
+// estimates differ from the macros', which shows in the register allocation.
+template <class T> inline void readField(IStreamBase* stream, T& value)
+{
+    StreamReader::readAs(stream, &value);
+    FROM_LITTLE_ENDIAN(value);
+}
+
+#define READ_TEXT(stream, length, text, line)                             \
+    do {                                                                  \
+        readField(stream, length);                                        \
+        if (text)                                                         \
+            delete[] text;                                                \
+        text = (char*)CustomAlloc(length + 1, scriptReaderFile, line, 2); \
+        StreamReader::readStringEx(stream, text, length);                 \
+        text[length] = 0;                                                 \
+    } while (0)
+
 #define FREE_STRING(length, text) \
     do {                          \
         if (text) {               \
@@ -4417,12 +4435,12 @@ public:
 
     virtual void read(IStreamBase* stream)
     {
-        READ_FIELD(stream, type);
-        READ_STRING(stream, targetNameLength1, targetName1, 2478);
-        READ_STRING(stream, targetNameLength2, targetName2, 2488);
-        READ_STRING(stream, targetNameLength3, targetName3, 2498);
-        READ_STRING(stream, targetNameLength4, targetName4, 2508);
-        READ_STRING(stream, targetNameLength5, targetName5, 2518);
+        readField(stream, type);
+        READ_TEXT(stream, targetNameLength1, targetName1, 2478);
+        READ_TEXT(stream, targetNameLength2, targetName2, 2488);
+        READ_TEXT(stream, targetNameLength3, targetName3, 2498);
+        READ_TEXT(stream, targetNameLength4, targetName4, 2508);
+        READ_TEXT(stream, targetNameLength5, targetName5, 2518);
     }
 
     virtual ~StoryWaitBeaten()
@@ -4457,9 +4475,9 @@ public:
 
     virtual void read(IStreamBase* stream)
     {
-        READ_FIELD(stream, type);
-        READ_STRING(stream, checkpointNameLength, checkpointName, 2535);
-        READ_FIELD(stream, checkpoint);
+        readField(stream, type);
+        READ_TEXT(stream, checkpointNameLength, checkpointName, 2535);
+        readField(stream, checkpoint);
     }
 
     virtual ~StoryWaitCheckpoint()
@@ -4484,12 +4502,12 @@ public:
 
     virtual void read(IStreamBase* stream)
     {
-        READ_FIELD(stream, type);
-        READ_STRING(stream, checkpointNameLength, checkpointName, 2556);
-        READ_FIELD(stream, leaveVehicleText);
-        READ_FIELD(stream, enterVehicleText);
-        READ_STRING(stream, vehicleNameLength, vehicleName, 2574);
-        READ_FIELD(stream, wrongVehicleText);
+        readField(stream, type);
+        READ_TEXT(stream, checkpointNameLength, checkpointName, 2556);
+        readField(stream, leaveVehicleText);
+        readField(stream, enterVehicleText);
+        READ_TEXT(stream, vehicleNameLength, vehicleName, 2574);
+        readField(stream, wrongVehicleText);
     }
 
     virtual ~StoryWaitCheckpointVehicle()
@@ -4522,12 +4540,12 @@ public:
 
     virtual void read(IStreamBase* stream)
     {
-        READ_FIELD(stream, type);
-        READ_STRING(stream, targetNameLength1, targetName1, 2602);
-        READ_STRING(stream, targetNameLength2, targetName2, 2612);
-        READ_STRING(stream, targetNameLength3, targetName3, 2622);
-        READ_STRING(stream, targetNameLength4, targetName4, 2632);
-        READ_STRING(stream, targetNameLength5, targetName5, 2642);
+        readField(stream, type);
+        READ_TEXT(stream, targetNameLength1, targetName1, 2602);
+        READ_TEXT(stream, targetNameLength2, targetName2, 2612);
+        READ_TEXT(stream, targetNameLength3, targetName3, 2622);
+        READ_TEXT(stream, targetNameLength4, targetName4, 2632);
+        READ_TEXT(stream, targetNameLength5, targetName5, 2642);
     }
 
     virtual ~StoryWaitKilled()
@@ -4562,8 +4580,8 @@ public:
 
     virtual void read(IStreamBase* stream)
     {
-        READ_FIELD(stream, type);
-        READ_STRING(stream, targetNameLength, targetName, 2659);
+        readField(stream, type);
+        READ_TEXT(stream, targetNameLength, targetName, 2659);
     }
 
     virtual ~StoryWaitPhoto()
@@ -4586,8 +4604,8 @@ public:
 
     virtual void read(IStreamBase* stream)
     {
-        READ_FIELD(stream, type);
-        READ_STRING(stream, vehicleNameLength, vehicleName, 2676);
+        readField(stream, type);
+        READ_TEXT(stream, vehicleNameLength, vehicleName, 2676);
     }
 
     virtual ~StoryWaitStolen()
