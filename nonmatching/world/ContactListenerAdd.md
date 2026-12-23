@@ -60,3 +60,9 @@ pools and one displaced block.
 A call inside the block guarded by the segment type test would give that test the 29% call
 prediction, which is inside the required range. The slot search must then be predicted to
 succeed, as with a helper that returns the free index. One attempt is left.
+
+## Live range shrinking (worker r18-world, no new attempt)
+
+A dump of the saved patch shows that pass `128t.lrs` skips every region of this function. The largest basic
+block has 34 statements and the pass needs 39. In this form the pass therefore has no part in
+the remaining differences. Five of six attempts remain used.
