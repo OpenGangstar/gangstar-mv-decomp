@@ -112,32 +112,7 @@ private:
     bool m_enabled;                     // +26
 };
 
-void OnFootControlHandler::deactivate()
-{
-    updateOnFootEvents<&EventManager::detach>();
-}
-
-void OnFootControlHandler::activate()
-{
     updateOnFootEvents<&EventManager::attach>();
-}
-
-void OnFootControlHandler::handleEnterShopButton(const EvVirtualButton* button)
-{
-    switch (button->state) {
-    case 2: {
-        Shop* shop = Player::s_player->closestShop;
-        if (shop)
-            shop->trigger(true);
-        break;
-    }
-    case 1:
-    case 3:
-        break;
-    default:
-        character->shopButtonHeld = false;
-        break;
-    }
 }
 
 void CControlManager::init()

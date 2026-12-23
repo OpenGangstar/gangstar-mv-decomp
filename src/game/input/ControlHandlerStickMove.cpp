@@ -115,9 +115,3 @@ public:
     Character* character;  // +4
 };
 
-void OnFootControlHandler::handleStickMove(const EvStickMove* event)
-{
-    float strength = event->strength;
-    if (strength > 0.0f)
-        character->setStick(event->angle, strength);
-}

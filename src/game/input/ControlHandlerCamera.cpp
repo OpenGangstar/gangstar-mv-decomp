@@ -16,7 +16,3 @@ void DrivingControlHandler::exit()
     CameraManager::getInstance()->updateUpVector(0.0f);
 }
 
-bool OnFootControlHandler::entering()
-{
-    return CameraManager::getInstance()->hasEntered();
-}

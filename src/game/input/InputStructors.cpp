@@ -140,16 +140,6 @@ private:
     int unknown12;
 };
 
-OnFootControlHandler::OnFootControlHandler() : unknown8(0.0f), unknown12(0)
-{
-}
-
-OnFootControlHandler::~OnFootControlHandler()
-{
-    active = 0;
-    OnFootControlHandler::deactivate();
-}
-
 class DrivingControlHandler : public IControlHandler {
 public:
     DrivingControlHandler();

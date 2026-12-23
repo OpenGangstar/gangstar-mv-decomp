@@ -191,11 +191,6 @@ public:
     Character* character;  // +4
 };
 
-void OnFootControlHandler::handleStickReleased()
-{
-    character->setStick(0.0f, 0.0f);
-}
-
 void DrivingControlHandler::enter(float blend)
 {
     if (Application::GetInstance()->controlManager->changeCamera)

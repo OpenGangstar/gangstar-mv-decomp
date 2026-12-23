@@ -235,29 +235,3 @@ void DrivingControlHandler::disableAccelerometer()
     CameraManager::getInstance()->updateUpVector(0.0f);
 }
 
-void OnFootControlHandler::handleMiniSaveButton(const EvVirtualButton* event)
-{
-    if (event->type == 2)
-        StateMachine::getInstance()->pushState<GSMinisave>();
-}
-
-void OnFootControlHandler::handleTakeCoverButton(const EvVirtualButton* event)
-{
-    if (event->type == 2)
-        static_cast<Player*>(character)->takeCover();
-}
-
-void OnFootControlHandler::handleSprintButton(const EvVirtualButton* event)
-{
-    if (event->type != 2 && event->type != 3)
-        character->sprintDisabled = true;
-    else
-        character->sprintDisabled = false;
-}
-
-void OnFootControlHandler::handleEnterCarButton(const EvVirtualButton* event)
-{
-    if (event->type == 1 || event->type == 2 || event->type == 3)
-        return;
-    static_cast<Player*>(character)->initDriving(true);
-}

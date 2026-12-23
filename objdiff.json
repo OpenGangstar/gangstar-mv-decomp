@@ -5402,6 +5402,11 @@
       "name": "tu-mission",
       "target_path": "build/android-arm/target/tu-mission.o",
       "base_path": "build/android-arm/base/tu-mission.objdiff.elf"
+    },
+    {
+      "name": "tu-on-foot-control-handler",
+      "target_path": "build/android-arm/target/tu-on-foot-control-handler.o",
+      "base_path": "build/android-arm/base/tu-on-foot-control-handler.objdiff.elf"
     }
   ]
 }

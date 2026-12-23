@@ -148,15 +148,6 @@ void DrivingControlHandler::handleSwitchWeaponButton(const EvVirtualButton* butt
     }
 }
 
-void OnFootControlHandler::handleSwitchWeaponButton(const EvVirtualButton* button, int direction)
-{
-    switch (button->state) {
-    case 2:
-        Player::s_player->switchWeapon(direction, true);
-        break;
-    }
-}
-
 void DrivingControlHandler::handleLeftRightStickMove(const EvLeftRightStickMove* event)
 {
     Player::s_player->steer(event->released, event->value);

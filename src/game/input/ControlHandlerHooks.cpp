@@ -79,17 +79,3 @@ private:
     OnFootTarget* target;   // +4
 };
 
-void OnFootControlHandler::exit()
-{
-    target->flag1776 = false;
-}
-
-bool OnFootControlHandler::exiting()
-{
-    return true;
-}
-
-void OnFootControlHandler::setTarget(LevelObject* value)
-{
-    target = reinterpret_cast<OnFootTarget*>(value);
-}

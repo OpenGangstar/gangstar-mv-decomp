@@ -115,7 +115,6 @@ public:
     float m_lastZ;           // +12
 };
 
-void OnFootControlHandler::onEvent(const IEvent* event, const EventManager*)
 {
     if (!m_character)
         return;
@@ -134,14 +133,3 @@ void OnFootControlHandler::onEvent(const IEvent* event, const EventManager*)
         handleStickMove(reinterpret_cast<const EvStickMove*>(event));
 }
 
-void OnFootControlHandler::handleAcceleration(const EvAcceleration* event)
-{
-    event->getType();
-    float z = event->z;
-    float delta = z - m_lastZ;
-    m_lastZ = z;
-    if ((delta < -0.3f && Player::s_player->inCover)
-        || Player::s_player->isPlayingAnim(106)
-        || Player::s_player->isPlayingAnim(112))
-        m_character->shakeAction = true;
-}
