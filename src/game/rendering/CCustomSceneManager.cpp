@@ -16,7 +16,7 @@
 //   emitted with its constructor.
 // - IReferenceCounted::onDelete is declared out of line here; its weak copy
 //   and the IReferenceCounted vtable belong to another translation unit.
-// Scene node slot names other than the consumed ones are placeholders.
+// Driver, camera and scene node slot names other than the consumed ones are placeholders.
 
 namespace glitch {
 struct SEvent;
@@ -30,6 +30,7 @@ class IReferenceCounted : public SReferenceCount {
 public:
     virtual ~IReferenceCounted() {}
     virtual void onDelete();
+    void grab() { ++referenceCount; }
     bool drop() const;
 };
 
@@ -50,7 +51,24 @@ public:
 };
 }
 
-namespace video { class IVideoDriver; }
+namespace video {
+class IVideoDriver {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
+    virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
+    virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
+    virtual void slot20(); virtual void slot21(); virtual void slot22(); virtual void slot23();
+    virtual void slot24(); virtual void slot25(); virtual void slot26(); virtual void slot27();
+    virtual void slot28(); virtual void slot29(); virtual void slot30(); virtual void slot31();
+    virtual void setOption(unsigned int option, bool enabled);   // slot 32
+    bool getOption(unsigned int option) const { return (options & option) != 0; }
+
+    unsigned char unknown4[0x88 - 4];
+    unsigned int options;                                        // +0x88
+};
+}
 namespace gui { class ICursorControl; class IGUIEnvironment; }
 
 namespace core {
@@ -80,6 +98,7 @@ struct dimension2d {
 };
 
 template <class T, memory::E_MEMORY_HINT Hint> class SAllocator;
+template <class T> void heapsort(T* array, int size);
 }
 }
 
@@ -89,6 +108,8 @@ class vector {
 public:
     vector() : start(0), finish(0), endOfStorage(0) {}
     ~vector();
+    unsigned int size() const { return finish - start; }
+    T& operator[](unsigned int index) { return start[index]; }
 private:
     T* start;
     T* finish;
@@ -111,6 +132,7 @@ public:
             intrusive_ptr_release(px);
     }
     T* operator->() const { return px; }
+    T* get() const { return px; }
 private:
     T* px;
 };
@@ -167,7 +189,7 @@ enum EMESH_WRITER_TYPE { EMWT_NONE };
 
 class ISceneNode : public virtual io::IAttributeExchangingObject {
 public:
-    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7(int value);
     virtual void slot8();  virtual void slot9();  virtual void slot10(); virtual void slot11();
     virtual void slot12(); virtual void slot13(); virtual void slot14(); virtual void slot15();
     virtual void slot16(); virtual void slot17(); virtual void slot18(); virtual void slot19();
@@ -192,6 +214,23 @@ public:
 class CBatchSceneNode : public ISceneNode {
 };
 
+class ICameraSceneNode : public ISceneNode {
+public:
+    virtual void slot54(); virtual void slot55(); virtual void slot56(); virtual void slot57();
+    virtual void slot58(); virtual void slot59(); virtual void slot60(); virtual void slot61();
+    virtual void slot62(); virtual void slot63(); virtual void slot64(); virtual void slot65();
+    virtual void slot66(); virtual void slot67(); virtual void slot68(); virtual void slot69();
+    virtual void slot70();
+    virtual float getNearValue() const;         // slot 71
+    virtual float getFarValue() const;          // slot 72
+    virtual void slot73(); virtual void slot74(); virtual void slot75();
+    virtual void setNearValue(float value);     // slot 76
+    virtual void setFarValue(float value);      // slot 77
+};
+
+inline void intrusive_ptr_add_ref(ICameraSceneNode* node) { ++node->referenceCount; }
+inline void intrusive_ptr_release(ICameraSceneNode* node) { node->drop(); }
+
 class CBatchMesh : public IReferenceCounted {
 public:
     CBatchMesh();
@@ -207,6 +246,9 @@ inline void intrusive_ptr_release(CBatchMesh* mesh) { mesh->drop(); }
 class CSceneManager : public virtual io::IAttributeExchangingObject {
 public:
     struct STransparentNodeEntry;
+    struct SDefaultNodeEntry { int values[4]; };
+    typedef std::vector<SDefaultNodeEntry, core::SAllocator<SDefaultNodeEntry, memory::EMH_DEFAULT> >
+        DefaultNodeArray;
     typedef std::vector<ISceneNode*, core::SAllocator<ISceneNode*, memory::EMH_DEFAULT> > SceneNodeArray;
 
     CSceneManager(video::IVideoDriver* driver, const boost::intrusive_ptr<io::IFileSystem>& fileSystem,
@@ -256,6 +298,8 @@ public:
     virtual bool loadScene(io::IReadFile* file, ISceneUserDataSerializer* userDataSerializer = 0);
     virtual IMeshWriter* createMeshWriter(EMESH_WRITER_TYPE type);
 
+    void setActiveCamera(ICameraSceneNode* camera);
+
     ISceneNode* root;                                    // +4
     unsigned char unknown8[0x14 - 8];
     video::IVideoDriver* driver;                         // +0x14
@@ -263,11 +307,17 @@ public:
     boost::intrusive_ptr<io::IFileSystem> fileSystem;    // +0x20
     gui::IGUIEnvironment* gui;                           // +0x24
     gui::ICursorControl* cursorControl;                  // +0x28
-    unsigned char unknown2c[0x170 - 0x2c];
+    unsigned char unknown2c[0x78 - 0x2c];
+    DefaultNodeArray defaultNodes;                       // +0x78
+    unsigned char unknown84[0xe4 - 0x84];
+    ICameraSceneNode* activeCamera;                      // +0xe4
+    unsigned char unknowne8[0x170 - 0xe8];
     IMeshCache* meshCache;                               // +0x170
     unsigned char unknown174[0x250 - 0x174];
     bool registeringCity;                                // +0x250
-    unsigned char unknown251[0x28c - 0x251];
+    unsigned char unknown251[0x289 - 0x251];
+    bool unknown289;                                     // +0x289
+    unsigned char unknown28a[2];
 };
 }
 }
@@ -296,6 +346,7 @@ typedef char CCustomBatchGridSceneNodeSize[sizeof(CCustomBatchGridSceneNode) == 
 
 extern bool gUseBatching;
 extern bool gDrawWaterFar;
+extern bool gDisplayLowRes;
 
 class CLowResCitySceneManager;
 
@@ -315,7 +366,7 @@ public:
     void setOcean(glitch::scene::ISceneNode* scene);
 
     CLowResCitySceneManager* lowResCity;              // +0x28c
-    int unknown290;                                   // +0x290
+    bool needsRegistration;                           // +0x290
     glitch::scene::ISceneNode* ocean;                 // +0x294
     glitch::core::vector3d<float> oceanPosition;      // +0x298
 };
@@ -330,6 +381,7 @@ public:
 
     float getNearPlane();
     void setNearPlane(float nearPlane);
+    void drawAllLowRes(glitch::scene::CSceneManager* source);
 
     int unknown2a4;                                   // +0x2a4
     std::vector<glitch::scene::CSceneManager::STransparentNodeEntry,
@@ -500,4 +552,57 @@ void CCustomSceneManager::setOcean(glitch::scene::ISceneNode* scene)
         pass->dirty = true;
     oceanNode->setSlot53(140);
     gDrawWaterFar = false;
+}
+
+// Uncredited stand-in for the LOCAL .clone.1 that GCC specialised from
+// CSceneManager::renderListAutoBatching<SDefaultNodeEntry> in retail. The
+// 762-byte body is not reconstructed; only the call to it is.
+__attribute__((noinline)) void renderDefaultNodeBatch(glitch::scene::CSceneManager* manager,
+                                                      glitch::scene::CSceneManager::DefaultNodeArray& nodes,
+                                                      bool flag)
+{
+}
+
+// drawAllLowRes draws the low-resolution city with the source manager's active
+// camera. The camera is moved to this manager, its near plane becomes the old
+// far plane and its far plane the low-resolution one; the default node list is
+// sorted and drawn, then the camera's planes and owner are restored. Driver
+// option 0x100 is switched off for the duration when it was on. The names of
+// the camera slots, the option and the two flags are inferred from their use.
+void CLowResCitySceneManager::drawAllLowRes(glitch::scene::CSceneManager* source)
+{
+    needsRegistration = true;
+    ocean = 0;
+    unknown289 = false;
+    if (!gDisplayLowRes)
+        return;
+    setNearPlane(GetLowResFarPlane());
+    bool option = driver->getOption(0x100);
+    if (option)
+        driver->setOption(0x100, false);
+    glitch::scene::ICameraSceneNode* camera = source->activeCamera;
+    if (camera) {
+        camera->grab();
+        source->setActiveCamera(0);
+        float nearValue = camera->getNearValue();
+        float farValue = camera->getFarValue();
+        camera->setNearValue(farValue);
+        camera->setFarValue(nearPlane);
+        camera->slot4();
+        camera->slot7(0);
+        setActiveCamera(camera);
+        if (needsRegistration)
+            registerSceneNodes(static_cast<glitch::scene::ISceneNode*>(0));
+        if (defaultNodes.size() > 1)
+            glitch::core::heapsort(&defaultNodes[0], defaultNodes.size());
+        renderDefaultNodeBatch(this, defaultNodes, true);
+        camera->setNearValue(nearValue);
+        camera->setFarValue(farValue);
+        camera->slot4();
+        camera->slot7(0);
+        source->setActiveCamera(camera);
+        camera->drop();
+    }
+    if (option)
+        driver->setOption(0x100, true);
 }

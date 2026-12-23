@@ -69062,6 +69062,10 @@
         "_ZTv0_n12_N19CCustomSceneManagerD1Ev": {
           "kind": "code",
           "address": "0x2da279"
+        },
+        "_ZN23CLowResCitySceneManager13drawAllLowResEPN6glitch5scene13CSceneManagerE": {
+          "kind": "code",
+          "address": "0x2d8cd1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -69172,6 +69176,16 @@
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "_ZN6glitch5scene13CSceneManager15setActiveCameraEPNS0_16ICameraSceneNodeE": {
+          "address": "0x3daa7d",
+          "size": 62,
+          "sha256": "3be7af34e7db19545bc13a42e3a4248e4da39fb79a90c5bfb5d79b99e0ceb353"
+        },
+        "_ZN6glitch4core8heapsortINS_5scene13CSceneManager17SDefaultNodeEntryEEEvPT_i": {
+          "address": "0x2d8439",
+          "size": 254,
+          "sha256": "2cd97d90b5c9835bf60b405a153c7fcaaaa09cef81cc05faa95bf2100dfefd2c"
         }
       },
       "external_globals": {
@@ -69201,6 +69215,9 @@
         },
         "gUseBatching": {
           "got_slot": "0x67497c"
+        },
+        "gDisplayLowRes": {
+          "got_slot": "0x674da0"
         }
       },
       "extra_definitions": [
@@ -69276,6 +69293,13 @@
         "_ZTv0_n12_N6glitch2io26IAttributeExchangingObjectD1Ev": {
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "sha256": "4d5dce3b80be52d615f3cfeeb05a5c9adbd78406cb463cee9b7e69cc9e255e17"
+        }
+      },
+      "local_extras": {
+        "_Z22renderDefaultNodeBatchPN6glitch5scene13CSceneManagerERSt6vectorINS1_17SDefaultNodeEntryENS_4core10SAllocatorIS4_LNS_6memory13E_MEMORY_HINTE0EEEEb": {
+          "retail_name": "_ZN6glitch5scene13CSceneManager22renderListAutoBatchingINS1_17SDefaultNodeEntryEEEvNS0_24E_SCENE_NODE_RENDER_PASSERSt6vectorIT_NS_4core10SAllocatorIS6_LNS_6memory13E_MEMORY_HINTE0EEEEbb.clone.1",
+          "address": "0x2d89d5",
+          "size": 762
         }
       }
     }
