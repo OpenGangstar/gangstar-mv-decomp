@@ -1839,11 +1839,6 @@
       "base_path": "build/android-arm/base/car-morphing-mesh-ctors.objdiff.elf"
     },
     {
-      "name": "wheel-hud",
-      "target_path": "build/android-arm/target/wheel-hud.o",
-      "base_path": "build/android-arm/base/wheel-hud.objdiff.elf"
-    },
-    {
       "name": "vehicle-quick-fix",
       "target_path": "build/android-arm/target/vehicle-quick-fix.o",
       "base_path": "build/android-arm/base/vehicle-quick-fix.objdiff.elf"

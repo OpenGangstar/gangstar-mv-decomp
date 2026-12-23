@@ -27426,66 +27426,6 @@
         "_ZTV16CCarMorphingMesh"
       ]
     },
-    "wheel-hud": {
-      "source": "src/game/vehicles/WheelHud.cpp",
-      "verification_mode": "miami_got_generic_v1",
-      "flags": [
-        "-O2",
-        "-march=armv5te",
-        "-mthumb",
-        "-fPIC",
-        "-ffunction-sections",
-        "-fdata-sections",
-        "-fno-exceptions",
-        "-fno-unwind-tables",
-        "-fno-asynchronous-unwind-tables",
-        "-mtune=xscale",
-        "-fno-strict-aliasing",
-        "-fno-rtti"
-      ],
-      "symbols": {
-        "_ZN11EvWheelTurnD1Ev": {
-          "kind": "code",
-          "address": "0x2c0851"
-        },
-        "_ZN11EvWheelTurnD0Ev": {
-          "kind": "code",
-          "address": "0x2c08c1"
-        }
-      },
-      "external_functions": {
-        "_ZN12EventManager5raiseERK6IEvent": {
-          "address": "0x370ffd",
-          "size": 110,
-          "sha256": "4fcabedeab16dc32e2f9157b58a3ca074d43b08179802d7560d2ecfb02f93c5b"
-        },
-        "_ZdlPv": {
-          "address": "0x281425",
-          "size": 10,
-          "sha256": "9cb762aa6836ee3a56610f5865a6f531532a18312ecabcacbb3fc03d365faba5"
-        }
-      },
-      "external_globals": {
-        "_ZN12EventManager14s_eventManagerE": {
-          "got_slot": "0x67408c"
-        },
-        "_ZN15TouchScreenBase17s_touchScreenBaseE": {
-          "got_slot": "0x6740dc"
-        },
-        "_ZTV6IEvent": {
-          "got_slot": "0x6744b4"
-        }
-      },
-      "extra_definitions": [
-        "_ZN5Wheel12processTouchEl",
-        "_ZN6IEventD0Ev",
-        "_ZN6IEventD1Ev",
-        "_ZNK6IEvent10getEventIDEv",
-        "_ZTV11EvWheelTurn",
-        "_ZTV6IEvent",
-        "_ZThn8_N5Wheel12processTouchEl"
-      ]
-    },
     "vehicle-quick-fix": {
       "source": "src/game/vehicles/VehicleQuickFix.cpp",
       "verification_mode": "miami_got_generic_v1",
@@ -72920,6 +72860,10 @@
         "-fno-strict-aliasing"
       ],
       "symbols": {
+        "_ZN11EvWheelTurnD1Ev": {
+          "kind": "code",
+          "address": "0x2c0851"
+        },
         "_ZN15EvWheelReleasedD1Ev": {
           "kind": "code",
           "address": "0x2c0869"
@@ -72931,6 +72875,10 @@
         "_ZN15EvWheelReleasedD0Ev": {
           "kind": "code",
           "address": "0x2c08a1"
+        },
+        "_ZN11EvWheelTurnD0Ev": {
+          "kind": "code",
+          "address": "0x2c08c1"
         },
         "_ZThn4_N5WheelD1Ev": {
           "kind": "code",
@@ -73017,10 +72965,15 @@
         }
       },
       "extra_definitions": [
+        "_ZTV11EvWheelTurn",
         "_ZTV15EvWheelReleased",
         "_ZTV5Wheel"
       ],
       "comdat_referrers": {
+        "_ZTV11EvWheelTurn": {
+          "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5",
+          "sha256": "01a089390f4532e08266ebf72ac544992072cc6772bf67118c16faa47d8ca5bc"
+        },
         "_ZTV15EvWheelReleased": {
           "sha256": "fea8d1784554dda6cf4bd6f0f9245501ceaff78d18e305ea131d599ac26e1cfa",
           "relocations_sha256": "72de5ae30495e145519526cd635a107e92e898456328a152b52a6c31092541c5"
@@ -73029,7 +72982,10 @@
           "sha256": "07fbd20057e7cba4fbe4b2b089b52283e4a90fff1be27f4214e880ea7ce18b5e",
           "relocations_sha256": "5837090b943b0f0bc767549a2de044442af132b7ec6fb2f1b17e9e91dbdab971"
         }
-      }
+      },
+      "discarded_definitions": [
+        "_ZN11EvWheelTurnD2Ev"
+      ]
     }
   }
 }

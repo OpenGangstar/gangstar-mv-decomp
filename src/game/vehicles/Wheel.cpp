@@ -3,7 +3,9 @@
 // so its vtable is emitted here. Not matched yet: processTouch (a near miss,
 // see nonmatching/vehicles/WheelProcessTouch.md), the constructors, draw2d
 // and the static initializer. EvWheelTurn is raised only by processTouch, so
-// its retail-WEAK destructors stay in the legacy unit wheel-hud.
+// its retail-WEAK destructors are emitted here through a `used` inline
+// destructor. That also emits EvWheelTurn's weak vtable, a declared COMDAT
+// referrer. The D2, which retail lacks, is discarded.
 
 class ASprite;
 
@@ -25,6 +27,7 @@ class EvWheelTurn : public IEvent
 public:
     EvWheelTurn(bool direction, float amount)
         : IEvent(14), m_direction(direction), m_amount(amount) {}
+    virtual __attribute__((used)) ~EvWheelTurn() {}
 
     bool m_direction;
     float m_amount;
