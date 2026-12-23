@@ -3,10 +3,6 @@ accelerometer-base-clear
 accelerometer-base-trace
 accelerometer-glf-moved
 accelerometer-platform-forwarders
-achievement-end-chapter
-achievement-recorders
-achievement-stat-get-value
-achievement-stat-records
 achievement-update-rule
 achievement-update-stat
 achievements-localization

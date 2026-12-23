@@ -254,11 +254,6 @@
       "base_path": "build/android-arm/base/aspritedata-record-swaps.o"
     },
     {
-      "name": "achievement-recorders",
-      "target_path": "build/android-arm/target/achievement-recorders.o",
-      "base_path": "build/android-arm/base/achievement-recorders.elf"
-    },
-    {
       "name": "savegame-vector-ammo",
       "target_path": "build/android-arm/target/savegame-vector-ammo.o",
       "base_path": "build/android-arm/base/savegame-vector-ammo.elf"
@@ -2329,16 +2324,6 @@
       "base_path": "build/android-arm/base/item-scene-and-pickup.elf"
     },
     {
-      "name": "achievement-stat-records",
-      "target_path": "build/android-arm/target/achievement-stat-records.o",
-      "base_path": "build/android-arm/base/achievement-stat-records.elf"
-    },
-    {
-      "name": "achievement-stat-get-value",
-      "target_path": "build/android-arm/target/achievement-stat-get-value.o",
-      "base_path": "build/android-arm/base/achievement-stat-get-value.o"
-    },
-    {
       "name": "camera-accessors",
       "target_path": "build/android-arm/target/camera-accessors.o",
       "base_path": "build/android-arm/base/camera-accessors.o"
@@ -2377,11 +2362,6 @@
       "name": "structs-player-read",
       "target_path": "build/android-arm/target/structs-player-read.o",
       "base_path": "build/android-arm/base/structs-player-read.elf"
-    },
-    {
-      "name": "achievement-end-chapter",
-      "target_path": "build/android-arm/target/achievement-end-chapter.o",
-      "base_path": "build/android-arm/base/achievement-end-chapter.elf"
     },
     {
       "name": "lock-animate",
@@ -5617,6 +5597,11 @@
       "name": "tu-retro-effect",
       "target_path": "build/android-arm/target/tu-retro-effect.o",
       "base_path": "build/android-arm/base/tu-retro-effect.objdiff.elf"
+    },
+    {
+      "name": "tu-achievements",
+      "target_path": "build/android-arm/target/tu-achievements.o",
+      "base_path": "build/android-arm/base/tu-achievements.objdiff.elf"
     }
   ]
 }
