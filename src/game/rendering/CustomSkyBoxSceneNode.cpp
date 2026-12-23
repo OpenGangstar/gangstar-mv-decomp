@@ -220,6 +220,7 @@ inline void intrusive_ptr_add_ref(glitch::video::CMaterial* material)
 template <class T>
 class intrusive_ptr {
 public:
+    intrusive_ptr() : px(0) {}
     intrusive_ptr(const intrusive_ptr& other) : px(other.px)
     {
         if (px)
@@ -268,6 +269,21 @@ private:
 
 namespace glitch {
 namespace scene {
+class ISceneNode;
+
+enum E_SCENE_NODE_RENDER_PASS { ESNRP_SKY_BOX = 3 };
+
+class ISceneManager {
+public:
+    virtual void slot0();  virtual void slot1();  virtual void slot2();  virtual void slot3();
+    virtual void slot4();  virtual void slot5();  virtual void slot6();  virtual void slot7();
+    virtual void slot8();
+    virtual unsigned int registerNodeForRendering(ISceneNode* node,
+                                                  const boost::intrusive_ptr<video::CMaterial>& material,
+                                                  unsigned int technique, E_SCENE_NODE_RENDER_PASS pass,
+                                                  unsigned int userData, int maxDistance);   // +0x24
+};
+
 class ISceneNode : public virtual io::IAttributeExchangingObject {
 public:
     virtual ~ISceneNode();
@@ -332,7 +348,9 @@ public:
     void cloneMembers(ISceneNode* toCopyFrom);
     core::vector3d<float> getAbsolutePosition() const;
 
-    unsigned char unknown4[0x12c - 4];
+    unsigned char unknown4[0x110 - 4];
+    ISceneManager* sceneManager;                 // +0x110
+    unsigned char unknown114[0x12c - 0x114];
 };
 
 class ISceneNodeView {
@@ -457,6 +475,7 @@ public:
     void setSunColor(glitch::video::SColor color);
     glitch::scene::ISceneNode* clone(glitch::scene::ISceneNode* newParent,
                                              glitch::scene::CSceneManager* newManager);
+    bool onRegisterSceneNode();
     virtual void setSkyColor(glitch::video::SColor, glitch::video::SColor,
                              glitch::video::SColor, glitch::video::SColor);
     virtual void setNightState(bool night);
@@ -511,6 +530,16 @@ glitch::scene::ISceneNode* CustomSkyBoxSceneNode::clone(glitch::scene::ISceneNod
     node->nightMaterial = nightMaterial;
     node->drop();
     return node;
+}
+
+// Registers the node for the sky-box pass, without a material.
+// Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
+// src/game/rendering/CustomSkyBoxSceneNode.cpp. See src/game/world/WCH-LICENSE.txt.
+bool CustomSkyBoxSceneNode::onRegisterSceneNode()
+{
+    sceneManager->registerNodeForRendering(this, boost::intrusive_ptr<glitch::video::CMaterial>(), 0,
+                                           glitch::scene::ESNRP_SKY_BOX, 0, 0x7fffffff);
+    return true;
 }
 
 // Frees the 256 cell vectors at +0x134, then detaches and drops the two

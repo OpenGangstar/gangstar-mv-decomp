@@ -2,8 +2,9 @@
 // (STT_FILE #4235), verified in miami_tu_v1. It merges the bodies of the former
 // per-function units ExplosionAnimCallback.cpp and CombatExplosionLoad.cpp on one
 // ISceneNode view. Functions appear in retail address order. Not defined here yet:
-// updateShakeFx, applyExplosionDamage (with the FactionsManager::getInstance COMDAT
-// it calls) and drawExplosion. Retail builds this file with -fstack-protector.
+// updateShakeFx, applyExplosionDamage and drawExplosion. FactionsManager::getInstance
+// is header-inline (WEAK in retail) and called only by applyExplosionDamage, so `used`
+// emits it (kept_weak). Retail builds this file with -fstack-protector.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/combat/Explosion.cpp:28. See src/game/world/WCH-LICENSE.txt.
@@ -65,6 +66,32 @@ void ExplosionAnimCallback(glitch::scene::ITimelineController*, void* data)
 {
     static_cast<glitch::scene::ISceneNode*>(data)->setVisible(false);
 }
+
+void* CustomAlloc(unsigned int size, const char* file, int line, int type);
+
+inline void* operator new(unsigned int size, const char* file, int line, int type)
+{
+    return CustomAlloc(size, file, line, type);
+}
+
+class FactionsManager {
+public:
+    FactionsManager();
+    void init();
+
+    // Created on first use through the tagged allocator and initialised once.
+    __attribute__((used)) static FactionsManager* getInstance()
+    {
+        if (!s_factionsManager) {
+            s_factionsManager = new ("..\\..\\..\\project_vs2008/..\\sources/Game/Gangstar/FactionsManager.h",
+                                     49, 1) FactionsManager();
+            s_factionsManager->init();
+        }
+        return s_factionsManager;
+    }
+
+    static FactionsManager* s_factionsManager;
+};
 
 struct SceneContext {
     void* unknown0;
