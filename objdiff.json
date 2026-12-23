@@ -4852,6 +4852,11 @@
       "name": "tu-gs-movie-player",
       "target_path": "build/android-arm/target/tu-gs-movie-player.o",
       "base_path": "build/android-arm/base/tu-gs-movie-player.objdiff.elf"
+    },
+    {
+      "name": "tu-gs-upsell",
+      "target_path": "build/android-arm/target/tu-gs-upsell.o",
+      "base_path": "build/android-arm/base/tu-gs-upsell.objdiff.elf"
     }
   ]
 }

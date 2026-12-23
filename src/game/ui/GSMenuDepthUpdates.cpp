@@ -3,7 +3,7 @@
 // GSBlockingTutorial.cpp.
 // See src/game/world/WCH-LICENSE.txt.
 
-class GSMainMenu;
+
 
 class StateMachine {
 public:
@@ -18,17 +18,4 @@ public:
     int getDepth() const;
 };
 
-class GSUpsell {
-public:
-    void update(StateMachine*);
-
-private:
-    void* vtable;    // +0
-    int menuDepth;   // +4
-};
-
-void GSUpsell::update(StateMachine*)
-{
-    if (menuDepth >= MenuManager::getInstance()->getDepth())
-        StateMachine::getInstance()->switchState<GSMainMenu>();
-}
+// GSUpsell::update is defined in GSUpsell.cpp (its retail TU).
