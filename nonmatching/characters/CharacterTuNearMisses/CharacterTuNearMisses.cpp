@@ -1882,7 +1882,7 @@ inline void Character::resetCover()
     cover = 0;
 }
 
-/ 0x311734, 2616 bytes
+// 0x311734, 2616 bytes
 void Character::pollForCover()
 {
     using glitch::video::SColor;
@@ -2078,7 +2078,7 @@ inline void Character::aimAlong(float angle, const Vector3& direction, const Vec
     aim(angle * (180.0f / glitch::core::PI), -direction.X * front.Y + direction.Y * front.X);
 }
 
-/ 0x3199d4, 3656 bytes
+// 0x3199d4, 3656 bytes
 void Character::Update(int elapsed)
 {
     if (hidden)
