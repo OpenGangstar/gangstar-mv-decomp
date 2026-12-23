@@ -2334,11 +2334,6 @@
       "base_path": "build/android-arm/base/menu-manager-draw.objdiff.elf"
     },
     {
-      "name": "shop-unlock",
-      "target_path": "build/android-arm/target/shop-unlock.o",
-      "base_path": "build/android-arm/base/shop-unlock.objdiff.elf"
-    },
-    {
       "name": "info-about-lost-focus",
       "target_path": "build/android-arm/target/info-about-lost-focus.o",
       "base_path": "build/android-arm/base/info-about-lost-focus.objdiff.elf"
@@ -2462,11 +2457,6 @@
       "name": "menus-option-game-settings-set-orientation",
       "target_path": "build/android-arm/target/menus-option-game-settings-set-orientation.o",
       "base_path": "build/android-arm/base/menus-option-game-settings-set-orientation.objdiff.elf"
-    },
-    {
-      "name": "shop-load",
-      "target_path": "build/android-arm/target/shop-load.o",
-      "base_path": "build/android-arm/base/shop-load.objdiff.elf"
     },
     {
       "name": "menus-options-notify",
@@ -3502,6 +3492,11 @@
       "name": "tu-trail-mgr",
       "target_path": "build/android-arm/target/tu-trail-mgr.o",
       "base_path": "build/android-arm/base/tu-trail-mgr.objdiff.elf"
+    },
+    {
+      "name": "tu-shop",
+      "target_path": "build/android-arm/target/tu-shop.o",
+      "base_path": "build/android-arm/base/tu-shop.objdiff.elf"
     }
   ]
 }

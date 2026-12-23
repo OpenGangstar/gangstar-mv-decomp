@@ -465,8 +465,6 @@ script-state-forwarders
 service-missions-got-focus
 set-param-if-present-color
 setup-render-layer
-shop-load
-shop-unlock
 side-mission-cleanup
 slide-control-draw2d
 slide-control-draw2d-thunk

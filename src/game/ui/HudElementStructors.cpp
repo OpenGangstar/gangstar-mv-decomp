@@ -2,9 +2,9 @@
 // Cash (destructors only), Message and Shop. The Background structors moved to the
 // Background.cpp TU unit.
 // Background, Message and Shop.
-// Background, Cash (destructors only) and Shop.
+// Background and Cash (destructors only).
 // Class shapes adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
-// src/game/hud/HudElement.h, src/game/ui/Background.h and Shop.h.
+// src/game/hud/HudElement.h and src/game/ui/Background.h.
 // See src/game/world/WCH-LICENSE.txt. update() is declared ahead of each
 // destructor so the class vtables stay external to this translation unit.
 
@@ -113,48 +113,3 @@ protected:
 
 };
 
-class LevelObject {
-public:
-    virtual ~LevelObject();
-};
-
-class Checkpoint : public LevelObject {
-public:
-    Checkpoint();
-    virtual ~Checkpoint();
-};
-
-class MiniMap {
-public:
-    void deregisterForMapTracking(LevelObject* object);
-};
-
-class CHudManager {
-public:
-    static CHudManager* s_hudManager;
-
-    unsigned char unobserved0[156];
-    MiniMap* miniMap;  // +156
-};
-
-class Shop : public Checkpoint {
-public:
-    Shop();
-    virtual void Update(int elapsed);
-    virtual ~Shop();
-
-private:
-    unsigned char unobserved4[92];
-    bool unlocked;  // +96
-};
-
-Shop::~Shop()
-{
-    if (CHudManager::s_hudManager->miniMap)
-        CHudManager::s_hudManager->miniMap->deregisterForMapTracking(this);
-}
-
-Shop::Shop()
-{
-    unlocked = false;
-}
