@@ -4857,6 +4857,11 @@
       "name": "tu-gameswf-allocator",
       "target_path": "build/android-arm/target/tu-gameswf-allocator.o",
       "base_path": "build/android-arm/base/tu-gameswf-allocator.objdiff.elf"
+    },
+    {
+      "name": "tu-debug-profile",
+      "target_path": "build/android-arm/target/tu-debug-profile.o",
+      "base_path": "build/android-arm/base/tu-debug-profile.objdiff.elf"
     }
   ]
 }

@@ -55314,30 +55314,6 @@
         "_ZN12DebugConsoleD1Ev": {
           "kind": "code",
           "address": "0x371575"
-        },
-        "_ZN12DebugProfile8showHelpEv": {
-          "kind": "code",
-          "address": "0x372ba9"
-        },
-        "_ZN12DebugProfile4drawEPN6glitch5video12IVideoDriverE": {
-          "kind": "code",
-          "address": "0x372bb5"
-        },
-        "_ZN12DebugProfile6draw2DEPN6glitch5video12IVideoDriverE": {
-          "kind": "code",
-          "address": "0x372bb9"
-        },
-        "_ZN12DebugProfile8activateEv": {
-          "kind": "code",
-          "address": "0x372b99"
-        },
-        "_ZN12DebugProfile10deactivateEv": {
-          "kind": "code",
-          "address": "0x372ba1"
-        },
-        "_ZN12DebugProfile15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
-          "kind": "code",
-          "address": "0x372bad"
         }
       }
     },
@@ -79746,6 +79722,57 @@
           "sha256": "07b565dfd45c7cb9adce7b8dd59bf45512d21ab36139edec5f9af4d3a52aab0e"
         }
       }
+    },
+    "tu-debug-profile": {
+      "source": "src/game/core/DebugProfile.cpp",
+      "flags": [
+        "-O2",
+        "-march=armv5te",
+        "-mthumb",
+        "-fPIC",
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-fno-unwind-tables",
+        "-fno-asynchronous-unwind-tables",
+        "-mtune=xscale",
+        "-fno-strict-aliasing"
+      ],
+      "symbols": {
+        "_ZN12DebugProfile8activateEv": {
+          "kind": "code",
+          "address": "0x372b99"
+        },
+        "_ZN12DebugProfile10deactivateEv": {
+          "kind": "code",
+          "address": "0x372ba1"
+        },
+        "_ZN12DebugProfile8showHelpEv": {
+          "kind": "code",
+          "address": "0x372ba9"
+        },
+        "_ZN12DebugProfile15onKeyboardInputEN6glitch6SEvent9SKeyInputE": {
+          "kind": "code",
+          "address": "0x372bad"
+        },
+        "_ZN12DebugProfile4drawEPN6glitch5video12IVideoDriverE": {
+          "kind": "code",
+          "address": "0x372bb5"
+        },
+        "_ZN12DebugProfile6draw2DEPN6glitch5video12IVideoDriverE": {
+          "kind": "code",
+          "address": "0x372bb9"
+        }
+      },
+      "verification_mode": "miami_tu_v1",
+      "tu": {
+        "name": "DebugProfile.cpp",
+        "file_symbol_index": 17025
+      },
+      "extra_definitions": [
+        "_ZTV12DebugProfile"
+      ]
     }
   }
 }

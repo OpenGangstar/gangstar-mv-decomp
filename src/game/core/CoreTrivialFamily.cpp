@@ -1,5 +1,5 @@
-// Reconstructed from Miami retail assembly: empty debug hooks, the profiler
-// scope record (four words) and SceneCamera's land-only water query.
+// Reconstructed from Miami retail assembly: the profiler scope record (four
+// words) and the debug console's empty destructor.
 
 class MyProfilerScope {
 public:
@@ -31,60 +31,6 @@ DebugConsole::~DebugConsole()
 {
 }
 
-namespace glitch {
-namespace video {
-class IVideoDriver;
-}
-
-struct SEvent {
-    struct SKeyInput {
-        wchar_t Char;
-        int Key;
-        bool PressedDown : 1;
-        bool Shift : 1;
-        bool Control : 1;
-    };
-};
-}  // namespace glitch
-
-class DebugProfile {
-public:
-    void activate();
-    void deactivate();
-    void showHelp();
-    void onKeyboardInput(glitch::SEvent::SKeyInput input);
-    void draw(glitch::video::IVideoDriver* driver);
-    void draw2D(glitch::video::IVideoDriver* driver);
-
-private:
-    void* vtable;
-    bool active;  // +4
-};
-
-void DebugProfile::activate()
-{
-    active = true;
-}
-
-void DebugProfile::deactivate()
-{
-    active = false;
-}
-
-void DebugProfile::showHelp()
-{
-}
-
-void DebugProfile::onKeyboardInput(glitch::SEvent::SKeyInput)
-{
-}
-
-void DebugProfile::draw(glitch::video::IVideoDriver*)
-{
-}
-
-void DebugProfile::draw2D(glitch::video::IVideoDriver*)
-{
-}
+// The DebugProfile hooks are defined in DebugProfile.cpp (their retail TU).
 
 // SceneCamera::isOnWater is defined in SceneCamera.cpp (its retail TU).
