@@ -60440,7 +60440,8 @@
         "-fno-strict-aliasing",
         "-fno-short-enums",
         "-finline-limit=72",
-        "-fsigned-char"
+        "-fsigned-char",
+        "-fstack-protector"
       ],
       "symbols": {
         "_ZN6IEventD1Ev": {
@@ -60858,6 +60859,11 @@
         "_ZN11Application10UpdateKeysEv": {
           "kind": "code",
           "address": "0x288655"
+        },
+        "_GLOBAL__I_.._sources_Core_Application.cpp": {
+          "kind": "code",
+          "address": "0x285b75",
+          "binding": "local"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -61806,6 +61812,21 @@
         "_ZN3vox19FileSystemInterface8m_IOFuncE": {
           "got_slot": "0x674b80"
         },
+        "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderBufferEED1Ev": {
+          "got_slot": "0x676cb4"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderTargetEED1Ev": {
+          "got_slot": "0x6753dc"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video17CMaterialRendererEED1Ev": {
+          "got_slot": "0x675200"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+          "got_slot": "0x675018"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video9CMaterialEED1Ev": {
+          "got_slot": "0x6743c4"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
         },
@@ -61820,6 +61841,9 @@
         },
         "_ZN9GS3DStuff12s_perfConfigE": {
           "got_slot": "0x6754d0"
+        },
+        "_ZNSt6vectorIN5boost13intrusive_ptrIN6glitch5video8ITextureEEESaIS5_EED1Ev": {
+          "got_slot": "0x676b7c"
         },
         "_ZTV10EvKeyboard": {
           "got_slot": "0x6770bc"
@@ -61874,6 +61898,9 @@
         },
         "_ZZN13CLightFactory11getInstanceEvE13sLightFactory": {
           "got_slot": "0x676d14"
+        },
+        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck": {
+          "got_slot": "0x676b70"
         },
         "__dso_handle": {
           "got_slot": "0x674da8"
@@ -62082,6 +62109,12 @@
         "g_batchFileName": {
           "got_slot": "0x674814"
         },
+        "g_blurMat": {
+          "got_slot": "0x6763ac"
+        },
+        "g_blurMatRend": {
+          "got_slot": "0x674e74"
+        },
         "g_collisionFrontDistance": {
           "got_slot": "0x67682c"
         },
@@ -62091,8 +62124,20 @@
         "g_collisionUpperDistance": {
           "got_slot": "0x6749dc"
         },
+        "g_colorDestRect": {
+          "got_slot": "0x676690"
+        },
+        "g_colorTex": {
+          "got_slot": "0x674250"
+        },
         "g_createCollisions": {
           "got_slot": "0x675a18"
+        },
+        "g_depthBuffer": {
+          "got_slot": "0x674418"
+        },
+        "g_depthDestRect": {
+          "got_slot": "0x676718"
         },
         "g_drawEnvMap": {
           "got_slot": "0x674108"
@@ -62120,6 +62165,9 @@
         },
         "g_loadBdaeFileName": {
           "got_slot": "0x67570c"
+        },
+        "g_material": {
+          "got_slot": "0x675b70"
         },
         "g_noTextureStreaming": {
           "got_slot": "0x676714"
@@ -62151,8 +62199,17 @@
         "g_sleepLittle": {
           "got_slot": "0x6744f0"
         },
+        "g_sourceRect": {
+          "got_slot": "0x676cc0"
+        },
+        "g_target": {
+          "got_slot": "0x675928"
+        },
         "g_texLODBias": {
           "got_slot": "0x6747c0"
+        },
+        "g_textures": {
+          "got_slot": "0x675b0c"
         },
         "g_tweakPlayerHealth": {
           "got_slot": "0x6764e0"
@@ -62183,9 +62240,6 @@
         },
         "prevOrientation": {
           "got_slot": "0x674a74"
-        },
-        "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE6sCheck": {
-          "got_slot": "0x676b70"
         }
       },
       "local_rodata": {
@@ -62821,8 +62875,8 @@
         },
         ".rodata": {
           "address": "0x5b7404",
-          "size": 76,
-          "sha256": "0aadbee8b5cd4839dd8403f01c2f84a0e48a1883adf83c3c2cfacb09fb517993",
+          "size": 316,
+          "sha256": "5156b4ef4cbc55efdc93bf7557775ca29772aa7026b1c09e24e2edd8656b54d0",
           "local_objects": [
             [
               0,
@@ -62835,6 +62889,24 @@
               11,
               "_ZZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEjE12__FUNCTION__",
               "exact"
+            ],
+            [
+              76,
+              36,
+              "_ZN8gameloft2aiL17civ_vehicle_transE",
+              "named"
+            ],
+            [
+              112,
+              132,
+              "_ZN8gameloft2aiL17cop_vehicle_transE",
+              "named"
+            ],
+            [
+              244,
+              72,
+              "_ZN8gameloft2aiL22scripted_vehicle_transE",
+              "named"
             ]
           ]
         },
@@ -62852,7 +62924,7 @@
       "local_data": {
         ".bss": {
           "address": "0x681350",
-          "size": 16,
+          "size": 316,
           "kind": "bss",
           "objects": [
             [
@@ -62874,6 +62946,430 @@
               12,
               4,
               "_ZZN11Application7_UpdateEiE8mem_time"
+            ],
+            [
+              16,
+              12,
+              "_ZN6glitch2psL5vHalfE"
+            ],
+            [
+              28,
+              8,
+              "_ZN8gameloft2aiL11civ_vehicleE"
+            ],
+            [
+              36,
+              8,
+              "_ZN8gameloft2aiL11cop_vehicleE"
+            ],
+            [
+              44,
+              8,
+              "_ZN8gameloft2aiL16scripted_vehicleE"
+            ],
+            [
+              52,
+              4,
+              "_ZGVZN11Application5_DrawEvE6colors",
+              "foreign"
+            ],
+            [
+              56,
+              16,
+              "_ZZN11Application5_DrawEvE6colors",
+              "foreign"
+            ],
+            [
+              72,
+              4,
+              "_ZL18s_frameUpdateStart"
+            ],
+            [
+              76,
+              4,
+              "_ZL22s_frameTotalUpdateTime"
+            ],
+            [
+              80,
+              4,
+              "_ZL18s_frameUpdateCount"
+            ],
+            [
+              84,
+              4,
+              "_ZL17s_frameUpdateTime"
+            ],
+            [
+              88,
+              1,
+              "g_useProfilerScope",
+              "global"
+            ],
+            [
+              89,
+              1,
+              "g_isInterruptPause",
+              "global"
+            ],
+            [
+              90,
+              1,
+              "g_sleepLittle",
+              "global"
+            ],
+            [
+              91,
+              1,
+              "g_enableViewportConfig",
+              "global"
+            ],
+            [
+              92,
+              1,
+              "g_enableRenderTarget",
+              "global"
+            ],
+            [
+              93,
+              1,
+              "g_finishSolid",
+              "global"
+            ],
+            [
+              96,
+              4,
+              "g_renderTargetWidth",
+              "global"
+            ],
+            [
+              100,
+              4,
+              "g_renderTargetHeight",
+              "global"
+            ],
+            [
+              104,
+              1,
+              "gUseRotatedScreen",
+              "global"
+            ],
+            [
+              105,
+              1,
+              "gAddSleepTime",
+              "global"
+            ],
+            [
+              106,
+              1,
+              "gIsSuspended",
+              "global"
+            ],
+            [
+              108,
+              4,
+              "gApplication",
+              "global"
+            ],
+            [
+              112,
+              1,
+              "gIsHighRes",
+              "global"
+            ],
+            [
+              113,
+              1,
+              "_ZN11Application9s_isInIGPE",
+              "global"
+            ],
+            [
+              114,
+              1,
+              "_ZN11Application14s_isInIGMFirstE",
+              "global"
+            ],
+            [
+              116,
+              4,
+              "_ZN11Application12g_sleepTimerE",
+              "global"
+            ],
+            [
+              120,
+              1,
+              "_ZN11Application13s_inInterruptE",
+              "global"
+            ],
+            [
+              124,
+              4,
+              "g_rt",
+              "global"
+            ],
+            [
+              128,
+              4,
+              "gMainThreadSleepEveryFrame",
+              "global"
+            ],
+            [
+              132,
+              1,
+              "gDebugSpriteFps",
+              "global"
+            ],
+            [
+              133,
+              1,
+              "gUseDraw2dOptim",
+              "global"
+            ],
+            [
+              134,
+              1,
+              "gTweakEnableRetroEffect",
+              "global"
+            ],
+            [
+              136,
+              12,
+              "g_textures",
+              "global"
+            ],
+            [
+              148,
+              1,
+              "g_printFps",
+              "global"
+            ],
+            [
+              152,
+              4,
+              "g_perfConfigLowResFar",
+              "global"
+            ],
+            [
+              156,
+              4,
+              "g_perfConfigHightResFar",
+              "global"
+            ],
+            [
+              160,
+              1,
+              "g_tweakPlayerHealth",
+              "global"
+            ],
+            [
+              161,
+              1,
+              "g_saveBatch",
+              "global"
+            ],
+            [
+              162,
+              1,
+              "g_loadBatch",
+              "global"
+            ],
+            [
+              163,
+              1,
+              "g_drawEnvMap",
+              "global"
+            ],
+            [
+              164,
+              1,
+              "gPrintPlayingSounds",
+              "global"
+            ],
+            [
+              165,
+              1,
+              "gDebugSpawn",
+              "global"
+            ],
+            [
+              168,
+              4,
+              "gOptimTweaks",
+              "global"
+            ],
+            [
+              172,
+              4,
+              "gGlobalTweaks",
+              "global"
+            ],
+            [
+              176,
+              4,
+              "gPlayerDebugs",
+              "global"
+            ],
+            [
+              180,
+              4,
+              "gNPCDebugs",
+              "global"
+            ],
+            [
+              184,
+              4,
+              "gTimer",
+              "global"
+            ],
+            [
+              188,
+              4,
+              "gTimerNumFrames",
+              "global"
+            ],
+            [
+              192,
+              4,
+              "gUpdateTime",
+              "global"
+            ],
+            [
+              196,
+              4,
+              "gDrawTime",
+              "global"
+            ],
+            [
+              200,
+              4,
+              "gAvgUpdate",
+              "global"
+            ],
+            [
+              204,
+              4,
+              "gAvgDraw",
+              "global"
+            ],
+            [
+              208,
+              4,
+              "g_target",
+              "global"
+            ],
+            [
+              212,
+              4,
+              "g_colorTex",
+              "global"
+            ],
+            [
+              216,
+              4,
+              "g_depthBuffer",
+              "global"
+            ],
+            [
+              220,
+              16,
+              "g_colorDestRect",
+              "global"
+            ],
+            [
+              236,
+              16,
+              "g_depthDestRect",
+              "global"
+            ],
+            [
+              252,
+              16,
+              "g_sourceRect",
+              "global"
+            ],
+            [
+              268,
+              4,
+              "g_material",
+              "global"
+            ],
+            [
+              272,
+              4,
+              "g_blurMat",
+              "global"
+            ],
+            [
+              276,
+              4,
+              "g_blurMatRend",
+              "global"
+            ],
+            [
+              280,
+              4,
+              "gSkipRender",
+              "global"
+            ],
+            [
+              284,
+              1,
+              "gAfterPostPostInit",
+              "global"
+            ],
+            [
+              288,
+              4,
+              "gPostPostInitTimer",
+              "global"
+            ],
+            [
+              292,
+              1,
+              "gReload",
+              "global"
+            ],
+            [
+              293,
+              1,
+              "gIsVoxLoaded",
+              "global"
+            ],
+            [
+              294,
+              1,
+              "InGameMenuA",
+              "global"
+            ],
+            [
+              296,
+              4,
+              "flashResid",
+              "global"
+            ],
+            [
+              300,
+              1,
+              "HandlingInterrupt",
+              "global"
+            ],
+            [
+              304,
+              4,
+              "TotalInterruptCount",
+              "global"
+            ],
+            [
+              308,
+              1,
+              "gReloadMovie",
+              "global"
+            ],
+            [
+              312,
+              4,
+              "prevOrientation",
+              "global"
             ]
           ]
         }
@@ -62883,6 +63379,9 @@
         "_ZGVZN12StateMachine11getInstanceEvE2sm",
         "_ZGVZN13CLightFactory11getInstanceEvE13sLightFactory",
         "_ZN3glf11InputDevice19InputPrimitiveArrayINS_6CursorEEixEj",
+        "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderBufferEED1Ev",
+        "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderTargetEED1Ev",
+        "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev",
         "_ZN6glitch4core14fast_atof_moveEPKcRf",
         "_ZTV10EvKeyboard",
         "_ZTV12EvMouseWheel",
@@ -62929,10 +63428,27 @@
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "sha256": "d3d22333d632a83866cb37eebd89c46f64e02fd142bb574516df49069c56a807"
         },
+        "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderBufferEED1Ev": {
+          "sha256": "615a8debf52cc4bca6298d391b2435705540caf653c7e92ecc308e95ca911c7d",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video13IRenderTargetEED1Ev": {
+          "sha256": "f6807479768fd7945d80bfb5b4a749e0a498aba745ec60fb80d24800c48273d7",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "_ZN5boost13intrusive_ptrIN6glitch5video8ITextureEED1Ev": {
+          "sha256": "19ed1243c2e26742f6653c550da0235a2df0a82152f054e8dc655bb117b11bca",
+          "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
         "_ZN6glitch4core14fast_atof_moveEPKcRf": {
           "relocations_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
           "sha256": "b3f8d8bb21d73be1f4380a0d60aae634878119849ea62cf37bd7bcd5efc15efa"
         }
+      },
+      "static_initializer": {
+        "address": "0x285b75",
+        "size": 300,
+        "sha256": "8a0150cc851c98c71c2a45f864cf7918cb0b0bb2c7848cbcf3c19628a1f8c16f"
       }
     },
     "tu-cgame-factory": {
