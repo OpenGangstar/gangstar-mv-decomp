@@ -27844,6 +27844,10 @@
           "kind": "code",
           "address": "0x358025"
         },
+        "_ZN11MenuManager10_scrollMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
+          "kind": "code",
+          "address": "0x3586e9"
+        },
         "_ZN11MenuManager9updateMapEv": {
           "kind": "code",
           "address": "0x358905"
@@ -27865,11 +27869,6 @@
           "size": 20,
           "sha256": "ce8beb9c409e9967378c597eda06a4e83436022ebaa39d73bcd8fb07b1610da7"
         },
-        "_ZN11MenuManager10_scrollMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
-          "address": "0x3586e9",
-          "size": 540,
-          "sha256": "355fd49a91671cd2b95c50411514a9d944bdd44bbbc199b169c473911be5b164"
-        },
         "_ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsE13GameAllocatorIS3_EE": {
           "address": "0x358031",
           "size": 928,
@@ -27879,6 +27878,11 @@
           "address": "0x2bba91",
           "size": 84,
           "sha256": "f7911b35d9f0cc0cef452b86da3ab01456d70a750d1701f524b191be004fcb68"
+        },
+        "_ZN3Map11getInstanceEv": {
+          "address": "0x2bb031",
+          "size": 56,
+          "sha256": "eb689496bfb82c498cd31f82cf99e3f2dcfd349ef7ca191b268b3a53092f76bc"
         },
         "_ZNK11Application21GetScreenScaleFactorsERfS0_": {
           "address": "0x2836e9",
@@ -27897,6 +27901,12 @@
           "sha256": "427d9b6a027fd22e0e350612da3b7b4aef28db2a5146f843d9ccf98d4b7421aa",
           "plt_got": "0x673f94"
         },
+        "__aeabi_fcmpge": {
+          "address": "0x27e97c",
+          "size": 12,
+          "sha256": "91b84075d5678095093b9396aa3d29a1db9133604032568f37762150bdd259b3",
+          "plt_got": "0x673d74"
+        },
         "__aeabi_fdiv": {
           "address": "0x27f0b4",
           "size": 12,
@@ -27909,11 +27919,23 @@
           "sha256": "73af85b893589f9029aba39479b1b5f19637ae1179f52c0fcc0164d5cb06a21b",
           "plt_got": "0x674024"
         },
+        "__aeabi_fsub": {
+          "address": "0x27e8a4",
+          "size": 12,
+          "sha256": "39c3c930b277e861705ee2e54b86a6f7e58c1c9f440247932f73d095f310eee4",
+          "plt_got": "0x673d2c"
+        },
         "__aeabi_i2f": {
           "address": "0x27ed90",
           "size": 12,
           "sha256": "bc56a0bd5c90e58d50559c102482456a7cd2964f7df38c815523a31ecdf64929",
           "plt_got": "0x673ed0"
+        },
+        "__aeabi_idiv": {
+          "address": "0x27e7fc",
+          "size": 12,
+          "sha256": "3f29b1d73c8870bfb5a554d178b04be550faf749026dc23efd21f94d6da1c42e",
+          "plt_got": "0x673cf4"
         },
         "sqrtf": {
           "address": "0x27e6b8",

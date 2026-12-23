@@ -69,6 +69,8 @@ public:
 
     T& front() { return static_cast<Node*>(_M_node._M_next)->_M_data; }
     T& back() { return static_cast<Node*>(_M_node._M_prev)->_M_data; }
+    const T& front() const { return static_cast<const Node*>(_M_node._M_next)->_M_data; }
+    const T& back() const { return static_cast<const Node*>(_M_node._M_prev)->_M_data; }
 
     void push_back(const T& value)
     {
@@ -151,6 +153,26 @@ public:
     bool enabled; // +16
 };
 
+struct MapTexture {
+    unsigned char unknown0[36];
+    int width;  // +36
+    int height; // +40
+};
+
+class Map {
+public:
+    static Map* getInstance();
+
+    MapTexture* texture; // +0
+    float rotation;      // +4
+    float scale;         // +8
+    unsigned char unknown12[16];
+    int left;            // +28
+    int top;             // +32
+    int right;           // +36
+    int bottom;          // +40
+};
+
 class MenuManager {
 public:
     int getMapMode() const;
@@ -167,13 +189,20 @@ private:
     int unknown0;
     int width;            // +4
     int height;           // +8
-    unsigned char unknown12[16];
+    int left;             // +12
+    int top;              // +16
+    int right;            // +20
+    int bottom;           // +24
     int offsetX;          // +28
-    unsigned char unknown32[16];
+    float zoom;           // +32
+    float maximumZoom;    // +36
+    float minimumZoom;    // +40
+    unsigned char unknown44[4];
     int previousX;        // +48
     int previousY;        // +52
     int previousDistance; // +56
     int mapMode;          // +60
+    float zoomStep;       // +64
 };
 
 int MenuManager::getMapMode() const
@@ -182,6 +211,55 @@ int MenuManager::getMapMode() const
 }
 
 void MenuManager::cleanupMap() { TargetMarker::getInstance()->enabled = true; }
+
+// Moves the window by the drag since the last touch point, clamps it to the
+// scaled map plus the margins and copies it to the Map.
+void MenuManager::_scrollMap(const MapPointList& points)
+{
+    Application* application = Application::GetInstance();
+    float scaleX = 0;
+    float scaleY = 0;
+    application->GetScreenScaleFactors(scaleX, scaleY);
+    int marginX = width / 3;
+    int marginY = height / 8;
+    const Point2D<short>* point = points.front();
+    int y, x;
+    x = point->x;
+    y = point->y;
+    int dx = static_cast<int>((previousX - x) / scaleX);
+    int dy = static_cast<int>((previousY - y) / scaleY);
+    Map* map = Map::getInstance();
+    const MapTexture* texture = map->texture;
+    int textureHeight = texture->height;
+    int textureWidth = texture->width;
+    int scaledWidth = static_cast<int>(textureWidth * (1.0f / map->scale));
+    int scaledHeight = static_cast<int>(textureHeight * (1.0f / map->scale));
+    left += dx;
+    right += dx;
+    top += dy;
+    bottom += dy;
+    if (left + dx <= -marginX) {
+        left = -marginX;
+        right = width - marginX;
+    } else if (right + dx >= scaledWidth + (scaleX - 1.0f) * 480.0f + marginX / 3) {
+        left = static_cast<int>(scaledWidth + (scaleX - 1.0f) * 480.0f - width + marginX / 3);
+        right = static_cast<int>(scaledWidth + (scaleX - 1.0f) * 480.0f + marginX / 3);
+    }
+    if (top + dy <= -marginY) {
+        top = -marginY;
+        bottom = height - marginY;
+    } else if (bottom + dy >= scaledHeight + (scaleY - 1.0f) * 320.0f + marginY) {
+        top = static_cast<int>(scaledHeight + (scaleY - 1.0f) * 320.0f - height + marginY);
+        bottom = static_cast<int>(scaledHeight + (scaleY - 1.0f) * 320.0f + marginY);
+    }
+    map = Map::getInstance();
+    map->left = left;
+    map->top = top;
+    map->right = right;
+    map->bottom = bottom;
+    previousX = x;
+    previousY = y;
+}
 
 void MenuManager::updateMap()
 {
