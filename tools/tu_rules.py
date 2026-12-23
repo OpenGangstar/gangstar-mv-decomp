@@ -43,6 +43,9 @@ Rules:
 9. got-tools-v3.7.6: a local extra standing in for a LOCAL ``.clone.N`` that
    config/tu.tsv does not list is accepted when the clone is in the unit TU's
    .symtab file group and both tu.tsv neighbours belong to the unit TU.
+10. got-tools-v3.7.14: a ``library_comdats`` extra is a WEAK library function with no tu.tsv row
+   whose retail copy came from the unit TU's object (library_location_error); it never uses the
+   exception list. got_generic proves its bytes against retail; it is never credited.
 """
 
 from __future__ import annotations
@@ -212,6 +215,77 @@ def clone_location_error(rows, clones, retail_name, address, key):
     return None
 
 
+def text_anchors(symbols):
+    """got-tools-v3.7.14: {address: (file symbol indices, labels)} of the LOCAL symbols of .text,
+    from (address, file symbol index or None, name) rows."""
+    found = {}
+    for address, owner, name in symbols:
+        owners, labels = found.setdefault(address, (set(), set()))
+        owners.add(owner)
+        labels.add(name)
+    return found
+
+
+_ANCHORS_CACHE = {}
+
+
+def read_text_anchors(path):
+    """text_anchors of config/symbols.tsv. Read-only: shared between callers like read_symbols."""
+    key = hashlib.sha256(Path(path).read_bytes()).digest()
+    if key not in _ANCHORS_CACHE:
+        rows = []
+        with open(path, encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle, delimiter="\t"):
+                if row["binding"] == "0" and row["section"] == ".text" and row["type"] in ("0", "1", "2"):
+                    value = int(row["value"], 16)
+                    rows.append((value & ~1 if row["type"] == "2" else value,
+                                 row["preceding_local_file"] or None, row["name"]))
+        _ANCHORS_CACHE.clear()
+        _ANCHORS_CACHE[key] = text_anchors(rows)
+    return _ANCHORS_CACHE[key]
+
+
+def read_function_rows(path):
+    """config/functions.tsv by address."""
+    with open(path, encoding="utf-8", newline="") as handle:
+        found = {}
+        for row in csv.DictReader(handle, delimiter="\t"):
+            found.setdefault(int(row["address"], 16), []).append(row)
+        return found
+
+
+def library_location_error(rows, functions, anchors, value, size, key):
+    """got-tools-v3.7.14: why the retail function [value, value+size) is not a library function
+    that the linker kept from TU *key*'s object, or None.
+
+    It is no game function: no tu.tsv row, and one functions.tsv row of this size in the
+    libraries area, for one symbol. The linker places an input section whole, and the assembler
+    puts a mapping symbol, local to its object, at the section's first instruction. So a `$t` at
+    the function's own start names the object that supplied this copy. Every local symbol there
+    must belong to the TU's .symtab file group. The nearest addresses with local symbols below the
+    start and from the end on, and every one inside the function, must belong to it alone too, so
+    the copy lies inside the TU's code range and not at its edge."""
+    start, end, owner = value & ~1, (value & ~1) + size, {key[1]}
+    if start in rows:
+        return "it is a game function in config/tu.tsv"
+    found = functions.get(start, [])
+    if (len(found) != 1 or found[0]["area"] != "libraries" or found[0]["origin"] == "game"
+            or found[0]["size"] != str(size) or "," in found[0]["symbol_indices"]):
+        return "it is not one library function in config/functions.tsv"
+    owners, labels = anchors.get(start, (set(), set()))
+    if "$t" not in labels:
+        return f"no Thumb mapping symbol marks its start {start:#x}"
+    if owners != owner:
+        return f"the local symbols at its start {start:#x} are not the unit TU's alone"
+    below, above = max((a for a in anchors if a < start), default=None), min((a for a in anchors if a >= end),
+                                                                             default=None)
+    if any(side is None or anchors[side][0] != owner for side in (below, above)):
+        return f"[{start:#x}, {end:#x}) does not lie inside the unit TU's code range"
+    if any(anchors[a][0] != owner for a in anchors if start < a < end):
+        return "it holds a local symbol of another object"
+    return None
+
+
 def read_list(text):
     return [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
 
@@ -317,7 +391,7 @@ def check_profile_units(units, profile_units, legacy, rows=None):
 
 
 def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, profile_units=frozenset(),
-                local_clones=None):
+                local_clones=None, functions=None, anchors=None):
     """All per-unit TU rules; returns error strings."""
     from .got_generic import discarded_twin
     from .tu_layout import data_tu
@@ -372,6 +446,14 @@ def check_units(units, rows, ranges, symbols, legacy, exceptions, read_source, p
                        (unit, name) in exceptions)
                 continue
             section, value, size, kind = matches[0]
+            if name in spec.get("library_comdats", {}):
+                # v3.7.14: never waived by the exception list.
+                problem = ("it is not a function" if kind != STT_FUNC or section != ".text" else
+                           library_location_error(rows, functions or {}, anchors or {}, value, size, key))
+                if problem:
+                    errors.append(f"{unit}: library COMDAT {name} must be a library function kept from the "
+                                  f"unit TU ({problem})")
+                continue
             if kind == STT_FUNC:
                 found, reason = code_tu(rows, value)
             else:
@@ -634,7 +716,9 @@ def check_repository(root, config, base_ref="origin/main", bootstrap=False):
                           read_data_ranges(root / "config/tu-data.tsv"), read_symbols(root / "config/symbols.tsv"),
                           set(legacy), exceptions,
                           lambda source: (root / source).read_text(encoding="utf-8"), coexist,
-                          read_local_clones(root / "config/symbols.tsv"))
+                          read_local_clones(root / "config/symbols.tsv"),
+                          read_function_rows(root / "config/functions.tsv"),
+                          read_text_anchors(root / "config/symbols.tsv"))
     changed = recorded_changes(root, base_ref)
     notices = ([f"NOTICE: coordinator-recorded TU files differ from {base_ref}: {', '.join(changed)}. "
                 "Only the coordinator records these (tu-layout and record against retail); CI cannot "

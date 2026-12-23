@@ -64,7 +64,7 @@ KEYS = {"source", "flags", "symbols", "verification_mode", "external_functions",
         "external_globals", "local_rodata", "extra_definitions", "discarded_definitions",
         "local_data", "static_initializer", "jump_tables", "local_extras",
         "oversize_bounds", "section_companions", "tu", "comdat_referrers", "foreign_comdats",
-        "kept_weak"}
+        "kept_weak", "library_comdats"}
 # Compiler-generated switch-conversion tables (GCC tree-switch-conversion) are the only named
 # objects a local_rodata span may contain; they are matched by (offset, size), never by name.
 CSWTCH = re.compile(r"CSWTCH\.\d+\Z")
@@ -221,6 +221,12 @@ def foreign_comdats_of(spec):
     """got-tools-v3.7.6, miami_tu_v1: WEAK COMDAT extras whose retail copy the linker kept from
     another TU, {name: {"sha256", "relocations_sha256"}}; uncredited for either TU."""
     return {name: dict(entry) for name, entry in spec.get("foreign_comdats", {}).items()}
+
+
+def library_comdats_of(spec):
+    """got-tools-v3.7.14, miami_tu_v1: WEAK library functions (no tu.tsv row) whose retail copy the
+    linker kept from this TU's object, {name: {"sha256", "relocations_sha256"}}; never credited."""
+    return {name: dict(entry) for name, entry in spec.get("library_comdats", {}).items()}
 
 
 def merged_foreign_rodata(spec):
@@ -751,6 +757,7 @@ def validate_tu_key(spec):
     require(tu_mode or "comdat_referrers" not in spec, f"comdat_referrers is allowed only in {TU_MODE}")
     require(tu_mode or "foreign_comdats" not in spec, f"foreign_comdats is allowed only in {TU_MODE}")
     require(tu_mode or "kept_weak" not in spec, f"kept_weak is allowed only in {TU_MODE}")
+    require(tu_mode or "library_comdats" not in spec, f"library_comdats is allowed only in {TU_MODE}")
     require(tu_mode or not any("merged_foreign" in entry for entry in spec.get("local_rodata", {}).values()
                                if isinstance(entry, dict)),
             f"merged_foreign local_rodata is allowed only in {TU_MODE}")
@@ -874,6 +881,16 @@ def validate_spec(spec, root=ROOT):
                 and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
                 f"{name}: a foreign COMDAT must be a retail-WEAK extra_definitions entry with sha256 and "
                 "relocations_sha256")
+    library = spec.get("library_comdats", {})
+    require(isinstance(library, dict) and ("library_comdats" not in spec or library)
+            and list(library) == sorted(library), "library_comdats must be a sorted nonempty mapping")
+    for name, entry in library.items():
+        require(name in extras and name not in foreign and defined[name][3:5] == [2, 2]
+                and int(defined[name][1], 16) & 1 and isinstance(entry, dict)
+                and set(entry) == {"sha256", "relocations_sha256"}
+                and all(isinstance(value, str) and SHA.fullmatch(value) for value in entry.values()),
+                f"{name}: a library COMDAT must be a retail-WEAK Thumb function in extra_definitions (and not "
+                "in foreign_comdats) with sha256 and relocations_sha256")
     validate_local_extras(spec, root)
     validate_oversize_bounds(spec)
     validate_companions(spec, root)
@@ -1544,6 +1561,8 @@ def record_fields(spec):
         fields["foreign_comdats"] = foreign_comdats_of(spec)
     if spec.get("kept_weak"):
         fields["kept_weak"] = list(spec["kept_weak"])
+    if library_comdats_of(spec):
+        fields["library_comdats"] = library_comdats_of(spec)
     return fields
 
 
@@ -2379,6 +2398,10 @@ def analyze_object(compiled, spec, root=ROOT):
                     or section.index in discarded_sections
                     or (sinit is not None and section.index in (sinit["index"], sinit["array"])),
                     f"object allocates undeclared section {section.name}")
+    # got-tools-v3.7.14: a library COMDAT's relocations are classified and proven like a selection's.
+    libraries = {index: [s for s in all_definitions if s.name == extra["name"]][0]
+                 for index, extra in extra_sections.items() if extra["name"] in library_comdats_of(spec)}
+    starts = {**starts, **{symbol.name: extra_sections[index]["address"] for index, symbol in libraries.items()}}
     sites, used_functions, used_globals, extra_imports, extra_relocations = [], set(), set(), set(), 0
     extra_called, extra_got, oversize_sites = set(), set(), []
     verified_called = set()  # got-tools-v3.7.7: bindings reached from verified local extras
@@ -2395,7 +2418,7 @@ def analyze_object(compiled, spec, root=ROOT):
             continue  # proven by jump_table_layout; the linked bytes are compared with retail
         if site.target_section in relro_sections:
             continue  # proven by check_relro_relocations; linked bytes and RELATIVE sites match retail
-        if site.target_section in extra_sections:
+        if site.target_section in extra_sections and site.target_section not in libraries:
             # Unselected, uncredited code/data: GNU ld resolves it against the same context; its
             # effects are bounded by the complete GOT/import/dynamic-relocation proofs.
             require(site.symbol_table == ".symtab" and site.addend is None, "extra definition relocation is not REL")
@@ -2413,16 +2436,20 @@ def analyze_object(compiled, spec, root=ROOT):
                                                           selected, extra_sections))
             continue
         initializer = sinit is not None and site.target_section == sinit["index"]
-        require((site.target_section in selected or initializer) and site.symbol_table == ".symtab"
+        library = libraries.get(site.target_section)
+        require((site.target_section in selected or initializer or library) and site.symbol_table == ".symtab"
                 and site.addend is None and site.overlap_width == 4,
                 "relocation outside selected code or not canonical REL")
-        owner = sinit["symbol"] if initializer else selected_owner(selected, site.target_section, site.location)
+        owner = sinit["symbol"] if initializer else library or selected_owner(selected, site.target_section,
+                                                                              site.location)
         companion = owner.name in companions
         before_functions, before_globals = set(used_functions), set(used_globals)
         function = STATIC_INIT_KEY if initializer else owner.name
         offset = site.location - address(owner)
         require(offset <= owner.st_size - 4, f"{function}: relocation crosses its extent")
         target = table[site.symbol_index]
+        if library:
+            check_extra_tail_reference(tail_pools, target, owner.name)
         word = struct.unpack_from("<I", symbol_bytes(compiled, owner), offset)[0]
         row = {"function": function, "offset": offset, "type": site.type_id,
                "symbol": target.name, "implicit": word}
@@ -2492,11 +2519,15 @@ def analyze_object(compiled, spec, root=ROOT):
                     tail_pools[target.st_shndx], target.st_value, word, f"{function}+{site.location:#x}")
         else:
             raise ValueError(f"generic GOT: {function}+{site.location:#x}: unsupported relocation type {site.type_id}")
-        if companion:
+        if companion or library:
             # Uncredited companion code: its bindings are extra-only, never selected coverage.
-            row["companion"] = True
+            row["library" if library else "companion"] = True
             extra_called |= used_functions - before_functions
             extra_got |= used_globals - before_globals
+            if library:
+                # Compared with retail after the link, so a declared binding only it uses is proven.
+                verified_called |= (used_functions - before_functions) | (used_globals - before_globals)
+                extra_imports |= (used_functions - before_functions) | (used_globals - before_globals)
             used_functions.intersection_update(before_functions)
             used_globals.intersection_update(before_globals)
         sites.append(row)
@@ -3166,6 +3197,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     rows, removed = context_rows(base, analysis["definitions"], spec)
     comdat = check_comdat_emission(compiled, spec, removed, analysis["extras"], root)
     foreign_callers = check_foreign_comdats(compiled, spec, analysis["extras"], root)
+    check_library_comdats(compiled, spec, analysis["extras"], root, retail)
     check_spans(compiled, spec, analysis)
     locals_selected = local_selections(spec)
     for name in spec["symbols"]:
@@ -3265,6 +3297,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     referrer_proof = check_comdat_referrers(linked, compiled, spec, extras, comdat, retail)
     local_extra_proof = check_verified_local_extras(linked, spec, extras, retail)
     foreign_proof = check_foreign_comdats_linked(linked, spec, extras, retail)
+    library_proof = check_library_comdats_linked(linked, spec, extras, retail)
     companion_rows = validate_linked_companions(linked, analysis.get("companions", ()), retail)
     validate_linked_unit_globals(linked, spec)
     evidence = validate_linked_sites(linked, analysis, spec, placements)
@@ -3275,6 +3308,7 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         "verified_local_extras": local_extra_proof,
         "foreign_comdats": {name: {**foreign_proof[name], "referenced_from": foreign_callers[name], "credit": 0}
                             for name in foreign_proof},
+        "library_comdats": {name: {**proof, "credit": 0} for name, proof in library_proof.items()},
         "base_context_sha256": BASE_SHA256, "object_sha256": before,
         "linked_sha256": digest(linked.data), "relocation_proofs": evidence,
         "uncredited_extra_definitions": extras,
@@ -3344,11 +3378,12 @@ def verified_call_site(extra, local_extras, site):
 
 def check_extra_only_bindings(spec, extra_only, verified_called):
     """got-tools-v3.7.7: in miami_tu_v1 a binding no selected function uses is refused, unless a
-    verified local extra (a real clone body compared with retail) calls it."""
+    verified local extra (a real clone body compared with retail) calls it, or (v3.7.14) a library
+    COMDAT, which is compared with retail too."""
     refused = sorted(set(extra_only) - set(verified_called))
     require(not refused or spec["verification_mode"] != TU_MODE,
             f"extra-only bindings are allowed only on legacy units, not in {TU_MODE}: " + ", ".join(refused)
-            + " (a binding used only by a verified local extra is allowed)")
+            + " (a binding used only by a verified local extra or a library COMDAT is allowed)")
 
 
 def check_verified_local_extras(linked, spec, extras, retail=None):
@@ -3434,7 +3469,7 @@ def check_shared_code_group(compiled, spec, section, members, defined_rows):
             f"{section.name}: a shared code section mixes foreign COMDATs with other members: "
             f"{', '.join(sorted(names - foreign))} must be a plain extra function or, like the rest, in "
             "foreign_comdats (all members or none)")
-    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec))
+    special = set(comdat_referrers_of(spec)) | set(local_extras_of(spec)) | set(library_comdats_of(spec))
     for member in members:
         row = defined_rows[member.name]
         require(member.name not in special and member.st_type == 2 == row[4] and member.st_bind == row[3]
@@ -4003,11 +4038,74 @@ def check_merged_foreign_retail(retail, spec, root=ROOT):
                     at = block.find(text, at + 1)
 
 
-def foreign_comdat_extras(spec, extras):
+def comdat_copy_extras(entries, extras, what):
     analysed = {extra["name"]: extra for extra in extras}
-    for name in foreign_comdats_of(spec):
-        require(name in analysed, f"{name}: declared foreign COMDAT is not an analysed extra definition")
-    return {name: analysed[name] for name in foreign_comdats_of(spec)}
+    for name in entries:
+        require(name in analysed, f"{name}: declared {what} COMDAT is not an analysed extra definition")
+    return {name: analysed[name] for name in entries}
+
+
+def foreign_comdat_extras(spec, extras):
+    return comdat_copy_extras(foreign_comdats_of(spec), extras, "foreign")
+
+
+def grouped_sections(compiled):
+    grouped = set()
+    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
+        grouped.update(_group_members(compiled, group))
+    return grouped
+
+
+def check_comdat_copy(compiled, name, extra, grouped, what):
+    """A foreign or library COMDAT in the object: WEAK, in a section group, of retail's size."""
+    symbol = [s for s in _symbol_table(compiled) if s.name == name and not s.is_undefined]
+    require(len(symbol) == 1 and symbol[0].st_bind == 2 and symbol[0].st_shndx in grouped,
+            f"{name}: a {what} COMDAT must be compiled WEAK in a section group")
+    require(extra["compiled_size"] == extra["retail_size"] <= extra["size"] < extra["retail_size"] + 8
+            and "local" not in extra and "oversize" not in extra and not extra.get("nobits"),
+            f"{name}: a {what} COMDAT's compiled size must equal its retail size")
+    check_referrer_padding(compiled, extra)
+
+
+def retail_text_anchors(retail):
+    """got-tools-v3.7.14: tu_rules.text_anchors of the live image (the catalogue's file groups)."""
+    from .tu_rules import text_anchors
+    text, current, rows = retail.section(".text").index, None, []
+    for index, symbol in enumerate(_symbol_table(retail)):
+        if symbol.st_type == 4:
+            current = str(index)
+        elif symbol.st_bind == 0 and symbol.st_shndx == text and symbol.st_type in (0, 1, 2):
+            rows.append((symbol.st_value & ~1 if symbol.st_type == 2 else symbol.st_value, current, symbol.name))
+    return text_anchors(rows)
+
+
+def check_library_comdats(compiled, spec, extras, root=ROOT, retail=None):
+    """got-tools-v3.7.14, miami_tu_v1: each library COMDAT is compiled WEAK in a section group with
+    its retail size, and its retail copy is a library function (no tu.tsv row) that came from the
+    unit TU's own object (tu_rules.library_location_error), by the committed symbol table and, live,
+    by the retail image's. No reference is required: retail's caller may not be matched yet, and
+    the mapping symbol at its start proves that this object emitted it. analyze_object checks its
+    relocations like a selection's; validate_linked_sites and check_library_comdats_linked prove
+    the linked result."""
+    from .tu_rules import (library_location_error, read_function_rows, read_symbols, read_text_anchors,
+                           read_tu_rows, unit_tu)
+    chosen = comdat_copy_extras(library_comdats_of(spec), extras, "library")
+    if not chosen:
+        return
+    config = Path(root) / "config"
+    rows, functions = read_tu_rows(config / "tu.tsv"), read_function_rows(config / "functions.tsv")
+    tables = [read_text_anchors(config / "symbols.tsv")]
+    if retail is not None:
+        tables.append(retail_text_anchors(retail))
+    symbols, grouped = read_symbols(config / "symbols.tsv"), grouped_sections(compiled)
+    for name, extra in chosen.items():
+        check_comdat_copy(compiled, name, extra, grouped, "library")
+        require(symbols.get(name) == [(".text", extra["address"] | 1, extra["retail_size"], 2)],
+                f"{name}: a library COMDAT needs exactly one retail function at its address")
+        for anchors in tables:
+            problem = library_location_error(rows, functions, anchors, extra["address"], extra["retail_size"],
+                                             unit_tu(spec))
+            require(problem is None, f"{name}: a library COMDAT's retail copy must come from the unit TU ({problem})")
 
 
 def check_foreign_comdats(compiled, spec, extras, root=ROOT):
@@ -4021,21 +4119,13 @@ def check_foreign_comdats(compiled, spec, extras, root=ROOT):
     if not chosen:
         return {}
     table = _symbol_table(compiled)
-    grouped = set()
-    for group in (s for s in compiled.sections if s.sh_type == SHT_GROUP):
-        grouped.update(_group_members(compiled, group))
+    grouped = grouped_sections(compiled)
     rows = read_tu_rows(Path(root) / "config/tu.tsv")
     ranges = read_data_ranges(Path(root) / "config/tu-data.tsv")
     symbols = read_symbols(Path(root) / "config/symbols.tsv")
     sections = {}
     for name, extra in chosen.items():
-        symbol = [s for s in table if s.name == name and not s.is_undefined]
-        require(len(symbol) == 1 and symbol[0].st_bind == 2 and symbol[0].st_shndx in grouped,
-                f"{name}: a foreign COMDAT must be compiled WEAK in a section group")
-        require(extra["compiled_size"] == extra["retail_size"] <= extra["size"] < extra["retail_size"] + 8
-                and "local" not in extra and "oversize" not in extra and not extra.get("nobits"),
-                f"{name}: a foreign COMDAT's compiled size must equal its retail size")
-        check_referrer_padding(compiled, extra)
+        check_comdat_copy(compiled, name, extra, grouped, "foreign")
         found_rows = symbols.get(name, [])
         require(len(found_rows) == 1, f"{name}: a foreign COMDAT needs exactly one retail global")
         section, value, size, kind = found_rows[0]
@@ -4129,8 +4219,17 @@ def compare_with_retail(name, linked, retail, start, size, entry):
 def check_foreign_comdats_linked(linked, spec, extras, retail=None):
     """got-tools-v3.7.6: each foreign COMDAT's linked section equals retail (recorded digests in
     replay), padding included, and the retail gap after it is plain zero padding."""
+    return check_comdat_copies_linked(linked, foreign_comdats_of(spec), extras, retail, "foreign")
+
+
+def check_library_comdats_linked(linked, spec, extras, retail=None):
+    """got-tools-v3.7.14: the same proof for each library COMDAT."""
+    return check_comdat_copies_linked(linked, library_comdats_of(spec), extras, retail, "library")
+
+
+def check_comdat_copies_linked(linked, entries, extras, retail, what):
     proof = {}
-    for name, extra in foreign_comdat_extras(spec, extras).items():
+    for name, extra in comdat_copy_extras(entries, extras, what).items():
         start, size = extra["address"], extra["size"]
         if retail is not None and size > extra["retail_size"]:
             gap = start + extra["retail_size"]
@@ -4141,8 +4240,8 @@ def check_foreign_comdats_linked(linked, spec, extras, retail=None):
                                 for site in relocations(retail))
                     and not any(s.name != "$d" and s.st_shndx and gap <= s.st_value < start + size
                                 for s in retail.symbols),
-                    f"{name}: retail padding after the foreign COMDAT is not plain zero padding")
-        proof[name] = compare_with_retail(name, linked, retail, start, size, foreign_comdats_of(spec)[name])
+                    f"{name}: retail padding after the {what} COMDAT is not plain zero padding")
+        proof[name] = compare_with_retail(name, linked, retail, start, size, entries[name])
     return proof
 
 
