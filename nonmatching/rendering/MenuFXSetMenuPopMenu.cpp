@@ -1,37 +1,48 @@
 // Nonmatching fragment for src/game/rendering/menufx.cpp (tu-menufx); see MenuFXSetMenuPopMenu.md.
 // Add the members to the classes named in the comments, then the functions around SwitchMenu/PushMenu.
 
-// template class gameswf::weak_ptr; get_ptr() const is out of line in retail, and the existing inline
+// struct gameswf::smart_ptr_proxy:
+    void set_ref(weak_proxy* proxy)
+    {
+        if (proxy != m_ptr) {
+            if (m_ptr)
+                m_ptr->drop_ref();
+            m_ptr = proxy;
+            if (m_ptr)
+                ++m_ptr->refCount;
+        }
+    }
+
+// template struct gameswf::weak_ptr; get_ptr() const is out of line in retail, and the existing inline
 // get_ptr() is renamed get_ptr_reset():
     T* get_ptr() const;
-    // The two queries above with the result cast to a derived class.
     template <class S>
-    S* get_ptr_reset_as()
+    S* get_ptr_reset_as() { return static_cast<S*>(get_ptr_reset()); }
+    // Three separate callers keep set_ref out of the early inliner; see the note.
+    T* get_ptr_set()
     {
-        S* result = 0;
-        if (m_ptr) {
-            result = static_cast<S*>(m_ptr);
-            if (__builtin_expect(!m_proxy.m_ptr->alive, 0)) {
-                m_proxy = 0;
-                m_ptr = 0;
-                result = 0;
-            }
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
         }
-        return result;
+        return m_ptr;
+    }
+    T* operator->()
+    {
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
+        }
+        return m_ptr;
     }
     template <class S>
     S* get_ptr_inline_as()
     {
-        S* result = 0;
-        if (m_ptr) {
-            result = static_cast<S*>(m_ptr);
-            if (__builtin_expect(!m_proxy.m_ptr->alive, 0)) {
-                m_proxy.drop_inline();
-                m_ptr = 0;
-                result = 0;
-            }
+        if (m_ptr && !m_proxy.m_ptr->alive) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
         }
-        return result;
+        return static_cast<S*>(m_ptr);
     }
 
 // namespace gameswf, after class character:
@@ -69,17 +80,17 @@ void MenuFX::SetMenu(const char* name, bool push)
                 current->status = 2;
         }
         current->secondCharacter = controllers[0].first.get();
-        if (hasInputBehavior(8) && next->firstCharacter.get_ptr_inline()->is(2))
+        if (hasInputBehavior(8) && next->firstCharacter->is(2))
             current->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = false;
     }
 
     if (!push)
         stateStack.resize(stateStack.m_size - 1);
     stateStack.push_back(next);
-    next->firstCharacter.get_ptr_inline()->m_visible = true;
+    next->firstCharacter->m_visible = true;
     if (hasInputBehavior(8) && next->firstCharacter.get_ptr_reset()->is(2))
         next->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = true;
-    SetContext(next->firstCharacter.get_ptr_inline());
+    SetContext(next->firstCharacter.get_ptr_set());
     if (!(inputBehavior & 0x40))
         PlayAnim(next->firstCharacter.get_ptr_reset(), showAnimation, 0);
     if (hasInputBehavior(1))
@@ -94,18 +105,18 @@ void MenuFX::PopMenu()
     topState()->LostFocus();
     topState()->Hide();
     if (!(inputBehavior & 0x40))
-        PlayAnim(topState()->firstCharacter.get_ptr_inline(), hideAnimation, 0);
+        PlayAnim(topState()->firstCharacter.get_ptr_set(), hideAnimation, 0);
     topState()->status = 2;
-    if (hasInputBehavior(8) && topState()->firstCharacter.get_ptr_inline()->is(2))
+    if (hasInputBehavior(8) && topState()->firstCharacter->is(2))
         topState()->firstCharacter.get_ptr_inline_as<gameswf::sprite_character>()->m_enabled = false;
 
     SetContext(reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot);
     stateStack.resize(stateStack.m_size - 1);
     if (stateStack.m_size > 0) {
-        topState()->firstCharacter.get_ptr_inline()->m_visible = true;
+        topState()->firstCharacter->m_visible = true;
         if (hasInputBehavior(8) && topState()->firstCharacter.get_ptr_reset()->is(2))
             topState()->firstCharacter.get_ptr_reset_as<gameswf::sprite_character>()->m_enabled = true;
-        SetContext(topState()->firstCharacter.get_ptr_inline());
+        SetContext(topState()->firstCharacter.get_ptr_set());
         if (!(inputBehavior & 0x40)) {
             if (!PlayAnim(topState()->firstCharacter.get_ptr_reset(), focusInAnimation, 0))
                 PlayAnim(topState()->firstCharacter.get_ptr(), showAnimation, 0);
