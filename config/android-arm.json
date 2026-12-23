@@ -4535,6 +4535,10 @@
           "kind": "code",
           "address": "0x2c2451"
         },
+        "_ZN20FlyingControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c24ed"
+        },
         "_ZN20FlyingControlHandler18handleAccelerationEPK14EvAcceleration": {
           "kind": "code",
           "address": "0x2c256d"
@@ -4542,6 +4546,10 @@
         "_ZN20FlyingControlHandler15handleStickMoveEPK11EvStickMove": {
           "kind": "code",
           "address": "0x2c27e9"
+        },
+        "_ZN20FlyingControlHandler7onEventEPK6IEventPK12EventManager": {
+          "kind": "code",
+          "address": "0x2c2825"
         },
         "_ZN20FlyingControlHandler10deactivateEv": {
           "kind": "code",
@@ -4664,6 +4672,16 @@
           "size": 524,
           "sha256": "f54a083ecb6e397bb4a5f7741459ebd59f8251ec0017f11d06d3d65474ba6bc3"
         },
+        "_ZN13ScriptManager11getInstanceEv": {
+          "address": "0x308d89",
+          "size": 84,
+          "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
+        },
+        "_ZN20FlyingControlHandler20handleEnterCarButtonEPK15EvVirtualButton": {
+          "address": "0x2c2381",
+          "size": 172,
+          "sha256": "16e402a9bf0ef35d9c69f709a360b91a89cc079b6c749099fcd1704ca21f803d"
+        },
         "_ZN6Player12switchWeaponEib": {
           "address": "0x328581",
           "size": 212,
@@ -4678,6 +4696,16 @@
           "address": "0x317fe1",
           "size": 2384,
           "sha256": "0ff9a7ad655517083402a3cc5646779d93983286e6de8aab5d8712e294cb4991"
+        },
+        "_ZNK13ScriptManager13isInCinematicEv": {
+          "address": "0x306d59",
+          "size": 34,
+          "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
+        },
+        "_ZNK15CControlManager8isLockedEv": {
+          "address": "0x2c1131",
+          "size": 22,
+          "sha256": "17f7b2de3d1569cc410b659edf64c8466942772324c47509fed06802105af051"
         },
         "_ZNK6Weapon7getClipEv": {
           "address": "0x2c5535",
@@ -4752,6 +4780,9 @@
         "_ZN12EventManager14s_eventManagerE": {
           "got_slot": "0x67408c"
         },
+        "_ZN12StateMachine14s_isInMainMenuE": {
+          "got_slot": "0x676ecc"
+        },
         "_ZN6Player8s_playerE": {
           "got_slot": "0x6763cc"
         },
@@ -4767,7 +4798,22 @@
         "_ZTV20FlyingControlHandler": {
           "got_slot": "0x674e70"
         }
-      }
+      },
+      "jump_tables": {
+        ".rodata._ZN20FlyingControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "address": "0x5ba07c",
+          "size": 48,
+          "sha256": "e9b817dce111de78cdc94e9c82320b35cd9327fe88b2baf31bd6e1c88f9bf9f0"
+        },
+        ".rodata._ZN20FlyingControlHandler7onEventEPK6IEventPK12EventManager": {
+          "address": "0x5ba0ac",
+          "size": 36,
+          "sha256": "74948b97a1eeb554bad3f72068358726f0f2c73dd6c88e29de22139401fde0a4"
+        }
+      },
+      "extra_definitions": [
+        "_ZTV20FlyingControlHandler"
+      ]
     },
     "tu-cstream-texture": {
       "source": "src/game/rendering/CStreamTexture.cpp",
@@ -12824,6 +12870,10 @@
           "kind": "code",
           "address": "0x2c3305"
         },
+        "_ZN20SniperControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c33b5"
+        },
         "_ZN20SniperControlHandler7onEventEPK6IEventPK12EventManager": {
           "kind": "code",
           "address": "0x2c33f9"
@@ -12902,11 +12952,6 @@
           "address": "0x2c1275",
           "size": 92,
           "sha256": "ab330386659b91de853f4a8b7268375f92f359f3de8fb68237edabc452a2f468"
-        },
-        "_ZN20SniperControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
-          "address": "0x2c33b5",
-          "size": 68,
-          "sha256": "5bf75e8b826d0a82ba041f7e871f98e8f23a609f3061b362439f98e493fc4ca2"
         },
         "_ZN6Weapon12playDrySoundEP9Character": {
           "address": "0x2c6d81",
@@ -12998,6 +13043,13 @@
       "tu": {
         "name": "SniperControlHandler.cpp",
         "file_symbol_index": 4196
+      },
+      "jump_tables": {
+        ".rodata._ZN20SniperControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "address": "0x5ba204",
+          "size": 60,
+          "sha256": "b3e3366c611b7708dd788d5a9df7b42fe2e1cc09c3c828e6d2cea4ae6a5251ed"
+        }
       }
     },
     "tu-retro-effect": {
@@ -15805,6 +15857,10 @@
           "kind": "code",
           "address": "0x2c2cf9"
         },
+        "_ZN20OnFootControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "kind": "code",
+          "address": "0x2c2ff5"
+        },
         "_ZN20OnFootControlHandler7onEventEPK6IEventPK12EventManager": {
           "kind": "code",
           "address": "0x2c3051"
@@ -15875,10 +15931,15 @@
           "size": 84,
           "sha256": "03078bc6eb69f8206979cb8ed1a3a5a09aa75675d31fc6fba95413592ebec05e"
         },
-        "_ZN20OnFootControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
-          "address": "0x2c2ff5",
-          "size": 92,
-          "sha256": "60389523a0543cdb6419276d2cf44fb6af5690ca56db48ac3b3c5d6887dedb19"
+        "_ZN20OnFootControlHandler18handleAttackButtonEPK15EvVirtualButton": {
+          "address": "0x2c2d1d",
+          "size": 728,
+          "sha256": "06bf886b455cd24b198645a21b4a4fa5bbc3f8f9271cbec9f9f354457f1efc2b"
+        },
+        "_ZN20OnFootControlHandler19handleMiniMapButtonEPK15EvVirtualButton": {
+          "address": "0x2c2ca1",
+          "size": 88,
+          "sha256": "efc07432ee0f83804104197389ffb4d8b78a9e890326126c36a9a250d9dab174"
         },
         "_ZN4Shop7triggerEb": {
           "address": "0x32b9e5",
@@ -15971,6 +16032,13 @@
               "_ZN6glitch2psL5vHalfE"
             ]
           ]
+        }
+      },
+      "jump_tables": {
+        ".rodata._ZN20OnFootControlHandler19handleVirtualButtonEPK15EvVirtualButton": {
+          "address": "0x5ba1c0",
+          "size": 68,
+          "sha256": "635d1ba6e4bbca283ead84345b00b7770a4917bfe1871f65dbcef8b0010e384a"
         }
       }
     },

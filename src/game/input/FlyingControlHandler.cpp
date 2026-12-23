@@ -6,19 +6,28 @@
 // radio button from src/game/input/CDrivingControlHandler.cpp:552
 // (CHudManager follows WCH too). See src/game/world/WCH-LICENSE.txt.
 // The class views are partial: only the fields and virtual slots that the
-// matched functions use. FlyingControlHandler declares onEvent (not matched
-// yet) first, as key function, so its vtable stays external.
+// matched functions use. onEvent is FlyingControlHandler's key function, so
+// this file emits its vtable.
 
 extern "C" float atan2f(float y, float x);
 extern "C" float sqrtf(float value);
 
-class IEvent;
 class EventManager;
 class LevelObject;
+class Character;
+
+class IEvent {
+public:
+    virtual ~IEvent();
+    virtual int getType() const; // slot 2 (+8)
+
+    int eventID; // +4
+};
 
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int type; // +8; 1..3 are touch states, 2 = released
+    int id;   // +12: which button
 };
 
 struct EvLeftRightStickMove {
@@ -84,8 +93,16 @@ public:
 
 class CControlManager {
 public:
+    bool isLocked() const;
+
     unsigned char unobserved0[26];
     bool changeCamera; // +26
+};
+
+class ScriptManager {
+public:
+    static ScriptManager* getInstance();
+    bool isInCinematic() const;
 };
 
 class Application {
@@ -113,6 +130,8 @@ class StateMachine {
 public:
     static StateMachine* getInstance();
     template <class T> T* pushState();
+
+    static bool s_isInMainMenu;
 };
 
 class LevelObject {
@@ -130,7 +149,9 @@ class Vehicle : public LevelObject {
 public:
     static bool s_radioOn;
 
-    unsigned char unobserved37[959];
+    unsigned char unobserved37[603];
+    Character* driver; // +640
+    unsigned char unobserved644[352];
     float turn;  // +996, also the accelerometer tilt
     float pitch; // +1000
 };
@@ -422,6 +443,8 @@ public:
     void handleLeftRightStickMove(const EvLeftRightStickMove* event);
     void handleUpDownStickMove(const EvUpDownStickMove* event);
     void handleWheelTurn(const EvWheelTurn* event);
+    void handleVirtualButton(const EvVirtualButton* button);
+    void handleEnterCarButton(const EvVirtualButton* button);
     void handleRadioButton(const EvVirtualButton* button);
     void handleRadioToggleButton(const EvVirtualButton* button);
     void handleMiniMapButton(const EvVirtualButton* event);
@@ -551,6 +574,40 @@ void FlyingControlHandler::handleAttackButton(const EvVirtualButton* button)
     Player::s_player->useWeapon(false);
 }
 
+// Buttons 4 and 5 are the throttle and the brake, at full strength.
+void FlyingControlHandler::handleVirtualButton(const EvVirtualButton* button)
+{
+    switch (button->id) {
+    case 11:
+        handleRadioButton(button);
+        break;
+    case 0:
+        handleAttackButton(button);
+        break;
+    case 2:
+        handleEnterCarButton(button);
+        break;
+    case 4:
+        Player::s_player->accelerate(1.0f);
+        break;
+    case 5:
+        Player::s_player->brake(1.0f);
+        break;
+    case 7:
+        handleSwitchWeaponButton(button, 1);
+        break;
+    case 8:
+        handleSwitchWeaponButton(button, -1);
+        break;
+    case 10:
+        handleRadioToggleButton(button);
+        break;
+    case 9:
+        handleMiniMapButton(button);
+        break;
+    }
+}
+
 // Steers the helicopter from the accelerometer: doubled, clamped tilt on y
 // gives the turn input, tilt on x around an orientation-dependent rest angle
 // gives the pitch input. The low-pass filtered vector then drives the
@@ -627,6 +684,40 @@ void FlyingControlHandler::handleStickMove(const EvStickMove* event)
     Vehicle* vehicle = Player::s_player->getVehicle();
     if (LevelObject::s_type[vehicle->typeId] == 6)
         static_cast<Helicopter*>(vehicle)->tipRotorBlades(event->angle, event->strength);
+}
+
+// Events are ignored without a driver in the vehicle, while the control
+// manager is locked, during cinematics or in the main menu.
+void FlyingControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    if (!target || !target->driver)
+        return;
+    if (Application::GetInstance()->controlManager->isLocked())
+        return;
+    if (ScriptManager::getInstance()->isInCinematic())
+        return;
+    if (StateMachine::s_isInMainMenu)
+        return;
+    switch (event->getType()) {
+    case 14:
+        handleWheelTurn(reinterpret_cast<const EvWheelTurn*>(event));
+        break;
+    case 13:
+        handleVirtualButton(reinterpret_cast<const EvVirtualButton*>(event));
+        break;
+    case 11:
+        handleUpDownStickMove(reinterpret_cast<const EvUpDownStickMove*>(event));
+        break;
+    case 9:
+        handleLeftRightStickMove(reinterpret_cast<const EvLeftRightStickMove*>(event));
+        break;
+    case 7:
+        handleStickMove(reinterpret_cast<const EvStickMove*>(event));
+        break;
+    case 6:
+        handleAcceleration(reinterpret_cast<const EvAcceleration*>(event));
+        break;
+    }
 }
 
 // Driving and flying handlers attach events 9, 11, 14, 13 and 6 (flying also

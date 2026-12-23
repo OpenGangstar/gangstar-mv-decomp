@@ -50,6 +50,7 @@ struct EvStickMove {
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int state;  // +8
+    int id;     // +12: which button
 };
 
 class IEventReceiver;
@@ -417,6 +418,39 @@ void OnFootControlHandler::handleSwitchWeaponButton(const EvVirtualButton* butto
     switch (button->state) {
     case 2:
         Player::s_player->switchWeapon(direction, true);
+        break;
+    }
+}
+
+void OnFootControlHandler::handleVirtualButton(const EvVirtualButton* event)
+{
+    switch (event->id) {
+    case 0:
+        handleAttackButton(event);
+        break;
+    case 2:
+        handleEnterCarButton(event);
+        break;
+    case 3:
+        handleEnterShopButton(event);
+        break;
+    case 7:
+        handleSwitchWeaponButton(event, 1);
+        break;
+    case 8:
+        handleSwitchWeaponButton(event, -1);
+        break;
+    case 9:
+        handleMiniMapButton(event);
+        break;
+    case 14:
+        handleTakeCoverButton(event);
+        break;
+    case 15:
+        handleSprintButton(event);
+        break;
+    case 16:
+        handleMiniSaveButton(event);
         break;
     }
 }

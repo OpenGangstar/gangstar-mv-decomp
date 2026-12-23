@@ -4,8 +4,7 @@
 // SniperControlHandler parts of InputStructors.cpp, ControlHandlerHooks.cpp,
 // ControlHandlerStickMove.cpp, ControlHandlerEnter.cpp, ControlHandlerButtons.cpp,
 // OnFootSniperEvents.cpp, OnFootSniperActivation.cpp and ControlHandlerCamera.cpp. Functions
-// appear in retail address order; handleVirtualButton and the static initializer are not
-// matched yet.
+// appear in retail address order; the static initializer is not matched yet.
 //
 // Adapted from gangstar-wch-decomp 69988911f45f44aa0abe5305ed57be7161e1d984,
 // src/game/input/IControlHandler.h and COnFootControlHandler.cpp (the WCH MIT notice is
@@ -31,6 +30,7 @@ struct EvStickMove {
 struct EvVirtualButton {
     unsigned char unobserved0[8];
     int type;  // +8
+    int id;    // +12: which button
 };
 
 class IEvent {
@@ -309,6 +309,28 @@ void SniperControlHandler::handleAttackButton(const EvVirtualButton* event)
             character->useWeapon(false);
         break;
     case 3:
+        break;
+    }
+}
+
+// Buttons 1..6, 9..11 and 13 do nothing while sniping.
+void SniperControlHandler::handleVirtualButton(const EvVirtualButton* button)
+{
+    switch (button->id) {
+    case 14:
+        handleTakeCoverButton(button);
+        break;
+    case 0:
+        handleAttackButton(button);
+        break;
+    case 7:
+        handleSwitchWeaponButton(button, 1);
+        break;
+    case 12:
+        handleExitSight(button);
+        break;
+    case 8:
+        handleSwitchWeaponButton(button, -1);
         break;
     }
 }
