@@ -44262,6 +44262,10 @@
           "address": "0x2dcbf9",
           "binding": "local"
         },
+        "_ZN29CustomSceneNodeAnimatorFilter12createFilterEPN6glitch7collada18ISceneNodeAnimatorEiSt6vectorIPKc13GameAllocatorIS6_EEi": {
+          "kind": "code",
+          "address": "0x2dcd15"
+        },
         "_ZThn88_N26CustomSceneNodeAnimatorSetD0Ev": {
           "kind": "code",
           "address": "0x2dce08"
@@ -44378,6 +44382,11 @@
           "size": 48,
           "sha256": "6d8b96f68160d1bb66139cf8d84498c1af1f067564c15d47c31132ccda501dfd"
         },
+        "_ZNSt6vectorIi13GameAllocatorIiEE6resizeEjRKi": {
+          "address": "0x2dcced",
+          "size": 38,
+          "sha256": "a23ac57f6a92687742b0e2f9486de5817536724b627f42ab3f9c0e75e5009727"
+        },
         "_ZdaPv": {
           "address": "0x281419",
           "size": 10,
@@ -44411,6 +44420,12 @@
           "size": 12,
           "sha256": "b4972129b7e42152f47089d1874deea5b9c64fca67344f3b15f98ea194ce1857",
           "plt_got": "0x673e84"
+        },
+        "strstr": {
+          "address": "0x27f00c",
+          "size": 12,
+          "sha256": "63a3df36ee8210cabdb4c6d82c6be283fde5795aaea0936a9a2688d431493913",
+          "plt_got": "0x673fa4"
         }
       },
       "external_globals": {
