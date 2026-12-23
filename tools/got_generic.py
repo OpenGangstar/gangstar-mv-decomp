@@ -2438,6 +2438,35 @@ def context_rows(base, definitions, spec):
     return kept, removed
 
 
+UNIT_NAMES = ".unit_names"
+
+
+def early_context(base, context, removed, got_names):
+    """(assembly, expected symbol rows) of the early metadata object.
+
+    got-tools-v3.7.12: a retail global that the unit defines keeps its place in the retail
+    declaration order as an undefined reference. GNU ld assigns GOT slots by walking its symbol
+    hash table, and bfd rehashes that table as it grows, so leaving out the names of a large unit
+    (over two thousand in ScriptCommands.cpp) moves a rehash and swaps hash-chained slots. The
+    references sit in a non-allocated section that the context script discards. Names with a GOT
+    slot are left out here: the global seed object already references them."""
+    symbols = {s.name: s for s in retail_got._decode_context_rows(context)}
+    lines, expected = retail_got.metadata_assembly(()).splitlines(), []
+    header = len(lines)
+    for row in full_rows(base):
+        name = row[0]
+        if name in got_names:
+            continue
+        if name in removed:
+            require(NAME.fullmatch(name) is not None, f"{name}: unsupported metadata declaration")
+            lines += [f'.pushsection {UNIT_NAMES},"",%progbits', f".word {name}", ".popsection"]
+            expected.append([name, "0x0", 0, 1, 0, 0, True])
+        else:
+            lines += retail_got.metadata_assembly((symbols[name],)).splitlines()[header:]
+            expected.append(row)
+    return "\n".join(lines) + "\n", expected
+
+
 def unit_sections(placements, rodata, extras=(), sinit=None):
     """(output section, address, input section) for every unit input the script places."""
     rows = [(f".sel{i}", address_, section)
@@ -2481,7 +2510,8 @@ def render_script(placements, rodata, unit_object, extras=(), discarded=(), sini
     entries = [(address_, f" {name} {address_:#x} : {{ {pattern}({section}) }}")
                for name, address_, section in unit_sections(placements, rodata, extras, sinit)]
     entries.append((PLT_ADDRESS, f" .plt {PLT_ADDRESS:#x} : {{ *(.plt) }}"))
-    discard = [f" /DISCARD/ : {{ {pattern}({row['section']}) }}" for row in discarded]
+    discard = [f" /DISCARD/ : {{ {row_pattern}({row_section}) }}" for row_pattern, row_section in
+               [("*early-context.o", UNIT_NAMES), *((pattern, row["section"]) for row in discarded)]]
     if sinit is not None:
         discard.append(f" /DISCARD/ : {{ {pattern}(.init_array) }}")
     lines = ["SECTIONS {", *discard, *(text for _, text in sorted(entries)), *FIXED_SECTIONS, "}", ""]
@@ -3034,6 +3064,10 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
     unit_object = "selected.o"
     shutil.copyfile(obj, directory / unit_object)
     sources = retail_got._render_sources(context)
+    got_names = {row["name"] for row in base["global_references"]}
+    early_text, early_rows = early_context(base, context, removed, got_names)
+    sources["early_metadata"] = (sources["early_metadata"][0], early_text)
+    metadata_rows = {"early_metadata": early_rows, "late_metadata": [row for row in rows if row[0] in got_names]}
     for role in ("global_source", "import_source"):
         require(digest(sources[role][1].encode("ascii")) == base["artifacts"][role]["sha256"],
                 f"{role}: generated seed source differs from the pinned artifact")
@@ -3043,13 +3077,12 @@ def build_context(obj, output, placements, spec, records, *, tool, retail=None, 
         name, text = sources[role]
         seeds[role] = _cached(tool, directory, cache, name, "gcc", text, retail_got.HARNESS_FLAGS, identity)
     validate_seed_objects(seeds["global_source"], seeds["import_source"])
-    got_names = {row["name"] for row in base["global_references"]}
     metadata = {}
-    for role, late in (("early_metadata", False), ("late_metadata", True)):
+    for role, expected_rows in metadata_rows.items():
         name, text = sources[role]
         metadata[role] = _cached(tool, directory, cache, name, "as", text, ["-march=armv5te", "-meabi=5"],
                                  identity)
-        _metadata_object(metadata[role], [row for row in rows if (row[0] in got_names) == late])
+        _metadata_object(metadata[role], expected_rows)
     local_objects_ = []
     if locals_:
         local_object = _cached(tool, directory, cache, "local-bindings.s", "as", local_binding_assembly(locals_),

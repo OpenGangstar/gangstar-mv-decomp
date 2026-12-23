@@ -151,11 +151,31 @@ class GenericGotSpecTests(unittest.TestCase):
     def test_linker_script_places_every_input_in_address_order(self):
         script = g.render_script({".text." + SELECTED: 0x36b44c}, spec()["local_rodata"], "selected.o")
         lines = script.splitlines()
-        self.assertEqual(lines[1], " .plt 0x27e3c8 : { *(.plt) }")
-        self.assertEqual(lines[2], f' .sel0 0x36b44c : {{ [s]elected.o(.text.{SELECTED}) }}')
-        self.assertEqual(lines[3], ' .lro0 0x5c5040 : { [s]elected.o(.rodata.str1.4) }')
-        self.assertEqual(lines[4:-1], list(g.FIXED_SECTIONS))
+        self.assertEqual(lines[1], " /DISCARD/ : { *early-context.o(.unit_names) }")
+        self.assertEqual(lines[2], " .plt 0x27e3c8 : { *(.plt) }")
+        self.assertEqual(lines[3], f' .sel0 0x36b44c : {{ [s]elected.o(.text.{SELECTED}) }}')
+        self.assertEqual(lines[4], ' .lro0 0x5c5040 : { [s]elected.o(.rodata.str1.4) }')
+        self.assertEqual(lines[5:-1], list(g.FIXED_SECTIONS))
         self.assertNotIn(". =", script)
+
+    def test_early_context_keeps_unit_names_in_retail_order_as_references(self):
+        base = g.load_base()
+        got_names = {row["name"] for row in base["global_references"]}
+        rows = g.full_rows(base)
+        in_got = next(row[0] for row in rows if row[0] in got_names and not row[6])
+        kept, removed = g.context_rows(base, [SELECTED], spec())
+        removed = {**removed, in_got: next(row for row in rows if row[0] == in_got)}
+        context = {**base, "context_symbols": [row for row in kept if row[0] != in_got]}
+        text, expected = g.early_context(base, context, removed, got_names)
+        self.assertEqual([row[0] for row in expected], [row[0] for row in rows if row[0] not in got_names])
+        self.assertEqual([row for row in expected if row[0] == SELECTED],
+                         [[SELECTED, "0x0", 0, 1, 0, 0, True]])
+        block = f'.pushsection .unit_names,"",%progbits\n.word {SELECTED}\n.popsection\n'
+        self.assertEqual(text.count(block), 1)
+        self.assertEqual(text.count(".pushsection"), 1)
+        self.assertNotIn(in_got + "\n", text)
+        # Everything else is the assembly the seed renderer already produced.
+        self.assertEqual(text.replace(block, ""), g.retail_got._render_sources(context)["early_metadata"][1])
 
     def test_linker_script_never_names_the_unit_object_as_a_plain_file(self):
         # A quoted or bare file name in a SECTIONS input statement makes GNU ld
