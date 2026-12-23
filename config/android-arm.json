@@ -50102,6 +50102,10 @@
         "_ZN4Pool6extendEi": {
           "kind": "code",
           "address": "0x2b4181"
+        },
+        "_ZNK16SceneNodeManager3crcEPKc": {
+          "address": "0x2b3815",
+          "kind": "code"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -50170,11 +50174,6 @@
           "size": 32,
           "sha256": "52c1d610409c88dc997836e2eb6b6e2fbd5e264b0f0568d228e87a02aba2fae2"
         },
-        "_ZNK16SceneNodeManager3crcEPKc": {
-          "address": "0x2b3815",
-          "size": 56,
-          "sha256": "293ac9b47af64d05231533fdee5d0a2a6d9ab9a52b92432324c06896cae77cfc"
-        },
         "_ZNK6glitch17IReferenceCounted4dropEv": {
           "address": "0x2820ed",
           "size": 36,
@@ -50239,6 +50238,12 @@
           "size": 12,
           "sha256": "83b87b0adab8b8c6d639a857244eeecd5d224a5327082b1c241ec071f8469eaa",
           "plt_got": "0x673d68"
+        },
+        "strlen": {
+          "address": "0x27e490",
+          "size": 12,
+          "sha256": "251411af8507efe0f72e94fc8ba9064f629c369e161224d022ebd68a1ea0e68b",
+          "plt_got": "0x673bd0"
         }
       },
       "kept_weak": [

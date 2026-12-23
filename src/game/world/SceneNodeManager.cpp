@@ -75,6 +75,7 @@ struct ISceneManager {
 } // namespace glitch
 
 extern "C" void* memset(void* destination, int value, unsigned int size);
+extern "C" unsigned int strlen(const char* text);
 void* CustomAlloc(unsigned int size, const char* file, int line, int hint);
 inline void* operator new(unsigned int size, const char* file, int line)
 {
@@ -635,6 +636,29 @@ bool SceneNodeManager::manage(int poolID, LevelObject* owner, int count)
         }
     }
     return true;
+}
+
+// One past the last character of a name of this length.
+static inline const unsigned char* nameEnd(const unsigned char* text, int length)
+{
+    return text + length;
+}
+
+// The CRC-32 of a name, or 0 for an empty one.
+unsigned int SceneNodeManager::crc(const char* name) const
+{
+    unsigned int result = 0;
+    const int length = strlen(name);
+    if (length > 0) {
+        const unsigned char* text = reinterpret_cast<const unsigned char*>(name);
+        const unsigned char* end = nameEnd(text, length);
+        unsigned int value = ~0u;
+        do {
+            value = (value >> 8) ^ crcTable[(value & 0xffu) ^ *text];
+        } while (++text != end);
+        result = ~value;
+    }
+    return result;
 }
 
 // Constructed on first use and destroyed at exit.
