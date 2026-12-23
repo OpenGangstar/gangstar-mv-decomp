@@ -39592,6 +39592,10 @@
         "_ZN6Player19finishedStopDrivingEv": {
           "kind": "code",
           "address": "0x3291f9"
+        },
+        "_ZN6Player13switchContextENS_8eContextEb": {
+          "kind": "code",
+          "address": "0x3289c1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -39964,11 +39968,6 @@
           "address": "0x32b9e5",
           "size": 300,
           "sha256": "d977f9b4ff847b4cea30d8741759801099ae7d960adc052815d84f1108ac3e10"
-        },
-        "_ZN6Player13switchContextENS_8eContextEb": {
-          "address": "0x3289c1",
-          "size": 580,
-          "sha256": "ecd85c99d4ca7c102fba9b93ea36ff805e9658f1d48736e2c2daa5c22657fc12"
         },
         "_ZN6Weapon24getTargetPointedByWeaponEP9Character": {
           "address": "0x2c5b4d",
@@ -40420,6 +40419,81 @@
           "address": "0x2c1129",
           "size": 6,
           "sha256": "146c17f2b8fab0c3d544a8181f1d26ba5e417b22455bede4740c5b9e0b6553cd"
+        },
+        "_ZN12StoryManager11getInstanceEv": {
+          "address": "0x2cdd59",
+          "size": 20,
+          "sha256": "8f322f62f6f2bda776cfa82d572291c5c8a89f55651166c28dd6225f4ee23efc"
+        },
+        "_ZNK7Mission8getStateEv": {
+          "address": "0x2e4d51",
+          "size": 4,
+          "sha256": "4364c4e11050cbae18db57d41eb4a01bcbfb92ca9c17bbe77fa0a68c3b4f3a3e"
+        },
+        "_ZN13ScriptManager20freezeRunningScriptsEPK6ScriptN6Player8eContextEi": {
+          "address": "0x307af9",
+          "size": 144,
+          "sha256": "d11825d6ffe3d86c6bccbb0334c6d96c75f27147a71dad5a6b66cf81a44f8ebb"
+        },
+        "_ZN13ScriptManager19unlockFrozenScriptsEv": {
+          "address": "0x307831",
+          "size": 120,
+          "sha256": "2d8c84e7db0bf9593c59f3debb4030af0c195ad29f067f73859445e6205f34e7"
+        },
+        "_ZN18WantedLevelManager16resetWantedLevelEv": {
+          "address": "0x2c9ea9",
+          "size": 52,
+          "sha256": "ab6b63170b3376085e9c7d03fa65e2f1976de61b6ed4ea5e01fa0a0931eb2edf"
+        },
+        "_ZN13Box2DUserInfoC1EP11LevelObjectffffbPvff": {
+          "address": "0x28e7bd",
+          "size": 36,
+          "sha256": "7de37b20a9b35502466d8d08fa3bc2898e5894d70fe8bfd20ea9d4c02ee76fba"
+        },
+        "_ZN11CHudManager8showCashEb": {
+          "address": "0x2b5cf1",
+          "size": 42,
+          "sha256": "7801c61c2b16d41c92cbfe75a3aa4b829a66291d1cc7d03bd2e4283447812275"
+        },
+        "_ZN9GS3DStuff16getSkyBoxTextureEv": {
+          "address": "0x28eaf9",
+          "size": 20,
+          "sha256": "b5a43a3aca03a6ee88ce4a221c88cca4a5a11d9ca680289c3c303bebbc02f15a"
+        },
+        "_ZN3Map11getInstanceEv": {
+          "address": "0x2bb031",
+          "size": 56,
+          "sha256": "eb689496bfb82c498cd31f82cf99e3f2dcfd349ef7ca191b268b3a53092f76bc"
+        },
+        "_ZN3Map6setMapENS_8eMapTypeE": {
+          "address": "0x2bb219",
+          "size": 400,
+          "sha256": "7381dfde03343b21747c0edc452244705bc9e4aa1d5bd811e7ccdd9be10a460b"
+        },
+        "_ZN8SaveGameC1Ev": {
+          "address": "0x2cbe49",
+          "size": 32,
+          "sha256": "7b5c170f76c5ae23f4099dcc7687ed45929d90b701f14fba75f350c52b8690c3"
+        },
+        "_ZN8SaveGameD1Ev": {
+          "address": "0x2cbdf5",
+          "size": 32,
+          "sha256": "48def1dc3b557e78e5ff9ab21e8633b4091c6054530d1c6176cfc865f0b20984"
+        },
+        "_ZN8SaveGame18GetDefaultFilenameEv": {
+          "address": "0x2cb1fd",
+          "size": 20,
+          "sha256": "1a476454c4c02f93e6ef1aee86ad37d09aea2bc1a66492ba083b3e798022be69"
+        },
+        "_ZN8SaveGame13SampleAndSaveEPKc": {
+          "address": "0x2cb725",
+          "size": 1744,
+          "sha256": "3549c68a2438571ab0203c625473d6d9bb09fed4545e8656536493d72f433a64"
+        },
+        "_ZN9Character13bindAnimationERN17CharacterAnimator13AnimationInfoEPN6glitch5scene10ISceneNodeEb": {
+          "address": "0x311135",
+          "size": 328,
+          "sha256": "05ddf612fe2ea7a9b04c68eeeccd72cffd2ef12d1681b104e1854c872a9ec357"
         }
       },
       "external_globals": {
