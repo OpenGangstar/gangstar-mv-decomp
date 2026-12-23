@@ -73119,6 +73119,14 @@
         "_ZN13ScriptCommandIN4Data11SystemDebugEE8readDataEP11IStreamBase": {
           "kind": "code",
           "address": "0x306c41"
+        },
+        "_ZN14ScriptCommands13ActorSetAnim25setupEv": {
+          "kind": "code",
+          "address": "0x2f4401"
+        },
+        "_ZN14ScriptCommands6Dialog5setupEv": {
+          "kind": "code",
+          "address": "0x2fcbb1"
         }
       },
       "verification_mode": "miami_tu_v1",
@@ -73206,6 +73214,11 @@
           "address": "0x354dc9",
           "size": 32,
           "sha256": "a8d5902240986d64332ab54a8d49508f01dfae0fa71959725d24d5756b6b6482"
+        },
+        "_ZN11MenuManager15showDialogArrowEv": {
+          "address": "0x354de9",
+          "size": 32,
+          "sha256": "98027b0ccd5b27dfa26b5cfdd8520538d1e24542bd4d35cbac7af165840fcba9"
         },
         "_ZN11MenuManager18forceCloseTutorialEv": {
           "address": "0x355445",
@@ -73377,15 +73390,30 @@
           "size": 44,
           "sha256": "76874da78fbedb09d5c1ff3b929c7a308e80def631224cb612761029b2c86b86"
         },
+        "_ZN13ScriptManager13setAnimBarsUpEN15ECinematics_hud5EAnimE": {
+          "address": "0x306d95",
+          "size": 4,
+          "sha256": "b5a61d25697f79ae023b413ddd6093a0687c4f0f4c2d12b0877856298c60326b"
+        },
         "_ZN13ScriptManager15lockWantedLevelEiib": {
           "address": "0x3072b5",
           "size": 48,
           "sha256": "9af3051218a5bb990c98029379d445ed2a3aa7c36664b54d0eb937d913ff136d"
         },
+        "_ZN13ScriptManager15setAnimBarsDownEN15ECinematics_hud5EAnimE": {
+          "address": "0x306d91",
+          "size": 4,
+          "sha256": "c9dd07655b48363420a746a6abadd3033933cfd55ede85a449b6b4c11a80664e"
+        },
         "_ZN13ScriptManager16WaitForStreamingEb": {
           "address": "0x306f45",
           "size": 14,
           "sha256": "dcedbaaf1f5e269e6accf12a05f6ecf6a7d74a2a656b7c690dd87155c310fec0"
+        },
+        "_ZN13ScriptManager16setCurrentDialogEP14IScriptCommand": {
+          "address": "0x306db9",
+          "size": 8,
+          "sha256": "b8f238ca0b4e113c7f61bad99244d22741cfaaf0303ea3378ac997645b6c78bd"
         },
         "_ZN13ScriptManager16setLockedVehicleEP7Vehicle": {
           "address": "0x306e75",
@@ -73992,6 +74020,11 @@
           "size": 12,
           "sha256": "24223f11f6db3215036591b6bf910f2ac0540bd1d56f77be9e202243b3a8a34b"
         },
+        "_ZN9Character17setNextAnimation2Eifbii": {
+          "address": "0x30f435",
+          "size": 108,
+          "sha256": "a2191a894d835b59de60e5dee192ac0200f228061ae14f5b3bb4204bbe00e0e3"
+        },
         "_ZN9Character17setPreviousWeaponEi": {
           "address": "0x30cccd",
           "size": 12,
@@ -74142,6 +74175,11 @@
           "size": 34,
           "sha256": "f724064039170ef1a21ba24942641be7a623e7ffc563247124c8240b5d9593ed"
         },
+        "_ZNK13ScriptManager14getDialogSoundEi": {
+          "address": "0x306ca5",
+          "size": 64,
+          "sha256": "b2dad19146b2d31a2c0e59b61b85fdf4ba03116a735ffe20f075ecb3ecd1542a"
+        },
         "_ZNK13ScriptManager16getCurrentDialogEv": {
           "address": "0x306db1",
           "size": 8,
@@ -74236,6 +74274,11 @@
           "address": "0x2cb2a1",
           "size": 24,
           "sha256": "33ccbe33fa8bde06ad5d759f0c590b903b0a1a62d36ca18800a3402c24f779bc"
+        },
+        "_ZNK9Character12getNameStrIDEv": {
+          "address": "0x30ccd9",
+          "size": 12,
+          "sha256": "92f9c1dd597064993d804736f6bef4d0eb5df3c79a211b70ea52740e6407e6e8"
         },
         "_ZNK9Character12isInAVehicleEv": {
           "address": "0x28e751",
@@ -74446,6 +74489,9 @@
         },
         "_ZN14ScriptCommands22SystemWaitForStreaming9s_elapsedE": {
           "got_slot": "0x674200"
+        },
+        "_ZN14ScriptCommands6Dialog16endSoundCallbackEv": {
+          "got_slot": "0x67709c"
         },
         "_ZN15BehaviorManager6NOPATHE": {
           "got_slot": "0x675d6c"
@@ -75677,6 +75723,12 @@
         "_ZTVN4Data9RaceStartE": {
           "got_slot": "0x674f50"
         },
+        "currentScriptSound": {
+          "got_slot": "0x674f5c"
+        },
+        "currentScriptSoundCompleted": {
+          "got_slot": "0x6762b4"
+        },
         "g_collisionIterations": {
           "got_slot": "0x6771f4"
         },
@@ -75818,10 +75870,8 @@
       "extra_definitions": [
         "_ZN12StreamReader6readAsIiEEvP11IStreamBasePT_",
         "_ZN12StreamReader6readAsIjEEvP11IStreamBasePT_",
-        "_ZN14ScriptCommands13ActorSetAnim25setupEv",
         "_ZN14ScriptCommands17ActorFollowTarget5setupEv",
         "_ZN14ScriptCommands29ActorUpdateVehicleInteraction5setupEv",
-        "_ZN14ScriptCommands6Dialog5setupEv",
         "_ZN14ScriptCommands9ActorGoTo5setupEv",
         "_ZN4Data26StoryWaitCheckpointVehicle4readEP11IStreamBase",
         "_ZTV13ScriptCommandIN4Data10ActorDriveEE",

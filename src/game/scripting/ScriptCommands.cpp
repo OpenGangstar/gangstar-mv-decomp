@@ -378,7 +378,7 @@ public:
     virtual void setNextAnimation(int animation, int speed, bool loop, int blend);
     virtual void setAnimation(int animation, float speed, bool loop, int blend, int priority,
                               bool (*callback)(Character*, int));
-    virtual void setAnimation2(int animation, float speed, bool loop, int blend, int priority,
+    virtual bool setAnimation2(int animation, float speed, bool loop, int blend, int priority,
                                bool (*callback)(Character*, int));
 
     void aim(bool aiming);
@@ -392,8 +392,10 @@ public:
     void reparentToWorld();
     void setTurnDirection(Vector3 direction);
     void startTurn(float speed);
+    void setNextAnimation2(int animation, float speed, bool loop, int blend, int priority);
     void allowCatchup();
     void attachProp(const Prop* prop);
+    int getNameStrID() const;
     void bumpManeuver();
     void changeWeapon(int weapon);
     void clearFollowPath();
@@ -853,11 +855,14 @@ public:
     MenuState* getState(const char* name) const;
     void hideDialogArrow();
     void popAll(bool instant);
-    void setText(eText text, int value, int* arguments);
+    bool setText(eText text, int value, int* arguments);
+    void showDialogArrow();
     void setTutorialIds(int first, int second);
     void showTutorial();
 
-    unsigned char unknown000[508];
+    unsigned char unknown000[484];
+    int dialogLimit;                        // +484, name provisional
+    unsigned char unknown488[508 - 488];
     int activeMenu;                         // +508, name provisional
 };
 
@@ -1037,6 +1042,10 @@ public:
     bool cinematicActive;                   // +36, name provisional
 };
 
+namespace ECinematics_hud {
+enum EAnim { ANIM_DOWN = 0, ANIM_UP = 1, ANIM_DOWN_HIGH = 6, ANIM_UP_HIGH = 7 };
+}
+
 class ScriptManager {
 public:
     enum State {
@@ -1057,12 +1066,16 @@ public:
     int areBlockingCommandsSkipped() const;
     void freezeRunningScripts(const Script* except, Player::eContext context, int type);
     ScriptCommands::Dialog* getCurrentDialog() const;
+    int getDialogSound(int text) const;
     const Prop* getProp(int prop) const;
     Script* getScript(int id, Script::eType type) const;
     void hideLoading();
     bool isInCinematic() const;
     void lockWantedLevel(int minimum, int maximum, bool lock);
     void removeRandomAnimation(Character* character);
+    void setAnimBarsDown(ECinematics_hud::EAnim anim);
+    void setAnimBarsUp(ECinematics_hud::EAnim anim);
+    void setCurrentDialog(class IScriptCommand* dialog);
     void setLockedVehicle(Vehicle* vehicle);
     void setSaveOnScriptEnd(const Script* script);
     void setState(State state);
@@ -1084,6 +1097,8 @@ public:
 };
 
 extern bool g_forceStreamingSleep;
+extern int currentScriptSound;
+extern bool currentScriptSoundCompleted;
 extern int g_collisionIterations;
 
 class IStreamBase {
@@ -7036,10 +7051,11 @@ ActorSetAnim2::ActorSetAnim2(Script* owner) : ScriptCommand<Data::ActorSetAnim2>
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void ActorSetAnim2::setup()
 {
+    Character* actor = static_cast<Character*>(script->findObject(actorName));
+    actor->setAnimation2(firstAnimation, 1.0f, false, 7, 125, 0);
+    actor->setNextAnimation2(animation, 1.0f, false, 7, 125);
 }
 
 void ActorSetAnim2::skip()
@@ -8354,10 +8370,51 @@ Dialog::Dialog(Script* owner) : ScriptCommand<Data::Dialog>(owner), soundId(-1),
 {
 }
 
-// Uncredited stand-in for the key function: it makes GCC emit the vtable here,
-// as retail does. The retail body is not reproduced.
 void Dialog::setup()
 {
+    end();
+    ScriptManager* manager = ScriptManager::getInstance();
+    MenuManager* menu = MenuManager::getInstance();
+    Character* speaker = 0;
+    int nameID = -1;
+    if (speakerName[0]) {
+        speaker = static_cast<Character*>(script->findObject(speakerName));
+        nameID = speaker->getNameStrID();
+    }
+    script->target = speaker;
+    manager->setCurrentDialog(reinterpret_cast< ::IScriptCommand*>(this));
+    int height = -1;
+    menu->setText(MenuManager::TEXT_DIALOG, text, &height);
+    manager->setAnimBarsDown(ECinematics_hud::ANIM_DOWN);
+    manager->setAnimBarsUp(ECinematics_hud::ANIM_UP);
+    MenuManager::eText nameText = MenuManager::TEXT_DIALOG_NAME;
+    if (320 - height < menu->dialogLimit) {
+        manager->setAnimBarsDown(ECinematics_hud::ANIM_DOWN_HIGH);
+        manager->setAnimBarsUp(ECinematics_hud::ANIM_UP_HIGH);
+        nameText = MenuManager::TEXT_DIALOG_NAME_HIGH;
+    }
+    menu->setText(nameText, nameID, 0);
+    menu->showDialogArrow();
+    displayTime = duration;
+    computeTextTime(text);
+    soundTime = 0;
+    soundId = ScriptManager::getInstance()->getDialogSound(text);
+    soundDone = soundId < 0;
+    currentScriptSound = soundId;
+    currentScriptSoundCompleted = false;
+    if (speaker) {
+        ScriptManager::getInstance()->removeRandomAnimation(speaker);
+        if (animation != -1 && !(speaker->stateFlags & 1) && !speaker->isInAVehicle()) {
+            if (animationDelay != 0)
+                ScriptManager::getInstance()->addRandomAnimation(speaker, animation, -animationDelay);
+            else
+                speaker->setAnimation2(animation, 1.0f, false, 7, 300, 0);
+        }
+    }
+    if (soundId >= 0)
+        channel = SoundManager::getInstance()->playEx(soundId, 0, false, 1.0f, 0, false, 1.0f,
+                                                      endSoundCallback);
+    listening = false;
 }
 
 void Dialog::skip()
