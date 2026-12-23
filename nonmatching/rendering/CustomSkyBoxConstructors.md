@@ -1,13 +1,14 @@
-# CustomSkyBoxSceneNode constructors: C1 (0x2dec0c, 1456 B) and C2 (0x2df1bc, 1416 B)
+# CustomSkyBoxSceneNode constructor C2 (0x2df1bc, 1416 B), near miss
 
-Source: `CustomSkyBoxConstructors.cpp`, a complete replacement for
-`src/game/rendering/CustomSkyBoxSceneNode.cpp` (unit
-`tu-custom-sky-box-scene-node`). It is not integrated.
+Source: the constructor in `src/game/rendering/CustomSkyBoxSceneNode.cpp` (unit
+`tu-custom-sky-box-scene-node`), which gives both C1 (0x2dec0c, 1456 B) and C2. C1 is
+selected and exact after linking. C2 is an uncredited entry of `extra_definitions`: same
+size, bytes not compared, not counted.
 
 ## Result
 
 Attempts used: 7 of 7 for each constructor (the limit of 6 plus one attempt the user
-allowed). One source serves both. The preserved form is attempt 7.
+allowed). One source serves both. The integrated form is attempt 7.
 
 | Form | C1 | C2 | Link |
 | --- | --- | --- | --- |
@@ -19,13 +20,6 @@ The byte counts exclude relocation fields.
 With attempt 7 the linked C1 is exact. C2 has one compare with its operands exchanged, in
 the inlined tree iterator (`node->_M_right != parent`, 0x2df6a8): retail `cmp r3, r2`,
 ours `cmp r2, r3`. `tryunit` reports `linked bytes differ from retail at +0x4ec`.
-
-## C1 alone
-
-With the same source, C1 selected and C2 listed in `extra_definitions` (same size, bytes
-not compared), `tryunit` reports all 18 selections of the unit EXACT, C1 included.
-`CustomSkyBoxConstructors.unit.json` is the unit entry used. This has not been
-integrated: the extra attempt was allowed for the pair.
 
 ## The string order
 
@@ -62,7 +56,7 @@ their code equals retail apart from the trailing alignment `nop`.
 | `std::insertOverflow(IndexVector*, ...)` | 0x2de0f0 | 110 | 2 |
 | `std::insertOverflow(HeightVector*, ...)` | 0x2ddba4 | 162 | 3 |
 
-Declare them in `local_extras` with padding `c046` and `verified` digests of the
+They are declared in `local_extras` with padding `c046` and `verified` digests of the
 retail bodies. The retail names are the `_M_allocate_block`,
 `_M_insert_overflow` (unsigned int) and `_M_insert_overflow_aux`
 (vector2d<float>) copies at those addresses.
